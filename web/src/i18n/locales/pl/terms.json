@@ -11,7 +11,7 @@
   "accounts": {
     "heading": "3. Nessie Cloud: konta i logowanie",
     "sso": "Nessie Cloud nie ma własnych haseł. Logujesz się przez <strong>UnlikeOtherAI SSO</strong>, które jest wiarygodnym źródłem informacji o tym, kim jesteś, do jakiej organizacji należysz i w jakich zespołach jesteś. Twoje konto, twój profil i członkostwo w organizacji są tworzone i zmieniane tam, a nie w Nessie.",
-    "consequences": "Ma to trzy praktyczne skutki. Twoi administratorzy w UnlikeOtherAI decydują, kto ma dostęp do waszego tenanta Nessie. Usunięcie kogoś tam odbiera mu dostęp także tutaj. A jeśli zamkniesz swoje konto w UnlikeOtherAI, tracisz razem z nim dostęp do Nessie Cloud.",
+    "consequences": "Ma to trzy praktyczne skutki. Twoi administratorzy w UnlikeOtherAI decydują, kto ma dostęp do twojego najemcy Nessie. Usunięcie kogoś tam odbiera mu dostęp także tutaj. A jeśli zamkniesz swoje konto w UnlikeOtherAI, tracisz razem z nim dostęp do Nessie Cloud.",
     "responsibility": "Odpowiadasz za to, co dzieje się na kontach twojej organizacji. Jeśli uważasz, że konto zostało nadużyte, napisz do nas na <contact>{{email}}</contact>."
   },
   "use": {
@@ -20,7 +20,7 @@
     "items": [
       "łamać z jego pomocą prawa ani pomagać w tym komukolwiek innemu;",
       "używać go do nękania, oszukiwania, podszywania się pod kogoś ani krzywdzenia ludzi — także przez to, że agent wysyła e-maile udające kogoś, kim nie jest;",
-      "próbować uzyskać dostępu do danych innego klienta, wychodzić poza swojego tenanta ani zakłócać izolacji między organizacjami;",
+      "próbować uzyskać dostępu do danych innego klienta, wychodzić poza granice swojego najemcy ani zakłócać izolacji między organizacjami;",
       "podłączać skrzynki pocztowej, kalendarza, serwera MCP ani żadnego innego konta, do którego podłączenia nie masz uprawnień;",
       "kierować narzędzi agenta na infrastrukturę, której nie kontrolujesz, aby ją atakować lub przeciążać;",
       "odsprzedawać Nessie Cloud, sprzedawać go pod własną marką ani używać go jako zaplecza konkurencyjnego produktu."

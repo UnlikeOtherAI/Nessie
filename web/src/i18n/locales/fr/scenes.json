@@ -75,17 +75,17 @@
   "cto": {
     "action": "PR #128 · prête pour relecture",
     "composer": "Message au CTO",
-    "hint": "Demandez ce que vous voulez : le CTO travaille en arrière-plan et vous prévient à la fin.",
+    "hint": "Demandez ce que vous voulez : le CTO travaille en arrière-plan et vous prévient à la fin.",
     "history": [
       "Lancer les tests de nuit sur le Mac du bureau",
       "Relire les PR de Smart Gate",
-      "Quels tickets restent dans ce sprint ?"
+      "Quels tickets restent dans ce sprint ?"
     ],
     "loadMore": "Charger la suite",
     "newConversation": "Nouvelle conversation",
     "newConversationWith": "Nouvelle conversation avec le CTO",
     "reply": "C’est fait. Le refactoring de mardi arrondissait la TVA par ligne au lieu de par commande. Je l’ai corrigé, ajouté un test de non-régression et ouvert la PR #128 pour votre relecture.",
-    "request": "Les tests du tunnel de commande échouent sur main. Pouvez-vous trouver pourquoi, le corriger et ouvrir une PR ?",
+    "request": "Les tests du tunnel de commande échouent sur main. Pouvez-vous trouver pourquoi, le corriger et ouvrir une PR ?",
     "status": "en cours",
     "toast": "Terminé — la PR #128 est prête pour relecture",
     "toastTitle": "CTO · Alerte",
@@ -97,7 +97,7 @@
     ]
   },
   "compliance": {
-    "ask": "Sommes-nous conformes à l’AI Act européen ? Vérifiez notre site, la documentation et le code.",
+    "ask": "Sommes-nous conformes à l’AI Act européen ? Vérifiez notre site, la documentation et le code.",
     "composer": "Message à la Conformité",
     "findings": [
       "Indiquer clairement quand un e-mail client a été rédigé par un agent",
@@ -105,7 +105,7 @@
       "Ajouter une mention d’IA au chat du site"
     ],
     "pageTitles": [
-      "Nessie — des collaborateurs IA pour votre équipe",
+      "Nessie — des employés IA pour votre équipe",
       "Confidentialité et information sur l’IA",
       "Règlement (UE) 2024/1689 — obligations de transparence"
     ],
@@ -118,7 +118,7 @@
     "saved": "Enregistré dans Docs · Revue AI Act",
     "status": "en examen",
     "sub": "Politiques, contrats et réglementation",
-    "summary": "Presque là. Trois points à corriger, du plus important au moins important :",
+    "summary": "Presque là. Trois points à corriger, du plus important au moins important :",
     "toast": "Revue AI Act terminée — 3 recommandations",
     "toastTitle": "Conformité · Alerte"
   },
@@ -131,24 +131,24 @@
       "Lettre d’intention · partenaire de recherche",
       "Demande de confirmation de cofinancement"
     ],
-    "ask": "Existe-t-il des subventions en Allemagne auxquelles nous pourrions prétendre ?",
-    "clock": "Mar. 08:30",
+    "ask": "Existe-t-il des subventions en Allemagne auxquelles nous pourrions prétendre ?",
+    "clock": "Mar. 8 h 30",
     "composer": "Message à l’Assistant",
     "day": "Mardi",
     "found": [
       "ZIM — Programme central d’innovation pour les PME",
-      "KMU-innovativ : technologies de l’information et de la communication",
+      "KMU-innovativ : technologies de l’information et de la communication",
       "Programme EIC Accelerator — Horizon Europe"
     ],
     "no": "Pas maintenant",
-    "question": "Dois-je chercher de nouvelles subventions toutes les deux semaines ?",
+    "question": "Dois-je chercher de nouvelles subventions toutes les deux semaines ?",
     "ready": "Cinq candidatures sont prêtes, rédigées à partir des documents du projet. Approuvez-les et je les envoie.",
     "researchQuestion": "Subventions pour une entreprise de logiciels d’IA en Allemagne, et comment décrocher les meilleures",
     "researching": "recherche en cours",
     "sub": "Votre assistant personnel",
     "toast": "5 candidatures envoyées — je revérifie dans deux semaines",
     "toastTitle": "Assistant · Alerte",
-    "trigger": "Déclencheur créé · un lundi sur deux, 08:00",
+    "trigger": "Déclencheur créé · un lundi sur deux, 8 h 00",
     "writing": [
       "Lecture des règles de financement des trois meilleurs",
       "Feuille de route et budget récupérés depuis Docs",
@@ -162,7 +162,7 @@
       "handoff": "Les cinq tickets sont terminés. Je transmets GATE-5 au Testeur.",
       "machine": "Mac du bureau · émulateur Android",
       "released": "Version 1.0.0 publiée sur le Play Store",
-      "releaseDetail": "Smart Gate 1.0.0 a passé tous les tests sur le Mac. La publier sur le Play Store ?",
+      "releaseDetail": "Smart Gate 1.0.0 a passé tous les tests sur le Mac. La publier sur le Play Store ?",
       "releaseTitle": "Publication à approuver",
       "testLines": [
         "Connecté au Mac du bureau · macOS 15",
@@ -184,7 +184,7 @@
         "Android Automotive permet une action en un geste quand la voiture entre dans une zone de géorepérage"
       ],
       "handoff": "rédiger les tickets",
-      "researchQuestion": "Quels systèmes de portail sont les plus courants, et comment une voiture peut-elle les ouvrir ?",
+      "researchQuestion": "Quels systèmes de portail sont les plus courants, et comment une voiture peut-elle les ouvrir ?",
       "researching": "recherche en cours",
       "toast": "Plan approuvé — 5 tickets dans le tableau principal",
       "toastTitle": "PM · Alerte",
@@ -212,20 +212,20 @@
       "planValue": "Nessie Cloud · 40 licences · 120 € par mois"
     },
     "composer": "Message dans #sales",
-    "draftSubject": "Re : Des agents IA pour notre équipe de répartition ? · deux créneaux de démo",
+    "draftSubject": "Re : Des agents IA pour notre équipe de répartition ? · deux créneaux de démo",
     "lookups": [
-      "Recherche sur Nordlicht Logistics : 320 personnes, trois dépôts, Hambourg",
-      "Lecture de leur page carrières : recrutement de six répartiteurs",
-      "Vérification du CRM : aucun contact antérieur"
+      "Recherche sur Nordlicht Logistics : 320 personnes, trois dépôts, Hambourg",
+      "Lecture de leur page carrières : recrutement de six répartiteurs",
+      "Vérification du CRM : aucun contact antérieur"
     ],
-    "mailSnippet": "Nous avons 40 répartiteurs sur trois dépôts et passons la moitié de la journée à répondre aux mêmes e-mails de transporteurs. Vos agents pourraient-ils nous aider ?",
-    "mailSubject": "Des agents IA pour notre équipe de répartition ?",
-    "morning": "Pipeline du matin : 12 affaires ouvertes, dont 2 en attente de notre réponse.",
+    "mailSnippet": "Nous avons 40 répartiteurs sur trois dépôts et passons la moitié de la journée à répondre aux mêmes e-mails de transporteurs. Vos agents pourraient-ils nous aider ?",
+    "mailSubject": "Des agents IA pour notre équipe de répartition ?",
+    "morning": "Pipeline du matin : 12 affaires ouvertes, dont 2 en attente de notre réponse.",
     "replied": "Répondu · prospect ajouté au CRM",
     "status": "analyse en cours",
     "sub": "4 membres · 1 agent · {{address}}",
     "toast": {
-      "mail": "Hannah Becker : Des agents IA pour notre équipe de répartition ?",
+      "mail": "Hannah Becker : Des agents IA pour notre équipe de répartition ?",
       "ping": "Nordlicht Logistics a répondu — créneaux de démo proposés",
       "pingTitle": "Ventes · Alerte"
     },

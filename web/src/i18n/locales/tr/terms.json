@@ -2,11 +2,11 @@
   "draft": "<strong>Bu metin bir taslaktır.</strong> Nessie’nin bugün gerçekte nasıl çalıştığını anlatır; ancak bir avukat tarafından incelenmemiştir ve Nessie henüz kullanıma açılmamıştır. Bunu tamamlanmış bir sözleşme olarak değil, bir niyet beyanı olarak değerlendirin.",
   "parties": {
     "heading": "1. Kiminle anlaşma yaptığınız",
-    "company": "Nessie, Çek Cumhuriyeti’nde kayıtlı bir şirket olan <strong>UnlikeOtherAI s.r.o.</strong> tarafından geliştirilmektedir. Bu şartlarda “biz” ve “bize” bu şirketi, “siz” ise Nessie’yi kullanan kişiyi veya kuruluşu ifade eder."
+    "company": "Nessie, Çek Cumhuriyeti’nde kayıtlı bir şirket olan <strong>UnlikeOtherAI s.r.o.</strong> tarafından geliştirilmektedir. Bu koşullarda “biz” ve “bize” bu şirketi, “siz” ise Nessie’yi kullanan kişiyi veya kuruluşu ifade eder."
   },
   "cloud": {
     "heading": "2. Nessie Cloud’u kullanmak",
-    "scope": "Bu şartlar Nessie Cloud’u kapsar: Nessie’yi sizin için biz işletiriz, siz de bize aylık bir ücret ödersiniz."
+    "scope": "Bu koşullar Nessie Cloud’u kapsar: Nessie’yi sizin için biz işletiriz, siz de bize aylık bir ücret ödersiniz."
   },
   "accounts": {
     "heading": "3. Nessie Cloud: hesaplar ve oturum açma",
@@ -59,7 +59,7 @@
         }
       ]
     },
-    "ownAccounts": "<strong>Kendi yapay zekâ hesaplarınızı getirebilirsiniz.</strong> Zaten ödemekte olduğunuz yapay zekâ hesaplarını (abonelikler dahil) bağlarsanız, ajanlarınız onlar üzerinde çalışır ve bu çıkarım için ek bir ücret almayız. Sağlayıcınıza, onun şartlarıyla doğrudan ödeme yaparsınız. Bunun yerine bizim sağladığımız modelleri kullanırsanız, token başına faturalandırırız.",
+    "ownAccounts": "<strong>Kendi yapay zekâ hesaplarınızı getirebilirsiniz.</strong> Zaten ödemekte olduğunuz yapay zekâ hesaplarını (abonelikler dahil) bağlarsanız, ajanlarınız onlar üzerinde çalışır ve bu çıkarım için ek bir ücret almayız. Sağlayıcınıza, onun koşullarıyla doğrudan ödeme yaparsınız. Bunun yerine bizim sağladığımız modelleri kullanırsanız, token başına faturalandırırız.",
     "ledger": "Nessie her model çağrısını bir token maliyet defterine kaydeder: sağlayıcıyı, modeli, token sayılarını ve tahmini maliyeti; kuruluş, ekip, proje, kanal, ajan ve kişi bazında döküm halinde. Kullanım ücretleri bu defteri esas alır ve siz de bu defteri görebilirsiniz.",
     "billing": "Faturalamanın kendisi Nessie’nin içinde değil, UnlikeOtherAI’da yer alır. Hesap özetiniz, aboneliğiniz ve ödeme bilgileriniz orada tutulur; kart ödemeleri Stripe tarafından işlenir. Nessie’de kart bilgisi, abonelik ya da kendine ait bir fatura bulunmaz."
   },
@@ -96,17 +96,17 @@
   },
   "termination": {
     "heading": "11. Sona erdirme",
-    "ending": "Aboneliğinizi iptal ederek Nessie Cloud’u istediğiniz zaman kullanmayı bırakabilirsiniz. Bu şartları ihlal ederseniz, ücretler ödenmezse veya yasa gerektirirse erişiminizi askıya alabilir ya da sona erdirebiliriz. Makul olduğu durumlarda, önce size haber verir ve durumu düzeltmeniz için bir fırsat tanırız.",
+    "ending": "Aboneliğinizi iptal ederek Nessie Cloud’u istediğiniz zaman kullanmayı bırakabilirsiniz. Bu koşulları ihlal ederseniz, ücretler ödenmezse veya yasa gerektirirse erişiminizi askıya alabilir ya da sona erdirebiliriz. Makul olduğu durumlarda, önce size haber verir ve durumu düzeltmeniz için bir fırsat tanırız.",
     "discontinuation": "Nessie Cloud’u tamamen sunmayı bırakırsak, size bildirimde bulunur ve verilerinizi almanız için bir süre tanırız."
   },
   "changes": {
-    "heading": "12. Bu şartlardaki değişiklikler",
-    "update": "Bu şartları güncelleyebiliriz. Bir değişiklik Nessie Cloud müşterilerini önemli ölçüde etkilediğinde, yürürlüğe girmeden önce size haber veririz; güncellenmiş sürüm, tarihiyle birlikte bu sayfada yayımlanır. Bir değişikliği kabul etmezseniz, başvurabileceğiniz çare Nessie Cloud’u kullanmayı bırakmak ve aboneliği iptal etmektir."
+    "heading": "12. Bu koşullardaki değişiklikler",
+    "update": "Bu koşulları güncelleyebiliriz. Bir değişiklik Nessie Cloud müşterilerini önemli ölçüde etkilediğinde, yürürlüğe girmeden önce size haber veririz; güncellenmiş sürüm, tarihiyle birlikte bu sayfada yayımlanır. Bir değişikliği kabul etmezseniz, başvurabileceğiniz çare Nessie Cloud’u kullanmayı bırakmak ve aboneliği iptal etmektir."
   },
   "law": {
     "heading": "13. Uygulanacak hukuk ve yetki",
-    "governing": "Bu şartlara <strong>Çek Cumhuriyeti</strong> hukuku uygulanır; bu şartlardan veya Nessie’yi kullanımınızdan doğan her uyuşmazlıkta Çek Cumhuriyeti mahkemeleri münhasır yetkilidir. Tüketiciyseniz, bu durum yaşadığınız ülkenin emredici hukuku kapsamında sahip olduğunuz hiçbir korumayı ortadan kaldırmaz.",
-    "severability": "Bu şartların herhangi bir kısmı uygulanamaz bulunursa, geri kalanı yürürlükte kalır."
+    "governing": "Bu koşullara <strong>Çek Cumhuriyeti</strong> hukuku uygulanır; bu koşullardan veya Nessie’yi kullanımınızdan doğan her uyuşmazlıkta Çek Cumhuriyeti mahkemeleri münhasır yetkilidir. Tüketiciyseniz, bu durum yaşadığınız ülkenin emredici hukuku kapsamında sahip olduğunuz hiçbir korumayı ortadan kaldırmaz.",
+    "severability": "Bu koşulların herhangi bir kısmı uygulanamaz bulunursa, geri kalanı yürürlükte kalır."
   },
   "contact": {
     "heading": "14. İletişim",

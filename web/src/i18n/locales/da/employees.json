@@ -21,7 +21,7 @@
   },
   "team": {
     "title": "Den arbejder sammen med hele dit team, ikke i stedet for det",
-    "text": "En digital medarbejder er medlem af det samme Nessie-team som dine medarbejdere og dine andre agenter. Det, den lærer om en procedure i dit adminpanel, er tilgængeligt for supportagenten, der besvarer en e-mail, og for salgsagenten, der opdaterer CRM’et. Den kommer ind i kanaler, man kan spørge den i en tråd, og personen, der bruger værktøjet, bestemmer stadig over hver handling, den foretager på vedkommendes vegne."
+    "text": "En digital medarbejder er medlem af det samme Nessie-team som dine medarbejdere og dine andre agenter. Det, den lærer om en procedure i dit adminpanel, er tilgængeligt for supportagenten, der besvarer en e-mail, og for salgsagenten, der opdaterer CRM'et. Den kommer ind i kanaler, man kan spørge den i en tråd, og personen, der bruger værktøjet, bestemmer stadig over hver handling, den foretager på vedkommendes vegne."
   },
   "suite": {
     "title": "En del af helheden",
@@ -29,7 +29,7 @@
   },
   "start": {
     "title": "Kom i gang",
-    "text": "Folk logger ind med UnlikeOtherAI inde i chatten og vælger det team, der betaler for inferens, under det teams eksisterende regler for modeller og kreditter. Den tekniske opsætning — den præcise origin, scriptet og Hjælp-skuffen, der bruger den samme integration — står på siden om <siteAgents>opsætning af websideagent</siteAgents>.",
+    "text": "Folk logger ind med UnlikeOtherAI inde i chatten og vælger det team, der betaler for inferens, under det teams eksisterende regler for modeller og kreditter. Den tekniske opsætning — den præcise origin, scriptet og Hjælp-skuffen, der bruger den samme integration — står på siden om <siteAgents>opsætning af site-agent</siteAgents>.",
     "setUp": "Opsæt en digital medarbejder",
     "talk": "Tal med os først"
   }

@@ -6,34 +6,34 @@
   },
   "baseUrl": {
     "heading": "Osnovni URL",
-    "origin": "Nessie je samostalno hostovan, pa je osnovni URL bilo koji origin na kojem vaša instalacija služi API. Operator ga postavlja kao <code>NESSIE_API_PUBLIC_URL</code>, a ista vrijednost je ono što API koristi kada mora sam da sastavi apsolutni URL. Na instanci koju mi pokrećemo to je <code>https://api.nessie.works</code>; razvojna instanca pokrenuta sa <code>pnpm dev</code> odgovara na <code>http://localhost:5454</code>.",
-    "cors": "Web aplikacija za administraciju je drugi origin u odnosu na API, pa browser klijenti podliježu CORS listi dozvoljenih (<code>NESSIE_CORS_ORIGINS</code>). Zahtjevi iz skripte ili sa servera nemaju origin koji bi se provjeravao i nisu time pogođeni."
+    "origin": "Nessie je samostalno hostiran, pa je osnovni URL bilo koji origin na kojem vaša instalacija služi API. Operator ga postavlja kao <code>NESSIE_API_PUBLIC_URL</code>, a ista vrijednost je ono što API koristi kada mora sam da sastavi apsolutni URL. Na instanci koju mi pokrećemo to je <code>https://api.nessie.works</code>; razvojna instanca pokrenuta sa <code>pnpm dev</code> odgovara na <code>http://localhost:5454</code>.",
+    "cors": "Web aplikacija za administraciju je drugi origin u odnosu na API, pa klijenti u pregledniku podliježu CORS listi dozvoljenih (<code>NESSIE_CORS_ORIGINS</code>). Zahtjevi iz skripte ili sa servera nemaju origin koji bi se provjeravao i nisu time pogođeni."
   },
   "auth": {
     "heading": "Autentifikacija",
     "intro": "Svaki zahtjev izvan malog skupa namjerno javnih ruta nosi pristupni token u standardnom zaglavlju:",
-    "token": "Token je potpisani JWT koji izdaje API. Kratkog je vijeka — podrazumijevano trideset minuta (<code>NESSIE_AUTH_TOKEN_TTL</code>) — i to je jedina vjerodajnica koju obični pozivalac ikada predstavlja. <strong>Nessie nema dugotrajne lične API ključeve.</strong> Ako želite da skripta poziva API, ona se prijavljuje na isti način kao browser osobe i obnavlja svoj token dok radi.",
+    "token": "Token je potpisani JWT koji izdaje API. Kratkog je vijeka — podrazumijevano trideset minuta (<code>NESSIE_AUTH_TOKEN_TTL</code>) — i to je jedina vjerodajnica koju obični pozivalac ikada predstavlja. <strong>Nessie nema dugotrajne lične API ključeve.</strong> Ako želite da skripta poziva API, ona se prijavljuje na isti način kao preglednik osobe i obnavlja svoj token dok radi.",
     "getting": {
       "heading": "Dobijanje tokena",
       "session": "<code>POST /api/auth/session</code> kreira sesiju. Odgovara pristupnim tokenom i identitetom pozivaoca i postavlja token za obnavljanje kao zasebni HTTP-only kolačić.",
-      "modes": "Kako dokazujete ko ste, zavisi od načina na koji je instanca postavljena. Instanca koja radi u <code>local</code> režimu prihvata e-mail i lozinku. Na instanci <code>hosted</code> ili <code>selfHosted</code> prijava lozinkom se odmah odbija sa <code>403 PASSWORD_AUTH_DISABLED</code>, a jedini ulaz je konfigurisani provajder identiteta, tako da nalog nikada ne može dobiti drugi, slabiji put identiteta pored njega."
+      "modes": "Kako dokazujete ko ste, zavisi od načina na koji je instanca postavljena. Instanca koja radi u <code>local</code> režimu prihvata e-mail i lozinku. Na instanci <code>hosted</code> ili <code>selfHosted</code> prijava lozinkom se odmah odbija sa <code>403 PASSWORD_AUTH_DISABLED</code>, a jedini ulaz je konfigurisani pružatelj identiteta, tako da nalog nikada ne može dobiti drugi, slabiji put identiteta pored njega."
     },
     "sso": {
-      "heading": "Prijava preko provajdera identiteta",
-      "intro": "Jedinstvena prijava (SSO) je OAuth razmjena autorizacionog koda uz PKCE, u tri koraka. Nessiev vlastiti provajder identiteta je UnlikeOtherAI, koji takođe posjeduje strukturu organizacija i timova koju instanca preslikava; razmjena u nastavku ima isti oblik za bilo kojeg konfigurisanog provajdera.",
+      "heading": "Prijava preko pružatelja identiteta",
+      "intro": "Jedinstvena prijava (SSO) je OAuth razmjena autorizacionog koda uz PKCE, u tri koraka. Nessiev vlastiti pružatelj identiteta je UnlikeOtherAI, koji takođe posjeduje strukturu organizacija i timova koju instanca preslikava; razmjena u nastavku ima isti oblik za bilo kojeg konfigurisanog pružatelja.",
       "providers": "<code>GET /api/auth/providers</code> navodi šta ova instanca prihvata, svaki sa <code>providerId</code>, nazivom i informacijom da li stranica za prijavu treba automatski da preusmjeri na njega.",
       "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, sa <code>codeChallenge</code>, <code>redirectUri</code> i <code>state</code> kao parametrima upita, odgovara sa <code>{{authorizeResponse}}</code>. Pošaljite osobu tamo.",
-      "exchange": "Provajder vraća osobu na vaš <code>redirectUri</code> sa kodom. Pošaljite ga nazad kao <code>POST /api/auth/session</code> sa <code>{{sessionBody}}</code> — sva četiri su obavezna zajedno, a nepotpun skup je <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+      "exchange": "Pružatelj vraća osobu na vaš <code>redirectUri</code> sa kodom. Pošaljite ga nazad kao <code>POST /api/auth/session</code> sa <code>{{sessionBody}}</code> — sva četiri su obavezna zajedno, a nepotpun skup je <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
     },
     "renewing": {
       "heading": "Obnavljanje sesije",
       "cookie": "Token za obnavljanje nikada nije u tijelu odgovora. Postavlja se kao HTTP-only kolačić pod nazivom <code>nessie_refresh</code>, ograničen na putanju <code>/api/auth</code>, sa podrazumijevanim trajanjem od trideset dana (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Poziv <code>POST /api/auth/refresh</code> sa tim kolačićem troši ga, izdaje novi pristupni token i postavlja novi kolačić umjesto njega — tokeni se rotiraju, pa ukraden token vrijedi samo dok stvarni klijent sljedeći put ne obnovi.",
-      "slots": "Pregledač prijavljen na više naloga čuva jedan takav kolačić za svaku prijavu, pod nazivom <slotCookie/>, i navodi onaj na koji se zahtjev odnosi zaglavljem <code>x-nessie-account-slot</code>. Klijent koji ne šalje takvo zaglavlje odnosi se na <code>nessie_refresh</code>, što je sve što treba komandnoj liniji.",
+      "slots": "Preglednik prijavljen na više naloga čuva jedan takav kolačić za svaku prijavu, pod nazivom <slotCookie/>, i navodi onaj na koji se zahtjev odnosi zaglavljem <code>x-nessie-account-slot</code>. Klijent koji ne šalje takvo zaglavlje odnosi se na <code>nessie_refresh</code>, što je sve što treba komandnoj liniji.",
       "cookieJar": "Klijent sa komandne linije zato treba spremište kolačića. Sa <code>curl</code>, to je <code>--cookie-jar</code> na pozivu za prijavu i <code>--cookie</code> pri obnavljanju, kao u radnom primjeru ispod."
     },
     "checked": {
       "heading": "Šta se provjerava na svakom zahtjevu",
-      "body": "Autentifikacija nije samo provjera potpisa. Prije nego što se obrađivač pokrene, API provjerava potpis i rok važenja tokena, potvrđuje da sesija nije opozvana (i globalnom verzijom tokena za korisnika i pojedinačnim ID-jem sesije) i učitava članstvo pozivaoca u organizaciji koju token navodi. Deaktivirano članstvo je <code>403</code>. Kada je organizacija zasnovana na vanjskom provajderu identiteta, trenutni status pozivaoca se ponovo provjerava kod tog provajdera pri svakom zahtjevu, umjesto da se čita iz tokena, pa pristup koji je spolja uklonjen prestaje odmah, a ne na sljedeći istek."
+      "body": "Autentifikacija nije samo provjera potpisa. Prije nego što se obrađivač pokrene, API provjerava potpis i rok važenja tokena, potvrđuje da sesija nije opozvana (i globalnom verzijom tokena za korisnika i pojedinačnim ID-jem sesije) i učitava članstvo pozivaoca u organizaciji koju token navodi. Deaktivirano članstvo je <code>403</code>. Kada je organizacija zasnovana na vanjskom pružatelju identiteta, trenutni status pozivaoca se ponovo provjerava kod tog pružatelja pri svakom zahtjevu, umjesto da se čita iz tokena, pa pristup koji je spolja uklonjen prestaje odmah, a ne na sljedeći istek."
     },
     "other": {
       "heading": "Vjerodajnice koje nisu tokeni sesije",
@@ -83,7 +83,7 @@
     "events": "<code>GET /api/events/stream</code> — server-sent events za sve što prijavljena osoba može da vidi.",
     "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events za jednu nit. Poštuje <code>Last-Event-ID</code>, pa se ponovno povezivanje nastavlja, a ne počinje ispočetka.",
     "activity": "<code>GET /api/activity</code> — WebSocket koji nosi feed aktivnosti.",
-    "token": "Browseri ne mogu postavljati zaglavlja pri WebSocket handshake-u, pa WebSocket ruta takođe prihvata pristupni token kao parametar upita <code>?token=</code>. To je jedino mjesto gdje token pripada u URL-u; svaka druga ruta ga prima kroz zaglavlje."
+    "token": "Preglednici ne mogu postavljati zaglavlja pri WebSocket handshake-u, pa WebSocket ruta takođe prihvata pristupni token kao parametar upita <code>?token=</code>. To je jedino mjesto gdje token pripada u URL-u; svaka druga ruta ga prima kroz zaglavlje."
   },
   "families": {
     "heading": "Porodice resursa",
@@ -143,7 +143,7 @@
         "family": "Pošta"
       },
       "organisation": {
-        "covers": "Administracija zakupca, tima i članstva, uključujući pozivnice.",
+        "covers": "Administracija tenanta, tima i članstva, uključujući pozivnice.",
         "family": "Organizacija i timovi"
       },
       "projects": {

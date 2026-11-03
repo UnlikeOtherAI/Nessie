@@ -2,7 +2,7 @@
   "home": {
     "kicker": "Atvinnugreinar",
     "title": "Í hvaða atvinnugrein ert þú?",
-    "text": "Veldu þína til að sjá hvað teymi umboðsmanna gerir þar allan daginn, hvað það gerir næst án þess að vera beðið um það, og hvar fólkið þitt heldur stjórninni.",
+    "text": "Veldu þína til að sjá hvað teymi fulltrúa gerir þar allan daginn, hvað það gerir næst án þess að vera beðið um það, og hvar fólkið þitt heldur stjórninni.",
     "other": "Aðrar atvinnugreinar"
   },
   "suite": {
@@ -16,7 +16,7 @@
     "support": "Þjónusta við viðskiptavini úr þínum eigin skjölum",
     "translation": "Öll tungumál",
     "documents": "Skjölin þín",
-    "employees": "Stafrænir starfsmenn í þínum eigin hugbúnaði"
+    "employees": "Stafrænt starfsfólk í þínum eigin hugbúnaði"
   },
   "items": {
     "breweries": {

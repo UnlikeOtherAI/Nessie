@@ -1,6 +1,6 @@
 {
   "product": {
-    "title": "Ge varje produkt sin egen sidagent",
+    "title": "Ge varje produkt sin egen webbplatsagent",
     "text": "Site Agent Toolbox kopplar en agent till en webbprodukt som ditt team använder. I Nessie Admin skapar du en installation för produkten, konfigurerar dess anslutning och kopierar dess eget kodstycke till webbplatsen. Du kan lägga till ytterligare en installation för en annan produkt utan att dela dess anslutning, installationsanteckningar eller webbplatsåtkomst."
   },
   "can": {
@@ -15,7 +15,7 @@
   },
   "start": {
     "title": "Kom igång",
-    "text": "Öppna Sidagenter för det valda teamet i Nessie Admin, registrera webbplatsens exakta säkra origin och kopiera dess installationsskript. Lägg till det skriptet på webbplatsen för att visa chatten. Nessie använder samma integration i sin hjälppanel, där användare kan växla mellan sidhjälp och Chatt.",
-    "setUp": "Skapa en sidagent"
+    "text": "Öppna Webbplatsagenter för det valda teamet i Nessie Admin, registrera webbplatsens exakta säkra origin och kopiera dess installationsskript. Lägg till det skriptet på webbplatsen för att visa chatten. Nessie använder samma integration i sin hjälppanel, där användare kan växla mellan sidhjälp och Chatt.",
+    "setUp": "Skapa en webbplatsagent"
   }
 }

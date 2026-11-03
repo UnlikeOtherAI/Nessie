@@ -12,14 +12,14 @@
   "auth": {
     "heading": "Authenticeren",
     "intro": "Elk verzoek buiten een kleine set bewust openbare routes draagt een toegangstoken in de standaardheader:",
-    "token": "Het token is een ondertekende JWT die de API uitgeeft. Het is kortlevend — standaard dertig minuten (<code>NESSIE_AUTH_TOKEN_TTL</code>) — en het is het enige credential dat een gewone aanroeper ooit aanbiedt. <strong>Nessie heeft geen langlevende persoonlijke API-sleutels.</strong> Als je wilt dat een script de API aanroept, meldt het zich aan zoals de browser van een persoon dat doet, en vernieuwt het zijn token onderweg.",
+    "token": "Het token is een ondertekende JWT die de API uitgeeft. Het is kortlevend — standaard dertig minuten (<code>NESSIE_AUTH_TOKEN_TTL</code>) — en het is het enige credential dat een gewone aanroeper ooit aanbiedt. <strong>Nessie heeft geen langlevende persoonlijke API-sleutels.</strong> Als je wilt dat een script de API aanroept, logt het in zoals de browser van een persoon dat doet, en vernieuwt het zijn token onderweg.",
     "getting": {
       "heading": "Een token ophalen",
       "session": "<code>POST /api/auth/session</code> maakt een sessie aan. Het antwoord bevat het toegangstoken en de identiteit van de aanroeper, en zet het vernieuwingstoken in een afzonderlijke HTTP-only cookie.",
-      "modes": "Hoe je je identiteit bewijst, hangt af van hoe de instantie is uitgerold. Een instantie die in de <code>local</code>-modus draait, accepteert een e-mailadres en wachtwoord. Op een <code>hosted</code>- of <code>selfHosted</code>-instantie wordt aanmelden met wachtwoord zonder meer geweigerd met <code>403 PASSWORD_AUTH_DISABLED</code>, en de enige toegang is de geconfigureerde identiteitsprovider. Zo kan het account nooit naast die provider een tweede, zwakkere identiteitsroute krijgen."
+      "modes": "Hoe je je identiteit bewijst, hangt af van hoe de instantie is uitgerold. Een instantie die in de <code>local</code>-modus draait, accepteert een e-mailadres en wachtwoord. Op een <code>hosted</code>- of <code>selfHosted</code>-instantie wordt inloggen met een wachtwoord zonder meer geweigerd met <code>403 PASSWORD_AUTH_DISABLED</code>, en de enige toegang is de geconfigureerde identiteitsprovider. Zo kan het account nooit naast die provider een tweede, zwakkere identiteitsroute krijgen."
     },
     "sso": {
-      "heading": "Aanmelden via een identiteitsprovider",
+      "heading": "Inloggen via een identiteitsprovider",
       "intro": "Single sign-on is een OAuth-uitwisseling van de autorisatiecode met PKCE, in drie stappen. De eigen identiteitsprovider van Nessie is UnlikeOtherAI, die ook de organisatie- en teamstructuur beheert die een instantie spiegelt; de uitwisseling hieronder heeft dezelfde vorm voor elke geconfigureerde provider.",
       "providers": "<code>GET /api/auth/providers</code> geeft een lijst van wat deze instantie accepteert, elk met een <code>providerId</code>, een label en de vraag of de inlogpagina automatisch naar die provider moet doorverwijzen.",
       "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, met <code>codeChallenge</code>, <code>redirectUri</code> en <code>state</code> als queryparameters, antwoordt met <code>{{authorizeResponse}}</code>. Stuur de persoon daarheen.",
@@ -28,8 +28,8 @@
     "renewing": {
       "heading": "Een sessie vernieuwen",
       "cookie": "Het vernieuwingstoken staat nooit in een responsebody. Het wordt ingesteld als HTTP-only cookie met de naam <code>nessie_refresh</code>, beperkt tot het pad <code>/api/auth</code>, met standaard een levensduur van dertig dagen (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Een <code>POST /api/auth/refresh</code> met die cookie verbruikt het token, geeft een nieuw toegangstoken uit en zet een nieuwe cookie in de plaats — de tokens roteren, dus een gestolen token is alleen geldig tot de echte client de volgende keer vernieuwt.",
-      "slots": "Een browser die op meerdere accounts is ingelogd, houdt per aanmelding zo’n cookie bij, genaamd <slotCookie/>, en geeft met de header <code>x-nessie-account-slot</code> aan op welke een verzoek betrekking heeft. Een client die geen zo’n header stuurt, bedoelt <code>nessie_refresh</code>, wat voor een commandoregelclient ruimschoots genoeg is.",
-      "cookieJar": "Een commandoregelclient heeft dus een cookiejar nodig. Met <code>curl</code> is dat <code>--cookie-jar</code> bij de aanmeldingsaanroep en <code>--cookie</code> bij de vernieuwing, zoals in het uitgewerkte voorbeeld hieronder."
+      "slots": "Een browser die op meerdere accounts is ingelogd, houdt per login zo’n cookie bij, genaamd <slotCookie/>, en geeft met de header <code>x-nessie-account-slot</code> aan op welke een verzoek betrekking heeft. Een client die zo’n header niet stuurt, bedoelt <code>nessie_refresh</code>, wat voor een commandoregelclient ruimschoots genoeg is.",
+      "cookieJar": "Een commandoregelclient heeft dus een cookiejar nodig. Met <code>curl</code> is dat <code>--cookie-jar</code> bij de inlogaanroep en <code>--cookie</code> bij de vernieuwing, zoals in het uitgewerkte voorbeeld hieronder."
     },
     "checked": {
       "heading": "Wat bij elk verzoek wordt gecontroleerd",
@@ -60,7 +60,7 @@
         "notFound": "Geen zodanige route, of geen zodanig record zichtbaar voor deze aanroeper.",
         "rateLimited": "Een bucket is vol. Lees <code>Retry-After</code>.",
         "tokenExpired": "Het toegangstoken is over de vervaldatum heen. Vernieuw het en probeer het opnieuw.",
-        "tokenRevoked": "De sessie is afgemeld, of alle sessies zijn geforceerd beëindigd.",
+        "tokenRevoked": "De sessie is uitgelogd, of alle sessies zijn geforceerd beëindigd.",
         "validationError": "De body of query voldeed niet aan het schema."
       }
     }
@@ -80,7 +80,7 @@
   "realtime": {
     "heading": "Realtime",
     "intro": "Een lijst blijven pollen is de verkeerde manier om een gesprek te volgen. Er bestaan daarom drie streamingendpoints:",
-    "events": "<code>GET /api/events/stream</code> — server-sent events voor alles wat de aangemelde persoon kan zien.",
+    "events": "<code>GET /api/events/stream</code> — server-sent events voor alles wat de ingelogde persoon kan zien.",
     "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events voor één thread. Het honoreert <code>Last-Event-ID</code>, dus een herverbinding hervat de stream in plaats van opnieuw te beginnen.",
     "activity": "<code>GET /api/activity</code> — een WebSocket met de activiteitenfeed.",
     "token": "Browsers kunnen geen headers instellen bij een WebSocket-handshake, dus de WebSocket-route accepteert het toegangstoken ook als queryparameter <code>?token=</code>. Dat is de enige plek waar een token in een URL hoort; elke andere route neemt de header."
@@ -107,7 +107,7 @@
         "family": "Audit"
       },
       "auth": {
-        "covers": "Aanmelden, vernieuwen, afmelden, de huidige identiteit en de eigen sessies van een persoon.",
+        "covers": "Inloggen, vernieuwen, uitloggen, de huidige identiteit en de eigen sessies van een persoon.",
         "family": "Auth"
       },
       "calls": {
@@ -147,8 +147,8 @@
         "family": "Organisatie en teams"
       },
       "projects": {
-        "covers": "Werktracking: boards en kolommen onder een project, taken daarop en iteraties daarover.",
-        "family": "Projecten en boards"
+        "covers": "Werktracking: borden en kolommen onder een project, taken daarop en iteraties daarover.",
+        "family": "Projecten en borden"
       },
       "runs": {
         "covers": "Lopende agent-runs: annuleren, voortzetten, opnieuw starten, koppelen aan een executor.",
@@ -176,7 +176,7 @@
   "examples": {
     "heading": "Uitgewerkte voorbeelden",
     "signIn": {
-      "heading": "Aanmelden en de vernieuwingscookie bewaren",
+      "heading": "Inloggen en de vernieuwingscookie bewaren",
       "intro": "Op een instantie in de <code>local</code>-modus, met een wachtwoord. Het toegangstoken komt terug in de body; het vernieuwingstoken belandt in de cookiejar.",
       "refresh": "Wanneer het token verloopt, wissel je de cookie in voor een nieuwe:",
       "refreshed": "Het antwoord heeft dezelfde <code>{{shape}}</code>-vorm, en de cookiejar bevat nu het geroteerde vernieuwingstoken."

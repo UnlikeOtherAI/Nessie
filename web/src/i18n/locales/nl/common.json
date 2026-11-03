@@ -66,10 +66,10 @@
   },
   "cookie": {
     "label": "Cookietoestemming",
-    "text": "We gebruiken noodzakelijke cookies om deze site te laten werken. Met jouw toestemming gebruiken we ook analysecookies om te zien welke pagina's mensen helpen.",
+    "text": "We gebruiken noodzakelijke cookies om deze site te laten werken. Met jouw toestemming gebruiken we ook analysecookies om te zien welke pagina’s mensen helpen.",
     "policy": "Cookiebeleid",
     "essential": "<strong>Noodzakelijk</strong> Nodig voor inloggen en beveiliging. Altijd aan.",
-    "analytics": "<strong>Analyse</strong> Helpt ons begrijpen welke pagina's nuttig zijn.",
+    "analytics": "<strong>Analyse</strong> Helpt ons begrijpen welke pagina’s nuttig zijn.",
     "save": "Keuzes opslaan",
     "preferences": "Voorkeuren",
     "reject": "Weiger niet-noodzakelijke",
@@ -180,7 +180,7 @@
     },
     "privacy": {
       "navLabel": "Privacy",
-      "title": "Privacyverklaring",
+      "title": "Privacybeleid",
       "summary": "Welke persoonsgegevens Nessie verwerkt, waarom, en wat je ons kunt vragen daarmee te doen."
     }
   },
@@ -189,7 +189,7 @@
   },
   "notFound": {
     "title": "Die pagina staat hier niet.",
-    "lede": "Het adres is misschien veranderd, of heeft nooit bestaan. Dit zijn de pagina's die wel bestaan.",
+    "lede": "Het adres is misschien veranderd, of heeft nooit bestaan. Dit zijn de pagina’s die wel bestaan.",
     "home": "De startpagina"
   }
 }

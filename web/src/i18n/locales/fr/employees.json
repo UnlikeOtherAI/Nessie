@@ -1,5 +1,5 @@
 {
-  "intro": "La plupart des entreprises tournent avec des logiciels plus anciens que les personnes qui les utilisent : un panneau d’administration, un système de réservation, un outil interne qui fait le travail et ne sera pas remplacé cette année. Un collaborateur numérique est un agent Nessie qui vit à l’intérieur de ce logiciel. Collez un extrait de code dans la page et un chat s’ouvre à côté — l’assistant à la ChatGPT que votre équipe aimerait trouver dans cet outil, sans avoir à le reconstruire.",
+  "intro": "La plupart des entreprises tournent avec des logiciels plus anciens que les personnes qui les utilisent : un panneau d’administration, un système de réservation, un outil interne qui fait le travail et ne sera pas remplacé cette année. Un employé numérique est un agent Nessie qui vit à l’intérieur de ce logiciel. Collez un extrait de code dans la page et un chat s’ouvre à côté — l’assistant à la ChatGPT que votre équipe aimerait trouver dans cet outil, sans avoir à le reconstruire.",
   "how": {
     "title": "Comment ça marche",
     "items": [
@@ -21,16 +21,16 @@
   },
   "team": {
     "title": "Il travaille avec toute votre équipe, pas à sa place",
-    "text": "Un collaborateur numérique est membre de la même équipe Nessie que vos collaborateurs et vos autres agents. Ce qu’il apprend d’une procédure dans votre panneau d’administration profite à l’agent de support qui répond à un e-mail et à l’agent commercial qui met à jour le CRM. Il rejoint des canaux, on peut l’interpeller dans un fil, et la personne qui utilise l’outil garde la maîtrise de chaque action qu’il accomplit en son nom."
+    "text": "Un employé numérique est membre de la même équipe Nessie que vos collaborateurs et vos autres agents. Ce qu’il apprend d’une procédure dans votre panneau d’administration profite à l’agent de support qui répond à un e-mail et à l’agent commercial qui met à jour le CRM. Il rejoint des canaux, on peut l’interpeller dans un fil, et la personne qui utilise l’outil garde la maîtrise de chaque action qu’il accomplit en son nom."
   },
   "suite": {
     "title": "Une pièce de l’ensemble",
-    "text": "Les collaborateurs numériques s’ajoutent au reste de Nessie : le <crm>CRM et les canaux clients</crm>, le <sales>service commercial</sales>, et les agents dotés de leur propre adresse e-mail et de leur propre numéro de téléphone. L’agent d’un restaurant vérifie les stocks dans le système de stock et demande le mercredi s’il faut passer la commande ; celui d’une clinique saisit les rendez-vous dans le système d’agenda qu’on lui a confié. Découvrez les pages du <restaurant>restaurant</restaurant>, de la <clinic>clinique</clinic> et de l’<estateAgents>agence immobilière</estateAgents>."
+    "text": "Les employés numériques s’ajoutent au reste de Nessie : le <crm>CRM et les canaux clients</crm>, le <sales>service commercial</sales>, et les agents dotés de leur propre adresse e-mail et de leur propre numéro de téléphone. L’agent d’un restaurant vérifie les stocks dans le système de stock et demande le mercredi s’il faut passer la commande ; celui d’une clinique saisit les rendez-vous dans le système d’agenda qu’on lui a confié. Découvrez les pages du <restaurant>restaurant</restaurant>, de la <clinic>clinique</clinic> et de l’<estateAgents>agence immobilière</estateAgents>."
   },
   "start": {
     "title": "Pour commencer",
     "text": "Les personnes se connectent avec UnlikeOtherAI dans le chat et choisissent l’équipe qui paie l’inférence, selon les règles de modèles et de crédits existantes de cette équipe. La configuration technique — l’origine exacte, le script, le panneau d’aide qui utilise la même intégration — se trouve sur la page de <siteAgents>configuration d’un agent de site</siteAgents>.",
-    "setUp": "Mettre en place un collaborateur numérique",
+    "setUp": "Mettre en place un employé numérique",
     "talk": "Parlons-en d’abord"
   }
 }

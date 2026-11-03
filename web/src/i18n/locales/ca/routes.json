@@ -2,7 +2,7 @@
   "sales": "vendes",
   "crm": "crm",
   "employees": "empleats",
-  "industries": "industries",
+  "industries": "sectors",
   "escape-rooms": "escape-rooms",
   "restaurants": "restaurants",
   "architects": "arquitectes",
@@ -15,7 +15,7 @@
   "accountants": "comptables",
   "recruiters": "reclutadors",
   "charities": "entitats-benefiques",
-  "site-agents": "agents-web",
+  "site-agents": "agents-de-lloc",
   "docs": "documentacio",
   "installation": "installacio",
   "api": "api",
@@ -26,5 +26,5 @@
   "eu": "ue",
   "contact": "contacte",
   "terms": "termes",
-  "privacy": "privacitat"
+  "privacy": "privadesa"
 }

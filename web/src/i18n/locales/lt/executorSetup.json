@@ -18,7 +18,7 @@
   "windows": {
     "heading": "Windows vykdytojas",
     "intro": "Įdiekite pasirašytą savarankišką vykdytoją naudodami WinGet:",
-    "open": "Atidarykite <strong>Nessie Executor</strong> iš Pradžios meniu ar sistemos dėklo. Naujos komandų jungtys veikia jūsų prisijungusios Windows paskyros vardu. Įdiegiklis taip pat pateikia atskirą paslaugų paskyros prižiūrėtoją. Interaktyvios terminalo programos veikia tik vartotojo sesijos jungtyje, kur pasiekiami jų prisijungimo duomenys."
+    "open": "Atidarykite <strong>Nessie Executor</strong> iš Pradžios meniu ar sistemos dėklo. Naujos komandų jungtys veikia jūsų prisijungusios Windows paskyros vardu. Įdiegiklis taip pat pateikia atskirą paslaugų paskyros prižiūrėtoją. Interaktyvios terminalo programos veikia tik naudotojo sesijos jungtyje, kur pasiekiami jų prisijungimo duomenys."
   },
   "pair": {
     "heading": "Susiekite komandą",

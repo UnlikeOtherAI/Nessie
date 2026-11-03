@@ -52,13 +52,13 @@
   },
   "manage": {
     "heading": "Vedere e disconnettere ciò che hai collegato",
-    "body": "Ogni app collegata è elencata in Nessie sotto <strong>Impostazioni › Sicurezza › Programmi che accedono come te</strong>, con ciò che può fare, quali team raggiunge e quando è stata usata l’ultima volta. Revoca la termina subito. Un proprietario dell’organizzazione vede ogni collegamento dell’organizzazione e può disattivare del tutto i collegamenti, in <strong>Admin › Sicurezza › Programmi che accedono come persone</strong>."
+    "body": "Ogni app collegata è elencata in Nessie sotto <strong>Impostazioni › Sicurezza › Programmi che accedono come te</strong>, con ciò che può fare, quali team raggiunge e quando è stata usata l’ultima volta. Se la revochi, termina subito. Un proprietario dell’organizzazione vede ogni collegamento dell’organizzazione e può disattivare del tutto i collegamenti, in <strong>Admin › Sicurezza › Programmi che accedono come persone</strong>."
   },
   "trouble": {
     "heading": "Se qualcosa va storto",
     "items": [
       "<strong>«Collega di nuovo Nessie.»</strong> Sono passati i 90 giorni, il collegamento è stato revocato, oppure hai chiuso la sessione ovunque. Rimuovi Nessie dall’app e aggiungilo di nuovo.",
-      "<strong>«Questa richiesta di collegamento è scaduta o è già stata risposta.»</strong> La schermata di approvazione resta in attesa per dieci minuti. Ricomincia il collegamento dall’app.",
+      "<strong>«Questa richiesta di collegamento è scaduta o ha già ricevuto risposta.»</strong> La schermata di approvazione resta in attesa per dieci minuti. Ricomincia il collegamento dall’app.",
       "<strong>Uno strumento segnala un’autorizzazione mancante.</strong> Non l’hai spuntata quando hai consentito l’app. Revoca il collegamento e ricollegati spuntandola.",
       "<strong>«Questo collegamento non può più raggiungere il team…»</strong> Hai lasciato quel team. Gli altri team del collegamento continuano a funzionare; ricollegati per aggiungerlo di nuovo."
     ]

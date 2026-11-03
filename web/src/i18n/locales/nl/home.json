@@ -191,7 +191,7 @@
   "control": {
     "kicker": "Controle",
     "title": "Een groter team. Volledige controle.",
-    "text": "Hoeveel agents je ook toevoegt, jij bepaalt wie ze zijn, wat ze mogen zien, wie zich kan aanmelden en waar alles draait.",
+    "text": "Hoeveel agents je ook toevoegt, jij bepaalt wie ze zijn, wat ze mogen zien, wie kan inloggen en waar alles draait.",
     "items": {
       "hire": {
         "title": "Neem aan als een mens.",
@@ -202,7 +202,7 @@
         "text": "Kanalen, documenten en apps geef je één voor één vrij. De rest blijft dicht."
       },
       "sso": {
-        "title": "Jouw aanmelding, jouw mensen.",
+        "title": "Jouw login, jouw mensen.",
         "text": "Je organisatie, teams en mensen komen uit je identiteitsprovider, nooit uit een tweede kopie."
       },
       "host": {
@@ -322,7 +322,7 @@
       "api": { "label": "api", "value": "HTTP-API", "detail": "Bearer-tokens, dezelfde API als de apps" },
       "mcp": { "label": "mcp", "value": "MCP-connectors", "detail": "Koppel Claude Code of Codex om als jou te werken" },
       "executors": { "label": "executors", "value": "Externe executors", "detail": "macOS-, Linux- en Windows-machines" },
-      "data": { "label": "data", "value": "Gemaakt in de EU", "detail": "Jouw infrastructuur, jouw data" }
+      "data": { "label": "data", "value": "Made in de EU", "detail": "Jouw infrastructuur, jouw data" }
     }
   },
   "finalCta": {

@@ -1,7 +1,7 @@
 {
   "page": {
     "kicker": "Delatnost · {{label}}",
-    "cta": "Zatražite pozivnicu",
+    "cta": "Zatražite pozivnicunicu",
     "intro": "Situacija",
     "day": "Dan u radu",
     "tabs": "Oblasti rada",
@@ -22,8 +22,8 @@
   "items": {
     "breweries": {
       "intro": [
-        "Prodajni problem pivare nije pivo, nego posao oko prodaje. Ima hiljade pabova, svakom treba prva poruka, podsetnik, uzorak i poziv, a ljudi koji bi trebalo da toče na degustacijama umesto toga pišu mejlove na koje niko ne odgovara.",
-        "Nessie-jevi agenti istraže svaki zanatski pab u zemlji, procene koji im odgovara i započnu razgovor onako kako bi vaši prodavci birali: prvo poruka, pa mejl sa ponudom kada pab odgovori. Svaki podsetnik stiže na vreme. Pre nego što ijedna ponuda izađe, agent proverava vaše zalihe, pa nikada ne obeća bure koje više nemate."
+        "Prodajni problem pivare nije pivo, nego posao oko prodaje. Ima hiljade pabova, svakom treba prva poruka, podsetnik, uzorak i poziv, a ljudi koji bi trebalo da toče na degustacijama umesto toga pišu imejlove na koje niko ne odgovara.",
+        "Nessie-jevi agenti istraže svaki zanatski pab u zemlji, procene koji im odgovara i započnu razgovor onako kako bi vaši prodavci birali: prvo poruka, pa imejl sa ponudom kada pab odgovori. Svaki podsetnik stiže na vreme. Pre nego što ijedna ponuda izađe, agent proverava vaše zalihe, pa nikada ne obeća bure koje više nemate."
       ],
       "lines": {
         "leads": {
@@ -41,12 +41,12 @@
         "outreach": {
           "label": "Kontakt",
           "title": "Prvo poruka, zatim ponuda, pa podsetnik. Ništa se ne zaboravlja.",
-          "summary": "Vaš prodavac jednom odobri strategiju. Agent šalje prvu poruku, a kada vlasnik odgovori „Naravno, pošaljite“, sledi mejl sa ponudom.",
+          "summary": "Vaš prodavac jednom odobri strategiju. Agent šalje prvu poruku, a kada vlasnik odgovori „Naravno, pošaljite“, sledi imejl sa ponudom.",
           "stages": [
             "Strategija odobrena",
             "Šalje poruku",
             "Vlasnik odgovara",
-            "Šalje ponudu mejlom",
+            "Šalje ponudu imejlom",
             "Podsetnik zakazan"
           ]
         },
@@ -80,14 +80,14 @@
         },
         {
           "title": "Počinje porukom, kako ste se dogovorili",
-          "text": "Prva poruka je kratka i ide SMS-om. Vaš prodavac odobri seriju u #prodaja; odgovor prebacuje razgovor na mejl, gde je ponuda.",
+          "text": "Prva poruka je kratka i ide SMS-om. Vaš prodavac odobri seriju u #prodaja; odgovor prebacuje razgovor na imejl, gde je ponuda.",
           "demo": {
             "channel": "prodaja",
             "members": "2 osobe · 1 agent",
             "person": "Priya Shah",
             "agent": "Scout",
             "ask": "serija 3 izgleda dobro — pošaljite poruke.",
-            "reply": "Poslato 40 poruka. 11 je pristalo; njihove ponude su poslate mejlom, a podsetnici zakazani.",
+            "reply": "Poslato 40 poruka. 11 je pristalo; njihove ponude su poslate imejlom, a podsetnici zakazani.",
             "chip": "11 toplih kontakata predato Priyi"
           }
         },
@@ -118,8 +118,8 @@
     },
     "escapeRooms": {
       "intro": [
-        "Mala ustanova živi od rezervacija. Kontakt forma se puni noću, kalendar rezervacija ima rupe koje niko nema vremena da popuni, a bilten izađe kad se neko konačno seti. Turisti pišu na japanskom, španskom i nemačkom, a odgovor dobijaju kasno ili na pogrešnom jeziku.",
-        "Uz Nessie, agenti ustanove čitaju svaku formu i svaki mejl, odgovaraju na osnovu onoga što ste im rekli o sobama, vode kalendar i šalju bilten svakoj osobi na jeziku na kom je pisala. Kada se soba poplavi i subota mora da se pomeri, agent pronalazi sve koji su rezervisali i obaveštava ih pre nego što krenu od kuće."
+        "Mala ustanova živi od rezervacija. Kontakt formular se puni noću, kalendar rezervacija ima rupe koje niko nema vremena da popuni, a newsletter izađe kad se neko konačno seti. Turisti pišu na japanskom, španskom i nemačkom, a odgovor dobijaju kasno ili na pogrešnom jeziku.",
+        "Uz Nessie, agenti ustanove čitaju svaki formular i svaki imejl, odgovaraju na osnovu onoga što ste im rekli o sobama, vode kalendar i šalju newsletter svakoj osobi na jeziku na kom je pisala. Kada se soba poplavi i subota mora da se pomeri, agent pronalazi sve koji su rezervisali i obaveštava ih pre nego što krenu od kuće."
       ],
       "lines": {
         "bookings": {
@@ -127,7 +127,7 @@
           "title": "Svaki upit postaje rezervacija ili jasan odgovor.",
           "summary": "Japanska porodica pita za subotu u ponoć. Kada se vi probudite, već su rezervisali i imaju uputstva za dolazak.",
           "stages": [
-            "Forma u ponoć",
+            "Formular u ponoć",
             "Čita je na japanskom",
             "Proverava kalendar",
             "U okviru vaših pravila",
@@ -147,9 +147,9 @@
           ]
         },
         "newsletter": {
-          "label": "Bilten",
-          "title": "Jedan bilten, napisan jednom, pročitan na dvanaest jezika.",
-          "summary": "Vi napišete vesti o novoj sobi. Svaki pretplatnik dobija bilten na jeziku na kojem se prijavio, a agent se javlja onima koji su ga otvorili.",
+          "label": "Newsletter",
+          "title": "Jedan newsletter, napisan jednom, pročitan na dvanaest jezika.",
+          "summary": "Vi napišete vesti o novoj sobi. Svaki pretplatnik dobija newsletter na jeziku na kojem se prijavio, a agent se javlja onima koji su ga otvorili.",
           "stages": [
             "Vi pišete vesti",
             "Prevodi za svakog čitaoca",
@@ -161,8 +161,8 @@
       },
       "next": [
         {
-          "title": "Odgovara na formu pre nego što se probudite",
-          "text": "Svaka poruka sa kontakt forme se pročita, odgovori na osnovu vaših beleški o sobama i rezerviše ako posetilac traži termin.",
+          "title": "Odgovara na formular pre nego što se probudite",
+          "text": "Svaka poruka sa kontakt formulara se pročita, odgovori na osnovu vaših beleški o sobama i rezerviše ako posetilac traži termin.",
           "demo": {
             "from": "Yuki Tanaka",
             "ask": "土曜日の午後、4人で予約できますか？",
@@ -179,7 +179,7 @@
           "title": "Obaveštava posetioce sa rezervacijom o promeni",
           "text": "Incident, zatvaranje ili kasnije otvaranje: agent pronalazi ko je pogođen i šalje svakom po jednu poruku na njegovom jeziku.",
           "demo": {
-            "channel": "Mejl · 14 rezervacija ove subote",
+            "channel": "Imejl · 14 rezervacija ove subote",
             "message": "Soba Faraon je u subotu zatvorena. Evo dva nova termina ili puni povraćaj novca.",
             "languages": [
               "japanski",
@@ -190,12 +190,12 @@
           }
         },
         {
-          "title": "Održava bilten",
-          "text": "Spisak raste iz prijavne forme na vašem sajtu. Agent priprema mesečni mejl, vi ga odobrite, izađe, a agent javlja ko ga je otvorio.",
+          "title": "Održava newsletter",
+          "text": "Spisak raste iz formulara za prijavu na vašem sajtu. Agent priprema mesečni imejl, vi ga odobrite, izađe, a agent javlja ko ga je otvorio.",
           "demo": {
             "when": "Prvi ponedeljak · 09:00",
             "chores": [
-              "Napiši mesečni bilten",
+              "Napiši mesečni newsletter",
               "Prevedi na 12 jezika",
               "Izveštaj o otvaranjima prošlog broja"
             ],
@@ -407,7 +407,7 @@
     },
     "accountants": {
       "intro": [
-        "Vreme u računovodstvenoj praksi nestaje na jurenju: izvodi iz banke koji nisu stigli, računi koje klijent stalno zaboravlja, PDV prijava koja dospeva za devet dana, a još nema brojeva. Partner koji bi trebalo da savetuje šalje podsetnike mejlom.",
+        "Vreme u računovodstvenoj praksi nestaje na jurenju: izvodi iz banke koji nisu stigli, računi koje klijent stalno zaboravlja, PDV prijava koja dospeva za devet dana, a još nema brojeva. Partner koji bi trebalo da savetuje šalje podsetnike imejlom.",
         "Nessie-jevi agenti znaju rokove svakog klijenta i šta mu nedostaje. Podsećaju ih uljudno, vašim tonom, na kanalu na kojem klijent odgovara, i javljaju vam koji klijenti kasne. Novog klijenta uvodi agent: ugovor o saradnji, upitnik, pristup računovodstvenom sistemu. Vaši ljudi savetuju."
       ],
       "lines": {
@@ -588,8 +588,8 @@
     },
     "clinics": {
       "intro": [
-        "Svako ko radi na zakazivanja zna cenu tihog telefona: rezervacija koja je otišla u salon preko puta jer niko nije podigao slušalicu, termin koji je ostao prazan jer je otkaz stigao u osam ujutru.",
-        "Nessie-jevi agenti se javljaju na telefon, na chat sajta, na WhatsApp i na mejl. Zakazuju u vaš kalendar, šalju podsetnik dva dana ranije, a kada neko otkaže, ponude termin čekajućoj listi pre nego što recepcionerka skine kaput. Pitanja na koja odgovarate dvadeset puta dnevno agent odgovara iz vaših beleški."
+        "Svako ko radi na zakazivanju zna cenu tihog telefona: rezervacija koja je otišla u salon preko puta jer niko nije podigao slušalicu, termin koji je ostao prazan jer je otkaz stigao u osam ujutru.",
+        "Nessie-jevi agenti se javljaju na telefon, na čet na sajtu, na WhatsApp i na imejl. Zakazuju u vaš kalendar, šalju podsetnik dva dana ranije, a kada neko otkaže, ponude termin listi čekanja pre nego što recepcionerka skine kaput. Pitanja na koja odgovarate dvadeset puta dnevno agent odgovara iz vaših beleški."
       ],
       "lines": {
         "booking": {
@@ -647,7 +647,7 @@
         },
         {
           "title": "Popunjava otkazani termin",
-          "text": "Termin se nudi čekajućoj listi čim se oslobodi, a svakoj osobi se piše na njenom jeziku.",
+          "text": "Termin se nudi listi čekanja čim se oslobodi, a svakoj osobi se piše na njenom jeziku.",
           "demo": {
             "channel": "SMS · lista čekanja, 3 osobe",
             "message": "Termin u 10:00 se upravo oslobodio za danas. Prvi koji odgovori dobija ga.",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Građevinska firma gubi posao na dva mesta: na tenderima koje nikada nije videla i na ponudama koje su otišle nedelju dana kasnije, jer je procenitelj bio na terenu. Zatim gubi poverenje kada klijent mora da zove da pita zašto gipsar nije došao.",
-        "Nessie-jevi agenti prate javne portale za tendere i stambene zadruge u oblastima u kojima radite, čitaju svaki upit koji stigne na mejl firme i sastavljaju ponudu iz vašeg cenovnika. Tokom posla pretvaraju poruku šefa gradilišta u kanalu u obaveštenje koje klijent dobija SMS-om i naručuju materijal pre nego što kamion mora da čeka."
+        "Nessie-jevi agenti prate javne portale za tendere i stambene zadruge u oblastima u kojima radite, čitaju svaki upit koji stigne na imejl firme i sastavljaju ponudu iz vašeg cenovnika. Tokom posla pretvaraju poruku šefa gradilišta u kanalu u obaveštenje koje klijent dobija SMS-om i naručuju materijal pre nego što kamion mora da čeka."
       ],
       "lines": {
         "tenders": {
@@ -890,7 +890,7 @@
         "quotes": {
           "label": "Ponude",
           "title": "Ponuda se sastavlja iz vašeg cenovnika istog dana.",
-          "summary": "Vlasnik kuće piše mejl o proširenju. Agent postavlja pitanja koja uvek postavljate, sastavlja ponudu prema vašim cenama, a vaš procenitelj je proverava.",
+          "summary": "Vlasnik kuće piše imejl o proširenju. Agent postavlja pitanja koja uvek postavljate, sastavlja ponudu prema vašim cenama, a vaš procenitelj je proverava.",
           "stages": [
             "Stigao upit",
             "Postavlja vaša pitanja",
@@ -998,7 +998,7 @@
         "vendors": {
           "label": "Vlasnici",
           "title": "Petkovo izveštavanje vlasnika piše se samo.",
-          "summary": "Razgledanja, povratne informacije, pregledi na portalu: agent sastavlja nedeljni mejl svakom vlasniku iz onoga što se desilo. Posrednik ga odobri jednim dodirom.",
+          "summary": "Razgledanja, povratne informacije, pregledi na portalu: agent sastavlja nedeljni imejl svakom vlasniku iz onoga što se desilo. Posrednik ga odobri jednim dodirom.",
           "stages": [
             "Petak 16:00",
             "Skuplja nedelju",
@@ -1029,7 +1029,7 @@
           "text": "SMS sledećeg jutra, u glasu agencije. Odgovor se upisuje u evidenciju kupca i posrednik vidi ko je zainteresovan.",
           "demo": {
             "from": "Amira Haddad",
-            "ask": "Svidelo nam se mnogo. Da li bi prihvatili 5.000 £ ispod tražene cene?",
+            "ask": "Mnogo nam se svidelo. Da li bi prihvatili 5.000 £ ispod tražene cene?",
             "working": "Beležim povratnu informaciju i proveravam beleške vlasnika…",
             "checked": "Kupac označen kao zainteresovan · posrednik obavešten",
             "agent": "Hartley",
@@ -1065,7 +1065,7 @@
     "shops": {
       "intro": [
         "Najbolji kupci prodavnice su oni koji već kupuju. Žele da znaju kada stiže nova sezona, kada je njihova veličina ponovo na lageru, kada je stiglo ono što su tražili. Javljanje im oduzme čoveku jedan dan nedeljno, pa se ne dešava.",
-        "Nessie-jevi agenti su prijavljeni na vaš sistem zaliha i vaš CRM. Kada isporuka stigne, javljaju kupcima koji su pitali, putem WhatsApp-a, SMS-a ili mejla, na jeziku kupca. Odgovaraju na „Gde je moja porudžbina?“ iz sistema porudžbina, sprovode mesečnu kampanju koju vaš tim odobri i odgovaraju na komentare ispod vaših objava na društvenim mrežama vašim glasom."
+        "Nessie-jevi agenti su prijavljeni na vaš sistem zaliha i vaš CRM. Kada isporuka stigne, javljaju kupcima koji su pitali, putem WhatsApp-a, SMS-a ili imejla, na jeziku kupca. Odgovaraju na „Gde je moja porudžbina?“ iz sistema porudžbina, sprovode mesečnu kampanju koju vaš tim odobri i odgovaraju na komentare ispod vaših objava na društvenim mrežama vašim glasom."
       ],
       "lines": {
         "stock": {
@@ -1094,11 +1094,11 @@
         },
         "campaign": {
           "label": "Kampanje",
-          "title": "Mesečna kampanja se sastavlja, a ne plaši.",
-          "summary": "Agent sastavlja mejl i objave iz onoga što je novo i što se prodalo. Vaš tim uređuje i odobrava; agent šalje i izveštava.",
+          "title": "Mesečna kampanja nastaje bez muke.",
+          "summary": "Agent sastavlja imejl i objave iz onoga što je novo i što se prodalo. Vaš tim uređuje i odobrava; agent šalje i izveštava.",
           "stages": [
             "Počinje mesec",
-            "Sastavlja mejl i objave",
+            "Sastavlja imejl i objave",
             "Tim uređuje",
             "Vi odobravate",
             "Poslato i izmereno"

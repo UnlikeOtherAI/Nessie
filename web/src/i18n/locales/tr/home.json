@@ -31,7 +31,7 @@
       {
         "say": "Bir de Hannah’a demo için yanıt taslağı hazırla.",
         "chip": "Hannah için taslak",
-        "result": "“Merhaba Hannah, Perşembe saat 10:00 bize uyar…”"
+        "result": "“Merhaba Hannah, perşembe saat 10:00 bize uyar…”"
       }
     ],
     "call": {
@@ -56,7 +56,7 @@
           "checked": "Sipariş ve boş saatler kontrol edildi",
           "agent": "Finn",
           "subject": "Cuma teslimatı",
-          "reply": "Tamam — Cuma günü saat 10:00’da elinizde olacak.",
+          "reply": "Tamam — cuma günü saat 10:00’da elinizde olacak.",
           "chip": "2 dakikada yanıtlandı"
         }
       },
@@ -133,7 +133,7 @@
       },
       "phone": {
         "title": "Telefon numaraları, WhatsApp ve mesaj",
-        "text": "Kendi numarası olan bir ajan aramaları yanıtlar, rezervasyon alır ve müdavimlerinize nelerin stokta olduğunu söyler.",
+        "text": "Kendi numarası olan bir ajan aramaları yanıtlar, rezervasyon alır ve düzenli müşterilerinize nelerin stokta olduğunu söyler.",
         "cta": "Numaralar ve kanallar"
       },
       "newsletter": {
@@ -287,7 +287,7 @@
       "text": "Desteklenen modeller için kendi yapay zekâ aboneliğinizi kullanın ya da Nessie kredileriyle ödeyin. Web araştırması gibi araçlar, kendi yapay zekâ planınızla bile kredi harcayabilir.",
       "more": "ve daha fazlası"
     },
-    "siteAgents": "Web ürününüzün içinde bir ajana mı ihtiyacınız var? <toolbox>Site Agent Toolbox’a göz atın</toolbox>"
+    "siteAgents": "Web ürününüzün içinde bir ajana mı ihtiyacınız var? <toolbox>Site Ajanı Araç Kutusu’na göz atın</toolbox>"
   },
   "statsBand": {
     "title": "Bir kişi. Arkasında koca bir ekip.",
@@ -311,7 +311,7 @@
     "kicker": "kaputun altı",
     "title": "Altyapınızla bağlantı kurmak için tasarlandı.",
     "text": "PostgreSQL, Docker ve belgelenmiş bir API. Araçlarınızı bağlayın, ajanları bilgisayarlarınızda çalıştırın, verilerinizin nerede yaşayacağını seçin.",
-    "docs": "Belgeleri okuyun",
+    "docs": "Dokümanları okuyun",
     "terminalSessions": "Terminal oturumları",
     "notes": {
       "executor": "bir ajana gerçek bir bilgisayar verin",
@@ -321,7 +321,7 @@
       "host": { "label": "barındırma", "value": "Docker Compose veya Terraform", "detail": "pgvector’lü PostgreSQL 17" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer belirteçleri, uygulamaların kullandığı aynı API" },
       "mcp": { "label": "mcp", "value": "MCP bağlayıcıları", "detail": "Claude Code veya Codex’i eşleştirin, sizin adınıza çalışsın" },
-      "executors": { "label": "yürütücüler", "value": "Uzak yürütücüler", "detail": "macOS, Linux ve Windows makineleri" },
+      "executors": { "label": "executor’lar", "value": "Uzak executor’lar", "detail": "macOS, Linux ve Windows makineleri" },
       "data": { "label": "veri", "value": "AB yapımı", "detail": "Sizin altyapınız, sizin verileriniz" }
     }
   },

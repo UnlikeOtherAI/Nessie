@@ -72,7 +72,7 @@
         "title": "Um lugar em cada canal",
         "text": "Mencione-o, escreva-lhe, junte-o a um projeto.",
         "demo": {
-          "channel": "suporte",
+          "channel": "apoio",
           "members": "6 pessoas · 1 agente",
           "person": "Tomas Novak",
           "agent": "Triagem",
@@ -119,10 +119,10 @@
   "suite": {
     "kicker": "A suite para o negócio",
     "title": "Um só lugar para todo o negócio.",
-    "text": "Vendas, clientes, campanhas, suporte e o software que já usa — tratados por agentes que estão nos seus canais e perguntam antes de qualquer decisão importante.",
+    "text": "Vendas, clientes, campanhas, apoio ao cliente e o software que já usa — tratados por agentes que estão nos seus canais e perguntam antes de qualquer decisão importante.",
     "cards": {
       "sales": {
-        "title": "Departamento de vendas",
+        "title": "Departamento comercial",
         "text": "Listas de potenciais clientes a partir de pesquisa, primeiro contacto por mensagem ou email, acompanhamentos que nunca falham. A sua equipa fica com os contactos mais quentes.",
         "cta": "Como funciona o trabalho de base"
       },
@@ -142,9 +142,9 @@
         "cta": "Campanhas"
       },
       "support": {
-        "title": "Suporte e redes sociais",
+        "title": "Apoio e redes sociais",
         "text": "Respostas a partir dos seus próprios documentos, em qualquer língua; publicações e respostas nas suas redes sociais através de um navegador conduzido pelo agente.",
-        "cta": "Suporte e redes sociais"
+        "cta": "Apoio e redes sociais"
       },
       "employees": {
         "title": "Colaboradores digitais",
@@ -191,7 +191,7 @@
   "control": {
     "kicker": "Controlo",
     "title": "Uma equipa maior. Controlo total.",
-    "text": "Por mais agentes que junte, é você quem decide quem são, o que podem ver, quem pode iniciar sessão e onde tudo corre.",
+    "text": "Por mais agentes que junte, é a sua equipa que decide quem são, o que podem ver, quem pode iniciar sessão e onde tudo corre.",
     "items": {
       "hire": {
         "title": "Contrate-o como uma pessoa.",
@@ -231,7 +231,7 @@
         "grants": {
           "sales": "#sales",
           "crm": "CRM · contactos e negócios",
-          "playbook": "Docs › Guia de vendas",
+          "playbook": "Documentos › Guia de vendas",
           "leadership": "#leadership",
           "finance": "Folhas de cálculo financeiras"
         }
@@ -278,7 +278,7 @@
       "cta": "Pedir convite"
     },
     "selfHost": {
-      "title": "Prefere alojá-lo você mesmo?",
+      "title": "Prefere alojá-lo por conta própria?",
       "text": "Use o Nessie para o uso interno da sua organização, na infraestrutura que escolher.",
       "cta": "Guia de alojamento"
     },

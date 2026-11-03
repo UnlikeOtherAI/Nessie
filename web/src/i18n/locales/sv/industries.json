@@ -41,7 +41,7 @@
         "outreach": {
           "label": "Kontakt",
           "title": "Först ett sms, sedan erbjudandet, sedan uppföljningen. Aldrig glömd.",
-          "summary": "Din säljare godkänner strategin en gång. Agenten skickar det första smset, och när pubvärden svarar ”javisst, skicka” följer e-postet med erbjudandet.",
+          "summary": "Din säljare godkänner strategin en gång. Agenten skickar det första sms:et, och när pubvärden svarar ”javisst, skicka” följer e-postmeddelandet med erbjudandet.",
           "stages": [
             "Strategin godkänd",
             "Skickar sms:et",
@@ -216,7 +216,7 @@
     "hotels": {
       "intro": [
         "Gäster frågar samma saker varje timme: kan vi checka in tidigt, finns det parkering, hur långt är det till stationen, kan ni skicka fakturan. Receptionisten svarar på dem den kan, och resten får vänta till morgonen.",
-        "Nessies agenter har all kunskap om hotellet och svarar utifrån den, på gästens eget språk, i den kanal gästen använde. De tar emot bokningsförfrågningar, skickar ankomstinformationen och lyfter allt ovanligt till ditt team i den kanal där ni redan arbetar."
+        "Nessies agenter har all kunskap om hotellet och svarar utifrån den, på gästens eget språk, i den kanal gästen använde. De tar emot bokningsförfrågningar, skickar ankomstinformationen och lyfter allt ovanligt till ditt team i den kanal där du redan arbetar."
       ],
       "lines": {
         "enquiry": {
@@ -293,7 +293,7 @@
             "members": "3 personer · 1 agent",
             "person": "Receptionsagent",
             "agent": "Sam",
-            "ask": "Rum 7 vill checka ut kl. 14:00 på söndag – rummet bytas ut kl. 15:00. Tillåta det?",
+            "ask": "Rum 7 ber om utcheckning kl. 14:00 på söndag – rummet städas och görs i ordning kl. 15:00. Tillåta det?",
             "reply": "Ja, det går bra. Säg att 14:00 är lugnt.",
             "chip": "Gästen informerad på 1 minut"
           }
@@ -376,7 +376,7 @@
             "person": "Marta Ruiz",
             "comment": "Är den vegetarisk? Jag kommer med min syster på fredag!",
             "reply": "Det är den – och vi har ett bord för två kl. 19:30 om det passar. Ska jag hålla det?",
-            "chip": "Svarat på 3 minuter · bord hållet"
+            "chip": "Besvarat på 3 minuter · bord hållet"
           }
         },
         {
@@ -1065,7 +1065,7 @@
     "shops": {
       "intro": [
         "En butiks bästa kunder är de som redan köper. De vill veta när den nya säsongen kommer, när deras storlek är tillbaka, när det de frågade efter finns i lager. Att berätta det tar en person en dag i veckan, så det blir aldrig gjort.",
-        "Nessies agenter är inloggade i ditt lagersystem och din CRM. När leveransen kommer berättar de för kunderna som frågade, via WhatsApp, sms eller e-post, på kundens språk. De svarar på ”var är min beställning” utifrån beställningssystemet, kör den månatliga kampanjen som ditt team godkänner och svarar på kommentarer under dina inlägg i sociala medier med din röst."
+        "Nessies agenter är inloggade i ditt lagersystem och ditt CRM-system. När leveransen kommer berättar de för kunderna som frågade, via WhatsApp, sms eller e-post, på kundens språk. De svarar på ”var är min beställning” utifrån beställningssystemet, kör den månatliga kampanjen som ditt team godkänner och svarar på kommentarer under dina inlägg i sociala medier med din röst."
       ],
       "lines": {
         "stock": {

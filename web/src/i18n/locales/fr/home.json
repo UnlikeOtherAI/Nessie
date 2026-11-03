@@ -6,7 +6,7 @@
     "cards": {
       "schedule": {
         "title": "Programme vos messages",
-        "text": "Écrivez-le maintenant ; il part au bon moment."
+        "text": "Écrivez-le maintenant ; il part au bon moment."
       },
       "reply": {
         "title": "Répond quand il faut répondre",
@@ -104,14 +104,14 @@
       },
       "cost": {
         "title": "Il montre son travail et son coût",
-        "text": "Chaque action tracée, chaque jeton comptabilisé.",
+        "text": "Chaque action tracée, chaque token comptabilisé.",
         "demo": {
           "actions": {
             "read": "3 e-mails lus",
             "draft": "Réponse rédigée",
             "update": "CRM mis à jour"
           },
-          "chip": "Chaque action tracée · chaque jeton compté"
+          "chip": "Chaque action tracée · chaque token compté"
         }
       }
     }
@@ -143,7 +143,7 @@
       },
       "support": {
         "title": "Support et réseaux sociaux",
-        "text": "Des réponses tirées de vos propres documents, dans toutes les langues ; des publications et des réponses sur vos comptes sociaux, via un navigateur que l’agent pilote.",
+        "text": "Des réponses tirées de vos propres documents, dans toutes les langues ; des publications et des réponses sur vos comptes sociaux, via un navigateur que l’agent pilote.",
         "cta": "Support et réseaux sociaux"
       },
       "employees": {
@@ -175,8 +175,8 @@
         "text": "Relisez et approuvez les réponses d’un agent sans ouvrir votre boîte de réception."
       },
       "paired": {
-        "title": "Agents associés",
-        "text": "Associez un agent externe pour qu’il travaille dans Nessie en votre nom."
+        "title": "Agents appairés",
+        "text": "Appairez un agent externe pour qu’il travaille dans Nessie en votre nom."
       },
       "voice": {
         "title": "Appels vocaux sur iPhone",
@@ -320,8 +320,8 @@
     "spec": {
       "host": { "label": "hôte", "value": "Docker Compose ou Terraform", "detail": "PostgreSQL 17 avec pgvector" },
       "api": { "label": "api", "value": "API HTTP", "detail": "Jetons Bearer, la même API que celle des applications" },
-      "mcp": { "label": "mcp", "value": "Connecteurs MCP", "detail": "Associez Claude Code ou Codex pour travailler en votre nom" },
-      "executors": { "label": "exécuteurs", "value": "Exécuteurs distants", "detail": "Machines macOS, Linux et Windows" },
+      "mcp": { "label": "mcp", "value": "Connecteurs MCP", "detail": "Appairez Claude Code ou Codex pour travailler en votre nom" },
+      "executors": { "label": "exécuteurs", "value": "Exécuteurs à distance", "detail": "Machines macOS, Linux et Windows" },
       "data": { "label": "données", "value": "Fabriqué dans l’UE", "detail": "Votre infrastructure, vos données" }
     }
   },

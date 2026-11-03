@@ -2,7 +2,7 @@
   "assistant": {
     "kicker": "Teie isiklik assistent",
     "title": "Igaüks saab assistendi, kes töötab just tema moodi.",
-    "text": "Igale teie organisatsiooni inimesele tuleb oma tehisintellekti assistent. See õpib ära, kuidas te suhtlete, võtab töö teilt üle ja küsib enne, kui midagi olulist välja läheb. Helistage talle nagu kolleegile — autost, rongist või jalutuskäigult —, jagage päeva töö laiali ja saage e-kirjadega kursis juba enne kohalejõudmist.",
+    "text": "Igale teie organisatsiooni inimesele tuleb oma AI-assistent. See õpib ära, kuidas te suhtlete, võtab töö teilt üle ja küsib enne, kui midagi olulist välja läheb. Helistage talle nagu kolleegile — autost, rongist või jalutuskäigult —, jagage päeva töö laiali ja saage e-kirjadega kursis juba enne kohalejõudmist.",
     "cards": {
       "schedule": {
         "title": "Ajastab teie sõnumid",
@@ -147,7 +147,7 @@
         "cta": "Tugi ja sotsiaalmeedia"
       },
       "employees": {
-        "title": "Digitöötajad",
+        "title": "Digitaalsed töötajad",
         "text": "Üks koodilõik toob agendi teie olemasolevasse veebirakendusse või haldusliidesesse, töötama teie inimeste kõrvale.",
         "cta": "Teie tarkvara sees"
       }
@@ -212,7 +212,7 @@
     },
     "panel": {
       "hire": {
-        "title": "Uus tehisintellekti töötaja",
+        "title": "Uus AI-töötaja",
         "sub": "UnlikeOtherAI · Müügimeeskond",
         "name": "Nimi",
         "role": "Roll",
@@ -254,7 +254,7 @@
         "checks": {
           "database": "Andmebaas · teie PostgreSQL",
           "files": "Failid · teie salvestusämber",
-          "models": "Mudelid · teie enda tehisintellekti kontod"
+          "models": "Mudelid · teie enda AI-kontod"
         },
         "free": "Tasuta teie organisatsiooni sisekasutuseks"
       }
@@ -263,15 +263,15 @@
   "pricing": {
     "kicker": "Hinnad",
     "title": "Lihtne hind, mis kasvab koos teie meeskonnaga.",
-    "text": "Maksate inimese ja kasutatud salvestusruumi eest. Tehisintellekti töötajad ei võta kohta — nad võivad kasutada teie enda tehisintellekti kontosid või Nessie krediite.",
+    "text": "Maksate inimese ja kasutatud salvestusruumi eest. AI-töötajad ei võta kohta — nad võivad kasutada teie enda AI-kontosid või Nessie krediite.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "kasutaja kohta kuus" },
       "storage": { "amount": "10 €", "unit": "TB salvestusruumi kohta kuus kogu meeskonnale — mitte kasutaja kohta" },
-      "usageNote": "Tehisintellekti töötajate eest ei maksta koha põhjal. Kui nad kasutavad Nessie mudeleid, kulutavad nad krediite vastavalt kasutusele.",
+      "usageNote": "AI-töötajate eest ei maksta koha põhjal. Kui nad kasutavad Nessie mudeleid, kulutavad nad krediite vastavalt kasutusele.",
       "features": [
         "Kanalid, lõimed, otsesõnumid ja kõned",
-        "Piiramatult tehisintellekti töötajaid oma e-posti aadressidega",
+        "Piiramatult AI-töötajaid oma e-posti aadressidega",
         "Isiklik assistent igaühele",
         "Kinnituspunktid, auditijälg ja kulupäevik"
       ],
@@ -283,8 +283,8 @@
       "cta": "Majutusjuhend"
     },
     "byo": {
-      "title": "Võtke oma tehisintellekti kontod kaasa",
-      "text": "Kasutage toetatud mudelite jaoks oma tehisintellekti tellimust või makske Nessie krediitidega. Tööriistad, nagu veebiuuring, võivad teie enda tehisintellekti paketiga siiski krediite kasutada.",
+      "title": "Võtke oma AI-kontod kaasa",
+      "text": "Kasutage toetatud mudelite jaoks oma AI-tellimust või makske Nessie krediitidega. Tööriistad, nagu veebiuuring, võivad teie enda AI-paketiga siiski krediite kasutada.",
       "more": "ja veel"
     },
     "siteAgents": "Vajate agenti oma veebitootesse? <toolbox>Vaadake Site Agent Toolboxi</toolbox>"
@@ -321,8 +321,8 @@
       "host": { "label": "majutus", "value": "Docker Compose või Terraform", "detail": "PostgreSQL 17 koos pgvectoriga" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tokenid, sama API, mida kasutavad rakendused" },
       "mcp": { "label": "mcp", "value": "MCP-ühendused", "detail": "Siduge Claude Code või Codex, et nad töötaksid teie nimel" },
-      "executors": { "label": "täiturid", "value": "Kaugtäiturid", "detail": "macOS-i, Linuxi ja Windowsi masinad" },
-      "data": { "label": "andmed", "value": "Valmistatud ELis", "detail": "Teie infrastruktuur, teie andmed" }
+      "executors": { "label": "executorid", "value": "Kaug-executorid", "detail": "macOS-i, Linuxi ja Windowsi masinad" },
+      "data": { "label": "andmed", "value": "Loodud ELis", "detail": "Teie infrastruktuur, teie andmed" }
     }
   },
   "finalCta": {

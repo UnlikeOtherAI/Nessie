@@ -1,7 +1,7 @@
 {
   "page": {
     "kicker": "Iparág · {{label}}",
-    "cta": "Kérj meghívót",
+    "cta": "Meghívó kérése",
     "intro": "A helyzet",
     "day": "Egy nap munkája",
     "tabs": "Munkafolyamatok",
@@ -23,13 +23,13 @@
     "breweries": {
       "intro": [
         "Egy sörfőzde értékesítési problémája nem a sör, hanem a sok, rutinszerű munka. Több ezer kocsma van, mindegyiknek kell egy első üzenet, egy követő levél, egy minta és egy hívás, a kóstolókon pedig azok, akiknek sört kellene tölteniük, olyan e-maileket írnak, amelyekre senki nem felel.",
-        "A Nessie ügynökei végigkutatják az ország minden kézműves sörös kocsmáját, megállapítják, melyik illik hozzátok, és úgy kezdenek beszélgetést, ahogy az eladóid választanák: először szöveges üzenet, majd ajánlattal együtt e-mail, amikor a kocsma válaszol. Minden követés időben megtörténik. Mielőtt bármilyen ajánlat kimenne, az ügynök ellenőrzi a készletet, így soha nem ígér olyan hordót, ami már nincs."
+        "A Nessie ügynökei végigkutatják az ország minden kézműves sörös kocsmáját, megállapítják, melyik illik hozzátok, és úgy kezdenek beszélgetést, ahogy az eladóid választanák: először SMS, majd ajánlattal együtt e-mail, amikor a kocsma válaszol. Minden követés időben megtörténik. Mielőtt bármilyen ajánlat kimenne, az ügynök ellenőrzi a készletet, így soha nem ígér olyan hordót, ami már nincs."
       ],
       "lines": {
         "leads": {
           "label": "Kocsmák keresése",
           "title": "Az ország minden kocsmája listán, hétfőre.",
-          "summary": "Az ügynök könyvtárakat, térképeket és a kocsmák saját honlapját és közösségi oldalait olvassa, és összeállítja a listát azzal, amit az egyes helyeken már most csapolnak.",
+          "summary": "Az ügynök könyvtárakat, térképeket és a kocsmák saját weboldalát és közösségi oldalait olvassa, és összeállítja a listát azzal, amit az egyes helyeken már most csapolnak.",
           "stages": [
             "Megadod a régiót",
             "Kikutatja a kocsmákat",
@@ -40,11 +40,11 @@
         },
         "outreach": {
           "label": "Megkeresés",
-          "title": "Először szöveg, aztán az ajánlat, aztán a követés. Soha nincs kihagyva.",
-          "summary": "Az eladód egyszer jóváhagyja a stratégiát. Az ügynök elküldi az első szöveges üzenetet, és ha a kocsmáros válaszol, hogy „rendben, küldd”, az ajánlatot tartalmazó e-mail követi.",
+          "title": "Először SMS, aztán az ajánlat, aztán a követés. Soha nincs kihagyva.",
+          "summary": "Az eladód egyszer jóváhagyja a stratégiát. Az ügynök elküldi az első SMS-t, és ha a kocsmáros válaszol, hogy „rendben, küldd”, az ajánlatot tartalmazó e-mail követi.",
           "stages": [
             "Stratégia jóváhagyva",
-            "Elküldi a szöveget",
+            "Elküldi az SMS-t",
             "A kocsmáros válaszol",
             "Elküldi az ajánlatot",
             "Követés beütemezve"
@@ -79,15 +79,15 @@
           }
         },
         {
-          "title": "A megbeszélt módon szöveggel nyit",
-          "text": "Az első üzenet rövid, és szövegesen megy ki. Az eladód a #sales csatornában jóváhagyja a köteget; ha válasz érkezik, a beszélgetés e-mailbe kerül, ahol az ajánlat van.",
+          "title": "A megbeszélt módon SMS-sel nyit",
+          "text": "Az első üzenet rövid, és SMS-ben megy ki. Az eladód a #sales csatornában jóváhagyja a köteget; ha válasz érkezik, a beszélgetés e-mailbe kerül, ahol az ajánlat van.",
           "demo": {
             "channel": "sales",
             "members": "2 ember · 1 ügynök",
             "person": "Priya Shah",
             "agent": "Scout",
-            "ask": "A 3. köteg jó, küldd a szövegeket.",
-            "reply": "40 szöveg elküldve. 11 igennel felelt; az ajánlataik e-mailben mennek, a követések pedig beütemezve.",
+            "ask": "A 3. köteg jó, küldd az SMS-eket.",
+            "reply": "40 SMS elküldve. 11 igennel felelt; az ajánlataik e-mailben mennek, a követések pedig beütemezve.",
             "chip": "11 meleg érdeklődő átadva Priyának"
           }
         },
@@ -108,7 +108,7 @@
       ],
       "together": {
         "title": "Az eladóid döntenek a stratégiáról; az ügynökök végzik a munkát",
-        "text": "A stratégiát — először szöveg, kit hívjunk, mit ajánljunk — az eladóid és az ügynökök a #sales csatornában egyeztetik, és minden köteget csak egy ember hagy jóvá, mielőtt kimegy. Amikor egy kocsma igent mond, az ügynök a teljes előzménnyel együtt átadja az eladónak. A csapatod ideje a meleg érdeklődőkre és a kóstolókra megy, nem az első üzenetekre.",
+        "text": "A stratégiát — először SMS, kit hívjunk, mit ajánljunk — az eladóid és az ügynökök a #sales csatornában egyeztetik, és minden köteget csak egy ember hagy jóvá, mielőtt kimegy. Amikor egy kocsma igent mond, az ügynök a teljes előzménnyel együtt átadja az eladónak. A csapatod ideje a meleg érdeklődőkre és a kóstolókra megy, nem az első üzenetekre.",
         "points": [
           "Az eladó minden megkeresési köteget és minden ajánlatot jóváhagy.",
           "A meleg választ egy ember kapja meg a teljes szállal.",
@@ -191,7 +191,7 @@
         },
         {
           "title": "Gondoskodik a hírlevélről",
-          "text": "A lista a honlapodon lévő feliratkozási űrlapból nő. Az ügynök elkészíti a havi e-mailt; te jóváhagyod, kimegy, az ügynök pedig jelenti, ki nyitotta meg.",
+          "text": "A lista a weboldaladon lévő feliratkozási űrlapból nő. Az ügynök elkészíti a havi e-mailt; te jóváhagyod, kimegy, az ügynök pedig jelenti, ki nyitotta meg.",
           "demo": {
             "when": "Első hétfő · 09:00",
             "chores": [
@@ -341,7 +341,7 @@
         },
         "regulars": {
           "label": "Törzsvendégek",
-          "title": "A törzsvendégek szövegben hallják meg a pénteki ajánlatot.",
+          "title": "A törzsvendégek üzenetben hallják meg a pénteki ajánlatot.",
           "summary": "A séf a #kitchen csatornában leírja az ajánlatot. Az ügynök ezt WhatsApp- vagy SMS-üzenetté alakítja azoknak a törzsvendégeknek, akik kérték, és lefoglalja a válaszokat.",
           "stages": [
             "A séf közzéteszi",
@@ -380,7 +380,7 @@
           }
         },
         {
-          "title": "Szövegből foglal asztalt",
+          "title": "SMS-ből foglal asztalt",
           "text": "Egy törzsvendég SMS-t ír az étterem számára. Az ügynök ellenőrzi a foglalási könyvet, felajánlja a szabad asztalokat, és megerősíti azt, amelyiket a vendég választ.",
           "demo": {
             "from": "Daniel Kowalski",
@@ -589,7 +589,7 @@
     "clinics": {
       "intro": [
         "Aki időpontokra dolgozik, tudja, mibe kerül egy néma telefon: az a foglalás, amely az utcai szalonba ment, mert senki nem vette fel, és az a szabad időpont, amely azért maradt üres, mert a lemondás reggel nyolckor jött.",
-        "A Nessie ügynökei felveszik a telefont, a honlap csevegését, a WhatsAppot és az e-mailt. Beírják a foglalást a naptáradba, két nappal előtte emlékeztetőt küldenek, és ha valaki lemond, a szabad időpontot a várólistának ajánlják fel, mire a recepciós leveszi a kabátját. A napi húsz kérdést a saját jegyzeteid alapján válaszolják meg."
+        "A Nessie ügynökei felveszik a telefont, a weboldal csevegését, a WhatsAppot és az e-mailt. Beírják a foglalást a naptáradba, két nappal előtte emlékeztetőt küldenek, és ha valaki lemond, a szabad időpontot a várólistának ajánlják fel, mire a recepciós leveszi a kabátját. A napi húsz kérdést a saját jegyzeteid alapján válaszolják meg."
       ],
       "lines": {
         "booking": {
@@ -893,7 +893,7 @@
           "summary": "Egy háztulajdonos bővítésről ír e-mailt. Az ügynök feltesz azokat a kérdéseket, amelyeket te mindig megkérdezel, megírja az árajánlatot a te díjaid alapján, a becslőd pedig ellenőrzi.",
           "stages": [
             "Érkezik a megkeresés",
-            "Feltesz a kérdéseidet",
+            "Felteszi a kérdéseidet",
             "Az árjegyzékből ír",
             "A becslő jóváhagyja",
             "Árajánlat elküldve"

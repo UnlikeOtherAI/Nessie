@@ -30,7 +30,7 @@
     "secrets": {
       "title": "Skrivnosti",
       "vault": "<strong>Za shranjevanje katere koli skrivnosti je potreben nastavljen trezor.</strong> Namenoma ni nadomestne rešitve v podatkovni zbirki in ni poti z golim besedilom: brez trezorja shranjevanje, rotacija in preklic skrivnosti vrnejo napako, namesto da bi se poslabšali v kaj manj varnega. Nessiejevi lastni zapisi o skrivnosti ne vsebujejo vrednosti, šifriranega besedila, ključa ali žetona trezorja – le neprozorno referenco in njene metapodatke – poti v trezorju pa so zgrajene samo iz strukturnih identifikatorjev, nikoli iz imena organizacije, ekipe, projekta ali osebe.",
-      "sealed": "Poverilnice, ki jih mora Nessie hraniti sam, da lahko deluje kot odjemalec OAuth – poverilnice za konektorje in poštne predale, skrivnosti spletnih kljuk, material za osvežitev seje, vsebine izvajalnikov –, so zapečatene v namensko vezanih ovojnicah AES-256-GCM pod naborom ključev z različicami, ki je ločen koren od skrivnosti za podpisovanje sej, z dokumentiranim postopkom rotacije.",
+      "sealed": "Poverilnice, ki jih mora Nessie hraniti sam, da lahko deluje kot odjemalec OAuth – poverilnice za konektorje in poštne predale, skrivnosti spletnih kljuk, material za osvežitev seje, vsebine izvajalcev –, so zapečatene v namensko vezanih ovojnicah AES-256-GCM pod naborom ključev z različicami, ki je ločen koren od skrivnosti za podpisovanje sej, z dokumentiranim postopkom rotacije.",
       "models": "Obstaja tudi pravilo za modele: skrivnost lahko poznamo kot obstoječo in je lahko odobrena za uporabo, vendar material skrivnosti ne sme vstopiti v kontekst modela, pozive, argumente orodij, rezultate orodij, spomin, vdelave, iskanje, dnevnike ali sporočila. Agentu je mogoče dodeliti pravico, da skrivnost <em>uporablja</em>. Nikoli pa mu ni mogoče dodeliti pravice, da jo razkrije.",
       "gap": "Ali so diski pod njimi šifrirani, je lastnost računalnika, na katerem deluje namestitev. Repozitorij ne vzpostavlja šifriranja na ravni nosilca za nosilca podatkovne zbirke in objektne shrambe, zato te trditve ta stran ne podaja."
     }
@@ -48,9 +48,9 @@
     "qualifications": "Dva pošteno povedana pridržka. Veriga naredi dnevnik <em>razkritelj posegov</em>, ne odporen proti posegom: za njim ni preklica pisanja na ravni podatkovne zbirke ali shrambe z enkratnim pisanjem, zato je zagotovilo zaznava, ne preprečitev. In vnosi se privzeto hranijo neomejeno – nastavljivo hranjenje z izvozom pred brisanjem je zasnovano, ne zgrajeno. Vnosi tudi ne smejo nositi skrivnosti ali celih teles zahtev, fiksen nabor občutljivih imen polj metapodatkov pa se ob vnosu zakrije."
   },
   "ledger": {
-    "title": "Evidenca stroškov",
+    "title": "Knjiga stroškov",
     "recorded": "Vsak klic modela se zabeleži pri organizaciji ter pri uporabniku, ekipi, projektu, kanalu, agentu in zagonu, iz katerega izvira, s porabljenimi žetoni, poleg obeh – stroška, ki ga sporoči ponudnik, in Nessiejeve lastne ocene – hranjenih skupaj. Meritev, ki je ponudnik ne sporoči, je shranjena kot null in ne ugibana. Poročila lahko bere lastnik organizacije.",
-    "telemetry": "Ta evidenca je operativna telemetrija – kaj je organizacija porabila in v čigavem imenu. Ni račun in ni obračunska avtoriteta."
+    "telemetry": "Ta knjiga je operativna telemetrija – kaj je organizacija porabila in v čigavem imenu. Ni račun in ni obračunska avtoriteta."
   },
   "thirdParties": {
     "title": "Tretje strani, ko uporabljate gostovani izdelek",

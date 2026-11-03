@@ -124,7 +124,7 @@
       "sales": {
         "title": "Myyntiosasto",
         "text": "Liidilistat selvitystyön pohjalta, ensikontakti tekstiviestillä tai sähköpostilla ja seurannat, jotka eivät unohdu. Myyjäsi ottavat lämpimät kontaktit.",
-        "cta": "Näin jalkatyö hoituu"
+        "cta": "Näin pohjatyö hoituu"
       },
       "crm": {
         "title": "CRM ja asiakaskanavat",
@@ -175,8 +175,8 @@
         "text": "Tarkista ja hyväksy agentin vastaukset avaamatta postilaatikkoasi."
       },
       "paired": {
-        "title": "Pariutetut agentit",
-        "text": "Pariuta ulkopuolinen agentti, jotta se voi työskennellä Nessiessä sinuna."
+        "title": "Paritetut agentit",
+        "text": "Parita ulkopuolinen agentti, jotta se voi työskennellä Nessiessä sinuna."
       },
       "voice": {
         "title": "Puhelut iPhonella",
@@ -231,7 +231,7 @@
         "grants": {
           "sales": "#sales",
           "crm": "CRM · yhteystiedot ja kaupat",
-          "playbook": "Docs › Myynnin pelikirja",
+          "playbook": "Dokumentit › Myynnin pelikirja",
           "leadership": "#leadership",
           "finance": "Talouden taulukot"
         }
@@ -320,8 +320,8 @@
     "spec": {
       "host": { "label": "isäntä", "value": "Docker Compose tai Terraform", "detail": "PostgreSQL 17 ja pgvector" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tunnisteet, sama API, jota sovellukset käyttävät" },
-      "mcp": { "label": "mcp", "value": "MCP-liittimet", "detail": "Pariuta Claude Code tai Codex työskentelemään sinuna" },
-      "executors": { "label": "suorittajat", "value": "Etäsuorittajat", "detail": "macOS-, Linux- ja Windows-koneet" },
+      "mcp": { "label": "mcp", "value": "MCP-liittimet", "detail": "Parita Claude Code tai Codex työskentelemään sinuna" },
+      "executors": { "label": "suorittimet", "value": "Etäsuorittimet", "detail": "macOS-, Linux- ja Windows-koneet" },
       "data": { "label": "data", "value": "Tehty EU:ssa", "detail": "Sinun infrastruktuurisi, sinun datasi" }
     }
   },

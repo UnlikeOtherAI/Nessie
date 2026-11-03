@@ -5,7 +5,7 @@
     "items": [
       "<strong>PostgreSQL s <code>pgvector</code>.</strong> Ni neobvezno in se ne da nadomestiti — migracije izvedejo <code>CREATE EXTENSION vector</code> in ustvarijo stolpce <code>vector(1024)</code>. Produkcija teče na <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 in pnpm.</strong> Vsaka Dockerfile datoteka v <code>infrastructure/docker/</code> temelji na <code>node:22-slim</code>, repozitorij pa v korenski datoteki <code>package.json</code> pripne upravitelja paketov (<code>pnpm@10.22.0</code>).",
-      "<strong>Krajišče modela, združljivo z OpenAI, in ključ zanj.</strong> Agenti in vgrajevanja (embeddings) gredo prek njega. Glejte „Nastavitev inference“ spodaj.",
+      "<strong>Krajišče modela, združljivo z OpenAI, in ključ zanj.</strong> Agenti in vdelave (embeddings) gredo prek njega. Glejte „Nastavitev sklepanja“ spodaj.",
       "<strong>Shramba objektov, združljiva s S3</strong>, za vsako namestitev, ki ni lokalni razvojni primer. Nalaganja na lokalni disk so zunaj načina <code>local</code> zavrnjena, zavrnitev pa pomeni napako ob zagonu, ne okrnjenega zagona — glejte „En stroj ali upravljani oblak“."
     ],
     "tooling": "Docker in obratni posrednik sta potrebna za pot z vsebniki, opisano nižje, domena in TLS pa za vse, kar je dostopno z interneta.",
@@ -47,7 +47,7 @@
   "postgres": {
     "heading": "PostgreSQL in zahteva pgvector",
     "extensions": "Tri razširitve ustvarijo same migracije — <code>vector</code>, <code>pg_trgm</code> in <code>pgcrypto</code> — zato mora vloga, ki jih izvaja, smeti ustvarjati razširitve. Pri upravljanem PostgreSQL je to prva stvar, ki jo je treba preveriti.",
-    "vectorWidth": "Širina vektorjev je del sheme, ne nastavitev. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> in <code>knowledge_page_chunks.embedding</code> so stolpci <code>vector(N)</code>, <code>N</code> pa je enkrat zapisan kot <code>EMBEDDING_DIMENSIONS</code> v <code>packages/schemas/src/embedding.ts</code> — trenutno 1024, izvorna širina modela vgrajevanj, ki ga uporablja produkcija. Vsaka zahteva za vgrajevanje pošlje to širino, zato ponudnik, ki bi odgovoril z drugačno, glasno odpove, namesto da bi zapisal vektorje, ki jih baza zavrne. Prehod na model vgrajevanj druge širine pomeni urediti to konstanto, napisati migracijo, ki preoblikuje tri stolpce, in vse ponovno vgraditi: vektorjev različnih širin ni mogoče pretvoriti, zato jih migracija nastavi na NULL, ne pa jih odreže.",
+    "vectorWidth": "Širina vektorjev je del sheme, ne nastavitev. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> in <code>knowledge_page_chunks.embedding</code> so stolpci <code>vector(N)</code>, <code>N</code> pa je enkrat zapisan kot <code>EMBEDDING_DIMENSIONS</code> v <code>packages/schemas/src/embedding.ts</code> — trenutno 1024, izvorna širina modela vdelav, ki ga uporablja produkcija. Vsaka zahteva za vdelavo pošlje to širino, zato ponudnik, ki bi odgovoril z drugačno, glasno odpove, namesto da bi zapisal vektorje, ki jih baza zavrne. Prehod na model vdelav druge širine pomeni urediti to konstanto, napisati migracijo, ki preoblikuje tri stolpce, in vse ponovno vdelati: vektorjev različnih širin ni mogoče pretvoriti, zato jih migracija nastavi na NULL, ne pa jih odreže.",
     "sharedNetwork": "Če Nessie poganjate poleg drugih aplikacij v skupnem omrežju Docker, dajte njegovemu vsebniku baze drugo ime. Projektna storitev Compose se imenuje <code>nessie-postgres</code> in nikoli <code>postgres</code>, ker ime storitve postane alias DNS v skupnem omrežju, trk pa bi povzročil, da bi se <code>postgres:5432</code> izmenično usmerjal med dvema podatkovnima bazama."
   },
   "configuration": {
@@ -64,7 +64,7 @@
       "cors": "Izvor skrbniškega vmesnika. Skrbniški vmesnik in API sta ločena izvora, API pa mora dovoliti tistega, ki ga streže.",
       "database": "Povezovalni niz za PostgreSQL.",
       "keyRing": "Obroč ključev v formatu JSON in oznaka, ki izbere aktivni koren, zahtevana zunaj načina <code>local</code>. To je <em>ločen</em> koren od podpisnega skrivnega ključa — obroč šifrira vsako trajno skrivnost, ki jo Nessie shrani. Enega ne uporabljajte kot drugega.",
-      "model": "Kam gre inferenca. Glejte spodaj.",
+      "model": "Kam gre sklepanje. Glejte spodaj.",
       "publicUrls": "Uporabljeno za ustvarjanje naslovov za preusmeritev OAuth zunaj HTTP zahteve. Brez prvega API ob zahtevi javi napako.",
       "storage": "Mora biti <code>s3</code>. <code>filesystem</code> je privzeta vrednost in je zavrnjena v načinih <code>hosted</code> in <code>selfHosted</code>, tako da namestitev, ki tu ne nastavi ničesar, ne zažene, namesto da bi nalaganja pisala na disk, ki ga noben drug vsebnik ne more brati."
     },
@@ -86,10 +86,10 @@
     "sso": "<strong>Če nastavite SSO, zagonskega koraka sploh ni.</strong> Zagonski način se ukine v trenutku, ko je omogočen zunanji ponudnik prijave — sicer bi ugrabil prijavni zaslon — prva oseba, ki se prijavi prek SSO, pa zažene privzeto ekipo in postane njen lastnik."
   },
   "inference": {
-    "heading": "Nastavitev inference",
+    "heading": "Nastavitev sklepanja",
     "chat": "Klepet je združljiv z OpenAI. <code>NESSIE_MODEL_BASE_URL</code> je krajišče, <code>NESSIE_MODEL_API_KEY</code> bearer ključ, <code>NESSIE_MODEL_PROVIDER</code> pa poimenuje adapter — Nessie ima prevedene adapterje za <code>openai</code>, <code>kimi</code> in <code>deepseek</code>, vse drugo pa gre prek splošnega priključka, združljivega z OpenAI. <code>NESSIE_MODEL_NAME</code> nastavi privzeti model namestitve, ki ga pa izbira modela pri posameznem agentu še vedno preglasi.",
-    "embeddings": "<strong>Vgrajevanja so usmerjena ločeno</strong>, ker ponudnik klepeta morda sploh ne ponuja vgrajevanj — DeepSeek na primer nima krajišča za vgrajevanja. Vsako nenastavljeno polje <code>NESSIE_EMBEDDING_*</code> podeduje ponudnika klepeta, zato namestitev, ki jih ne nastavi nobenega, vgrajuje prek krajišča klepeta. Kadar ponudnik klepeta ne more vgrajevati, nastavite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> in — na posredniku, ki usmerja po storitvi — segment storitve. Napaka tu odpove tiho, ne glasno: priklic spomina in iskanje po bazi znanja se preklopita na leksikalni kanal in nadaljujeta, pri tem pa beležita <code>kb_search: query embedding failed</code>.",
-    "accounting": "Lastno obračunavanje porabe Nessieja — žetonska knjiga po organizaciji in omejitev proračuna — je neodvisno od tega, na katero krajišče ga usmerite, in deluje enako, ne glede na to, ali je podpisovanje pripisov po posameznem klicu nastavljeno ali ne."
+    "embeddings": "<strong>Vdelave so usmerjene ločeno</strong>, ker ponudnik klepeta morda sploh ne ponuja vdelav — DeepSeek na primer nima krajišča za vdelave. Vsako nenastavljeno polje <code>NESSIE_EMBEDDING_*</code> podeduje ponudnika klepeta, zato namestitev, ki jih ne nastavi nobenega, ustvarja vdelave prek krajišča klepeta. Kadar ponudnik klepeta ne more ustvarjati vdelav, nastavite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> in — na posredniku, ki usmerja po storitvi — segment storitve. Napaka tu odpove tiho, ne glasno: priklic spomina in iskanje po bazi znanja se preklopita na leksikalni kanal in nadaljujeta, pri tem pa beležita <code>kb_search: query embedding failed</code>.",
+    "accounting": "Lastno obračunavanje porabe Nessieja — knjiga stroškov žetonov po organizaciji in omejitev proračuna — je neodvisno od tega, na katero krajišče ga usmerite, in deluje enako, ne glede na to, ali je podpisovanje pripisov po posameznem klicu nastavljeno ali ne."
   },
   "signIn": {
     "heading": "Prijava",

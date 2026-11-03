@@ -1,7 +1,7 @@
 {
   "address": {
     "heading": "Vefslóðin",
-    "intro": "Sérhvert AI-forrit tengist Nessie á einni vefslóð:",
+    "intro": "Sérhvert gervigreindarforrit tengist Nessie á einni vefslóð:",
     "summary": "Það er allt sem þau þurfa. Innskráning, skráning forritsins og val á því hvað það má gera fer allt fram í Nessie, á skjá sem nefnir forritið og hvert það sendir þig aftur. Þú afritar aldrei lykil eða tákn.",
     "apiAddress": "<code>{{apiEndpoint}}</code> er sami þjónninn á API-vefslóð sinni, þeirri sem Nessie sýnir undir Stillingar › Öryggi. Hvort sem er virkar. Keyrir þú Nessie sjálfur? Notaðu þína eigin API-vefslóð með <code>/mcp</code> aftan á."
   },
@@ -30,7 +30,7 @@
   },
   "other": {
     "heading": "Hvaða annar MCP-biðlari sem er",
-    "body": "Nessie talar streymandi HTTP og MCP-auðkenningarsniðið: OAuth 2.1 með PKCE (S256), kraftmikla skráningu biðlara, endurnýjunartákn og resource indicators. Biðlari sem styður fjarþjóna með OAuth þarf aðeins vefslóðina. Skipanalínuumboðsmaður sem getur ekki opnað vafra pörar sig í staðinn með stuttum kóða; sjá <mcp>MCP og tengd verkfæri</mcp>."
+    "body": "Nessie talar streymandi HTTP og MCP-auðkenningarsniðið: OAuth 2.1 með PKCE (S256), kraftmikla skráningu biðlara, endurnýjunartákn og resource indicators. Biðlari sem styður fjarþjóna með OAuth þarf aðeins vefslóðina. Skipanalínufulltrúi sem getur ekki opnað vafra pörar sig í staðinn með stuttum kóða; sjá <mcp>MCP og tengd verkfæri</mcp>."
   },
   "decide": {
     "heading": "Það sem þú ákveður þegar þú tengir",
@@ -64,9 +64,9 @@
     ]
   },
   "discover": {
-    "heading": "Fyrir umboðsmenn og verkfæri sem finna þjóna",
-    "intro": "Nessie birtir staðlaðu skjölin sem umboðsmaður leitar að:",
-    "catalogs": "<code>{{catalog}}</code> og <code>{{apiCatalog}}</code> — AI-skráin, sem vísar á Server Card á <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "heading": "Fyrir fulltrúa og verkfæri sem finna þjóna",
+    "intro": "Nessie birtir staðlaðu skjölin sem fulltrúi leitar að:",
+    "catalogs": "<code>{{catalog}}</code> og <code>{{apiCatalog}}</code> — gervigreindarskráin, sem vísar á Server Card á <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
     "oauth": "<code>{{protectedResource}}</code> og <code>{{authorizationServer}}</code> — hvernig á að skrá sig inn (RFC 9728 og RFC 8414). Óauðkennt kall á MCP-endapunktinn vísar á það fyrra.",
     "registry": "<code>{{registryName}}</code> í opinberu MCP-skránni.",
     "llms": "<code>{{llms}}</code> — þessi síða og restin af skjölunum, fyrir tungumálalíkan til að lesa."

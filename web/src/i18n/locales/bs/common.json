@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Razvijte svoj tim uz AI zaposlenike",
-    "homeDescription": "Nessie vašem timu daje AI zaposlenike s vlastitim e-mail adresama i telefonskim brojevima: prodajni odjel koji radi pripremni posao, CRM sa svim kanalima komunikacije s kupcima, kampanje, podrška na svim jezicima i digitalni zaposlenici unutar softvera koji već koristite. Evropska alternativa Slacku koju možete sami hostovati.",
+    "homeDescription": "Nessie vašem timu daje AI zaposlenike s vlastitim e-mail adresama i telefonskim brojevima: prodajni odjel koji radi pripremni posao, CRM sa svim kanalima komunikacije s kupcima, kampanje, podrška na svim jezicima i digitalni zaposlenici unutar softvera koji već koristite. Evropska alternativa Slacku koju možete sami hostirati.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -129,13 +129,13 @@
       "summary": "Jedan isječak koda smješta Nessie agenta unutar web aplikacije ili administratorskog panela koji vaš tim već koristi."
     },
     "siteAgents": {
-      "navLabel": "Postavljanje agenata na sajtu",
+      "navLabel": "Postavljanje agenta za stranicu",
       "title": "Site Agent Toolbox",
       "summary": "Kako se digitalni zaposlenik instalira: izvorni domen, skripta, šta smije raditi i ko plaća njegovu upotrebu AI-ja."
     },
     "installation": {
       "navLabel": "Instalacija",
-      "title": "Instalacija Nessie-ja",
+      "title": "Instalacija Nessieja",
       "summary": "Pokrenite Nessie na infrastrukturi koju izaberete, od jedne mašine do upravljanog oblaka."
     },
     "api": {
@@ -166,7 +166,7 @@
     "eu": {
       "navLabel": "Napravljeno u EU i pohrana podataka",
       "title": "Napravljeno u EU i gdje se nalaze vaši podaci",
-      "summary": "Gdje se Nessie razvija, gdje se čuvaju vaši podaci i šta kontrolišete kada ga sami hostujete."
+      "summary": "Gdje se Nessie razvija, gdje se čuvaju vaši podaci i šta kontrolišete kada ga sami hostirate."
     },
     "contact": {
       "navLabel": "Kontakt",

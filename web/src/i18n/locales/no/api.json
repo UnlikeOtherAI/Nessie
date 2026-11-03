@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Få et token",
       "session": "<code>POST /api/auth/session</code> oppretter en økt. Svaret inneholder tilgangstokenet og identiteten til kalleren, og fornyelsestokenet settes som en egen HTTP-only-informasjonskapsel.",
-      "modes": "Hvordan du beviser hvem du er, avhenger av hvordan installasjonen er satt opp. En installasjon som kjører i <code>local</code>-modus, godtar e-post og passord. På en <code>hosted</code>- eller <code>selfHosted</code>-installasjon blir innlogging med passord avvist rett ut med <code>403 PASSWORD_AUTH_DISABLED</code>, og eneste vei inn er den konfigurerte identitetsleverandøren. Da kan kontoen aldri få en andre, svakere identitetsvei ved siden av den."
+      "modes": "Hvordan du beviser hvem du er, avhenger av hvordan installasjonen er satt opp. En installasjon som kjører i <code>local</code>-modus, godtar e-post og passord. På en <code>hosted</code>- eller <code>selfHosted</code>-installasjon blir innlogging med passord avvist rett ut med <code>403 PASSWORD_AUTH_DISABLED</code>, og eneste vei inn er den konfigurerte identitetsleverandøren. Da kan kontoen aldri få en annen, svakere identitetsvei ved siden av den."
     },
     "sso": {
       "heading": "Logge inn via en identitetsleverandør",

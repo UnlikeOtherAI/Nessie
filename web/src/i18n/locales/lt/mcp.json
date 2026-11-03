@@ -1,7 +1,7 @@
 {
   "whatIs": {
     "heading": "Kas yra MCP",
-    "body": "Modelio konteksto protokolas (Model Context Protocol) yra mažas, atviras susitarimas, kaip aprašyti įrankius kalbos modeliui ir juos iškviesti. Serveris paskelbia, ką moka – pavadintų įrankių sąrašą, kiekvienas su JSON schema argumentams – o klientas šį sąrašą atranda ir iškviečia modelio vardu. Jis tyčia paprastas: vertė tame, kad viena kartą parašyta integracija veikia su kiekvienu modeliu ir kiekvienu produktu, kuris kalba tuo protokolu."
+    "body": "Modelio konteksto protokolas (Model Context Protocol) yra mažas, atviras susitarimas, kaip aprašyti įrankius kalbos modeliui ir juos iškviesti. Serveris paskelbia, ką moka – pavadintų įrankių sąrašą, kiekvienas su JSON schema argumentams – o klientas šį sąrašą atranda ir iškviečia modelio vardu. Jis tyčia paprastas: vertė tame, kad vieną kartą parašyta integracija veikia su kiekvienu modeliu ir kiekvienu produktu, kuris kalba tuo protokolu."
   },
   "bothSides": {
     "heading": "Nessie yra abiejose pusėse",
@@ -108,7 +108,7 @@
         "clientsSend": "Viskas, ką gauna klientas: atsakymas, pirmas laiškas ar žinutė. Niekada nepažymima, kol asmuo to nepažymi."
       },
       "missingScope": "Iškvietimas be reikalingos apimties grąžina įrankio rezultatą, kuriame nurodoma, kokios apimties prašyti, o ne perdavimo klaida, todėl modelis gali pateikti naudingą atsakymą, o ne kartoti bandymus į sieną.",
-      "trackers": "Išorinių sekimo sistemų įrankiams atskiros įrankių šeimos nėra. Lenta yra lenta, nesvarbu, ar jos užduotys kilo Nessie, ar veidrodinamos iš Linear, Jira, GitHub ar Trello, todėl vieną įrankių rinkinį naudoja abu, o kiekviena užduotis nurodo, iš kur ji. Skiriasi rašymas: lenta, veidrodinama iš tik skaitomo šaltinio, žodžiais atmeta rašymą – agentui sakoma, kad užduotį valdo kita sistema, ir bandyti dar kartą nėra prasmės."
+      "trackers": "Išorinių sekimo sistemų įrankiams atskiros įrankių šeimos nėra. Lenta yra lenta, nesvarbu, ar jos užduotys kilo Nessie, ar sinchronizuotos iš Linear, Jira, GitHub ar Trello, todėl vieną įrankių rinkinį naudoja abu, o kiekviena užduotis nurodo, iš kur ji. Skiriasi rašymas: lenta, sinchronizuojama iš tik skaitomo šaltinio, žodžiais atmeta rašymą – agentui sakoma, kad užduotį valdo kita sistema, ir bandyti dar kartą nėra prasmės."
     },
     "publishing": {
       "heading": "Dokumento paskelbimas yra patvirtinimas, o ne apimtis",

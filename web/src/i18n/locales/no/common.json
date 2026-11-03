@@ -18,7 +18,7 @@
           "summary": "Et team av agenter som jobber som et ekte team."
         },
         "people": {
-          "label": "Dine medarbeidere",
+          "label": "Folkene dine",
           "summary": "Mer tid til kunder, fokus og kreativt arbeid."
         },
         "control": {
@@ -32,7 +32,7 @@
       "items": {
         "sales": {
           "label": "Salgsavdeling",
-          "summary": "Kundelister, første kontakt og oppfølging gjort av agenter; varme kundeemner videre til dine medarbeidere."
+          "summary": "Kundelister, første kontakt og oppfølging gjort av agenter; varme leads videre til folkene dine."
         },
         "crm": {
           "label": "CRM og kundekanaler",
@@ -44,7 +44,7 @@
         },
         "industries": {
           "label": "Bransjer",
-          "summary": "Escaperom, restauranter, arkitekter, byggmestere, bryggerier og mer."
+          "summary": "Escape rooms, restauranter, arkitekter, byggmestere, bryggerier og mer."
         }
       }
     },
@@ -80,7 +80,7 @@
       "title": "Produkt",
       "employees": "AI-ansatte",
       "teamwork": "Teamarbeid",
-      "people": "Dine medarbeidere",
+      "people": "Folkene dine",
       "control": "Kontroll",
       "pricing": "Priser",
       "android": "Android-app"
@@ -97,7 +97,7 @@
       "installation": "Installasjon",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Eksterne eksekutorer"
+      "executors": "Eksterne executorer"
     },
     "why": {
       "title": "Hvorfor Nessie",
@@ -129,7 +129,7 @@
       "summary": "Ett utdrag setter en Nessie-agent inn i nettapplikasjonen eller admin-panelet som teamet ditt allerede bruker."
     },
     "siteAgents": {
-      "navLabel": "Oppsett av nettsideagent",
+      "navLabel": "Oppsett av nettstedsagent",
       "title": "Site Agent Toolbox",
       "summary": "Slik installeres en digital ansatt: domenet den kjører på, skriptet, hva den får gjøre, og hvem som betaler for AI-bruken."
     },
@@ -154,13 +154,13 @@
       "summary": "Koble Nessie til MCP-servere, og par en ekstern agent slik at den kan jobbe i Nessie som deg."
     },
     "executors": {
-      "navLabel": "Eksterne eksekutorer",
-      "title": "Eksterne eksekutorer",
+      "navLabel": "Eksterne executorer",
+      "title": "Eksterne executorer",
       "summary": "Gi en agent en ekte maskin å jobbe på, på Linux, macOS eller Windows."
     },
     "executorSetup": {
-      "navLabel": "Installer en eksekutor",
-      "title": "Sett opp en ekstern eksekutor",
+      "navLabel": "Installer en executor",
+      "title": "Sett opp en ekstern executor",
       "summary": "Installer, par og administrer en maskin som fungerer med Nessie-agenter."
     },
     "eu": {

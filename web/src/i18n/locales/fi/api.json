@@ -164,14 +164,14 @@
       },
       "triggers": {
         "covers": "Aikataulut ja webhookit, jotka käynnistävät agenttityötä, sekä niiden laukaisuhistoria.",
-        "family": "Laukaisimet"
+        "family": "Triggerit"
       },
       "uploads": {
         "covers": "Lataa tiedosto ensin ja liitä palautettu tunnus sitten viestiin.",
         "family": "Lataukset"
       }
     },
-    "rights": "Oikeudet tarkistetaan reittikohtaisesti, ei perheittäin. Karkeasti sanottuna auditointiloki, kustannusrekisteri, käytäntösäännöt ja päättelyn hallintapinta ovat organisaation omistajan pintoja. Keskustelut, projektit, tietämys ja hyväksynnät ovat taas avoinna kaikille jäsenille, ja ne rajautuvat sen mukaan, mitä kyseinen jäsen todella näkee."
+    "rights": "Oikeudet tarkistetaan reittikohtaisesti, ei perheittäin. Karkeasti sanottuna tarkastusloki, kustannusrekisteri, käytäntösäännöt ja päättelyn hallintapinta ovat organisaation omistajan pintoja. Keskustelut, projektit, tietämys ja hyväksynnät ovat taas avoinna kaikille jäsenille, ja ne rajautuvat sen mukaan, mitä kyseinen jäsen todella näkee."
   },
   "examples": {
     "heading": "Esimerkkejä",

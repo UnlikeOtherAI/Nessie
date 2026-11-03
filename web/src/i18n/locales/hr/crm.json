@@ -10,7 +10,11 @@
     "demo": {
       "channel": "WhatsApp · 40 stalnih kupaca",
       "message": "Nova sezona je stigla. Želite li da vam zadržimo vašu veličinu?",
-      "languages": ["engleski", "poljski", "portugalski"],
+      "languages": [
+        "engleski",
+        "poljski",
+        "portugalski"
+      ],
       "chip": "40 poslano · 12 zadržano · 9 prodano"
     }
   },
@@ -38,7 +42,7 @@
   },
   "newsletter": {
     "title": "Newsletteri i kampanje",
-    "text": "Newsletter je jedna e-poruka poslana jednom na jedan popis kontakata, preko vašeg vlastitog poštanskog sandučića, s alatom za izradu koji uređuje vaš tim i zapisom tko ju je otvorio, a tko se odjavio. Agent priprema kampanju i kaže vam što bi poslao; šalje osoba. Agent za daljnje praćenje čuje što su primatelji učinili i može pisati onima koji su otvorili poruku. Popisi se grade iz vašeg CRM-a i iz obrasca za prijavu na vašoj stranici."
+    "text": "Newsletter je jedna e-poruka poslana jednom na jedan popis kontakata, preko vašeg vlastitog poštanskog sandučića, s alatom za izradu koji uređuje vaš tim i zapisom tko ju je otvorio, a tko se odjavio. Agent priprema kampanju i kaže vam što bi poslao; šalje osoba. Agent za naknadno praćenje čuje što su primatelji učinili i može pisati onima koji su otvorili poruku. Popisi se grade iz vašeg CRM-a i iz obrasca za prijavu na vašoj stranici."
   },
   "social": {
     "title": "Društvene mreže, preko preglednika",

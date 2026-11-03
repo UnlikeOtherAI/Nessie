@@ -55,7 +55,7 @@
   "header": {
     "search": "Kërko",
     "menu": "Menyja",
-    "signIn": "Hyr",
+    "signIn": "Hyni",
     "account": "Llogaria juaj"
   },
   "language": {
@@ -66,7 +66,7 @@
   },
   "cookie": {
     "label": "Pëlqimi për cookie-t",
-    "text": "Përdorim cookie-t thelbësore për ta funksionuar këtë faqe. Me lejen tuaj përdorim edhe cookie-t e analitikës, për të mësuar cilat faqe u bëjnë dobi njerëzve.",
+    "text": "Përdorim cookie-t thelbësore që kjo faqe të funksionojë. Me lejen tuaj përdorim edhe cookie-t e analitikës, për të mësuar cilat faqe u bëjnë dobi njerëzve.",
     "policy": "Politika e cookie-ve",
     "essential": "<strong>Thelbësore</strong> Të nevojshme për hyrjen dhe sigurinë. Gjithmonë aktive.",
     "analytics": "<strong>Analitika</strong> Na ndihmon të kuptojmë cilat faqe janë të dobishme.",
@@ -185,7 +185,7 @@
     }
   },
   "legal": {
-    "translationNotice": "Kjo faqe është një përkthim, i ofruar që ta lexoni në gjuhën tuaj. Nëse ndryshon nga versioni anglisht, vlen versioni anglisht."
+    "translationNotice": "Kjo faqe është një përkthim, i ofruar që ta lexoni në gjuhën tuaj. Nëse ndryshon nga versioni në anglisht, vlen versioni në anglisht."
   },
   "notFound": {
     "title": "Kjo faqe nuk ekziston këtu.",

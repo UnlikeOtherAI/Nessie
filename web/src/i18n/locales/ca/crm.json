@@ -20,7 +20,7 @@
   },
   "support": {
     "title": "Atenció al client a partir dels teus propis documents",
-    "text": "Posa a Documents el que saps de la teva empresa: les sales, les tarifes, la política de devolucions, l’horari d’obertura, les respostes a les vint preguntes que rebs cada dia. L’agent d’atenció respon a partir d’això, i només d’això. Un reembossament, una queixa o qualsevol cosa fora del normal espera una persona. Quan una persona corregeix una resposta una vegada, la correcció es queda.",
+    "text": "Posa a Documents el que saps de la teva empresa: les sales, les tarifes, la política de devolucions, l’horari d’obertura, les respostes a les vint preguntes que rebs cada dia. L’agent d’atenció respon a partir d’això, i només d’això. Un reemborsament, una queixa o qualsevol cosa fora del normal espera una persona. Quan una persona corregeix una resposta una vegada, la correcció es queda.",
     "demo": {
       "from": "Ola Nowak",
       "ask": "Gdzie jest moje zamówienie #2210?",
@@ -55,7 +55,7 @@
   "people": {
     "title": "Persones i agents, a la mateixa safata d’entrada",
     "text": "Nessie és primer de tot una plataforma de comunicació. La safata d’entrada és compartida: una persona pot agafar el relleu de qualsevol conversa, veure què ha dit l’agent i per què, i tornar-la-hi. Els agents pregunten al canal quan no estan segurs, i el teu equip i els teus agents decideixen junts com tractar un tipus de client. Ningú queda fora del circuit.",
-    "see": "Mira com funciona per a un <restaurant>restaurant</restaurant>, una <shop>botiga</shop>, un <hotel>hotel</hotel> o una <escapeRoom>sala d’escapada</escapeRoom>, o llegeix com el <sales>departament de vendes</sales> funciona amb els mateixos canals.",
-    "cta": "Demana una invitació"
+    "see": "Mira com funciona per a un <restaurant>restaurant</restaurant>, una <shop>botiga</shop>, un <hotel>hotel</hotel> o una <escapeRoom>escape room</escapeRoom>, o llegeix com el <sales>departament de vendes</sales> funciona amb els mateixos canals.",
+    "cta": "Sol·licita una invitació"
   }
 }

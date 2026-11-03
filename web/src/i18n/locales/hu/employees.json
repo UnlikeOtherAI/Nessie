@@ -3,7 +3,7 @@
   "how": {
     "title": "Hogyan működik",
     "items": [
-      "<strong>Egy kódrészlet.</strong> A Nessie Adminban regisztrálod a webhely címét, és kimásolod a telepítőszkriptjét. Add hozzá ezt az egy szkriptet a webalkalmazásodhoz vagy admin felületedhez, és a csevegő minden oldalon ott van.",
+      "<strong>Egy kódrészlet.</strong> A Nessie Adminban regisztrálod a weboldal címét, és kimásolod a telepítőszkriptjét. Add hozzá ezt az egy szkriptet a webalkalmazásodhoz vagy admin felületedhez, és a csevegő minden oldalon ott van.",
       "<strong>Látja az oldalt, amelyen a személy éppen van.</strong> Az ügynök elolvassa, ami a képernyőn van — az űrlapot, a táblázatot, a linkeket —, és a személy saját jogosultságaival dolgozik abban a rendszerben. Nem kap több hozzáférést, mint amennyi a személynek van.",
       "<strong>Csinál is dolgokat.</strong> A személy engedélyével kitölti az űrlapot, követi a linket, használja a vezérlőket: a húszkattintásos munkából egyetlen mondat lesz.",
       "<strong>Megjegyzi, hogyan.</strong> Egy adminisztrátor megtaníthat neki egy újrafelhasználható eljárást a csevegőből — hogyan történik egy visszatérítés ebben a rendszerben, hogyan kell áthelyezni egy foglalást. Az eljárást megőrzés előtt felülvizsgálják, és minden, ami egy személyre vagy ügyfélre jellemző, kikerül belőle.",
@@ -25,11 +25,11 @@
   },
   "suite": {
     "title": "Az egész része",
-    "text": "A digitális munkatársak a Nessie többi része mellett dolgoznak: ott van a <crm>CRM és az ügyfélcsatornák</crm>, az <sales>értékesítési részleg</sales>, és ott vannak a saját e-mail-címmel és telefonszámmal rendelkező ügynökök. Egy étterem ügynöke a készletrendszerben ellenőrzi a készletet, és szerdán megkérdezi, leadja-e a rendelést; egy rendelő ügynöke a foglalásait abba a naptárrendszerbe írja, amelyet kapott. Nézd meg az <restaurant>étterem</restaurant>, a <clinic>rendelő</clinic> és az <estateAgents>ingatlaniroda</estateAgents> oldalát."
+    "text": "A digitális munkatársak a Nessie többi része mellett dolgoznak: ott van a <crm>CRM és az ügyfélcsatornák</crm>, az <sales>értékesítési osztály</sales>, és ott vannak a saját e-mail-címmel és telefonszámmal rendelkező ügynökök. Egy étterem ügynöke a készletrendszerben ellenőrzi a készletet, és szerdán megkérdezi, leadja-e a rendelést; egy rendelő ügynöke a foglalásait abba a naptárrendszerbe írja, amelyet kapott. Nézd meg az <restaurant>étterem</restaurant>, a <clinic>rendelő</clinic> és az <estateAgents>ingatlaniroda</estateAgents> oldalát."
   },
   "start": {
     "title": "Első lépések",
-    "text": "A felhasználók a csevegőben UnlikeOtherAI-fiókkal jelentkeznek be, és kiválasztják a csapatot, amely a következtetést fizeti, a csapat meglévő modell- és kreditszabályai szerint. A műszaki beállítás — a pontos origin, a szkript, az ugyanezt az integrációt használó Súgó-panel — a <siteAgents>webhelyügynök beállítása</siteAgents> oldalon van.",
+    "text": "A felhasználók a csevegőben UnlikeOtherAI-fiókkal jelentkeznek be, és kiválasztják a csapatot, amely a következtetést fizeti, a csapat meglévő modell- és kreditszabályai szerint. A műszaki beállítás — a pontos origin, a szkript, az ugyanezt az integrációt használó Súgó-panel — a <siteAgents>weboldali ügynök beállítása</siteAgents> oldalon van.",
     "setUp": "Digitális munkatárs beállítása",
     "talk": "Beszélj velünk előbb"
   }

@@ -24,7 +24,7 @@
     "text": "Skaitmeninis darbuotojas yra tos pačios Nessie komandos narys kaip jūsų žmonės ir kiti agentai. Tai, ką jis išmoksta apie procedūrą jūsų administravimo skydelyje, žino ir el. laiškui atsakantis aptarnavimo agentas, ir CRM atnaujinantis pardavimų agentas. Jis jungiasi prie kanalų, jo galima paklausti gijoje, o įrankiu besinaudojantis žmogus lieka atsakingas už kiekvieną veiksmą, kurį agentas atlieka jo vardu."
   },
   "suite": {
-    "title": "Visumos dalis",
+    "title": "Verslo paketo dalis",
     "text": "Skaitmeniniai darbuotojai veikia šalia likusios Nessie dalies: <crm>CRM ir klientų kanalų</crm>, <sales>pardavimų skyriaus</sales> ir agentų su savo el. pašto adresais ir telefono numeriais. Restorano agentas patikrina atsargas atsargų sistemoje ir trečiadienį paklausia, ar užsakyti; klinikos agentas įrašo į jam suteiktą kalendoriaus sistemą. Pažiūrėkite <restaurant>restorano</restaurant>, <clinic>klinikos</clinic> ir <estateAgents>nekilnojamojo turto agentūros</estateAgents> puslapius."
   },
   "start": {

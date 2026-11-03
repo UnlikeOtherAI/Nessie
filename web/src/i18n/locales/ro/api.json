@@ -1,12 +1,12 @@
 {
   "what": {
     "heading": "Ce este API-ul",
-    "oneApi": "Nessie are un singur API HTTP. Aplicația web de administrare, clienții pentru macOS și iOS și demonul executorului la distanță sunt toți clienți obișnuiți ai acestuia, iar nimic din ce pot face ei nu este accesibil altfel. Este un API JSON peste un server Fastify, nu GraphQL, și nu are un subset separat „public”: suprafața pe care o apelează propriile dumneavoastră scripturi este cea pe care o apelează produsul.",
+    "oneApi": "Nessie are un singur API HTTP. Aplicația web de administrare, clienții pentru macOS și iOS și demonul executorului la distanță sunt toți clienți obișnuiți ai acestuia, iar nimic din ce pot face ei nu este accesibil altfel. Este un API JSON peste un server Fastify, nu GraphQL, și nu are un subset separat „public”: suprafața pe care o apelează propriile dvs. scripturi este cea pe care o apelează produsul.",
     "versioning": "Calea nu conține niciun segment de versiune. Fiecare rută se află sub <code>/api</code>, cu excepția endpoint-ului MCP de intrare, <code>POST /mcp</code>, și a câtorva documente de descoperire din <code>/.well-known/</code>. Compatibilitatea se asigură prin adăugarea doar a câmpurilor noi, astfel încât un client care ignoră ce nu recunoaște continuă să funcționeze."
   },
   "baseUrl": {
     "heading": "URL de bază",
-    "origin": "Nessie se găzduiește pe propriile servere, deci URL-ul de bază este originea pe care o servește instalarea dumneavoastră pentru API. Operatorul o setează ca <code>NESSIE_API_PUBLIC_URL</code>, iar aceeași valoare este cea pe care o folosește API-ul când trebuie să construiască un URL absolut propriu. Pe instanța pe care o rulăm noi, aceasta este <code>https://api.nessie.works</code>; o instanță de dezvoltare pornită cu <code>pnpm dev</code> răspunde la <code>http://localhost:5454</code>.",
+    "origin": "Nessie se găzduiește pe propriile servere, deci URL-ul de bază este originea pe care o servește instalarea dvs. pentru API. Operatorul o setează ca <code>NESSIE_API_PUBLIC_URL</code>, iar aceeași valoare este cea pe care o folosește API-ul când trebuie să construiască un URL absolut propriu. Pe instanța pe care o rulăm noi, aceasta este <code>https://api.nessie.works</code>; o instanță de dezvoltare pornită cu <code>pnpm dev</code> răspunde la <code>http://localhost:5454</code>.",
     "cors": "Aplicația web de administrare are altă origine decât API-ul, așa că clienții din browser sunt supuși unei liste permise CORS (<code>NESSIE_CORS_ORIGINS</code>). Cererile dintr-un script sau de pe un server nu au o origine de verificat și nu sunt afectate."
   },
   "auth": {
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Credențiale care nu sunt token-uri de sesiune",
-      "body": "Mai există două alte credențiale de tip bearer, iar niciuna nu este o cheie cu scop general. O credențială de dispozitiv vocal este acceptată doar pe rutele de apel vocal; o credențială de acces pentru agenți este acceptată doar pe endpoint-ul MCP. Prezentarea oricăreia dintre ele în altă parte este refuzată cu un <code>403</code> care o numește, și nu este reîncercată ca o sesiune mai slabă — vezi <mcp>MCP și instrumentele conectate</mcp> pentru cum se emite credențiala agentului."
+      "body": "Mai există două alte credențiale de tip bearer, iar niciuna nu este o cheie cu scop general. O credențială de dispozitiv vocal este acceptată doar pe rutele de apel vocal; o credențială de acces pentru agenți este acceptată doar pe endpoint-ul MCP. Prezentarea oricăreia dintre ele în altă parte este refuzată cu un <code>403</code> care o numește, și nu este reîncercată ca o sesiune mai slabă — consultați <mcp>MCP și instrumentele conectate</mcp> pentru cum se emite credențiala agentului."
     }
   },
   "envelope": {
@@ -119,7 +119,7 @@
         "family": "Canale și fire"
       },
       "connectedTools": {
-        "covers": "Serverele MCP la care apelează această instanță. Vezi <mcp>MCP și instrumentele conectate</mcp>.",
+        "covers": "Serverele MCP la care apelează această instanță. Consultați <mcp>MCP și instrumentele conectate</mcp>.",
         "family": "Instrumente conectate"
       },
       "cost": {
@@ -139,8 +139,8 @@
         "family": "Cunoștințe"
       },
       "mail": {
-        "covers": "Căsuțele poștale conectate, căsuțele agenților și ciornele pe care un agent le-a scris pentru ca o persoană să le aprobe.",
-        "family": "Poștă"
+        "covers": "Căsuțele de e-mail conectate, căsuțele de e-mail ale agenților și ciornele pe care un agent le-a scris pentru ca o persoană să le aprobe.",
+        "family": "E-mail"
       },
       "organisation": {
         "covers": "Administrarea organizației, a echipelor și a apartenențelor, inclusiv invitațiile.",
@@ -164,7 +164,7 @@
       },
       "triggers": {
         "covers": "Programări și webhook-uri care pornesc munca agenților, cu istoricul declanșărilor.",
-        "family": "Declanșatori"
+        "family": "Declanșatoare"
       },
       "uploads": {
         "covers": "Încărcați mai întâi un fișier, apoi legați identificatorul returnat de un mesaj.",

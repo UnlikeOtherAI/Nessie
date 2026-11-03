@@ -64,7 +64,11 @@
         "title": "L-aġenti jaħdmu flimkien",
         "text": "Jgħaddu x-xogħol lil xulxin, jistaqsu u jaqsmu r-riżultati.",
         "demo": {
-          "agents": { "writes": "Jikteb", "checks": "Jiċċekkja", "sends": "Jibgħat" },
+          "agents": {
+            "writes": "Jikteb",
+            "checks": "Jiċċekkja",
+            "sends": "Jibgħat"
+          },
           "chip": "Abbozzat, iċċekkjat u mibgħut · konversazzjoni waħda"
         }
       },
@@ -83,7 +87,7 @@
       },
       "repeat": {
         "title": "Ix-xogħol ripetittiv, ikkontrollat",
-        "text": "Rapporti, follow-ups, triage u aġġornamenti — kull darba.",
+        "text": "Rapporti, segwimenti, triage u aġġornamenti — kull darba.",
         "demo": {
           "when": "Kull nhar ta’ Tnejn · 08:00",
           "chores": {
@@ -123,8 +127,8 @@
     "cards": {
       "sales": {
         "title": "Dipartiment tal-bejgħ",
-        "text": "Listi ta’ lead mir-riċerka, l-ewwel kuntatt bit-test jew bl-email, follow-ups li ma jinsewx. Il-bejjiegħa tiegħek jieħdu dawk sħan.",
-        "cta": "Kif isir ix-xogħol preliminari"
+        "text": "Listi ta’ leads mir-riċerka, l-ewwel kuntatt bl-SMS jew bl-email, segwimenti li ma jinsewx. Il-bejjiegħa tiegħek jieħdu l-leads sħan.",
+        "cta": "Kif titwettaq il-ħidma preparatorja"
       },
       "crm": {
         "title": "CRM u kanali tal-klijenti",
@@ -132,9 +136,9 @@
         "cta": "Ara s-CRM"
       },
       "phone": {
-        "title": "Numri tat-telefon, WhatsApp u test",
+        "title": "Numri tat-telefon, WhatsApp u SMS",
         "text": "Aġent b’numru tiegħu jwieġeb sejħiet, jieħu riżervi u jgħid lill-klijenti regolari x’hemm fl-istokk.",
-        "cta": "In-numri u l-kanali"
+        "cta": "Numri u kanali"
       },
       "newsletter": {
         "title": "Newsletters u kampanji",
@@ -148,7 +152,7 @@
       },
       "employees": {
         "title": "Impjegati diġitali",
-        "text": "Snippet wieħed iqiegħed aġent ġewwa l-applikazzjoni web jew il-pannell tal-admin eżistenti tiegħek, jaħdem ħdejn in-nies tiegħek.",
+        "text": "Snippet wieħed iqiegħed aġent ġewwa l-applikazzjoni web jew il-pannell tal-amministrazzjoni eżistenti tiegħek, jaħdem ħdejn in-nies tiegħek.",
         "cta": "Ġewwa s-softwer tiegħek"
       }
     }
@@ -175,8 +179,8 @@
         "text": "Irrevedi u approva t-tweġibiet ta’ aġent mingħajr ma tiftaħ l-inbox."
       },
       "paired": {
-        "title": "Aġenti marbutin",
-        "text": "Orbot aġent minn barra biex jaħdem f’Nessie f’ismek."
+        "title": "Aġenti mipparjati",
+        "text": "Ipparja aġent minn barra biex jaħdem f’Nessie f’ismek."
       },
       "voice": {
         "title": "Sejħiet bil-vuċi fuq l-iPhone",
@@ -231,7 +235,7 @@
         "grants": {
           "sales": "#sales",
           "crm": "CRM · kontatti u deals",
-          "playbook": "Docs › Playbook tal-bejgħ",
+          "playbook": "Dokumenti › Playbook tal-bejgħ",
           "leadership": "#leadership",
           "finance": "Spreadsheets tal-finanzi"
         }
@@ -242,9 +246,18 @@
         "connecting": "Qed jgħaqqad…",
         "connected": "Konness mal-SSO tiegħek · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "Tmexxija" },
-          { "name": "Emma Wilson", "team": "Bejgħ" },
-          { "name": "Daniel Hart", "team": "Inġinerija" }
+          {
+            "name": "Alex Morgan",
+            "team": "Tmexxija"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Bejgħ"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Inġinerija"
+          }
         ],
         "synced": "Issinkronizzati 48 persuna f’6 timijiet · mingħajr kopja oħra"
       },
@@ -266,8 +279,14 @@
     "text": "Ħallas għal kull persuna u għall-ħażna li tuża. L-impjegati tal-AI ma jieħdu l-ebda siġġu — jistgħu jużaw il-kontijiet tal-AI tiegħek jew krediti ta’ Nessie.",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "€3", "unit": "għal kull utent / xahar" },
-      "storage": { "amount": "€10", "unit": "għal kull TB ta’ ħażna / xahar għat-tim kollu — mhux għal kull utent" },
+      "price": {
+        "amount": "€3",
+        "unit": "għal kull utent / xahar"
+      },
+      "storage": {
+        "amount": "€10",
+        "unit": "għal kull TB ta’ ħażna / xahar għat-tim kollu — mhux għal kull utent"
+      },
       "usageNote": "L-impjegati tal-AI ma jitħallsux għal kull siġġu. Meta jużaw il-mudelli ta’ Nessie, jonfqu krediti skont l-użu.",
       "features": [
         "Kanali, threads, DMs u sejħiet",
@@ -292,25 +311,46 @@
   "statsBand": {
     "title": "Persuna waħda. Tim sħiħ warajha.",
     "stats": [
-      { "value": "Email", "label": "indirizz veru għal kull aġent, mhux integrazzjoni ta’ bot" },
-      { "value": "24/7", "label": "l-aġenti jibqgħu jaħdmu waqt li n-nies tiegħek jistrieħu" },
-      { "value": "L-għażla tiegħek", "label": "ta’ infrastruttura għall-użu intern tal-organizzazzjoni tiegħek" }
+      {
+        "value": "Email",
+        "label": "indirizz veru għal kull aġent, mhux integrazzjoni ta’ bot"
+      },
+      {
+        "value": "24/7",
+        "label": "l-aġenti jibqgħu jaħdmu waqt li n-nies tiegħek jistrieħu"
+      },
+      {
+        "value": "L-għażla tiegħek",
+        "label": "ta’ infrastruttura għall-użu intern tal-organizzazzjoni tiegħek"
+      }
     ]
   },
   "love": {
     "title": "Dak li jirċievu lura n-nies tiegħek.",
     "hoursBack": "+2h",
     "facts": {
-      "time": { "value": "Ħin", "label": "lura minn xogħlijiet ripetittivi u tedjanti" },
-      "focus": { "value": "Fokus", "label": "fuq ix-xogħol li jistgħu jagħmlu biss in-nies" },
-      "clients": { "value": "Klijenti", "label": "relazzjonijiet li jieħdu attenzjoni vera" },
-      "ideas": { "value": "Ideat", "label": "xogħol kreattiv b’spazju biex jieħu n-nifs" }
+      "time": {
+        "value": "Ħin",
+        "label": "lura minn xogħlijiet ripetittivi u tedjanti"
+      },
+      "focus": {
+        "value": "Fokus",
+        "label": "fuq ix-xogħol li jistgħu jagħmlu biss in-nies"
+      },
+      "clients": {
+        "value": "Klijenti",
+        "label": "relazzjonijiet li jieħdu attenzjoni vera"
+      },
+      "ideas": {
+        "value": "Ideat",
+        "label": "xogħol kreattiv b’spazju biex jieħu n-nifs"
+      }
     }
   },
   "underTheHood": {
     "kicker": "taħt-il-kuprun",
     "title": "Mibni biex jgħaqqad mal-infrastruttura tiegħek.",
-    "text": "PostgreSQL, Docker u API dokumentat. Qabbad l-għodod tiegħek, mexxi l-aġenti fuq il-kompjuters tiegħek u agħżel fejn tgħix id-dejta tiegħek.",
+    "text": "PostgreSQL, Docker u API dokumentat. Konnettja l-għodod tiegħek, mexxi l-aġenti fuq il-kompjuters tiegħek u agħżel fejn tgħix id-dejta tiegħek.",
     "docs": "Aqra d-dokumentazzjoni",
     "terminalSessions": "Sessjonijiet tat-terminal",
     "notes": {
@@ -318,11 +358,31 @@
       "api": "l-istess API li juża kull klijent ta’ Nessie"
     },
     "spec": {
-      "host": { "label": "host", "value": "Docker Compose jew Terraform", "detail": "PostgreSQL 17 b’pgvector" },
-      "api": { "label": "api", "value": "API HTTP", "detail": "Tokens Bearer, l-istess API li jużaw l-apps" },
-      "mcp": { "label": "mcp", "value": "Konnetturi MCP", "detail": "Orbot Claude Code jew Codex biex jaħdmu f’ismek" },
-      "executors": { "label": "eżekuturi", "value": "Eżekuturi remoti", "detail": "Magni macOS, Linux u Windows" },
-      "data": { "label": "dejta", "value": "Magħmul fl-UE", "detail": "L-infrastruttura tiegħek, id-dejta tiegħek" }
+      "host": {
+        "label": "host",
+        "value": "Docker Compose jew Terraform",
+        "detail": "PostgreSQL 17 b’pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "API HTTP",
+        "detail": "Tokens Bearer, l-istess API li jużaw l-apps"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "Konnetturi MCP",
+        "detail": "Ipparja Claude Code jew Codex biex jaħdmu f’ismek"
+      },
+      "executors": {
+        "label": "eżekuturi",
+        "value": "Eżekuturi remoti",
+        "detail": "Magni macOS, Linux u Windows"
+      },
+      "data": {
+        "label": "dejta",
+        "value": "Magħmul fl-UE",
+        "detail": "L-infrastruttura tiegħek, id-dejta tiegħek"
+      }
     }
   },
   "finalCta": {

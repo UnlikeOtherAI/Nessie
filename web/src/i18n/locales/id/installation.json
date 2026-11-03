@@ -25,7 +25,7 @@
       "admin": "Antarmuka produk — bundel statis yang dibangun oleh Vite dan disajikan oleh nginx.",
       "api": "API HTTP/WebSocket berbasis Fastify. Setiap klien berbicara dengan API ini dan tidak dengan yang lain.",
       "gateway": "Relay push opsional untuk APNs dan FCM. Nonaktif kecuali Anda mengaktifkannya dengan sengaja.",
-      "objectStorage": "Lampiran, avatar, dan file basis pengetahuan. Kompatibel dengan S3; di produksi menggunakan MinIO.",
+      "objectStorage": "Lampiran, avatar, dan berkas basis pengetahuan. Kompatibel dengan S3; di produksi menggunakan MinIO.",
       "postgres": "Basis data, antrean job, dan bus realtime — ketiganya sekaligus.",
       "web": "Situs publik. Statis, opsional, dan tidak berkaitan dengan menjalankan produk.",
       "worker": "Orkestrasi agen dan eksekusi latar belakang. Melakukan polling ke antrean job; tidak membuka port."
@@ -40,7 +40,7 @@
   },
   "development": {
     "heading": "Menjalankan di satu mesin, untuk pengembangan",
-    "intro": "Repositori menyertakan file Compose yang hanya berisi basis data, dan itulah satu-satunya yang dibutuhkan loop lokal.",
+    "intro": "Repositori menyertakan berkas Compose yang hanya berisi basis data, dan itulah satu-satunya yang dibutuhkan loop lokal.",
     "afterInstall": "Container itu mempublikasikan Postgres di <code>55432</code> dengan user, password, dan basis data yang semuanya bernama <code>nessie</code>. Letakkan connection string di <code>.env</code> di root repositori — skrip dev API membacanya — lalu terapkan migrasi dan bangun worker sekali, karena dalam mode lokal API memuat worker dari <code>dist</code> hasil build:",
     "afterEnv": "<code>pnpm dev</code> menjalankan API dan admin secara paralel dengan hot reload, di port 5454 dan 5455. Pastikan API menjawab dengan <code>GET /api/health</code>."
   },
@@ -52,8 +52,8 @@
   },
   "configuration": {
     "heading": "Konfigurasi",
-    "layers": "Konfigurasi runtime berlapis: file <code>nessie.config.json</code> dipasang secara read-only ke API dan worker, dengan variabel lingkungan di atasnya. Pemetaan antara keduanya adalah <code>ConfigEnvMap</code> di <code>packages/config</code>, dan itulah daftar resminya.",
-    "mode": "<code>NESSIE_MODE</code> memilih bentuk deployment: <code>local</code> (default, dan jalur pengembang), <code>hosted</code>, atau <code>selfHosted</code> — yang diatur oleh instalasi self-hosted. Mode ini menonaktifkan login pengembang dan mewajibkan daftar izin CORS.",
+    "layers": "Konfigurasi runtime berlapis: berkas <code>nessie.config.json</code> dipasang secara read-only ke API dan worker, dengan variabel lingkungan di atasnya. Pemetaan antara keduanya adalah <code>ConfigEnvMap</code> di <code>packages/config</code>, dan itulah daftar resminya.",
+    "mode": "<code>NESSIE_MODE</code> memilih bentuk deployment: <code>local</code> (default, dan jalur pengembang), <code>hosted</code>, atau <code>selfHosted</code> — yang diatur oleh instalasi hosting sendiri. Mode ini menonaktifkan login pengembang dan mewajibkan daftar izin CORS.",
     "tableIntro": "Ini adalah pengaturan yang tanpanya deployment <code>selfHosted</code> tidak akan berjalan, atau tidak akan berfungsi:",
     "columns": {
       "variable": "Variabel",
@@ -119,9 +119,9 @@
   "upgrading": {
     "heading": "Upgrade",
     "steps": "Upgrade adalah <code>prisma migrate deploy</code> terhadap basis data yang sudah ada, lalu seed, lalu <code>reconcile</code>. Empat perintah yang sama dengan deployment pertama.",
-    "tested": "Jalur ini diuji untuk rute yang benar-benar ditempuh oleh orang yang melakukan self-hosting, bukan terhadap basis data baru: CI memulihkan snapshot yang diambil dua puluh migrasi di belakang, memigrasikannya ke head terkini, memvalidasi skema, dan menjalankan pemeriksaan asap pada tabel inti. Rilis mana pun di dalam jendela itu adalah sumber upgrade yang sudah terbukti. Folder migrasi bersifat tetap begitu di-commit, dan langkah lint menggagalkan build jika salah satunya diganti nama, diberi nomor ulang, dihapus, atau diubah, karena semuanya merusak <code>migrate deploy</code> untuk basis data yang sudah mencatat baris lama.",
+    "tested": "Jalur ini diuji untuk rute yang benar-benar ditempuh oleh orang yang menjalankan Nessie di hosting sendiri, bukan terhadap basis data baru: CI memulihkan snapshot yang diambil dua puluh migrasi di belakang, memigrasikannya ke head terkini, memvalidasi skema, dan menjalankan pemeriksaan asap pada tabel inti. Rilis mana pun di dalam jendela itu adalah sumber upgrade yang sudah terbukti. Folder migrasi bersifat tetap begitu di-commit, dan langkah lint menggagalkan build jika salah satunya diganti nama, diberi nomor ulang, dihapus, atau diubah, karena semuanya merusak <code>migrate deploy</code> untuk basis data yang sudah mencatat baris lama.",
     "parked": "<strong>Satu migrasi yang gagal menghentikan setiap deployment setelahnya.</strong> <code>migrate deploy</code> berhenti pada kegagalan pertama dan menolak setiap migrasi berikutnya dengan <code>P3009</code>, sehingga instalasi tetap berada di rilis lama sampai seseorang membersihkannya secara manual. Produksi proyek ini sendiri pernah menghabiskan satu hari menolak setiap deployment dengan cara ini. Membersihkannya berarti memastikan migrasi yang gagal benar-benar sudah di-rollback — tidak boleh ada objek yang dibuatnya, dan apa pun yang diubahnya harus masih dalam bentuk aslinya — dan hanya setelah itu menandainya sebagai di-rollback. Migrasi yang separuh diterapkan bukan kandidat.",
-    "backupGap": "Backup dan restore untuk deployment Compose self-hosted tidak didokumentasikan di repositori, sehingga halaman ini tidak menjelaskan prosedur untuknya."
+    "backupGap": "Backup dan restore untuk deployment Compose hosting sendiri tidak didokumentasikan di repositori, sehingga halaman ini tidak menjelaskan prosedur untuknya."
   },
   "scaling": {
     "heading": "Satu mesin, atau cloud terkelola",

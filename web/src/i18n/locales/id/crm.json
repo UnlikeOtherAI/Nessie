@@ -34,11 +34,11 @@
   },
   "translation": {
     "title": "Semua bahasa",
-    "text": "Pelanggan menulis dalam bahasa Jepang; tim Anda membacanya dalam bahasa Indonesia dan menjawab dalam bahasa Indonesia; pelanggan menerima bahasa Jepang. Begitu pula buletin: ditulis sekali, dibaca setiap pelanggan dalam bahasa yang mereka pilih saat mendaftar. Bahasa apa yang dikuasai seseorang dan bagaimana klien ingin dilayani adalah pengaturan yang dikendalikan manusia, bukan tebakan model."
+    "text": "Pelanggan menulis dalam bahasa Jepang; tim Anda membacanya dalam bahasa Indonesia dan menjawab dalam bahasa Indonesia; pelanggan menerima bahasa Jepang. Begitu pula newsletter: ditulis sekali, dibaca setiap pelanggan dalam bahasa yang mereka pilih saat mendaftar. Bahasa apa yang dikuasai seseorang dan bagaimana klien ingin dilayani adalah pengaturan yang dikendalikan manusia, bukan tebakan model."
   },
   "newsletter": {
-    "title": "Buletin dan kampanye",
-    "text": "Buletin adalah satu email yang dikirim sekali ke satu daftar kontak, melalui kotak surat Anda sendiri, dengan builder yang diedit tim Anda dan catatan siapa yang membukanya dan siapa yang berhenti berlangganan. Agen menyiapkan kampanye dan memberi tahu Anda apa yang akan dikirimnya; manusia yang mengirim. Agen tindak lanjut mengetahui apa yang dilakukan para penerima dan dapat menulis kepada mereka yang membukanya. Daftar dibangun dari CRM Anda dan dari formulir pendaftaran di situs Anda."
+    "title": "Newsletter dan kampanye",
+    "text": "Newsletter adalah satu email yang dikirim sekali ke satu daftar kontak, melalui kotak surat Anda sendiri, dengan builder yang diedit tim Anda dan catatan siapa yang membukanya dan siapa yang berhenti berlangganan. Agen menyiapkan kampanye dan memberi tahu Anda apa yang akan dikirimnya; manusia yang mengirim. Agen tindak lanjut mengetahui apa yang dilakukan para penerima dan dapat menulis kepada mereka yang membukanya. Daftar dibangun dari CRM Anda dan dari formulir pendaftaran di situs Anda."
   },
   "social": {
     "title": "Media sosial, lewat browser",
@@ -48,7 +48,7 @@
       "post": "Menu spesial Jumat: tagliatelle jamur liar. Pesan meja lewat tautan.",
       "person": "Marta Ruiz",
       "comment": "Apakah ini vegetarian? Saya datang bersama saudari saya hari Jumat!",
-      "reply": "Ya, vegetarian — dan kami punya meja untuk dua orang pukul 19.30 kalau cocok. Mau kami tahan?",
+      "reply": "Ya, vegetarian — dan kami punya meja untuk dua orang pukul 19:30 kalau cocok. Mau kami tahan?",
       "chip": "Dibalas dalam 3 menit · meja ditahan"
     }
   },

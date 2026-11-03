@@ -19,25 +19,25 @@
     "grants": {
       "kicker": "Sempre ligado",
       "title": "Peça uma vez. Continua a procurar.",
-      "text": "Pesquisa apoios durante a noite, deixa cinco candidaturas prontas de manhã para aprovar e propõe voltar a procurar de duas em duas semanas — sem ninguém de prevenção."
+      "text": "Pesquisa subsídios durante a noite, deixa cinco candidaturas prontas de manhã para aprovar e propõe voltar a procurar de duas em duas semanas — sem ninguém de prevenção."
     },
     "gatePlan": {
       "kicker": "Passagens de testemunho",
       "title": "Passagem de trabalho sem reuniões.",
-      "text": "Uma frase do CEO: o investigador aprofunda o tema, o gestor de produto escreve os tickets no Main Board e o plano volta para aprovação."
+      "text": "Uma frase do CEO: o investigador aprofunda o tema, o gestor de produto escreve as tarefas no Quadro principal e o plano volta para aprovação."
     },
     "gateBuild": {
       "kicker": "As suas pessoas",
       "title": "Cada pessoa lidera uma equipa.",
-      "text": "O CTO desenvolve os tickets um a um, o tester executa a aplicação num Mac a sério e a versão espera por um clique — uma só função, o resultado de um departamento inteiro."
+      "text": "O CTO desenvolve as tarefas uma a uma, o testador executa a aplicação num Mac a sério e a versão espera por um clique — uma só função, o resultado de um departamento inteiro."
     }
   },
   "callouts": {
-    "compliance": ["A ler o seu site", "Documentos e código verificados", "3 correções encontradas · guardadas em Docs"],
+    "compliance": ["A ler o seu site", "Documentos e código verificados", "3 correções encontradas · guardadas em Documentos"],
     "sales": ["Novo email para sales@", "Contacto analisado", "Resposta enviada"],
-    "grants": ["3 apoios encontrados", "5 candidaturas prontas", "Volta a verificar de 2 em 2 semanas"],
-    "gatePlan": ["Pesquisa concluída", "5 tickets no Main Board", "Plano aprovado"],
-    "gateBuild": ["Os 5 tickets desenvolvidos", "Testes aprovados num Mac real", "Versão 1.0.0 lançada"]
+    "grants": ["3 subsídios encontrados", "5 candidaturas prontas", "Volta a verificar de 2 em 2 semanas"],
+    "gatePlan": ["Pesquisa concluída", "5 tarefas no Quadro principal", "Plano aprovado"],
+    "gateBuild": ["As 5 tarefas desenvolvidas", "Testes aprovados num Mac real", "Versão 1.0.0 lançada"]
   },
   "departments": {
     "kicker": "O que fazem todo o dia",
@@ -56,7 +56,7 @@
         "stages": ["Sai a versão", "Escreve as publicações", "Escolhe as imagens", "A sua aprovação", "Semana agendada"]
       },
       "support": {
-        "label": "Suporte",
+        "label": "Apoio ao cliente",
         "title": "Respostas a partir do que realmente sabe.",
         "summary": "Perguntas às 2 da manhã respondidas a partir da sua própria base de conhecimento.",
         "stages": ["O cliente escreve", "Lê a encomenda", "Consulta os seus documentos", "Dentro das suas regras", "Respondido"]

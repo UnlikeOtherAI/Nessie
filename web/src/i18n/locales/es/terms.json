@@ -25,7 +25,7 @@
       "dirigir las herramientas de un agente contra una infraestructura que no controlas para atacarla o sobrecargarla;",
       "revender o cambiar la marca de Nessie Cloud, ni usarlo como backend de un producto de la competencia."
     ],
-    "credentials": "Nessie intenta mantener las credenciales fuera de las conversaciones: un escáner rechaza los mensajes que parecen contener un secreto y se ofrece a guardar el valor en una caja fuerte. Es una red de seguridad, no una garantía. Mantener las credenciales fuera del chat sigue siendo responsabilidad tuya."
+    "credentials": "Nessie intenta mantener las credenciales fuera de las conversaciones: un escáner rechaza los mensajes que parecen contener un secreto y se ofrece a guardar el valor en un almacén de secretos. Es una red de seguridad, no una garantía. Mantener las credenciales fuera del chat sigue siendo responsabilidad tuya."
   },
   "fees": {
     "heading": "5. Tarifas, facturación e impuestos",

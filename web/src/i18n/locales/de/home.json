@@ -123,7 +123,7 @@
     "cards": {
       "sales": {
         "title": "Vertriebsabteilung",
-        "text": "Kontaktlisten aus Recherche, Erstkontakt per SMS oder E-Mail, Nachfassaktionen, die nie untergehen. Ihre Verkäufer übernehmen die warmen Kontakte.",
+        "text": "Lead-Listen aus Recherche, Erstkontakt per SMS oder E-Mail, Nachfassaktionen, die nie untergehen. Ihre Vertriebsleute übernehmen die warmen Leads.",
         "cta": "So läuft die Vorarbeit"
       },
       "crm": {
@@ -147,7 +147,7 @@
         "cta": "Support und Social Media"
       },
       "employees": {
-        "title": "Digitale Mitarbeiter",
+        "title": "Digitale Mitarbeitende",
         "text": "Ein Snippet setzt einen Agenten in Ihre bestehende Webanwendung oder Ihr Admin-Panel, wo er neben Ihren Leuten arbeitet.",
         "cta": "In Ihrer Software"
       }
@@ -203,7 +203,7 @@
       },
       "sso": {
         "title": "Ihre Anmeldung, Ihre Leute.",
-        "text": "Ihre Organisation, Ihre Teams und Ihre Mitarbeiter kommen aus Ihrem Identitätsanbieter – nie als zweite Kopie."
+        "text": "Ihre Organisation, Ihre Teams und Ihre Leute kommen aus Ihrem Identitätsanbieter – nie als zweite Kopie."
       },
       "host": {
         "title": "Betreiben Sie es dort, wo Ihre Daten liegen sollen.",
@@ -263,17 +263,17 @@
   "pricing": {
     "kicker": "Preise",
     "title": "Einfache Preise, die mit Ihrem Team wachsen.",
-    "text": "Sie zahlen pro Person und für den genutzten Speicher. KI-Mitarbeiter belegen keinen Platz – sie können Ihre eigenen KI-Konten oder Nessie-Guthaben nutzen.",
+    "text": "Sie zahlen pro Person und für den genutzten Speicher. KI-Mitarbeitende belegen keinen Platz – sie können Ihre eigenen KI-Konten oder Nessie-Guthaben nutzen.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "pro Nutzer / Monat" },
       "storage": { "amount": "10 €", "unit": "pro TB Speicher / Monat für das ganze Team – nicht pro Nutzer" },
-      "usageNote": "KI-Mitarbeiter werden nicht pro Platz berechnet. Wenn sie die Modelle von Nessie nutzen, verbrauchen sie Guthaben nach Nutzung.",
+      "usageNote": "KI-Mitarbeitende werden nicht pro Platz berechnet. Wenn sie die Modelle von Nessie nutzen, verbrauchen sie Guthaben nach Nutzung.",
       "features": [
         "Kanäle, Threads, Direktnachrichten und Anrufe",
-        "Unbegrenzt viele KI-Mitarbeiter mit eigenen E-Mail-Adressen",
+        "Unbegrenzt viele KI-Mitarbeitende mit eigenen E-Mail-Adressen",
         "Ein persönlicher Assistent für alle",
-        "Freigabeschritte, Prüfprotokoll und Kostenbuch"
+        "Freigabeschranken, Audit-Trail und Kostenhauptbuch"
       ],
       "cta": "Einladung anfordern"
     },
@@ -321,13 +321,13 @@
       "host": { "label": "host", "value": "Docker Compose oder Terraform", "detail": "PostgreSQL 17 mit pgvector" },
       "api": { "label": "api", "value": "HTTP-API", "detail": "Bearer-Tokens, dieselbe API wie in den Apps" },
       "mcp": { "label": "mcp", "value": "MCP-Konnektoren", "detail": "Koppeln Sie Claude Code oder Codex, damit sie als Sie arbeiten" },
-      "executors": { "label": "executors", "value": "Entfernte Executors", "detail": "macOS-, Linux- und Windows-Rechner" },
-      "data": { "label": "data", "value": "Made in EU", "detail": "Ihre Infrastruktur, Ihre Daten" }
+      "executors": { "label": "executors", "value": "Remote-Executors", "detail": "macOS-, Linux- und Windows-Rechner" },
+      "data": { "label": "data", "value": "In der EU entwickelt", "detail": "Ihre Infrastruktur, Ihre Daten" }
     }
   },
   "finalCta": {
     "title": "Ihr Team wird gleich deutlich größer.",
     "request": "Einladung anfordern",
-    "android": "Für Android laden"
+    "android": "Für Android herunterladen"
   }
 }

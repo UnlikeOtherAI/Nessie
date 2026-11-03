@@ -24,7 +24,7 @@
     "gatePlan": {
       "kicker": "Předávání práce",
       "title": "Předávání bez porad.",
-      "text": "Jedna věta od ředitele: výzkumník se do toho ponoří, produktový manažer zapíše úkoly do hlavní tabule a plán se vrátí ke schválení."
+      "text": "Jedna věta od ředitele: výzkumník se do toho ponoří, produktový manažer zapíše úkoly na hlavní nástěnku a plán se vrátí ke schválení."
     },
     "gateBuild": {
       "kicker": "Vaši lidé",
@@ -36,7 +36,7 @@
     "compliance": ["Čte váš web", "Dokumenty a kód zkontrolovány", "Nalezeny 3 opravy · uloženo do Dokumentů"],
     "sales": ["Nový e-mail na sales@", "Zájemce vyhodnocen", "Odpověď odeslána"],
     "grants": ["Nalezeny 3 dotace", "5 žádostí připraveno", "Znovu zkontroluje za 2 týdny"],
-    "gatePlan": ["Průzkum hotov", "5 úkolů v hlavní tabuli", "Plán schválen"],
+    "gatePlan": ["Průzkum hotov", "5 úkolů na hlavní nástěnce", "Plán schválen"],
     "gateBuild": ["Všech 5 úkolů hotovo", "Testy prošly na skutečném Macu", "Vydáno 1.0.0"]
   },
   "departments": {

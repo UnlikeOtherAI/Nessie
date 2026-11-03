@@ -3,11 +3,11 @@
   "title": "Få nyt fra Nessie",
   "description": "Produktnyheder og opdateringer fra Nessie.",
   "requiredNote": "angiver obligatorisk felt",
-  "emailLabel": "Mailadresse",
-  "submit": "Tilmeld nyhedsbrev",
+  "emailLabel": "E-mailadresse",
+  "submit": "Tilmeld dig nyhedsbrevet",
   "success": "Du er næsten færdig. Vi har sendt dig en mail – bekræft din adresse ved at klikke på linket i den.",
   "errors": {
-    "email": "Indtast en gyldig mailadresse.",
+    "email": "Indtast en gyldig e-mailadresse.",
     "failed": "Noget gik galt. Prøv igen.",
     "required": "Dette felt er obligatorisk."
   }

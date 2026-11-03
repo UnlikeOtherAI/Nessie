@@ -3,7 +3,7 @@
     "heading": "Adresa",
     "intro": "Fiecare aplicație AI se conectează la Nessie la o singură adresă:",
     "summary": "Atât le trebuie tuturor. Autentificarea, înregistrarea aplicației și alegerea a ceea ce poate face se întâmplă toate în Nessie, pe un ecran care numește aplicația și unde o trimite înapoi. Nu copiați niciodată o cheie sau un token.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> este același server, la adresa lui de API, cea pe care Nessie o arată la Setări › Securitate; funcționează oricare. Rulați Nessie pe cont propriu? Folosiți adresa dumneavoastră de API, cu <code>/mcp</code> la final."
+    "apiAddress": "<code>{{apiEndpoint}}</code> este același server, la adresa lui de API, cea pe care Nessie o arată la Setări › Securitate; funcționează oricare. Rulați Nessie pe cont propriu? Folosiți adresa dvs. de API, cu <code>/mcp</code> la final."
   },
   "chatgpt": {
     "steps": [
@@ -13,7 +13,7 @@
       "Confirmați avertismentul despre serverele personalizate, apoi apăsați <strong>Creați ca plugin</strong>.",
       "ChatGPT deschide Nessie. Autentificați-vă dacă vi se cere, alegeți ce poate face și apăsați <strong>Permite</strong>."
     ],
-    "plans": "Dacă puteți adăuga un server personalizat depinde de planul dumneavoastră ChatGPT și, într-un spațiu de lucru al companiei, de ce permit administratorii. OpenAI schimbă aceste comenzi din când în când; dacă ale dumneavoastră arată altfel, urmați <openai>pașii actuali ai OpenAI</openai> cu adresa de mai sus."
+    "plans": "Dacă puteți adăuga un server personalizat depinde de planul dvs. ChatGPT și, într-un spațiu de lucru al companiei, de ce permit administratorii. OpenAI schimbă aceste comenzi din când în când; dacă ale dvs. arată altfel, urmați <openai>pașii actuali ai OpenAI</openai> cu adresa de mai sus."
   },
   "claude": {
     "intro": "În claude.ai, în aplicația desktop sau în aplicația mobilă:",
@@ -30,13 +30,13 @@
   },
   "other": {
     "heading": "Orice alt client MCP",
-    "body": "Nessie vorbește HTTP streamable și profilul de autorizare MCP: OAuth 2.1 cu PKCE (S256), înregistrare dinamică a clienților, token-uri de reînnoire și indicatori de resursă. Un client care acceptă servere la distanță cu OAuth are nevoie doar de adresă. Un agent de linie de comandă care nu poate deschide un browser se asociază în schimb cu un cod scurt; vezi <mcp>MCP și instrumentele conectate</mcp>."
+    "body": "Nessie vorbește HTTP streamable și profilul de autorizare MCP: OAuth 2.1 cu PKCE (S256), înregistrare dinamică a clienților, token-uri de reînnoire și indicatori de resursă. Un client care acceptă servere la distanță cu OAuth are nevoie doar de adresă. Un agent de linie de comandă care nu poate deschide un browser se asociază în schimb cu un cod scurt; consultați <mcp>MCP și instrumentele conectate</mcp>."
   },
   "decide": {
     "heading": "Ce decideți când vă conectați",
-    "intro": "Aplicația lucrează în Nessie în numele dumneavoastră și ajunge doar la ceea ce puteți ajunge dumneavoastră. Pe ecranul de aprobare alegeți:",
+    "intro": "Aplicația lucrează în Nessie în numele dvs. și ajunge doar la ceea ce puteți ajunge dvs. Pe ecranul de aprobare alegeți:",
     "items": [
-      "<strong>Ce poate face.</strong> Citește și modifică panourile, citește documente și le scrie ca ciorne, citește Clients, lucrează în Clients și trimite mesaje clienților. Trimiterea de mesaje clienților este dezactivată până o activați. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dumneavoastră aprobați fiecare publicare.",
+      "<strong>Ce poate face.</strong> Citește și modifică panourile, citește documente și le scrie ca ciorne, citește Clients, lucrează în Clients și trimite mesaje clienților. Trimiterea de mesaje clienților este dezactivată până o activați. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dvs. aprobați fiecare publicare.",
       "<strong>Ce echipe.</strong> Echipa în care sunteți și orice altă echipă a organizației pe care o bifați. Aplicația lucrează într-o echipă pe rând și nu mută nimic între ele."
     ],
     "lifetime": "O conexiune durează 90 de zile. După aceea, conectați aplicația din nou."
@@ -46,13 +46,13 @@
     "items": [
       "<strong>Sarcini:</strong> găsește proiecte și panouri, creează, editează și mută sarcini, comentează, atașează fișiere și administrează etichete, tipuri de sarcini și liste de verificare.",
       "<strong>Documente:</strong> citește spațiile de cunoștințe, redactează și editează documente și foi de calcul și vă cere să publicați unul.",
-      "<strong>Clients:</strong> citește și lucrează în căsuța de intrare a clienților, prin e-mail, SMS, Facebook, Instagram și chat-ul de pe site; ține evidența persoanelor de contact și a listelor de contacte; pregătește campanii de buletine informative, pe care le trimite întotdeauna o persoană; și citește trimiterile din formularele de contact."
+      "<strong>Clients:</strong> citește și lucrează în căsuța de mesaje a clienților, prin e-mail, SMS, Facebook, Instagram și chatul de pe site; ține evidența persoanelor de contact și a listelor de contacte; pregătește campanii de newslettere, pe care le trimite întotdeauna o persoană; și citește trimiterile din formularele de contact."
     ],
     "start": "Începeți o conversație cu ceva de genul „enumeră proiectele mele Nessie”."
   },
   "manage": {
     "heading": "Vedeți și deconectați ce ați conectat",
-    "body": "Fiecare aplicație conectată apare în Nessie la <strong>Setări › Securitate › Programe autentificate ca dumneavoastră</strong>, cu ce poate face, ce echipe ajunge și când a fost folosită ultima oară. Revocarea o încheie imediat. Un proprietar de organizație vede fiecare conexiune din organizație și poate dezactiva complet conectarea, la <strong>Admin › Securitate › Programe autentificate ca persoane</strong>."
+    "body": "Fiecare aplicație conectată apare în Nessie la <strong>Setări › Securitate › Programe autentificate ca dvs.</strong>, cu ce poate face, ce echipe ajunge și când a fost folosită ultima oară. Revocarea o încheie imediat. Un proprietar de organizație vede fiecare conexiune din organizație și poate dezactiva complet conectarea, la <strong>Admin › Securitate › Programe autentificate ca persoane</strong>."
   },
   "trouble": {
     "heading": "Dacă ceva nu merge",

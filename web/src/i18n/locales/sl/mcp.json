@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Dajanje orodja agentu",
-      "projection": "Povezava strežnika ne izroči njegovih orodij nikomur. Ko je primerek nameščen, ga Nessie preveri in vsako orodje, ki ga oglasi, prenese v register orodij — ta je tisto, kar skrbniški vmesnik prikaže na <code>/admin/advanced/tools</code>: vgrajena orodja, orodja MCP, orodja paketov in orodja izvajalnika na enem seznamu, vsako z virom in stanjem.",
+      "projection": "Povezava strežnika ne izroči njegovih orodij nikomur. Ko je primerek nameščen, ga Nessie preveri in vsako orodje, ki ga oglasi, prenese v register orodij — ta je tisto, kar skrbniški vmesnik prikaže na <code>/admin/advanced/tools</code>: vgrajena orodja, orodja MCP, orodja paketov in orodja izvajalca na enem seznamu, vsako z virom in stanjem.",
       "status": "Preneseno orodje ima eno od treh stanj: <code>active</code>, <code>pending_review</code> ali <code>disabled</code>. Orodja iz namestitve na skupnem obsegu pridejo kot <code>pending_review</code> in jih je treba odobriti na tej strani, preden jih agent vidi; orodja iz vaše namestitve na obsegu <code>user</code> so takoj aktivna, ker ste v njej edina izpostavljena oseba. Pregled je ponavljajoč, ne enkraten obred: če kasnejše preverjanje pokaže, da se je opis ali shema orodja premaknila, se vrne v <code>pending_review</code> in ni več ponujeno, dokler nekdo ne pogleda spremembe.",
       "whoMayCall": "Kateri agenti smejo klicati aktivno orodje, se odloča na dva načina:",
       "callItems": [
@@ -58,7 +58,7 @@
     },
     "approvals": {
       "heading": "Zapore odobritve pri klicih orodij",
-      "body": "Nekateri klici orodij se ustavijo in počakajo na osebo. Ko se, zagon ne spodleti: klic je zamrznjen — ime orodja, zgoščena vrednost njegovih argumentov in dovolj stanja za nadaljevanje — zahteva odobritve pa se pojavi na <code>/api/approvals</code>, kjer jo nekdo odgovori. Nadaljevanje je idempotentno, zato podvojena odobritev ne more izvesti klica dvakrat. Oseba, ki odloča, vidi omejen povzetek tega, o čemer se sprašuje; natančni argumenti in izvorni zagon ostanejo na strežniku.",
+      "body": "Nekateri klici orodij se ustavijo in počakajo na osebo. Ko se, zagon ne spodleti: klic je zamrznjen — ime orodja, zgoščena vrednost njegovih argumentov in dovolj stanja za nadaljevanje — zahteva odobritve pa se pojavi na <code>/api/approvals</code>, kjer nanjo nekdo odgovori. Nadaljevanje je idempotentno, zato podvojena odobritev ne more izvesti klica dvakrat. Oseba, ki odloča, vidi omejen povzetek tega, o čemer se sprašuje; natančni argumenti in izvorni zagon ostanejo na strežniku.",
       "intro": "Obstajata dve različni zapori, nastavljeni na različen način.",
       "items": [
         "<strong>Strukturne zapore</strong> so lastnost nekaterih vgrajenih orodij in niso nastavljive. Pošiljanje pošte iz predala agenta ali iz povezanega predala, pošiljanje osnutka Gmaila, odklop poštnega računa, ustvarjanje, spreminjanje ali preklic koledarskega dogodka ter dejanje brskalnika, ki bi pisalo na spletno mesto, v katerem brskalnik ni prijavljen, so vsi zaprti na ta način. Za odgovor imajo 24-urno okno namesto običajnih 30 minut.",
@@ -74,17 +74,17 @@
       "heading": "Kaj je dejansko seznanjena poverilnica",
       "intro": "To je del, ki ga je treba prav razumeti, ker je očitni miselni model — API ključ z dovoljenji — napačen.",
       "notIdentity": "<strong>Seznanjena poverilnica nikoli ni identiteta.</strong> Imenuje človeka, vsak klic orodja pa teče kot ta človek, prek istih servisnih funkcij, ki jih kličejo HTTP poti. Agent zato ne more doseči ničesar, česar oseba, ki mu je posodila dostop, ne bi mogla doseči s klikom. Obsegi ta doseg vedno samo zožijo; ni obsega, ki bi ga razširil.",
-      "liveness": "Veljavnost se ponovno prebere ob vsakem klicu, nikoli se ne jemlje iz žetona: preklic, potek, različica žetona uporabnika, članstvo v organizaciji in trenutna vloga. Degradacija, deaktivacija ali »odjavi me povsod« učinkuje pri naslednjem klicu agenta, ne šele ob poteku poverilnice.",
-      "token": "Žeton je neprozoren, ima predpono <code>nag1_</code>, hrani se samo kot zgoščena vrednost SHA-256 in živi 90 dni. Na katerikoli poti razen končne točke MCP je zavrnjen s posebnim <code>403</code> — predstavitev drugje ni delna uspešnost, ki bi jo bilo treba ponoviti, in prav to preprečuje, da bi »agentu sem posodil svoje table« pomenilo »posodil sem mu svoj račun«."
+      "liveness": "Veljavnost se ponovno prebere ob vsakem klicu, nikoli se ne jemlje iz žetona: preklic, potek, različica žetona uporabnika, članstvo v organizaciji in trenutna vloga. Degradacija, deaktivacija ali „odjavi me povsod“ učinkuje pri naslednjem klicu agenta, ne šele ob poteku poverilnice.",
+      "token": "Žeton je neprozoren, ima predpono <code>nag1_</code>, hrani se samo kot zgoščena vrednost SHA-256 in živi 90 dni. Na katerikoli poti razen končne točke MCP je zavrnjen s posebnim <code>403</code> — predstavitev drugje ni delna uspešnost, ki bi jo bilo treba ponoviti, in prav to preprečuje, da bi „agentu sem posodil svoje table“ pomenilo „posodil sem mu svoj račun“."
     },
     "connect": {
       "heading": "Dva načina povezave",
       "browser": "Aplikacija, ki lahko odpre brskalnik — ChatGPT, Claude, Claude Code, Codex — uporablja profil avtorizacije MCP: OAuth 2.1 s PKCE (S256), dinamično registracijo odjemalca na <code>POST /mcp/oauth/register</code>, osveževalne žetone in kazalce virov. Aplikacija osebo pošlje na <code>/settings/security</code>, ta izbere, kaj sme aplikacija početi in do katerih svojih ekip sme dostopati, brskalnik pa se vrne v aplikacijo s kodo. Dostopni žeton velja eno uro in se osvežuje; povezava živi 90 dni.",
       "device": "Agent v ukazni vrstici ne nadzoruje brskalnika in ne more gostiti povratnega URL-ja, zato se seznani z odobritvijo naprave (RFC 8628).",
       "steps": [
-        "Agent pokliče <code>POST /mcp/auth/device</code> z <code>clientName</code> in <code>scopes</code>, ki jih želi. Dobi nazaj <code>device_code</code>, kratek <code>user_code</code>, <code>verification_uri</code> in <code>verification_uri_complete</code> s kodo že v poizvedbi ter interval anketiranja <code>interval</code> in <code>expires_in</code>. Izpiše URI.",
+        "Agent pokliče <code>POST /mcp/auth/device</code> z <code>clientName</code> in <code>scopes</code>, ki jih želi. Dobi nazaj <code>device_code</code>, kratek <code>user_code</code>, <code>verification_uri</code> in <code>verification_uri_complete</code> s kodo že v poizvedbi ter interval poizvedovanja <code>interval</code> in <code>expires_in</code>. Izpiše URI.",
         "Oseba, prijavljena, odpre ta URI na <code>/settings/security</code>. Vidi, kateri agent sprašuje, v imenu katerega računa bi deloval, do kdaj in natančno, kaj bi lahko počel — in izbere <strong>Dovoli</strong> ali <strong>Ne dovoli</strong>.",
-        "Agent anketira <code>POST /mcp/auth/token</code> z <code>deviceCode</code> in upošteva <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> in <code>access_denied</code>. Ob uspehu prejme <code>{ access_token, token_type, scope, expires_at }</code>."
+        "Agent poizveduje na <code>POST /mcp/auth/token</code> z <code>deviceCode</code> in upošteva <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> in <code>access_denied</code>. Ob uspehu prejme <code>{ access_token, token_type, scope, expires_at }</code>."
       ],
       "humanStep": "V vsakem primeru je vmes korak človeka, ker poverilnica podeduje pravice osebe, zato se mora oseba odločiti, da jo posodi. Tu nič ne izda dostopa iz nič. Povezovanje je mogoče za celotno organizacijo izklopiti na <code>/admin/security?tab=programs</code>, ta odgovor pa se preveri, ko nekdo dovoli povezavo, ne ko agent začne eno."
     },
@@ -103,8 +103,8 @@
         "boardsWrite": "Ustvarjanje, urejanje in premikanje nalog ter vse na njih",
         "documentsRead": "Prostori znanja, dokumenti in preglednice",
         "documentsWrite": "Pisanje in urejanje teh ter prošnja za objavo dokumenta",
-        "clientsRead": "Nabiralnik strank, stiki, seznami stikov, novičniki in kontaktni obrazci",
-        "clientsWrite": "Zapiski, prevzemanje, dodeljevanje in zapiranje pogovorov, seznami stikov ter priprava novičnikov",
+        "clientsRead": "Skupni predal strank, stiki, seznami stikov, e-novice in kontaktni obrazci",
+        "clientsWrite": "Zapiski, prevzemanje, dodeljevanje in zapiranje pogovorov, seznami stikov ter priprava e-novic",
         "clientsSend": "Vse, kar stranka prejme: odgovor, prvo e-poštno sporočilo ali SMS. Nikoli se ne vklopi, razen če ga oseba sama izbere"
       },
       "missingScope": "Klic brez obsega, ki ga potrebuje, se vrne kot rezultat orodja, ki navede obseg, za katerega je treba prositi, ne kot napaka prenosa, tako lahko model poroča nekaj uporabnega, namesto da bi ponavljal ob isti oviri.",
@@ -113,7 +113,7 @@
     "publishing": {
       "heading": "Objava dokumenta je odobritev, nikoli obseg",
       "rule": "Agenti pripravljajo osnutke; objavi oseba. To pravilo za lastne agente Nessieja uveljavi tako, da agentovega akterja zavrne brez pogojev — ampak seznanjena poverilnica se razreši kot <em>oseba</em>, zato te zavrnitve ne more ujeti. Zapora mora biti nekje drugje.",
-      "approval": "Zato <code>nessie_doc_publish</code> ne objavi ničesar. Odpre odobritev <code>knowledge.page.publish</code> — isto, ki jo odpre agent Nessieja — in vrne <code>{ status: \"awaiting_approval\", approvalId }</code>. Anketiranje vrne isto zahtevo in ne odpre druge. Odločitev se sprejme na enak način kot vse druge odločitve o objavi v Nessieju: oseba, o tem dokumentu, v trenutku, ko obstaja.",
+      "approval": "Zato <code>nessie_doc_publish</code> ne objavi ničesar. Odpre odobritev <code>knowledge.page.publish</code> — isto, ki jo odpre agent Nessieja — in vrne <code>{ status: \"awaiting_approval\", approvalId }</code>. Ponavljajoče poizvedovanje vrne isto zahtevo in ne odpre druge. Odločitev se sprejme na enak način kot vse druge odločitve o objavi v Nessieju: oseba, o tem dokumentu, v trenutku, ko obstaja.",
       "noScope": "<strong>Namenoma ni nobenega obsega za objavo.</strong> Nekoč je obstajal — potrditev ob seznanjanju, ki je rekla, da ta agent sme objavljati — in ukinjen je bil. Enkrat in za devetdeset dni je odločal o vprašanju, ki ga izdelek drugod vedno zastavlja za vsak dokument posebej, in je odločil pred obstojem dokumenta, zato oseba, ki je potrdila, ni mogla vedeti, kaj bo objavljeno. <code>nessie_doc_publish</code> potrebuje <code>documents_write</code>, ker prošnja ni brezplačna — prebere stran in osebi postavi odločitev pred oči — ta obseg pa ne daje ničesar glede objave.",
       "identities": "Na zahtevi se zabeležita dve identiteti, razlika med njima pa je odločilna. <strong>Zahtevnik je poverilnica</strong>, nikoli oseba, v imenu katere deluje. <strong>Zahtevani odobritelj je ta oseba</strong> in samo ona lahko odgovori. Če bi zahteva navedla osebo kot zahtevnika, bi pravilo, ki preprečuje, da bi kdo odobril svojo zahtevo, diskvalificiralo edino osebo, ki sme odločati."
     },
@@ -127,7 +127,7 @@
       "intro": "Odkrito, ker je prav razlika med zmogljivostmi protokola in zmogljivostmi danega strežnika tam, kjer dokumentacija običajno laže:",
       "items": [
         "Klepet, kanali, zagoni in upravljanje agentov niso izpostavljeni prek MCP.",
-        "Program pripravi novičnik, oseba pa ga pošlje: nič ne pošlje, ne načrtuje in ne izbriše kampanje, samo e-poštno sporočilo je napisano v oblikovalniku.",
+        "Agent pripravi e-novico, oseba pa jo pošlje: nič ne pošlje, ne načrtuje in ne izbriše kampanje, samo e-poštno sporočilo je napisano v oblikovalniku.",
         "Povezovanje in združevanje stikov, spremembe sheme CRM, uvozi in nastavitev kanalov ostanejo pri osebi v brskalniku.",
         "Stikalo za povezovanje je nastavitev na ravni organizacije. Nastavitev na ravni ekipe in osebna odstopanja danes ne more nastaviti ne ekipa ne oseba."
       ]

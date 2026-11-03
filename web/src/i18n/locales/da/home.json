@@ -231,7 +231,7 @@
         "grants": {
           "sales": "#sales",
           "crm": "CRM · kontakter og aftaler",
-          "playbook": "Docs › Salgshåndbog",
+          "playbook": "Dokumenter › Salgshåndbog",
           "leadership": "#leadership",
           "finance": "Økonomiregneark"
         }
@@ -308,7 +308,7 @@
     }
   },
   "underTheHood": {
-    "kicker": "under-motorhjælmen",
+    "kicker": "under motorhjelmen",
     "title": "Bygget til at kobles på din infrastruktur.",
     "text": "PostgreSQL, Docker og et dokumenteret API. Forbind dine værktøjer, kør agenter på dine computere, og vælg selv, hvor dine data ligger.",
     "docs": "Læs dokumentationen",
@@ -321,7 +321,7 @@
       "host": { "label": "host", "value": "Docker Compose eller Terraform", "detail": "PostgreSQL 17 med pgvector" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tokens, det samme API som appsene bruger" },
       "mcp": { "label": "mcp", "value": "MCP-konnektorer", "detail": "Par Claude Code eller Codex, så de arbejder som dig" },
-      "executors": { "label": "executors", "value": "Eksterne executors", "detail": "macOS-, Linux- og Windows-maskiner" },
+      "executors": { "label": "executors", "value": "Fjern-executors", "detail": "macOS-, Linux- og Windows-maskiner" },
       "data": { "label": "data", "value": "Lavet i EU", "detail": "Din infrastruktur, dine data" }
     }
   },

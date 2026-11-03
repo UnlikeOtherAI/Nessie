@@ -1,6 +1,6 @@
 {
   "badge": "Béite phríobháideach · le cuireadh amháin",
-  "title": "Do fhoireann. Do uirlisí. Fostaithe nua intleachta shaorga.",
+  "title": "Do fhoireann. Do chuid uirlisí. Fostaithe nua intleachta shaorga.",
   "euTitle": "Do fhoireann. Fostaithe nua intleachta shaorga. Déanta san Eoraip",
   "text": "Tugann Nessie fostaithe intleachta shaorga duit a bhfuil ainm, seoladh ríomhphoist, uimhir ghutháin agus áit i do chainéil acu. Déanann siad d’obair ullmhúcháin díolacháin, freagraíonn siad do chustaiméirí ina dteanga féin, reáchtálann siad do chuid feachtas agus coinníonn siad súil ar do stoc — agus fiafraíonn siad díot sula ndéanann siad aon rud tábhachtach. Díríonn do chuid daoine ar chustaiméirí agus ar smaointe. Ní chaillfidh aon duine a phost.",
   "requestInvitation": "Iarr cuireadh",
@@ -58,7 +58,7 @@
       "support": {
         "label": "Tacaíocht",
         "title": "Freagraí, bunaithe ar an méid atá ar eolas agat i ndáiríre.",
-        "summary": "Ceisteanna ag 2 a.m. freagartha as do bhonn eolais féin.",
+        "summary": "Freagraítear ceisteanna a thagann ag 2 r.n. as do bhonn eolais féin.",
         "stages": ["Scríobhann custaiméir", "Léann sé an t-ordú", "Seiceálann sé do dhoiciméid", "Laistigh de do rialacha", "Freagartha"]
       },
       "finance": {

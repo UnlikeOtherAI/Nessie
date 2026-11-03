@@ -30,7 +30,7 @@
       "Bekreft organisasjonen og teamet som påstås, på datamaskinen.",
       "Kontroller at executoren er på nett, gjennomgå funksjonene i Nessie, og gi tilgang til de tiltenkte agentene."
     ],
-    "another": "Koder utløper etter ti minutter og virker én gang. Gjenta <code>login</code> eller <strong>Add team</strong> for å par et annet team. Hver tilkobling har sin egen maskinnøkkel, egne mapper, egne kommandoregler og sin egen oppstartstjeneste.",
+    "another": "Koder utløper etter ti minutter og virker én gang. Gjenta <code>login</code> eller <strong>Add team</strong> for å pare et annet team. Hver tilkobling har sin egen maskinnøkkel, egne mapper, egne kommandoregler og sin egen oppstartstjeneste.",
     "permissions": "Alle kommandoer er tillatt som standard, under forbehold om strukturelle sikkerhetskontroller. Den lokale blokkeringslisten vinner over tillatelseslisten. Tillatelser for mapper og kommandoer lagres bare på denne datamaskinen, og kan ikke endres gjennom Nessie. Nessie styrer hvilke personer og agenter som kan bruke tilkoblingen innenfor teamet sitt. Stopp den lokale demonen før du endrer tillatelser, og start den deretter på nytt.",
     "terminal": "Agenter kan også starte Codex, Gemini, Claude, et skall eller et annet installert program i en interaktiv terminal på denne datamaskinen, så langt disse kommandoreglene tillater det. Ingen andre programmer er konfigurert på forhånd. Slike programmer må allerede være installert og innlogget under samme konto, og macOS og Linux trenger tmux. Et terminalprogram har tilgang som operativsystemkontoen, og mappen er ikke en sandkasse. Sandkasset <code>command.run</code> krever i tillegg <executors>gjesteruntimen</executors>."
   },

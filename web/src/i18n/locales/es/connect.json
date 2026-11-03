@@ -30,7 +30,7 @@
   },
   "other": {
     "heading": "Cualquier otro cliente MCP",
-    "body": "Nessie usa HTTP en streaming y el perfil de autorización de MCP: OAuth 2.1 con PKCE (S256), registro dinámico de clientes, tokens de renovación e indicadores de recurso. Un cliente que admita servidores remotos con OAuth solo necesita la dirección. Un agente de línea de comandos que no pueda abrir un navegador se vincula con un código corto; consulta <mcp>MCP y herramientas conectadas</mcp>."
+    "body": "Nessie usa HTTP en streaming y el perfil de autorización de MCP: OAuth 2.1 con PKCE (S256), registro dinámico de clientes, tokens de renovación e indicadores de recurso. Un cliente que admita servidores remotos con OAuth solo necesita la dirección. Un agente de línea de comandos que no pueda abrir un navegador se empareja con un código corto; consulta <mcp>MCP y herramientas conectadas</mcp>."
   },
   "decide": {
     "heading": "Qué decides al conectar",

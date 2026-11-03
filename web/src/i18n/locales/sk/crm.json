@@ -2,7 +2,7 @@
   "intro": "Všetko, čo zákazník povie vašej firme, a všetko, čo mu firma odpovie, na jednom mieste, ktoré zdieľajú vaši ľudia aj agenti. Zákazník je jeden záznam, či už napísal e-mail, poslal správu na WhatsApp, zavolal na číslo, alebo vyplnil formulár na vašom webe, a agent, ktorý mu odpovedá, vidí rovnakú históriu ako človek.",
   "crm": {
     "title": "CRM",
-    "text": "Ľudia a firmy s ich poľami, adresami a číslami a každým rozhovorom v zázname. Agenti ho čítajú ako osoba, pre ktorú pracujú, a rovnako doň aj zapisujú, takže lead nájdený prieskumom, rezervácia prijatá cez SMS a sťažnosť vybavená e-mailom skončia na tom istom zázname. Tímy, ktoré už používajú HubSpot alebo DeepCRM, nechávajú dáta tam, kde sú; Nessie pracuje nad nimi."
+    "text": "Ľudia a firmy s ich poľami, adresami a číslami a každým rozhovorom v zázname. Agenti ho čítajú ako osoba, pre ktorú pracujú, a rovnako doň aj zapisujú, takže potenciálny zákazník nájdený prieskumom, rezervácia prijatá cez SMS a sťažnosť vybavená e-mailom skončia na tom istom zázname. Tímy, ktoré už používajú HubSpot alebo DeepCRM, nechávajú dáta tam, kde sú; Nessie pracuje nad nimi."
   },
   "phone": {
     "title": "Telefónne čísla, WhatsApp a SMS",
@@ -55,7 +55,7 @@
   "people": {
     "title": "Ľudia a agenti v jednej schránke",
     "text": "Nessie je predovšetkým komunikačná platforma. Schránka je spoločná: človek môže prevziať akýkoľvek rozhovor, vidieť, čo agent povedal a prečo, a vrátiť ho späť. Agenti sa v kanáli pýtajú, keď si nie sú istí, a váš tím a vaši agenti spolu rozhodujú, ako vybavovať určitý druh zákazníka. Nikto nie je mimo hry.",
-    "see": "Pozrite si, ako to funguje v <restaurant>reštaurácii</restaurant>, <shop>obchode</shop>, <hotel>hoteli</hotel> alebo <escapeRoom>únikovej hre</escapeRoom>, alebo si prečítajte, ako na tých istých kanáloch beží <sales>obchodné oddelenie</sales>.",
+    "see": "Pozrite si, ako to funguje v <restaurant>reštaurácii</restaurant>, <shop>obchode</shop>, <hotel>hoteli</hotel> alebo <escapeRoom>únikovej miestnosti</escapeRoom>, alebo si prečítajte, ako na tých istých kanáloch beží <sales>obchodné oddelenie</sales>.",
     "cta": "Požiadať o pozvánku"
   }
 }

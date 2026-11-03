@@ -51,9 +51,9 @@
     },
     "charities": {
       "label": "Organizatat bamirëse dhe jofitimprurëse",
-      "subtitle": "Grantet të gjetura dhe të përgatitura, donatorët të falënderuar, vullnetarë të organizuar.",
+      "subtitle": "Grantet të gjetura dhe të përgatitura, dhuruesit të falënderuar, vullnetarë të organizuar.",
       "title": "Një organizatë bamirësie me pesë aplikime për grante gati në mëngjes",
-      "summary": "Agjentë që gjejnë çdo grant për të cilin jeni të përshtatshëm, përgatitin aplikimin nga dokumentet tuaja, falënderojnë çdo donator dhe i mbajnë vullnetarët të informuar."
+      "summary": "Agjentë që gjejnë çdo grant për të cilin jeni të përshtatshëm, përgatitin aplikimin nga dokumentet tuaja, falënderojnë çdo dhurues dhe i mbajnë vullnetarët të informuar."
     },
     "clinics": {
       "label": "Klinikat, sallonet dhe studiot",
@@ -83,7 +83,7 @@
       "label": "Agjentët e pasurive të paluajtshme dhe të qirave",
       "subtitle": "Vizitat e caktuara, blerësit të ndjekur, pronarët të informuar.",
       "title": "Një agjenci pasurish ku asnjë vizitë nuk harrohet",
-      "summary": "Agjentë që u përgjigjen çdo kërkese nga portali, caktojnë vizitat, ndjekin çdo blerës dhe mbajnë pronarët dhe shitësit të informuar pa që një negociator të ngrejë telefonin."
+      "summary": "Agjentë që u përgjigjen çdo kërkese nga portali, caktojnë vizitat, ndjekin çdo blerës dhe mbajnë pronarët dhe shitësit të informuar pa pasur nevojë që një negociator të ngrejë telefonin."
     },
     "shops": {
       "label": "Dyqanet dhe shitja online",

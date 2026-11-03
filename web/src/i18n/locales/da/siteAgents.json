@@ -1,6 +1,6 @@
 {
   "product": {
-    "title": "Giv hvert produkt sin egen websideagent",
+    "title": "Giv hvert produkt sin egen site-agent",
     "text": "Site Agent Toolbox forbinder en agent med et webprodukt, som dit team bruger. I Nessie Admin opretter du en installation til produktet, konfigurerer dets forbindelse og kopierer dets eget uddrag ind på webstedet. Du kan tilføje endnu en installation til et andet produkt uden at dele forbindelse, opsætningsnoter eller adgang til webstedet."
   },
   "can": {
@@ -15,7 +15,7 @@
   },
   "start": {
     "title": "Kom i gang",
-    "text": "Åbn Websideagenter for det valgte team i Nessie Admin, registrer webstedets præcise sikre origin og kopier dets installationsscript. Føj det ene script til webstedet for at vise chatten. Nessie bruger den samme integration i sin Hjælp-skuffe, hvor folk kan skifte mellem sidehjælp og Chat.",
-    "setUp": "Opsæt en websideagent"
+    "text": "Åbn Site-agenter for det valgte team i Nessie Admin, registrer webstedets præcise sikre origin og kopier dets installationsscript. Føj det ene script til webstedet for at vise chatten. Nessie bruger den samme integration i sin Hjælp-skuffe, hvor folk kan skifte mellem sidehjælp og Chat.",
+    "setUp": "Opsæt en site-agent"
   }
 }

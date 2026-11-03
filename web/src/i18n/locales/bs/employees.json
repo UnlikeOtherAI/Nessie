@@ -3,7 +3,7 @@
   "how": {
     "title": "Kako radi",
     "items": [
-      "<strong>Jedan isječak koda.</strong> U Nessie Adminu registrirate adresu stranice i kopirate njenu instalacijsku skriptu. Dodate tu jednu skriptu u svoju web aplikaciju ili administratorski panel i chat je tu na svakoj stranici.",
+      "<strong>Jedan isječak koda.</strong> U Nessie Adminu registrujete adresu stranice i kopirate njenu instalacijsku skriptu. Dodate tu jednu skriptu u svoju web aplikaciju ili administratorski panel i chat je tu na svakoj stranici.",
       "<strong>Vidi stranicu na kojoj se osoba nalazi.</strong> Agent čita šta je na ekranu — obrazac, tabelu, linkove — i radi s ovlastima koje ta osoba ima u tom sistemu. Ne dobija veći pristup od osobe.",
       "<strong>Radi stvari.</strong> Uz dozvolu osobe popunjava obrazac, prati link, koristi kontrole: posao od dvadeset klikova postaje jedna rečenica.",
       "<strong>Pamti kako se radi.</strong> Administrator ga iz chata može naučiti ponovljivom postupku — kako se u ovom sistemu obrađuje povrat novca, kako se pomjera rezervacija. Postupak se pregleda prije nego što se sačuva, a iz njega se uklanja sve što je specifično za osobu ili kupca.",
@@ -21,7 +21,7 @@
   },
   "team": {
     "title": "Radi s cijelim vašim timom, a ne umjesto njega",
-    "text": "Digitalni zaposlenik je član istog Nessie tima kao i vaši ljudi i vaši drugi agenti. Ono što nauči o postupku u vašem administratorskom panelu dostupno je agentu za podršku koji odgovara na e-mail i prodajnom agentu koji ažurira CRM. Pridružuje se kanalima, može se pitati u niti, a osoba koja koristi alat ostaje zadužena za svaku radnju koju poduzme u njeno ime."
+    "text": "Digitalni zaposlenik je član istog Nessie tima kao i vaši ljudi i vaši drugi agenti. Ono što nauči o postupku u vašem administratorskom panelu dostupno je agentu za podršku koji odgovara na e-mail i prodajnom agentu koji ažurira CRM. Pridružuje se kanalima, može se pitati u niti, a osoba koja koristi alat ostaje zadužena za svaku radnju koju preduzme u njeno ime."
   },
   "suite": {
     "title": "Dio cjeline",

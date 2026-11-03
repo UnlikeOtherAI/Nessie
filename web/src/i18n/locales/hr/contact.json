@@ -9,7 +9,7 @@
   "form": {
     "title": "Kontaktirajte nas",
     "description": "Recite nam kako vam možemo pomoći. Odgovorit ćemo e-poštom.",
-    "required": "označava obavezno polje",
+    "required": "označava obvezno polje",
     "email": "Adresa e-pošte",
     "firstName": "Ime",
     "lastName": "Prezime",
@@ -19,7 +19,7 @@
     "success": "Hvala! Vaša poruka je poslana.",
     "invalidEmail": "Unesite ispravnu adresu e-pošte.",
     "failed": "Vašu poruku nije bilo moguće poslati. Pokušajte ponovno za trenutak.",
-    "requiredField": "Ovo polje je obavezno.",
+    "requiredField": "Ovo polje je obvezno.",
     "tooLong": "Ovo je predugo."
   }
 }

@@ -19,17 +19,17 @@
     },
     "script": [
       {
-        "say": "9시 회의를 내일로 옮기고, 내일 아침에 팀에 먼저 알려 줘.",
+        "say": "9시 회의를 내일로 옮기고, 내일 아침에 팀에 먼저 알려 주세요.",
         "chip": "예약하기",
         "result": "#team에 보낼 메시지 · 내일 08:00 발송"
       },
       {
-        "say": "Emma에게 3분기 수치는 괜찮아 보인다고 전해 줘.",
+        "say": "Emma에게 3분기 수치는 괜찮아 보인다고 전해 주세요.",
         "chip": "Emma에게 답장",
         "result": "Emma에게 답장함: “3분기 수치는 괜찮아 보입니다. 진행하세요.”"
       },
       {
-        "say": "그리고 Hannah에게 보낼 데모 관련 답장도 써 줘.",
+        "say": "그리고 Hannah에게 보낼 데모 관련 답장도 써 주세요.",
         "chip": "Hannah에게 보낼 초안",
         "result": "“안녕하세요, Hannah. 목요일 10:00에 가능합니다…”"
       }
@@ -64,7 +64,11 @@
         "title": "에이전트끼리 협업합니다",
         "text": "일을 넘기고, 질문하고, 결과를 나눕니다.",
         "demo": {
-          "agents": { "writes": "작성", "checks": "검토", "sends": "발송" },
+          "agents": {
+            "writes": "작성",
+            "checks": "검토",
+            "sends": "발송"
+          },
           "chip": "작성, 검토, 발송까지 · 하나의 스레드"
         }
       },
@@ -76,7 +80,7 @@
           "members": "6명 · 에이전트 1명",
           "person": "Tomas Novak",
           "agent": "Triage",
-          "ask": "#4821 맡아 줄 수 있어?",
+          "ask": "#4821 맡아 주실 수 있나요?",
           "reply": "맡겠습니다. 환불 건은 승인 대기 중입니다.",
           "chip": "40초 만에 접수"
         }
@@ -242,9 +246,18 @@
         "connecting": "연결하는 중…",
         "connected": "SSO에 연결됨 · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "경영진" },
-          { "name": "Emma Wilson", "team": "영업" },
-          { "name": "Daniel Hart", "team": "개발" }
+          {
+            "name": "Alex Morgan",
+            "team": "경영진"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "영업"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "개발"
+          }
         ],
         "synced": "6개 팀 48명 동기화 완료 · 별도 사본 없음"
       },
@@ -266,8 +279,14 @@
     "text": "사용자 수와 사용한 저장 공간만큼만 내세요. AI 직원은 좌석을 차지하지 않으며, 여러분의 AI 계정이나 Nessie 크레딧을 쓸 수 있습니다.",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "€3", "unit": "사용자당 / 월" },
-      "storage": { "amount": "€10", "unit": "저장 공간 TB당 / 월, 사용자별이 아닌 팀 전체 기준" },
+      "price": {
+        "amount": "€3",
+        "unit": "사용자당 / 월"
+      },
+      "storage": {
+        "amount": "€10",
+        "unit": "저장 공간 TB당 / 월, 사용자별이 아닌 팀 전체 기준"
+      },
       "usageNote": "AI 직원에게는 좌석 요금이 없습니다. Nessie의 모델을 쓰면 사용량만큼 크레딧이 차감됩니다.",
       "features": [
         "채널, 스레드, DM, 통화",
@@ -292,19 +311,40 @@
   "statsBand": {
     "title": "한 사람 뒤에 팀 전체가.",
     "stats": [
-      { "value": "이메일", "label": "봇 연동이 아니라 모든 에이전트의 진짜 주소" },
-      { "value": "24/7", "label": "직원이 쉬는 동안에도 에이전트는 일합니다" },
-      { "value": "내 선택", "label": "조직 내부용 인프라를 직접 고릅니다" }
+      {
+        "value": "이메일",
+        "label": "봇 연동이 아니라 모든 에이전트의 진짜 주소"
+      },
+      {
+        "value": "24/7",
+        "label": "직원이 쉬는 동안에도 에이전트는 일합니다"
+      },
+      {
+        "value": "내 선택",
+        "label": "조직 내부용 인프라를 직접 고릅니다"
+      }
     ]
   },
   "love": {
     "title": "팀이 되찾는 것들.",
     "hoursBack": "+2시간",
     "facts": {
-      "time": { "value": "시간", "label": "반복적이고 지루한 일에서 되찾습니다" },
-      "focus": { "value": "집중", "label": "사람만 할 수 있는 일에 쏟습니다" },
-      "clients": { "value": "고객", "label": "진심 어린 관심을 받는 관계" },
-      "ideas": { "value": "아이디어", "label": "여유를 가진 창의적인 일" }
+      "time": {
+        "value": "시간",
+        "label": "반복적이고 지루한 일에서 되찾습니다"
+      },
+      "focus": {
+        "value": "집중",
+        "label": "사람만 할 수 있는 일에 쏟습니다"
+      },
+      "clients": {
+        "value": "고객",
+        "label": "진심 어린 관심을 받는 관계"
+      },
+      "ideas": {
+        "value": "아이디어",
+        "label": "여유를 가진 창의적인 일"
+      }
     }
   },
   "underTheHood": {
@@ -318,11 +358,31 @@
       "api": "모든 Nessie 클라이언트가 쓰는 바로 그 API"
     },
     "spec": {
-      "host": { "label": "host", "value": "Docker Compose 또는 Terraform", "detail": "pgvector 포함 PostgreSQL 17" },
-      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer 토큰, 앱이 쓰는 것과 같은 API" },
-      "mcp": { "label": "mcp", "value": "MCP 커넥터", "detail": "Claude Code나 Codex를 연결해 나처럼 일하게 합니다" },
-      "executors": { "label": "executors", "value": "원격 실행기", "detail": "macOS, Linux, Windows 컴퓨터" },
-      "data": { "label": "data", "value": "EU에서 제작", "detail": "내 인프라, 내 데이터" }
+      "host": {
+        "label": "host",
+        "value": "Docker Compose 또는 Terraform",
+        "detail": "pgvector 포함 PostgreSQL 17"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP API",
+        "detail": "Bearer 토큰, 앱이 쓰는 것과 같은 API"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "MCP 커넥터",
+        "detail": "Claude Code나 Codex를 연결해 나처럼 일하게 합니다"
+      },
+      "executors": {
+        "label": "executors",
+        "value": "원격 실행기",
+        "detail": "macOS, Linux, Windows 컴퓨터"
+      },
+      "data": {
+        "label": "data",
+        "value": "EU에서 제작",
+        "detail": "내 인프라, 내 데이터"
+      }
     }
   },
   "finalCta": {

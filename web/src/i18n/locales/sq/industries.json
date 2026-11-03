@@ -8,7 +8,7 @@
     "next": {
       "kicker": "Vetë, pa u kërkuar",
       "title": "Çfarë bën më pas, pa u kërkuar.",
-      "text": "Çdo kartelë rikthen një gjë që agjentët bëjnë vetë në këtë lloj pune. Fjalët janë të profesionit; mekanizmi është i njëjti që ka çdo ekip i Nessie-t."
+      "text": "Çdo kartë rikthen një gjë që agjentët bëjnë vetë në këtë lloj pune. Fjalët janë të profesionit; mekanizmi është i njëjti që ka çdo ekip i Nessie-t."
     },
     "together": {
       "kicker": "Ende një platformë komunikimi",
@@ -22,7 +22,7 @@
   "items": {
     "breweries": {
       "intro": [
-        "Problemi i shitjes së një birrarie nuk është birra; është puna e lodhshme. Ka mijëra pab, secili kërkon një mesazh të parë, një ndjekje, një mostër dhe një telefonatë, dhe njerëzit që duhet të shërbejnë në degustime shkruajnë në vend email-e që askush nuk i përgjigjet.",
+        "Problemi i shitjes së një birrarie nuk është birra; është puna e lodhshme. Ka mijëra pab, secili kërkon një mesazh të parë, një ndjekje, një mostër dhe një telefonatë, dhe njerëzit që duhet të shërbejnë në degustime shkruajnë në vend emaile që askush nuk i përgjigjet.",
         "Agjentët e Nessie-t kërkojnë çdo pab me birrë artizanale në vend, përcaktojnë cilët i përshtaten dhe e hapin bisedën ashtu si zgjedhin shitësit tuaj: së pari një SMS, pastaj një email me ofertën kur pabi përgjigjet. Çdo ndjekje bëhet në kohë. Para se të dalë ndonjë ofertë, agjenti kontrollon stokun tuaj, kështu që nuk premton kurrë një fuçi që nuk e keni më."
       ],
       "lines": {
@@ -41,7 +41,7 @@
         "outreach": {
           "label": "Kontaktimi",
           "title": "Një SMS i parë, pastaj oferta, pastaj ndjekja. Asnjëherë nuk harrohet.",
-          "summary": "Shitësi juaj e miraton strategjinë një herë. Agjenti dërgon SMS-in e parë, dhe kur pronari i pabit përgjigjet „po, dërgoje”, emaili me ofertën vjen pas tij.",
+          "summary": "Shitësi juaj e miraton strategjinë një herë. Agjenti dërgon SMS-in e parë, dhe kur pronari i pabit përgjigjet “po, dërgoje”, emaili me ofertën vjen pas tij.",
           "stages": [
             "Strategjia u miratua",
             "Dërgon SMS-in",
@@ -86,9 +86,9 @@
             "members": "2 persona · 1 agjent",
             "person": "Priya Shah",
             "agent": "Scout",
-            "ask": "grupi 3 duket mirë — dërgoji SMS-et.",
+            "ask": "grupi 3 duket mirë — dërgojini SMS-et.",
             "reply": "U dërguan 40 SMS-e. 11 thanë po; ofertat u dërguan me email dhe ndjekjet u planifikuan.",
-            "chip": "11 kontakte të nxehta t’i kalohen Priya-s"
+            "chip": "11 kontakte të nxehta iu kaluan Priya-s"
           }
         },
         {
@@ -137,7 +137,7 @@
         "incident": {
           "label": "Një incident",
           "title": "Kur e shtuna duhet të zhvendoset, të gjithë dëgjojnë para se të dalin nga shtëpia.",
-          "summary": "Një mesazh nga ju: „Dhoma Faraoni është e mbyllur këtë fundjavë.” Agjenti gjen çdo rezervim, përgatit ofertën për ri-rezervim dhe e dërgon kur ta thoni ju.",
+          "summary": "Një mesazh nga ju: “Dhoma Faraoni është e mbyllur këtë fundjavë.” Agjenti gjen çdo rezervim, përgatit ofertën për ri-rezervim dhe e dërgon kur ta thoni ju.",
           "stages": [
             "Ju e raportoni",
             "Gjen rezervimet",
@@ -161,7 +161,7 @@
       },
       "next": [
         {
-          "title": "Përgjigjet formularin para se të zgjoheni",
+          "title": "I përgjigjet formularit para se të zgjoheni",
           "text": "Çdo formular kontakti lexohet, përgjigjet nga shënimet tuaja për dhomat, dhe rezervohet nëse vizitori kërkon një orar.",
           "demo": {
             "from": "Yuki Tanaka",
@@ -199,7 +199,7 @@
               "Përkthe në 12 gjuhë",
               "Raporto kush e hapi buletinin e muajit të kaluar"
             ],
-            "chip": "Drafti është gati për miratimin tuaj"
+            "chip": "Skica është gati për miratimin tuaj"
           }
         }
       ],
@@ -209,7 +209,7 @@
         "points": [
           "Ju miratoni çdo mesazh për një ndryshim të rezervimit.",
           "Stafi dhe agjentët planifikojnë fundjavën në një kanal.",
-          "Një vizitor që preferon një person e merr një: agjenti ia kalon bisedën."
+          "Një vizitor që preferon një person e merr atë: agjenti ia kalon bisedën."
         ]
       }
     },
@@ -222,7 +222,7 @@
         "enquiry": {
           "label": "Kërkesat",
           "title": "Një kërkesë në orën 2 të natës është rezervim deri në 2:05.",
-          "summary": "Mysafiri shkruan gjermanisht, agjenti kontrollon disponueshmërinë dhe tarifat tuaja, dhe i përgjigjet gjermanisht me linkun e rezervimit.",
+          "summary": "Mysafiri shkruan gjermanisht, agjenti kontrollon disponueshmërinë dhe tarifat tuaja, dhe i përgjigjet gjermanisht me lidhjen e rezervimit.",
           "stages": [
             "Mysafiri shkruan",
             "Kontrollon disponueshmërinë",
@@ -240,7 +240,7 @@
             "Përgatit mirëseardhjen",
             "Përkthen për çdo mysafir",
             "Dërgon në WhatsApp",
-            "Përgjigjet e mysafirëve"
+            "U përgjigjet mysafirëve"
           ]
         },
         "phone": {
@@ -252,7 +252,7 @@
             "Agjenti përgjigjet",
             "Kontrollon shënimet tuaja",
             "Përmbledhja te #recepsioni",
-            "Mëngjesi vazhdon"
+            "Turni i mëngjesit vazhdon"
           ]
         }
       },
@@ -293,8 +293,8 @@
             "members": "3 persona · 1 agjent",
             "person": "Agjenti i recepsionit",
             "agent": "Sam",
-            "ask": "Dhoma 7 kërkon daljen në orën 14:00 të dielën — dhoma kthehet në orën 15:00. ta lejojmë?",
-            "reply": "Po, lejoje. Thuaju se 14:00 është në rregull.",
+            "ask": "Dhoma 7 kërkon daljen në orën 14:00 të dielën — dhoma kthehet në orën 15:00. Ta lejojmë?",
+            "reply": "Po, lejojeni. Thojuni se 14:00 është në rregull.",
             "chip": "Mysafiri u informua brenda 1 minute"
           }
         }
@@ -312,7 +312,7 @@
     "restaurants": {
       "intro": [
         "Një restorant funksionon me një duzinë vendimesh të vogla në ditë që askush s’ka kohë t’i marrë gjatë shërbimit: porosia te furnitori, tavolina që u rezervua dy herë, komenti që kërkon një përgjigje, klientët e rregullt që duhet të dinë për specialitetin e së premtes.",
-        "Agjentët e Nessie-t hyjnë në sistemin tuaj të stokut, në librin e rezervimeve dhe në llogaritë tuaja sociale. Shikojnë stokun dhe vërejnë se qoftet e hamburgerit, frutat e detit dhe disa perime do të mbarojnë para së shtunës. Të mërkurën pyesin: „Dëshironi që ta porosis unë, që të mos na mungojë gjë në fundjavë?” Ju thoni po, dhe është bërë."
+        "Agjentët e Nessie-t hyjnë në sistemin tuaj të stokut, në librin e rezervimeve dhe në llogaritë tuaja sociale. Shikojnë stokun dhe vërejnë se qoftet e hamburgerit, frutat e detit dhe disa perime do të mbarojnë para së shtunës. Të mërkurën pyesin: “Dëshironi që ta porosis unë, që të mos na mungojë gjë në fundjavë?” Ju thoni po, dhe është bërë."
       ],
       "lines": {
         "stock": {
@@ -372,7 +372,7 @@
           "text": "Ai ka lexuar përgjigjet tuaja të mëparshme dhe rezervimin për të cilin flet vlerësimi. Një faleminderit del menjëherë; një ankesë përgatitet për ju.",
           "demo": {
             "network": "Instagram · @thecornerbistro",
-            "post": "Specialiteti i së premtes: tagliatelle me kërpudha të egra. Rezervoni një tavolinë te linku.",
+            "post": "Specialiteti i së premtes: tagliatelle me kërpudha të egra. Rezervoni një tavolinë te lidhja.",
             "person": "Marta Ruiz",
             "comment": "A është vegjetariane? Vij me motrën time të premten!",
             "reply": "Po — dhe kemi një tavolinë për dy në orën 19:30, nëse ju përshtatet. Ta mbaj të rezervuar?",
@@ -400,7 +400,7 @@
         "text": "Kuzhinieri, menaxheri dhe agjentët ndajnë të njëjtët kanale. Specialitetin e poston një person te #kuzhina; agjenti e kthen në SMS për klientët e rregullt. Një porosi te furnitori pret miratimin e pronarit. Nëse agjenti jep një përgjigje të gabuar një herë, ju ia thoni dhe nuk ndodh më.",
         "points": [
           "Pronari miraton çdo porosi te furnitori dhe çdo rimbursim.",
-          "Një ankesë nuk i përgjigjet kurrë vetëm një agjent.",
+          "Një ankesë nuk merr kurrë përgjigje vetëm nga një agjent.",
           "Stafi sheh çfarë dërgoi agjenti dhe te kush, në të njëjtën fije."
         ]
       }
@@ -451,7 +451,7 @@
       "next": [
         {
           "title": "Ndjek ato që mungojnë",
-          "text": "Çdo të hënë agjenti u shkruan klientëve që ende skadojnë dokumente, me tonin tuaj, dhe raporton kush është prapa.",
+          "text": "Çdo të hënë agjenti u shkruan klientëve që ende nuk kanë dërguar dokumentet, me tonin tuaj, dhe raporton kush është prapa.",
           "demo": {
             "when": "Çdo të hënë · 08:00",
             "chores": [
@@ -464,7 +464,7 @@
         },
         {
           "title": "Përgjigjet pyetjeve tremujore",
-          "text": "„A mund ta zbres këtë?” „Kur është TVSH-ja?” Agjenti përgjigjet nga udhëzimet tuaja; çdo gjë që është këshillë pret një kontabilist.",
+          "text": "“A mund ta zbres këtë?” “Kur është TVSH-ja?” Agjenti përgjigjet nga udhëzimet tuaja; çdo gjë që është këshillë pret një kontabilist.",
           "demo": {
             "from": "Tom Barker",
             "ask": "Kur duhet dorëzuar deklarata jonë e TVSH-së dhe çfarë më duhet ende nga unë?",
@@ -478,7 +478,7 @@
         },
         {
           "title": "Mban tabelën të saktë",
-          "text": "Çdo afat është një kartelë. Agjenti e zhvendos ndërsa punohet, dhe i kërkon partnerit ta shqyrtojë përpara dorëzimit.",
+          "text": "Çdo afat është një detyrë. Agjenti e zhvendos ndërsa punohet, dhe i kërkon partnerit ta shqyrtojë përpara dorëzimit.",
           "demo": {
             "ask": "Dorëzo deklaratën e TVSH-së për Barker Ltd · 4.120 £ për t’u paguar",
             "chip": "Shqyrtuar dhe dorëzuar nga Priya"
@@ -555,7 +555,7 @@
         },
         {
           "title": "Pret miratimin tuaj për të dorëzuar",
-          "text": "Çdo aplikim përgatitet nga dokumentet tuaja dhe pret personin përgjegjës për ta lexuar dhe për të shtypur „Miratoj”.",
+          "text": "Çdo aplikim përgatitet nga dokumentet tuaja dhe pret personin përgjegjës për ta lexuar dhe për të shtypur “Miratoni”.",
           "demo": {
             "ask": "Dorëzo grantin e vogël të Sport England · 9.800 £",
             "chip": "Miratuar nga Hana · dorëzuar"
@@ -578,7 +578,7 @@
       ],
       "together": {
         "title": "Agjentët kërkojnë; njerëzit tuaj vendosin çfarë të kërkojnë",
-        "text": "Drejtori, përgjegjësi i mbledhjes së fondeve dhe agjentët punojnë në të njëjtët kanale. Agjenti sjell grantet dhe draftet; njerëzit vendosin cilat t’i dorëzojnë dhe çfarë do të premtojë bamirësia. Marrëdhëniet me dhuruesit mbeten te njerëzit; agjenti siguron që askush të mos harrohet.",
+        "text": "Drejtori, përgjegjësi i mbledhjes së fondeve dhe agjentët punojnë në të njëjtët kanale. Agjenti sjell grantet dhe skicat; njerëzit vendosin cilat t’i dorëzojnë dhe çfarë do të premtojë bamirësia. Marrëdhëniet me dhuruesit mbeten te njerëzit; agjenti siguron që askush të mos harrohet.",
         "points": [
           "Një person miraton çdo aplikim dhe çdo mesazh për dhuruesit.",
           "Agjenti shpjegon pse një grant përshtatet, dhe mëson nga ato që refuzoni.",
@@ -704,7 +704,7 @@
         "screening": {
           "label": "Selektimi",
           "title": "Selektimi i parë kryhet vetë, me pyetjet tuaja.",
-          "summary": "Agjenti i shkruan çdo kandidati, bën pyetjet e konsulentit dhe i regjistron përgjigjet në fletën e kandidatit. Pagesa, periudha e njoftimit, e drejta për të punuar: të gjitha përfundojnë para telefonatës.",
+          "summary": "Agjenti i shkruan çdo kandidati, bën pyetjet e konsulentit dhe i regjistron përgjigjet në fletën e kandidatit. Paga, periudha e njoftimit, e drejta për të punuar: të gjitha përfundojnë para telefonatës.",
           "stages": [
             "Shkruan kandidatit",
             "Bën pyetjet tuaja",
@@ -716,12 +716,12 @@
         "interviews": {
           "label": "Intervistat",
           "title": "Intervistat rezervohen pa lëvizjen e orarëve.",
-          "summary": "Agjenti gjen një orar që i përshtatet klientit dhe kandidatit, dërgon ftesat dhe shënimet përgatitore, dhe më pas kërkon përgjigjen.",
+          "summary": "Agjenti gjen një orar që i përshtatet klientit dhe kandidatit, dërgon ftesat dhe shënimet përgatitore, dhe më pas kërkon komente.",
           "stages": [
             "Klienti thotë po",
             "Gjen një orar",
             "Dërgon ftesat",
-            "Kërkon përgjigjen",
+            "Kërkon komentet",
             "Faza e ofertës"
           ]
         }
@@ -787,7 +787,7 @@
       "lines": {
         "tenders": {
           "label": "Tenderët",
-          "title": "Çdo portal i këshillit lexohet, çdo natë.",
+          "title": "Çdo portal i bashkisë lexohet, çdo natë.",
           "summary": "Treqind e shtatëmbëdhjetë bashki, secila me portalin e vet. Agjenti i lexon të gjitha, çdo natë, dhe mban ato që përshtaten me studion.",
           "stages": [
             "Monitoron çdo bashki",
@@ -839,7 +839,7 @@
         },
         {
           "title": "Ofertat janë gati për miratimin tuaj",
-          "text": "Çdo draft pret një partner. E lexoni me kafenë e mëngjesit dhe e miratoni, e ktheni me shënime, ose e hidhni.",
+          "text": "Çdo skicë pret një partner. E lexoni me kafenë e mëngjesit dhe e miratoni, e ktheni me shënime, ose e hidhni.",
           "demo": {
             "ask": "Dorëzo ofertën: rinovimi i bibliotekës së Bristol, tarifë 48 mijë £",
             "chip": "Miratuar nga Marek · dorëzuar në 09:12"
@@ -852,7 +852,7 @@
             "when": "Çdo mëngjes · 07:30",
             "chores": [
               "Bristol: 6 ditë të mbetura, mungojnë 2 dokumente",
-              "Kornizë Kent: pyetjet janë përgjigjur",
+              "Kornizë Kent: pyetjet kanë marrë përgjigje",
               "Leeds: dorëzuar, pret rezultatin"
             ],
             "chip": "Tabela u përditësua · 2 persona u njoftuan"
@@ -902,7 +902,7 @@
         "site": {
           "label": "Në kantier",
           "title": "Klienti dëgjon përpara se të duhet të pyesë.",
-          "summary": "Menaxheri i kantierit shkruan në kanalin e punës „suvatuesi u zhvendos për të enjten”. Agjenti i thotë klientit me SMS dhe e rendit dorëzimin.",
+          "summary": "Menaxheri i kantierit shkruan në kanalin e punës “suvatuesi u zhvendos për të enjten”. Agjenti i thotë klientit me SMS dhe e rendit dorëzimin.",
           "stages": [
             "Menaxheri shkruan",
             "Njofton klientin",
@@ -968,7 +968,7 @@
     "estateAgents": {
       "intro": [
         "Dita e një agjencie të pasurive të paluajtshme është kërkesa: portali dërgon dyzet, telefoni bie, çdo kërkesë do një vizitë, dhe çdo vizitë do një ndjekje. Negociatorët që duhet të mbyllin shitjet e kalojnë pasditen duke rregulluar të enjtën.",
-        "Agjentët e Nessie-t përgjigjen çdo kërkese nga shpallja dhe shënimet tuaja, rezervojnë vizitën në kalendar, dërgojnë kujtesën, dhe ndjekin më pas me pyetjen që do t’i kishit bërë ju. Shitësi e merr përditësimin javor pa që askush ta shkruajë. Negociatorët tuaj flasin me blerësit që janë gati."
+        "Agjentët e Nessie-t përgjigjen çdo kërkese nga shpallja dhe shënimet tuaja, rezervojnë vizitën në kalendar, dërgojnë kujtesën, dhe ndjekin më pas me pyetjen që do t’i kishit bërë ju. Shitësi e merr përditësimin javor pa e shkruar askush. Negociatorët tuaj flasin me blerësit që janë gati."
       ],
       "lines": {
         "enquiries": {
@@ -998,7 +998,7 @@
         "vendors": {
           "label": "Shitësit",
           "title": "Përditësimi i së premtes për shitësin shkruhet vetë.",
-          "summary": "Vizitat, komentet, shikimet në portal: agjenti përgatit email-in javor për çdo shitës nga ajo që ndodhi. Negociatori e miraton me një klik.",
+          "summary": "Vizitat, komentet, shikimet në portal: agjenti përgatit emailin javor për çdo shitës nga ajo që ndodhi. Negociatori e miraton me një klik.",
           "stages": [
             "E premte 16:00",
             "Mbledh javën",
@@ -1034,8 +1034,8 @@
             "checked": "Blerësi u shënua i interesuar · negociatori u njoftua",
             "agent": "Hartley",
             "subject": "14 Elm Road",
-            "reply": "Gëzohemi që e dëgjojmë. Xho do t’ju telefonojë sot për ofertën.",
-            "chip": "Kaluar te Xho me gjithë fijen e bisedës"
+            "reply": "Gëzohemi që e dëgjojmë. Jo do t’ju telefonojë sot për ofertën.",
+            "chip": "Kaluar te Jo me gjithë fijen e bisedës"
           }
         },
         {
@@ -1065,7 +1065,7 @@
     "shops": {
       "intro": [
         "Klientët më të mirë të një dyqani janë ata që blejnë tashmë. Ata duan të dinë kur vjen sezoni i ri, kur kthehet numri i tyre, kur mbërrin ajo që kanë pyetur. T’u thuash një ditë në javë kërkon një person, ndaj nuk ndodh kurrë.",
-        "Agjentët e Nessie-t janë të lidhur me sistemin tuaj të stokut dhe CRM-in tuaj. Kur mbërrin furnizimi, u tregojnë klientëve që kanë pyetur, me WhatsApp, SMS ose email, në gjuhën e klientit. Përgjigjen „ku është porosia ime” nga sistemi i porosive, bëjnë fushatën mujore që miraton ekipi juaj, dhe i përgjigjen komenteve nën postimet tuaja sociale me zërin tuaj."
+        "Agjentët e Nessie-t janë të lidhur me sistemin tuaj të stokut dhe CRM-in tuaj. Kur mbërrin furnizimi, u tregojnë klientëve që kanë pyetur, me WhatsApp, SMS ose email, në gjuhën e klientit. Përgjigjen “ku është porosia ime” nga sistemi i porosive, bëjnë fushatën mujore që miraton ekipi juaj, dhe i përgjigjen komenteve nën postimet tuaja sociale me zërin tuaj."
       ],
       "lines": {
         "stock": {
@@ -1082,7 +1082,7 @@
         },
         "support": {
           "label": "Mbështetja",
-          "title": "„Ku është porosia ime?” përgjigjet nga vetë porosia.",
+          "title": "“Ku është porosia ime?” përgjigjet nga vetë porosia.",
           "summary": "Agjenti lexon porosinë, gjurmimin e kurierit dhe politikën tuaj të kthimeve, dhe përgjigjet. Rimbursimi pret një person.",
           "stages": [
             "Klienti shkruan",
@@ -1098,7 +1098,7 @@
           "summary": "Agjenti përgatit emailin dhe postimet nga ajo që është e re dhe ajo që u shit. Ekipi juaj redakton dhe miraton; ai dërgon dhe raporton.",
           "stages": [
             "Fillon muaji",
-            "Përgatit email-in dhe postimet",
+            "Përgatit emailin dhe postimet",
             "Ekipi redakton",
             "Ju miratoni",
             "Dërguar dhe matur"
@@ -1121,7 +1121,7 @@
           }
         },
         {
-          "title": "Përgjigjet mbështetjes nga porosia",
+          "title": "Jep mbështetje nga porosia",
           "text": "Lexon porosinë dhe gjurmimin dhe i thotë klientit atë që sheh. Një rimbursim përgatitet dhe pret pëlqimin tuaj.",
           "demo": {
             "ask": "Rimbursim 64,00 € për porosinë #2210 (e kthyer, e pranuar)",
@@ -1130,7 +1130,7 @@
         },
         {
           "title": "Mban gjallë llogarinë sociale",
-          "text": "Postohet ajo që keni miratuar dhe i përgjigjet komenteve nën të, ashtu siç e keni mësuar.",
+          "text": "Publikon atë që keni miratuar dhe u përgjigjet komenteve poshtë tij, ashtu siç e keni mësuar.",
           "demo": {
             "network": "Facebook · Harbour Outfitters",
             "post": "Pallto leshi janë kthyer. Të gjitha madhësitë, në dyqan dhe online.",

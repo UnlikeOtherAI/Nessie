@@ -18,11 +18,11 @@
   "windows": {
     "heading": "Executorul pentru Windows",
     "intro": "Instalați executorul independent semnat folosind WinGet:",
-    "open": "Deschideți <strong>Nessie Executor</strong> din meniul Start sau din zona de notificări. Conexiunile noi ale echipelor rulează sub contul dumneavoastră Windows, cu care sunteți autentificat. Programul de instalare oferă și supervizorul independent pentru contul de serviciu. Programele de terminal interactive rulează doar într-o conexiune de sesiune de utilizator, unde sunt disponibile acreditările lor de autentificare."
+    "open": "Deschideți <strong>Nessie Executor</strong> din meniul Start sau din zona de notificări. Conexiunile noi ale echipelor rulează sub contul dvs. Windows, cu care sunteți autentificat. Programul de instalare oferă și supervizorul independent pentru contul de serviciu. Programele de terminal interactive rulează doar într-o conexiune de sesiune de utilizator, unde sunt disponibile acreditările lor de autentificare."
   },
   "pair": {
     "heading": "Asociați o echipă",
-    "intro": "Rulați CLI-ul cu contul dumneavoastră obișnuit, fără sudo:",
+    "intro": "Rulați CLI-ul cu contul dvs. obișnuit, fără sudo:",
     "ownServer": "Pentru propriul server Nessie, înlocuiți <code>nessie</code> cu adresa HTTPS a API-ului său. Butonul <strong>Adaugă echipă</strong> din executorul desktop pornește același flux.",
     "steps": [
       "Copiați codul din opt cifre afișat pe calculator.",
@@ -42,6 +42,6 @@
     "upgrade": "Actualizați cu managerul de pachete:",
     "windowsUpgrade": "Pe Windows, folosiți <wingetUpgrade/>. Reporniți fiecare serviciu CLI cu <code>disable</code>, urmat de <code>enable</code>, după actualizare. Cheile de asociere CLI și permisiunile locale se află în <stateDir/>. Aplicațiile desktop își păstrează starea în directorul de date al aplicațiilor contului. Ambele se află în afara pachetului instalat, deci actualizările le păstrează.",
     "remove": "Ca să eliminați programul, dezactivați fiecare serviciu CLI sau opriți setarea de autentificare a aplicației și închideți-o, apoi dezinstalați prin același manager de pachete. Dezinstalarea păstrează starea asocierii. <strong>Deconectați</strong> sau <strong>Ștergeți</strong> executorul în Nessie ca să revocați accesul; ștergerea doar a fișierelor locale nu revocă înregistrarea de pe server.",
-    "details": "Pentru detalii despre configurarea locală, vezi <executors>comenzile locale</executors>."
+    "details": "Pentru detalii despre configurarea locală, consultați <executors>comenzile locale</executors>."
   }
 }

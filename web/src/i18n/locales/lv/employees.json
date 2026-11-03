@@ -3,7 +3,7 @@
   "how": {
     "title": "Kā tas darbojas",
     "items": [
-      "<strong>Viens koda fragments.</strong> Nessie Admin reģistrējat vietnes adresi un nokopējat tās instalēšanas skriptu. Pievienojiet šo vienu skriptu savai tīmekļa lietojumprogrammai vai administrēšanas panelim, un tērzēšana ir pieejama katrā lapā.",
+      "<strong>Viens koda fragments.</strong> Nessie Admin reģistrējat vietnes adresi un nokopējat tās uzstādīšanas skriptu. Pievienojiet šo vienu skriptu savai tīmekļa lietojumprogrammai vai administrēšanas panelim, un tērzēšana ir pieejama katrā lapā.",
       "<strong>Tas redz lapu, kurā cilvēks atrodas.</strong> Aģents lasa to, kas ir ekrānā — veidlapu, tabulu, saites — un strādā ar paša cilvēka atļaujām šajā sistēmā. Tas nesaņem lielāku piekļuvi, nekā ir cilvēkam.",
       "<strong>Tas rīkojas.</strong> Ar cilvēka atļauju tas aizpilda veidlapu, atver saiti, izmanto vadīklas: divdesmit klikšķu darbs kļūst par vienu teikumu.",
       "<strong>Tas atceras, kā.</strong> Administrators var iemācīt tam atkārtoti izmantojamu procedūru tieši no tērzēšanas — kā šajā sistēmā tiek apstrādāta naudas atmaksa, kā tiek pārcelts rezervējums. Procedūra tiek pārskatīta, pirms tā tiek saglabāta, un viss, kas attiecas uz konkrētu cilvēku vai klientu, no tās tiek izņemts.",

@@ -1,12 +1,12 @@
 {
   "what": {
-    "heading": "Mikä etäexecutor on",
-    "agentHasNoComputer": "Nessen agentilla ei ole tietokonetta. Se voi lukea Nessessä olevaa sisältöä, keskustella ihmisten kanssa ja kutsua yhdistettyjä työkaluja verkon kautta, mutta se ei voi avata tiedostoa kannettavalta tietokoneelta, suorittaa komentoa tai tarkastella sivua, joka on olemassa vain jonkun kirjautumisen takana. Etäexecutor on tapa antaa agentille kone, jolla se voi työskennellä.",
-    "daemon": "Executor on pieni daemon, jonka asennat tietokoneeseen, jota hallitset. Se muodostaa ulospäin yhteyden Nessie-instanssiisi, todistaa avaimella, mikä kone se on, eikä avain koskaan poistu isäntäkoneelta. Sen jälkeen se tarjoaa kiinteän, nimetyn joukon toimintoja, eikä mitään muuta. Työ saapuu yksittäisinä allekirjoitettuina komentoina, ja tulokset palautuvat rajattuina, jäsenneltyinä kuittauksina. Kone ei koskaan hyväksy saapuvaa yhteyttä Nessiestä.",
-    "isNot": "On hyvä olla tarkkana siitä, mitä executor <strong>ei</strong> ole, koska useimmat etäkäyttötyökalut ovat jotakin näistä, ja executor on tarkoituksella mikään niistä. Siinä ei ole SSH:ta, ei yleistä etäkomentokehotetta, ei liittymistä jo avoinna olevaan terminaalin multiplekseriin, ei pilvipuolen vakiosyötettä eikä yleistä lähiverkon välityspalvelinta. Se ei ole MCP-palvelin, eikä se ole kontti tai pilvisuoritusympäristö. Nessessä on jo sellaiset, ja ne ovat eri asia. Executor on valtuuksia kantava päätepiste, jolla on suljettu lista toimintoja, ja tuo lista on koko pinta.",
+    "heading": "Mikä etäsuoritin on",
+    "agentHasNoComputer": "Nessien agentilla ei ole tietokonetta. Se voi lukea Nessiessä olevaa sisältöä, keskustella ihmisten kanssa ja kutsua yhdistettyjä työkaluja verkon kautta, mutta se ei voi avata tiedostoa kannettavalta tietokoneelta, suorittaa komentoa tai tarkastella sivua, joka on olemassa vain jonkun kirjautumisen takana. Etäsuoritin on tapa antaa agentille kone, jolla se voi työskennellä.",
+    "daemon": "Suoritin on pieni daemon, jonka asennat tietokoneeseen, jota hallitset. Se muodostaa ulospäin yhteyden Nessie-instanssiisi, todistaa avaimella, mikä kone se on, eikä avain koskaan poistu isäntäkoneelta. Sen jälkeen se tarjoaa kiinteän, nimetyn joukon toimintoja, eikä mitään muuta. Työ saapuu yksittäisinä allekirjoitettuina komentoina, ja tulokset palautuvat rajattuina, jäsenneltyinä kuittauksina. Kone ei koskaan hyväksy saapuvaa yhteyttä Nessiestä.",
+    "isNot": "On hyvä olla tarkkana siitä, mitä suoritin <strong>ei</strong> ole, koska useimmat etäkäyttötyökalut ovat jotakin näistä, ja suoritin on tarkoituksella mikään niistä. Siinä ei ole SSH:ta, ei yleistä etäkomentokehotetta, ei liittymistä jo avoinna olevaan terminaalin multiplekseriin, ei pilvipuolen vakiosyötettä eikä yleistä lähiverkon välityspalvelinta. Se ei ole MCP-palvelin, eikä se ole kontti tai pilvisuoritusympäristö. Nessiessä on jo sellaiset, ja ne ovat eri asia. Suoritin on valtuuksia kantava päätepiste, jolla on suljettu lista toimintoja, ja tuo lista on koko pinta.",
     "owner": {
-      "heading": "Kenelle executor kuuluu",
-      "intro": "Jokainen executor luodaan täsmälleen yhdellä laajuudella, eikä laajuutta voi myöhemmin muuttaa. Laajuus määrää, kuka saa kutsua executoria ja kuka sitä hallinnoi.",
+      "heading": "Kenelle suoritin kuuluu",
+      "intro": "Jokainen suoritin luodaan täsmälleen yhdellä laajuudella, eikä laajuutta voi myöhemmin muuttaa. Laajuus määrää, kuka saa kutsua suoritinta ja kuka sitä hallinnoi.",
       "headers": {
         "scope": "Laajuus",
         "invoke": "Kuka voi kutsua sitä",
@@ -16,7 +16,7 @@
         {
           "scope": "Yksityinen",
           "invoke": "Pyytävän henkilön ja juuri kutsutun agentin on <em>molempien</em> olla nimettyjä vastuuhenkilöitä. Pelkkä toinen ei riitä.",
-          "manage": "Nimetty ihmisylläpitäjä. Agentit voivat käyttää yksityistä executoria, mutta eivät hallinnoida sitä."
+          "manage": "Nimetty ihmisylläpitäjä. Agentit voivat käyttää yksityistä suoritinta, mutta eivät hallinnoida sitä."
         },
         {
           "scope": "Projekti",
@@ -29,7 +29,7 @@
           "manage": "Organisaation hallinnoija."
         }
       ],
-      "lastAdmin": "Yksityisellä executorilla on aina oltava vähintään yksi aktiivinen ihmisylläpitäjä. Viimeisen poistaminen suoraan epäonnistuu. Jos offboarding-tapahtuma jättäisi executorilla ei ketään, executor lakkaa ottamasta vastaan uutta työtä, tyhjentää jo saamansa työn ja peruuttaa itsensä. Organisaation omistajalla on vain peruutukseen tarkoitettu hätäkatkaisu, jolla hän voi lopettaa executorin, jota hän ei muuten hallinnoi, näkemättä sen yksityistä listaa, istuntoja tai sisältöä. Yksityistä käyttöoikeutta ei siirretä hiljaa kenellekään toiselle."
+      "lastAdmin": "Yksityisellä suorittimella on aina oltava vähintään yksi aktiivinen ihmisylläpitäjä. Viimeisen poistaminen suoraan epäonnistuu. Jos offboarding-tapahtuma jättäisi suorittimella ei ketään, suoritin lakkaa ottamasta vastaan uutta työtä, tyhjentää jo saamansa työn ja peruuttaa itsensä. Organisaation omistajalla on vain peruutukseen tarkoitettu hätäkatkaisu, jolla hän voi lopettaa suorittimen, jota hän ei muuten hallinnoi, näkemättä sen yksityistä listaa, istuntoja tai sisältöä. Yksityistä käyttöoikeutta ei siirretä hiljaa kenellekään toiselle."
     }
   },
   "operations": {
@@ -52,7 +52,7 @@
       "coding": "Käynnistää hallitun Codex-istunnon vieras-VM:ssä ja lukee takaisin tyypitetyn elinkaaritilan. Terminaaliin ei voi liittyä eikä kehotekanavaa ole. Agentti saa tietää, onko istunto käynnissä, mutta ei sitä, mitä sen näytöllä on.",
       "promote": "Vie tarkistetun luonnoksen oikeaan työtilaan. Tämä on ainoa toiminto, joka kirjoittaa isännälle, ja sitä ei tarjota malleille lainkaan."
     },
-    "bundle": "Toiminnot, jotka eivät tarvitse vieras-VM:ää, muodostavat <strong>työtilapaketin</strong>. Isäntä, joka ei pysty käynnistämään vieras-VM:ää, ei ole rikki executor. Se paritetaan normaalisti, ilmoittaa hiekkalaatikon taustajärjestelmäksi <code>none</code> ja mainostaa vain työtilapaketin. Tähän tilaan päätyy Windows-painos ilman Hyper-V:tä tai Linux-kone, jonka käyttäjä ei voi käyttää <code>/dev/kvm</code>-laitetta. Käyttöliittymä nimeää tilanteen sen sijaan, että epäonnistuisi epämääräisesti.",
+    "bundle": "Toiminnot, jotka eivät tarvitse vieras-VM:ää, muodostavat <strong>työtilapaketin</strong>. Isäntä, joka ei pysty käynnistämään vieras-VM:ää, ei ole rikkinäinen suoritin. Se paritetaan normaalisti, ilmoittaa hiekkalaatikon taustajärjestelmäksi <code>none</code> ja mainostaa vain työtilapaketin. Tähän tilaan päätyy Windows-painos ilman Hyper-V:tä tai Linux-kone, jonka käyttäjä ei voi käyttää <code>/dev/kvm</code>-laitetta. Käyttöliittymä nimeää tilanteen sen sijaan, että epäonnistuisi epämääräisesti.",
     "browserNote": "Agentti ei koskaan aloita selaintyötä omasta aloitteestaan. Tavallinen yhden toiminnon sidontareitti hylkää <code>browser.open</code>- ja <code>browser.observe</code>-toiminnot ilman poikkeusta. Selainajon käynnistää ihminen kanavasta yhtenä neljän toiminnon nippuna tuoreella ajolla, eikä siihen voi enää lisätä sidontoja. Hallitut koodaussessiot toimivat samalla tavalla.",
     "unavailable": "Koodissa on vielä kaksi ryhmää, jotka ovat tarkoituksella poissa käytöstä. Toiminnoilla, joilla ohjataan Chrome-välilehteä, johon olet jo kirjautunut, on täydellinen paikallinen toteutus ja natiivi viestintälaajennus. Hallintataso ei kuitenkaan mainosta niitä, ennen kuin palvelin pystyy todistamaan, että alkuperäinen keskustelu oli yksityinen, ja tallentamaan, kuka mitä paljasti. Perusta on tarkoituksella toimimaton, eikä laajennusta toimiteta kummassakaan asennusohjelmassa. Lisäksi useita koodaustoimintoja, eli liittämistä, kehotetta, keskeytystä ja sulkemista, on nimetty skeemassa, mutta niillä ei ole toteutusta, joten niitä ei voi myöntää."
   },
@@ -60,27 +60,27 @@
     "heading": "Miten se toimii",
     "outbound": {
       "heading": "Yhteys on aina ulospäin suuntautuva",
-      "body": "Daemon muodostaa ulospäin suuntautuvia HTTPS- ja WSS-yhteyksiä vain Nessie-API:in eikä mihinkään muualle. Nessie ei koskaan yhdistä kannettavaan tietokoneeseen, ei pidä sen osoitetta eikä käsittele mitään katalogin päätepistettä koneen kuljetusreittinä. Siksi executor toimii kotiverkosta, NAT:n takaa, yrityksen VPN:stä, ilman porttiohjausta ja ilman saapuvaa palomuurisääntöä. Siksi myös daemonin pysäyttäminen on täydellinen ja välitön katkaisu.",
-      "https": "API-alkuperän on oltava HTTPS. Ainoa poikkeus on loopback-osoite niille, jotka ajavat Nessieä omalla koneellaan. Sitä varten on oma ympäristömuuttujansa. Mikään tavallinen lippu ei muuta tuotantoalkuperää tavalliseksi HTTP:ksi."
+      "body": "Daemon muodostaa ulospäin suuntautuvia HTTPS- ja WSS-yhteyksiä vain Nessie-API:in eikä mihinkään muualle. Nessie ei koskaan yhdistä kannettavaan tietokoneeseen, ei pidä sen osoitetta eikä käsittele mitään katalogin päätepistettä koneen kuljetusreittinä. Siksi suoritin toimii kotiverkosta, NAT:n takaa, yrityksen VPN:stä, ilman porttiohjausta ja ilman saapuvaa palomuurisääntöä. Siksi myös daemonin pysäyttäminen on täydellinen ja välitön katkaisu.",
+      "https": "API-alkuperän on oltava HTTPS. Ainoa poikkeus on loopback-osoite niille, jotka ajavat Nessietä omalla koneellaan. Sitä varten on oma ympäristömuuttujansa. Mikään tavallinen lippu ei muuta tuotantoalkuperää tavalliseksi HTTP:ksi."
     },
     "pairing": {
       "heading": "Paritus todistaa koneen, ja ihminen vahvistaa sen",
-      "twoSided": "Paritus on kaksipuolinen todistus. Valtuutettu henkilö luo executorin Nessessä sen laajuuden kanssa, ja Nessie antaa rekisteröintitunnuksen. Se on 256-bittinen satunnaishaaste, josta Nessie tallentaa vain SHA-256-tarkisteen. Haaste on voimassa kymmenen minuuttia ja kelpaa kerran.",
+      "twoSided": "Paritus on kaksipuolinen todistus. Valtuutettu henkilö luo suorittimen Nessiessä sen laajuuden kanssa, ja Nessie antaa rekisteröintitunnuksen. Se on 256-bittinen satunnaishaaste, josta Nessie tallentaa vain SHA-256-tarkisteen. Haaste on voimassa kymmenen minuuttia ja kelpaa kerran.",
       "machine": "Koneella daemon luo Ed25519-avainparin ja tallentaa sen omistajalle yksinomaisessa, käyttöjärjestelmän suojaamassa tallennustilassa. Se kirjoittaa tarkan allekirjoitetun pyynnön levylle <em>ennen</em> kuin tekee yhtään verkkokutsua. Näin kadonnut vastaus voidaan yrittää uudelleen samalla valmistellulla avaimella eikä parittaa hiljaa kahdesti. Sen jälkeen daemon lähettää rekisteröintitunnuksen, haasteen, julkisen avaimensa ja omistustodisteen allekirjoituksen. Nessie tallentaa julkisen avaimen ja sen sormenjäljen. Se ei koskaan tallenna yksityistä avainta.",
-      "confirm": "Nessie näyttää sitten sormenjäljen ihmiselle, joka vahvistaa sen. Ennen tätä vahvistusta ja myöhempää omistustodistusta executor pysyy offline-tilassa. Paritusta ei voi koskaan suorittaa chat-tekstillä tai terminaalin tulosteella. Se vaatii tarkoituksellisen toiminnon ihmiseltä web- tai työpöytäkäyttöliittymässä.",
-      "lostKey": "Kone, joka menettää avaimensa, ei voi palauttaa executor-tietuettaan. Se peruutetaan ja rekisteröidään uudelleen uutena executorina. Avaimen vaihto sen sijaan on yksi tapahtuma, joka allekirjoitetaan sekä vanhalla että uudella avaimella."
+      "confirm": "Nessie näyttää sitten sormenjäljen ihmiselle, joka vahvistaa sen. Ennen tätä vahvistusta ja myöhempää omistustodistusta suoritin pysyy offline-tilassa. Paritusta ei voi koskaan suorittaa chat-tekstillä tai terminaalin tulosteella. Se vaatii tarkoituksellisen toiminnon ihmiseltä web- tai työpöytäkäyttöliittymässä.",
+      "lostKey": "Kone, joka menettää avaimensa, ei voi palauttaa suoritintietuettaan. Se peruutetaan ja rekisteröidään uudelleen uutena suorittimena. Avaimen vaihto sen sijaan on yksi tapahtuma, joka allekirjoitetaan sekä vanhalla että uudella avaimella."
     },
     "descriptor": {
       "heading": "Descriptor on koneen allekirjoitettu väite itsestään",
-      "claim": "Pariutunut daemon julkaisee <strong>descriptorin</strong>. Se on allekirjoitettu lausunto, jonka versio kasvaa aina, ja se sisältää pelkkiä rakenteellisia tosiasioita: mitä toimintoskeemoja daemon tukee, sen resurssi- ja verkkorajat, sen alusta sekä tiiviste paikallisesta käytännöstä. Descriptor ei sisällä isäntäpolkuja eikä luo valtuuksia pilvessä.",
+      "claim": "Paritettu daemon julkaisee <strong>descriptorin</strong>. Se on allekirjoitettu lausunto, jonka versio kasvaa aina, ja se sisältää pelkkiä rakenteellisia tosiasioita: mitä toimintoskeemoja daemon tukee, sen resurssi- ja verkkorajat, sen alusta sekä tiiviste paikallisesta käytännöstä. Descriptor ei sisällä isäntäpolkuja eikä luo valtuuksia pilvessä.",
       "review": "Uutta versiota ei aktivoida heti saapuessaan. Se tallennetaan odottamaan tarkistusta, ja valtuutetun henkilön on nähtävä se ja vahvistettava se, ennen kuin se voi vaikuttaa siihen, mitä on saatavilla. Tämä estää kyvykkyyspäivitystä hiljaa myöntämästä uutta valtaa: juuri mainostettu toiminto alkaa kiellettynä.",
-      "signature": "Ole selvillä siitä, mitä allekirjoitus todistaa. Paritun executorin avaimella allekirjoitettu descriptor todistaa, että tämä avain teki väitteen. Se ei todista, että isäntä on turvallinen, ja käyttöliittymän on sanottava niin."
+      "signature": "Ole selvillä siitä, mitä allekirjoitus todistaa. Paritetun suorittimen avaimella allekirjoitettu descriptor todistaa, että tämä avain teki väitteen. Se ei todista, että isäntä on turvallinen, ja käyttöliittymän on sanottava niin."
     },
     "dispatch": {
       "heading": "Lähetys: ehdokas, sidonta, komento, kuittaus",
-      "candidate": "Agentti ei koskaan nimeä executoria. Ennen kuin ajo voi käyttää executoria, Nessie ratkaisee loogisen toiminnon läpinäkymättömäksi, lyhytikäiseksi <em>saatavuusehdokkaaksi</em>. Vastaus ei sisällä executor-tunnusta. Tietokanta säilyttää vain tunnuksen tiivisteen sekä sen, kenelle ja mihin se ratkaistiin. Mallit ja asiakkaat saavat tunnuksen, eivät valittavaa konetta.",
+      "candidate": "Agentti ei koskaan nimeä suoritinta. Ennen kuin ajo voi käyttää suoritinta, Nessie ratkaisee loogisen toiminnon läpinäkymättömäksi, lyhytikäiseksi <em>saatavuusehdokkaaksi</em>. Vastaus ei sisällä suoritintunnusta. Tietokanta säilyttää vain tunnuksen tiivisteen sekä sen, kenelle ja mihin se ratkaistiin. Mallit ja asiakkaat saavat tunnuksen, eivät valittavaa konetta.",
       "resolver": "Saatavuus on yksi ratkaisija, jota API, worker, käyttöliittymä ja avustaja käyttävät samalla tavalla:",
-      "binding": "Ehdokkaan kuluttaminen luo <strong>sidonnan</strong> tietokantalukon alla. Lukko tarkistaa jokaisen näistä portista uudelleen ja kasvattaa monotonista aitausta. Lähetys tarkistaa portit vielä kerran. Seurauksena peruttu oikeus, kavennettu käytäntö tai peruutettu executor kahden vaiheen välissä pysäyttää työn sen sijaan, että se huomattaisiin jälkikäteen. Uusintayritys ei myöskään voi koskaan osua toiselle koneelle kuin sille, johon ajo sidottiin.",
+      "binding": "Ehdokkaan kuluttaminen luo <strong>sidonnan</strong> tietokantalukon alla. Lukko tarkistaa jokaisen näistä portista uudelleen ja kasvattaa monotonista aitausta. Lähetys tarkistaa portit vielä kerran. Seurauksena peruttu oikeus, kavennettu käytäntö tai peruutettu suoritin kahden vaiheen välissä pysäyttää työn sen sijaan, että se huomattaisiin jälkikäteen. Uusintayritys ei myöskään voi koskaan osua toiselle koneelle kuin sille, johon ajo sidottiin.",
       "queue": "Komento kulkee Nessien tavallisen jonotyön ja työkalukutsun elinkaaren kautta eikä omaa toista jonoaan. Daemon kysyy töitä autentikoidulta ohjauskanavaltaan, eikä sille koskaan työnnetä mitään. Komento liikkuu neljän kuittauksen läpi eikä muita:",
       "frames": "Jokainen kehys sitoo komennon tunnisteen, ajon alkuperän, sidonnan aitauksen, kyvykkyysversion, vanhenemisajan, idempotenssiavaimen sekä argumenttien ja hyötykuorman tiivisteet. Daemon hylkää epäsuhdan, vanhentuneen käytännön, toiston tai toisen tuloksen komennolle, jonka se on jo suorittanut. Argumentit ja lopputulokset salataan levossa AES-256-GCM:llä. Tietokanta säilyttää rajatun salatekstin ja kanonisen tiivisteen, ei sisältöä.",
       "unknown": "Jos kuittaus katoaa, Nessie <em>ei</em> oleta onnistumista. Komento kirjataan tuntemattomaksi tulokseksi, ja ajo seuraa tavallista palautumispolkua. Daemon kirjaa paikallisesti jokaisen vastaanottamansa komennon ennen työn aloittamista, joten se ei toista sivuvaikutusta. Myöhäinen kuittaus voi silti ratkaista epäselvyyden rehellisesti."
@@ -95,7 +95,7 @@
       "rows": [
         {
           "principal": "Ihminen",
-          "can": "Parittaa executorin, hallinnoida sitä kun on oikeus, vahvistaa käyttöoikeuden ja käytäntömuutokset.",
+          "can": "Parittaa suorittimen, hallinnoida sitä kun on oikeus, vahvistaa käyttöoikeuden ja käytäntömuutokset.",
           "cannot": "Laajentaa käytäntöä, jonka kone itse kieltää, tai toimia ilman voimassa olevaa oikeutta."
         },
         {
@@ -109,7 +109,7 @@
           "cannot": "Soittaa koneelle, laajentaa paikallista käytäntöä, päästä isäntäkoneen tunnistetietoihin tai käsitellä päätteen tekstiä valtuutuksena tai tuloksena."
         },
         {
-          "principal": "Executor-daemon",
+          "principal": "Suoritindaemon",
           "can": "Noudattaa paikallista käytäntöä, parittua ulospäin, ajaa vieras-VM:n ja yhdyskäytävän sekä kuitata komennot.",
           "cannot": "Laajentaa omaa laajuuttaan, hyväksyä vanhentunutta tai toistettua työtä, paljastaa isäntätyötilaa tai tunnistetietoja suoraan tai lähettää raakaa paikallista dataa tarkastusjälkeen."
         },
@@ -122,8 +122,8 @@
     }
   },
   "install": {
-    "heading": "Executorin asentaminen ja paritus",
-    "summary": "Asenna Mac-CLI Homebrew'llä, Mac-sovellukset Homebrew-caskeilla, Linux-CLI APT:n tai DNF:n kautta tai Windows-executor WinGetillä. Jokaisella parilla olevalla tiimillä on omat oikeutensa, jotka on tallennettu tietokoneelle. Nessie hallitsee käyttöoikeuksia tiimin sisällä, mutta ei voi muuttaa paikallisia resursseja.",
+    "heading": "Suorittimen asentaminen ja paritus",
+    "summary": "Asenna Mac-CLI Homebrew'llä, Mac-sovellukset Homebrew-caskeilla, Linux-CLI APT:n tai DNF:n kautta tai Windows-suoritin WinGetillä. Jokaisella paritetulla tiimillä on omat oikeutensa, jotka on tallennettu tietokoneelle. Nessie hallitsee käyttöoikeuksia tiimin sisällä, mutta ei voi muuttaa paikallisia resursseja.",
     "guide": "<setup>Asennus- ja paritusohje</setup> sisältää tarkat komennot, kaksipuolisen, kahdeksannumeroisen koodin kulun, paikalliset asetukset, käynnistyksen, päivitykset ja poistamisen.",
     "proven": {
       "heading": "Miten pitkälle kukin alusta on todella todistettu",
@@ -147,30 +147,30 @@
       "heading": "Vieraalla ei ole verkkoa, ja ulosliikenne pakotetaan",
       "isolation": "Kun toiminto tarvitsee vieraan, se on istuntokohtainen Linux-mikro-VM. Sillä ei ole isäntäkotia, Docker-socketia, SSH-agenttia, perittyä ympäristöä eikä muuta isäntäliitosta kuin työtilan jako. Suoritettava ajoympäristöliitos on vain luettava, ja kirjoitettava työtilaliitos kieltää suorittamisen. Kaikki ajettava tulee siksi vahvistetusta ajoympäristön hyötykuormasta eikä agentin kirjoittamasta tiedostosta. Vieras pudottaa oikeutensa etuoikeudettomaan identiteettiin ennen kuin se avaa yhtään socketia. Juuren omistama jako keskeyttää käynnistyksen sen sijaan, että jättäisi etuoikeutetun kuorman käyntiin.",
       "noNetwork": "Tärkeintä on, että vieraalla ei ole verkkoliitäntää. Linuxilla käynnistyssarja ei koskaan määritä verkkoa, eikä TAP-laitetta luoda. Windowsilla Hyper-V:n oletuksena lisäämä virtuaalinen verkkosovitin poistetaan asennuksen aikana. Vieraan ainoa reitti koneen ulkopuolelle on sen sisällä oleva loopback-välityspalvelin. Se tunnelloidaan virtuaalisen socketin kautta isännän siltaan, ja silta antaa tavut daemonin omalle yhdyskäytävälle. Yhdyskäytävä on paikallinen socket-kuuntelija, jonka omistaja yksin voi käyttää. Sillä ei ole TCP-kuuntelijaa eikä yleistä välitystilaa. Yhdyskäytävässä valvotaan HTTP-, CONNECT-, WebSocket-, uudelleenohjaus-, alkuperä-, lataus- ja lähetyskäytäntöä. Se käyttää Nessien olemassa olevaa pinned-fetch-koneistoa eikä toteuta samoja sääntöjä uudelleen. NAT-siltaa ei ole eikä suoraa DNS-selvittäjää. Vaihtoehtoinen DNS, raaka TCP, QUIC ja välityspalvelimen ohitus ovat kaikki kiellettyjä.",
-      "origins": "Yhdyskäytävän valvoman alkuperälistan määrittää koneen omistaja paikallisesti, eikä sitä koskaan ladata ylös. Käyttöliittymä nimeää tämän puutteen sen sijaan, että se teeskentelisi Nessien olevan alkuperäkäytäntöjen muokkain. Jos haluat tietää, mihin selainexecutor saa yhteyttä, kysy koneen omistajalta."
+      "origins": "Yhdyskäytävän valvoman alkuperälistan määrittää koneen omistaja paikallisesti, eikä sitä koskaan ladata ylös. Käyttöliittymä nimeää tämän puutteen sen sijaan, että se teeskentelisi Nessien olevan alkuperäkäytäntöjen muokkain. Jos haluat tietää, mihin selainsuoritin saa yhteyttä, kysy koneen omistajalta."
     },
     "credentials": {
       "heading": "Tunnistetiedot",
       "store": "Isännän tunnistetietovarastoa ei koskaan liitetä vieraaseen. Ei avainnippua, ei <code>~/.codex</code>- tai <code>~/.claude</code>-hakemistoa, ei yleistä CLI-tunnusta eikä ympäristömuuttujaa, joka kantaa API-avainta. Ainoa tuettu kirjautuminen hallitussa koodaussessiossa on omistajan yksityinen todennustiedosto. Sen sisältöä lukee vain omistajan hallitsema initrd-rakentaja, ei koskaan Nessie, ei descriptor, ei loki eikä komentoargumentti. Tiedosto siirretään kerran vieraan sisäiseen yksityiseen kotiin, joka tuhoutuu VM:n mukana. Tuo vieras voi saavuttaa tasan yhden alkuperän.",
-      "browser": "Selainexecutor on vielä tiukempi. Jokainen istunto saa uuden yksityisen selainprofiilin, eikä se hyväksy työtilan valmistelemaa profiilia. Näin se alkaa ilman evästeitä, laajennuksia tai kirjautumistilaa.",
+      "browser": "Selainsuoritin on vielä tiukempi. Jokainen istunto saa uuden yksityisen selainprofiilin, eikä se hyväksy työtilan valmistelemaa profiilia. Näin se alkaa ilman evästeitä, laajennuksia tai kirjautumistilaa.",
       "persisted": "Raakaa paikallista dataa voi päätyä mallin tarjoajalle vain nimenomaisessa, rajatussa ajossa. Nessie tallentaa redaktoituja manifesteja, argumentti- ja käytäntötiivisteitä, tulostiivisteitä sekä jäsenneltyä tilaa. Tiedostosisällöt, päätteen tuloste, selaimen DOM, tunnistetiedot ja todennustekijät ovat kiellettyjä tietokantatietueista, tarkastusmerkinnöistä, lokeista, reaaliaikaisista tapahtumista ja virheraporteista."
     },
     "grants": {
       "heading": "Mitä ylläpitäjä myöntää ja miten hän perii sen takaisin",
-      "exact": "Oikeus käyttää executoria ei ole yksi kytkin. Agentti voi kutsua toimintoa vain, jos sillä on myöntö <em>täsmälleen</em> siihen executoriin ja <em>täsmälleen</em> siihen toimintoon, <em>ja</em> tavallinen looginen työkalukäytäntö sallii sen, <em>ja</em> ajon laajuus täsmää, <em>ja</em> koneen oma paikallinen käytäntö sallii sen. Toiminnon myöntäminen yhdelle executorille ei siis valtuuta mitään toisella. Kyvykkyyspäivitys ei myöskään voi laajentaa mitään, koska uudet toiminnot saapuvat kiellettyinä.",
-      "immediate": "Agentin käyttöoikeus ja jakaminen tulevat voimaan heti itse sivulla, ilman hyväksyntäjatkoa, salasanakehotetta tai uutta todennusvaihetta. Executorin <strong>Agents</strong>-välilehdellä hallinnoija kytkee agentin koneen käytön päälle tai pois suoraan. <strong>Sharing</strong>-välilehdellä hallinnoija antaa henkilölle Can use- tai Admin-oikeuden tai laajentaa käytön projektiin tai kaikille nykyisen tiimin jäsenille samalla tavalla. Omassa avustajakeskustelussasi avustaja voi valmistella agentin käyttöoikeus- tai tehtävämuutoksen, joka julkaisee vahvistuskortin siihen keskusteluun. Tämä on mahdollista vain siellä, ei koskaan jaetussa kanavassa, ajastetussa työssä tai toisen agentin ajossa. Mitään ei muutu ennen kuin painat kortin Allow access -painiketta, eikä chat-teksti ole koskaan vahvistus.",
+      "exact": "Oikeus käyttää suoritinta ei ole yksi kytkin. Agentti voi kutsua toimintoa vain, jos sillä on myöntö <em>täsmälleen</em> siihen suorittimeen ja <em>täsmälleen</em> siihen toimintoon, <em>ja</em> tavallinen looginen työkalukäytäntö sallii sen, <em>ja</em> ajon laajuus täsmää, <em>ja</em> koneen oma paikallinen käytäntö sallii sen. Toiminnon myöntäminen yhdelle suorittimelle ei siis valtuuta mitään toisella. Kyvykkyyspäivitys ei myöskään voi laajentaa mitään, koska uudet toiminnot saapuvat kiellettyinä.",
+      "immediate": "Agentin käyttöoikeus ja jakaminen tulevat voimaan heti itse sivulla, ilman hyväksyntäjatkoa, salasanakehotetta tai uutta todennusvaihetta. Suorittimen <strong>Agents</strong>-välilehdellä hallinnoija kytkee agentin koneen käytön päälle tai pois suoraan. <strong>Sharing</strong>-välilehdellä hallinnoija antaa henkilölle Can use- tai Admin-oikeuden tai laajentaa käytön projektiin tai kaikille nykyisen tiimin jäsenille samalla tavalla. Omassa avustajakeskustelussasi avustaja voi valmistella agentin käyttöoikeus- tai tehtävämuutoksen, joka julkaisee vahvistuskortin siihen keskusteluun. Tämä on mahdollista vain siellä, ei koskaan jaetussa kanavassa, ajastetussa työssä tai toisen agentin ajossa. Mitään ei muutu ennen kuin painat kortin Allow access -painiketta, eikä chat-teksti ole koskaan vahvistus.",
       "password": "Kolme muutosta vaatii vielä, että syötät nykyisen salasanasi vahvistushetkellä. Ne ovat descriptor-version aktivointi, avustajan valmistelema tehtävä, joka antaa koneen henkilölle eikä agentille, ja pysyvä käytäntö, joka sallii kollegoiden käynnistää komentoja koneella sen omistajana eli valvomattoman tikettityön käytäntö. Koneen irrottaminen tai poistaminen ei vaadi salasanaa, koska hätäkatkaisimen ei pidä olla vaikeampi tavoittaa kuin se, mitä se pysäyttää. Tarkistetun luonnoksen siirto vaatii aina salasanan. Tarkastusloki kirjaa toimivan henkilön ja avustajan osuuden erikseen.",
-      "states": "Executor siirtyy pieneen ja selkeään tilajoukkoon:",
-      "lifecycle": "Otsikon <strong>Computer</strong>-valikosta hallinnoija valmistelee jokaisen elinkaarimuutoksen: keskeyttää executorin, jatkaa keskeytettyä, irrottaa sen tai poistaa sen. Keskeytys pitää executorin verkossa, mutta lopettaa komentojen vastaanoton. Irrottaminen mitätöi sen asiakassertifikaatit ja kaikki vireillä olevat ehdokastunnukset, eikä sitä voi perua. Irrotettu executor pariutetaan uudelleen uutena. Poisto tekee saman ja poistaa lisäksi executorin listalta. Toisin kuin irrotus, sitä tarjotaan riippumatta executorin tilasta, myös odottavan parituksen ja jo irrotettujen executorien kohdalla, koska se on ainoa tapa poistua listalta. Tyhjentäminen eli jo saadun työn loppuun vieminen ennen kuin uutta työtä otetaan vastaan, on protokollan todellinen kolmas tila. Käyttöliittymä voi näyttää koneen siinä, mutta mikään tässä ei käynnistä sitä, vain suora API-kutsu. Jokainen vahvistettu käyttöoikeusmuutos, descriptor-tarkistus ja elinkaarisiirtymä, tyhjentäminen mukaan lukien, kasvattaa myös daemonin yhteysjaksoa. Sen seuraava ohjauskysely, enintään sekunnin kuluttua, epäonnistuu suljetusti ja pysäyttää jokaisen elävän vieraan ennen kuin daemon voi yhdistyä uudelleen. Peruutus ei ole pyyntö, jonka kone voi jättää huomiotta."
+      "states": "Suoritin siirtyy pieneen ja selkeään tilajoukkoon:",
+      "lifecycle": "Otsikon <strong>Computer</strong>-valikosta hallinnoija valmistelee jokaisen elinkaarimuutoksen: keskeyttää suorittimen, jatkaa keskeytettyä, irrottaa sen tai poistaa sen. Keskeytys pitää suorittimen verkossa, mutta lopettaa komentojen vastaanoton. Irrottaminen mitätöi sen asiakassertifikaatit ja kaikki vireillä olevat ehdokastunnukset, eikä sitä voi perua. Irrotettu suoritin paritetaan uudelleen uutena. Poisto tekee saman ja poistaa lisäksi suorittimen listalta. Toisin kuin irrotus, sitä tarjotaan riippumatta suorittimen tilasta, myös odottavan parituksen ja jo irrotettujen suorittimien kohdalla, koska se on ainoa tapa poistua listalta. Tyhjentäminen eli jo saadun työn loppuun vieminen ennen kuin uutta työtä otetaan vastaan, on protokollan todellinen kolmas tila. Käyttöliittymä voi näyttää koneen siinä, mutta mikään tässä ei käynnistä sitä, vain suora API-kutsu. Jokainen vahvistettu käyttöoikeusmuutos, descriptor-tarkistus ja elinkaarisiirtymä, tyhjentäminen mukaan lukien, kasvattaa myös daemonin yhteysjaksoa. Sen seuraava ohjauskysely, enintään sekunnin kuluttua, epäonnistuu suljetusti ja pysäyttää jokaisen elävän vieraan ennen kuin daemon voi yhdistyä uudelleen. Peruutus ei ole pyyntö, jonka kone voi jättää huomiotta."
     }
   },
   "operating": {
-    "heading": "Executorin käyttäminen",
+    "heading": "Suorittimen käyttäminen",
     "health": {
       "heading": "Terveyden tarkistaminen",
-      "liveness": "Nessien oma vastaus on elonmerkki. Daemon allekirjoittaa sykkeen. Executor, jonka viimeisin todennettu toiminta on yli kuusikymmentä sekuntia vanha, merkitään pysyvästi offline-tilaan ennen kuin sitä voi listata, valita tai lähettää sille työtä. Executor, joka näkyy online-tilassa, on todistanut itsensä viimeisen minuutin aikana.",
+      "liveness": "Nessien oma vastaus on elonmerkki. Daemon allekirjoittaa sykkeen. Suoritin, jonka viimeisin todennettu toiminta on yli kuusikymmentä sekuntia vanha, merkitään pysyvästi offline-tilaan ennen kuin sitä voi listata, valita tai lähettää sille työtä. Suoritin, joka näkyy online-tilassa, on todistanut itsensä viimeisen minuutin aikana.",
       "noEndpoint": "Koneella ei ole terveyspäätepistettä, koska daemon ei kuuntele yhtään käyttäjälle näkyvää porttia, ja se on tarkoituksellista. macOS:llä ja Linuxilla kysy tila suoraan CLI:ltä:",
-      "where": "macOS:llä status näyttää kunkin tiimin launchd-agentin. systemctl-komento on vain Linuxille. Windowsilla ilmoitusalueen kuvake kertoo tilan ensisilmäyksellä, sen valikko nimeää syyn ja palvelulokissa on tarkemmat tiedot. Kummallakin alustalla Nessien executor-<strong>Overview</strong>-välilehti näyttää hyväksytyt profiilit, datarajan, milloin executoria viimeksi nähtiin ja odottavat paikallisen käytännön ehdotukset tarkistusta varten."
+      "where": "macOS:llä status näyttää kunkin tiimin launchd-agentin. systemctl-komento on vain Linuxille. Windowsilla ilmoitusalueen kuvake kertoo tilan ensisilmäyksellä, sen valikko nimeää syyn ja palvelulokissa on tarkemmat tiedot. Kummallakin alustalla Nessien suorittimen <strong>Overview</strong>-välilehti näyttää hyväksytyt profiilit, datarajan, milloin suoritinta viimeksi nähtiin ja odottavat paikallisen käytännön ehdotukset tarkistusta varten."
     },
     "logs": {
       "heading": "Lokit",
@@ -180,19 +180,19 @@
       },
       "linux": "<linuxLog/>. Daemon ei pidä omaa lokitiedostoa.",
       "windows": "<windowsLog/>, jonka ilmoitusalueen <strong>Open logs folder</strong> -valinta avaa",
-      "refusals": "Jokainen kieltäytyminen, johon ihminen voi reagoida, päätyy lokiin. Näitä ovat allekirjoittamaton tai muokattu ajoympäristö, tila, jota ei voi suojata, ja executor, joka ei käynnistynyt käynnistyksen yhteydessä. Lokiin ei koskaan päädy paritushaastetta, avainta eikä lapsiprosessin tulostetta. Lokitasoa ei ole, jota voisi nostaa, koska ei ole mitään yksityiskohtaisempaa, minkä voisi kytkeä päälle.",
+      "refusals": "Jokainen kieltäytyminen, johon ihminen voi reagoida, päätyy lokiin. Näitä ovat allekirjoittamaton tai muokattu ajoympäristö, tila, jota ei voi suojata, ja suoritin, joka ei käynnistynyt käynnistyksen yhteydessä. Lokiin ei koskaan päädy paritushaastetta, avainta eikä lapsiprosessin tulostetta. Lokitasoa ei ole, jota voisi nostaa, koska ei ole mitään yksityiskohtaisempaa, minkä voisi kytkeä päälle.",
       "mac": "Mac-CLI kirjoittaa kunkin tiimin palvelulokin tiedostoon <macLog/>."
     },
     "upgrading": {
       "heading": "Päivittäminen",
-      "body": "Päivitä CLI Homebrew'n, APT:n tai DNF:n kautta ja käynnistä kunkin tiimin palvelu uudelleen komennoilla <code>disable</code> ja sen jälkeen <code>enable</code>. WinGet päivittää Windows-executorin. Suorat Nessie Desktop -asennusohjelmat tarjoavat allekirjoitettuja päivityksiä sovelluksen sisältä. MSI- ja Debian-asennukset käyttävät pakettienhallintaansa. Paritukset ja paikalliset oikeudet säilyvät päivityksissä."
+      "body": "Päivitä CLI Homebrew'n, APT:n tai DNF:n kautta ja käynnistä kunkin tiimin palvelu uudelleen komennoilla <code>disable</code> ja sen jälkeen <code>enable</code>. WinGet päivittää Windows-suorittimen. Suorat Nessie Desktop -asennusohjelmat tarjoavat allekirjoitettuja päivityksiä sovelluksen sisältä. MSI- ja Debian-asennukset käyttävät pakettienhallintaansa. Paritukset ja paikalliset oikeudet säilyvät päivityksissä."
     },
     "removing": {
       "heading": "Pysäyttäminen ja poistaminen",
       "stopping": "Pysäyttäminen on sulava polku, jonka daemon itse hallitsee. Se ei ole tappamista. Daemon saa lopetussignaalin, pysäyttää jokaisen vierasistunnon, vapauttaa lease-varauksensa ja poistuu. Linuxilla yksikkö odottaa viisitoista sekuntia, joka kattaa kymmenen sekunnin purkubudjetin. Yksikkö ei koskaan tapa prosessia pysäyttämättömästi, koska daemon, joka tapetaan kesken purkamisen, jättää mikro-VM:n ja työtilan peittokerroksen ilman prosessia, joka siivoaisi ne. Jumiutunut pysäytys näkyy siis <code>systemctl --user status</code>-komennossa eikä jää huomaamatta. Pakottaminen on tietoinen ihmisen päätös.",
       "linux": "Linux-paketin poistamiseksi:",
-      "windows": "Windowsilla <code>msiexec /x</code> pysäyttää ja poistaa palvelun, sen rekisterimerkinnät ja ilmoitusalueen käynnistysmerkinnän. Kummallakin alustalla paritettu tila jätetään tarkoituksella paikalleen: <linuxState/> Linuxilla ja <windowsState/> Windowsilla. Paritus on koneen avain ja allekirjoitettu käytäntöversio. Ohjelman asennuksen poistaminen ei ole pyyntö tuhota niitä, ja uudelleenasennus löytää ne samasta paikasta. Poista kansio käsin, jos haluat unohtaa paritun. Peruuta executor Nessessä, jos haluat lopettaa sen toiselta puolelta.",
-      "forget": "Windowsin ilmoitusalueen valikko ja työpöytäkumppani tarjoavat molemmat <strong>Forget pairing on this computer</strong> -toiminnon ensiluokkaisena toimintona. Se pysäyttää paikallisen daemonin, poistaa koneen avaimen ja kansiovalinnan sekä poistaa pysyvästi paikalliset luonnoskopiot yhden natiivin vahvistuksen jälkeen. Palvelinpuolen executor ja sen tarkastushistoria jätetään omistajan säilytettäviksi tai peruutettaviksi."
+      "windows": "Windowsilla <code>msiexec /x</code> pysäyttää ja poistaa palvelun, sen rekisterimerkinnät ja ilmoitusalueen käynnistysmerkinnän. Kummallakin alustalla paritettu tila jätetään tarkoituksella paikalleen: <linuxState/> Linuxilla ja <windowsState/> Windowsilla. Paritus on koneen avain ja allekirjoitettu käytäntöversio. Ohjelman asennuksen poistaminen ei ole pyyntö tuhota niitä, ja uudelleenasennus löytää ne samasta paikasta. Poista kansio käsin, jos haluat unohtaa parituksen. Peruuta suoritin Nessiessä, jos haluat lopettaa sen toiselta puolelta.",
+      "forget": "Windowsin ilmoitusalueen valikko ja työpöytäkumppani tarjoavat molemmat <strong>Forget pairing on this computer</strong> -toiminnon ensiluokkaisena toimintona. Se pysäyttää paikallisen daemonin, poistaa koneen avaimen ja kansiovalinnan sekä poistaa pysyvästi paikalliset luonnoskopiot yhden natiivin vahvistuksen jälkeen. Palvelinpuolen suoritin ja sen tarkastushistoria jätetään omistajan säilytettäviksi tai peruutettaviksi."
     },
     "failures": {
       "heading": "Yleisimmät virheet",
@@ -202,11 +202,11 @@
       },
       "rows": [
         {
-          "symptom": "Executor paritetaan, mutta se tarjoaa vain tiedostotoimintoja",
+          "symptom": "Suoritin paritetaan, mutta se tarjoaa vain tiedostotoimintoja",
           "meaning": "Isäntä ilmoitti, ettei sillä ole käytettävää hiekkalaatikon taustajärjestelmää. Linuxilla tarkista, voitko lukea ja kirjoittaa <code>/dev/kvm</code>-laitetta ja oletko <code>kvm</code>-ryhmässä. Kun olet lisännyt itsesi ryhmään, kirjaudu ulos ja takaisin sisään. Windowsilla painoksessa ei ole Hyper-V:tä. Kyse on painoksesta, ei asetuksesta."
         },
         {
-          "symptom": "Executorin hallintalaitteet puuttuvat kokonaan",
+          "symptom": "Suorittimen hallintalaitteet puuttuvat kokonaan",
           "meaning": "Rakennus ei ole varmennetusti odotetusta julkaisijasta. Linuxilla ajoympäristön on oltava juuren omistama, eikä siinä saa olla ryhmän tai kaikkien kirjoitusoikeutta. Windowsilla ja macOS:llä allekirjoituksen on vastattava rakennukseen kiinnitettyä julkaisijaa tai tiimiä. Jokainen näistä kieltäytyy sanoin ja nimeää korjauksen sen sijaan, että piilottaisi hallintalaitteet."
         },
         {

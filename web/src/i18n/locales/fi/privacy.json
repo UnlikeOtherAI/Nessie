@@ -29,7 +29,7 @@
       "heading": "Tiedot, joita agenttisi kohtaavat työskennellessään",
       "intro": "Tämä on osa, joka ansaitsee eniten huomiota, koska agentti yltää pidemmälle kuin chat-sovellus.",
       "items": [
-        "<strong>Liitetyt postilaatikot.</strong> Jos joku liittää postilaatikon – omansa tai tiimin yhteisen osoitteen – agentti voi lukea sitä ja vastata siihen. Liitetyn tilin posti luetaan <em>reaaliaikaisesti</em> palveluntarjoajaltasi: Nessie säilyttää tunnuksen ja auditointitietueen, ei tuo viestejä itseensä eikä jätä kopioitua kirjeenvaihtoa jälkeensä, kun katkaiset yhteyden. Mutta kun agentti käsittelee viestiä, viestin sisältö on Nessiessä ja lähetetään mallille. Tämä koskee jokaista, joka kirjoittaa kyseiseen postilaatikkoon, eivätkä he ole siihen koskaan suostuneet.",
+        "<strong>Liitetyt postilaatikot.</strong> Jos joku liittää postilaatikon – omansa tai tiimin yhteisen osoitteen – agentti voi lukea sitä ja vastata siihen. Liitetyn tilin posti luetaan <em>reaaliaikaisesti</em> palveluntarjoajaltasi: Nessie säilyttää tunnuksen ja tarkastustietueen, ei tuo viestejä itseensä eikä jätä kopioitua kirjeenvaihtoa jälkeensä, kun katkaiset yhteyden. Mutta kun agentti käsittelee viestiä, viestin sisältö on Nessiessä ja lähetetään mallille. Tämä koskee jokaista, joka kirjoittaa kyseiseen postilaatikkoon, eivätkä he ole siihen koskaan suostuneet.",
         "<strong>Isännöidyt agenttien postilaatikot.</strong> Käyttöönotto voi sen sijaan antaa agentille oman osoitteen. Kyseiseen osoitteeseen tuleva posti <em>tallennetaan</em> Nessieen: viesti jäsennetään, liitteet tallennetaan, ja alkuperäinen raakaviesti poistetaan saapuvan postin säilöstä määritettävän ajan kuluttua (30 päivää, ellei ylläpitäjä muuta sitä).",
         "<strong>Verkko ja selaimet.</strong> Agentit voivat hakea sivuja, tehdä hakuja ja ohjata oikeaa selainistuntoa. Henkilö voi lainata agentille yksityisen selaimen, joka on rajattu nimettyihin sivustoihin enintään viideksitoista minuutiksi. Nessie säilyttää myös pienen kuvakaappauksen jokaisesta välilehdestä, jolle agentin selain jäi, jotta tuote voi näyttää sen – eli nämä kuvat voivat sisältää sisäänkirjautuneen sivun sisältöä.",
         "<strong>Liitetyt työkalut.</strong> MCP-palvelimet, kalenterit ja muut liittämäsi integraatiot palauttavat tietoa agentin kontekstiin, ja nämä tiedot menevät mallille kaiken muun mukana."
@@ -38,7 +38,7 @@
     "records": {
       "heading": "Tietueet, joita Nessie pitää tapahtuneesta",
       "items": [
-        "<strong>Auditointiloki.</strong> Jokainen ohjaustason toimi kirjataan: kuka sen teki (henkilö, agentti tai palvelu), mitä hän teki, mihin kohdistuen, onnistuiko vai evättiinkö se ja miksi, pyynnön tunniste sekä – kun saatavilla – IP-osoite ja selaimen user-agent. Loki on vain lisättävä ja linkitetty organisaatiokohtaiseen hash-ketjuun, joten peukalointi on havaittavissa. Salaisuudet, tunnukset ja koko pyyntöjen sisällöt jätetään siitä tarkoituksella pois.",
+        "<strong>Tarkastusloki.</strong> Jokainen ohjaustason toimi kirjataan: kuka sen teki (henkilö, agentti tai palvelu), mitä hän teki, mihin kohdistuen, onnistuiko vai evättiinkö se ja miksi, pyynnön tunniste sekä – kun saatavilla – IP-osoite ja selaimen user-agent. Loki on vain lisättävä ja linkitetty organisaatiokohtaiseen hash-ketjuun, joten peukalointi on havaittavissa. Salaisuudet, tunnukset ja koko pyyntöjen sisällöt jätetään siitä tarkoituksella pois.",
         "<strong>Token-kustannuskirjanpito.</strong> Jokainen mallikutsu kirjataan palveluntarjoajan, mallin, tokenien määrän ja arvioidun kustannuksen kanssa, ja se kohdistetaan organisaatioon, tiimiin, projektiin, kanavaan, agenttiin ja henkilöön.",
         "<strong>Tallennustilan kirjanpito</strong>, jotta organisaatio- ja henkilökohtainen tallennustilan käyttö on aina tiedossa.",
         "<strong>Istunto- ja laitetietueet</strong>: hajautetut istunto- ja päivitystunnukset, voimassaoloaika, asiakastyyppi ja user-agent sekä – jos käytät mobiili- tai työpöytäsovelluksia – push-tunnus.",
@@ -71,7 +71,7 @@
           "basis": "Sopimuksen täyttäminen."
         },
         {
-          "why": "Auditointiloki, hyväksyntäportit ja tenanttien eristys",
+          "why": "Tarkastusloki, hyväksyntäportit ja tenanttien eristys",
           "basis": "Meidän ja organisaatiosi oikeutettu etu turvalliseen ja vastuulliseen palveluun."
         },
         {
@@ -123,7 +123,7 @@
   },
   "retention": {
     "heading": "7. Kuinka kauan säilytämme tietoja",
-    "honest": "Rehellisesti: <strong>Nessiellä ei ole automaattista säilytys- tai poistoaikataulua.</strong> Sisältö pysyy, kunnes joku poistaa sen. Auditointiloki on tarkoituksella vain lisättävä, eikä sitä poisteta tällä hetkellä lainkaan, koska peukalointia paljastavan lokin koko ideana on, että merkinnät eivät voi hiljaa kadota. Tuotteessa ei ole itsepalveluna tehtävää tietojen vientiä eikä organisaation poistoa; kun pyydät meitä viemään tai poistamaan, teemme sen käsin.",
+    "honest": "Rehellisesti: <strong>Nessiellä ei ole automaattista säilytys- tai poistoaikataulua.</strong> Sisältö pysyy, kunnes joku poistaa sen. Tarkastusloki on tarkoituksella vain lisättävä, eikä sitä poisteta tällä hetkellä lainkaan, koska peukalointia paljastavan lokin koko ideana on, että merkinnät eivät voi hiljaa kadota. Tuotteessa ei ole itsepalveluna tehtävää tietojen vientiä eikä organisaation poistoa; kun pyydät meitä viemään tai poistamaan, teemme sen käsin.",
     "exceptions": "Poikkeukset, jotka voimme osoittaa koodista:",
     "items": [
       "Isännöityjen agenttipostilaatikoiden raaka saapuva sähköposti poistetaan tallennussäilöstä määritettävän ajan kuluttua, oletuksena 30 päivän kuluttua, kun viesti on tuotu.",
@@ -140,7 +140,7 @@
       "<strong>Salaisuudet eivät koskaan ole tietokannassa selkokielisinä.</strong> Asiakkaan salaisuudet menevät erilliseen holviin; jos holvia ei ole määritetty, Nessie kieltäytyy tallentamasta salaisuutta sen sijaan, että turvautuisi selkotekstiin. Henkilökohtaisten tekoälytilausten tunnukset menevät toiseen, erilliseen holviin, jotta toiseen rajattu identiteetti ei voi lukea toista. Päivitystunnukset, liittimien tunnukset ja push-avaimet tallennetaan AES-256-GCM-kuorina versioidun, kierrätettävän avainrenkaan alla.",
       "<strong>Salaista aineistoa pidetään poissa malleilta.</strong> Agentti saa tietää, että salaisuus on olemassa, ja sille voidaan sallia sen käyttö, mutta arvo ei saa koskaan päätyä kehotteeseen, työkalun argumenttiin, työkalun tulokseen, muistiin, upotuksiin, lokeihin tai ilmoitukseen. Agentille ei voida koskaan antaa oikeutta paljastaa sellaista.",
       "<strong>Tarkistin estää viestit, jotka sisältävät tunnuksia</strong>, sekä kirjoitusikkunassa että uudelleen palvelimella, ja voi jälkikäteen poistaa jo julkaistun tunnuksen – myös siitä viestistä otetusta agentin muistista.",
-      "<strong>Auditointiloki paljastaa peukaloinnin</strong>: se on ketjutettu organisaatiokohtaisesti SHA-256:lla ja jälkikäteen todennettavissa.",
+      "<strong>Tarkastusloki paljastaa peukaloinnin</strong>: se on ketjutettu organisaatiokohtaisesti SHA-256:lla ja jälkikäteen todennettavissa.",
       "<strong>Agentit näkevät vain sen, mitä niille on annettu</strong>, ja se, mitä agentti luki, rajoittaa sitä, kuka saa lukea sen vastauksen, joten yksityisen lähteen aineistoa ei voi pestä julkiseen huoneeseen.",
       "<strong>Ulosmenevät pyynnöt on kiinnitetty IP-osoitteeseen</strong> ja validoidaan uudelleen jokaisessa uudelleenohjauksessa, joten mallin tai käyttäjän antamaa osoitetta ei voi ohjata sisäiseen infrastruktuuriin.",
       "<strong>Sijaintimetatiedot poistetaan ladatuista valokuvista</strong> (EXIF ja GPS) siinä yhdessä kohdassa, jossa tiedostot tallennetaan, ellei organisaatio kytke tätä pois.",

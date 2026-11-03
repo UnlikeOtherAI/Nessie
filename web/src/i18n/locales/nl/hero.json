@@ -24,7 +24,7 @@
     "gatePlan": {
       "kicker": "Overdrachten",
       "title": "Overdracht zonder overleg.",
-      "text": "Eén zin van de CEO: de onderzoeker duikt erin, de productmanager zet de tickets op het Main Board en het plan komt terug ter goedkeuring."
+      "text": "Eén zin van de CEO: de onderzoeker duikt erin, de productmanager zet de tickets op het Hoofdbord en het plan komt terug ter goedkeuring."
     },
     "gateBuild": {
       "kicker": "Je mensen",
@@ -36,7 +36,7 @@
     "compliance": ["Je website lezen", "Docs en code gecontroleerd", "3 verbeterpunten gevonden · opgeslagen in Docs"],
     "sales": ["Nieuwe mail aan sales@", "Lead geanalyseerd", "Antwoord verstuurd"],
     "grants": ["3 subsidies gevonden", "5 aanvragen klaar", "Kijkt elke 2 weken opnieuw"],
-    "gatePlan": ["Onderzoek klaar", "5 tickets op het Main Board", "Plan goedgekeurd"],
+    "gatePlan": ["Onderzoek klaar", "5 tickets op het Hoofdbord", "Plan goedgekeurd"],
     "gateBuild": ["Alle 5 tickets gebouwd", "Tests geslaagd op een echte Mac", "1.0.0 uitgebracht"]
   },
   "departments": {

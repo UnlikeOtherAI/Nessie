@@ -1,8 +1,8 @@
 {
-  "intro": "Executoren forbinder en computer, du styrer, til Nessie. Installér den under den OS-konto, hvis filer og programmer den skal bruge. Du behøver hverken Node.js eller et kildekodetræ.",
+  "intro": "Executoren forbinder en computer, du styrer, til Nessie. Installer den under den OS-konto, hvis filer og programmer den skal bruge. Du behøver hverken Node.js eller et kildekodetræ.",
   "macos": {
     "heading": "macOS",
-    "cli": "CLI’en kræver macOS 15 eller nyere på Apple Silicon:",
+    "cli": "CLI'en kræver macOS 15 eller nyere på Apple Silicon:",
     "apps": "Til den fulde Nessie-desktopapp eller den selvstændige executor med dens lokale tilladelsesvindue:",
     "choose": "Vælg den grænseflade, du vil bruge. Kør én supervisor for hver parring. I executor-appen styrer <strong>Settings → Open Nessie Executor when I log in</strong>, om den starter automatisk."
   },
@@ -17,12 +17,12 @@
   },
   "windows": {
     "heading": "Windows-executor",
-    "intro": "Installér den signerede selvstændige executor med WinGet:",
+    "intro": "Installer den signerede selvstændige executor med WinGet:",
     "open": "Åbn <strong>Nessie Executor</strong> fra Start eller meddelelsesområdet. Nye teamforbindelser kører som din loggede ind Windows-konto. Installationsprogrammet leverer også supervisoren for den uafhængige tjenestekonto. Interaktive terminalprogrammer kører kun i en brugersessionsforbindelse, hvor deres loginoplysninger er tilgængelige."
   },
   "pair": {
     "heading": "Par et team",
-    "intro": "Kør CLI’en som din almindelige konto, uden sudo:",
+    "intro": "Kør CLI'en som din almindelige konto, uden sudo:",
     "ownServer": "Til din egen Nessie-server erstattes <code>nessie</code> med dens HTTPS-API-URL. Desktop-executorens <strong>Add team</strong> starter den samme proces.",
     "steps": [
       "Kopiér den otte-cifrede kode, der vises på computeren.",
@@ -39,7 +39,7 @@
     "autostart": "Interaktiv <code>login</code> aktiverer automatisk opstart, når du har bekræftet parringen. På macOS starter en launchd-agent det team, når du logger ind. På Linux holder en systemd-brugertjeneste og lingering den forbundet på tværs af log-ud og genstart.",
     "foreground": "<code>disable</code> stopper tjenesten uden at slette dens parring eller tilladelser. For en forgrundssession deaktiverer du først dens tjeneste og bruger derefter <daemonCommand/>. Parringer oprettet med en eksplicit <code>--state-dir</code> bruger forgrundsstyring.",
     "logs": "CLI-logfilerne på Mac ligger i <macLog/>. Logfiler på Linux er tilgængelige med <linuxLog/>.",
-    "upgrade": "Opgradér med din pakkehåndtering:",
+    "upgrade": "Opgrader med din pakkehåndtering:",
     "windowsUpgrade": "På Windows bruger du <wingetUpgrade/>. Genstart hver CLI-tjeneste med <code>disable</code> efterfulgt af <code>enable</code> efter opgraderingen. CLI-parringsnøgler og lokale tilladelser ligger i <stateDir/>. Desktop-apps gemmer deres tilstand i kontoens applikationsdatamappe. Begge ligger uden for den installerede pakke, så opgraderinger bevarer dem.",
     "remove": "For at fjerne programmet deaktiverer du hver CLI-tjeneste eller slår appens login-indstilling fra og afslutter den, og afinstallerer derefter via samme pakkehåndtering. Afinstallation bevarer parringstilstanden. <strong>Disconnect</strong> eller <strong>Delete</strong> executoren i Nessie for at tilbagekalde adgangen; sletning af lokale filer alene tilbagekalder ikke serverposten.",
     "details": "Lokale konfigurationsdetaljer findes under <executors>lokale kontroller</executors>."

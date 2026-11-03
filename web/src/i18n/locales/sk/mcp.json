@@ -48,7 +48,7 @@
       "heading": "Dať agentovi nástroj",
       "projection": "Pripojenie servera nikomu nedáva jeho nástroje. Pri inštalácii inštancie Nessie ju preskúma a každý nástroj, ktorý ohlási, premietne do registra nástrojov. Ten administrácia zobrazuje na <code>/admin/advanced/tools</code> — vstavané nástroje, nástroje MCP, nástroje balíkov a nástroje executora v jednom zozname, každý so svojím zdrojom a stavom.",
       "status": "Premietnutý nástroj má jeden z troch stavov: <code>active</code>, <code>pending_review</code> alebo <code>disabled</code>. Nástroje zo zdieľanej inštalácie prídu ako <code>pending_review</code> a na tej stránke ich musí niekto schváliť skôr, než ich agent uvidí. Nástroje z vašej vlastnej inštalácie v rozsahu <code>user</code> sú aktívne hneď, pretože jediná exponovaná osoba ste vy. Kontrola sa opakuje a nie je jednorazový obrad: ak neskoršia kontrola zistí, že sa popis alebo schéma nástroja posunula, nástroj sa vráti do stavu <code>pending_review</code> a prestane sa ponúkať, kým sa na zmenu niekto nepozrie.",
-      "whoMayCall": "O tom, ktoré agenty smú aktívny nástroj volať, sa rozhoduje dvoma spôsobmi:",
+      "whoMayCall": "O tom, ktorí agenti smú aktívny nástroj volať, sa rozhoduje dvoma spôsobmi:",
       "callItems": [
         "Pripojenie vytvorené cez App Store <strong>vyžaduje explicitné oprávnenie</strong>. Agent dostane nástroj iba vtedy, keď ho oprávnenie menuje, a oprávnenie sa overuje voči aktuálnemu odtlačku nástroja, takže zmenený nástroj potrebuje nové rozhodnutie.",
         "Inak je nástroj predvolene zapnutý pre agentov v dosahu jeho rozsahu a jednotlivých agentov vypnete na detailnom paneli nástroja."
@@ -103,12 +103,12 @@
         "boardsWrite": "Vytváranie, úprava a presúvanie tiketov a všetko, čo k nim patrí",
         "documentsRead": "Znalostné priestory, dokumenty a tabuľky",
         "documentsWrite": "Príprava a úprava dokumentov a žiadosť o ich publikovanie",
-        "clientsRead": "Zákaznícka schránka, kontakty, zoznamy kontaktov, newslettery a kontaktné formuláre",
+        "clientsRead": "Zákaznícka schránka, kontakty, zoznamy kontaktov, newslettre a kontaktné formuláre",
         "clientsWrite": "Poznámky, preberanie, priraďovanie a uzatváranie konverzácií, zoznamy kontaktov a príprava newsletterov",
         "clientsSend": "Čokoľvek, čo zákazník dostane: odpoveď, prvý e-mail alebo text. Nikdy sa nezaškrtne samo od seba, iba keď to urobí osoba"
       },
       "missingScope": "Volanie bez rozsahu, ktorý potrebuje, sa vráti ako výsledok nástroja, ktorý pomenuje rozsah, o ktorý treba požiadať, a nie ako chyba prenosu. Model tak môže nahlásiť niečo užitočné namiesto opakovania proti stene.",
-      "trackers": "Pre externé trackery neexistuje samostatná rodina nástrojov. Tabuľa je tabuľa bez ohľadu na to, či jej úlohy pochádzajú z Nessie, alebo sú zrkadlené z Linear, Jira, GitHub či Trello, takže jedna sada nástrojov pokrýva oboje a každá úloha hovorí, odkiaľ pochádza. Líši sa až zápis: tabuľa zrkadlená z zdroja len na čítanie odmietne zápis s vysvetlením, že lístok vlastní iný systém a opakovanie nepomôže."
+      "trackers": "Pre externé trackery neexistuje samostatná rodina nástrojov. Tabuľa je tabuľa bez ohľadu na to, či jej úlohy pochádzajú z Nessie, alebo sú zrkadlené z Linear, Jira, GitHub či Trello, takže jedna sada nástrojov pokrýva oboje a každá úloha hovorí, odkiaľ pochádza. Líši sa až zápis: tabuľa zrkadlená zo zdroja len na čítanie odmietne zápis s vysvetlením, že tiket vlastní iný systém a opakovanie nepomôže."
     },
     "publishing": {
       "heading": "Publikovanie dokumentu je schválenie, nie rozsah",

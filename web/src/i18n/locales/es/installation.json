@@ -53,7 +53,7 @@
   "configuration": {
     "heading": "Configuración",
     "layers": "La configuración en tiempo de ejecución es por capas: un archivo <code>nessie.config.json</code> montado en modo solo lectura en la API y en el worker, con las variables de entorno por encima. La correspondencia entre ambos es <code>ConfigEnvMap</code> en <code>packages/config</code>, que es la lista de referencia.",
-    "mode": "<code>NESSIE_MODE</code> elige la forma del despliegue: <code>local</code> (el valor por defecto y la vía del desarrollador), <code>hosted</code> o <code>selfHosted</code>, que es lo que establece una instalación autoalojada. Desactiva el inicio de sesión de desarrollo y exige una lista de CORS permitidos.",
+    "mode": "<code>NESSIE_MODE</code> elige la forma del despliegue: <code>local</code> (el valor por defecto y la vía del desarrollador), <code>hosted</code> o <code>selfHosted</code>, que es lo que establece una instalación de alojamiento propio. Desactiva el inicio de sesión de desarrollo y exige una lista de CORS permitidos.",
     "tableIntro": "Estos son los ajustes sin los que un despliegue <code>selfHosted</code> no arrancará o no funcionará:",
     "columns": {
       "variable": "Variable",
@@ -68,7 +68,7 @@
       "publicUrls": "Se usa para generar las URI de redirección de OAuth fuera de una petición HTTP. La API lanza un error en el momento de la petición si falta la primera.",
       "storage": "Debe ser <code>s3</code>. <code>filesystem</code> es el valor por defecto y se rechaza en los modos <code>hosted</code> y <code>selfHosted</code>, de modo que un despliegue que no configure nada aquí no arranca, en lugar de escribir las subidas en un disco al que ningún otro contenedor puede acceder."
     },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> muestra la forma exacta de todos ellos, con los bloques opcionales (almacenamiento de objetos, bóveda de secretos, SSO y correo conectado) comentados en su sitio. El catálogo completo, con cada ajuste opcional, está en <code>docs/deployment/configuration.md</code>."
+    "example": "<code>infrastructure/compose/.env.prod.example</code> muestra la forma exacta de todos ellos, con los bloques opcionales (almacenamiento de objetos, almacén de secretos, SSO y correo conectado) comentados en su sitio. El catálogo completo, con cada ajuste opcional, está en <code>docs/deployment/configuration.md</code>."
   },
   "compose": {
     "heading": "Desplegar con Docker Compose",
@@ -119,9 +119,9 @@
   "upgrading": {
     "heading": "Actualizar",
     "steps": "Una actualización consiste en <code>prisma migrate deploy</code> contra la base de datos existente, después los seeds y luego <code>reconcile</code>. Los mismos cuatro comandos que el primer despliegue.",
-    "tested": "La ruta se prueba con la que sigue de verdad quien se autoaloja, en lugar de con una base de datos nueva: el CI restaura una instantánea tomada veinte migraciones atrás, la migra hasta el head actual, valida el esquema y ejecuta una comprobación de humo sobre las tablas principales. Cualquier versión dentro de esa ventana final es un origen de actualización probado. Las carpetas de migración son inmutables una vez confirmadas, y un paso de lint hace fallar la compilación si se renombra, renumera, elimina o modifica alguna, porque las cuatro cosas rompen <code>migrate deploy</code> para una base de datos que ya registró la fila antigua.",
+    "tested": "La ruta se prueba con la que sigue de verdad quien aloja Nessie por su cuenta, en lugar de con una base de datos nueva: el CI restaura una instantánea tomada veinte migraciones atrás, la migra hasta el head actual, valida el esquema y ejecuta una comprobación de humo sobre las tablas principales. Cualquier versión dentro de esa ventana final es un origen de actualización probado. Las carpetas de migración son inmutables una vez confirmadas, y un paso de lint hace fallar la compilación si se renombra, renumera, elimina o modifica alguna, porque las cuatro cosas rompen <code>migrate deploy</code> para una base de datos que ya registró la fila antigua.",
     "parked": "<strong>Una migración fallida bloquea todos los despliegues posteriores.</strong> <code>migrate deploy</code> se detiene en el primer fallo y rechaza todas las migraciones posteriores con <code>P3009</code>, así que la instalación se queda en la versión anterior hasta que alguien lo desbloquee a mano. La producción del propio proyecto pasó un día rechazando todos los despliegues de esta forma. Desbloquearlo exige confirmar que la migración fallida se revirtió de verdad: ninguno de los objetos que crea debe existir, y lo que altera debe conservar su forma original. Solo entonces se marca como revertida. Una migración aplicada a medias no es candidata.",
-    "backupGap": "La copia de seguridad y la restauración del despliegue autoalojado con Docker Compose no están documentadas en el repositorio, así que esta página no describe ningún procedimiento para ello."
+    "backupGap": "La copia de seguridad y la restauración del despliegue de alojamiento propio con Docker Compose no están documentadas en el repositorio, así que esta página no describe ningún procedimiento para ello."
   },
   "scaling": {
     "heading": "Una máquina o una nube gestionada",

@@ -3,10 +3,10 @@
     "heading": "始める前に必要なもの",
     "intro": "Nessieは、Nodeサービス群と2つの静的バンドルで構成されたpnpmモノレポです。どの方法で実行する場合も、次の4つを先に用意しておく必要があります。",
     "items": [
-      "<strong>PostgreSQL（<code>pgvector</code>拡張付き）。</strong>必須であり、代替はできません。マイグレーションは <code>CREATE EXTENSION vector</code> を実行し、<code>vector(1024)</code> 列を作成します。本番環境では <code>pgvector/pgvector:pg17</code> を使用しています。",
-      "<strong>Node 22とpnpm。</strong><code>infrastructure/docker/</code> 内のすべてのDockerfileは <code>node:22-slim</code> をベースにビルドします。また、リポジトリはルートの <code>package.json</code> でパッケージマネージャーを <code>pnpm@10.22.0</code> に固定しています。",
+      "<strong>PostgreSQL（<code>pgvector</code>拡張付き）。</strong>必須であり、代替はできません。マイグレーションは<code>CREATE EXTENSION vector</code>を実行し、<code>vector(1024)</code>列を作成します。本番環境では<code>pgvector/pgvector:pg17</code>を使用しています。",
+      "<strong>Node 22とpnpm。</strong><code>infrastructure/docker/</code>内のすべてのDockerfileは<code>node:22-slim</code>をベースにビルドします。また、リポジトリはルートの<code>package.json</code>でパッケージマネージャーを<code>pnpm@10.22.0</code>に固定しています。",
       "<strong>OpenAI互換のモデルエンドポイントと、そのキー。</strong>エージェントと埋め込みは、どちらもこれを経由します。下記の「推論の設定」を参照してください。",
-      "<strong>S3互換のオブジェクトストレージ。</strong>ローカル開発環境以外のデプロイには必要です。<code>local</code> モード以外ではローカルディスク上のアップロードは拒否され、その拒否は機能を制限した状態での起動ではなく、起動失敗になります。詳しくは「1台のマシン、またはマネージドクラウド」を参照してください。"
+      "<strong>S3互換のオブジェクトストレージ。</strong>ローカル開発環境以外のデプロイには必要です。<code>local</code>モード以外ではローカルディスク上のアップロードは拒否され、その拒否は機能を制限した状態での起動ではなく、起動失敗になります。詳しくは「1台のマシン、またはマネージドクラウド」を参照してください。"
     ],
     "tooling": "後半で説明するコンテナでの実行には、Dockerとリバースプロキシが必要です。インターネットからアクセスするものには、ドメインとTLSも必要です。",
     "sizingGap": "ハードウェアの規模（利用人数に応じた最小のCPU、メモリ、ディスク容量）は、リポジトリのどこにも記載されていないため、このページでも記載していません。"
@@ -30,7 +30,7 @@
       "web": "公開サイトです。静的な構成で任意であり、製品の実行とは無関係です。",
       "worker": "エージェントのオーケストレーションとバックグラウンド実行を担います。ジョブキューをポーリングし、ポートはバインドしません。"
     },
-    "oneImage": "APIとワーカーは<strong>1つのイメージ</strong>です。2つのパッケージは密接に連携しているため、<code>Dockerfile.app</code> はワークスペース全体を一度だけビルドし、ワーカーのコンテナではコマンドを <code>node worker/dist/index.js</code> に上書きします。<code>local</code> モードではワーカーのコンテナは存在せず、APIが自身のプロセス内に組み込まれたワーカーを実行します。",
+    "oneImage": "APIとワーカーは<strong>1つのイメージ</strong>です。2つのパッケージは密接に連携しているため、<code>Dockerfile.app</code>はワークスペース全体を一度だけビルドし、ワーカーのコンテナではコマンドを<code>node worker/dist/index.js</code>に上書きします。<code>local</code>モードではワーカーのコンテナは存在せず、APIが自身のプロセス内に組み込まれたワーカーを実行します。",
     "noRedis": "<strong>Redisは使用していません。</strong>ジョブキューとリアルタイム通信の基盤は、どちらもPostgresで実装しています。これは省略ではなく、意図した設計です。Google Cloud向けのツリーも、同じ理由でPub/SubとRedisのモジュールを削除しています。",
     "ports": {
       "heading": "ポート",
@@ -45,9 +45,9 @@
     "afterEnv": "<code>pnpm dev</code>を実行すると、APIと管理画面がホットリロード付きで並行して起動し、ポートは5454と5455になります。<code>GET /api/health</code>にアクセスして、APIが応答することを確認してください。"
   },
   "postgres": {
-    "heading": "Postgresと pgvector の要件",
+    "heading": "Postgresとpgvectorの要件",
     "extensions": "マイグレーションが作成する拡張機能は3つあります。<code>vector</code>、<code>pg_trgm</code>、<code>pgcrypto</code>です。そのため、マイグレーションを実行するロールに拡張機能の作成権限が必要です。マネージドのPostgresを使う場合は、まずこの点を確認してください。",
-    "vectorWidth": "ベクトル次元数はスキーマの一部であり、設定項目ではありません。<code>thoughts.embedding</code>、<code>thought_recalls.query_embedding</code>、<code>knowledge_page_chunks.embedding</code> は <code>vector(N)</code> 列で、<code>N</code> は <code>packages/schemas/src/embedding.ts</code> の <code>EMBEDDING_DIMENSIONS</code> に一度だけ定義されています。現在の値は1024で、本番環境が使用している埋め込みモデルのネイティブな次元数です。埋め込みのリクエストはすべてこの次元数を送信するため、別の次元数で応答するプロバイダーは、データベースが受け付けないベクトルを書き込むのではなく、明確にエラーになります。別の次元数の埋め込みモデルに移行するには、その定数を編集し、3つの列の型を変更するマイグレーションを書き、再埋め込みを行う必要があります。異なる次元数のベクトルは変換できないため、マイグレーションは切り詰めずにNULLにします。",
+    "vectorWidth": "ベクトル次元数はスキーマの一部であり、設定項目ではありません。<code>thoughts.embedding</code>、<code>thought_recalls.query_embedding</code>、<code>knowledge_page_chunks.embedding</code>は<code>vector(N)</code>列で、<code>N</code>は<code>packages/schemas/src/embedding.ts</code>の<code>EMBEDDING_DIMENSIONS</code>に一度だけ定義されています。現在の値は1024で、本番環境が使用している埋め込みモデルのネイティブな次元数です。埋め込みのリクエストはすべてこの次元数を送信するため、別の次元数で応答するプロバイダーは、データベースが受け付けないベクトルを書き込むのではなく、明確にエラーになります。別の次元数の埋め込みモデルに移行するには、その定数を編集し、3つの列の型を変更するマイグレーションを書き、再埋め込みを行う必要があります。異なる次元数のベクトルは変換できないため、マイグレーションは切り詰めずにNULLにします。",
     "sharedNetwork": "Nessieを他のアプリケーションと共有のDockerネットワーク上で動かす場合は、そのデータベースのコンテナに別の名前を付けてください。このプロジェクトのComposeサービス名は<code>nessie-postgres</code>で、<code>postgres</code>は使用しません。サービス名は共有ネットワーク上のDNSエイリアスになるため、名前が衝突すると<code>postgres:5432</code>が2つのデータベースの間でラウンドロビンされてしまいます。"
   },
   "configuration": {
@@ -83,7 +83,7 @@
     "heading": "最初のオーナーアカウント",
     "intro": "新規の<code>selfHosted</code>インストールにはユーザーが存在しないため、APIは一度限りのブートストラップトークンを発行し、セットアップURLをログに出力します。トークンはプロセスではなくPostgresに保存されるため、すべてのレプリカが同じトークンを参照します。",
     "open": "<bootstrapUrl/>を開き、オーナーアカウントを作成してください。トークンの有効期限は15分です。期限が切れたら、APIサービスを再起動して新しいトークンを発行してください。",
-    "sso": "<strong>SSOを設定する場合、ブートストラップの手順は一切ありません。</strong>外部の認証プロバイダーが有効になると、ブートストラップモードは直ちに抑止されます。そうしないと、ログイン画面が乗っ取られてしまうためです。SSOで最初にサインインした人が既定のチームを作成し、そのチームのオーナーになります。"
+    "sso": "<strong>SSOを設定する場合、ブートストラップの手順は一切ありません。</strong>外部の認証プロバイダーが有効になると、ブートストラップモードは直ちに抑止されます。そうしないと、ログイン画面が乗っ取られてしまうためです。SSOで最初にログインした人が既定のチームを作成し、そのチームのオーナーになります。"
   },
   "inference": {
     "heading": "推論の設定",
@@ -92,7 +92,7 @@
     "accounting": "Nessie独自の支出の計算（組織ごとのトークン台帳と予算の制御）は、どの推論エンドポイントを指定しても影響を受けません。また、署名付きの呼び出し単位の帰属を設定しているかどうかに関係なく、同じように動作します。"
   },
   "signIn": {
-    "heading": "サインイン",
+    "heading": "ログイン",
     "intro": "Nessieは、組織とチームの構造も管理するUnlikeOtherAIを通じて利用者を認証します。管理画面のログインページには「Login / Register」ボタンが1つだけ表示されます。",
     "flow": "この連携は、標準のOIDCではなく、設定JWTのフローです。APIは署名付きのRS256設定ドキュメントを<code>GET /api/auth/sso/config</code>で提供し、対応するJWKSを<code>GET /.well-known/jwks.json</code>で提供します。どちらもAPIのホストで提供されます。セットアップは一度だけ行う手順です。まずRSA-2048の鍵ペアを生成し、<code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>、<code>UOA_CONFIG_JWT_KID</code>、<code>UOA_DOMAIN</code>、<code>UOA_CONFIG_URL</code>、<code>UOA_JWKS_URL</code>、<code>UOA_REDIRECT_URL</code>、<code>UOA_CONTACT_EMAIL</code>を設定します。次にボタンを一度クリックすると、連携リクエストが作成されます。それが承認されると、連絡先アドレス宛てに、クライアントシークレットを含む一度限りのリンクが届きます。<code>UOA_CLIENT_SECRET</code>を設定し、APIを再起動してください。<code>kid</code>は、ドメインごとに一意である必要があります。"
   },
@@ -126,7 +126,7 @@
   "scaling": {
     "heading": "1台のマシン、またはマネージドクラウド",
     "proven": "上記の単一ホストのDocker Composeでの構成が、実績のある方法です。このプロジェクト自身の本番環境も、この構成で動いています。単一のサーバー上で、データベース、オブジェクトストレージ、API、ワーカー、管理画面、サイトをそれぞれコンテナとして、共有のリバースプロキシの背後に置いています。",
-    "enforced": "1台を超えてスケールすると、3つの点が変わります。これらはすべて、助言ではなく強制されます。<code>local</code>モード以外では、NessieはAPIとワーカーを別々のプロセスとして、それぞれ複数のコピーで実行します。そのため、マシンのディスクを1つのプロセスが所有していることを前提とする機能は、すべて拒否されます。具体的には、ファイルシステムのオブジェクトストレージ（起動失敗）、<code>docker</code>プロバイダーを使う実行環境テンプレート（無効で、プロビジョニングは明確に失敗します）、そして<code>file_read</code>、<code>file_write</code>、<code>file_glob</code>の組み込みツール（エージェントが読める失敗したツール結果）です。どの拒否も、該当する設定、モード、代わりに使うべきものを明示します。",
+    "enforced": "1台を超えてスケールすると、3つの点が変わります。これらはすべて、助言ではなく強制されます。<code>local</code>モード以外では、NessieはAPIとワーカーを別々のプロセスとして、それぞれ複数のコピーで実行します。そのため、マシンのディスクを1つのプロセスが所有していることを前提とする機能は、すべて拒否されます。具体的には、ファイルシステムのオブジェクトストレージ（起動失敗）、<code>docker</code>プロバイダーを使うエグゼキューターテンプレート（無効で、プロビジョニングは明確に失敗します）、そして<code>file_read</code>、<code>file_write</code>、<code>file_glob</code>の組み込みツール（エージェントが読める失敗したツール結果）です。どの拒否も、該当する設定、モード、代わりに使うべきものを明示します。",
     "cloud": "マネージドクラウドについては、リポジトリにGoogle Cloudを対象としたTerraformのツリーが<code>infrastructure/terraform/</code>にあります。構成は次のとおりです。APIはCloud Runサービスとして、最低1インスタンスで動作します。APIは永続的なPostgresの<code>LISTEN</code>クライアントを保持し、保守用のスイープを実行するため、ゼロにスケールするとリアルタイム配信が止まります。ワーカーはCloud Runのワーカープールとして動作します。ワーカーはポートをバインドしないため、サービスとして動かすとreadyになりません。すべてのロールアウトを制御するマイグレーションジョブがあります。データベースはPostgreSQL 17のCloud SQL、ストレージはS3互換バックエンド経由で到達するGCSバケットです。",
     "unwalked": "<strong>そのパスは、書かれてはいるものの、実際には検証されていません。</strong>リポジトリはこの点を率直に述べており、このページも同様です。そのためのGoogle Cloudプロジェクトは存在せず、ツリーの内容は実際のプロジェクトに対して計画も適用もされていません。GCSへのマルチパートアップロードのパスは、実際のバケットでテストされていません。ワーカープールのリソースタイプも検証されていません。また、そこに記載された信頼できるプロキシのホップ数は計測値ではなく、計測すべき仮の値です。管理画面と公開サイトは、そこではまったくモデル化されていません。これは、検証すべき出発点として扱ってください。サポート対象のデプロイではありません。",
     "dataPage": "デプロイのデータがどこにあるか、ソフトウェアが何を保持し、何を意図的に保持しないかについては、別のページで説明しています。<eu>EU製と、データの保存場所</eu>"

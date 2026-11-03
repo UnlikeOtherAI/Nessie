@@ -1,7 +1,7 @@
 {
   "meta": {
-    "homeTitle": "Nessie — Ekibinizi yapay zeka çalışanlarıyla büyütün",
-    "homeDescription": "Nessie, ekibinize kendi e-posta adresleri ve telefon numaraları olan yapay zeka çalışanları verir: ön işi yapan bir satış departmanı, her müşteri kanalını kapsayan bir CRM, kampanyalar, her dilde destek ve zaten kullandığınız yazılımların içinde dijital çalışanlar. Avrupa yapımı, kendi sunucunuzda barındırabileceğiniz bir Slack alternatifi.",
+    "homeTitle": "Nessie — Ekibinizi yapay zekâ çalışanlarıyla büyütün",
+    "homeDescription": "Nessie, ekibinize kendi e-posta adresleri ve telefon numaraları olan yapay zekâ çalışanları verir: ön işi yapan bir satış departmanı, her müşteri kanalını kapsayan bir CRM, kampanyalar, her dilde destek ve zaten kullandığınız yazılımların içinde dijital çalışanlar. Avrupa yapımı, kendi sunucunuzda barındırabileceğiniz bir Slack alternatifi.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -10,7 +10,7 @@
       "label": "Ekibiniz",
       "items": {
         "employees": {
-          "label": "Yapay zeka çalışanları",
+          "label": "Yapay zekâ çalışanları",
           "summary": "Araştırmalarını, yanıtlarını ve geri bildirimlerini izleyin."
         },
         "teamwork": {
@@ -18,7 +18,7 @@
           "summary": "Bir ekip gibi çalışan bir ajan ekibi."
         },
         "people": {
-          "label": "Kadronuz",
+          "label": "İnsanlarınız",
           "summary": "Müşterilere, odaklanmaya ve yaratıcı işlere daha fazla zaman."
         },
         "control": {
@@ -78,9 +78,9 @@
   "footer": {
     "product": {
       "title": "Ürün",
-      "employees": "Yapay zeka çalışanları",
+      "employees": "Yapay zekâ çalışanları",
       "teamwork": "Ekip çalışması",
-      "people": "Kadronuz",
+      "people": "İnsanlarınız",
       "control": "Kontrol",
       "pricing": "Fiyatlandırma",
       "android": "Android uygulaması"
@@ -97,7 +97,7 @@
       "installation": "Kurulum",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Uzak yürütücüler"
+      "executors": "Uzak executor’lar"
     },
     "why": {
       "title": "Neden Nessie",
@@ -131,12 +131,12 @@
     "siteAgents": {
       "navLabel": "Site ajanı kurulumu",
       "title": "Site Ajanı Araç Kutusu",
-      "summary": "Bir dijital çalışan nasıl kurulur: kaynak, betik, neler yapabileceği ve yapay zeka kullanımının bedelini kimin ödediği."
+      "summary": "Bir dijital çalışan nasıl kurulur: kaynak, betik, neler yapabileceği ve yapay zekâ kullanımının bedelini kimin ödediği."
     },
     "installation": {
       "navLabel": "Kurulum",
-      "title": "Nessie'yi kurma",
-      "summary": "Nessie'yi seçtiğiniz altyapıda çalıştırın: tek bir makineden yönetilen bulut ortamına kadar."
+      "title": "Nessie’yi kurma",
+      "summary": "Nessie’yi seçtiğiniz altyapıda çalıştırın: tek bir makineden yönetilen bulut ortamına kadar."
     },
     "api": {
       "navLabel": "API",
@@ -145,28 +145,28 @@
     },
     "connect": {
       "navLabel": "ChatGPT ve Claude bağlantısı",
-      "title": "ChatGPT, Claude ve diğer yapay zeka uygulamalarını bağlayın",
-      "summary": "Nessie'yi ChatGPT, Claude, Claude Code veya herhangi bir MCP istemcisine ekleyin; sizin adınıza neler yapabileceğini siz seçin."
+      "title": "ChatGPT, Claude ve diğer yapay zekâ uygulamalarını bağlayın",
+      "summary": "Nessie’yi ChatGPT, Claude, Claude Code veya herhangi bir MCP istemcisine ekleyin; sizin adınıza neler yapabileceğini siz seçin."
     },
     "mcp": {
       "navLabel": "MCP",
       "title": "MCP ve bağlı araçlar",
-      "summary": "Nessie'yi MCP sunucularına bağlayın ve dış bir ajanı eşleştirerek sizin adınıza Nessie içinde çalışmasını sağlayın."
+      "summary": "Nessie’yi MCP sunucularına bağlayın ve dış bir ajanı eşleştirerek sizin adınıza Nessie içinde çalışmasını sağlayın."
     },
     "executors": {
-      "navLabel": "Uzak yürütücüler",
-      "title": "Uzak yürütücüler",
+      "navLabel": "Uzak executor’lar",
+      "title": "Uzak executor’lar",
       "summary": "Bir ajana üzerinde çalışacağı gerçek bir bilgisayar verin: Linux, macOS veya Windows üzerinde."
     },
     "executorSetup": {
-      "navLabel": "Yürütücü kurun",
-      "title": "Uzak bir yürütücü kurun",
+      "navLabel": "Executor kurun",
+      "title": "Uzak bir executor kurun",
       "summary": "Nessie ajanlarıyla çalışan bir bilgisayarı kurun, eşleştirin ve yönetin."
     },
     "eu": {
       "navLabel": "AB yapımı ve veri konumu",
       "title": "AB yapımı; verilerinizin bulunduğu yer",
-      "summary": "Nessie'nin nerede geliştirildiği, verilerinizin nerede bulunduğu ve Nessie'yi kendi sunucunuzda barındırdığınızda neyi kontrol ettiğiniz."
+      "summary": "Nessie’nin nerede geliştirildiği, verilerinizin nerede bulunduğu ve Nessie’yi kendi sunucunuzda barındırdığınızda neyi kontrol ettiğiniz."
     },
     "contact": {
       "navLabel": "İletişim",
@@ -176,12 +176,12 @@
     "terms": {
       "navLabel": "Koşullar",
       "title": "Kullanım koşulları",
-      "summary": "Nessie Cloud'u kullandığınızda kabul ettiğiniz koşullar."
+      "summary": "Nessie Cloud’u kullandığınızda kabul ettiğiniz koşullar."
     },
     "privacy": {
       "navLabel": "Gizlilik",
       "title": "Gizlilik politikası",
-      "summary": "Nessie'nin hangi kişisel verileri, neden işlediği ve bu verilerle bizden neler yapmamızı isteyebileceğiniz."
+      "summary": "Nessie’nin hangi kişisel verileri, neden işlediği ve bu verilerle bizden neler yapmamızı isteyebileceğiniz."
     }
   },
   "legal": {

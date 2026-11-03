@@ -1,14 +1,14 @@
 {
   "page": {
     "kicker": "Tegevusala · {{label}}",
-    "cta": "Taotlege kutse",
+    "cta": "Taotlege kutset",
     "intro": "Olukord",
     "day": "Päeva töö",
     "tabs": "Töösuunad",
     "next": {
       "kicker": "Iseseisvalt",
       "title": "Mida see järgmiseks teeb, ilma et keegi seda palub.",
-      "text": "Iga kaart kordab ühte asja, mida agendid selles valdkonnas teevad ilma palveta. Sõnad on selle ala omad; toimimisloogika on sama, mida saab iga Nessie tiim."
+      "text": "Iga kaart kordab ühte asja, mida agendid selles valdkonnas teevad ilma palveta. Sõnad on selle ala omad; toimimisloogika on sama, mida saab iga Nessie meeskond."
     },
     "together": {
       "kicker": "Endiselt suhtluskeskkond",
@@ -86,9 +86,9 @@
             "members": "2 inimest · 1 agent",
             "person": "Priya Shah",
             "agent": "Scout",
-            "ask": "Partii 3 näeb hea välja, saatke sõnumid.",
+            "ask": "Partii 3 näeb hea välja, saada sõnumid.",
             "reply": "Saadetud 40 sõnumit. 11 vastas jaatavalt; nende pakkumised saadetakse e-kirjaga ja järelkontaktid on broneeritud.",
-            "chip": "11 soojat liidet üle antud Priyale"
+            "chip": "11 sooja huvilist üle antud Priyale"
           }
         },
         {
@@ -108,7 +108,7 @@
       ],
       "together": {
         "title": "Müügiinimesed otsustavad strateegia; agendid teevad eeltöö",
-        "text": "Strateegia (esmalt sõnum, kellele helistada, mida pakkuda) lepivad teie müügiinimesed ja agendid kokku kanalis #müük, ning iga partii läheb välja alles siis, kui inimene selle kinnitab. Kui pubi ütleb jah, annab agent selle koos kogu ajalooga üle müügiinimesele. Teie meeskond veedab päeva soojade liidete ja degusteerimistega, mitte esmaste sõnumitega.",
+        "text": "Strateegia (esmalt sõnum, kellele helistada, mida pakkuda) lepivad teie müügiinimesed ja agendid kokku kanalis #müük, ning iga partii läheb välja alles siis, kui inimene selle kinnitab. Kui pubi ütleb jah, annab agent selle koos kogu ajalooga üle müügiinimesele. Teie meeskond veedab päeva soojade huviliste ja degusteerimistega, mitte esmaste sõnumitega.",
         "points": [
           "Müügiinimene kinnitab iga kontaktipartii ja iga pakkumise.",
           "Soe vastus antakse inimesele koos kogu lõimega.",
@@ -149,13 +149,13 @@
         "newsletter": {
           "label": "Uudiskiri",
           "title": "Üks uudiskiri, kirjutatud üks kord, loetud kaheteistkümnes keeles.",
-          "summary": "Kirjutate uudised uue toa kohta. Iga tellija saab need keeles, milles ta end tellis, ja agent järgib kirja avanud inimestega.",
+          "summary": "Kirjutate uudised uue toa kohta. Iga tellija saab need keeles, milles ta end tellis, ja agent võtab kirja avanud inimestega ühendust.",
           "stages": [
             "Kirjutate uudised",
             "Tõlgib lugeja järgi",
             "Kinnitate",
             "Saadab nimekirjale",
-            "Järgib avajaid"
+            "Järelkontakt avajatega"
           ]
         }
       },
@@ -294,7 +294,7 @@
             "person": "Vastuvõtt",
             "agent": "Sam",
             "ask": "Tuba 7 palub pühapäeval väljaregistreerimist kell 14:00. Tuba vabaneb kell 15:00. Kas lubame?",
-            "reply": "Jah, lubame. Ütelge neile, et kell 14:00 sobib.",
+            "reply": "Jah, lubame. Ütle neile, et kell 14:00 sobib.",
             "chip": "Külaline teavitatud 1 minutiga"
           }
         }
@@ -478,7 +478,7 @@
         },
         {
           "title": "Hoiab tahvli tõena",
-          "text": "Iga tähtaeg on pilet. Agent liigutab seda töö käigus ja palub partneril enne esitamist üle vaadata.",
+          "text": "Iga tähtaeg on tööülesanne. Agent liigutab seda töö käigus ja palub partneril enne esitamist üle vaadata.",
           "demo": {
             "ask": "Esita Barker Ltd käibedeklaratsioon · tasumisele 4 120 £",
             "chip": "Üle vaadanud ja esitanud Priya"
@@ -1025,7 +1025,7 @@
           }
         },
         {
-          "title": "Järgib hommikul pärast vaatamist",
+          "title": "Küsib hommikul pärast vaatamist järele",
           "text": "Järgmisel hommikul saabub sõnum büroo häälega. Vastus jõuab ostja kirjele ja maakler näeb, kes on huvitatud.",
           "demo": {
             "from": "Amira Haddad",
@@ -1054,7 +1054,7 @@
       ],
       "together": {
         "title": "Maakler sulgeb tehingud; agendid peavad kalendrit",
-        "text": "Meeskond ja agendid jagavad iga kinnisvara kohta ühte kanalit. Agent broneerib, meeldetuletab ja järgib; maakler teeb kõne, kui ostja on valmis. Pakkumised, hinnamuudatused ja kõik, mis võiks müüjat häirida, lähevad välja ainult siis, kui inimene ütleb.",
+        "text": "Meeskond ja agendid jagavad iga kinnisvara kohta ühte kanalit. Agent broneerib, tuletab meelde ja küsib järele; maakler teeb kõne, kui ostja on valmis. Pakkumised, hinnamuudatused ja kõik, mis võiks müüjat häirida, lähevad välja ainult siis, kui inimene ütleb.",
         "points": [
           "Maakler kinnitab iga müüja ülevaate ja iga hinnavestluse.",
           "Huvitatud ostja antakse inimesele koos kogu ajaloo ja vestlusega.",

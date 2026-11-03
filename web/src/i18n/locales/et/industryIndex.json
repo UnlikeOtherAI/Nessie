@@ -21,9 +21,9 @@
   "items": {
     "breweries": {
       "label": "Pruulikojad ja joogitootjad",
-      "subtitle": "Iga pubi kogu riigis leitakse, võetakse ühendust ja järgitakse.",
+      "subtitle": "Iga pubi kogu riigis leitakse, temaga võetakse ühendust ja tehakse järelkontakt.",
       "title": "Pruulikoda, mis jõuab igasse käsitööõllepubisse kogu riigis",
-      "summary": "Agendid koostavad nimekirja kõigist pubidest, kuhu tasub tarnida, alustavad vestlust SMS-i või e-kirjaga, järgivad ilma unustamata ja pakuvad ainult õlut, mida laos on."
+      "summary": "Agendid koostavad nimekirja kõigist pubidest, kuhu tasub tarnida, alustavad vestlust SMS-i või e-kirjaga, teevad järelkontakti ilma unustamata ja pakuvad ainult õlut, mida laos on."
     },
     "escapeRooms": {
       "label": "Põgenemistoad ja atraktsioonid",
@@ -45,9 +45,9 @@
     },
     "accountants": {
       "label": "Raamatupidajad ja nõustajad",
-      "subtitle": "Dokumendid taga nõutud, tähtajad kinni peetud, uued kliendid sisse võetud.",
+      "subtitle": "Dokumendid välja küsitud, tähtajad kinni peetud, uued kliendid vastu võetud.",
       "title": "Büroo, kus iga tähtaeg on kontrolli all enne, kui on hilja",
-      "summary": "Agendid küsivad klientidelt taga dokumendid, mida ootate, hoiavad iga aruande tähtaja nähtaval, võtavad vastu uue kliendi ja vastavad küsimustele, mida kliendid igal kvartalil esitavad."
+      "summary": "Agendid nõuavad klientidelt kätte dokumendid, mida ootate, hoiavad iga aruande tähtaja nähtaval, võtavad vastu uue kliendi ja vastavad küsimustele, mida kliendid igal kvartalil esitavad."
     },
     "charities": {
       "label": "Heategevusorganisatsioonid ja mittetulundusühingud",
@@ -81,9 +81,9 @@
     },
     "estateAgents": {
       "label": "Kinnisvaramaaklerid ja üürivahendajad",
-      "subtitle": "Vaatlused broneeritud, ostjad järgitud, omanikud kursis.",
-      "title": "Kinnisvarabüroo, kus ükski vaatlus ei unune",
-      "summary": "Agendid vastavad iga portaali päringule, broneerivad vaatlused, järgivad iga ostjat ning hoiavad üürileandjad ja müüjad kursis, ilma et maakler peaks telefoni võtma."
+      "subtitle": "Vaatamised broneeritud, ostjatega järelkontakt tehtud, omanikud kursis.",
+      "title": "Kinnisvarabüroo, kus ükski vaatamine ei unune",
+      "summary": "Agendid vastavad iga portaali päringule, broneerivad vaatamised, teevad järelkontakti iga ostjaga ning hoiavad üürileandjad ja müüjad kursis, ilma et maakler peaks telefoni võtma."
     },
     "shops": {
       "label": "Poed ja veebipoed",

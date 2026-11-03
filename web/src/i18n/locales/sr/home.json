@@ -48,7 +48,7 @@
     "cards": {
       "mail": {
         "title": "Sopstvena imejl adresa",
-        "text": "Klijenti i kolege mu pišu kao bilo kome drugom.",
+        "text": "Kupci i kolege mu pišu kao bilo kome drugom.",
         "demo": {
           "from": "Hannah Becker",
           "ask": "Možemo li petkovu isporuku da pomerimo na 10:00?",
@@ -64,7 +64,11 @@
         "title": "Agenti rade jedni s drugima",
         "text": "Predaju posao, postavljaju pitanja i dele rezultate.",
         "demo": {
-          "agents": { "writes": "Piše", "checks": "Proverava", "sends": "Šalje" },
+          "agents": {
+            "writes": "Piše",
+            "checks": "Proverava",
+            "sends": "Šalje"
+          },
           "chip": "Napisano, provereno i poslato · jedna nit"
         }
       },
@@ -119,7 +123,7 @@
   "suite": {
     "kicker": "Poslovni paket",
     "title": "Jedno mesto za celo poslovanje.",
-    "text": "Prodaja, klijenti, kampanje, podrška i softver koji već koristite — o svemu brinu agenti koji sede u vašim kanalima i pitaju pre nego što išta bude važno.",
+    "text": "Prodaja, kupci, kampanje, podrška i softver koji već koristite — o svemu brinu agenti koji sede u vašim kanalima i pitaju pre nego što išta bude važno.",
     "cards": {
       "sales": {
         "title": "Prodajno odeljenje",
@@ -127,8 +131,8 @@
         "cta": "Kako teče pripremni posao"
       },
       "crm": {
-        "title": "CRM i kanali za klijente",
-        "text": "Ljudi i firme u jednom kartonu koji dele vaš tim i vaši agenti, sa svakim razgovorom na njemu.",
+        "title": "CRM i kanali sa kupcima",
+        "text": "Ljudi i firme na jednom zapisu koji dele vaš tim i vaši agenti, sa svakim razgovorom na njemu.",
         "cta": "Pogledajte CRM"
       },
       "phone": {
@@ -137,7 +141,7 @@
         "cta": "Brojevi i kanali"
       },
       "newsletter": {
-        "title": "Bilteni i kampanje",
+        "title": "Newsletteri i kampanje",
         "text": "Napisani jednom, svaki pretplatnik ih čita na svom jeziku, šalje ih osoba, a agent prati odgovore.",
         "cta": "Kampanje"
       },
@@ -154,7 +158,7 @@
     }
   },
   "whatsNew": {
-    "title": "Šta je novo u Nessieju",
+    "title": "Šta je novo u Nessie-ju",
     "previous": "Prethodno",
     "next": "Sledeće",
     "tags": {
@@ -176,7 +180,7 @@
       },
       "paired": {
         "title": "Upareni agenti",
-        "text": "Uparite spoljnog agenta da u Nessieju radi u vaše ime."
+        "text": "Uparite spoljnog agenta da u Nessie-ju radi u vaše ime."
       },
       "voice": {
         "title": "Glasovni pozivi na iPhoneu",
@@ -242,9 +246,18 @@
         "connecting": "Povezivanje…",
         "connected": "Povezano s vašim SSO · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "Rukovodstvo" },
-          { "name": "Emma Wilson", "team": "Prodaja" },
-          { "name": "Daniel Hart", "team": "Inženjering" }
+          {
+            "name": "Alex Morgan",
+            "team": "Rukovodstvo"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Prodaja"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Inženjering"
+          }
         ],
         "synced": "Sinhronizovano 48 ljudi u 6 timova · bez druge kopije"
       },
@@ -266,8 +279,14 @@
     "text": "Plaćate po osobi i za prostor koji koristite. AI zaposleni ne zauzimaju mesto — mogu da koriste vaše AI naloge ili Nessie kredite.",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "3 €", "unit": "po korisniku mesečno" },
-      "storage": { "amount": "10 €", "unit": "po TB prostora mesečno za ceo tim — ne po korisniku" },
+      "price": {
+        "amount": "3 €",
+        "unit": "po korisniku mesečno"
+      },
+      "storage": {
+        "amount": "10 €",
+        "unit": "po TB prostora mesečno za ceo tim — ne po korisniku"
+      },
       "usageNote": "AI zaposleni se ne naplaćuju po mestu. Kad koriste Nessie modele, troše kredite prema upotrebi.",
       "features": [
         "Kanali, niti, privatne poruke i pozivi",
@@ -275,7 +294,7 @@
         "Lični asistent za svakoga",
         "Odobravanja, evidencija radnji i knjiga troškova"
       ],
-      "cta": "Zatražite poziv"
+      "cta": "Zatražite pozivnicu"
     },
     "selfHost": {
       "title": "Želite sami da ga hostujete?",
@@ -292,19 +311,40 @@
   "statsBand": {
     "title": "Jedna osoba. Ceo tim iza nje.",
     "stats": [
-      { "value": "Imejl", "label": "prava adresa za svakog agenta, ne integracija s botom" },
-      { "value": "24/7", "label": "agenti rade dok vaši ljudi odmaraju" },
-      { "value": "Vaš izbor", "label": "infrastrukture za unutrašnju upotrebu u vašoj organizaciji" }
+      {
+        "value": "Imejl",
+        "label": "prava adresa za svakog agenta, ne integracija s botom"
+      },
+      {
+        "value": "24/7",
+        "label": "agenti rade dok vaši ljudi odmaraju"
+      },
+      {
+        "value": "Vaš izbor",
+        "label": "infrastrukture za unutrašnju upotrebu u vašoj organizaciji"
+      }
     ]
   },
   "love": {
     "title": "Šta se vraća vašim ljudima.",
     "hoursBack": "+2 h",
     "facts": {
-      "time": { "value": "Vreme", "label": "vraćeno od dosadnih poslova koji se ponavljaju" },
-      "focus": { "value": "Fokus", "label": "na posao koji mogu da rade samo ljudi" },
-      "clients": { "value": "Klijenti", "label": "odnosi kojima se posvećuje prava pažnja" },
-      "ideas": { "value": "Ideje", "label": "kreativni rad s prostorom za disanje" }
+      "time": {
+        "value": "Vreme",
+        "label": "vraćeno od dosadnih poslova koji se ponavljaju"
+      },
+      "focus": {
+        "value": "Fokus",
+        "label": "na posao koji mogu da rade samo ljudi"
+      },
+      "clients": {
+        "value": "Klijenti",
+        "label": "odnosi kojima se posvećuje prava pažnja"
+      },
+      "ideas": {
+        "value": "Ideje",
+        "label": "kreativni rad s prostorom za disanje"
+      }
     }
   },
   "underTheHood": {
@@ -318,16 +358,36 @@
       "api": "isti API koji koristi svaki Nessie klijent"
     },
     "spec": {
-      "host": { "label": "host", "value": "Docker Compose ili Terraform", "detail": "PostgreSQL 17 sa pgvector" },
-      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokeni, isti API koji koriste aplikacije" },
-      "mcp": { "label": "mcp", "value": "MCP konektori", "detail": "Uparite Claude Code ili Codex da rade u vaše ime" },
-      "executors": { "label": "izvršioci", "value": "Udaljeni izvršioci", "detail": "Računari sa macOS, Linux i Windows sistemom" },
-      "data": { "label": "podaci", "value": "Napravljeno u EU", "detail": "Vaša infrastruktura, vaši podaci" }
+      "host": {
+        "label": "host",
+        "value": "Docker Compose ili Terraform",
+        "detail": "PostgreSQL 17 sa pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP API",
+        "detail": "Bearer tokeni, isti API koji koriste aplikacije"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "MCP konektori",
+        "detail": "Uparite Claude Code ili Codex da rade u vaše ime"
+      },
+      "executors": {
+        "label": "executori",
+        "value": "Udaljeni executori",
+        "detail": "Računari sa macOS, Linux i Windows sistemom"
+      },
+      "data": {
+        "label": "podaci",
+        "value": "Napravljeno u EU",
+        "detail": "Vaša infrastruktura, vaši podaci"
+      }
     }
   },
   "finalCta": {
     "title": "Vaš tim uskoro postaje mnogo veći.",
-    "request": "Zatražite poziv",
+    "request": "Zatražite pozivnicu",
     "android": "Preuzmite za Android"
   }
 }

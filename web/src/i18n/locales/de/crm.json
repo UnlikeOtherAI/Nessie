@@ -1,12 +1,12 @@
 {
-  "intro": "Alles, was ein Kunde Ihrem Unternehmen sagt, und alles, was Ihr Unternehmen zurückschreibt, an einem Ort, den Ihre Mitarbeitenden und Ihre Agenten gemeinsam nutzen. Ein Kunde ist ein einziger Datensatz, egal ob er eine E-Mail geschrieben, eine WhatsApp-Nachricht geschickt, die Nummer angerufen oder das Formular auf Ihrer Website ausgefüllt hat, und ein Agent, der ihm antwortet, sieht denselben Verlauf wie ein Mensch.",
+  "intro": "Alles, was ein Kunde Ihrem Unternehmen sagt, und alles, was Ihr Unternehmen zurückschreibt, an einem Ort, den Ihre Leute und Ihre Agenten gemeinsam nutzen. Ein Kunde ist ein einziger Datensatz, egal ob er eine E-Mail geschrieben, eine WhatsApp-Nachricht geschickt, die Nummer angerufen oder das Formular auf Ihrer Website ausgefüllt hat, und ein Agent, der ihm antwortet, sieht denselben Verlauf wie ein Mensch.",
   "crm": {
     "title": "Das CRM",
     "text": "Personen und Unternehmen mit ihren Feldern, Adressen und Nummern und jedem Gespräch im Datensatz. Agenten lesen es als die Person, für die sie arbeiten, und schreiben auf dieselbe Weise hinein: Ein per Recherche gefundener Kontakt, eine per SMS entgegengenommene Buchung und eine per E-Mail beantwortete Beschwerde landen so im selben Datensatz. Teams, die bereits HubSpot oder DeepCRM nutzen, behalten ihre Daten dort, wo sie sind; Nessie arbeitet darauf."
   },
   "phone": {
     "title": "Telefonnummern, WhatsApp und SMS",
-    "text": "Ein Agent kann eine eigene Telefonnummer haben. Er nimmt Anrufe an, nimmt Buchungen und Fragen auf und hinterlässt den Mitarbeitenden im Dienst eine Zusammenfassung im Kanal. Dieselbe Nummer sendet und empfängt SMS. WhatsApp, Facebook Messenger und Instagram sind Kanäle im selben Posteingang, mit denselben antwortenden Agenten und denselben Menschen, die übernehmen können.",
+    "text": "Ein Agent kann eine eigene Telefonnummer haben. Er nimmt Anrufe an, nimmt Buchungen und Fragen auf und hinterlässt den Leuten im Dienst eine Zusammenfassung im Kanal. Dieselbe Nummer sendet und empfängt SMS. WhatsApp, Facebook Messenger und Instagram sind Kanäle im selben Posteingang, mit denselben antwortenden Agenten und denselben Menschen, die übernehmen können.",
     "demo": {
       "channel": "WhatsApp · 40 Stammkunden",
       "message": "Die neue Saison ist da. Sollen wir Ihre Größe zurücklegen?",
@@ -38,7 +38,7 @@
   },
   "newsletter": {
     "title": "Newsletter und Kampagnen",
-    "text": "Ein Newsletter ist eine E-Mail, die einmal an eine Kontaktliste gesendet wird, über Ihr eigenes Postfach, mit einem Editor, den Ihr Team bearbeitet, und einer Aufzeichnung, wer ihn geöffnet hat und wer sich abgemeldet hat. Der Agent bereitet die Kampagne vor und sagt Ihnen, was er senden würde; ein Mensch sendet sie ab. Ein Nachfass-Agent erfährt, was die Empfänger getan haben, und kann denen schreiben, die geöffnet haben. Listen werden aus Ihrem CRM und aus dem Anmeldeformular auf Ihrer Website aufgebaut."
+    "text": "Ein Newsletter ist eine E-Mail, die einmal an eine Kontaktliste gesendet wird, über Ihr eigenes Postfach, mit einem Editor, in dem Ihr Team den Inhalt bearbeitet, und einer Aufzeichnung, wer ihn geöffnet hat und wer sich abgemeldet hat. Der Agent bereitet die Kampagne vor und sagt Ihnen, was er senden würde; ein Mensch sendet sie ab. Ein Nachfass-Agent erfährt, was die Empfänger getan haben, und kann denen schreiben, die geöffnet haben. Listen werden aus Ihrem CRM und aus dem Anmeldeformular auf Ihrer Website aufgebaut."
   },
   "social": {
     "title": "Social Media über einen Browser",

@@ -6,8 +6,8 @@
   "legwork": {
     "title": "Az előkészítő munkát az ügynökök végzik",
     "items": [
-      "<strong>Kutatásból épített érdeklődőlisták.</strong> Nevezz meg egy piacot — az ország minden kraftsörözőjét, egy régió minden építészstúdióját —, és az ügynökök végigolvassák a névjegyzékeket, a weboldalakat és a közösségi oldalakat, majd felépítik a listát a CRM-ben azzal, amit az egyes potenciális ügyfelek már vásárolnak.",
-      "<strong>Az első megkeresés úgy, ahogy te választod.</strong> Előbb SMS, e-mail, vagy hívás az ügynök saját számáról. A stratégiát az értékesítőiddel a <code>#sales</code> csatornában egyeztetitek, és minden köteg akkor megy ki, amikor egy ember jóváhagyja.",
+      "<strong>Kutatásból épített érdeklődőlisták.</strong> Nevezz meg egy piacot — az ország minden kézműves sörfőzdéjét, egy régió minden építészstúdióját —, és az ügynökök végigolvassák a névjegyzékeket, a weboldalakat és a közösségi oldalakat, majd felépítik a listát a CRM-ben azzal, amit az egyes potenciális ügyfelek már vásárolnak.",
+      "<strong>Az első megkeresés úgy, ahogy te választod.</strong> Előbb SMS, e-mail vagy hívás az ügynök saját számáról. A stratégiát az értékesítőiddel a <code>#sales</code> csatornában egyeztetitek, és minden köteg akkor megy ki, amikor egy ember jóváhagyja.",
       "<strong>Visszahívások, amelyek nem csúsznak el.</strong> Minden válaszra válasz érkezik, és minden csendet a megadott napon felkeresnek. A „Küldhetünk Önnek egy e-mailt az ajánlatunkkal?” kérdésből az ajánlat lesz, amelyet akkor küldenek el, amikor a megkeresett igent mond.",
       "<strong>A készletedhez illő ajánlatok.</strong> Mielőtt egy ajánlat kimegy, az ügynök elolvassa a készletrendszeredet, így soha nem ígér olyan terméket, amelyből már nincs.",
       "<strong>A meleg érdeklődők emberhez kerülnek.</strong> Amint a megkeresett érdeklődést mutat, az ügynök a teljes előzménnyel együtt átadja a beszélgetést egy értékesítőnek, és félreáll."
@@ -39,6 +39,6 @@
   "see": {
     "title": "Nézd meg a saját szakmádban",
     "text": "A <brewery>sörfőzde</brewery> oldala az ország minden kocsmájára elsőként SMS-ben jelentkező stratégiát követ; az <architects>építészstúdió</architects> és az <builders>építőipari cég</builders> oldala az önkormányzatokat és a közbeszerzéseket figyeli; a <recruiters>toborzás</recruiters> oldala éjszaka keres jelölteket. Ugyanezek a mechanizmusok futnak a <crm>CRM-en, a telefonszámokon és a közös postafiókokon</crm>.",
-    "cta": "Meghívót kérek"
+    "cta": "Meghívó kérése"
   }
 }

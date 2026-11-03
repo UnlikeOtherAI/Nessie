@@ -1,12 +1,12 @@
 {
   "what": {
     "heading": "Mis on API",
-    "oneApi": "Nessie'l on üks HTTP-API. Administraatori veebirakendus, macOS- ja iOS-kliendid ning kaugexecutori deemon on kõik selle tavalised kliendid ja ükski toiming ei ole kättesaadav muul teel. See on Fastify serveril põhinev JSON-API. See ei ole GraphQL ega ole sellel eraldi „avalikku” alamhulka: pind, mida teie enda skriptid kutsuvad, on see, mida toode ise kasutab.",
+    "oneApi": "Nessie’l on üks HTTP-API. Administraatori veebirakendus, macOS- ja iOS-kliendid ning kaug-executori deemon on kõik selle tavalised kliendid ja ükski toiming ei ole kättesaadav muul teel. See on Fastify serveril põhinev JSON-API. See ei ole GraphQL ega ole sellel eraldi „avalikku“ alamhulka: pind, mida teie enda skriptid kutsuvad, on see, mida toode ise kasutab.",
     "versioning": "Teeosas ei ole versiooninumbrit. Kõik marsruudid asuvad <code>/api</code> all, välja arvatud sissetulev MCP-lõpp-punkt <code>POST /mcp</code> ja mõned <code>/.well-known/</code> avastamisdokumendid. Ühilduvust hoitakse sellega, et välju ainult lisatakse, nii et klient, mis ei tunne ära kõike, mida saab, töötab edasi."
   },
   "baseUrl": {
     "heading": "Baas-URL",
-    "origin": "Nessie on isehostitud, seega on baas-URL see päritolu, kust teie juurutus API-d pakub. Operaator seab selle väärtuseks <code>NESSIE_API_PUBLIC_URL</code> ja sama väärtust kasutab API, kui tal on vaja ise luua absoluutne URL. Meie käitatavas instantsis on see <code>https://api.nessie.works</code>; <code>pnpm dev</code>-ga käivitatud arendusinstants vastab aadressil <code>http://localhost:5454</code>.",
+    "origin": "Nessie on isemajutatud, seega on baas-URL see päritolu, kust teie juurutus API-d pakub. Operaator seab selle väärtuseks <code>NESSIE_API_PUBLIC_URL</code> ja sama väärtust kasutab API, kui tal on vaja ise luua absoluutne URL. Meie käitatavas instantsis on see <code>https://api.nessie.works</code>; <code>pnpm dev</code>-ga käivitatud arendusinstants vastab aadressil <code>http://localhost:5454</code>.",
     "cors": "Administraatori veebirakendus on API-st eraldi päritolu, seega kehtib brauserikklientidele CORS-i lubatud loend (<code>NESSIE_CORS_ORIGINS</code>). Skriptide ja serverite päringutel ei ole kontrollitavat päritolu ning need ei ole sellest mõjutatud."
   },
   "auth": {
@@ -20,7 +20,7 @@
     },
     "sso": {
       "heading": "Sisselogimine identiteedipakkuja kaudu",
-      "intro": "Ühekordne sisselogimine (SSO) on OAuthi autoriseerimiskoodi vahetus PKCE-ga kolmes sammus. Nessie identiteedipakkuja on UnlikeOtherAI, mis omab ka organisatsiooni ja tiimide struktuuri, mida instants peegeldab. Allolev vahetus on sama kuju mis iga seadistatud pakkuja puhul.",
+      "intro": "Ühekordne sisselogimine (SSO) on OAuthi autoriseerimiskoodi vahetus PKCE-ga kolmes sammus. Nessie identiteedipakkuja on UnlikeOtherAI, mis omab ka organisatsiooni ja meeskondade struktuuri, mida instants peegeldab. Allolev vahetus on sama kuju mis iga seadistatud pakkuja puhul.",
       "providers": "<code>GET /api/auth/providers</code> loetleb, mida see instants aktsepteerib. Igaühel on <code>providerId</code>, silt ja see, kas sisselogimisleht suunab automaatselt sinna.",
       "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code> vastab päringuparameetrite <code>codeChallenge</code>, <code>redirectUri</code> ja <code>state</code> abil väärtusega <code>{{authorizeResponse}}</code>. Suunake inimene sinna.",
       "exchange": "Pakkuja suunab inimese tagasi teie <code>redirectUri</code>-i koodiga. Saatke see tagasi <code>POST /api/auth/session</code>-ile kehaga <code>{{sessionBody}}</code>. Kõik neli on koos nõutud ja mittetäielik komplekt annab vastuseks <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
@@ -143,8 +143,8 @@
         "family": "Post"
       },
       "organisation": {
-        "covers": "Tenandi, tiimi ja liikmelisuse haldus, kaasa arvatud kutsed.",
-        "family": "Organisatsioon ja tiimid"
+        "covers": "Rentniku, meeskonna ja liikmelisuse haldus, kaasa arvatud kutsed.",
+        "family": "Organisatsioon ja meeskonnad"
       },
       "projects": {
         "covers": "Töö jälgimine: projekti all olevad tahvlid ja veerud, nende ülesanded ning nende kohal olevad iteratsioonid.",
@@ -171,7 +171,7 @@
         "family": "Üleslaadimised"
       }
     },
-    "rights": "Õigused jõustatakse marsruudi kaupa, mitte perekonna kaupa. Üldiselt on auditijälg, kulude raamat, poliitikareeglid ja mudelite juhtimistasand organisatsiooni omaniku pinnad, samas kui vestlused, projektid, teadmised ja kinnitused on avatud igale liikmele ning piiratud sellega, mida see liige tegelikult näha saab."
+    "rights": "Õigused jõustatakse marsruudi kaupa, mitte perekonna kaupa. Üldiselt on auditijälg, kuluraamat, poliitikareeglid ja mudelite juhtimistasand organisatsiooni omaniku pinnad, samas kui vestlused, projektid, teadmised ja kinnitused on avatud igale liikmele ning piiratud sellega, mida see liige tegelikult näha saab."
   },
   "examples": {
     "heading": "Töönäited",
@@ -183,7 +183,7 @@
     },
     "channels": {
       "heading": "Loetle kanalid, mida näete",
-      "filters": "Lisage <code>?teamId=…</code>, et piirduda ühe tiimiga, või <code>?includeArchived=true</code>, et lisada arhiveeritud kanalid. <code>defaultThreadId</code> on see, kuhu postitate järgmisena."
+      "filters": "Lisage <code>?teamId=…</code>, et piirduda ühe meeskonnaga, või <code>?includeArchived=true</code>, et lisada arhiveeritud kanalid. <code>defaultThreadId</code> on see, kuhu postitate järgmisena."
     },
     "post": {
       "heading": "Postitage sõnum",

@@ -21,9 +21,9 @@
   "items": {
     "breweries": {
       "label": "Panimot ja juomantuottajat",
-      "subtitle": "Jokainen kapakka koko maassa löydetty, tavoitettu ja seurattu.",
-      "title": "Panimo, joka tavoittaa jokaisen käsityöoluen kapakan maassa",
-      "summary": "Agentit laativat listan jokaisesta kapakasta, joka kannattaa toimittaa, aloittavat keskustelun tekstiviestillä tai sähköpostilla, seuraavat asiaa unohtamatta ja tarjoavat vain sitä olutta, jota sinulla on varastossa."
+      "subtitle": "Jokainen pubi koko maassa löydetty, tavoitettu ja seurattu.",
+      "title": "Panimo, joka tavoittaa jokaisen käsityöoluen pubin maassa",
+      "summary": "Agentit laativat listan jokaisesta pubista, joka kannattaa toimittaa, aloittavat keskustelun tekstiviestillä tai sähköpostilla, seuraavat asiaa unohtamatta ja tarjoavat vain sitä olutta, jota sinulla on varastossa."
     },
     "escapeRooms": {
       "label": "Pakohuoneet ja nähtävyydet",

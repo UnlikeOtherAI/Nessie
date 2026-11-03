@@ -9,7 +9,7 @@
     "steps": [
       "Open <plugins>ChatGPT Plugins</plugins>, select the plus button, then <strong>Add custom MCP server</strong>.",
       "Name it <strong>Nessie</strong>, and under <strong>Connection</strong> enter <code>{{endpoint}}</code>.",
-      "Choose OAuth for authentication. ChatGPT registers itself with Nessie; there is nothing else to fill in.",
+      "Choose OAuth for authentication. ChatGPT registers itself with Nessie; there is nothing else to fill out.",
       "Confirm the warning about custom servers, then <strong>Create as a plugin</strong>.",
       "ChatGPT opens Nessie. Sign in if you are asked, choose what it may do, and press <strong>Allow</strong>."
     ],
@@ -37,7 +37,7 @@
     "intro": "The app works in Nessie as you, and reaches only what you can reach. On the approval screen you choose:",
     "items": [
       "<strong>What it may do.</strong> Read and change boards, read documents and write them as drafts, read Clients, work in Clients, and message customers. Messaging customers is off unless you turn it on. Publishing a document is never a permission: the app can only ask, and you approve each one.",
-      "<strong>Which teams.</strong> The team you are in, and any other team of your organization you tick. The app works in one team at a time and never moves anything between them."
+      "<strong>Which teams.</strong> The team you are in, and any other team of your organization you select. The app works in one team at a time and never moves anything between them."
     ],
     "lifetime": "A connection lasts 90 days. After that, connect the app again."
   },
@@ -59,7 +59,7 @@
     "items": [
       "<strong>“Connect Nessie again.”</strong> The 90 days are up, the connection was revoked, or you signed out everywhere. Remove Nessie from the app and add it again.",
       "<strong>“This connection request has expired or was already answered.”</strong> The approval screen waits ten minutes. Start connecting again from the app.",
-      "<strong>A tool says a permission is missing.</strong> You did not tick it when you allowed the app. Revoke the connection and connect again, ticking it.",
+      "<strong>A tool says a permission is missing.</strong> You did not check it when you allowed the app. Revoke the connection and connect again, this time checking it.",
       "<strong>“This connection can no longer reach the team…”</strong> You left that team. The connection’s other teams keep working; connect again to add it back."
     ]
   },

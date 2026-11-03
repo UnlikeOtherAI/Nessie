@@ -1,18 +1,18 @@
 {
   "what": {
-    "heading": "Hvad API’et er",
+    "heading": "Hvad API'et er",
     "oneApi": "Nessie har ét HTTP-API. Admin-webappen, macOS- og iOS-klienterne og executor-dæmonen er alle almindelige klienter af det, og intet, de kan gøre, kan nås på nogen anden måde. Det er et JSON-API oven på en Fastify-server, det er ikke GraphQL, og der findes ingen separat »offentlig« delmængde: den flade, dine egne scripts kalder, er den samme flade, produktet kalder.",
     "versioning": "Der er ingen versionsdel i stien. Alle ruter ligger under <code>/api</code>, undtagen det indgående MCP-endpoint på <code>POST /mcp</code> og et par <code>/.well-known/</code>-discoverydokumenter. Kompatibilitet sikres ved kun at tilføje felter, så en klient, der ignorerer det, den ikke kender, fortsat virker."
   },
   "baseUrl": {
     "heading": "Basis-URL",
-    "origin": "Nessie hostes selv, så basis-URL’en er den adresse, din installation serverer API’et på. Operatøren sætter den som <code>NESSIE_API_PUBLIC_URL</code>, og det er også den værdi, API’et bruger, når det selv skal lave en absolut URL. På den instans, vi driver, er det <code>https://api.nessie.works</code>; en udviklingsinstans startet med <code>pnpm dev</code> svarer på <code>http://localhost:5454</code>.",
-    "cors": "Admin-webappen har en anden oprindelse end API’et, så browserklienter er underlagt en CORS-tilladelsesliste (<code>NESSIE_CORS_ORIGINS</code>). Forespørgsler fra et script eller en server har ingen oprindelse at kontrollere og påvirkes ikke."
+    "origin": "Nessie hostes selv, så basis-URL'en er den adresse, din installation serverer API'et på. Operatøren sætter den som <code>NESSIE_API_PUBLIC_URL</code>, og det er også den værdi, API'et bruger, når det selv skal lave en absolut URL. På den instans, vi driver, er det <code>https://api.nessie.works</code>; en udviklingsinstans startet med <code>pnpm dev</code> svarer på <code>http://localhost:5454</code>.",
+    "cors": "Admin-webappen har en anden oprindelse end API'et, så browserklienter er underlagt en CORS-tilladelsesliste (<code>NESSIE_CORS_ORIGINS</code>). Forespørgsler fra et script eller en server har ingen oprindelse at kontrollere og påvirkes ikke."
   },
   "auth": {
     "heading": "Autentificering",
     "intro": "Alle forespørgsler uden for et lille sæt bevidst offentlige ruter bærer et adgangstoken i den almindelige header:",
-    "token": "Tokenet er en signeret JWT, som API’et selv udsteder. Det er kortlivet — som standard tredive minutter (<code>NESSIE_AUTH_TOKEN_TTL</code>) — og det er det eneste, en almindelig kalder nogensinde fremviser. <strong>Nessie har ingen langlivede personlige API-nøgler.</strong> Hvis du vil have et script til at kalde API’et, logger det ind på samme måde som en persons browser og fornyer sit token undervejs.",
+    "token": "Tokenet er en signeret JWT, som API'et selv udsteder. Det er kortlivet — som standard tredive minutter (<code>NESSIE_AUTH_TOKEN_TTL</code>) — og det er det eneste, en almindelig kalder nogensinde fremviser. <strong>Nessie har ingen langlivede personlige API-nøgler.</strong> Hvis du vil have et script til at kalde API'et, logger det ind på samme måde som en persons browser og fornyer sit token undervejs.",
     "getting": {
       "heading": "Hent et token",
       "session": "<code>POST /api/auth/session</code> opretter en session. Det svarer med adgangstokenet og kalderens identitet og sætter fornyelsestokenet som en separat HTTP-only-cookie.",
@@ -27,13 +27,13 @@
     },
     "renewing": {
       "heading": "Forny en session",
-      "cookie": "Fornyelsestokenet står aldrig i et svar-body. Det sættes som en HTTP-only-cookie ved navn <code>nessie_refresh</code>, afgrænset til stien <code>/api/auth</code>, med en levetid på tredive dage som standard (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Et kald til <code>POST /api/auth/refresh</code> med den cookie bruger den op, udsteder et nyt adgangstoken og sætter en ny cookie i stedet. Tokenerne roteres, så et stjålet et kun virker, indtil den rigtige klient næste gang fornyer.",
+      "cookie": "Fornyelsestokenet står aldrig i et svar-body. Det sættes som en HTTP-only-cookie ved navn <code>nessie_refresh</code>, afgrænset til stien <code>/api/auth</code>, med en levetid på tredive dage som standard (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Et kald til <code>POST /api/auth/refresh</code> med den cookie bruger den op, udsteder et nyt adgangstoken og sætter en ny cookie i stedet. Tokenerne roteres, så et stjålet token kun virker, indtil den rigtige klient næste gang fornyer.",
       "slots": "En browser, der er logget ind på flere konti, har én sådan cookie pr. login, ved navn <slotCookie/>, og angiver den, en forespørgsel vedrører, med headeren <code>x-nessie-account-slot</code>. En klient, der ikke sender en sådan header, handler om <code>nessie_refresh</code>, og det er alt, en kommandolinjeklient behøver.",
       "cookieJar": "En kommandolinjeklient har derfor brug for en cookie-jar. Med <code>curl</code> er det <code>--cookie-jar</code> på login-kaldet og <code>--cookie</code> på fornyelsen, som i det arbejdede eksempel nedenfor."
     },
     "checked": {
       "heading": "Hvad der kontrolleres ved hver forespørgsel",
-      "body": "Autentificering er ikke kun en signaturkontrol. Før en handler kører, kontrollerer API’et tokenets signatur og udløbstid, bekræfter at sessionen ikke er tilbagekaldt (både via brugerens token-version og via session-id’et) og indlæser kalderens medlemskab af den organisation, tokenet angiver. Et deaktiveret medlemskab giver en <code>403</code>. Når organisationen er bagt af en ekstern identitetsudbyder, tjekkes kalderens aktuelle status hos den udbyder på forespørgslen i stedet for at blive læst fra tokenet, så adgang, der fjernes opstrøms, holder op med at virke med det samme og ikke først ved næste udløb."
+      "body": "Autentificering er ikke kun en signaturkontrol. Før en handler kører, kontrollerer API'et tokenets signatur og udløbstid, bekræfter at sessionen ikke er tilbagekaldt (både via brugerens token-version og via session-id'et) og indlæser kalderens medlemskab af den organisation, tokenet angiver. Et deaktiveret medlemskab giver en <code>403</code>. Når organisationen er knyttet til en ekstern identitetsudbyder, tjekkes kalderens aktuelle status hos den udbyder på forespørgslen i stedet for at blive læst fra tokenet, så adgang, der fjernes opstrøms, holder op med at virke med det samme og ikke først ved næste udløb."
     },
     "other": {
       "heading": "Legitimationsoplysninger, der ikke er sessiontokens",
@@ -61,7 +61,7 @@
         "rateLimited": "En bucket er fuld. Læs <code>Retry-After</code>.",
         "tokenExpired": "Adgangstokenet er udløbet. Forny, og prøv igen.",
         "tokenRevoked": "Sessionen blev logget ud, eller alle sessioner blev tvunget ud.",
-        "validationError": "Body’en eller query’en stemte ikke med skemaet."
+        "validationError": "Body'en eller query'en stemte ikke med skemaet."
       }
     }
   },
@@ -147,8 +147,8 @@
         "family": "Organisation og teams"
       },
       "projects": {
-        "covers": "Opgavestyring: boards og kolonner under et projekt, opgaver på dem og iterationer over dem.",
-        "family": "Projekter og boards"
+        "covers": "Opgavestyring: tavler og kolonner under et projekt, opgaver på dem og iterationer over dem.",
+        "family": "Projekter og tavler"
       },
       "runs": {
         "covers": "Kørende agentkørsler: annullér, fortsæt, genstart og bind til en executor.",
@@ -177,9 +177,9 @@
     "heading": "Arbejdede eksempler",
     "signIn": {
       "heading": "Log ind og behold fornyelsescookien",
-      "intro": "På en installation i <code>local</code>-tilstand, med adgangskode. Adgangstokenet kommer tilbage i body’en; fornyelsestokenet havner i cookie-jar’en.",
+      "intro": "På en installation i <code>local</code>-tilstand, med adgangskode. Adgangstokenet kommer tilbage i body'en; fornyelsestokenet havner i cookie-jar'en.",
       "refresh": "Når tokenet udløber, byt cookien for et nyt:",
-      "refreshed": "Svaret har samme <code>{{shape}}</code>-form, og cookie-jar’en holder nu det roterede fornyelsestoken."
+      "refreshed": "Svaret har samme <code>{{shape}}</code>-form, og cookie-jar'en holder nu det roterede fornyelsestoken."
     },
     "channels": {
       "heading": "List de kanaler, du kan se",

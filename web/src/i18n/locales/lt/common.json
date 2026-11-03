@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — didinkite komandą su DI darbuotojais",
-    "homeDescription": "Nessie suteikia jūsų komandai DI darbuotojus su savo el. pašto adresais ir telefono numeriais: pardavimų skyrių, kuris atlieka visą paruošiamąjį darbą, CRM su visais klientų kanalais, kampanijas, pagalbą visomis kalbomis ir skaitmeninius darbuotojus programinėje įrangoje, kurią jau naudojate. Savarankiškai įdiegiama europietiška Slack alternatyva.",
+    "homeDescription": "Nessie suteikia jūsų komandai DI darbuotojus su savo el. pašto adresais ir telefono numeriais: pardavimų skyrių, kuris atlieka visą paruošiamąjį darbą, CRM su visais klientų kanalais, kampanijas, pagalbą visomis kalbomis ir skaitmeninius darbuotojus programinėje įrangoje, kurią jau naudojate. Savarankiškai talpinama europietiška Slack alternatyva.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -43,7 +43,7 @@
           "summary": "Viena kodo ištrauka įdeda agentą į programinę įrangą, kurią jau naudojate."
         },
         "industries": {
-          "label": "Pramonės šakos",
+          "label": "Sektoriai",
           "summary": "Pabėgimo kambariai, restoranai, architektai, statybininkai, alaus daryklos ir kt."
         }
       }
@@ -90,7 +90,7 @@
       "sales": "Pardavimų skyrius",
       "crm": "CRM ir klientų kanalai",
       "employees": "Skaitmeniniai darbuotojai",
-      "industries": "Pramonės šakos"
+      "industries": "Sektoriai"
     },
     "documentation": {
       "title": "Dokumentacija",

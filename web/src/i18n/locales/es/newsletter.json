@@ -1,10 +1,10 @@
 {
-  "label": "Suscripción a la newsletter",
+  "label": "Suscripción al boletín",
   "title": "Recibe las novedades de Nessie",
   "description": "Noticias y novedades del producto de Nessie.",
   "requiredNote": "indica un campo obligatorio",
   "emailLabel": "Correo electrónico",
-  "submit": "Suscribirme a la newsletter",
+  "submit": "Suscribirme al boletín",
   "success": "Ya casi está. Te hemos enviado un correo: confirma tu dirección pulsando el enlace que contiene.",
   "errors": {
     "email": "Introduce un correo electrónico válido.",

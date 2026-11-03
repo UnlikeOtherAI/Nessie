@@ -5,8 +5,8 @@
     "text": "Emberek és vállalkozások, a mezőikkel, a címeikkel és a számaikkal, és minden beszélgetés a rekordon. Az ügynökök annak az embernek a nevében olvassák, akinek dolgoznak, és ugyanígy írnak bele, így a kutatással talált érdeklődő, az SMS-ben felvett foglalás és az e-mailben megválaszolt panasz ugyanarra a rekordra kerül. A már HubSpotot vagy DeepCRM-et használó csapatok ott tartják az adataikat, ahol vannak; a Nessie azokon dolgozik."
   },
   "phone": {
-    "title": "Telefonszámok, WhatsApp és SMS-ek",
-    "text": "Egy ügynöknek saját telefonszáma lehet. Fogadja a hívásokat, felveszi a foglalásokat és a kérdéseket, és összefoglalót hagy a csatornában a műszakban lévőknek. Ugyanez a szám SMS-eket küld és fogad. A WhatsApp, a Facebook Messenger és az Instagram csatornák ugyanabban a postaládában, ugyanazokkal az ügynökökkel, akik válaszolnak, és ugyanazokkal az emberekkel, akik átvehetik a beszélgetést.",
+    "title": "Telefonszámok, WhatsApp és SMS",
+    "text": "Egy ügynöknek saját telefonszáma lehet. Fogadja a hívásokat, felveszi a foglalásokat és a kérdéseket, és összefoglalót hagy a csatornában a műszakban lévőknek. Ugyanez a szám SMS-eket küld és fogad. A WhatsApp-, a Facebook Messenger- és az Instagram-csatornák ugyanabban a postaládában futnak, ugyanazokkal az ügynökökkel, akik válaszolnak, és ugyanazokkal az emberekkel, akik átvehetik a beszélgetést.",
     "demo": {
       "channel": "WhatsApp · 40 törzsvásárló",
       "message": "Megérkezett az új szezon. Félretegyük a méretedet?",
@@ -34,7 +34,7 @@
   },
   "translation": {
     "title": "Minden nyelv",
-    "text": "Az ügyfél japánul ír; a csapatod angolul olvassa, és angolul válaszol; az ügyfél japánul kapja meg. Ugyanez a hírlevélnél: egyszer megírod, és minden feliratkozó azon a nyelven olvassa, amelyen feliratkozott. Hogy egy ember milyen nyelveken beszél, és hogyan kíván az ügyfél bánásmódot kapni, azt egy ember állítja be, nem a modell találgatja."
+    "text": "Az ügyfél japánul ír; a csapatod angolul olvassa, és angolul válaszol; az ügyfél japánul kapja meg. Ugyanez a hírlevélnél: egyszer megírod, és minden feliratkozó azon a nyelven olvassa, amelyen feliratkozott. Hogy egy ember milyen nyelveken beszél, és az ügyfél hogyan szeretné, hogy bánjanak vele, azt egy ember állítja be, nem a modell találgatja."
   },
   "newsletter": {
     "title": "Hírlevelek és kampányok",
@@ -55,7 +55,7 @@
   "people": {
     "title": "Emberek és ügynökök ugyanabban a postaládában",
     "text": "A Nessie elsősorban kommunikációs platform. A postaláda közös: egy ember bármelyik beszélgetést átveheti, láthatja, mit mondott az ügynök és miért, és visszaadhatja. Az ügynökök a csatornában kérdeznek, ha bizonytalanok, és a csapatod meg az ügynökeid közösen döntik el, hogyan kezeljenek egy fajta ügyfelet. Senki nem marad ki a körből.",
-    "see": "Nézd meg, hogyan alakul ez egy <restaurant>étteremnél</restaurant>, egy <shop>boltnál</shop>, egy <hotel>szállodánál</hotel> vagy egy <escapeRoom>szabadulószobánál</escapeRoom>, vagy olvasd el, hogyan fut ugyanezeken a csatornákon az <sales>értékesítési részleg</sales>.",
-    "cta": "Meghívót kérek"
+    "see": "Nézd meg, hogyan alakul ez egy <restaurant>étteremnél</restaurant>, egy <shop>boltnál</shop>, egy <hotel>szállodánál</hotel> vagy egy <escapeRoom>szabadulószobánál</escapeRoom>, vagy olvasd el, hogyan fut ugyanezeken a csatornákon az <sales>értékesítési osztály</sales>.",
+    "cta": "Meghívó kérése"
   }
 }

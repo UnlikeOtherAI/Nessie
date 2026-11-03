@@ -148,7 +148,7 @@
     "sub": "Kişisel asistanınız",
     "toast": "5 başvuru gönderildi — iki haftada bir yeniden bakacağım",
     "toastTitle": "Asistan · Bildirim",
-    "trigger": "Tetikleyici oluşturuldu · iki haftada bir Pazartesi, 08:00",
+    "trigger": "Tetikleyici oluşturuldu · iki haftada bir pazartesi, 08:00",
     "writing": [
       "İlk üç hibenin finansman kurallarını okudu",
       "Yol haritasını ve bütçeyi Belgeler’den aldı",
@@ -161,8 +161,8 @@
     "build": {
       "handoff": "Beş kartın tamamı bitti. GATE-5, Test ajanına devrediliyor.",
       "machine": "Ofis Mac’i · Android emülatörü",
-      "released": "1.0.0 sürümü Play Store’da yayınlandı",
-      "releaseDetail": "Smart Gate 1.0.0, Mac’te tüm testlerden geçti. Play Store’da yayınlansın mı?",
+      "released": "1.0.0 sürümü Play Store’da yayımlandı",
+      "releaseDetail": "Smart Gate 1.0.0, Mac’te tüm testlerden geçti. Play Store’da yayımlansın mı?",
       "releaseTitle": "Onay için yayın",
       "testLines": [
         "Ofis Mac’ine bağlanıldı · macOS 15",

@@ -2,14 +2,14 @@
   "address": {
     "heading": "Adresa",
     "intro": "Svaka AI aplikacija povezuje se sa Nessie na jednoj adresi:",
-    "summary": "To je sve što je bilo kojoj od njih potrebno. Prijava, registracija aplikacije i izbor onoga što sme da radi odvijaju se u Nessie, na ekranu koji imenuje aplikaciju i kaže gde će vas vratiti. Nikad ne kopirate ključ ni token.",
+    "summary": "To je sve što je bilo kojoj od njih potrebno. Prijava, registracija aplikacije i izbor onoga što sme da radi odvijaju se u Nessie-ju, na ekranu koji imenuje aplikaciju i kaže gde će vas vratiti. Nikad ne kopirate ključ ni token.",
     "apiAddress": "<code>{{apiEndpoint}}</code> je isti server na svojoj API adresi, koju Nessie prikazuje pod Podešavanja › Bezbednost; oba rade. Pokrećete Nessie sami? Koristite svoju API adresu sa <code>/mcp</code> na kraju."
   },
   "chatgpt": {
     "steps": [
       "Otvorite <plugins>ChatGPT Plugins</plugins>, izaberite dugme „+“, pa <strong>Dodaj prilagođeni MCP server</strong>.",
       "Nazovite ga <strong>Nessie</strong>, a pod <strong>Veza</strong> unesite <code>{{endpoint}}</code>.",
-      "Za autentifikaciju izaberite OAuth. ChatGPT se sam registruje kod Nessie; ništa drugo ne treba popunjavati.",
+      "Za autentifikaciju izaberite OAuth. ChatGPT se sam registruje kod Nessie-ja; ništa drugo ne treba popunjavati.",
       "Potvrdite upozorenje o prilagođenim serverima, pa kliknite <strong>Kreiraj kao dodatak</strong>.",
       "ChatGPT otvara Nessie. Prijavite se ako vas traži, izaberite šta sme da radi i pritisnite <strong>Dozvoli</strong>."
     ],
@@ -36,7 +36,7 @@
     "heading": "Šta odlučujete pri povezivanju",
     "intro": "Aplikacija u Nessie radi kao vi i dosiže samo ono do čega vi možete da dođete. Na ekranu za odobravanje birate:",
     "items": [
-      "<strong>Šta sme da radi.</strong> Čitanje i izmenu tabli, čitanje dokumenata i pisanje kao nacrta, rad sa Klijentima, rad u inboksu korisnika i slanje poruka korisnicima. Slanje poruka korisnicima je isključeno dok ga ne uključite. Objavljivanje dokumenta nikad nije dozvola: aplikacija može samo da pita, a vi odobravate svaki pojedinačno.",
+      "<strong>Šta sme da radi.</strong> Čitanje i izmenu tabli, čitanje dokumenata i pisanje kao nacrta, rad sa Klijentima, rad u prijemnom sandučetu kupaca i slanje poruka kupcima. Slanje poruka kupcima je isključeno dok ga ne uključite. Objavljivanje dokumenta nikad nije dozvola: aplikacija može samo da pita, a vi odobravate svaki pojedinačno.",
       "<strong>Koji timovi.</strong> Tim u kome ste i svaki drugi tim vaše organizacije koji označite. Aplikacija radi u jednom timu u jednom trenutku i nikad ništa ne premešta između njih."
     ],
     "lifetime": "Veza traje 90 dana. Posle toga povežite aplikaciju ponovo."
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Zadaci:</strong> pronalazi projekte i table, pravi, menja i premešta zadatke, komentariše, prikačuje fajlove i upravlja oznakama, tipovima zadataka i kontrolnim listama.",
       "<strong>Dokumenti:</strong> čita prostore znanja, pravi nacrte i menja dokumente i tabele i traži od vas da objavite neki.",
-      "<strong>Klijenti:</strong> čita i radi u inboksu korisnika preko e-pošte, SMS-a, Facebook-a, Instagram-a i četa na sajtu; vodi kontakte i liste kontakata; priprema kampanje za newsletter, koje uvek šalje osoba; i čita podneske kontakt obrazaca."
+      "<strong>Klijenti:</strong> čita i radi u prijemnom sandučetu kupaca preko imejla, SMS-a, Facebook-a, Instagram-a i četa na sajtu; vodi kontakte i liste kontakata; priprema kampanje za newsletter, koje uvek šalje osoba; i čita podneske kontakt obrazaca."
     ],
     "start": "Počnite razgovor nečim poput „izlistaj moje Nessie projekte“."
   },

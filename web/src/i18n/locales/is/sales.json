@@ -1,21 +1,21 @@
 {
   "intro": [
-    "Mestur hluti söludagsins fer ekki í að selja. Hann fer í að búa til listann, skrifa fyrsta skeytið, muna að fylgja eftir og komast að því hvað fyrirtækið gerir áður en símtalið hefst. Umboðsmenn Nessie sjá um þann hluta. Sölufólkið þitt heldur þeim hluta sem krefst manneskju: samtalinu við þann sem er tilbúinn.",
-    "Þess vegna er þetta ekki bara sparnaður. Teymi sem sinnir ekki lengur forvinnunni sjálft talar við fleiri heita viðskiptavini á einum degi en það gerði áður á viku, og heitur viðskiptavinur sem er fylgt eftir í tæka tíð kaupir. Haltu sölufólkinu þínu; gefðu því umboðsmenn; fylgstu með fjölda samtala aukast."
+    "Mestur hluti söludagsins fer ekki í að selja. Hann fer í að búa til listann, skrifa fyrsta skeytið, muna að fylgja eftir og komast að því hvað fyrirtækið gerir áður en símtalið hefst. Fulltrúar Nessie sjá um þann hluta. Sölufólkið þitt heldur þeim hluta sem krefst manneskju: samtalinu við þann sem er tilbúinn.",
+    "Þess vegna er þetta ekki bara sparnaður. Teymi sem sinnir ekki lengur forvinnunni sjálft talar við fleiri heita viðskiptavini á einum degi en það gerði áður á viku, og heitur viðskiptavinur sem er fylgt eftir í tæka tíð kaupir. Haltu sölufólkinu þínu; gefðu því fulltrúa; fylgstu með fjölda samtala aukast."
   ],
   "legwork": {
-    "title": "Forvinnan er í höndum umboðsmanna",
+    "title": "Forvinnan er í höndum fulltrúa",
     "items": [
-      "<strong>Viðskiptavinalistar byggðir á rannsókn.</strong> Nefndu markað — hvern handverksbrugghúsbar í landinu, hverja arkitektastofu á svæði — og umboðsmennirnir lesa skrár, vefsíður og samfélagsmiðlasíður og búa til listann í CRM með því sem hver og einn kaupir nú þegar.",
-      "<strong>Fyrstu samskipti eins og þú velur.</strong> Fyrst smáskilaboð, tölvupóstur eða símtal úr símanúmeri umboðsmannsins sjálfs. Aðferðin er ákveðin með sölufólkinu þínu í <code>#sales</code> og hver hópur fer út þegar manneskja samþykkir hann.",
+      "<strong>Viðskiptavinalistar byggðir á rannsókn.</strong> Nefndu markað — hvern handverksbrugghúsbar í landinu, hverja arkitektastofu á svæði — og fulltrúarnir lesa skrár, vefsíður og samfélagsmiðlasíður og búa til listann í CRM með því sem hver og einn kaupir nú þegar.",
+      "<strong>Fyrstu samskipti eins og þú velur.</strong> Fyrst smáskilaboð, tölvupóstur eða símtal úr símanúmeri fulltrúans sjálfs. Aðferðin er ákveðin með sölufólkinu þínu í <code>#sales</code> og hver hópur fer út þegar manneskja samþykkir hann.",
       "<strong>Eftirfylgni sem gleymist aldrei.</strong> Hverju svari er svarað og eftir hverri þögn er gengið á þeim degi sem þú ákveður. „Eigum við að senda þér tilboðið okkar í tölvupósti?“ verður að tilboðinu, sent þegar viðskiptavinurinn segir já.",
-      "<strong>Tilboð sem passa við birgðirnar.</strong> Áður en tilboð fer út les umboðsmaðurinn birgðakerfið þitt, svo hann lofar aldrei vöru sem þú átt ekki lengur.",
-      "<strong>Heitir viðskiptavinir afhentir fólki.</strong> Um leið og viðskiptavinur sýnir áhuga afhendir umboðsmaðurinn sölumanni samtalið með allri sögunni og víkur til hliðar."
+      "<strong>Tilboð sem passa við birgðirnar.</strong> Áður en tilboð fer út les fulltrúinn birgðakerfið þitt, svo hann lofar aldrei vöru sem þú átt ekki lengur.",
+      "<strong>Heitir viðskiptavinir afhentir fólki.</strong> Um leið og viðskiptavinur sýnir áhuga afhendir fulltrúinn sölumanni samtalið með allri sögunni og víkur til hliðar."
     ]
   },
   "research": {
     "title": "Rannsóknir og eftirlit með útboðum",
-    "text": "Sum verk eru ekki seld; þau eru fundin. Umboðsmennirnir skipta landinu niður í sveitarfélög og stjórnsýslusvæði og fylgjast með gáttum hvers þeirra. Þeir fylgjast með stærstu fyrirtækjunum eftir tilkynningum sem munu kalla á það sem þú gerir. Þegar byggingarfyrirtæki eða arkitektastofa kemur til vinnu á mánudegi bíða fjögur útboð sem vert er að bjóða í, tilbúin í drögum, og sá sem ber ábyrgðina samþykkir þau sem á að sækja.",
+    "text": "Sum verk eru ekki seld; þau eru fundin. Fulltrúarnir skipta landinu niður í sveitarfélög og stjórnsýslusvæði og fylgjast með gáttum hvers þeirra. Þeir fylgjast með stærstu fyrirtækjunum eftir tilkynningum sem munu kalla á það sem þú gerir. Þegar byggingarfyrirtæki eða arkitektastofa kemur til vinnu á mánudegi bíða fjögur útboð sem vert er að bjóða í, tilbúin í drögum, og sá sem ber ábyrgðina samþykkir þau sem á að sækja.",
     "demo": {
       "source": "Gáttir · 317 sveitarfélög",
       "query": "þín starfsgrein",
@@ -29,16 +29,16 @@
   },
   "people": {
     "title": "Sölufólkið þitt ræður áfram",
-    "text": "Nessie er fyrst og fremst samskiptavettvangur. Aðferðin er samtal milli sölufólksins þíns og umboðsmannanna í rás, ekki stilling. Umboðsmennirnir leggja til hóp; manneskja samþykkir hann. Svar sem umboðsmaðurinn er óviss um er borið upp í þræðinum. Þegar einhver leiðréttir svar einu sinni gerir umboðsmaðurinn ekki sömu mistök aftur. Enginn er utan hringsins og enginn þarf að missa vinnuna.",
+    "text": "Nessie er fyrst og fremst samskiptavettvangur. Aðferðin er samtal milli sölufólksins þíns og fulltrúanna í rás, ekki stilling. Fulltrúarnir leggja til hóp; manneskja samþykkir hann. Svar sem fulltrúinn er óviss um er borið upp í þræðinum. Þegar einhver leiðréttir svar einu sinni gerir fulltrúinn ekki sömu mistök aftur. Enginn er utan hringsins og enginn þarf að missa vinnuna.",
     "items": [
       "Hver útsendingarhópur og hvert tilboð er samþykkt af manneskju.",
-      "Hvert skeyti sem umboðsmaðurinn sendi er í færslu CRM og í þræðinum, öllum í teyminu til lestrar.",
+      "Hvert skeyti sem fulltrúinn sendi er í færslu CRM og í þræðinum, öllum í teyminu til lestrar.",
       "Viðskiptavinur sem biður um manneskju fær hana, með alla söguna."
     ]
   },
   "see": {
     "title": "Sjáðu þetta í þinni starfsgrein",
     "text": "Síðan um <brewery>brugghús</brewery> fylgir aðferð þar sem smáskilaboð koma fyrst á hverjum bar í landinu; síðurnar um <architects>arkitektastofur</architects> og <builders>byggingarfyrirtæki</builders> fylgjast með sveitarfélögum og útboðum; síðan um <recruiters>ráðningar</recruiters> finnur fólk yfir nóttina. Sömu aðferðir keyra á <crm>CRM, símanúmerum og sameiginlegum pósthólfum</crm>.",
-    "cta": "Biddu um boð"
+    "cta": "Biðja um boð"
   }
 }

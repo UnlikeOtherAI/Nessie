@@ -7,29 +7,29 @@
   "baseUrl": {
     "heading": "ベースURL",
     "origin": "Nessieはセルフホスト型のため、ベースURLは、お使いの環境でAPIを提供しているオリジンです。運用者が<code>NESSIE_API_PUBLIC_URL</code>として設定します。APIが独自の絶対URLを生成する必要がある場合も、同じ値を使います。当社が運用するインスタンスでは<code>https://api.nessie.works</code>です。<code>pnpm dev</code>で起動した開発用インスタンスは、<code>http://localhost:5454</code>で応答します。",
-    "cors": "管理者用Webアプリは、APIとは別のオリジンにあります。そのため、ブラウザーのクライアントはCORSの許可リスト（<code>NESSIE_CORS_ORIGINS</code>）の対象になります。スクリプトやサーバーからのリクエストには確認すべきオリジンがないため、影響を受けません。"
+    "cors": "管理者用Webアプリは、APIとは別のオリジンにあります。そのため、ブラウザのクライアントはCORSの許可リスト（<code>NESSIE_CORS_ORIGINS</code>）の対象になります。スクリプトやサーバーからのリクエストには確認すべきオリジンがないため、影響を受けません。"
   },
   "auth": {
     "heading": "認証",
     "intro": "公開用に意図的に設けた少数のルートを除き、すべてのリクエストは、標準のヘッダーにアクセストークンを付けて送ります：",
-    "token": "トークンは、APIが発行する署名付きのJWTです。有効期間は短く、初期設定では30分です（<code>NESSIE_AUTH_TOKEN_TTL</code>）。通常の呼び出し元が提示する認証情報は、これだけです。<strong>Nessieには、長期間有効な個人用APIキーはありません。</strong>スクリプトからAPIを呼び出す場合は、人のブラウザーと同じ方法でサインインし、その後は必要に応じてトークンを更新します。",
+    "token": "トークンは、APIが発行する署名付きのJWTです。有効期間は短く、初期設定では30分です（<code>NESSIE_AUTH_TOKEN_TTL</code>）。通常の呼び出し元が提示する認証情報は、これだけです。<strong>Nessieには、長期間有効な個人用APIキーはありません。</strong>スクリプトからAPIを呼び出す場合は、人のブラウザと同じ方法でログインし、その後は必要に応じてトークンを更新します。",
     "getting": {
       "heading": "トークンの取得",
       "session": "<code>POST /api/auth/session</code>はセッションを発行します。アクセストークンと呼び出し元のIDを応答し、更新用トークンは別のHTTP専用Cookieとして設定します。",
-      "modes": "本人確認の方法は、インスタンスのデプロイ方法によって異なります。<code>local</code>モードで動作するインスタンスは、メールアドレスとパスワードを受け付けます。<code>hosted</code>または<code>selfHosted</code>のインスタンスでは、パスワードによるサインインは<code>403 PASSWORD_AUTH_DISABLED</code>で完全に拒否されます。入る方法は、設定済みのIDプロバイダーだけです。そのため、アカウントにそれより弱いIDの経路が並んで増えることはありません。"
+      "modes": "本人確認の方法は、インスタンスのデプロイ方法によって異なります。<code>local</code>モードで動作するインスタンスは、メールアドレスとパスワードを受け付けます。<code>hosted</code>または<code>selfHosted</code>のインスタンスでは、パスワードによるログインは<code>403 PASSWORD_AUTH_DISABLED</code>で完全に拒否されます。入る方法は、設定済みのIDプロバイダーだけです。そのため、アカウントにそれより弱いIDの経路が並んで増えることはありません。"
     },
     "sso": {
-      "heading": "IDプロバイダー経由のサインイン",
+      "heading": "IDプロバイダー経由のログイン",
       "intro": "シングルサインオンは、PKCEを用いたOAuthの認可コード交換で、三つの手順で行われます。Nessie独自のIDプロバイダーはUnlikeOtherAIです。UnlikeOtherAIは、インスタンスが反映する組織とチームの構造も管理しています。以下の交換は、設定されたどのプロバイダーでも同じ形です。",
-      "providers": "<code>GET /api/auth/providers</code>は、このインスタンスが受け付けるプロバイダーを一覧で返します。各プロバイダーには、<code>providerId</code>、表示名、サインインページから自動的にリダイレクトするかどうかが含まれます。",
+      "providers": "<code>GET /api/auth/providers</code>は、このインスタンスが受け付けるプロバイダーを一覧で返します。各プロバイダーには、<code>providerId</code>、表示名、ログインページから自動的にリダイレクトするかどうかが含まれます。",
       "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>は、クエリパラメーターとして<code>codeChallenge</code>、<code>redirectUri</code>、<code>state</code>を受け取り、<code>{{authorizeResponse}}</code>で応答します。その応答先へ本人を誘導してください。",
       "exchange": "プロバイダーは、コードを付けて本人を<code>redirectUri</code>へ戻します。そのコードを、<code>{{sessionBody}}</code>とともに<code>POST /api/auth/session</code>へ送り返してください。四つの値はすべて一緒に必要です。一部でも欠けている場合は、<code>400 EXTERNAL_AUTH_INCOMPLETE</code>になります。"
     },
     "renewing": {
       "heading": "セッションの更新",
       "cookie": "更新用トークンがレスポンスの本文に含まれることはありません。<code>nessie_refresh</code>という名前のHTTP専用Cookieとして設定され、スコープは<code>/api/auth</code>パスです。初期設定の有効期間は30日です（<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>）。そのCookieを付けて<code>POST /api/auth/refresh</code>を呼び出すと、Cookieは使い切られ、新しいアクセストークンが発行され、代わりに新しいCookieが設定されます。トークンは毎回入れ替わるため、盗まれたトークンが有効なのは、本物のクライアントが次に更新するまでの間だけです。",
-      "slots": "複数のアカウントにサインインしたブラウザーは、サインインごとにこうしたCookieを一つずつ保持します。Cookieの名前は<slotCookie/>です。リクエストが対象とするCookieは、<code>x-nessie-account-slot</code>ヘッダーで指定します。そのヘッダーを送らないクライアントは、<code>nessie_refresh</code>を対象とします。コマンドラインのクライアントには、これで十分です。",
-      "cookieJar": "そのため、コマンドラインのクライアントにはCookieジャーが必要です。<code>curl</code>を使う場合は、サインイン時に<code>--cookie-jar</code>を、更新時に<code>--cookie</code>を指定します。以下の実例のとおりです。"
+      "slots": "複数のアカウントにログインしたブラウザは、ログインごとにこうしたCookieを一つずつ保持します。Cookieの名前は<slotCookie/>です。リクエストが対象とするCookieは、<code>x-nessie-account-slot</code>ヘッダーで指定します。そのヘッダーを送らないクライアントは、<code>nessie_refresh</code>を対象とします。コマンドラインのクライアントには、これで十分です。",
+      "cookieJar": "そのため、コマンドラインのクライアントにはCookieジャーが必要です。<code>curl</code>を使う場合は、ログイン時に<code>--cookie-jar</code>を、更新時に<code>--cookie</code>を指定します。以下の実例のとおりです。"
     },
     "checked": {
       "heading": "すべてのリクエストで確認される内容",
@@ -60,7 +60,7 @@
         "notFound": "該当するルートがない、または呼び出し元から閲覧できるレコードがありません。",
         "rateLimited": "バケットが上限に達しています。<code>Retry-After</code>を確認してください。",
         "tokenExpired": "アクセストークンの有効期限が切れています。更新してから再試行してください。",
-        "tokenRevoked": "セッションからサインアウトされたか、すべてのセッションが強制的に終了されています。",
+        "tokenRevoked": "セッションからログアウトされたか、すべてのセッションが強制的に終了されています。",
         "validationError": "本文またはクエリがスキーマに一致しません。"
       }
     }
@@ -75,15 +75,15 @@
   "rateLimits": {
     "heading": "レート制限",
     "window": "制限は固定の時間枠ごとに適用され、リクエストの本文を読み取る前に強制されます。拒否されたリクエストには、<code>429</code>と、コード<code>RATE_LIMITED</code>、そして秒単位の<code>Retry-After</code>ヘッダーが返されます。",
-    "buckets": "ほとんどのバケットは、クライアントのIPアドレスを基準にします。認証情報に敏感なもの（サインイン、更新、パスワードの再確認、MCP認証情報の書き込み）は、アカウントごとのカウンターも併せて持ち、<em>どちらか</em>が上限に達すると拒否します。そのため、一つのアドレスから多数のアカウントを狙う攻撃も、多数のアドレスから一つのアカウントを狙う攻撃も、いずれも壁にぶつかります。サインインの初期設定は、10分間にIPアドレスあたり10回、メールアドレスあたり5回です。メッセージの投稿は毎分60回が初期設定です。<code>/api/agents</code>配下への書き込みは、毎分60回です。すべての上限はデプロイごとに設定できます。ここに示すのは出荷時の初期値であり、契約上の保証ではありません。ヘルスチェックとリアルタイムのストリームは対象外です。"
+    "buckets": "ほとんどのバケットは、クライアントのIPアドレスを基準にします。認証情報に敏感なもの（ログイン、更新、パスワードの再確認、MCP認証情報の書き込み）は、アカウントごとのカウンターも併せて持ち、<em>どちらか</em>が上限に達すると拒否します。そのため、一つのアドレスから多数のアカウントを狙う攻撃も、多数のアドレスから一つのアカウントを狙う攻撃も、いずれも壁にぶつかります。ログインの初期設定は、10分間にIPアドレスあたり10回、メールアドレスあたり5回です。メッセージの投稿は毎分60回が初期設定です。<code>/api/agents</code>配下への書き込みは、毎分60回です。すべての上限はデプロイごとに設定できます。ここに示すのは出荷時の初期値であり、契約上の保証ではありません。ヘルスチェックとリアルタイムのストリームは対象外です。"
   },
   "realtime": {
     "heading": "リアルタイム",
     "intro": "会話を追いかけるのに、一覧を定期的に問い合わせるのは適切ではありません。代わりに、三つのストリーミング用エンドポイントがあります：",
-    "events": "<code>GET /api/events/stream</code>：サインインしている人が閲覧できるすべてのイベントを、サーバー送信イベントで配信します。",
+    "events": "<code>GET /api/events/stream</code>：ログインしている人が閲覧できるすべてのイベントを、サーバー送信イベントで配信します。",
     "thread": "<code>GET /api/threads/:threadId/stream</code>：一つのスレッドのサーバー送信イベントです。<code>Last-Event-ID</code>に対応しているため、再接続時は最初からではなく、途中から再開します。",
     "activity": "<code>GET /api/activity</code>：アクティビティフィードを配信するWebSocketです。",
-    "token": "ブラウザーは、WebSocketのハンドシェイクでヘッダーを設定できません。そのため、WebSocketのルートでは、アクセストークンを<code>?token=</code>というクエリパラメーターとしても受け付けます。URLにトークンを含めてよいのは、この場所だけです。ほかのすべてのルートは、ヘッダーでトークンを受け取ります。"
+    "token": "ブラウザは、WebSocketのハンドシェイクでヘッダーを設定できません。そのため、WebSocketのルートでは、アクセストークンを<code>?token=</code>というクエリパラメーターとしても受け付けます。URLにトークンを含めてよいのは、この場所だけです。ほかのすべてのルートは、ヘッダーでトークンを受け取ります。"
   },
   "families": {
     "heading": "リソースのファミリー",
@@ -107,7 +107,7 @@
         "family": "監査"
       },
       "auth": {
-        "covers": "サインイン、更新、サインアウト、現在のID、本人のセッション。",
+        "covers": "ログイン、更新、ログアウト、現在のID、本人のセッション。",
         "family": "認証"
       },
       "calls": {
@@ -176,7 +176,7 @@
   "examples": {
     "heading": "実例",
     "signIn": {
-      "heading": "サインインして更新用Cookieを保持する",
+      "heading": "ログインして更新用Cookieを保持する",
       "intro": "<code>local</code>モードのインスタンスで、パスワードを使う場合の例です。アクセストークンは本文で返され、更新用トークンはCookieジャーに保存されます。",
       "refresh": "トークンの有効期限が切れたら、Cookieを使って新しいトークンを取得します：",
       "refreshed": "レスポンスは同じ<code>{{shape}}</code>の形式で、Cookieジャーには入れ替えられた更新用トークンが保存されます。"

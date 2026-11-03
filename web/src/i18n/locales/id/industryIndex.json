@@ -11,7 +11,7 @@
     "crm": "CRM",
     "phone": "Nomor telepon, WhatsApp, dan SMS",
     "mailboxes": "Kotak surat bersama",
-    "newsletter": "Buletin dan kampanye",
+    "newsletter": "Newsletter dan kampanye",
     "social": "Media sosial",
     "support": "Layanan pelanggan dari dokumen Anda",
     "translation": "Semua bahasa",
@@ -27,9 +27,9 @@
     },
     "escapeRooms": {
       "label": "Escape room dan atraksi wisata",
-      "subtitle": "Pemesanan, pertanyaan, dan buletin, dalam bahasa setiap pengunjung.",
+      "subtitle": "Pemesanan, pertanyaan, dan newsletter, dalam bahasa setiap pengunjung.",
       "title": "Escape room yang melayani setiap pengunjung dalam bahasanya",
-      "summary": "Formulir kontak, kalender pemesanan, dan daftar buletin, semuanya ditangani agen yang mengingat setiap pengunjung dan menulis kepada mereka dalam bahasa mereka sendiri."
+      "summary": "Formulir kontak, kalender pemesanan, dan daftar newsletter, semuanya ditangani agen yang mengingat setiap pengunjung dan menulis kepada mereka dalam bahasa mereka sendiri."
     },
     "hotels": {
       "label": "Hotel dan penyewaan liburan",
@@ -59,7 +59,7 @@
       "label": "Klinik, salon, dan studio",
       "subtitle": "Jadwal penuh, pengingat terkirim, janji yang batal segera terisi lagi.",
       "title": "Jadwal yang terisi sendiri dan tetap penuh",
-      "summary": "Agen yang menerima janji temu dari saluran mana pun, mengirim pengingat, mengisi slot yang dibatalkan dari daftar tunggu, dan menjawab pertanyaan yang Anda terima setiap hari."
+      "summary": "Agen yang menerima janji temu dari kanal mana pun, mengirim pengingat, mengisi slot yang dibatalkan dari daftar tunggu, dan menjawab pertanyaan yang Anda terima setiap hari."
     },
     "recruiters": {
       "label": "Agensi rekrutmen",

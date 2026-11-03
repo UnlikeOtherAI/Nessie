@@ -1,73 +1,73 @@
 {
   "address": {
-    "heading": "L'adreça",
-    "intro": "Cada aplicació d'IA es connecta a Nessie en una sola adreça:",
-    "summary": "Amb això n'hi ha prou per a totes. Iniciar sessió, registrar l'aplicació i triar el que pot fer es fa tot a Nessie, en una pantalla que indica el nom de l'aplicació i on et tornarà a enviar. Mai no copies cap clau ni cap token.",
-    "apiAddress": "<code>{{apiEndpoint}}</code> és el mateix servidor a la seva adreça d'API, la que Nessie mostra a Configuració › Seguretat; qualsevol de les dues funciona. Executes tu mateix Nessie? Utilitza la teva adreça d'API amb <code>/mcp</code> al final."
+    "heading": "L’adreça",
+    "intro": "Cada aplicació d’IA es connecta a Nessie en una sola adreça:",
+    "summary": "Amb això n’hi ha prou per a totes. Iniciar sessió, registrar l’aplicació i triar el que pot fer es fa tot a Nessie, en una pantalla que indica el nom de l’aplicació i on et tornarà a enviar. Mai no copies cap clau ni cap token.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> és el mateix servidor a la seva adreça d’API, la que Nessie mostra a Configuració › Seguretat; qualsevol de les dues funciona. Executes tu mateix Nessie? Utilitza la teva adreça d’API amb <code>/mcp</code> al final."
   },
   "chatgpt": {
     "steps": [
       "Obre <plugins>Plugins de ChatGPT</plugins>, prem el botó + i després <strong>Afegeix un servidor MCP personalitzat</strong>.",
       "Posa-li el nom <strong>Nessie</strong> i, a <strong>Connexió</strong>, introdueix <code>{{endpoint}}</code>.",
-      "Tria OAuth per a l'autenticació. ChatGPT es registra a Nessie tot sol; no hi ha res més per omplir.",
-      "Confirma l'avís sobre els servidors personalitzats i després prem <strong>Crea com a plugin</strong>.",
+      "Tria OAuth per a l’autenticació. ChatGPT es registra a Nessie tot sol; no hi ha res més per omplir.",
+      "Confirma l’avís sobre els servidors personalitzats i després prem <strong>Crea com a plugin</strong>.",
       "ChatGPT obre Nessie. Inicia la sessió si et ho demana, tria el que pot fer i prem <strong>Permet</strong>."
     ],
-    "plans": "Pots afegir un servidor personalitzat o no segons el teu pla de ChatGPT i, en un espai de treball d'empresa, segons el que permetin els seus administradors. OpenAI canvia aquests controls de tant en tant; si els teus són diferents, segueix els <openai>passos actuals d'OpenAI</openai> amb l'adreça de dalt."
+    "plans": "Pots afegir un servidor personalitzat o no segons el teu pla de ChatGPT i, en un espai de treball d’empresa, segons el que permetin els seus administradors. OpenAI canvia aquests controls de tant en tant; si els teus són diferents, segueix els <openai>passos actuals d’OpenAI</openai> amb l’adreça de dalt."
   },
   "claude": {
-    "intro": "A claude.ai, a l'aplicació d'escriptori o a l'aplicació mòbil:",
+    "intro": "A claude.ai, a l’aplicació d’escriptori o a l’aplicació mòbil:",
     "steps": [
       "Ves a <strong>Personalitza › Connectors</strong> i selecciona <strong>Afegeix un connector personalitzat</strong>.",
-      "Introdueix <code>{{endpoint}}</code> com a URL del servidor. Deixa buits l'identificador i el secret del client OAuth.",
-      "Si Claude et pregunta com s'ha d'identificar, tria <strong>Registra'l automàticament</strong>.",
+      "Introdueix <code>{{endpoint}}</code> com a URL del servidor. Deixa buits l’identificador i el secret del client OAuth.",
+      "Si Claude et pregunta com s’ha d’identificar, tria <strong>Registra’l automàticament</strong>.",
       "Selecciona <strong>Connecta</strong>. Claude obre Nessie, on tries el que pot fer i prems <strong>Permet</strong>."
     ],
-    "teamPlans": "En un pla Team o Enterprise, un propietari afegeix el connector una sola vegada, a <strong>Configuració de l'organització › Connectors</strong>, i després cada persona el connecta amb el seu propi compte de Nessie. Guia d'Anthropic: <anthropic>Afegeix un connector que no és al directori</anthropic>."
+    "teamPlans": "En un pla Team o Enterprise, un propietari afegeix el connector una sola vegada, a <strong>Configuració de l’organització › Connectors</strong>, i després cada persona el connecta amb el seu propi compte de Nessie. Guia d’Anthropic: <anthropic>Afegeix un connector que no és al directori</anthropic>."
   },
   "claudeCode": {
     "afterAdd": "Després, executa <code>/mcp</code> en una sessió i tria autenticar-te; Claude Code obre el navegador. No afegeixis tu mateix una capçalera <code>Authorization</code>."
   },
   "other": {
     "heading": "Qualsevol altre client MCP",
-    "body": "Nessie utilitza HTTP en streaming i el perfil d'autorització de MCP: OAuth 2.1 amb PKCE (S256), registre dinàmic de clients, tokens de renovació i indicadors de recurs. Un client que admet servidors remots amb OAuth només necessita l'adreça. En lloc d'això, un agent de línia d'ordres que no pot obrir un navegador s'hi vincula amb un codi curt; consulta <mcp>MCP i eines connectades</mcp>."
+    "body": "Nessie utilitza HTTP en streaming i el perfil d’autorització de MCP: OAuth 2.1 amb PKCE (S256), registre dinàmic de clients, tokens de renovació i indicadors de recurs. Un client que admet servidors remots amb OAuth només necessita l’adreça. En lloc d’això, un agent de línia d’ordres que no pot obrir un navegador s’hi empareja amb un codi curt; consulta <mcp>MCP i eines connectades</mcp>."
   },
   "decide": {
     "heading": "Què decideixes quan et connectes",
-    "intro": "L'aplicació treballa a Nessie com tu, i només arriba a allò al que tu pots arribar. A la pantalla d'aprovació, tries:",
+    "intro": "L’aplicació treballa a Nessie com tu, i només arriba a allò al que tu pots arribar. A la pantalla d’aprovació, tries:",
     "items": [
-      "<strong>Què pot fer.</strong> Llegir i modificar taulers, llegir documents i escriure'ls com a esborranys, llegir Clients, treballar a Clients i enviar missatges als clients. L'enviament de missatges als clients està desactivat fins que l'activis. Publicar un document mai no és un permís: l'aplicació només pot demanar-ho, i tu aprovaràs cadascun.",
-      "<strong>Quins equips.</strong> L'equip en què ets i qualsevol altre equip de la teva organització que marquis. L'aplicació treballa en un equip cada vegada i mai no mou res entre equips."
+      "<strong>Què pot fer.</strong> Llegir i modificar taulers, llegir documents i escriure’ls com a esborranys, llegir Clients, treballar a Clients i enviar missatges als clients. L’enviament de missatges als clients està desactivat fins que l’activis. Publicar un document mai no és un permís: l’aplicació només pot demanar-ho, i tu aprovaràs cadascun.",
+      "<strong>Quins equips.</strong> L’equip en què ets i qualsevol altre equip de la teva organització que marquis. L’aplicació treballa en un equip cada vegada i mai no mou res entre equips."
     ],
-    "lifetime": "Una connexió dura 90 dies. Després, torna a connectar l'aplicació."
+    "lifetime": "Una connexió dura 90 dies. Després, torna a connectar l’aplicació."
   },
   "can": {
     "heading": "Què pot fer",
     "items": [
       "<strong>Tiquets:</strong> troba projectes i taulers, crea, edita i mou tiquets, fes-hi comentaris, adjunta fitxers i gestiona les etiquetes, els tipus de tiquet i les llistes de comprovació.",
-      "<strong>Documents:</strong> llegeix els teus espais de coneixement, redacta i edita documents i fulls de càlcul, i demana't que n'hi publiquis un.",
-      "<strong>Clients:</strong> llegeix i gestiona la safata d'entrada de clients del correu electrònic, l'SMS, Facebook, Instagram i el xat del web; manté els contactes i les llistes de contactes; prepara campanyes de butlletins, que sempre envia una persona; i llegeix els enviaments dels formularis de contacte."
+      "<strong>Documents:</strong> llegeix els teus espais de coneixement, redacta i edita documents i fulls de càlcul, i demana’t que n’hi publiquis un.",
+      "<strong>Clients:</strong> llegeix i gestiona la safata d’entrada de clients del correu electrònic, l’SMS, Facebook, Instagram i el xat del web; manté els contactes i les llistes de contactes; prepara campanyes de butlletins, que sempre envia una persona; i llegeix els enviaments dels formularis de contacte."
     ],
     "start": "Comença una conversa amb una cosa com ara «llista els meus projectes de Nessie»."
   },
   "manage": {
     "heading": "Veure i desconnectar el que has connectat",
-    "body": "Cada aplicació connectada apareix a Nessie, a <strong>Configuració › Seguretat › Programes amb sessió iniciada com a tu</strong>, amb el que pot fer, els equips als quals arriba i la darrera vegada que es va utilitzar. Revocar-la la para a l'instant. Un propietari de l'organització veu totes les connexions de l'organització i pot desactivar del tot la possibilitat de connectar, a <strong>Admin › Seguretat › Programes amb sessió iniciada com a persones</strong>."
+    "body": "Cada aplicació connectada apareix a Nessie, a <strong>Configuració › Seguretat › Programes amb sessió iniciada com a tu</strong>, amb el que pot fer, els equips als quals arriba i la darrera vegada que es va utilitzar. Revocar-la la para a l’instant. Un propietari de l’organització veu totes les connexions de l’organització i pot desactivar del tot la possibilitat de connectar, a <strong>Admin › Seguretat › Programes amb sessió iniciada com a persones</strong>."
   },
   "trouble": {
     "heading": "Si alguna cosa falla",
     "items": [
-      "<strong>«Torna a connectar Nessie.»</strong> Han passat els 90 dies, la connexió s'ha revocat o has tancat la sessió a tot arreu. Elimina Nessie de l'aplicació i torna a afegir-lo.",
-      "<strong>«Aquesta sol·licitud de connexió ha caducat o ja s'ha respost.»</strong> La pantalla d'aprovació espera deu minuts. Torna a començar la connexió des de l'aplicació.",
-      "<strong>Una eina diu que falta un permís.</strong> No el vas marcar quan vas permetre l'aplicació. Revoca la connexió i torna a connectar, marcant-lo.",
-      "<strong>«Aquesta connexió ja no pot arribar a l'equip…»</strong> Has deixat aquest equip. Les altres connexions de l'equip continuen funcionant; torna a connectar per afegir-lo de nou."
+      "<strong>«Torna a connectar Nessie.»</strong> Han passat els 90 dies, la connexió s’ha revocat o has tancat la sessió a tot arreu. Elimina Nessie de l’aplicació i torna a afegir-lo.",
+      "<strong>«Aquesta sol·licitud de connexió ha caducat o ja s’ha respost.»</strong> La pantalla d’aprovació espera deu minuts. Torna a començar la connexió des de l’aplicació.",
+      "<strong>Una eina diu que falta un permís.</strong> No el vas marcar quan vas permetre l’aplicació. Revoca la connexió i torna a connectar, marcant-lo.",
+      "<strong>«Aquesta connexió ja no pot arribar a l’equip…»</strong> Has deixat aquest equip. Les altres connexions de l’equip continuen funcionant; torna a connectar per afegir-lo de nou."
     ]
   },
   "discover": {
     "heading": "Per als agents i les eines que descobreixen servidors",
     "intro": "Nessie publica els documents estàndard que busca un agent:",
-    "catalogs": "<code>{{catalog}}</code> i <code>{{apiCatalog}}</code> — el catàleg d'IA, que indica la Targeta de Servidor a <code>{{serverCard}}</code> (Targetes de Servidor MCP, SEP-2127).",
-    "oauth": "<code>{{protectedResource}}</code> i <code>{{authorizationServer}}</code> — com iniciar sessió (RFC 9728 i RFC 8414). Una crida sense autenticar a l'endpoint MCP apunta al primer.",
+    "catalogs": "<code>{{catalog}}</code> i <code>{{apiCatalog}}</code> — el catàleg d’IA, que indica la Targeta de Servidor a <code>{{serverCard}}</code> (Targetes de Servidor MCP, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> i <code>{{authorizationServer}}</code> — com iniciar sessió (RFC 9728 i RFC 8414). Una crida sense autenticar a l’endpoint MCP apunta al primer.",
     "registry": "<code>{{registryName}}</code> al registre oficial de MCP.",
     "llms": "<code>{{llms}}</code> — aquesta pàgina i la resta de la documentació, perquè la llegeixi un model de llenguatge."
   }

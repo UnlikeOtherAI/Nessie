@@ -10,12 +10,12 @@
   },
   "pays": {
     "title": "Korištenje AI-ja plaća tim u koji ste prijavljeni",
-    "signIn": "Ljudi se u Nessieovom chatu prijavljuju putem UnlikeOtherAI i biraju tim koji plaća inferenciju. Korištenje prati postojeća pravila tog tima za modele i kredite. Instalacija ne aktivira pretplatu ni probno razdoblje; periodične naknade za instalaciju i probna razdoblja još nisu dostupni.",
-    "frame": "Web stranica prima vezu s alatima stranice. Nessieov okvir zadržava prijavu, odabir tima i zahtjeve za inferenciju na Nessieovom originu."
+    "signIn": "Ljudi se u Nessiejevom chatu prijavljuju putem UnlikeOtherAI i biraju tim koji plaća inferenciju. Korištenje prati postojeća pravila tog tima za modele i kredite. Instalacija ne aktivira pretplatu ni probno razdoblje; periodične naknade za instalaciju i probna razdoblja još nisu dostupni.",
+    "frame": "Web stranica prima vezu s alatima stranice. Nessiejev okvir zadržava prijavu, odabir tima i zahtjeve za inferenciju na Nessiejevom originu."
   },
   "start": {
     "title": "Početak rada",
-    "text": "U Nessie Adminu otvorite Agente za stranice za odabrani tim, registrirajte tačan siguran origin stranice i kopirajte njenu instalacijsku skriptu. Dodajte tu jednu skriptu u stranicu da se prikaže chat. Nessie istu integraciju koristi u svojoj ladici Pomoć, u kojoj ljudi mogu prelaziti između pomoći na stranici i chata.",
+    "text": "U Nessie Adminu otvorite Agente za stranice za odabrani tim, registrujte tačan siguran origin stranice i kopirajte njenu instalacijsku skriptu. Dodajte tu jednu skriptu u stranicu da se prikaže chat. Nessie istu integraciju koristi u svojoj ladici Pomoć, u kojoj ljudi mogu prelaziti između pomoći na stranici i chata.",
     "setUp": "Postavite agenta za stranicu"
   }
 }

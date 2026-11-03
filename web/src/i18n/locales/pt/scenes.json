@@ -100,12 +100,12 @@
     "ask": "Estamos em conformidade com o Regulamento da IA da UE? Verifique o nosso site, os documentos e o código.",
     "composer": "Escrever à Conformidade",
     "findings": [
-      "Dizer claramente quando um e-mail de cliente foi escrito por um agente",
+      "Dizer claramente quando um email de cliente foi escrito por um agente",
       "Registar qual o modelo e os dados que cada agente usa",
       "Acrescentar um aviso de IA ao chat do site"
     ],
     "pageTitles": [
-      "Nessie — Funcionários de IA para a sua equipa",
+      "Nessie — Colaboradores de IA para a sua equipa",
       "Privacidade e divulgação de IA",
       "Regulamento (UE) 2024/1689 — obrigações de transparência"
     ],
@@ -205,7 +205,7 @@
       "fit": "Encaixe",
       "fitValue": "Alto",
       "need": "Necessidade",
-      "needValue": "E-mails das transportadoras e agendamento de expedições",
+      "needValue": "Emails das transportadoras e agendamento de expedições",
       "next": "Próximo passo",
       "nextValue": "Chamada de demonstração esta semana",
       "plan": "Plano",
@@ -218,7 +218,7 @@
       "Leu a página de carreiras: a contratar seis operadores de expedição",
       "Verificou o CRM: sem contactos anteriores"
     ],
-    "mailSnippet": "Temos 40 expedidores em três centros de distribuição e passamos metade do dia a responder aos mesmos e-mails das transportadoras. Os vossos agentes podiam ajudar?",
+    "mailSnippet": "Temos 40 expedidores em três centros de distribuição e passamos metade do dia a responder aos mesmos emails das transportadoras. Os vossos agentes podiam ajudar?",
     "mailSubject": "Agentes de IA para a nossa equipa de expedição?",
     "morning": "Pipeline da manhã: 12 negócios em aberto, 2 à espera de uma resposta nossa.",
     "replied": "Respondido · contacto acrescentado ao CRM",

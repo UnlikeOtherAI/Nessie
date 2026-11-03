@@ -97,7 +97,7 @@
       "installation": "Inštalácia",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Vzdialení vykonávatelia"
+      "executors": "Vzdialené executory"
     },
     "why": {
       "title": "Prečo Nessie",
@@ -129,7 +129,7 @@
       "summary": "Jeden fragment kódu umiestni agenta Nessie do webovej aplikácie alebo administrácie, ktorú váš tím už používa."
     },
     "siteAgents": {
-      "navLabel": "Nastavenie webového agenta",
+      "navLabel": "Nastavenie agenta pre web",
       "title": "Site Agent Toolbox",
       "summary": "Ako sa inštaluje digitálny zamestnanec: povolená doména, skript, čo smie robiť a kto platí za jeho používanie AI."
     },
@@ -154,13 +154,13 @@
       "summary": "Pripojte Nessie k serverom MCP a sparujte externého agenta, aby mohol v Nessie pracovať ako vy."
     },
     "executors": {
-      "navLabel": "Vzdialení vykonávatelia",
-      "title": "Vzdialení vykonávatelia",
+      "navLabel": "Vzdialené executory",
+      "title": "Vzdialené executory",
       "summary": "Dajte agentovi skutočný počítač, na ktorom bude pracovať, či už na Linuxe, macOS alebo Windows."
     },
     "executorSetup": {
-      "navLabel": "Inštalácia vykonávateľa",
-      "title": "Nastavenie vzdialeného vykonávateľa",
+      "navLabel": "Inštalácia executora",
+      "title": "Nastavenie vzdialeného executora",
       "summary": "Nainštalujte, sparujte a spravujte počítač, ktorý spolupracuje s agentmi Nessie."
     },
     "eu": {
@@ -176,7 +176,7 @@
     "terms": {
       "navLabel": "Podmienky",
       "title": "Všeobecné podmienky",
-      "summary": "Podmienky, ktoré súhlasíte pri používaní Nessie Cloud."
+      "summary": "Podmienky, s ktorými súhlasíte pri používaní Nessie Cloud."
     },
     "privacy": {
       "navLabel": "Ochrana súkromia",

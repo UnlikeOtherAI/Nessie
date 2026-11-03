@@ -2,15 +2,15 @@
   "home": {
     "kicker": "Djelatnosti",
     "title": "U kojoj djelatnosti poslujete?",
-    "text": "Dodirnite svoju djelatnost i pogledajte što tim agenata radi tijekom dana, što radi i bez da ga itko zamoli te gdje vaši ljudi ostaju zaduženi.",
+    "text": "Dodirnite svoju djelatnost i pogledajte što tim agenata radi tijekom dana, što radi i bez ičije zamolbe te gdje vaši ljudi ostaju zaduženi.",
     "other": "Ostale djelatnosti"
   },
   "suite": {
     "sales": "Prodajni odjel",
     "research": "Istraživanje i praćenje natječaja",
     "crm": "CRM",
-    "phone": "Telefonski brojevi, WhatsApp i tekstualne poruke",
-    "mailboxes": "Zajednički sandučići e-pošte",
+    "phone": "Telefonski brojevi, WhatsApp i SMS",
+    "mailboxes": "Zajednički poštanski sandučići",
     "newsletter": "Newsletteri i kampanje",
     "social": "Društvene mreže",
     "support": "Podrška kupcima iz vaših dokumenata",
@@ -23,12 +23,12 @@
       "label": "Pivovare i proizvođači pića",
       "subtitle": "Svaki pub u zemlji pronađen, kontaktiran i dalje praćen.",
       "title": "Pivovara koja dopire do svakog puba s craft pivom u zemlji",
-      "summary": "Agenti koji sastavljaju popis svakog puba vrijednog opskrbe, započinju razgovor putem tekstualne poruke ili e-pošte, prate ga bez zaborava i nude samo pivo koje imate na zalihi."
+      "summary": "Agenti koji sastavljaju popis svakog puba vrijednog opskrbe, započinju razgovor putem SMS-a ili e-pošte, prate ga bez zaborava i nude samo pivo koje imate na zalihi."
     },
     "escapeRooms": {
-      "label": "Escape sobe i atrakcije",
+      "label": "Escape roomovi i atrakcije",
       "subtitle": "Rezervacije, pitanja i newsletteri na jeziku svakog posjetitelja.",
-      "title": "Escape soba koja odgovara svakom posjetitelju na jeziku koji govori",
+      "title": "Escape room koji odgovara svakom posjetitelju na jeziku koji govori",
       "summary": "Kontakt obrazac, kalendar rezervacija i popis za newsletter, sve vode agenti koji pamte svakog posjetitelja i pišu mu na njegovom jeziku."
     },
     "hotels": {
@@ -83,13 +83,13 @@
       "label": "Agencije za nekretnine i najam",
       "subtitle": "Razgledavanja zakazana, kupci praćeni, iznajmljivači obaviješteni.",
       "title": "Agencija za nekretnine u kojoj se nijedno razgledavanje ne zaboravlja",
-      "summary": "Agenti koji odgovaraju na svaki upit s portala, zakazuju razgledavanja, prate svakog kupca i drže iznajmljivače i prodavatelje obaviještenima, bez da makler podigne slušalicu."
+      "summary": "Agenti koji odgovaraju na svaki upit s portala, zakazuju razgledavanja, prate svakog kupca i drže iznajmljivače i prodavatelje obaviještenima, a da makler ne podigne slušalicu."
     },
     "shops": {
       "label": "Trgovine i internetske trgovine",
       "subtitle": "Obavijesti stalnim kupcima o novoj robi, podrška iz vaših dokumenata, kampanje.",
       "title": "Trgovina čiji stalni kupci uvijek znaju što je novo stiglo",
-      "summary": "Agenti koji stalnim kupcima putem WhatsAppa ili tekstualne poruke jave što je upravo stiglo, odgovaraju na upite podrške iz vaših dokumenata i vode kampanje koje vaš tim odobri."
+      "summary": "Agenti koji stalnim kupcima putem WhatsAppa ili SMS-a jave što je upravo stiglo, odgovaraju na upite podrške iz vaših dokumenata i vode kampanje koje vaš tim odobri."
     }
   }
 }

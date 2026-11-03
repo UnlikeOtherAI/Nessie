@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Työkalun antaminen agentille",
-      "projection": "Palvelimen yhdistäminen ei anna sen työkaluja kenellekään. Kun instanssi asennetaan, Nessie tutkii sen ja projisoi jokaisen ilmoittamansa työkalun työkalurekisteriin. Admin näyttää rekisterin osoitteessa <code>/admin/advanced/tools</code>: sisäänrakennetut työkalut, MCP-työkalut, pakettityökalut ja executor-työkalut yhdessä luettelossa, jokaisen lähteen ja tilan kanssa.",
+      "projection": "Palvelimen yhdistäminen ei anna sen työkaluja kenellekään. Kun instanssi asennetaan, Nessie tutkii sen ja projisoi jokaisen ilmoittamansa työkalun työkalurekisteriin. Admin näyttää rekisterin osoitteessa <code>/admin/advanced/tools</code>: sisäänrakennetut työkalut, MCP-työkalut, pakettityökalut ja suoritintyökalut yhdessä luettelossa, jokaisen lähteen ja tilan kanssa.",
       "status": "Projisoidulla työkalulla on yksi kolmesta tilasta: <code>active</code>, <code>pending_review</code> tai <code>disabled</code>. Jaetun laajuuden asennuksen työkalut saavat tilan <code>pending_review</code>, ja ne on hyväksyttävä tuolla sivulla, ennen kuin agentti näkee ne. Oman <code>user</code>-laajuuden asennuksen työkalut ovat heti aktiivisia, koska ainoa henkilö, johon ne ulottuvat, olet sinä. Tarkistus on jatkuva rutiini, ei kertaluonteinen toimenpide: jos myöhempi tutkimus huomaa työkalun kuvauksen tai skeeman muuttuneen, työkalu palaa tilaan <code>pending_review</code>, eikä sitä tarjota ennen kuin joku katsoo muutoksen.",
       "whoMayCall": "Sen, mitkä agentit voivat sitten kutsua aktiivista työkalua, ratkaisee yksi kahdesta tavasta:",
       "callItems": [
@@ -80,7 +80,7 @@
     "connect": {
       "heading": "Kaksi tapaa yhdistää",
       "browser": "Sovellus, joka voi avata selaimen — ChatGPT, Claude, Claude Code, Codex — käyttää MCP-valtuutusprofiilia: OAuth 2.1 PKCE:llä (S256), dynaaminen asiakasrekisteröinti osoitteessa <code>POST /mcp/oauth/register</code>, päivitystokenit ja resurssi-indikaattorit. Sovellus lähettää henkilön osoitteeseen <code>/settings/security</code>. Hän valitsee, mitä sovellus saa tehdä ja mihin hänen tiimeihinsä se ulottuu, ja selain palaa sovellukseen koodin kanssa. Käyttötoken on voimassa tunnin ja sitä uusitaan. Yhteys on voimassa 90 päivää.",
-      "device": "Komentoriviagentti ei hallitse selainta eikä voi isännöidä takaisinkutsu-URL-osoitetta, joten se pariutuu laitevaltuutuksen (RFC 8628) kautta.",
+      "device": "Komentoriviagentti ei hallitse selainta eikä voi isännöidä takaisinkutsu-URL-osoitetta, joten se parittuu laitevaltuutuksen (RFC 8628) kautta.",
       "steps": [
         "Agentti kutsuu päätepistettä <code>POST /mcp/auth/device</code> arvoilla <code>clientName</code> ja <code>scopes</code>, joita se haluaa. Se saa takaisin <code>device_code</code>-arvon, lyhyen <code>user_code</code>-koodin, osoitteet <code>verification_uri</code> ja <code>verification_uri_complete</code> — jälkimmäisessä koodi on jo kyselyssä — sekä kyselyvälin <code>interval</code>-arvon ja ajan <code>expires_in</code>. Agentti tulostaa osoitteen.",
         "Henkilö avaa osoitteen kirjautuneena osoitteessa <code>/settings/security</code>. Hän näkee, mikä agentti kysyy, kenen tilillä se toimisi, mihin asti ja tasan mitä se voisi tehdä — ja valitsee <strong>Salli</strong> tai <strong>Älä salli</strong>.",
@@ -119,8 +119,8 @@
     },
     "revoking": {
       "heading": "Parituksen näkeminen ja peruminen",
-      "list": "Henkilön omat parilliset agentit näkyvät osoitteessa <code>/settings/security</code>, ja jokaisella on nimi ja peruutuspainike. Omistaja tai organisaation ylläpitäjä näkee osoitteessa <code>/admin/security?tab=programs</code> kaikki organisaation tunnistetiedot: mikä kukin on, mitä se saa tehdä, onko se elossa ja kenen tiliä se lainaa. Hän voi perua minkä tahansa. Henkilökohtainen luettelo pysyy vain omana tietonaan, koska elävien tunnistetietojen luettelo on luettelo jalansijoista eikä yleistä luettavaa.",
-      "audit": "Tunnistetietojen kautta tehdyt muutokset kirjataan lainaavalle ihmiselle, ja auditointitietoihin tallennetaan tunnistetiedon tunnus. Loki erottaa siksi henkilön oman muokkauksen sellaisesta, jonka hänen agenttinsa teki hänen puolestaan."
+      "list": "Henkilön omat paritetut agentit näkyvät osoitteessa <code>/settings/security</code>, ja jokaisella on nimi ja peruutuspainike. Omistaja tai organisaation ylläpitäjä näkee osoitteessa <code>/admin/security?tab=programs</code> kaikki organisaation tunnistetiedot: mikä kukin on, mitä se saa tehdä, onko se elossa ja kenen tiliä se lainaa. Hän voi perua minkä tahansa. Henkilökohtainen luettelo pysyy vain omana tietonaan, koska elävien tunnistetietojen luettelo on luettelo jalansijoista eikä yleistä luettavaa.",
+      "audit": "Tunnistetietojen kautta tehdyt muutokset kirjataan lainaavalle ihmiselle, ja tarkastustietoihin tallennetaan tunnistetiedon tunnus. Loki erottaa siksi henkilön oman muokkauksen sellaisesta, jonka hänen agenttinsa teki hänen puolestaan."
     },
     "gaps": {
       "heading": "Mitä ei ole vielä saatavilla",

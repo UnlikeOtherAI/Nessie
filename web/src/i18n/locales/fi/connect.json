@@ -36,7 +36,7 @@
     "heading": "Mitä päätät yhdistäessäsi",
     "intro": "Sovellus toimii Nessiessä sinun nimissäsi ja tavoittaa vain sen, minkä sinä itse tavoitat. Hyväksyntäruudulla valitset:",
     "items": [
-      "<strong>Mitä sovellus saa tehdä.</strong> Lukea ja muuttaa tauluja, lukea dokumentteja ja kirjoittaa niitä luonnoksina, lukea Clientsia, työskennellä Clientsissa ja viestiä asiakkaille. Asiakkaille viestiminen on pois päältä, ellet kytke sitä päälle. Dokumentin julkaiseminen ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen erikseen.",
+      "<strong>Mitä sovellus saa tehdä.</strong> Lukea ja muuttaa tauluja, lukea dokumentteja ja kirjoittaa niitä luonnoksina, lukea Asiakkaat-osiota, työskennellä siinä ja viestiä asiakkaille. Asiakkaille viestiminen on pois päältä, ellet kytke sitä päälle. Dokumentin julkaiseminen ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen erikseen.",
       "<strong>Mitkä tiimit.</strong> Tiimi, jossa olet, ja mikä tahansa muu organisaatiosi tiimi, jonka valitset. Sovellus toimii kerrallaan yhdessä tiimissä eikä siirrä mitään tiimien välillä."
     ],
     "lifetime": "Yhteys on voimassa 90 päivää. Sen jälkeen yhdistä sovellus uudelleen."
@@ -46,7 +46,7 @@
     "items": [
       "<strong>Tehtävät:</strong> etsiä projekteja ja tauluja, luoda, muokata ja siirtää tehtäviä, kommentoida, liittää tiedostoja sekä hallita tunnisteita, tehtävätyyppejä ja tarkistuslistoja.",
       "<strong>Dokumentit:</strong> lukea tietopohjasi, laatia ja muokata dokumentteja ja taulukoita sekä pyytää sinua julkaisemaan yksi.",
-      "<strong>Clients:</strong> lukea ja hoitaa asiakasviestejä sähköpostista, tekstiviesteistä, Facebookista, Instagramista ja verkkosivun chatista; ylläpitää yhteystietoja ja yhteystietolistoja; valmistella uutiskirjekampanjoita, jotka henkilö lähettää aina itse; ja lukea yhteydenottolomakkeiden lähetykset."
+      "<strong>Asiakkaat:</strong> lukea ja hoitaa asiakasviestejä sähköpostista, tekstiviesteistä, Facebookista, Instagramista ja verkkosivun chatista; ylläpitää yhteystietoja ja yhteystietolistoja; valmistella uutiskirjekampanjoita, jotka henkilö lähettää aina itse; ja lukea yhteydenottolomakkeiden lähetykset."
     ],
     "start": "Aloita keskustelu esimerkiksi lauseella ”listaa Nessie-projektini”."
   },

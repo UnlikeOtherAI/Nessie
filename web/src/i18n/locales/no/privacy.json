@@ -5,7 +5,7 @@
     "intro": "Nessie finnes i to former, og de er helt forskjellige når det gjelder personvern. Finn ut hvilken av dem du leser om før du leser noe annet.",
     "items": [
       "<strong>Egendrevet.</strong> Du kjører Nessie på din egen infrastruktur. Organisasjonen din er behandlingsansvarlig for alt som ligger i den. UnlikeOtherAI har ingen tilgang til instansen din, mottar ingenting fra den og behandler ingen personopplysninger på dine vegne. Denne erklæringen beskriver programvarens oppførsel, slik at du kan skrive din egen; den gjør ikke oss til databehandler for deg.",
-      "<strong>Nessie Cloud.</strong> Vi drifter den. For personopplysningene organisasjonen din legger inn i den, er vi <strong>databehandler</strong> og handler etter dine instrukser; organisasjonen din er behandlingsansvarlig. For den lille mengden data vi behandler i eget navn — kontoadministrasjon, fakturering, supportkorrespondanse og dette nettstedet — er vi behandlingsansvarlige. Resten av denne erklæringen handler om Nessie Cloud."
+      "<strong>Nessie Cloud.</strong> Vi drifter den. For personopplysningene organisasjonen din legger inn i den, er vi <strong>databehandler</strong> og handler etter dine instrukser; organisasjonen din er behandlingsansvarlig. For den lille mengden data vi behandler i eget navn — kontoadministrasjon, fakturering, kundestøttekorrespondanse og dette nettstedet — er vi behandlingsansvarlige. Resten av denne erklæringen handler om Nessie Cloud."
     ],
     "caveat": "Én reservasjon for det egendrevne tilfellet. Nessie er programvare som snakker med andre tjenester, så instansen din tar kontakt med alt du setter den opp til å nå: en modellleverandør, en e-postleverandør, en søke- eller nettlesertjeneste. Det er dine egne forhold, og de ligger utenfor vår kontroll og utenfor denne erklæringen."
   },
@@ -83,7 +83,7 @@
           "basis": "Oppfyllelse av avtalen, og vår rettslige forpliktelse til å føre regnskapsbøker."
         },
         {
-          "why": "Support du ber oss om",
+          "why": "Kundestøtte du ber oss om",
           "basis": "Oppfyllelse av avtalen, eller vår berettigede interesse i å svare deg."
         },
         {
@@ -137,7 +137,7 @@
     "heading": "8. Hvordan de beskyttes",
     "intro": "Konkret, og bare ting som finnes i koden:",
     "items": [
-      "<strong>Hemmeligheter ligger aldri i klartekst i databasen.</strong> Kundehemmeligheter går til et dedikert hvelv; uten konfigurert hvelv nekter Nessie å lagre en, i stedet for å falle tilbake på klartekst. Legitimasjon til personlige AI-abonnementer går til et andre, separat hvelv, slik at en identitet som er avgrenset til det ene, ikke kan lese det andre. Fornyelsesnøkler, koblingstokens og push-nøkler lagres som AES-256-GCM-konvolutter under en versjonert nøkkelring som kan roteres.",
+      "<strong>Hemmeligheter ligger aldri i klartekst i databasen.</strong> Kundehemmeligheter går til et dedikert hvelv; uten konfigurert hvelv nekter Nessie å lagre en, i stedet for å falle tilbake på klartekst. Legitimasjon til personlige AI-abonnementer går til et annet, separat hvelv, slik at en identitet som er avgrenset til det ene, ikke kan lese det andre. Fornyelsesnøkler, koblingstokens og push-nøkler lagres som AES-256-GCM-konvolutter under en versjonert nøkkelring som kan roteres.",
       "<strong>Hemmelig materiale holdes borte fra modellene.</strong> En agent kan vite at en hemmelighet finnes og få bruke den, men verdien må aldri komme inn i en prompt, et verktøyargument, et verktøyresultat, minne, embeddings, logger eller et varsel. En agent kan aldri gis tillatelse til å avsløre en.",
       "<strong>En skanner avviser meldinger som inneholder legitimasjon</strong>, både i meldingsfeltet og på nytt på serveren, og kan i ettertid fjerne legitimasjon som allerede er postet — også fra agentminnet som er hentet fra den meldingen.",
       "<strong>Revisjonssporet er manipuleringssikkert</strong>, kjedet per organisasjon med SHA-256 og kan verifiseres i ettertid.",

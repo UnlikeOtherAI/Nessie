@@ -10,7 +10,11 @@
     "demo": {
       "channel": "WhatsApp · 40 stalnih kupaca",
       "message": "Nova sezona je stigla. Da vam sačuvamo vašu veličinu?",
-      "languages": ["engleski", "poljski", "portugalski"],
+      "languages": [
+        "engleski",
+        "poljski",
+        "portugalski"
+      ],
       "chip": "40 poslato · 12 sačuvano · 9 prodato"
     }
   },
@@ -34,11 +38,11 @@
   },
   "translation": {
     "title": "Svaki jezik",
-    "text": "Kupac piše na japanskom; vaš tim to čita na srpskom i odgovara na srpskom; kupac dobija japanski. Isto važi za bilten: napisan jednom, a svaki pretplatnik ga čita na jeziku na kom se prijavio. Koje jezike osoba govori i kako klijent želi da se s njim postupa su podešavanja koja kontroliše čovek, a ne nagađanje modela."
+    "text": "Kupac piše na japanskom; vaš tim to čita na srpskom i odgovara na srpskom; kupac dobija japanski. Isto važi za newsletter: napisan jednom, a svaki pretplatnik ga čita na jeziku na kom se prijavio. Koje jezike osoba govori i kako klijent želi da se s njim postupa su podešavanja koja kontroliše čovek, a ne nagađanje modela."
   },
   "newsletter": {
-    "title": "Bilteni i kampanje",
-    "text": "Bilten je jedan imejl poslat jednom na jednu listu kontakata, preko vašeg sopstvenog poštanskog sandučeta, uz editor koji vaš tim uređuje i evidenciju ko ga je otvorio, a ko se odjavio. Agent priprema kampanju i kaže vam šta bi poslao; šalje čovek. Agent za praćenje saznaje šta su primaoci uradili i može da piše onima koji su otvorili poruku. Liste se grade iz vašeg CRM-a i iz formulara za prijavu na vašem sajtu."
+    "title": "Newsletteri i kampanje",
+    "text": "Newsletter je jedan imejl poslat jednom na jednu listu kontakata, preko vašeg sopstvenog poštanskog sandučeta, uz editor koji vaš tim uređuje i evidenciju ko ga je otvorio, a ko se odjavio. Agent priprema kampanju i kaže vam šta bi poslao; šalje čovek. Agent za praćenje saznaje šta su primaoci uradili i može da piše onima koji su otvorili poruku. Liste se grade iz vašeg CRM-a i iz formulara za prijavu na vašem sajtu."
   },
   "social": {
     "title": "Društvene mreže, preko pregledača",
@@ -56,6 +60,6 @@
     "title": "Ljudi i agenti u istom prijemnom sandučetu",
     "text": "Nessie je pre svega platforma za komunikaciju. Prijemno sanduče je zajedničko: čovek može da preuzme bilo koji razgovor, vidi šta je agent rekao i zašto, i vrati ga nazad. Agenti pitaju u kanalu kad nisu sigurni, a vaš tim i vaši agenti zajedno odlučuju kako postupati s nekom vrstom kupaca. Niko nije van kruga.",
     "see": "Pogledajte kako ovo izgleda u <restaurant>restoranu</restaurant>, <shop>prodavnici</shop>, <hotel>hotelu</hotel> ili <escapeRoom>sobi za bekstvo</escapeRoom>, ili pročitajte kako <sales>prodajno odeljenje</sales> radi na istim kanalima.",
-    "cta": "Zatražite pozivnicu"
+    "cta": "Zatražite pozivnicunicu"
   }
 }

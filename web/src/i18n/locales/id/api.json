@@ -81,7 +81,7 @@
     "heading": "Real-time",
     "intro": "Melakukan polling daftar adalah cara yang salah untuk mengikuti sebuah percakapan. Sebagai gantinya, ada tiga endpoint streaming:",
     "events": "<code>GET /api/events/stream</code> — server-sent events untuk semua yang dapat dilihat orang yang masuk.",
-    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events untuk satu thread. Endpoint ini menghormati <code>Last-Event-ID</code>, sehingga koneksi ulang melanjutkan, tidak memulai ulang.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events untuk satu utas. Endpoint ini menghormati <code>Last-Event-ID</code>, sehingga koneksi ulang melanjutkan, tidak memulai ulang.",
     "activity": "<code>GET /api/activity</code> — WebSocket yang membawa feed aktivitas.",
     "token": "Browser tidak dapat mengatur header pada handshake WebSocket, sehingga rute WebSocket juga menerima access token sebagai parameter query <code>?token=</code>. Itu satu-satunya tempat token boleh berada di URL; setiap rute lain menerima header."
   },
@@ -95,7 +95,7 @@
     },
     "rows": {
       "agents": {
-        "covers": "Definisi agen, binding saluran mereka, percakapan, daftar tugas, dan statusnya.",
+        "covers": "Definisi agen, binding kanal mereka, percakapan, daftar tugas, dan statusnya.",
         "family": "Agen"
       },
       "approvals": {
@@ -111,12 +111,12 @@
         "family": "Autentikasi"
       },
       "calls": {
-        "covers": "Panggilan dalam saluran, serta sesi asisten suara, transkripnya, dan token perangkatnya.",
+        "covers": "Panggilan dalam kanal, serta sesi asisten suara, transkripnya, dan token perangkatnya.",
         "family": "Panggilan dan suara"
       },
       "channels": {
-        "covers": "Model percakapan: saluran menampung thread, thread menampung pesan, dan balasan bersarang di bawah root.",
-        "family": "Saluran dan thread"
+        "covers": "Model percakapan: kanal menampung utas, utas menampung pesan, dan balasan bersarang di bawah root.",
+        "family": "Kanal dan utas"
       },
       "connectedTools": {
         "covers": "Server MCP yang dipanggil instans ini. Lihat <mcp>MCP dan alat yang terhubung</mcp>.",
@@ -155,7 +155,7 @@
         "family": "Eksekusi"
       },
       "search": {
-        "covers": "Pencarian pesan, untuk seluruh organisasi atau dibatasi pada satu saluran.",
+        "covers": "Pencarian pesan, untuk seluruh organisasi atau dibatasi pada satu kanal.",
         "family": "Pencarian"
       },
       "secrets": {
@@ -182,8 +182,8 @@
       "refreshed": "Responsnya berbentuk <code>{{shape}}</code> yang sama, dan cookie jar sekarang menyimpan token pembaruan yang sudah dirotasi."
     },
     "channels": {
-      "heading": "Daftar saluran yang dapat Anda lihat",
-      "filters": "Tambahkan <code>?teamId=…</code> untuk mempersempit ke satu tim, atau <code>?includeArchived=true</code> untuk menyertakan saluran yang diarsipkan. <code>defaultThreadId</code> adalah tempat Anda mengirim pesan berikutnya."
+      "heading": "Daftar kanal yang dapat Anda lihat",
+      "filters": "Tambahkan <code>?teamId=…</code> untuk mempersempit ke satu tim, atau <code>?includeArchived=true</code> untuk menyertakan kanal yang diarsipkan. <code>defaultThreadId</code> adalah tempat Anda mengirim pesan berikutnya."
     },
     "post": {
       "heading": "Kirim pesan",

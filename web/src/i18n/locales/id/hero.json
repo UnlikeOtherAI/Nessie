@@ -24,7 +24,7 @@
     "gatePlan": {
       "kicker": "Serah terima",
       "title": "Serah terima tanpa rapat.",
-      "text": "Satu kalimat dari CEO: peneliti menggali, manajer produk menulis tiket ke Main Board, dan rencananya kembali untuk disetujui."
+      "text": "Satu kalimat dari CEO: peneliti menggali, manajer produk menulis tiket ke Papan Utama, dan rencananya kembali untuk disetujui."
     },
     "gateBuild": {
       "kicker": "Tim Anda",
@@ -36,7 +36,7 @@
     "compliance": ["Membaca situs Anda", "Dokumen dan kode diperiksa", "3 perbaikan ditemukan · disimpan di Dokumen"],
     "sales": ["Email baru ke sales@", "Prospek dianalisis", "Balasan terkirim"],
     "grants": ["3 hibah ditemukan", "5 pengajuan siap", "Diperiksa lagi tiap 2 minggu"],
-    "gatePlan": ["Riset selesai", "5 tiket di Main Board", "Rencana disetujui"],
+    "gatePlan": ["Riset selesai", "5 tiket di Papan Utama", "Rencana disetujui"],
     "gateBuild": ["Kelima tiket selesai dibuat", "Tes lulus di Mac sungguhan", "Rilis 1.0.0"]
   },
   "departments": {

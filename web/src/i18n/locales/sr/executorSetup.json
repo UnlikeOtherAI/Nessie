@@ -1,5 +1,5 @@
 {
-  "intro": "Executor povezuje računar koji kontrolišete sa Nessie. Instalirajte ga pod OS nalogom čije fajlove i programe treba da koristi. Ne treba vam Node.js ni izvorni kod.",
+  "intro": "Executor povezuje računar koji kontrolišete sa Nessie-jem. Instalirajte ga pod OS nalogom čije fajlove i programe treba da koristi. Ne treba vam Node.js ni izvorni kod.",
   "macos": {
     "heading": "macOS",
     "cli": "CLI zahteva macOS 15 ili noviji na Apple Silicon čipu:",

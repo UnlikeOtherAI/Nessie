@@ -21,15 +21,15 @@
         {
           "scope": "Proje",
           "invoke": "Tam olarak o projeye yetkisi olan bir kişi ve yalnızca o projedeki bir çalışmadan.",
-          "manage": "Bir organizasyon yöneticisi ya da proje sahibi veya admin."
+          "manage": "Bir kuruluş yöneticisi ya da proje sahibi veya admin."
         },
         {
-          "scope": "Organizasyon",
-          "invoke": "Organizasyon yetkisi olan bir kişi.",
-          "manage": "Bir organizasyon yöneticisi."
+          "scope": "Kuruluş",
+          "invoke": "Kuruluş yetkisi olan bir kişi.",
+          "manage": "Bir kuruluş yöneticisi."
         }
       ],
-      "lastAdmin": "Özel bir executor’un her zaman en az bir aktif insan yöneticisi olmalıdır. Son yöneticiyi doğrudan kaldırma işlemi başarısız olur; bir ayrılma işlemi hiç yönetici bırakmayacaksa executor yeni iş kabul etmeyi durdurur, elindeki işi bitirir ve kendini iptal eder. Bir organizasyon sahibinin, yönetmediği bir executor’u sonlandırabilmesi için yalnızca iptal yetkisi içeren bir acil durum yolu vardır; bu yol executor’un özel listesini, oturumlarını ya da içeriğini göstermez. Özel erişim asla sessizce başka birine devredilmez."
+      "lastAdmin": "Özel bir executor’un her zaman en az bir aktif insan yöneticisi olmalıdır. Son yöneticiyi doğrudan kaldırma işlemi başarısız olur; bir ayrılma işlemi hiç yönetici bırakmayacaksa executor yeni iş kabul etmeyi durdurur, elindeki işi bitirir ve kendini iptal eder. Bir kuruluş sahibinin, yönetmediği bir executor’u sonlandırabilmesi için yalnızca iptal yetkisi içeren bir acil durum yolu vardır; bu yol executor’un özel listesini, oturumlarını ya da içeriğini göstermez. Özel erişim asla sessizce başka birine devredilmez."
     }
   },
   "operations": {
@@ -123,7 +123,7 @@
   },
   "install": {
     "heading": "Bir executor’u kurmak ve eşleştirmek",
-    "summary": "Mac CLI aracını Homebrew ile, Mac uygulamalarını Homebrew cask’leriyle, Linux CLI aracını APT ya da DNF ile, Windows executor’unu ise WinGet ile kurun. Eşleşmiş her takımın izinleri bilgisayarda ayrı ayrı saklanır. Nessie takım içindeki erişimi denetler; yerel kaynakları değiştiremez.",
+    "summary": "Mac CLI aracını Homebrew ile, Mac uygulamalarını Homebrew cask’leriyle, Linux CLI aracını APT ya da DNF ile, Windows executor’unu ise WinGet ile kurun. Eşleşmiş her ekibin izinleri bilgisayarda ayrı ayrı saklanır. Nessie ekip içindeki erişimi denetler; yerel kaynakları değiştiremez.",
     "guide": "<setup>Kurulum ve eşleştirme kılavuzu</setup>; tam komutları, iki taraflı sekiz haneli kod akışını, yerel ayarları, başlatmayı, güncellemeleri ve kaldırmayı açıklar.",
     "proven": {
       "heading": "Her platformda gerçekten neyin kanıtlandığı",
@@ -158,7 +158,7 @@
     "grants": {
       "heading": "Bir operatörün ne verdiği ve bunu nasıl geri aldığı",
       "exact": "Bir executor’u kullanma izni tek bir anahtar değildir. Bir ajan bir işlemi yalnızca o <em>tam</em> executor için ve o <em>tam</em> işlem için bir izne sahipse, <em>ve</em> olağan mantıksal araç politikası buna izin veriyorsa, <em>ve</em> çalışmanın kapsamı eşleşiyorsa, <em>ve</em> makinenin kendi yerel politikası izin veriyorsa çağırabilir. Bir executor’a bir işlem vermek bu yüzden başka bir executor’da hiçbir şeyi yetkilendirmez. Yeni işlemler reddedilmiş olarak geldiği için bir yetenek yenilemesi de hiçbir şeyi genişletemez.",
-      "immediate": "Ajan erişimi ve paylaşım, onay devamı, şifre istemi ya da yeniden kimlik doğrulama adımı olmadan doğrudan sayfanın üzerinde hemen etkili olur. Executor’un <strong>Ajanlar</strong> sekmesinde bir yönetici, bir ajanın makineye erişimini doğrudan açıp kapatır. <strong>Paylaşım</strong> sekmesinde ise bir kişiye Kullanabilir ya da Admin yetkisi verir, ya da kullanımı bir projeye veya mevcut takımdaki herkese aynı şekilde genişletir. Yalnızca kendi asistan konuşmanızda (asla paylaşılan bir kanalda, zamanlanmış bir işte ya da başka bir ajanın çalışmasında değil) asistan bunun yerine bir ajan erişimi ya da atama değişikliği hazırlayabilir. Bu, o konuşmada bir onay kartı yayımlar ve siz o kartta Erişime izin ver düğmesine basana kadar hiçbir şey değişmez. Sohbet metni asla onay sayılmaz.",
+      "immediate": "Ajan erişimi ve paylaşım, onay devamı, şifre istemi ya da yeniden kimlik doğrulama adımı olmadan doğrudan sayfanın üzerinde hemen etkili olur. Executor’un <strong>Ajanlar</strong> sekmesinde bir yönetici, bir ajanın makineye erişimini doğrudan açıp kapatır. <strong>Paylaşım</strong> sekmesinde ise bir kişiye Kullanabilir ya da Admin yetkisi verir, ya da kullanımı bir projeye veya mevcut ekipteki herkese aynı şekilde genişletir. Yalnızca kendi asistan konuşmanızda (asla paylaşılan bir kanalda, zamanlanmış bir işte ya da başka bir ajanın çalışmasında değil) asistan bunun yerine bir ajan erişimi ya da atama değişikliği hazırlayabilir. Bu, o konuşmada bir onay kartı yayımlar ve siz o kartta Erişime izin ver düğmesine basana kadar hiçbir şey değişmez. Sohbet metni asla onay sayılmaz.",
       "password": "Üç değişiklik, onay anında güncel şifrenizi yeniden girmenizi hâlâ gerektirir: bir tanımlayıcı revizyonunu etkinleştirmek; asistanın hazırladığı ve makineyi bir ajan yerine bir kişiye veren bir atama; ve meslektaşların makineyi sahibi adına komut başlatmasına izin veren kalıcı bir politika, yani gözetimsiz ticket-work politikası. Bir makineyi bağlantıdan kesmek ya da silmek bilerek ikisini de istemez, çünkü bir acil durum kapatma düğmesi, durduracağı şeyden daha zor erişilir olmamalıdır. Gözden geçirilmiş bir taslağın uygulanması her zaman şifre ister. Denetim izi, eylemi yapan kişiyi ve asistanın katılımını ayrı ayrı kaydeder.",
       "states": "Bir executor küçük ve açık bir durumlar kümesinde ilerler:",
       "lifecycle": "Sayfa başlığındaki <strong>Bilgisayar</strong> menüsü, bir yöneticinin her yaşam döngüsü değişikliğini hazırladığı yerdir: duraklatmak, duraklatılmışsa devam ettirmek, bağlantısını kesmek ya da silmek. Duraklatmak executor’u çevrimiçi bırakır ama komut kabul etmesini durdurur. Bağlantıyı kesmek istemci sertifikalarını ve bekleyen bütün aday tutamaçlarını geçersiz kılar ve geri alınamaz; bağlantısı kesilmiş bir executor yeni bir executor olarak yeniden eşleştirilir. Silme aynısını yapar ve executor’u listeden de kaldırır. Bağlantıyı kesmenin aksine, executor’un durumu ne olursa olsun sunulur (eşleştirmesi bekleyenler ve zaten bağlantısı kesilmiş olanlar dahil), çünkü listeden çıkmanın tek yoludur. Boşaltma, yani zaten sahip olduğu işi bitirip daha fazla kabul etmeden durmak, protokolde gerçek bir üçüncü durumdur ve arayüz bir bilgisayarı bu durumda gösterebilir. Ancak burada hiçbir şey bunu başlatmaz; yalnızca doğrudan bir API çağrısı başlatır. Onaylanan her erişim değişikliği, tanımlayıcı incelemesi ve yaşam döngüsü geçişi (boşaltma dahil) daemon’un bağlantı dönemini de ilerletir. Böylece bir sonraki kontrol yoklaması, en fazla bir saniye sonra, başarısız olarak kapanır ve yeniden bağlanmadan önce her canlı konuğu durdurur. İptal, makinenin yok sayabileceği bir istek değildir."
@@ -170,7 +170,7 @@
       "heading": "Sağlıklı olduğunu kontrol etmek",
       "liveness": "Nessie’nin kendi yanıtı canlılıktır. Daemon bir heartbeat imzalar; son kimlik doğrulamalı etkinliği altmış saniyeden eski olan bir executor, listelenmeden, seçilmeden ya da kendisine iş yönlendirilmeden önce kalıcı olarak çevrimdışı işaretlenir. Çevrimiçi görünen bir executor son bir dakika içinde kendini kanıtlamıştır.",
       "noEndpoint": "Makinede bir sağlık uç noktası yoktur; daemon tasarım gereği hiçbir operatöre dönük porta dinlemez. macOS ve Linux’ta doğrudan CLI aracına sorun:",
-      "where": "macOS’ta durum komutu her takımın launchd ajanını bildirir. systemctl komutu yalnızca Linux’a özgüdür. Windows’ta tepsi simgesi bir bakışta yanıt verir, menüsü nedeni adlandırır ve servis günlüğü ayrıntıyı taşır. Her iki platformda da Nessie’deki executor’un <strong>Genel Bakış</strong> sekmesi onaylı profillerini, veri sınırını, en son ne zaman görüldüğünü ve incelemeyi bekleyen yerel politika önerisini gösterir."
+      "where": "macOS’ta durum komutu her ekibin launchd ajanını bildirir. systemctl komutu yalnızca Linux’a özgüdür. Windows’ta tepsi simgesi bir bakışta yanıt verir, menüsü nedeni adlandırır ve hizmet günlüğü ayrıntıyı taşır. Her iki platformda da Nessie’deki executor’un <strong>Genel Bakış</strong> sekmesi onaylı profillerini, veri sınırını, en son ne zaman görüldüğünü ve incelemeyi bekleyen yerel politika önerisini gösterir."
     },
     "logs": {
       "heading": "Günlükler",
@@ -181,17 +181,17 @@
       "linux": "<linuxLog/>; daemon kendi günlük dosyasını tutmaz",
       "windows": "<windowsLog/>, tepsinin <strong>Günlük klasörünü aç</strong> seçeneğiyle açılır",
       "refusals": "Bir kişinin müdahale edebileceği her reddetme buraya düşer: imzasız ya da kurcalanmış bir çalışma zamanı, güvenli hale getirilemeyen bir durum dizini, başlangıçta açılamayan bir executor. Buraya asla bir eşleştirme challenge’ı, bir anahtar ya da bir alt sürecin çıktısı düşmez. Artırılacak bir ayrıntı düzeyi ayarı yoktur, çünkü açılacak daha ayrıntılı bir şey yoktur.",
-      "mac": "Mac CLI her takımın servis günlüğünü <macLog/> konumuna yazar."
+      "mac": "Mac CLI her ekibin hizmet günlüğünü <macLog/> konumuna yazar."
     },
     "upgrading": {
       "heading": "Güncelleme",
-      "body": "CLI aracını Homebrew, APT ya da DNF ile güncelleyin, ardından her takımın servisini <code>disable</code> ve ardından <code>enable</code> ile yeniden başlatın. WinGet, Windows executor’u günceller. Doğrudan Nessie Desktop yükleyicileri uygulama içi imzalı güncellemeler sunar; MSI ve Debian kurulumları ise paket yöneticilerini kullanır. Eşleştirmeler ve yerel izinler güncellemelerde korunur."
+      "body": "CLI aracını Homebrew, APT ya da DNF ile güncelleyin, ardından her ekibin hizmetini <code>disable</code> ve ardından <code>enable</code> ile yeniden başlatın. WinGet, Windows executor’u günceller. Doğrudan Nessie Desktop yükleyicileri uygulama içi imzalı güncellemeler sunar; MSI ve Debian kurulumları ise paket yöneticilerini kullanır. Eşleştirmeler ve yerel izinler güncellemelerde korunur."
     },
     "removing": {
       "heading": "Durdurma ve kaldırma",
       "stopping": "Durdurma, daemon’un sahip olduğu zarif bir yoldur, öldürme değildir. Daemon bir sonlandırma sinyali alır, her konuk oturumunu durdurur, lease’ini bırakır ve çıkar. Linux’ta birim, on saniyelik bir temizleme bütçesi için on beş saniye bekler ve kesinlikle yakalanamayan bir öldürme sinyaline asla başvurmaz. Çünkü temizleme sırasında öldürülen bir daemon, hiçbir süreç onları temizleyemeyeceği için bir mikro VM’i ve bir çalışma alanı üst katmanını yetim bırakır. Takılan bir durdurma bu yüzden sessiz kalmaz; <code>systemctl --user status</code> içinde görünür ve buna başvurmak açık bir insan kararıdır.",
       "linux": "Linux paketini kaldırmak için:",
-      "windows": "Windows’ta <code>msiexec /x</code> servisi, onun kayıt defteri girdilerini ve tepsinin başlangıç girdisini durdurur ve kaldırır. Her iki platformda da eşleştirilmiş durum bilerek geride bırakılır: Linux’ta <linuxState/>, Windows’ta <windowsState/>. Bir eşleştirme bir makine anahtarı ve imzalı bir politika revizyonudur. Bir programı kaldırmak onları yok etme isteği değildir ve yeniden kurulum onları bulunduğu yerde bulur. Bir eşleştirmeyi unutmak için dizini elle silin, diğer taraftan bitirmek için de Nessie’de executor’u iptal edin.",
+      "windows": "Windows’ta <code>msiexec /x</code> hizmeti, onun kayıt defteri girdilerini ve tepsinin başlangıç girdisini durdurur ve kaldırır. Her iki platformda da eşleştirilmiş durum bilerek geride bırakılır: Linux’ta <linuxState/>, Windows’ta <windowsState/>. Bir eşleştirme bir makine anahtarı ve imzalı bir politika revizyonudur. Bir programı kaldırmak onları yok etme isteği değildir ve yeniden kurulum onları bulunduğu yerde bulur. Bir eşleştirmeyi unutmak için dizini elle silin, diğer taraftan bitirmek için de Nessie’de executor’u iptal edin.",
       "forget": "Windows tepsisi ve masaüstü yardımcı uygulaması, ikisi de birinci sınıf bir eylem olarak <strong>Bu bilgisayardaki eşleştirmeyi unut</strong> seçeneğini sunar: yerel daemon’u durdurur, makine anahtarını ve klasör seçimini kaldırır ve tek bir yerel onayla yerel taslak kopyalarını kalıcı olarak siler. Sunucu tarafındaki executor’u ve denetim geçmişini ise bir sahibin tutması ya da iptal etmesi için bırakır."
     },
     "failures": {
@@ -207,11 +207,11 @@
         },
         {
           "symptom": "Executor denetimleri tamamen yok",
-          "meaning": "Derleme, beklenen yayımcıdan doğrulanabilir biçimde gelmiyor. Linux’ta çalışma zamanı kök sahipli olmalı ve grup ya da herkes yazma bitine sahip olmamalıdır; Windows ve macOS’ta imza, derlemeye sabitlenmiş yayımcı ya da takımla eşleşmelidir. Bunların her biri nedenini sözcüklerle açıklar ve denetimleri gizlemek yerine çözümü adlandırır."
+          "meaning": "Derleme, beklenen yayımcıdan doğrulanabilir biçimde gelmiyor. Linux’ta çalışma zamanı kök sahipli olmalı ve grup ya da herkes yazma bitine sahip olmamalıdır; Windows ve macOS’ta imza, derlemeye sabitlenmiş yayımcı ya da ekiple eşleşmelidir. Bunların her biri nedenini sözcüklerle açıklar ve denetimleri gizlemek yerine çözümü adlandırır."
         },
         {
-          "symptom": "Servis çalışıyor ama hiçbir daemon başlatmıyor ve her komutu reddediyor",
-          "meaning": "Paketlemeden sonra kurulumdaki bir şey değiştirildi. Bu amaçlanan davranıştır: kurcalanmış bir kurulum nedeni yanıtlar, çünkü durmuş bir servis tepsinin yanlış bir çözümü adlandırmasına yol açardı."
+          "symptom": "Hizmet çalışıyor ama hiçbir daemon başlatmıyor ve her komutu reddediyor",
+          "meaning": "Paketlemeden sonra kurulumdaki bir şey değiştirildi. Bu amaçlanan davranıştır: kurcalanmış bir kurulum nedeni yanıtlar, çünkü durmuş bir hizmet tepsinin yanlış bir çözümü adlandırmasına yol açardı."
         },
         {
           "symptom": "Bir çalışma bilinmeyen bir sonuçla bitiyor",

@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "URL base",
-    "origin": "O Nessie é auto-alojado, por isso o URL base é a origem onde a implementação serve a API. O operador define-o como <code>NESSIE_API_PUBLIC_URL</code>, e é esse mesmo valor que a API usa quando tem de gerar um URL absoluto próprio. Na instância que executamos, é <code>https://api.nessie.works</code>; uma instância de desenvolvimento iniciada com <code>pnpm dev</code> responde em <code>http://localhost:5454</code>.",
+    "origin": "O Nessie pode ser alojado por quem o utiliza, por isso o URL base é a origem onde a implementação serve a API. O operador define-o como <code>NESSIE_API_PUBLIC_URL</code>, e é esse mesmo valor que a API usa quando tem de gerar um URL absoluto próprio. Na instância que executamos, é <code>https://api.nessie.works</code>; uma instância de desenvolvimento iniciada com <code>pnpm dev</code> responde em <code>http://localhost:5454</code>.",
     "cors": "A aplicação de administração Web tem uma origem diferente da API, por isso os clientes de navegador ficam sujeitos a uma lista de origens permitidas em CORS (<code>NESSIE_CORS_ORIGINS</code>). Os pedidos feitos a partir de um script ou de um servidor não têm origem a verificar e não são afetados."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Obter um token",
       "session": "<code>POST /api/auth/session</code> cria uma sessão. Responde com o token de acesso e a identidade de quem chama, e define o token de renovação como um cookie separado, apenas HTTP.",
-      "modes": "A forma de comprovar a identidade depende de como a instância está implementada. Uma instância em modo <code>local</code> aceita um endereço de e-mail e uma palavra-passe. Numa instância <code>hosted</code> ou <code>selfHosted</code>, o início de sessão por palavra-passe é recusado de imediato com <code>403 PASSWORD_AUTH_DISABLED</code>, e a única entrada é o fornecedor de identidade configurado, para que a conta nunca tenha uma segunda identidade, mais fraca, ao lado dele."
+      "modes": "A forma de comprovar a identidade depende de como a instância está implementada. Uma instância em modo <code>local</code> aceita um endereço de email e uma palavra-passe. Numa instância <code>hosted</code> ou <code>selfHosted</code>, o início de sessão por palavra-passe é recusado de imediato com <code>403 PASSWORD_AUTH_DISABLED</code>, e a única entrada é o fornecedor de identidade configurado, para que a conta nunca tenha uma segunda identidade, mais fraca, ao lado dele."
     },
     "sso": {
       "heading": "Iniciar sessão através de um fornecedor de identidade",
@@ -75,7 +75,7 @@
   "rateLimits": {
     "heading": "Limites de pedidos",
     "window": "Os limites aplicam-se por janela fixa e são impostos antes de o corpo do pedido sequer ser lido. Um pedido rejeitado é <code>429</code> com o código <code>RATE_LIMITED</code> e um cabeçalho <code>Retry-After</code> em segundos.",
-    "buckets": "A maioria dos limites tem como chave o endereço IP do cliente; os sensíveis a credenciais — início de sessão, renovação, nova comprovação da palavra-passe e escritas de credenciais MCP — mantêm também um contador por conta e rejeitam quando <em>qualquer um</em> dos dois é atingido, de modo que um endereço que tenta muitas contas e uma conta atacada a partir de muitos endereços esbarram ambos num limite. O início de sessão tem por predefinição 10 tentativas por IP e 5 por endereço de e-mail em dez minutos; publicar uma mensagem tem por predefinição 60 por minuto; as escritas em <code>/api/agents</code> têm 60 por minuto. Cada limite é configurável por implementação, por isso trate estes valores como as predefinições enviadas, e não como um contrato. As verificações de estado e os streams em tempo real estão isentos."
+    "buckets": "A maioria dos limites tem como chave o endereço IP do cliente; os sensíveis a credenciais — início de sessão, renovação, nova comprovação da palavra-passe e escritas de credenciais MCP — mantêm também um contador por conta e rejeitam quando <em>qualquer um</em> dos dois é atingido, de modo que um endereço que tenta muitas contas e uma conta atacada a partir de muitos endereços esbarram ambos num limite. O início de sessão tem por predefinição 10 tentativas por IP e 5 por endereço de email em dez minutos; publicar uma mensagem tem por predefinição 60 por minuto; as escritas em <code>/api/agents</code> têm 60 por minuto. Cada limite é configurável por implementação, por isso trate estes valores como as predefinições enviadas, e não como um contrato. As verificações de estado e os streams em tempo real estão isentos."
   },
   "realtime": {
     "heading": "Tempo real",

@@ -12,18 +12,18 @@
     },
     "together": {
       "kicker": "Continua a ser uma plataforma de comunicação",
-      "text": "A Nessie é, antes de mais, uma plataforma de conversa: canais, conversas, mensagens diretas e chamadas. As pessoas e os agentes planeiam nas mesmas salas, decidem a estratégia em conjunto e veem o trabalho uns dos outros. Ninguém fica de fora."
+      "text": "O Nessie é, antes de mais, uma plataforma de conversa: canais, conversas, mensagens diretas e chamadas. As pessoas e os agentes planeiam nas mesmas salas, decidem a estratégia em conjunto e veem o trabalho uns dos outros. Ninguém fica de fora."
     },
     "suite": {
       "title": "Em que assenta",
-      "text": "As partes da Nessie em que esta página se apoia, explicadas cada uma na sua própria página."
+      "text": "As partes do Nessie em que esta página se apoia, explicadas cada uma na sua própria página."
     }
   },
   "items": {
     "breweries": {
       "intro": [
-        "O problema comercial de uma cervejaria não é a cerveja; é o trabalho de bastidores. Há milhares de pubs, e cada um precisa de uma primeira mensagem, de um seguimento, de uma amostra e de um telefonema. Entretanto, as pessoas que deviam estar a servir nas provas escrevem e-mails que ninguém responde.",
-        "Os agentes da Nessie pesquisam todos os pubs de cerveja artesanal do país, percebem quais encaixam e iniciam a conversa da forma que a sua equipa comercial escolher: primeiro um SMS, depois um e-mail com a proposta quando o pub responder. Todos os seguimentos acontecem a tempo. Antes de qualquer proposta sair, o agente verifica o stock, para nunca prometer um cask que já não existe."
+        "O problema comercial de uma cervejaria não é a cerveja; é o trabalho de bastidores. Há milhares de pubs, e cada um precisa de uma primeira mensagem, de um seguimento, de uma amostra e de um telefonema. Entretanto, as pessoas que deviam estar a servir nas provas escrevem emails que ninguém responde.",
+        "Os agentes do Nessie pesquisam todos os pubs de cerveja artesanal do país, percebem quais encaixam e iniciam a conversa da forma que a sua equipa comercial escolher: primeiro um SMS, depois um email com a proposta quando o pub responder. Todos os seguimentos acontecem a tempo. Antes de qualquer proposta sair, o agente verifica o stock, para nunca prometer um cask que já não existe."
       ],
       "lines": {
         "leads": {
@@ -41,12 +41,12 @@
         "outreach": {
           "label": "Prospeção",
           "title": "Primeiro um SMS, depois a proposta, depois o seguimento. Nunca esquecido.",
-          "summary": "A sua equipa comercial aprova a estratégia uma vez. O agente envia o primeiro SMS e, quando o gerente responde «pode enviar», segue o e-mail com a proposta.",
+          "summary": "A sua equipa comercial aprova a estratégia uma vez. O agente envia o primeiro SMS e, quando o gerente responde «pode enviar», segue o email com a proposta.",
           "stages": [
             "Estratégia aprovada",
             "Envia o SMS",
             "Gerente responde",
-            "Envia a proposta por e-mail",
+            "Envia a proposta por email",
             "Seguimento agendado"
           ]
         },
@@ -80,14 +80,14 @@
         },
         {
           "title": "Começa com um SMS, como combinado",
-          "text": "A primeira mensagem é curta e vai por SMS. A sua equipa comercial aprova o lote em #vendas; uma resposta passa a conversa para o e-mail, onde está a proposta.",
+          "text": "A primeira mensagem é curta e vai por SMS. A sua equipa comercial aprova o lote em #vendas; uma resposta passa a conversa para o email, onde está a proposta.",
           "demo": {
             "channel": "vendas",
             "members": "2 pessoas · 1 agente",
             "person": "Priya Shah",
             "agent": "Scout",
             "ask": "Lote 3 está bem — avance com os SMS.",
-            "reply": "Enviados 40 SMS. 11 responderam que sim; as propostas seguem por e-mail e os seguimentos ficam agendados.",
+            "reply": "Enviados 40 SMS. 11 responderam que sim; as propostas seguem por email e os seguimentos ficam agendados.",
             "chip": "11 contactos quentes entregues à Priya"
           }
         },
@@ -119,7 +119,7 @@
     "escapeRooms": {
       "intro": [
         "Uma pequena sala de escape vive das reservas. O formulário de contacto enche-se à noite, o calendário de reservas tem buracos que ninguém tem tempo para preencher, e a newsletter só sai quando alguém finalmente se lembra. Os turistas escrevem em japonês, espanhol e alemão, e a resposta que recebem chega tarde ou na língua errada.",
-        "Com a Nessie, os agentes do espaço leem cada formulário e cada e-mail, respondem com base no que lhes indicou sobre as salas, gerem o calendário e enviam a newsletter a cada pessoa na língua em que escreveu. Quando uma sala fica inundada e o sábado tem de mudar, o agente encontra todas as reservas e avisa-as antes de saírem de casa."
+        "Com o Nessie, os agentes do espaço leem cada formulário e cada email, respondem com base no que lhes indicou sobre as salas, gerem o calendário e enviam a newsletter a cada pessoa na língua em que escreveu. Quando uma sala fica inundada e o sábado tem de mudar, o agente encontra todas as reservas e avisa-as antes de saírem de casa."
       ],
       "lines": {
         "bookings": {
@@ -179,7 +179,7 @@
           "title": "Avisa os visitantes com reserva de uma alteração",
           "text": "Um imprevisto, um encerramento ou uma abertura tardia: o agente encontra quem é afetado e envia a cada um uma mensagem na sua língua.",
           "demo": {
-            "channel": "E-mail · 14 reservas neste sábado",
+            "channel": "Email · 14 reservas neste sábado",
             "message": "A sala do Faraó está fechada no sábado. Seguem duas novas horas, ou o reembolso total.",
             "languages": [
               "Japonês",
@@ -191,7 +191,7 @@
         },
         {
           "title": "Mantém a newsletter em dia",
-          "text": "A lista cresce a partir do formulário de inscrição no seu site. O agente prepara o e-mail do mês, este é aprovado, sai, e o agente indica quem o abriu.",
+          "text": "A lista cresce a partir do formulário de inscrição no seu site. O agente prepara o email do mês, este é aprovado, sai, e o agente indica quem o abriu.",
           "demo": {
             "when": "Primeira segunda-feira · 09:00",
             "chores": [
@@ -216,7 +216,7 @@
     "hotels": {
       "intro": [
         "Os hóspedes perguntam as mesmas coisas a qualquer hora: se podem fazer check-in mais cedo, se há estacionamento, a que distância fica a estação, se podem receber a fatura. A pessoa da receção responde ao que pode, e o resto espera pela manhã.",
-        "Os agentes da Nessie conhecem tudo o que sabe sobre o alojamento e respondem a partir daí, na língua do hóspede e no canal que ele usou. Recebem o pedido de reserva, enviam as indicações de chegada e levam ao conhecimento da sua equipa qualquer situação invulgar, no canal onde já trabalha."
+        "Os agentes do Nessie conhecem tudo o que sabe sobre o alojamento e respondem a partir daí, na língua do hóspede e no canal que ele usou. Recebem o pedido de reserva, enviam as indicações de chegada e levam ao conhecimento da sua equipa qualquer situação invulgar, no canal onde já trabalha."
       ],
       "lines": {
         "enquiry": {
@@ -312,7 +312,7 @@
     "restaurants": {
       "intro": [
         "Um restaurante funciona com uma dúzia de pequenas decisões por dia para as quais ninguém tem tempo durante o serviço: a encomenda ao fornecedor, a mesa que ficou marcada duas vezes, a avaliação que pede resposta, os clientes habituais que deviam saber da sugestão de sexta-feira.",
-        "Os agentes da Nessie entram no seu sistema de stock, na sua agenda de reservas e nas suas contas de redes sociais. Vigiam o stock e percebem que os hambúrgueres, o marisco e alguns legumes vão acabar antes de sábado. Na quarta-feira perguntam: «Quer que faça a encomenda, para não ficarmos sem nada no fim de semana?» Basta confirmar, e fica feito."
+        "Os agentes do Nessie entram no seu sistema de stock, na sua agenda de reservas e nas suas contas de redes sociais. Vigiam o stock e percebem que os hambúrgueres, o marisco e alguns legumes vão acabar antes de sábado. Na quarta-feira perguntam: «Quer que faça a encomenda, para não ficarmos sem nada no fim de semana?» Basta confirmar, e fica feito."
       ],
       "lines": {
         "stock": {
@@ -407,8 +407,8 @@
     },
     "accountants": {
       "intro": [
-        "O tempo de um escritório perde-se a pedir documentos: os extratos bancários que não chegaram, os recibos que um cliente se esquece sempre de enviar, a declaração de IVA que vence daqui a nove dias e ainda não tem números. O sócio que devia estar a aconselhar anda a enviar lembretes por e-mail.",
-        "Os agentes da Nessie conhecem os prazos de cada cliente e o que falta em cada um. Insistem com educação, no seu tom, no canal que o cliente usa, e dizem quais os clientes que continuam em atraso. Um novo cliente é integrado pelo agente: a carta de compromisso, o questionário, o acesso ao sistema de contabilidade. A sua equipa faz o aconselhamento."
+        "O tempo de um escritório perde-se a pedir documentos: os extratos bancários que não chegaram, os recibos que um cliente se esquece sempre de enviar, a declaração de IVA que vence daqui a nove dias e ainda não tem números. O sócio que devia estar a aconselhar anda a enviar lembretes por email.",
+        "Os agentes do Nessie conhecem os prazos de cada cliente e o que falta em cada um. Insistem com educação, no seu tom, no canal que o cliente usa, e dizem quais os clientes que continuam em atraso. Um novo cliente é integrado pelo agente: a carta de compromisso, o questionário, o acesso ao sistema de contabilidade. A sua equipa faz o aconselhamento."
       ],
       "lines": {
         "chase": {
@@ -498,7 +498,7 @@
     "charities": {
       "intro": [
         "Uma pequena instituição de caridade tem uma pessoa a tratar da angariação de fundos, da comunicação e da escala de voluntários, quase sempre ao mesmo tempo. Há subsídios que ficam por pedir porque ninguém os viu; os doadores são agradecidos tarde; os voluntários sabem do sábado na sexta-feira à noite.",
-        "Os agentes da Nessie pesquisam durante a noite os subsídios a que pode candidatar-se e redigem as candidaturas a partir do seu relatório anual, das suas políticas e de candidaturas anteriores. Cinco ficam prontas para a sua aprovação de manhã, e o agente propõe voltar a procurar de duas em duas semanas. Cada donativo recebe um agradecimento com a sua voz, e os voluntários ficam a saber do sábado na segunda-feira."
+        "Os agentes do Nessie pesquisam durante a noite os subsídios a que pode candidatar-se e redigem as candidaturas a partir do seu relatório anual, das suas políticas e de candidaturas anteriores. Cinco ficam prontas para a sua aprovação de manhã, e o agente propõe voltar a procurar de duas em duas semanas. Cada donativo recebe um agradecimento com a sua voz, e os voluntários ficam a saber do sábado na segunda-feira."
       ],
       "lines": {
         "grants": {
@@ -589,7 +589,7 @@
     "clinics": {
       "intro": [
         "Quem trabalha com marcações conhece o custo de um telefone que não toca: a marcação que foi para o cabeleireiro da esquina porque ninguém atendeu, o horário que ficou vazio porque a desmarcação chegou às oito da manhã.",
-        "Os agentes da Nessie atendem o telefone, o chat do site, o WhatsApp e o e-mail. Marcam na sua agenda, enviam o lembrete dois dias antes e, quando alguém desmarca, oferecem o horário à lista de espera antes de a rececionista ter tirado o casaco. As perguntas que responde vinte vezes por dia são respondidas a partir das suas notas."
+        "Os agentes do Nessie atendem o telefone, o chat do site, o WhatsApp e o email. Marcam na sua agenda, enviam o lembrete dois dias antes e, quando alguém desmarca, oferecem o horário à lista de espera antes de a rececionista ter tirado o casaco. As perguntas que responde vinte vezes por dia são respondidas a partir das suas notas."
       ],
       "lines": {
         "booking": {
@@ -686,7 +686,7 @@
     "recruiters": {
       "intro": [
         "A hora faturável de um consultor é a que passa com um candidato certo para uma função, ou com um cliente que está prestes a contratar. O resto do dia vai em pesquisa de candidatos, primeiras triagens, vai-e-vem de agendas e no seguimento que não aconteceu.",
-        "Os agentes da Nessie pesquisam os portais de emprego e a sua própria base de dados para cada função, enviam a primeira mensagem, fazem as perguntas de triagem que o seu consultor escreveu e marcam a entrevista nas duas agendas. Cada candidato e cada cliente recebe o seguimento a tempo. O consultor vê uma lista restrita, não uma pilha."
+        "Os agentes do Nessie pesquisam os portais de emprego e a sua própria base de dados para cada função, enviam a primeira mensagem, fazem as perguntas de triagem que o seu consultor escreveu e marcam a entrevista nas duas agendas. Cada candidato e cada cliente recebe o seguimento a tempo. O consultor vê uma lista restrita, não uma pilha."
       ],
       "lines": {
         "sourcing": {
@@ -782,7 +782,7 @@
     "architects": {
       "intro": [
         "O trabalho que um gabinete de arquitetura procura é publicado todos os dias em algum lado: o portal de concursos de uma câmara, a lista de concursos de uma associação de habitação, um comunicado de uma grande empresa sobre um novo terreno. Ninguém num gabinete de oito pessoas tem horas para ler tudo, e o gabinete só fica a saber do trabalho quando um concorrente o ganha.",
-        "Os agentes da Nessie dividem o país nas suas câmaras e áreas administrativas e vigiam cada uma. Vigiam também as 500 maiores empresas do Reino Unido à procura de tudo o que precise de um arquiteto. Quando algo encaixa, o agente lê o caderno de encargos, verifica-o face ao seu portefólio e redige a manifestação de interesse. Chegam quatro propostas; lê-se cada uma e aprovam-se as que valem a pena concorrer."
+        "Os agentes do Nessie dividem o país nas suas câmaras e áreas administrativas e vigiam cada uma. Vigiam também as 500 maiores empresas do Reino Unido à procura de tudo o que precise de um arquiteto. Quando algo encaixa, o agente lê o caderno de encargos, verifica-o face ao seu portefólio e redige a manifestação de interesse. Chegam quatro propostas; lê-se cada uma e aprovam-se as que valem a pena concorrer."
       ],
       "lines": {
         "tenders": {
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Uma empresa de construção perde trabalho em dois sítios: nos concursos que nunca viu e nos orçamentos que saíram uma semana atrasados porque o orçamentista estava em obra. Depois perde a confiança quando o cliente tem de telefonar para perguntar porque é que o estucador não apareceu.",
-        "Os agentes da Nessie vigiam os portais de concursos públicos e as associações de habitação nas zonas onde trabalha, leem cada pedido que chega à caixa de correio da empresa e redigem o orçamento a partir da sua tabela de preços. Durante a obra, transformam a mensagem do responsável de obra no canal numa atualização que o cliente recebe por SMS, e encomendam os materiais antes de o camião ter de esperar."
+        "Os agentes do Nessie vigiam os portais de concursos públicos e as associações de habitação nas zonas onde trabalha, leem cada pedido que chega à caixa de correio da empresa e redigem o orçamento a partir da sua tabela de preços. Durante a obra, transformam a mensagem do responsável de obra no canal numa atualização que o cliente recebe por SMS, e encomendam os materiais antes de o camião ter de esperar."
       ],
       "lines": {
         "tenders": {
@@ -968,7 +968,7 @@
     "estateAgents": {
       "intro": [
         "O dia de uma imobiliária é feito de pedidos de informação: o portal envia quarenta, o telefone toca, cada um quer uma visita, e cada visita quer um seguimento. Os negociadores que deviam estar a fechar vendas passam a tarde a reorganizar a quinta-feira.",
-        "Os agentes da Nessie respondem a cada pedido a partir do anúncio e das suas notas, marcam a visita na agenda, enviam o lembrete e fazem o seguimento depois com a pergunta que o negociador teria feito. O proprietário recebe a atualização semanal sem que ninguém a escreva. Os seus negociadores falam com os compradores que estão prontos."
+        "Os agentes do Nessie respondem a cada pedido a partir do anúncio e das suas notas, marcam a visita na agenda, enviam o lembrete e fazem o seguimento depois com a pergunta que o negociador teria feito. O proprietário recebe a atualização semanal sem que ninguém a escreva. Os seus negociadores falam com os compradores que estão prontos."
       ],
       "lines": {
         "enquiries": {
@@ -998,7 +998,7 @@
         "vendors": {
           "label": "Proprietários",
           "title": "A atualização de sexta-feira ao proprietário escreve-se sozinha.",
-          "summary": "Visitas, feedback, visualizações no portal: o agente redige o e-mail semanal a cada proprietário com base no que aconteceu. O negociador aprova-o com um toque.",
+          "summary": "Visitas, feedback, visualizações no portal: o agente redige o email semanal a cada proprietário com base no que aconteceu. O negociador aprova-o com um toque.",
           "stages": [
             "Sexta-feira às 16:00",
             "Reúne a semana",
@@ -1065,7 +1065,7 @@
     "shops": {
       "intro": [
         "Os melhores clientes de uma loja são os que já compram. Querem saber quando chega a coleção nova, quando volta o tamanho deles, quando chega aquilo que pediram. Avisá-los ocupa uma pessoa um dia por semana, por isso não acontece.",
-        "Os agentes da Nessie estão ligados ao seu sistema de stock e ao seu CRM. Quando a encomenda chega, avisam os clientes que a pediram, por WhatsApp, SMS ou e-mail, na língua do cliente. Respondem a «onde está a minha encomenda» a partir do sistema de encomendas, executam a campanha mensal que a sua equipa aprova e respondem aos comentários das suas publicações, com a sua voz."
+        "Os agentes do Nessie estão ligados ao seu sistema de stock e ao seu CRM. Quando a encomenda chega, avisam os clientes que a pediram, por WhatsApp, SMS ou email, na língua do cliente. Respondem a «onde está a minha encomenda» a partir do sistema de encomendas, executam a campanha mensal que a sua equipa aprova e respondem aos comentários das suas publicações, com a sua voz."
       ],
       "lines": {
         "stock": {
@@ -1095,10 +1095,10 @@
         "campaign": {
           "label": "Campanhas",
           "title": "A campanha mensal é redigida, não temida.",
-          "summary": "O agente redige o e-mail e as publicações a partir do que é novo e do que vendeu. A equipa edita e aprova; o envio e a medição ficam feitos.",
+          "summary": "O agente redige o email e as publicações a partir do que é novo e do que vendeu. A equipa edita e aprova; o envio e a medição ficam feitos.",
           "stages": [
             "Começa o mês",
-            "Redige e-mail e publicações",
+            "Redige email e publicações",
             "Equipa edita",
             "Aprovado",
             "Enviada e medida"

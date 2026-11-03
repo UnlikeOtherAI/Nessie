@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Låt ditt team växa med AI-medarbetare",
-    "homeDescription": "Nessie ger ditt team AI-medarbetare med egna e-postadresser och telefonnummer: en säljavdelning som sköter grovjobbet, ett CRM med alla kundkanaler, kampanjer, support på alla språk och digitala medarbetare i programvaran ni redan använder. Ett europeiskt alternativ till Slack som du kan vara värd för själv.",
+    "homeDescription": "Nessie ger ditt team AI-medarbetare med egna e-postadresser och telefonnummer: en säljavdelning som sköter grovjobbet, ett CRM med alla kundkanaler, kampanjer, support på alla språk och digitala medarbetare i programvaran du redan använder. Ett europeiskt alternativ till Slack som du kan vara värd för själv.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -44,7 +44,7 @@
         },
         "industries": {
           "label": "Branscher",
-          "summary": "Escape rum, restauranger, arkitekter, byggare, bryggerier och fler."
+          "summary": "Escape rooms, restauranger, arkitekter, byggare, bryggerier och fler."
         }
       }
     },
@@ -97,7 +97,7 @@
       "installation": "Installation",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Fjärrexekutorer"
+      "executors": "Fjärrexecutorer"
     },
     "why": {
       "title": "Varför Nessie",
@@ -154,13 +154,13 @@
       "summary": "Koppla Nessie till MCP-servrar och para ihop en extern agent så att den kan arbeta i Nessie åt dig."
     },
     "executors": {
-      "navLabel": "Fjärrexekutorer",
-      "title": "Fjärrexekutorer",
+      "navLabel": "Fjärrexecutorer",
+      "title": "Fjärrexecutorer",
       "summary": "Ge en agent en riktig dator att arbeta på, med Linux, macOS eller Windows."
     },
     "executorSetup": {
-      "navLabel": "Installera en exekutor",
-      "title": "Konfigurera en fjärrexekutor",
+      "navLabel": "Installera en executor",
+      "title": "Konfigurera en fjärrexecutor",
       "summary": "Installera, para ihop och hantera en dator som fungerar med Nessie-agenter."
     },
     "eu": {

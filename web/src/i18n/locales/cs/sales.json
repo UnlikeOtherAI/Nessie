@@ -8,14 +8,14 @@
     "items": [
       "<strong>Seznamy zájemců z průzkumu.</strong> Pojmenujete trh — každou pivnici s řemeslným pivem v zemi, každé architektonické studio v regionu — a agenti projdou adresáře, weby a sociální sítě a v CRM sestaví seznam s tím, co každý potenciální zákazník už kupuje.",
       "<strong>První kontakt, jak si zvolíte.</strong> Nejdřív SMS, e-mail, nebo hovor z vlastního čísla agenta. Strategii domlouváte se svými obchodníky v kanálu <code>#sales</code> a každá dávka odejde až po schválení člověkem.",
-      "<strong>Navazující kontakty, které nevypadnou.</strong> Na každou odpověď se odpoví a za každé ticho se dotáhne v den, který určíte. Z věty „Můžeme vám poslat e-mailem naši nabídku?“ se stane nabídka odeslaná ve chvíli, kdy zájemce řekne ano.",
+      "<strong>Navazující kontakty, které nevypadnou.</strong> Na každou odpověď se odpoví a každý, kdo mlčí, dostane připomenutí v den, který určíte. Z věty „Můžeme vám poslat e-mailem naši nabídku?“ se stane nabídka odeslaná ve chvíli, kdy zájemce řekne ano.",
       "<strong>Nabídky podle vašich zásob.</strong> Než nabídka odejde, agent si přečte váš skladový systém, takže nikdy neslíbí produkt, který už nemáte.",
       "<strong>Zájemci předaní lidem.</strong> Jakmile se zájemce začne zajímat, agent předá konverzaci obchodníkovi se vší historií a stáhne se do pozadí."
     ]
   },
   "research": {
     "title": "Průzkum a sledování tendrů",
-    "text": "Některou práci nikdo neprodává, je potřeba ji najít. Agenti rozdělí zemi na obce a správní celky a hlídají portály každého z nich. Sledují největší firmy kvůli oznámením, která budou potřebovat to, co děláte vy. Když v pondělí přijde stavební firma nebo architektonické studio, čtyři tendry, na které se vyplatí nabízet, už jsou připravené jako koncepty a odpovědná osoba schválí ty, za kterými se půjde.",
+    "text": "Některou práci nikdo neprodává, je potřeba ji najít. Agenti rozdělí zemi na obce a správní celky a hlídají portály každého z nich. Sledují největší firmy kvůli oznámením, která budou potřebovat to, co děláte vy. Když stavební firma nebo architektonické studio v pondělí přijde do práce, čtyři tendry, na které se vyplatí nabízet, už čekají jako koncepty a odpovědná osoba schválí ty, za kterými se půjde.",
     "demo": {
       "source": "Portály · 317 samospráv",
       "query": "váš obor",

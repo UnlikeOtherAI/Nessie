@@ -77,7 +77,7 @@
     "composer": "Pišite CTO-u",
     "hint": "Pitajte bilo šta — radi u pozadini i javi vam se kad završi.",
     "history": [
-      "Pokrenite noćne testove na uredskom Macu",
+      "Pokrenite noćne testove na Macu u kancelariji",
       "Pregledajte pull requestove za Smart Gate",
       "Koji zadaci su ostali u ovom sprintu?"
     ],
@@ -123,7 +123,7 @@
     "toastTitle": "Compliance · Obavijest"
   },
   "grants": {
-    "ack": "Nema problema — provjeriću i javiću vam.",
+    "ack": "Nema problema — provjerit ću i javit ću vam.",
     "applications": [
       "ZIM projekat suradnje · prijava",
       "KMU-innovativ nacrt · Smart Gate",
@@ -131,7 +131,7 @@
       "Pismo o namjeri · istraživački partner",
       "Zahtjev za potvrdu sufinanciranja"
     ],
-    "ask": "Ima li u Njemačkoj potpora koje možemo iskoristiti?",
+    "ask": "Ima li u Njemačkoj grantova koje možemo iskoristiti?",
     "clock": "Uto 08:30",
     "composer": "Pišite Asistentu",
     "day": "Utorak",
@@ -141,12 +141,12 @@
       "EIC Accelerator — Obzor Evropa"
     ],
     "no": "Ne sada",
-    "question": "Treba li da svake dvije sedmice tražim nove potpore?",
+    "question": "Treba li da svake dvije sedmice tražim nove grantove?",
     "ready": "Pet prijava je spremno, napisano prema dokumentima projekta. Odobrite ih i ja ću ih poslati.",
-    "researchQuestion": "Potpore za softversku kompaniju za AI u Njemačkoj i kako osvojiti najbolje mogućnosti",
+    "researchQuestion": "Grantovi za softversku kompaniju za AI u Njemačkoj i kako osvojiti najbolje mogućnosti",
     "researching": "istražuje",
     "sub": "Vaš lični asistent",
-    "toast": "Poslano je 5 prijava — provjeriću opet za dvije sedmice",
+    "toast": "Poslano je 5 prijava — provjerit ću opet za dvije sedmice",
     "toastTitle": "Asistent · Obavijest",
     "trigger": "Okidač kreiran · svakog drugog ponedjeljka u 08:00",
     "writing": [
@@ -160,12 +160,12 @@
   "gate": {
     "build": {
       "handoff": "Svih pet zadataka je završeno. Predajem GATE-5 testeru.",
-      "machine": "Uredski Mac · Android emulator",
+      "machine": "Mac u kancelariji · Android emulator",
       "released": "Verzija 1.0.0 objavljena u Play Storeu",
       "releaseDetail": "Smart Gate 1.0.0 je prošao sve testove na Macu. Da li da ga objavim u Play Storeu?",
       "releaseTitle": "Objava na odobrenje",
       "testLines": [
-        "Povezan na uredski Mac · macOS 15",
+        "Povezan na Mac u kancelariji · macOS 15",
         "Pokrenut Android Automotive emulator",
         "Instaliran je Smart Gate 1.0.0 (build 42)",
         "Pokrenuto 18 UI testova · kapija se otvorila za 1,4 s"

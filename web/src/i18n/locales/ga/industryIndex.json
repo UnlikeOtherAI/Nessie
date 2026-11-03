@@ -9,13 +9,13 @@
     "sales": "Roinn díolacháin",
     "research": "Taighde agus faireachán tairiscintí",
     "crm": "CRM",
-    "phone": "Uimhreacha gutháin, WhatsApp agus téacs",
+    "phone": "Uimhreacha guthán, WhatsApp agus téacs",
     "mailboxes": "Boscaí ríomhphoist roinnte",
     "newsletter": "Nuachtlitreacha agus feachtais",
     "social": "Meáin shóisialta",
-    "support": "Tacaíocht do chustaiméirí ó do cháipéisí",
+    "support": "Tacaíocht do chustaiméirí ó do dhoiciméid",
     "translation": "Gach teanga",
-    "documents": "Do cháipéisí",
+    "documents": "Do dhoiciméid",
     "employees": "Fostaithe digiteacha i do bhogearraí féin"
   },
   "items": {
@@ -41,7 +41,7 @@
       "label": "Bialanna agus caifí",
       "subtitle": "Stoc, áirithintí, athbhreithnithe agus ordú an Chéadaoin.",
       "title": "Bialann a ordaíonn sula mbíonn an seilf folamh",
-      "summary": "Gníomhairí a fheiceann do chóras stoic, do chuid áirithintí agus do athbhreithnithe, agus a fhiafraíonn ar an gCéadaoin an bhfuil an t-ordú le cur, ionas nach mbeidh easpa ort ag an deireadh seachtaine."
+      "summary": "Gníomhairí a fheiceann do chóras stoic, do chuid áirithintí agus d’athbhreithnithe, agus a fhiafraíonn ar an gCéadaoin an bhfuil an t-ordú le cur, ionas nach mbeidh easpa ort ag an deireadh seachtaine."
     },
     "accountants": {
       "label": "Cuntasóirí agus comhairleoirí",
@@ -51,9 +51,9 @@
     },
     "charities": {
       "label": "Carthanachtaí agus eagraíochtaí neamhbhrabúsacha",
-      "subtitle": "Deontais aimsithe agus dréachtaithe, buíochas á ghabháil le deontóirí, deonaigh eagraithe.",
+      "subtitle": "Deontais aimsithe agus dréachtaithe, buíochas á ghabháil le deontóirí, oibrithe deonacha eagraithe.",
       "title": "Carthanacht a bhfuil cúig iarratas deontais réidh aici faoin maidin",
-      "summary": "Gníomhairí a aimsíonn gach deontas a bhfuil tú incháilithe dó, a dhréachtaíonn an t-iarratas ó do cháipéisí féin, a ghabhann buíochas le gach deontóir agus a choinníonn deonaigh ar an eolas."
+      "summary": "Gníomhairí a aimsíonn gach deontas a bhfuil tú incháilithe dó, a dhréachtaíonn an t-iarratas ó do dhoiciméid féin, a ghabhann buíochas le gach deontóir agus a choinníonn oibrithe deonacha ar an eolas."
     },
     "clinics": {
       "label": "Clínicí, salúin agus stiúideonna",
@@ -89,7 +89,7 @@
       "label": "Siopaí agus siopaí ar líne",
       "subtitle": "Nuashonruithe stoic do chustaiméirí rialta, tacaíocht ó do dhoiciméid féin, feachtais.",
       "title": "Siopa a bhfuil a chustaiméirí rialta ar an eolas i gcónaí faoin méid atá ar stoc",
-      "summary": "Gníomhairí a insíonn do chustaiméirí rialta cad a tháinig isteach le déanaí ar WhatsApp nó ar théacs, a fhreagraíonn tacaíocht ó do dhoiciméid féin, agus a reáchtálann na feachtais a fhaomhaíonn d’fhoireann."
+      "summary": "Gníomhairí a insíonn do chustaiméirí rialta cad a tháinig isteach le déanaí ar WhatsApp nó ar théacs, a fhreagraíonn tacaíocht ó do dhoiciméid féin, agus a reáchtálann na feachtais a cheadaíonn d’fhoireann."
     }
   }
 }

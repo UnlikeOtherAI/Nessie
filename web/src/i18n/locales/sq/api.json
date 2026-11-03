@@ -1,12 +1,12 @@
 {
   "what": {
-    "heading": "Çfarë është API",
+    "heading": "Çfarë është API-ja",
     "oneApi": "Nessie ka një API të vetme HTTP. Aplikacioni web i administratorit, klientët për macOS dhe iOS dhe daemon-i i ekzekutuesit në distancë janë klientë të zakonshëm të saj, dhe asgjë që ata mund të bëjnë nuk arrihet në ndonjë mënyrë tjetër. Është një API JSON mbi një server Fastify, nuk është GraphQL, dhe nuk ka një nëngrup të veçantë “publik”: sipërfaqja që thërrasin skriptet tuaja është sipërfaqja që thërret vetë produkti.",
     "versioning": "Nuk ka segment versioni në shteg. Çdo rrugë gjendet nën <code>/api</code>, përveç endpoint-it hyrës MCP <code>POST /mcp</code> dhe disa dokumenteve zbulimi <code>/.well-known/</code>. Përputhshmëria ruhet duke shtuar vetëm fusha të reja, kështu që një klient që injoron atë që nuk e njeh vazhdon të funksionojë."
   },
   "baseUrl": {
     "heading": "URL baze",
-    "origin": "Nessie është i vetë-strehuar, kështu që URL baza është çdo origjinë ku shërben API-n vendosja juaj; operatori e vendos si <code>NESSIE_API_PUBLIC_URL</code>, dhe e njëjta vlerë është ajo që API përdor kur duhet të krijojë një URL absolute të vetën. Në instancën që ne e drejtojmë, kjo është <code>https://api.nessie.works</code>; një instancë zhvillimi e nisur me <code>pnpm dev</code> përgjigjet te <code>http://localhost:5454</code>.",
+    "origin": "Nessie është i vetë-hostuar, kështu që URL baza është çdo origjinë ku shërben API-n vendosja juaj; operatori e vendos si <code>NESSIE_API_PUBLIC_URL</code>, dhe e njëjta vlerë është ajo që API përdor kur duhet të krijojë një URL absolute të vetën. Në instancën që ne e drejtojmë, kjo është <code>https://api.nessie.works</code>; një instancë zhvillimi e nisur me <code>pnpm dev</code> përgjigjet te <code>http://localhost:5454</code>.",
     "cors": "Aplikacioni web i administratorit është një origjinë tjetër nga API, kështu që klientët në shfletues i nënshtrohen një liste të lejuar CORS (<code>NESSIE_CORS_ORIGINS</code>). Kërkesat nga një skript ose server nuk kanë origjinë për t’u kontrolluar dhe nuk preken."
   },
   "auth": {
@@ -28,7 +28,7 @@
     "renewing": {
       "heading": "Rinovimi i një sesioni",
       "cookie": "Token-i i rinovimit nuk gjendet kurrë në trupin e përgjigjes. Vendoset si një cookie HTTP-only me emrin <code>nessie_refresh</code>, e kufizuar te shtegu <code>/api/auth</code>, me jetë tridhjetëditore si parazgjedhje (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Thirrja e <code>POST /api/auth/refresh</code> me atë cookie e konsumon, nxjerr një token aksesi të ri dhe vendos një cookie të re në vend të së vjetrës — token-at rrotullohen, kështu që një token i vjedhur është i përdorshëm vetëm deri në rifreskimin e radhës të klientit të vërtetë.",
-      "slots": "Një shfletues i futur në disa llogari mban një cookie të tillë për çdo hyrje, të emëruar <slotCookie/>, dhe tregon për cilën është kërkesa me header-in <code>x-nessie-account-slot</code>. Një klient që nuk dërgon një header të tillë kërkon për <code>nessie_refresh</code>, që është gjithçka që i nevojitet një klienti me rresht komandash.",
+      "slots": "Një shfletues që ka hyrë në disa llogari mban një cookie të tillë për çdo hyrje, të emëruar <slotCookie/>, dhe tregon për cilën është kërkesa me header-in <code>x-nessie-account-slot</code>. Një klient që nuk dërgon një header të tillë kërkon për <code>nessie_refresh</code>, që është gjithçka që i nevojitet një klienti me rresht komandash.",
       "cookieJar": "Një klient me rresht komandash ka, pra, nevojë për një kavanoz cookie-sh (cookie jar). Me <code>curl</code> kjo është <code>--cookie-jar</code> te thirrja e hyrjes dhe <code>--cookie</code> te rifreskimi, si në shembullin e punuar më poshtë."
     },
     "checked": {
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Kredenciale që nuk janë token-a sesioni",
-      "body": "Ekzistojnë dy kredenciale të tjera bearer, dhe asnjëra nuk është çelës i përgjithshëm. Një kredencial e pajisjes së zërit pranohet vetëm te rrugët e thirrjeve me zë; një kredencial aksesi agjenti pranohet vetëm te adresa hyrëse MCP. Paraqitja e njërës prej tyre gjetkë refuzohet me një <code>403</code> që e emëron kredencialin, dhe nuk riprovohet si një sesion më i dobët — shihni <mcp>MCP dhe veglat e lidhura</mcp> për mënyrën se si lëshohet kredenciali i agjentit."
+      "body": "Ekzistojnë dy kredenciale të tjera bearer, dhe asnjëra nuk është çelës i përgjithshëm. Një kredencial i pajisjes së zërit pranohet vetëm te rrugët e thirrjeve me zë; një kredencial aksesi agjenti pranohet vetëm te adresa hyrëse MCP. Paraqitja e njërës prej tyre gjetkë refuzohet me një <code>403</code> që e emëron kredencialin, dhe nuk riprovohet si një sesion më i dobët — shihni <mcp>MCP dhe mjetet e lidhura</mcp> për mënyrën se si lëshohet kredenciali i agjentit."
     }
   },
   "envelope": {
@@ -60,7 +60,7 @@
         "notFound": "Nuk ka një rrugë të tillë, ose nuk ka një regjistrim të tillë të dukshëm për thirrësin.",
         "rateLimited": "Një kovë është e plotë. Lexoni <code>Retry-After</code>.",
         "tokenExpired": "Token-i i aksesit ka kaluar skadimin. Rifreskoni dhe provoni përsëri.",
-        "tokenRevoked": "Sesioni u dal nga llogaria, ose u detyruan të dilnin të gjitha sesionet.",
+        "tokenRevoked": "Sesioni u mbyll me dalje nga llogaria, ose të gjitha sesionet u detyruan të mbyllen.",
         "validationError": "Trupi ose query-ja nuk përputhen me skemën."
       }
     }
@@ -70,7 +70,7 @@
     "keyset": "Listat e adresave faqëzohen me një kursor keyset të pazbërthyeshëm, jo me offset — rreshtat futen ndërkohë që dikush lexon, dhe me një offset faqja e dytë përsëritet pa u njoftuar me një regjistrim që faqja e parë e tregoi tashmë.",
     "parameters": "Pranohen tre parametra query: <code>cursor</code>, <code>limit</code> dhe <code>direction</code> (<code>forward</code> ose <code>backward</code>). Faqja e parazgjedhur ka 25 rreshta dhe kufiri është 100; një vlerë më e madhe kufizohet, nuk refuzohet. Adresat që renditin ose filtrojnë shtojnë edhe <code>sort</code>, <code>order</code> dhe një <code>q</code> tekst të lirë.",
     "meta": "<code>meta</code> e faqes ju tregon ku jeni:",
-    "cursors": "<code>nextCursor</code> dhe <code>prevCursor</code> janë të dyja reale: “Mbrapa” dhe “Para” janë të dy kontrolle që pret çdo person. Ato janë të pazbërthyeshme — serveri kodon brenda tyre çelësin e vet të renditjes, dhe një klient që i analizon ose i ndërton do të prishet sapo një listë të ndryshojë renditjen. <code>total</code> është e pranishme në shumicën e listave dhe mungon aty ku numërimi nuk ka kuptim, si te rezultatet e renditura të kërkimit."
+    "cursors": "<code>nextCursor</code> dhe <code>prevCursor</code> janë të dyja reale: “E mëparshmja” dhe “Tjetra” janë të dy kontrolle që pret çdo person. Ato janë të pazbërthyeshme — serveri kodon brenda tyre çelësin e vet të renditjes, dhe një klient që i analizon ose i ndërton do të prishet sapo një listë të ndryshojë renditjen. <code>total</code> është e pranishme në shumicën e listave dhe mungon aty ku numërimi nuk ka kuptim, si te rezultatet e renditura të kërkimit."
   },
   "rateLimits": {
     "heading": "Kufijtë e kërkesave",
@@ -79,8 +79,8 @@
   },
   "realtime": {
     "heading": "Në kohë reale",
-    "intro": "Të anketosh një listë është mënyra e gabuar për të ndjekur një bisedë. Ekzistojnë në vend tre adresa transmetimi:",
-    "events": "<code>GET /api/events/stream</code> — ngjarjet e dërguara nga serveri (server-sent events) për gjithçka që mund ta shohë personi i kyçur.",
+    "intro": "Të pyesësh vazhdimisht një listë (polling) është mënyra e gabuar për të ndjekur një bisedë. Ekzistojnë në vend tre adresa transmetimi:",
+    "events": "<code>GET /api/events/stream</code> — ngjarjet e dërguara nga serveri (server-sent events) për gjithçka që mund ta shohë personi që ka hyrë.",
     "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events për një fill të vetëm. Respekton <code>Last-Event-ID</code>, kështu që një rilidhje vazhdon, nuk fillon nga e para.",
     "activity": "<code>GET /api/activity</code> — një WebSocket që mbart feed-in e aktivitetit.",
     "token": "Shfletuesit nuk mund të vendosin header-a në dorëzimin e WebSocket-it, kështu që rruga WebSocket pranon edhe token-in e aksesit si parametër query <code>?token=</code>. Ky është i vetmi vend ku një token i përket një URL-je; çdo rrugë tjetër e merr në header."
@@ -119,8 +119,8 @@
         "family": "Kanalet dhe fijet"
       },
       "connectedTools": {
-        "covers": "Serverat MCP që kjo instancë thërret jashtë. Shihni <mcp>MCP dhe veglat e lidhura</mcp>.",
-        "family": "Veglat e lidhura"
+        "covers": "Serverat MCP që kjo instancë thërret jashtë. Shihni <mcp>MCP dhe mjetet e lidhura</mcp>.",
+        "family": "Mjetet e lidhura"
       },
       "cost": {
         "covers": "Kontabiliteti i token-ave dhe i kostove, buxhetet dhe kohët e ekzekutimit; veçmas, kreditet dhe mbushjet. Vetëm për pronarin.",
@@ -139,11 +139,11 @@
         "family": "Njohuria"
       },
       "mail": {
-        "covers": "Kutitë postare të lidhura, kutitë postare të agjentëve, dhe draftet që një agjent shkroi për t’u miratuar nga një person.",
+        "covers": "Kutitë postare të lidhura, kutitë postare të agjentëve, dhe skicat që një agjent shkroi për t’u miratuar nga një person.",
         "family": "Posta"
       },
       "organisation": {
-        "covers": "Administrimi i tenant-it, i ekipit dhe i anëtarësimit, përfshirë ftesat.",
+        "covers": "Administrimi i qiramarrësit, i ekipit dhe i anëtarësimit, përfshirë ftesat.",
         "family": "Organizata dhe ekipet"
       },
       "projects": {

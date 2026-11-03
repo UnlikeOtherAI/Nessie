@@ -22,19 +22,19 @@
   "items": {
     "breweries": {
       "intro": [
-        "Et bryggeris salgsproblem er ikke ølet; det er fodarbejdet. Der er tusindvis af kroer, hver enkelt skal have en første besked, en opfølgning, en smagsprøve og et opkald, og de folk, der burde stå bag skænkedisken til smagninger, skriver i stedet mails, som ingen svarer på.",
-        "Nessies agenter undersøger hver craft-ølkro i landet, finder ud af hvilke der passer, og åbner samtalen, som dine sælgere vælger det: først en sms, så en mail med tilbuddet, når kroen svarer. Hver opfølgning sker til tiden. Før et tilbud sendes, tjekker agenten dit lager, så den aldrig lover et fad, du ikke længere har."
+        "Et bryggeris salgsproblem er ikke ølet; det er fodarbejdet. Der er tusindvis af pubber, hver enkelt skal have en første besked, en opfølgning, en smagsprøve og et opkald, og de folk, der burde stå bag skænkedisken til smagninger, skriver i stedet mails, som ingen svarer på.",
+        "Nessies agenter undersøger hver craft-ølpub i landet, finder ud af hvilke der passer, og åbner samtalen, som dine sælgere vælger det: først en sms, så en mail med tilbuddet, når pubben svarer. Hver opfølgning sker til tiden. Før et tilbud sendes, tjekker agenten dit lager, så den aldrig lover et fad, du ikke længere har."
       ],
       "lines": {
         "leads": {
-          "label": "Find kroer",
-          "title": "Hver kro i landet, på en liste inden mandag.",
-          "summary": "Agenten læser fortegnelser, kort og kroernes egne sider og sociale profiler og bygger listen med de øl, hver af dem allerede skænker.",
+          "label": "Find pubber",
+          "title": "Hver pub i landet, på en liste inden mandag.",
+          "summary": "Agenten læser fortegnelser, kort og pubbernes egne sider og sociale profiler og bygger listen med de øl, hver af dem allerede skænker.",
           "stages": [
             "Du angiver regionen",
-            "Undersøger kroerne",
+            "Undersøger pubberne",
             "Vurderer om de passer",
-            "Ind i CRM’et",
+            "Ind i CRM'et",
             "Listen er klar"
           ]
         },
@@ -44,7 +44,7 @@
           "summary": "Din sælger godkender strategien én gang. Agenten sender første sms, og når værten svarer »ja tak, send den«, følger mailen med tilbuddet.",
           "stages": [
             "Strategi godkendt",
-            "Sender sms’en",
+            "Sender sms'en",
             "Værten svarer",
             "Mailer tilbuddet",
             "Opfølgning booket"
@@ -53,7 +53,7 @@
         "stock": {
           "label": "Lager",
           "title": "Den tilbyder kun det, der er i kølelageret.",
-          "summary": "Før hvert tilbud læser agenten lageret. IPA’en, der blev udsolgt i sidste uge, står ikke på listen; den nye pale ale, der kom i går, gør.",
+          "summary": "Før hvert tilbud læser agenten lageret. IPA'en, der blev udsolgt i sidste uge, står ikke på listen; den nye pale ale, der kom i går, gør.",
           "stages": [
             "Tilbud efterspurgt",
             "Læser lageret",
@@ -66,16 +66,16 @@
       "next": [
         {
           "title": "Bygger listen, mens du bryggerer",
-          "text": "En overvågning kører hver uge over den region, du har angivet. Nye kroer og nye ejere dukker op på listen med det, de skænker.",
+          "text": "En overvågning kører hver uge over den region, du har angivet. Nye pubber og nye ejere dukker op på listen med det, de skænker.",
           "demo": {
-            "source": "Kroer · Yorkshire",
-            "query": "craft-ølkroer",
+            "source": "Pubber · Yorkshire",
+            "query": "craft-ølpubber",
             "found": [
               "The Grey Horse, Leeds · 8 craft-haner",
               "Brewdog-alternativ: Northern Monk Refectory",
               "The Fox, Harrogate · ny ejer"
             ],
-            "chip": "142 kroer på listen · 19 nye denne uge"
+            "chip": "142 pubber på listen · 19 nye denne uge"
           }
         },
         {
@@ -86,17 +86,17 @@
             "members": "2 personer · 1 agent",
             "person": "Priya Shah",
             "agent": "Scout",
-            "ask": "batch 3 ser godt ud — send sms’erne.",
-            "reply": "Sendte 40 sms’er. 11 sagde ja; deres tilbud er sendt på mail, og opfølgningerne er booket.",
+            "ask": "batch 3 ser godt ud — send sms'erne.",
+            "reply": "Sendte 40 sms'er. 11 sagde ja; deres tilbud er sendt på mail, og opfølgningerne er booket.",
             "chip": "11 varme leads givet videre til Priya"
           }
         },
         {
           "title": "Tjekker lageret, før den lover noget",
-          "text": "Tilbuddet, kroen modtager, passer med kølelageret. Hvis en øl er ved at løbe tør, bytter agenten den ud med en, du har.",
+          "text": "Tilbuddet, pubben modtager, passer med kølelageret. Hvis en øl er ved at løbe tør, bytter agenten den ud med en, du har.",
           "demo": {
             "system": "Lager · kølelager",
-            "ask": "IPA’en er nede på 4 fustager — tilbyd pale ale i stedet?",
+            "ask": "IPA'en er nede på 4 fustager — tilbyd pale ale i stedet?",
             "chip": "Tilbud sendt med pale ale · IPA holdt tilbage",
             "items": [
               "Pale ale (fad)",
@@ -108,7 +108,7 @@
       ],
       "together": {
         "title": "Dine sælgere træffer strategien; agenterne laver fodarbejdet",
-        "text": "Strategien — først sms, hvem der skal ringes til, hvad der tilbydes — aftales mellem dine sælgere og agenterne i #salg, og hver batch går kun ud, når en person har godkendt den. Når en kro siger ja, giver agenten den videre til din sælger med hele historikken. Dit team bruger sin dag på varme leads og smagninger, ikke på første beskeder.",
+        "text": "Strategien — først sms, hvem der skal ringes til, hvad der tilbydes — aftales mellem dine sælgere og agenterne i #salg, og hver batch går kun ud, når en person har godkendt den. Når en pub siger ja, giver agenten den videre til din sælger med hele historikken. Dit team bruger sin dag på varme leads og smagninger, ikke på første beskeder.",
         "points": [
           "En sælger godkender hver kontaktbatch og hvert tilbud.",
           "Et varmt svar gives videre til et menneske med hele tråden.",
@@ -191,7 +191,7 @@
         },
         {
           "title": "Holder nyhedsbrevet i gang",
-          "text": "Listen vokser fra tilmeldingsformularen på dit website. Agenten forbereder månedens mail; du godkender den; den sendes, og agenten melder, hvem der åbnede den.",
+          "text": "Listen vokser fra tilmeldingsformularen på din hjemmeside. Agenten forbereder månedens mail; du godkender den; den sendes, og agenten melder, hvem der åbnede den.",
           "demo": {
             "when": "Første mandag · 09.00",
             "chores": [
@@ -268,7 +268,7 @@
             "agent": "Reception",
             "subject": "Früher Check-in",
             "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
-            "chip": "Svaret på tysk på 2 minutter"
+            "chip": "Besvaret på tysk på 2 minutter"
           }
         },
         {
@@ -376,7 +376,7 @@
             "person": "Marta Ruiz",
             "comment": "Er den vegetarisk? Jeg kommer med min søster på fredag!",
             "reply": "Det er den — og vi har et bord til to kl. 19.30, hvis det passer. Skal jeg holde det til jer?",
-            "chip": "Svaret på 3 minutter · bord holdt"
+            "chip": "Besvaret på 3 minutter · bord holdt"
           }
         },
         {
@@ -397,7 +397,7 @@
       ],
       "together": {
         "title": "Køkkenet, salen og agenterne i ét rum",
-        "text": "Kokken, lederen og agenterne deler de samme kanaler. Dagens ret postes i #køkken af et menneske; agenten gør den til sms’en til de faste gæster. En leverandørordre venter på ejerens ja. Hvis agenten svarer forkert én gang, siger du det, og det sker ikke igen.",
+        "text": "Kokken, lederen og agenterne deler de samme kanaler. Dagens ret postes i #køkken af et menneske; agenten gør den til sms'en til de faste gæster. En leverandørordre venter på ejerens ja. Hvis agenten svarer forkert én gang, siger du det, og det sker ikke igen.",
         "points": [
           "Ejeren godkender hver leverandørordre og hver refusion.",
           "En klage besvares aldrig af en agent alene.",
@@ -473,7 +473,7 @@
             "agent": "Ashdown",
             "subject": "Momsindberetning",
             "reply": "Forfalder 7. februar. Vi mangler stadig kontoudtogene for oktober og november.",
-            "chip": "Svaret på 1 minut · ingen rådgivning"
+            "chip": "Besvaret på 1 minut · ingen rådgivning"
           }
         },
         {
@@ -521,7 +521,7 @@
             "Donation modtages",
             "Udarbejder takkebrevet",
             "Inden for dine regler",
-            "Lægges i CRM’et",
+            "Lægges i CRM'et",
             "Takket"
           ]
         },
@@ -597,7 +597,7 @@
           "title": "Booket på den kanal, de brugte.",
           "summary": "En sms, et opkald, en besked på Instagram: agenten læser kalenderen, tilbyder tiderne og bekræfter den, de vælger.",
           "stages": [
-            "Klienten skriver eller ringer",
+            "Kunden skriver eller ringer",
             "Læser kalenderen",
             "Tilbyder ledige tider",
             "Inden for dine regler",
@@ -632,7 +632,7 @@
       "next": [
         {
           "title": "Booker fra en sms",
-          "text": "Klienten skriver til studiets nummer. Agenten læser kalenderen og tilbyder de ledige tider; booking og påmindelse sættes op på én gang.",
+          "text": "Kunden skriver til studiets nummer. Agenten læser kalenderen og tilbyder de ledige tider; booking og påmindelse sættes op på én gang.",
           "demo": {
             "from": "Sofia Rossi",
             "ask": "Er der mulighed for klip og farve torsdag eftermiddag?",
@@ -675,7 +675,7 @@
       ],
       "together": {
         "title": "Din reception, med det kedelige arbejde taget fra den",
-        "text": "Receptionisten og agenterne arbejder i den samme kanal. Agenten booker og påminder; receptionisten tager sig af klienten, der vil tale, og fortæller agenten én gang, når noget skal gøres anderledes. Alt medicinsk, personligt eller usædvanligt hører til et menneske.",
+        "text": "Receptionisten og agenterne arbejder i den samme kanal. Agenten booker og påminder; receptionisten tager sig af kunden, der vil tale, og fortæller agenten én gang, når noget skal gøres anderledes. Alt medicinsk, personligt eller usædvanligt hører til et menneske.",
         "points": [
           "Priser og afbudsgebyrer ændres kun, når du siger det.",
           "Alt medicinsk eller personligt overdrages altid til et menneske.",
@@ -1137,7 +1137,7 @@
             "person": "Ola Nowak",
             "comment": "Har I den i grøn i en 12?",
             "reply": "Det har vi — to tilbage i grøn, størrelse 12. Skal jeg reservere en til dig til lørdag?",
-            "chip": "Svaret på 4 minutter · én reserveret"
+            "chip": "Besvaret på 4 minutter · én reserveret"
           }
         }
       ],

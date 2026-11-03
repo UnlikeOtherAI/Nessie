@@ -2,7 +2,7 @@
   "builder": {
     "title": "Kto to vyvíja a podľa akého práva",
     "company": "Nessie vyvíja spoločnosť <strong>UnlikeOtherAI s.r.o.</strong>, ktorá je zaregistrovaná v <strong>Českej republike</strong> a riadi sa českým právom.",
-    "notCompliance": "Táto stránka opisuje, ako je softvér postavený a kde beží. Nie je vyhlásením o zhode: Nessie nemá žiadnu bezpečnostnú certifikáciu a nič z toho, čo je tu napísané, sa tak nemá chápať. Aké osobné údaje sa spracúvajú a na akom základe, upravujú <privacy>zásady ochrany osobných údajov</privacy>, ktoré sú samostatnou stránkou."
+    "notCompliance": "Táto stránka opisuje, ako je softvér postavený a kde beží. Nie je vyhlásením o zhode: Nessie nemá žiadnu bezpečnostnú certifikáciu a nič z tu uvedeného sa tak nemá chápať. Aké osobné údaje sa spracúvajú a na akom základe, upravujú <privacy>zásady ochrany osobných údajov</privacy>, ktoré sú samostatnou stránkou."
   },
   "hosted": {
     "title": "Kde beží hostovaný produkt",
@@ -30,7 +30,7 @@
     "secrets": {
       "title": "Tajomstvá",
       "vault": "<strong>Na uloženie akéhokoľvek tajomstva je potrebný nakonfigurovaný trezor.</strong> Zámerne neexistuje záloha v databáze ani cesta s čistým textom: bez trezora ukladanie, rotácia a odvolanie tajomstva vrátia chybu a neprejdú na niečo menej bezpečné. Vlastné záznamy Nessie o tajomstve neobsahujú hodnotu, šifrovaný text, kľúč ani token trezora — len nepriehľadný odkaz a jeho metadáta — a cesty v trezore sa skladajú výlučne zo štrukturálnych identifikátorov, nikdy nie z názvu organizácie, tímu, projektu alebo osoby.",
-      "sealed": "Poverenia, ktoré musí Nessie držať sama, aby konala ako klient OAuth — poverenia konektorov a schránok, tajomstvá webhookov, materiál na obnovu relácií, dáta exekútora — sú zapečatené v obálkach AES-256-GCM viazaných na účel, pod verzovaným súborom kľúčov, ktorý je koreňom oddeleným od tajomstva na podpisovanie relácií, so zdokumentovaným postupom rotácie.",
+      "sealed": "Poverenia, ktoré musí Nessie držať sama, aby konala ako klient OAuth — poverenia konektorov a schránok, tajomstvá webhookov, materiál na obnovu relácií, dáta executora — sú zapečatené v obálkach AES-256-GCM viazaných na účel, pod verzovaným súborom kľúčov, ktorý je koreňom oddeleným od tajomstva na podpisovanie relácií, so zdokumentovaným postupom rotácie.",
       "models": "Platí aj pravidlo o modeloch: o tajomstve sa môže vedieť, že existuje, a môže byť povolené na použitie, ale jeho obsah nesmie vstúpiť do kontextu modelu, promptov, argumentov nástrojov, výsledkov nástrojov, pamäte, embeddingov, vyhľadávania, logov ani správ. Agent môže dostať schopnosť tajomstvo <em>použiť</em>. Schopnosť tajomstvo odhaliť nemôže dostať nikdy.",
       "gap": "To, či sú podkladové disky šifrované, je vlastnosť stroja, na ktorom nasadenie beží. Repozitár nepreukazuje šifrovanie na úrovni zväzkov pre databázu ani pre zväzky úložiska objektov, preto to táto stránka netvrdí."
     }

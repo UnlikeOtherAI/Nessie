@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Vad API:t är",
-    "oneApi": "Nessie har ett enda HTTP-API. Den webbaserade adminappen, klienterna för macOS och iOS samt fjärr-executorns daemon är alla vanliga klienter till det, och det de kan göra går inte att nå på något annat sätt. Det är ett JSON-API ovanpå en Fastify-server, det är inte GraphQL, och det har ingen separat ”publik” delmängd: ytan dina egna skript anropar är samma yta som produkten anropar.",
+    "oneApi": "Nessie har ett enda HTTP-API. Den webbaserade adminappen, klienterna för macOS och iOS samt fjärrexecutorns daemon är alla vanliga klienter till det, och det de kan göra går inte att nå på något annat sätt. Det är ett JSON-API ovanpå en Fastify-server, det är inte GraphQL, och det har ingen separat ”publik” delmängd: ytan dina egna skript anropar är samma yta som produkten anropar.",
     "versioning": "Det finns inget versionssegment i sökvägen. Alla rutter ligger under <code>/api</code>, utom den inkommande MCP-slutpunkten <code>POST /mcp</code> och ett fåtal <code>/.well-known/</code>-dokument för upptäckt. Kompatibiliteten hanteras genom att man bara lägger till fält, så att en klient som ignorerar det den inte känner igen fortsätter att fungera."
   },
   "baseUrl": {
@@ -171,7 +171,7 @@
         "family": "Uppladdningar"
       }
     },
-    "rights": "Behörigheter tillämpas per rutt, inte per familj. I stora drag: granskningsloggen, kostnadsliggaren, policyreglerna och kontrollplanet för inferens är ytor för organisationsägare, medan konversationer, projekt, kunskapsbas och godkännanden står öppna för alla medlemmar och begränsas av vad den medlemmen faktiskt kan se."
+    "rights": "Behörigheter tillämpas per rutt, inte per familj. I stora drag: granskningsloggen, kostnadsboken, policyreglerna och kontrollplanet för inferens är ytor för organisationsägare, medan konversationer, projekt, kunskapsbas och godkännanden står öppna för alla medlemmar och begränsas av vad den medlemmen faktiskt kan se."
   },
   "examples": {
     "heading": "Exempel",

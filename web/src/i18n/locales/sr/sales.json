@@ -20,9 +20,9 @@
       "source": "Portali · 317 opština",
       "query": "vaša delatnost",
       "found": [
-        "Opština Leeds · proširenje osnovne škole",
-        "Opština Bristol · renoviranje biblioteke",
-        "Opština Kent · okvirni ugovor za 40 domova"
+        "Gradsko veće Leedsa · proširenje osnovne škole",
+        "Gradsko veće Bristola · obnova biblioteke",
+        "Gradsko veće Kenta · okvirni ugovor za 40 domova"
       ],
       "chip": "4 predloga pripremljena do 08:00"
     }
@@ -38,7 +38,7 @@
   },
   "see": {
     "title": "Pogledajte u svojoj delatnosti",
-    "text": "Stranica o <brewery>pivari</brewery> prati strategiju „prvo poruka“ prema svakom pabu u zemlji; stranice o <architects>arhitektonskom studiju</architects> i <builders>građevinskoj firmi</builders> prate opštine i tendere; stranica o <recruiters>regrutovanju</recruiters> traži kandidate preko noći. Isti mehanizmi rade na <crm>CRM-u, telefonskim brojevima i zajedničkim poštanskim sandučima</crm>.",
-    "cta": "Zatražite pozivnicu"
+    "text": "Stranica o <brewery>pivari</brewery> prati strategiju „prvo poruka“ prema svakom pabu u zemlji; stranice o <architects>arhitektonskom studiju</architects> i <builders>građevinskoj firmi</builders> prate opštine i tendere; stranica o <recruiters>regrutovanju</recruiters> traži kandidate preko noći. Isti mehanizmi rade na <crm>CRM-u, telefonskim brojevima i zajedničkim poštanskim sandučadima</crm>.",
+    "cta": "Zatražite pozivnicunicu"
   }
 }

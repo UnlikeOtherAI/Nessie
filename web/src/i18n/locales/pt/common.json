@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Faça crescer a sua equipa com colaboradores de IA",
-    "homeDescription": "A Nessie dá à sua equipa colaboradores de IA com endereços de e-mail e números de telefone próprios: um departamento comercial que faz o trabalho de preparação, um CRM com todos os canais de clientes, campanhas, apoio em todas as línguas e colaboradores digitais dentro do software que já utiliza. Uma alternativa europeia ao Slack, que pode ser alojada pela própria empresa.",
+    "homeDescription": "O Nessie dá à sua equipa colaboradores de IA com endereços de email e números de telefone próprios: um departamento comercial que faz o trabalho de preparação, um CRM com todos os canais de clientes, campanhas, apoio em todas as línguas e colaboradores digitais dentro do software que já utiliza. Uma alternativa europeia ao Slack, que pode ser alojada pela própria empresa.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -50,7 +50,7 @@
     },
     "pricing": "Preços",
     "docs": "Documentação",
-    "why": "Porquê a Nessie"
+    "why": "Porquê o Nessie"
   },
   "header": {
     "search": "Pesquisar",
@@ -100,7 +100,7 @@
       "executors": "Executores remotos"
     },
     "why": {
-      "title": "Porquê a Nessie",
+      "title": "Porquê o Nessie",
       "eu": "Desenvolvida na UE e localização dos dados",
       "contact": "Contacto"
     },
@@ -129,29 +129,29 @@
       "summary": "Um excerto de código põe um agente Nessie dentro da aplicação web ou do painel de administração que a sua equipa já utiliza."
     },
     "siteAgents": {
-      "navLabel": "Configuração do agente do site",
+      "navLabel": "Configuração do agente de site",
       "title": "Site Agent Toolbox",
       "summary": "Como se instala um colaborador digital: a origem, o script, o que pode fazer e quem paga a utilização de IA."
     },
     "installation": {
       "navLabel": "Instalação",
-      "title": "Instalar a Nessie",
-      "summary": "A Nessie funciona na infraestrutura escolhida, desde uma única máquina até à nuvem gerida."
+      "title": "Instalar o Nessie",
+      "summary": "O Nessie funciona na infraestrutura escolhida, desde uma única máquina até à cloud gerida."
     },
     "api": {
       "navLabel": "API",
       "title": "API",
-      "summary": "A API HTTP que suporta todos os clientes da Nessie e a forma de se autenticar nela."
+      "summary": "A API HTTP que suporta todos os clientes do Nessie e a forma de se autenticar nela."
     },
     "connect": {
       "navLabel": "Ligar o ChatGPT e o Claude",
       "title": "Ligar o ChatGPT, o Claude e outras aplicações de IA",
-      "summary": "Ligar a Nessie ao ChatGPT, ao Claude, ao Claude Code ou a qualquer cliente MCP e definir o que pode fazer em nome de cada utilizador."
+      "summary": "Ligar o Nessie ao ChatGPT, ao Claude, ao Claude Code ou a qualquer cliente MCP e definir o que pode fazer em nome de cada utilizador."
     },
     "mcp": {
       "navLabel": "MCP",
       "title": "MCP e ferramentas ligadas",
-      "summary": "Ligar a Nessie a servidores MCP e emparelhar um agente externo para que possa trabalhar na Nessie em nome do utilizador."
+      "summary": "Ligar o Nessie a servidores MCP e emparelhar um agente externo para que possa trabalhar no Nessie em nome do utilizador."
     },
     "executors": {
       "navLabel": "Executores remotos",
@@ -161,27 +161,27 @@
     "executorSetup": {
       "navLabel": "Instalar um executor",
       "title": "Configurar um executor remoto",
-      "summary": "Instalar, emparelhar e gerir um computador que trabalha com os agentes da Nessie."
+      "summary": "Instalar, emparelhar e gerir um computador que trabalha com os agentes do Nessie."
     },
     "eu": {
       "navLabel": "Desenvolvida na UE e localização dos dados",
       "title": "Desenvolvida na UE e onde estão os seus dados",
-      "summary": "Onde é desenvolvida a Nessie, onde estão os seus dados e o que controla quando a aloja na sua própria infraestrutura."
+      "summary": "Onde é desenvolvido o Nessie, onde estão os seus dados e o que controla quando a aloja na sua própria infraestrutura."
     },
     "contact": {
       "navLabel": "Contacto",
       "title": "Fale connosco",
-      "summary": "Esclarecemos qualquer dúvida sobre a Nessie, desde uma primeira apresentação até à utilização em toda a empresa."
+      "summary": "Esclarecemos qualquer dúvida sobre o Nessie, desde uma primeira apresentação até à utilização em toda a empresa."
     },
     "terms": {
       "navLabel": "Termos",
       "title": "Termos e condições",
-      "summary": "Os termos aceites ao utilizar a Nessie Cloud."
+      "summary": "Os termos aceites ao utilizar o Nessie Cloud."
     },
     "privacy": {
       "navLabel": "Privacidade",
       "title": "Política de privacidade",
-      "summary": "Que dados pessoais a Nessie trata, com que finalidade e que pedidos podem ser feitos sobre eles."
+      "summary": "Que dados pessoais o Nessie trata, com que finalidade e que pedidos podem ser feitos sobre eles."
     }
   },
   "legal": {

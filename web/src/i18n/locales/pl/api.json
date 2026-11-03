@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Czym jest API",
-    "oneApi": "Nessie ma jedno API HTTP. Aplikacja webowa administratora, aplikacje dla macOS i iOS oraz zdalny demon executora są zwykłymi aplikacjami klienckimi tego API, a nic z tego, co mogą zrobić, nie jest dostępne w inny sposób. To API JSON działające na serwerze Fastify. Nie jest to GraphQL i nie ma osobnego podzbioru „publicznego”: powierzchnia, którą wywołują twoje skrypty, jest tą samą, którą wywołuje produkt.",
+    "oneApi": "Nessie ma jedno API HTTP. Aplikacja internetowa panelu administracyjnego, aplikacje dla macOS i iOS oraz zdalny demon executora są zwykłymi aplikacjami klienckimi tego API, a nic z tego, co mogą zrobić, nie jest dostępne w inny sposób. To API JSON działające na serwerze Fastify. Nie jest to GraphQL i nie ma osobnego podzbioru „publicznego”: powierzchnia, którą wywołują twoje skrypty, jest tą samą, którą wywołuje produkt.",
     "versioning": "Ścieżka nie zawiera segmentu wersji. Każda trasa znajduje się pod <code>/api</code>, z wyjątkiem przychodzącego punktu MCP <code>POST /mcp</code> i kilku dokumentów wykrywania w <code>/.well-known/</code>. Zgodność zapewnia się, dodając wyłącznie nowe pola, dzięki czemu klient, który ignoruje nierozpoznane dane, nadal działa."
   },
   "baseUrl": {
@@ -123,7 +123,7 @@
         "family": "Połączone narzędzia"
       },
       "cost": {
-        "covers": "Rozliczanie tokenów i kosztów, budżety i czasy przebiegów; osobno kredyty i doładowania. Tylko właściciel.",
+        "covers": "Rozliczanie tokenów i kosztów, budżety i czasy uruchomień; osobno kredyty i doładowania. Tylko właściciel.",
         "family": "Koszty i zużycie"
       },
       "executors": {
@@ -151,8 +151,8 @@
         "family": "Projekty i tablice"
       },
       "runs": {
-        "covers": "Trwające przebiegi agentów: anulowanie, kontynuacja, ponowne uruchomienie, powiązanie z executorem.",
-        "family": "Przebiegi"
+        "covers": "Trwające uruchomienia agentów: anulowanie, kontynuacja, ponowne uruchomienie, powiązanie z executorem.",
+        "family": "Uruchomienia"
       },
       "search": {
         "covers": "Wyszukiwanie wiadomości w całej organizacji lub ograniczone do jednego kanału.",

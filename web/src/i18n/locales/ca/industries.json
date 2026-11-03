@@ -80,9 +80,9 @@
         },
         {
           "title": "Obre amb un SMS, tal com heu acordat.",
-          "text": "El primer missatge és curt i va per SMS. El teu comercial aprova el lot a #vendes; una resposta porta la conversa al correu, on hi ha l’oferta.",
+          "text": "El primer missatge és curt i va per SMS. El teu comercial aprova el lot a #sales; una resposta porta la conversa al correu, on hi ha l’oferta.",
           "demo": {
-            "channel": "vendes",
+            "channel": "sales",
             "members": "2 persones · 1 agent",
             "person": "Priya Shah",
             "agent": "Scout",
@@ -108,7 +108,7 @@
       ],
       "together": {
         "title": "Els comercials decideixen l’estratègia; els agents fan la feina de fons",
-        "text": "L’estratègia —primer un SMS, a qui trucar, què oferir— la decideixen els teus comercials i els agents a #vendes, i cada lot surt només quan una persona l’aprova. Quan un pub diu que sí, l’agent el passa al comercial amb tot l’historial. El teu equip dedica el dia als contactes calents i als tastos, no als primers missatges.",
+        "text": "L’estratègia —primer un SMS, a qui trucar, què oferir— la decideixen els teus comercials i els agents a #sales, i cada lot surt només quan una persona l’aprova. Quan un pub diu que sí, l’agent el passa al comercial amb tot l’historial. El teu equip dedica el dia als contactes calents i als tastos, no als primers missatges.",
         "points": [
           "Un comercial aprova cada lot de contactes i cada oferta.",
           "Una resposta calenta es passa a una persona amb el fil complet.",
@@ -205,7 +205,7 @@
       ],
       "together": {
         "title": "Continua sent el teu local, amb la teva veu",
-        "text": "Els agents treballen als mateixos canals que el teu personal. Una consulta sobre un grup de vint persones es planteja a #reserves i la persona de torn la respon; l’agent fa la resta. No surt res cap als visitants que tu no hagis aprovat, i quan corregeixes una resposta una vegada, no torna a passar.",
+        "text": "Els agents treballen als mateixos canals que el teu personal. Una consulta sobre un grup de vint persones es planteja a #bookings i la persona de torn la respon; l’agent fa la resta. No surt res cap als visitants que tu no hagis aprovat, i quan corregeixes una resposta una vegada, no torna a passar.",
         "points": [
           "Aproves tots els missatges sobre un canvi en una reserva.",
           "El personal i els agents planifiquen el cap de setmana en un mateix canal.",
@@ -234,13 +234,13 @@
         "arrival": {
           "label": "Arribades",
           "title": "Cada hoste té el que necessita abans d’arribar.",
-          "summary": "Tres dies abans, cada hoste rep les indicacions, el codi de la porta i els consells de la zona, en el seu idioma, i l’agent respon les contestacions.",
+          "summary": "Tres dies abans, cada hoste rep les indicacions, el codi de la porta i els consells de la zona, en el seu idioma, i l’agent gestiona les respostes.",
           "stages": [
             "Tres dies abans",
             "Redacta la benvinguda",
             "Tradueix per hoste",
             "Envia per WhatsApp",
-            "Respon les contestacions"
+            "Gestiona les respostes"
           ]
         },
         "phone": {
@@ -251,7 +251,7 @@
             "Sona el telèfon",
             "L’agent contesta",
             "Revisa les teves notes",
-            "Resum a #recepcio",
+            "Resum a #reception",
             "El matí fa el seguiment"
           ]
         }
@@ -287,9 +287,9 @@
         },
         {
           "title": "Porta el que no pot resoldre.",
-          "text": "Un hoste vol una sortida tardana en un dia ple. L’agent ho pregunta a #recepcio, i la persona de torn ho decideix d’un sol toc.",
+          "text": "Un hoste vol una sortida tardana en un dia ple. L’agent ho pregunta a #reception, i la persona de torn ho decideix d’un sol toc.",
           "demo": {
-            "channel": "recepcio",
+            "channel": "reception",
             "members": "3 persones · 1 agent",
             "person": "Agent de recepció",
             "agent": "Sam",
@@ -342,7 +342,7 @@
         "regulars": {
           "label": "Habituals",
           "title": "Els teus habituals saben l’especial del divendres per SMS.",
-          "summary": "El xef escriu l’especial a #cuina. L’agent el converteix en un WhatsApp o un SMS per als habituals que han dit que volen rebre’l, i reserva les respostes.",
+          "summary": "El xef escriu l’especial a #kitchen. L’agent el converteix en un WhatsApp o un SMS per als habituals que han dit que volen rebre’l, i reserva les respostes.",
           "stages": [
             "El xef publica l’especial",
             "Redacta el missatge",
@@ -397,7 +397,7 @@
       ],
       "together": {
         "title": "La cuina, la sala i els agents, a un mateix espai",
-        "text": "El xef, el gerent i els agents comparteixen els mateixos canals. L’especial el publica una persona a #cuina; l’agent el converteix en el SMS per als habituals. Una comanda al proveïdor espera el sí del propietari. Si l’agent contesta malament una vegada, tu li dius, i no torna a passar.",
+        "text": "El xef, el gerent i els agents comparteixen els mateixos canals. L’especial el publica una persona a #kitchen; l’agent el converteix en el SMS per als habituals. Una comanda al proveïdor espera el sí del propietari. Si l’agent contesta malament una vegada, tu li dius, i no torna a passar.",
         "points": [
           "El propietari aprova cada comanda al proveïdor i cada reemborsament.",
           "Una queixa mai no la contesta només un agent.",
@@ -478,7 +478,7 @@
         },
         {
           "title": "Manté el tauler al dia.",
-          "text": "Cada termini és un ticket. L’agent el mou mentre avança la feina i demana al soci que revisi abans de presentar.",
+          "text": "Cada termini és un tiquet. L’agent el mou mentre avança la feina i demana al soci que revisi abans de presentar.",
           "demo": {
             "ask": "Presentar la declaració d’IVA de Barker Ltd · 4.120 £ pendents",
             "chip": "Revisada i presentada per Priya"
@@ -931,7 +931,7 @@
           "title": "Manté el client informat.",
           "text": "Una línia del cap d’obra es converteix en un SMS al client, amb el to de l’empresa i la nova data.",
           "demo": {
-            "channel": "obra-17-oakfield",
+            "channel": "job-17-oakfield",
             "members": "4 persones · 1 agent",
             "person": "Gary Holt",
             "agent": "Oficina",
@@ -1121,7 +1121,7 @@
           }
         },
         {
-          "title": "Atén l’atenció al client des de la comanda.",
+          "title": "Atén el client des de la comanda.",
           "text": "Llegeix la comanda i el seguiment i explica al client el que veu. Un reemborsament es redacta i espera el teu sí.",
           "demo": {
             "ask": "Reemborsar 64,00 € de la comanda #2210 (retornada i rebuda)",

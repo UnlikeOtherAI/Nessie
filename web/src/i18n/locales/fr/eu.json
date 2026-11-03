@@ -49,7 +49,7 @@
   },
   "ledger": {
     "title": "Le registre des coûts",
-    "recorded": "Chaque appel à un modèle est enregistré au nom de l’organisation, ainsi que de l’utilisateur, de l’équipe, du projet, du canal, de l’agent et de l’exécution dont il provient, avec les tokens consommés et, côte à côte, le coût communiqué par le fournisseur et l’estimation propre à Nessie. Une mesure que le fournisseur ne communique pas est stockée comme nulle plutôt que devinée. Les rapports sont consultables par le propriétaire d’une organisation.",
+    "recorded": "Chaque appel à un modèle est enregistré au nom de l’organisation, ainsi que de l’utilisateur, de l’équipe, du projet, du canal, de l’agent et de l’exécution dont il provient, avec les jetons consommés et, côte à côte, le coût communiqué par le fournisseur et l’estimation propre à Nessie. Une mesure que le fournisseur ne communique pas est stockée comme nulle plutôt que devinée. Les rapports sont consultables par le propriétaire d’une organisation.",
     "telemetry": "Ce registre est une télémétrie opérationnelle : ce qu’une organisation a dépensé et pour le compte de qui. Ce n’est ni une facture ni une autorité de facturation."
   },
   "thirdParties": {
@@ -58,12 +58,12 @@
     "off": "Presque tout le reste est désactivé tant qu’un opérateur ne l’a pas configuré, et le signale au lieu d’échouer en silence : les comptes Google, Microsoft et Slack connectés ; l’e-mail des agents via Amazon SES, qu’un déploiement exécute dans son propre compte, sans intermédiaire ; les notifications push mobiles et navigateur ; les connecteurs de recherche et de sources de tableaux ; les navigateurs cloud. Deux précisions méritent d’être énoncées, car elles changent la destination des données :",
     "mailboxes": "<strong>Les boîtes mail connectées restent chez votre fournisseur.</strong> Le courrier est lu via votre propre serveur IMAP ou SMTP ; Nessie stocke le mot de passe, scellé, et rien d’autre sur le compte.",
     "voice": "<strong>Les appels vocaux ne passent pas par Nessie.</strong> L’API fournit un identifiant temporaire et le client ouvre lui-même la connexion audio, si bien que l’audio n’atteint jamais un serveur Nessie.",
-    "headers": "Un détail sur l’inférence suit le même principe : les en-têtes signés d’identité de l’appelant ne sont envoyés qu’à l’hôte de chat configuré, de sorte qu’orienter les embeddings vers un autre point d’accès ne lui remet jamais une assertion de délégation concernant la personne dont le texte est transformé en embedding.",
+    "headers": "Un détail sur l’inférence suit le même principe : les en-têtes signés d’identité de l’appelant ne sont envoyés qu’à l’hôte de chat configuré, de sorte qu’orienter les embeddings vers un autre point de terminaison ne lui remet jamais une assertion de délégation concernant la personne dont le texte est transformé en embedding.",
     "gap": "Le modèle sur lequel fonctionne le produit hébergé par défaut, et ce que fait le fournisseur de ce modèle du trafic qu’il reçoit — y compris la question de savoir s’il peut servir à l’entraînement — ne sont pas indiqués sur cette page tant qu’ils ne peuvent pas l’être avec exactitude et être tenus à jour. C’est un paramètre de déploiement, et une instance auto-hébergée le choisit pour elle-même."
   },
   "yourself": {
     "title": "L’héberger vous-même change tout cela",
-    "choices": "Chaque tiers mentionné ci-dessus est un choix de configuration sur une instance auto-hébergée. L’inférence peut être dirigée vers n’importe quel point d’accès compatible OpenAI, y compris un point d’accès sur votre propre matériel. Les connecteurs sont désactivés tant que vous ne les activez pas. La connexion UnlikeOtherAI est la voie prise en charge, et un déploiement sans aucun fournisseur d’identité fonctionne comme une organisation unique non liée, avec un propriétaire initial.",
+    "choices": "Chaque tiers mentionné ci-dessus est un choix de configuration sur une instance auto-hébergée. L’inférence peut être dirigée vers n’importe quel point de terminaison compatible OpenAI, y compris un point de terminaison sur votre propre matériel. Les connecteurs sont désactivés tant que vous ne les activez pas. La connexion UnlikeOtherAI est la voie prise en charge, et un déploiement sans aucun fournisseur d’identité fonctionne comme une organisation unique non liée, avec un propriétaire initial.",
     "point": "C’est tout l’intérêt de ce dispositif : le logiciel est le même, et les décisions sur l’endroit où il fonctionne et sur ce qu’il peut atteindre reviennent à celui qui l’exploite. La <installation>page d’installation</installation> explique comment faire."
   }
 }

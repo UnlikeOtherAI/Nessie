@@ -3,7 +3,7 @@
     "heading": "Què és un executor remot",
     "agentHasNoComputer": "Un agent a Nessie no té ordinador. Pot llegir el que hi ha a Nessie, parlar amb la gent i cridar eines connectades per la xarxa, però no pot obrir un fitxer d’un portàtil, executar una ordre ni mirar una pàgina que només existeix darrere del compte d’algú. Un executor remot és la manera de donar-li una màquina on treballar.",
     "daemon": "Un executor és un petit dimoni que instal·les en un ordinador que controles. Fa un emparellament cap enfora amb la teva instància de Nessie, demostra quina màquina és amb una clau que mai no surt de l’equip i tot seguit ofereix un conjunt fix i amb nom d’operacions, i res més. El treball arriba com a ordres signades individuals; els resultats tornen com a justificants estructurats i acotats. La màquina mai no accepta una connexió entrant des de Nessie.",
-    "isNot": "Val la pena ser precís sobre què <strong>no</strong> és un executor, perquè la majoria d’eines d’accés remot són una d’aquestes coses i un executor és deliberadament cap d’elles. No hi ha SSH, no hi ha un intèrpret d’ordres remot ambient, no es pot adjuntar a un multiplexor de terminal que ja tinguis obert, no hi ha entrada estàndard des del núvol ni proxy general per a la xarxa local. Tampoc no és un servidor MCP, ni un contenidor ni un entorn d’execució al núvol: Nessie ja en té, i són una altra cosa. Un executor és un punt final amb capacitats i una llista tancada d’operacions, i aquesta llista és tota la superfície.",
+    "isNot": "Val la pena ser precís sobre què <strong>no</strong> és un executor, perquè la majoria d’eines d’accés remot són una d’aquestes coses i un executor és deliberadament cap d’elles. No hi ha SSH, no hi ha un intèrpret d’ordres remot ambient, no es pot adjuntar a un multiplexor de terminal que ja tinguis obert, no hi ha entrada estàndard des del núvol ni proxy general per a la xarxa local. Tampoc no és un servidor MCP, ni un contenidor ni un entorn d’execució al núvol: Nessie ja en té, i són una altra cosa. Un executor és un endpoint amb capacitats i una llista tancada d’operacions, i aquesta llista és tota la superfície.",
     "owner": {
       "heading": "A qui pertany un executor",
       "intro": "Cada executor es crea amb exactament un àmbit, i aquest àmbit no es pot canviar després. Decideix qui pot invocar l’executor i qui n’administra l’accés.",
@@ -48,7 +48,7 @@
       "review": "Informa del que ha canviat l’esborrany: fins a 100 rutes relatives amb el tipus i la mida en bytes, més un resum del manifest. No porta cap contingut de fitxers.",
       "stop": "Acaba la sessió que la execució té assignada.",
       "run": "Executa una ordre com a vector d’arguments sense intèrpret d’ordres, en una convidada sense sortida de xarxa. En aquest camí no hi ha cap cadena d’intèrpret d’ordres enlloc.",
-      "browser": "Maneja un navegador dins de la convidada contra una llista d’orígens configurada a la màquina. L’observació retorna un arbre d’accessibilitat acotat i una imatge opcional reduïda. Les accions són navegar, fer clic, escriure, prémer i desplaçar, sobre un node que l’agent acaba d’observar: mai un selector, una coordenada ni un script.",
+      "browser": "Controla un navegador dins de la convidada contra una llista d’orígens configurada a la màquina. L’observació retorna un arbre d’accessibilitat acotat i una imatge opcional reduïda. Les accions són navegar, fer clic, escriure, prémer i desplaçar, sobre un node que l’agent acaba d’observar: mai un selector, una coordenada ni un script.",
       "coding": "Inicia una sessió de Codex gestionada a la convidada i llegeix l’estat tipat del cicle de vida. No hi ha connexió al terminal ni canal de prompts: l’agent sap si la sessió s’està executant, però no què hi ha a la pantalla.",
       "promote": "Aplica un esborrany revisat a l’espai de treball real. És l’única operació que escriu a l’amfitrió, i deliberadament no s’ofereix mai als models."
     },
@@ -60,7 +60,7 @@
     "heading": "Com funciona",
     "outbound": {
       "heading": "La connexió és sempre cap enfora",
-      "body": "El dimoni fa connexions HTTPS i WSS de sortida a la teva API de Nessie i a res més. Nessie mai no truca a un ordinador portàtil, no en guarda cap adreça i mai no tracta cap punt final del catàleg com a transport de màquina. Per això un executor funciona des d’una xarxa domèstica, darrere de NAT, en una VPN corporativa, sense redireccionament de ports ni regla de tallafocs entrant. I per això aturar el dimoni és una desconnexió completa i immediata.",
+      "body": "El dimoni fa connexions HTTPS i WSS de sortida a la teva API de Nessie i a res més. Nessie mai no truca a un ordinador portàtil, no en guarda cap adreça i mai no tracta cap endpoint del catàleg com a transport de màquina. Per això un executor funciona des d’una xarxa domèstica, darrere de NAT, en una VPN corporativa, sense redireccionament de ports ni regla de tallafocs entrant. I per això aturar el dimoni és una desconnexió completa i immediata.",
       "https": "L’origen de l’API ha de ser HTTPS. L’única excepció és una adreça de loopback per a qui executa Nessie a la seva pròpia màquina, amb la seva pròpia variable d’entorn; cap marca habitual no converteix un origen de producció en HTTP sense xifrar."
     },
     "pairing": {
@@ -169,7 +169,7 @@
     "health": {
       "heading": "Comprovar que funciona bé",
       "liveness": "La resposta de Nessie és la vitalitat. Un dimoni signa un senyal de vida, i un executor l’última activitat autenticada del qual és més antiga de seixanta segons queda marcat com a fora de línia de manera duradora abans que es pugui llistar, seleccionar o enviar-li res. Un executor que apareix en línia s’ha demostrat a si mateix durant l’últim minut.",
-      "noEndpoint": "A la màquina no hi ha cap punt final de comprovació de l’estat: el dimoni no escolta cap port visible per a l’operador, per disseny. A macOS i Linux, pregunta directament a la CLI:",
+      "noEndpoint": "A la màquina no hi ha cap endpoint de comprovació de l’estat: el dimoni no escolta cap port visible per a l’operador, per disseny. A macOS i Linux, pregunta directament a la CLI:",
       "where": "A macOS, l’estat informa de l’agent launchd de cada equip. L’ordre systemctl és només de Linux. A Windows, la icona de la safata és la resposta d’un cop d’ull, el seu menú indica el motiu i el registre del servei conté el detall. En qualsevol de les dues plataformes, la pestanya <strong>Resum</strong> de l’executor a Nessie mostra els seus perfils aprovats, el seu límit de dades, quan es va veure per darrera vegada i qualsevol proposta de política local pendent de revisió."
     },
     "logs": {

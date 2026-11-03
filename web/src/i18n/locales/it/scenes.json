@@ -15,7 +15,7 @@
       "admin": "Admin",
       "channels": "Canali",
       "clients": "Clienti",
-      "docs": "Docs",
+      "docs": "Documenti",
       "projects": "Progetti"
     },
     "search": "Cerca in UnlikeOtherAI",
@@ -28,7 +28,7 @@
     "tabs": {
       "agent": "Agente",
       "board": "Bacheca",
-      "docs": "Docs",
+      "docs": "Documenti",
       "files": "File",
       "messages": "Messaggi",
       "triggers": "Trigger"
@@ -97,27 +97,27 @@
     ]
   },
   "compliance": {
-    "ask": "Siamo conformi all’AI Act europeo? Controlla il sito, i docs e il codice.",
+    "ask": "Siamo conformi all’AI Act europeo? Controlla il sito, i documenti e il codice.",
     "composer": "Scrivi a Compliance",
     "findings": [
       "Dichiara con chiarezza quando un’email al cliente è stata scritta da un agente",
       "Registra quale modello e quali dati usa ogni agente",
-      "Aggiungi un avviso sull’IA alla chat del sito"
+      "Aggiungi un avviso sull’AI alla chat del sito"
     ],
     "pageTitles": [
-      "Nessie — collaboratori IA per il tuo team",
-      "Privacy e informativa sull’IA",
+      "Nessie — collaboratori AI per il tuo team",
+      "Privacy e informativa sull’AI",
       "Regolamento (UE) 2024/1689 — obblighi di trasparenza"
     ],
     "reading": [
       "Lette 23 pagine su unlikeotherai.com",
       "Lette le regole di trasparenza dell’AI Act",
-      "Letti 14 documenti in Docs",
+      "Letti 14 documenti in Documenti",
       "Scansionati 1.284 file nel repository nessie"
     ],
-    "saved": "Salvato in Docs · Revisione AI Act",
+    "saved": "Salvato in Documenti · Revisione AI Act",
     "status": "in revisione",
-    "sub": "Politiche, contratti e normativa",
+    "sub": "Policy, contratti e normativa",
     "summary": "Quasi a posto. Tre cose da sistemare, dalla più importante:",
     "toast": "Revisione AI Act completata — 3 raccomandazioni",
     "toastTitle": "Compliance · Avviso"
@@ -143,7 +143,7 @@
     "no": "Non ora",
     "question": "Devo cercare nuovi bandi ogni due settimane?",
     "ready": "Cinque domande sono pronte, scritte dai documenti del progetto. Approvale e le invio io.",
-    "researchQuestion": "Bandi per un’azienda di software IA in Germania e come vincere quelli più adatti",
+    "researchQuestion": "Bandi per un’azienda di software AI in Germania e come vincere quelli più adatti",
     "researching": "ricerca in corso",
     "sub": "Il tuo assistente personale",
     "toast": "5 domande inviate — ricontrollo tra due settimane",
@@ -151,7 +151,7 @@
     "trigger": "Trigger creato · ogni secondo lunedì, ore 08:00",
     "writing": [
       "Ho letto le regole di finanziamento dei primi tre",
-      "Ho preso roadmap e budget da Docs",
+      "Ho preso roadmap e budget da Documenti",
       "Sto scrivendo cinque domande"
     ],
     "writingStatus": "scrittura delle domande",
@@ -212,22 +212,22 @@
       "planValue": "Nessie Cloud · 40 licenze · 120 € al mese"
     },
     "composer": "Scrivi in #sales",
-    "draftSubject": "Re: Agenti IA per il nostro team spedizioni? · due slot per una demo",
+    "draftSubject": "Re: Agenti AI per il nostro team spedizioni? · due slot per una demo",
     "lookups": [
       "Ho cercato Nordlicht Logistics: 320 dipendenti, tre depositi, Amburgo",
       "Letta la pagina carriere: assumono sei addetti alle spedizioni",
       "Controllato il CRM: nessun contatto precedente"
     ],
     "mailSnippet": "Gestiamo 40 addetti alle spedizioni in tre depositi e ogni giorno perdiamo metà della giornata a rispondere alle stesse email dei corrieri. Potrebbero aiutarci i tuoi agenti?",
-    "mailSubject": "Agenti IA per il nostro team spedizioni?",
+    "mailSubject": "Agenti AI per il nostro team spedizioni?",
     "morning": "Pipeline del mattino: 12 trattative aperte, 2 in attesa di una nostra risposta.",
     "replied": "Risposto · contatto aggiunto al CRM",
     "status": "in analisi",
     "sub": "4 membri · 1 agente · {{address}}",
     "toast": {
-      "mail": "Hannah Becker: Agenti IA per il nostro team spedizioni?",
+      "mail": "Hannah Becker: Agenti AI per il nostro team spedizioni?",
       "ping": "Nordlicht Logistics ha risposto — offerti due slot per la demo",
-      "pingTitle": "Sales · Avviso"
+      "pingTitle": "Vendite · Avviso"
     },
     "verdict": "Un contatto molto promettente. Ecco il riepilogo e una risposta da approvare."
   }

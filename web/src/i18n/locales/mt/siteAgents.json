@@ -11,7 +11,7 @@
   "pays": {
     "title": "It-tim li dħalt miegħu jħallas għall-użu tal-AI",
     "signIn": "In-nies jidħlu b’UnlikeOtherAI fiċ-chat ta’ Nessie u jagħżlu t-tim li jħallas għall-inferenza. L-użu jsegwi r-regoli tal-mudelli u tal-krediti li diġà jgħoddu għal dak it-tim. Installazzjoni ma tattivax abbonament jew prova; tariffi rikorrenti tal-installazzjoni u provi għadhom mhumiex disponibbli.",
-    "frame": "Is-sit jirċievi l-konnessjoni tal-għodda tal-paġna. Il-frame ta’ Nessie iżomm is-sign-in, l-għażla tat-tim u t-talbiet ta’ inferenza fuq l-origin ta’ Nessie."
+    "frame": "Is-sit jirċievi l-konnessjoni tal-għodda tal-paġna. Il-frame ta’ Nessie iżomm l-idħol, l-għażla tat-tim u t-talbiet ta’ inferenza fuq l-origin ta’ Nessie."
   },
   "start": {
     "title": "Kif tibda",

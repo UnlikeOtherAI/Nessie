@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Haz crecer tu equipo con empleados de IA",
-    "homeDescription": "Nessie da a tu equipo empleados de IA con sus propias direcciones de correo y números de teléfono: un departamento comercial que hace el trabajo de campo, un CRM con todos los canales de clientes, campañas, atención en cualquier idioma y empleados digitales dentro del software que ya usas. Una alternativa europea a Slack que puedes alojar tú mismo.",
+    "homeDescription": "Nessie da a tu equipo empleados de IA con sus propias direcciones de correo y números de teléfono: un departamento comercial que hace el trabajo de campo, un CRM con todos los canales de clientes, campañas, atención al cliente en cualquier idioma y empleados digitales dentro del software que ya usas. Una alternativa europea a Slack que puedes alojar tú mismo.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -18,7 +18,7 @@
           "summary": "Un equipo de agentes que trabaja como un equipo."
         },
         "people": {
-          "label": "Tu personal",
+          "label": "Tu gente",
           "summary": "Más tiempo para los clientes, la concentración y el trabajo creativo."
         },
         "control": {
@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM y canales de clientes",
-          "summary": "Números de teléfono, WhatsApp, SMS, buzones compartidos, newsletters y redes sociales."
+          "summary": "Números de teléfono, WhatsApp, SMS, buzones compartidos, boletines y redes sociales."
         },
         "employees": {
           "label": "Empleados digitales",
@@ -80,7 +80,7 @@
       "title": "Producto",
       "employees": "Empleados de IA",
       "teamwork": "Trabajo en equipo",
-      "people": "Tu personal",
+      "people": "Tu gente",
       "control": "Control",
       "pricing": "Precios",
       "android": "App para Android"
@@ -121,7 +121,7 @@
     "crm": {
       "navLabel": "CRM y canales de clientes",
       "title": "CRM, números de teléfono y todos los canales de clientes",
-      "summary": "Un CRM para personas y agentes, con números de teléfono, WhatsApp, SMS, buzones compartidos, newsletters y redes sociales."
+      "summary": "Un CRM para personas y agentes, con números de teléfono, WhatsApp, SMS, buzones compartidos, boletines y redes sociales."
     },
     "employees": {
       "navLabel": "Empleados digitales",
@@ -129,8 +129,8 @@
       "summary": "Un fragmento de código pone a un agente de Nessie dentro de la aplicación web o el panel de administración que ya usa tu equipo."
     },
     "siteAgents": {
-      "navLabel": "Configuración del agente web",
-      "title": "Caja de herramientas del agente web",
+      "navLabel": "Configuración del agente de sitio",
+      "title": "Site Agent Toolbox",
       "summary": "Cómo se instala un empleado digital: el origen, el script, lo que puede hacer y quién paga su uso de IA."
     },
     "installation": {
@@ -151,7 +151,7 @@
     "mcp": {
       "navLabel": "MCP",
       "title": "MCP y herramientas conectadas",
-      "summary": "Conecta Nessie a servidores MCP y vincula un agente externo para que pueda trabajar en Nessie en tu nombre."
+      "summary": "Conecta Nessie a servidores MCP y empareja un agente externo para que pueda trabajar en Nessie en tu nombre."
     },
     "executors": {
       "navLabel": "Ejecutores remotos",
@@ -161,7 +161,7 @@
     "executorSetup": {
       "navLabel": "Instalar un ejecutor",
       "title": "Configurar un ejecutor remoto",
-      "summary": "Instala, vincula y gestiona un ordenador que funciona con los agentes de Nessie."
+      "summary": "Instala, empareja y gestiona un ordenador que funciona con los agentes de Nessie."
     },
     "eu": {
       "navLabel": "Hecho en la UE y residencia de los datos",

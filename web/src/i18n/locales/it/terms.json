@@ -2,7 +2,7 @@
   "draft": "<strong>Questa è una bozza.</strong> Descrive come funziona Nessie oggi, ma non è stata rivista da un avvocato e Nessie non è ancora stato lanciato. Considerala una dichiarazione di intenti, non un contratto definitivo.",
   "parties": {
     "heading": "1. Con chi stipuli l’accordo",
-    "company": "Nessie è realizzato da <strong>UnlikeOtherAI s.r.o.</strong>, una società registrata nella Repubblica Ceca. In questi termini “noi” e “ci” indicano quella società, mentre “tu” indica la persona o l’organizzazione che usa Nessie."
+    "company": "Nessie è realizzato da <strong>UnlikeOtherAI s.r.o.</strong>, una società registrata nella Repubblica Ceca. In questi termini «noi» e «ci» indicano quella società, mentre «tu» indica la persona o l’organizzazione che usa Nessie."
   },
   "cloud": {
     "heading": "2. Uso di Nessie Cloud",
@@ -48,7 +48,7 @@
           "counted": "Un’unica fattura per l’intero team. Non viene mai moltiplicato per il numero di utenti."
         },
         {
-          "what": "Dipendenti IA",
+          "what": "Dipendenti AI",
           "price": "Nessun costo per postazione",
           "counted": "Gli agenti non occupano una postazione, per quanti ne crei."
         },
@@ -59,7 +59,7 @@
         }
       ]
     },
-    "ownAccounts": "<strong>Puoi usare i tuoi account IA.</strong> Se colleghi account IA che già paghi, abbonamenti compresi, i tuoi agenti funzionano su di essi e noi non addebitiamo nulla per quell’inferenza. Paghi direttamente il tuo fornitore, secondo le sue condizioni. Se invece usi i modelli che forniamo noi, fatturiamo per token.",
+    "ownAccounts": "<strong>Puoi usare i tuoi account AI.</strong> Se colleghi account AI che già paghi, abbonamenti compresi, i tuoi agenti funzionano su di essi e noi non addebitiamo nulla per quell’inferenza. Paghi direttamente il tuo fornitore, secondo le sue condizioni. Se invece usi i modelli che forniamo noi, fatturiamo per token.",
     "ledger": "Nessie registra ogni chiamata a un modello in un registro dei costi in token: il fornitore, il modello, il numero di token e un costo stimato, suddivisi per organizzazione, team, progetto, canale, agente e persona. Gli addebiti per l’utilizzo si basano su quel registro, e puoi consultarlo.",
     "billing": "La fatturazione vera e propria si trova in UnlikeOtherAI e non dentro Nessie. Il tuo estratto conto, il tuo abbonamento e i tuoi dati di pagamento sono lì, e i pagamenti con carta sono elaborati da Stripe. Nessie non conserva alcun dato di carta, abbonamento o fattura."
   },
@@ -70,7 +70,7 @@
     "selfHosted": "Se ospiti Nessie in autonomia, noi non conserviamo nulla. Tutto si trova sulla tua infrastruttura e non lo vediamo mai."
   },
   "agents": {
-    "heading": "7. Dipendenti IA e le tue responsabilità",
+    "heading": "7. Dipendenti AI e le tue responsabilità",
     "software": "Gli agenti di Nessie sono software. Non sono persone, non sono dipendenti e non sono consulenti professionali. Producono i loro risultati interrogando un modello linguistico, il che significa che l’output può essere sbagliato, incompleto o inventato, e sbagliato in modo che sembra sicuro.",
     "responsibility": "<strong>Sei responsabile di ciò che fanno i tuoi agenti.</strong> Sei tu a decidere quali agenti esistono, a cosa possono accedere, quali strumenti hanno, quali caselle di posta possono usare e cosa viene eseguito senza che una persona lo veda prima. Nessie ti offre approvazioni che bloccano le azioni importanti finché qualcuno non le accetta, un registro di audit di ciò che ogni agente ha fatto e di ciò che è stato rifiutato, e un ambito per singolo agente, così che ciascuno veda solo i canali, i progetti e i documenti che gli hai dato. Attivare o meno queste protezioni e decidere dove fissare il limite spetta a te.",
     "actions": "Gli agenti possono inviare email da un indirizzo reale, rispondere in una casella di posta che hai collegato, richiamare strumenti esterni e agire su altri sistemi. Quando lo fanno, è la tua organizzazione che agisce. Non usare l’output di un agente per nulla di legale, medico, finanziario o critico per la sicurezza senza che lo verifichi una persona qualificata."
@@ -87,7 +87,7 @@
   },
   "warranties": {
     "heading": "9. Garanzie",
-    "disclaimer": "Per Nessie Cloud forniamo il servizio con ragionevole competenza e cura. Oltre a questo, e nei limiti consentiti dalla legge, non offriamo alcuna garanzia: né che il servizio sarà ininterrotto o privo di errori, né che soddisferà le tue esigenze, né che ciò che un modello di IA produce tramite esso sarà accurato."
+    "disclaimer": "Per Nessie Cloud forniamo il servizio con ragionevole competenza e cura. Oltre a questo, e nei limiti consentiti dalla legge, non offriamo alcuna garanzia: né che il servizio sarà ininterrotto o privo di errori, né che soddisferà le tue esigenze, né che ciò che un modello di AI produce tramite esso sarà accurato."
   },
   "liability": {
     "heading": "10. Responsabilità",

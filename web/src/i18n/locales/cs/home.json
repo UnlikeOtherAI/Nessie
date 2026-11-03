@@ -1,7 +1,7 @@
 {
   "assistant": {
     "kicker": "Váš osobní asistent",
-    "title": "Každý má asistenta, který pracuje po jeho vzoru.",
+    "title": "Každý dostane asistenta, který pracuje stejně jako on.",
     "text": "Každý člověk ve vaší organizaci dostane vlastního AI asistenta. Naučí se, jak komunikujete, vezme si práci z rukou a než odejde něco důležitého, zeptá se vás. Zavolejte mu jako kolegovi – z auta, z vlaku nebo na procházce – rozdělte den a mějte e-maily vyřízené dřív, než dorazíte.",
     "cards": {
       "schedule": {
@@ -10,11 +10,11 @@
       },
       "reply": {
         "title": "Odpoví, když je třeba",
-        "text": "Kolegy posune dál u otázek, na které byste odpověděli stejně."
+        "text": "Kolegům pomůže dál u otázek, na které byste odpověděli stejně."
       },
       "draft": {
         "title": "Připraví e-maily vaším stylem",
-        "text": "Odpovědi vychází z vašich dřívějších konverzací, stačí odeslat."
+        "text": "Odpovědi vycházejí z vašich dřívějších konverzací, stačí odeslat."
       }
     },
     "script": [
@@ -82,7 +82,7 @@
         }
       },
       "repeat": {
-        "title": "Opakující se práce vyřízená",
+        "title": "Opakující se práci zvládne za vás",
         "text": "Reporty, navazování, třídění i aktualizace – pokaždé.",
         "demo": {
           "when": "Každé pondělí · 8:00",
@@ -278,7 +278,7 @@
       "cta": "Požádat o pozvánku"
     },
     "selfHost": {
-      "title": "Raději si to pohostujete sami?",
+      "title": "Raději si Nessie provozujete sami?",
       "text": "Provozujte Nessie pro interní potřeby své organizace na infrastruktuře, kterou si zvolíte.",
       "cta": "Návod k hostování"
     },
@@ -321,7 +321,7 @@
       "host": { "label": "hostování", "value": "Docker Compose nebo Terraform", "detail": "PostgreSQL 17 s pgvector" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokeny, stejné API jako v aplikacích" },
       "mcp": { "label": "mcp", "value": "Konektory MCP", "detail": "Spárujte Claude Code nebo Codex, aby pracovaly vaším jménem" },
-      "executors": { "label": "exekutory", "value": "Vzdálené exekutory", "detail": "Počítače s macOS, Linuxem a Windows" },
+      "executors": { "label": "executory", "value": "Vzdálené executory", "detail": "Počítače s macOS, Linuxem a Windows" },
       "data": { "label": "data", "value": "Vyrobeno v EU", "detail": "Vaše infrastruktura, vaše data" }
     }
   },

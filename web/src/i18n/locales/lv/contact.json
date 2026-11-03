@@ -1,5 +1,5 @@
 {
-  "formLabel": "Kontaktforma",
+  "formLabel": "Kontaktu veidlapa",
   "writeTo": "Rakstiet uz <mail>{{email}}</mail>, un mēs atbildēsim vienas darbdienas laikā.",
   "next": {
     "title": "Kas notiek tālāk",

@@ -132,7 +132,7 @@
       "Co-financing confirmation request"
     ],
     "ask": "Are there any grants in Germany we could tap into?",
-    "clock": "Tue 08:30",
+    "clock": "Tue 8:30 AM",
     "composer": "Message Assistant",
     "day": "Tuesday",
     "found": [
@@ -148,7 +148,7 @@
     "sub": "Your personal assistant",
     "toast": "5 applications sent — I’ll check again in two weeks",
     "toastTitle": "Assistant · Ping",
-    "trigger": "Trigger created · every second Monday, 08:00",
+    "trigger": "Trigger created · every second Monday, 8:00 AM",
     "writing": [
       "Read the funding rules for the top three",
       "Pulled the roadmap and budget from Docs",

@@ -1,21 +1,21 @@
 {
   "product": {
     "title": "Jepini çdo produkti agjentin e vet të faqes",
-    "text": "Site Agent Toolbox lidh një agjent me një produkt web që e përdor ekipi juaj. Në Nessie Admin krijoni një instalim për atë produkt, konfiguroni lidhjen e tij dhe kopjoni copën e kodit të tij në faqe. Mund të shtoni një instalim tjetër për një produkt tjetër pa ndarë lidhjen, shënimet e konfigurimit ose qasjen në faqe të tij."
+    "text": "Site Agent Toolbox lidh një agjent me një produkt web që e përdor ekipi juaj. Në Nessie Admin krijoni një instalim për atë produkt, konfiguroni lidhjen e tij dhe kopjoni fragmentin e kodit të tij në faqe. Mund të shtoni një instalim tjetër për një produkt tjetër pa ndarë lidhjen, shënimet e konfigurimit ose qasjen në faqe të tij."
   },
   "can": {
     "title": "Çfarë mund të bëjë agjenti",
-    "inspect": "Kur një person është i kyçur në faqen e lidhur dhe ka leje të veprojë, agjenti mund të shqyrtojë faqen aktuale, të ndjekë një lidhje të dukshme, të plotësojë një formular dhe të përdorë kontrollet e saj. Sheh faqen ku ndodhet personi dhe përdor lejet ekzistuese të faqes. Biseda mbetet brenda sesionit aktual të shfletuesit. Nessie nuk ruan transkript ose historik ekzekutimi për këtë asistent faqeje.",
+    "inspect": "Kur një person ka hyrë në faqen e lidhur dhe ka leje të veprojë, agjenti mund të shqyrtojë faqen aktuale, të ndjekë një lidhje të dukshme, të plotësojë një formular dhe të përdorë kontrollet e saj. Sheh faqen ku ndodhet personi dhe përdor lejet ekzistuese të faqes. Biseda mbetet brenda sesionit aktual të shfletuesit. Nessie nuk ruan transkript ose historik ekzekutimi për këtë asistent faqeje.",
     "teach": "Një administrator i instalimit mund të mësojë një procedurë të ripërdorshme faqeje nga biseda. Jev rishikon çdo kujtesë të propozuar. Informacioni specifik për një person ose ekip hiqet dhe rishikohet përsëri përpara se një procedurë të mund të ruhet. Regjistrimet e mësimit përshkruajnë kontrollet dhe hapat e faqes, jo klientët ose përmbajtjen e ekipit."
   },
   "pays": {
-    "title": "Ekipi juaj i kyçur paguan për përdorimin e AI-së",
+    "title": "Ekipi me të cilin keni hyrë paguan për përdorimin e AI-së",
     "signIn": "Njerëzit hyjnë me UnlikeOtherAI në bisedën e Nessie dhe zgjedhin ekipin që paguan për inferencën. Përdorimi ndjek rregullat ekzistuese të atij ekipi për modelet dhe kreditet. Një instalim nuk aktivizon abonim ose provë; tarifat e përsëritura të instalimit dhe provat nuk ofrohen ende.",
     "frame": "Faqja merr lidhjen e mjeteve të faqes. Korniza e Nessie e mban hyrjen, zgjedhjen e ekipit dhe kërkesat e inferencës në origjinën e Nessie."
   },
   "start": {
     "title": "Për të filluar",
-    "text": "Në Nessie Admin hapni Site agents për ekipin e zgjedhur, regjistroni origjinën e saktë të sigurt të faqes dhe kopjoni skriptin e saj të instalimit. Shtojeni atë skript të vetëm në faqe që të shfaqet biseda. Nessie e përdor të njëjtin integrim në sirtarin e vet të Ndihmës, ku njerëzit mund të kalojnë midis ndihmës së faqes dhe Bisedës.",
+    "text": "Në Nessie Admin hapni Site agents për ekipin e zgjedhur, regjistroni origjinën e saktë të sigurt të faqes dhe kopjoni skriptin e saj të instalimit. Shtojeni atë skript të vetëm në faqe që të shfaqet biseda. Nessie e përdor të njëjtin integrim në panelin e vet të Ndihmës, ku njerëzit mund të kalojnë midis ndihmës së faqes dhe Bisedës.",
     "setUp": "Konfiguroni një agjent faqeje"
   }
 }

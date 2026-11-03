@@ -21,7 +21,7 @@
       {
         "say": "Pindahkan rapat jam sembilan saya ke besok dan kabari tim pagi-pagi.",
         "chip": "Jadwalkan",
-        "result": "Pesan ke #team · terkirim besok 08.00"
+        "result": "Pesan ke #team · terkirim besok 08:00"
       },
       {
         "say": "Bilang ke Emma angka kuartal ketiga sudah beres.",
@@ -31,7 +31,7 @@
       {
         "say": "Dan buatkan draf balasan untuk Hannah soal demo.",
         "chip": "Draf untuk Hannah",
-        "result": "“Halo Hannah, Kamis pukul 10.00 cocok untuk kami…”"
+        "result": "“Halo Hannah, Kamis pukul 10:00 cocok untuk kami…”"
       }
     ],
     "call": {
@@ -51,12 +51,12 @@
         "text": "Pelanggan dan rekan kerja menulis kepadanya seperti kepada siapa pun.",
         "demo": {
           "from": "Hannah Becker",
-          "ask": "Bisakah pengiriman hari Jumat dimajukan ke pukul 10.00?",
+          "ask": "Bisakah pengiriman hari Jumat dimajukan ke pukul 10:00?",
           "working": "Finn sedang memeriksa pesanan #4821…",
           "checked": "Pesanan dan slot kosong sudah diperiksa",
           "agent": "Finn",
           "subject": "Pengiriman hari Jumat",
-          "reply": "Beres. Pesanan tiba hari Jumat pukul 10.00.",
+          "reply": "Beres. Pesanan tiba hari Jumat pukul 10:00.",
           "chip": "Dijawab dalam 2 menit"
         }
       },
@@ -85,7 +85,7 @@
         "title": "Pekerjaan berulang, beres",
         "text": "Laporan, tindak lanjut, penyortiran, dan pembaruan, setiap kali.",
         "demo": {
-          "when": "Setiap Senin · 08.00",
+          "when": "Setiap Senin · 08:00",
           "chores": {
             "report": "Laporan mingguan ke #leadership",
             "invoices": "Tagih faktur yang belum dibayar",
@@ -123,7 +123,7 @@
     "cards": {
       "sales": {
         "title": "Departemen penjualan",
-        "text": "Daftar prospek dari riset, kontak pertama lewat pesan atau email, tindak lanjut yang tak pernah terlewat. Tenaga penjualan Anda mengambil prospek yang sudah hangat.",
+        "text": "Daftar prospek dari riset, kontak pertama lewat pesan atau email, tindak lanjut yang tak pernah terlewat. Tenaga penjual Anda mengambil prospek yang sudah hangat.",
         "cta": "Cara kerja di lapangan"
       },
       "crm": {
@@ -137,7 +137,7 @@
         "cta": "Nomor dan kanal"
       },
       "newsletter": {
-        "title": "Buletin dan kampanye",
+        "title": "Newsletter dan kampanye",
         "text": "Ditulis sekali, dibaca tiap pelanggan dalam bahasanya, dikirim oleh seseorang, ditindaklanjuti oleh agen.",
         "cta": "Kampanye"
       },
@@ -253,7 +253,7 @@
         "servers": "Server Anda · data Anda tetap di sini",
         "checks": {
           "database": "Basis data · PostgreSQL Anda",
-          "files": "File · bucket penyimpanan Anda",
+          "files": "Berkas · bucket penyimpanan Anda",
           "models": "Model · akun AI Anda sendiri"
         },
         "free": "Gratis untuk keperluan internal organisasi Anda"
@@ -321,7 +321,7 @@
       "host": { "label": "host", "value": "Docker Compose atau Terraform", "detail": "PostgreSQL 17 dengan pgvector" },
       "api": { "label": "api", "value": "API HTTP", "detail": "Token Bearer, API yang sama dengan yang dipakai aplikasi" },
       "mcp": { "label": "mcp", "value": "Konektor MCP", "detail": "Pasangkan Claude Code atau Codex untuk bekerja atas nama Anda" },
-      "executors": { "label": "executors", "value": "Executor jarak jauh", "detail": "Mesin macOS, Linux, dan Windows" },
+      "executors": { "label": "executors", "value": "Eksekutor jarak jauh", "detail": "Mesin macOS, Linux, dan Windows" },
       "data": { "label": "data", "value": "Buatan Eropa", "detail": "Infrastruktur Anda, data Anda" }
     }
   },

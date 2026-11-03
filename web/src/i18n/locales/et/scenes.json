@@ -50,7 +50,7 @@
         "todo": "Teha"
       },
       "name": "Põhitahvel",
-      "summary": "{{name}} · piletid: {{count}}",
+      "summary": "{{name}} · tööülesandeid: {{count}}",
       "ticketPill": "Põhitahvel · Teha"
     },
     "draft": {
@@ -77,15 +77,15 @@
     "composer": "Kirjuta CTO-le",
     "hint": "Küsige mida tahes — töö käib taustal ja annab teada, kui on valmis.",
     "history": [
-      "Käivitage öised testid kontori Macil",
-      "Vaadake üle Smart Gate’i PR-id",
-      "Mitu piletit on selles sprindis veel alles?"
+      "Käivita öised testid kontori Macil",
+      "Vaata üle Smart Gate’i PR-id",
+      "Mitu tööülesannet on selles sprindis veel alles?"
     ],
     "loadMore": "Lae rohkem",
     "newConversation": "Uus vestlus",
     "newConversationWith": "Uus vestlus CTO-ga",
     "reply": "Valmis. Teisipäevane refaktor ümardas käibemaksu iga rea kaupa, mitte tellimuse kaupa. Parandasin selle, lisasin regressioonitesti ja avasin ülevaatuseks PR #128.",
-    "request": "Kassatestid ebaõnnestuvad harus main. Kas saate selle välja selgitada, parandada ja avada PR-i?",
+    "request": "Kassatestid ebaõnnestuvad harus main. Kas saad selle välja selgitada, parandada ja avada PR-i?",
     "status": "töötab",
     "toast": "Valmis — PR #128 on ülevaatuseks valmis",
     "toastTitle": "CTO · Teade",
@@ -97,7 +97,7 @@
     ]
   },
   "compliance": {
-    "ask": "Kas oleme vastavuses EL-i tehisintellekti määrusega? Vaadake üle meie veebisait, dokumendid ja kood.",
+    "ask": "Kas oleme vastavuses ELi tehisintellekti määrusega? Vaata üle meie veebisait, dokumendid ja kood.",
     "composer": "Kirjuta vastavusele",
     "findings": [
       "Ütle selgelt, kui kliendikirja kirjutas agent",
@@ -111,15 +111,15 @@
     ],
     "reading": [
       "Loetud 23 lehekülge saidil unlikeotherai.com",
-      "Loetud AI-määruse läbipaistvusreeglid",
+      "Loetud tehisintellekti määruse läbipaistvusreeglid",
       "Loetud 14 dokumenti jaotisest Dokumendid",
       "Skannitud 1 284 faili nessie-repositooriumis"
     ],
-    "saved": "Salvestatud jaotisesse Dokumendid · AI-määruse ülevaade",
+    "saved": "Salvestatud jaotisesse Dokumendid · Tehisintellekti määruse ülevaade",
     "status": "vaatab üle",
     "sub": "Poliitikad, lepingud ja määrused",
     "summary": "Suures osas korras. Kolm asja tuleb parandada, tähtsamast alustades:",
-    "toast": "AI-määruse ülevaade valmis — 3 soovitust",
+    "toast": "Tehisintellekti määruse ülevaade valmis — 3 soovitust",
     "toastTitle": "Vastavus · Teade"
   },
   "grants": {
@@ -159,7 +159,7 @@
   },
   "gate": {
     "build": {
-      "handoff": "Kõik viis piletit on valmis. Annan GATE-5 testijale.",
+      "handoff": "Kõik viis tööülesannet on valmis. Annan GATE-5 testijale.",
       "machine": "Kontori Mac · Android-emulaator",
       "released": "Versioon 1.0.0 avaldatud Play Store’is",
       "releaseDetail": "Smart Gate 1.0.0 läbis Macil kõik testid. Kas avaldame selle Play Store’is?",
@@ -176,20 +176,20 @@
     },
     "composer": "Kirjuta kanalisse #general",
     "plan": {
-      "approvalDetail": "Viis piletit, umbes kaks nädalat. CTO ehitab, testija kontrollib päris Macil.",
+      "approvalDetail": "Viis tööülesannet, umbes kaks nädalat. CTO ehitab, testija kontrollib päris Macil.",
       "approvalTitle": "Plaan kinnitamiseks",
       "ask": "@Uurija @PM meil on vaja, et meie värav avaneks automaatselt auto infotainment-süsteemist, kui sõidame sisse.",
       "findings": [
         "Came, Nice ja FAAC juhtseadmeid saab juhtida Wi-Fi-mooduli kaudu",
         "Android Automotive lubab ühe puudutusega tegevust, kui auto siseneb geoaeda"
       ],
-      "handoff": "piletite kirjutamine",
+      "handoff": "tööülesannete kirjutamine",
       "researchQuestion": "Millised väravasüsteemid on kõige levinumad ja kuidas saab auto neid avada?",
       "researching": "uurib",
-      "toast": "Plaan kinnitatud — 5 piletit põhitahvlil",
+      "toast": "Plaan kinnitatud — 5 tööülesannet põhitahvlil",
       "toastTitle": "PM · Teade",
-      "wroteOne": "Põhitahvlile lisati {{count}} pilet.",
-      "wroteOther": "Põhitahvlile lisati {{count}} piletit."
+      "wroteOne": "Põhitahvlile lisati {{count}} tööülesanne.",
+      "wroteOther": "Põhitahvlile lisati {{count}} tööülesannet."
     },
     "sub": "Smart Gate · 3 liiget · 4 agenti",
     "tickets": [

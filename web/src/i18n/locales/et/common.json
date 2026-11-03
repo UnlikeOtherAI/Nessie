@@ -97,7 +97,7 @@
       "installation": "Paigaldus",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Kaugtäitjad"
+      "executors": "Kaug-executorid"
     },
     "why": {
       "title": "Miks Nessie",
@@ -146,7 +146,7 @@
     "connect": {
       "navLabel": "ChatGPT ja Claude ühendamine",
       "title": "Ühendage ChatGPT, Claude ja teised AI-rakendused",
-      "summary": "Lisage Nessie ChatGPT-sse, Claude'ile, Claude Code'ile või mis tahes MCP-kliendile ning valige, mida see teie nimel teha tohib."
+      "summary": "Lisage Nessie ChatGPT-sse, Claude’ile, Claude Code’ile või mis tahes MCP-kliendile ning valige, mida see teie nimel teha tohib."
     },
     "mcp": {
       "navLabel": "MCP",
@@ -154,13 +154,13 @@
       "summary": "Ühendage Nessie MCP-serveritega ja siduge väline agent, et see saaks Nessies teie nimel töötada."
     },
     "executors": {
-      "navLabel": "Kaugtäitjad",
-      "title": "Kaugtäitjad",
+      "navLabel": "Kaug-executorid",
+      "title": "Kaug-executorid",
       "summary": "Andke agendile päris arvuti, millel töötada, Linuxis, macOS-is või Windowsis."
     },
     "executorSetup": {
-      "navLabel": "Paigalda täitja",
-      "title": "Seadistage kaugtäitja",
+      "navLabel": "Paigalda executor",
+      "title": "Seadistage kaug-executor",
       "summary": "Paigaldage, siduge ja hallake arvutit, mis töötab koos Nessie agentidega."
     },
     "eu": {

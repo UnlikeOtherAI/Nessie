@@ -24,7 +24,7 @@
     "gatePlan": {
       "kicker": "Passages de relais",
       "title": "Des relais sans réunions.",
-      "text": "Une phrase du PDG : le chercheur creuse le sujet, le chef de produit rédige les tickets dans le Main Board, et le plan revient pour approbation."
+      "text": "Une phrase du PDG : le chercheur creuse le sujet, le chef de produit rédige les tickets dans le tableau principal, et le plan revient pour approbation."
     },
     "gateBuild": {
       "kicker": "Vos collaborateurs",
@@ -36,7 +36,7 @@
     "compliance": ["Lecture de votre site web", "Documents et code vérifiés", "3 correctifs trouvés · enregistrés dans Docs"],
     "sales": ["Nouvel e-mail à sales@", "Prospect analysé", "Réponse envoyée"],
     "grants": ["3 subventions trouvées", "5 dossiers prêts", "Nouvelle vérification toutes les 2 semaines"],
-    "gatePlan": ["Recherche terminée", "5 tickets dans le Main Board", "Plan approuvé"],
+    "gatePlan": ["Recherche terminée", "5 tickets dans le tableau principal", "Plan approuvé"],
     "gateBuild": ["Les 5 tickets réalisés", "Tests réussis sur un vrai Mac", "Version 1.0.0 publiée"]
   },
   "departments": {

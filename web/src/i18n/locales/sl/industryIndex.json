@@ -11,25 +11,25 @@
     "crm": "CRM",
     "phone": "Telefonske številke, WhatsApp in SMS",
     "mailboxes": "Skupni poštni predali",
-    "newsletter": "E-novičniki in kampanje",
+    "newsletter": "E-novice in kampanje",
     "social": "Družbena omrežja",
     "support": "Podpora strankam iz vaših dokumentov",
-    "translation": "Vsi jeziki",
+    "translation": "Vsak jezik",
     "documents": "Vaši dokumenti",
-    "employees": "Digitalni sodelavci v vaši lastni programski opremi"
+    "employees": "Digitalni zaposleni v vaši lastni programski opremi"
   },
   "items": {
     "breweries": {
       "label": "Pivovarne in proizvajalci pijač",
-      "subtitle": "Vsaka krčma v državi je najdena, kontaktirana in ustrezno spremljana.",
+      "subtitle": "Vsaka pivnica v državi je najdena, kontaktirana in ustrezno spremljana.",
       "title": "Pivovarna, ki doseže vsako pivnico z obrtnim pivom v državi",
       "summary": "Agenti sestavijo seznam vseh lokalov, kjer je smiselno dobavljati, pogovor začnejo prek SMS-a ali e-pošte, ga nadaljujejo, ne da bi kaj pozabili, in ponudijo samo pivo, ki je na zalogi."
     },
     "escapeRooms": {
       "label": "Sobe za pobeg in atrakcije",
-      "subtitle": "Rezervacije, vprašanja in novičniki v jeziku vsakega obiskovalca.",
+      "subtitle": "Rezervacije, vprašanja in e-novice v jeziku vsakega obiskovalca.",
       "title": "Soba za pobeg, ki vsakemu obiskovalcu odgovori v njegovem jeziku",
-      "summary": "Kontaktni obrazec, koledar rezervacij in seznam za novičnike – vse urejajo agenti, ki si zapomnijo vsakega obiskovalca in mu pišejo v njegovem jeziku."
+      "summary": "Kontaktni obrazec, koledar rezervacij in seznam za e-novice – vse urejajo agenti, ki si zapomnijo vsakega obiskovalca in mu pišejo v njegovem jeziku."
     },
     "hotels": {
       "label": "Hoteli in počitniška nastanitev",

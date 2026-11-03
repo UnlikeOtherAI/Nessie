@@ -48,9 +48,9 @@
     "qualifications": "Två ärliga förbehåll. Kedjan gör loggen <em>manipulationsupptäckande</em>, inte immun mot manipulation: ingen återkallad skrivbehörighet på databasnivå och ingen skrivskyddad lagring ligger bakom den, så garantin är upptäckt snarare än förebyggande. Och poster sparas som standard utan tidsgräns – konfigurerbar lagringstid med export före radering är planerad, inte byggd. Poster får dessutom inte innehålla hemligheter eller fullständiga förfrågningskroppar, och en fast uppsättning känsliga metadatafältnamn maskas vid inskrivning."
   },
   "ledger": {
-    "title": "Kostnadsregistret",
+    "title": "Kostnadsboken",
     "recorded": "Varje modellanrop registreras mot organisationen, och mot den användare, det team, det projekt, den kanal, den agent och den körning det kom från, med de tokens det förbrukade och både leverantörens rapporterade kostnad och Nessies egen uppskattning sida vid sida. Ett mått som en leverantör inte rapporterar lagras som null i stället för att gissas. Rapporterna kan läsas av en organisationsägare.",
-    "telemetry": "Det här registret är driftstelemetri – vad en organisation har spenderat och för vems räkning. Det är ingen faktura och ingen faktureringsauktoritet."
+    "telemetry": "Den här boken är driftstelemetri – vad en organisation har spenderat och för vems räkning. Det är ingen faktura och ingen faktureringsauktoritet."
   },
   "thirdParties": {
     "title": "Tredje parter när du använder den hostade produkten",

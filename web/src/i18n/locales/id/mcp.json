@@ -61,7 +61,7 @@
       "body": "Beberapa pemanggilan alat berhenti dan menunggu seseorang. Ketika itu terjadi, run tidak gagal: pemanggilan dibekukan — nama alat, hash argumennya, dan cukup status untuk melanjutkan — dan permintaan persetujuan muncul di <code>/api/approvals</code> untuk dijawab oleh seseorang. Orang yang memutuskan melihat ringkasan terbatas tentang apa yang diminta; argumen yang tepat dan run asalnya tetap berada di sisi server. Melanjutkan bersifat idempoten, sehingga persetujuan yang terduplikasi tidak dapat menjalankan pemanggilan dua kali.",
       "intro": "Ada dua gerbang yang berbeda, dan keduanya dikonfigurasi dengan cara yang berbeda.",
       "items": [
-        "<strong>Gerbang struktural</strong> adalah sifat dari alat builtin tertentu dan tidak dapat dikonfigurasi. Mengirim email dari kotak email agen atau dari kotak yang terhubung, mengirim draf Gmail, memutus akun email, membuat, mengubah, atau membatalkan acara kalender, dan tindakan browser yang akan menulis ke situs yang belum Anda masuki — semuanya digerbang dengan cara ini. Gerbang ini mendapat jendela 24 jam untuk dijawab, bukan 30 menit biasa.",
+        "<strong>Gerbang struktural</strong> adalah sifat dari alat builtin tertentu dan tidak dapat dikonfigurasi. Mengirim email dari kotak email agen atau dari kotak yang terhubung, mengirim draf Gmail, memutus akun email, membuat, mengubah, atau membatalkan acara kalender, dan tindakan browser yang akan menulis ke situs yang belum Anda masuki — semuanya ditahan oleh gerbang seperti ini. Gerbang ini mendapat jendela 24 jam untuk dijawab, bukan 30 menit biasa.",
         "<strong>Gerbang kebijakan</strong> berasal dari aturan kebijakan pada pasangan <code>tool</code>/<code>invoke</code>. Aturan yang mengizinkan sebuah pemanggilan dapat membawa <code>requiresApproval</code>, dan tanpa persetujuan yang terverifikasi, evaluasi mengembalikan <code>APPROVAL_REQUIRED</code> alih-alih menjalankan. Aturan dievaluasi dengan penolakan didahulukan dan diurutkan menurut cakupan."
       ],
       "gap": "Layar admin mana yang menulis aturan kebijakan <code>requiresApproval</code> untuk sebuah alat — model data dan penegakannya sama-sama sudah ada, tetapi kami belum dapat memastikan layar yang menuliskan aturan seperti itu."
@@ -99,7 +99,7 @@
       "scopeHeader": "Cakupan",
       "reachesHeader": "Menjangkau",
       "rows": {
-        "boardsRead": "Proyek, papan, dan tiket, beserta komentar, file, label, tipe, dan checklist-nya",
+        "boardsRead": "Proyek, papan, dan tiket, beserta komentar, berkas, label, tipe, dan checklist-nya",
         "boardsWrite": "Membuat, mengubah, dan memindahkan tiket, serta semua yang ada di dalamnya",
         "documentsRead": "Ruang pengetahuan, dokumen, dan spreadsheet",
         "documentsWrite": "Menyusun dan mengubahnya, serta meminta untuk menerbitkan satu dokumen",

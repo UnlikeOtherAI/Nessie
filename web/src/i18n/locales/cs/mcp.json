@@ -8,7 +8,7 @@
     "intro": "Stojí za to být přesný, protože ty dvě poloviny se snadno pletou a žijí na záměrně odlišných cestách.",
     "items": [
       "<strong>Odchozí.</strong> Nessie je MCP <em>klient</em>. Připojujete servery, které provozuje někdo jiný, a nástroje, které vystavují, se stanou nástroji, které vaši agenti mohou používat. Rozhraní pro správu je <code>/api/mcp/*</code>.",
-      "<strong>Příchozí.</strong> Nessie je také MCP <em>server</em>. Agent běžící jinde — Claude Code nebo Codex na počítači vývojáře — může sáhnout do vašich boardů a dokumentů. Tento endpoint je <code>POST /mcp</code>, záměrně mimo <code>/api</code>, aby se dva protichůdné významy nelišily jen o jeden segment cesty."
+      "<strong>Příchozí.</strong> Nessie je také MCP <em>server</em>. Agent běžící jinde — Claude Code nebo Codex na počítači vývojáře — může sáhnout do vašich nástěnek a dokumentů. Tento endpoint je <code>POST /mcp</code>, záměrně mimo <code>/api</code>, aby se dva protichůdné významy nelišily jen o jeden segment cesty."
     ]
   },
   "outbound": {
@@ -54,7 +54,7 @@
         "Jinak je nástroj ve výchozím stavu zapnutý pro agenty v dosahu jeho rozsahu a jednotlivé agenty lze vypnout na detailním panelu nástroje."
       ],
       "grants": "Grant jmenuje přesně jednoho principála — roli nebo agenta, nikdy obojí — a zákaz přebíjí povolení. U připojení v rozsahu <code>user</code> se otázka vůbec nekladě: kterýkoli agent, se kterým ta osoba mluví, ho může použít, a jediná věc, která ho odebere, je výslovné vypnutí.",
-      "wrongPlace": "Jedna věc, kterou je snadné hledat na špatném místě: <code>/settings/accounts</code> v administraci jsou <em>připojené účty</em> — Slack, poštovní schránky, předplatná modelů a odkazy OAuth na Linear, Jira, GitHub a Trello, které pohánějí externí boardy. Konektory MCP jsou na <code>/admin/apps</code> a nástroje, které vytvářejí, jsou na <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Jedna věc, kterou je snadné hledat na špatném místě: <code>/settings/accounts</code> v administraci jsou <em>připojené účty</em> — Slack, poštovní schránky, předplatná modelů a odkazy OAuth na Linear, Jira, GitHub a Trello, které pohánějí externí nástěnky. Konektory MCP jsou na <code>/admin/apps</code> a nástroje, které vytvářejí, jsou na <code>/admin/advanced/tools</code>."
     },
     "approvals": {
       "heading": "Schvalovací brány u volání nástrojů",
@@ -75,7 +75,7 @@
       "intro": "Tohle musíte pochopit správně, protože nabízený mentální model — API klíč s přidanými oprávněními — je špatný.",
       "notIdentity": "<strong>Spárovaný přihlašovací údaj nikdy není identitou.</strong> Pojmenovává člověka a každé volání nástroje běží jako tento člověk, proti stejným servisním funkcím, které volají HTTP rozhraní. Agent proto nemůže dosáhnout na nic, na co by se osoba, která mu ho půjčila, nedostala kliknutím. Rozsahy mohou dosah jen zužovat; neexistuje žádný rozsah, který by ho rozšířil.",
       "liveness": "Platnost se ověřuje při každém jednotlivém volání, nikdy se nevěří tokenu: zrušení, expirace, verze tokenu uživatele, jeho členství v organizaci a jeho aktuální role. Degradace, deaktivace nebo „odhlásit mě všude“ se projeví při dalším volání agenta, ne až na konci platnosti přihlašovacího údaje.",
-      "token": "Token je neprůhledný, s prefixem <code>nag1_</code>, uložen jen jako hash SHA-256 a platí 90 dní. Na jakékoli trase jiné než endpoint MCP je odmítnut konkrétní odpovědí <code>403</code>. Jeho předložení jinde není částečný úspěch, který by bylo třeba zkusit znovu, a právě to zajišťuje, že „půjčil jsem agentovi své boardy“ neznamená „půjčil jsem mu svůj účet“."
+      "token": "Token je neprůhledný, s prefixem <code>nag1_</code>, uložen jen jako hash SHA-256 a platí 90 dní. Na jakékoli trase jiné než endpoint MCP je odmítnut konkrétní odpovědí <code>403</code>. Jeho předložení jinde není částečný úspěch, který by bylo třeba zkusit znovu, a právě to zajišťuje, že „půjčil jsem agentovi své nástěnky“ neznamená „půjčil jsem mu svůj účet“."
     },
     "connect": {
       "heading": "Dva způsoby připojení",
@@ -99,8 +99,8 @@
       "scopeHeader": "Rozsah",
       "reachesHeader": "Dosahuje na",
       "rows": {
-        "boardsRead": "Projekty, boardy a tickety, s jejich komentáři, soubory, štítky, typy a checklisty",
-        "boardsWrite": "Vytváření, úpravy a přesouvání ticketů a všeho na nich",
+        "boardsRead": "Projekty, nástěnky a úkoly, s jejich komentáři, soubory, štítky, typy a checklisty",
+        "boardsWrite": "Vytváření, úpravy a přesouvání úkolů a všeho na nich",
         "documentsRead": "Znalostní prostory, dokumenty a tabulky",
         "documentsWrite": "Psaní a úpravy těchto věcí a žádost o zveřejnění dokumentu",
         "clientsRead": "Zákaznická schránka, kontakty, seznamy kontaktů, newslettery a kontaktní formuláře",
@@ -108,7 +108,7 @@
         "clientsSend": "Cokoli, co zákazník dostane: odpověď, první e-mail nebo textovou zprávu. Nikdy není zaškrtnuto, pokud to osoba sama nezaškrtne"
       },
       "missingScope": "Volání bez rozsahu, který potřebuje, se vrátí jako výsledek nástroje, který jmenuje rozsah, o který je třeba požádat, ne jako chyba přenosu. Model tak může nahlásit něco užitečného, místo aby opakoval pokus proti zdi.",
-      "trackers": "Pro externí trackery neexistuje samostatná rodina nástrojů. Board je board, ať jeho úkoly vznikly v Nessie, nebo jsou zrcadleny z Linear, Jira, GitHubu nebo Trello. Jedna sada nástrojů proto pokrývá obojí a každý úkol říká, odkud je. Liší se pouze zápis: board zrcadlený z zdroje jen pro čtení zápis odmítne slovy, že ticket vlastní jiný systém a opakování nepomůže."
+      "trackers": "Pro externí trackery neexistuje samostatná rodina nástrojů. Nástěnka je nástěnka, ať její úkoly vznikly v Nessie, nebo jsou zrcadleny z Linear, Jira, GitHubu nebo Trello. Jedna sada nástrojů proto pokrývá obojí a každý úkol říká, odkud je. Liší se pouze zápis: nástěnka zrcadlená ze zdroje jen pro čtení zápis odmítne slovy, že úkol vlastní jiný systém a opakování nepomůže."
     },
     "publishing": {
       "heading": "Publikování dokumentu je schválení, nikdy ne rozsah",

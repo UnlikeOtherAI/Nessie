@@ -5,7 +5,7 @@
     "items": [
       "<strong>PostgreSQL ja <code>pgvector</code>.</strong> Ei valinnainen, eikä sitä voi korvata toisella. Migraatiot suorittavat komennon <code>CREATE EXTENSION vector</code> ja luovat <code>vector(1024)</code>-sarakkeita. Tuotannossa käytetään kuvaa <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 ja pnpm.</strong> Jokainen hakemiston <code>infrastructure/docker/</code> Dockerfile rakentuu kuvan <code>node:22-slim</code> päälle, ja repositorio lukitsee paketinhallintansa juuren <code>package.json</code>-tiedostossa (<code>pnpm@10.22.0</code>).",
-      "<strong>OpenAI-yhteensopiva mallipäätepiste ja sen avain.</strong> Agentit ja upotukset kulkevat molemmat sen kautta. Katso kohta ”Inferenssin määrittäminen” alla.",
+      "<strong>OpenAI-yhteensopiva mallipäätepiste ja sen avain.</strong> Agentit ja upotukset kulkevat molemmat sen kautta. Katso kohta ”Päättelyn määrittäminen” alla.",
       "<strong>S3-yhteensopiva objektitallennus</strong> jokaiseen käyttöönottoon, joka ei ole paikallinen kehitysympäristö. Paikallisen levyn lataukset hylätään muussa kuin <code>local</code>-tilassa, ja tuo hylkäys on käynnistysvirhe eikä heikennetty käynnistys — katso ”Yksi kone vai hallittu pilvi”."
     ],
     "tooling": "Konttipolkua varten tarvitaan Docker ja käänteinen välityspalvelin, ja internetistä tavoitettavaa käyttöä varten verkkotunnus ja TLS.",
@@ -64,7 +64,7 @@
       "cors": "Admin-origin. Admin ja API ovat erilliset originit, ja APIn on sallittava listallaan se origin, jonka se palvelee.",
       "database": "Postgresin yhteysmerkkijono.",
       "keyRing": "JSON-avainrengas ja aktiivisen juuren valitseva tunniste, pakollinen muussa kuin <code>local</code>-tilassa. Tämä on <em>erillinen</em> juuri allekirjoitussalaisuudesta — avainrengas salaa jokaisen pysyvän salaisuuden, jonka Nessie tallentaa. Älä käytä samaa arvoa kummassakin.",
-      "model": "Minne inferenssi menee. Katso alla.",
+      "model": "Minne päättely menee. Katso alla.",
       "publicUrls": "Käytetään OAuth-uudelleenohjausosoitteiden luomiseen HTTP-pyynnön ulkopuolella. API heittää virheen pyynnön aikana, jos ensimmäinen puuttuu.",
       "storage": "Arvon on oltava <code>s3</code>. <code>filesystem</code> on oletus, ja se hylätään tiloissa <code>hosted</code> ja <code>selfHosted</code>. Näin käyttöönotto, joka ei aseta tätä, ei käynnisty sen sijaan, että kirjoittaisi lataukset levylle, johon mikään muu kontti ei pääse."
     },
@@ -86,7 +86,7 @@
     "sso": "<strong>Jos määrität SSO:n, käynnistysvaihetta ei ole lainkaan.</strong> Käynnistystila poistuu käytöstä heti, kun ulkoinen tunnistuspalvelu otetaan käyttöön — muuten se kaappaisi kirjautumisnäkymän — ja ensimmäinen SSO:lla kirjautuva henkilö alustaa oletustiimin ja tulee sen omistajaksi."
   },
   "inference": {
-    "heading": "Inferenssin määrittäminen",
+    "heading": "Päättelyn määrittäminen",
     "chat": "Chat on OpenAI-yhteensopiva. <code>NESSIE_MODEL_BASE_URL</code> on päätepiste, <code>NESSIE_MODEL_API_KEY</code> bearer-avain ja <code>NESSIE_MODEL_PROVIDER</code> nimeää sovittimen. Nessie sisältää sovittimet tarjoajille <code>openai</code>, <code>kimi</code> ja <code>deepseek</code>, ja kaikki muu kulkee yleisen OpenAI-yhteensopivan liittimen kautta. <code>NESSIE_MODEL_NAME</code> asettaa käyttöönoton oletusmallin, jonka yksittäisen agentin oma mallivalinta kuitenkin ohittaa.",
     "embeddings": "<strong>Upotukset reititetään erikseen</strong>, koska chat-palveluntarjoaja ei välttämättä tarjoa niitä lainkaan — esimerkiksi DeepSeekillä ei ole upotuspäätepistettä. Jokainen asettamaton <code>NESSIE_EMBEDDING_*</code>-kenttä perii chat-palveluntarjoajan, joten käyttöönotto, joka ei aseta niitä, upottaa chat-päätepisteen kautta. Aseta <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ja — välityspalvelimessa, joka reitittää palvelun mukaan — palvelun segmentti, kun chat-palveluntarjoaja ei osaa upottaa. Väärin asetettuna virhe on hiljainen eikä äänekäs: muistihaku ja tietopankin haku siirtyvät sanapohjaiseen kanavaan ja jatkavat työtään, ja lokiin kirjautuu <code>kb_search: query embedding failed</code>.",
     "accounting": "Nessien oma kulutuskirjanpito — organisaatiokohtainen tokenikirjanpito ja budjettiportti — ei muutu sen mukaan, mihin päätepisteeseen sen osoitat, ja toimii samalla tavalla riippumatta siitä, onko allekirjoitettu kutsukohtainen kohdennus määritetty."

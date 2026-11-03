@@ -2,7 +2,7 @@
   "address": {
     "heading": "アドレス",
     "intro": "どのAIアプリも、次の一つのアドレスからNessieに接続します：",
-    "summary": "どのアプリにも必要なのは、これだけです。サインイン、アプリの登録、アプリに許可する操作の選択は、すべてNessieの画面上で行われます。その画面には、アプリの名前と、戻り先が表示されます。キーやトークンをコピーする必要はありません。",
+    "summary": "どのアプリにも必要なのは、これだけです。ログイン、アプリの登録、アプリに許可する操作の選択は、すべてNessieの画面上で行われます。その画面には、アプリの名前と、戻り先が表示されます。キーやトークンをコピーする必要はありません。",
     "apiAddress": "<code>{{apiEndpoint}}</code>は、同じサーバーのAPIアドレスです。「Settings › Security」に表示されているアドレスで、どちらを使っても構いません。Nessieをご自身で運用している場合は、ご自身のAPIアドレスの末尾に<code>/mcp</code>を付けてお使いください。"
   },
   "chatgpt": {
@@ -11,7 +11,7 @@
       "名前は<strong>Nessie</strong>にし、<strong>Connection</strong>の欄に<code>{{endpoint}}</code>を入力します。",
       "認証にはOAuthを選びます。ChatGPTは自身をNessieに登録します。ほかに入力する項目はありません。",
       "カスタムサーバーに関する警告を確認してから、<strong>Create as a plugin</strong>を選びます。",
-      "ChatGPTがNessieを開きます。求められたらサインインし、許可する操作を選んで、<strong>Allow</strong>を押します。"
+      "ChatGPTがNessieを開きます。求められたらログインし、許可する操作を選んで、<strong>Allow</strong>を押します。"
     ],
     "plans": "カスタムサーバーを追加できるかどうかは、ChatGPTのプランと、企業のワークスペースでは管理者が許可している内容によって異なります。OpenAIは、これらの設定を随時変更します。お使いの画面が異なる場合は、上記のアドレスを使い、<openai>OpenAIの最新の手順</openai>に従ってください。"
   },
@@ -26,11 +26,11 @@
     "teamPlans": "TeamまたはEnterpriseプランでは、オーナーが<strong>Organization settings › Connectors</strong>で一度だけコネクターを追加します。その後、各メンバーが自分のNessieアカウントで接続します。Anthropicのガイド「<anthropic>Add a connector that isn’t in the directory</anthropic>」もご覧ください。"
   },
   "claudeCode": {
-    "afterAdd": "次に、セッションで<code>/mcp</code>を実行し、認証を選択します。Claude Codeがブラウザーを開きます。<code>Authorization</code>ヘッダーを自分で追加しないでください。"
+    "afterAdd": "次に、セッションで<code>/mcp</code>を実行し、認証を選択します。Claude Codeがブラウザを開きます。<code>Authorization</code>ヘッダーを自分で追加しないでください。"
   },
   "other": {
     "heading": "その他のMCPクライアント",
-    "body": "Nessieは、ストリーミングHTTPと、MCPの認可プロファイルに対応しています。具体的には、PKCE（S256）を用いたOAuth 2.1、動的クライアント登録、更新トークン、リソースインジケーターです。OAuthでリモートサーバーに対応しているクライアントは、アドレスだけで接続できます。ブラウザーを開けないコマンドラインのエージェントは、代わりに短いコードでペアリングします。<mcp>MCPと接続済みツール</mcp>をご覧ください。"
+    "body": "Nessieは、ストリーミングHTTPと、MCPの認可プロファイルに対応しています。具体的には、PKCE（S256）を用いたOAuth 2.1、動的クライアント登録、更新トークン、リソースインジケーターです。OAuthでリモートサーバーに対応しているクライアントは、アドレスだけで接続できます。ブラウザを開けないコマンドラインのエージェントは、代わりに短いコードでペアリングします。<mcp>MCPと接続済みツール</mcp>をご覧ください。"
   },
   "decide": {
     "heading": "接続時にお客様が決めること",
@@ -46,7 +46,7 @@
     "items": [
       "<strong>チケット：</strong>プロジェクトとボードの検索、チケットの作成、編集、移動、コメント、ファイルの添付、ラベル、チケットの種類、チェックリストの管理。",
       "<strong>ドキュメント：</strong>ナレッジスペースの閲覧、ドキュメントとスプレッドシートの下書きと編集、そしていずれかの公開の依頼。",
-      "<strong>Clients：</strong>メール、SMS、Facebook、Instagram、ウェブサイトのチャットにまたがる顧客の受信箱の閲覧と対応。連絡先と連絡先リストの管理。ニュースレターのキャンペーンの準備（送信は必ず人が行います）。お問い合わせフォームの送信内容の閲覧。"
+      "<strong>Clients：</strong>メール、SMS、Facebook、Instagram、Webサイトのチャットにまたがる顧客の受信トレイの閲覧と対応。連絡先と連絡先リストの管理。ニュースレターのキャンペーンの準備（送信は必ず人が行います）。お問い合わせフォームの送信内容の閲覧。"
     ],
     "start": "「Nessieのプロジェクトを一覧にして」のように話しかけて、会話を始めてください。"
   },
@@ -57,7 +57,7 @@
   "trouble": {
     "heading": "問題が起きた場合",
     "items": [
-      "<strong>「Connect Nessie again.」</strong>：90日が経過した、接続が取り消された、またはすべての端末からサインアウトしたことを示します。アプリからNessieを削除し、もう一度追加してください。",
+      "<strong>「Connect Nessie again.」</strong>：90日が経過した、接続が取り消された、またはすべての端末からログアウトしたことを示します。アプリからNessieを削除し、もう一度追加してください。",
       "<strong>「This connection request has expired or was already answered.」</strong>：承認画面での待ち時間は10分です。アプリから接続をやり直してください。",
       "<strong>ツールから権限が不足していると表示される場合。</strong>アプリを許可した際に、その権限にチェックを入れていませんでした。接続を取り消し、その権限にチェックを入れて、もう一度接続してください。",
       "<strong>「This connection can no longer reach the team…」</strong>：そのチームから脱退しています。接続のほかのチームは引き続き動作します。そのチームを戻すには、もう一度接続してください。"
@@ -67,7 +67,7 @@
     "heading": "サーバーを検出するエージェントとツール向け",
     "intro": "Nessieは、エージェントが探す標準のドキュメントを公開しています：",
     "catalogs": "<code>{{catalog}}</code>と<code>{{apiCatalog}}</code>：AIカタログです。Server Cardの場所は<code>{{serverCard}}</code>として指定されています（MCP Server Cards、SEP-2127）。",
-    "oauth": "<code>{{protectedResource}}</code>と<code>{{authorizationServer}}</code>：サインインの方法です（RFC 9728およびRFC 8414）。認証されていない呼び出しをMCPエンドポイントに送ると、前者を指し示します。",
+    "oauth": "<code>{{protectedResource}}</code>と<code>{{authorizationServer}}</code>：ログインの方法です（RFC 9728およびRFC 8414）。認証されていない呼び出しをMCPエンドポイントに送ると、前者を指し示します。",
     "registry": "公式のMCP Registryにある<code>{{registryName}}</code>です。",
     "llms": "<code>{{llms}}</code>：このページを含む残りのドキュメントを、言語モデルが読めるようにしたものです。"
   }

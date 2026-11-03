@@ -1,7 +1,7 @@
 {
   "page": {
     "kicker": "Bransje · {{label}}",
-    "cta": "Be om en invitasjon",
+    "cta": "Be om invitasjon",
     "intro": "Situasjonen",
     "day": "En dags arbeid",
     "tabs": "Arbeidsområder",
@@ -578,7 +578,7 @@
       ],
       "together": {
         "title": "Agentene søker; dine folk bestemmer hva som skal søkes om",
-        "text": "Lederen, innsamleren og agentene jobber i de samme kanalene. Agenten henter tilskuddene og utkastene; folkene bestemmer hvilke som sendes inn, og hva organisasjonen lover. Givermenneskene forblir hos mennesker; agenten sørger for at ingen blir glemt.",
+        "text": "Lederen, innsamleren og agentene jobber i de samme kanalene. Agenten henter tilskuddene og utkastene; folkene bestemmer hvilke som sendes inn, og hva organisasjonen lover. Relasjonene til giverne forblir hos mennesker; agenten sørger for at ingen blir glemt.",
         "points": [
           "En person godkjenner hver søknad og hver melding til givere.",
           "Agenten forklarer hvorfor et tilskudd passer, og lærer av det du sier nei til.",
@@ -782,7 +782,7 @@
     "architects": {
       "intro": [
         "Arbeidet et arkitektkontor vil ha, legges ut et sted hver dag: en kommunes innkjøpsportal, et boligselskaps anbudsliste, en stor bedrifts pressemelding om en ny tomt. Ingen i et kontor på åtte har tid til å lese alle, så kontoret hører om oppdraget når en konkurrent vinner det.",
-        "Nessies agenter deler landet inn i kommunene og de administrative områdene, og følger hver enkelt. De følger de 500 største selskapene i Storbritannia for alt som vil trenge en arkitekt. Når noe passer, leser agenten oppdraget, sjekker det mot porteføljen din og lager et utkast til interessemelding. Du møter opp til fire forslag, leser dem, og godkjenner de som er verdt å by på."
+        "Nessies agenter deler landet inn i kommunene og de administrative områdene, og følger hver enkelt. De følger de 500 største selskapene i Storbritannia for alt som vil trenge en arkitekt. Når noe passer, leser agenten oppdraget, sjekker det mot porteføljen din og lager et utkast til interessemelding. Når du kommer, ligger fire forslag klare. Du leser dem og godkjenner de som er verdt å by på."
       ],
       "lines": {
         "tenders": {
@@ -1081,7 +1081,7 @@
           ]
         },
         "support": {
-          "label": "Kundeservice",
+          "label": "Kundestøtte",
           "title": "«Hvor er bestillingen min?» besvart ut fra bestillingen selv.",
           "summary": "Agenten leser bestillingen, sporingen fra kurerfirmaet og returreglene dine, og svarer. En refusjon venter på en person.",
           "stages": [
@@ -1121,7 +1121,7 @@
           }
         },
         {
-          "title": "Svarer på support ut fra bestillingen",
+          "title": "Svarer på kundehenvendelser ut fra bestillingen",
           "text": "Den leser bestillingen og sporingen og forteller kunden hva den ser. En refusjon lages som utkast og venter på ditt ja.",
           "demo": {
             "ask": "Refusjon 64,00 € til bestilling #2210 (returnert, mottatt)",

@@ -178,7 +178,7 @@
     "plan": {
       "approvalDetail": "Vijf tickets, ongeveer twee weken. De CTO bouwt, de Tester controleert op een echte Mac.",
       "approvalTitle": "Plan ter goedkeuring",
-      "ask": "@Researcher @PM we willen dat onze inrijpoort automatisch opengaat vanuit het infotainmentsysteem van de auto zodra we aankomen.",
+      "ask": "@Onderzoeker @PM we willen dat onze inrijpoort automatisch opengaat vanuit het infotainmentsysteem van de auto zodra we aankomen.",
       "findings": [
         "Came-, Nice- en FAAC-besturingen zijn allemaal via een wifi-module aan te sturen",
         "Android Automotive kan met één tik een actie starten wanneer de auto een geofence binnenrijdt"
@@ -191,7 +191,7 @@
       "wroteOne": "{{count}} ticket geschreven op het Hoofdbord.",
       "wroteOther": "{{count}} tickets geschreven op het Hoofdbord."
     },
-    "sub": "Smart Gate · 3 leden · 4 agenten",
+    "sub": "Smart Gate · 3 leden · 4 agents",
     "tickets": [
       "Geofence oprit",
       "Brug naar poortbesturing",

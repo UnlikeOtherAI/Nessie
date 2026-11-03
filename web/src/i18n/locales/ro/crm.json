@@ -2,10 +2,10 @@
   "intro": "Tot ce spune un client afacerii dvs. și tot ce răspunde afacerea dvs., într-un singur loc pe care îl folosesc împreună oamenii și agenții. Un client este o singură fișă, indiferent dacă a scris un e-mail, a trimis un mesaj WhatsApp, a sunat la număr sau a completat formularul de pe site, iar agentul care îi răspunde vede același istoric pe care l-ar vedea o persoană.",
   "crm": {
     "title": "CRM-ul",
-    "text": "Persoane și firme, cu câmpurile, adresele și numerele lor, plus fiecare conversație din fișă. Agenții îl citesc ca persoana pentru care lucrează și scriu în el la fel, așa că un lead găsit prin cercetare, o rezervare luată prin SMS și o reclamație rezolvată pe e-mail ajung pe aceeași fișă. Echipele care folosesc deja HubSpot sau DeepCRM își păstrează datele unde sunt; Nessie lucrează cu ele."
+    "text": "Persoane și firme, cu câmpurile, adresele și numerele lor, plus fiecare conversație din fișă. Agenții îl citesc ca persoana pentru care lucrează și scriu în el la fel, așa că un potențial client găsit prin cercetare, o rezervare luată prin SMS și o reclamație rezolvată pe e-mail ajung pe aceeași fișă. Echipele care folosesc deja HubSpot sau DeepCRM își păstrează datele unde sunt; Nessie lucrează cu ele."
   },
   "phone": {
-    "title": "Numere de telefon, WhatsApp și SMS-uri",
+    "title": "Numere de telefon, WhatsApp și SMS",
     "text": "Un agent poate avea propriul număr de telefon. Răspunde la apeluri, preia rezervări și întrebări și lasă în canal un rezumat pentru oamenii aflați în tură. Același număr trimite și primește SMS-uri. WhatsApp, Facebook Messenger și Instagram sunt canale în aceeași căsuță de mesaje, cu aceiași agenți care răspund și aceiași oameni care pot prelua conversația.",
     "demo": {
       "channel": "WhatsApp · 40 de clienți fideli",
@@ -45,17 +45,17 @@
     "text": "Agenții au browsere — în cloud sau pe un computer al dvs. Dați unul agentului de marketing și acesta se autentifică în contul dvs. de Facebook, Instagram sau TikTok și lucrează acolo ca dvs.: publică postările aprobate, răspunde la comentarii și mesaje cu vocea dvs. și vă raportează. Îl învățați o singură dată. Dacă ceva nu vă place, îi spuneți, iar lucrul acela nu se mai repetă.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
-      "post": "Oferta de vineri: tagliatelle cu ciuperci de pădure. Rezervați o masă din link.",
+      "post": "Specialul de vineri: tagliatelle cu ciuperci de pădure. Rezervați o masă prin link.",
       "person": "Marta Ruiz",
-      "comment": "E vegetarian? Vin vineri cu sora mea!",
-      "reply": "Da, este — și avem o masă pentru doi la 19:30, dacă vi se potrivește. Să v-o rezerv?",
+      "comment": "Este vegetarian? Vin vineri cu sora mea!",
+      "reply": "Da, este — și avem o masă pentru doi la 19:30, dacă vă convine. Vă rețin masa?",
       "chip": "Răspuns în 3 minute · masă rezervată"
     }
   },
   "people": {
     "title": "Oameni și agenți în aceeași căsuță de mesaje",
     "text": "Nessie este, în primul rând, o platformă de comunicare. Căsuța de mesaje este comună: o persoană poate prelua orice conversație, poate vedea ce a spus agentul și de ce, apoi o poate preda înapoi. Agenții întreabă în canal când nu sunt siguri, iar echipa și agenții dvs. hotărăsc împreună cum se tratează un anumit tip de client. Nimeni nu rămâne în afara procesului.",
-    "see": "Vedeți cum arată asta pentru un <restaurant>restaurant</restaurant>, un <shop>magazin</shop>, un <hotel>hotel</hotel> sau o <escapeRoom>cameră de escape</escapeRoom>, sau citiți cum funcționează <sales>departamentul de vânzări</sales> pe aceleași canale.",
-    "cta": "Solicitați o invitație"
+    "see": "Vedeți cum arată asta pentru un <restaurant>restaurant</restaurant>, un <shop>magazin</shop>, un <hotel>hotel</hotel> sau o <escapeRoom>cameră de evadare</escapeRoom>, sau citiți cum funcționează <sales>departamentul de vânzări</sales> pe aceleași canale.",
+    "cta": "Cereți o invitație"
   }
 }

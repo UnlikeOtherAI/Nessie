@@ -5,8 +5,8 @@
     "items": [
       "<strong>PostgreSQL s <code>pgvector</code>.</strong> Nije opcionalno i ne može se zamijeniti — migracije izvršavaju <code>CREATE EXTENSION vector</code> i kreiraju stupce <code>vector(1024)</code>. Produkcija koristi <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 i pnpm.</strong> Svaki Dockerfile u <code>infrastructure/docker/</code> gradi se na <code>node:22-slim</code>, a repozitorij u korijenskom <code>package.json</code> fiksira verziju upravitelja paketa (<code>pnpm@10.22.0</code>).",
-      "<strong>Krajnja točka modela kompatibilna s OpenAI-jem i ključ za nju.</strong> Agenti i embeddings prolaze kroz nju. Vidi „Konfiguriranje inferencije“ u nastavku.",
-      "<strong>Objektna pohrana kompatibilna sa S3</strong>, za svaku instalaciju koja nije lokalni razvojni primjerak. Učitavanje na lokalni disk odbija se izvan načina <code>local</code>, a to odbijanje je greška pri pokretanju, a ne degradirano pokretanje — vidi „Jedan stroj ili upravljani oblak“."
+      "<strong>Krajnja točka modela kompatibilna s OpenAI-jem i ključ za nju.</strong> Agenti i embeddings prolaze kroz nju. Pogledajte „Konfiguriranje inferencije“ u nastavku.",
+      "<strong>Objektna pohrana kompatibilna sa S3</strong>, za svaku instalaciju koja nije lokalni razvojni primjerak. Učitavanje na lokalni disk odbija se izvan načina <code>local</code>, a to odbijanje je greška pri pokretanju, a ne degradirano pokretanje — pogledajte „Jedan stroj ili upravljani oblak“."
     ],
     "tooling": "Docker i reverse proxy potrebni su za put s kontejnerima opisan dalje u tekstu, a domena i TLS za sve što je dostupno s interneta.",
     "sizingGap": "Dimenzioniranje hardvera — minimalni procesor, memorija i disk za određeni broj ljudi — nigdje nije navedeno u repozitoriju, pa ni ova stranica to ne navodi."
@@ -63,8 +63,8 @@
       "authSecret": "32 bajta u heksadecimalnom zapisu (<code>openssl rand -hex 32</code>). Potpisuje sesije i bootstrap tokene. Pokretanje ne uspijeva bez njega izvan načina <code>local</code>, a mora biti ista vrijednost na svakoj replici i kroz sva izdanja, inače se svaka sesija prekine pri svakoj objavi.",
       "cors": "Izvor administracije. Administracija i API su zasebni izvori, a API mora na popis dopuštenih staviti onaj koji poslužuje.",
       "database": "Connection string za Postgres.",
-      "keyRing": "JSON prsten ključeva i oznaka koja bira aktivni korijen, obavezni izvan načina <code>local</code>. Riječ je o <em>zasebnom</em> korijenu od potpisnog tajnog ključa — prsten šifrira svaku trajnu tajnu koju Nessie pohranjuje. Ne koristite jedan kao drugi.",
-      "model": "Kamo ide inferencija. Vidi u nastavku.",
+      "keyRing": "JSON prsten ključeva i oznaka koja bira aktivni korijen, obvezni izvan načina <code>local</code>. Riječ je o <em>zasebnom</em> korijenu od potpisnog tajnog ključa — prsten šifrira svaku trajnu tajnu koju Nessie pohranjuje. Ne koristite jedan kao drugi.",
+      "model": "Kamo ide inferencija. Pogledajte u nastavku.",
       "publicUrls": "Koriste se za izradu OAuth URI-ja za preusmjeravanje izvan HTTP zahtjeva. API baca grešku pri zahtjevu bez prvog.",
       "storage": "Mora biti <code>s3</code>. <code>filesystem</code> je zadani i odbijen je u načinima <code>hosted</code> i <code>selfHosted</code>, pa instalacija koja ovdje ništa ne postavi neće se pokrenuti, umjesto da učitavanja piše na disk kojemu ne može pristupiti nijedan drugi kontejner."
     },
@@ -82,7 +82,7 @@
   "firstOwner": {
     "heading": "Prvi vlasnički račun",
     "intro": "Nova <code>selfHosted</code> instalacija nema korisnike, pa API izrađuje jednokratni bootstrap token i bilježi URL za postavljanje. Token se nalazi u Postgresu, a ne u procesu, pa se sve replike slažu oko njega.",
-    "open": "Otvorite <bootstrapUrl/> i stvorite vlasnički račun. Token istječe nakon 15 minuta; ponovno pokrenite uslugu API da bi izradio novi.",
+    "open": "Otvorite <bootstrapUrl/> i stvorite vlasnički račun. Token istječe nakon 15 minuta; ponovno pokrenite uslugu API da bi izradila novi.",
     "sso": "<strong>Ako konfigurirate SSO, nema uopće koraka bootstrapa.</strong> Bootstrap način se gasi čim se omogući vanjski pružatelj autentikacije — inače bi preoteo prijavnu stranicu — a prva osoba koja se prijavi putem SSO-a pokreće zadani tim i postaje njegov vlasnik."
   },
   "inference": {
@@ -129,6 +129,6 @@
     "enforced": "Skaliranje preko jednog stroja mijenja tri stvari, i sve su prisilne, a ne preporučene. Izvan načina <code>local</code> Nessie pokreće API i worker kao zasebne procese, i to kao nekoliko kopija svakog, pa je svaka mogućnost koja pretpostavlja da jedan proces posjeduje disk stroja odbijena: objektna pohrana na datotečnom sustavu (greška pri pokretanju), predlošci izvršnog okruženja s providerom <code>docker</code> (neaktivni, a provizija glasno pada) i ugrađeni alati <code>file_read</code>, <code>file_write</code> i <code>file_glob</code> (neuspjeli rezultat alata koji agent može pročitati). Svako odbijanje imenuje postavku, način i ono što treba koristiti umjesto toga.",
     "cloud": "Za upravljani oblak repozitorij sadrži Terraform stablo u <code>infrastructure/terraform/</code> za Google Cloud: API kao Cloud Run servis s najmanje jednom instancom — drži trajni Postgres <code>LISTEN</code> klijent i pokreće održavanja, pa bi skaliranje na nulu zaustavilo realtime isporuku — worker kao Cloud Run worker pool, jer ne veže port pa bi servis nikad ne postao spreman, migrate job koji blokira svaki rollout, Cloud SQL za PostgreSQL 17 i GCS bucket dostupan preko backenda kompatibilnog s S3.",
     "unwalked": "<strong>Taj put je napisan, ali nije isproban.</strong> Repozitorij to kaže otvoreno, i ova stranica također: za njega ne postoji projekt u Google Cloudu, ništa u stablu nije planirano ni primijenjeno nad stvarnim projektom, put višedijelnog učitavanja u GCS nije testiran na stvarnom bucketu, vrsta resursa worker poola nije provjerena, a broj hopova pouzdanog proxyja u njemu je privremena vrijednost koju treba izmjeriti, a ne izmjerena vrijednost. Administracija i javna web stranica tamo uopće nisu modelirane. Smatrajte to polazištem koje ćete sami provjeriti, a ne podržanom instalacijom.",
-    "dataPage": "Gdje se nalaze podaci instalacije, što softver drži i što namjerno ne drži, zaseban je stranica: <eu>Izrađeno u EU-u i gdje se nalaze vaši podaci</eu>."
+    "dataPage": "Gdje se nalaze podaci instalacije, što softver drži i što namjerno ne drži, zasebna je stranica: <eu>Izrađeno u EU-u i gdje žive vaši podaci</eu>."
   }
 }

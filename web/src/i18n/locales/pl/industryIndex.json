@@ -7,7 +7,7 @@
   },
   "suite": {
     "sales": "Dział sprzedaży",
-    "research": "Badania i monitorowanie przetargów",
+    "research": "Research i śledzenie przetargów",
     "crm": "CRM",
     "phone": "Numery telefonów, WhatsApp i SMS",
     "mailboxes": "Wspólne skrzynki e-mail",
@@ -21,32 +21,32 @@
   "items": {
     "breweries": {
       "label": "Browary i producenci napojów",
-      "subtitle": "Każdy pub w kraju: znaleziony, skontaktowany i dopilnowany w kolejnych krokach.",
+      "subtitle": "Każdy pub w kraju: znaleziony, zagadnięty i obsłużony follow-upem.",
       "title": "Browar, który dociera do każdego pubu z kraftowym piwem w kraju",
       "summary": "Agenci budują listę wszystkich pubów wartych zaopatrzenia, rozpoczynają rozmowę SMS-em lub e-mailem, dopilnowują kolejnych wiadomości i oferują tylko piwo, które masz w magazynie."
     },
     "escapeRooms": {
-      "label": "Pokoje zagadek i atrakcje",
+      "label": "Escape roomy i atrakcje",
       "subtitle": "Rezerwacje, pytania i newslettery w języku każdego gościa.",
-      "title": "Pokój zagadek, który odpowiada każdemu gościowi w jego języku",
+      "title": "Escape room, który odpowiada każdemu gościowi w jego języku",
       "summary": "Formularz kontaktowy, kalendarz rezerwacji i lista newsletterowa, obsługiwane przez agentów, którzy pamiętają każdego gościa i piszą do niego w jego języku."
     },
     "hotels": {
       "label": "Hotele i wynajem wakacyjny",
       "subtitle": "Goście obsługiwani o każdej porze, w ich języku.",
       "title": "Recepcja, która nigdy się nie zamyka",
-      "summary": "Agenci odpowiadają gościom przez e-mail, WhatsApp i telefon, w ich języku, na podstawie tego, co im przekazałeś o pokojach, okolicy i zasadach."
+      "summary": "Agenci odpowiadają gościom przez e-mail, WhatsApp i telefon, w ich języku, na podstawie informacji o pokojach, okolicy i zasadach, które im przekażesz."
     },
     "restaurants": {
       "label": "Restauracje i kawiarnie",
       "subtitle": "Zapasy, rezerwacje, opinie i środowe zamówienie.",
       "title": "Restauracja, która zamawia, zanim półka się opróżni",
-      "summary": "Agenci widzą twój system magazynowy, rezerwacje i opinie, a w środy pytają, czy złożyć zamówienie, żebyś nie zabrakło w weekend."
+      "summary": "Agenci widzą twój system magazynowy, rezerwacje i opinie, a w środy pytają, czy złożyć zamówienie, żeby w weekend niczego nie zabrakło."
     },
     "accountants": {
       "label": "Księgowi i doradcy",
       "subtitle": "Dokumenty przypominane, terminy pilnowane, nowi klienci wdrażani.",
-      "title": "Kancelaria, w której każdy termin jest przypominany, zanim minie",
+      "title": "Biuro rachunkowe, w którym każdy termin jest przypominany, zanim minie",
       "summary": "Agenci przypominają klientom o dokumentach, na które czekasz, pilnują wszystkich terminów składania dokumentów, wdrażają nowego klienta i odpowiadają na pytania, które klienci zadają co kwartał."
     },
     "charities": {

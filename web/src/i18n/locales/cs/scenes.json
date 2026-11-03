@@ -178,7 +178,7 @@
     "plan": {
       "approvalDetail": "Pět úkolů, zhruba dva týdny. CTO vyvíjí, tester ověřuje na skutečném Macu.",
       "approvalTitle": "Plán ke schválení",
-      "ask": "@Researcher @PM potřebujeme, aby se naše vjezdová brána otevírala automaticky z infotainmentu auta, když budeme přijíždět.",
+      "ask": "@Výzkumník @PM potřebujeme, aby se naše vjezdová brána otevírala automaticky z infotainmentu auta, když budeme přijíždět.",
       "findings": [
         "Ovladače Came, Nice a FAAC lze všechny řídit přes Wi-Fi modul",
         "Android Automotive umožňuje jedním klepnutím spustit akci, když auto vjede do geofenční zóny"
@@ -216,9 +216,9 @@
     "lookups": [
       "Vyhledán Nordlicht Logistics: 320 lidí, tři depa, Hamburk",
       "Přečtena stránka kariéry: hledají šest dispečerů",
-      "Zkontrolován CRM: žádný dřívější kontakt"
+      "Zkontrolováno CRM: žádný dřívější kontakt"
     ],
-    "mailSnippet": "Máme 40 dispečerů ve třech depech a půl dne trávíme odpovídáním na stejné e-maily dopravců. Mohli by vaši agenti pomoct?",
+    "mailSnippet": "Máme 40 dispečerů ve třech depech a půl dne trávíme odpovídáním na stejné e-maily dopravců. Mohli by nám vaši agenti pomoci?",
     "mailSubject": "AI agenti pro náš dispečink?",
     "morning": "Ranní přehled: 12 otevřených obchodů, 2 čekají na odpověď od nás.",
     "replied": "Odpovězeno · lead přidán do CRM",

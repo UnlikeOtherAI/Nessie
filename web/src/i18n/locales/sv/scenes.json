@@ -14,8 +14,8 @@
     "rail": {
       "admin": "Admin",
       "channels": "Kanaler",
-      "clients": "Kunder",
-      "docs": "Docs",
+      "clients": "Clients",
+      "docs": "Dokument",
       "projects": "Projekt"
     },
     "search": "Sök i UnlikeOtherAI",
@@ -28,7 +28,7 @@
     "tabs": {
       "agent": "Agent",
       "board": "Tavla",
-      "docs": "Docs",
+      "docs": "Dokument",
       "files": "Filer",
       "messages": "Meddelanden",
       "triggers": "Utlösare"
@@ -112,10 +112,10 @@
     "reading": [
       "Läste 23 sidor på unlikeotherai.com",
       "Läste AI Act-reglerna om transparens",
-      "Läste 14 dokument i Docs",
+      "Läste 14 dokument i Dokument",
       "Skannade 1 284 filer i nessie-repot"
     ],
-    "saved": "Sparat i Docs · AI Act-granskning",
+    "saved": "Sparat i Dokument · AI Act-granskning",
     "status": "granskar",
     "sub": "Policyer, avtal och regelverk",
     "summary": "I stort sett på plats. Tre saker att rätta, viktigast först:",
@@ -151,7 +151,7 @@
     "trigger": "Utlösare skapad · varannan måndag, 08:00",
     "writing": [
       "Läste finansieringsreglerna för de tre bästa",
-      "Hämtade färdplanen och budgeten från Docs",
+      "Hämtade färdplanen och budgeten från Dokument",
       "Skriver fem ansökningar"
     ],
     "writingStatus": "skriver ansökningar",

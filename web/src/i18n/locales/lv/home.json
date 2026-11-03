@@ -19,7 +19,7 @@
     },
     "script": [
       {
-        "say": "Pārcel manu deviņos plānoto sanāksmi uz rītdienu un rīt no paša rīta paziņo komandai.",
+        "say": "Pārcel manu deviņos plānoto sanāksmi uz rītdienu un paziņo komandai jau no paša rīta.",
         "chip": "Ieplānot",
         "result": "Ziņa kanālam #team · tiks nosūtīta rīt plkst. 08:00"
       },

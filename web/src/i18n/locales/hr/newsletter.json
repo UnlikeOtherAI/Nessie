@@ -5,9 +5,9 @@
   "requiredNote": "označava obvezno polje",
   "emailLabel": "Adresa e-pošte",
   "submit": "Pretplatite se na newsletter",
-  "success": "Skoro gotovo. Poslali smo vam e-poruku – potvrdite svoju adresu klikom na poveznicu u njoj.",
+  "success": "Skoro gotovo. Poslali smo vam e-poruku — potvrdite svoju adresu klikom na poveznicu u njoj.",
   "errors": {
-    "email": "Unesite važeću adresu e-pošte.",
+    "email": "Unesite ispravnu adresu e-pošte.",
     "failed": "Nešto je pošlo po zlu. Pokušajte ponovno.",
     "required": "Ovo polje je obvezno."
   }

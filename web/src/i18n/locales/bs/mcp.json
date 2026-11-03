@@ -32,7 +32,7 @@
       "heading": "Kako se Nessie autentifikuje na server",
       "methods": "Stavka kataloga deklariše jednu od pet metoda: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> ili <code>oauth2</code>.",
       "apiKey": "<code>api_key</code> je ubacivanje zaglavlja, a stavka kaže koje zaglavlje i koji prefiks — tako su <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> i <code>X-Auth-Token: Token …</code> ista metoda samo drugačije konfigurisana. Ključ se jednom unosi preko <code>POST /api/mcp/instances/:instanceId/secret</code> i nikada se više ne može pročitati; nijedan odgovor iz ruta instanci ne nosi referencu na vjerodajnicu.",
-      "oauth": "<code>oauth2</code> dolazi u dva oblika. Server s fiksnim krajnjim tačkama ih ima u svojoj stavci kataloga. Server koji objavljuje standardne metapodatke ne treba ništa konfigurisati: Nessie čita dokumente zaštićenog resursa i autorizacijskog servera, a sam sebi napravi klijenta, kroz dinamičku registraciju klijenta ili kroz dokument s metapodacima ID-a klijenta koji objavljuje na vlastitoj well-known putanji. U svakom slučaju rukovanje je <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, zatim preusmjeravanje providera nazad na <code>GET /api/mcp/oauth/callback</code>. State token se koristi jednom, čuva se u bazi i važi deset minuta, a PKCE se uvijek koristi.",
+      "oauth": "<code>oauth2</code> dolazi u dva oblika. Server s fiksnim krajnjim tačkama ih ima u svojoj stavci kataloga. Server koji objavljuje standardne metapodatke ne treba ništa konfigurisati: Nessie čita dokumente zaštićenog resursa i autorizacijskog servera, a sam sebi napravi klijenta, kroz dinamičku registraciju klijenta ili kroz dokument s metapodacima ID-a klijenta koji objavljuje na vlastitoj well-known putanji. U svakom slučaju rukovanje je <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, zatim preusmjeravanje pružatelja nazad na <code>GET /api/mcp/oauth/callback</code>. State token se koristi jednom, čuva se u bazi i važi deset minuta, a PKCE se uvijek koristi.",
       "personal": "Jedno pravilo iznenađuje ljude: čak ni vlasnik organizacije ne može vezati lični ili OAuth token za nekog drugog. Zajednička vjerodajnica moguća je samo za stavku s API ključem koja je validirana kao takva; sve drugo se odbija. Vjerodajnica koja pripada osobi ostaje vjerodajnica te osobe."
     },
     "credentials": {
@@ -54,14 +54,14 @@
         "Inače je alat podrazumijevano uključen za agente u dosegu njegovog opsega, a pojedinačni agenti se isključuju na panelu s detaljima alata."
       ],
       "grants": "Dodjela imenuje tačno jednog nosioca — ulogu ili agenta, nikada oboje — a zabrana nadjačava dozvolu. Za vezu na opsegu <code>user</code> pitanje se ne postavlja: svaki agent s kojim ta osoba razgovara može je koristiti, a jedino što je uskraćuje jeste eksplicitno isključivanje.",
-      "wrongPlace": "Jedna stvar koju je lako tražiti na pogrešnom mjestu: <code>/settings/accounts</code> u adminu su <em>povezani računi</em> — Slack, poštanska sandučad, pretplate na modele i OAuth veze za Linear, Jira, GitHub i Trello, koje stoje iza vanjskih tabli. MCP konektori su na <code>/admin/apps</code>, a alati koje proizvode su na <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Jedna stvar koju je lako tražiti na pogrešnom mjestu: <code>/settings/accounts</code> u adminu su <em>povezani nalozi</em> — Slack, poštanska sandučad, pretplate na modele i OAuth veze za Linear, Jira, GitHub i Trello, koje stoje iza vanjskih tabli. MCP konektori su na <code>/admin/apps</code>, a alati koje proizvode su na <code>/admin/advanced/tools</code>."
     },
     "approvals": {
       "heading": "Provjere odobrenja za pozive alata",
       "body": "Neki pozivi alata se zaustavljaju i čekaju osobu. Kada se to desi, izvršavanje ne pada: poziv se zamrzava — ime alata, heš njegovih argumenata i dovoljno stanja za nastavak — a zahtjev za odobrenje se pojavljuje na <code>/api/approvals</code> da ga neko odgovori. Nastavak je idempotentan, pa dupli odobrenje ne može pokrenuti poziv dvaput. Osoba koja odlučuje vidi ograničen sažetak onoga što se traži; tačni argumenti i izvorno izvršavanje ostaju na serveru.",
       "intro": "Postoje dvije različite provjere, i konfigurisane su različito.",
       "items": [
-        "<strong>Strukturne provjere</strong> su svojstvo određenih ugrađenih alata i nisu konfigurabilne. Slanje pošte iz poštanskog sandučeta agenta ili povezanog, slanje Gmail nacrta, odspajanje poštanskog računa, kreiranje, izmjena ili otkazivanje kalendarskog događaja, te radnja u pregledaču koja bi pisala na sajt na kojem pregledač nije prijavljen — sve su tako kontrolisane. Za njih važi prozor od 24 sata za odgovor, a ne uobičajenih 30 minuta.",
+        "<strong>Strukturne provjere</strong> su svojstvo određenih ugrađenih alata i nisu konfigurabilne. Slanje pošte iz poštanskog sandučeta agenta ili povezanog, slanje Gmail nacrta, odspajanje poštanskog naloga, kreiranje, izmjena ili otkazivanje kalendarskog događaja, te radnja u pregledniku koja bi pisala na web stranicu na kojoj preglednik nije prijavljen — sve su tako kontrolisane. Za njih važi prozor od 24 sata za odgovor, a ne uobičajenih 30 minuta.",
         "<strong>Provjere politike</strong> dolaze iz pravila politike na paru <code>tool</code>/<code>invoke</code>. Pravilo koje dozvoljava poziv može nositi <code>requiresApproval</code>, a bez provjerenog odobrenja evaluacija vraća <code>APPROVAL_REQUIRED</code> umjesto da pokrene poziv. Pravila se evaluiraju prvo po zabrani i poredana su po opsegu."
       ],
       "gap": "Koji ekran admina piše pravilo politike <code>requiresApproval</code> za alat — model podataka i provođenje su oba na mjestu, ali nismo mogli potvrditi koji ekran ga piše."
@@ -79,8 +79,8 @@
     },
     "connect": {
       "heading": "Dva načina povezivanja",
-      "browser": "Aplikacija koja može otvoriti pregledač — ChatGPT, Claude, Claude Code, Codex — koristi MCP profil autorizacije: OAuth 2.1 s PKCE (S256), dinamičku registraciju klijenta na <code>POST /mcp/oauth/register</code>, refresh tokene i resource indikatore. Aplikacija šalje osobu na <code>/settings/security</code>, ona bira šta smije raditi i kojim timovima pristupa, a pregledač se vraća u aplikaciju s kodom. Njen access token traje sat i osvježava se; veza traje 90 dana.",
-      "device": "Agent u komandnoj liniji ne kontroliše pregledač i ne može imati callback URL, pa se umjesto toga uparuje preko device authorization granta (RFC 8628).",
+      "browser": "Aplikacija koja može otvoriti preglednik — ChatGPT, Claude, Claude Code, Codex — koristi MCP profil autorizacije: OAuth 2.1 s PKCE (S256), dinamičku registraciju klijenta na <code>POST /mcp/oauth/register</code>, refresh tokene i resource indikatore. Aplikacija šalje osobu na <code>/settings/security</code>, ona bira šta smije raditi i kojim timovima pristupa, a preglednik se vraća u aplikaciju s kodom. Njen access token traje sat i osvježava se; veza traje 90 dana.",
+      "device": "Agent u komandnoj liniji ne kontroliše preglednik i ne može imati callback URL, pa se umjesto toga uparuje preko device authorization granta (RFC 8628).",
       "steps": [
         "Agent poziva <code>POST /mcp/auth/device</code> s <code>clientName</code> i <code>scopes</code> koje želi. Dobija <code>device_code</code>, kratak <code>user_code</code>, <code>verification_uri</code> i <code>verification_uri_complete</code> s kodom već u upitu, plus interval provjere (<code>interval</code>) i <code>expires_in</code>. Ispisuje URI.",
         "Osoba otvara taj URI dok je prijavljena, na <code>/settings/security</code>. Vidi koji agent traži pristup, u čije ime bi radio, do kada i tačno šta bi mogao raditi — pa bira <strong>Dozvoli</strong> ili <strong>Ne dozvoli</strong>.",
@@ -99,12 +99,12 @@
       "scopeHeader": "Opseg",
       "reachesHeader": "Dopire do",
       "rows": {
-        "boardsRead": "Projekti, table i zadaci, s njihovim komentarima, fajlovima, oznakama, tipovima i listama",
+        "boardsRead": "Projekti, table i zadaci, s njihovim komentarima, datotekama, oznakama, tipovima i listama",
         "boardsWrite": "Kreiranje, uređivanje i premještanje zadataka i sve što je na njima",
         "documentsRead": "Prostori znanja, dokumenti i tabele",
         "documentsWrite": "Izrada i uređivanje dokumenata, te traženje objave dokumenta",
-        "clientsRead": "Ulazno sanduče klijenata, kontakti, liste kontakata, bilteni i kontakt obrasci",
-        "clientsWrite": "Bilješke, preuzimanje, dodjela i zatvaranje razgovora, liste kontakata i priprema biltena",
+        "clientsRead": "Ulazno sanduče klijenata, kontakti, liste kontakata, newsletteri i kontakt obrasci",
+        "clientsWrite": "Bilješke, preuzimanje, dodjela i zatvaranje razgovora, liste kontakata i priprema newslettera",
         "clientsSend": "Sve što klijent primi: odgovor, prvi e-mail ili poruka. Nikad se ne uključuje dok to osoba ne uključi"
       },
       "missingScope": "Poziv bez opsega koji mu treba vraća se kao rezultat alata koji imenuje opseg koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponovo udara u zid.",
@@ -127,8 +127,8 @@
       "intro": "Eksplicitno, jer je razmak između mogućnosti protokola i mogućnosti datog servera mjesto na kojem dokumentacija obično laže:",
       "items": [
         "Razgovori, kanali, izvršavanja i upravljanje agentima nisu izloženi preko MCP-a.",
-        "Vanjski program priprema bilten, a osoba ga šalje: ništa ne šalje, ne zakazuje niti briše kampanju, a sam e-mail se piše u dizajneru.",
-        "Povezivanje i spajanje kontakata, izmjene CRM šeme, uvozi i podešavanje kanala ostaju kod osobe u pregledaču.",
+        "Vanjski program priprema newsletter, a osoba ga šalje: ništa ne šalje, ne zakazuje niti briše kampanju, a sam e-mail se piše u dizajneru.",
+        "Povezivanje i spajanje kontakata, izmjene CRM šeme, uvozi i podešavanje kanala ostaju kod osobe u pregledniku.",
         "Prekidač povezivanja je postavka na nivou organizacije. Timska i lična odstupanja trenutno ne može podesiti ni tim ni osoba."
       ]
     }

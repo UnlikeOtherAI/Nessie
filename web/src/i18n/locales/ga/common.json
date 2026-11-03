@@ -68,7 +68,7 @@
     "label": "Toiliú fianán",
     "text": "Úsáidimid fianáin riachtanacha chun an suíomh seo a reáchtáil. Le do chead úsáidimid fianáin anailíse freisin, chun a fhoghlaim cé na leathanaigh atá úsáideach do dhaoine.",
     "policy": "Polasaí fianán",
-    "essential": "<strong>Riachtanach</strong> Ag teastáil le haghaidh sínithe isteach agus slándála. Ar siúl i gcónaí.",
+    "essential": "<strong>Riachtanach</strong> Ag teastáil le haghaidh logála isteach agus slándála. Ar siúl i gcónaí.",
     "analytics": "<strong>Anailís</strong> Cabhraíonn sé linn a thuiscint cé na leathanaigh atá úsáideach.",
     "save": "Sábháil do roghanna",
     "preferences": "Roghanna",
@@ -97,7 +97,7 @@
       "installation": "Suiteáil",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Feidhmitheoirí cianda"
+      "executors": "Executors cianda"
     },
     "why": {
       "title": "Cén fáth Nessie",
@@ -154,13 +154,13 @@
       "summary": "Ceangail Nessie le freastalaithe MCP, agus péireáil gníomhaire seachtrach ionas go bhféadfaidh sé oibriú i Nessie mar thusa."
     },
     "executors": {
-      "navLabel": "Feidhmitheoirí cianda",
-      "title": "Feidhmitheoirí cianda",
+      "navLabel": "Executors cianda",
+      "title": "Executors cianda",
       "summary": "Tabhair ríomhaire iarbhír do ghníomhaire le hoibriú air, ar Linux, macOS nó Windows."
     },
     "executorSetup": {
-      "navLabel": "Suiteáil feidhmitheoir",
-      "title": "Socraigh feidhmitheoir cianda",
+      "navLabel": "Suiteáil executor",
+      "title": "Socraigh executor cianda",
       "summary": "Suiteáil, péireáil agus bainistigh ríomhaire a oibríonn le gníomhairí Nessie."
     },
     "eu": {

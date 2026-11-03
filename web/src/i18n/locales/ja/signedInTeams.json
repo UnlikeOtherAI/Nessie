@@ -1,7 +1,7 @@
 {
-  "title": "サインインしています",
+  "title": "ログインしています",
   "lede": "チームを開いて、続きから始めましょう。このまま読み進めることもできます。",
-  "noAddressTitle": "このチームには、まだ Nessie のアドレスがありません。",
+  "noAddressTitle": "このチームには、まだNessieのアドレスがありません。",
   "addressUnavailable": "アドレスを利用できません",
   "current": "現在のチーム"
 }

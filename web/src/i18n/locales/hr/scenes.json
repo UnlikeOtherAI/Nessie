@@ -10,7 +10,7 @@
       "sales": "Prodaja",
       "tester": "Tester"
     },
-    "handoff": "{{from}} predaje zadatak: {{to}} · {{what}}",
+    "handoff": "{{from}} je ovo predao agentu {{to}} · {{what}}",
     "rail": {
       "admin": "Admin",
       "channels": "Kanali",
@@ -100,7 +100,7 @@
     "ask": "Jesmo li usklađeni s Aktom o umjetnoj inteligenciji EU-a? Provjerite naš web, dokumentaciju i kod.",
     "composer": "Poruka za Usklađenost",
     "findings": [
-      "Jasno navedite kada je korisnički e-mail napisao agent",
+      "Jasno navedite kada je e-poruku kupcu napisao agent",
       "Zabilježite koji model i podatke koristi svaki agent",
       "Dodajte obavijest o umjetnoj inteligenciji u chat na web-stranici"
     ],

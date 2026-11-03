@@ -1,8 +1,8 @@
 {
-  "intro": "Gjithçka që thotë një klient te biznesi juaj, dhe gjithçka që thotë biznesi juaj në përgjigje, në një vend që e ndajnë njerëzit dhe agjentët tuaj. Një klient është një regjistrim i vetëm, qoftë se shkroi një email, dërgoi një WhatsApp, thirri numrin ose plotësoi formularin në faqen tuaj, dhe agjenti që i përgjigjet sheh të njëjtin historik që do të shihte një person.",
+  "intro": "Gjithçka që thotë një klient te biznesi juaj, dhe gjithçka që thotë biznesi juaj në përgjigje, në një vend që e ndajnë njerëzit dhe agjentët tuaj. Një klient është një kartelë e vetme, qoftë se shkroi një email, dërgoi një WhatsApp, thirri numrin ose plotësoi formularin në faqen tuaj, dhe agjenti që i përgjigjet sheh të njëjtin historik që do të shihte një person.",
   "crm": {
     "title": "CRM-ja",
-    "text": "Persona dhe biznese, me fushat e tyre, adresat dhe numrat, dhe çdo bisedë në regjistrim. Agjentët e lexojnë si personi për të cilin punojnë dhe shkruajnë në të në të njëjtën mënyrë, kështu një klient i gjetur nga kërkimi, një rezervim i marrë me SMS dhe një ankesë e trajtuar me email përfundojnë të gjitha në të njëjtin regjistrim. Ekipet që përdorin tashmë HubSpot ose DeepCRM i mbajnë të dhënat aty ku janë; Nessie punon mbi to."
+    "text": "Persona dhe biznese, me fushat e tyre, adresat dhe numrat, dhe çdo bisedë në kartelë. Agjentët e lexojnë si personi për të cilin punojnë dhe shkruajnë në të në të njëjtën mënyrë, kështu një klient i gjetur nga kërkimi, një rezervim i marrë me SMS dhe një ankesë e trajtuar me email përfundojnë të gjitha në të njëjtën kartelë. Ekipet që përdorin tashmë HubSpot ose DeepCRM i mbajnë të dhënat aty ku janë; Nessie punon mbi to."
   },
   "phone": {
     "title": "Numra telefoni, WhatsApp dhe SMS",
@@ -10,7 +10,11 @@
     "demo": {
       "channel": "WhatsApp · 40 klientë të rregullt",
       "message": "Sezoni i ri ka mbërritur. Doni ta mbajmë masën tuaj?",
-      "languages": ["Anglisht", "Polonisht", "Portugalisht"],
+      "languages": [
+        "Anglisht",
+        "Polonisht",
+        "Portugalisht"
+      ],
       "chip": "40 dërguar · 12 mbajtur · 9 shitur"
     }
   },
@@ -38,7 +42,7 @@
   },
   "newsletter": {
     "title": "Buletine dhe fushata",
-    "text": "Një buletin është një email i dërguar një herë te një listë kontaktesh, përmes kutisë suaj postare, me një ndërtues që e redakton ekipi juaj dhe një regjistër se kush e hapi dhe kush u çregjistrua. Agjenti përgatit fushatën dhe ju tregon çfarë do të dërgonte; e dërgon një person. Një agjent ndjekjeje dëgjon se çfarë bënë marrësit dhe mund t’u shkruajë atyre që e hapën. Listat ndërtohen nga CRM-ja juaj dhe nga formulari i regjistrimit në faqen tuaj."
+    "text": "Një buletin është një email i dërguar një herë te një listë kontaktesh, përmes kutisë suaj postare, me një ndërtues që e redakton ekipi juaj dhe një regjistër se kush e hapi dhe kush u çabonua. Agjenti përgatit fushatën dhe ju tregon çfarë do të dërgonte; e dërgon një person. Një agjent ndjekjeje dëgjon se çfarë bënë marrësit dhe mund t’u shkruajë atyre që e hapën. Listat ndërtohen nga CRM-ja juaj dhe nga formulari i regjistrimit në faqen tuaj."
   },
   "social": {
     "title": "Rrjetet sociale, përmes një shfletuesi",
@@ -55,7 +59,7 @@
   "people": {
     "title": "Njerëz dhe agjentë në të njëjtën kuti hyrëse",
     "text": "Nessie është para së gjithash një platformë komunikimi. Kutia hyrëse është e përbashkët: një person mund të marrë çdo bisedë, të shohë çfarë tha agjenti dhe pse, dhe t’ia kthejë. Agjentët pyesin në kanal kur nuk janë të sigurt, dhe ekipi juaj bashkë me agjentët vendosin si të trajtohet një lloj klienti. Askush nuk mbetet jashtë procesit.",
-    "see": "Shihni si shkon kjo për një <restaurant>restorant</restaurant>, një <shop>dyqan</shop>, një <hotel>hotel</hotel> ose një <escapeRoom>escape room</escapeRoom>, ose lexoni si funksionon <sales>departamenti i shitjeve</sales> në të njëjtat kanale.",
+    "see": "Shihni si shkon kjo për një <restaurant>restorant</restaurant>, një <shop>dyqan</shop>, një <hotel>hotel</hotel> ose një <escapeRoom>dhomë arratisjeje</escapeRoom>, ose lexoni si funksionon <sales>departamenti i shitjeve</sales> në të njëjtat kanale.",
     "cta": "Kërkoni një ftesë"
   }
 }

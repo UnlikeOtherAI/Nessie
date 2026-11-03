@@ -10,8 +10,8 @@
     "gap": "Nic dokładniejszego — konkretnej lokalizacji, miasta czy centrum danych — celowo tu nie podajemy, bo taka informacja zdezaktualizowałaby się niezauważenie."
   },
   "selfHosting": {
-    "title": "Własny hosting oddaje wybór w twoje ręce",
-    "setting": "<strong>To, gdzie działa instancja hostowana we własnym zakresie, jest ustawieniem wdrożenia, a nie ustawieniem produktu.</strong> Wariant jednomaszynowy to stos Docker Compose, który uruchamiasz na wybranej maszynie. W drzewie Terraform dla zarządzanej chmury region jest parametrem bez żadnej wartości domyślnej: niczego nie da się tam zgadnąć, więc niczego tam nie ustawiono domyślnie, a baza danych, bucket magazynu obiektów i usługi podążają za regionem, który wskażesz.",
+    "title": "Samodzielny hosting oddaje wybór w twoje ręce",
+    "setting": "<strong>To, gdzie działa instancja hostowana samodzielnie, jest ustawieniem wdrożenia, a nie ustawieniem produktu.</strong> Wariant jednomaszynowy to stos Docker Compose, który uruchamiasz na wybranej maszynie. W drzewie Terraform dla zarządzanej chmury region jest parametrem bez żadnej wartości domyślnej: niczego nie da się tam zgadnąć, więc niczego tam nie ustawiono domyślnie, a baza danych, bucket magazynu obiektów i usługi podążają za regionem, który wskażesz.",
     "structure": "W tej samej kwestii liczą się jeszcze dwa szczegóły architektury. Kolejka i transport czasu rzeczywistego to w obu przypadkach PostgreSQL — na ścieżce nie ma Redisa ani brokera wiadomości, więc nie ma trzeciego systemu, który trzeba gdzieś umieścić. Magazyn obiektów jest zgodny z S3 i nie jest przywiązany do jednego dostawcy; we wdrożeniu referencyjnym działa MinIO w kontenerze w sieci prywatnej, bez własnego wejścia z zewnątrz. Elementy, które muszą gdzieś działać — baza danych, magazyn obiektów i dwie usługi Node — działają tam, gdzie je postawisz. Jak to uruchomić, opisuje <installation>strona instalacji</installation>."
   },
   "holds": {
@@ -48,22 +48,22 @@
     "qualifications": "Dwa uczciwe zastrzeżenia. Łańcuch sprawia, że dziennik <em>ujawnia manipulacje</em>, ale nie czyni ich niemożliwymi: nie stoi za nim odebranie praw zapisu na poziomie bazy ani magazyn jednokrotnego zapisu, więc gwarancją jest wykrycie, a nie zapobieganie. Po drugie, wpisy są domyślnie przechowywane bezterminowo — konfigurowalne przechowywanie z eksportem przed usunięciem jest zaprojektowane, ale niezbudowane. Wpisy nie mogą też zawierać sekretów ani pełnych treści żądań, a stały zestaw nazw wrażliwych pól metadanych jest zamazywany przy zapisie."
   },
   "ledger": {
-    "title": "Księga kosztów",
+    "title": "Rejestr kosztów",
     "recorded": "Każde wywołanie modelu jest zapisywane przy organizacji oraz przy użytkowniku, zespole, projekcie, kanale, agencie i uruchomieniu, z których pochodzi, razem ze zużytymi tokenami; koszt podany przez dostawcę i własne oszacowanie Nessie są przechowywane obok siebie. Miara, której dostawca nie podaje, jest zapisywana jako null, a nie zgadywana. Raporty może odczytać właściciel organizacji.",
-    "telemetry": "Ta księga to telemetria operacyjna — ile organizacja wydała i na czyje polecenie. Nie jest fakturą ani organem rozliczeniowym."
+    "telemetry": "Ten rejestr to telemetria operacyjna — ile organizacja wydała i na czyje polecenie. Nie jest fakturą ani organem rozliczeniowym."
   },
   "thirdParties": {
     "title": "Podmioty trzecie przy korzystaniu z wersji hostowanej",
-    "fixed": "Wdrożenie hostowane komunikuje się z małym, stałym zbiorem usług. Ruch do modeli i wyszukiwanie w sieci nie trafiają bezpośrednio do dostawców: oba wychodzą przez jedną bramę prowadzoną przez UnlikeOtherAI, za którą stoją dostawcy modeli i wyszukiwania. Logowanie i rozliczenia trafiają do uwierzytelniacza UnlikeOtherAI. Sejf sekretów jest hostowany we własnym zakresie obok aplikacji. Linki do rozmów wideo tworzone przez serwer domyślnie wskazują publiczną usługę Jitsi.",
+    "fixed": "Wdrożenie hostowane komunikuje się z małym, stałym zbiorem usług. Ruch do modeli i wyszukiwanie w sieci nie trafiają bezpośrednio do dostawców: oba wychodzą przez jedną bramę prowadzoną przez UnlikeOtherAI, za którą stoją dostawcy modeli i wyszukiwania. Logowanie i rozliczenia trafiają do uwierzytelniacza UnlikeOtherAI. Sejf sekretów jest hostowany samodzielnie obok aplikacji. Linki do rozmów wideo tworzone przez serwer domyślnie wskazują publiczną usługę Jitsi.",
     "off": "Prawie wszystko inne jest wyłączone, dopóki operator tego nie skonfiguruje, i mówi o tym wprost, zamiast zawodzić po cichu: połączone konta Google, Microsoft i Slack; poczta agentów przez Amazon SES, którą wdrożenie prowadzi na własnym koncie, bez pośrednika; powiadomienia push w aplikacji mobilnej i przeglądarce; konektory badań i źródeł tablic; przeglądarki w chmurze. Dwa szczegóły warto wymienić, bo zmieniają to, dokąd trafiają dane:",
     "mailboxes": "<strong>Połączone skrzynki pocztowe zostają u twojego dostawcy.</strong> Poczta jest odczytywana przez twój własny serwer IMAP lub SMTP; Nessie przechowuje zapieczętowane hasło i nic więcej o koncie.",
     "voice": "<strong>Rozmowy głosowe nie przechodzą przez Nessie.</strong> API pośredniczy w wydaniu poświadczenia, a klient sam otwiera połączenie audio, więc dźwięk nigdy nie trafia na serwer Nessie.",
     "headers": "Jeden szczegół dotyczący wnioskowania opiera się na tej samej zasadzie: podpisane nagłówki tożsamości wywołującego są wysyłane wyłącznie do skonfigurowanego hosta czatu, więc skierowanie embeddingów na inny punkt końcowy nigdy nie przekaże temu punktowi asercji delegowania dotyczącej osoby, której tekst jest osadzany.",
-    "gap": "To, na jakim modelu domyślnie działa wersja hostowana i co dostawca tego modelu robi z otrzymywanym ruchem — w tym czy może go wykorzystywać do trenowania — nie jest podane na tej stronie, dopóki nie da się tego podać dokładnie i utrzymać aktualności. To ustawienie wdrożenia, a instancja hostowana we własnym zakresie wybiera je sama."
+    "gap": "To, na jakim modelu domyślnie działa wersja hostowana i co dostawca tego modelu robi z otrzymywanym ruchem — w tym czy może go wykorzystywać do trenowania — nie jest podane na tej stronie, dopóki nie da się tego podać dokładnie i utrzymać aktualności. To ustawienie wdrożenia, a instancja hostowana samodzielnie wybiera je sama."
   },
   "yourself": {
-    "title": "Własny hosting zmienia to wszystko",
-    "choices": "Każdy z powyższych podmiotów trzecich jest w instancji hostowanej we własnym zakresie kwestią konfiguracji. Wnioskowanie można skierować na dowolny punkt końcowy zgodny z OpenAI, także na twoim własnym sprzęcie. Konektory są wyłączone, dopóki ich nie włączysz. Logowanie przez UnlikeOtherAI jest wspieraną ścieżką, a wdrożenie bez żadnego dostawcy tożsamości działa jako pojedyncza niepowiązana organizacja z pierwszym właścicielem.",
+    "title": "Samodzielny hosting zmienia to wszystko",
+    "choices": "Każdy z powyższych podmiotów trzecich jest w instancji hostowanej samodzielnie kwestią konfiguracji. Wnioskowanie można skierować na dowolny punkt końcowy zgodny z OpenAI, także na twoim własnym sprzęcie. Konektory są wyłączone, dopóki ich nie włączysz. Logowanie przez UnlikeOtherAI jest wspieraną ścieżką, a wdrożenie bez żadnego dostawcy tożsamości działa jako pojedyncza niepowiązana organizacja z pierwszym właścicielem.",
     "point": "Na tym polega całe założenie: oprogramowanie jest to samo, a decyzje o tym, gdzie działa i do czego może sięgać, należą do tego, kto je uruchamia. Jak to zrobić, opisuje <installation>strona instalacji</installation>."
   }
 }

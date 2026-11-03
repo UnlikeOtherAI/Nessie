@@ -7,7 +7,7 @@
       "cto": "CTO",
       "pm": "PM",
       "researcher": "Výskumník",
-      "sales": "Sales",
+      "sales": "Obchodník",
       "tester": "Tester"
     },
     "handoff": "Odovzdané od {{from}} pre {{to}} · {{what}}",
@@ -49,9 +49,9 @@
         "testing": "Testovanie",
         "todo": "Na spracovanie"
       },
-      "name": "Main Board",
-      "summary": "{{name}} · úlohy: {{count}}",
-      "ticketPill": "Main Board · Na spracovanie"
+      "name": "Hlavná tabuľa",
+      "summary": "{{name}} · tikety: {{count}}",
+      "ticketPill": "Hlavná tabuľa · Na spracovanie"
     },
     "draft": {
       "approveAndSend": "Schváliť a odoslať",
@@ -79,7 +79,7 @@
     "history": [
       "Spustite nočné testy na kancelárskom Macu",
       "Skontrolujte pull requesty pre Smart Gate",
-      "Ktoré úlohy zostávajú v tomto sprinte?"
+      "Ktoré tikety zostávajú v tomto sprinte?"
     ],
     "loadMore": "Načítať ďalšie",
     "newConversation": "Nová konverzácia",
@@ -159,7 +159,7 @@
   },
   "gate": {
     "build": {
-      "handoff": "Všetkých päť úloh je hotových. Odovzdávam GATE-5 testerovi.",
+      "handoff": "Všetkých päť tiketov je hotových. Odovzdávam GATE-5 testerovi.",
       "machine": "Kancelársky Mac · emulátor Androidu",
       "released": "Vydaná verzia 1.0.0 na Google Play",
       "releaseDetail": "Aplikácia Smart Gate 1.0.0 prešla všetkými testami na Macu. Vydať ju na Google Play?",
@@ -176,20 +176,20 @@
     },
     "composer": "Napíšte do #general",
     "plan": {
-      "approvalDetail": "Päť úloh, asi dva týždne. CTO stavia, Tester kontroluje na skutočnom Macu.",
+      "approvalDetail": "Päť tiketov, asi dva týždne. CTO stavia, Tester kontroluje na skutočnom Macu.",
       "approvalTitle": "Plán na schválenie",
       "ask": "@Výskumník @PM potrebujeme, aby sa domáce brány otvárali automaticky z infotainmentu auta, keď prichádzame autom.",
       "findings": [
         "Ovládače Came, Nice a FAAC sa dajú ovládať cez Wi-Fi modul",
         "Android Automotive umožňuje jedným klepnutím spustiť akciu, keď auto vstúpi do geofencingovej zóny"
       ],
-      "handoff": "napísať úlohy",
+      "handoff": "napísať tikety",
       "researchQuestion": "Ktoré systémy brán sú najbežnejšie a ako ich dokáže auto otvoriť?",
       "researching": "skúma",
-      "toast": "Plán schválený – 5 úloh na Main Board",
+      "toast": "Plán schválený – 5 tiketov v hlavnej tabuli",
       "toastTitle": "PM · Upozornenie",
-      "wroteOne": "Do Main Boardu bola zapísaná {{count}} úloha.",
-      "wroteOther": "Do Main Boardu boli zapísané úlohy: {{count}}."
+      "wroteOne": "Do hlavnej tabule bol zapísaný {{count}} tiket.",
+      "wroteOther": "Do hlavnej tabule boli zapísané tikety: {{count}}."
     },
     "sub": "Smart Gate · 3 členovia · 4 agenti",
     "tickets": [
@@ -227,7 +227,7 @@
     "toast": {
       "mail": "Hannah Becker: AI agenti pre náš dispečing?",
       "ping": "Odpoveď od Nordlicht Logistics – ponúknuté termíny ukážky",
-      "pingTitle": "Sales · Upozornenie"
+      "pingTitle": "Obchodník · Upozornenie"
     },
     "verdict": "Silný záujemca. Tu je zhrnutie a návrh odpovede na schválenie."
   }

@@ -1,16 +1,16 @@
 {
   "intro": [
     "Cea mai mare parte a unei zile de vânzări nu înseamnă vânzare. Înseamnă să construiești lista, să scrii primul mesaj, să-ți amintești să revii și să afli ce face firma înainte de apel. Agenții Nessie se ocupă de această parte. Vânzătorii dvs. păstrează ce are nevoie de un om: conversația cu cineva care este pregătit să cumpere.",
-    "De aceea nu este doar o economie. O echipă care nu își mai face singură munca de teren vorbește într-o zi cu mai mulți lead-uri calzi decât înainte într-o săptămână, iar un lead cald la care se revine la timp se transformă în client. Păstrați echipa de vânzări; dați-i agenți; urmăriți cum crește numărul de conversații."
+    "De aceea nu este doar o economie. O echipă care nu își mai face singură munca de teren vorbește într-o zi cu mai mulți potențiali clienți interesați decât înainte într-o săptămână, iar un potențial client interesat la care se revine la timp devine client. Păstrați echipa de vânzări; dați-i agenți; urmăriți cum crește numărul de conversații."
   ],
   "legwork": {
     "title": "Munca de teren, făcută de agenți",
     "items": [
-      "<strong>Liste de lead-uri construite din cercetare.</strong> Numiți o piață — toate pub-urile cu bere artizanală din țară, toate birourile de arhitectură dintr-o regiune — iar agenții citesc cataloage, site-uri și pagini sociale și construiesc lista în CRM, cu ce cumpără deja fiecare prospect.",
+      "<strong>Liste de potențiali clienți construite din cercetare.</strong> Numiți o piață — toate pub-urile cu bere artizanală din țară, toate birourile de arhitectură dintr-o regiune — iar agenții citesc cataloage, site-uri și pagini sociale și construiesc lista în CRM, cu ce cumpără deja fiecare potențial client.",
       "<strong>Primul contact, așa cum alegeți.</strong> Mai întâi un SMS, un e-mail sau un apel de pe numărul propriu al agentului. Strategia se stabilește cu vânzătorii dvs. în <code>#sales</code>, iar fiecare lot pleacă după ce o persoană îl aprobă.",
-      "<strong>Follow-up-uri care nu se pierd.</strong> Fiecare răspuns primește replică, iar fiecare tăcere este urmărită în ziua stabilită de dvs. „Vă putem trimite pe e-mail oferta noastră?” devine oferta însăși, trimisă când prospectul spune da.",
+      "<strong>Reveniri care nu se pierd.</strong> Fiecare răspuns primește replică, iar fiecare tăcere este urmărită în ziua stabilită de dvs. „Vă putem trimite pe e-mail oferta noastră?” devine oferta însăși, trimisă când potențialul client spune da.",
       "<strong>Oferte potrivite cu stocul dvs.</strong> Înainte de a pleca o ofertă, agentul consultă sistemul de stocuri, deci nu promite niciodată un produs pe care nu-l mai aveți.",
-      "<strong>Lead-uri calde predate oamenilor.</strong> În clipa în care un prospect e interesat, agentul predă conversația unui vânzător, cu tot istoricul, și se retrage din calea lui."
+      "<strong>Potențiali clienți interesați, predați oamenilor.</strong> În clipa în care un potențial client e interesat, agentul predă conversația unui vânzător, cu tot istoricul, și se retrage din calea lui."
     ]
   },
   "research": {
@@ -20,9 +20,9 @@
       "source": "Portaluri · 317 autorități locale",
       "query": "domeniul dvs.",
       "found": [
-        "Leeds CC · extinderea unei școli primare",
-        "Bristol CC · renovarea unei biblioteci",
-        "Kent CC · acord-cadru pentru 40 de locuințe"
+        "Consiliul Leeds · extindere de școală primară",
+        "Consiliul Bristol · renovare de bibliotecă",
+        "Consiliul Kent · cadru pentru 40 de locuințe"
       ],
       "chip": "4 propuneri redactate pentru ora 08:00"
     }
@@ -33,12 +33,12 @@
     "items": [
       "Fiecare lot de mesaje și fiecare ofertă trece prin aprobarea unei persoane.",
       "Fiecare mesaj trimis de agent se află în fișa din CRM și în firul de discuție, la vedere pentru oricine din echipă.",
-      "Un prospect care cere o persoană primește una, cu tot istoricul."
+      "Un potențial client care cere o persoană primește una, cu tot istoricul."
     ]
   },
   "see": {
     "title": "Vedeți cum arată în domeniul dvs.",
     "text": "Pagina despre <brewery>fabrica de bere</brewery> urmează o strategie bazată pe SMS în toate pub-urile din țară; paginile despre <architects>biroul de arhitectură</architects> și <builders>firma de construcții</builders> urmăresc autoritățile locale și licitațiile; pagina despre <recruiters>recrutare</recruiters> caută candidați peste noapte. Aceleași mecanisme funcționează pe <crm>CRM, numere de telefon și căsuțe de e-mail comune</crm>.",
-    "cta": "Solicitați o invitație"
+    "cta": "Cereți o invitație"
   }
 }

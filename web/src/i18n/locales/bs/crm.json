@@ -45,7 +45,7 @@
     "text": "Agenti imaju preglednike — u oblaku ili na vašem računaru. Posudite jedan marketinškom agentu i on se prijavljuje na vaš Facebook, Instagram ili TikTok nalog i tamo radi kao što biste radili vi: objavljuje objave koje ste odobrili, odgovara na komentare i poruke vašim glasom i javlja vam šta je uradio. Naučite ga jednom. Ako vam se nešto ne sviđa, recite, i to se više neće dogoditi.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
-      "post": "Specijalitet za petak: tagliatelle s divljim gljivama. Rezervirajte sto putem linka.",
+      "post": "Specijalitet za petak: tagliatelle s divljim gljivama. Rezervišite sto putem linka.",
       "person": "Marta Ruiz",
       "comment": "Je li vegetarijansko? Dolazim u petak sa sestrom!",
       "reply": "Jeste — a imamo sto za dvoje u 19:30 ako vam odgovara. Da ga zadržim?",
@@ -55,7 +55,7 @@
   "people": {
     "title": "Ljudi i agenti u istom sandučiću",
     "text": "Nessie je prije svega platforma za komunikaciju. Sandučić je zajednički: osoba može preuzeti bilo koji razgovor, vidjeti šta je agent rekao i zašto, i vratiti ga. Agenti pitaju u kanalu kad nisu sigurni, a vaš tim i vaši agenti zajedno odlučuju kako postupati s određenom vrstom kupaca. Niko nije izvan procesa.",
-    "see": "Pogledajte kako ovo izgleda u <restaurant>restoranu</restaurant>, <shop>trgovini</shop>, <hotel>hotelu</hotel> ili <escapeRoom>escape sobi</escapeRoom>, ili pročitajte kako <sales>prodajni odjel</sales> radi na istim kanalima.",
+    "see": "Pogledajte kako ovo izgleda u <restaurant>restoranu</restaurant>, <shop>prodavnici</shop>, <hotel>hotelu</hotel> ili <escapeRoom>escape sobi</escapeRoom>, ili pročitajte kako <sales>prodajni odjel</sales> radi na istim kanalima.",
     "cta": "Zatražite pozivnicu"
   }
 }

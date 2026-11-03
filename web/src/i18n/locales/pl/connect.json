@@ -11,9 +11,9 @@
       "Nazwij go <strong>Nessie</strong>, a w polu <strong>Połączenie</strong> wpisz <code>{{endpoint}}</code>.",
       "Wybierz OAuth jako uwierzytelnianie. ChatGPT rejestruje się w Nessie sam; nie ma nic więcej do uzupełnienia.",
       "Potwierdź ostrzeżenie o własnych serwerach, a potem wybierz <strong>Utwórz jako wtyczkę</strong>.",
-      "ChatGPT otwiera Nessie. Jeśli zostaniesz o to poproszony, zaloguj się, wybierz, co może robić, i naciśnij <strong>Zezwól</strong>."
+      "ChatGPT otwiera Nessie. Jeśli pojawi się prośba o zalogowanie, zaloguj się, wybierz, co może robić, i naciśnij <strong>Zezwól</strong>."
     ],
-    "plans": "To, czy możesz dodać własny serwer, zależy od twojego planu ChatGPT, a w firmowym obszarze roboczym od tego, na co pozwalają jego administratorzy. OpenAI od czasu do czasu zmienia te ustawienia; jeśli u ciebie wyglądają inaczej, postępuj według <openai>aktualnych kroków OpenAI</openai>, używając powyższego adresu."
+    "plans": "To, czy możesz dodać własny serwer, zależy od twojego planu ChatGPT, a w firmowej przestrzeni roboczej od tego, na co pozwalają jego administratorzy. OpenAI od czasu do czasu zmienia te ustawienia; jeśli u ciebie wyglądają inaczej, postępuj według <openai>aktualnych kroków OpenAI</openai>, używając powyższego adresu."
   },
   "claude": {
     "intro": "W claude.ai, aplikacji desktopowej lub mobilnej:",
@@ -51,16 +51,16 @@
     "start": "Zacznij rozmowę czymś w rodzaju „wypisz moje projekty w Nessie”."
   },
   "manage": {
-    "heading": "Przeglądanie i odłączanie tego, co połączyłeś",
+    "heading": "Przeglądanie i odłączanie połączonych aplikacji",
     "body": "Każda połączona aplikacja jest wymieniona w Nessie w <strong>Ustawienia › Bezpieczeństwo › Programy zalogowane jako ty</strong>, wraz z tym, co może robić, do jakich zespołów ma dostęp i kiedy była ostatnio używana. Cofnięcie dostępu kończy ją natychmiast. Właściciel organizacji widzi każde połączenie w organizacji i może wyłączyć łączenie w ogóle w <strong>Admin › Bezpieczeństwo › Programy zalogowane jako ludzie</strong>."
   },
   "trouble": {
     "heading": "Jeśli coś pójdzie nie tak",
     "items": [
-      "<strong>„Połącz Nessie ponownie.”</strong> Minęło 90 dni, połączenie zostało cofnięte albo wylogowałeś się wszędzie. Usuń Nessie z aplikacji i dodaj ją ponownie.",
+      "<strong>„Połącz Nessie ponownie.”</strong> Minęło 90 dni, połączenie zostało cofnięte albo nastąpiło wylogowanie ze wszystkich urządzeń. Usuń Nessie z aplikacji i dodaj ją ponownie.",
       "<strong>„To żądanie połączenia wygasło lub zostało już rozpatrzone.”</strong> Ekran zatwierdzania czeka dziesięć minut. Zacznij łączenie od nowa w aplikacji.",
-      "<strong>Narzędzie informuje, że brakuje uprawnienia.</strong> Nie zaznaczyłeś go, gdy zezwalałeś aplikacji. Cofnij połączenie i połącz ponownie, zaznaczając je.",
-      "<strong>„To połączenie nie może już sięgnąć do zespołu…”</strong> Opuściłeś ten zespół. Pozostałe zespoły połączenia dalej działają; połącz ponownie, aby go dodać z powrotem."
+      "<strong>Narzędzie informuje, że brakuje uprawnienia.</strong> To uprawnienie nie zostało zaznaczone przy zezwalaniu aplikacji. Cofnij połączenie i połącz ponownie, zaznaczając je.",
+      "<strong>„To połączenie nie może już sięgnąć do zespołu…”</strong> Nie należysz już do tego zespołu. Pozostałe zespoły połączenia dalej działają; połącz ponownie, aby go dodać z powrotem."
     ]
   },
   "discover": {

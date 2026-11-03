@@ -159,14 +159,14 @@
       "summary": "Gefðu fulltrúa alvöru tölvu til að vinna á — á Linux, macOS eða Windows."
     },
     "executorSetup": {
-      "navLabel": "Settu upp keyrsluaðila",
+      "navLabel": "Settu upp fjarkeyrsluaðila",
       "title": "Settu upp fjarkeyrsluaðila",
       "summary": "Settu upp, paraðu og stýrðu tölvu sem vinnur með Nessie-fulltrúum."
     },
     "eu": {
       "navLabel": "Smíðað í ESB og gagnastaðsetning",
       "title": "Smíðað í ESB, og hvar gögnin þín eru geymd",
-      "summary": "Hvar Nessie er smíðað, hvar gögnin þín eru geymd og hvað þú stjórnar þegar þú hýsir það sjálf(ur)."
+      "summary": "Hvar Nessie er smíðað, hvar gögnin þín eru geymd og hvað þú stjórnar þegar þú hýsir það sjálfur."
     },
     "contact": {
       "navLabel": "Hafa samband",

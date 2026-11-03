@@ -31,7 +31,7 @@
       "Skontrolujte, že je executor online, prezrite si jeho schopnosti v Nessie a udeľte prístup zamýšľaným agentom."
     ],
     "another": "Kódy vypršia po desiatich minútach a platia len raz. Ak chcete spárovať ďalší tím, zopakujte <code>login</code> alebo <strong>Pridať tím</strong>. Každé pripojenie má vlastný strojový kľúč, priečinky, pravidlá príkazov a službu spúšťania.",
-    "permissions": "Všetky príkazy sú štandardne povolené, s výnimkou štruktúrnych bezpečnostných kontrol; lokálny zoznam zakázaných má prednosť pred zoznamom povolených. Oprávnenia k priečinkom a príkazom sa ukladajú iba na tomto počítači a nedajú sa meniť cez Nessie. Nessie riadi, ktoré osoby a agenti smú pripojenie v rámci svojho tímu používať. Pred zmenou oprávnení zastavte lokálny démon a potom ho znova spustite.",
+    "permissions": "Všetky príkazy sú štandardne povolené, s výnimkou štruktúrnych bezpečnostných kontrol; lokálny zoznam zakázaných má prednosť pred zoznamom povolených. Oprávnenia k priečinkom a príkazom sa ukladajú iba na tomto počítači a nedajú sa meniť cez Nessie. Nessie riadi, ktoré osoby a agenti smú pripojenie v rámci svojho tímu používať. Pred zmenou oprávnení zastavte lokálny daemon a potom ho znova spustite.",
     "terminal": "Agenti môžu tiež spustiť Codex, Gemini, Claude, shell alebo akýkoľvek iný nainštalovaný program v interaktívnom termináli na tomto počítači, pokiaľ to dovoľujú tieto pravidlá príkazov; nič iné nie je nakonfigurované. Takéto programy musia byť už nainštalované a prihlásené pod tým istým účtom a macOS aj Linux potrebujú tmux. Terminálový program má prístup účtu operačného systému a jeho priečinok nie je sandbox. Sandboxovaný <code>command.run</code> si samostatne vyžaduje <executors>runtime hosťa</executors>."
   },
   "startup": {
@@ -39,9 +39,9 @@
     "autostart": "Interaktívny <code>login</code> zapne automatické spúšťanie po tom, čo potvrdíte spárovanie. Na macOS launchd agent spustí tím pri vašom prihlásení. Na Linuxe služba systemd pre používateľa a lingering udržia pripojenie aj cez odhlásenie a reštart.",
     "foreground": "<code>disable</code> zastaví službu bez vymazania jej párovania a oprávnení. Pre reláciu v popredí najprv vypnite jej službu a potom použite <daemonCommand/>. Párovania vytvorené s explicitným <code>--state-dir</code> používajú dohľad v popredí.",
     "logs": "Logy CLI na macOS sú v <macLog/>. Logy na Linuxe sú dostupné cez <linuxLog/>.",
-    "upgrade": "Aktualizujte cez svoj správca balíkov:",
+    "upgrade": "Aktualizujte cez svojho správcu balíkov:",
     "windowsUpgrade": "Na Windows použite <wingetUpgrade/>. Po aktualizácii reštartujte každú službu CLI pomocou <code>disable</code> a potom <code>enable</code>. Kľúče párovania CLI a lokálne oprávnenia sú uložené v <stateDir/>. Desktopové aplikácie uchovávajú svoj stav v adresári dát aplikácií účtu. Obe sú mimo nainštalovaného balíka, takže aktualizácie ich zachovajú.",
-    "remove": "Softvér odstránite tak, že vypnete každú službu CLI alebo vypnete nastavenie prihlásenia v aplikácii a ukončíte ju, a potom ho odinštalujete cez ten istý správca balíkov. Odinštalovanie zachová stav párovania. <strong>Odpojiť</strong> alebo <strong>Odstrániť</strong> executor v Nessie, aby sa prístup odvolal; samotné zmazanie lokálnych súborov neodvolá záznam na serveri.",
+    "remove": "Softvér odstránite tak, že vypnete každú službu CLI alebo vypnete nastavenie prihlásenia v aplikácii a ukončíte ju, a potom ho odinštalujete cez toho istého správcu balíkov. Odinštalovanie zachová stav párovania. Aby sa prístup odvolal, executor v Nessie <strong>odpojte</strong> alebo <strong>odstráňte</strong>; samotné zmazanie lokálnych súborov neodvolá záznam na serveri.",
     "details": "Podrobnosti o lokálnej konfigurácii nájdete v časti <executors>lokálne ovládanie</executors>."
   }
 }

@@ -26,7 +26,7 @@
     "teamPlans": "На тарифах Team или Enterprise владелец добавляет коннектор один раз в разделе <strong>Настройки организации › Коннекторы</strong>, а затем каждый участник подключает его своей учётной записью Nessie. Руководство Anthropic: <anthropic>Добавление коннектора, которого нет в каталоге</anthropic>."
   },
   "claudeCode": {
-    "afterAdd": "Затем в сеансе выполните <code>/mcp</code> и выберите аутентификацию; Claude Code откроет браузер. Не добавляйте заголовок <code>Authorization</code> самостоятельно."
+    "afterAdd": "Затем в сессии выполните <code>/mcp</code> и выберите аутентификацию; Claude Code откроет браузер. Не добавляйте заголовок <code>Authorization</code> самостоятельно."
   },
   "other": {
     "heading": "Любой другой MCP-клиент",
@@ -67,7 +67,7 @@
     "heading": "Для агентов и инструментов, которые находят серверы",
     "intro": "Nessie публикует стандартные документы, которые ищет агент:",
     "catalogs": "<code>{{catalog}}</code> и <code>{{apiCatalog}}</code> — AI Catalog, в котором указана Server Card по адресу <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
-    "oauth": "<code>{{protectedResource}}</code> и <code>{{authorizationServer}}</code> — как войти (RFC 9728 и RFC 8414). Запрос без аутентификации к конечной точке MCP направляет на первый из них.",
+    "oauth": "<code>{{protectedResource}}</code> и <code>{{authorizationServer}}</code> — как войти (RFC 9728 и RFC 8414). Запрос без аутентификации к эндпоинту MCP направляет на первый из них.",
     "registry": "<code>{{registryName}}</code> в официальном реестре MCP.",
     "llms": "<code>{{llms}}</code> — эта страница и остальная документация для чтения языковой моделью."
   }

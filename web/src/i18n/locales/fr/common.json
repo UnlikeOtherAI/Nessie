@@ -14,8 +14,8 @@
           "summary": "Regardez-les rechercher, répondre et rendre compte."
         },
         "teamwork": {
-          "label": "Travail d'équipe",
-          "summary": "Une équipe d'agents qui fonctionne comme une vraie équipe."
+          "label": "Travail d’équipe",
+          "summary": "Une équipe d’agents qui fonctionne comme une vraie équipe."
         },
         "people": {
           "label": "Vos collaborateurs",
@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM et canaux clients",
-          "summary": "Numéros de téléphone, WhatsApp, SMS, boîtes e-mail partagées, lettres d'information, réseaux sociaux."
+          "summary": "Numéros de téléphone, WhatsApp, SMS, boîtes mail partagées, newsletters, réseaux sociaux."
         },
         "employees": {
           "label": "Employés numériques",
@@ -44,7 +44,7 @@
         },
         "industries": {
           "label": "Secteurs",
-          "summary": "Salles d'évasion, restaurants, architectes, entrepreneurs du bâtiment, brasseries et bien d'autres."
+          "summary": "Salles d’évasion, restaurants, architectes, entrepreneurs du bâtiment, brasseries et bien d’autres."
         }
       }
     },
@@ -66,10 +66,10 @@
   },
   "cookie": {
     "label": "Consentement aux cookies",
-    "text": "Nous utilisons des cookies essentiels pour faire fonctionner ce site. Avec votre accord, nous utilisons aussi des cookies de mesure d'audience pour savoir quelles pages sont les plus utiles.",
+    "text": "Nous utilisons des cookies essentiels pour faire fonctionner ce site. Avec votre accord, nous utilisons aussi des cookies de mesure d’audience pour savoir quelles pages sont les plus utiles.",
     "policy": "Politique relative aux cookies",
     "essential": "<strong>Essentiels</strong> Nécessaires à la connexion et à la sécurité. Toujours activés.",
-    "analytics": "<strong>Mesure d'audience</strong> Nous aide à comprendre quelles pages sont utiles.",
+    "analytics": "<strong>Mesure d’audience</strong> Nous aide à comprendre quelles pages sont utiles.",
     "save": "Enregistrer mes choix",
     "preferences": "Préférences",
     "reject": "Refuser les cookies non essentiels",
@@ -79,7 +79,7 @@
     "product": {
       "title": "Produit",
       "employees": "Employés IA",
-      "teamwork": "Travail d'équipe",
+      "teamwork": "Travail d’équipe",
       "people": "Vos collaborateurs",
       "control": "Contrôle",
       "pricing": "Tarifs",
@@ -101,7 +101,7 @@
     },
     "why": {
       "title": "Pourquoi Nessie",
-      "eu": "Fabriqué dans l'UE et résidence des données",
+      "eu": "Fabriqué dans l’UE et résidence des données",
       "contact": "Contact"
     },
     "privacy": "Confidentialité",
@@ -121,37 +121,37 @@
     "crm": {
       "navLabel": "CRM et canaux clients",
       "title": "CRM, numéros de téléphone et tous les canaux clients",
-      "summary": "Un seul CRM pour les personnes et les agents, avec numéros de téléphone, WhatsApp, SMS, boîtes e-mail partagées, lettres d'information et réseaux sociaux."
+      "summary": "Un seul CRM pour les personnes et les agents, avec numéros de téléphone, WhatsApp, SMS, boîtes mail partagées, newsletters et réseaux sociaux."
     },
     "employees": {
       "navLabel": "Employés numériques",
       "title": "Des employés numériques, au cœur de vos propres logiciels",
-      "summary": "Un extrait de code place un agent Nessie dans l'application web ou le panneau d'administration que votre équipe utilise déjà."
+      "summary": "Un extrait de code place un agent Nessie dans l’application web ou le panneau d’administration que votre équipe utilise déjà."
     },
     "siteAgents": {
-      "navLabel": "Configuration de l'agent de site",
+      "navLabel": "Configuration de l’agent de site",
       "title": "Site Agent Toolbox",
-      "summary": "Comment installer un employé numérique : l'origine, le script, ce qu'il peut faire et qui paie son usage de l'IA."
+      "summary": "Comment installer un employé numérique : l’origine, le script, ce qu’il peut faire et qui paie son usage de l’IA."
     },
     "installation": {
       "navLabel": "Installation",
       "title": "Installer Nessie",
-      "summary": "Faites fonctionner Nessie sur l'infrastructure de votre choix, d'une seule machine à un cloud géré."
+      "summary": "Faites fonctionner Nessie sur l’infrastructure de votre choix, d’une seule machine à un cloud géré."
     },
     "api": {
       "navLabel": "API",
       "title": "API",
-      "summary": "L'API HTTP qui se trouve derrière chaque client Nessie, et comment vous authentifier auprès d'elle."
+      "summary": "L’API HTTP qui se trouve derrière chaque client Nessie, et comment vous authentifier auprès d’elle."
     },
     "connect": {
       "navLabel": "Connecter ChatGPT et Claude",
-      "title": "Connecter ChatGPT, Claude et d'autres applications d'IA",
-      "summary": "Ajoutez Nessie à ChatGPT, Claude, Claude Code ou à tout client MCP, et choisissez ce qu'il peut faire en votre nom."
+      "title": "Connecter ChatGPT, Claude et d’autres applications d’IA",
+      "summary": "Ajoutez Nessie à ChatGPT, Claude, Claude Code ou à tout client MCP, et choisissez ce qu’il peut faire en votre nom."
     },
     "mcp": {
       "navLabel": "MCP",
       "title": "MCP et outils connectés",
-      "summary": "Connectez Nessie à des serveurs MCP, et appairez un agent externe pour qu'il puisse travailler dans Nessie en votre nom."
+      "summary": "Connectez Nessie à des serveurs MCP, et appairez un agent externe pour qu’il puisse travailler dans Nessie en votre nom."
     },
     "executors": {
       "navLabel": "Exécuteurs à distance",
@@ -164,32 +164,32 @@
       "summary": "Installez, appairez et gérez un ordinateur qui fonctionne avec les agents Nessie."
     },
     "eu": {
-      "navLabel": "Fabriqué dans l'UE et résidence des données",
-      "title": "Fabriqué dans l'UE, et là où vivent vos données",
-      "summary": "Où Nessie est conçu, où vivent vos données et ce que vous contrôlez lorsque vous l'hébergez vous-même."
+      "navLabel": "Fabriqué dans l’UE et résidence des données",
+      "title": "Fabriqué dans l’UE, et là où vivent vos données",
+      "summary": "Où Nessie est conçu, où vivent vos données et ce que vous contrôlez lorsque vous l’hébergez vous-même."
     },
     "contact": {
       "navLabel": "Contact",
       "title": "Contactez-nous",
-      "summary": "Posez-nous toutes vos questions sur Nessie, de la première découverte jusqu'à son déploiement pour toute votre entreprise."
+      "summary": "Posez-nous toutes vos questions sur Nessie, de la première découverte jusqu’à son déploiement pour toute votre entreprise."
     },
     "terms": {
       "navLabel": "Conditions",
-      "title": "Conditions générales d'utilisation",
+      "title": "Conditions générales d’utilisation",
       "summary": "Les conditions que vous acceptez lorsque vous utilisez Nessie Cloud."
     },
     "privacy": {
       "navLabel": "Confidentialité",
       "title": "Politique de confidentialité",
-      "summary": "Les données personnelles que Nessie traite, pourquoi, et ce que vous pouvez nous demander d'en faire."
+      "summary": "Les données personnelles que Nessie traite, pourquoi, et ce que vous pouvez nous demander d’en faire."
     }
   },
   "legal": {
     "translationNotice": "Cette page est une traduction, fournie pour que vous puissiez la lire dans votre langue. En cas de différence avec la version anglaise, la version anglaise fait foi."
   },
   "notFound": {
-    "title": "Cette page n'existe pas.",
-    "lede": "L'adresse a peut-être changé, ou elle n'a peut-être jamais existé. Voici les pages qui existent.",
-    "home": "La page d'accueil"
+    "title": "Cette page n’existe pas.",
+    "lede": "L’adresse a peut-être changé, ou elle n’a peut-être jamais existé. Voici les pages qui existent.",
+    "home": "La page d’accueil"
   }
 }

@@ -1,10 +1,10 @@
 {
-  "intro": "Executor povezuje računalo kojim upravljate sa sustavom Nessie. Instalirajte ga pod korisničkim računom operacijskog sustava čije datoteke i programe treba koristiti. Ne trebate Node.js ni preuzimanje izvornog koda.",
+  "intro": "Executor povezuje računalo kojim upravljate s Nessiejem. Instalirajte ga pod korisničkim računom operacijskog sustava čije datoteke i programe treba koristiti. Ne trebate Node.js ni preuzimanje izvornog koda.",
   "macos": {
     "heading": "macOS",
     "cli": "CLI zahtijeva macOS 15 ili noviji na Apple Siliconu:",
     "apps": "Za punu desktop aplikaciju Nessie ili samostalni executor s prozorom lokalnih dopuštenja:",
-    "choose": "Odaberite sučelje koje želite koristiti. Pokrenite jedan supervisor za svako povezivanje. U aplikaciji executora <strong>Settings → Open Nessie Executor when I log in</strong> upravlja automatskim pokretanjem."
+    "choose": "Odaberite sučelje koje želite koristiti. Pokrenite jedan supervisor za svako uparivanje. U aplikaciji executora <strong>Settings → Open Nessie Executor when I log in</strong> upravlja automatskim pokretanjem."
   },
   "debian": {
     "heading": "Debian i Ubuntu",
@@ -18,30 +18,30 @@
   "windows": {
     "heading": "Executor za Windows",
     "intro": "Instalirajte potpisani samostalni executor pomoću WinGeta:",
-    "open": "Otvorite <strong>Nessie Executor</strong> iz izbornika Start ili iz ladice. Nove veze s timovima izvode se kao vaš prijavljeni Windows račun. Instalater također nudi neovisni supervisor servisnog računa. Interaktivni terminalni programi izvode se samo u vezi unutar korisničke sesije, gdje su dostupni njihovi prijavni podaci."
+    "open": "Otvorite <strong>Nessie Executor</strong> iz izbornika Start ili s ikone u traci. Nove veze s timovima izvode se kao vaš prijavljeni Windows račun. Instalater također nudi neovisni supervisor servisnog računa. Interaktivni terminalni programi izvode se samo u vezi unutar korisničke sesije, gdje su dostupni njihovi prijavni podaci."
   },
   "pair": {
-    "heading": "Povežite tim",
+    "heading": "Uparite tim",
     "intro": "Pokrenite CLI kao svoj obični račun, bez sudo:",
     "ownServer": "Za vlastiti poslužitelj Nessie zamijenite <code>nessie</code> njegovim HTTPS API URL-om. Gumb <strong>Add team</strong> u desktop executoru pokreće isti tijek.",
     "steps": [
       "Kopirajte osmeroznamenkasti kod prikazan na računalu.",
-      "U sustavu Nessie otvorite <strong>Admin › Computers › Add a computer</strong>. Zalijepite kod, odaberite organizaciju, tim i opseg pristupa te provjerite otisak.",
+      "U Nessieju otvorite <strong>Admin › Computers › Add a computer</strong>. Zalijepite kod, odaberite organizaciju, tim i opseg pristupa te provjerite otisak.",
       "Na računalu potvrdite navedenu organizaciju i tim.",
-      "Provjerite je li executor na mreži, pregledajte njegove mogućnosti u sustavu Nessie i dodijelite pristup željenim agentima."
+      "Provjerite je li executor na mreži, pregledajte njegove mogućnosti u Nessieju i dodijelite pristup željenim agentima."
     ],
-    "another": "Kodovi istječu nakon deset minuta i vrijede jednom. Ponovite <code>login</code> ili <strong>Add team</strong> za povezivanje drugog tima. Svaka veza ima vlastiti ključ računala, mape, pravila naredbi i uslugu pokretanja.",
-    "permissions": "Sve naredbe dopuštene su prema zadanim postavkama, uz provjere strukturalne sigurnosti; lokalni popis zabrana nadjačava popis dopuštenih. Dopuštenja za mape i naredbe pohranjena su samo na ovom računalu i ne mogu se mijenjati putem sustava Nessie. Nessie kontrolira koje osobe i agenti mogu koristiti vezu unutar njezina tima. Zaustavite lokalni daemon prije promjene dopuštenja, a zatim ga ponovno pokrenite.",
-    "terminal": "Agenti na ovom računalu mogu pokrenuti i Codex, Gemini, Claude, shell ili bilo koji drugi instalirani program u interaktivnom terminalu, u mjeri koju dopuštaju ova pravila naredbi; ništa drugo nije konfigurirano. Takvi programi moraju već biti instalirani i prijavljeni pod istim računom, a macOS i Linux trebaju tmux. Terminalni program ima pristup računa operacijskog sustava, a njegova mapa nije pješčanik (sandbox). Sandboxed <code>command.run</code> zasebno zahtijeva <executors>runtime gosta</executors>."
+    "another": "Kodovi istječu nakon deset minuta i vrijede jednom. Ponovite <code>login</code> ili <strong>Add team</strong> za uparivanje drugog tima. Svaka veza ima vlastiti ključ računala, mape, pravila naredbi i uslugu pokretanja.",
+    "permissions": "Sve naredbe dopuštene su prema zadanim postavkama, uz provjere strukturalne sigurnosti; lokalni popis zabrana nadjačava popis dopuštenih. Dopuštenja za mape i naredbe pohranjena su samo na ovom računalu i ne mogu se mijenjati putem Nessieja. Nessie kontrolira koje osobe i agenti mogu koristiti vezu unutar njezina tima. Zaustavite lokalni daemon prije promjene dopuštenja, a zatim ga ponovno pokrenite.",
+    "terminal": "Agenti na ovom računalu mogu pokrenuti i Codex, Gemini, Claude, shell ili bilo koji drugi instalirani program u interaktivnom terminalu, u mjeri koju dopuštaju ova pravila naredbi; ništa drugo nije konfigurirano. Takvi programi moraju već biti instalirani i prijavljeni pod istim računom, a macOS i Linux trebaju tmux. Terminalni program ima pristup računa operacijskog sustava, a njegova mapa nije sandbox. <code>command.run</code> u sandboxu zasebno zahtijeva <executors>runtime gosta</executors>."
   },
   "startup": {
     "heading": "Pokretanje, status i ažuriranja",
-    "autostart": "Interaktivni <code>login</code> omogućuje automatsko pokretanje nakon što potvrdite povezivanje. Na macOS-u launchd agent pokreće taj tim kada se prijavite. Na Linuxu korisnička systemd usluga i lingering održavaju vezu i nakon odjave i ponovnog pokretanja.",
-    "foreground": "<code>disable</code> zaustavlja uslugu bez brisanja njezina povezivanja ili dopuštenja. Za sesiju u prvom planu najprije onemogućite njezinu uslugu, a zatim upotrijebite <daemonCommand/>. Povezivanja stvorena eksplicitnim <code>--state-dir</code> koriste nadzor u prvom planu.",
+    "autostart": "Interaktivni <code>login</code> omogućuje automatsko pokretanje nakon što potvrdite uparivanje. Na macOS-u launchd agent pokreće taj tim kada se prijavite. Na Linuxu korisnička systemd usluga i lingering održavaju vezu i nakon odjave i ponovnog pokretanja.",
+    "foreground": "<code>disable</code> zaustavlja uslugu bez brisanja njezina uparivanja ili dopuštenja. Za sesiju u prvom planu najprije onemogućite njezinu uslugu, a zatim upotrijebite <daemonCommand/>. Uparivanja stvorena eksplicitnim <code>--state-dir</code> koriste nadzor u prvom planu.",
     "logs": "Dnevnici CLI-ja na Macu nalaze se u <macLog/>. Dnevnici na Linuxu dostupni su uz <linuxLog/>.",
     "upgrade": "Nadogradite pomoću upravitelja paketa:",
-    "windowsUpgrade": "Na Windowsu upotrijebite <wingetUpgrade/>. Nakon nadogradnje ponovno pokrenite svaku CLI uslugu naredbom <code>disable</code>, a zatim <code>enable</code>. Ključevi za povezivanje CLI-ja i lokalna dopuštenja nalaze se u <stateDir/>. Desktop aplikacije čuvaju stanje u direktoriju podataka aplikacija računa. Oboje je izvan instaliranog paketa, pa ih nadogradnje zadržavaju.",
-    "remove": "Da biste uklonili softver, onemogućite svaku CLI uslugu ili isključite postavku prijave u aplikaciji i zatvorite je, a zatim deinstalirajte istim upraviteljem paketa. Deinstalacija čuva stanje povezivanja. Da biste opozvali pristup, u sustavu Nessie odaberite <strong>Disconnect</strong> ili <strong>Delete</strong> za executor; samo brisanje lokalnih datoteka ne opoziva zapis na poslužitelju.",
+    "windowsUpgrade": "Na Windowsu upotrijebite <wingetUpgrade/>. Nakon nadogradnje ponovno pokrenite svaku CLI uslugu naredbom <code>disable</code>, a zatim <code>enable</code>. Ključevi za uparivanje CLI-ja i lokalna dopuštenja nalaze se u <stateDir/>. Desktop aplikacije čuvaju stanje u direktoriju podataka aplikacija računa. Oboje je izvan instaliranog paketa, pa ih nadogradnje zadržavaju.",
+    "remove": "Da biste uklonili softver, onemogućite svaku CLI uslugu ili isključite postavku prijave u aplikaciji i zatvorite je, a zatim deinstalirajte istim upraviteljem paketa. Deinstalacija čuva stanje uparivanja. Da biste opozvali pristup, u Nessieju odaberite <strong>Disconnect</strong> ili <strong>Delete</strong> za executor; samo brisanje lokalnih datoteka ne opoziva zapis na poslužitelju.",
     "details": "Pojedinosti o lokalnoj konfiguraciji potražite u <executors>lokalnim kontrolama</executors>."
   }
 }

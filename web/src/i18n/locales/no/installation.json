@@ -6,7 +6,7 @@
       "<strong>PostgreSQL med <code>pgvector</code>.</strong> Ikke valgfritt, og ikke noe du kan bytte ut – migreringene kjører <code>CREATE EXTENSION vector</code> og oppretter <code>vector(1024)</code>-kolonner. Produksjon kjører <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 og pnpm.</strong> Alle Dockerfiler i <code>infrastructure/docker/</code> bygger på <code>node:22-slim</code>, og repositoriet låser pakkehåndteringen i rot-<code>package.json</code> (<code>pnpm@10.22.0</code>).",
       "<strong>Et OpenAI-kompatibelt modell-endepunkt og en nøkkel til det.</strong> Agenter og embeddings går begge gjennom det. Se «Konfigurere inferens» nedenfor.",
-      "<strong>S3-kompatibel objektlagring</strong>, for alle installasjoner som ikke er den lokale utviklermiljøet. Opplastinger på lokal disk avvises utenfor <code>local</code>-modus, og avvisningen er en oppstartsfeil, ikke en nedgradert oppstart – se «Én maskin, eller en administrert sky»."
+      "<strong>S3-kompatibel objektlagring</strong>, for alle installasjoner som ikke er det lokale utviklingsmiljøet. Opplastinger på lokal disk avvises utenfor <code>local</code>-modus, og avvisningen er en oppstartsfeil, ikke en nedgradert oppstart – se «Én maskin, eller en administrert sky»."
     ],
     "tooling": "Docker og en reverse proxy trengs for containerveien beskrevet lenger ned, og et domene pluss TLS for alt som kan nås fra internett.",
     "sizingGap": "Maskinvaredimensjonering – minimum CPU, minne og disk for et gitt antall personer – står ikke noe sted i repositoriet, så denne siden oppgir det heller ikke."
@@ -53,7 +53,7 @@
   "configuration": {
     "heading": "Konfigurasjon",
     "layers": "Kjøretidskonfigurasjonen er lagdelt: en <code>nessie.config.json</code>-fil montert skrivebeskyttet inn i API-et og worker-en, med miljøvariabler over den. Koblingen mellom de to er <code>ConfigEnvMap</code> i <code>packages/config</code>, som er den autoritative listen.",
-    "mode": "<code>NESSIE_MODE</code> velger driftsformen: <code>local</code> (standard, og utviklerveien), <code>hosted</code> eller <code>selfHosted</code> – som en selvhostet installasjon setter. Den slår av utviklerinnlogging og krever en CORS-liste.",
+    "mode": "<code>NESSIE_MODE</code> velger driftsformen: <code>local</code> (standard, og utviklerveien), <code>hosted</code> eller <code>selfHosted</code> – som en egendrevet installasjon setter. Den slår av utviklerinnlogging og krever en CORS-liste.",
     "tableIntro": "Dette er innstillingene en <code>selfHosted</code>-installasjon ikke starter, eller ikke fungerer uten:",
     "columns": {
       "variable": "Variabel",
@@ -119,9 +119,9 @@
   "upgrading": {
     "heading": "Oppgradere",
     "steps": "En oppgradering er <code>prisma migrate deploy</code> mot den eksisterende databasen, deretter seed-ene, deretter <code>reconcile</code>. De samme fire kommandoene som ved første deploy.",
-    "tested": "Veien er testet for ruten en selvhoster faktisk tar, ikke mot en ny database: CI gjenoppretter et øyeblikksbilde tatt tjue migreringer bak, migrerer det til gjeldende hode, validerer skjemaet og kjører en røykprøve mot kjernetabellene. Enhver utgivelse innenfor de siste tjue migreringene er en bevist oppgraderingskilde. Migreringsmapper er uforanderlige når de er committet, og et lint-steg feiler bygget hvis en blir omdøpt, renummerert, slettet eller endret, fordi alle fire ødelegger <code>migrate deploy</code> for en database som allerede har registrert den gamle raden.",
+    "tested": "Veien er testet for veien en egendrevet installasjon faktisk tar, ikke mot en ny database: CI gjenoppretter et øyeblikksbilde tatt tjue migreringer bak, migrerer det til gjeldende hode, validerer skjemaet og kjører en røykprøve mot kjernetabellene. Enhver utgivelse innenfor de siste tjue migreringene er en bevist oppgraderingskilde. Migreringsmapper er uforanderlige når de er committet, og et lint-steg feiler bygget hvis en blir omdøpt, renummerert, slettet eller endret, fordi alle fire ødelegger <code>migrate deploy</code> for en database som allerede har registrert den gamle raden.",
     "parked": "<strong>Én mislykket migrering stopper alle deployer etter den.</strong> <code>migrate deploy</code> stopper ved den første feilen og avviser hver senere migrering med <code>P3009</code>, så installasjonen blir på den gamle utgivelsen til noen fjerner feilen manuelt. Prosjektets egen produksjon brukte en dag på å avvise hver deploy på denne måten. Å fjerne den betyr å bekrefte at den mislykkede migreringen faktisk ble rullet tilbake – ingen av objektene den oppretter skal finnes, og det den endrer skal ha sin opprinnelige form – og først da løse den som tilbakerullet. En migrering som delvis ble brukt, er ikke en kandidat.",
-    "backupGap": "Sikkerhetskopiering og gjenoppretting for den selvhostede Compose-installasjonen er ikke dokumentert i repositoriet, så denne siden beskriver ingen prosedyre for det."
+    "backupGap": "Sikkerhetskopiering og gjenoppretting for den egendrevne Compose-installasjonen er ikke dokumentert i repositoriet, så denne siden beskriver ingen prosedyre for det."
   },
   "scaling": {
     "heading": "Én maskin, eller en administrert sky",

@@ -2,7 +2,7 @@
   "intro": "Vse, kar stranka pove vašemu podjetju, in vse, kar vaše podjetje odgovori, na enem mestu, ki ga delijo vaši ljudje in vaši agenti. Stranka je en zapis, ne glede na to, ali je napisala e-pošto, poslala sporočilo WhatsApp, poklicala številko ali izpolnila obrazec na vašem spletnem mestu, agent, ki ji odgovarja, pa vidi enako zgodovino kot človek.",
   "crm": {
     "title": "CRM",
-    "text": "Ljudje in podjetja z njihovimi polji, naslovi in številkami ter vsakim pogovorom v zapisu. Agenti ga berejo kot oseba, za katero delajo, in vanj pišejo na enak način, zato potencialni kupec, najden z raziskavo, rezervacija, sprejeta po SMS-u, in pritožba, rešena po e-pošti, pristanejo v istem zapisu. Ekipe, ki že uporabljajo HubSpot ali DeepCRM, obdržijo podatke tam, kjer so; Nessie dela na njih."
+    "text": "Ljudje in podjetja z njihovimi polji, naslovi in številkami ter vsakim pogovorom v zapisu. Agenti ga berejo kot oseba, za katero delajo, in vanj pišejo na enak način, zato potencialna stranka, najdena z raziskavo, rezervacija, sprejeta po SMS-u, in pritožba, rešena po e-pošti, pristanejo v istem zapisu. Ekipe, ki že uporabljajo HubSpot ali DeepCRM, obdržijo podatke tam, kjer so; Nessie dela na njih."
   },
   "phone": {
     "title": "Telefonske številke, WhatsApp in SMS-i",
@@ -34,11 +34,11 @@
   },
   "translation": {
     "title": "Vsak jezik",
-    "text": "Stranka piše v japonščini; vaša ekipa to prebere v angleščini in odgovori v angleščini; stranka prejme japonščino. Enako velja za novičnik: napisan enkrat, ga vsak naročnik prebere v jeziku, v katerem se je prijavil. Kateri jeziki jih oseba govori in kako želi stranka, da se z njo ravna, sta nastavitvi, ki ju nadzoruje človek, ne ugibanje modela."
+    "text": "Stranka piše v japonščini; vaša ekipa to prebere v angleščini in odgovori v angleščini; stranka prejme japonščino. Enako velja za e-novice: napisane enkrat, jih vsak naročnik prebere v jeziku, v katerem se je prijavil. Katere jezike oseba govori in kako želi stranka, da se z njo ravna, sta nastavitvi, ki ju nadzoruje človek, ne ugibanje modela."
   },
   "newsletter": {
-    "title": "Novičniki in kampanje",
-    "text": "Novičnik je ena e-pošta, poslana enkrat na en seznam stikov, prek vašega lastnega poštnega predala, z graditeljem, ki ga ureja vaša ekipa, in zapisom, kdo ga je odprl in kdo se je odjavil. Agent pripravi kampanjo in vam pove, kaj bi poslal; pošlje jo človek. Agent za nadaljnje stike izve, kaj so prejemniki storili, in lahko piše tistim, ki so odprli. Seznami so sestavljeni iz vašega CRM in iz obrazca za prijavo na vašem spletnem mestu."
+    "title": "E-novice in kampanje",
+    "text": "E-novica je ena e-pošta, poslana enkrat na en seznam stikov, prek vašega lastnega poštnega predala, z graditeljem, ki ga ureja vaša ekipa, in zapisom, kdo ga je odprl in kdo se je odjavil. Agent pripravi kampanjo in vam pove, kaj bi poslal; pošlje jo človek. Agent za nadaljnje stike izve, kaj so prejemniki storili, in lahko piše tistim, ki so odprli. Seznami so sestavljeni iz vašega CRM in iz obrazca za prijavo na vašem spletnem mestu."
   },
   "social": {
     "title": "Družbena omrežja prek brskalnika",
@@ -55,7 +55,7 @@
   "people": {
     "title": "Ljudje in agenti v istem predalu",
     "text": "Nessie je najprej komunikacijska platforma. Predal je skupen: človek lahko prevzame vsak pogovor, vidi, kaj je agent rekel in zakaj, ter ga vrne. Agenti v kanalu vprašajo, kadar niso prepričani, vaša ekipa in vaši agenti pa skupaj odločajo, kako ravnati z vrsto stranke. Nihče ni izven kroga.",
-    "see": "Oglejte si, kako to poteka za <restaurant>restavracijo</restaurant>, <shop>trgovino</shop>, <hotel>hotel</hotel> ali <escapeRoom>sobo pobega</escapeRoom>, ali preberite, kako na istih kanalih deluje <sales>prodajni oddelek</sales>.",
-    "cta": "Zahtevajte povabilo"
+    "see": "Oglejte si, kako to poteka za <restaurant>restavracijo</restaurant>, <shop>trgovino</shop>, <hotel>hotel</hotel> ali <escapeRoom>sobo za pobeg</escapeRoom>, ali preberite, kako na istih kanalih deluje <sales>prodajni oddelek</sales>.",
+    "cta": "Zaprosite za povabilo"
   }
 }

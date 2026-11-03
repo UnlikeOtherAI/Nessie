@@ -5,7 +5,7 @@
     "items": [
       "<strong>PostgreSQL le <code>pgvector</code>.</strong> Níl sé roghnach, agus ní féidir aon rud eile a chur ina áit. Ritheann na migrations <code>CREATE EXTENSION vector</code> agus cruthaíonn siad colúin <code>vector(1024)</code>. Sa táirgeadh úsáidtear <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 agus pnpm.</strong> Tógann gach Dockerfile i <code>infrastructure/docker/</code> ar <code>node:22-slim</code>, agus sonraíonn an stór an bainisteoir pacáiste sa <code>package.json</code> sa fhréamh (<code>pnpm@10.22.0</code>).",
-      "<strong>Críochphointe samhla le comhoiriúnacht OpenAI agus eochair di.</strong> Gabhann gníomhaithe agus leabuithe araon tríd. Tá cur síos ar “Inference a chumrú” thíos.",
+      "<strong>Críochphointe samhla le comhoiriúnacht OpenAI agus eochair di.</strong> Gabhann gníomhairí agus leabuithe araon tríd. Tá cur síos ar “Tátal a chumrú” thíos.",
       "<strong>Stóráil réad S3-chomhoiriúnach</strong>, i ngach imscaradh nach é an fhorbairt áitiúil é. Diúltaítear d’uaslódálacha ar dhiosca áitiúil lasmuigh den mhód <code>local</code>, agus is teip tosaithe é an diúltú sin seachas tosú i riocht laghdaithe. Pléitear é faoi “Ar mheaisín amháin nó sa scamall bainistithe” thíos."
     ],
     "tooling": "Tá Docker agus reverse proxy de dhíth don chonair coimeádáin a dtuairiscítear níos faide anonn, agus fearann agus TLS do rud ar bith atá inrochtana ón idirlíon.",
@@ -28,7 +28,7 @@
       "objectStorage": "Ceangaltáin, abhatair agus comhaid an bhunachair eolais. S3-chomhoiriúnach; MinIO sa táirgeadh.",
       "postgres": "An bunachar sonraí, an scuaine tascanna agus an bus fíor-ama, an trí cinn le chéile.",
       "web": "An suíomh poiblí. Statach, roghnach, agus gan baint le reáchtáil an táirge.",
-      "worker": "Eagrú gníomhaithe agus ritheanna cúlra. Breathnaíonn sé ar an scuaine tascanna; ní cheanglaíonn sé calafort ar bith."
+      "worker": "Eagrú gníomhairí agus ritheanna cúlra. Breathnaíonn sé ar an scuaine tascanna; ní cheanglaíonn sé calafort ar bith."
     },
     "oneImage": "Is <strong>íomhá amháin</strong> atá san API agus san oibrí. Tá an dá phacáiste ceangailte go dlúth lena chéile, agus mar sin tógann <code>Dockerfile.app</code> an fhoireann iomlán aon uair amháin, agus athraíonn coimeádán an oibrí an t-ordú go <code>node worker/dist/index.js</code>. Sa mhód <code>local</code> níl aon choimeádán oibrí ann: ritheann an API an t-oibrí laistigh dá phróiseas féin.",
     "noRedis": "<strong>Níl Redis ann.</strong> Tá an scuaine tascanna agus an t-iompar fíor-ama beirt bunaithe ar Postgres, de chinneadh agus ní de dhearmad. Scriosann an crann Google Cloud a mhodúil Pub/Sub agus Redis ar an gcúis chéanna.",
@@ -64,7 +64,7 @@
       "cors": "Bunús an riaracháin. Is bunús difriúil iad an riarthóir agus an API, agus ní mór don API an bunús a fhreastalaíonn sé a liostáil mar cheadaithe.",
       "database": "An teaghrán nasctha Postgres.",
       "keyRing": "Fáinne eochracha JSON agus an lipéad a roghnaíonn an fhréamh ghníomhach, riachtanach lasmuigh de mhód <code>local</code>. Is <em>fréamh ar leith</em> í seo ón eochair shínithe — criptíonn an fáinne eochracha gach rún buan a stóráilíonn Nessie. Ní úsáidtear ceann acu mar an ceann eile.",
-      "model": "Cá dtéann an inference. Pléitear é thíos.",
+      "model": "Cá dtéann an tátal. Pléitear é thíos.",
       "publicUrls": "Úsáidtear é chun URInna atreoraithe OAuth a chruthú lasmuigh d’iarratas HTTP. Teipeann ar an API ag am an iarratais gan an chéad cheann.",
       "storage": "Caithfidh sé a bheith <code>s3</code>. Is é <code>filesystem</code> an réamhshocrú, agus diúltaítear dó sa mhód <code>hosted</code> agus <code>selfHosted</code>, mar sin teipeann ar imscaradh nach socraíonn aon rud anseo tosú, seachas uaslódálacha a scríobh ar dhiosca nach féidir le coimeádán eile é a léamh."
     },
@@ -82,11 +82,11 @@
   "firstOwner": {
     "heading": "An chéad chuntas úinéara",
     "intro": "Ní bhíonn úsáideoirí ar bith ag suiteáil nua <code>selfHosted</code>, mar sin cruthaíonn an API comhartha tosaithe aon-uaire agus logálann sé URL socraithe. Stóráiltear an comhartha i Postgres seachas i bpróiseas, ionas go n-aontaíonn gach macasamhail air.",
-    "open": "Osclaigí <bootstrapUrl/> agus cruthaígí cuntas an úinéara. Éagann an comhartha tar éis 15 nóiméad; atosaigí seirbhís an API chun ceann nua a chruthú.",
+    "open": "Oscail <bootstrapUrl/> agus cruthaigh cuntas an úinéara. Éagann an comhartha tar éis 15 nóiméad; atosaigh seirbhís an API chun ceann nua a chruthú.",
     "sso": "<strong>Má chumraítear SSO, níl aon chéim tosaithe ann ar chor ar bith.</strong> Cuirtear an mód tosaithe ar leataobh an nóiméad a chumasaítear soláthraí seachtrach fíordheimhnithe — ar shlí eile bheadh sé ag glacadh seilbh ar an scáileán logála isteach — agus an chéad duine a logálann isteach trí SSO, cruthaíonn sé an fhoireann réamhshocraithe agus bíonn sé ina úinéir uirthi."
   },
   "inference": {
-    "heading": "Inference a chumrú",
+    "heading": "Tátal a chumrú",
     "chat": "Tá comhoiriúnacht OpenAI ag an gcomhrá. Is é <code>NESSIE_MODEL_BASE_URL</code> an críochphointe, <code>NESSIE_MODEL_API_KEY</code> an eochair iompair, agus ainmníonn <code>NESSIE_MODEL_PROVIDER</code> an t-oiriúnóir. Tiomsaíonn Nessie oiriúnóirí do <code>openai</code>, <code>kimi</code> agus <code>deepseek</code>, agus baineann sé amach aon rud eile tríd an nascóir ginearálta comhoiriúnach le OpenAI. Socraíonn <code>NESSIE_MODEL_NAME</code> an tsamhail réamhshocraithe don imscaradh, ach bíonn tosaíocht níos airde ag roghnú samhla an ghníomhaire aonair ós a chionn.",
     "embeddings": "<strong>Tá leabuithe á dtreorú ar leithligh</strong>, mar b’fhéidir nach dtabharfaidh an soláthraí comhrá seirbhís leabaithe dóibh ar chor ar bith — níl críochphointe leabaithe ag DeepSeek, mar shampla. Oidhreann gach réimse <code>NESSIE_EMBEDDING_*</code> nach socraítear an soláthraí comhrá, mar sin leabaíonn imscaradh nach socraíonn ceann acu iad tríd an gcríochphointe comhrá. Socraítear <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> agus, ar sheachfhreastalaí a dhíríonn de réir seirbhíse, an chuid seirbhíse, nuair nach féidir leis an soláthraí comhrá leabú. Má dhéantar é seo mícheart, teipeann go ciúin seachas go glórach: titeann athghairm cuimhne agus cuardach an bhunachair eolais ar chainéal lexical agus leanann siad ar aghaidh, agus logáiltear <code>kb_search: query embedding failed</code> de réir a chéile.",
     "accounting": "Níl cuntasaíocht chaiteachais Nessie — leabhar comharthaí in aghaidh na heagraíochta agus geata an bhuiséid — ag brath ar an gcríochphointe a phointeáiltear chuige, agus oibríonn sé mar an gcéanna cibé an bhfuil aitheantas glaonna sínithe cumraithe nó nach bhfuil."
@@ -98,7 +98,7 @@
   },
   "domain": {
     "heading": "Fearann a chur os a chionn, le TLS",
-    "origins": "Freastalaíonn imscaradh ar thrí ainm: an suíomh poiblí, an riarthóir, agus an API. <strong>Níl bunús an riarthóra agus bunús an API ionann.</strong> Leabaítear <code>VITE_API_BASE_URL</code> sa bhuanda ag an tógáil ag <code>Dockerfile.admin</code>, mar sin caithfear gach ealaín riarthóra tógtha — lena n-áirítear tógáil deisce a leabaíonn é — a thógáil i gcoinne bhunús an API. Má thógtar i gcoinne bhunús an riarthóra féin é, réitíonn <code>/api/auth/providers</code> ar bhlaosc HTML an riarthóra, agus fágtar an logáil isteach ina seasamh ag “Loading providers...”.",
+    "origins": "Freastalaíonn imscaradh ar thrí ainm: an suíomh poiblí, an riarthóir, agus an API. <strong>Níl bunús an riarthóra agus bunús an API ionann.</strong> Leabaítear <code>VITE_API_BASE_URL</code> sa bhuanda ag an tógáil ag <code>Dockerfile.admin</code>, mar sin caithfear gach déantán riarthóra tógtha — lena n-áirítear tógáil deisce a leabaíonn é — a thógáil i gcoinne bhunús an API. Má thógtar i gcoinne bhunús an riarthóra féin é, réitíonn <code>/api/auth/providers</code> ar bhlaosc HTML an riarthóra, agus fágtar an logáil isteach ina seasamh ag “Loading providers...”.",
     "proxy": "Críochnaíonn Caddy TLS ar an táirgeadh, agus faigheann sé teastais in-ainm-óstach de réir HTTP-01, agus ní theastaíonn plugin soláthraí DNS uaidh chuige sin. Treoraítear an seachfhreastalaí chuig na coimeádáin riarthóra agus suímh ar chalafort 80, agus chuig an API ar a chalafort inmheánach.",
     "hops": "Socraítear <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> go dtí líon na seachfhreastalaithe os comhair an API — 1 taobh thiar de sheachfhreastalaí amháin. Is é <code>0</code> an réamhshocrú, agus déanann sé neamhaird iomlán de <code>X-Forwarded-For</code>. Is cinneadh amháin é seo le dhá iarmhairt: is é a eochraíonn freisin teorainneacha rátaí fíordheimhnithe, mar sin má tá sé ró-íseal roinneann gach cliant buicéad an tseachfhreastalaí, agus má tá sé ró-ard is féidir le cliant a sheoladh féin a fhalsú. Is fearr earráid ar an taobh íseal, agus tomhas a dhéanamh air.",
     "subdomains": "Is féidir gach eagraíocht agus foireann a fhreastalú ar a fho-fhearann féin, ach tá sé as ar bun de réir réamhshocraithe. Rialaítear é le <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>: murab é atá socraithe, ní dhírítear tionóntaí de réir óstainm ar chor ar bith, agus diúltaíonn an geata eisiúna teastas <code>NESSIE_TLS_CHECK_KEY</code> gach iarratas fad is nach bhfuil sé socraithe — agus is é sin an réamhshocrú ceart d’imscaradh nach n-úsáideann an ghné.",
@@ -118,7 +118,7 @@
   },
   "upgrading": {
     "heading": "Uasghrádú",
-    "steps": "Is é uasghrádú <code>prisma migrate deploy</code> ar an mbunachar sonraí atá ann cheana, ansin na seeds, ansin <code>reconcile</code>. Na ceithre ordú céanna agus a bhí san chéad imscaradh.",
+    "steps": "Is é uasghrádú <code>prisma migrate deploy</code> ar an mbunachar sonraí atá ann cheana, ansin na seeds, ansin <code>reconcile</code>. Na ceithre ordú céanna agus a bhí sa chéad imscaradh.",
     "tested": "Tá an conair tástáilte don bhealach a ghlacann féin-óstálaí i ndáiríre, seachas i gcoinne bunachair sonraí úir: athchóiríonn CI íomhá a tógadh fiche imirce taobh thiar, imirceann sé go ceann reatha, bailíochtaíonn sé an scéim, agus rithfidh sé seiceáil smoke ar na táblaí croí. Is foinse uasghrádaithe chruthaithe aon scaoileadh laistigh den fhuinneog ar deireadh. Tá fillteáin imirce do-athraithe nuair a bhíonn siad geallta, agus teipeann an tógáil ar chéim lint má athainmnítear, uimhrítear arís, scriostar nó athraítear fillteán imirce, mar go bhfuil na ceithre rud sin ag briseadh <code>migrate deploy</code> do bhunachar sonraí a chláraigh an sean-sraith cheana.",
     "parked": "<strong>Cuireann imirce amháin a theip gach imscaradh ina dhiaidh sin ar sos.</strong> Stopann <code>migrate deploy</code> ar an gcéad teip agus diúltaíonn sé gach imirce níos déanaí le <code>P3009</code>, agus fanann an suiteáil ar an sean-scaoileadh go dtí go nglanann duine é de láimh. Chaith táirgeadh an tionscadail féin lá ag diúltú d’imscaradh ar an mbealach seo. Chun é a ghlanadh ní mór a dhearbhú gur rolladh ar ais go fíor an imirce a theip — níor cheart aon cheann de na réada a chruthaíonn sí a bheith ann, agus ba cheart go mbeadh an rud a athraíonn sí ina chruth bunaidh fós — agus ansin ní mór é a réiteach mar rolladh ar ais. Ní iarrthóir é imirce a cuireadh i bhfeidhm go páirteach.",
     "backupGap": "Níl cúltaca agus athchóiriú don imscaradh Docker Compose féin-óstáilte doiciméadaithe sa stór, mar sin ní thuairiscíonn an leathanach seo nós imeachta dó."

@@ -2,21 +2,21 @@
   "home": {
     "kicker": "Nozares",
     "title": "Kurā nozarē jūs strādājat?",
-    "text": "Noklikšķiniet uz savas nozares, lai redzētu, ko aģentu komanda tajā dara visu dienu, ko dara nākamo, neprasot, un kur jūsu darbinieki paliek vadībā.",
+    "text": "Noklikšķiniet uz savas nozares, lai redzētu, ko aģentu komanda tajā dara visu dienu, ko dara nākamo, neprasot, un kur jūsu cilvēki paliek vadībā.",
     "other": "Citas nozares"
   },
   "suite": {
     "sales": "Pārdošanas nodaļa",
-    "research": "Izpēte un iepirkumu novērošana",
+    "research": "Izpēte un iepirkumu uzraudzība",
     "crm": "CRM",
-    "phone": "Tālruņu numuri, WhatsApp un īsziņas",
-    "mailboxes": "Kopīgās e-pasta kastes",
-    "newsletter": "Jaunumu vēstkari un kampaņas",
+    "phone": "Tālruņa numuri, WhatsApp un īsziņas",
+    "mailboxes": "Kopīgas pastkastes",
+    "newsletter": "Jaunumu vēstules un kampaņas",
     "social": "Sociālie tīkli",
     "support": "Klientu atbalsts no jūsu dokumentiem",
     "translation": "Visas valodas",
     "documents": "Jūsu dokumenti",
-    "employees": "Digitāli darbinieki jūsu pašu programmatūrā"
+    "employees": "Digitālie darbinieki jūsu pašu programmatūrā"
   },
   "items": {
     "breweries": {
@@ -26,10 +26,10 @@
       "summary": "Aģenti, kas veido sarakstu ar katru krogu, kuram vērts piegādāt, sāk sarunu ar īsziņu vai e-pastu, neaizmirst atgādināt par sevi un piedāvā tikai alu, kas jums ir noliktavā."
     },
     "escapeRooms": {
-      "label": "Bēgšanas istabas un apskates objekti",
-      "subtitle": "Rezervācijas, jautājumi un jaunumu vēstkari katra apmeklētāja valodā.",
-      "title": "Bēgšanas istaba, kas atbild katram apmeklētājam viņa valodā",
-      "summary": "Kontaktforma, rezervāciju kalendārs un jaunumu vēstkaru saraksts — visu apstrādā aģenti, kas atceras katru apmeklētāju un raksta viņam viņa paša valodā."
+      "label": "Izbēgšanas istabas un apskates objekti",
+      "subtitle": "Rezervācijas, jautājumi un jaunumu vēstules katra apmeklētāja valodā.",
+      "title": "Izbēgšanas istaba, kas atbild katram apmeklētājam viņa valodā",
+      "summary": "Kontaktu veidlapa, rezervāciju kalendārs un jaunumu vēstuļu saraksts — visu apstrādā aģenti, kas atceras katru apmeklētāju un raksta viņam viņa paša valodā."
     },
     "hotels": {
       "label": "Viesnīcas un atvaļinājumu īres mājokļi",
@@ -47,7 +47,7 @@
       "label": "Grāmatveži un konsultanti",
       "subtitle": "Dokumenti tiek pieprasīti, termiņi ievēroti, klienti iesaistīti.",
       "title": "Prakse, kurā katram termiņam seko laikus",
-      "summary": "Aģenti, kas atgādina klientiem par dokumentiem, kurus jūs gaidāt, tāfelē uztur katru iesniegšanas termiņu, iesaista jaunu klientu un atbild uz jautājumiem, ko klienti uzdod katru ceturksni."
+      "summary": "Aģenti, kas atgādina klientiem par dokumentiem, kurus jūs gaidāt, dēlī uztur katru iesniegšanas termiņu, iesaista jaunu klientu un atbild uz jautājumiem, ko klienti uzdod katru ceturksni."
     },
     "charities": {
       "label": "Labdarības organizācijas un bezpeļņas organizācijas",

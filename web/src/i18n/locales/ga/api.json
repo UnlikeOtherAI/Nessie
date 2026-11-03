@@ -1,12 +1,12 @@
 {
   "what": {
     "heading": "Cad é an API",
-    "oneApi": "Tá API HTTP amháin ag Nessie. Is cliaint dá chuid iad an feidhmchlár riaracháin gréasáin, na cliaint macOS agus iOS agus an daemon executor iargúlta, agus níl aon rud is féidir leo a dhéanamh inrochtana ar bhealach ar bith eile. Is API JSON é os cionn freastalaí Fastify, ní GraphQL é, agus níl fo-thacar “poiblí” ar leith aige: an dromchla a ghlaonn do scripteanna féin is é an dromchla a ghlaonn an táirge.",
+    "oneApi": "Tá API HTTP amháin ag Nessie. Is cliaint dá chuid iad an feidhmchlár riaracháin gréasáin, na cliaint macOS agus iOS agus an daemon executor cianda, agus níl aon rud is féidir leo a dhéanamh inrochtana ar bhealach ar bith eile. Is API JSON é os cionn freastalaí Fastify, ní GraphQL é, agus níl fo-thacar “poiblí” ar leith aige: an dromchla a ghlaonn do scripteanna féin is é an dromchla a ghlaonn an táirge.",
     "versioning": "Níl aon chuid leagana sa chosán. Tá gach bealach faoi <code>/api</code>, ach amháin an deireadh-phointe isteach MCP ag <code>POST /mcp</code> agus cúpla doiciméad fionnachtana faoi <code>/.well-known/</code>. Bainistear comhoiriúnacht trí réimsí a chur leis amháin, ionas gur féidir le cliant nach aithníonn réimse áirithe neamhaird a dhéanamh air agus leanúint ar aghaidh ag obair."
   },
   "baseUrl": {
     "heading": "Bun-URL",
-    "origin": "Is féinóstáilte é Nessie, mar sin is é an bun-URL ná an bunús (origin) ar a bhfreastalaíonn do imscaradh an API. Socraíonn an t-oibreoir é mar <code>NESSIE_API_PUBLIC_URL</code>, agus an luach céanna is ea a úsáideann an API nuair a bhíonn URL absalóideach de chuid féin le déanamh. Ar an gcás a reáchtálaimid, is é sin <code>https://api.nessie.works</code>; freagraíonn cás forbartha a thosaítear le <code>pnpm dev</code> ar <code>http://localhost:5454</code>.",
+    "origin": "Is féinóstáilte é Nessie, mar sin is é an bun-URL ná an bunús (origin) ar a bhfreastalaíonn d’imscaradh an API. Socraíonn an t-oibreoir é mar <code>NESSIE_API_PUBLIC_URL</code>, agus an luach céanna is ea a úsáideann an API nuair a bhíonn URL absalóideach de chuid féin le déanamh. Ar an gcás a reáchtálaimid, is é sin <code>https://api.nessie.works</code>; freagraíonn cás forbartha a thosaítear le <code>pnpm dev</code> ar <code>http://localhost:5454</code>.",
     "cors": "Is bunús difriúil é feidhmchlár riaracháin an ghréasáin ón API, mar sin tá cliaint bhrabhsálaí faoi liosta ceadaithe CORS (<code>NESSIE_CORS_ORIGINS</code>). Ní bhíonn aon bhunús ag iarratais ó script nó ó fhreastalaí le seiceáil, agus ní théann an liosta i bhfeidhm orthu."
   },
   "auth": {
@@ -37,7 +37,7 @@
     },
     "other": {
       "heading": "Creidiúintí nach comharthaí seisiúin iad",
-      "body": "Tá dhá chreidiúint iompróra eile ann, agus ní heochair ghinearálta ceachtar acu. Glactar le creidiúint gléis gutha ach amháin ar na bealaí glaonna gutha, agus glactar le creidiúint rochtana gníomhaire ach amháin ar an deireadh-phointe MCP. Diúltaítear do cheachtar acu in aon áit eile le <code>403</code> a ainmníonn an chreidiúint, agus ní thriailtear arís é mar sheisiún níos laige — féach <mcp>Uirlisí MCP agus uirlisí nasctha</mcp> le haghaidh conas a eisítear creidiúint an ghníomhaire."
+      "body": "Tá dhá chreidiúint iompróra eile ann, agus ní heochair ghinearálta ceachtar acu. Glactar le creidiúint gléis gutha ach amháin ar na bealaí glaonna gutha, agus glactar le creidiúint rochtana gníomhaire ach amháin ar an deireadh-phointe MCP. Diúltaítear do cheachtar acu in aon áit eile le <code>403</code> a ainmníonn an chreidiúint, agus ní thriailtear arís é mar sheisiún níos laige — féach <mcp>MCP agus uirlisí ceangailte</mcp> le haghaidh conas a eisítear creidiúint an ghníomhaire."
     }
   },
   "envelope": {
@@ -119,8 +119,8 @@
         "family": "Cainéil agus snáitheanna"
       },
       "connectedTools": {
-        "covers": "Freastalaithe MCP a nglaonn an ionstáil seo amach chucu. Féach <mcp>Uirlisí MCP agus uirlisí nasctha</mcp>.",
-        "family": "Uirlisí nasctha"
+        "covers": "Freastalaithe MCP a nglaonn an ionstáil seo amach chucu. Féach <mcp>MCP agus uirlisí ceangailte</mcp>.",
+        "family": "Uirlisí ceangailte"
       },
       "cost": {
         "covers": "Cuntasaíocht tóicíní agus costais, buiséid agus amanna rite; ar leithligh, creidmheasanna agus uasmhaithe. Úinéir amháin.",
@@ -139,7 +139,7 @@
         "family": "Eolas"
       },
       "mail": {
-        "covers": "Boscaí poist nasctha, boscaí poist ghníomhairí, agus dréachtaí a scríobh gníomhaire le go gceadóidh duine iad.",
+        "covers": "Boscaí ríomhphoist nasctha, boscaí ríomhphoist ghníomhairí, agus dréachtaí a scríobh gníomhaire le go gceadóidh duine iad.",
         "family": "Ríomhphost"
       },
       "organisation": {
@@ -151,7 +151,7 @@
         "family": "Tionscadail agus boird"
       },
       "runs": {
-        "covers": "Ritheanna beo gníomhaire: cealaigh, lean ar aghaidh, atosaigh, ceangail le feidhmitheoir.",
+        "covers": "Ritheanna beo gníomhaire: cealaigh, lean ar aghaidh, atosaigh, ceangail le executor.",
         "family": "Ritheanna"
       },
       "search": {
@@ -164,7 +164,7 @@
       },
       "triggers": {
         "covers": "Sceidil agus webhooks a thosaíonn obair ghníomhaire, lena stair rithe.",
-        "family": "Tosaitheoirí"
+        "family": "Spreagthóirí"
       },
       "uploads": {
         "covers": "Uaslódáil comhad ar dtús, ansin ceangail an t-aitheantas a thugtar ar ais le teachtaireacht.",

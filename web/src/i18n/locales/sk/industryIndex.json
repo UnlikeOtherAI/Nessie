@@ -7,14 +7,14 @@
   },
   "suite": {
     "sales": "Obchodné oddelenie",
-    "research": "Výskum a sledovanie súťaží",
+    "research": "Prieskum a sledovanie súťaží",
     "crm": "CRM",
     "phone": "Telefónne čísla, WhatsApp a SMS",
-    "mailboxes": "Zdieľané poštové schránky",
-    "newsletter": "Newslettery a kampane",
+    "mailboxes": "Zdieľané schránky",
+    "newsletter": "Newslettre a kampane",
     "social": "Sociálne siete",
     "support": "Zákaznícka podpora z vašich dokumentov",
-    "translation": "Všetky jazyky",
+    "translation": "Každý jazyk",
     "documents": "Vaše dokumenty",
     "employees": "Digitálni zamestnanci vo vašom softvéri"
   },
@@ -26,8 +26,8 @@
       "summary": "Agenti, ktorí zostavia zoznam každej krčmy, ktorú sa oplatí zásobovať, otvoria rozhovor správou alebo e-mailom, sledujú ho bez zabudnutia a ponúkajú iba pivo, ktoré máte na sklade."
     },
     "escapeRooms": {
-      "label": "Úniky z miestnosti a atrakcie",
-      "subtitle": "Rezervácie, otázky a newslettery v jazyku každého návštevníka.",
+      "label": "Únikové miestnosti a atrakcie",
+      "subtitle": "Rezervácie, otázky a newslettre v jazyku každého návštevníka.",
       "title": "Úniková miestnosť, ktorá odpovie každému návštevníkovi v jeho jazyku",
       "summary": "Kontaktný formulár, rezervačný kalendár a zoznam odberateľov newslettera, to všetko spracúvajú agenti, ktorí si pamätajú každého návštevníka a píšu mu v jeho vlastnom jazyku."
     },
@@ -47,7 +47,7 @@
       "label": "Účtovníci a poradcovia",
       "subtitle": "Dokumenty vyžiadané, termíny dodržané, noví klienti zapracovaní.",
       "title": "Kancelária, kde sa každý termín pripomenie včas, nie až keď je neskoro",
-      "summary": "Agenti, ktorí pripomínajú klientom dokumenty, na ktoré čakáte, udržiavajú všetky termíny podaní na nástenke, zapracujú nového klienta a odpovedajú na otázky, ktoré klienti kladú každý štvrťrok."
+      "summary": "Agenti, ktorí pripomínajú klientom dokumenty, na ktoré čakáte, udržiavajú všetky termíny podaní na tabuli, zapracujú nového klienta a odpovedajú na otázky, ktoré klienti kladú každý štvrťrok."
     },
     "charities": {
       "label": "Charity a neziskové organizácie",
@@ -83,7 +83,7 @@
       "label": "Realitné kancelárie a prenájom",
       "subtitle": "Obhliadky rezervované, kupujúci sledovaní, prenajímatelia informovaní.",
       "title": "Realitná kancelária, kde sa na žiadnu obhliadku nezabudne",
-      "summary": "Agenti, ktorí odpovedajú na každý dopyt z portálu, rezervujú obhliadky, sledujú každého kupujúceho a informujú prenajímateľov aj predávajúcich, bez toho aby realitný makléř musel zdvihnúť telefón."
+      "summary": "Agenti, ktorí odpovedajú na každý dopyt z portálu, rezervujú obhliadky, sledujú každého kupujúceho a informujú prenajímateľov aj predávajúcich, bez toho, aby realitný maklér musel zdvihnúť telefón."
     },
     "shops": {
       "label": "Obchody a e-shopy",

@@ -6,7 +6,7 @@
   "legwork": {
     "title": "Het voorwerk, gedaan door agents",
     "items": [
-      "<strong>Leadlijsten op basis van onderzoek.</strong> Noem een markt – elke ambachtelijke bierkroeg van het land, elk architectenbureau in een regio – en de agents lezen gidsen, websites en socialemediapagina’s en bouwen de lijst in de CRM op, met wat elke prospect nu al koopt.",
+      "<strong>Leadlijsten op basis van onderzoek.</strong> Noem een markt – elke ambachtelijke bierkroeg van het land, elk architectenbureau in een regio – en de agents lezen gidsen, websites en socialemediapagina’s en bouwen de lijst in het CRM op, met wat elke prospect nu al koopt.",
       "<strong>Eerste contact op de manier die jij kiest.</strong> Eerst een sms, een e-mail, een telefoontje vanaf het eigen nummer van de agent. De strategie spreek je met je verkopers af in <code>#sales</code>, en elke batch gaat de deur uit zodra een mens die goedkeurt.",
       "<strong>Opvolging die nooit blijft liggen.</strong> Op elk antwoord volgt een reactie en elke stilte wordt nagejaagd op de dag die jij instelt. “Mogen we je een e-mail met ons aanbod sturen?” wordt het aanbod zelf, verstuurd zodra de prospect ja zegt.",
       "<strong>Aanbiedingen die kloppen met je voorraad.</strong> Voordat een aanbod de deur uitgaat, leest de agent je voorraadsysteem, zodat er nooit een product wordt beloofd dat je niet meer hebt.",
@@ -38,7 +38,7 @@
   },
   "see": {
     "title": "Zie het in jouw vak",
-    "text": "De pagina van de <brewery>brouwerij</brewery> volgt een strategie die met sms begint bij elke kroeg van het land; de pagina’s van het <architects>architectenbureau</architects> en het <builders>bouwbedrijf</builders> volgen gemeenten en aanbestedingen; de pagina over <recruiters>werving</recruiters> werkt kandidaten 's nachts uit. Dezelfde mechanismen draaien op de <crm>CRM, telefoonnummers en gedeelde mailboxen</crm>.",
+    "text": "De pagina van de <brewery>brouwerij</brewery> volgt een strategie die met sms begint bij elke kroeg van het land; de pagina’s van het <architects>architectenbureau</architects> en het <builders>bouwbedrijf</builders> volgen gemeenten en aanbestedingen; de pagina over <recruiters>werving</recruiters> werkt kandidaten ’s nachts uit. Dezelfde mechanismen draaien op <crm>het CRM, telefoonnummers en gedeelde mailboxen</crm>.",
     "cta": "Vraag een uitnodiging aan"
   }
 }

@@ -119,7 +119,7 @@
     "escapeRooms": {
       "intro": [
         "Malý provoz žije z rezervací. Kontaktní formulář se plní v noci, v kalendáři rezervací jsou díry, které nikdo nestihne zaplnit, a newsletter jde ven, až si ho někdo konečně vezme na starost. Turisté píší japonsky, španělsky a německy a odpověď, kterou dostanou, přijde pozdě nebo v jiném jazyce.",
-        "S Nessie čtou agenti provozovny každý formulář i každý e-mail, odpovídají podle toho, co jste jim řekli o svých hernách, vedou kalendář a posílají newsletter každému člověku v jazyce, ve kterém napsal. Když se hernička zaplaví a sobotu je nutné přesunout, agent najde všechny, kdo mají rezervaci, a řekne jim to dřív, než vyrazí z domu."
+        "S Nessie čtou agenti provozovny každý formulář i každý e-mail, odpovídají podle toho, co jste jim řekli o svých hernách, vedou kalendář a posílají newsletter každému člověku v jazyce, ve kterém napsal. Když se herna zatopí a sobotu je nutné přesunout, agent najde všechny, kdo mají rezervaci, a řekne jim to dřív, než vyrazí z domu."
       ],
       "lines": {
         "bookings": {
@@ -661,7 +661,7 @@
         },
         {
           "title": "Posílá připomínky každý den",
-          "text": "Dva dny předem dostane každá schůzka připomínku. Změnu chtějící odpovědi se přesunou; ostatní se potvrdí v diáři.",
+          "text": "Dva dny předem dostane každá schůzka připomínku. Odpovědi, které žádají změnu, se přesunou; ostatní se potvrdí v diáři.",
           "demo": {
             "when": "Každý den · 9:00",
             "chores": [
@@ -1054,7 +1054,7 @@
       ],
       "together": {
         "title": "Makléři uzavírají; agenti vedou diář",
-        "text": "Tým a agenti sdílejí jeden kanál na každou nemovitost. Agent rezervuje, připomíná a navazuje; makléř volá, až je kupec připraven. Nabídky, změny cen a cokoli, čemu by se prodávající bránil, odejde jen tehdy, když to řekne člověk.",
+        "text": "Tým a agenti sdílejí jeden kanál na každou nemovitost. Agent rezervuje, připomíná a navazuje; makléř volá, až je kupec připraven. Nabídky, změny cen a cokoli, čemu by se prodávající bránil, odejdou jen tehdy, když to řekne člověk.",
         "points": [
           "Makléř schvaluje každou zprávu prodávajícímu i každý rozhovor o ceně.",
           "Zájemce se předá člověku i s celou historií.",
@@ -1094,7 +1094,7 @@
         },
         "campaign": {
           "label": "Kampaně",
-          "title": "Měsíční kampaň se připraví, nemusí se obávat.",
+          "title": "Měsíční kampaň se připraví sama, bez stresu.",
           "summary": "Agent připraví e-mail a příspěvky z toho, co je nové a co se prodalo. Tým upraví a schválí; agent odešle a vyhodnotí.",
           "stages": [
             "Začíná měsíc",

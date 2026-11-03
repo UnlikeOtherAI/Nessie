@@ -1,6 +1,6 @@
 {
   "page": {
-    "kicker": "Branche · {{label}}",
+    "kicker": "Sector · {{label}}",
     "cta": "Vraag een uitnodiging aan",
     "intro": "De situatie",
     "day": "Een werkdag",
@@ -12,7 +12,7 @@
     },
     "together": {
       "kicker": "Nog steeds een communicatieplatform",
-      "text": "Nessie is in de eerste plaats een chatplatform: kanalen, threads, directe berichten en bellen. Je mensen en je agents plannen in dezelfde ruimtes, bepalen samen de strategie en zien elkaars werk. Niemand staat buiten het gesprek."
+      "text": "Nessie is in de eerste plaats een communicatieplatform: kanalen, threads, privéberichten en bellen. Je mensen en je agents plannen in dezelfde ruimtes, bepalen samen de strategie en zien elkaars werk. Niemand staat buiten het gesprek."
     },
     "suite": {
       "title": "Waar dit op rust",
@@ -137,7 +137,7 @@
         "incident": {
           "label": "Een incident",
           "title": "Als de zaterdag moet verschuiven, hoort iedereen het voordat ze van huis gaan.",
-          "summary": "Eén bericht van jou: „De Pharaoh-kamer is dit weekend dicht.” De agent zoekt elke boeking op, stelt het aanbod voor de nieuwe afspraak op en verstuurt het zodra jij dat zegt.",
+          "summary": "Eén bericht van jou: „De Farao-kamer is dit weekend dicht.” De agent zoekt elke boeking op, stelt het aanbod voor de nieuwe afspraak op en verstuurt het zodra jij dat zegt.",
           "stages": [
             "Jij meldt het",
             "Zoekt de boekingen",
@@ -180,7 +180,7 @@
           "text": "Een incident, een sluiting of een late opening: de agent zoekt uit wie erdoor wordt geraakt en stuurt elk van hen één bericht in hun taal.",
           "demo": {
             "channel": "E-mail · 14 boekingen deze zaterdag",
-            "message": "De Pharaoh-kamer is zaterdag gesloten. Hier zijn twee nieuwe tijdstippen, of een volledige terugbetaling.",
+            "message": "De Farao-kamer is zaterdag gesloten. Hier zijn twee nieuwe tijdstippen, of een volledige terugbetaling.",
             "languages": [
               "Japans",
               "Spaans",
@@ -301,7 +301,7 @@
       ],
       "together": {
         "title": "Jouw team stelt de regels; de agents houden ze",
-        "text": "Het huisreglement, de tarieven en de uitzonderingen zijn van jou. De agents werken binnen die kaders en vragen wanneer iets erbuiten valt. Receptie, housekeeping en de agents delen dezelfde kanalen, dus een late aankomst of een kapotte boiler is één draad die iedereen kan zien.",
+        "text": "Het huisreglement, de tarieven en de uitzonderingen zijn van jou. De agents werken binnen die kaders en vragen wanneer iets erbuiten valt. Receptie, housekeeping en de agents delen dezelfde kanalen, dus een late aankomst of een kapotte boiler is één thread die iedereen kan zien.",
         "points": [
           "Tarieven en terugbetalingen veranderen alleen met goedkeuring van een persoon.",
           "Een klacht van een gast komt altijd bij een medewerker terecht.",
@@ -355,7 +355,7 @@
       "next": [
         {
           "title": "Houdt de voorraad voor je in de gaten",
-          "text": "Aangemeld in je voorraadbeheersysteem ziet de agent wat bijna op is en wat de boekingen van het weekend nodig hebben.",
+          "text": "Ingelogd in je voorraadbeheersysteem ziet de agent wat bijna op is en wat de boekingen van het weekend nodig hebben.",
           "demo": {
             "system": "Voorraad · Keuken",
             "ask": "Zal ik de bestelling op woensdag plaatsen, zodat we het weekend niet tekortkomen?",
@@ -401,7 +401,7 @@
         "points": [
           "De eigenaar keurt elke leveranciersbestelling en elke terugbetaling goed.",
           "Een klacht wordt nooit alleen door een agent beantwoord.",
-          "Personeel ziet wat de agent heeft verstuurd en aan wie, in dezelfde draad."
+          "Personeel ziet wat de agent heeft verstuurd en aan wie, in dezelfde thread."
         ]
       }
     },
@@ -750,7 +750,7 @@
               "Filtert",
               "Boekt"
             ],
-            "chip": "Gescreend en ingepland · één draad per kandidaat"
+            "chip": "Gescreend en ingepland · één thread per kandidaat"
           }
         },
         {
@@ -782,7 +782,7 @@
     "architects": {
       "intro": [
         "Het werk waar een architectenbureau op wacht, verschijnt elke dag ergens: het aanbestedingsportaal van een gemeente, de aanbestedingslijst van een woningcorporatie, een persbericht van een groot bedrijf over een nieuwe locatie. Niemand in een bureau van acht mensen heeft de uren om ze allemaal te lezen, dus het bureau hoort van de opdracht pas als een concurrent hem binnenhaalt.",
-        "De agents van Nessie verdelen het land in zijn gemeenten en bestuurlijke gebieden en houden elk gebied in de gaten. Ze volgen de 500 grootste bedrijven van het VK op alles wat een architect nodig heeft. Als er iets past, leest de agent de opdracht, checkt die tegen je portfolio en stelt de interesseverklaring op. Je komt binnen en vindt vier voorstellen; je leest ze en keurt de goed die het waard zijn om op in te schrijven."
+        "De agents van Nessie verdelen het land in zijn gemeenten en bestuurlijke gebieden en houden elk gebied in de gaten. Ze volgen de 500 grootste bedrijven van het VK op alles wat een architect nodig heeft. Als er iets past, leest de agent de opdracht, checkt die tegen je portfolio en stelt de interesseverklaring op. Je komt binnen en vindt vier voorstellen; je leest ze en keurt de voorstellen goed die het waard zijn om op in te schrijven."
       ],
       "lines": {
         "tenders": {
@@ -864,7 +864,7 @@
         "text": "Op welke aanbestedingen het bureau inschrijft, is elke ochtend een gesprek tussen de partners en de agents, in een kanaal. De agent brengt de shortlist en de redenen; de partners kiezen. De ontwerpvisie blijft bij de architecten; formulieren, deadlines en opvolging gaan naar de agents.",
         "points": [
           "Een partner keurt elke inschrijving goed voordat die wordt ingediend.",
-          "Architecten bewerken het voorstel in dezelfde draad waarin de agent het heeft opgesteld.",
+          "Architecten bewerken het voorstel in dezelfde thread waarin de agent het heeft opgesteld.",
           "De agent legt uit waarom hij een aanbesteding op de shortlist zette, en leert van wat jij laat vallen."
         ]
       }
@@ -942,7 +942,7 @@
         },
         {
           "title": "Bestelt voordat de vrachtwagen wacht",
-          "text": "Aangemeld bij je handelaarsaccount ziet de agent wat de volgende fase nodig heeft, en vraagt je voordat hij de bestelling plaatst.",
+          "text": "Ingelogd bij je handelaarsaccount ziet de agent wat de volgende fase nodig heeft, en vraagt je voordat hij de bestelling plaatst.",
           "demo": {
             "system": "Handelaar · Oakfield-project",
             "ask": "Gipsplaten raken op vóór donderdag — 40 platen bestellen voor woensdag?",
@@ -1035,7 +1035,7 @@
             "agent": "Hartley",
             "subject": "14 Elm Road",
             "reply": "Fijn om te horen. Jo belt je vandaag over een bod.",
-            "chip": "Doorgegeven aan Jo met de volledige draad"
+            "chip": "Doorgegeven aan Jo met de volledige thread"
           }
         },
         {
@@ -1065,7 +1065,7 @@
     "shops": {
       "intro": [
         "De beste klanten van een winkel zijn die er al kopen. Ze willen weten wanneer het nieuwe seizoen binnenkomt, wanneer hun maat weer op voorraad is, wanneer het ding waar ze naar vroegen er is. Het vertellen kost een mens een dag per week, dus het gebeurt niet.",
-        "De agents van Nessie zijn aangemeld bij je voorraadsysteem en je CRM. Wanneer de levering binnenkomt, vertellen ze de klanten die ernaar vroegen dat het er is, via WhatsApp, sms of e-mail, in de taal van de klant. Ze beantwoorden „waar is mijn bestelling” op basis van het bestelsysteem, voeren de maandelijkse campagne uit die je team goedkeurt, en reageren op reacties onder je social posts in jouw stem."
+        "De agents van Nessie zijn ingelogd bij je voorraadsysteem en je CRM. Wanneer de levering binnenkomt, vertellen ze de klanten die ernaar vroegen dat het er is, via WhatsApp, sms of e-mail, in de taal van de klant. Ze beantwoorden „waar is mijn bestelling” op basis van het bestelsysteem, voeren de maandelijkse campagne uit die je team goedkeurt, en reageren op reacties onder je social posts in jouw stem."
       ],
       "lines": {
         "stock": {
@@ -1147,7 +1147,7 @@
         "points": [
           "Elk bericht aan klanten wordt eerst door een persoon goedgekeurd.",
           "Terugbetalingen en prijswijzigingen wachten op jouw ja.",
-          "Een klant die om een persoon vraagt, wordt doorgegeven, met de draad erbij."
+          "Een klant die om een persoon vraagt, wordt doorgegeven, met de thread erbij."
         ]
       }
     }

@@ -36,7 +36,7 @@
     }
   },
   "isolation": {
-    "title": "Izolarea chiriașilor",
+    "title": "Izolarea tenanților",
     "design": "Nessie este multi-tenant prin construcție: o singură bază de date, în care fiecare rând aparține exact unei organizații, iar fiecare tabel subordonat poartă o coloană <code>organization_id</code>. Izolarea este impusă în două locuri — clauza de domeniu pe care o poartă fiecare interogare și cheile străine reale pe acea coloană, adăugate prin patruzeci și două de constrângeri după ce un audit intern a constatat că, pe zeci de tabele, coloana exista, dar fără nicio constrângere.",
     "suite": "O suită de conformitate menține această invariantă la granița HTTP. Ea creează un atacator <em>cu privilegii maxime</em> — proprietar deplin al propriei organizații — și verifică faptul că fiecare citire canonică a resurselor altei organizații primește răspuns 403, 404 sau gol, iar fiecare mutație canonică este respinsă, fără ca rândul celeilalte organizații să fie atins. Acoperă canalele, aprobările, jurnalul de audit, declanșatoarele, agenții și legăturile lor, rulările, proiectele, sarcinile, firele de discuție, conexiunile, instalările de fluxuri de lucru, instanțele MCP, baza de cunoștințe și alertele.",
     "mechanism": "Precizând exact mecanismul: <strong>aceasta este impunere la nivel de aplicație plus chei străine, nu securitate la nivel de rând (RLS) în PostgreSQL.</strong> Nu există nicio politică RLS și nicio plasă de siguranță în baza de date, iar suita de conformitate rulează pe un depozit fidel în memorie, nu pe o bază de date reală, deci demonstrează clauzele de domeniu pe care le scrie codul, nu SQL-ul pe care îl execută un server. Depozitul de cod spune asta în documentația proprie a suitei, la fel ca această pagină."

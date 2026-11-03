@@ -308,7 +308,7 @@
     }
   },
   "underTheHood": {
-    "kicker": "sub-capotă",
+    "kicker": "sub capotă",
     "title": "Făcut să se conecteze la infrastructura dvs.",
     "text": "PostgreSQL, Docker și un API documentat. Conectați-vă instrumentele, rulați agenți pe calculatoarele dvs. și alegeți unde stau datele.",
     "docs": "Citiți documentația",

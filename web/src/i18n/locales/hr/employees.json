@@ -4,7 +4,7 @@
     "title": "Kako radi",
     "items": [
       "<strong>Jedan isječak koda.</strong> U Nessie Adminu registrirate adresu stranice i kopirate njezinu instalacijsku skriptu. Dodajte tu jednu skriptu u svoju web-aplikaciju ili administratorski panel, i chat je prisutan na svakoj stranici.",
-      "<strong>Vidi stranicu na kojoj se osoba nalazi.</strong> Agent čita što je na ekranu — obrazac, tablicu, poveznice — i radi s osobnim ovlastima te osobe u tom sustavu. Ne dobiva veći pristup nego što ga osoba ima.",
+      "<strong>Vidi stranicu na kojoj se osoba nalazi.</strong> Agent čita što je na zaslonu — obrazac, tablicu, poveznice — i radi s osobnim ovlastima te osobe u tom sustavu. Ne dobiva veći pristup nego što ga osoba ima.",
       "<strong>Radi stvari.</strong> Uz dopuštenje osobe ispunjava obrazac, slijedi poveznicu, koristi kontrole: posao od dvadeset klikova postaje jedna rečenica.",
       "<strong>Pamti kako.</strong> Administrator ga iz chata može naučiti ponovljivom postupku — kako se u ovom sustavu obrađuje povrat novca, kako se premješta rezervacija. Postupak se pregledava prije nego što se zadrži, a iz njega se uklanja sve što je specifično za osobu ili kupca.",
       "<strong>Ispravite ga jednom.</strong> Recite mu što vam se nije svidjelo i to se više neće ponoviti."
@@ -16,7 +16,7 @@
       "agent": "Guy",
       "ask": "premjesti rezervaciju sobe Pharaoh za obitelj Tanaka na nedjelju u 16:00",
       "reply": "Gotovo — premješteno na nedjelju u 16:00, a potvrda e-poštom čeka u redu na vaše odobrenje.",
-      "chip": "Tri ekrana, jedna rečenica"
+      "chip": "Tri zaslona, jedna rečenica"
     }
   },
   "team": {
@@ -29,7 +29,7 @@
   },
   "start": {
     "title": "Početak rada",
-    "text": "Ljudi se u chatu prijavljuju putem UnlikeOtherAI i biraju tim koji plaća inferenciju, prema postojećim pravilima modela i kredita tog tima. Tehnička postava — točno podrijetlo (origin), skripta, ladica Pomoć koja koristi istu integraciju — nalazi se na stranici <siteAgents>postavljanje agenta za stranicu</siteAgents>.",
+    "text": "Ljudi se u chatu prijavljuju putem UnlikeOtherAI i biraju tim koji plaća inferenciju, prema postojećim pravilima modela i kredita tog tima. Tehnička postava — točan izvor (origin), skripta, bočna ploča Pomoć koja koristi istu integraciju — nalazi se na stranici <siteAgents>postavljanje agenta za stranicu</siteAgents>.",
     "setUp": "Postavite digitalnog zaposlenika",
     "talk": "Prvo razgovarajte s nama"
   }

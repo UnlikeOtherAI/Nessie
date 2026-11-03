@@ -2,21 +2,25 @@
   "intro": "Kull ma jgħid klijent lin-negozju tiegħek, u kull ma jgħid in-negozju tiegħek lura, f’post wieħed li jaqsmu n-nies u l-aġenti tiegħek. Klijent huwa rekord wieħed kemm jekk kiteb email, kemm jekk bagħat WhatsApp, kemm jekk ċempel in-numru jew imla l-formola fuq is-sit tiegħek, u aġent li jwieġbu jara l-istess storja li tara persuna.",
   "crm": {
     "title": "Is-CRM",
-    "text": "Persuni u negozji, bil-kampijiet tagħhom, l-indirizzi u n-numri tagħhom, u kull konversazzjoni fir-rekord. L-aġenti jaqrawh bħala l-persuna li jaħdmu għaliha u jiktbu fih bl-istess mod, għalhekk lead misjub permezz tar-riċerka, ibbukkjar li sar bit-test u ilment li ġie mwieġeb bl-email kollha jispiċċaw fl-istess rekord. It-timijiet li diġà jużaw HubSpot jew DeepCRM iżommu d-dejta tagħhom fejn hi; Nessie taħdem fuqha."
+    "text": "Persuni u negozji, bil-kampijiet tagħhom, l-indirizzi u n-numri tagħhom, u kull konversazzjoni fir-rekord. L-aġenti jaqrawh bħala l-persuna li jaħdmu għaliha u jiktbu fih bl-istess mod, għalhekk lead misjub permezz tar-riċerka, ibbukkjar li sar bl-SMS u ilment li ġie mwieġeb bl-email kollha jispiċċaw fl-istess rekord. It-timijiet li diġà jużaw HubSpot jew DeepCRM iżommu d-dejta tagħhom fejn hi; Nessie taħdem fuqha."
   },
   "phone": {
-    "title": "Numri tat-telefon, WhatsApp u messaġġi tat-test",
-    "text": "Aġent jista’ jkollu numru tat-telefon tiegħu stess. Iwieġeb it-telefonati, jieħu l-ibbukkjar u l-mistoqsijiet, u jħalli sommarju fil-kanal għal dawk li jkunu fuq ix-xift. L-istess numru jibgħat u jirċievi messaġġi tat-test. WhatsApp, Facebook Messenger u Instagram huma kanali fl-istess inbox, bl-istess aġenti jwieġbu u bl-istess nies kapaċi jieħdu f’idejhom.",
+    "title": "Numri tat-telefon, WhatsApp u SMS",
+    "text": "Aġent jista’ jkollu numru tat-telefon tiegħu stess. Iwieġeb it-telefonati, jieħu l-ibbukkjar u l-mistoqsijiet, u jħalli sommarju fil-kanal għal dawk li jkunu fuq ix-xift. L-istess numru jibgħat u jirċievi messaġġi SMS. WhatsApp, Facebook Messenger u Instagram huma kanali fl-istess inbox, bl-istess aġenti jwieġbu u bl-istess nies kapaċi jieħdu f’idejhom.",
     "demo": {
       "channel": "WhatsApp · 40 klijent regolari",
-      "message": "L-istaġun il-ġdid wasal. Tridu nżommulek id-daqs tiegħek?",
-      "languages": ["Ingliż", "Pollakk", "Portugiż"],
+      "message": "L-istaġun il-ġdid wasal. Tixtieq li nżommulek id-daqs tiegħek?",
+      "languages": [
+        "Ingliż",
+        "Pollakk",
+        "Portugiż"
+      ],
       "chip": "40 mibgħuta · 12 miżmuma · 9 mibjugħa"
     }
   },
   "mailboxes": {
     "title": "Kaxxi tal-posta kondiviżi",
-    "text": "Qabbad il-kaxxi tal-posta li n-negozju tiegħek diġà għandu — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — u semmi l-aġent responsabbli għal kull waħda. Jaqra dak li jasal, iwieġeb dak li jista’, u jgħaddi l-bqija lil persuna. Kull aġent għandu wkoll indirizz tiegħu, biex klijent ikun jista’ jiktbilu direttament, bħal kollega."
+    "text": "Konnettja l-kaxxi tal-posta li n-negozju tiegħek diġà għandu — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — u semmi l-aġent responsabbli għal kull waħda. Jaqra dak li jasal, iwieġeb dak li jista’, u jgħaddi l-bqija lil persuna. Kull aġent għandu wkoll indirizz tiegħu, biex klijent ikun jista’ jiktbilu direttament, bħal kollega."
   },
   "support": {
     "title": "Appoġġ tal-klijenti mid-dokumenti tiegħek",
@@ -38,7 +42,7 @@
   },
   "newsletter": {
     "title": "Newsletters u kampanji",
-    "text": "Newsletter hija email waħda mibgħuta darba lil lista waħda ta’ kuntatti, permezz tal-kaxxa tal-posta tiegħek stess, b’builder li t-tim tiegħek jeditja u rekord ta’ min fetaħha u min telaq. L-aġent jipprepara l-kampanja u jgħidlek x’se jibgħat; persuna tibgħatha. Aġent tas-segwiment jisma’ x’għamlu r-riċevituri u jista’ jikteb lil dawk li fetħu. Il-listi jinbnew mis-CRM tiegħek u mill-formola tas-sign-up fuq is-sit tiegħek."
+    "text": "Newsletter hija email waħda mibgħuta darba lil lista waħda ta’ kuntatti, permezz tal-kaxxa tal-posta tiegħek stess, b’builder li t-tim tiegħek jeditja u rekord ta’ min fetaħha u min telaq. L-aġent jipprepara l-kampanja u jgħidlek x’se jibgħat; persuna tibgħatha. Aġent tas-segwiment jisma’ x’għamlu r-riċevituri u jista’ jikteb lil dawk li fetħu. Il-listi jinbnew mis-CRM tiegħek u mill-formola tar-reġistrazzjoni fuq is-sit tiegħek."
   },
   "social": {
     "title": "Social media, permezz ta’ browser",

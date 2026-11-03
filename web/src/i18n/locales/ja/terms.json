@@ -9,8 +9,8 @@
     "scope": "本規約はNessie Cloudに適用されます。Nessie Cloudは、当社がお客様に代わってNessieを運用し、お客様が当社に月額料金をお支払いいただくサービスです。"
   },
   "accounts": {
-    "heading": "3. Nessie Cloud：アカウントとサインイン",
-    "sso": "Nessie Cloudには独自のパスワードがありません。サインインは<strong>UnlikeOtherAI SSO</strong>を通じて行います。UnlikeOtherAI SSOは、お客様がどなたか、どの組織に所属しているか、どのチームに参加しているかを確定する権限を持ちます。お客様のアカウント、プロフィール、組織のメンバーシップは、Nessieではなく同サービス上で作成・変更されます。",
+    "heading": "3. Nessie Cloud：アカウントとログイン",
+    "sso": "Nessie Cloudには独自のパスワードがありません。ログインは<strong>UnlikeOtherAI SSO</strong>を通じて行います。UnlikeOtherAI SSOは、お客様がどなたか、どの組織に所属しているか、どのチームに参加しているかを確定する権限を持ちます。お客様のアカウント、プロフィール、組織のメンバーシップは、Nessieではなく同サービス上で作成・変更されます。",
     "consequences": "これには実務上、3つの帰結があります。UnlikeOtherAIにおけるお客様の管理者が、お客様のNessieテナントにアクセスできる人を管理します。同サービスで誰かを削除すれば、Nessieでもその人のアクセスは失われます。また、UnlikeOtherAIのアカウントを閉鎖すると、Nessie Cloudにもアクセスできなくなります。",
     "responsibility": "お客様の組織のアカウントで行われたことについては、お客様が責任を負います。アカウントが不正に使用されたと思われる場合は、<contact>{{email}}</contact>までご連絡ください。"
   },
@@ -39,12 +39,12 @@
       "rows": [
         {
           "what": "メンバー",
-          "price": "1ユーザーあたり月額3 €",
+          "price": "1ユーザーあたり月額€3",
           "counted": "お客様の組織の人間のユーザー1人ごとに計算します。"
         },
         {
           "what": "ストレージ",
-          "price": "1 TBあたり月額10 €",
+          "price": "1 TBあたり月額€10",
           "counted": "チーム全体で1つの請求です。ユーザー数を掛けることはありません。"
         },
         {

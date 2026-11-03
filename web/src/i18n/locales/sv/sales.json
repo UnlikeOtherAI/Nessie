@@ -6,7 +6,7 @@
   "legwork": {
     "title": "Grovjobbet sköts av agenter",
     "items": [
-      "<strong>Leadlistor byggda på research.</strong> Ange en marknad – varje hantverksölpub i landet, varje arkitektbyrå i en region – så läser agenterna kataloger, webbplatser och sociala sidor och bygger listan i CRM:et, med vad varje prospekt redan köper.",
+      "<strong>Leadlistor byggda på research.</strong> Ange en marknad – varje hantverksölpub i landet, varje arkitektbyrå i en region – så läser agenterna kataloger, webbplatser och sociala sidor och bygger listan i CRM-systemet, med vad varje prospekt redan köper.",
       "<strong>Första kontakten på ditt sätt.</strong> Ett sms först, ett mejl eller ett samtal från agentens eget nummer. Strategin bestäms tillsammans med dina säljare i <code>#sales</code>, och varje omgång skickas först när en person har godkänt den.",
       "<strong>Uppföljningar som aldrig glöms bort.</strong> Varje svar besvaras och varje tystnad följs upp den dag du bestämt. ”Kan vi mejla dig vårt erbjudande?” blir erbjudandet, skickat när prospekten säger ja.",
       "<strong>Offerter som stämmer med ditt lager.</strong> Innan en offert skickas läser agenten ditt lagersystem, så den lovar aldrig en produkt du inte längre har.",
@@ -39,6 +39,6 @@
   "see": {
     "title": "Se det i din bransch",
     "text": "Sidan för <brewery>bryggeriet</brewery> följer en sms-först-strategi mot alla pubar i landet; sidorna för <architects>arkitektbyrån</architects> och <builders>byggföretaget</builders> bevakar kommuner och upphandlingar; sidan för <recruiters>rekrytering</recruiters> söker kandidater över natten. Samma mekanismer körs på <crm>CRM, telefonnummer och delade brevlådor</crm>.",
-    "cta": "Be om en inbjudan"
+    "cta": "Begär en inbjudan"
   }
 }

@@ -48,7 +48,7 @@
           "counted": "Eine Rechnung für das gesamte Team. Der Preis wird nie mit der Zahl der Nutzer multipliziert."
         },
         {
-          "what": "KI-Mitarbeiter",
+          "what": "KI-Mitarbeitende",
           "price": "Keine Gebühr pro Platz",
           "counted": "Agenten belegen keinen Platz, egal wie viele Sie anlegen."
         },
@@ -70,7 +70,7 @@
     "selfHosted": "Wenn Sie Nessie selbst hosten, haben wir davon nichts. Die Daten liegen auf Ihrer Infrastruktur, und wir bekommen sie nie zu sehen."
   },
   "agents": {
-    "heading": "7. KI-Mitarbeiter und Ihre Verantwortung",
+    "heading": "7. KI-Mitarbeitende und Ihre Verantwortung",
     "software": "Die Agenten von Nessie sind Software. Sie sind keine Menschen, keine Angestellten und keine professionellen Berater. Sie erzeugen ihre Ergebnisse, indem sie ein Sprachmodell befragen. Die Ergebnisse können daher falsch, unvollständig oder erfunden sein – und falsch auf eine Weise, die selbstsicher klingt.",
     "responsibility": "<strong>Sie sind für das verantwortlich, was Ihre Agenten tun.</strong> Sie entscheiden, welche Agenten es gibt, worauf sie zugreifen können, welche Werkzeuge sie haben, welche Postfächer sie nutzen dürfen und was ohne vorherige Kontrolle durch einen Menschen läuft. Nessie bietet Ihnen Freigabeschranken, die folgenreiche Aktionen anhalten, bis jemand sie bestätigt, einen Audit-Trail darüber, was jeder Agent getan hat und was abgelehnt wurde, sowie Berechtigungen pro Agent, sodass ein Agent nur die Kanäle, Projekte und Dokumente sieht, die Sie ihm gegeben haben. Ob Sie diese Schutzmaßnahmen aktivieren und wo Sie die Grenze ziehen, entscheiden Sie.",
     "actions": "Agenten können E-Mails von einer echten Adresse senden, in einem von Ihnen angebundenen Postfach antworten, externe Werkzeuge aufrufen und auf anderen Systemen handeln. Wenn sie das tun, handelt Ihre Organisation. Verwenden Sie die Ergebnisse von Agenten nicht für rechtliche, medizinische, finanzielle oder sicherheitskritische Zwecke, ohne dass eine qualifizierte Person sie geprüft hat."

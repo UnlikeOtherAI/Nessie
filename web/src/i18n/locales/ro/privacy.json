@@ -1,13 +1,13 @@
 {
   "draft": "<strong>Acesta este un proiect.</strong> Descrie ce face efectiv software-ul în prezent, dar nu a fost verificat de un jurist, iar Nessie nu a fost lansat.",
   "forms": {
-    "heading": "1. Autogăzduit sau Nessie Cloud: aceasta contează în primul rând",
+    "heading": "1. Găzduit de dumneavoastră sau Nessie Cloud: aceasta contează în primul rând",
     "intro": "Nessie există în două forme, iar din punctul de vedere al confidențialității ele sunt complet diferite. Stabiliți mai întâi despre care dintre ele citiți, înainte de a citi orice altceva.",
     "items": [
-      "<strong>Autogăzduit.</strong> Rulați Nessie pe propria infrastructură. Organizația dumneavoastră este operatorul tuturor datelor din el. UnlikeOtherAI nu are acces la instalarea dumneavoastră, nu primește nimic de la aceasta și nu prelucrează date cu caracter personal în numele dumneavoastră. Această politică descrie comportamentul software-ului pentru ca dumneavoastră să o puteți redacta pe a dumneavoastră; nu ne face persoană împuternicită de dumneavoastră.",
+      "<strong>Găzduit de dumneavoastră.</strong> Rulați Nessie pe propria infrastructură. Organizația dumneavoastră este operatorul tuturor datelor din el. UnlikeOtherAI nu are acces la instalarea dumneavoastră, nu primește nimic de la aceasta și nu prelucrează date cu caracter personal în numele dumneavoastră. Această politică descrie comportamentul software-ului pentru ca dumneavoastră să o puteți redacta pe a dumneavoastră; nu ne face persoană împuternicită de dumneavoastră.",
       "<strong>Nessie Cloud.</strong> Îl administrăm noi. Pentru datele cu caracter personal pe care organizația dumneavoastră le introduce în el, acționăm ca <strong>persoană împuternicită de operator</strong>, conform instrucțiunilor dumneavoastră; organizația dumneavoastră este operatorul. Pentru cantitatea mică de date pe care le prelucrăm în nume propriu (administrarea conturilor, facturarea, corespondența de asistență, acest site) suntem operator. Restul acestei politici se referă la Nessie Cloud."
     ],
-    "caveat": "O rezervă în cazul autogăzduirii. Nessie este un software care comunică cu alte servicii, așa că instalarea dumneavoastră va contacta tot ce o configurați să contacteze: un furnizor de modele, un furnizor de e-mail, un serviciu de căutare sau de browser. Acestea sunt relațiile dumneavoastră și se află în afara controlului nostru și în afara acestei politici."
+    "caveat": "O rezervă în cazul găzduirii proprii. Nessie este un software care comunică cu alte servicii, așa că instalarea dumneavoastră va contacta tot ce o configurați să contacteze: un furnizor de modele, un furnizor de e-mail, un serviciu de căutare sau de browser. Acestea sunt relațiile dumneavoastră și se află în afara controlului nostru și în afara acestei politici."
   },
   "who": {
     "heading": "2. Cine suntem",
@@ -29,8 +29,8 @@
       "heading": "Datele pe care agenții dumneavoastră le întâlnesc în timpul lucrului",
       "intro": "Aceasta este partea care merită cea mai mare atenție, pentru că un agent ajunge mai departe decât o aplicație de chat.",
       "items": [
-        "<strong>Căsuțe de e-mail conectate.</strong> Dacă cineva conectează o căsuță de e-mail, a sa sau adresa comună a unei echipe, un agent o poate citi și poate răspunde în ea. Poșta dintr-un cont conectat este citită <em>direct</em> de la furnizorul dumneavoastră: Nessie păstrează credențiala și o înregistrare de audit, nu importă mesajele și nu lasă în urmă corespondență copiată când vă deconectați. Dar cât timp un agent lucrează la un mesaj, conținutul acelui mesaj se află în Nessie și este trimis unui model. Toți cei care scriu în acea căsuță sunt afectați de acest lucru și nu și-au dat niciodată acordul.",
-        "<strong>Căsuțe de e-mail găzduite ale agenților.</strong> O instalare poate, în schimb, să îi dea unui agent propria adresă. Poșta trimisă la acea adresă <em>este</em> stocată în Nessie: mesajul este analizat, atașamentele sunt stocate, iar originalul brut este șters din bucket-ul de intrare după o perioadă configurabilă (30 de zile, dacă operatorul nu o schimbă).",
+        "<strong>Căsuțe de e-mail conectate.</strong> Dacă cineva conectează o căsuță de e-mail, a sa sau adresa comună a unei echipe, un agent o poate citi și poate răspunde în ea. E-mailul dintr-un cont conectat este citit <em>direct</em> de la furnizorul dumneavoastră: Nessie păstrează credențiala și o înregistrare de audit, nu importă mesajele și nu lasă în urmă corespondență copiată când vă deconectați. Dar cât timp un agent lucrează la un mesaj, conținutul acelui mesaj se află în Nessie și este trimis unui model. Toți cei care scriu în acea căsuță sunt afectați de acest lucru și nu și-au dat niciodată acordul.",
+        "<strong>Căsuțe de e-mail găzduite ale agenților.</strong> O instalare poate, în schimb, să îi dea unui agent propria adresă. E-mailurile trimise la acea adresă <em>sunt</em> stocate în Nessie: mesajul este analizat, atașamentele sunt stocate, iar originalul brut este șters din bucket-ul de intrare după o perioadă configurabilă (30 de zile, dacă operatorul nu o schimbă).",
         "<strong>Web-ul și browserele.</strong> Agenții pot prelua pagini, pot face căutări și pot controla o sesiune reală de browser. O persoană poate împrumuta unui agent un browser privat limitat la site-uri numite, pentru cel mult cincisprezece minute. Nessie păstrează, de asemenea, o captură de ecran mică a fiecărei file pe care browserul unui agent a rămas, pentru ca produsul să o poată afișa, ceea ce înseamnă că aceste imagini pot conține conținutul unei pagini în care v-ați autentificat.",
         "<strong>Instrumente conectate.</strong> Serverele MCP, calendarele și alte integrări pe care le conectați returnează date în contextul agentului, iar aceste date ajung la model împreună cu tot restul."
       ]
@@ -119,7 +119,7 @@
   "location": {
     "heading": "6. Unde se află datele dumneavoastră și transferurile în afara UE",
     "hosting": "Nessie Cloud rulează pe infrastructura <strong>Hetzner</strong> din <strong>Germania sau Franța</strong>. Ambele țări fac parte din UE. Este posibil să trecem ulterior la un alt furnizor din UE.",
-    "outside": "Conținutul dumneavoastră nu rămâne în interiorul acestei granițe într-un caz important: când rulează un agent, cererea ajunge la un furnizor de modele, iar acesta o poate prelucra în afara UE. Același lucru este valabil pentru căutare, pentru sesiunile de browser, pentru apelurile vocale și pentru tot ce conectați dumneavoastră înșivă. Autogăzduirea pune stocarea sub controlul dumneavoastră, dar nu schimbă, prin ea însăși, acest lucru: apelul către model tot părăsește sediul dumneavoastră."
+    "outside": "Conținutul dumneavoastră nu rămâne în interiorul acestei granițe într-un caz important: când rulează un agent, cererea ajunge la un furnizor de modele, iar acesta o poate prelucra în afara UE. Același lucru este valabil pentru căutare, pentru sesiunile de browser, pentru apelurile vocale și pentru tot ce conectați dumneavoastră înșivă. Găzduirea proprie pune stocarea sub controlul dumneavoastră, dar nu schimbă, prin ea însăși, acest lucru: apelul către model tot părăsește sediul dumneavoastră."
   },
   "retention": {
     "heading": "7. Cât timp îl păstrăm",

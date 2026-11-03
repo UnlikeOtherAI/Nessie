@@ -6,16 +6,16 @@
   "legwork": {
     "title": "O trabalho de base, feito por agentes",
     "items": [
-      "<strong>Listas de potenciais clientes construídas a partir de pesquisa.</strong> Indique um mercado — todos os pubs de cerveja artesanal do país, todos os ateliês de arquitetura de uma região — e os agentes leem diretórios, sites e páginas sociais e constroem a lista no CRM com o que cada potencial cliente já compra.",
+      "<strong>Listas de potenciais clientes construídas a partir de pesquisa.</strong> Indique um mercado — todos os pubs de cerveja artesanal do país, todos os gabinetes de arquitetura de uma região — e os agentes leem diretórios, sites e páginas sociais e constroem a lista no CRM com o que cada potencial cliente já compra.",
       "<strong>O primeiro contacto como o escolher.</strong> Primeiro uma mensagem de texto, um email, uma chamada a partir do número do próprio agente. A estratégia é acordada com os seus vendedores em <code>#sales</code>, e cada lote só sai quando uma pessoa o aprova.",
-      "<strong>Seguimentos que nunca falham.</strong> Todas as respostas são respondidas e todos os silêncios são retomados no dia que definir. “Podemos enviar-lhe um email com a nossa proposta?” passa a ser a proposta, enviada quando o potencial cliente diz que sim.",
+      "<strong>Seguimentos que nunca falham.</strong> Todas as respostas são respondidas e todos os silêncios são retomados no dia que definir. «Podemos enviar-lhe um email com a nossa proposta?» passa a ser a proposta, enviada quando o potencial cliente diz que sim.",
       "<strong>Propostas que correspondem ao seu stock.</strong> Antes de uma proposta sair, o agente consulta o seu sistema de stock, pelo que nunca promete um produto que já não tem.",
       "<strong>Contactos quentes entregues a pessoas.</strong> Assim que um potencial cliente mostra interesse, o agente passa a conversa a um vendedor com todo o histórico e sai do caminho."
     ]
   },
   "research": {
     "title": "Pesquisa e vigilância de concursos",
-    "text": "Há trabalho que não se vende; encontra-se. Os agentes dividem o país nos seus municípios e áreas administrativas e vigiam os portais de cada um. Vigiam as maiores empresas à procura de anúncios que vão precisar do que você faz. Quando uma construtora ou um ateliê de arquitetura chega na segunda-feira, os quatro concursos a que vale a pena concorrer já estão redigidos à espera, e o responsável aprova os que se devem avançar.",
+    "text": "Há trabalho que não se vende; encontra-se. Os agentes dividem o país nos seus municípios e áreas administrativas e vigiam os portais de cada um. Vigiam as maiores empresas à procura de anúncios que vão precisar do que a sua empresa faz. Quando uma construtora ou um gabinete de arquitetura chega na segunda-feira, os quatro concursos a que vale a pena concorrer já estão redigidos à espera, e o responsável aprova os que devem avançar.",
     "demo": {
       "source": "Portais · 317 municípios",
       "query": "a sua atividade",
@@ -38,7 +38,7 @@
   },
   "see": {
     "title": "Veja-o no seu setor",
-    "text": "A página da <brewery>cervejaria</brewery> segue uma estratégia de texto primeiro em todos os pubs do país; as páginas do <architects>ateliê de arquitetura</architects> e da <builders>construtora</builders> vigiam municípios e concursos; a página de <recruiters>recrutamento</recruiters> faz a prospeção durante a noite. Os mesmos mecanismos funcionam sobre o <crm>CRM, números de telefone e caixas de correio partilhadas</crm>.",
+    "text": "A página da <brewery>cervejaria</brewery> segue uma estratégia de texto primeiro em todos os pubs do país; as páginas do <architects>gabinete de arquitetura</architects> e da <builders>construtora</builders> vigiam municípios e concursos; a página de <recruiters>recrutamento</recruiters> faz a prospeção durante a noite. Os mesmos mecanismos funcionam sobre o <crm>CRM, números de telefone e caixas de correio partilhadas</crm>.",
     "cta": "Pedir um convite"
   }
 }

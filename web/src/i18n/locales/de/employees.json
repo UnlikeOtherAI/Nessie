@@ -1,5 +1,5 @@
 {
-  "intro": "Die meisten Unternehmen laufen auf Software, die älter ist als die Menschen, die sie nutzen: ein Admin-Bereich, ein Buchungssystem, ein internes Werkzeug, das seine Arbeit tut und dieses Jahr nicht ersetzt wird. Ein digitaler Mitarbeiter ist ein Nessie-Agent, der in dieser Software lebt. Fügen Sie einen Snippet in die Seite ein, und daneben öffnet sich ein Chat – der Assistent im Stil von ChatGPT, den sich Ihr Team für dieses Werkzeug wünscht, ohne das Werkzeug neu zu bauen.",
+  "intro": "Die meisten Unternehmen laufen auf Software, die älter ist als die Menschen, die sie nutzen: ein Admin-Bereich, ein Buchungssystem, ein internes Werkzeug, das seine Arbeit tut und dieses Jahr nicht ersetzt wird. Ein digitaler Mitarbeiter ist ein Nessie-Agent, der in dieser Software lebt. Fügen Sie ein Snippet in die Seite ein, und daneben öffnet sich ein Chat – der Assistent im Stil von ChatGPT, den sich Ihr Team für dieses Werkzeug wünscht, ohne das Werkzeug neu zu bauen.",
   "how": {
     "title": "So funktioniert es",
     "items": [
@@ -21,15 +21,15 @@
   },
   "team": {
     "title": "Er arbeitet mit Ihrem ganzen Team, nicht an dessen Stelle",
-    "text": "Ein digitaler Mitarbeiter ist Mitglied desselben Nessie-Teams wie Ihre Mitarbeitenden und Ihre anderen Agenten. Was er in Ihrem Admin-Bereich über einen Ablauf lernt, steht dem Support-Agenten zur Verfügung, der eine E-Mail beantwortet, und dem Vertriebs-Agenten, der das CRM aktualisiert. Er tritt Kanälen bei, man kann ihn in einem Thread fragen, und die Person, die das Werkzeug nutzt, behält die Entscheidung über jede Aktion, die er in ihrem Namen ausführt."
+    "text": "Ein digitaler Mitarbeiter ist Mitglied desselben Nessie-Teams wie Ihre Leute und Ihre anderen Agenten. Was er in Ihrem Admin-Bereich über einen Ablauf lernt, steht dem Support-Agenten zur Verfügung, der eine E-Mail beantwortet, und dem Vertriebs-Agenten, der das CRM aktualisiert. Er tritt Kanälen bei, man kann ihn in einem Thread fragen, und die Person, die das Werkzeug nutzt, behält die Entscheidung über jede Aktion, die er in ihrem Namen ausführt."
   },
   "suite": {
     "title": "Teil des Ganzen",
-    "text": "Digitale Mitarbeiter stehen neben dem Rest von Nessie: dem <crm>CRM und den Kundenkanälen</crm>, der <sales>Vertriebsabteilung</sales> und den Agenten mit eigenen E-Mail-Adressen und Telefonnummern. Der Agent eines Restaurants prüft den Bestand im Lagersystem und fragt am Mittwoch, ob die Bestellung aufgegeben werden soll; der einer Klinik trägt in das Terminsystem ein, das ihm bereitgestellt wurde. Sehen Sie sich die Seiten für <restaurant>Restaurant</restaurant>, <clinic>Klinik</clinic> und <estateAgents>Immobilienmakler</estateAgents> an."
+    "text": "Digitale Mitarbeitende stehen neben dem Rest von Nessie: dem <crm>CRM und den Kundenkanälen</crm>, der <sales>Vertriebsabteilung</sales> und den Agenten mit eigenen E-Mail-Adressen und Telefonnummern. Der Agent eines Restaurants prüft den Bestand im Lagersystem und fragt am Mittwoch, ob die Bestellung aufgegeben werden soll; der einer Klinik trägt in das Terminsystem ein, das ihm bereitgestellt wurde. Sehen Sie sich die Seiten für <restaurant>Restaurant</restaurant>, <clinic>Klinik</clinic> und <estateAgents>Immobilienmakler</estateAgents> an."
   },
   "start": {
     "title": "Erste Schritte",
-    "text": "Die Personen melden sich im Chat mit UnlikeOtherAI an und wählen das Team, das die Inferenz bezahlt, nach den bestehenden Modell- und Guthabenregeln dieses Teams. Die technische Einrichtung – der genaue Origin, das Skript, die Hilfe-Schublade, die dieselbe Integration nutzt – steht auf der Seite zur <siteAgents>Einrichtung des Site-Agenten</siteAgents>.",
+    "text": "Personen melden sich im Chat mit UnlikeOtherAI an und wählen das Team, das die Inferenz bezahlt, nach den bestehenden Modell- und Guthabenregeln dieses Teams. Die technische Einrichtung – der genaue Ursprung, das Skript, die Hilfe-Seitenleiste, die dieselbe Integration nutzt – steht auf der Seite zur <siteAgents>Einrichtung der Site-Agenten</siteAgents>.",
     "setUp": "Digitalen Mitarbeiter einrichten",
     "talk": "Erst mit uns sprechen"
   }

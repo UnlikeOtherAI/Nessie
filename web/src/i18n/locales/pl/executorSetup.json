@@ -38,7 +38,7 @@
     "heading": "Uruchamianie, status i aktualizacje",
     "autostart": "Interaktywne <code>login</code> włącza automatyczne uruchamianie po potwierdzeniu parowania. Na macOS agent launchd uruchamia ten zespół, gdy się zalogujesz. W Linuksie usługa użytkownika systemd oraz włączona opcja lingering utrzymują połączenie po wylogowaniu i restarcie.",
     "foreground": "<code>disable</code> zatrzymuje usługę bez usuwania jej parowania i uprawnień. Dla sesji na pierwszym planie najpierw wyłącz jej usługę, a następnie użyj <daemonCommand/>. Parowania utworzone z jawnym <code>--state-dir</code> działają pod nadzorem na pierwszym planie.",
-    "logs": "Logi CLI na Macu znajdują się w <macLog/>. Logi Linuksa są dostępne przez <linuxLog/>.",
+    "logs": "Dzienniki CLI na Macu znajdują się w <macLog/>. Dzienniki Linuksa są dostępne przez <linuxLog/>.",
     "upgrade": "Aktualizuj za pomocą menedżera pakietów:",
     "windowsUpgrade": "W Windows użyj <wingetUpgrade/>. Po aktualizacji uruchom ponownie każdą usługę CLI poleceniami <code>disable</code>, a następnie <code>enable</code>. Klucze parowania CLI i lokalne uprawnienia znajdują się w <stateDir/>. Aplikacje desktopowe przechowują stan w katalogu danych aplikacji na koncie użytkownika. Oba leżą poza zainstalowanym pakietem, więc aktualizacje je zachowują.",
     "remove": "Aby usunąć oprogramowanie, wyłącz każdą usługę CLI albo wyłącz ustawienie logowania w aplikacji i zamknij ją, a następnie odinstaluj tym samym menedżerem pakietów. Odinstalowanie zachowuje stan parowania. W Nessie <strong>Rozłącz</strong> lub <strong>Usuń</strong> executor, aby cofnąć dostęp; samo usunięcie plików lokalnych nie usuwa rekordu serwera.",

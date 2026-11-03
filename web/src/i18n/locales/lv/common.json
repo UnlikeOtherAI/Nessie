@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM un klientu kanāli",
-          "summary": "Tālruņa numuri, WhatsApp, īsziņas, kopīgas e-pasta kastes, jaunumu vēstules, sociālie tīkli."
+          "summary": "Tālruņa numuri, WhatsApp, īsziņas, kopīgas pastkastes, jaunumu vēstules, sociālie tīkli."
         },
         "employees": {
           "label": "Digitālie darbinieki",
@@ -121,7 +121,7 @@
     "crm": {
       "navLabel": "CRM un klientu kanāli",
       "title": "CRM, tālruņa numuri un visi klientu kanāli",
-      "summary": "Viena CRM sistēma cilvēkiem un aģentiem ar tālruņa numuriem, WhatsApp, īsziņām, kopīgām e-pasta kastēm, jaunumu vēstulēm un sociālajiem tīkliem."
+      "summary": "Viena CRM sistēma cilvēkiem un aģentiem ar tālruņa numuriem, WhatsApp, īsziņām, kopīgām pastkastēm, jaunumu vēstulēm un sociālajiem tīkliem."
     },
     "employees": {
       "navLabel": "Digitālie darbinieki",

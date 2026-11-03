@@ -80,9 +80,9 @@
         },
         {
           "title": "Otwiera SMS-em, zgodnie z ustaleniami.",
-          "text": "Pierwsza wiadomość jest krótka i idzie SMS-em. Handlowiec zatwierdza partię w #sprzedaż; odpowiedź przenosi rozmowę na e-mail, gdzie jest oferta.",
+          "text": "Pierwsza wiadomość jest krótka i idzie SMS-em. Handlowiec zatwierdza partię w #sales; odpowiedź przenosi rozmowę na e-mail, gdzie jest oferta.",
           "demo": {
-            "channel": "sprzedaż",
+            "channel": "sales",
             "members": "2 osoby · 1 agent",
             "person": "Priya Shah",
             "agent": "Scout",
@@ -96,7 +96,7 @@
           "text": "Oferta, którą dostaje pub, zgadza się z chłodnią. Jeśli piwo się kończy, agent zamienia je na to, które masz.",
           "demo": {
             "system": "Magazyn · chłodnia",
-            "ask": "IPA zostało 4 beczki — zaproponować zamiast tego pale ale?",
+            "ask": "Zostały 4 kegi IPA — zaproponować zamiast tego pale ale?",
             "chip": "Oferta wysłana z pale ale · IPA wstrzymane",
             "items": [
               "Pale ale (beczka)",
@@ -108,7 +108,7 @@
       ],
       "together": {
         "title": "Handlowcy ustalają strategię, agenci wykonują żmudną pracę",
-        "text": "Strategię — najpierw SMS, do kogo dzwonić, co oferować — ustalasz z handlowcami i agentami w #sprzedaż, a każda partia wychodzi dopiero po zatwierdzeniu przez człowieka. Gdy pub się zgodzi, agent przekazuje go handlowcowi z pełną historią. Twój zespół spędza dzień na ciepłych leadach i degustacjach, a nie na pierwszych wiadomościach.",
+        "text": "Strategię — najpierw SMS, do kogo dzwonić, co oferować — ustalasz z handlowcami i agentami w #sales, a każda partia wychodzi dopiero po zatwierdzeniu przez człowieka. Gdy pub się zgodzi, agent przekazuje go handlowcowi z pełną historią. Twój zespół spędza dzień na ciepłych leadach i degustacjach, a nie na pierwszych wiadomościach.",
         "points": [
           "Handlowiec zatwierdza każdą partię kontaktów i każdą ofertę.",
           "Ciepłą odpowiedź dostaje człowiek z pełnym wątkiem.",
@@ -119,7 +119,7 @@
     "escapeRooms": {
       "intro": [
         "Mały lokal żyje z rezerwacji. Formularz kontaktowy zapełnia się w nocy, kalendarz rezerwacji ma dziury, których nikt nie ma czasu wypełnić, a newsletter wychodzi wtedy, gdy ktoś wreszcie się za niego weźmie. Turyści piszą po japońsku, hiszpańsku i niemiecku, a odpowiedź, którą dostają, jest późna albo w złym języku.",
-        "Z Nessie agenci lokalu czytają każdy formularz i każdy e-mail, odpowiadają na podstawie informacji o pokojach, które im podasz, prowadzą kalendarz i wysyłają newsletter do każdej osoby w języku, w którym do was pisała. Gdy w pokoju dojdzie do zalania i sobota musi się przesunąć, agent znajduje wszystkich zarezerwowanych i informuje ich, zanim wyjdą z domu."
+        "Z Nessie agenci lokalu czytają każdy formularz i każdy e-mail, odpowiadają na podstawie informacji o pokojach, które im podasz, prowadzą kalendarz i wysyłają newsletter do każdej osoby w języku, w którym napisała. Gdy w pokoju dojdzie do zalania i sobota musi się przesunąć, agent znajduje wszystkich zarezerwowanych i informuje ich, zanim wyjdą z domu."
       ],
       "lines": {
         "bookings": {
@@ -205,7 +205,7 @@
       ],
       "together": {
         "title": "Nadal twój lokal, nadal twój głos",
-        "text": "Agenci pracują w tych samych kanałach co twój personel. Pytanie o grupę dwudziestu osób trafia do #rezerwacje, a osoba na zmianie na nie odpowiada; resztą zajmuje się agent. Nic nie wychodzi do gości bez twojej zgody, a gdy poprawisz odpowiedź raz, nie wraca.",
+        "text": "Agenci pracują w tych samych kanałach co twój personel. Pytanie o grupę dwudziestu osób trafia do #bookings, a osoba na zmianie na nie odpowiada; resztą zajmuje się agent. Nic nie wychodzi do gości bez twojej zgody, a gdy poprawisz odpowiedź raz, nie wraca.",
         "points": [
           "Zatwierdzasz każdą wiadomość o zmianie rezerwacji.",
           "Personel i agenci planują weekend w jednym kanale.",
@@ -251,7 +251,7 @@
             "Telefon dzwoni",
             "Agent odbiera",
             "Sprawdza twoje notatki",
-            "Podsumowanie do #recepcja",
+            "Podsumowanie do #reception",
             "Rano sprawę domyka zmiana"
           ]
         }
@@ -287,9 +287,9 @@
         },
         {
           "title": "Przekazuje to, czego nie może załatwić",
-          "text": "Gość chce późne wymeldowanie w pełnym dniu. Agent pyta na #recepcja, a osoba na zmianie decyduje jednym kliknięciem.",
+          "text": "Gość prosi o późne wymeldowanie w dniu, gdy obiekt jest pełny. Agent pyta na #reception, a osoba na zmianie decyduje jednym kliknięciem.",
           "demo": {
-            "channel": "recepcja",
+            "channel": "reception",
             "members": "3 osoby · 1 agent",
             "person": "Recepcja",
             "agent": "Sam",
@@ -342,7 +342,7 @@
         "regulars": {
           "label": "Stali goście",
           "title": "Stali goście dowiadują się o piątkowym specjale SMS-em.",
-          "summary": "Szef kuchni wpisuje specjał na #kuchnia. Agent zamienia go w SMS albo WhatsApp dla stałych gości, którzy o to prosili, i zapisuje odpowiedzi.",
+          "summary": "Szef kuchni wpisuje specjał na #kitchen. Agent zamienia go w SMS albo WhatsApp dla stałych gości, którzy o to prosili, i zapisuje odpowiedzi.",
           "stages": [
             "Szef kuchni dodaje specjał",
             "Przygotowuje wiadomość",
@@ -397,7 +397,7 @@
       ],
       "together": {
         "title": "Kuchnia, sala i agenci w jednym miejscu",
-        "text": "Szef kuchni, kierownik i agenci korzystają z tych samych kanałów. Specjał dodaje w #kuchnia człowiek; agent zamienia go w SMS dla stałych gości. Zamówienie u dostawcy czeka na twoje tak. Gdy agent raz źle odpowie, mówisz mu o tym i to się nie powtórzy.",
+        "text": "Szef kuchni, kierownik i agenci korzystają z tych samych kanałów. Specjał dodaje w #kitchen człowiek; agent zamienia go w SMS dla stałych gości. Zamówienie u dostawcy czeka na twoje tak. Gdy agent raz źle odpowie, mówisz mu o tym i to się nie powtórzy.",
         "points": [
           "Właściciel zatwierdza każde zamówienie u dostawcy i każdy zwrot.",
           "Skargi nigdy nie załatwia sam agent.",
@@ -407,7 +407,7 @@
     },
     "accountants": {
       "intro": [
-        "Czas kancelarii ucieka na przypominanie: wyciągi bankowe, których nie ma, paragony, o których klient co chwila zapomina, deklaracja VAT, która ma termin za dziewięć dni, a nadal nie ma liczb. Partner, który powinien doradzać, pisze przypomnienia.",
+        "Czas biura rachunkowego ucieka na przypominanie: wyciągi bankowe, których nie ma, paragony, o których klient co chwila zapomina, deklaracja VAT, która ma termin za dziewięć dni, a nadal nie ma liczb. Partner, który powinien doradzać, pisze przypomnienia.",
         "Agenci Nessie znają terminy każdego klienta i to, czego u każdego brakuje. Przypominają uprzejmie, w twoim tonie, na kanale, na którym klient odpowiada, i mówią ci, którzy klienci wciąż zalegają. Nowego klienta wdraża agent: list o współpracy, ankieta, dostęp do systemu księgowego. Twoi ludzie zajmują się doradztwem."
       ],
       "lines": {
@@ -425,7 +425,7 @@
         },
         "deadlines": {
           "label": "Terminy",
-          "title": "Każde zgłoszenie jest na tablicy z datą.",
+          "title": "Każde rozliczenie jest na tablicy z datą.",
           "summary": "VAT, koniec roku obrotowego, confirmation statement: agent trzyma je na tablicy, przesuwa w miarę postępu prac i ostrzega dwa tygodnie wcześniej.",
           "stages": [
             "Ustalony termin",
@@ -487,9 +487,9 @@
       ],
       "together": {
         "title": "Agenci przypominają, księgowi doradzają",
-        "text": "Kancelaria i jej agenci mają wspólny kanał na każdego klienta. Agent zajmuje się przypomnieniami, składaniem i konfiguracją; partner sprawdza każde zgłoszenie i udziela każdej porady. Agent nigdy nie doradza, a gdy nie jest pewny, pyta na kanale.",
+        "text": "Biuro rachunkowe i jego agenci mają wspólny kanał na każdego klienta. Agent zajmuje się przypomnieniami, składaniem i konfiguracją; partner sprawdza każde rozliczenie i udziela każdej porady. Agent nigdy nie doradza, a gdy nie jest pewny, pyta na kanale.",
         "points": [
-          "Partner sprawdza każde zgłoszenie, zanim wyjdzie.",
+          "Partner sprawdza każde rozliczenie, zanim wyjdzie.",
           "Doradztwo pochodzi od człowieka; agent podaje tylko fakty z twoich wytycznych.",
           "Klienci zawsze mogą dotrzeć do swojego księgowego, nie tylko do agenta."
         ]
@@ -931,7 +931,7 @@
           "title": "Trzyma klienta na bieżąco",
           "text": "Jedna linijka od kierownika budowy staje się jedną wiadomością do klienta, w głosie firmy, z nową datą.",
           "demo": {
-            "channel": "zlecenie-17-oakfield",
+            "channel": "job-17-oakfield",
             "members": "4 osoby · 1 agent",
             "person": "Gary Holt",
             "agent": "Biuro",
@@ -1121,7 +1121,7 @@
           }
         },
         {
-          "title": "Obsługuje reklamacje z zamówienia",
+          "title": "Obsługuje klientów na podstawie zamówienia",
           "text": "Czyta zamówienie i śledzenie przesyłki i mówi klientowi, co widzi. Zwrot jest przygotowany i czeka na twoje tak.",
           "demo": {
             "ask": "Zwrot 64,00 € za zamówienie #2210 (zwrócone, odebrane)",

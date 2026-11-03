@@ -19,10 +19,10 @@
     "intro": "Hvernig sem þú notar Nessie máttu ekki:",
     "items": [
       "brjóta lög með því eða nota það til að aðstoða aðra við að brjóta lög;",
-      "nota það til að áreita, svíkja, villa á sér heimildir gagnvart eða skaða fólk — meðal annars með því að láta umboðsmann senda tölvupóst sem þykist vera frá einhverjum sem hann er ekki;",
+      "nota það til að áreita, svíkja, villa á sér heimildir gagnvart eða skaða fólk — meðal annars með því að láta fulltrúa senda tölvupóst sem þykist vera frá einhverjum sem hann er ekki;",
       "reyna að komast í gögn annars viðskiptavinar, brjótast út úr þínum leigjanda eða trufla einangrunina milli stofnana;",
       "tengja pósthólf, dagatal, MCP-þjón eða annan aðgang sem þú hefur ekki heimild til að tengja;",
-      "beina verkfærum umboðsmanns að innviðum sem þú stjórnar ekki til að ráðast á þá eða ofhlaða þá;",
+      "beina verkfærum fulltrúa að innviðum sem þú stjórnar ekki til að ráðast á þá eða ofhlaða þá;",
       "endurselja Nessie Cloud eða setja eigið vörumerki á það, eða nota það sem bakenda í samkeppnisvöru."
     ],
     "credentials": "Nessie reynir að halda auðkennisgögnum utan samtala: skanni hafnar skilaboðum sem líta út fyrir að innihalda leyndarmál og býðst til að geyma gildið í hvelfingu í staðinn. Það er öryggisnet, ekki trygging. Það er áfram á þinni ábyrgð að halda auðkennisgögnum utan spjalls."
@@ -50,30 +50,30 @@
         {
           "what": "Gervigreindarstarfsfólk",
           "price": "Ekkert sætisgjald",
-          "counted": "Umboðsmenn taka ekki sæti, sama hversu marga þú býrð til."
+          "counted": "Fulltrúar taka ekki sæti, sama hversu marga þú býrð til."
         },
         {
           "what": "Ályktun (inference)",
           "price": "Á hvert tóken",
-          "counted": "Aðeins innheimt þegar umboðsmaður keyrir á líkönum sem við útvegum."
+          "counted": "Aðeins innheimt þegar fulltrúi keyrir á líkönum sem við útvegum."
         }
       ]
     },
-    "ownAccounts": "<strong>Þú getur komið með þína eigin gervigreindaraðganga.</strong> Ef þú tengir gervigreindaraðganga sem þú greiðir þegar fyrir — þar á meðal áskriftir — keyra umboðsmenn þínir á þeim og við bætum engu gjaldi við þá ályktun. Þú greiðir þjónustuveitanda þínum beint, samkvæmt hans skilmálum. Ef þú notar líkönin sem við útvegum innheimtum við á hvert tóken.",
-    "ledger": "Nessie skráir hvert líkanakall í kostnaðarbók tókena: þjónustuveitanda, líkan, fjölda tókena og áætlaðan kostnað, sundurliðað eftir stofnun, teymi, verkefni, rás, umboðsmanni og einstaklingi. Notkunargjöld byggjast á þeirri bók og þú getur skoðað hana.",
+    "ownAccounts": "<strong>Þú getur komið með þína eigin gervigreindaraðganga.</strong> Ef þú tengir gervigreindaraðganga sem þú greiðir þegar fyrir — þar á meðal áskriftir — keyra fulltrúar þínir á þeim og við bætum engu gjaldi við þá ályktun. Þú greiðir þjónustuveitanda þínum beint, samkvæmt hans skilmálum. Ef þú notar líkönin sem við útvegum innheimtum við á hvert tóken.",
+    "ledger": "Nessie skráir hvert líkanakall í kostnaðarbók tókena: þjónustuveitanda, líkan, fjölda tókena og áætlaðan kostnað, sundurliðað eftir stofnun, teymi, verkefni, rás, fulltrúa og einstaklingi. Notkunargjöld byggjast á þeirri bók og þú getur skoðað hana.",
     "billing": "Reikningagerðin sjálf er hjá UnlikeOtherAI en ekki innan Nessie. Yfirlit þitt, áskrift þín og greiðsluupplýsingar þínar eru þar og kortagreiðslur eru afgreiddar af Stripe. Nessie geymir engar kortaupplýsingar, enga áskrift og enga reikninga sjálft."
   },
   "data": {
     "heading": "6. Gögnin þín og hver á þau",
-    "ownership": "<strong>Efnið þitt er áfram þitt.</strong> Skilaboð, skrár, skjöl, verkefni, uppsetning umboðsmanna og allt annað sem þú setur inn í Nessie tilheyrir þér. Við gerum ekki tilkall til eignarhalds á því og við seljum það ekki.",
-    "processing": "Við vinnum það til að reka þjónustuna: til að geyma það og afhenda, til að senda það til þess líkanaþjónustuveitanda sem uppsetning þín er stillt á þegar umboðsmaður keyrir, til að skrá það í vísi svo umboðsmenn og leit finni það, og til að halda úti rekjanleikaskránni og kostnaðarbókinni sem varan byggist á. Hvað verður um persónuupplýsingar og hverjir aðrir koma að þeim er útskýrt í <privacy>persónuverndarstefnunni</privacy>.",
+    "ownership": "<strong>Efnið þitt er áfram þitt.</strong> Skilaboð, skrár, skjöl, verkefni, uppsetning fulltrúa og allt annað sem þú setur inn í Nessie tilheyrir þér. Við gerum ekki tilkall til eignarhalds á því og við seljum það ekki.",
+    "processing": "Við vinnum það til að reka þjónustuna: til að geyma það og afhenda, til að senda það til þess líkanaþjónustuveitanda sem uppsetning þín er stillt á þegar fulltrúi keyrir, til að skrá það í vísi svo fulltrúar og leit finni það, og til að halda úti rekjanleikaskránni og kostnaðarbókinni sem varan byggist á. Hvað verður um persónuupplýsingar og hverjir aðrir koma að þeim er útskýrt í <privacy>persónuverndarstefnunni</privacy>.",
     "selfHosted": "Ef Nessie er sjálfhýst hjá þér höfum við ekkert af því undir höndum. Það er á þínum innviðum og við sjáum það aldrei."
   },
   "agents": {
     "heading": "7. Gervigreindarstarfsfólk og hvað þú berð ábyrgð á",
-    "software": "Umboðsmenn Nessie eru hugbúnaður. Þeir eru ekki fólk, ekki starfsmenn og ekki faglegir ráðgjafar. Þeir skila niðurstöðu með því að spyrja mállíkan, sem þýðir að niðurstaðan getur verið röng, ófullnægjandi eða uppspuni — og röng á þann hátt að hún hljómar fullviss.",
-    "responsibility": "<strong>Þú berð ábyrgð á því sem umboðsmenn þínir gera.</strong> Þú ákveður hvaða umboðsmenn eru til, hverju þeir ná til, hvaða verkfæri þeir hafa, hvaða pósthólf þeir mega nota og hvað keyrir án þess að manneskja líti á það fyrst. Nessie gefur þér samþykkishlið sem halda aftur af afdrifaríkum aðgerðum þar til einhver samþykkir þær, rekjanleikaskrá yfir það sem hver umboðsmaður gerði og hverju var hafnað, og afmörkun á hvern umboðsmann svo hann sjái aðeins þær rásir, þau verkefni og skjöl sem þú gafst honum. Það er þín ákvörðun hvort þú kveikir á þessari vernd og hvar þú dregur línuna.",
-    "actions": "Umboðsmenn geta sent tölvupóst frá raunverulegu netfangi, svarað í pósthólfi sem þú tengdir, kallað á ytri verkfæri og athafnað sig í öðrum kerfum. Þegar þeir gera það er það stofnun þín sem athafnar sig. Notaðu ekki afurðir umboðsmanna í neitt sem varðar lögfræði, læknisfræði, fjármál eða öryggi án þess að hæfur einstaklingur yfirfari þær."
+    "software": "Fulltrúar Nessie eru hugbúnaður. Þeir eru ekki fólk, ekki starfsmenn og ekki faglegir ráðgjafar. Þeir skila niðurstöðu með því að spyrja mállíkan, sem þýðir að niðurstaðan getur verið röng, ófullnægjandi eða uppspuni — og röng á þann hátt að hún hljómar fullviss.",
+    "responsibility": "<strong>Þú berð ábyrgð á því sem fulltrúar þínir gera.</strong> Þú ákveður hvaða fulltrúar eru til, hverju þeir ná til, hvaða verkfæri þeir hafa, hvaða pósthólf þeir mega nota og hvað keyrir án þess að manneskja líti á það fyrst. Nessie gefur þér samþykkishlið sem halda aftur af afdrifaríkum aðgerðum þar til einhver samþykkir þær, rekjanleikaskrá yfir það sem hver fulltrúi gerði og hverju var hafnað, og afmörkun á hvern fulltrúa svo hann sjái aðeins þær rásir, þau verkefni og skjöl sem þú gafst honum. Það er þín ákvörðun hvort þú kveikir á þessari vernd og hvar þú dregur línuna.",
+    "actions": "Fulltrúar geta sent tölvupóst frá raunverulegu netfangi, svarað í pósthólfi sem þú tengdir, kallað á ytri verkfæri og athafnað sig í öðrum kerfum. Þegar þeir gera það er það stofnun þín sem athafnar sig. Notaðu ekki afurðir fulltrúa í neitt sem varðar lögfræði, læknisfræði, fjármál eða öryggi án þess að hæfur einstaklingur yfirfari þær."
   },
   "availability": {
     "heading": "8. Aðgengi og þjónusta",

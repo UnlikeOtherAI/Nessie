@@ -36,7 +36,7 @@
     "heading": "Amit a csatlakozáskor eldöntesz",
     "intro": "Az alkalmazás a Nessie-ben a nevedben dolgozik, és csak azt éri el, amit te is elérsz. A jóváhagyási képernyőn te döntesz:",
     "items": [
-      "<strong>Mit tehet.</strong> Táblákat olvasni és módosítani, dokumentumokat olvasni, és piszkozatként írni, a Clients-et olvasni, a Clients-ben dolgozni, és ügyfelekkel üzenni. Az ügyfeleknek írás alapból ki van kapcsolva, amíg be nem kapcsolod. Dokumentumot közzétenni soha nem engedélyezett: az alkalmazás csak kérhet, és mindegyiket te hagyod jóvá.",
+      "<strong>Mit tehet.</strong> Táblákat olvasni és módosítani, dokumentumokat olvasni, és piszkozatként írni, az Ügyfelek részt olvasni, az Ügyfelek részben dolgozni, és ügyfelekkel üzenni. Az ügyfeleknek írás alapból ki van kapcsolva, amíg be nem kapcsolod. Dokumentumot közzétenni soha nem engedélyezett: az alkalmazás csak kérhet, és mindegyiket te hagyod jóvá.",
       "<strong>Mely csapatok.</strong> Az a csapat, amelyben vagy, és a szervezeted bármely más csapata, amelyet bejelölsz. Az alkalmazás egyszerre egy csapatban dolgozik, és soha nem visz át semmit közöttük."
     ],
     "lifetime": "A kapcsolat 90 napig él. Utána csatlakoztasd újra az alkalmazást."
@@ -44,9 +44,9 @@
   "can": {
     "heading": "Mire képes",
     "items": [
-      "<strong>Ticketek:</strong> projektek és táblák keresése, ticketek létrehozása, szerkesztése és áthelyezése, megjegyzések írása, fájlok csatolása, valamint címkék, ticket-típusok és ellenőrzőlisták kezelése.",
+      "<strong>Jegyek:</strong> projektek és táblák keresése, jegyek létrehozása, szerkesztése és áthelyezése, megjegyzések írása, fájlok csatolása, valamint címkék, jegytípusok és ellenőrzőlisták kezelése.",
       "<strong>Dokumentumok:</strong> olvasd a tudásterületeidet, készíts és szerkessz dokumentumokat és táblázatokat, és kérj tőled jóváhagyást egy dokumentum közzétételéhez.",
-      "<strong>Clients:</strong> olvasd és kezeld az ügyfél-beérkezőt e-mailen, SMS-ben, Facebookon, Instagramon és a weboldali csevegésen keresztül; tarts nyilván kapcsolatokat és kapcsolattartó-listákat; készíts hírlevél-kampányokat, amelyeket mindig egy személy küld el; és olvasd a kapcsolatfelvételi űrlapok beküldéseit."
+      "<strong>Ügyfelek:</strong> olvasd és kezeld az ügyfél-beérkezőt e-mailen, SMS-ben, Facebookon, Instagramon és a weboldali csevegésen keresztül; tarts nyilván kapcsolatokat és kapcsolattartó-listákat; készíts hírlevél-kampányokat, amelyeket mindig egy személy küld el; és olvasd a kapcsolatfelvételi űrlapok beküldéseit."
     ],
     "start": "Kezdj egy beszélgetést valami ilyesmivel: „Listázd a Nessie-projektjeimet”."
   },

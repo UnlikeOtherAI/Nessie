@@ -4,11 +4,11 @@
     "cta": "Davet isteyin",
     "intro": "Durum",
     "day": "Bir günün işi",
-    "tabs": "Çalışma alanları",
+    "tabs": "İş kolları",
     "next": {
       "kicker": "Kendiliğinden",
       "title": "Sormadan, bir sonraki adımı kendisi atar.",
-      "text": "Her kart, bu çalışma alanında ajanların kimse istemeden yaptığı bir şeyi gösterir. Sözcükler sektöre ait; mekanizma ise her Nessie ekibinin kullandığı aynı mekanizma."
+      "text": "Her kart, bu iş kolunda ajanların kimse istemeden yaptığı bir şeyi gösterir. Sözcükler sektöre ait; mekanizma ise her Nessie ekibinin kullandığı aynı mekanizma."
     },
     "together": {
       "kicker": "Hâlâ bir iletişim platformu",
@@ -193,7 +193,7 @@
           "title": "Bülteni düzenli olarak sürdürür",
           "text": "Liste, sitenizdeki kayıt formundan büyür. Ajan ayın e-postasını hazırlar; siz onaylarsınız; gönderilir ve ajan kimin açtığını raporlar.",
           "demo": {
-            "when": "Her ayın ilk Pazartesi · 09:00",
+            "when": "Her ayın ilk pazartesisi · 09:00",
             "chores": [
               "Bu ayın bültenini taslak olarak hazırla",
               "12 dile çevir",
@@ -275,7 +275,7 @@
           "title": "Varış bilgilerini herkese gönderir",
           "text": "Sizin bir kez yazdığınız tek bir karşılama mesajı, her gelen misafire seyahatinden üç gün önce kendi dilinde ulaşır.",
           "demo": {
-            "channel": "WhatsApp · bu cumaki varışlar",
+            "channel": "WhatsApp · bu cuma günkü varışlar",
             "message": "Odanız 15:00’ten itibaren hazır. Kapı kodu ve yol tarifi aşağıda.",
             "languages": [
               "Almanca",
@@ -311,7 +311,7 @@
     },
     "restaurants": {
       "intro": [
-        "Bir restoran, servis sırasında kimsenin vakit bulamadığı bir düzine küçük kararla işler: tedarikçi siparişi, çift rezervasyon yapılmış masa, yanıt bekleyen yorum, Cuma günkü özeli duymaları gereken düzenli müşteriler.",
+        "Bir restoran, servis sırasında kimsenin vakit bulamadığı bir düzine küçük kararla işler: tedarikçi siparişi, çift rezervasyon yapılmış masa, yanıt bekleyen yorum, cuma günkü özeli duymaları gereken düzenli müşteriler.",
         "Nessie’nin ajanları stok sisteminize, rezervasyon defterinize ve sosyal medya hesaplarınıza giriş yapar. Stoku izler ve burger köftelerinin, kabuklu deniz ürünlerinin ve bazı sebzelerin cumartesiden önce biteceğini fark eder. Çarşamba günü şunu sorar: “Hafta sonu eksik kalmamak için siparişi ben vereyim mi?” Siz evet dersiniz ve iş tamamlanır."
       ],
       "lines": {
@@ -341,7 +341,7 @@
         },
         "regulars": {
           "label": "Düzenli müşteriler",
-          "title": "Düzenli müşterileriniz Cuma günkü özeli SMS ile öğrenir.",
+          "title": "Düzenli müşterileriniz cuma günkü özeli SMS ile öğrenir.",
           "summary": "Şef özeli #mutfak kanalına yazar. Ajan bunu, duymak isteyen düzenli müşterilere WhatsApp ya da SMS’e çevirir ve gelen yanıtları rezervasyona işler.",
           "stages": [
             "Şef özeli paylaşır",
@@ -359,7 +359,7 @@
           "demo": {
             "system": "Stok · Mutfak",
             "ask": "Siparişi çarşamba günü vereyim mi, hafta sonu eksik kalmayalım diye?",
-            "chip": "Sipariş onaylandı · teslimat Cuma 07:00",
+            "chip": "Sipariş onaylandı · teslimat cuma 07:00",
             "items": [
               "Burger köftesi",
               "Kabuklu deniz ürünleri",
@@ -642,7 +642,7 @@
               "Per 16:00",
               "Cum 10:00"
             ],
-            "chip": "Per 16:00’da Leah ile rezerve edildi · hatırlatma Salı"
+            "chip": "Per 16:00’da Leah ile rezerve edildi · hatırlatma salı"
           }
         },
         {
@@ -1026,7 +1026,7 @@
         },
         {
           "title": "Ertesi sabah takip eder",
-          "text": "Ertesi sabah ajansın sesiyle bir SMS. Yanıt alıcının kaydına düşer ve emlak danışmanı hangisinin sıcak olduğunu görür.",
+          "text": "Ertesi sabah ajanın sesiyle bir SMS. Yanıt alıcının kaydına düşer ve emlak danışmanı hangisinin sıcak olduğunu görür.",
           "demo": {
             "from": "Amira Haddad",
             "ask": "Çok beğendik. İstenen fiyatın 5 bin £ altını kabul eder mi?",

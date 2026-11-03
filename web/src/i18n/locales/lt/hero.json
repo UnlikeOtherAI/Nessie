@@ -19,24 +19,24 @@
     "grants": {
       "kicker": "Visada budi",
       "title": "Paprašykite vieną kartą. Jis ieško toliau.",
-      "text": "Naktį ieško paramos, iki ryto paruošia penkias paraiškas jūsų patvirtinimui ir pasiūlo pažiūrėti dar kartą kas dvi savaites — niekam nereikia budėti."
+      "text": "Naktį ieško dotacijų, iki ryto paruošia penkias paraiškas jūsų patvirtinimui ir pasiūlo pažiūrėti dar kartą kas dvi savaites — niekam nereikia budėti."
     },
     "gatePlan": {
       "kicker": "Darbo perdavimas",
       "title": "Darbo perdavimas be susitikimų.",
-      "text": "Vienas vadovo sakinys: tyrėjas pasineria į temą, produkto vadovas surašo užduotis į Main Board, o planas grįžta patvirtinti."
+      "text": "Vienas vadovo sakinys: tyrėjas pasineria į temą, produkto vadovas surašo užduotis į Pagrindinę lentą, o planas grįžta patvirtinti."
     },
     "gateBuild": {
       "kicker": "Jūsų žmonės",
       "title": "Kiekvienas žmogus vadovauja komandai.",
-      "text": "Technikos vadovas įgyvendina užduotis po vieną, testuotojas paleidžia programą tikrame Mac, o išleidimas laukia vieno paspaudimo — viena pozicija, viso skyriaus rezultatas."
+      "text": "CTO įgyvendina užduotis po vieną, testuotojas paleidžia programą tikrame Mac, o išleidimas laukia vieno paspaudimo — viena pozicija, viso skyriaus rezultatas."
     }
   },
   "callouts": {
     "compliance": ["Skaitoma jūsų svetainė", "Dokumentai ir kodas patikrinti", "Rasti 3 pataisymai · išsaugota Dokumentuose"],
     "sales": ["Naujas laiškas į sales@", "Potencialus klientas išanalizuotas", "Atsakymas išsiųstas"],
-    "grants": ["Rastos 3 paramos", "5 paraiškos paruoštos", "Tikrina iš naujo kas 2 savaites"],
-    "gatePlan": ["Tyrimas baigtas", "5 užduotys Main Board", "Planas patvirtintas"],
+    "grants": ["Rastos 3 dotacijos", "5 paraiškos paruoštos", "Tikrina iš naujo kas 2 savaites"],
+    "gatePlan": ["Tyrimas baigtas", "5 užduotys Pagrindinėje lentoje", "Planas patvirtintas"],
     "gateBuild": ["Visos 5 užduotys įgyvendintos", "Testai praėjo tikrame Mac", "Išleista 1.0.0"]
   },
   "departments": {

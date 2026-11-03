@@ -1,7 +1,7 @@
 {
   "what": {
     "heading": "Ce qu’est l’API",
-    "oneApi": "Nessie expose une seule API HTTP. L’application web d’administration, les clients macOS et iOS et le démon d’exécuteur distant sont tous des clients ordinaires de cette API, et rien de ce qu’ils peuvent faire n’est accessible autrement. C’est une API JSON reposant sur un serveur Fastify ; ce n’est pas du GraphQL, et elle n’a pas de sous-ensemble « public » distinct : la surface qu’appellent vos propres scripts est celle qu’appelle le produit.",
+    "oneApi": "Nessie expose une seule API HTTP. L’application web d’administration, les clients macOS et iOS et le démon d’exécuteur à distance sont tous des clients ordinaires de cette API, et rien de ce qu’ils peuvent faire n’est accessible autrement. C’est une API JSON reposant sur un serveur Fastify ; ce n’est pas du GraphQL, et elle n’a pas de sous-ensemble « public » distinct : la surface qu’appellent vos propres scripts est celle qu’appelle le produit.",
     "versioning": "Le chemin ne comporte aucun segment de version. Toutes les routes se trouvent sous <code>/api</code>, à l’exception du point de terminaison MCP entrant <code>POST /mcp</code> et de quelques documents de découverte <code>/.well-known/</code>. La compatibilité est assurée en n’ajoutant que des champs, si bien qu’un client qui ignore ceux qu’il ne reconnaît pas continue de fonctionner."
   },
   "baseUrl": {

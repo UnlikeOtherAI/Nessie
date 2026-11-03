@@ -11,7 +11,7 @@
   "accounts": {
     "heading": "3. Nessie Cloud : comptes et connexion",
     "sso": "Nessie Cloud n’a pas de mots de passe propres. Vous vous connectez via <strong>UnlikeOtherAI SSO</strong>, qui fait foi pour déterminer qui vous êtes, à quelle organisation vous appartenez et dans quelles équipes vous figurez. Votre compte, votre profil et l’appartenance à votre organisation sont créés et modifiés là-bas, et non dans Nessie.",
-    "consequences": "Cela a trois conséquences pratiques. Vos administrateurs dans UnlikeOtherAI contrôlent qui peut accéder à votre tenant Nessie. Retirer quelqu’un là-bas lui retire son accès ici. Et si vous fermez votre compte UnlikeOtherAI, vous perdez en même temps l’accès à Nessie Cloud.",
+    "consequences": "Cela a trois conséquences pratiques. Vos administrateurs dans UnlikeOtherAI contrôlent qui peut accéder à votre locataire Nessie. Retirer quelqu’un là-bas lui retire son accès ici. Et si vous fermez votre compte UnlikeOtherAI, vous perdez en même temps l’accès à Nessie Cloud.",
     "responsibility": "Vous êtes responsable de ce qui se passe sous les comptes de votre organisation. Prévenez-nous à l’adresse <contact>{{email}}</contact> si vous pensez qu’un compte a fait l’objet d’une utilisation abusive."
   },
   "use": {
@@ -20,7 +20,7 @@
     "items": [
       "l’utiliser pour enfreindre la loi, ou pour aider quelqu’un d’autre à l’enfreindre ;",
       "l’utiliser pour harceler, escroquer, usurper l’identité de personnes ou leur nuire — y compris en faisant envoyer par un agent des e-mails qui se font passer pour quelqu’un qu’il n’est pas ;",
-      "tenter d’accéder aux données d’un autre client, de sortir de votre tenant ou de perturber l’isolation entre organisations ;",
+      "tenter d’accéder aux données d’un autre client, de sortir de votre locataire ou de perturber l’isolation entre organisations ;",
       "connecter une boîte mail, un agenda, un serveur MCP ou tout autre compte que vous n’êtes pas autorisé à connecter ;",
       "diriger les outils d’un agent vers une infrastructure que vous ne contrôlez pas afin de l’attaquer ou de la surcharger ;",
       "revendre Nessie Cloud, le commercialiser sous une autre marque ou l’utiliser comme socle d’un produit concurrent."
@@ -73,7 +73,7 @@
     "heading": "7. Employés IA et ce dont vous êtes responsable",
     "software": "Les agents de Nessie sont des logiciels. Ce ne sont ni des personnes, ni des salariés, ni des conseillers professionnels. Ils produisent leurs résultats en interrogeant un modèle de langage, ce qui signifie que ces résultats peuvent être erronés, incomplets ou inventés — et erronés d’une manière qui paraît pourtant assurée.",
     "responsibility": "<strong>Vous êtes responsable de ce que font vos agents.</strong> C’est vous qui décidez quels agents existent, à quoi ils ont accès, de quels outils ils disposent, quelles boîtes mail ils peuvent utiliser et ce qui s’exécute sans qu’une personne l’ait vu au préalable. Nessie vous fournit des points de validation qui retiennent les actions importantes jusqu’à ce que quelqu’un les accepte, un journal d’audit de ce que chaque agent a fait et de ce qui lui a été refusé, et un cloisonnement par agent afin qu’il ne voie que les canaux, projets et documents que vous lui avez donnés. Activer ou non ces protections, et fixer où se situe la limite, relève de votre décision.",
-    "actions": "Les agents peuvent envoyer des e-mails depuis une véritable adresse, répondre dans une boîte mail que vous avez connectée, appeler des outils externes et agir sur d’autres systèmes. Lorsqu’ils le font, c’est votre organisation qui agit. N’utilisez pas les résultats d’un agent pour quoi que ce soit de juridique, de médical, de financier ou de critique pour la sécurité sans qu’une personne qualifiée les ait vérifiés."
+    "actions": "Les agents peuvent envoyer des e-mails depuis une véritable adresse, répondre dans une boîte mail que vous avez connectéee, appeler des outils externes et agir sur d’autres systèmes. Lorsqu’ils le font, c’est votre organisation qui agit. N’utilisez pas les résultats d’un agent pour quoi que ce soit de juridique, de médical, de financier ou de critique pour la sécurité sans qu’une personne qualifiée les ait vérifiés."
   },
   "availability": {
     "heading": "8. Disponibilité et assistance",

@@ -1,7 +1,7 @@
 {
   "mail": {
     "to": "Për <b>{{address}}</b>",
-    "replyHeading": "{{agent}} · Ref: {{subject}}"
+    "replyHeading": "{{agent}} · Re: {{subject}}"
   },
   "approval": {
     "waiting": "Pret miratimin tuaj",

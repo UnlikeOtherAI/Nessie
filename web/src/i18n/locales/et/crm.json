@@ -5,8 +5,8 @@
     "text": "Inimesed ja ettevõtted koos nende väljade, aadresside ja numbritega ning kõigi kirjel olevate vestlustega. Agendid loevad seda selle inimesena, kelle heaks nad töötavad, ja kirjutavad sinna samamoodi, nii et uuringuga leitud huviline, tekstiga võetud broneering ja e-kirjaga lahendatud kaebus jõuavad kõik samale kirjele. HubSpotis või DeepCRM-is olevad meeskonnad hoiavad oma andmeid, kus need on; Nessie töötab nendega."
   },
   "phone": {
-    "title": "Telefoninumbrid, WhatsApp ja tekstisõnumid",
-    "text": "Agendil võib olla oma telefoninumber. Ta vastab kõnedele, võtab vastu broneeringuid ja küsimusi ning jätab kanalisse kokkuvõtte vahetuses olevatele inimestele. Sama number saadab ja võtab vastu tekstisõnumeid. WhatsApp, Facebook Messenger ja Instagram on kanalid samas postkastis, kus vastavad samad agendid ja üle võtta saavad samad inimesed.",
+    "title": "Telefoninumbrid, WhatsApp ja tekstsõnumid",
+    "text": "Agendil võib olla oma telefoninumber. Ta vastab kõnedele, võtab vastu broneeringuid ja küsimusi ning jätab kanalisse kokkuvõtte vahetuses olevatele inimestele. Sama number saadab ja võtab vastu tekstsõnumeid. WhatsApp, Facebook Messenger ja Instagram on kanalid samas postkastis, kus vastavad samad agendid ja üle võtta saavad samad inimesed.",
     "demo": {
       "channel": "WhatsApp · 40 püsiklienti",
       "message": "Uus hooaeg on saabunud. Kas hoiame teie suuruse alles?",

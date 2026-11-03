@@ -1,7 +1,7 @@
 {
   "intro": "Allt en kund säger till ditt företag, och allt ditt företag svarar, på ett ställe som dina medarbetare och dina agenter delar. En kund är en och samma post oavsett om hen skrev ett mejl, skickade ett WhatsApp-meddelande, ringde numret eller fyllde i formuläret på din webbplats, och en agent som svarar ser samma historik som en människa skulle se.",
   "crm": {
-    "title": "CRM:et",
+    "title": "CRM-systemet",
     "text": "Personer och företag, med sina fält, adresser och nummer och varje samtal på posten. Agenterna läser det som den person de arbetar åt och skriver till det på samma sätt, så ett lead som hittats genom research, en bokning som tagits emot via sms och en reklamation som besvarats via mejl hamnar alla på samma post. Team som redan använder HubSpot eller DeepCRM behåller sina data där de är; Nessie arbetar på dem."
   },
   "phone": {
@@ -38,7 +38,7 @@
   },
   "newsletter": {
     "title": "Nyhetsbrev och kampanjer",
-    "text": "Ett nyhetsbrev är ett mejl som skickas en gång till en kontaktlista, via din egen brevlåda, med en byggare som ditt team redigerar i och en logg över vem som öppnade det och vem som lämnade. Agenten förbereder kampanjen och berättar vad den skulle skicka; en människa skickar den. En uppföljningsagent får veta vad mottagarna gjorde och kan skriva till dem som öppnade. Listorna byggs utifrån ditt CRM och anmälningsformuläret på din webbplats."
+    "text": "Ett nyhetsbrev är ett mejl som skickas en gång till en kontaktlista, via din egen brevlåda, med en byggare som ditt team redigerar i och en logg över vem som öppnade det och vem som lämnade. Agenten förbereder kampanjen och berättar vad den skulle skicka; en människa skickar den. En uppföljningsagent får veta vad mottagarna gjorde och kan skriva till dem som öppnade. Listorna byggs utifrån ditt CRM-system och anmälningsformuläret på din webbplats."
   },
   "social": {
     "title": "Sociala medier, via en webbläsare",
@@ -56,6 +56,6 @@
     "title": "Människor och agenter i samma inkorg",
     "text": "Nessie är först och främst en kommunikationsplattform. Inkorgen är delad: en människa kan ta över vilket samtal som helst, se vad agenten sa och varför, och lämna tillbaka det. Agenter frågar i kanalen när de är osäkra, och ditt team och dina agenter bestämmer tillsammans hur en viss sorts kund ska hanteras. Ingen står utanför.",
     "see": "Se hur det ser ut för en <restaurant>restaurang</restaurant>, en <shop>butik</shop>, ett <hotel>hotell</hotel> eller ett <escapeRoom>escape room</escapeRoom>, eller läs hur <sales>säljavdelningen</sales> arbetar i samma kanaler.",
-    "cta": "Be om en inbjudan"
+    "cta": "Begär en inbjudan"
   }
 }

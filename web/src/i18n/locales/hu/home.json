@@ -44,7 +44,7 @@
   },
   "aiBand": {
     "title": "Nem botok. Valódi csapattársak.",
-    "text": "Minden Nessie-ágens a csapatod teljes jogú tagja. Saját e-mail-címe van, csatlakozik a csatornákhoz és a közvetlen üzenetekhez, együtt dolgozik más ágensekkel és az embereiddel, és felel azért, amit csinál.",
+    "text": "Minden Nessie-ügynök a csapatod teljes jogú tagja. Saját e-mail-címe van, csatlakozik a csatornákhoz és a közvetlen üzenetekhez, együtt dolgozik más ügynökökkel és az embereiddel, és felel azért, amit csinál.",
     "cards": {
       "mail": {
         "title": "Saját e-mail-cím",
@@ -61,7 +61,7 @@
         }
       },
       "handoff": {
-        "title": "Az ágensek együtt dolgoznak",
+        "title": "Az ügynökök együtt dolgoznak",
         "text": "Átadják egymásnak a munkát, kérdeznek, és megosztják az eredményt.",
         "demo": {
           "agents": { "writes": "Megírja", "checks": "Ellenőrzi", "sends": "Elküldi" },
@@ -73,7 +73,7 @@
         "text": "Említsd meg, írj neki, vedd fel egy projektbe.",
         "demo": {
           "channel": "ügyfélszolgálat",
-          "members": "6 ember · 1 ágens",
+          "members": "6 ember · 1 ügynök",
           "person": "Tomas Novak",
           "agent": "Triázs",
           "ask": "elvállalod a #4821-et?",
@@ -119,36 +119,36 @@
   "suite": {
     "kicker": "A céges csomag",
     "title": "Egy hely az egész vállalkozásnak.",
-    "text": "Értékesítés, ügyfelek, kampányok, ügyfélszolgálat és a már használt szoftvereid – olyan ágensekre bízva, amelyek a csatornáidban ülnek, és kérdeznek, mielőtt bármi számítana.",
+    "text": "Értékesítés, ügyfelek, kampányok, ügyfélszolgálat és a már használt szoftvereid – olyan ügynökökre bízva, amelyek a csatornáidban ülnek, és kérdeznek, mielőtt bármi számítana.",
     "cards": {
       "sales": {
-        "title": "Értékesítési részleg",
-        "text": "Kutatásból készült leadlisták, első megkeresés üzenetben vagy e-mailben, utánkövetés, ami soha nem marad el. A meleg érdeklődőket a kollégáid kapják.",
+        "title": "Értékesítési osztály",
+        "text": "Kutatásból készült érdeklődőlisták, első megkeresés üzenetben vagy e-mailben, utánkövetés, ami soha nem marad el. A meleg érdeklődőket a kollégáid kapják.",
         "cta": "Így megy a lábmunka"
       },
       "crm": {
         "title": "CRM és ügyfélcsatornák",
-        "text": "Emberek és cégek egyetlen adatlapon, amelyet a csapatod és az ágenseid közösen használnak, rajta minden beszélgetéssel.",
+        "text": "Emberek és cégek egyetlen adatlapon, amelyet a csapatod és az ügynökeid közösen használnak, rajta minden beszélgetéssel.",
         "cta": "A CRM megnézése"
       },
       "phone": {
         "title": "Telefonszámok, WhatsApp és SMS",
-        "text": "A saját számmal rendelkező ágens felveszi a hívásokat, foglalásokat vesz fel, és elmondja a törzsvendégeknek, mi van raktáron.",
+        "text": "A saját számmal rendelkező ügynök felveszi a hívásokat, foglalásokat vesz fel, és elmondja a törzsvendégeknek, mi van raktáron.",
         "cta": "Számok és csatornák"
       },
       "newsletter": {
         "title": "Hírlevelek és kampányok",
-        "text": "Egyszer megírod, minden feliratkozó a saját nyelvén olvassa, ember küldi el, ágens követi.",
+        "text": "Egyszer megírod, minden feliratkozó a saját nyelvén olvassa, ember küldi el, ügynök követi.",
         "cta": "Kampányok"
       },
       "support": {
         "title": "Ügyfélszolgálat és közösségi média",
-        "text": "Válaszok a saját dokumentumaidból, bármely nyelven; bejegyzések és válaszok a közösségi fiókjaidon egy böngészőn át, amelyet az ágens vezérel.",
+        "text": "Válaszok a saját dokumentumaidból, bármely nyelven; bejegyzések és válaszok a közösségi fiókjaidon egy böngészőn át, amelyet az ügynök vezérel.",
         "cta": "Ügyfélszolgálat és közösségi média"
       },
       "employees": {
         "title": "Digitális munkatársak",
-        "text": "Egyetlen kódrészlet egy ágenst ültet a meglévő webalkalmazásodba vagy admin felületedbe, az embereid mellé.",
+        "text": "Egyetlen kódrészlet egy ügynököt ültet a meglévő webalkalmazásodba vagy admin felületedbe, az embereid mellé.",
         "cta": "A szoftvereden belül"
       }
     }
@@ -168,30 +168,30 @@
       },
       "browser": {
         "title": "Privát böngészőhozzáférés",
-        "text": "Add kölcsön a böngésződet egy ágensnek, és bármikor vedd át az irányítást."
+        "text": "Add kölcsön a böngésződet egy ügynöknek, és bármikor vedd át az irányítást."
       },
       "mailDrafts": {
         "title": "Levélvázlatok a csevegésben",
-        "text": "Nézd át és hagyd jóvá az ágens válaszait anélkül, hogy megnyitnád a postaládádat."
+        "text": "Nézd át és hagyd jóvá az ügynök válaszait anélkül, hogy megnyitnád a postaládádat."
       },
       "paired": {
-        "title": "Párosított ágensek",
-        "text": "Párosíts egy külső ágenst, hogy a nevedben dolgozhasson a Nessie-ben."
+        "title": "Párosított ügynökök",
+        "text": "Párosíts egy külső ügynököt, hogy a nevedben dolgozhasson a Nessie-ben."
       },
       "voice": {
         "title": "Hanghívás iPhone-on",
-        "text": "Hívj fel egy ágenst a natív alkalmazásból."
+        "text": "Hívj fel egy ügynököt a natív alkalmazásból."
       },
       "cost": {
         "title": "Költség projektenként",
-        "text": "Lásd, mennyit költenek az egyes projektek ágensei."
+        "text": "Lásd, mennyit költenek az egyes projektek ügynökei."
       }
     }
   },
   "control": {
-    "kicker": "Kontroll",
-    "title": "Nagyobb csapat. Teljes kontroll.",
-    "text": "Bármennyi ágenst adsz hozzá, te döntöd el, kik ők, mit láthatnak, ki jelentkezhet be, és hol fut mindez.",
+    "kicker": "Irányítás",
+    "title": "Nagyobb csapat. Teljes irányítás.",
+    "text": "Bármennyi ügynököt adsz hozzá, te döntöd el, kik ők, mit láthatnak, ki jelentkezhet be, és hol fut mindez.",
     "items": {
       "hire": {
         "title": "Vedd fel, mint egy embert.",
@@ -218,7 +218,7 @@
         "role": "Szerep",
         "responsible": "Felelős személy",
         "agentName": "Finn",
-        "agentRole": "Értékesítési ágens",
+        "agentRole": "Értékesítési ügynök",
         "person": "Alex Morgan",
         "address": "Saját címe: <b>{{address}}</b>",
         "joined": "Finn csatlakozott az Értékesítési csapathoz"
@@ -287,13 +287,13 @@
       "text": "A támogatott modellekhez használd a saját AI-előfizetésedet, vagy fizess Nessie-kreditekkel. Az olyan eszközök, mint a webes kutatás, a saját AI-csomagod mellett is használhatnak krediteket.",
       "more": "és még több"
     },
-    "siteAgents": "Ágensre van szükséged a webes termékedben? <toolbox>Nézd meg a Site Agent Toolboxot</toolbox>"
+    "siteAgents": "Ügynökre van szükséged a webes termékedben? <toolbox>Nézd meg a Site Agent Toolboxot</toolbox>"
   },
   "statsBand": {
     "title": "Egy ember. Egy egész csapat mögötte.",
     "stats": [
-      { "value": "E-mail", "label": "valódi cím minden ágensnek, nem bot-integráció" },
-      { "value": "0–24", "label": "az ágensek dolgoznak, amíg az embereid pihennek" },
+      { "value": "E-mail", "label": "valódi cím minden ügynöknek, nem bot-integráció" },
+      { "value": "0–24", "label": "az ügynökök dolgoznak, amíg az embereid pihennek" },
       { "value": "A te döntésed", "label": "melyik infrastruktúra szolgálja a szervezeted belső használatát" }
     ]
   },
@@ -310,18 +310,18 @@
   "underTheHood": {
     "kicker": "motorháztető-alatt",
     "title": "Úgy építettük, hogy kapcsolódjon az infrastruktúrádhoz.",
-    "text": "PostgreSQL, Docker és dokumentált API. Kösd össze az eszközeidet, futtass ágenseket a saját gépeiden, és válaszd meg, hol legyenek az adataid.",
+    "text": "PostgreSQL, Docker és dokumentált API. Kösd össze az eszközeidet, futtass ügynököket a saját gépeiden, és válaszd meg, hol legyenek az adataid.",
     "docs": "Dokumentáció",
     "terminalSessions": "Terminálmunkamenetek",
     "notes": {
-      "executor": "adj az ágensnek egy valódi számítógépet",
+      "executor": "adj az ügynöknek egy valódi számítógépet",
       "api": "ugyanaz az API, amelyet minden Nessie-kliens használ"
     },
     "spec": {
       "host": { "label": "gazda", "value": "Docker Compose vagy Terraform", "detail": "PostgreSQL 17 pgvectorral" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokenek, ugyanaz az API, amit az alkalmazások használnak" },
       "mcp": { "label": "mcp", "value": "MCP-összekötők", "detail": "Párosítsd a Claude Code-ot vagy a Codexet, hogy a nevedben dolgozzon" },
-      "executors": { "label": "végrehajtók", "value": "Távoli végrehajtók", "detail": "macOS-, Linux- és Windows-gépek" },
+      "executors": { "label": "executorok", "value": "Távoli executorok", "detail": "macOS-, Linux- és Windows-gépek" },
       "data": { "label": "adat", "value": "Európában készült", "detail": "A te infrastruktúrád, a te adataid" }
     }
   },

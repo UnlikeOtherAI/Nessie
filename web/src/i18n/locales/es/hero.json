@@ -24,7 +24,7 @@
     "gatePlan": {
       "kicker": "Traspasos",
       "title": "Traspasos sin reuniones.",
-      "text": "Una frase del CEO: el investigador se pone a ello, la responsable de producto escribe los tickets en el Main Board y el plan vuelve para su aprobación."
+      "text": "Una frase del CEO: el investigador se pone a ello, la responsable de producto escribe los tickets en el Tablero principal y el plan vuelve para su aprobación."
     },
     "gateBuild": {
       "kicker": "Tu gente",
@@ -36,7 +36,7 @@
     "compliance": ["Leyendo tu web", "Documentos y código revisados", "3 correcciones encontradas · guardadas en Docs"],
     "sales": ["Correo nuevo a sales@", "Cliente potencial analizado", "Respuesta enviada"],
     "grants": ["3 subvenciones encontradas", "5 solicitudes listas", "Vuelve a buscar cada 2 semanas"],
-    "gatePlan": ["Investigación terminada", "5 tickets en el Main Board", "Plan aprobado"],
+    "gatePlan": ["Investigación terminada", "5 tickets en el Tablero principal", "Plan aprobado"],
     "gateBuild": ["Los 5 tickets desarrollados", "Pruebas superadas en un Mac real", "Versión 1.0.0 publicada"]
   },
   "departments": {
@@ -56,7 +56,7 @@
         "stages": ["Sale la versión", "Escribe las publicaciones", "Elige las imágenes", "Tú apruebas", "Semana programada"]
       },
       "support": {
-        "label": "Soporte",
+        "label": "Atención",
         "title": "Respuestas basadas en lo que de verdad sabes.",
         "summary": "Preguntas a las 2 de la madrugada, respondidas desde tu propia base de conocimiento.",
         "stages": ["Escribe el cliente", "Lee el pedido", "Consulta tus documentos", "Dentro de tus reglas", "Respondido"]

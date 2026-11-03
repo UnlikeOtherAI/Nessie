@@ -54,14 +54,14 @@
         "Citādi rīks pēc noklusējuma ir ieslēgts aģentiem, kas sasniedzami tā apjomā, un atsevišķi aģenti tiek izslēgti rīka detaļu panelī."
       ],
       "grants": "Piešķīrums nosauc tieši vienu principālu — lomu vai aģentu, nekad abus —, un aizliegums uzvar atļauju. Savienojumam <code>user</code> apjomā jautājums nerodas: jebkurš aģents, ar ko šī persona runā, to var izmantot, un vienīgā lieta, kas to aiztur, ir skaidrs izslēgšanas slēdzis.",
-      "wrongPlace": "Viena lieta, ko viegli meklēt nepareizā vietā: <code>/settings/accounts</code> administratorā ir <em>pieslēgtie konti</em> — Slack, pasta kastes, modeļu abonementi un OAuth saites uz Linear, Jira, GitHub un Trello, kas balsta ārējos dēļus. MCP savienotāji atrodas <code>/admin/apps</code>, un to radītie rīki — <code>/admin/advanced/tools</code>."
+      "wrongPlace": "Viena lieta, ko viegli meklēt nepareizā vietā: <code>/settings/accounts</code> administratorā ir <em>pieslēgtie konti</em> — Slack, pastkastes, modeļu abonementi un OAuth saites uz Linear, Jira, GitHub un Trello, kas balsta ārējos dēļus. MCP savienotāji atrodas <code>/admin/apps</code>, un to radītie rīki — <code>/admin/advanced/tools</code>."
     },
     "approvals": {
       "heading": "Apstiprinājuma vārti rīku izsaukumiem",
       "body": "Daži rīku izsaukumi apstājas un gaida cilvēku. Kad tas notiek, izpildījums neizdodas: izsaukums tiek iesaldēts — rīka nosaukums, tā argumentu jaucējvērtība un pietiekami daudz stāvokļa, lai to atsāktu — un apstiprinājuma pieprasījums parādās <code>/api/approvals</code>, kur kāds to atbild. Atsākšana ir idempotenta, tāpēc dublēts apstiprinājums nevar izpildīt izsaukumu divreiz. Lēmējs redz ierobežotu kopsavilkumu par to, ko prasa; precīzie argumenti un izcelsmes izpildījums paliek servera pusē.",
       "intro": "Ir divi atšķirīgi vārti, un tie ir konfigurēti atšķirīgi.",
       "items": [
-        "<strong>Strukturālie vārti</strong> ir dažu iebūvētu rīku īpašība, un tie nav konfigurējami. Pasta sūtīšana no aģenta pašas pasta kastes vai no pieslēgtas, Gmail melnraksta nosūtīšana, pasta konta atvienošana, kalendāra notikuma izveide, mainīšana vai atcelšana un pārlūka darbība, kas rakstītu vietnē, kurā pārlūks nav pierakstīts, — visi ir vārtoti šādi. Tiem ir 24 stundu logs atbildei, nevis parastās 30 minūtes.",
+        "<strong>Strukturālie vārti</strong> ir dažu iebūvētu rīku īpašība, un tie nav konfigurējami. Pasta sūtīšana no aģenta paša pastkastes vai no pieslēgtas pastkastes, Gmail melnraksta nosūtīšana, pasta konta atvienošana, kalendāra notikuma izveide, mainīšana vai atcelšana un pārlūka darbība, kas rakstītu vietnē, kurā pārlūks nav pieteicies, — visi ir vārtoti šādi. Tiem ir 24 stundu logs atbildei, nevis parastās 30 minūtes.",
         "<strong>Politikas vārti</strong> nāk no politikas noteikumiem pārī <code>tool</code>/<code>invoke</code>. Noteikums, kas atļauj izsaukumu, var nest <code>requiresApproval</code>, un bez pārbaudīta apstiprinājuma novērtējums atgriež <code>APPROVAL_REQUIRED</code>, nevis izpildās. Noteikumi tiek novērtēti vispirms ar liegumiem un kārtoti pēc apjoma."
       ],
       "gap": "Kurš administratora ekrāns raksta <code>requiresApproval</code> politikas noteikumu rīkam — datu modelis un izpilde abi ir vietā, bet mēs nevarējām apstiprināt ekrānu, kas šādu noteikumu raksta."
@@ -69,7 +69,7 @@
   },
   "inbound": {
     "heading": "Ārēja aģenta pieslēgšana Nessie",
-    "intro": "Otrs virziens. Nessie darbina savu MCP serveri adresē <code>POST /mcp</code>, pa straumējamo HTTP, un tas ir bezstāvokļa: katrs izsaukums nes savus pieejas datus un pats atrisina savu aktoru, tāpēc nav sesijas, kuru piesaistīt klientu vienai replikai. ChatGPT, Claude, Claude Code, Codex vai aģents kāda klēpjdatorā var strādāt ar jūsu dēļiem, dokumentiem un klientiem no jebkura rīka, ko šī persona jau lieto. Soli pa solim katrai lietotnei ir <connect>Pievienojiet ChatGPT, Claude un citas AI lietotnes</connect>.",
+    "intro": "Otrs virziens. Nessie darbina savu MCP serveri adresē <code>POST /mcp</code>, pa straumējamo HTTP, un tas ir bezstāvokļa: katrs izsaukums nes savus pieejas datus un pats atrisina savu aktoru, tāpēc nav sesijas, kuru piesaistīt klientu vienai replikai. ChatGPT, Claude, Claude Code, Codex vai aģents kāda klēpjdatorā var strādāt ar jūsu dēļiem, dokumentiem un klientiem no jebkura rīka, ko šī persona jau lieto. Soli pa solim katrai lietotnei ir <connect>Savienojiet ChatGPT, Claude un citas MI lietotnes</connect>.",
     "credential": {
       "heading": "Kas īsti ir sapārotie dati",
       "intro": "Šī ir daļa, kas jāsaprot pareizi, jo acīmredzamais mentālais modelis — API atslēga ar piešķirtām tiesībām — ir nepareizs.",
@@ -83,7 +83,7 @@
       "device": "Komandrindas aģents nekontrolē pārlūku un nevar saimniekot atzvanīšanas URL, tāpēc tā vietā tas sapārojas ar ierīces autorizācijas piešķiršanu (RFC 8628).",
       "steps": [
         "Aģents izsauc <code>POST /mcp/auth/device</code> ar <code>clientName</code> un vēlamajiem <code>scopes</code>. Tas saņem <code>device_code</code>, īsu <code>user_code</code>, <code>verification_uri</code> un <code>verification_uri_complete</code> ar kodu jau vaicājumā, kā arī aptaujas <code>interval</code> un <code>expires_in</code>. Tas izdrukā URI.",
-        "Persona atver šo URI, pierakstījusies adresē <code>/settings/security</code>. Tā redz, kurš aģents jautā, kura konta vārdā tas darbotos, līdz kuram laikam un tieši ko tas varētu darīt — un izvēlas <strong>Atļaut</strong> vai <strong>Neatļaut</strong>.",
+        "Persona atver šo URI, pieteikusies adresē <code>/settings/security</code>. Tā redz, kurš aģents jautā, kura konta vārdā tas darbotos, līdz kuram laikam un tieši ko tas varētu darīt — un izvēlas <strong>Atļaut</strong> vai <strong>Neatļaut</strong>.",
         "Aģents aptauja <code>POST /mcp/auth/token</code> ar <code>deviceCode</code>, ievērojot <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> un <code>access_denied</code>. Veiksmes gadījumā tas saņem <code>{ access_token, token_type, scope, expires_at }</code>."
       ],
       "humanStep": "Abos gadījumos ir cilvēka solis, jo dati manto personas tiesības, tāpēc personai jāizvēlas tos aizdot. Šeit nekas netiek radīts no nekā. Savienošanu var arī izslēgt visai organizācijai adresē <code>/admin/security?tab=programs</code>, un šī atbilde tiek pārbaudīta, kad kāds atļauj savienojumu, nevis kad aģents to sāk."
@@ -91,7 +91,7 @@
     "discovery": {
       "heading": "Atklāšana",
       "chain": "Neautentificēts <code>POST /mcp</code> atbild ar <code>401</code> un galveni <code>WWW-Authenticate</code>, kas norāda uz <code>/.well-known/oauth-protected-resource</code> (RFC 9728), kurā šī izcelsme nosaukta kā autorizācijas serveris; tā metadati adresē <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nosauc reģistrācijas, autorizācijas, marķieru un atsaukšanas galapunktus. Šī ķēde ir viss, kas klientam vajadzīgs, kad tam ir adrese. Lai no domēna atrastu adresi, aģents lasa <code>/.well-known/ai-catalog.json</code>, kas nosauc Server Card adresē <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Ierīces piešķiršanas galapunkti ir uzskaitīti aizsargātā resursa dokumentā zem <code>x-nessie-device-authorization</code>.",
-      "alias": "Izvietojums var atbildēt arī otrā, īsākā adresē: Nessie Cloud <code>https://nessie.works/mcp</code> tiek pārsūtīts uz API, un klients, kas ieradās šādi, saņem atpakaļ šo adresi kā resursu, bet pierakstīšanās paliek API. Pāradresācija nebūtu derīga, jo klients noraida metadatus, kas nosauc citu adresi, nevis to, kuru tas saņēma. Operators šīs izcelsmes uzskaita <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+      "alias": "Izvietojums var atbildēt arī otrā, īsākā adresē: Nessie Cloud <code>https://nessie.works/mcp</code> tiek pārsūtīts uz API, un klients, kas ieradās šādi, saņem atpakaļ šo adresi kā resursu, bet pieteikšanās paliek API. Pāradresācija nebūtu derīga, jo klients noraida metadatus, kas nosauc citu adresi, nevis to, kuru tas saņēma. Operators šīs izcelsmes uzskaita <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
       "heading": "Apjomi un rīki",
@@ -103,8 +103,8 @@
         "boardsWrite": "Uzdevumu izveide, rediģēšana un pārvietošana, un viss, kas tiem pieder",
         "documentsRead": "Zināšanu telpas, dokumenti un izklājlapas",
         "documentsWrite": "To melnrakstīšana un rediģēšana, un pieprasījums publicēt dokumentu",
-        "clientsRead": "Klientu iesūtne, kontakti, kontaktu saraksti, biļetens un kontaktu veidlapas",
-        "clientsWrite": "Piezīmes, uzņemšana, piešķiršana un sarunu slēgšana, kontaktu saraksti un biļetenu sagatavošana",
+        "clientsRead": "Klientu iesūtne, kontakti, kontaktu saraksti, jaunumu vēstules un kontaktu veidlapas",
+        "clientsWrite": "Piezīmes, uzņemšana, piešķiršana un sarunu slēgšana, kontaktu saraksti un jaunumu vēstuļu sagatavošana",
         "clientsSend": "Viss, ko saņem klients: atbilde, pirmais e-pasts vai īsziņa. Nekad nav atzīmēts, ja persona to neatzīmē"
       },
       "missingScope": "Izsaukums bez nepieciešamā apjoma atgriežas kā rīka rezultāts, kas nosauc apjomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par ko noderīgu, nevis atkārtot pret sienu.",
@@ -127,7 +127,7 @@
       "intro": "Skaidri, jo starpība starp protokola iespējām un konkrēta servera iespējām ir tur, kur dokumentācija parasti melo:",
       "items": [
         "Tērzēšana, kanāli, izpildījumi un aģentu pārvaldība MCP netiek atklāti.",
-        "Programma sagatavo biļetenu, un persona to nosūta: nekas nenosūta, neieplāno vai nedzēš kampaņu, un pats e-pasts tiek rakstīts dizaineritā.",
+        "Programma sagatavo jaunumu vēstuli, un persona to nosūta: nekas nenosūta, neieplāno vai nedzēš kampaņu, un pats e-pasts tiek rakstīts veidotājā.",
         "Kontaktu saistīšana un apvienošana, CRM shēmas izmaiņas, importi un kanālu iestatīšana paliek pie personas pārlūkā.",
         "Savienošanas slēdzis ir organizācijas līmeņa iestatījums. Komandas līmeņa un personiskos pārrakstījumus komanda vai persona pašlaik nevar iestatīt."
       ]

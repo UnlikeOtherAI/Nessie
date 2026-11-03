@@ -142,9 +142,9 @@
         "cta": "Kampanjer"
       },
       "support": {
-        "title": "Support og sosiale medier",
+        "title": "Kundestøtte og sosiale medier",
         "text": "Svar fra dine egne dokumenter, på alle språk. Innlegg og svar på sosiale kontoer via en nettleser agenten styrer.",
-        "cta": "Support og sosiale medier"
+        "cta": "Kundestøtte og sosiale medier"
       },
       "employees": {
         "title": "Digitale ansatte",
@@ -308,7 +308,7 @@
     }
   },
   "underTheHood": {
-    "kicker": "under-panseret",
+    "kicker": "under panseret",
     "title": "Bygget for å kobles til infrastrukturen din.",
     "text": "PostgreSQL, Docker og et dokumentert API. Koble til verktøyene dine, kjør agenter på datamaskinene dine og velg hvor dataene dine ligger.",
     "docs": "Les dokumentasjonen",
@@ -321,7 +321,7 @@
       "host": { "label": "vert", "value": "Docker Compose eller Terraform", "detail": "PostgreSQL 17 med pgvector" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tokens, samme API som appene bruker" },
       "mcp": { "label": "mcp", "value": "MCP-koblinger", "detail": "Koble til Claude Code eller Codex, så jobber de som deg" },
-      "executors": { "label": "executors", "value": "Eksterne executors", "detail": "Maskiner med macOS, Linux og Windows" },
+      "executors": { "label": "executorer", "value": "Eksterne executorer", "detail": "Maskiner med macOS, Linux og Windows" },
       "data": { "label": "data", "value": "Laget i EU", "detail": "Din infrastruktur, dine data" }
     }
   },

@@ -119,10 +119,10 @@
   "suite": {
     "kicker": "La suite para tu negocio",
     "title": "Un solo lugar para todo el negocio.",
-    "text": "Ventas, clientes, campañas, soporte y el software que ya usas, en manos de agentes que están en tus canales y preguntan antes de que algo importe.",
+    "text": "Ventas, clientes, campañas, atención al cliente y el software que ya usas, en manos de agentes que están en tus canales y preguntan antes de que algo importe.",
     "cards": {
       "sales": {
-        "title": "Departamento de ventas",
+        "title": "Departamento comercial",
         "text": "Listas de clientes potenciales a partir de investigación, primer contacto por mensaje o correo y seguimientos que no se escapan. Tu equipo comercial se queda con los más calientes.",
         "cta": "Cómo funciona el trabajo previo"
       },
@@ -137,14 +137,14 @@
         "cta": "Números y canales"
       },
       "newsletter": {
-        "title": "Newsletters y campañas",
-        "text": "Se escribe una vez, cada suscriptor la lee en su idioma, la envía una persona y la sigue un agente.",
+        "title": "Boletines y campañas",
+        "text": "Se escribe una vez, cada suscriptor lo lee en su idioma, lo envía una persona y lo sigue un agente.",
         "cta": "Campañas"
       },
       "support": {
-        "title": "Soporte y redes sociales",
+        "title": "Atención al cliente y redes sociales",
         "text": "Respuestas a partir de tus propios documentos, en cualquier idioma; publicaciones y respuestas en tus redes a través de un navegador que maneja el agente.",
-        "cta": "Soporte y redes"
+        "cta": "Atención y redes"
       },
       "employees": {
         "title": "Empleados digitales",
@@ -175,8 +175,8 @@
         "text": "Revisa y aprueba las respuestas de un agente sin abrir tu bandeja de entrada."
       },
       "paired": {
-        "title": "Agentes vinculados",
-        "text": "Vincula un agente externo para que trabaje en Nessie en tu nombre."
+        "title": "Agentes emparejados",
+        "text": "Empareja un agente externo para que trabaje en Nessie en tu nombre."
       },
       "voice": {
         "title": "Llamadas de voz en iPhone",
@@ -203,7 +203,7 @@
       },
       "sso": {
         "title": "Tu inicio de sesión, tu gente.",
-        "text": "Tu organización, tus equipos y tus personas vienen de tu proveedor de identidad, nunca de una segunda copia."
+        "text": "Tu organización, tus equipos y tu gente vienen de tu proveedor de identidad, nunca de una segunda copia."
       },
       "host": {
         "title": "Ejecútalo donde deban estar tus datos.",
@@ -320,7 +320,7 @@
     "spec": {
       "host": { "label": "host", "value": "Docker Compose o Terraform", "detail": "PostgreSQL 17 con pgvector" },
       "api": { "label": "api", "value": "API HTTP", "detail": "Tokens de portador, la misma API que usan las apps" },
-      "mcp": { "label": "mcp", "value": "Conectores MCP", "detail": "Vincula Claude Code o Codex para que trabajen en tu nombre" },
+      "mcp": { "label": "mcp", "value": "Conectores MCP", "detail": "Empareja Claude Code o Codex para que trabajen en tu nombre" },
       "executors": { "label": "executors", "value": "Ejecutores remotos", "detail": "Equipos con macOS, Linux y Windows" },
       "data": { "label": "datos", "value": "Hecho en la UE", "detail": "Tu infraestructura, tus datos" }
     }

@@ -122,9 +122,9 @@
     }
   },
   "install": {
-    "heading": "Izpildītāja instalēšana un savienošana pārī",
-    "summary": "Instalējiet Mac CLI ar Homebrew, Mac lietotnes ar Homebrew casks, Linux CLI caur APT vai DNF, vai Windows izpildītāju caur WinGet. Katrai savienotajai komandai ir atsevišķas atļaujas, kas glabājas datorā. Nessie kontrolē piekļuvi komandas ietvaros; tā nevar mainīt lokālos resursus.",
-    "guide": "<setup>Instalēšanas un savienošanas pārī ceļvedis</setup> sniedz precīzas komandas, divpusējo astoņu ciparu koda plūsmu, lokālos iestatījumus, palaišanu, atjauninājumus un noņemšanu.",
+    "heading": "Izpildītāja uzstādīšana un savienošana pārī",
+    "summary": "Uzstādiet Mac CLI ar Homebrew, Mac lietotnes ar Homebrew casks, Linux CLI caur APT vai DNF, vai Windows izpildītāju caur WinGet. Katrai savienotajai komandai ir atsevišķas atļaujas, kas glabājas datorā. Nessie kontrolē piekļuvi komandas ietvaros; tā nevar mainīt lokālos resursus.",
+    "guide": "<setup>Uzstādīšanas un savienošanas pārī ceļvedis</setup> sniedz precīzas komandas, divpusējo astoņu ciparu koda plūsmu, lokālos iestatījumus, palaišanu, atjauninājumus un noņemšanu.",
     "proven": {
       "heading": "Cik tālu katra platforma patiesībā ir pārbaudīta",
       "body": "Trīs viesa smilškastu stāvoklis atšķiras, un atšķirība ir būtiska. macOS ir backend ar darbojošos un izmēģinātu viesa ceļu. Firecracker backend Linux un Hyper-V backend Windows ir realizēti un aptverti ar resursdatora pusē veiktiem testiem — palaišanas secība, diska attēli, vadības un izejas transporti, melnraksta protokols —, taču neviens viesis vēl nav palaists uz reāla aparatūras šī projekta nepārtrauktajā integrācijā, jo tam vajadzīga mašīna ar KVM vai Hyper-V, un pārbaudes darbiem, kas to pierādītu, šāda mašīna nekad nav bijusi. Darba vietas komplekts, kam viesis nav vajadzīgs, ir pilnībā izmēģināts Windows vidē pret reālu vadības ciklu. Traktējiet viesī balstītas operācijas Linux un Windows kā nepierādītas, līdz esat tās pierādījuši savā aparatūrā. Nessie savienošanas pārī ekrāns to pasaka savos vārdos."
@@ -207,7 +207,7 @@
         },
         {
           "symptom": "Izpildītāja vadīklas pilnībā trūkst",
-          "meaning": "Būve nav pārbaudāmi no paredzētā izdevēja. Linux izpildlaikam jābūt root īpašumā, bez grupas vai pasaules rakstīšanas bita; Windows un macOS parakstam jāatbilst izdevējam vai komandai, kas piesaistīta būvei. Katrs no šiem atsakās vārdos un nosauc risinājumu, nevis paslēpj vadīklas."
+          "meaning": "Būve nav pārbaudāma no paredzētā izdevēja. Linux izpildlaikam jābūt root īpašumā, bez grupas vai pasaules rakstīšanas bita; Windows un macOS parakstam jāatbilst izdevējam vai komandai, kas piesaistīta būvei. Katrs no šiem atsakās vārdos un nosauc risinājumu, nevis paslēpj vadīklas."
         },
         {
           "symptom": "Pakalpojums darbojas, bet nepalaiž daemonu un noraida katru komandu",

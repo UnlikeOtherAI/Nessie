@@ -8,7 +8,7 @@
     "intro": "Warto to ująć precyzyjnie, bo obie strony łatwo pomylić, a biegną one celowo różnymi ścieżkami.",
     "items": [
       "<strong>Wychodząco.</strong> Nessie działa jako <em>klient</em> MCP. Podłączasz serwery prowadzone przez kogoś innego, a narzędzia, które udostępniają, stają się narzędziami dostępnymi dla agentów. Powierzchnia zarządzania to <code>/api/mcp/*</code>.",
-      "<strong>Przychodząco.</strong> Nessie działa też jako <em>serwer</em> MCP. Agent działający gdzie indziej — Claude Code lub Codex na komputerze dewelopera — może wywoływać tablice i dokumenty w Twoim Nessie. Ten punkt końcowy to <code>POST /mcp</code>, celowo poza <code>/api</code>, żeby dwa przeciwstawne znaczenia nie leżały od siebie o jeden segment ścieżki."
+      "<strong>Przychodząco.</strong> Nessie działa też jako <em>serwer</em> MCP. Agent działający gdzie indziej — Claude Code lub Codex na komputerze dewelopera — może wywoływać tablice i dokumenty w twoim Nessie. Ten punkt końcowy to <code>POST /mcp</code>, celowo poza <code>/api</code>, żeby dwa przeciwstawne znaczenia nie leżały od siebie o jeden segment ścieżki."
     ]
   },
   "outbound": {
@@ -41,14 +41,14 @@
     },
     "reach": {
       "heading": "Dokąd sięga połączenie",
-      "scopes": "Instancja jest zainstalowana w jednym z sześciu zakresów: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> lub <code>user</code>. Zakres jest twardym limitem tego, które przebiegi mogą z niej korzystać, a przyznania mogą go tylko zawęzić, nigdy poszerzyć — więc łącznik zainstalowany na własnym koncie nie może po cichu stać się łącznikiem dla całej organizacji.",
+      "scopes": "Instancja jest zainstalowana w jednym z sześciu zakresów: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> lub <code>user</code>. Zakres jest twardym limitem tego, które uruchomienia mogą z niej korzystać, a przyznania mogą go tylko zawęzić, nigdy poszerzyć — więc łącznik zainstalowany na własnym koncie nie może po cichu stać się łącznikiem dla całej organizacji.",
       "who": "Kto może instalować gdzie, wygląda tak samo: właściciel zarządza instalacjami na każdym zakresie; administrator zarządza zakresami współdzielonymi i swoimi; wszyscy pozostali instalują łączniki w swoim zakresie <code>user</code> i widzą współdzielone instalacje, do których mają dostęp."
     },
     "tools": {
       "heading": "Przyznawanie agentowi narzędzia",
       "projection": "Podłączenie serwera nie przekazuje jego narzędzi nikomu. Gdy instancja jest zainstalowana, Nessie ją sprawdza i rzutuje każde ogłaszane przez nią narzędzie do rejestru narzędzi — to ten rejestr administrator widzi pod <code>/admin/advanced/tools</code>: narzędzia wbudowane, narzędzia MCP, narzędzia pakietów i narzędzia executorów na jednej liście, każde ze źródłem i statusem.",
       "status": "Rzutowane narzędzie ma jeden z trzech statusów: <code>active</code>, <code>pending_review</code> lub <code>disabled</code>. Narzędzia z instalacji o zakresie współdzielonym trafiają jako <code>pending_review</code> i muszą zostać zatwierdzone na tej stronie, zanim agent je zobaczy; narzędzia z własnej instalacji o zakresie <code>user</code> są od razu aktywne, bo jedyną osobą, której to dotyczy, jest właściciel połączenia. Przegląd jest cykliczny, a nie jednorazowy: jeśli późniejsze sprawdzenie wykryje, że opis lub schemat narzędzia się zmienił, narzędzie wraca do <code>pending_review</code> i nie jest oferowane, dopóki ktoś nie sprawdzi zmiany.",
-      "whoMayCall": "O tym, które agenty mogą wywołać aktywne narzędzie, decyduje jeden z dwóch sposobów:",
+      "whoMayCall": "O tym, którzy agenci mogą wywołać aktywne narzędzie, decyduje jeden z dwóch sposobów:",
       "callItems": [
         "Połączenie utworzone przez sklep z aplikacjami <strong>wymaga jawnego przyznania</strong>. Agent otrzymuje narzędzie tylko wtedy, gdy przyznanie je wymienia, a przyznanie jest sprawdzane względem bieżącego odcisku narzędzia, więc zmienione narzędzie wymaga nowej decyzji.",
         "W przeciwnym razie narzędzie jest domyślnie włączone dla agentów w zasięgu jego zakresu, a poszczególnych agentów wyłącza się w panelu szczegółów narzędzia."
@@ -58,7 +58,7 @@
     },
     "approvals": {
       "heading": "Bramki zatwierdzania wywołań narzędzi",
-      "body": "Niektóre wywołania narzędzi zatrzymują się i czekają na człowieka. Gdy tak się dzieje, przebieg nie kończy się błędem: wywołanie jest zamrożone — nazwa narzędzia, skrót jego argumentów i stan wystarczający do wznowienia — a prośba o zatwierdzenie pojawia się pod <code>/api/approvals</code>, żeby ktoś na nią odpowiedział. Wznowienie jest idempotentne, więc zduplikowane zatwierdzenie nie może wykonać wywołania dwa razy. Osoba decydująca widzi ograniczone podsumowanie tego, o co się pyta; dokładne argumenty i przebieg, który je wywołał, pozostają po stronie serwera.",
+      "body": "Niektóre wywołania narzędzi zatrzymują się i czekają na człowieka. Gdy tak się dzieje, uruchomienie nie kończy się błędem: wywołanie jest zamrożone — nazwa narzędzia, skrót jego argumentów i stan wystarczający do wznowienia — a prośba o zatwierdzenie pojawia się pod <code>/api/approvals</code>, żeby ktoś na nią odpowiedział. Wznowienie jest idempotentne, więc zduplikowane zatwierdzenie nie może wykonać wywołania dwa razy. Osoba decydująca widzi ograniczone podsumowanie tego, o co się pyta; dokładne argumenty i uruchomienie, które je wywołało, pozostają po stronie serwera.",
       "intro": "Są dwie odrębne bramki i konfiguruje się je inaczej.",
       "items": [
         "<strong>Bramki strukturalne</strong> są właściwością pewnych wbudowanych narzędzi i nie podlegają konfiguracji. W ten sposób są bramkowane: wysyłanie poczty ze skrzynki agenta lub podłączonej skrzynki, wysyłanie szkicu Gmail, odłączanie konta pocztowego, tworzenie, zmienianie lub anulowanie wydarzenia w kalendarzu oraz działanie w przeglądarce, które zapisałoby dane na stronie, do której przeglądarka nie jest zalogowana. Na odpowiedź mają 24 godziny zamiast zwykłych 30 minut.",
@@ -69,7 +69,7 @@
   },
   "inbound": {
     "heading": "Podłączanie zewnętrznego agenta do Nessie",
-    "intro": "Kierunek przeciwny. Nessie uruchamia własny serwer MCP pod <code>POST /mcp</code>, przez streamable HTTP, i jest bezstanowy: każde wywołanie niesie własne poświadczenie i samo ustala swojego aktora, więc nie ma sesji, którą można by przypiąć klienta do jednej repliki. ChatGPT, Claude, Claude Code, Codex lub agent na czyimś laptopie mogą pracować na Twoich tablicach, dokumentach i klientach z poziomu narzędzia, którego dana osoba już używa. Instrukcja krok po kroku dla każdej aplikacji to <connect>Połączenie ChatGPT, Claude i innych aplikacji AI</connect>.",
+    "intro": "Kierunek przeciwny. Nessie uruchamia własny serwer MCP pod <code>POST /mcp</code>, przez streamable HTTP, i jest bezstanowy: każde wywołanie niesie własne poświadczenie i samo ustala swojego aktora, więc nie ma sesji, którą można by przypiąć klienta do jednej repliki. ChatGPT, Claude, Claude Code, Codex lub agent na czyimś laptopie mogą pracować na twoich tablicach, dokumentach i klientach z poziomu narzędzia, którego dana osoba już używa. Instrukcja krok po kroku dla każdej aplikacji to <connect>Połączenie ChatGPT, Claude i innych aplikacji AI</connect>.",
     "credential": {
       "heading": "Czym naprawdę jest sparowane poświadczenie",
       "intro": "To część, którą trzeba dobrze zrozumieć, bo oczywisty model mentalny — klucz API z uprawnieniami dołączonymi do niego — jest błędny.",
@@ -112,21 +112,21 @@
     },
     "publishing": {
       "heading": "Publikacja dokumentu to zatwierdzenie, a nigdy zakres",
-      "rule": "Agenty tworzą szkice; publikuje człowiek. Ta zasada jest egzekwowana dla agentów Nessie przez całkowite odrzucenie aktora-agenta — ale sparowane poświadczenie jest rozpoznawane jako <em>osoba</em>, więc to odrzucenie go nie złapie. Bramka musi znajdować się gdzie indziej.",
+      "rule": "Agenci tworzą szkice; publikuje człowiek. Ta zasada jest egzekwowana dla agentów Nessie przez całkowite odrzucenie aktora-agenta — ale sparowane poświadczenie jest rozpoznawane jako <em>osoba</em>, więc to odrzucenie go nie złapie. Bramka musi znajdować się gdzie indziej.",
       "approval": "Dlatego <code>nessie_doc_publish</code> nie publikuje. Otwiera zatwierdzenie <code>knowledge.page.publish</code> — to samo, które otwiera agent Nessie — i zwraca <code>{ status: \"awaiting_approval\", approvalId }</code>. Odpytywanie zwraca tę samą prośbę zamiast otwierać drugą. Decyzja zapada tak samo jak każda inna decyzja o publikacji w Nessie: przez człowieka, o tym konkretnym dokumencie, w chwili, gdy on istnieje.",
       "noScope": "<strong>Celowo nie ma zakresu publikacji.</strong> Kiedyś był — zaznaczenie przy parowaniu, że agent może publikować — i został wycofany. Rozstrzygał raz i na dziewięćdziesiąt dni pytanie, które produkt wszędzie indziej zadaje dla każdego dokumentu, i rozstrzygał je, zanim dokument w ogóle istniał, więc osoba zaznaczająca nie mogła wiedzieć, na co się zgadza. <code>nessie_doc_publish</code> wymaga <code>documents_write</code>, bo proszenie nie jest darmowe — czyta stronę i stawia decyzję przed kimś — ale ten zakres nie daje żadnego uprawnienia do publikacji.",
       "identities": "Na prośbie zapisywane są dwie tożsamości, a rozróżnienie ma znaczenie. <strong>Wnioskodawcą jest poświadczenie</strong>, nigdy człowiek, w którego imieniu działa. <strong>Wymaganym zatwierdzającym jest ten człowiek</strong> i tylko on może odpowiedzieć. Gdyby prośba wskazywała osobę jako wnioskodawcę, reguła zabraniająca zatwierdzania własnej prośby wykluczyłaby jedyną osobę uprawnioną do decyzji."
     },
     "revoking": {
       "heading": "Podgląd i unieważnianie sparowanych poświadczeń",
-      "list": "Sparowane agenty danej osoby są widoczne pod <code>/settings/security</code>, z etykietą i kontrolką unieważnienia przy każdym z nich. Właściciel albo administrator organizacji widzi każde poświadczenie w organizacji pod <code>/admin/security?tab=programs</code> — jak się nazywa, co może robić, czy jest aktywne i czyje konto pożycza — i może unieważnić dowolne z nich. Osobista lista pozostaje wyłącznie własna: lista aktywnych poświadczeń to lista przyczółków, a nie ogólny podgląd.",
+      "list": "Sparowani agenci danej osoby są widoczni pod <code>/settings/security</code>, z etykietą i kontrolką unieważnienia przy każdym z nich. Właściciel albo administrator organizacji widzi każde poświadczenie w organizacji pod <code>/admin/security?tab=programs</code> — jak się nazywa, co może robić, czy jest aktywne i czyje konto pożycza — i może unieważnić dowolne z nich. Osobista lista pozostaje wyłącznie własna: lista aktywnych poświadczeń to lista przyczółków, a nie ogólny podgląd.",
       "audit": "Zapisy wykonane przez poświadczenie są przypisywane pożyczającemu człowiekowi i niosą identyfikator poświadczenia w metadanych audytu, więc dziennik potrafi odróżnić edycję osoby od edycji, którą jej agent wykonał w jej imieniu."
     },
     "gaps": {
       "heading": "Czego jeszcze nie ma",
       "intro": "Mówimy to wprost, bo to właśnie w luce między możliwościami protokołu a możliwościami konkretnego serwera dokumentacja zwykle zawodzi:",
       "items": [
-        "Czat, kanały, przebiegi i zarządzanie agentami nie są udostępnione przez MCP.",
+        "Czat, kanały, uruchomienia i zarządzanie agentami nie są udostępnione przez MCP.",
         "Agent przygotowuje newsletter, a wysyła go człowiek: nic nie wysyła, nie planuje ani nie usuwa kampanii, a sam e-mail pisze się w edytorze.",
         "Łączenie i scalanie kontaktów, zmiany schematu CRM, importy i konfiguracja kanałów pozostają po stronie człowieka w przeglądarce.",
         "Przełącznik podłączania jest ustawieniem na poziomie organizacji. Ustawień na poziomie zespołu i osobistych nadpisań nie może dziś ustawić ani zespół, ani osoba."

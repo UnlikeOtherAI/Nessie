@@ -84,7 +84,7 @@
     "loadMore": "Wczytaj więcej",
     "newConversation": "Nowa rozmowa",
     "newConversationWith": "Nowa rozmowa z CTO",
-    "reply": "Gotowe. Wtorkowy refaktor zaokrąglał VAT dla każdej pozycji zamiast dla całego zamówienia. Poprawka jest w kodzie, dodany test regresji, a PR #128 czeka na Twój przegląd.",
+    "reply": "Gotowe. Wtorkowy refaktor zaokrąglał VAT dla każdej pozycji zamiast dla całego zamówienia. Poprawka jest w kodzie, dodany test regresji, a PR #128 czeka na twój przegląd.",
     "request": "Testy płatności nie przechodzą na gałęzi main. Możesz sprawdzić, dlaczego, naprawić to i otworzyć PR?",
     "status": "pracuje",
     "toast": "Gotowe — PR #128 czeka na przegląd",
@@ -93,7 +93,7 @@
       "Przeczytano ostatnie 12 commitów na main",
       "Uruchomiono testy płatności — 3 testy nie przechodzą",
       "Naprawiono zaokrąglanie VAT w cart/total.ts",
-      "Wszystkie 214 testów przechodzi · otwarto PR #128"
+      "Wszystkie 214 testów przechodzą · otwarto PR #128"
     ]
   },
   "compliance": {
@@ -105,7 +105,7 @@
       "Dodaj informację o AI do czatu na stronie"
     ],
     "pageTitles": [
-      "Nessie — pracownicy AI dla Twojego zespołu",
+      "Nessie — pracownicy AI dla twojego zespołu",
       "Polityka prywatności i informacja o AI",
       "Rozporządzenie (UE) 2024/1689 — obowiązki w zakresie przejrzystości"
     ],
@@ -113,7 +113,7 @@
       "Przeczytano 23 strony na unlikeotherai.com",
       "Przeczytano przepisy o przejrzystości AI Act",
       "Przeczytano 14 dokumentów w sekcji Dokumenty",
-      "Przeskanowano 1 284 pliki w repozytorium nessie"
+      "Przeskanowano 1 284 plików w repozytorium nessie"
     ],
     "saved": "Zapisano w Dokumentach · przegląd AI Act",
     "status": "sprawdza",

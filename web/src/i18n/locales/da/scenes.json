@@ -2,7 +2,7 @@
   "chrome": {
     "agentBadge": "Agent",
     "agentNames": {
-      "assistant": "Assistant",
+      "assistant": "Assistent",
       "compliance": "Compliance",
       "cto": "CTO",
       "pm": "PM",
@@ -132,8 +132,8 @@
       "Anmodning om bekræftelse af medfinansiering"
     ],
     "ask": "Er der nogen tilskud i Tyskland, vi kan søge?",
-    "clock": "Tir 08:30",
-    "composer": "Skriv til Assistant",
+    "clock": "Tir 08.30",
+    "composer": "Skriv til Assistent",
     "day": "Tirsdag",
     "found": [
       "ZIM — Centralt innovationsprogram for SMV'er",
@@ -147,8 +147,8 @@
     "researching": "researcher",
     "sub": "Din personlige assistent",
     "toast": "5 ansøgninger sendt — jeg tjekker igen om to uger",
-    "toastTitle": "Assistant · Ping",
-    "trigger": "Trigger oprettet · hver anden mandag kl. 08:00",
+    "toastTitle": "Assistent · Ping",
+    "trigger": "Trigger oprettet · hver anden mandag kl. 08.00",
     "writing": [
       "Læste finansieringsreglerne for de tre bedste",
       "Hentede roadmap og budget fra Dokumenter",
@@ -227,7 +227,7 @@
     "toast": {
       "mail": "Hannah Becker: AI-agenter til vores udsendelsesteam?",
       "ping": "Nordlicht Logistics svarede — demotider tilbudt",
-      "pingTitle": "Sales · Ping"
+      "pingTitle": "Salg · Ping"
     },
     "verdict": "En stærk lead. Her er gennemgangen og et svar til din godkendelse."
   }

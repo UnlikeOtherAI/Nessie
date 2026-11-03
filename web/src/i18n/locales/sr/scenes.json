@@ -97,10 +97,10 @@
     ]
   },
   "compliance": {
-    "ask": "Jesmo li usklađeni sa EU AI Actom? Proverite sajt, dokumentaciju i kod.",
+    "ask": "Jesmo li usklađeni sa EU AI Act-om? Proverite sajt, dokumentaciju i kod.",
     "composer": "Poruka: Usklađenost",
     "findings": [
-      "Jasno naznačiti kada je mejl kupcu napisao agent",
+      "Jasno naznačiti kada je imejl kupcu napisao agent",
       "Evidentirati koji model i koje podatke koristi svaki agent",
       "Dodati obaveštenje o AI u čet na sajtu"
     ],
@@ -205,7 +205,7 @@
       "fit": "Podobnost",
       "fitValue": "Visoka",
       "need": "Potreba",
-      "needValue": "Mejl prevoznika i raspoređivanje otprema",
+      "needValue": "Imejl prevoznika i raspoređivanje otprema",
       "next": "Sledeći korak",
       "nextValue": "Demo poziv ove nedelje",
       "plan": "Paket",
@@ -218,7 +218,7 @@
       "Pročitana stranica za zapošljavanje: traže šest dispečera",
       "Provereno u CRM-u: nema ranijeg kontakta"
     ],
-    "mailSnippet": "Imamo 40 dispečera u tri depoa i pola dana odgovaramo na iste mejlove prevoznika. Mogu li vaši agenti da pomognu?",
+    "mailSnippet": "Imamo 40 dispečera u tri depoa i pola dana odgovaramo na iste imejlove prevoznika. Mogu li vaši agenti da pomognu?",
     "mailSubject": "AI agenti za naš tim dispečera?",
     "morning": "Jutarnji pregled: 12 otvorenih poslova, 2 čekaju odgovor od nas.",
     "replied": "Odgovoreno · kontakt dodat u CRM",

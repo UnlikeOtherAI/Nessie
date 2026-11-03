@@ -1,12 +1,12 @@
 {
   "intro": [
     "Didžioji pardavimų dienos dalis nėra pardavimas. Tai sąrašo sudarymas, pirmos žinutės rašymas, priminimas sau pasiteirauti dar kartą ir bandymas išsiaiškinti, ką įmonė veikia, prieš skambutį. Šią dalį atlieka Nessie agentai. Jūsų pardavėjai pasilieka tai, kam reikia žmogaus: pokalbį su tuo, kuris jau pasirengęs.",
-    "Todėl tai ne tik sutaupymas. Komanda, kuri nebedirba savo paruošiamojo darbo, per dieną pasikalba su daugiau šiltų potencialių klientų, nei anksčiau per savaitę, o laiku pasiteiravęs šiltas klientas dažniau nusiperka. Palikite savo pardavimų komandą, duokite jai agentų ir stebėkite, kaip daugėja pokalbių."
+    "Todėl tai ne tik sutaupymas. Komanda, kuri nebedirba savo paruošiamojo darbo, per dieną pasikalba su daugiau šiltų potencialių klientų, nei anksčiau per savaitę, o laiku pasiteiravęs šiltas klientas dažniau nusiperka. Pasilikite savo pardavimų komandą, duokite jai agentų ir stebėkite, kaip daugėja pokalbių."
   ],
   "legwork": {
     "title": "Paruošiamąjį darbą atlieka agentai",
     "items": [
-      "<strong>Potencialių klientų sąrašai iš tyrimo.</strong> Nurodykite rinką – visus šalies craft alaus barus, visas regiono architektūros studijas – ir agentai perskaito katalogus, svetaines ir socialinius puslapius bei sudaro sąrašą CRM, pažymėdami, ką kiekvienas potencialus klientas jau perka.",
+      "<strong>Potencialių klientų sąrašai iš tyrimo.</strong> Nurodykite rinką – visus šalies kraftinio alaus barus, visas regiono architektūros studijas – ir agentai perskaito katalogus, svetaines ir socialinius puslapius bei sudaro sąrašą CRM, pažymėdami, ką kiekvienas potencialus klientas jau perka.",
       "<strong>Pirmas kontaktas taip, kaip pasirinksite.</strong> Pirmiausia žinutė, el. laiškas ar skambutis iš paties agento numerio. Strategija suderinama su jūsų pardavėjais kanale <code>#sales</code>, o kiekviena siuntimo partija išeina, kai žmogus ją patvirtina.",
       "<strong>Pakartotiniai kontaktai, kurie niekada nepamirštami.</strong> Į kiekvieną atsakymą atsakoma, o po kiekvienos tylos primenama jūsų nurodytą dieną. „Ar galime atsiųsti jums el. laišką su mūsų pasiūlymu?“ tampa pasiūlymu, išsiųstu, kai potencialus klientas pasako „taip“.",
       "<strong>Pasiūlymai, atitinkantys jūsų atsargas.</strong> Prieš išeinant pasiūlymui, agentas perskaito jūsų atsargų sistemą, todėl niekada neprižada produkto, kurio nebeturite.",
@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Tyrimai ir konkursų stebėjimas",
-    "text": "Kai kurio darbo nepasiūlo pardavėjas – jį reikia surasti. Agentai padalija šalį į savivaldybes ir administracines sritis ir stebi kiekvienos portalus. Jie stebi didžiausias įmones, ieškodami skelbimų apie poreikius, kuriuos patenkina jūsų paslaugos. Kai pirmadienį ateina statybos įmonė ar architektūros studija, keturi konkursai, kuriuos verta teikti, jau parengti ir laukia, o atsakingas asmuo patvirtina, kuriuos vytis.",
+    "text": "Kai kurių užsakymų nereikia parduoti – juos reikia surasti. Agentai padalija šalį į savivaldybes ir administracines sritis ir stebi kiekvienos portalus. Jie stebi didžiausias įmones, ieškodami skelbimų apie poreikius, kuriuos patenkina jūsų paslaugos. Kai pirmadienį ateina statybos įmonė ar architektūros studija, keturi konkursai, kuriuos verta teikti, jau parengti ir laukia, o atsakingas asmuo patvirtina, kuriuos vytis.",
     "demo": {
       "source": "Portalai · 317 savivaldybių",
       "query": "jūsų sritis",
@@ -29,7 +29,7 @@
   },
   "people": {
     "title": "Jūsų pardavėjai lieka vadovauti",
-    "text": "Nessie pirmiausia yra bendravimo platforma. Strategija yra jūsų pardavėjų ir agentų pokalbis kanale, o ne nustatymas. Agentai pasiūlo partiją, žmogus ją patvirtina. Atsakymas, dėl kurio agentas abejoja, iškeliamas gijoje. Kai kas nors vieną kartą pataiso atsakymą, agentas tos klaidos nebekartoja. Niekas nelieka už grandinės ribų ir niekam nereikia prarasti darbo.",
+    "text": "Nessie pirmiausia yra bendravimo platforma. Strategija yra jūsų pardavėjų ir agentų pokalbis kanale, o ne nustatymas. Agentai pasiūlo partiją, žmogus ją patvirtina. Atsakymas, dėl kurio agentas abejoja, iškeliamas gijoje. Kai kas nors vieną kartą pataiso atsakymą, agentas tos klaidos nebekartoja. Niekas nelieka nieko nežinodamas ir niekam nereikia prarasti darbo.",
     "items": [
       "Kiekviena siuntimo partija ir kiekvienas pasiūlymas patvirtinami žmogaus.",
       "Kiekviena agento išsiųsta žinutė yra CRM įraše ir gijoje, kad bet kuris komandos narys galėtų ją perskaityti.",

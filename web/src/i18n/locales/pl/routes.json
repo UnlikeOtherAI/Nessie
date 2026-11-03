@@ -3,7 +3,7 @@
   "crm": "crm",
   "employees": "pracownicy",
   "industries": "branze",
-  "escape-rooms": "pokoje-ucieczki",
+  "escape-rooms": "escape-roomy",
   "restaurants": "restauracje",
   "architects": "architekci",
   "builders": "budowlancy",
@@ -21,10 +21,10 @@
   "api": "api",
   "connect": "polacz",
   "mcp": "mcp",
-  "executors": "wykonawcy",
-  "executor-setup": "instalacja-wykonawcy",
+  "executors": "executory",
+  "executor-setup": "instalacja-executora",
   "eu": "ue",
   "contact": "kontakt",
-  "terms": "warunki",
+  "terms": "regulamin",
   "privacy": "prywatnosc"
 }

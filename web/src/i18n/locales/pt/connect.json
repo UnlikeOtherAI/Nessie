@@ -13,7 +13,7 @@
       "Confirme o aviso sobre servidores personalizados e carregue em <strong>Criar como plugin</strong>.",
       "O ChatGPT abre o Nessie. Inicie sessão, se for pedido, escolha o que pode fazer e carregue em <strong>Permitir</strong>."
     ],
-    "plans": "Poder adicionar um servidor personalizado depende do plano do ChatGPT e, numa área de trabalho empresarial, do que os administradores permitirem. A OpenAI altera estes controlos de tempos a tempos; se os controlos parecerem diferentes, siga os <openai>passos atuais da OpenAI</openai> com o endereço acima."
+    "plans": "Poder adicionar um servidor personalizado depende do plano do ChatGPT e, num espaço de trabalho empresarial, do que os administradores permitirem. A OpenAI altera estes controlos de tempos a tempos; se os controlos parecerem diferentes, siga os <openai>passos atuais da OpenAI</openai> com o endereço acima."
   },
   "claude": {
     "intro": "No claude.ai, na aplicação para computador ou na aplicação para telemóvel:",
@@ -44,9 +44,9 @@
   "can": {
     "heading": "O que pode fazer",
     "items": [
-      "<strong>Tickets:</strong> encontrar projetos e quadros, criar, editar e mover tickets, comentar, anexar ficheiros e gerir etiquetas, tipos de ticket e listas de verificação.",
+      "<strong>Tarefas:</strong> encontrar projetos e quadros, criar, editar e mover tarefas, comentar, anexar ficheiros e gerir etiquetas, tipos de tarefa e listas de verificação.",
       "<strong>Documentos:</strong> ler os espaços de conhecimento, criar e editar documentos e folhas de cálculo, e pedir a publicação de um deles.",
-      "<strong>Clientes:</strong> ler e tratar a caixa de entrada de clientes por e-mail, SMS, Facebook, Instagram e chat do site; manter contactos e listas de contactos; preparar campanhas de newsletter, que uma pessoa envia sempre; e ler os envios dos formulários de contacto."
+      "<strong>Clientes:</strong> ler e tratar a caixa de entrada de clientes por email, SMS, Facebook, Instagram e chat do site; manter contactos e listas de contactos; preparar campanhas de newsletter, que uma pessoa envia sempre; e ler os envios dos formulários de contacto."
     ],
     "start": "Comece uma conversa com algo como «listar os meus projetos do Nessie»."
   },

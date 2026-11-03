@@ -53,7 +53,7 @@
   "configuration": {
     "heading": "配置",
     "layers": "运行时配置采用分层方式：一个以只读方式挂载到 API 和 worker 中的 <code>nessie.config.json</code> 文件作为基础，再由环境变量覆盖其中的设置。两者之间的映射定义在 <code>packages/config</code> 中的 <code>ConfigEnvMap</code> 里，它是权威的完整清单。",
-    "mode": "<code>NESSIE_MODE</code> 决定部署形态：<code>local</code>（默认值，也是开发者使用的方式）、<code>hosted</code> 或 <code>selfHosted</code>。自托管安装应设为后者。该模式会禁用开发登录，并要求配置 CORS 允许列表。",
+    "mode": "<code>NESSIE_MODE</code> 决定部署形态：<code>local</code>（默认值，也是开发者使用的方式）、<code>hosted</code> 或 <code>selfHosted</code>。自行托管安装应设为后者。该模式会禁用开发登录，并要求配置 CORS 允许列表。",
     "tableIntro": "以下是 <code>selfHosted</code> 部署在缺少这些设置时将无法启动或无法正常工作的配置项：",
     "columns": {
       "variable": "变量",
@@ -119,9 +119,9 @@
   "upgrading": {
     "heading": "升级",
     "steps": "升级即对现有数据库执行 <code>prisma migrate deploy</code>，然后执行种子数据，最后执行 <code>reconcile</code>。与首次部署相同的四条命令。",
-    "tested": "这一路径是按自托管用户实际的升级路线测试的，而不是针对全新数据库：CI 会还原一份落后 20 个迁移的快照，将其迁移到当前最新版本，验证结构，并对核心表运行冒烟检查。该滚动窗口内的任何版本都是经过验证的升级起点。迁移文件夹一经提交即不可更改；若有任何一个被重命名、重新编号、删除或修改，lint 步骤都会使构建失败，因为这四种操作都会破坏已记录旧记录的数据库上的 <code>migrate deploy</code>。",
+    "tested": "这一路径是按自行托管用户实际的升级路线测试的，而不是针对全新数据库：CI 会还原一份落后 20 个迁移的快照，将其迁移到当前最新版本，验证结构，并对核心表运行冒烟检查。该滚动窗口内的任何版本都是经过验证的升级起点。迁移文件夹一经提交即不可更改；若有任何一个被重命名、重新编号、删除或修改，lint 步骤都会使构建失败，因为这四种操作都会破坏已记录旧记录的数据库上的 <code>migrate deploy</code>。",
     "parked": "<strong>一次迁移失败会阻塞之后的所有部署。</strong><code>migrate deploy</code> 会在第一次失败时停止，并以 <code>P3009</code> 拒绝之后的所有迁移，因此安装会停留在旧版本，直到有人手动清除该状态。项目自身的生产环境曾因此连续一天拒绝每次部署。清除之前，必须先确认失败的迁移确实已回滚：它创建的任何对象都不应存在，它修改过的内容应仍是原始结构；然后才能将其标记为已回滚。部分应用的迁移不能作为候选项。",
-    "backupGap": "仓库中没有记录自托管 Compose 部署的备份与恢复方法，因此本页也不描述相应流程。"
+    "backupGap": "仓库中没有记录自行托管 Compose 部署的备份与恢复方法，因此本页也不描述相应流程。"
   },
   "scaling": {
     "heading": "单机还是托管云",

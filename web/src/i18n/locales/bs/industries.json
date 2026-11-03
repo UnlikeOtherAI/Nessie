@@ -7,7 +7,7 @@
     "tabs": "Vrste poslova",
     "next": {
       "kicker": "Samostalno",
-      "title": "Šta radi dalje, bez da ga iko zamoli.",
+      "title": "Šta radi dalje, a da ga niko ne mora moliti.",
       "text": "Svaka kartica prikazuje jednu stvar koju agenti rade bez traženja u ovoj djelatnosti. Riječi su iz te djelatnosti; mehanizam je isti koji ima svaki Nessie tim."
     },
     "together": {
@@ -16,23 +16,23 @@
     },
     "suite": {
       "title": "Na čemu ovo stoji",
-      "text": "Dijelovi Nessiea na kojima se ova stranica oslanja. Svaki je objašnjen na vlastitoj stranici."
+      "text": "Dijelovi Nessieja na kojima se ova stranica oslanja. Svaki je objašnjen na vlastitoj stranici."
     }
   },
   "items": {
     "breweries": {
       "intro": [
-        "Prodajni problem pivare nije pivo, nego sav posao oko kontakata. Ima hiljade pabova, svaki traži prvu poruku, praćenje, uzorak i poziv, a ljudi koji bi trebali točiti na degustacijama umjesto toga pišu e-mailove na koje niko ne odgovara.",
-        "Nessieovi agenti pregledaju svaki zanatski pab u zemlji, procjenjuju koji odgovaraju i započinju razgovor onako kako vaši prodavači biraju: prvo SMS, pa e-mail s ponudom kad pab odgovori. Svako praćenje ide na vrijeme. Prije nego što ijedna ponuda ode, agent provjerava vaše zalihe, pa nikada ne obeća bure koje više nemate."
+        "Prodajni problem pivare nije pivo, nego sav posao oko kontakata. Ima hiljade pubova, svaki traži prvu poruku, praćenje, uzorak i poziv, a ljudi koji bi trebali točiti na degustacijama umjesto toga pišu e-mailove na koje niko ne odgovara.",
+        "Nessiejevi agenti pregledaju svaki zanatski pub u zemlji, procjenjuju koji odgovaraju i započinju razgovor onako kako vaši prodavači biraju: prvo SMS, pa e-mail s ponudom kad pub odgovori. Svako praćenje ide na vrijeme. Prije nego što ijedna ponuda ode, agent provjerava vaše zalihe, pa nikada ne obeća bure koje više nemate."
       ],
       "lines": {
         "leads": {
-          "label": "Pronalaženje pabova",
-          "title": "Svaki pab u zemlji, na listi do ponedjeljka.",
-          "summary": "Agent čita direktorije, mape i vlastite stranice pabova i društvenih mreža te sastavlja listu s pivima koja svaki od njih već toči.",
+          "label": "Pronalaženje pubova",
+          "title": "Svaki pub u zemlji, na listi do ponedjeljka.",
+          "summary": "Agent čita direktorije, mape i vlastite stranice pubova i društvenih mreža te sastavlja listu s pivima koja svaki od njih već toči.",
           "stages": [
             "Vi navedete regiju",
-            "Istražuje pabove",
+            "Istražuje pubove",
             "Boduje podudaranje",
             "U CRM",
             "Lista spremna"
@@ -66,16 +66,16 @@
       "next": [
         {
           "title": "Pravi listu dok vi kuhate pivo",
-          "text": "Svake sedmice radi praćenje regije koju ste naveli. Novi pabovi i novi vlasnici pojavljuju se na listi zajedno s pivima koja toče.",
+          "text": "Svake sedmice radi praćenje regije koju ste naveli. Novi pubovi i novi vlasnici pojavljuju se na listi zajedno s pivima koja toče.",
           "demo": {
-            "source": "Pabovi · Yorkshire",
-            "query": "zanatski pabovi",
+            "source": "Pubovi · Yorkshire",
+            "query": "zanatski pubovi",
             "found": [
               "The Grey Horse, Leeds · 8 zanatskih slavina",
               "Brewdog alternativa: Northern Monk Refectory",
               "The Fox, Harrogate · novi vlasnik"
             ],
-            "chip": "142 paba na listi · 19 novih ove sedmice"
+            "chip": "142 puba na listi · 19 novih ove sedmice"
           }
         },
         {
@@ -93,14 +93,14 @@
         },
         {
           "title": "Provjerava zalihe prije nego što obeća",
-          "text": "Ponuda koju pab dobije odgovara hladnjači. Ako pivo ponestaje, agent ga zamijeni onim koje imate.",
+          "text": "Ponuda koju pub dobije odgovara hladnjači. Ako pivo ponestaje, agent ga zamijeni onim koje imate.",
           "demo": {
             "system": "Zalihe · Hladnjača",
             "ask": "IPA je spala na 4 bureta — da ponudim pale ale umjesto nje?",
             "chip": "Ponuda poslana s pale aleom · IPA zadržana",
             "items": [
               "Pale ale (bure)",
-              "IPA (keg)",
+              "IPA (bure)",
               "Stout (bure)"
             ]
           }
@@ -108,7 +108,7 @@
       ],
       "together": {
         "title": "Prodavači odlučuju o strategiji; agenti rade posao",
-        "text": "Strategiju — prvo poruka, kome se javiti, šta nuditi — dogovaraju vaši prodavači i agenti u #prodaja, a svaka serija odlazi tek kad je osoba odobri. Kad pab kaže da, agent to predaje vašem prodavaču sa cijelom historijom. Vaš tim dan provodi na toplim kontaktima i degustacijama, a ne na prvim porukama.",
+        "text": "Strategiju — prvo poruka, kome se javiti, šta nuditi — dogovaraju vaši prodavači i agenti u #prodaja, a svaka serija odlazi tek kad je osoba odobri. Kad pub kaže da, agent to predaje vašem prodavaču sa cijelom historijom. Vaš tim dan provodi na toplim kontaktima i degustacijama, a ne na prvim porukama.",
         "points": [
           "Prodavač odobrava svaku seriju poruka i svaku ponudu.",
           "Topli odgovor se predaje osobi s cijelom niti.",
@@ -216,7 +216,7 @@
     "hotels": {
       "intro": [
         "Gosti pitaju iste stvari u svako doba: možemo li se ranije useliti, ima li parkinga, koliko je do stanice, možete li poslati račun. Osoba na recepciji odgovori na ono što može, a ostalo čeka jutro.",
-        "Nessieovi agenti čuvaju sve što znate o objektu i odgovaraju iz toga, na jeziku gosta, na kanalu koji gost koristi. Primaju upit za rezervaciju, šalju informacije za dolazak i prosljeđuju bilo šta neobično vašem timu u kanalu u kojem već radite."
+        "Nessiejevi agenti čuvaju sve što znate o objektu i odgovaraju iz toga, na jeziku gosta, na kanalu koji gost koristi. Primaju upit za rezervaciju, šalju informacije za dolazak i prosljeđuju bilo šta neobično vašem timu u kanalu u kojem već radite."
       ],
       "lines": {
         "enquiry": {
@@ -312,7 +312,7 @@
     "restaurants": {
       "intro": [
         "Restoran radi na desetak malih odluka dnevno za koje nikome nema vremena tokom usluge: narudžba kod dobavljača, sto koji je dvaput rezervisan, recenzija na koju treba odgovor, redovni gosti koji treba da čuju za petkov specijalitet.",
-        "Nessieovi agenti se prijavljuju u vaš sistem zaliha, vašu knjigu rezervacija i vaše društvene mreže. Prate zalihe i primjećuju da će pljeskavice, školjke i neko povrće ponestati prije subote. U srijedu pitaju: „Da li želite da naručim, da nam ne nedostaje za vikend?“ Vi kažete da, i to je gotovo."
+        "Nessiejevi agenti se prijavljuju u vaš sistem zaliha, vašu knjigu rezervacija i vaše društvene mreže. Prate zalihe i primjećuju da će pljeskavice, školjke i neko povrće ponestati prije subote. U srijedu pitaju: „Da li želite da naručim, da nam ne nedostaje za vikend?“ Vi kažete da, i to je gotovo."
       ],
       "lines": {
         "stock": {
@@ -408,7 +408,7 @@
     "accountants": {
       "intro": [
         "Vrijeme u praksi nestaje na praćenju: bankovni izvodi koji nisu stigli, računi koje klijent stalno zaboravlja, PDV prijava koja dospijeva za devet dana a još nema brojeva. Partner koji bi trebao savjetovati šalje podsjetnike e-mailom.",
-        "Nessieovi agenti znaju rokove svakog klijenta i šta mu nedostaje. Uljudno ih podsjećaju, vašim tonom, na kanalu na koji klijent odgovara, i govore vam koji klijenti kasne. Novog klijenta uvodi agent: pismo o angažmanu, upitnik, pristup računovodstvenom sistemu. Vaši ljudi savjetuju."
+        "Nessiejevi agenti znaju rokove svakog klijenta i šta mu nedostaje. Uljudno ih podsjećaju, vašim tonom, na kanalu na koji klijent odgovara, i govore vam koji klijenti kasne. Novog klijenta uvodi agent: pismo o angažmanu, upitnik, pristup računovodstvenom sistemu. Vaši ljudi savjetuju."
       ],
       "lines": {
         "chase": {
@@ -498,7 +498,7 @@
     "charities": {
       "intro": [
         "Mala humanitarna organizacija ima jednu osobu koja se bavi prikupljanjem sredstava, komunikacijom i rasporedom volontera, obično istovremeno. Grantovi ostaju neprijavljeni jer ih niko nije vidio; donatorima se zahvaljuje kasno; volonteri saznaju za subotu u petak uveče.",
-        "Nessieovi agenti tokom noći istražuju grantove za koje ispunjavate uslove i pripremaju prijave iz vašeg godišnjeg izvještaja, pravila i ranijih prijava. Pet je spremno za vaše odobrenje ujutro, a agent nudi da ponovo provjeri svake dvije sedmice. Svaka donacija dobija zahvalnicu vašim glasom, a volonteri čuju za subotu u ponedjeljak."
+        "Nessiejevi agenti tokom noći istražuju grantove za koje ispunjavate uslove i pripremaju prijave iz vašeg godišnjeg izvještaja, pravila i ranijih prijava. Pet je spremno za vaše odobrenje ujutro, a agent nudi da ponovo provjeri svake dvije sedmice. Svaka donacija dobija zahvalnicu vašim glasom, a volonteri čuju za subotu u ponedjeljak."
       ],
       "lines": {
         "grants": {
@@ -589,7 +589,7 @@
     "clinics": {
       "intro": [
         "Svako ko radi na zakazivanja zna cijenu tihog telefona: rezervacija koja je otišla u salon preko puta jer niko nije javio, termin koji je ostao prazan jer je otkazan u osam ujutro.",
-        "Nessieovi agenti odgovaraju na telefon, chat na sajtu, WhatsApp i e-mail. Upisuju u vaš kalendar, šalju podsjetnik dva dana prije i kad neko otkaže, nude termin čekajućoj listi prije nego što recepcionerka skine kaput. Pitanja koja odgovarate dvadeset puta dnevno agent odgovara iz vaših bilješki."
+        "Nessiejevi agenti odgovaraju na telefon, chat na sajtu, WhatsApp i e-mail. Upisuju u vaš kalendar, šalju podsjetnik dva dana prije i kad neko otkaže, nude termin čekajućoj listi prije nego što recepcionerka skine kaput. Pitanja koja odgovarate dvadeset puta dnevno agent odgovara iz vaših bilješki."
       ],
       "lines": {
         "booking": {
@@ -686,7 +686,7 @@
     "recruiters": {
       "intro": [
         "Fakturisani sat konsultanta je onaj koji se provede s kandidatom koji odgovara ulozi ili s klijentom koji će uskoro zaposliti. Ostatak dana je traženje, prvi razgovori, dogovaranje termina i praćenje koje se nije dogodilo.",
-        "Nessieovi agenti pretražuju oglasne portale i vašu bazu za svaku ulogu, šalju prvu poruku, sprovode pitanja za pregled koja je konsultant napisao i upisuju razgovor u kalendar obje strane. Svaki kandidat i klijent dobija praćenje na vrijeme. Konsultant vidi kratku listu, a ne gomilu."
+        "Nessiejevi agenti pretražuju oglasne portale i vašu bazu za svaku ulogu, šalju prvu poruku, sprovode pitanja za pregled koja je konsultant napisao i upisuju razgovor u kalendar obje strane. Svaki kandidat i klijent dobija praćenje na vrijeme. Konsultant vidi kratku listu, a ne gomilu."
       ],
       "lines": {
         "sourcing": {
@@ -755,7 +755,7 @@
         },
         {
           "title": "Zakazuje razgovor",
-          "text": "Agent nalazi termin koji odgovara obema stranama i šalje pozivnice, adresu i pripremne bilješke.",
+          "text": "Agent nalazi termin koji odgovara objema stranama i šalje pozivnice, adresu i pripremne bilješke.",
           "demo": {
             "from": "Menadžer za zapošljavanje, Fairbank",
             "ask": "Možemo li vidjeti J. Okafora ove sedmice?",
@@ -782,7 +782,7 @@
     "architects": {
       "intro": [
         "Posao koji arhitektonski studio želi objavljuje se svakog dana: portal javnih nabavki općine, lista tendera stambene zadruge, saopćenje velike kompanije o novoj lokaciji. Niko u studiju od osam ljudi nema sati da ih sve pročita, pa studio sazna za posao kad ga konkurent dobije.",
-        "Nessieovi agenti dijele zemlju na općine i upravne oblasti i prate svaku. Prate 500 najvećih kompanija u Velikoj Britaniji za sve što će trebati arhitekta. Kad nešto odgovara, agent čita zahtjev, provjerava ga u odnosu na vaš portfolio i priprema izraz interesovanja. Vi dobijate četiri prijedloga, čitate ih i odobravate one koje vrijedi prijaviti."
+        "Nessiejevi agenti dijele zemlju na općine i upravne oblasti i prate svaku. Prate 500 najvećih kompanija u Velikoj Britaniji za sve što će trebati arhitekta. Kad nešto odgovara, agent čita zahtjev, provjerava ga u odnosu na vaš portfolio i priprema izraz interesovanja. Vi dobijate četiri prijedloga, čitate ih i odobravate one koje vrijedi prijaviti."
       ],
       "lines": {
         "tenders": {
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Građevinska firma gubi posao na dva mjesta: na tenderima koje nikad nije vidjela i na ponudama koje su otišle sedmicu kasnije jer je procjenitelj bio na terenu. Onda gubi i povjerenje kad klijent mora zvati da pita zašto gipsar nije došao.",
-        "Nessieovi agenti prate javne portale tendera i stambene zadruge u područjima u kojima radite, čitaju svaki upit koji stigne u e-poštu firme i pripremaju ponudu iz vašeg cjenovnika. Tokom posla pretvaraju poruku voditelja gradilišta na kanalu u obavještenje koje klijent dobija SMS-om, i naručuju materijal prije nego kamion čeka."
+        "Nessiejevi agenti prate javne portale tendera i stambene zadruge u područjima u kojima radite, čitaju svaki upit koji stigne u e-mail firme i pripremaju ponudu iz vašeg cjenovnika. Tokom posla pretvaraju poruku voditelja gradilišta na kanalu u obavještenje koje klijent dobija SMS-om, i naručuju materijal prije nego kamion čeka."
       ],
       "lines": {
         "tenders": {
@@ -968,12 +968,12 @@
     "estateAgents": {
       "intro": [
         "Dan agencije za nekretnine je upit: portal šalje četrdeset, telefon zvoni, svaki traži razgledanje, a svako razgledanje traži praćenje. Prodajni savjetnici koji bi trebali zatvarati prodaje popodne premještaju termine za četvrtak.",
-        "Nessieovi agenti odgovaraju na svaki upit iz oglasa i vaših bilješki, zakazuju razgledanje u kalendar, šalju podsjetnik, a poslije prate pitanjem koje biste i sami postavili. Prodavac dobija sedmični izvještaj bez da iko ga piše. Vaši prodajni savjetnici razgovaraju s kupcima koji su spremni."
+        "Nessiejevi agenti odgovaraju na svaki upit iz oglasa i vaših bilješki, zakazuju razgledanje u kalendar, šalju podsjetnik, a poslije prate pitanjem koje biste i sami postavili. Prodavac dobija sedmični izvještaj a da ga niko ne piše. Vaši prodajni savjetnici razgovaraju s kupcima koji su spremni."
       ],
       "lines": {
         "enquiries": {
           "label": "Upiti",
-          "title": "Četrdeset upita s portala odgovoreno prije nego se ured otvori.",
+          "title": "Četrdeset upita s portala odgovoreno prije nego se kancelarija otvori.",
           "summary": "Svaki dobija odgovor iz oglasa i izbor termina za razgledanje. Oni koji se zakažu su u kalendaru do devet.",
           "stages": [
             "Upit s portala",
@@ -1065,7 +1065,7 @@
     "shops": {
       "intro": [
         "Najbolji kupci prodavnice su oni koji već kupuju. Žele da znaju kad stiže nova sezona, kad im se vraća njihova veličina, kad je stvar koju su tražili na stanju. Javljati im to zahtijeva jednu osobu jedan dan sedmično, pa se ne dešava.",
-        "Nessieovi agenti su prijavljeni u vaš sistem zaliha i vaš CRM. Kad isporuka stigne, javljaju kupcima koji su pitali, putem WhatsAppa, SMS-a ili e-maila, na jeziku kupca. Odgovaraju na „gdje je moja narudžba“ iz sistema narudžbi, vode mjesečnu kampanju koju vaš tim odobri i odgovaraju na komentare na vaše objave na društvenim mrežama vašim glasom."
+        "Nessiejevi agenti su prijavljeni u vaš sistem zaliha i vaš CRM. Kad isporuka stigne, javljaju kupcima koji su pitali, putem WhatsAppa, SMS-a ili e-maila, na jeziku kupca. Odgovaraju na „gdje je moja narudžba“ iz sistema narudžbi, vode mjesečnu kampanju koju vaš tim odobri i odgovaraju na komentare na vaše objave na društvenim mrežama vašim glasom."
       ],
       "lines": {
         "stock": {

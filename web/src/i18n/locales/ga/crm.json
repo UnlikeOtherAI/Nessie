@@ -5,8 +5,8 @@
     "text": "Daoine agus gnóthais, lena réimsí, a seoltaí agus a n-uimhreacha, agus gach comhrá ar an taifead. Léann gníomhairí é mar an duine a n-oibríonn siad dó agus scríobhann siad chuige ar an mbealach céanna, mar sin tagann treoir a fuarthas trí thaighde, áirithint a glacadh trí théacs agus gearán a freagraíodh trí ríomhphost ar an taifead céanna. Fanann sonraí na bhfoirne atá ar HubSpot nó DeepCRM cheana san áit a bhfuil siad; oibríonn Nessie orthu."
   },
   "phone": {
-    "title": "Uimhreacha teileafóin, WhatsApp agus téacsanna",
-    "text": "Féadfaidh uimhir theileafóin dá chuid féin a bheith ag gníomhaire. Freagraíonn sé glaonna, glacann sé áirithintí agus ceisteanna, agus fágann achoimre sa chainéal do na daoine atá ar sheal. Seolann agus faigheann an uimhir chéanna téacsteachtaireachtaí. Is cainéil sa bhosca isteach céanna iad WhatsApp, Facebook Messenger agus Instagram, leis na gníomhairí céanna ag freagairt agus na daoine céanna in ann glacadh thar.",
+    "title": "Uimhreacha guthán, WhatsApp agus téacs",
+    "text": "Féadfaidh uimhir ghutháin dá chuid féin a bheith ag gníomhaire. Freagraíonn sé glaonna, glacann sé áirithintí agus ceisteanna, agus fágann achoimre sa chainéal do na daoine atá ar sheal. Seolann agus faigheann an uimhir chéanna téacsteachtaireachtaí. Is cainéil sa bhosca isteach céanna iad WhatsApp, Facebook Messenger agus Instagram, leis na gníomhairí céanna ag freagairt agus na daoine céanna in ann glacadh thar.",
     "demo": {
       "channel": "WhatsApp · 40 gnáthchustaiméir",
       "message": "Tá an tséasúr nua isteach. Ar mhaith leat go gcoinneoimid do mhéid?",
@@ -15,8 +15,8 @@
     }
   },
   "mailboxes": {
-    "title": "Boscaí poist roinnte",
-    "text": "Ceangail na boscaí poist atá ag do ghnó cheana — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — agus ainmnigh an gníomhaire atá freagrach as gach ceann. Léann sé an méid a thagann isteach, freagraíonn sé an méid a fhéadann sé, agus ardaíonn sé an chuid eile le duine. Tá seoladh dá chuid féin ag gach gníomhaire freisin, ionas gur féidir le custaiméir scríobh chuige go díreach, cosúil le comhghleacaí."
+    "title": "Boscaí ríomhphoist roinnte",
+    "text": "Ceangail na boscaí ríomhphoist atá ag do ghnó cheana — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — agus ainmnigh an gníomhaire atá freagrach as gach ceann. Léann sé an méid a thagann isteach, freagraíonn sé an méid a fhéadann sé, agus ardaíonn sé an chuid eile le duine. Tá seoladh dá chuid féin ag gach gníomhaire freisin, ionas gur féidir le custaiméir scríobh chuige go díreach, cosúil le comhghleacaí."
   },
   "support": {
     "title": "Tacaíocht custaiméirí as do dhoiciméid féin",
@@ -24,7 +24,7 @@
     "demo": {
       "from": "Ola Nowak",
       "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Ag léamh an ordaithe agus rianú an tseachadta…",
+      "working": "Ag léamh an ordaithe agus ag rianú an tseachadta…",
       "checked": "Tá ordú #2210 amuigh le seachadadh inniu",
       "agent": "Tacaíocht",
       "subject": "Zamówienie #2210",
@@ -38,18 +38,18 @@
   },
   "newsletter": {
     "title": "Nuachtlitreacha agus feachtais",
-    "text": "Is ríomhphost amháin é nuachtlitir a sheoltar uair amháin chuig liosta teagmhála amháin, trí do bhosca poist féin, le tógálaí a chuireann d’fhoireann in eagar agus taifead de cé a d’oscail é agus cé a dhíliostáil. Ullmhaíonn an gníomhaire an feachtas agus insíonn duit cad a sheolfadh sé; seolann duine é. Cloiseann gníomhaire leantach an méid a rinne faighteoirí agus féadann sé scríobh chuig na daoine a d’oscail. Tógtar liostaí ó do CRM agus ón bhfoirm chláraithe ar do shuíomh."
+    "text": "Is ríomhphost amháin é nuachtlitir a sheoltar uair amháin chuig liosta teagmhála amháin, trí do bhosca ríomhphoist féin, le tógálaí a chuireann d’fhoireann in eagar agus taifead de cé a d’oscail é agus cé a dhíliostáil. Ullmhaíonn an gníomhaire an feachtas agus insíonn duit cad a sheolfadh sé; seolann duine é. Cloiseann gníomhaire leantach an méid a rinne faighteoirí agus féadann sé scríobh chuig na daoine a d’oscail. Tógtar liostaí ó do CRM agus ón bhfoirm chláraithe ar do shuíomh."
   },
   "social": {
     "title": "Na meáin shóisialta, trí bhrabhsálaí",
-    "text": "Tá brabhsálaithe ag gníomhairí — sa scamall, nó ar ríomhaire leatsa. Tabhair ceann ar iasacht don ghníomhaire margaíochta agus sínionn sé isteach i do chuntas Facebook, Instagram nó TikTok agus oibríonn sé ann mar a dhéanfá féin: foilsíonn sé na poist a d’fhormheas tú, freagraíonn sé do thuairimí agus do theachtaireachtaí i do ghlór, agus tuairiscíonn ar ais. Múin uair amháin é. Mura dtaitníonn rud leat, abair é, agus ní tharlaíonn arís é.",
+    "text": "Tá brabhsálaithe ag gníomhairí — sa scamall, nó ar ríomhaire leatsa. Tabhair ceann ar iasacht don ghníomhaire margaíochta agus logálann sé isteach i do chuntas Facebook, Instagram nó TikTok agus oibríonn sé ann mar a dhéanfá féin: foilsíonn sé na poist a d’fhormheas tú, freagraíonn sé do thuairimí agus do theachtaireachtaí i do ghlór, agus tuairiscíonn ar ais. Múin uair amháin é. Mura dtaitníonn rud leat, abair é, agus ní tharlaíonn arís é.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
-      "post": "Speisialta Dé hAoine: tagliatelle mhiseog fhiáin. Cuir tábla in áirithe ag an nasc.",
+      "post": "Speisialta na hAoine: tagliatelle le miseanna fiáine. Cuir bord in áirithe sa nasc.",
       "person": "Marta Ruiz",
-      "comment": "An bhfuil sé veigeatóireach? Tá mé ag teacht le mo dheirfiúr Dé hAoine!",
-      "reply": "Tá — agus tá tábla do bheirt againn ag 19:30 más oiriúnach sin. An gcoinneoidh mé é?",
-      "chip": "Freagraíodh i 3 nóiméad · tábla coinnithe"
+      "comment": "An bhfuil sé glasraíoch? Ag teacht liom agus mo dheirfiúr Dé hAoine!",
+      "reply": "Tá — agus tá bord do bheirt againn ar 19:30 más maith leat. An gcoinním é?",
+      "chip": "Freagraithe i 3 nóiméad · bord coinnithe"
     }
   },
   "people": {

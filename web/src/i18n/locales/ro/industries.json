@@ -1,7 +1,7 @@
 {
   "page": {
     "kicker": "Industrie · {{label}}",
-    "cta": "Solicitați o invitație",
+    "cta": "Cereți o invitație",
     "intro": "Situația",
     "day": "O zi de lucru",
     "tabs": "Activități",
@@ -118,8 +118,8 @@
     },
     "escapeRooms": {
       "intro": [
-        "O locație mică trăiește din rezervări. Formularul de contact se umple noaptea, calendarul de rezervări are goluri pe care nu are nimeni timp să le umple, iar buletinul informativ pleacă atunci când cineva ajunge în sfârșit la el. Turiștii scriu în japoneză, spaniolă și germană, iar răspunsul pe care îl primesc vine târziu sau în altă limbă.",
-        "Cu Nessie, agenții locației citesc fiecare formular și fiecare e-mail, răspund pe baza a ceea ce le-ați spus despre camerele dvs., țin calendarul și trimit buletinul fiecărui om în limba în care a scris. Când o cameră se inundă și sâmbăta trebuie mutată, agentul găsește pe toți cei rezervați și îi anunță înainte să plece de acasă."
+        "O locație mică trăiește din rezervări. Formularul de contact se umple noaptea, calendarul de rezervări are goluri pe care nu are nimeni timp să le umple, iar newsletterul pleacă atunci când cineva ajunge în sfârșit la el. Turiștii scriu în japoneză, spaniolă și germană, iar răspunsul pe care îl primesc vine târziu sau în altă limbă.",
+        "Cu Nessie, agenții locației citesc fiecare formular și fiecare e-mail, răspund pe baza a ceea ce le-ați spus despre camerele dvs., țin calendarul și trimit newsletterul fiecărui om în limba în care a scris. Când o cameră se inundă și sâmbăta trebuie mutată, agentul găsește pe toți cei rezervați și îi anunță înainte să plece de acasă."
       ],
       "lines": {
         "bookings": {
@@ -147,8 +147,8 @@
           ]
         },
         "newsletter": {
-          "label": "Buletin informativ",
-          "title": "Un buletin, scris o dată, citit în douăsprezece limbi.",
+          "label": "Newsletter",
+          "title": "Un newsletter, scris o dată, citit în douăsprezece limbi.",
           "summary": "Scrieți noutățile despre noua cameră. Fiecare abonat o primește în limba în care s-a înscris, iar agentul urmărește cu persoanele care l-au deschis.",
           "stages": [
             "Scrieți noutățile",
@@ -190,12 +190,12 @@
           }
         },
         {
-          "title": "Menține buletinul informativ în mișcare",
+          "title": "Menține newsletterul în mișcare",
           "text": "Lista crește din formularul de înscriere de pe site-ul dvs. Agentul pregătește e-mailul lunii; dvs. îl aprobați; pleacă, iar agentul raportează cine l-a deschis.",
           "demo": {
             "when": "Prima luni · 09:00",
             "chores": [
-              "Redactează buletinul lunii",
+              "Redactează newsletterul lunii",
               "Traduce în 12 limbi",
               "Raportează cine l-a deschis luna trecută"
             ],
@@ -263,7 +263,7 @@
           "demo": {
             "from": "Lena Fischer",
             "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
-            "working": "Verificăm plecările de vineri…",
+            "working": "Verific plecările de vineri…",
             "checked": "Camera 4 este liberă de la 10:00 vineri",
             "agent": "Recepție",
             "subject": "Früher Check-in",
@@ -374,7 +374,7 @@
             "network": "Instagram · @thecornerbistro",
             "post": "Specialul de vineri: tagliatelle cu ciuperci de pădure. Rezervați o masă prin link.",
             "person": "Marta Ruiz",
-            "comment": "Este vegetariană? Vin vineri cu sora mea!",
+            "comment": "Este vegetarian? Vin vineri cu sora mea!",
             "reply": "Da, este — și avem o masă pentru doi la 19:30, dacă vă convine. Vă rețin masa?",
             "chip": "Răspuns în 3 minute · masă rezervată"
           }
@@ -425,8 +425,8 @@
         },
         "deadlines": {
           "label": "Termene",
-          "title": "Fiecare depunere este pe tablou, cu data ei.",
-          "summary": "TVA, încheierea exercițiului, declarațiile de confirmare: agentul le ține pe tablou, le mută pe măsură ce lucrarea avansează și vă avertizează cu două săptămâni înainte.",
+          "title": "Fiecare depunere este pe tablă, cu data ei.",
+          "summary": "TVA, încheierea exercițiului, declarațiile de confirmare: agentul le ține pe tablă, le mută pe măsură ce lucrarea avansează și vă avertizează cu două săptămâni înainte.",
           "stages": [
             "Termen stabilit",
             "Urmărește lucrarea",
@@ -468,7 +468,7 @@
           "demo": {
             "from": "Tom Barker",
             "ask": "Când trebuie depusă declarația noastră de TVA și ce mai aveți nevoie de la mine?",
-            "working": "Verificăm termenele lui Tom și lista de documente…",
+            "working": "Verific termenele lui Tom și lista de documente…",
             "checked": "Scadentă 7 februarie · lipsesc 2 extrase bancare",
             "agent": "Ashdown",
             "subject": "Declarația de TVA",
@@ -477,7 +477,7 @@
           }
         },
         {
-          "title": "Ține tabloul corect",
+          "title": "Ține tabla la zi",
           "text": "Fiecare termen este un tichet. Agentul îl mută pe măsură ce lucrarea avansează și îi cere partenerului să verifice înainte de depunere.",
           "demo": {
             "ask": "Depuneți declarația de TVA pentru Barker Ltd · 4.120 £ de plată",
@@ -530,7 +530,7 @@
           "title": "Sâmbăta se organizează luni.",
           "summary": "Agentul întreabă cine poate veni, completează programul, trimite detaliile pe WhatsApp, în limba fiecărui voluntar, și îi spune coordonatorului cine lipsește.",
           "stages": [
-            "Eveniment pe tablou",
+            "Eveniment pe tablă",
             "Întreabă cine poate veni",
             "Completează programul",
             "Verifică coordonatorul",
@@ -847,7 +847,7 @@
         },
         {
           "title": "Nu ratează niciun termen",
-          "text": "Fiecare ofertă activă este pe tablou, cu termenul ei. Agentul urmărește documentele de care mai are nevoie de la echipa dvs., în canal.",
+          "text": "Fiecare ofertă activă este pe tablă, cu termenul ei. Agentul urmărește documentele de care mai are nevoie de la echipa dvs., în canal.",
           "demo": {
             "when": "În fiecare dimineață · 07:30",
             "chores": [
@@ -855,7 +855,7 @@
               "Cadrul Kent: întrebări răspunse",
               "Leeds: depusă, așteaptă rezultatul"
             ],
-            "chip": "Tabloul actualizat · 2 persoane notificate"
+            "chip": "Tabla actualizată · 2 persoane notificate"
           }
         }
       ],
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "O firmă de construcții pierde lucrări în două locuri: licitațiile pe care nu le-a văzut și ofertele care au plecat cu o săptămână întârziere pentru că estimatorul era pe șantier. Apoi pierde bunăvoința clientului, când acesta trebuie să sune ca să întrebe de ce nu a venit tencuitorul.",
-        "Agenții Nessie urmăresc portalurile publice de licitații și asociațiile de locuințe din zonele în care lucrați, citesc fiecare solicitare care ajunge în inbox-ul firmei și pregătesc oferta din lista dvs. de prețuri. În timpul lucrării, transformă mesajul responsabilului de șantier din canal în actualizarea pe care o primește clientul prin SMS și comandă materialele înainte ca un camion să aștepte."
+        "Agenții Nessie urmăresc portalurile publice de licitații și asociațiile de locuințe din zonele în care lucrați, citesc fiecare solicitare care ajunge în căsuța de e-mail a firmei și pregătesc oferta din lista dvs. de prețuri. În timpul lucrării, transformă mesajul responsabilului de șantier din canal în actualizarea pe care o primește clientul prin SMS și comandă materialele înainte ca un camion să aștepte."
       ],
       "lines": {
         "tenders": {
@@ -1030,7 +1030,7 @@
           "demo": {
             "from": "Amira Haddad",
             "ask": "Ne-a plăcut foarte mult. Ar accepta cu 5.000 £ sub prețul cerut?",
-            "working": "Notăm feedback-ul și verificăm notele proprietarului…",
+            "working": "Notez feedback-ul și verific notele proprietarului…",
             "checked": "Cumpărător marcat interesat · negociator anunțat",
             "agent": "Hartley",
             "subject": "14 Elm Road",
@@ -1142,7 +1142,7 @@
         }
       ],
       "together": {
-        "title": "Podeaua magazinului și agenții împart tejgheaua",
+        "title": "Personalul din magazin și agenții împart tejgheaua",
         "text": "Personalul și agenții vorbesc în aceleași canale. Întrebarea unui client care cere o persoană primește una; un mesaj către patruzeci de clienți pleacă doar după ce îl aprobă cineva din echipă. Prețurile, rambursările și campaniile rămân la oameni.",
         "points": [
           "Fiecare mesaj difuzat clienților este aprobat mai întâi de o persoană.",

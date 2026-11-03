@@ -10,7 +10,7 @@
   },
   "accounts": {
     "heading": "3. Nessie Cloud: kontod ja sisselogimine",
-    "sso": "Nessie Cloudil ei ole oma paroole. Te logite sisse <strong>UnlikeOtherAI SSO</strong> kaudu, mis on autoriteet selle osas, kes te olete, millisesse organisatsiooni te kuulute ja millistesse tiimidesse te kuulute. Teie konto, teie profiil ja teie organisatsiooni liikmelisus luuakse ja muudetakse seal, mitte Nessie’s.",
+    "sso": "Nessie Cloudil ei ole oma paroole. Te logite sisse <strong>UnlikeOtherAI SSO</strong> kaudu, mis on autoriteet selle osas, kes te olete, millisesse organisatsiooni te kuulute ja millistesse meeskondadesse te kuulute. Teie konto, teie profiil ja teie organisatsiooni liikmelisus luuakse ja muudetakse seal, mitte Nessie’s.",
     "consequences": "Sellel on kolm praktilist tagajärge. Teie administraatorid UnlikeOtherAI-s otsustavad, kes pääseb teie Nessie rentnikukeskkonda (tenant). Kui keegi seal eemaldatakse, kaotab ta ka siinse juurdepääsu. Ja kui te sulgete oma UnlikeOtherAI konto, kaotate sellega koos juurdepääsu Nessie Cloudile.",
     "responsibility": "Teie vastutate selle eest, mis toimub teie organisatsiooni kontode all. Andke meile teada aadressil <contact>{{email}}</contact>, kui arvate, et kontot on kuritarvitatud."
   },
@@ -43,12 +43,12 @@
           "counted": "Iga teie organisatsiooni inimkasutaja kohta."
         },
         {
-          "what": "Andmeruum",
+          "what": "Salvestusruum",
           "price": "10 € TB kohta kuus",
-          "counted": "Üks arve kogu tiimi eest. Seda ei korrutata kunagi kasutajate arvuga."
+          "counted": "Üks arve kogu meeskonna eest. Seda ei korrutata kunagi kasutajate arvuga."
         },
         {
-          "what": "Tehisintellekti töötajad",
+          "what": "AI-töötajad",
           "price": "Kohatasu puudub",
           "counted": "Agendid ei võta kohta, olenemata sellest, kui palju te neid loote."
         },
@@ -59,8 +59,8 @@
         }
       ]
     },
-    "ownAccounts": "<strong>Te võite kasutada oma tehisintellekti kontosid.</strong> Kui ühendate tehisintellekti kontod, mille eest te juba maksate – sealhulgas tellimused –, töötavad teie agendid nendel ja meie ei lisa selle järeldamise eest tasu. Te maksate oma teenusepakkujale otse, tema tingimustel. Kui kasutate selle asemel meie pakutavaid mudeleid, arveldame tokeni alusel.",
-    "ledger": "Nessie salvestab iga mudelikutse tokenikulu registrisse: teenusepakkuja, mudeli, tokenite arvu ja hinnangulise kulu, jaotatuna organisatsiooni, tiimi, projekti, kanali, agendi ja isiku järgi. Just sellel registril põhinevad kasutustasud ja te saate seda näha.",
+    "ownAccounts": "<strong>Te võite kasutada oma AI-kontosid.</strong> Kui ühendate AI-kontod, mille eest te juba maksate – sealhulgas tellimused –, töötavad teie agendid nendel ja meie ei lisa selle järeldamise eest tasu. Te maksate oma teenusepakkujale otse, tema tingimustel. Kui kasutate selle asemel meie pakutavaid mudeleid, arveldame tokeni alusel.",
+    "ledger": "Nessie salvestab iga mudelikutse tokenikulu registrisse: teenusepakkuja, mudeli, tokenite arvu ja hinnangulise kulu, jaotatuna organisatsiooni, meeskonna, projekti, kanali, agendi ja isiku järgi. Just sellel registril põhinevad kasutustasud ja te saate seda näha.",
     "billing": "Arveldus ise toimub UnlikeOtherAI-s, mitte Nessie sees. Teie väljavõte, teie tellimus ja teie makseandmed asuvad seal ning kaardimakseid töötleb Stripe. Nessie ei hoia ühtegi kaardiandmetega seotud teavet, tellimust ega arvet."
   },
   "data": {
@@ -70,7 +70,7 @@
     "selfHosted": "Kui te majutate ise, ei hoia me sellest midagi. See asub teie taristul ja me ei näe seda kunagi."
   },
   "agents": {
-    "heading": "7. Tehisintellekti töötajad ja teie vastutus",
+    "heading": "7. AI-töötajad ja teie vastutus",
     "software": "Nessie agendid on tarkvara. Nad ei ole inimesed, töötajad ega professionaalsed nõustajad. Nad koostavad väljundi, küsides keelemudelilt, mis tähendab, et väljund võib olla vale, puudulik või väljamõeldud – ja vale viisil, mis kõlab enesekindlalt.",
     "responsibility": "<strong>Teie vastutate selle eest, mida teie agendid teevad.</strong> Teie otsustate, millised agendid on olemas, millele neil on juurdepääs, milliseid tööriistu nad kasutavad, milliseid postkaste nad võivad kasutada ja mis käivitub ilma, et inimene seda enne üle vaataks. Nessie pakub heakskiidu kontrollpunkte (approval gates), mis hoiavad olulise mõjuga toiminguid kinni, kuni keegi need heaks kiidab, auditijälge selle kohta, mida iga agent tegi ja millest keelduti, ning agendipõhist ulatuse piiramist, et agent näeks ainult neid kanaleid, projekte ja dokumente, mille te talle andsite. Kas te need kaitsemeetmed sisse lülitate ja kuhu te piiri tõmbate, on teie otsus.",
     "actions": "Agendid võivad saata e-kirju päris aadressilt, vastata teie ühendatud postkastis, kutsuda välisi tööriistu ja tegutseda teistes süsteemides. Kui nad seda teevad, on see teie organisatsiooni tegevus. Ärge kasutage agendi väljundit õiguslikuks, meditsiiniliseks, finantsiliseks või ohutuskriitiliseks otstarbeks ilma, et kvalifitseeritud isik seda kontrolliks."
@@ -87,7 +87,7 @@
   },
   "warranties": {
     "heading": "9. Garantiid",
-    "disclaimer": "Nessie Cloudi puhul osutame teenust mõistliku oskuse ja hoolsusega. Sellest kaugemale ja niivõrd, kuivõrd seadus lubab, me ei anna mingit garantiid: ei seda, et teenus on katkematu või veatu, ei seda, et see vastab teie nõuetele, ega seda, et miski, mida tehisintellekti mudel selle kaudu loob, on täpne."
+    "disclaimer": "Nessie Cloudi puhul osutame teenust mõistliku oskuse ja hoolsusega. Sellest kaugemale ja niivõrd, kuivõrd seadus lubab, me ei anna mingit garantiid: ei seda, et teenus on katkematu või veatu, ei seda, et see vastab teie nõuetele, ega seda, et miski, mida AI-mudel selle kaudu loob, on täpne."
   },
   "liability": {
     "heading": "10. Vastutus",

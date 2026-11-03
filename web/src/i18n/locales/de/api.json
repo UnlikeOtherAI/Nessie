@@ -171,7 +171,7 @@
         "family": "Uploads"
       }
     },
-    "rights": "Berechtigungen werden pro Route durchgesetzt, nicht pro Familie. Grob gesagt sind das Audit-Log, das Kostenbuch, die Richtlinienregeln und die Steuerungsebene der Inferenz Oberflächen für Organisationseigentümer, während Gespräche, Projekte, Wissen und Freigaben jedem Mitglied offenstehen und auf das eingeschränkt sind, was dieses Mitglied tatsächlich sehen kann."
+    "rights": "Berechtigungen werden pro Route durchgesetzt, nicht pro Familie. Grob gesagt sind das Audit-Protokoll, das Kostenhauptbuch, die Richtlinienregeln und die Steuerungsebene der Inferenz Oberflächen für Organisationseigentümer, während Gespräche, Projekte, Wissen und Freigaben jedem Mitglied offenstehen und auf das eingeschränkt sind, was dieses Mitglied tatsächlich sehen kann."
   },
   "examples": {
     "heading": "Beispiele",

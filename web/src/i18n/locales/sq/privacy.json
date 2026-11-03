@@ -1,5 +1,5 @@
 {
-  "draft": "<strong>Ky është një draft.</strong> Ai përshkruan se çfarë bën softueri në fakt sot, por nuk është shqyrtuar nga një avokat dhe Nessie nuk është lansuar ende.",
+  "draft": "<strong>Ky është një skicë.</strong> Ai përshkruan se çfarë bën softueri në fakt sot, por nuk është shqyrtuar nga një avokat dhe Nessie nuk është lansuar ende.",
   "forms": {
     "heading": "1. I instaluar vetë apo Nessie Cloud — kjo ka rëndësi më së pari",
     "intro": "Nessie vjen në dy forma dhe ato janë krejtësisht të ndryshme për privatësinë. Përcaktoni për cilën po lexoni para se të lexoni çdo gjë tjetër.",
@@ -31,7 +31,7 @@
       "items": [
         "<strong>Kutitë postare të lidhura.</strong> Nëse dikush lidh një kuti postare — të vetën ose një adresë të përbashkët të ekipit — një agjent mund ta lexojë dhe t’i përgjigjet. Posta nga një llogari e lidhur lexohet <em>drejtpërdrejt</em> nga ofruesi juaj: Nessie mban kredencialin dhe një regjistrim auditimi, nuk i importon mesazhet dhe nuk lë korrespondencë të kopjuar kur e shkëputni. Por ndërsa një agjent punon me një mesazh, përmbajtja e atij mesazhi ndodhet në Nessie dhe i dërgohet një modeli. Kjo prek këdo që i shkruan asaj kutie postare, dhe ata nuk kanë rënë kurrë dakord për këtë.",
         "<strong>Kutitë postare të agjentëve të hostuar.</strong> Një instalim mund t’i japë në vend të kësaj një agjenti adresën e vet. Posta drejt kësaj adrese <em>ruhet</em> në Nessie: mesazhi analizohet, bashkëngjitjet ruhen, dhe origjinali i papërpunuar fshihet nga kova e hyrjes pas një periudhe të konfigurueshme (30 ditë, përveç nëse operatori e ndryshon).",
-        "<strong>Uebi dhe shfletuesit.</strong> Agjentët mund të marrin faqe, të bëjnë kërkime dhe të drejtojnë një sesion real shfletuesi. Një person mund t’i japë hua një agjenti një shfletues privat të kufizuar te faqe të emërtuara, për më së shumti pesëmbëdhjetë minuta. Nessie ruan gjithashtu një pamje të vogël ekrani të çdo skede ku është lënë shfletuesi i një agjenti, që produkti ta shfaqë — që do të thotë se ato imazhe mund të përmbajnë përmbajtjen e një faqeje ku keni hyrë.",
+        "<strong>Web-i dhe shfletuesit.</strong> Agjentët mund të marrin faqe, të bëjnë kërkime dhe të drejtojnë një sesion real shfletuesi. Një person mund t’i japë hua një agjenti një shfletues privat të kufizuar te faqe të emërtuara, për më së shumti pesëmbëdhjetë minuta. Nessie ruan gjithashtu një pamje të vogël ekrani të çdo skede ku është lënë shfletuesi i një agjenti, që produkti ta shfaqë — që do të thotë se ato imazhe mund të përmbajnë përmbajtjen e një faqeje ku keni hyrë.",
         "<strong>Mjetet e lidhura.</strong> Serverët MCP, kalendarët dhe integrime të tjera që lidhni kthejnë të dhëna në kontekstin e agjentit dhe ato të dhëna shkojnë te modeli bashkë me gjithçka tjetër."
       ]
     },
@@ -42,7 +42,7 @@
         "<strong>Një regjistër i kostos së tokenëve.</strong> Çdo thirrje modeli regjistrohet me ofruesin, modelin, numrin e tokenëve dhe një kosto të vlerësuar, e lidhur me një organizatë, ekip, projekt, kanal, agjent dhe person.",
         "<strong>Llogaritja e hapësirës ruajtëse</strong>, që përdorimi i hapësirës për çdo organizatë dhe çdo person të jetë gjithmonë i njohur.",
         "<strong>Regjistrime sesionesh dhe pajisjesh</strong>: tokenë sesioni dhe rifreskimi të hashuar, skadimi, lloji i klientit dhe user-agent-i, dhe — nëse përdorni aplikacionet për celular ose desktop — një token push.",
-        "<strong>Diagnostikimi i gabimeve.</strong> Aplikacioni i hostuar raporton gabime JavaScript të papërpunuara me një klasë standarde gabimi dhe koordinata të skedarit të ndërtimit. Ai nuk dërgon mesazhin e gabimit, përmbajtjen e stack-ut, URL-në e faqes, përmbajtjen e bisedave, as identifikuesit e përdoruesit ose të organizatës në Nessie. Versionet për iOS dhe Android përdorin gjithashtu raportimin natyral të rrëzimeve, i cili mbledh gjurmët e rrëzimit dhe metadata të pajisjes dhe të instalimit."
+        "<strong>Diagnostikimi i gabimeve.</strong> Aplikacioni i hostuar raporton gabime JavaScript të papërpunuara me një klasë standarde gabimi dhe koordinata të skedarit të ndërtimit. Ai nuk dërgon mesazhin e gabimit, përmbajtjen e stack-ut, URL-në e faqes, përmbajtjen e bisedave, as identifikuesit e përdoruesit ose të organizatës në Nessie. Versionet për iOS dhe Android përdorin gjithashtu raportimin vendas të rrëzimeve, i cili mbledh gjurmët e rrëzimit dhe metadata të pajisjes dhe të instalimit."
       ]
     },
     "derived": {
@@ -110,7 +110,7 @@
         "<strong>Identiteti</strong> — UnlikeOtherAI SSO, i cili mban llogarinë, profilin dhe anëtarësimin tuaj në organizatë.",
         "<strong>Pagesat</strong> — abonimi dhe pasqyra juaj trajtohen nga UnlikeOtherAI, dhe pagesat me kartë përpunohen nga Stripe. Vetë Nessie nuk ruan të dhëna kartash, abonim ose faturë.",
         "<strong>Shërbimet që i duhen një veçorie.</strong> Kutitë postare të agjentëve të hostuar dërgojnë dhe marrin përmes Amazon SES. Sesionet e shfletuesit në cloud funksionojnë te një ofrues shfletuesi i palës së tretë. Thirrjet zanore te asistenti juaj hapin një lidhje të drejtpërdrejtë audio mes pajisjes suaj dhe Google. Lidhjet e takimeve krijohen me ofruesin që zgjodhi organizata juaj — Google Meet, Jitsi ose Microsoft Teams. Njoftimet në celular kalojnë përmes shërbimeve push të Apple dhe Google, duke mbartur një referencë të brendshme dhe jo përmbajtjen e mesazhit.",
-        "<strong>Raportimi i gabimeve.</strong> Gabimet JavaScript të pastruara të aplikacionit të hostuar shkojnë në rajonin e të dhënave të BE-së të Sentry. Raportet e rrëzimeve natyrale për iOS dhe Android shkojnë te Google Firebase Crashlytics. Këta ofrues mund të përpunojnë metadata të rrjetit dhe të pajisjes që nevojiten për të dorëzuar dhe grupuar raportet. Ne nuk bashkëngjitim qëllimisht përmbajtje bisedash të Nessie te ato raporte.",
+        "<strong>Raportimi i gabimeve.</strong> Gabimet JavaScript të pastruara të aplikacionit të hostuar shkojnë në rajonin e të dhënave të BE-së të Sentry. Raportet e rrëzimeve vendase për iOS dhe Android shkojnë te Google Firebase Crashlytics. Këta ofrues mund të përpunojnë metadata të rrjetit dhe të pajisjes që nevojiten për të dorëzuar dhe grupuar raportet. Ne nuk bashkëngjitim qëllimisht përmbajtje bisedash të Nessie te ato raporte.",
         "<strong>Çdo gjë që lidhni vetë</strong> — ofruesi juaj i postës, serverët tuaj MCP, llogaritë tuaja AI. Këto janë marrëdhëniet tuaja dhe zbatohen politikat e ofruesve tuaj."
       ],
       "disclosure": "Ne i zbulojmë të dhënat personale edhe kur e kërkon ligji, dhe këshilltarëve profesionistë që janë nën detyrim konfidencialiteti."
@@ -173,7 +173,7 @@
     ],
     "write": "Shkruani te <contact>{{email}}</contact>. Do t’ju përgjigjemi brenda një muaji.",
     "caveats": "Dy rezerva të sinqerta. Së pari, nëse organizata juaj përdor Nessie Cloud, organizata juaj është kontrolluesi i asaj që ndodhet brenda tij — ndaj për mesazhet dhe skedarët tuaj zakonisht ia kalojmë kërkesën asaj dhe veprojmë sipas udhëzimit të saj. Pyeteni drejtpërdrejt dhe do të merrni përgjigje më shpejt. Së dyti, vetë llogaria juaj ndodhet në UnlikeOtherAI SSO, ndaj një kërkesë për emrin, adresën e emailit ose profilin tuaj është në fakt një kërkesë për atë shërbim; ne do t’ju drejtojmë atje.",
-    "automated": "Nessie nuk merr vendime të automatizuara me efekte ligjore ose të ngjashme të rëndësishme për ju. Agjentët prodhojnë drafte, sugjerime dhe veprime; ajo që një agjent mund të bëjë pa e miratuar një person është një cilësim që e kontrollon organizata juaj.",
+    "automated": "Nessie nuk merr vendime të automatizuara me efekte ligjore ose të ngjashme të rëndësishme për ju. Agjentët prodhojnë skica, sugjerime dhe veprime; ajo që një agjent mund të bëjë pa e miratuar një person është një cilësim që e kontrollon organizata juaj.",
     "complaint": "Mund t’i bëni edhe një ankesë një autoriteti mbikëqyrës për mbrojtjen e të dhënave — në Republikën Çeke, Zyrës për Mbrojtjen e të Dhënave Personale, ose autoritetit në vendin e BE-së ku banoni ose punoni. Preferojmë që të vini së pari te ne."
   },
   "children": {

@@ -21,11 +21,11 @@
   },
   "team": {
     "title": "Trabaja con todo tu equipo, no en su lugar",
-    "text": "Un empleado digital es miembro del mismo equipo de Nessie que tus personas y tus otros agentes. Lo que aprende sobre un procedimiento en tu panel de administración lo tiene a su alcance el agente de atención que responde un correo y el agente de ventas que actualiza el CRM. Se une a canales, se le puede preguntar en un hilo y la persona que usa la herramienta sigue al mando de cada acción que él realiza en su nombre."
+    "text": "Un empleado digital es miembro del mismo equipo de Nessie que tu gente y tus otros agentes. Lo que aprende sobre un procedimiento en tu panel de administración lo tiene a su alcance el agente de atención que responde un correo y el agente de ventas que actualiza el CRM. Se une a canales, se le puede preguntar en un hilo y la persona que usa la herramienta sigue al mando de cada acción que él realiza en su nombre."
   },
   "suite": {
     "title": "Parte del conjunto",
-    "text": "Los empleados digitales conviven con el resto de Nessie: el <crm>CRM y los canales con clientes</crm>, el <sales>departamento de ventas</sales> y los agentes con sus propias direcciones de correo y números de teléfono. El agente de un restaurante consulta el stock en el sistema de existencias y pregunta el miércoles si hace el pedido; el de una clínica reserva en el sistema de agenda que se le ha dado. Consulta las páginas del <restaurant>restaurante</restaurant>, la <clinic>clínica</clinic> y la <estateAgents>inmobiliaria</estateAgents>."
+    "text": "Los empleados digitales conviven con el resto de Nessie: el <crm>CRM y los canales con clientes</crm>, el <sales>departamento comercial</sales> y los agentes con sus propias direcciones de correo y números de teléfono. El agente de un restaurante consulta el stock en el sistema de existencias y pregunta el miércoles si hace el pedido; el de una clínica reserva en el sistema de agenda que se le ha dado. Consulta las páginas del <restaurant>restaurante</restaurant>, la <clinic>clínica</clinic> y la <estateAgents>inmobiliaria</estateAgents>."
   },
   "start": {
     "title": "Primeros pasos",

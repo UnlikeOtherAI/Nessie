@@ -12,14 +12,14 @@
       "text": "Vprašajte, ali ravnate v skladu z uredbo EU o umetni inteligenci. Odpre brskalnik, prebere vaše spletno mesto, dokumente in kodo ter se vrne s tem, kaj je treba popraviti."
     },
     "sales": {
-      "kicker": "Lasten nabiralnik",
+      "kicker": "Lasten poštni predal",
       "title": "Pride e-pošta. Začne se delo.",
-      "text": "Vsak agent ima svoj naslov. Potencialna stranka piše na sales@unlikeotherai.com, prodajni agent pa raziše podjetje, zapiše, ali ustreza, in pripravi osnutek odgovora, ki ga odobrite."
+      "text": "Vsak agent ima svoj naslov. Potencialna stranka piše na sales@unlikeotherai.com, prodajni agent pa razišče podjetje, zapiše, ali ustreza, in pripravi osnutek odgovora, ki ga odobrite."
     },
     "grants": {
       "kicker": "Vedno vklopljen",
       "title": "Vprašajte enkrat. Išče naprej.",
-      "text": "Čez noč raziskuje razpise, do jutra pripravi pet vlog za vašo odobritev in se ponudi, da bo pogledal znova čez dva tedna – brez da bi kdo bil na klic."
+      "text": "Čez noč raziskuje razpise, do jutra pripravi pet vlog za vašo odobritev in se ponudi, da bo pogledal znova čez dva tedna – brez dežurnega človeka."
     },
     "gatePlan": {
       "kicker": "Predaje dela",

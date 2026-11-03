@@ -15,10 +15,10 @@
         },
         "teamwork": {
           "label": "Teamarbeit",
-          "summary": "Ein Team aus Agents, das wie ein echtes Team arbeitet."
+          "summary": "Ein Team aus Agenten, das wie ein echtes Team arbeitet."
         },
         "people": {
-          "label": "Ihre Mitarbeitenden",
+          "label": "Ihre Leute",
           "summary": "Mehr Zeit für Kunden, Konzentration und kreative Arbeit."
         },
         "control": {
@@ -32,15 +32,15 @@
       "items": {
         "sales": {
           "label": "Vertriebsabteilung",
-          "summary": "Lead-Listen, Erstkontakt und Nachfassen übernehmen Agents; warme Leads gehen an Ihre Mitarbeitenden."
+          "summary": "Lead-Listen, Erstkontakt und Nachfassen übernehmen Agenten; warme Leads gehen an Ihre Leute."
         },
         "crm": {
           "label": "CRM und Kundenkanäle",
-          "summary": "Telefonnummern, WhatsApp, SMS, geteilte Postfächer, Newsletter, Social Media."
+          "summary": "Telefonnummern, WhatsApp, SMS, gemeinsame Postfächer, Newsletter, Social Media."
         },
         "employees": {
           "label": "Digitale Mitarbeitende",
-          "summary": "Ein kurzer Codeschnipsel bringt einen Agent in die Software, die Sie bereits nutzen."
+          "summary": "Ein Snippet bringt einen Agenten in die Software, die Sie bereits nutzen."
         },
         "industries": {
           "label": "Branchen",
@@ -80,7 +80,7 @@
       "title": "Produkt",
       "employees": "KI-Mitarbeitende",
       "teamwork": "Teamarbeit",
-      "people": "Ihre Mitarbeitenden",
+      "people": "Ihre Leute",
       "control": "Kontrolle",
       "pricing": "Preise",
       "android": "Android-App"
@@ -115,21 +115,21 @@
   "pages": {
     "sales": {
       "navLabel": "Vertriebsabteilung",
-      "title": "Ihre Vertriebsabteilung, in der Agents die Vorarbeit leisten",
-      "summary": "Agents übernehmen die Lead-Listen, den Erstkontakt und jedes Nachfassen. Ihre Vertriebsmitarbeitenden sprechen mit den warmen Kontakten."
+      "title": "Ihre Vertriebsabteilung, in der Agenten die Vorarbeit leisten",
+      "summary": "Agenten übernehmen die Lead-Listen, den Erstkontakt und jedes Nachfassen. Ihre Vertriebsleute sprechen mit den warmen Leads."
     },
     "crm": {
       "navLabel": "CRM und Kundenkanäle",
       "title": "CRM, Telefonnummern und jeder Kundenkanal",
-      "summary": "Ein CRM für Menschen und Agents, mit Telefonnummern, WhatsApp, SMS, geteilten Postfächern, Newslettern und Social Media."
+      "summary": "Ein CRM für Menschen und Agenten, mit Telefonnummern, WhatsApp, SMS, gemeinsamen Postfächern, Newslettern und Social Media."
     },
     "employees": {
       "navLabel": "Digitale Mitarbeitende",
       "title": "Digitale Mitarbeitende, direkt in Ihrer eigenen Software",
-      "summary": "Ein kurzer Codeschnipsel bringt einen Nessie-Agent in die Webanwendung oder das Admin-Panel, das Ihr Team bereits nutzt."
+      "summary": "Ein Snippet bringt einen Nessie-Agenten in die Webanwendung oder das Admin-Panel, das Ihr Team bereits nutzt."
     },
     "siteAgents": {
-      "navLabel": "Einrichtung der Website-Agents",
+      "navLabel": "Einrichtung der Site-Agenten",
       "title": "Site Agent Toolbox",
       "summary": "So wird ein digitaler Mitarbeiter installiert: die erlaubte Website-Adresse, das Skript, was er tun darf und wer seine KI-Nutzung bezahlt."
     },
@@ -151,17 +151,17 @@
     "mcp": {
       "navLabel": "MCP",
       "title": "MCP und verbundene Tools",
-      "summary": "Verbinden Sie Nessie mit MCP-Servern und koppeln Sie einen externen Agent, damit er in Nessie in Ihrem Namen arbeiten kann."
+      "summary": "Verbinden Sie Nessie mit MCP-Servern und koppeln Sie einen externen Agenten, damit er in Nessie in Ihrem Namen arbeiten kann."
     },
     "executors": {
       "navLabel": "Remote-Executors",
       "title": "Remote-Executors",
-      "summary": "Geben Sie einem Agent einen echten Computer zum Arbeiten – unter Linux, macOS oder Windows."
+      "summary": "Geben Sie einem Agenten einen echten Computer zum Arbeiten – unter Linux, macOS oder Windows."
     },
     "executorSetup": {
       "navLabel": "Executor installieren",
       "title": "Einen Remote-Executor einrichten",
-      "summary": "Installieren, koppeln und verwalten Sie einen Computer, der mit Nessie-Agents zusammenarbeitet."
+      "summary": "Installieren, koppeln und verwalten Sie einen Computer, der mit Nessie-Agenten zusammenarbeitet."
     },
     "eu": {
       "navLabel": "In der EU entwickelt und Datenhaltung",

@@ -2,7 +2,7 @@
   "home": {
     "kicker": "Branchen",
     "title": "In welcher Branche sind Sie tätig?",
-    "text": "Tippen Sie auf Ihre Branche, um zu sehen, was ein Team aus Agenten dort den ganzen Tag erledigt, was es ohne Aufforderung als Nächstes tut und wo Ihre Mitarbeitenden die Kontrolle behalten.",
+    "text": "Tippen Sie auf Ihre Branche, um zu sehen, was ein Team aus Agenten dort den ganzen Tag erledigt, was es ohne Aufforderung als Nächstes tut und wo Ihre Leute die Kontrolle behalten.",
     "other": "Weitere Branchen"
   },
   "suite": {
@@ -10,7 +10,7 @@
     "research": "Recherche und Beobachtung von Ausschreibungen",
     "crm": "CRM",
     "phone": "Telefonnummern, WhatsApp und SMS",
-    "mailboxes": "Geteilte Postfächer",
+    "mailboxes": "Gemeinsame Postfächer",
     "newsletter": "Newsletter und Kampagnen",
     "social": "Social Media",
     "support": "Kundensupport aus Ihren Dokumenten",
@@ -21,9 +21,9 @@
   "items": {
     "breweries": {
       "label": "Brauereien und Getränkehersteller",
-      "subtitle": "Jede Kneipe im Land gefunden, angesprochen und nachgefasst.",
-      "title": "Eine Brauerei, die jede Craft-Beer-Kneipe im Land erreicht",
-      "summary": "Agenten, die die Liste jeder Kneipe erstellen, die sich zu beliefern lohnt, das Gespräch per SMS oder E-Mail eröffnen, lückenlos nachfassen und nur die Biersorten anbieten, die Sie vorrätig haben."
+      "subtitle": "Jedes Pub im Land gefunden, angesprochen und nachgefasst.",
+      "title": "Eine Brauerei, die jedes Craft-Beer-Pub im Land erreicht",
+      "summary": "Agenten, die die Liste jedes Pubs erstellen, das sich zu beliefern lohnt, das Gespräch per SMS oder E-Mail eröffnen, lückenlos nachfassen und nur die Biersorten anbieten, die Sie vorrätig haben."
     },
     "escapeRooms": {
       "label": "Escape Rooms und Attraktionen",

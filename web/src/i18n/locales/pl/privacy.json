@@ -23,7 +23,7 @@
     },
     "content": {
       "heading": "Co ty i twoi współpracownicy umieszczacie w Nessie",
-      "body": "Wiadomości, wątki i wiadomości bezpośrednie; pliki i załączniki; dokumenty bazy wiedzy; zadania, projekty i kanały; nazwy, role i instrukcje agentów; twój status i preferencje. Każdy z tych elementów może zawierać dane osobowe o tobie, twoich współpracownikach lub osobach trzecich, takich jak twoi klienci — to zależy wyłącznie od tego, co pisze twoja organizacja."
+      "body": "Wiadomości, wątki i wiadomości prywatne; pliki i załączniki; dokumenty bazy wiedzy; zadania, projekty i kanały; nazwy, role i instrukcje agentów; twój status i preferencje. Każdy z tych elementów może zawierać dane osobowe o tobie, twoich współpracownikach lub osobach trzecich, takich jak twoi klienci — to zależy wyłącznie od tego, co pisze twoja organizacja."
     },
     "encountered": {
       "heading": "Dane, z którymi agenci stykają się podczas pracy",
@@ -71,7 +71,7 @@
           "basis": "Wykonanie umowy."
         },
         {
-          "why": "Ślad audytowy, bramki zatwierdzania i izolacja tenantów",
+          "why": "Ślad audytowy, bramki zatwierdzania i izolacja najemców",
           "basis": "Nasz prawnie uzasadniony interes oraz interes twojej organizacji w bezpiecznej usłudze, która podlega rozliczalności."
         },
         {

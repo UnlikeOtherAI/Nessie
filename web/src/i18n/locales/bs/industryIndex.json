@@ -10,7 +10,7 @@
     "research": "Istraživanje i praćenje tendera",
     "crm": "CRM",
     "phone": "Telefonski brojevi, WhatsApp i SMS",
-    "mailboxes": "Zajednički e-mail sandučići",
+    "mailboxes": "Zajednički poštanski sandučići",
     "newsletter": "Newsletteri i kampanje",
     "social": "Društvene mreže",
     "support": "Korisnička podrška iz vaših dokumenata",
@@ -21,14 +21,14 @@
   "items": {
     "breweries": {
       "label": "Pivare i proizvođači pića",
-      "subtitle": "Svaki pab u zemlji pronađen, kontaktiran i praćen.",
-      "title": "Pivara koja dopire do svakog pab-a sa craft pivom u zemlji",
-      "summary": "Agenti koji sastavljaju listu svakog paba vrijednog snabdijevanja, započinju razgovor SMS-om ili e-mailom, prate bez zaboravljanja i nude samo pivo koje imate na zalihama."
+      "subtitle": "Svaki pub u zemlji pronađen, kontaktiran i praćen.",
+      "title": "Pivara koja dopire do svakog puba s craft pivom u zemlji",
+      "summary": "Agenti koji sastavljaju listu svakog puba vrijednog snabdijevanja, započinju razgovor SMS-om ili e-mailom, prate bez zaboravljanja i nude samo pivo koje imate na zalihama."
     },
     "escapeRooms": {
-      "label": "Eskejp sobe i atrakcije",
+      "label": "Escape sobe i atrakcije",
       "subtitle": "Rezervacije, pitanja i newsletteri, na jeziku svakog posjetioca.",
-      "title": "Eskejp soba koja odgovara svakom posjetiocu, na njegovom jeziku",
+      "title": "Escape soba koja odgovara svakom posjetiocu, na njegovom jeziku",
       "summary": "Kontakt forma, kalendar rezervacija i lista za newsletter, sve vode agenti koji pamte svakog posjetioca i pišu mu na njegovom jeziku."
     },
     "hotels": {
@@ -83,7 +83,7 @@
       "label": "Agencije za nekretnine i iznajmljivanje",
       "subtitle": "Razgledanja zakazana, kupci praćeni, vlasnici obaviješteni.",
       "title": "Agencija za nekretnine u kojoj se nijedno razgledanje ne zaboravlja",
-      "summary": "Agenti koji odgovaraju na svaki upit s portala, zakazuju razgledanja, prate svakog kupca i obavještavaju vlasnike i prodavce bez da makler podigne telefon."
+      "summary": "Agenti koji odgovaraju na svaki upit s portala, zakazuju razgledanja, prate svakog kupca i obavještavaju vlasnike i prodavce a da makler ne mora podići telefon."
     },
     "shops": {
       "label": "Prodavnice i online trgovine",

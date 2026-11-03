@@ -34,7 +34,7 @@
     "noRedis": "<strong>Não há Redis.</strong> A fila de tarefas e o transporte em tempo real assentam ambos em Postgres, por decisão e não por omissão — a árvore do Google Cloud elimina os seus módulos Pub/Sub e Redis pela mesma razão.",
     "ports": {
       "heading": "Portas",
-      "local": "No desenvolvimento local, a API está na porta <code>5454</code> e a admin na <code>5455</code>. Estas duas são fixas e não negociáveis: outras ferramentas do repositório, incluindo as suítes de testes no browser, pressupõem-nas, e arrancar qualquer um dos serviços noutra porta para evitar um conflito partiria essas ferramentas em vez de as contornar.",
+      "local": "No desenvolvimento local, a API está na porta <code>5454</code> e a admin na <code>5455</code>. Estas duas são fixas e não negociáveis: outras ferramentas do repositório, incluindo as suítes de testes no navegador, pressupõem-nas, e arrancar qualquer um dos serviços noutra porta para evitar um conflito partiria essas ferramentas em vez de as contornar.",
       "production": "A produção é diferente e não é afetada por essa regra. O contentor da API escuta internamente na porta <code>5554</code> (fixada com <code>NESSIE_API_PORT</code>) e o retransmissor push na <code>5556</code>, ambos por trás do proxy inverso."
     }
   },

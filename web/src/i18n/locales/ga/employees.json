@@ -3,7 +3,7 @@
   "how": {
     "title": "Conas a oibríonn sé",
     "items": [
-      "<strong>Blúirín amháin.</strong> In Nessie Admin cláraíonn tú seoladh an tsuímh agus cóipeálann tú a script suiteála. Cuir an script amháin sin le d’fheidhmchlár gréasáin nó le do phainéal riaracháin, agus tá an comhrá ann ar gach leathanach.",
+      "<strong>Blúirín amháin.</strong> In Nessie Admin cláraíonn tú seoladh an tsuímh agus cóipeálann tú a script suiteála. Cuir an script amháin sin le d’aip ghréasáin nó le do phainéal riaracháin, agus tá an comhrá ann ar gach leathanach.",
       "<strong>Feiceann sé an leathanach a bhfuil an duine air.</strong> Léann an gníomhaire an méid atá ar an scáileán — an fhoirm, an tábla, na naisc — agus oibríonn sé le ceadanna an duine féin sa chóras sin. Ní fhaigheann sé níos mó rochtana ná mar atá ag an duine.",
       "<strong>Déanann sé rudaí.</strong> Le cead an duine líonann sé an fhoirm, leanann sé an nasc, úsáideann sé na rialuithe: bíonn an jab fiche cliceáil ina abairt amháin.",
       "<strong>Cuimhníonn sé conas.</strong> Is féidir le riarthóir nós imeachta in-athúsáidte a mhúineadh dó ón gcomhrá — conas a phróiseáiltear aisíocaíocht sa chóras seo, conas a aistrítear áirithint. Athbhreithnítear an nós imeachta sula gcoinnítear é, agus baintear aon rud a bhaineann le duine nó le custaiméir áirithe as.",
@@ -25,11 +25,11 @@
   },
   "suite": {
     "title": "Cuid den iomlán",
-    "text": "Suíonn fostaithe digiteacha taobh leis an gcuid eile de Nessie: an <crm>CRM agus cainéil custaiméirí</crm>, an <sales>roinn dhíolacháin</sales>, agus na gníomhairí a bhfuil seoltaí ríomhphoist agus uimhreacha teileafóin dá gcuid féin acu. Seiceálann gníomhaire bialainne an stoc sa chóras stoic agus fiafraíonn Dé Céadaoin an gcuirfidh sé an t-ordú; scríobhann gníomhaire clinice a gcuid áirithintí isteach sa chóras dialainne a tugadh dó. Féach leathanaigh na <restaurant>bialainne</restaurant>, na <clinic>clinice</clinic> agus na <estateAgents>gníomhaireachta eastát</estateAgents>."
+    "text": "Suíonn fostaithe digiteacha taobh leis an gcuid eile de Nessie: an <crm>CRM agus cainéil custaiméirí</crm>, an <sales>roinn dhíolacháin</sales>, agus na gníomhairí a bhfuil seoltaí ríomhphoist agus uimhreacha guthán dá gcuid féin acu. Seiceálann gníomhaire bialainne an stoc sa chóras stoic agus fiafraíonn Dé Céadaoin an gcuirfidh sé an t-ordú; scríobhann gníomhaire clinice a gcuid áirithintí isteach sa chóras dialainne a tugadh dó. Féach leathanaigh na <restaurant>bialainne</restaurant>, na <clinic>clinice</clinic> agus na <estateAgents>gníomhaireachta eastát</estateAgents>."
   },
   "start": {
     "title": "Ag tosú",
-    "text": "Síníonn daoine isteach le UnlikeOtherAI taobh istigh den chomhrá agus roghnaíonn an fhoireann a íocann as tátal, faoi rialacha samhla agus creidmheasa atá ann cheana na foirne sin. Tá an socrú teicniúil — an bunús beacht, an script, an tarraiceán Cabhrach a úsáideann an comhtháthú céanna — ar an leathanach <siteAgents>socraithe gníomhaire suímh</siteAgents>.",
+    "text": "Logálann daoine isteach le UnlikeOtherAI taobh istigh den chomhrá agus roghnaíonn an fhoireann a íocann as tátal, faoi rialacha samhla agus creidmheasa atá ann cheana na foirne sin. Tá an socrú teicniúil — an bunús beacht, an script, an tarraiceán Cabhrach a úsáideann an comhtháthú céanna — ar an leathanach <siteAgents>socraithe gníomhaire suímh</siteAgents>.",
     "setUp": "Socraigh fostaí digiteach",
     "talk": "Labhair linn ar dtús"
   }

@@ -137,7 +137,7 @@
         "incident": {
           "label": "Un imprevisto",
           "title": "Quando il sabato va spostato, tutti lo sanno prima di uscire di casa.",
-          "summary": "Un messaggio da te: «La stanza Pharaoh è chiusa questo fine settimana.» L’agente trova ogni prenotazione, prepara l’offerta di riprenotazione e la invia quando glielo dici.",
+          "summary": "Un messaggio da te: «La stanza Faraone è chiusa questo fine settimana.» L’agente trova ogni prenotazione, prepara l’offerta di riprenotazione e la invia quando glielo dici.",
           "stages": [
             "Lo segnali tu",
             "Trova le prenotazioni",
@@ -180,7 +180,7 @@
           "text": "Un imprevisto, una chiusura o un’apertura in ritardo: l’agente trova chi è coinvolto e invia a ciascuno un solo messaggio nella sua lingua.",
           "demo": {
             "channel": "Email · 14 prenotazioni di questo sabato",
-            "message": "La stanza Pharaoh è chiusa sabato. Ecco due nuovi orari, oppure un rimborso completo.",
+            "message": "La stanza Faraone è chiusa sabato. Ecco due nuovi orari, oppure un rimborso completo.",
             "languages": [
               "Giapponese",
               "Spagnolo",
@@ -196,7 +196,7 @@
             "when": "Primo lunedì · 09:00",
             "chores": [
               "Prepara la newsletter del mese",
-              "Traduci in 12 lingue",
+              "Traduce in 12 lingue",
               "Riporta chi ha aperto quella del mese scorso"
             ],
             "chip": "Bozza pronta per la tua approvazione"
@@ -607,7 +607,7 @@
         "cancellation": {
           "label": "Disdette",
           "title": "Uno slot disdetto viene riempito prima che ti costi.",
-          "summary": "Le 10:00 disdette alle 08:10. Alle 08:20 l’agente l’ha offerto alle tre persone in attesa, e chi risponde per primo sì se lo prende.",
+          "summary": "Lo slot delle 10:00 viene disdetto alle 08:10. Alle 08:20 l’agente l’ha offerto alle tre persone in attesa, e chi risponde per primo sì se lo prende.",
           "stages": [
             "Disdetta alle 08:10",
             "Legge la lista d’attesa",
@@ -750,7 +750,7 @@
               "Screening",
               "Prenota"
             ],
-            "chip": "Screenato e prenotato · un thread per candidato"
+            "chip": "Screening fatto e colloquio prenotato · un thread per candidato"
           }
         },
         {
@@ -967,8 +967,8 @@
     },
     "estateAgents": {
       "intro": [
-        "La giornata di un’agenzia immobiliare è fatta di richieste: il portale ne manda quaranta, il telefono squilla, ognuna vuole una visita, e ogni visita vuole un follow-up. I negoziatori che dovrebbero chiudere le vendite passano il pomeriggio a riorganizzare il giovedì.",
-        "Gli agenti di Nessie rispondono a ogni richiesta a partire dall’annuncio e dalle tue note, fissano la visita nel calendario, inviano il promemoria e fanno il follow-up dopo con la domanda che avresti fatto tu. Il proprietario riceve l’aggiornamento settimanale senza che nessuno debba scriverlo. I tuoi negoziatori parlano con gli acquirenti pronti."
+        "La giornata di un’agenzia immobiliare è fatta di richieste: il portale ne manda quaranta, il telefono squilla, ognuna vuole una visita, e ogni visita vuole un follow-up. I consulenti che dovrebbero chiudere le vendite passano il pomeriggio a riorganizzare il giovedì.",
+        "Gli agenti di Nessie rispondono a ogni richiesta a partire dall’annuncio e dalle tue note, fissano la visita nel calendario, inviano il promemoria e fanno il follow-up dopo con la domanda che avresti fatto tu. Il proprietario riceve l’aggiornamento settimanale senza che nessuno debba scriverlo. I tuoi consulenti parlano con gli acquirenti pronti."
       ],
       "lines": {
         "enquiries": {
@@ -986,19 +986,19 @@
         "followup": {
           "label": "Follow-up",
           "title": "Ogni visita riceve un follow-up la mattina dopo.",
-          "summary": "L’agente chiede che cosa ne hanno pensato, registra la risposta nella scheda dell’acquirente e dice al negoziatore quali acquirenti sono interessati.",
+          "summary": "L’agente chiede che cosa ne hanno pensato, registra la risposta nella scheda dell’acquirente e dice al consulente quali acquirenti sono interessati.",
           "stages": [
             "Si fa la visita",
             "Chiede la mattina dopo",
             "Registra la risposta",
-            "Gli interessati a te",
+            "I contatti caldi a te",
             "Offerta fatta"
           ]
         },
         "vendors": {
           "label": "Proprietari",
           "title": "L’aggiornamento del venerdì si scrive da solo.",
-          "summary": "Visite, feedback, visualizzazioni sul portale: l’agente prepara l’email settimanale per ogni proprietario a partire da ciò che è successo. Il negoziatore la approva con un tocco.",
+          "summary": "Visite, feedback, visualizzazioni sul portale: l’agente prepara l’email settimanale per ogni proprietario a partire da ciò che è successo. Il consulente la approva con un tocco.",
           "stages": [
             "Venerdì alle 16:00",
             "Raccoglie la settimana",
@@ -1011,7 +1011,7 @@
       "next": [
         {
           "title": "Prenota la visita dalla richiesta",
-          "text": "L’acquirente scrive dal portale alle 23:40. L’agente risponde dall’annuncio e propone gli slot che i tuoi negoziatori tengono liberi.",
+          "text": "L’acquirente scrive dal portale alle 23:40. L’agente risponde dall’annuncio e propone gli slot che i tuoi consulenti tengono liberi.",
           "demo": {
             "from": "Amira Haddad",
             "ask": "Il 14 di Elm Road è ancora disponibile? Possiamo visitarlo questa settimana?",
@@ -1026,12 +1026,12 @@
         },
         {
           "title": "Fa il follow-up la mattina dopo",
-          "text": "Un messaggio la mattina dopo, con la voce dell’agenzia. La risposta finisce nella scheda dell’acquirente e il negoziatore vede chi è interessato.",
+          "text": "Un messaggio la mattina dopo, con la voce dell’agenzia. La risposta finisce nella scheda dell’acquirente e il consulente vede chi è interessato.",
           "demo": {
             "from": "Amira Haddad",
             "ask": "Ci è piaciuta molto. Accetterebbero 5.000 £ in meno del prezzo richiesto?",
             "working": "Registro il feedback e controllo le note del proprietario…",
-            "checked": "Acquirente segnato come interessato · negoziatore avvisato",
+            "checked": "Acquirente segnato come interessato · consulente avvisato",
             "agent": "Hartley",
             "subject": "14 Elm Road",
             "reply": "Mi fa piacere. Jo la chiamerà oggi per parlare di un’offerta.",
@@ -1040,7 +1040,7 @@
         },
         {
           "title": "Scrive l’aggiornamento al proprietario",
-          "text": "Ogni venerdì ogni proprietario sa cosa è successo: visite, feedback e interesse sul portale, preparato perché il negoziatore lo approvi.",
+          "text": "Ogni venerdì ogni proprietario sa cosa è successo: visite, feedback e interesse sul portale, preparato perché il consulente lo approvi.",
           "demo": {
             "when": "Ogni venerdì · 16:00",
             "chores": [
@@ -1053,10 +1053,10 @@
         }
       ],
       "together": {
-        "title": "I negoziatori chiudono; gli agenti tengono l’agenda",
-        "text": "La squadra e gli agenti condividono un canale per ogni immobile. L’agente prenota, ricorda e fa il follow-up; il negoziatore fa la telefonata quando un acquirente è pronto. Offerte, cambi di prezzo e tutto ciò che un proprietario potrebbe contestare partono solo quando una persona lo dice.",
+        "title": "I consulenti chiudono; gli agenti tengono l’agenda",
+        "text": "La squadra e gli agenti condividono un canale per ogni immobile. L’agente prenota, ricorda e fa il follow-up; il consulente fa la telefonata quando un acquirente è pronto. Offerte, cambi di prezzo e tutto ciò che un proprietario potrebbe contestare partono solo quando una persona lo dice.",
         "points": [
-          "Un negoziatore approva ogni aggiornamento al proprietario e ogni conversazione sul prezzo.",
+          "Un consulente approva ogni aggiornamento al proprietario e ogni conversazione sul prezzo.",
           "Un acquirente interessato passa a una persona con tutta la storia.",
           "I proprietari e i locatori possono sempre chiedere una persona, e la ottengono."
         ]
@@ -1142,7 +1142,7 @@
         }
       ],
       "together": {
-        "title": "Il banco e gli agenti condividono il bancone",
+        "title": "Il personale in negozio e gli agenti condividono il bancone",
         "text": "Staff e agenti parlano negli stessi canali. La domanda di un cliente che richiede una persona ne ottiene una; un messaggio a quaranta clienti parte solo dopo che qualcuno del team l’ha approvato. Prezzi, rimborsi e campagne restano alle persone.",
         "points": [
           "Ogni comunicazione collettiva ai clienti è approvata prima da una persona.",

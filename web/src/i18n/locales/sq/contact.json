@@ -10,7 +10,7 @@
     "title": "Na kontaktoni",
     "description": "Na tregoni si mund t’ju ndihmojmë. Do t’ju përgjigjemi me email.",
     "required": "tregon fushë të detyrueshme",
-    "email": "Adresa e email-it",
+    "email": "Adresa e emailit",
     "firstName": "Emri",
     "lastName": "Mbiemri",
     "message": "Mesazhi",

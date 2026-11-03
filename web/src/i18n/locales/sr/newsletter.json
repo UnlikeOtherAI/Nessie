@@ -1,10 +1,10 @@
 {
-  "label": "Prijava na bilten",
-  "title": "Primajte novosti o Nessieju",
+  "label": "Prijava na newsletter",
+  "title": "Primajte novosti o Nessie-ju",
   "description": "Novosti i ažuriranja proizvoda Nessie.",
   "requiredNote": "označava obavezno polje",
   "emailLabel": "Imejl adresa",
-  "submit": "Pretplatite se na bilten",
+  "submit": "Pretplatite se na newsletter",
   "success": "Skoro gotovo. Poslali smo vam imejl – potvrdite adresu klikom na vezu u njemu.",
   "errors": {
     "email": "Unesite ispravnu imejl adresu.",

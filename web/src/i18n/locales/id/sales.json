@@ -24,7 +24,7 @@
         "Bristol CC · renovasi perpustakaan",
         "Kent CC · kerangka 40 rumah"
       ],
-      "chip": "4 proposal disusun untuk pukul 08.00"
+      "chip": "4 proposal disusun untuk pukul 08:00"
     }
   },
   "people": {
@@ -38,7 +38,7 @@
   },
   "see": {
     "title": "Lihat di bidang usaha Anda",
-    "text": "Halaman <brewery>pembuat bir</brewery> mengikuti strategi pesan teks lebih dulu ke setiap pub di seluruh negeri; halaman <architects>studio arsitektur</architects> dan <builders>kontraktor</builders> memantau dewan dan tender; halaman <recruiters>rekrutmen</recruiters> mencari kandidat semalaman. Mekanisme yang sama berjalan di atas <crm>CRM, nomor telepon, dan kotak surat bersama</crm>.",
+    "text": "Halaman <brewery>pabrik bir</brewery> mengikuti strategi pesan teks lebih dulu ke setiap pub di seluruh negeri; halaman <architects>studio arsitektur</architects> dan <builders>kontraktor</builders> memantau dewan dan tender; halaman <recruiters>rekrutmen</recruiters> mencari kandidat semalaman. Mekanisme yang sama berjalan di atas <crm>CRM, nomor telepon, dan kotak surat bersama</crm>.",
     "cta": "Minta undangan"
   }
 }

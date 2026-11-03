@@ -93,7 +93,7 @@
   },
   "signIn": {
     "heading": "Log ind",
-    "intro": "Nessie autentificerer personer via UnlikeOtherAI, som også administrerer organisations- og teamstrukturen. Admin-loginsiden viser en enkelt knap med “Login / Register”.",
+    "intro": "Nessie autentificerer personer via UnlikeOtherAI, som også administrerer organisations- og teamstrukturen. Admin-loginsiden viser en enkelt knap med »Login / Register«.",
     "flow": "Integrationen er en config-JWT-flow snarere end standard OIDC: API'et serverer et signeret RS256-konfigurationsdokument på <code>GET /api/auth/sso/config</code> og det tilsvarende JWKS på <code>GET /.well-known/jwks.json</code>, begge på API-værten. Opsætningen er et engangsforløb — generer et RSA-2048-nøglepar og sæt <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> og <code>UOA_CONTACT_EMAIL</code>; klik på knappen én gang, hvilket opretter en integrationsforespørgsel; få den godkendt, hvilket sender et engangslink til kontaktadressen med klienthemmeligheden; sæt <code>UOA_CLIENT_SECRET</code> og genstart API'et. <code>kid</code> skal være unik pr. domæne."
   },
   "domain": {

@@ -38,7 +38,7 @@
     },
     "other": {
       "heading": "Skilríki sem eru ekki lotutákn",
-      "body": "Tvenn önnur bearer-skilríki eru til, og hvorugt er almennur lykill. Raddtækjaskilríki er aðeins tekið gilt á raddsímtalaleiðunum, og aðgangsskilríki umboðsmanns aðeins á MCP-endapunktinum. Ef þeim er framvísað annars staðar er hafnað með <code>403</code> sem nefnir skilríkið, og það er ekki reynt aftur sem veikari lota. Sjá <mcp>MCP og tengd verkfæri</mcp> um hvernig skilríki umboðsmanns er gefið út."
+      "body": "Tvenn önnur bearer-skilríki eru til, og hvorugt er almennur lykill. Raddtækjaskilríki er aðeins tekið gilt á raddsímtalaleiðunum, og aðgangsskilríki fulltrúa aðeins á MCP-endapunktinum. Ef þeim er framvísað annars staðar er hafnað með <code>403</code> sem nefnir skilríkið, og það er ekki reynt aftur sem veikari lota. Sjá <mcp>MCP og tengd verkfæri</mcp> um hvernig skilríki fulltrúa er gefið út."
     }
   },
   "envelope": {
@@ -96,11 +96,11 @@
     },
     "rows": {
       "agents": {
-        "covers": "Skilgreiningar umboðsmanna, rásatengingar þeirra, samtöl, verkefnalistar og staða.",
-        "family": "Umboðsmenn"
+        "covers": "Skilgreiningar fulltrúa, rásatengingar þeirra, samtöl, verkefnalistar og staða.",
+        "family": "Fulltrúar"
       },
       "approvals": {
-        "covers": "Biðröðin yfir aðgerðir sem umboðsmaður má ekki framkvæma einhliða, og eina kallið sem leysir þær.",
+        "covers": "Biðröðin yfir aðgerðir sem fulltrúi má ekki framkvæma einhliða, og eina kallið sem leysir þær.",
         "family": "Samþykktir"
       },
       "audit": {
@@ -128,7 +128,7 @@
         "family": "Kostnaður og notkun"
       },
       "executors": {
-        "covers": "Vélarnar sem umboðsmenn vinna á, umhverfi þeirra og pörunarrásin fyrir executor-þjóninn.",
+        "covers": "Vélarnar sem fulltrúar vinna á, umhverfi þeirra og pörunarrásin fyrir executor-þjóninn.",
         "family": "Executors"
       },
       "health": {
@@ -140,7 +140,7 @@
         "family": "Þekking"
       },
       "mail": {
-        "covers": "Tengd pósthólf, pósthólf umboðsmanna og drög sem umboðsmaður skrifaði fyrir manneskju til að samþykkja.",
+        "covers": "Tengd pósthólf, pósthólf fulltrúa og drög sem fulltrúi skrifaði fyrir manneskju til að samþykkja.",
         "family": "Póstur"
       },
       "organisation": {
@@ -152,7 +152,7 @@
         "family": "Verkefni og töflur"
       },
       "runs": {
-        "covers": "Lifandi keyrslur umboðsmanna: hætta við, halda áfram, endurræsa, tengja við executor.",
+        "covers": "Lifandi keyrslur fulltrúa: hætta við, halda áfram, endurræsa, tengja við executor.",
         "family": "Keyrslur"
       },
       "search": {
@@ -164,7 +164,7 @@
         "family": "Leyndarmál og stillingar"
       },
       "triggers": {
-        "covers": "Áætlanir og vefkrókar sem ræsa vinnu umboðsmanna, ásamt sögu ræsinga þeirra.",
+        "covers": "Áætlanir og vefkrókar sem ræsa vinnu fulltrúa, ásamt sögu ræsinga þeirra.",
         "family": "Kveikjur"
       },
       "uploads": {

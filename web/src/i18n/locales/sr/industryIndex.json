@@ -10,10 +10,10 @@
     "research": "Istraživanje i praćenje tendera",
     "crm": "CRM",
     "phone": "Telefonski brojevi, WhatsApp i SMS",
-    "mailboxes": "Zajednički sandučići",
+    "mailboxes": "Zajednička poštanska sandučad",
     "newsletter": "Newsletteri i kampanje",
     "social": "Društvene mreže",
-    "support": "Podrška korisnicima iz vaših dokumenata",
+    "support": "Podrška kupcima iz vaših dokumenata",
     "translation": "Svi jezici",
     "documents": "Vaši dokumenti",
     "employees": "Digitalni zaposleni u vašem sopstvenom softveru"
@@ -21,21 +21,21 @@
   "items": {
     "breweries": {
       "label": "Pivare i proizvođači pića",
-      "subtitle": "Svaka kafana u zemlji pronađena, kontaktirana i praćena.",
-      "title": "Pivara koja stiže do svake craft pivnice u zemlji",
-      "summary": "Agenti koji sastavljaju spisak svake kafane vredne snabdevanja, otvaraju razgovor preko SMS-a ili e-pošte, prate bez zaborava i nude samo pivo koje imate na zalihama."
+      "subtitle": "Svaki pab u zemlji pronađena, kontaktirana i praćena.",
+      "title": "Pivara koja stiže do svakog craft paba u zemlji",
+      "summary": "Agenti koji sastavljaju spisak svakog paba vrednog snabdevanja, otvaraju razgovor preko SMS-a ili imejla, prate bez zaborava i nude samo pivo koje imate na zalihama."
     },
     "escapeRooms": {
-      "label": "Eskejp sobe i atrakcije",
+      "label": "Sobe za bekstvo i atrakcije",
       "subtitle": "Rezervacije, pitanja i newsletteri, na jeziku svakog posetioca.",
-      "title": "Eskejp soba koja odgovara svakom posetiocu, na njegovom jeziku",
-      "summary": "Kontakt forma, kalendar rezervacija i lista za newsletter, a sve vode agenti koji pamte svakog posetioca i pišu mu na njegovom jeziku."
+      "title": "Soba za bekstvo koja odgovara svakom posetiocu, na njegovom jeziku",
+      "summary": "Kontakt formular, kalendar rezervacija i lista za newsletter, a sve vode agenti koji pamte svakog posetioca i pišu mu na njegovom jeziku."
     },
     "hotels": {
       "label": "Hoteli i apartmani za iznajmljivanje",
       "subtitle": "Gosti dobijaju odgovor dan i noć, na svom jeziku.",
       "title": "Recepcija koja nikad ne zatvara",
-      "summary": "Agenti koji odgovaraju gostima preko e-pošte, WhatsApp-a i telefona, na njihovom jeziku, na osnovu onoga što ste im rekli o sobama, okolini i pravilima."
+      "summary": "Agenti koji odgovaraju gostima preko imejla, WhatsApp-a i telefona, na njihovom jeziku, na osnovu onoga što ste im rekli o sobama, okolini i pravilima."
     },
     "restaurants": {
       "label": "Restorani i kafići",

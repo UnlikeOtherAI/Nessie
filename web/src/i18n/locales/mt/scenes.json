@@ -22,7 +22,7 @@
     "sidebar": {
       "projects": "Proġetti",
       "starred": "Immarkati",
-      "threads": "Ħjut",
+      "threads": "Threads",
       "unread": "Messaġġi mhux maqrija"
     },
     "tabs": {
@@ -97,12 +97,12 @@
     ]
   },
   "compliance": {
-    "ask": "Aħna konformi mal-Att dwar l-AI tal-UE? Iċċekkja l-websajt tagħna, id-dokumenti u l-kodiċi.",
+    "ask": "Aħna konformi mal-Att dwar l-AI tal-UE? Iċċekkja is-sit web tagħna, id-dokumenti u l-kodiċi.",
     "composer": "Ibgħat messaġġ lil Konformità",
     "findings": [
       "Għid b’mod ċar meta email ta’ klijent tkun inkitbet minn aġent",
       "Irreġistra liema mudell u liema dejta juża kull aġent",
-      "Żid avviż dwar l-AI fuq il-chat tal-websajt"
+      "Żid avviż dwar l-AI fiċ-chat tas-sit web"
     ],
     "pageTitles": [
       "Nessie — impjegati tal-AI għat-tim tiegħek",
@@ -148,7 +148,7 @@
     "sub": "L-assistent personali tiegħek",
     "toast": "5 applikazzjonijiet mibgħuta — nerġa’ niċċekkja f’ġimagħtejn",
     "toastTitle": "Assistent · Ping",
-    "trigger": "Trigger maħluq · kull It-Tnejn ieħor, 08:00",
+    "trigger": "Trigger maħluq · kull it-Tnejn alternat, 08:00",
     "writing": [
       "Qrajt ir-regoli tal-finanzjament għat-tliet l-aqwa",
       "Ħadt il-pjan u l-baġit mid-Dokumenti",

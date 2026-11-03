@@ -15,7 +15,7 @@
   },
   "start": {
     "title": "Per començar",
-    "text": "A Nessie Admin, obre Agents de lloc per a l’equip seleccionat, registra l’origen segur exacte del lloc i copia el seu script d’instal·lació. Afegeix aquest únic script al lloc per mostrar-hi el xat. Nessie fa servir la mateixa integració al seu calaix d’ajuda, on les persones poden canviar entre l’ajuda de la pàgina i el Xat.",
+    "text": "A Nessie Admin, obre Agents de lloc per a l’equip seleccionat, registra l’origen segur exacte del lloc i copia el seu script d’instal·lació. Afegeix aquest únic script al lloc per mostrar-hi el xat. Nessie fa servir la mateixa integració al seu panell d’ajuda, on les persones poden canviar entre l’ajuda de la pàgina i el Xat.",
     "setUp": "Configura un agent de lloc"
   }
 }

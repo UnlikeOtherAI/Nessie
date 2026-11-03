@@ -18,7 +18,7 @@
       "intro": "Objekte on kaks ja erinevus on oluline:",
       "items": [
         "<strong>Kataloogikirje</strong> on serveri definitsioon — selle nimi, transport ja see, kuidas see autentib. See kirjutatakse üks kord ja seda võib jagada.",
-        "<strong>Eksemplar</strong> on see kirje, paigaldatuna ühele ulatusele koos mandaatidega, mis sinna ligi pääsevad. Sama kirje paigaldamine kahele erinevale tiimile annab kaks eksemplari."
+        "<strong>Eksemplar</strong> on see kirje, paigaldatuna ühele ulatusele koos mandaatidega, mis sinna ligi pääsevad. Sama kirje paigaldamine kahele erinevale meeskonnale annab kaks eksemplari."
       ],
       "appStore": "Enamik inimesi ei puuduta kumbagi otse. Adminis on sissepääs rakenduste poes aadressil <code>/admin/apps</code>: see sirvib sama kataloogi, peites ühenduse üksikasjad, ning <code>Connect</code> loendil loob eksemplari. Operaatorid, kes soovivad toorobjekte, kasutavad <code>/api/mcp/catalog</code> ja <code>/api/mcp/instances</code>.",
       "discovery": "Kui server ei ole veel kataloogis, võtab <code>POST /api/mcp/discover</code> URL-i ja tagastab selle, mida server iseenda kohta ütleb, ning <code>POST /api/mcp/library/import</code> toob kirje avalikust serverite raamatukogust. Esmakordse ühenduse saab luua otse URL-ist ka <code>POST /api/apps/custom</code> kaudu."
@@ -46,7 +46,7 @@
     },
     "tools": {
       "heading": "Agendile tööriista andmine",
-      "projection": "Serveri ühendamine ei anna selle tööriistu kellelegi. Kui eksemplar paigaldatakse, probib Nessie seda ja projitseerib iga reklaamitud tööriista tööriistaregistrisse, mida admin kuvab aadressil <code>/admin/advanced/tools</code> — sisseehitatud tööriistad, MCP-tööriistad, pakettööriistad ja täitmistööriistad ühel loendis, igaüks oma allika ja olekuga.",
+      "projection": "Serveri ühendamine ei anna selle tööriistu kellelegi. Kui eksemplar paigaldatakse, sondeerib Nessie seda ja projitseerib iga reklaamitud tööriista tööriistaregistrisse, mida admin kuvab aadressil <code>/admin/advanced/tools</code> — sisseehitatud tööriistad, MCP-tööriistad, pakettööriistad ja täitmistööriistad ühel loendis, igaüks oma allika ja olekuga.",
       "status": "Projitseeritud tööriistal on üks kolmest olekust: <code>active</code>, <code>pending_review</code> või <code>disabled</code>. Jagatud ulatusega paigaldusest pärinevad tööriistad saabuvad olekuga <code>pending_review</code> ja need tuleb sellel lehel heaks kiita, enne kui agent neid näeb; teie enda <code>user</code>-ulatuse paigaldusest pärinevad tööriistad on kohe aktiivsed, sest ainus inimene, keda need puudutavad, olete teie. Ülevaatus on korduv, mitte ühekordne tseremoonia: kui hilisem probe leiab, et tööriista kirjeldus või skeem on nihkunud, läheb see tagasi olekusse <code>pending_review</code> ja seda ei pakuta enam, kuni keegi muudatust ei vaata.",
       "whoMayCall": "Seda, millised agendid võivad aktiivset tööriista siis kutsuda, otsustatakse kahel viisil:",
       "callItems": [
@@ -64,7 +64,7 @@
         "<strong>Struktuursed tõkked</strong> on teatud sisseehitatud tööriistade omadus ja neid ei saa seadistada. Kirjade saatmine agendi enda postkastist või ühendatud postkastist, Gmaili mustandi saatmine, postkasti ühenduse katkestamine, kalendrisündmuse loomine, muutmine või tühistamine ning brauseritoiming, mis kirjutaks saidile, kuhu brauser pole sisse logitud, on kõik nii tõkestatud. Neile antakse vastamiseks 24-tunnine aken, mitte tavaline 30 minutit.",
         "<strong>Poliitikatõkked</strong> tulevad <code>tool</code>/<code>invoke</code> paari poliitikareeglitest. Reegel, mis lubab kutse, võib kanda <code>requiresApproval</code>, ja ilma kehtiva heakskiiduta tagastab hindamine <code>APPROVAL_REQUIRED</code>, selle asemel et käivitada. Reegleid hinnatakse esmalt keeldudes ja järjestatakse ulatuse järgi."
       ],
-      "gap": "Millline admini ekraan kirjutab tööriistale <code>requiresApproval</code>-poliitikareegli — andmemudel ja jõustamine on mõlemad olemas, kuid me ei suutnud kinnitada ekraani, mis sellise reegli kirjutab."
+      "gap": "Milline admini ekraan kirjutab tööriistale <code>requiresApproval</code>-poliitikareegli — andmemudel ja jõustamine on mõlemad olemas, kuid me ei suutnud kinnitada ekraani, mis sellise reegli kirjutab."
     }
   },
   "inbound": {
@@ -79,7 +79,7 @@
     },
     "connect": {
       "heading": "Kaks viisi ühendada",
-      "browser": "Rakendus, mis suudab brauseri avada — ChatGPT, Claude, Claude Code, Codex — kasutab MCP autoriseerimisprofiili: OAuth 2.1 PKCE-ga (S256), dünaamilist kliendi registreerimist aadressil <code>POST /mcp/oauth/register</code>, värskendustokeneid ja ressursi indikaatoreid. Rakendus suunab inimese aadressile <code>/settings/security</code>, kus nad valivad, mida see tohib teha ja milliseid oma tiime see ulatub, ning brauser tagastab rakendusele koodi. Selle juurdepääsutoken kehtib tund ja seda värskendatakse; ühendus kestab 90 päeva.",
+      "browser": "Rakendus, mis suudab brauseri avada — ChatGPT, Claude, Claude Code, Codex — kasutab MCP autoriseerimisprofiili: OAuth 2.1 PKCE-ga (S256), dünaamilist kliendi registreerimist aadressil <code>POST /mcp/oauth/register</code>, värskendustokeneid ja ressursi indikaatoreid. Rakendus suunab inimese aadressile <code>/settings/security</code>, kus nad valivad, mida see tohib teha ja milliste oma meeskondadeni see ulatub, ning brauser tagastab rakendusele koodi. Selle juurdepääsutoken kehtib tund ja seda värskendatakse; ühendus kestab 90 päeva.",
       "device": "Käsurea agent ei kontrolli brauserit ega saa majutada tagasihelistamise URL-i, seega ta paarib end seadme autoriseerimisgrandi (RFC 8628) kaudu.",
       "steps": [
         "Agent kutsub <code>POST /mcp/auth/device</code> välja koos <code>clientName</code>-i ja soovitud <code>scopes</code>-ega. Tagasi tuleb <code>device_code</code>, lühike <code>user_code</code>, <code>verification_uri</code> ja <code>verification_uri_complete</code>, kus kood on päringus juba olemas, ning küsitlusintervall <code>interval</code> ja <code>expires_in</code>. Agent prindib URI.",
@@ -95,12 +95,12 @@
     },
     "scopes": {
       "heading": "Ulatused ja tööriistad",
-      "intro": "Ulatused on tahtlikult üldised — ulatust, mida keegi ei oska selgitada, ei seadistata õigesti. Ühendus, mis ulatub mitme tiimini, loetleb need käsuga <code>nessie_team_list</code> ja iga muu tööriist nimetab siis oma <code>teamId</code>.",
+      "intro": "Ulatused on tahtlikult üldised — ulatust, mida keegi ei oska selgitada, ei seadistata õigesti. Ühendus, mis ulatub mitme meeskonnani, loetleb need käsuga <code>nessie_team_list</code> ja iga muu tööriist nimetab siis oma <code>teamId</code>.",
       "scopeHeader": "Ulatus",
       "reachesHeader": "Ulatub",
       "rows": {
-        "boardsRead": "Projektid, tahvlid ja piletid koos kommentaaride, failide, siltide, tüüpide ja kontrollnimekirjadega",
-        "boardsWrite": "Piletite loomine, muutmine ja liigutamine ning kõik nendega seotu",
+        "boardsRead": "Projektid, tahvlid ja tööülesanded koos kommentaaride, failide, siltide, tüüpide ja kontrollnimekirjadega",
+        "boardsWrite": "Tööülesannete loomine, muutmine ja liigutamine ning kõik nendega seotu",
         "documentsRead": "Teadmisruumid, dokumendid ja tabelarvutused",
         "documentsWrite": "Nende koostamine ja muutmine ning taotlemine dokumendi avaldamiseks",
         "clientsRead": "Kliendipostkast, kontaktid, kontaktiloendid, uudiskirjad ja kontaktivormid",
@@ -108,7 +108,7 @@
         "clientsSend": "Kõik, mida klient saab: vastus, esimene e-kiri või sõnum. Seda ei märgita kunagi, kui inimene seda ise ei märgi."
       },
       "missingScope": "Kutse ilma vajaliku ulatuseta tuleb tagasi tööriistatulemusena, mis nimetab ulatust, mida küsida, mitte transpordivigana, nii et mudel saab teatada kasuliku asja, selle asemel et korduvalt samasse müüri joosta.",
-      "trackers": "Väliste jälgijate jaoks ei ole eraldi tööriistaperekonda. Tahvel on tahvel, olenemata sellest, kas tema ülesanded pärinevad Nessie’st või peegeldatakse need Linearist, Jirast, GitHubist või Trellost, nii et üks tööriistakomplekt katab mõlemad ning iga ülesanne ütleb, millest ta pärineb. Erinevus on kirjutamises: lugemiseks peegeldatud tahvel keeldub kirjutamisest sõnadega, öeldes agendile, et teine süsteem omab piletit ja uuesti proovimine ei aita."
+      "trackers": "Väliste jälgijate jaoks ei ole eraldi tööriistaperekonda. Tahvel on tahvel, olenemata sellest, kas tema ülesanded pärinevad Nessie’st või peegeldatakse need Linearist, Jirast, GitHubist või Trellost, nii et üks tööriistakomplekt katab mõlemad ning iga ülesanne ütleb, millest ta pärineb. Erinevus on kirjutamises: lugemiseks peegeldatud tahvel keeldub kirjutamisest sõnadega, öeldes agendile, et teine süsteem omab tööülesannet ja uuesti proovimine ei aita."
     },
     "publishing": {
       "heading": "Dokumendi avaldamine on heakskiit, mitte ulatus",
@@ -129,7 +129,7 @@
         "Vestlused, kanalid, käitused ja agentide haldus ei ole MCP kaudu avatud.",
         "Programm koostab uudiskirja ja inimene saadab selle: miski ei saada, ajasta ega kustuta kampaaniat ning e-kiri ise kirjutatakse disaineris.",
         "Kontaktide sidumine ja ühendamine, CRM-i skeemi muudatused, impordid ja kanalite seadistamine jäävad brauseris inimese hooleks.",
-        "Ühendamise lüliti on organisatsioonitasemel seadistus. Tiimi- ja isiklikke alistusi ei saa tiim ega inimene praegu seada."
+        "Ühendamise lüliti on organisatsioonitasemel seadistus. Meeskonna- ja isiklikke alistusi ei saa meeskond ega inimene praegu seada."
       ]
     }
   }

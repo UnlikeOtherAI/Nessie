@@ -83,7 +83,7 @@
       "device": "Агент от командния ред не контролира браузър и не може да държи callback URL, затова се сдвоява чрез device authorization grant (RFC 8628).",
       "steps": [
         "Агентът извиква <code>POST /mcp/auth/device</code> с <code>clientName</code> и <code>scopes</code>, които иска. Получава обратно <code>device_code</code>, кратък <code>user_code</code>, <code>verification_uri</code> и <code>verification_uri_complete</code> с кода вече в заявката, плюс интервала на опитите <code>interval</code> и <code>expires_in</code>. Агентът отпечатва URI-то.",
-        "Човек отваря този URI, докато е влязъл, на <code>/settings/security</code>. Вижда кой агент иска достъп, от чий акаунт би работил, докога и точно какво би могъл да прави — и избира <strong>Разреши</strong> или <strong>Не разрешавай</strong>.",
+        "Човек отваря този URI, докато е влязъл, на <code>/settings/security</code>. Вижда кой агент иска достъп, от чий акаунт би работил, докога и точно какво би могъл да прави — и избира <strong>Разрешете</strong> или <strong>Не разрешавайте</strong>.",
         "Агентът опитва <code>POST /mcp/auth/token</code> с <code>deviceCode</code>, като спазва <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> и <code>access_denied</code>. При успех получава <code>{ access_token, token_type, scope, expires_at }</code>."
       ],
       "humanStep": "И в двата случая има човешка стъпка, защото удостоверението наследява правата на човек и затова човек трябва да избере да ги даде. Тук нищо не се създава от нищо. Свързването може да се изключи за цяла организация на <code>/admin/security?tab=programs</code>, а този отговор се проверява, когато някой разрешава връзка, а не когато агент започва такава."

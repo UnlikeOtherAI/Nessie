@@ -41,11 +41,11 @@
         "outreach": {
           "label": "Yhteydenotto",
           "title": "Ensin teksti, sitten tarjous, sitten seuranta. Ei unohdu koskaan.",
-          "summary": "Myyjäsi hyväksyy strategian kerran. Agentti lähettää ensimmäisen tekstiviestin, ja kun ravintoloitsija vastaa ”sopii, lähetä”, tarjous sähköpostitse seuraa.",
+          "summary": "Myyjäsi hyväksyy strategian kerran. Agentti lähettää ensimmäisen tekstiviestin, ja kun pubin isäntä vastaa ”sopii, lähetä”, tarjous sähköpostitse seuraa.",
           "stages": [
             "Strategia hyväksytty",
             "Lähettää tekstin",
-            "Ravintoloitsija vastaa",
+            "Pubin isäntä vastaa",
             "Lähettää tarjouksen",
             "Seuranta ajastettu"
           ]
@@ -118,7 +118,7 @@
     },
     "escapeRooms": {
       "intro": [
-        "Pieni huonepeliyritys elää varauksista. Yhteydenottolomake täyttyy yöllä, varauskalenterissa on aukkoja, joita kukaan ei ehdi täyttää, ja uutiskirje lähtee, kun joku viimein ehtii siihen. Turistit kirjoittavat japaniksi, espanjaksi ja saksaksi, ja vastaus tulee myöhässä tai väärällä kielellä.",
+        "Pieni pakohuoneyritys elää varauksista. Yhteydenottolomake täyttyy yöllä, varauskalenterissa on aukkoja, joita kukaan ei ehdi täyttää, ja uutiskirje lähtee, kun joku viimein ehtii siihen. Turistit kirjoittavat japaniksi, espanjaksi ja saksaksi, ja vastaus tulee myöhässä tai väärällä kielellä.",
         "Nessien avulla paikan agentit lukevat jokaisen lomakkeen ja sähköpostin, vastaavat siitä, mitä olet kertonut huoneistasi, pitävät kalenterin ja lähettävät uutiskirjeen jokaiselle sillä kielellä, jolla hän kirjoitti. Kun huone tulvii ja lauantai on siirrettävä, agentti löytää kaikki sille varatut ja kertoo heille ennen kuin he lähtevät kotoa."
       ],
       "lines": {
@@ -312,7 +312,7 @@
     "restaurants": {
       "intro": [
         "Ravintola elää kymmenistä pienistä päätöksistä päivässä, joihin palvelun aikana ei ole aikaa: toimittajatilaus, pöytä, joka on varattu kahdesti, arvostelu, johon pitää vastata, ja vakiasiakkaat, joiden pitäisi kuulla perjantain erikoisesta.",
-        "Nessien agentit kirjautuvat varastojärjestelmääsi, pöytäkirjaasi ja sometileillesi. Ne seuraavat varastoa ja huomaavat, että hampurilaispihvit, äyriäiset ja osa vihanneksista loppuvat ennen lauantaita. Keskiviikkona ne kysyvät: ”Haluatko, että teen tilauksen, jotta viikonloppuna ei ole pulaa?” Sanot kyllä, ja se on tehty."
+        "Nessien agentit kirjautuvat varastojärjestelmääsi, varauskirjaasi ja sometileillesi. Ne seuraavat varastoa ja huomaavat, että hampurilaispihvit, äyriäiset ja osa vihanneksista loppuvat ennen lauantaita. Keskiviikkona ne kysyvät: ”Haluatko, että teen tilauksen, jotta viikonloppuna ei ole pulaa?” Sanot kyllä, ja se on tehty."
       ],
       "lines": {
         "stock": {
@@ -397,7 +397,7 @@
       ],
       "together": {
         "title": "Keittiö, sali ja agentit samassa huoneessa",
-        "text": "Kokki, päällikkö ja agentit jakavat samat kanavat. Erikoisen julkaisee ihminen kanavassa #keittiö; agentti muuttaa sen vakiasiakkaiden tekstiviestiksi. Toimittajatilaus odottaa omistajan kyllää. Jos agentti vastaa väärin kerran, kerrot sen, eikä se toistu.",
+        "text": "Kokki, päällikkö ja agentit jakavat samat kanavat. Erikoisen julkaisee ihminen kanavassa #keittiö; agentti muuttaa sen vakiasiakkaiden tekstiviestiksi. Toimittajatilaus odottaa omistajan hyväksyntää. Jos agentti vastaa väärin kerran, kerrot sen, eikä se toistu.",
         "points": [
           "Omistaja hyväksyy jokaisen toimittajatilauksen ja jokaisen hyvityksen.",
           "Agentti ei yksin vastaa valitukseen koskaan.",

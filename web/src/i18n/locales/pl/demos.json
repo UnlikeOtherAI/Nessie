@@ -4,7 +4,7 @@
     "replyHeading": "{{agent}} · Odp: {{subject}}"
   },
   "approval": {
-    "waiting": "Czeka na Twoją zgodę",
+    "waiting": "Czeka na twoją zgodę",
     "approve": "Zatwierdź",
     "approved": "Zatwierdzone",
     "decline": "Odrzuć"

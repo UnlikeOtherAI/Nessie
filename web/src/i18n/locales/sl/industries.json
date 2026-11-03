@@ -119,7 +119,7 @@
     "escapeRooms": {
       "intro": [
         "Majhen lokal živi od rezervacij. Obrazec za stik se zapolni ponoči, koledar rezervacij ima luknje, za katere nihče nima časa, e-novica pa gre ven, ko se nekdo končno odloči zanjo. Turisti pišejo v japonščini, španščini in nemščini, odgovor, ki ga dobijo, pa pride pozno ali v napačnem jeziku.",
-        "Z Nessie agenti lokala preberejo vsak obrazec in vsako e-pošto, odgovorijo na podlagi tega, kar ste jim povedali o sobah, vodijo koledar in pošljejo novičnik vsaki osebi v jeziku, v katerem je pisala. Ko se ena soba poplavi in se sobota mora premakniti, agent poišče vse, ki imajo rezervacijo, in jim sporoči, preden odidejo od doma."
+        "Z Nessie agenti lokala preberejo vsak obrazec in vsako e-pošto, odgovorijo na podlagi tega, kar ste jim povedali o sobah, vodijo koledar in pošljejo e-novice vsaki osebi v jeziku, v katerem je pisala. Ko se ena soba poplavi in se sobota mora premakniti, agent poišče vse, ki imajo rezervacijo, in jim sporoči, preden odidejo od doma."
       ],
       "lines": {
         "bookings": {
@@ -147,8 +147,8 @@
           ]
         },
         "newsletter": {
-          "label": "Novičnik",
-          "title": "En novičnik, napisan enkrat, prebran v dvanajstih jezikih.",
+          "label": "E-novice",
+          "title": "Ena e-novica, napisana enkrat, prebrana v dvanajstih jezikih.",
           "summary": "Napišete novico o novi sobi. Vsak naročnik jo dobi v jeziku, v katerem se je prijavil, agent pa opomni tiste, ki so ga odprli.",
           "stages": [
             "Vi napišete novico",
@@ -190,12 +190,12 @@
           }
         },
         {
-          "title": "Skrbi za novičnik",
+          "title": "Skrbi za e-novice",
           "text": "Seznam raste iz prijavnega obrazca na vaši spletni strani. Agent pripravi mesečno e-pošto; vi jo odobrite; gre ven, agent pa poroča, kdo jo je odprl.",
           "demo": {
             "when": "Prvi ponedeljek · 9:00",
             "chores": [
-              "Pripravi mesečni novičnik",
+              "Pripravi mesečno e-novico",
               "Prevedi za 12 jezikov",
               "Poroči o odpiralcih prejšnjega meseca"
             ],
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Gradbeno podjetje izgublja delo na dveh mestih: na razpisih, ki jih nikoli ni videlo, in na ponudbah, ki so šle ven teden dni pozno, ker je bil kalkulant na gradbišču. Nato izgubi dobro voljo, ko mora naročnik klicati in vprašati, zakaj ni prišel ometalec.",
-        "Agenti Nessie spremljajo javne portale za razpise in stanovanjska društva na območjih, kjer delate, preberejo vsako poizvedbo, ki pride v nabiralnik podjetja, in sestavijo ponudbo iz vašega cenika. Med delom pretvorijo sporočilo vodje gradbišča v kanalu v posodobitev, ki jo naročnik dobi po SMS-u, in naročijo material, preden mora tovornjak čakati."
+        "Agenti Nessie spremljajo javne portale za razpise in stanovanjska društva na območjih, kjer delate, preberejo vsako poizvedbo, ki pride v poštni predal podjetja, in sestavijo ponudbo iz vašega cenika. Med delom pretvorijo sporočilo vodje gradbišča v kanalu v posodobitev, ki jo naročnik dobi po SMS-u, in naročijo material, preden mora tovornjak čakati."
       ],
       "lines": {
         "tenders": {

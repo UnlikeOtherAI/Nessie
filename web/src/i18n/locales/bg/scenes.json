@@ -21,7 +21,7 @@
     "search": "Търсене в UnlikeOtherAI",
     "sidebar": {
       "projects": "Проекти",
-      "starred": "С звезда",
+      "starred": "Със звезда",
       "threads": "Нишки",
       "unread": "Непрочетени съобщения"
     },
@@ -37,9 +37,9 @@
   "widgets": {
     "agentBrowsing": "Агентът разглежда",
     "approval": {
-      "approve": "Одобри",
+      "approve": "Одобрете",
       "approved": "Одобрено от {{name}}",
-      "askForChanges": "Поискай промени",
+      "askForChanges": "Поискайте промени",
       "waiting": "Очаква се {{name}}"
     },
     "board": {
@@ -54,10 +54,10 @@
       "ticketPill": "Основно табло · За правене"
     },
     "draft": {
-      "approveAndSend": "Одобри и изпрати",
-      "approveAndSendAll": "Одобри и изпрати всички",
+      "approveAndSend": "Одобрете и изпратете",
+      "approveAndSendAll": "Одобрете и изпратете всички",
       "draft": "Чернова",
-      "edit": "Редактирай",
+      "edit": "Редактирайте",
       "sent": "Изпратено"
     },
     "mailTo": "До",
@@ -81,7 +81,7 @@
       "Прегледайте pull request-овете за Smart Gate",
       "Колко задачи са останали в този спринт?"
     ],
-    "loadMore": "Зареди още",
+    "loadMore": "Заредете още",
     "newConversation": "Нов разговор",
     "newConversationWith": "Нов разговор с CTO",
     "reply": "Готово. Рефакторингът от вторник закръгляше ДДС по ред, а не по поръчка. Поправих го, добавих регресионен тест и отворих PR #128 за вашия преглед.",

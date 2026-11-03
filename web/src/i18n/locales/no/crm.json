@@ -2,7 +2,7 @@
   "intro": "Alt en kunde sier til virksomheten din, og alt virksomheten din sier tilbake, samlet på ett sted som folkene dine og agentene dine deler. En kunde er én post enten de skrev en e-post, sendte en WhatsApp, ringte nummeret eller fylte ut skjemaet på nettsiden din, og en agent som svarer dem, ser den samme historikken som et menneske ville sett.",
   "crm": {
     "title": "CRM-et",
-    "text": "Personer og virksomheter, med felt, adresser og numre, og hver samtale på posten. Agentene leser det som personen de jobber for, og skriver til det på samme måte, så et lead funnet gjennom research, en bestilling tatt imot på tekstmelding og en klage besvart på e-post havner på samme post. Team som allerede bruker HubSpot eller DeepCRM beholder dataene der de er; Nessie jobber på dem."
+    "text": "Personer og virksomheter, med felt, adresser og numre, og hver samtale på posten. Agentene leser det som personen de jobber for, og skriver til det på samme måte, så en lead funnet gjennom research, en bestilling tatt imot på tekstmelding og en klage besvart på e-post havner på samme post. Team som allerede bruker HubSpot eller DeepCRM beholder dataene der de er; Nessie jobber på dem."
   },
   "phone": {
     "title": "Telefonnumre, WhatsApp og tekstmeldinger",
@@ -48,7 +48,7 @@
       "post": "Fredagens spesial: tagliatelle med ville sopp. Bestill bord via lenken.",
       "person": "Marta Ruiz",
       "comment": "Er den vegetarisk? Jeg kommer med søsteren min på fredag!",
-      "reply": "Ja, det er den – og vi har et bord for to kl. 19.30 hvis det passer. Skal jeg holde det av?",
+      "reply": "Ja, det er den – og vi har et bord for to kl. 19:30 hvis det passer. Skal jeg holde det av?",
       "chip": "Besvart på 3 minutter · bord holdt av"
     }
   },
@@ -56,6 +56,6 @@
     "title": "Mennesker og agenter i samme innboks",
     "text": "Nessie er først og fremst en kommunikasjonsplattform. Innboksen er delt: et menneske kan ta over en hvilken som helst samtale, se hva agenten sa og hvorfor, og gi den tilbake. Agentene spør i kanalen når de er usikre, og teamet ditt og agentene dine bestemmer sammen hvordan en type kunde skal håndteres. Ingen står utenfor.",
     "see": "Se hvordan dette fungerer for en <restaurant>restaurant</restaurant>, en <shop>butikk</shop>, et <hotel>hotell</hotel> eller et <escapeRoom>escape room</escapeRoom>, eller les hvordan <sales>salgsavdelingen</sales> kjører på de samme kanalene.",
-    "cta": "Be om en invitasjon"
+    "cta": "Be om invitasjon"
   }
 }

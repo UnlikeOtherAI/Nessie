@@ -3,7 +3,7 @@
     "heading": "An seoladh",
     "intro": "Nascann gach feidhmchlár AI le Nessie ag seoladh amháin:",
     "summary": "Sin uile atá de dhíth ar aon cheann acu. Déantar logáil isteach, clárú an fheidhmchláir agus rogha an méid a bhfuil cead aige a dhéanamh, uile i Nessie, ar scáileán a ainmníonn an feidhmchlár agus an áit a seolfar ar ais thú chuici. Ní chóipeálann tú eochair ná comhartha riamh.",
-    "apiAddress": "Is é <code>{{apiEndpoint}}</code> an fhreastalaí céanna ag a sheoladh API, an ceann a thaispeánann Nessie faoi Settings › Security; is féidir leat an ceann ar bith díobh a úsáid. An bhfuil tú ag rith Nessie duit féin? Úsáid do sheoladh API féin le <code>/mcp</code> ag an deireadh."
+    "apiAddress": "Is é <code>{{apiEndpoint}}</code> an freastalaí céanna ag a sheoladh API, an ceann a thaispeánann Nessie faoi Settings › Security; is féidir leat an ceann ar bith díobh a úsáid. An bhfuil tú ag rith Nessie duit féin? Úsáid do sheoladh API féin le <code>/mcp</code> ag an deireadh."
   },
   "chatgpt": {
     "steps": [
@@ -30,7 +30,7 @@
   },
   "other": {
     "heading": "Aon chliant MCP eile",
-    "body": "Labhraíonn Nessie HTTP inshruthaithe agus an phróifíl údaraithe MCP: OAuth 2.1 le PKCE (S256), clárú cliant dinimiciúil, comhartha athnuachana agus tagairtí acmhainne. Ní gá do chliant a thacaíonn le freastalaithe iargúlta le OAuth ach an seoladh. Péireálann gníomhaire líne ordaithe nach féidir leis brabhsálaí a oscailt le cód gearr ina ionad; féach <mcp>Uirlisí MCP agus uirlisí nasctha</mcp>."
+    "body": "Labhraíonn Nessie HTTP inshruthaithe agus an phróifíl údaraithe MCP: OAuth 2.1 le PKCE (S256), clárú cliant dinimiciúil, comhartha athnuachana agus tagairtí acmhainne. Ní gá do chliant a thacaíonn le freastalaithe cianda le OAuth ach an seoladh. Péireálann gníomhaire líne ordaithe nach féidir leis brabhsálaí a oscailt le cód gearr ina ionad; féach <mcp>MCP agus uirlisí ceangailte</mcp>."
   },
   "decide": {
     "heading": "Cad a chinneann tú nuair a nascann tú",
@@ -67,7 +67,7 @@
     "heading": "Do ghníomhairí agus uirlisí a aimsíonn freastalaithe",
     "intro": "Foilsíonn Nessie na doiciméid chaighdeánacha a lorgaíonn gníomhaire:",
     "catalogs": "<code>{{catalog}}</code> agus <code>{{apiCatalog}}</code> — an AI Catalog, a ainmníonn an Server Card ag <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
-    "oauth": "<code>{{protectedResource}}</code> agus <code>{{authorizationServer}}</code> — conas síniú isteach (RFC 9728 agus RFC 8414). Pointeálann glao gan fíordheimhniú ar an deireadh-phointe MCP chuig an gcéad cheann.",
+    "oauth": "<code>{{protectedResource}}</code> agus <code>{{authorizationServer}}</code> — conas logáil isteach (RFC 9728 agus RFC 8414). Pointeálann glao gan fíordheimhniú ar an deireadh-phointe MCP chuig an gcéad cheann.",
     "registry": "<code>{{registryName}}</code> sa Chlár Oifigiúil MCP.",
     "llms": "<code>{{llms}}</code> — an leathanach seo agus an chuid eile den doiciméadú, le go léifeadh múnla teanga iad."
   }

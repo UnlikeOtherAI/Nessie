@@ -106,7 +106,7 @@
     ],
     "pageTitles": [
       "Nessie — empleats d’IA per al teu equip",
-      "Privacitat i avís sobre IA",
+      "Privadesa i avís sobre IA",
       "Reglament (UE) 2024/1689 — obligacions de transparència"
     ],
     "reading": [
@@ -196,7 +196,7 @@
       "Geocerca de l’accés del garatge",
       "Pont del controlador de la porta",
       "Pantalla de la porta al cotxe",
-      "Aparellar cotxe i porta",
+      "Emparellar cotxe i porta",
       "Prova de la unitat central"
     ]
   },
@@ -211,7 +211,7 @@
       "plan": "Pla",
       "planValue": "Nessie Cloud · 40 places · 120 € al mes"
     },
-    "composer": "Escriu a #vendes",
+    "composer": "Escriu a #sales",
     "draftSubject": "Re: Agents d’IA per al nostre equip de distribució? · dues franges per a una demostració",
     "lookups": [
       "S’ha consultat Nordlicht Logistics: 320 persones, tres dipòsits, Hamburg",
@@ -229,6 +229,6 @@
       "ping": "Nordlicht Logistics ha respost — s’han ofert franges per a una demostració",
       "pingTitle": "Vendes · Avís"
     },
-    "verdict": "Un lead molt bo. Aquí tens l’anàlisi i una resposta per aprovar."
+    "verdict": "Un client potencial molt bo. Aquí tens l’anàlisi i una resposta per aprovar."
   }
 }

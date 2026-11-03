@@ -1,7 +1,7 @@
 {
   "address": {
     "heading": "Adressen",
-    "intro": "Hver KI-app kobler seg til Nessie på én adresse:",
+    "intro": "Hver AI-app kobler seg til Nessie på én adresse:",
     "summary": "Det er alt noen av dem trenger. Innlogging, registrering av appen og valg av hva den får lov til, skjer alt i Nessie, på en skjerm som viser navnet på appen og hvor den sender deg tilbake til. Du kopierer aldri en nøkkel eller et token.",
     "apiAddress": "<code>{{apiEndpoint}}</code> er den samme serveren på API-adressen, den Nessie viser under Settings › Security. Begge fungerer. Kjører du Nessie selv? Bruk din egen API-adresse med <code>/mcp</code> på slutten."
   },
@@ -44,7 +44,7 @@
   "can": {
     "heading": "Hva den kan gjøre",
     "items": [
-      "<strong>Tickets:</strong> finne prosjekter og tavler, opprette, redigere og flytte tickets, kommentere, legge ved filer, og administrere etiketter, tickettyper og sjekklister.",
+      "<strong>Oppgaver:</strong> finne prosjekter og tavler, opprette, redigere og flytte oppgaver, kommentere, legge ved filer, og administrere etiketter, oppgavetyper og sjekklister.",
       "<strong>Dokumenter:</strong> lese kunnskapsområdene dine, skrive og redigere dokumenter og regneark, og be deg publisere ett av dem.",
       "<strong>Clients:</strong> lese og jobbe i kundeinnboksen på tvers av e-post, SMS, Facebook, Instagram og chat på nettsiden; holde kontakter og kontaktlister; forberede nyhetsbrevkampanjer, som alltid sendes av en person; og lese innsendte kontaktskjemaer."
     ],

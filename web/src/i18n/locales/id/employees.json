@@ -14,8 +14,8 @@
       "members": "1 orang · 1 agen",
       "person": "Eva Marsh",
       "agent": "Guy",
-      "ask": "pindahkan pemesanan ruang Pharaoh untuk keluarga Tanaka ke hari Minggu pukul 16.00",
-      "reply": "Selesai — dipindahkan ke hari Minggu pukul 16.00 dan email konfirmasi menunggu persetujuan Anda untuk dikirim.",
+      "ask": "pindahkan pemesanan ruang Pharaoh untuk keluarga Tanaka ke hari Minggu pukul 16:00",
+      "reply": "Selesai — dipindahkan ke hari Minggu pukul 16:00 dan email konfirmasi menunggu persetujuan Anda untuk dikirim.",
       "chip": "Tiga layar, satu kalimat"
     }
   },

@@ -8,7 +8,7 @@
     "intro": "Det er værd at være præcis om, for de to halvdele er nemme at forveksle, og de ligger på bevidst forskellige stier.",
     "items": [
       "<strong>Udgående.</strong> Nessie er en MCP-<em>klient</em>. Du forbinder servere, som andre driver, og de værktøjer, de udstiller, bliver værktøjer, dine agenter kan bruge. Administrationsfladen er <code>/api/mcp/*</code>.",
-      "<strong>Indgående.</strong> Nessie er også en MCP-<em>server</em>. En agent, der kører et andet sted — Claude Code eller Codex på en udvikleres maskine — kan kalde ind i dine boards og dokumenter. Det endpoint er <code>POST /mcp</code>, placeret uden for <code>/api</code> med vilje, så de to modsatrettede betydninger ikke står ét stisegment fra hinanden."
+      "<strong>Indgående.</strong> Nessie er også en MCP-<em>server</em>. En agent, der kører et andet sted — Claude Code eller Codex på en udvikleres maskine — kan kalde ind i dine tavler og dokumenter. Det endpoint er <code>POST /mcp</code>, placeret uden for <code>/api</code> med vilje, så de to modsatrettede betydninger ikke står ét stisegment fra hinanden."
     ]
   },
   "outbound": {
@@ -53,8 +53,8 @@
         "En forbindelse oprettet via app-butikken <strong>kræver en eksplicit tilladelse</strong>. En agent får kun værktøjet, når en tilladelse nævner det, og tilladelsen tjekkes mod værktøjets aktuelle fingeraftryk, så et ændret værktøj kræver en ny beslutning.",
         "Ellers er værktøjet slået til som standard for agenterne inden for rækkevidde af dets niveau, og enkelte agenter slås fra på værktøjets detaljepanel."
       ],
-      "grants": "En tilladelse nævner præcis én princip — en rolle eller en agent, aldrig begge — og et afslag slår en tilladelse. For en forbindelse på <code>user</code>-niveau opstår spørgsmålet ikke: enhver agent, den person taler med, kan bruge den, og en udtrykkelig fra-kobling er det eneste, der holder den tilbage.",
-      "wrongPlace": "Et sted, der let kigges det forkerte: <code>/settings/accounts</code> i admin er <em>tilsluttede konti</em> — Slack, postkasser, modelabonnementer og OAuth-forbindelserne til Linear, Jira, GitHub og Trello, der understøtter eksterne boards. MCP-connectors findes på <code>/admin/apps</code>, og de værktøjer, de producerer, findes på <code>/admin/advanced/tools</code>."
+      "grants": "En tilladelse nævner præcis én aktør — en rolle eller en agent, aldrig begge — og et afslag slår en tilladelse. For en forbindelse på <code>user</code>-niveau opstår spørgsmålet ikke: enhver agent, den person taler med, kan bruge den, og en udtrykkelig fra-kobling er det eneste, der holder den tilbage.",
+      "wrongPlace": "Et sted, hvor man let kigger forkert: <code>/settings/accounts</code> i admin er <em>tilsluttede konti</em> — Slack, postkasser, modelabonnementer og OAuth-forbindelserne til Linear, Jira, GitHub og Trello, der understøtter eksterne tavler. MCP-connectors findes på <code>/admin/apps</code>, og de værktøjer, de producerer, findes på <code>/admin/advanced/tools</code>."
     },
     "approvals": {
       "heading": "Godkendelsesgates på værktøjskald",
@@ -69,13 +69,13 @@
   },
   "inbound": {
     "heading": "Forbind en ekstern agent til Nessie",
-    "intro": "Den anden retning. Nessie kører sin egen MCP-server på <code>POST /mcp</code>, over streamable HTTP, og den er stateless: hvert kald bærer sin egen legitimation og finder selv sin aktør, så der er ingen session at fastgøre en klient til én replika. ChatGPT, Claude, Claude Code, Codex eller en agent på nogens bærbare kan arbejde med dine boards, dokumenter og kunder inde fra det værktøj, personen allerede bruger. Trin-for-trin-guiden til hver app er <connect>Forbind ChatGPT, Claude og andre AI-apps</connect>.",
+    "intro": "Den anden retning. Nessie kører sin egen MCP-server på <code>POST /mcp</code>, over streamable HTTP, og den er stateless: hvert kald bærer sin egen legitimation og finder selv sin aktør, så der er ingen session at fastgøre en klient til én replika. ChatGPT, Claude, Claude Code, Codex eller en agent på nogens bærbare kan arbejde med dine tavler, dokumenter og kunder inde fra det værktøj, personen allerede bruger. Trin-for-trin-guiden til hver app er <connect>Forbind ChatGPT, Claude og andre AI-apps</connect>.",
     "credential": {
       "heading": "Hvad en parret legitimation faktisk er",
       "intro": "Det er den del, du skal have rigtigt, for den oplagte mentale model — en API-nøgle med tilladelser påhæftet — er den forkerte.",
       "notIdentity": "<strong>En parret legitimation er aldrig en identitet.</strong> Den navngiver et menneske, og hvert værktøjskald kører som det menneske, mod de samme servicefunktioner, som HTTP-ruterne kalder. En agent kan derfor ikke nå noget, personen, der lånte den, ikke kunne nå ved at klikke. Tilladelser indsnævrer kun den rækkevidde; der findes ingen tilladelse, der udvider den.",
       "liveness": "Liveness læses igen ved hvert eneste kald, aldrig antaget fra tokenet: tilbagekaldelse, udløb, brugerens tokenversion, deres organisationsmedlemskab og deres aktuelle rolle. En nedgradering, en deaktivering eller et »log mig ud overalt« rammer agentens næste kald i stedet for først ved legitimationens udløb.",
-      "token": "Tokenet er uigennemsigtigt, præfikset <code>nag1_</code>, gemmes kun som SHA-256-hash og lever i 90 dage. Det afvises med en specifik <code>403</code> på enhver rute undtagen MCP-endpointet — at præsentere det andetsteds er ikke et delvist resultat, man skal prøve igen, og det er det, der forhindrer, at »jeg lånte en agent mine boards« betyder »jeg lånte den min konto«."
+      "token": "Tokenet er uigennemsigtigt, præfikset <code>nag1_</code>, gemmes kun som SHA-256-hash og lever i 90 dage. Det afvises med en specifik <code>403</code> på enhver rute undtagen MCP-endpointet — at præsentere det andetsteds er ikke et delvist resultat, man skal prøve igen, og det er det, der forhindrer, at »jeg lånte en agent mine tavler« betyder »jeg lånte den min konto«."
     },
     "connect": {
       "heading": "To måder at forbinde på",
@@ -99,7 +99,7 @@
       "scopeHeader": "Tilladelse",
       "reachesHeader": "Når",
       "rows": {
-        "boardsRead": "Projekter, boards og opgaver, med deres kommentarer, filer, labels, typer og tjeklister",
+        "boardsRead": "Projekter, tavler og opgaver, med deres kommentarer, filer, labels, typer og tjeklister",
         "boardsWrite": "Oprettelse, redigering og flytning af opgaver, og alt på dem",
         "documentsRead": "Vidensområder, dokumenter og regneark",
         "documentsWrite": "Udarbejdelse og redigering af dem, og anmodning om at udgive et",
@@ -108,7 +108,7 @@
         "clientsSend": "Alt, en kunde modtager: et svar, en første e-mail eller en sms. Aldrig afkrydset, medmindre personen selv afkrydser det"
       },
       "missingScope": "Et kald uden den tilladelse, det har brug for, kommer tilbage som et værktøjsresultat, der navngiver den tilladelse, der skal bedes om, ikke som en transportfejl, så modellen kan rapportere noget nyttigt i stedet for at prøve igen mod en mur.",
-      "trackers": "Der er ingen separat familie af værktøjer til eksterne trackere. Et board er et board, uanset om dets opgaver stammer fra Nessie eller spejles fra Linear, Jira, GitHub eller Trello, så ét værktøjssæt dækker begge, og hver opgave siger, hvilken den er. Det, der adskiller sig, er skrivning: et board, der spejles fra en skrivebeskyttet kilde, afviser en skrivning med ord og fortæller agenten, at det andet system ejer opgaven, og at et nyt forsøg ikke hjælper."
+      "trackers": "Der er ingen separat familie af værktøjer til eksterne trackere. En tavle er en tavle, uanset om dets opgaver stammer fra Nessie eller spejles fra Linear, Jira, GitHub eller Trello, så ét værktøjssæt dækker begge, og hver opgave siger, hvilken den er. Det, der adskiller sig, er skrivning: en tavle, der spejles fra en skrivebeskyttet kilde, afviser en skrivning med ord og fortæller agenten, at det andet system ejer opgaven, og at et nyt forsøg ikke hjælper."
     },
     "publishing": {
       "heading": "At udgive et dokument er en godkendelse, aldrig en tilladelse",

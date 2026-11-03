@@ -2,7 +2,7 @@
   "address": {
     "heading": "Het adres",
     "intro": "Elke AI-app verbindt met Nessie op één adres:",
-    "summary": "Meer hebben ze niet nodig. Aanmelden, de app registreren en kiezen wat die mag doen, gebeurt allemaal in Nessie, op een scherm dat de app noemt en vermeldt waarheen je wordt teruggestuurd. Je kopieert nooit een sleutel of token.",
+    "summary": "Meer hebben ze niet nodig. Inloggen, de app registreren en kiezen wat die mag doen, gebeurt allemaal in Nessie, op een scherm dat de app noemt en vermeldt waarheen je wordt teruggestuurd. Je kopieert nooit een sleutel of token.",
     "apiAddress": "<code>{{apiEndpoint}}</code> is dezelfde server op zijn API-adres, het adres dat Nessie onder Instellingen › Beveiliging toont; beide werken. Draai je Nessie zelf? Gebruik dan je eigen API-adres met <code>/mcp</code> erachter."
   },
   "chatgpt": {
@@ -11,7 +11,7 @@
       "Geef hem de naam <strong>Nessie</strong>, en vul onder <strong>Verbinding</strong> het adres <code>{{endpoint}}</code> in.",
       "Kies OAuth voor authenticatie. ChatGPT registreert zichzelf bij Nessie; verder hoef je niets in te vullen.",
       "Bevestig de waarschuwing over aangepaste servers en kies daarna <strong>Aanmaken als plugin</strong>.",
-      "ChatGPT opent Nessie. Meld je aan als je daarom wordt gevraagd, kies wat het mag doen en druk op <strong>Toestaan</strong>."
+      "ChatGPT opent Nessie. Log in als je daarom wordt gevraagd, kies wat het mag doen en druk op <strong>Toestaan</strong>."
     ],
     "plans": "Of je een aangepaste server kunt toevoegen, hangt af van je ChatGPT-abonnement en, in een zakelijke werkruimte, van wat de beheerders toestaan. OpenAI past deze instellingen af en toe aan; zien ze er bij jou anders uit, volg dan <openai>de actuele stappen van OpenAI</openai> met het adres hierboven."
   },
@@ -36,7 +36,7 @@
     "heading": "Wat je bepaalt bij het verbinden",
     "intro": "De app werkt in Nessie als jij, en bereikt alleen wat jij kunt bereiken. Op het goedkeuringsscherm kies je:",
     "items": [
-      "<strong>Wat hij mag doen.</strong> Boards en kolommen lezen en wijzigen, documenten lezen en als concept schrijven, Clients lezen, in Clients werken en klanten berichten sturen. Klanten berichten sturen staat uit tot je het aanzet. Een document publiceren is nooit een recht: de app kan alleen vragen, en je keurt elke publicatie afzonderlijk goed.",
+      "<strong>Wat hij mag doen.</strong> Borden en kolommen lezen en wijzigen, documenten lezen en als concept schrijven, de klantinbox lezen, erin werken en klanten berichten sturen. Klanten berichten sturen staat uit tot je het aanzet. Een document publiceren is nooit een recht: de app kan alleen vragen, en je keurt elke publicatie afzonderlijk goed.",
       "<strong>Welke teams.</strong> Het team waarin je zit, en elk ander team van je organisatie dat je aanvinkt. De app werkt in één team tegelijk en verplaatst nooit iets tussen teams."
     ],
     "lifetime": "Een verbinding duurt 90 dagen. Daarna koppel je de app opnieuw."
@@ -44,15 +44,15 @@
   "can": {
     "heading": "Wat het kan",
     "items": [
-      "<strong>Tickets:</strong> projecten en boards vinden, tickets aanmaken, bewerken en verplaatsen, reageren, bestanden bijvoegen, en labels, tickettypen en checklists beheren.",
-      "<strong>Documenten:</strong> je kennisruimtes lezen, documenten en spreadsheets opstellen en bewerken, en vraagt je er één te publiceren.",
-      "<strong>Clients:</strong> de klantinbox lezen en bewerken via e-mail, sms, Facebook, Instagram en websitechat; contacten en contactlijsten bijhouden; nieuwsbriefcampagnes voorbereiden, die altijd een persoon verstuurt; en inzendingen van contactformulieren lezen."
+      "<strong>Tickets:</strong> projecten en borden vinden, tickets aanmaken, bewerken en verplaatsen, reageren, bestanden bijvoegen, en labels, tickettypen en checklists beheren.",
+      "<strong>Documenten:</strong> je kennisruimtes lezen, documenten en spreadsheets opstellen en bewerken, en vragen om er één te publiceren.",
+      "<strong>Klanten:</strong> de klantinbox lezen en bewerken via e-mail, sms, Facebook, Instagram en websitechat; contacten en contactlijsten bijhouden; nieuwsbriefcampagnes voorbereiden, die altijd een persoon verstuurt; en inzendingen van contactformulieren lezen."
     ],
     "start": "Begin een gesprek met iets als „toon mijn Nessie-projecten”."
   },
   "manage": {
     "heading": "Zien en verbreken wat je hebt verbonden",
-    "body": "Elke verbonden app staat in Nessie onder <strong>Instellingen › Beveiliging › Apps die als jou zijn aangemeld</strong>, met wat hij mag doen, welke teams hij bereikt en wanneer hij voor het laatst is gebruikt. Intrekken beëindigt hem meteen. Een eigenaar van een organisatie ziet elke verbinding binnen de organisatie en kan het verbinden helemaal uitschakelen, onder <strong>Admin › Beveiliging › Apps die als mensen zijn aangemeld</strong>."
+    "body": "Elke verbonden app staat in Nessie onder <strong>Instellingen › Beveiliging › Apps die als jou zijn ingelogd</strong>, met wat hij mag doen, welke teams hij bereikt en wanneer hij voor het laatst is gebruikt. Intrekken beëindigt hem meteen. Een eigenaar van een organisatie ziet elke verbinding binnen de organisatie en kan het verbinden helemaal uitschakelen, onder <strong>Admin › Beveiliging › Apps die als mensen zijn ingelogd</strong>."
   },
   "trouble": {
     "heading": "Als er iets misgaat",
@@ -67,7 +67,7 @@
     "heading": "Voor agents en tools die servers ontdekken",
     "intro": "Nessie publiceert de standaarddocumenten waar een agent naar zoekt:",
     "catalogs": "<code>{{catalog}}</code> en <code>{{apiCatalog}}</code> — de AI-catalogus, die de Server Card op <code>{{serverCard}}</code> noemt (MCP Server Cards, SEP-2127).",
-    "oauth": "<code>{{protectedResource}}</code> en <code>{{authorizationServer}}</code> — hoe je je aanmeldt (RFC 9728 en RFC 8414). Een onauthenticeerde aanroep van het MCP-endpoint verwijst naar de eerste.",
+    "oauth": "<code>{{protectedResource}}</code> en <code>{{authorizationServer}}</code> — hoe je inlogt (RFC 9728 en RFC 8414). Een onauthenticeerde aanroep van het MCP-endpoint verwijst naar de eerste.",
     "registry": "<code>{{registryName}}</code> in het officiële MCP-register.",
     "llms": "<code>{{llms}}</code> — deze pagina en de rest van de documentatie, bedoeld om door een taalmodel te worden gelezen."
   }

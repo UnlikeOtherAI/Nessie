@@ -1,8 +1,8 @@
 {
   "badge": "Lokuð beta · aðeins með boði",
-  "title": "Þitt teymi. Þín verkfæri. Nýir gervigreindarstarfsmenn.",
-  "euTitle": "Þitt teymi. Nýir gervigreindarstarfsmenn. Smíðað í Evrópu",
-  "text": "Nessie gefur þér gervigreindarstarfsmenn með nafn, netfang, símanúmer og sæti í rásunum þínum. Þeir sjá um undirbúningsvinnuna í sölunni, svara viðskiptavinum á þeirra tungumáli, keyra herferðirnar og fylgjast með lagernum — og spyrja áður en nokkuð skiptir máli. Fólkið þitt einbeitir sér að viðskiptavinum og hugmyndum. Enginn þarf að missa vinnuna.",
+  "title": "Þitt teymi. Þín verkfæri. Nýtt gervigreindarstarfsfólk.",
+  "euTitle": "Þitt teymi. Nýtt gervigreindarstarfsfólk. Smíðað í Evrópu",
+  "text": "Nessie gefur þér gervigreindarstarfsfólk með nafn, netfang, símanúmer og sæti í rásunum þínum. Það sér um undirbúningsvinnuna í sölunni, svarar viðskiptavinum á þeirra tungumáli, keyrir herferðirnar og fylgist með lagernum — og spyr áður en nokkuð skiptir máli. Fólkið þitt einbeitir sér að viðskiptavinum og hugmyndum. Enginn þarf að missa vinnuna.",
   "requestInvitation": "Biðja um boð",
   "downloadAndroid": "Sækja fyrir Android",
   "steps": {
@@ -22,9 +22,9 @@
       "text": "Hann leitar að styrkjum yfir nóttina, hefur fimm umsóknir tilbúnar að morgni til að samþykkja og býðst til að leita aftur á tveggja vikna fresti — án þess að nokkur sé á bakvakt."
     },
     "gatePlan": {
-      "kicker": "Verkflutningur",
-      "title": "Verkflutningur án funda.",
-      "text": "Ein setning frá forstjóranum: rannsakandinn kafar í málið, vörustjórinn skrifar verkefnin inn á Main Board og áætlunin kemur til baka til samþykktar."
+      "kicker": "Verkaskil",
+      "title": "Verkaskil án funda.",
+      "text": "Ein setning frá forstjóranum: rannsakandinn kafar í málið, vörustjórinn skrifar verkefnin inn á Aðaltöfluna og áætlunin kemur til baka til samþykktar."
     },
     "gateBuild": {
       "kicker": "Þitt fólk",
@@ -36,7 +36,7 @@
     "compliance": ["Les vefinn þinn", "Skjöl og kóði yfirfarin", "3 lagfæringar fundnar · vistaðar í Skjölum"],
     "sales": ["Nýr tölvupóstur á sales@", "Viðskiptavinaefni greint", "Svar sent"],
     "grants": ["3 styrkir fundnir", "5 umsóknir tilbúnar", "Leitar aftur á 2 vikna fresti"],
-    "gatePlan": ["Rannsókn lokið", "5 verkefni á Main Board", "Áætlun samþykkt"],
+    "gatePlan": ["Rannsókn lokið", "5 verkefni á Aðaltöflunni", "Áætlun samþykkt"],
     "gateBuild": ["Öll 5 verkefnin smíðuð", "Prófanir stóðust á alvöru Mac", "Gefin út 1.0.0"]
   },
   "departments": {
@@ -71,7 +71,7 @@
         "label": "Rekstur",
         "title": "Haltu hlutunum gangandi.",
         "summary": "Viðskiptavinir fá að vita af töfinni áður en þeir þurfa að spyrja.",
-        "stages": ["Töf tilkynnt", "Finnur pantanirnar", "Lætur viðskiptavini vita", "Uppfærir borðið", "Enginn þarf að ganga á eftir"]
+        "stages": ["Töf tilkynnt", "Finnur pantanirnar", "Lætur viðskiptavini vita", "Uppfærir töfluna", "Enginn þarf að ganga á eftir"]
       },
       "hr": {
         "label": "Mannauður",

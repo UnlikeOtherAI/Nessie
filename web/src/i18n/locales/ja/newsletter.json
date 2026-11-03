@@ -1,7 +1,7 @@
 {
   "label": "ニュースレターの登録",
-  "title": "Nessie の最新情報を受け取る",
-  "description": "Nessie の製品ニュースとアップデートをお届けします。",
+  "title": "Nessieの最新情報を受け取る",
+  "description": "Nessieの製品ニュースとアップデートをお届けします。",
   "requiredNote": "は必須項目です",
   "emailLabel": "メールアドレス",
   "submit": "ニュースレターを購読する",

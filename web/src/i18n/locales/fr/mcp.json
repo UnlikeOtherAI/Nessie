@@ -8,7 +8,7 @@
     "intro": "Il faut être précis sur ce point, car les deux moitiés se confondent facilement, et elles vivent sur des chemins volontairement différents.",
     "items": [
       "<strong>Sortant.</strong> Nessie est un <em>client</em> MCP : vous connectez des serveurs gérés par d’autres, et les outils qu’ils exposent deviennent des outils que vos agents peuvent utiliser. La surface de gestion se trouve sous <code>/api/mcp/*</code>.",
-      "<strong>Entrant.</strong> Nessie est aussi un <em>serveur</em> MCP. Un agent qui tourne ailleurs, comme Claude Code ou Codex sur la machine d’un développeur, peut accéder à vos tableaux et à vos documents. Ce point d’accès est <code>POST /mcp</code>, volontairement en dehors de <code>/api</code>, pour que deux sens opposés ne soient pas à un seul segment de chemin l’un de l’autre."
+      "<strong>Entrant.</strong> Nessie est aussi un <em>serveur</em> MCP. Un agent qui tourne ailleurs, comme Claude Code ou Codex sur la machine d’un développeur, peut accéder à vos tableaux et à vos documents. Ce point de terminaison est <code>POST /mcp</code>, volontairement en dehors de <code>/api</code>, pour que deux sens opposés ne soient pas à un seul segment de chemin l’un de l’autre."
     ]
   },
   "outbound": {
@@ -61,7 +61,7 @@
       "body": "Certains appels d’outils s’arrêtent et attendent une personne. Dans ce cas, l’exécution n’échoue pas : l’appel est figé (le nom de l’outil, un hachage de ses arguments et assez d’état pour reprendre), et une demande d’approbation apparaît dans <code>/api/approvals</code>, pour que quelqu’un y réponde. La reprise est idempotente : une approbation dupliquée ne peut pas exécuter l’appel deux fois. La personne qui décide voit un résumé borné de ce qui est demandé ; les arguments exacts et l’exécution d’origine restent côté serveur.",
       "intro": "Il existe deux contrôles distincts, configurés différemment :",
       "items": [
-        "<strong>Les contrôles structurels</strong> dépendent de certains outils intégrés et ne sont pas configurables. L’envoi de courriels depuis la boîte de messagerie d’un agent ou depuis une boîte connectée, l’envoi d’un brouillon Gmail, la déconnexion d’un compte de messagerie, la création, la modification ou l’annulation d’un événement de calendrier, et une action de navigateur qui écrirait sur un site où le navigateur n’est pas connecté, sont tous soumis à ce contrôle. Ils disposent d’une fenêtre de 24 heures pour recevoir une réponse, au lieu des 30 minutes habituelles.",
+        "<strong>Les contrôles structurels</strong> dépendent de certains outils intégrés et ne sont pas configurables. L’envoi d’e-mails depuis la boîte de messagerie d’un agent ou depuis une boîte connectée, l’envoi d’un brouillon Gmail, la déconnexion d’un compte de messagerie, la création, la modification ou l’annulation d’un événement de calendrier, et une action de navigateur qui écrirait sur un site où le navigateur n’est pas connecté, sont tous soumis à ce contrôle. Ils disposent d’une fenêtre de 24 heures pour recevoir une réponse, au lieu des 30 minutes habituelles.",
         "<strong>Les contrôles de politique</strong> proviennent des règles de politique sur le couple <code>tool</code>/<code>invoke</code>. Une règle qui autorise un appel peut porter <code>requiresApproval</code> ; sans approbation vérifiée, l’évaluation renvoie <code>APPROVAL_REQUIRED</code> au lieu d’exécuter l’appel. Les règles sont évaluées en commençant par les refus, et ordonnées par périmètre."
       ],
       "gap": "Nous n’avons pas pu confirmer quel écran de l’admin rédige une règle de politique <code>requiresApproval</code> pour un outil : le modèle de données et l’application sont tous deux en place, mais l’écran qui écrit une telle règle reste à identifier."
@@ -75,11 +75,11 @@
       "intro": "C’est la partie à bien comprendre, car le modèle mental le plus évident, celui d’une clé d’API à laquelle on attache des permissions, est le mauvais.",
       "notIdentity": "<strong>Un identifiant appairé n’est jamais une identité.</strong> Il désigne une personne, et chaque appel d’outil s’exécute au nom de cette personne, sur les mêmes fonctions de service que celles qu’appellent les routes HTTP. Un agent ne peut donc rien atteindre que la personne qui le lui a prêté ne pourrait atteindre en cliquant. Les périmètres ne font jamais que restreindre cette portée ; aucun périmètre ne l’élargit.",
       "liveness": "La validité est relue à chaque appel, jamais déduite du jeton : révocation, expiration, version du jeton de l’utilisateur, appartenance à l’organisation et rôle actuel. Une rétrogradation, une désactivation ou une déconnexion de tous les appareils prend effet au prochain appel de l’agent, et non à l’expiration de l’identifiant.",
-      "token": "Le jeton est opaque, préfixé <code>nag1_</code>, stocké uniquement sous forme de hachage SHA-256, et valable 90 jours. Il est refusé avec une erreur <code>403</code> spécifique sur toute route autre que le point d’accès MCP : le présenter ailleurs n’est pas un succès partiel à réessayer, ce qui empêche «j’ai prêté mes tableaux à un agent » de devenir «je lui ai prêté mon compte »."
+      "token": "Le jeton est opaque, préfixé <code>nag1_</code>, stocké uniquement sous forme de hachage SHA-256, et valable 90 jours. Il est refusé avec une erreur <code>403</code> spécifique sur toute route autre que le point de terminaison MCP : le présenter ailleurs n’est pas un succès partiel à réessayer, ce qui empêche « j’ai prêté mes tableaux à un agent » de devenir « je lui ai prêté mon compte »."
     },
     "connect": {
       "heading": "Deux façons de se connecter",
-      "browser": "Une application capable d’ouvrir un navigateur (ChatGPT, Claude, Claude Code, Codex) utilise le profil d’autorisation MCP : OAuth 2.1 avec PKCE (S256), enregistrement dynamique de client sur <code>POST /mcp/oauth/register</code>, jetons de rafraîchissement et indicateurs de ressource. L’application envoie la personne vers <code>/settings/security</code> ; elle choisit ce que l’application peut faire et lesquelles de ses équipes elle atteint, puis le navigateur revient vers l’application avec un code. Le jeton d’accès dure une heure et est rafraîchi ; la connexion dure 90 jours.",
+      "browser": "Une application capable d’ouvrir un navigateur (ChatGPT, Claude, Claude Code, Codex) utilise le profil d’autorisation MCP : OAuth 2.1 avec PKCE (S256), enregistrement dynamique de client sur <code>POST /mcp/oauth/register</code>, jetons d’actualisation et indicateurs de ressource. L’application envoie la personne vers <code>/settings/security</code> ; elle choisit ce que l’application peut faire et lesquelles de ses équipes elle atteint, puis le navigateur revient vers l’application avec un code. Le jeton d’accès dure une heure et est actualisé ; la connexion dure 90 jours.",
       "device": "Un agent en ligne de commande ne contrôle aucun navigateur et ne peut héberger aucune URL de rappel : il s’appaire donc avec le flux d’autorisation par code d’appareil (RFC 8628).",
       "steps": [
         "L’agent appelle <code>POST /mcp/auth/device</code> avec un <code>clientName</code> et les <code>scopes</code> souhaités. Il reçoit un <code>device_code</code>, un <code>user_code</code> court, un <code>verification_uri</code> et un <code>verification_uri_complete</code> dont le code figure déjà dans la requête, ainsi que l’<code>interval</code> d’interrogation et un <code>expires_in</code>. Il affiche l’URI.",
@@ -103,9 +103,9 @@
         "boardsWrite": "Créer, modifier et déplacer des tickets, et tout ce qui s’y rattache",
         "documentsRead": "Espaces de connaissances, documents et tableurs",
         "documentsWrite": "Rédiger et modifier ces documents, et demander leur publication",
-        "clientsRead": "La boîte de réception clients, les contacts, les listes de contacts, les infolettres et les formulaires de contact",
-        "clientsWrite": "Notes, prise en charge, attribution et clôture de conversations, listes de contacts et préparation des infolettres",
-        "clientsSend": "Tout ce que reçoit un client : une réponse, un premier courriel ou un SMS. Jamais coché sans que la personne le coche elle-même"
+        "clientsRead": "La boîte de réception clients, les contacts, les listes de contacts, les newsletters et les formulaires de contact",
+        "clientsWrite": "Notes, prise en charge, attribution et clôture de conversations, listes de contacts et préparation des newsletters",
+        "clientsSend": "Tout ce que reçoit un client : une réponse, un premier e-mail ou un SMS. Jamais coché sans que la personne le coche elle-même"
       },
       "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil qui nomme le périmètre à demander, et non sous forme d’erreur de transport. Le modèle peut ainsi signaler quelque chose d’utile au lieu de réessayer contre un mur.",
       "trackers": "Il n’existe pas de famille d’outils distincte pour les outils de suivi externes. Un tableau reste un tableau, que ses tâches proviennent de Nessie ou soient répliquées depuis Linear, Jira, GitHub ou Trello : un seul jeu d’outils couvre les deux, et chaque tâche indique son origine. La différence porte sur l’écriture : un tableau répliqué depuis une source en lecture seule refuse une écriture par un message explicite, qui indique à l’agent que l’autre système possède le ticket et qu’il est inutile de réessayer."
@@ -127,7 +127,7 @@
       "intro": "Dit explicitement, car l’écart entre les capacités d’un protocole et celles d’un serveur donné est précisément l’endroit où la documentation pèche d’ordinaire :",
       "items": [
         "Le chat, les canaux, les exécutions et la gestion des agents ne sont pas exposés via MCP.",
-        "Un agent prépare une infolettre et une personne l’envoie : rien n’envoie, ne planifie ni ne supprime une campagne, et le courriel lui-même est rédigé dans l’éditeur.",
+        "Un agent prépare une newsletter et une personne l’envoie : rien n’envoie, ne planifie ni ne supprime une campagne, et l’e-mail lui-même est rédigé dans l’éditeur.",
         "La liaison et la fusion de contacts, les modifications du schéma CRM, les imports et la configuration des canaux restent du ressort d’une personne, dans le navigateur.",
         "L’interrupteur de connexion est un réglage au niveau de l’organisation. Les réglages par équipe et les dérogations personnelles ne peuvent pas être définis aujourd’hui par une équipe ou une personne."
       ]

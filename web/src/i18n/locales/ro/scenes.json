@@ -84,7 +84,7 @@
     "loadMore": "Încarcă mai multe",
     "newConversation": "Conversație nouă",
     "newConversationWith": "Conversație nouă cu CTO",
-    "reply": "Gata. Refactorizarea de marți rotunjea TVA-ul pe linie, nu pe comandă. Am reparat-o, am adăugat un test de regresie și am deschis PR #128 pentru revizuirea dumneavoastră.",
+    "reply": "Gata. Refactorizarea de marți rotunjea TVA-ul pe linie, nu pe comandă. Am reparat-o, am adăugat un test de regresie și am deschis PR #128 pentru revizuirea dvs.",
     "request": "Testele de checkout pică pe main. Puteți afla de ce, să o reparați și să deschideți un PR?",
     "status": "lucrează",
     "toast": "Gata — PR #128 este gata de revizuire",
@@ -102,11 +102,11 @@
     "findings": [
       "Spuneți clar când un e-mail către client a fost scris de un agent",
       "Înregistrați ce model și ce date folosește fiecare agent",
-      "Adăugați o notificare despre IA în chatul de pe site"
+      "Adăugați o notificare despre AI în chatul de pe site"
     ],
     "pageTitles": [
-      "Nessie — angajați IA pentru echipă",
-      "Confidențialitate și declarația privind IA",
+      "Nessie — angajați AI pentru echipă",
+      "Confidențialitate și declarația privind AI",
       "Regulamentul (UE) 2024/1689 — obligațiile de transparență"
     ],
     "reading": [
@@ -143,9 +143,9 @@
     "no": "Nu acum",
     "question": "Să caut granturi noi la fiecare două săptămâni?",
     "ready": "Cinci cereri sunt gata, scrise pe baza documentelor de proiect. Aprobați-le și le trimit eu.",
-    "researchQuestion": "Granturi pentru o companie de software IA din Germania și cum să câștigăm cele mai potrivite",
+    "researchQuestion": "Granturi pentru o companie de software AI din Germania și cum să câștigăm cele mai potrivite",
     "researching": "cercetează",
-    "sub": "Asistentul dumneavoastră personal",
+    "sub": "Asistentul dvs. personal",
     "toast": "5 cereri trimise — verific din nou peste două săptămâni",
     "toastTitle": "Asistent · Notificare",
     "trigger": "Declanșator creat · în fiecare a doua luni, 08:00",
@@ -212,23 +212,23 @@
       "planValue": "Nessie Cloud · 40 de locuri · 120 € pe lună"
     },
     "composer": "Mesaj în #vânzări",
-    "draftSubject": "Re: Agenți IA pentru echipa noastră de expediere? · două sloturi pentru demo",
+    "draftSubject": "Re: Agenți AI pentru echipa noastră de expediere? · două sloturi pentru demo",
     "lookups": [
       "Am căutat Nordlicht Logistics: 320 de angajați, trei depozite, Hamburg",
       "Am citit pagina lor de cariere: angajează șase dispeceri",
       "Am verificat CRM-ul: niciun contact anterior"
     ],
-    "mailSnippet": "Avem 40 de dispeceri în trei depozite și pierdem jumătate de zi răspunzând la aceleași e-mailuri de la transportatori. Ar putea ajuta agenții dumneavoastră?",
-    "mailSubject": "Agenți IA pentru echipa noastră de expediere?",
+    "mailSnippet": "Avem 40 de dispeceri în trei depozite și pierdem jumătate de zi răspunzând la aceleași e-mailuri de la transportatori. Ar putea ajuta agenții dvs.?",
+    "mailSubject": "Agenți AI pentru echipa noastră de expediere?",
     "morning": "Pipeline de vânzări de dimineață: 12 oferte deschise, 2 așteaptă un răspuns de la noi.",
-    "replied": "Răspuns trimis · lead adăugat în CRM",
+    "replied": "Răspuns trimis · potențial client adăugat în CRM",
     "status": "analizează",
     "sub": "4 membri · 1 agent · {{address}}",
     "toast": {
-      "mail": "Hannah Becker: Agenți IA pentru echipa noastră de expediere?",
+      "mail": "Hannah Becker: Agenți AI pentru echipa noastră de expediere?",
       "ping": "Nordlicht Logistics a răspuns — s-au propus sloturi pentru demo",
       "pingTitle": "Vânzări · Notificare"
     },
-    "verdict": "Un lead puternic. Iată raportul și un răspuns pentru aprobarea dumneavoastră."
+    "verdict": "Un potențial client foarte promițător. Iată raportul și un răspuns pentru aprobarea dvs."
   }
 }

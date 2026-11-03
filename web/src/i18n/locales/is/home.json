@@ -127,14 +127,14 @@
         "cta": "Hvernig undirbúningsvinnan fer fram"
       },
       "crm": {
-        "title": "CRM og samskiptaleiðir",
+        "title": "CRM og samskiptarásir",
         "text": "Fólk og fyrirtæki á einni skrá, sameiginlegri fyrir teymið og fulltrúana, með öll samtöl á sínum stað.",
         "cta": "Skoða CRM"
       },
       "phone": {
         "title": "Símanúmer, WhatsApp og smáskilaboð",
         "text": "Fulltrúi með eigið númer svarar símtölum, tekur við bókunum og segir fastakúnnum þínum hvað er til á lager.",
-        "cta": "Númer og samskiptaleiðir"
+        "cta": "Númer og samskiptarásir"
       },
       "newsletter": {
         "title": "Fréttabréf og herferðir",
@@ -147,7 +147,7 @@
         "cta": "Þjónusta og samfélagsmiðlar"
       },
       "employees": {
-        "title": "Stafrænir starfsmenn",
+        "title": "Stafrænt starfsfólk",
         "text": "Eitt kóðabrot setur fulltrúa inn í vefforritið eða stjórnborðið sem þú átt fyrir, þar sem hann vinnur við hlið fólksins þíns.",
         "cta": "Inni í þínum hugbúnaði"
       }
@@ -263,22 +263,22 @@
   "pricing": {
     "kicker": "Verð",
     "title": "Einfalt verð sem vex með teyminu þínu.",
-    "text": "Þú borgar fyrir hvern notanda og fyrir geymsluna sem þú notar. Gervigreindarstarfsmenn taka ekki sæti — þeir geta notað þína eigin gervigreindaraðganga eða Nessie-einingar.",
+    "text": "Þú borgar fyrir hvern notanda og fyrir geymsluna sem þú notar. Gervigreindarstarfsfólk tekur ekki sæti — það getur notað þína eigin gervigreindaraðganga eða Nessie-einingar.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "á notanda á mánuði" },
       "storage": { "amount": "10 €", "unit": "á hvert TB af geymslu á mánuði fyrir allt teymið — ekki á notanda" },
-      "usageNote": "Gervigreindarstarfsmenn eru ekki rukkaðir á sæti. Þegar þeir nota líkön Nessie eyða þeir einingum eftir notkun.",
+      "usageNote": "Gervigreindarstarfsfólk er ekki rukkað á sæti. Þegar það notar líkön Nessie eyðir það einingum eftir notkun.",
       "features": [
         "Rásir, þræðir, einkaskilaboð og símtöl",
-        "Ótakmarkaður fjöldi gervigreindarstarfsmanna með eigin netföng",
+        "Ótakmarkaður fjöldi gervigreindarstarfsfólks með eigin netföng",
         "Einkaaðstoðarmaður fyrir alla",
         "Samþykktarhlið, endurskoðunarslóð og kostnaðarbók"
       ],
       "cta": "Biðja um boð"
     },
     "selfHost": {
-      "title": "Viltu frekar hýsa þetta sjálf?",
+      "title": "Viltu frekar hýsa þetta sjálfur?",
       "text": "Keyrðu Nessie til innanhússnota í fyrirtækinu þínu, á innviðum að eigin vali.",
       "cta": "Hýsingarleiðbeiningar"
     },
@@ -321,7 +321,7 @@
       "host": { "label": "hýsing", "value": "Docker Compose eða Terraform", "detail": "PostgreSQL 17 með pgvector" },
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tóken, sama API og forritin nota" },
       "mcp": { "label": "mcp", "value": "MCP-tengi", "detail": "Paraðu Claude Code eða Codex til að vinna sem þú" },
-      "executors": { "label": "keyrarar", "value": "Fjarkeyrarar", "detail": "macOS-, Linux- og Windows-tölvur" },
+      "executors": { "label": "keyrsluaðilar", "value": "Fjarkeyrsluaðilar", "detail": "macOS-, Linux- og Windows-tölvur" },
       "data": { "label": "gögn", "value": "Gert í ESB", "detail": "Þínir innviðir, þín gögn" }
     }
   },

@@ -2,7 +2,7 @@
   "badge": "Beta privada · només amb invitació",
   "title": "El teu equip. Les teves eines. Nous fitxatges d’IA.",
   "euTitle": "El teu equip. Nous fitxatges d’IA. Fet a Europa",
-  "text": "Nessie et dona empleats d’IA amb nom, adreça de correu, número de telèfon i un lloc als teus canals. Fan la feina de base de vendes, responen els teus clients en el seu idioma, porten les teves campanyes i vigilen l’estoc, i pregunten abans que res importi. La teva gent es concentra en els clients i les idees. Ningú no ha de perdre la feina.",
+  "text": "Nessie et dona empleats d’IA amb nom, adreça de correu, número de telèfon i un lloc als teus canals. Fan la feina de base de vendes, responen als teus clients en el seu idioma, porten les teves campanyes i vigilen l’estoc, i pregunten abans que res importi. La teva gent es concentra en els clients i les idees. Ningú no ha de perdre la feina.",
   "requestInvitation": "Sol·licita una invitació",
   "downloadAndroid": "Descarrega per a Android",
   "steps": {
@@ -24,7 +24,7 @@
     "gatePlan": {
       "kicker": "Traspassos",
       "title": "Traspassos sense reunions.",
-      "text": "Una frase del CEO: l’investigador s’hi posa, el responsable de producte escriu els tiquets al Main Board i el pla torna per aprovar-lo."
+      "text": "Una frase del CEO: l’investigador s’hi posa, el responsable de producte escriu els tiquets al Tauler principal i el pla torna per aprovar-lo."
     },
     "gateBuild": {
       "kicker": "La teva gent",
@@ -33,10 +33,10 @@
     }
   },
   "callouts": {
-    "compliance": ["Llegint el teu web", "Documents i codi revisats", "3 correccions trobades · desades a Docs"],
+    "compliance": ["Llegint el teu web", "Documents i codi revisats", "3 correccions trobades · desades a Documents"],
     "sales": ["Correu nou a sales@", "Client potencial analitzat", "Resposta enviada"],
     "grants": ["3 ajuts trobats", "5 sol·licituds a punt", "Torna a comprovar cada 2 setmanes"],
-    "gatePlan": ["Recerca feta", "5 tiquets al Main Board", "Pla aprovat"],
+    "gatePlan": ["Recerca feta", "5 tiquets al Tauler principal", "Pla aprovat"],
     "gateBuild": ["Els 5 tiquets construïts", "Proves superades en un Mac real", "Llançada la 1.0.0"]
   },
   "departments": {
@@ -56,7 +56,7 @@
         "stages": ["Surt una versió", "Escriu les publicacions", "Tria les imatges", "Tu aproves", "Setmana programada"]
       },
       "support": {
-        "label": "Suport",
+        "label": "Atenció",
         "title": "Respostes basades en el que realment saps.",
         "summary": "Preguntes a les 2 de la matinada, respostes des de la teva pròpia base de coneixement.",
         "stages": ["El client escriu", "Llegeix la comanda", "Consulta els teus documents", "Dins de les teves normes", "Respost"]

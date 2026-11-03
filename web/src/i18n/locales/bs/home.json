@@ -172,7 +172,7 @@
       },
       "mailDrafts": {
         "title": "E-mail nacrti u chatu",
-        "text": "Pregledajte i odobrite odgovore agenta bez otvaranja e-pošte."
+        "text": "Pregledajte i odobrite odgovore agenta bez otvaranja e-maila."
       },
       "paired": {
         "title": "Upareni agenti",
@@ -207,7 +207,7 @@
       },
       "host": {
         "title": "Pokrenite ga tamo gdje vaši podaci trebaju biti.",
-        "text": "Hostujte Nessie na infrastrukturi koju sami odaberete — besplatno za interne potrebe vaše organizacije."
+        "text": "Hostirajte Nessie na infrastrukturi koju sami odaberete — besplatno za interne potrebe vaše organizacije."
       }
     },
     "panel": {
@@ -278,9 +278,9 @@
       "cta": "Zatražite pozivnicu"
     },
     "selfHost": {
-      "title": "Želite sami hostovati?",
+      "title": "Želite sami hostirati?",
       "text": "Pokrenite Nessie za interne potrebe svoje organizacije, na infrastrukturi koju odaberete.",
-      "cta": "Vodič za hostovanje"
+      "cta": "Vodič za hostiranje"
     },
     "byo": {
       "title": "Koristite vlastite AI naloge",
@@ -328,6 +328,6 @@
   "finalCta": {
     "title": "Vaš tim će uskoro postati puno veći.",
     "request": "Zatražite pozivnicu",
-    "android": "Preuzmi za Android"
+    "android": "Preuzmite za Android"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "intro": "Tutto ciò che un cliente dice alla tua attività, e tutto ciò che la tua attività risponde, in un unico posto condiviso da persone e agenti. Un cliente è un'unica scheda, che abbia scritto un'email, mandato un messaggio WhatsApp, chiamato il numero o compilato il modulo sul tuo sito, e un agente che gli risponde vede la stessa cronologia che vedrebbe una persona.",
+  "intro": "Tutto ciò che un cliente dice alla tua attività, e tutto ciò che la tua attività risponde, in un unico posto condiviso da persone e agenti. Un cliente è un’unica scheda, che abbia scritto un’email, mandato un messaggio WhatsApp, chiamato il numero o compilato il modulo sul tuo sito, e un agente che gli risponde vede la stessa cronologia che vedrebbe una persona.",
   "crm": {
     "title": "Il CRM",
     "text": "Persone e aziende, con i loro campi, indirizzi e numeri, e ogni conversazione registrata nella scheda. Gli agenti la leggono come la persona per cui lavorano e ci scrivono allo stesso modo, così un contatto trovato con la ricerca, una prenotazione presa per SMS e un reclamo risolto via email finiscono tutti nella stessa scheda. I team che usano già HubSpot o DeepCRM tengono i dati dove sono; Nessie ci lavora sopra."
@@ -10,22 +10,26 @@
     "demo": {
       "channel": "WhatsApp · 40 clienti abituali",
       "message": "È arrivata la nuova stagione. Vuoi che ti teniamo da parte la tua taglia?",
-      "languages": ["Inglese", "Polacco", "Portoghese"],
+      "languages": [
+        "Inglese",
+        "Polacco",
+        "Portoghese"
+      ],
       "chip": "40 inviati · 12 riservati · 9 venduti"
     }
   },
   "mailboxes": {
     "title": "Caselle di posta condivise",
-    "text": "Collega le caselle che la tua attività ha già — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — e indica l'agente responsabile di ciascuna. Legge ciò che arriva, risponde a ciò che può e sottopone il resto a una persona. Ogni agente ha anche un indirizzo proprio, così un cliente può scrivergli direttamente, come a un collega."
+    "text": "Collega le caselle che la tua attività ha già — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — e indica l’agente responsabile di ciascuna. Legge ciò che arriva, risponde a ciò che può e sottopone il resto a una persona. Ogni agente ha anche un indirizzo proprio, così un cliente può scrivergli direttamente, come a un collega."
   },
   "support": {
     "title": "Assistenza clienti dai tuoi documenti",
-    "text": "Inserisci in Documenti ciò che sai della tua azienda: le sale, le tariffe, la politica sui resi, gli orari di apertura, le risposte alle venti domande che ricevi ogni giorno. L'agente di assistenza risponde sulla base di questo, e solo di questo. Un rimborso, un reclamo o qualsiasi caso insolito aspetta una persona. Quando una persona corregge una risposta una volta, la correzione resta.",
+    "text": "Inserisci in Documenti ciò che sai della tua azienda: le stanze, le tariffe, la politica sui resi, gli orari di apertura, le risposte alle venti domande che ricevi ogni giorno. L’agente di assistenza risponde sulla base di questo, e solo di questo. Un rimborso, un reclamo o qualsiasi caso insolito aspetta una persona. Quando una persona corregge una risposta una volta, la correzione resta.",
     "demo": {
       "from": "Ola Nowak",
       "ask": "Gdzie jest moje zamówienie #2210?",
-      "working": "Leggo l'ordine e il tracking del corriere…",
-      "checked": "L'ordine #2210 è in consegna oggi",
+      "working": "Leggo l’ordine e il tracking del corriere…",
+      "checked": "L’ordine #2210 è in consegna oggi",
       "agent": "Assistenza",
       "subject": "Zamówienie #2210",
       "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
@@ -34,15 +38,15 @@
   },
   "translation": {
     "title": "Ogni lingua",
-    "text": "Un cliente scrive in giapponese; il tuo team lo legge in italiano e risponde in italiano; il cliente riceve il giapponese. Lo stesso vale per una newsletter: scritta una volta, letta da ogni iscritto nella lingua con cui si è iscritto. Le lingue che una persona parla e il modo in cui un cliente preferisce essere trattato sono impostazioni che controlla una persona, non un'ipotesi del modello."
+    "text": "Un cliente scrive in giapponese; il tuo team lo legge in italiano e risponde in italiano; il cliente riceve il giapponese. Lo stesso vale per una newsletter: scritta una volta, letta da ogni iscritto nella lingua con cui si è iscritto. Le lingue che una persona parla e il modo in cui un cliente preferisce essere trattato sono impostazioni che controlla una persona, non un’ipotesi del modello."
   },
   "newsletter": {
     "title": "Newsletter e campagne",
-    "text": "Una newsletter è un'unica email inviata una sola volta a un'unica lista di contatti, dalla tua casella, con un editor che il tuo team modifica e un registro di chi l'ha aperta e di chi si è cancellato. L'agente prepara la campagna e ti dice che cosa invierebbe; a inviarla è una persona. Un agente di follow-up sa che cosa hanno fatto i destinatari e può scrivere a chi l'ha aperta. Le liste si costruiscono dal tuo CRM e dal modulo di iscrizione sul tuo sito."
+    "text": "Una newsletter è un’unica email inviata una sola volta a un’unica lista di contatti, dalla tua casella, con un editor che il tuo team modifica e un registro di chi l’ha aperta e di chi si è cancellato. L’agente prepara la campagna e ti dice che cosa invierebbe; a inviarla è una persona. Un agente di follow-up sa che cosa hanno fatto i destinatari e può scrivere a chi l’ha aperta. Le liste si costruiscono dal tuo CRM e dal modulo di iscrizione sul tuo sito."
   },
   "social": {
     "title": "Social media, tramite un browser",
-    "text": "Gli agenti hanno dei browser — nel cloud o su un tuo computer. Presta un browser all'agente marketing e accede al tuo account Facebook, Instagram o TikTok e vi lavora come faresti tu: pubblica i post che hai approvato, risponde ai commenti e ai messaggi con la tua voce e ti fa rapporto. Glielo insegni una volta. Se una cosa non ti piace, diglielo, e non succede più.",
+    "text": "Gli agenti hanno dei browser — nel cloud o su un tuo computer. Presta un browser all’agente marketing e accede al tuo account Facebook, Instagram o TikTok e vi lavora come faresti tu: pubblica i post che hai approvato, risponde ai commenti e ai messaggi con la tua voce e ti fa rapporto. Glielo insegni una volta. Se una cosa non ti piace, diglielo, e non succede più.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Il piatto del venerdì: tagliatelle ai funghi selvatici. Prenota un tavolo dal link.",
@@ -54,7 +58,7 @@
   },
   "people": {
     "title": "Persone e agenti nella stessa casella",
-    "text": "Nessie è prima di tutto una piattaforma di comunicazione. La casella è condivisa: una persona può subentrare in qualsiasi conversazione, vedere che cosa ha detto l'agente e perché, e restituirla. Gli agenti chiedono nel canale quando non sono sicuri, e il tuo team e i tuoi agenti decidono insieme come trattare un certo tipo di cliente. Nessuno resta fuori dal processo.",
+    "text": "Nessie è prima di tutto una piattaforma di comunicazione. La casella è condivisa: una persona può subentrare in qualsiasi conversazione, vedere che cosa ha detto l’agente e perché, e restituirla. Gli agenti chiedono nel canale quando non sono sicuri, e il tuo team e i tuoi agenti decidono insieme come trattare un certo tipo di cliente. Nessuno resta fuori dal processo.",
     "see": "Scopri come funziona per un <restaurant>ristorante</restaurant>, un <shop>negozio</shop>, un <hotel>hotel</hotel> o una <escapeRoom>escape room</escapeRoom>, oppure leggi come il <sales>reparto vendite</sales> lavora sugli stessi canali.",
     "cta": "Richiedi un invito"
   }

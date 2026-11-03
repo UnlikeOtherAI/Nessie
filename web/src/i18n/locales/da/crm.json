@@ -1,12 +1,12 @@
 {
-  "intro": "Alt, hvad en kunde siger til din virksomhed, og alt, hvad din virksomhed svarer, samlet ét sted, som dine medarbejdere og dine agenter deler. En kunde er én post, uanset om vedkommende skrev en e-mail, sendte en WhatsApp, ringede til nummeret eller udfyldte formularen på dit websted, og en agent, der svarer, ser den samme historik, som et menneske ville se.",
+  "intro": "Alt, hvad en kunde siger til din virksomhed, og alt, hvad din virksomhed svarer, samlet ét sted, som dine medarbejdere og dine agenter deler. En kunde er én post, uanset om vedkommende skrev en e-mail, sendte en WhatsApp, ringede til nummeret eller udfyldte formularen på din hjemmeside, og en agent, der svarer, ser den samme historik, som et menneske ville se.",
   "crm": {
-    "title": "CRM’et",
+    "title": "CRM'et",
     "text": "Personer og virksomheder med deres felter, adresser og numre og hver samtale på posten. Agenter læser det som den person, de arbejder for, og skriver til det på samme måde, så et lead fundet ved research, en booking taget over sms og en klage besvaret på e-mail ender på den samme post. Teams, der allerede bruger HubSpot eller DeepCRM, beholder deres data, hvor de er; Nessie arbejder på dem."
   },
   "phone": {
     "title": "Telefonnumre, WhatsApp og sms",
-    "text": "En agent kan have sit eget telefonnummer. Den tager imod opkald, bookinger og spørgsmål og lægger et resumé i kanalen til dem, der har vagt. Det samme nummer sender og modtager sms’er. WhatsApp, Facebook Messenger og Instagram er kanaler i den samme indbakke, med de samme agenter, der svarer, og de samme mennesker, der kan overtage.",
+    "text": "En agent kan have sit eget telefonnummer. Den tager imod opkald, bookinger og spørgsmål og lægger et resumé i kanalen til dem, der har vagt. Det samme nummer sender og modtager sms'er. WhatsApp, Facebook Messenger og Instagram er kanaler i den samme indbakke, med de samme agenter, der svarer, og de samme mennesker, der kan overtage.",
     "demo": {
       "channel": "WhatsApp · 40 faste kunder",
       "message": "Den nye sæson er kommet. Skal vi holde din størrelse?",
@@ -34,11 +34,11 @@
   },
   "translation": {
     "title": "Alle sprog",
-    "text": "En kunde skriver på japansk; dit team læser det på dansk og svarer på dansk; kunden modtager japansk. Det samme gælder et nyhedsbrev: skrevet én gang, læst af hver abonnent på det sprog, vedkommende tilmeldte sig på. Hvilke sprog en person taler, og hvordan en klient helst vil behandles, er indstillinger, et menneske styrer, ikke et gæt fra modellen."
+    "text": "En kunde skriver på japansk; dit team læser det på dansk og svarer på dansk; kunden modtager japansk. Det samme gælder et nyhedsbrev: skrevet én gang, læst af hver abonnent på det sprog, vedkommende tilmeldte sig på. Hvilke sprog en person taler, og hvordan en kunde helst vil behandles, er indstillinger, et menneske styrer, ikke et gæt fra modellen."
   },
   "newsletter": {
     "title": "Nyhedsbreve og kampagner",
-    "text": "Et nyhedsbrev er én e-mail, sendt én gang til én kontaktliste, gennem din egen postkasse, med en builder, som dit team redigerer, og en oversigt over, hvem der åbnede den, og hvem der meldte sig fra. Agenten forbereder kampagnen og fortæller dig, hvad den ville sende; et menneske sender den. En opfølgningsagent hører, hvad modtagerne gjorde, og kan skrive til dem, der åbnede. Lister bygges ud fra dit CRM og tilmeldingsformularen på dit websted."
+    "text": "Et nyhedsbrev er én e-mail, sendt én gang til én kontaktliste, gennem din egen postkasse, med en builder, som dit team redigerer, og en oversigt over, hvem der åbnede den, og hvem der meldte sig fra. Agenten forbereder kampagnen og fortæller dig, hvad den ville sende; et menneske sender den. En opfølgningsagent hører, hvad modtagerne gjorde, og kan skrive til dem, der åbnede. Lister bygges ud fra dit CRM og tilmeldingsformularen på din hjemmeside."
   },
   "social": {
     "title": "Sociale medier, gennem en browser",

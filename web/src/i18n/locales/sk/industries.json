@@ -372,10 +372,10 @@
           "text": "Prečíta vaše staršie odpovede a rezerváciu, ktorej sa recenzia týka. Poďakovanie odíde hneď; sťažnosť sa pre vás pripraví ako koncept.",
           "demo": {
             "network": "Instagram · @thecornerbistro",
-            "post": "Piatkové menu: divoké hubové tagliatelle. Rezervujte si stôl cez odkaz.",
+            "post": "Piatkové menu: tagliatelle s lesnými hubami. Rezervujte si stôl cez odkaz.",
             "person": "Marta Ruiz",
-            "comment": "Je to vegetariánske? Idem s sestrou v piatok!",
-            "reply": "Je, a máme stôl pre dvoch o 19.30, ak vám to vyhovuje. Mám ho podržať?",
+            "comment": "Je to vegetariánske? V piatok prídem so sestrou!",
+            "reply": "Je — a máme stôl pre dvoch o 19:30, ak vám vyhovuje. Mám ho podržať?",
             "chip": "Odpovedané za 3 minúty · stôl podržaný"
           }
         },
@@ -473,12 +473,12 @@
             "agent": "Ashdown",
             "subject": "Priznanie k DPH",
             "reply": "Splatné 7. februára. Stále potrebujeme výpisy za október a november.",
-            "chip": "Odpovedané za 1 minútu · nič nedoporučené"
+            "chip": "Odpovedané za 1 minútu · žiadna rada neposkytnutá"
           }
         },
         {
           "title": "Udržiava tabuľu pravdivú",
-          "text": "Každý termín je úloha. Agent ju posúva, ako sa práca robí, a pred podaním požiada partnera o kontrolu.",
+          "text": "Každý termín je tiket. Agent ju posúva, ako sa práca robí, a pred podaním požiada partnera o kontrolu.",
           "demo": {
             "ask": "Podať priznanie k DPH pre Barker Ltd · splatné 4 120 £",
             "chip": "Skontroloval a podal Priya"
@@ -534,7 +534,7 @@
             "Pýta sa, kto príde",
             "Doplní rozpis",
             "Koordinátor skontroluje",
-            "Všetci zabriefovaní"
+            "Všetci informovaní"
           ]
         }
       },
@@ -562,7 +562,7 @@
           }
         },
         {
-          "title": "Zabriefuje dobrovoľníkov",
+          "title": "Informuje dobrovoľníkov",
           "text": "Jedna správa o sobote sa dostane ku každému dobrovoľníkovi v rozpise, v jeho jazyku, cez WhatsApp.",
           "demo": {
             "channel": "WhatsApp · 18 dobrovoľníkov na sobotu",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Stavebná firma stráca zákazky na dvoch miestach: súťaže, ktoré nikdy nevidela, a cenové ponuky, ktoré odišli o týždeň neskoro, pretože kalkulant bol na stavbe. Potom stráca dobrú vôľu, keď musí klient zavolať a pýtať sa, prečo sa omietkár neukázal.",
-        "Agenti Nessie sledujú verejné portály zákaziek a bytové družstvá v oblastiach, kde pracujete, čítajú každú poptávku, ktorá sa dostane do schránky firmy, a pripravia cenovú ponuku z vášho vlastného cenníka. Počas zákazky premenia správu vedúceho stavby v kanáli na aktualizáciu, ktorú klient dostane textovou správou, a objednajú materiál skôr, než si kamión bude musieť čakať."
+        "Agenti Nessie sledujú verejné portály zákaziek a bytové družstvá v oblastiach, kde pracujete, čítajú každý dopyt, ktorý sa dostane do schránky firmy, a pripravia cenovú ponuku z vášho vlastného cenníka. Počas zákazky premenia správu vedúceho stavby v kanáli na aktualizáciu, ktorú klient dostane textovou správou, a objednajú materiál skôr, než si kamión bude musieť čakať."
       ],
       "lines": {
         "tenders": {
@@ -892,7 +892,7 @@
           "title": "Cenová ponuka sa pripraví z vášho cenníka ten istý deň.",
           "summary": "Domáci majiteľ napíše o prístavbe. Agent položí otázky, ktoré vždy kladiete, pripraví ponuku z vašich sadzieb a váš kalkulant ju skontroluje.",
           "stages": [
-            "Príde poptávka",
+            "Príde dopyt",
             "Kladie vaše otázky",
             "Pripraví podľa cenníka",
             "Kalkulant schváli",
@@ -986,7 +986,7 @@
         "followup": {
           "label": "Nadväzovanie",
           "title": "Každá obhliadka dostane nadväzujúcu správu na druhý deň ráno.",
-          "summary": "Agent sa spýta, čo si myslia, zapíše odpoveď do záznamu kupujúceho a povie makléri, ktorí kupujúci sú pripravení.",
+          "summary": "Agent sa spýta, čo si myslia, zapíše odpoveď do záznamu kupujúceho a povie maklérom, ktorí kupujúci sú pripravení.",
           "stages": [
             "Obhliadka prebehne",
             "Pýta sa na druhý deň",
@@ -998,7 +998,7 @@
         "vendors": {
           "label": "Predávajúci",
           "title": "Piatkový prehľad pre predávajúceho sa napíše sám.",
-          "summary": "Obhliadky, spätná väzba, zobrazenia v portáli: agent pripraví týždenný e-mail pre každého predávajúceho z toho, čo sa stalo. Makléř ho schváli jedným klepnutím.",
+          "summary": "Obhliadky, spätná väzba, zobrazenia v portáli: agent pripraví týždenný e-mail pre každého predávajúceho z toho, čo sa stalo. Maklér ho schváli jedným klepnutím.",
           "stages": [
             "Piatok 16.00",
             "Zbiera týždeň",
@@ -1026,12 +1026,12 @@
         },
         {
           "title": "Ozve sa na druhý deň ráno",
-          "text": "Správa na druhý deň ráno v hlase agentúry. Odpoveď sa zapíše do záznamu kupujúceho a makléř vidí, kto je teplý.",
+          "text": "Správa na druhý deň ráno v hlase agentúry. Odpoveď sa zapíše do záznamu kupujúceho a maklér vidí, kto je teplý.",
           "demo": {
             "from": "Amira Haddad",
             "ask": "Páčilo sa nám veľmi. Prijali by 5 tis. £ pod cenou?",
             "working": "Zapisujem spätnú väzbu a kontrolujem poznámky predávajúceho…",
-            "checked": "Kupujúci označený ako teplý · makléř upozornený",
+            "checked": "Kupujúci označený ako teplý · maklér upozornený",
             "agent": "Hartley",
             "subject": "Elm Road 14",
             "reply": "Výborne, že sa páči. Jo vám dnes zavolá ohľadom ponuky.",
@@ -1040,7 +1040,7 @@
         },
         {
           "title": "Napíše aktualizáciu pre predávajúceho",
-          "text": "Každý piatok sa každý predávajúci dozvie, čo sa stalo: obhliadky, spätná väzba a záujem v portáli, pripravené na schválenie makléřom.",
+          "text": "Každý piatok sa každý predávajúci dozvie, čo sa stalo: obhliadky, spätná väzba a záujem v portáli, pripravené na schválenie maklérom.",
           "demo": {
             "when": "Každý piatok · 16.00",
             "chores": [
@@ -1054,9 +1054,9 @@
       ],
       "together": {
         "title": "Makléri uzatvárajú; agenti vedú diár",
-        "text": "Tím a agenti zdieľajú jeden kanál na nehnuteľnosť. Agent rezervuje, pripomína a nadväzuje; makléř volá, keď je kupujúci pripravený. Ponuky, zmeny cien a všetko, čo by predávajúci nechcel, odíde len vtedy, keď to človek povie.",
+        "text": "Tím a agenti zdieľajú jeden kanál na nehnuteľnosť. Agent rezervuje, pripomína a nadväzuje; maklér volá, keď je kupujúci pripravený. Ponuky, zmeny cien a všetko, čo by predávajúci nechcel, odíde len vtedy, keď to človek povie.",
         "points": [
-          "Makléř schváli každú aktualizáciu pre predávajúceho a každý rozhovor o cene.",
+          "Maklér schváli každú aktualizáciu pre predávajúceho a každý rozhovor o cene.",
           "Teplý kupujúci sa odovzdá človeku s celou históriou.",
           "Prenajímatelia a predávajúci môžu kedykoľvek požiadať o človeka a dostanú ho."
         ]

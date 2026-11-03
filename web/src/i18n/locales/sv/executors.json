@@ -111,7 +111,7 @@
         {
           "principal": "Executor-daemonen",
           "can": "Tillämpa lokal policy, parkoppla utåt, köra gästen och gatewayen, bekräfta kommandon.",
-          "cannot": "Utöka sin egen omfattning, acceptera inaktuellt eller återspelat arbete, exponera värdens arbetsyta eller autentiseringsuppgifter direkt eller skicka rådata från den lokala maskinen till revisionsloggen."
+          "cannot": "Utöka sin egen omfattning, acceptera inaktuellt eller återspelat arbete, exponera värdens arbetsyta eller autentiseringsuppgifter direkt eller skicka rådata från den lokala maskinen till granskningsloggen."
         },
         {
           "principal": "Gäst-VM och verktygen inuti den",

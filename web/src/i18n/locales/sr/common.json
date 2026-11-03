@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Povećajte svoj tim uz AI zaposlene",
-    "homeDescription": "Nessie vašem timu daje AI zaposlene sa sopstvenim e-mail adresama i brojevima telefona: prodajno odeljenje koje obavlja pripremni posao, CRM sa svim kanalima komunikacije sa kupcima, kampanje, podršku na svim jezicima i digitalne zaposlene u softveru koji već koristite. Evropska alternativa za Slack koju možete sami da hostujete.",
+    "homeDescription": "Nessie vašem timu daje AI zaposlene sa sopstvenim imejl adresama i brojevima telefona: prodajno odeljenje koje obavlja pripremni posao, CRM sa svim kanalima komunikacije sa kupcima, kampanje, podršku na svim jezicima i digitalne zaposlene u softveru koji već koristite. Evropska alternativa za Slack koju možete sami da hostujete.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -36,7 +36,7 @@
         },
         "crm": {
           "label": "CRM i kanali sa kupcima",
-          "summary": "Telefonski brojevi, WhatsApp, SMS, zajednički e-mail sandučići, newsletteri, društvene mreže."
+          "summary": "Telefonski brojevi, WhatsApp, SMS, zajednička poštanska sandučad, newsletteri, društvene mreže."
         },
         "employees": {
           "label": "Digitalni zaposleni",
@@ -97,7 +97,7 @@
       "installation": "Instalacija",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Udaljeni izvršioci"
+      "executors": "Udaljeni executori"
     },
     "why": {
       "title": "Zašto Nessie",
@@ -121,7 +121,7 @@
     "crm": {
       "navLabel": "CRM i kanali sa kupcima",
       "title": "CRM, telefonski brojevi i svi kanali sa kupcima",
-      "summary": "Jedan CRM za ljude i agente, sa telefonskim brojevima, WhatsApp-om, SMS-om, zajedničkim e-mail sandučićima, newsletterima i društvenim mrežama."
+      "summary": "Jedan CRM za ljude i agente, sa telefonskim brojevima, WhatsApp-om, SMS-om, zajedničkim poštanskim sandučadima, newsletterima i društvenim mrežama."
     },
     "employees": {
       "navLabel": "Digitalni zaposleni",
@@ -154,13 +154,13 @@
       "summary": "Povežite Nessie sa MCP serverima i uparite spoljašnjeg agenta da radi u Nessie-ju u vaše ime."
     },
     "executors": {
-      "navLabel": "Udaljeni izvršioci",
-      "title": "Udaljeni izvršioci",
+      "navLabel": "Udaljeni executori",
+      "title": "Udaljeni executori",
       "summary": "Dajte agentu pravi računar na kome će raditi — na Linuxu, macOS-u ili Windowsu."
     },
     "executorSetup": {
-      "navLabel": "Instalirajte izvršioca",
-      "title": "Postavite udaljenog izvršioca",
+      "navLabel": "Instalirajte executor",
+      "title": "Postavite udaljeni executor",
       "summary": "Instalirajte, uparite i upravljajte računarom koji radi sa Nessie agentima."
     },
     "eu": {

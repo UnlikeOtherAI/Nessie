@@ -4,12 +4,12 @@
   "euTitle": "Vaš tim. Novi AI zaposlenici. Napravljeno u Evropi",
   "text": "Nessie vam daje AI zaposlenike s imenom, e-mail adresom, brojem telefona i mjestom u vašim kanalima. Oni rade pripremni posao u prodaji, odgovaraju vašim kupcima na njihovom jeziku, vode vaše kampanje i prate zalihe — a pitaju vas prije svega što je važno. Vaši ljudi se posvećuju kupcima i idejama. Niko ne mora izgubiti posao.",
   "requestInvitation": "Zatražite pozivnicu",
-  "downloadAndroid": "Preuzmi za Android",
+  "downloadAndroid": "Preuzmite za Android",
   "steps": {
     "compliance": {
       "kicker": "Istraživanje",
-      "title": "Sam pronađe što mu treba.",
-      "text": "Pitajte jeste li usklađeni s EU AI Actom. Otvori preglednik, pročita vaš web, dokumente i kod te se vrati s popisom šta treba popraviti."
+      "title": "Sam pronađe šta mu treba.",
+      "text": "Pitajte jeste li usklađeni s EU AI Actom. Otvori preglednik, pročita vaš web, dokumente i kod te se vrati sa spiskom onoga što treba popraviti."
     },
     "sales": {
       "kicker": "Vlastito sanduče",
@@ -24,20 +24,20 @@
     "gatePlan": {
       "kicker": "Primopredaje",
       "title": "Primopredaja bez sastanaka.",
-      "text": "Jedna rečenica direktora: istraživač se udubi, menadžer proizvoda upiše tikete na Main Board, a plan se vraća na odobrenje."
+      "text": "Jedna rečenica direktora: istraživač se udubi, menadžer proizvoda upiše zadatke na Glavnu tablu, a plan se vraća na odobrenje."
     },
     "gateBuild": {
       "kicker": "Vaši ljudi",
       "title": "Svako vodi svoj tim.",
-      "text": "CTO izrađuje tikete jedan po jedan, tester pokreće aplikaciju na pravom Macu, a izdanje čeka jedan klik — jedna uloga, učinak cijelog odjela."
+      "text": "CTO izrađuje zadatke jedan po jedan, tester pokreće aplikaciju na pravom Macu, a izdanje čeka jedan klik — jedna uloga, učinak cijelog odjela."
     }
   },
   "callouts": {
     "compliance": ["Čita vaš web", "Dokumenti i kod provjereni", "Nađeno 3 popravke · spremljeno u Docs"],
     "sales": ["Novi e-mail na sales@", "Potencijalni kupac analiziran", "Odgovor poslan"],
     "grants": ["Nađena 3 granta", "5 prijava spremno", "Ponovo provjerava svake 2 sedmice"],
-    "gatePlan": ["Istraživanje gotovo", "5 tiketa na Main Boardu", "Plan odobren"],
-    "gateBuild": ["Svih 5 tiketa izrađeno", "Testovi prošli na pravom Macu", "Izdano 1.0.0"]
+    "gatePlan": ["Istraživanje gotovo", "5 zadataka na Glavnoj tabli", "Plan odobren"],
+    "gateBuild": ["Svih 5 zadataka izrađeno", "Testovi prošli na pravom Macu", "Izdano 1.0.0"]
   },
   "departments": {
     "kicker": "Šta rade cijeli dan",

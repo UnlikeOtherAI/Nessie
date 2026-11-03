@@ -36,7 +36,7 @@
     "heading": "Čo rozhodujete pri pripojení",
     "intro": "Aplikácia v Nessie funguje ako vy a dosiahne iba to, čo dosiahnete vy. Na obrazovke schválenia si vyberiete:",
     "items": [
-      "<strong>Čo smie robiť.</strong> Čítať a meniť nástenky, čítať dokumenty a zapisovať ich ako koncepty, čítať Klientov, pracovať v sekcii Klienti a písať zákazníkom. Písanie zákazníkom je vypnuté, kým ho nezapnete. Zverejnenie dokumentu nikdy nie je oprávnenie: aplikácia môže iba požiadať a každé zverejnenie schválite vy.",
+      "<strong>Čo smie robiť.</strong> Čítať a meniť tabule, čítať dokumenty a zapisovať ich ako koncepty, čítať v sekcii Klienti, pracovať v nej a písať zákazníkom. Písanie zákazníkom je vypnuté, kým ho nezapnete. Zverejnenie dokumentu nikdy nie je oprávnenie: aplikácia môže iba požiadať a každé zverejnenie schválite vy.",
       "<strong>Ktoré tímy.</strong> Tím, v ktorom ste, a ľubovoľné ďalšie tímy vašej organizácie, ktoré označíte. Aplikácia pracuje v jednom tíme naraz a nikdy nič nepresúva medzi nimi."
     ],
     "lifetime": "Pripojenie platí 90 dní. Potom aplikáciu pripojte znova."
@@ -44,7 +44,7 @@
   "can": {
     "heading": "Čo dokáže",
     "items": [
-      "<strong>Tikety:</strong> nájsť projekty a nástenky, vytvárať, upravovať a presúvať tikety, komentovať, prikladať súbory a spravovať štítky, typy tiketov a kontrolné zoznamy.",
+      "<strong>Tikety:</strong> nájsť projekty a tabule, vytvárať, upravovať a presúvať tikety, komentovať, prikladať súbory a spravovať štítky, typy tiketov a kontrolné zoznamy.",
       "<strong>Dokumenty:</strong> čítať vaše priestory znalostí, pripravovať a upravovať dokumenty a tabuľky a požiadať vás o zverejnenie niektorého z nich.",
       "<strong>Klienti:</strong> čítať a spracovávať zákaznícku schránku naprieč e-mailom, SMS, Facebookom, Instagramom a chatom na webe; spravovať kontakty a zoznamy kontaktov; pripravovať kampane newsletterov, ktoré vždy odosiela osoba; a čítať odoslané kontaktné formuláre."
     ],

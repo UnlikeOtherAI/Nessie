@@ -16,11 +16,11 @@
     "getting": {
       "heading": "Dobijanje tokena",
       "session": "<code>POST /api/auth/session</code> izdaje sesiju. Odgovara pristupnim tokenom i identitetom pozivaoca i postavlja token za obnavljanje kao zaseban HTTP-only kolačić.",
-      "modes": "Način dokazivanja identiteta zavisi od toga kako je instanca postavljena. Instanca koja radi u <code>local</code> režimu prihvata e-adresu i lozinku. Na instanci tipa <code>hosted</code> ili <code>selfHosted</code> prijava lozinkom se odmah odbija sa <code>403 PASSWORD_AUTH_DISABLED</code>, a jedini ulaz je konfigurisani provajder identiteta, tako da nalog nikad ne može da dobije drugi, slabiji način prijave pored njega."
+      "modes": "Način dokazivanja identiteta zavisi od toga kako je instanca postavljena. Instanca koja radi u <code>local</code> režimu prihvata imejl adresu i lozinku. Na instanci tipa <code>hosted</code> ili <code>selfHosted</code> prijava lozinkom se odmah odbija sa <code>403 PASSWORD_AUTH_DISABLED</code>, a jedini ulaz je konfigurisani provajder identiteta, tako da nalog nikad ne može da dobije drugi, slabiji način prijave pored njega."
     },
     "sso": {
       "heading": "Prijava preko provajdera identiteta",
-      "intro": "Jedinstvena prijava je OAuth razmena autorizacionog koda uz PKCE, u tri koraka. Nessieov sopstveni provajder identiteta je UnlikeOtherAI, koji ujedno poseduje strukturu organizacija i timova koju instanca preslikava; razmena ispod ima isti oblik za svakog konfigurisanog provajdera.",
+      "intro": "Jedinstvena prijava je OAuth razmena autorizacionog koda uz PKCE, u tri koraka. Nessie-jev sopstveni provajder identiteta je UnlikeOtherAI, koji ujedno poseduje strukturu organizacija i timova koju instanca preslikava; razmena ispod ima isti oblik za svakog konfigurisanog provajdera.",
       "providers": "<code>GET /api/auth/providers</code> navodi provajdere koje ova instanca prihvata, svakog sa <code>providerId</code>, nazivom i podatkom da li stranica za prijavu treba automatski da preusmeri na njega.",
       "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, sa <code>codeChallenge</code>, <code>redirectUri</code> i <code>state</code> kao parametrima upita, odgovara sa <code>{{authorizeResponse}}</code>. Preusmerite korisnika tamo.",
       "exchange": "Provajder vraća korisnika na vaš <code>redirectUri</code> sa kodom. Pošaljite taj kod nazad kao <code>POST /api/auth/session</code> sa <code>{{sessionBody}}</code>. Sva četiri su obavezna zajedno, a nepotpun skup daje <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
@@ -75,7 +75,7 @@
   "rateLimits": {
     "heading": "Ograničenja broja zahteva",
     "window": "Ograničenja važe po fiksnom vremenskom prozoru i proveravaju se pre nego što se telo zahteva uopšte pročita. Odbijen zahtev dobija <code>429</code> sa kodom <code>RATE_LIMITED</code> i zaglavljem <code>Retry-After</code> u sekundama.",
-    "buckets": "Većina ograničenja vezuje se za IP adresu klijenta. Ona osetljiva na akreditive (prijava, osvežavanje, ponovna provera lozinke i upisi MCP akreditiva) pored toga čuvaju brojač po nalogu i odbijaju zahtev kada se okine <em>bilo koji</em> od njih, pa i jedna adresa koja šalje mnogo naloga i jedan nalog napadnut sa mnogo adresa udaraju u zid. Prijava podrazumevano dozvoljava 10 pokušaja po IP adresi i 5 po e-adresi u deset minuta; slanje poruke podrazumevano 60 u minuti; upisi pod <code>/api/agents</code> 60 u minuti. Svaki prag se može podesiti po instalaciji, pa ove vrednosti shvatite kao podrazumevane isporučene vrednosti, a ne kao ugovor. Provere zdravlja i strimovi u realnom vremenu su izuzeti."
+    "buckets": "Većina ograničenja vezuje se za IP adresu klijenta. Ona osetljiva na akreditive (prijava, osvežavanje, ponovna provera lozinke i upisi MCP akreditiva) pored toga čuvaju brojač po nalogu i odbijaju zahtev kada se okine <em>bilo koji</em> od njih, pa i jedna adresa koja šalje mnogo naloga i jedan nalog napadnut sa mnogo adresa udaraju u zid. Prijava podrazumevano dozvoljava 10 pokušaja po IP adresi i 5 po imejl adresi u deset minuta; slanje poruke podrazumevano 60 u minuti; upisi pod <code>/api/agents</code> 60 u minuti. Svaki prag se može podesiti po instalaciji, pa ove vrednosti shvatite kao podrazumevane isporučene vrednosti, a ne kao ugovor. Provere zdravlja i strimovi u realnom vremenu su izuzeti."
   },
   "realtime": {
     "heading": "U realnom vremenu",
@@ -139,7 +139,7 @@
         "family": "Baza znanja"
       },
       "mail": {
-        "covers": "Povezani poštanski sandučići, sandučići agenata i nacrti koje je agent napisao da ih osoba odobri.",
+        "covers": "Povezani poštanska sandučad, sandučad agenata i nacrti koje je agent napisao da ih osoba odobri.",
         "family": "Pošta"
       },
       "organisation": {

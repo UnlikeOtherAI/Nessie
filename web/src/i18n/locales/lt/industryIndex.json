@@ -51,14 +51,14 @@
     },
     "charities": {
       "label": "Labdaros ir ne pelno organizacijos",
-      "subtitle": "Paramos rastos ir parengtos, aukotojams padėkota, savanoriai suburti.",
-      "title": "Labdaros organizacija, turinti penkias paramos paraiškas paruoštas iki ryto",
-      "summary": "Agentai randa visas paramas, kurioms tinkate, parengia paraiškos projektą iš jūsų dokumentų, padėkoja kiekvienam aukotojui ir informuoja savanorius."
+      "subtitle": "Dotacijos rastos ir parengtos, aukotojams padėkota, savanoriai suburti.",
+      "title": "Labdaros organizacija, turinti penkias dotacijų paraiškas paruoštas iki ryto",
+      "summary": "Agentai randa visas dotacijas, kurioms tinkate, parengia paraiškos projektą iš jūsų dokumentų, padėkoja kiekvienam aukotojui ir informuoja savanorius."
     },
     "clinics": {
       "label": "Klinikos, salonai ir studijos",
-      "subtitle": "Pilnas dienynas, išsiųsti priminimai, neatvykimai užpildomi.",
-      "title": "Dienynas, kuris pats užsipildo ir lieka pilnas",
+      "subtitle": "Pilnas vizitų kalendorius, išsiųsti priminimai, neatvykimai užpildomi.",
+      "title": "Vizitų kalendorius, kuris pats užsipildo ir lieka pilnas",
       "summary": "Agentai registruoja vizitus bet kuriuo kanalu, siunčia priminimus, atšauktą laiką užpildo iš laukiančiųjų sąrašo ir atsako į klausimus, kuriuos gaunate kasdien."
     },
     "recruiters": {

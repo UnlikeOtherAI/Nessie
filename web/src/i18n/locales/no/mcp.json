@@ -53,7 +53,7 @@
         "En tilkobling opprettet gjennom app-butikken <strong>krever en eksplisitt tildeling</strong>. En agent får verktøyet bare når en tildeling nevner det, og tildelingen sjekkes mot verktøyets nåværende fingeravtrykk, så et endret verktøy trenger en ny beslutning.",
         "Ellers er verktøyet på som standard for agentene innenfor rekkevidde av nivået, og enkeltagenter slås av på verktøyets detaljpanel."
       ],
-      "grants": "En tildeling peker på nøyaktig én part – en rolle eller en agent, aldri begge – og et avslag går foran en tillatelse. For en tilkobling på <code>user</code>-nivå oppstår ikke spørsmålet: enhver agent som personen snakker med, kan bruke den, og en eksplisitt avslåing er det eneste som holder den tilbake.",
+      "grants": "En tildeling peker på nøyaktig én part – en rolle eller en agent, aldri begge – og et avslag går foran en tillatelse. For en tilkobling på <code>user</code>-nivå oppstår ikke spørsmålet: enhver agent som personen snakker med, kan bruke den, og et eksplisitt avslag er det eneste som holder den tilbake.",
       "wrongPlace": "Én ting er lett å lete etter på feil sted: <code>/settings/accounts</code> i admin er <em>tilkoblede kontoer</em> – Slack, e-postbokser, modellabonnementer og OAuth-koblingene til Linear, Jira, GitHub og Trello som ligger bak eksterne tavler. MCP-koblinger finnes på <code>/admin/apps</code>, og verktøyene de lager, finnes på <code>/admin/advanced/tools</code>."
     },
     "approvals": {
@@ -79,7 +79,7 @@
     },
     "connect": {
       "heading": "To måter å koble til på",
-      "browser": "En app som kan åpne en nettleser – ChatGPT, Claude, Claude Code, Codex – bruker MCP-autorisasjonsprofilen: OAuth 2.1 med PKCE (S256), dynamisk klientregistrering på <code>POST /mcp/oauth/register</code>, oppdateringstokener og ressursindikatorer. Appen sender personen til <code>/settings/security</code>. Personen velger hva appen får gjøre og hvilke av teamene deres den når, og nettleseren går tilbake til appen med en kode. Tilgangstokenet varer én time og fornyes; tilkoblingen varer 90 dager.",
+      "browser": "En app som kan åpne en nettleser – ChatGPT, Claude, Claude Code, Codex – bruker MCP-autorisasjonsprofilen: OAuth 2.1 med PKCE (S256), dynamisk klientregistrering på <code>POST /mcp/oauth/register</code>, fornyelsestokener og ressursindikatorer. Appen sender personen til <code>/settings/security</code>. Personen velger hva appen får gjøre og hvilke av teamene deres den når, og nettleseren går tilbake til appen med en kode. Tilgangstokenet varer én time og fornyes; tilkoblingen varer 90 dager.",
       "device": "En kommandolinjeagent kontrollerer ingen nettleser og kan ikke være vert for en callback-URL, så den kobler seg til med enhetsautorisasjonsgrant (RFC 8628) i stedet.",
       "steps": [
         "Agenten kaller <code>POST /mcp/auth/device</code> med en <code>clientName</code> og <code>scopes</code> den vil ha. Den får tilbake en <code>device_code</code>, en kort <code>user_code</code>, en <code>verification_uri</code> og en <code>verification_uri_complete</code> med koden allerede i spørringen, pluss poll-<code>interval</code> og en <code>expires_in</code>. Den skriver ut URI-en.",
@@ -91,7 +91,7 @@
     "discovery": {
       "heading": "Oppdagelse",
       "chain": "En uautentisert <code>POST /mcp</code> svarer <code>401</code> med en <code>WWW-Authenticate</code>-header som peker til <code>/.well-known/oauth-protected-resource</code> (RFC 9728), som oppgir denne originen som autorisasjonsserver. Metadataene på <code>/.well-known/oauth-authorization-server</code> (RFC 8414) navngir registrerings-, autorisasjons-, token- og tilbakekallingsendepunktene. Den kjeden er alt en klient trenger når den har adressen. For å finne adressen fra et domene leser en agent <code>/.well-known/ai-catalog.json</code>, som peker til Server Card på <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Enhetsgrantens endepunkter står oppført i dokumentet for beskyttet ressurs under <code>x-nessie-device-authorization</code>.",
-      "alias": "En installasjon kan også svare på en andre, kortere adresse. Nessie Clouds <code>https://nessie.works/mcp</code> proxyes til API-et, og en klient som kom inn på den måten, får den adressen tilbake som ressurs. Innlogging skjer fortsatt på API-et. En omdirigering ville ikke fungert, fordi en klient avviser metadata som nevner en annen adresse enn den den fikk. Operatøren lister disse originene i <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+      "alias": "En installasjon kan også svare på en annen, kortere adresse. Nessie Clouds <code>https://nessie.works/mcp</code> proxyes til API-et, og en klient som kom inn på den måten, får den adressen tilbake som ressurs. Innlogging skjer fortsatt på API-et. En omdirigering ville ikke fungert, fordi en klient avviser metadata som nevner en annen adresse enn den den fikk. Operatøren lister disse originene i <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
       "heading": "Omfang og verktøy",

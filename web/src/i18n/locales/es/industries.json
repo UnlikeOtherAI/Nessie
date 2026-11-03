@@ -1,7 +1,7 @@
 {
   "page": {
     "kicker": "Sector · {{label}}",
-    "cta": "Pide una invitación",
+    "cta": "Solicita una invitación",
     "intro": "La situación",
     "day": "Un día de trabajo",
     "tabs": "Líneas de trabajo",
@@ -79,7 +79,7 @@
           }
         },
         {
-          "title": "Empieza con un SMS, como acordasteis",
+          "title": "Empieza con un SMS, como acordaste",
           "text": "El primer mensaje es breve y se envía por SMS. Tu comercial aprueba el lote en #ventas; cuando hay respuesta, la conversación pasa al correo, donde está la oferta.",
           "demo": {
             "channel": "ventas",
@@ -88,7 +88,7 @@
             "agent": "Scout",
             "ask": "El lote 3 está bien, envía los SMS.",
             "reply": "He enviado 40 SMS. 11 han dicho que sí; sus ofertas se envían por correo y los seguimientos quedan programados.",
-            "chip": "11 leads calientes pasados a Priya"
+            "chip": "11 contactos interesados pasados a Priya"
           }
         },
         {
@@ -108,7 +108,7 @@
       ],
       "together": {
         "title": "Tu equipo comercial decide la estrategia; los agentes hacen el trabajo previo",
-        "text": "La estrategia —primero el SMS, a quién llamar, qué ofrecer— la acuerdan tu equipo comercial y los agentes en #ventas, y cada lote sale solo cuando una persona lo aprueba. Cuando un pub dice que sí, el agente se lo pasa a tu comercial con todo el historial. Tu equipo dedica el día a los leads calientes y a las catas, no a los primeros mensajes.",
+        "text": "La estrategia —primero el SMS, a quién llamar, qué ofrecer— la acuerdan tu equipo comercial y los agentes en #ventas, y cada lote sale solo cuando una persona lo aprueba. Cuando un pub dice que sí, el agente se lo pasa a tu comercial con todo el historial. Tu equipo dedica el día a los contactos interesados y a las catas, no a los primeros mensajes.",
         "points": [
           "Un comercial aprueba cada lote de captación y cada oferta.",
           "Una respuesta interesada pasa a una persona con toda la conversación.",
@@ -375,7 +375,7 @@
             "post": "Especial del viernes: tagliatelle con setas silvestres. Reserva mesa en el enlace.",
             "person": "Marta Ruiz",
             "comment": "¿Es vegetariano? ¡Vengo con mi hermana el viernes!",
-            "reply": "Sí, lo es. Y tenemos una mesa para dos a las 19:30, si os viene bien. ¿Te la reservo?",
+            "reply": "Sí, lo es. Y tenemos una mesa para dos a las 19:30, si te viene bien. ¿Te la reservo?",
             "chip": "Respondido en 3 minutos · mesa reservada"
           }
         },
@@ -504,7 +504,7 @@
         "grants": {
           "label": "Subvenciones",
           "title": "Cada subvención a la que puedes optar, localizada y redactada.",
-          "summary": "Fundaciones, ayuntamientos, fondos de la lotería: el agente cruza los criterios con lo que hacéis y redacta las que encajan, a partir de vuestros propios documentos.",
+          "summary": "Fundaciones, ayuntamientos, fondos de la lotería: el agente cruza los criterios con lo que hace tu organización y redacta las que encajan, a partir de tus propios documentos.",
           "stages": [
             "Busca por la noche",
             "Comprueba los requisitos",
@@ -1121,7 +1121,7 @@
           }
         },
         {
-          "title": "Responde a la atención al cliente desde el pedido",
+          "title": "Atiende a los clientes desde el pedido",
           "text": "Lee el pedido y el seguimiento y le cuenta al cliente lo que ve. Un reembolso se redacta y espera tu sí.",
           "demo": {
             "ask": "Reembolsar 64,00 € del pedido #2210 (devuelto y recibido)",

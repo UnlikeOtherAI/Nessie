@@ -1,6 +1,6 @@
 {
   "chrome": {
-    "agentBadge": "Agent",
+    "agentBadge": "Fulltrúi",
     "agentNames": {
       "assistant": "Aðstoðarmaður",
       "compliance": "Regluvarsla",
@@ -26,8 +26,8 @@
       "unread": "Ólesin skilaboð"
     },
     "tabs": {
-      "agent": "Agent",
-      "board": "Spjald",
+      "agent": "Fulltrúi",
+      "board": "Tafla",
       "docs": "Skjöl",
       "files": "Skrár",
       "messages": "Skilaboð",
@@ -35,7 +35,7 @@
     }
   },
   "widgets": {
-    "agentBrowsing": "Agent vafrar",
+    "agentBrowsing": "Fulltrúi vafrar",
     "approval": {
       "approve": "Samþykkja",
       "approved": "Samþykkt af {{name}}",
@@ -49,9 +49,9 @@
         "testing": "Prófun",
         "todo": "Á að gera"
       },
-      "name": "Aðalspjald",
+      "name": "Aðaltafla",
       "summary": "{{name}} · {{count}} verkefni",
-      "ticketPill": "Aðalspjald · Á að gera"
+      "ticketPill": "Aðaltafla · Á að gera"
     },
     "draft": {
       "approveAndSend": "Samþykkja og senda",
@@ -100,18 +100,18 @@
     "ask": "Erum við í samræmi við gervigreindarlög ESB? Athugaðu vefsíðuna, skjölin og kóðann.",
     "composer": "Skrifa til Regluvörslu",
     "findings": [
-      "Segja skýrt frá þegar Agent skrifaði tölvupóst viðskiptavinar",
-      "Skrá hvaða líkan og gögn hver Agent notar",
-      "Bæta AI-tilkynningu við vefspjallið"
+      "Segja skýrt frá þegar fulltrúi skrifaði tölvupóst viðskiptavinar",
+      "Skrá hvaða líkan og gögn hver fulltrúi notar",
+      "Bæta tilkynningu um gervigreind við vefspjallið"
     ],
     "pageTitles": [
-      "Nessie — AI-starfsmenn fyrir teymið þitt",
+      "Nessie — gervigreindarstarfsfólk fyrir teymið þitt",
       "Persónuvernd og tilkynning um gervigreind",
       "Reglugerð (ESB) 2024/1689 — gagnsæisskyldur"
     ],
     "reading": [
       "Las 23 síður á unlikeotherai.com",
-      "Las gagnsæisreglur AI-laganna",
+      "Las gagnsæisreglur gervigreindarlaganna",
       "Las 14 skjöl í Skjölum",
       "Skannaði 1.284 skrár í nessie-geymslunni"
     ],
@@ -186,12 +186,12 @@
       "handoff": "skrifa verkefnin",
       "researchQuestion": "Hvaða hliðakerfi eru algengust og hvernig getur bíll opnað þau?",
       "researching": "rannsakar",
-      "toast": "Áætlun samþykkt — 5 verkefni á Aðalspjaldinu",
+      "toast": "Áætlun samþykkt — 5 verkefni á Aðaltöflunni",
       "toastTitle": "PM · Tilkynning",
-      "wroteOne": "Skráði {{count}} verkefni á Aðalspjaldið.",
-      "wroteOther": "Skráði {{count}} verkefni á Aðalspjaldið."
+      "wroteOne": "Skráði {{count}} verkefni á Aðaltöfluna.",
+      "wroteOther": "Skráði {{count}} verkefni á Aðaltöfluna."
     },
-    "sub": "Smart Gate · 3 meðlimir · 4 agentar",
+    "sub": "Smart Gate · 3 meðlimir · 4 fulltrúar",
     "tickets": [
       "Svæði við innkeyrslu",
       "Brú að hliðastýringu",
@@ -212,20 +212,20 @@
       "planValue": "Nessie Cloud · 40 sæti · 120 € á mánuði"
     },
     "composer": "Skrifa í #sales",
-    "draftSubject": "Re: AI-agentar fyrir sendingarteymið okkar? · tveir kynningartímar",
+    "draftSubject": "Re: gervigreindarfulltrúar fyrir sendingarteymið okkar? · tveir kynningartímar",
     "lookups": [
       "Skoðaði Nordlicht Logistics: 320 manns, þrjár afgreiðslustöðvar, Hamborg",
       "Las starfssíðuna þeirra: verið að ráða sex sendingarstjóra",
       "Kannaði CRM: engin fyrri samskipti"
     ],
-    "mailSnippet": "Við rekum 40 sendingarstjóra á þremur afgreiðslustöðvum og eyðum hálfum degi í að svara sömu tölvupóstum frá flutningsaðilum. Gætu agentarnir þínir hjálpað?",
-    "mailSubject": "AI-agentar fyrir sendingarteymið okkar?",
+    "mailSnippet": "Við rekum 40 sendingarstjóra á þremur afgreiðslustöðvum og eyðum hálfum degi í að svara sömu tölvupóstum frá flutningsaðilum. Gætu fulltrúarnir þínir hjálpað?",
+    "mailSubject": "Gervigreindarfulltrúar fyrir sendingarteymið okkar?",
     "morning": "Morgunyfirlit söluferlis: 12 opnir samningar, 2 bíða eftir svari frá okkur.",
     "replied": "Svarað · sölutækifæri skráð í CRM",
     "status": "greinir",
-    "sub": "4 meðlimir · 1 agent · {{address}}",
+    "sub": "4 meðlimir · 1 fulltrúi · {{address}}",
     "toast": {
-      "mail": "Hannah Becker: AI-agentar fyrir sendingarteymið okkar?",
+      "mail": "Hannah Becker: Gervigreindarfulltrúar fyrir sendingarteymið okkar?",
       "ping": "Nordlicht Logistics svaraði — kynningartímar boðnir",
       "pingTitle": "Sala · Tilkynning"
     },

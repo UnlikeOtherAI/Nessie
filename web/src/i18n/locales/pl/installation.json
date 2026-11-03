@@ -61,7 +61,7 @@
     },
     "rows": {
       "authSecret": "32 bajty w postaci hex (<code>openssl rand -hex 32</code>). Podpisuje sesje i tokeny bootstrap. Start kończy się błędem bez tego poza trybem <code>local</code>; musi mieć tę samą wartość na każdej replice i między wdrożeniami, bo inaczej każda sesja wygasa przy każdym wydaniu.",
-      "cors": "Źródło panelu administracyjnego. Panel i API to osobne źródła, a API musi umieścić na liście dozwolonych to, które obsługuje.",
+      "cors": "Origin panelu administracyjnego. Panel i API to osobne originy, a API musi umieścić na liście dozwolonych ten, który obsługuje.",
       "database": "Ciąg połączenia z Postgresem.",
       "keyRing": "Pierścień kluczy w formacie JSON oraz etykieta wskazująca aktywny klucz główny, wymagane poza trybem <code>local</code>. To <em>osobny</em> klucz główny względem sekretu podpisującego — pierścień szyfruje każdy trwały sekret, który Nessie przechowuje. Nie używaj jednego jako drugiego.",
       "model": "Dokąd idzie inferencja. Zobacz niżej.",
@@ -76,7 +76,7 @@
     "lint": "Produkcyjne Dockerfile uruchamiają lint każdego pakietu przed jego zbudowaniem, więc błąd lintu oznacza błąd budowania.",
     "reconcile": {
       "heading": "Krok reconcile jest obowiązkowy",
-      "body": "<code>reconcile</code> wypełnia każdą organizację domyślnymi regułami polityki i uzupełnia brakujące przyznania narzędzi dla chronionych narzędzi MCP oraz Asystenta Osobistego. API robiło to kiedyś przy starcie na każdej replice; teraz tylko się łączy, nasłuchuje i nic więcej nie robi, więc <strong>bez tego kroku pierwsza organizacja nie ma reguł polityki i każde powiązanie agenta jest odrzucane</strong>. Krok jest idempotentny, więc uruchamianie go przy każdym wdrożeniu nic nie kosztuje — a aktualizacja wykonana ręcznie też musi go uruchomić."
+      "body": "<code>reconcile</code> wypełnia każdą organizację domyślnymi regułami polityki i uzupełnia brakujące przyznania narzędzi dla chronionych narzędzi MCP oraz asystenta osobistego. API robiło to kiedyś przy starcie na każdej replice; teraz tylko się łączy, nasłuchuje i nic więcej nie robi, więc <strong>bez tego kroku pierwsza organizacja nie ma reguł polityki i każde powiązanie agenta jest odrzucane</strong>. Krok jest idempotentny, więc uruchamianie go przy każdym wdrożeniu nic nie kosztuje — a aktualizacja wykonana ręcznie też musi go uruchomić."
     }
   },
   "firstOwner": {
@@ -89,7 +89,7 @@
     "heading": "Konfiguracja inferencji",
     "chat": "Czat jest zgodny z OpenAI. <code>NESSIE_MODEL_BASE_URL</code> to punkt końcowy, <code>NESSIE_MODEL_API_KEY</code> to token bearer, a <code>NESSIE_MODEL_PROVIDER</code> nazywa adapter — Nessie ma skompilowane adaptery dla <code>openai</code>, <code>kimi</code> i <code>deepseek</code>, a wszystko inne obsługuje ogólny łącznik zgodny z OpenAI. <code>NESSIE_MODEL_NAME</code> ustawia domyślny model wdrożenia, któremu wybór modelu przypisany do pojedynczego agenta wciąż ma pierwszeństwo.",
     "embeddings": "<strong>Embeddingi są kierowane osobno</strong>, bo dostawca czatu może ich wcale nie obsługiwać — na przykład DeepSeek nie ma punktu końcowego embeddingów. Każde nieustawione pole <code>NESSIE_EMBEDDING_*</code> dziedziczy po dostawcy czatu, więc wdrożenie, które żadnego nie ustawi, generuje embeddingi przez punkt końcowy czatu. Ustaw <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> oraz — na proxy, które kieruje według usługi — segment usługi, gdy dostawca czatu nie może generować embeddingów. Błędna konfiguracja zawodzi po cichu, a nie głośno: pamięć przywoływania i wyszukiwanie w bazie wiedzy przechodzą na kanał leksykalny i działają dalej, zapisując w logach <code>kb_search: query embedding failed</code>.",
-    "accounting": "Własne rozliczanie wydatków Nessie — ledger tokenów na organizację i bramka budżetowa — nie zależy od tego, który punkt końcowy zostanie wskazany, i działa tak samo, niezależnie od tego, czy skonfigurowano podpisane przypisanie wywołań."
+    "accounting": "Własne rozliczanie wydatków Nessie — rejestr tokenów na organizację i bramka budżetowa — nie zależy od tego, który punkt końcowy zostanie wskazany, i działa tak samo, niezależnie od tego, czy skonfigurowano podpisane przypisanie wywołań."
   },
   "signIn": {
     "heading": "Logowanie",
@@ -98,7 +98,7 @@
   },
   "domain": {
     "heading": "Umieszczenie za domeną z TLS",
-    "origins": "Wdrożenie obsługuje trzy nazwy: stronę publiczną, panel administracyjny i API. <strong>Źródła panelu i API nie są wymienne.</strong> <code>Dockerfile.admin</code> wkłada <code>VITE_API_BASE_URL</code> do pakietu w czasie budowania, więc każdy zbudowany artefakt panelu — w tym build desktopowy, który go osadza — musi być zbudowany względem źródła API. Zbudowanie względem własnego źródła panelu sprawia, że <code>/api/auth/providers</code> zwraca powłokę HTML panelu, a logowanie zawiesza się na „Loading providers...”.",
+    "origins": "Wdrożenie obsługuje trzy nazwy: stronę publiczną, panel administracyjny i API. <strong>Originy panelu i API nie są wymienne.</strong> <code>Dockerfile.admin</code> wkłada <code>VITE_API_BASE_URL</code> do pakietu w czasie budowania, więc każdy zbudowany artefakt panelu — w tym build desktopowy, który go osadza — musi być zbudowany względem originu API. Zbudowanie względem własnego originu panelu sprawia, że <code>/api/auth/providers</code> zwraca powłokę HTML panelu, a logowanie zawiesza się na „Loading providers...”.",
     "proxy": "Produkcja kończy TLS na Caddy, który uzyskuje certyfikaty dla poszczególnych nazw hostów przez HTTP-01 i do tego nie potrzebuje wtyczki dostawcy DNS. Skieruj proxy na kontenery panelu i strony na porcie 80, a na API na jego port wewnętrzny.",
     "hops": "Ustaw <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> na liczbę proxy przed API — 1 za pojedynczym odwrotnym proxy. Domyślnie wynosi <code>0</code>, co całkowicie ignoruje <code>X-Forwarded-For</code>. To jedna decyzja z dwiema konsekwencjami: ustala też, według czego są liczone limity uwierzytelniania, więc przy zbyt niskiej wartości każdy klient dzieli kubełek proxy, a przy zbyt wysokiej klient może sfałszować własny adres. Lepiej zacząć od niskiej wartości i ją zmierzyć.",
     "subdomains": "Obsługa każdej organizacji i zespołu pod własną subdomeną jest możliwa i domyślnie wyłączona. Steruje nią <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>: jeśli nie jest ustawiona, najemcy nie są w ogóle kierowani po nazwie hosta, a brama wydawania certyfikatów <code>NESSIE_TLS_CHECK_KEY</code> odrzuca wszystko, dopóki nie jest ustawiona — co jest właściwym domyślnym ustawieniem dla wdrożenia, które tej funkcji nie używa.",

@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "基础 URL",
-    "origin": "Nessie 支持自托管，因此基础 URL 就是你的部署提供 API 服务的源地址。运维人员将其设置为 <code>NESSIE_API_PUBLIC_URL</code>，API 需要生成自身的绝对 URL 时也使用同一个值。在我们运行的实例上，它是 <code>https://api.nessie.works</code>；用 <code>pnpm dev</code> 启动的开发实例则在 <code>http://localhost:5454</code> 上响应。",
+    "origin": "Nessie 支持自行托管，因此基础 URL 就是你的部署提供 API 服务的源地址。运维人员将其设置为 <code>NESSIE_API_PUBLIC_URL</code>，API 需要生成自身的绝对 URL 时也使用同一个值。在我们运行的实例上，它是 <code>https://api.nessie.works</code>；用 <code>pnpm dev</code> 启动的开发实例则在 <code>http://localhost:5454</code> 上响应。",
     "cors": "管理后台网页应用与 API 不同源，因此浏览器客户端受 CORS 白名单（<code>NESSIE_CORS_ORIGINS</code>）约束。来自脚本或服务器的请求没有需要检查的源，不受影响。"
   },
   "auth": {
@@ -123,7 +123,7 @@
         "family": "已连接工具"
       },
       "cost": {
-        "covers": "令牌与成本核算、预算和运行耗时；另外还包括积分和充值。仅限所有者使用。",
+        "covers": "token 与成本核算、预算和运行耗时；另外还包括积分和充值。仅限所有者使用。",
         "family": "成本与用量"
       },
       "executors": {

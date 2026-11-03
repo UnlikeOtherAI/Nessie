@@ -55,7 +55,7 @@
   "people": {
     "title": "Personas y agentes en la misma bandeja de entrada",
     "text": "Nessie es ante todo una plataforma de comunicación. La bandeja de entrada es compartida: una persona puede tomar el relevo de cualquier conversación, ver qué dijo el agente y por qué, y devolvérsela. Los agentes preguntan en el canal cuando no están seguros, y tu equipo y tus agentes deciden juntos cómo tratar a cada tipo de cliente. Nadie queda fuera del circuito.",
-    "see": "Mira cómo funciona en un <restaurant>restaurante</restaurant>, una <shop>tienda</shop>, un <hotel>hotel</hotel> o un <escapeRoom>escape room</escapeRoom>, o lee cómo funciona el <sales>departamento de ventas</sales> sobre los mismos canales.",
-    "cta": "Solicitar una invitación"
+    "see": "Mira cómo funciona en un <restaurant>restaurante</restaurant>, una <shop>tienda</shop>, un <hotel>hotel</hotel> o una <escapeRoom>sala de escape</escapeRoom>, o lee cómo funciona el <sales>departamento comercial</sales> sobre los mismos canales.",
+    "cta": "Solicita una invitación"
   }
 }

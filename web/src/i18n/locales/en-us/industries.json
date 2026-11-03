@@ -23,7 +23,7 @@
     "breweries": {
       "intro": [
         "A brewery’s sales problem is not the beer; it is the legwork. There are thousands of bars, each one needs a first message, a follow-up, a sample and a call, and the people who should be pouring at tastings are instead writing emails that nobody answers.",
-        "Nessie’s agents research every craft beer bar in the country, work out which ones fit, and open the conversation the way your salespeople choose — a text first, then an email with the offer when the bar replies. Every follow-up happens on time. Before any offer goes out, the agent checks your stock, so it never promises a cask you no longer have."
+        "Nessie’s agents research every craft beer bar in the country, work out which ones fit, and open the conversation the way your salespeople choose — a text first, then an email with the offer when the bar replies. Every follow-up happens on time. Before any offer goes out, the agent checks your inventory, so it never promises a cask you no longer have."
       ],
       "lines": {
         "leads": {
@@ -51,12 +51,12 @@
           ]
         },
         "stock": {
-          "label": "Stock",
+          "label": "Inventory",
           "title": "It only offers what is in cold storage.",
-          "summary": "Before every offer the agent reads the stock. The IPA that sold out last week is not on the list; the new pale ale that landed yesterday is.",
+          "summary": "Before every offer the agent reads the inventory. The IPA that sold out last week is not on the list; the new pale ale that landed yesterday is.",
           "stages": [
             "Offer requested",
-            "Reads the stock",
+            "Reads the inventory",
             "Builds the offer",
             "Within your rules",
             "Sent, accurate"
@@ -92,10 +92,10 @@
           }
         },
         {
-          "title": "Checks the stock before it promises",
+          "title": "Checks the inventory before it promises",
           "text": "The offer the bar receives matches what is in cold storage. If a beer is running out, the agent swaps it for one you have.",
           "demo": {
-            "system": "Stock · Cold storage",
+            "system": "Inventory · Cold storage",
             "ask": "IPA is down to 4 kegs — offer the pale ale instead?",
             "chip": "Offer sent with pale ale · IPA held back",
             "items": [
@@ -112,7 +112,7 @@
         "points": [
           "A salesperson approves each outreach batch and each offer.",
           "A warm reply is handed to a person with the full thread.",
-          "Stock is read live; an agent never overpromises."
+          "Inventory is read live; an agent never overpromises."
         ]
       }
     },
@@ -167,12 +167,12 @@
             "from": "Yuki Tanaka",
             "ask": "土曜日の午後、4人で予約できますか？",
             "slots": [
-              "Sat 13:00",
-              "Sat 14:30",
-              "Sat 16:00",
-              "Sat 17:30"
+              "Sat 1:00 PM",
+              "Sat 2:30 PM",
+              "Sat 4:00 PM",
+              "Sat 5:30 PM"
             ],
-            "chip": "Booked Sat 16:00 · confirmed in Japanese"
+            "chip": "Booked Sat 4:00 PM · confirmed in Japanese"
           }
         },
         {
@@ -193,7 +193,7 @@
           "title": "Keeps the newsletter going",
           "text": "The list grows from the sign-up form on your site. The agent prepares the month’s email; you approve it; it goes out and the agent reports who opened it.",
           "demo": {
-            "when": "First Monday · 09:00",
+            "when": "First Monday · 9:00 AM",
             "chores": [
               "Draft this month’s newsletter",
               "Translate for 12 languages",
@@ -264,7 +264,7 @@
             "from": "Lena Fischer",
             "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
             "working": "Checking Friday’s departures…",
-            "checked": "Room 4 is free from 10:00 on Friday",
+            "checked": "Room 4 is free from 10:00 AM on Friday",
             "agent": "Front desk",
             "subject": "Früher Check-in",
             "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
@@ -276,7 +276,7 @@
           "text": "One welcome message, written once by you, reaches each arriving guest in their own language three days before they travel.",
           "demo": {
             "channel": "WhatsApp · arrivals this Friday",
-            "message": "Your room is ready from 15:00. The door code and directions are below.",
+            "message": "Your room is ready from 3:00 PM. The door code and directions are below.",
             "languages": [
               "German",
               "French",
@@ -293,8 +293,8 @@
             "members": "3 people · 1 agent",
             "person": "Front Desk Agent",
             "agent": "Sam",
-            "ask": "Room 7 asks for a 14:00 checkout on Sunday — the room turns over at 15:00. Allow it?",
-            "reply": "Yes, allow it. Tell them 14:00 is fine.",
+            "ask": "Room 7 asks for a 2:00 PM checkout on Sunday — the room turns over at 3:00 PM. Allow it?",
+            "reply": "Yes, allow it. Tell them 2:00 PM is fine.",
             "chip": "Guest told in 1 minute"
           }
         }
@@ -312,15 +312,15 @@
     "restaurants": {
       "intro": [
         "A restaurant runs on a dozen small decisions a day that nobody has time for during service: the supplier order, the table that double-booked, the review that needs an answer, the regulars who should hear about Friday’s special.",
-        "Nessie’s agents log into your stock system, your reservation book and your social accounts. They watch the stock and notice that burger patties, shellfish and some vegetables will run out before Saturday. On Wednesday they ask: “Would you like me to place the order, so we are not short on the weekend?” You say yes, and it is done."
+        "Nessie’s agents log into your inventory system, your reservation book and your social accounts. They watch the inventory and notice that burger patties, shellfish and some vegetables will run out before Saturday. On Wednesday they ask: “Would you like me to place the order, so we are not short on the weekend?” You say yes, and it is done."
       ],
       "lines": {
         "stock": {
-          "label": "Stock",
+          "label": "Inventory",
           "title": "The order goes in on Wednesday, not Saturday morning.",
-          "summary": "The agent reads the stock system every day. When it sees the weekend will be short, it drafts the supplier order and asks you once.",
+          "summary": "The agent reads the inventory system every day. When it sees the weekend will be short, it drafts the supplier order and asks you once.",
           "stages": [
-            "Reads the stock",
+            "Reads the inventory",
             "Sees the shortfall",
             "Drafts the order",
             "You approve",
@@ -354,12 +354,12 @@
       },
       "next": [
         {
-          "title": "Watches the stock for you",
-          "text": "Signed in to your stock management system, the agent sees what is running low and what the weekend’s bookings will need.",
+          "title": "Watches the inventory for you",
+          "text": "Signed in to your inventory management system, the agent sees what is running low and what the weekend’s bookings will need.",
           "demo": {
-            "system": "Stock · Kitchen",
+            "system": "Inventory · Kitchen",
             "ask": "Would you like me to place the order on Wednesday, so we’re not short on the weekend?",
-            "chip": "Order approved · delivery Friday 07:00",
+            "chip": "Order approved · delivery Friday 7:00 AM",
             "items": [
               "Burger patties",
               "Shellfish",
@@ -375,7 +375,7 @@
             "post": "Friday’s special: wild mushroom tagliatelle. Book a table in the link.",
             "person": "Marta Ruiz",
             "comment": "Is it vegetarian? Coming with my sister on Friday!",
-            "reply": "It is — and we have a table for two at 19:30 if that suits. Shall I hold it?",
+            "reply": "It is — and we have a table for two at 7:30 PM if that suits. Should I hold it?",
             "chip": "Replied in 3 minutes · table held"
           }
         },
@@ -386,12 +386,12 @@
             "from": "Daniel Kowalski",
             "ask": "Table for 6 on Saturday evening?",
             "slots": [
-              "Sat 18:00",
-              "Sat 18:30",
-              "Sat 20:00",
-              "Sat 21:00"
+              "Sat 6:00 PM",
+              "Sat 6:30 PM",
+              "Sat 8:00 PM",
+              "Sat 9:00 PM"
             ],
-            "chip": "Booked Sat 20:00 · confirmed by text"
+            "chip": "Booked Sat 8:00 PM · confirmed by text"
           }
         }
       ],
@@ -453,7 +453,7 @@
           "title": "Chases what is missing",
           "text": "Each Monday the agent writes to the clients still owing documents, in your tone, and reports who is behind.",
           "demo": {
-            "when": "Every Monday · 08:00",
+            "when": "Every Monday · 8:00 AM",
             "chores": [
               "Chase 9 clients for statements",
               "File 4 that arrived",
@@ -504,7 +504,7 @@
         "grants": {
           "label": "Grants",
           "title": "Every grant you qualify for, found and drafted.",
-          "summary": "Foundations, councils, lottery funds: the agent reads the criteria against what you do and drafts the ones that fit, from your own documents.",
+          "summary": "Foundations, local governments, lottery funds: the agent reads the criteria against what you do and drafts the ones that fit, from your own documents.",
           "stages": [
             "Searches overnight",
             "Checks eligibility",
@@ -566,7 +566,7 @@
           "text": "One message about Saturday reaches every volunteer on the schedule, in their own language, on WhatsApp.",
           "demo": {
             "channel": "WhatsApp · Saturday’s 18 volunteers",
-            "message": "Saturday: meet at the pavilion at 09:00. High-visibility vests and gloves provided; bring water.",
+            "message": "Saturday: meet at the pavilion at 9:00 AM. High-visibility vests and gloves provided; bring water.",
             "languages": [
               "English",
               "Urdu",
@@ -607,9 +607,9 @@
         "cancellation": {
           "label": "Cancellations",
           "title": "A canceled slot is refilled before it costs you.",
-          "summary": "The 10:00 cancels at 08:10. By 08:20 the agent has offered it to the three people waiting, and the first to say yes has it.",
+          "summary": "The 10:00 AM cancels at 8:10 AM. By 8:20 AM the agent has offered it to the three people waiting, and the first to say yes has it.",
           "stages": [
-            "Cancellation at 08:10",
+            "Cancellation at 8:10 AM",
             "Reads the waiting list",
             "Offers the slot",
             "First yes wins",
@@ -637,12 +637,12 @@
             "from": "Sofia Rossi",
             "ask": "Any chance of a cut and color on Thursday afternoon?",
             "slots": [
-              "Thu 13:00",
-              "Thu 14:30",
-              "Thu 16:00",
-              "Fri 10:00"
+              "Thu 1:00 PM",
+              "Thu 2:30 PM",
+              "Thu 4:00 PM",
+              "Fri 10:00 AM"
             ],
-            "chip": "Booked Thu 16:00 with Leah · reminder Tue"
+            "chip": "Booked Thu 4:00 PM with Leah · reminder Tue"
           }
         },
         {
@@ -650,20 +650,20 @@
           "text": "The slot is offered to the waiting list the minute it opens, each person messaged in their own language.",
           "demo": {
             "channel": "Text · waiting list, 3 people",
-            "message": "A 10:00 slot has just opened today. First to reply gets it.",
+            "message": "A 10:00 AM slot has just opened today. First to reply gets it.",
             "languages": [
               "English",
               "Romanian",
               "Spanish"
             ],
-            "chip": "Filled in 6 minutes"
+            "chip": "Filled out in 6 minutes"
           }
         },
         {
           "title": "Sends the reminders every day",
           "text": "Two days before, every appointment gets a reminder. Replies that need a change are rebooked; the rest are confirmed on the calendar.",
           "demo": {
-            "when": "Every day · 09:00",
+            "when": "Every day · 9:00 AM",
             "chores": [
               "Remind Thursday’s 14 clients",
               "Rebook 2 who replied",
@@ -760,12 +760,12 @@
             "from": "Hiring manager, Fairbank",
             "ask": "Can we see J. Okafor this week?",
             "slots": [
-              "Tue 10:00",
-              "Wed 14:00",
-              "Thu 11:00",
-              "Fri 09:30"
+              "Tue 10:00 AM",
+              "Wed 2:00 PM",
+              "Thu 11:00 AM",
+              "Fri 9:30 AM"
             ],
-            "chip": "Booked Thu 11:00 · both sides invited"
+            "chip": "Booked Thu 11:00 AM · both sides invited"
           }
         }
       ],
@@ -781,16 +781,16 @@
     },
     "architects": {
       "intro": [
-        "The work an architecture studio wants is published somewhere every day: a council’s procurement portal, a housing association’s bid list, a large company’s press release about a new site. Nobody in a studio of eight has the hours to read them all, so the studio hears about the job when a competitor wins it.",
-        "Nessie’s agents split the country into its councils and administrative areas and watch each one. They watch the 500 biggest companies in the UK for anything that will need an architect. When something fits, the agent reads the brief, checks it against your portfolio and drafts the expression of interest. You come in to four proposals, read them, and approve the ones worth bidding for."
+        "The work an architecture studio wants is published somewhere every day: a city’s procurement portal, a housing authority’s bid list, a large company’s press release about a new site. Nobody in a studio of eight has the hours to read them all, so the studio hears about the job when a competitor wins it.",
+        "Nessie’s agents split the country into its municipalities and administrative areas and watch each one. They watch the 500 biggest companies in the UK for anything that will need an architect. When something fits, the agent reads the brief, checks it against your portfolio and drafts the expression of interest. You come in to four proposals, read them, and approve the ones worth bidding for."
       ],
       "lines": {
         "tenders": {
           "label": "Bids",
-          "title": "Every council portal read, every night.",
-          "summary": "Three hundred and seventeen councils, each with its own portal. The agent reads them all, every night, and keeps the ones that fit the studio.",
+          "title": "Every municipal portal read, every night.",
+          "summary": "Three hundred and seventeen municipalities, each with its own portal. The agent reads them all, every night, and keeps the ones that fit the studio.",
           "stages": [
-            "Watches each council",
+            "Watches each municipality",
             "Reads the brief",
             "Checks the fit",
             "Drafts the bid",
@@ -800,7 +800,7 @@
         "companies": {
           "label": "Big clients",
           "title": "When a big company plans a building, you hear first.",
-          "summary": "A new headquarters, a factory extension, a chain of shops: the agent reads the announcements and planning applications and drafts the first approach.",
+          "summary": "A new headquarters, a factory extension, a chain of stores: the agent reads the announcements and planning applications and drafts the first approach.",
           "stages": [
             "Company announces",
             "Reads the plans",
@@ -825,16 +825,16 @@
       "next": [
         {
           "title": "Reads the portals overnight",
-          "text": "Every council in the regions you named, every night. What it finds is scored against your portfolio before you see it.",
+          "text": "Every municipality in the regions you named, every night. What it finds is scored against your portfolio before you see it.",
           "demo": {
-            "source": "Council portals · 317 watched",
+            "source": "Municipal portals · 317 watched",
             "query": "architectural services",
             "found": [
               "Leeds CC · primary school extension",
               "Bristol CC · library refurbishment",
               "Kent CC · 40-home framework"
             ],
-            "chip": "4 proposals drafted for 08:00"
+            "chip": "4 proposals drafted for 8:00 AM"
           }
         },
         {
@@ -842,14 +842,14 @@
           "text": "Each draft waits for a partner. You read it over coffee and approve it, send it back with notes, or drop it.",
           "demo": {
             "ask": "Submit the bid: Bristol library refurbishment, £48k fee",
-            "chip": "Approved by Marek · submitted 09:12"
+            "chip": "Approved by Marek · submitted 9:12 AM"
           }
         },
         {
           "title": "Never misses a deadline",
           "text": "Every live bid is on the board with its deadline. The agent chases the documents it still needs from your team, in the channel.",
           "demo": {
-            "when": "Every morning · 07:30",
+            "when": "Every morning · 7:30 AM",
             "chores": [
               "Bristol: 6 days left, 2 docs missing",
               "Kent framework: questions answered",
@@ -872,13 +872,13 @@
     "builders": {
       "intro": [
         "A building firm loses work in two places: the bids it never saw, and the quotes that went out a week late because the estimator was on site. Then it loses goodwill when the client has to call to ask why the plasterer did not come.",
-        "Nessie’s agents watch the public bid portals and the housing associations in the areas you work, read every inquiry that reaches the firm’s inbox, and draft the quote from your own price book. During the job they turn the site manager’s message in the channel into the update the client gets by text, and order the materials before the truck has to wait."
+        "Nessie’s agents watch the public bid portals and the housing authorities in the areas you work, read every inquiry that reaches the firm’s inbox, and draft the quote from your own price book. During the job they turn the site manager’s message in the channel into the update the client gets by text, and order the materials before the truck has to wait."
       ],
       "lines": {
         "tenders": {
           "label": "Bids",
           "title": "Every public job in your area, found the day it is posted.",
-          "summary": "Councils, housing associations and schools publish their work. The agent reads it all and keeps the jobs your firm can do.",
+          "summary": "Municipalities, housing authorities and schools publish their work. The agent reads it all and keeps the jobs your firm can do.",
           "stages": [
             "Watches the portals",
             "Reads the job",
@@ -921,7 +921,7 @@
             "query": "construction work",
             "found": [
               "Housing assoc. · 12 kitchen refits",
-              "Parish council · hall roof",
+              "Town council · hall roof",
               "Academy trust · classroom block"
             ],
             "chip": "3 fit · bids drafted for the boss"
@@ -946,7 +946,7 @@
           "demo": {
             "system": "Merchant · Oakfield job",
             "ask": "Drywall will run out before Thursday — order 40 sheets for Wednesday?",
-            "chip": "Order approved by Gary · Wednesday 07:00",
+            "chip": "Order approved by Gary · Wednesday 7:00 AM",
             "items": [
               "Drywall",
               "Insulation",
@@ -1000,7 +1000,7 @@
           "title": "The seller’s Friday update writes itself.",
           "summary": "Showings, feedback, portal views: the agent drafts the weekly email to each seller from what happened. The broker approves it in one tap.",
           "stages": [
-            "Friday 16:00",
+            "Friday 4:00 PM",
             "Gathers the week",
             "Drafts per seller",
             "You approve",
@@ -1011,17 +1011,17 @@
       "next": [
         {
           "title": "Books the showing from the inquiry",
-          "text": "The buyer writes through the portal at 23:40. The agent answers from the listing and offers the slots your brokers keep open.",
+          "text": "The buyer writes through the portal at 11:40 PM. The agent answers from the listing and offers the slots your brokers keep open.",
           "demo": {
             "from": "Amira Haddad",
             "ask": "Is 14 Elm Road still available? Could we see it this week?",
             "slots": [
-              "Wed 17:30",
-              "Thu 12:00",
-              "Thu 18:00",
-              "Sat 10:30"
+              "Wed 5:30 PM",
+              "Thu 12:00 PM",
+              "Thu 6:00 PM",
+              "Sat 10:30 AM"
             ],
-            "chip": "Booked Thu 18:00 · reminder set"
+            "chip": "Booked Thu 6:00 PM · reminder set"
           }
         },
         {
@@ -1042,7 +1042,7 @@
           "title": "Writes the seller update",
           "text": "Every Friday, each seller hears what happened: showings, feedback and portal interest, drafted for the broker to approve.",
           "demo": {
-            "when": "Every Friday · 16:00",
+            "when": "Every Friday · 4:00 PM",
             "chores": [
               "14 Elm Road: 3 showings, 1 warm",
               "7 Mill Lane: price review suggested",
@@ -1064,8 +1064,8 @@
     },
     "shops": {
       "intro": [
-        "A shop’s best customers are the ones who already buy. They want to know when the new season lands, when their size is back, when the thing they asked about is in. Telling them takes a person a day a week, so it does not happen.",
-        "Nessie’s agents are signed in to your stock system and your CRM. When the delivery lands, they tell the customers who asked, by WhatsApp, text or email, in the customer’s language. They answer “where is my order” from the order system, run the monthly campaign your team approves, and reply to comments on your social posts in your voice."
+        "A store’s best customers are the ones who already buy. They want to know when the new season lands, when their size is back, when the thing they asked about is in. Telling them takes a person a day a week, so it does not happen.",
+        "Nessie’s agents are signed in to your inventory system and your CRM. When the delivery lands, they tell the customers who asked, by WhatsApp, text or email, in the customer’s language. They answer “where is my order” from the order system, run the monthly campaign your team approves, and reply to comments on your social posts in your voice."
       ],
       "lines": {
         "stock": {
@@ -1142,7 +1142,7 @@
         }
       ],
       "together": {
-        "title": "The shop floor and the agents share the counter",
+        "title": "The sales floor and the agents share the counter",
         "text": "Staff and agents talk in the same channels. A customer’s question that needs a person gets one; a message to forty customers goes out only after somebody on the team approves it. Prices, refunds and campaigns stay with people.",
         "points": [
           "Every broadcast to customers is approved by a person first.",

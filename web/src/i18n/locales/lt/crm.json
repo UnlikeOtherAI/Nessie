@@ -38,7 +38,7 @@
   },
   "newsletter": {
     "title": "Naujienlaiškiai ir kampanijos",
-    "text": "Naujienlaiškis – tai vienas el. laiškas, vieną kartą išsiųstas vienam kontaktų sąrašui per jūsų pačių pašto dėžutę, su konstruktoriumi, kurį redaguoja jūsų komanda, ir įrašu, kas jį atidarė ir kas atsisakė. Agentas parengia kampaniją ir pasako, ką siųstų; siunčia žmogus. Tolesnių veiksmų agentas girdi, ką gavėjai padarė, ir gali parašyti tiems, kurie atidarė laišką. Sąrašai sudaromi iš jūsų CRM ir iš registracijos formos jūsų svetainėje."
+    "text": "Naujienlaiškis – tai vienas el. laiškas, vieną kartą išsiųstas vienam kontaktų sąrašui per jūsų pačių pašto dėžutę, su konstruktoriumi, kurį redaguoja jūsų komanda, ir įrašu, kas jį atidarė ir kas atsisakė. Agentas parengia kampaniją ir pasako, ką siųstų; siunčia žmogus. Tolesnių veiksmų agentas sužino, ką gavėjai padarė, ir gali parašyti tiems, kurie atidarė laišką. Sąrašai sudaromi iš jūsų CRM ir iš registracijos formos jūsų svetainėje."
   },
   "social": {
     "title": "Socialiniai tinklai per naršyklę",
@@ -54,7 +54,7 @@
   },
   "people": {
     "title": "Žmonės ir agentai toje pačioje pašto dėžutėje",
-    "text": "Nessie pirmiausia yra bendravimo platforma. Pašto dėžutė bendra: žmogus gali perimti bet kurį pokalbį, pamatyti, ką agentas pasakė ir kodėl, ir grąžinti jį atgal. Agentai kanale klausia, kai abejoja, o jūsų komanda ir agentai drauge sprendžia, kaip elgtis su tam tikro tipo klientu. Niekas nelieka už grandinės ribų.",
+    "text": "Nessie pirmiausia yra bendravimo platforma. Pašto dėžutė bendra: žmogus gali perimti bet kurį pokalbį, pamatyti, ką agentas pasakė ir kodėl, ir grąžinti jį atgal. Agentai kanale klausia, kai abejoja, o jūsų komanda ir agentai drauge sprendžia, kaip elgtis su tam tikro tipo klientu. Niekas nelieka nieko nežinodamas.",
     "see": "Pažiūrėkite, kaip tai atrodo <restaurant>restoranui</restaurant>, <shop>parduotuvei</shop>, <hotel>viešbučiui</hotel> ar <escapeRoom>pabėgimo kambariui</escapeRoom>, arba perskaitykite, kaip tuose pačiuose kanaluose veikia <sales>pardavimų skyrius</sales>.",
     "cta": "Prašyti kvietimo"
   }

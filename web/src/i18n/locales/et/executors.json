@@ -123,7 +123,7 @@
   },
   "install": {
     "heading": "Executori paigaldamine ja sidumine",
-    "summary": "Mac CLI paigaldatakse Homebrew’ga, Maci rakendused Homebrew casks’ina, Linuxi CLI APT või DNF kaudu ja Windowsi executor WinGet’iga. Igal sidutud tiimil on eraldi õigused, mis salvestatakse arvutile. Nessie kontrollib juurdepääsu tiimi piires; kohalikke ressursse ta muuta ei saa.",
+    "summary": "Mac CLI paigaldatakse Homebrew’ga, Maci rakendused Homebrew casks’ina, Linuxi CLI APT või DNF kaudu ja Windowsi executor WinGet’iga. Igal sidutud meeskonnal on eraldi õigused, mis salvestatakse arvutile. Nessie kontrollib juurdepääsu meeskonna piires; kohalikke ressursse ta muuta ei saa.",
     "guide": "<setup>Paigaldamise ja sidumise juhend</setup> sisaldab täpseid käske, kahepoolset kaheksanumbrilist koodivoogu, kohalikke seadeid, käivitamist, uuendusi ja eemaldamist.",
     "proven": {
       "heading": "Kui kaugele iga platvorm tegelikult jõudnud on",
@@ -158,8 +158,8 @@
     "grants": {
       "heading": "Mida operaator annab ja kuidas ta selle tagasi võtab",
       "exact": "Õigus executorit kasutada ei ole üks lüliti. Agent saab operatsiooni kutsuda ainult siis, kui tal on õigus <em>just sellele</em> executorile ja <em>just sellele</em> operatsioonile, <em>ja</em> tavaline loogilise tööriista reegel seda lubab, <em>ja</em> käitus ulatus sobib, <em>ja</em> masina enda kohalik reegel seda lubab. Ühe executori operatsiooni andmine ei anna õigust teisel, ja võimekuse värskendus ei saa midagi laiendada, sest uued operatsioonid saabuvad keelatuna.",
-      "immediate": "Agendi juurdepääs ja jagamine jõustuvad kohe lehel endal, ilma kinnituse jätkamise, paroolikküsimuse ega uue autentimiseta. Executori vahekaardil <strong>Agendid</strong> lülitab haldur agendi juurdepääsu masinale sisse või välja otse; vahekaardil <strong>Jagamine</strong> annab haldur inimesele õiguse Saab kasutada või Administraator või laiendab kasutusõiguse projektile või kõigile praeguse tiimi liikmetele samal viisil. Teie enda assistendi vestluses — ainult seal, mitte kunagi jagatud kanalis, ajastatud töös ega teise agendi käitusel — saab assistent selle asemel valmistada ette agendi juurdepääsu või määramise muudatuse, mis postitab selles vestluses kinnituskaardi. Mitte midagi ei muutu enne, kui vajutate sellel kaardil nuppu Luba juurdepääs, ja vestlustekst ei ole kunagi kinnituseks.",
-      "password": "Kolm muudatust nõuavad siiski, et sisestaksite oma praeguse parooli kinnituse hetkel uuesti: kirjeldaja revisjoni aktiveerimine; assistendi valmistatud määramine, mis annab masina inimesele, mitte agendile; ja püsireegel, mis lubab kolleegidel omaniku nimel masinal käske käivitada — järelevalveta piletitöö reegel. Masina ühenduse katkestamine või kustutamine tahtlikult kumbagi ei nõua, sest tapmislüliti ei tohi kunagi olla raskemini kättesaadav kui see, mida ta peatab. Ülevaadatud mustandi rakendamine nõuab parooli alati. Auditijälg salvestab tegutseva isiku ja assistendi osaluse eraldi.",
+      "immediate": "Agendi juurdepääs ja jagamine jõustuvad kohe lehel endal, ilma kinnituse jätkamise, paroolikküsimuse ega uue autentimiseta. Executori vahekaardil <strong>Agendid</strong> lülitab haldur agendi juurdepääsu masinale sisse või välja otse; vahekaardil <strong>Jagamine</strong> annab haldur inimesele õiguse Saab kasutada või Administraator või laiendab kasutusõiguse projektile või kõigile praeguse meeskonna liikmetele samal viisil. Teie enda assistendi vestluses — ainult seal, mitte kunagi jagatud kanalis, ajastatud töös ega teise agendi käitusel — saab assistent selle asemel valmistada ette agendi juurdepääsu või määramise muudatuse, mis postitab selles vestluses kinnituskaardi. Mitte midagi ei muutu enne, kui vajutate sellel kaardil nuppu Luba juurdepääs, ja vestlustekst ei ole kunagi kinnituseks.",
+      "password": "Kolm muudatust nõuavad siiski, et sisestaksite oma praeguse parooli kinnituse hetkel uuesti: kirjeldaja revisjoni aktiveerimine; assistendi valmistatud määramine, mis annab masina inimesele, mitte agendile; ja püsireegel, mis lubab kolleegidel omaniku nimel masinal käske käivitada — järelevalveta tööülesannete töö reegel. Masina ühenduse katkestamine või kustutamine tahtlikult kumbagi ei nõua, sest tapmislüliti ei tohi kunagi olla raskemini kättesaadav kui see, mida ta peatab. Ülevaadatud mustandi rakendamine nõuab parooli alati. Auditijälg salvestab tegutseva isiku ja assistendi osaluse eraldi.",
       "states": "Executor liigub läbi väikese, selgesõnalise olekute komplekti:",
       "lifecycle": "Päise menüü <strong>Arvuti</strong> on koht, kus haldur valmistab ette iga elutsükli muudatuse: peatada, pärast peatamist jätkata, ühendus katkestada või kustutada. Peatamine jätab executori võrku, kuid peatab käskude vastuvõtmise. Ühenduse katkestamine tühistab selle kliendisertifikaadid ja kõik veel kehtivad kandidaatkäepidemed ning seda ei saa tagasi võtta — katkestatud executor registreeritakse uuesti uuena. Kustutamine teeb sama ja eemaldab lisaks executori nimekirjast; erinevalt katkestamisest pakutakse seda sõltumata executori olekust, sealhulgas ootel sidumise ja juba katkestatud executori puhul, sest see on ainus viis nimekirjast lahkuda. Tühjendamine — olemasoleva töö lõpetamine enne, kui see rohkem vastu võtab — on protokollis päris kolmas olek ja liides võib masinat sellises olekus näidata, kuid miski siin ei käivita seda: ainult otsene API-kutse teeb seda. Iga kinnitatud juurdepääsumuudatus, kirjeldaja ülevaatus ja elutsükli üleminek, sealhulgas tühjendamine, suurendab ka deemoni ühenduse ajastut, nii et selle järgmine juhtimisküsitlus — hiljemalt sekundi pärast — ebaõnnestub suletult ja peatab kõik elavad külalised enne, kui need saavad uuesti ühenduda. Tühistamine ei ole taotlus, mida masin võib ignoreerida."
     }
@@ -170,7 +170,7 @@
       "heading": "Tervise kontrollimine",
       "liveness": "Nessie enda vastus on elutundlikkus. Deemon allkirjastab südamelöögi ja executor, mille viimane autenticeeritud tegevus on vanem kui 60 sekundit, märgitakse püsivalt võrguvälisena enne, kui teda saab loetleda, valida või talle edastada. Executor, mis näitab end võrgus olevana, on end viimase minuti jooksul tõestanud.",
       "noEndpoint": "Masinal ei ole tervise lõpp-punkti — deemon ei kuula kavatsuslikult ühtegi operaatorile nähtavat porti. macOS-is ja Linuxis küsige CLI-lt otse:",
-      "where": "macOS-is annab olek teada iga tiimi launchd-agendi oleku. systemctl-käsk on ainult Linuxis. Windowsis on teavitusala ikoon ühe pilguga vastus, selle menüü nimetab põhjuse ja teenuse logi sisaldab üksikasju. Mõlemal platvormil näitab Nessie executori vahekaardil <strong>Ülevaade</strong> selle kinnitatud profiile, andmepiiri, viimast nägemist ja ootel kohalikku reeglipakkumist, mis ootab ülevaatust."
+      "where": "macOS-is annab olek teada iga meeskonna launchd-agendi oleku. systemctl-käsk on ainult Linuxis. Windowsis on teavitusala ikoon ühe pilguga vastus, selle menüü nimetab põhjuse ja teenuse logi sisaldab üksikasju. Mõlemal platvormil näitab Nessie executori vahekaardil <strong>Ülevaade</strong> selle kinnitatud profiile, andmepiiri, viimast nägemist ja ootel kohalikku reeglipakkumist, mis ootab ülevaatust."
     },
     "logs": {
       "heading": "Logid",
@@ -181,11 +181,11 @@
       "linux": "<linuxLog/>; deemonil ei ole oma logifaili",
       "windows": "<windowsLog/>, mida teavitusala menüü <strong>Ava logikaust</strong> avab",
       "refusals": "Iga keeldumine, millega inimene saab midagi peale hakata, jõuab sinna: allkirjastamata või muudetud käituskeskkond, olekukataloog, mida ei saa turvata, executor, mis ei käivitunud alglaadimisel. Sinna ei jõua kunagi sidumise väljakutse, võti ega alamprotsessi väljund. Logitaseme seadet, mida tõsta, ei ole, sest põhjalikumat taset ei ole, mida sisse lülitada.",
-      "mac": "Mac CLI kirjutab iga tiimi teenuse logi asukohta <macLog/>."
+      "mac": "Mac CLI kirjutab iga meeskonna teenuse logi asukohta <macLog/>."
     },
     "upgrading": {
       "heading": "Uuendamine",
-      "body": "CLI uuendatakse Homebrew, APT või DNF kaudu, seejärel taaskäivitatakse iga tiimi teenus käskudega <code>disable</code> ja <code>enable</code>. WinGet uuendab Windowsi executorit. Otsesed Nessie Desktopi paigaldusprogrammid pakuvad rakendusesiseseid allkirjastatud uuendusi; MSI- ja Debiani paigaldused kasutavad oma paketihaldurit. Sidumised ja kohalikud õigused säilivad uuendustes."
+      "body": "CLI uuendatakse Homebrew, APT või DNF kaudu, seejärel taaskäivitatakse iga meeskonna teenus käskudega <code>disable</code> ja <code>enable</code>. WinGet uuendab Windowsi executorit. Otsesed Nessie Desktopi paigaldusprogrammid pakuvad rakendusesiseseid allkirjastatud uuendusi; MSI- ja Debiani paigaldused kasutavad oma paketihaldurit. Sidumised ja kohalikud õigused säilivad uuendustes."
     },
     "removing": {
       "heading": "Peatamine ja eemaldamine",
@@ -207,7 +207,7 @@
         },
         {
           "symptom": "Executori juhtelemendid puuduvad täielikult",
-          "meaning": "Ehitus ei ole kontrollitavalt pärit eeldatud väljaandjalt. Linuxis peab käituskeskkond olema juurkasutaja omanduses, ilma grupi- või kõigi kirjutamisõiguseta bitita; Windowsis ja macOS-is peab allkiri vastama ehitusse kinnitatud väljaandjale või tiimile. Iga neist keeldub sõnadega ja nimetab lahenduse, selle asemel et peita juhtelemendid."
+          "meaning": "Ehitus ei ole kontrollitavalt pärit eeldatud väljaandjalt. Linuxis peab käituskeskkond olema juurkasutaja omanduses, ilma grupi- või kõigi kirjutamisõiguseta bitita; Windowsis ja macOS-is peab allkiri vastama ehitusse kinnitatud väljaandjale või meeskonnale. Iga neist keeldub sõnadega ja nimetab lahenduse, selle asemel et peita juhtelemendid."
         },
         {
           "symptom": "Teenus töötab, kuid ei käivita deemonit ja keeldub igast käsust",

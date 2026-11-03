@@ -1,93 +1,93 @@
 {
   "what": {
-    "heading": "Què és l'API",
-    "oneApi": "Nessie té una sola API HTTP. El client web d'administració, els clients de macOS i iOS i el daemon de l'executor remot són clients ordinaris seus, i res del que poden fer no és accessible d'una altra manera. És una API JSON sobre un servidor Fastify, no és GraphQL, i no té cap subconjunt «públic» a part: la superfície que crides des dels teus propis scripts és la mateixa que utilitza el producte.",
-    "versioning": "No hi ha cap segment de versió al camí. Totes les rutes són sota <code>/api</code>, tret de l'endpoint MCP d'entrada <code>POST /mcp</code> i d'uns quants documents de descobriment <code>/.well-known/</code>. La compatibilitat es gestiona afegint només camps nous, de manera que un client que ignora el que no reconeix continua funcionant."
+    "heading": "Què és l’API",
+    "oneApi": "Nessie té una sola API HTTP. El client web d’administració, els clients de macOS i iOS i el dimoni de l’executor remot són clients ordinaris seus, i res del que poden fer no és accessible d’una altra manera. És una API JSON sobre un servidor Fastify, no és GraphQL, i no té cap subconjunt «públic» a part: la superfície que crides des dels teus propis scripts és la mateixa que utilitza el producte.",
+    "versioning": "No hi ha cap segment de versió al camí. Totes les rutes són sota <code>/api</code>, tret de l’endpoint MCP d’entrada <code>POST /mcp</code> i d’uns quants documents de descobriment <code>/.well-known/</code>. La compatibilitat es gestiona afegint només camps nous, de manera que un client que ignora el que no reconeix continua funcionant."
   },
   "baseUrl": {
     "heading": "URL base",
-    "origin": "Nessie s'allotja en un servidor propi, de manera que la URL base és l'origen on el teu desplegament serveix l'API: l'operador la defineix com a <code>NESSIE_API_PUBLIC_URL</code>, i és el mateix valor que l'API utilitza quan ha de generar una URL absoluta pròpia. A la instància que executem nosaltres, és <code>https://api.nessie.works</code>; una instància de desenvolupament iniciada amb <code>pnpm dev</code> respon a <code>http://localhost:5454</code>.",
-    "cors": "L'aplicació web d'administració és un origen diferent del de l'API, de manera que els clients del navegador estan subjectes a una llista permesa de CORS (<code>NESSIE_CORS_ORIGINS</code>). Les sol·licituds d'un script o d'un servidor no tenen cap origen que comprovar i no hi estan afectades."
+    "origin": "Nessie s’allotja en un servidor propi, de manera que la URL base és l’origen on el teu desplegament serveix l’API: l’operador la defineix com a <code>NESSIE_API_PUBLIC_URL</code>, i és el mateix valor que l’API utilitza quan ha de generar una URL absoluta pròpia. A la instància que executem nosaltres, és <code>https://api.nessie.works</code>; una instància de desenvolupament iniciada amb <code>pnpm dev</code> respon a <code>http://localhost:5454</code>.",
+    "cors": "L’aplicació web d’administració és un origen diferent del de l’API, de manera que els clients del navegador estan subjectes a una llista permesa de CORS (<code>NESSIE_CORS_ORIGINS</code>). Les sol·licituds d’un script o d’un servidor no tenen cap origen que comprovar i no hi estan afectades."
   },
   "auth": {
     "heading": "Autenticació",
-    "intro": "Cada sol·licitud fora d'un petit conjunt de rutes deliberadament públiques porta un token d'accés a la capçalera estàndard:",
-    "token": "El token és un JWT signat que emet l'API. És de vida curta —trenta minuts per defecte (<code>NESSIE_AUTH_TOKEN_TTL</code>)— i és l'única credencial que presenta un client ordinari. <strong>Nessie no té claus d'API personals de llarga durada.</strong> Si vols que un script crida l'API, inicia la sessió de la mateixa manera que ho fa el navegador d'una persona i renova el token a mesura que avança.",
+    "intro": "Cada sol·licitud fora d’un petit conjunt de rutes deliberadament públiques porta un token d’accés a la capçalera estàndard:",
+    "token": "El token és un JWT signat que emet l’API. És de vida curta —trenta minuts per defecte (<code>NESSIE_AUTH_TOKEN_TTL</code>)— i és l’única credencial que presenta un client ordinari. <strong>Nessie no té claus d’API personals de llarga durada.</strong> Si vols que un script cridi l’API, inicia la sessió de la mateixa manera que ho fa el navegador d’una persona i renova el token a mesura que avança.",
     "getting": {
       "heading": "Obtenir un token",
-      "session": "<code>POST /api/auth/session</code> crea una sessió. Respon amb el token d'accés i la identitat de qui fa la crida, i defineix el token de renovació com una cookie HTTP-only independent.",
-      "modes": "La manera de demostrar qui ets depèn de com s'hagi desplegat la instància. Una instància que s'executa en mode <code>local</code> accepta un correu electrònic i una contrasenya. En una instància <code>hosted</code> o <code>selfHosted</code>, l'inici de sessió amb contrasenya es rebutja directament amb <code>403 PASSWORD_AUTH_DISABLED</code>, i l'única manera d'entrar és el proveïdor d'identitat configurat; així, el compte no pot tenir mai un segon camí d'identitat, més feble, al costat."
+      "session": "<code>POST /api/auth/session</code> crea una sessió. Respon amb el token d’accés i la identitat de qui fa la crida, i defineix el token de renovació com una cookie HTTP-only independent.",
+      "modes": "La manera de demostrar qui ets depèn de com s’hagi desplegat la instància. Una instància que s’executa en mode <code>local</code> accepta un correu electrònic i una contrasenya. En una instància <code>hosted</code> o <code>selfHosted</code>, l’inici de sessió amb contrasenya es rebutja directament amb <code>403 PASSWORD_AUTH_DISABLED</code>, i l’única manera d’entrar és el proveïdor d’identitat configurat; així, el compte no pot tenir mai un segon camí d’identitat, més feble, al costat."
     },
     "sso": {
-      "heading": "Inici de sessió amb un proveïdor d'identitat",
-      "intro": "L'inici de sessió únic (SSO) és un intercanvi de codi d'autorització OAuth amb PKCE, en tres passos. El proveïdor d'identitat propi de Nessie és UnlikeOtherAI, que també és el propietari de l'estructura d'organitzacions i equips que reflecteix una instància; l'intercanvi següent té la mateixa forma per a qualsevol proveïdor configurat.",
-      "providers": "<code>GET /api/auth/providers</code> enumera els proveïdors que accepta aquesta instància, cadascun amb un <code>providerId</code>, una etiqueta i si la pàgina d'inici de sessió ha de redirigir-hi automàticament.",
+      "heading": "Inici de sessió amb un proveïdor d’identitat",
+      "intro": "L’inici de sessió únic (SSO) és un intercanvi de codi d’autorització OAuth amb PKCE, en tres passos. El proveïdor d’identitat propi de Nessie és UnlikeOtherAI, que també és el propietari de l’estructura d’organitzacions i equips que reflecteix una instància; l’intercanvi següent té la mateixa forma per a qualsevol proveïdor configurat.",
+      "providers": "<code>GET /api/auth/providers</code> enumera els proveïdors que accepta aquesta instància, cadascun amb un <code>providerId</code>, una etiqueta i si la pàgina d’inici de sessió ha de redirigir-hi automàticament.",
       "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, amb <code>codeChallenge</code>, <code>redirectUri</code> i <code>state</code> com a paràmetres de consulta, respon amb <code>{{authorizeResponse}}</code>. Envia la persona allà.",
-      "exchange": "El proveïdor torna la persona a la teva <code>redirectUri</code> amb un codi. Envia'l de nou com a <code>POST /api/auth/session</code> amb <code>{{sessionBody}}</code>: els quatre camps són obligatoris junts, i un conjunt incomplet és un <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+      "exchange": "El proveïdor torna la persona a la teva <code>redirectUri</code> amb un codi. Envia’l de nou com a <code>POST /api/auth/session</code> amb <code>{{sessionBody}}</code>: els quatre camps són obligatoris junts, i un conjunt incomplet és un <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
     },
     "renewing": {
       "heading": "Renovar una sessió",
-      "cookie": "El token de renovació mai no és al cos d'una resposta. Es defineix com una cookie HTTP-only anomenada <code>nessie_refresh</code>, amb abast a la ruta <code>/api/auth</code> i una durada de trenta dies per defecte (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Si crides <code>POST /api/auth/refresh</code> amb aquesta cookie, la consumeix, emet un token d'accés nou i defineix una cookie nova al seu lloc. Els tokens canvien en cada renovació, de manera que un token robat només és vàlid fins que el client real es renova.",
-      "slots": "Un navegador amb la sessió iniciada en diversos comptes guarda una cookie d'aquest tipus per a cada inici de sessió, anomenada <slotCookie/>, i indica a quina es refereix una sol·licitud amb la capçalera <code>x-nessie-account-slot</code>. Un client que no envia aquesta capçalera es refereix a <code>nessie_refresh</code>, que és tot el que necessita un client de línia d'ordres.",
-      "cookieJar": "Un client de línia d'ordres necessita, doncs, un magatzem de cookies. Amb <code>curl</code>, això vol dir <code>--cookie-jar</code> a la crida d'inici de sessió i <code>--cookie</code> a la renovació, tal com es veu a l'exemple pràctic de més avall."
+      "cookie": "El token de renovació mai no és al cos d’una resposta. Es defineix com una cookie HTTP-only anomenada <code>nessie_refresh</code>, amb abast a la ruta <code>/api/auth</code> i una durada de trenta dies per defecte (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Si crides <code>POST /api/auth/refresh</code> amb aquesta cookie, la consumeix, emet un token d’accés nou i defineix una cookie nova al seu lloc. Els tokens canvien en cada renovació, de manera que un token robat només és vàlid fins que el client real es renova.",
+      "slots": "Un navegador amb la sessió iniciada en diversos comptes guarda una cookie d’aquest tipus per a cada inici de sessió, anomenada <slotCookie/>, i indica a quina es refereix una sol·licitud amb la capçalera <code>x-nessie-account-slot</code>. Un client que no envia aquesta capçalera es refereix a <code>nessie_refresh</code>, que és tot el que necessita un client de línia d’ordres.",
+      "cookieJar": "Un client de línia d’ordres necessita, doncs, un magatzem de cookies. Amb <code>curl</code>, això vol dir <code>--cookie-jar</code> a la crida d’inici de sessió i <code>--cookie</code> a la renovació, tal com es veu a l’exemple pràctic de més avall."
     },
     "checked": {
       "heading": "Què es comprova a cada sol·licitud",
-      "body": "L'autenticació no és només una comprovació de signatura. Abans que s'executi un controlador, l'API verifica la signatura i la caducitat del token, confirma que la sessió no s'ha revocat (tant per la versió de token de tot l'usuari com per l'identificador individual de la sessió) i carrega la pertinença de qui fa la crida a l'organització que indica el token. Una pertinença desactivada és un <code>403</code>. Quan l'organització es basa en un proveïdor d'identitat extern, la situació actual de qui fa la crida es torna a comprovar amb aquest proveïdor en la sol·licitud, en lloc de llegir-la del token; així, un accés retirat en origen deixa de funcionar a l'instant i no només en la següent caducitat."
+      "body": "L’autenticació no és només una comprovació de signatura. Abans que s’executi un controlador, l’API verifica la signatura i la caducitat del token, confirma que la sessió no s’ha revocat (tant per la versió de token de tot l’usuari com per l’identificador individual de la sessió) i carrega la pertinença de qui fa la crida a l’organització que indica el token. Una pertinença desactivada és un <code>403</code>. Quan l’organització es basa en un proveïdor d’identitat extern, la situació actual de qui fa la crida es torna a comprovar amb aquest proveïdor en la sol·licitud, en lloc de llegir-la del token; així, un accés retirat en origen deixa de funcionar a l’instant i no només en la següent caducitat."
     },
     "other": {
       "heading": "Credencials que no són tokens de sessió",
-      "body": "Existeixen dues altres credencials de tipus bearer, i cap no és una clau d'ús general. Una credencial de dispositiu de veu només s'accepta a les rutes de trucades de veu, i una credencial d'accés d'agent només s'accepta a l'endpoint MCP. Presentar-ne qualsevol en un altre lloc es rebutja amb un <code>403</code> que n'indica el nom, i no es reintenta com una sessió més feble. Consulta <mcp>MCP i eines connectades</mcp> per saber com s'emet la credencial de l'agent."
+      "body": "Existeixen dues altres credencials de tipus bearer, i cap no és una clau d’ús general. Una credencial de dispositiu de veu només s’accepta a les rutes de trucades de veu, i una credencial d’accés d’agent només s’accepta a l’endpoint MCP. Presentar-ne qualsevol en un altre lloc es rebutja amb un <code>403</code> que n’indica el nom, i no es reintenta com una sessió més feble. Consulta <mcp>MCP i eines connectades</mcp> per saber com s’emet la credencial de l’agent."
     }
   },
   "envelope": {
-    "heading": "L'envoltori de resposta",
-    "success": "Cada resposta correcta és un objecte amb una clau <code>data</code>. No hi ha cap matriu sola ni cap càrrega útil a l'arrel, de manera que un client mai no ha de distingir per la forma:",
-    "lists": "Els endpoints de llista afegeixen un objecte <code>meta</code> al costat. No s'hi afegeix res més al nivell superior.",
+    "heading": "L’envoltori de resposta",
+    "success": "Cada resposta correcta és un objecte amb una clau <code>data</code>. No hi ha cap matriu sola ni cap càrrega útil a l’arrel, de manera que un client mai no ha de distingir per la forma:",
+    "lists": "Els endpoints de llista afegeixen un objecte <code>meta</code> al costat. No s’hi afegeix res més al nivell superior.",
     "failures": "Les fallades també fan servir una sola forma, sigui quina sigui la causa:",
-    "fields": "<code>code</code> és la part llegible per una màquina i és la que has d'utilitzar per decidir; <code>message</code> és per a una persona. <code>field</code> i <code>details</code> hi són quan la fallada és prou concreta per localitzar-la. Un error de servidor no gestionat és sempre <code>500 INTERNAL_ERROR</code> amb un missatge fix: el text de l'error original es registra, però mai no es retorna, perquè pot haver capturat dades de la sol·licitud pel camí.",
+    "fields": "<code>code</code> és la part llegible per una màquina i és la que has d’utilitzar per decidir; <code>message</code> és per a una persona. <code>field</code> i <code>details</code> hi són quan la fallada és prou concreta per localitzar-la. Un error de servidor no gestionat és sempre <code>500 INTERNAL_ERROR</code> amb un missatge fix: el text de l’error original es registra, però mai no es retorna, perquè pot haver capturat dades de la sol·licitud pel camí.",
     "errors": {
-      "heading": "Codis d'error que trobaràs primer",
+      "heading": "Codis d’error que trobaràs primer",
       "columns": {
         "status": "Estat",
         "code": "Codi",
         "meaning": "Significat"
       },
       "meanings": {
-        "accountDeactivated": "La pertinença a aquesta organització s'ha desactivat.",
+        "accountDeactivated": "La pertinença a aquesta organització s’ha desactivat.",
         "authRequired": "Falta el token bearer, o la capçalera està malformada.",
         "internalError": "Un error de servidor no gestionat, deliberadament opac.",
         "notFound": "No existeix la ruta, o no hi ha cap registre visible per a qui fa la crida.",
-        "rateLimited": "S'ha esgotat un límit. Llegeix <code>Retry-After</code>.",
-        "tokenExpired": "El token d'accés ha caducat. Renova'l i torna-ho a provar.",
-        "tokenRevoked": "La sessió s'ha tancat, o s'han expulsat totes les sessions.",
-        "validationError": "El cos o la consulta no coincideixen amb l'esquema."
+        "rateLimited": "S’ha esgotat un límit. Llegeix <code>Retry-After</code>.",
+        "tokenExpired": "El token d’accés ha caducat. Renova’l i torna-ho a provar.",
+        "tokenRevoked": "La sessió s’ha tancat, o s’han expulsat totes les sessions.",
+        "validationError": "El cos o la consulta no coincideixen amb l’esquema."
       }
     }
   },
   "pagination": {
     "heading": "Paginació",
-    "keyset": "Els endpoints de llista es paginen amb un cursor de claus opac, no amb un desplaçament: les files s'insereixen mentre algú les llegeix, i amb un desplaçament la segona pàgina repeteix sense avisar un registre que ja mostrava la primera.",
-    "parameters": "S'accepten tres paràmetres de consulta: <code>cursor</code>, <code>limit</code> i <code>direction</code> (<code>forward</code> o <code>backward</code>). La pàgina per defecte té 25 elements i el màxim és 100; un valor més gran es limita en lloc de rebutjar-se. Els endpoints que també ordenen o filtren hi afegeixen <code>sort</code>, <code>order</code> i un <code>q</code> de text lliure.",
+    "keyset": "Els endpoints de llista es paginen amb un cursor de claus opac, no amb un desplaçament: les files s’insereixen mentre algú les llegeix, i amb un desplaçament la segona pàgina repeteix sense avisar un registre que ja mostrava la primera.",
+    "parameters": "S’accepten tres paràmetres de consulta: <code>cursor</code>, <code>limit</code> i <code>direction</code> (<code>forward</code> o <code>backward</code>). La pàgina per defecte té 25 elements i el màxim és 100; un valor més gran es limita en lloc de rebutjar-se. Els endpoints que també ordenen o filtren hi afegeixen <code>sort</code>, <code>order</code> i un <code>q</code> de text lliure.",
     "meta": "El <code>meta</code> de la pàgina indica on ets:",
-    "cursors": "<code>nextCursor</code> i <code>prevCursor</code> són tots dos reals: Anterior i Següent són controls que una persona espera. Són opacs —el servidor hi codifica la seva pròpia clau d'ordenació—, i un client que n'analitza o en construeix un es trencarà en el moment en què una llista canviï la seva ordenació. <code>total</code> hi és a la majoria de llistes i s'omet on comptar no té sentit, com en els resultats de cerca classificats."
+    "cursors": "<code>nextCursor</code> i <code>prevCursor</code> són tots dos reals: Anterior i Següent són controls que una persona espera. Són opacs —el servidor hi codifica la seva pròpia clau d’ordenació—, i un client que n’analitza o en construeix un es trencarà en el moment en què una llista canviï la seva ordenació. <code>total</code> hi és a la majoria de llistes i s’omet on comptar no té sentit, com en els resultats de cerca classificats."
   },
   "rateLimits": {
     "heading": "Límits de peticions",
-    "window": "Els límits són per finestra fixa i s'apliquen abans que es llegeixi el cos de la sol·licitud. Una sol·licitud rebutjada és un <code>429</code> amb el codi <code>RATE_LIMITED</code> i una capçalera <code>Retry-After</code> en segons.",
-    "buckets": "La majoria de límits es calculen per l'adreça IP del client; els sensibles a les credencials —l'inici de sessió, la renovació, la reverificació de la contrasenya i les escriptures de credencials MCP— mantenen també un comptador per compte i rebutgen si <em>qualsevol</em> dels dos s'activa, de manera que tant una adreça que prova molts comptes com un compte atacat des de moltes adreces topen amb un mur. L'inici de sessió té per defecte 10 intents per IP i 5 per adreça de correu electrònic cada deu minuts; publicar un missatge, 60 per minut; i les escriptures sota <code>/api/agents</code>, 60 per minut. Cada llindar es pot configurar per desplegament, de manera que has de tractar aquests valors com a predeterminats del producte i no com un contracte. Les comprovacions de salut i els fluxos en temps real estan exempts."
+    "window": "Els límits són per finestra fixa i s’apliquen abans que es llegeixi el cos de la sol·licitud. Una sol·licitud rebutjada és un <code>429</code> amb el codi <code>RATE_LIMITED</code> i una capçalera <code>Retry-After</code> en segons.",
+    "buckets": "La majoria de límits es calculen per l’adreça IP del client; els sensibles a les credencials —l’inici de sessió, la renovació, la reverificació de la contrasenya i les escriptures de credencials MCP— mantenen també un comptador per compte i rebutgen si <em>qualsevol</em> dels dos s’activa, de manera que tant una adreça que prova molts comptes com un compte atacat des de moltes adreces topen amb un mur. L’inici de sessió té per defecte 10 intents per IP i 5 per adreça de correu electrònic cada deu minuts; publicar un missatge, 60 per minut; i les escriptures sota <code>/api/agents</code>, 60 per minut. Cada llindar es pot configurar per desplegament, de manera que has de tractar aquests valors com a predeterminats del producte i no com un contracte. Les comprovacions de salut i els fluxos en temps real estan exempts."
   },
   "realtime": {
     "heading": "Temps real",
     "intro": "Consultar una llista de manera repetida és la manera equivocada de seguir una conversa. En canvi, hi ha tres endpoints de flux:",
     "events": "<code>GET /api/events/stream</code> — esdeveniments enviats pel servidor de tot el que la persona que ha iniciat la sessió pot veure.",
     "thread": "<code>GET /api/threads/:threadId/stream</code> — esdeveniments enviats pel servidor per a un sol fil. Respecta <code>Last-Event-ID</code>, de manera que en reconnectar es reprèn en lloc de tornar a començar.",
-    "activity": "<code>GET /api/activity</code> — un WebSocket que transporta el canal d'activitat.",
-    "token": "Els navegadors no poden definir capçaleres en el handshake d'un WebSocket, de manera que la ruta WebSocket també accepta el token d'accés com a paràmetre de consulta <code>?token=</code>. És l'únic lloc on un token pertany a una URL; totes les altres rutes el reben a la capçalera."
+    "activity": "<code>GET /api/activity</code> — un WebSocket que transporta el canal d’activitat.",
+    "token": "Els navegadors no poden definir capçaleres en el handshake d’un WebSocket, de manera que la ruta WebSocket també accepta el token d’accés com a paràmetre de consulta <code>?token=</code>. És l’únic lloc on un token pertany a una URL; totes les altres rutes el reben a la capçalera."
   },
   "families": {
     "heading": "Les famílies de recursos",
-    "intro": "Hi ha uns 665 endpoints repartits en 95 mòduls de rutes, massa per enumerar-los. S'agrupen en famílies, i un cop saps el prefix d'una família, les rutes individuals són previsibles: una col·lecció sota el prefix, un registre a sota i les accions amb nom com a subrutes <code>POST</code>.",
+    "intro": "Hi ha uns 665 endpoints repartits en 95 mòduls de rutes, massa per enumerar-los. S’agrupen en famílies, i un cop saps el prefix d’una família, les rutes individuals són previsibles: una col·lecció sota el prefix, un registre a sota i les accions amb nom com a subrutes <code>POST</code>.",
     "columns": {
       "family": "Família",
       "prefix": "Prefix",
@@ -95,27 +95,27 @@
     },
     "rows": {
       "agents": {
-        "covers": "Definicions d'agents, les seves vinculacions de canal, les converses, les tasques pendents i l'estat.",
+        "covers": "Definicions d’agents, les seves vinculacions de canal, les converses, les tasques pendents i l’estat.",
         "family": "Agents"
       },
       "approvals": {
-        "covers": "La cua d'accions que un agent no pot fer per iniciativa pròpia, i la única crida que les resol.",
+        "covers": "La cua d’accions que un agent no pot fer per iniciativa pròpia, i la única crida que les resol.",
         "family": "Aprovacions"
       },
       "audit": {
-        "covers": "El registre d'auditoria de l'organització, amb encadenament de hashes i un endpoint de verificació. Només per al propietari.",
+        "covers": "El registre d’auditoria de l’organització, amb encadenament de hashes i un endpoint de verificació. Només per al propietari.",
         "family": "Auditoria"
       },
       "auth": {
-        "covers": "Inici de sessió, renovació, tancament de sessió, la identitat actual i les sessions pròpies d'una persona.",
+        "covers": "Inici de sessió, renovació, tancament de sessió, la identitat actual i les sessions pròpies d’una persona.",
         "family": "Autenticació"
       },
       "calls": {
-        "covers": "Les trucades dins d'un canal, i la sessió, la transcripció i els tokens de dispositiu de l'assistent de veu.",
+        "covers": "Les trucades dins d’un canal, i la sessió, la transcripció i els tokens de dispositiu de l’assistent de veu.",
         "family": "Trucades i veu"
       },
       "channels": {
-        "covers": "El model de converses: els canals contenen fils, els fils contenen missatges, i les respostes s'agrupen sota un missatge arrel.",
+        "covers": "El model de converses: els canals contenen fils, els fils contenen missatges, i les respostes s’agrupen sota un missatge arrel.",
         "family": "Canals i fils"
       },
       "connectedTools": {
@@ -123,11 +123,11 @@
         "family": "Eines connectades"
       },
       "cost": {
-        "covers": "Comptabilitat de tokens i costos, pressupostos i temps d'execució; per separat, crèdits i recàrregues. Només per al propietari.",
+        "covers": "Comptabilitat de tokens i costos, pressupostos i temps d’execució; per separat, crèdits i recàrregues. Només per al propietari.",
         "family": "Cost i ús"
       },
       "executors": {
-        "covers": "Les màquines on treballen els agents, els seus entorns i el canal de vinculació del daemon.",
+        "covers": "Les màquines on treballen els agents, els seus entorns i el canal d’emparellament del dimoni.",
         "family": "Executors"
       },
       "health": {
@@ -139,11 +139,11 @@
         "family": "Coneixement"
       },
       "mail": {
-        "covers": "Bústies connectades, bústies d'agents i esborranys que un agent ha escrit perquè una persona els aprovi.",
+        "covers": "Bústies connectades, bústies d’agents i esborranys que un agent ha escrit perquè una persona els aprovi.",
         "family": "Correu"
       },
       "organisation": {
-        "covers": "Administració de l'organització, dels equips i de les pertinences, incloses les invitacions.",
+        "covers": "Administració de l’organització, dels equips i de les pertinences, incloses les invitacions.",
         "family": "Organització i equips"
       },
       "projects": {
@@ -151,33 +151,33 @@
         "family": "Projectes i taulers"
       },
       "runs": {
-        "covers": "Execucions d'agents en curs: cancel·lar, continuar, reiniciar, vincular a un executor.",
+        "covers": "Execucions d’agents en curs: cancel·lar, continuar, reiniciar, vincular a un executor.",
         "family": "Execucions"
       },
       "search": {
-        "covers": "Cerca de missatges, a tota l'organització o limitada a un canal.",
+        "covers": "Cerca de missatges, a tota l’organització o limitada a un canal.",
         "family": "Cerca"
       },
       "secrets": {
-        "covers": "Emmagatzematge de credencials només d'escriptura amb concessions explícites, i valors de configuració en capes.",
+        "covers": "Emmagatzematge de credencials només d’escriptura amb concessions explícites, i valors de configuració en capes.",
         "family": "Secrets i configuració"
       },
       "triggers": {
-        "covers": "Programacions i webhooks que inicien el treball dels agents, amb el seu historial d'activacions.",
+        "covers": "Programacions i webhooks que inicien el treball dels agents, amb el seu historial d’activacions.",
         "family": "Disparadors"
       },
       "uploads": {
-        "covers": "Puja primer un fitxer i després enllaça l'identificador retornat a un missatge.",
+        "covers": "Puja primer un fitxer i després enllaça l’identificador retornat a un missatge.",
         "family": "Pujades"
       }
     },
-    "rights": "Els drets s'apliquen per ruta, no per família. En termes generals: el registre d'auditoria, el registre de costos, les regles de política i el pla de control d'inferència són superfícies només per al propietari de l'organització, mentre que les converses, els projectes, el coneixement i les aprovacions estan oberts a qualsevol membre i es limiten a allò que aquell membre pot veure realment."
+    "rights": "Els drets s’apliquen per ruta, no per família. En termes generals: el registre d’auditoria, el registre de costos, les regles de política i el pla de control d’inferència són superfícies només per al propietari de l’organització, mentre que les converses, els projectes, el coneixement i les aprovacions estan oberts a qualsevol membre i es limiten a allò que aquell membre pot veure realment."
   },
   "examples": {
     "heading": "Exemples pràctics",
     "signIn": {
       "heading": "Iniciar sessió i guardar la cookie de renovació",
-      "intro": "En una instància en mode <code>local</code>, amb contrasenya. El token d'accés torna al cos; el token de renovació arriba al magatzem de cookies.",
+      "intro": "En una instància en mode <code>local</code>, amb contrasenya. El token d’accés torna al cos; el token de renovació arriba al magatzem de cookies.",
       "refresh": "Quan caduqui el token, intercanvia la cookie per una de nova:",
       "refreshed": "La resposta té la mateixa forma <code>{{shape}}</code>, i el magatzem de cookies ara conté el token de renovació rotat."
     },
@@ -189,8 +189,8 @@
       "heading": "Publicar un missatge",
       "intro": "Un missatge necessita algun <code>content</code> o almenys un fitxer adjunt pujat. Envia una <code>Idempotency-Key</code> i una sol·licitud reintentada es resol amb el missatge que va crear el primer intent, en lloc de publicar una còpia més.",
       "created": "Un missatge nou és un <code>201</code>:",
-      "replay": "Una repetició amb la mateixa clau d'idempotència respon amb un <code>200</code>, amb el missatge original i un <code>pendingAgentInvites</code> buit, perquè el primer intent ja va fer les alertes i l'enviament que descriu la matriu.",
-      "refusals": "Hi ha dos rebutjos en aquesta ruta que val la pena gestionar explícitament. El contingut que supera el límit de longitud del xat és un <code>413 MESSAGE_TOO_LARGE</code>, i la resposta adequada és pujar el text com a fitxer. El contingut que estructuralment sembla una credencial és un <code>422 SECRET_INTERCEPTED</code>: el servidor el rebutja abans que es guardi, s'enviï o es registri, i la credencial pertany a <code>/api/secrets</code>."
+      "replay": "Una repetició amb la mateixa clau d’idempotència respon amb un <code>200</code>, amb el missatge original i un <code>pendingAgentInvites</code> buit, perquè el primer intent ja va fer les alertes i l’enviament que descriu la matriu.",
+      "refusals": "Hi ha dos rebutjos en aquesta ruta que val la pena gestionar explícitament. El contingut que supera el límit de longitud del xat és un <code>413 MESSAGE_TOO_LARGE</code>, i la resposta adequada és pujar el text com a fitxer. El contingut que estructuralment sembla una credencial és un <code>422 SECRET_INTERCEPTED</code>: el servidor el rebutja abans que es guardi, s’enviï o es registri, i la credencial pertany a <code>/api/secrets</code>."
     }
   }
 }

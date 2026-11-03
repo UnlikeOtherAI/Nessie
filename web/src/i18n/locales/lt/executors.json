@@ -2,11 +2,11 @@
   "what": {
     "heading": "Kas yra nuotolinis vykdytojas",
     "agentHasNoComputer": "Agentas Nessie neturi kompiuterio. Jis gali skaityti tai, kas yra Nessie, kalbėtis su žmonėmis ir kviesti prijungtus įrankius per tinklą, bet negali atidaryti failo nešiojamajame kompiuteryje, paleisti komandos ar pažiūrėti puslapio, kuris egzistuoja tik už kieno nors prisijungimo. Nuotolinis vykdytojas yra būdas suteikti agentui mašiną, su kuria jis gali dirbti.",
-    "daemon": "Vykdytojas yra nedidelis demonas, kurį įdiegiate kompiuteryje, kuriuo valdote. Jis susieja išorėje su jūsų Nessie egzemplioriumi, įrodo, kokia tai mašina, raktu, kuris niekada nepalieka kompiuterio, ir tada siūlo fiksuotą, pavadinimais įvardytą operacijų rinkinį, ir nieko daugiau. Darbas ateina kaip atskiros pasirašytos komandos, o rezultatai grįžta kaip ribotos, struktūrizuotos patvirtinimų ataskaitos. Mašina niekada nepriima įeinančio ryšio iš Nessie.",
+    "daemon": "Vykdytojas yra nedidelis demonas, kurį įdiegiate kompiuteryje, kuriuo valdote. Jis išeinančiu ryšiu susiejamas su jūsų Nessie egzemplioriumi, raktu, kuris niekada nepalieka kompiuterio, įrodo, kokia tai mašina, ir tada siūlo fiksuotą, pavadinimais įvardytą operacijų rinkinį, ir nieko daugiau. Darbas ateina kaip atskiros pasirašytos komandos, o rezultatai grįžta kaip ribotos, struktūrizuotos patvirtinimų ataskaitos. Mašina niekada nepriima įeinančio ryšio iš Nessie.",
     "isNot": "Verta būti tiksliems, ką vykdytojas <strong>nėra</strong>, nes dauguma nuotolinės prieigos įrankių yra vienas iš šių dalykų, o vykdytojas tyčia nėra nė vienas iš jų. Čia nėra SSH, nėra bendros nuotolinės apvalkalo aplinkos, nėra prisijungimo prie jau atidaryto terminalo multiplekserio, nėra debesies įvesties ir nėra bendro vietinio tinklo tarpinio serverio. Tai nėra MCP serveris, ir tai nėra konteineris ar debesies vykdymo aplinka. Nessie tokias aplinkas jau turi, ir jos yra kas kita. Vykdytojas yra galinis taškas su galimybėmis ir uždaru operacijų sąrašu, o šis sąrašas yra visas jo paviršius.",
     "owner": {
       "heading": "Kam priklauso vykdytojas",
-      "intro": "Kiekvienas vykdytojas sukuriamas tik su viena taikymo sritimi, kurios vėliau pakeisti negalima. Ji nusako, kas gali jį naudoti ir kas jį administruoja.",
+      "intro": "Kiekvienas vykdytojas sukuriamas tik su viena apimtimi, kurios vėliau pakeisti negalima. Ji nusako, kas gali jį naudoti ir kas jį administruoja.",
       "headers": {
         "scope": "Apimtis",
         "invoke": "Kas gali jį naudoti",
@@ -43,7 +43,7 @@
     "yes": "Taip",
     "no": "Ne",
     "rows": {
-      "fileRead": "Išvardija ir skaito failus po viena darbo srities šaknimi, pasirinkta sujungiant.",
+      "fileRead": "Išvardija ir skaito failus po viena darbo srities šaknimi, pasirinkta susiejant.",
       "fileWrite": "Rašo į kopijuojamą rašymo metu darbo srities juodraštį. Realios šaknies rašymui niekada neatveria.",
       "review": "Pateikia, ką juodraštis pakeitė: iki 100 santykinių kelių su tipu ir baitų skaičiumi bei manifesto santrauką. Turinio nėra.",
       "stop": "Sustabdo sesiją, kurią valdo šis paleidimas.",
@@ -65,9 +65,9 @@
     },
     "pairing": {
       "heading": "Susiejimas patvirtina mašiną, o žmogus ją patvirtina",
-      "twoSided": "Sujungimas yra dvipusis įrodymas. Įgaliotas asmuo sukuria vykdytoją Nessie su jo taikymo sritimi, o Nessie išduoda registraciją: 256 bitų atsitiktinį iššūkį, kurio Nessie saugo tik SHA-256 patikrinimo reikšmę. Registracija galioja dešimt minučių ir naudojama vieną kartą.",
+      "twoSided": "Susiejimas yra dvipusis įrodymas. Įgaliotas asmuo sukuria vykdytoją Nessie su jo apimtimi, o Nessie išduoda registraciją: 256 bitų atsitiktinį iššūkį, kurio Nessie saugo tik SHA-256 patikrinimo reikšmę. Registracija galioja dešimt minučių ir naudojama vieną kartą.",
       "machine": "Mašinoje demonas sukuria Ed25519 raktų porą, saugo ją savininkui prieinamoje, OS apsaugotoje saugykloje ir įrašo tikslią pasirašytą užklausą į diską <em>prieš</em> bet kokį tinklo kvietimą. Tai daroma tam, kad prarastas atsakymas galėtų būti pakartotas su tuo pačiu paruoštu raktu, o ne tyliai susietas du kartus. Tada jis pateikia registracijos ID, iššūkį, savo viešąjį raktą ir parašo įrodymą. Nessie saugo viešąjį raktą ir jo pirštų atspaudą. Privataus rakto niekada neišsaugo.",
-      "confirm": "Tada Nessie parodo tą pirštų atspaudą žmogui, kuris jį patvirtina. Kol nevyksta šis patvirtinimas ir vėlesnis valdymo įrodymas, vykdytojas lieka neprisijungęs. Sujungimo negalima užbaigti iš pokalbio teksto ar terminalo įrašo. Reikia sąmoningo žmogaus veiksmo webo arba darbalaukio sąsajoje.",
+      "confirm": "Tada Nessie parodo tą pirštų atspaudą žmogui, kuris jį patvirtina. Kol nevyksta šis patvirtinimas ir vėlesnis valdymo įrodymas, vykdytojas lieka neprisijungęs. Susiejimo negalima užbaigti iš pokalbio teksto ar terminalo įrašo. Reikia sąmoningo žmogaus veiksmo webo arba darbalaukio sąsajoje.",
       "lostKey": "Mašina, kuri praranda savo raktą, negali atgauti savo vykdytojo įrašo. Jis atšaukiamas ir registruojamas iš naujo kaip naujas vykdytojas. Rakto keitimas, priešingai, yra vienas sandoris, pasirašytas ir senuoju, ir nauju raktu."
     },
     "descriptor": {
@@ -110,8 +110,8 @@
         },
         {
           "principal": "Vykdytojo demonas",
-          "can": "Vykdyti vietinę politiką, sujungti išorėje, paleisti svečią ir šliuzą, patvirtinti komandas.",
-          "cannot": "Išplėsti savo taikymo srities, priimti pasenusio ar pakartoto darbo, tiesiogiai atskleisti pagrindinės mašinos darbo srities ar prisijungimo duomenų arba siųsti neapdorotus vietinius duomenis į audito įrašus."
+          "can": "Vykdyti vietinę politiką, susieti išeinančiu ryšiu, paleisti svečią ir šliuzą, patvirtinti komandas.",
+          "cannot": "Išplėsti savo apimties, priimti pasenusio ar pakartoto darbo, tiesiogiai atskleisti pagrindinės mašinos darbo srities ar prisijungimo duomenų arba siųsti neapdorotus vietinius duomenis į audito įrašus."
         },
         {
           "principal": "Svečio VM ir jame esantys įrankiai",
@@ -134,7 +134,7 @@
     "heading": "Saugumas ir izoliacija",
     "root": {
       "heading": "Viena darbo srities šaknis, o jos kelias lieka mašinoje",
-      "selection": "Sujungimas pasirenka tiksliai vieną kanoninę darbo srities šaknį: vieną katalogą, o ne aplankų rinkinį ir niekada jų artimiausią bendrą tėvinį katalogą. Nessie sakoma šaknies pavadinimas, kad asmuo sąsajoje galėtų atpažinti ribą. Visas kelias lieka tik savininkui prieinamoje mašinos būsenoje ir niekada neįkeliamas. Šaknį keisti galima, bet tik panaikinus visus vietinius juodraščius ir smėlio dėžes. Tai sukuria naują aprašo reviziją, einančią per tą pačią žmogaus peržiūrą kaip ir bet koks kitas politikos pakeitimas. Ji niekada tyliai neišsiplečia iki tėvinio katalogo.",
+      "selection": "Susiejimas pasirenka tiksliai vieną kanoninę darbo srities šaknį: vieną katalogą, o ne aplankų rinkinį ir niekada jų artimiausią bendrą tėvinį katalogą. Nessie sakoma šaknies pavadinimas, kad asmuo sąsajoje galėtų atpažinti ribą. Visas kelias lieka tik savininkui prieinamoje mašinos būsenoje ir niekada neįkeliamas. Šaknį keisti galima, bet tik panaikinus visus vietinius juodraščius ir smėlio dėžes. Tai sukuria naują aprašo reviziją, einančią per tą pačią žmogaus peržiūrą kaip ir bet koks kitas politikos pakeitimas. Ji niekada tyliai neišsiplečia iki tėvinio katalogo.",
       "paths": "Failų operacijos priima tik santykinius kelius. Jos atmeta krypties perėjimus ir visus simbolinių nuorodų komponentus, iš naujo patikrina, ar sukonfigūruota šaknis vis dar yra paprastas katalogas, ir grąžina ribotus struktūrizuotus rezultatus, kuriuose nėra pagrindinės mašinos kelio."
     },
     "writes": {
@@ -159,9 +159,9 @@
       "heading": "Ką operatorius suteikia ir kaip atima",
       "exact": "Leidimas naudoti vykdytoją nėra vienas jungiklis. Agentas gali iškviesti operaciją tik tada, kai turi suteikimą <em>tiksliai</em> tam vykdytojui ir <em>tiksliai</em> tai operacijai, <em>ir</em> įprasta loginė įrankio politika tai leidžia, <em>ir</em> paleidimo sritis atitinka, <em>ir</em> pačios mašinos vietinė politika tai leidžia. Vieno vykdytojo operacijos suteikimas todėl nieko neleidžia kitam, o prieinamumo atnaujinimas nieko nepraplečia, nes naujos operacijos ateina uždraustos.",
       "immediate": "Agento prieiga ir bendrinimas įsigalioja iš karto pačiame puslapyje, be patvirtinimo tęsinio, slaptažodžio užklausos ar naujo tapatybės patvirtinimo žingsnio. Vykdytojo skirtuke <strong>Agentai</strong> valdytojas tiesiogiai įjungia ar išjungia agento prieigą prie mašinos. Skirtuke <strong>Bendrinimas</strong> jie tokiu pat būdu suteikia asmeniui teisę Gali naudoti arba Administratorius, arba išplečia naudojimą projektui ar visiems dabartinės komandos nariams. Tik jūsų asmeniniame asistento pokalbyje (niekada bendrame kanale, planuotoje užduotyje ar kito agento paleidime) asistentas gali vietoj to paruošti agento prieigos ar priskyrimo pakeitimą. Tai paskelbia patvirtinimo kortelę tame pokalbyje. Niekas nepasikeičia, kol nepaspausite Suteikti prieigą, o pokalbio tekstas niekada nelaikomas patvirtinimu.",
-      "password": "Trys pakeitimai vis dar reikalauja, kad patvirtinimo metu iš naujo įvestumėte dabartinį slaptažodį: aprašo revizijos aktyvavimas; asistento paruoštas priskyrimas, kuris mašiną suteikia asmeniui, o ne agentui; ir nuolatinė politika, leidžianti kolegoms pradėti komandas jos savininko vardu, t. y. be priežiūros veikiančio užduočių darbo politika. Mašinos atjungimas ar ištrynimas tyčia nereikalauja nė vieno iš jų, nes kill switch niekada neturi būti sunkiau pasiekiamas nei tai, ką jis sustabdo. Peržiūrėto juodraščio pritaikymas visada reikalauja slaptažodžio. Audito įraše atskirai fiksuojamas veikiantis asmuo ir asistento dalyvavimas.",
+      "password": "Trys pakeitimai vis dar reikalauja, kad patvirtinimo metu iš naujo įvestumėte dabartinį slaptažodį: aprašo revizijos aktyvavimas; asistento paruoštas priskyrimas, kuris mašiną suteikia asmeniui, o ne agentui; ir nuolatinė politika, leidžianti kolegoms pradėti komandas jos savininko vardu, t. y. be priežiūros veikiančio užduočių darbo politika. Mašinos atjungimas ar ištrynimas tyčia nereikalauja nė vieno iš jų, nes avarinis išjungiklis niekada neturi būti sunkiau pasiekiamas nei tai, ką jis sustabdo. Peržiūrėto juodraščio pritaikymas visada reikalauja slaptažodžio. Audito įraše atskirai fiksuojamas veikiantis asmuo ir asistento dalyvavimas.",
       "states": "Vykdytojas pereina per mažą, aiškų būsenų rinkinį:",
-      "lifecycle": "Antraštės meniu <strong>Kompiuteris</strong> yra vieta, kur valdytojas paruošia kiekvieną gyvavimo ciklo pakeitimą: pristabdyti, atnaujinti pristabdytą, atjungti ar ištrinti. Pristabdymas palieka vykdytoją prisijungusį, bet nebeleidžia jam priimti komandų. Atjungimas panaikina jo kliento sertifikatus ir visas laukiančias kandidatų rankenas bei negali būti atšauktas: atjungtas vykdytojas sujungiamas iš naujo kaip naujas. Ištrynimas daro tą patį ir dar pašalina vykdytoją iš sąrašo. Skirtingai nuo atjungimo, jis siūlomas nepriklausomai nuo vykdytojo būsenos, įskaitant laukiantį sujungimą ir jau atjungtą, nes tai vienintelis būdas, kaip vykdytojas išeina iš sąrašo. Draining (baigiama) yra tikra trečioji būsena protokole: vykdytojas užbaigia jau turimą darbą prieš nustodamas priimti daugiau. Sąsaja gali rodyti kompiuterį tokioje būsenoje, bet nieko čia jos nepradeda, tik tiesioginis API kvietimas. Kiekvienas patvirtintas prieigos pakeitimas, aprašo peržiūra ir gyvavimo ciklo perėjimas, įskaitant draining, taip pat padidina demono ryšio epochą. Todėl jo kita valdymo apklausa, ne vėliau kaip po sekundės, nepavyksta ir sustabdo visus gyvus svečius, kol jie galėtų prisijungti iš naujo. Atšaukimas yra prašymas, kurio mašina negali ignoruoti."
+      "lifecycle": "Antraštės meniu <strong>Kompiuteris</strong> yra vieta, kur valdytojas paruošia kiekvieną gyvavimo ciklo pakeitimą: pristabdyti, atnaujinti pristabdytą, atjungti ar ištrinti. Pristabdymas palieka vykdytoją prisijungusį, bet nebeleidžia jam priimti komandų. Atjungimas panaikina jo kliento sertifikatus ir visas laukiančias kandidatų rankenas bei negali būti atšauktas: atjungtas vykdytojas susiejamas iš naujo kaip naujas. Ištrynimas daro tą patį ir dar pašalina vykdytoją iš sąrašo. Skirtingai nuo atjungimo, jis siūlomas nepriklausomai nuo vykdytojo būsenos, įskaitant laukiantį susiejimą ir jau atjungtą, nes tai vienintelis būdas, kaip vykdytojas išeina iš sąrašo. Draining (baigiama) yra tikra trečioji būsena protokole: vykdytojas užbaigia jau turimą darbą prieš nustodamas priimti daugiau. Sąsaja gali rodyti kompiuterį tokioje būsenoje, bet nieko čia jos nepradeda, tik tiesioginis API kvietimas. Kiekvienas patvirtintas prieigos pakeitimas, aprašo peržiūra ir gyvavimo ciklo perėjimas, įskaitant draining, taip pat padidina demono ryšio epochą. Todėl jo kita valdymo apklausa, ne vėliau kaip po sekundės, nepavyksta ir sustabdo visus gyvus svečius, kol jie galėtų prisijungti iš naujo. Atšaukimas yra prašymas, kurio mašina negali ignoruoti."
     }
   },
   "operating": {
@@ -180,7 +180,7 @@
       },
       "linux": "<linuxLog/>; demonas pats savo žurnalo failo neturi",
       "windows": "<windowsLog/>, kurį atidaro pranešimų srities meniu <strong>Atidaryti žurnalų aplanką</strong>",
-      "refusals": "Čia patenka kiekvienas atmetimas, kurio asmuo gali imtis veiksmų: nepasirašyta ar suklastota vykdomoji aplinka, būsenos katalogas, kurio nepavyktų apsaugoti, vykdytojas, kuris nepasileido paleidžiant sistemą. Čia niekada nepatenka sujungimo iššūkis, raktas ar vaiko proceso išvestis. Nėra žurnalo lygio nustatymo, kurį reikėtų pakelti, nes nėra nieko išsamesnio, ką įjungti.",
+      "refusals": "Čia patenka kiekvienas atmetimas, kurio asmuo gali imtis veiksmų: nepasirašyta ar suklastota vykdomoji aplinka, būsenos katalogas, kurio nepavyktų apsaugoti, vykdytojas, kuris nepasileido paleidžiant sistemą. Čia niekada nepatenka susiejimo iššūkis, raktas ar vaiko proceso išvestis. Nėra žurnalo lygio nustatymo, kurį reikėtų pakelti, nes nėra nieko išsamesnio, ką įjungti.",
       "mac": "Mac CLI kiekvienos komandos paslaugos žurnalą rašo į <macLog/>."
     },
     "upgrading": {
@@ -189,10 +189,10 @@
     },
     "removing": {
       "heading": "Sustabdymas ir pašalinimas",
-      "stopping": "Sustabdymas yra tvarkingas kelias, kurį valdo pats demonas, o ne priverstinis nutraukimas. Jis gauna nutraukimo signalą, sustabdo kiekvieną svečio sesiją, atlaisvina savo nuomą ir išeina. Linux sistemoje vienetas laukia penkiolika sekundžių dešimties sekundžių išvalymo biudžetui ir tyčia niekada neeskaluoja iki nepagaunamo nužudymo. Taip yra todėl, kad demonas, nužudytas viduryje išvalymo, palieka klajojantį mikro-VM ir darbo srities perdangą be jokio likusio proceso, kuris juos išvalytų. Sustabdymas, kuris užstringa, matomas <code>systemctl --user status</code>, o ne tyliai, o eskalavimas yra aiškus žmogaus sprendimas.",
+      "stopping": "Sustabdymas yra tvarkingas kelias, kurį valdo pats demonas, o ne priverstinis nutraukimas. Jis gauna nutraukimo signalą, sustabdo kiekvieną svečio sesiją, atlaisvina savo nuomą ir išeina. Linux sistemoje vienetas laukia penkiolika sekundžių dešimties sekundžių išvalymo biudžetui ir tyčia niekada neeskaluoja iki priverstinio nutraukimo. Taip yra todėl, kad demonas, priverstinai nutrauktas valymo viduryje, palieka klajojantį mikro-VM ir darbo srities perdangą be jokio likusio proceso, kuris juos išvalytų. Sustabdymas, kuris užstringa, matomas <code>systemctl --user status</code>, o ne tyliai, o eskalavimas yra aiškus žmogaus sprendimas.",
       "linux": "Norėdami pašalinti Linux paketą:",
-      "windows": "Windows sistemoje <code>msiexec /x</code> sustabdo ir pašalina paslaugą, jos registro įrašus ir pranešimų srities paleisties įrašą. Abiejose platformose susietą būseną tyčia palieka: Linux sistemoje <linuxState/>, Windows sistemoje <windowsState/>. Sujungimas yra mašinos raktas ir pasirašyta politikos revizija, o programos pašalinimas nėra prašymas juos sunaikinti. Įdiegus iš naujo jie randami ten, kur buvo. Sujungimą pamiršti galite ištrindami katalogą rankiniu būdu, o vykdytoją kitoje pusėje panaikinti Nessie.",
-      "forget": "Windows pranešimų srities programa ir darbalaukio palydovas siūlo <strong>Pamiršti sujungimą šiame kompiuteryje</strong> kaip pirmos klasės veiksmą. Jis sustabdo vietinį demoną, pašalina mašinos raktą ir aplankų pasirinkimą ir po vieno natyvaus patvirtinimo visam laikui ištrina vietines juodraščių kopijas. Serverio pusės vykdytojas ir jo audito istorija lieka savininkui, kad jis juos išlaikytų arba panaikintų."
+      "windows": "Windows sistemoje <code>msiexec /x</code> sustabdo ir pašalina paslaugą, jos registro įrašus ir pranešimų srities paleisties įrašą. Abiejose platformose susietą būseną tyčia palieka: Linux sistemoje <linuxState/>, Windows sistemoje <windowsState/>. Susiejimas yra mašinos raktas ir pasirašyta politikos revizija, o programos pašalinimas nėra prašymas juos sunaikinti. Įdiegus iš naujo jie randami ten, kur buvo. Susiejimą pamiršti galite ištrindami katalogą rankiniu būdu, o vykdytoją kitoje pusėje panaikinti Nessie.",
+      "forget": "Windows pranešimų srities programa ir darbalaukio palydovas siūlo <strong>Pamiršti susiejimą šiame kompiuteryje</strong> kaip pirmos klasės veiksmą. Jis sustabdo vietinį demoną, pašalina mašinos raktą ir aplankų pasirinkimą ir po vieno natyvaus patvirtinimo visam laikui ištrina vietines juodraščių kopijas. Serverio pusės vykdytojas ir jo audito istorija lieka savininkui, kad jis juos išlaikytų arba panaikintų."
     },
     "failures": {
       "heading": "Dažniausi gedimai",

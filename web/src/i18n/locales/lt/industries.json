@@ -80,9 +80,9 @@
         },
         {
           "title": "Pradeda žinute, kaip sutarėte",
-          "text": "Pirma žinutė trumpa ir siunčiama SMS. Jūsų pardavėjas patvirtina partiją kanale #pardavimai; atsakymas perkelia pokalbį į el. paštą, kur ir yra pasiūlymas.",
+          "text": "Pirma žinutė trumpa ir siunčiama SMS. Jūsų pardavėjas patvirtina partiją kanale #sales; atsakymas perkelia pokalbį į el. paštą, kur ir yra pasiūlymas.",
           "demo": {
-            "channel": "pardavimai",
+            "channel": "sales",
             "members": "2 žmonės · 1 agentas",
             "person": "Priya Shah",
             "agent": "Scout",
@@ -108,7 +108,7 @@
       ],
       "together": {
         "title": "Pardavėjai nusprendžia strategiją; agentai atlieka rutininį darbą",
-        "text": "Strategiją — pirmiausia žinute, kam skambinti, ką siūlyti — sutaria jūsų pardavėjai ir agentai kanale #pardavimai, o kiekvieną partiją išsiunčia tik tada, kai ją patvirtina žmogus. Kai baras sutinka, agentas perduoda jį pardavėjui su visa istorija. Jūsų komanda dieną leidžia šiltiems kontaktams ir degustacijoms, o ne pirmosioms žinutėms.",
+        "text": "Strategiją — pirmiausia žinute, kam skambinti, ką siūlyti — sutaria jūsų pardavėjai ir agentai kanale #sales, o kiekvieną partiją išsiunčia tik tada, kai ją patvirtina žmogus. Kai baras sutinka, agentas perduoda jį pardavėjui su visa istorija. Jūsų komanda dieną leidžia šiltiems kontaktams ir degustacijoms, o ne pirmosioms žinutėms.",
         "points": [
           "Pardavėjas patvirtina kiekvieną kontaktų partiją ir kiekvieną pasiūlymą.",
           "Šiltas atsakymas perduodamas žmogui su visa gija.",
@@ -205,7 +205,7 @@
       ],
       "together": {
         "title": "Tai vis dar jūsų vieta, tas pats jūsų balsas",
-        "text": "Agentai dirba tuose pačiuose kanaluose kaip ir jūsų darbuotojai. Klausimas dėl dvidešimties žmonių grupės keliamas kanale #rezervacijos, į jį atsako budintis darbuotojas; likusį darbą atlieka agentas. Lankytojams nieko neišsiunčiama, ko jūs nepatvirtinote, o kai kartą ištaisote atsakymą, jis nebesikartoja.",
+        "text": "Agentai dirba tuose pačiuose kanaluose kaip ir jūsų darbuotojai. Klausimas dėl dvidešimties žmonių grupės keliamas kanale #bookings, į jį atsako budintis darbuotojas; likusį darbą atlieka agentas. Lankytojams nieko neišsiunčiama, ko jūs nepatvirtinote, o kai kartą ištaisote atsakymą, jis nebesikartoja.",
         "points": [
           "Kiekvieną žinutę apie rezervacijos pakeitimą patvirtinate jūs.",
           "Darbuotojai ir agentai planuoja savaitgalį viename kanale.",
@@ -215,7 +215,7 @@
     },
     "hotels": {
       "intro": [
-        "Svečiai tuos pačius klausimus užduoda bet kuriuo paros metu: ar galima įsiregistruoti anksčiau, ar yra stovėjimo vieta, kiek iki stoties, ar galite atsiųsti sąskaitą. Resepcijos darbuotojas atsako į tuos, į kuriuos gali atsakyti, o likusieji laukia ryto.",
+        "Svečiai tuos pačius klausimus užduoda bet kuriuo paros metu: ar galima įsiregistruoti anksčiau, ar yra stovėjimo vieta, kiek iki stoties, ar galite atsiųsti sąskaitą. Registratūros darbuotojas atsako į tuos, į kuriuos gali atsakyti, o likusieji laukia ryto.",
         "Nessie agentai žino viską, ką žinote apie viešbutį, ir atsako remdamiesi tuo, svečio kalba ir kanalu, kuriuo svečias kreipėsi. Jie priima rezervacijos užklausas, išsiunčia atvykimo informaciją ir perduoda neįprastus atvejus jūsų komandai kanale, kuriame jau dirbate."
       ],
       "lines": {
@@ -245,13 +245,13 @@
         },
         "phone": {
           "label": "Telefonas",
-          "title": "Telefonas atsakomas tada, kai prie resepcijos niekas nesėdi.",
+          "title": "Telefonas atsakomas tada, kai prie registratūros niekas nesėdi.",
           "summary": "Agentas priima skambutį, atsako į tai, ką gali, pagal jūsų pastabas, ir palieka ryto pamainai santrauką su tuo, ko neišsprendė.",
           "stages": [
             "Skambina telefonas",
             "Agentas atsako",
             "Tikrina jūsų pastabas",
-            "Santrauka į #resepcija",
+            "Santrauka į #reception",
             "Ryte tęsiama"
           ]
         }
@@ -265,7 +265,7 @@
             "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
             "working": "Tikrinami penktadienio išvykimai…",
             "checked": "4 kambarys laisvas nuo 10:00 penktadienį",
-            "agent": "Resepcija",
+            "agent": "Registratūra",
             "subject": "Früher Check-in",
             "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
             "chip": "Atsakyta vokiškai per 2 minutes"
@@ -287,11 +287,11 @@
         },
         {
           "title": "Perduoda tai, ko negali išspręsti",
-          "text": "Svečias nori vėlyvo išsiregistravimo pilnai dienai. Agentas klausia #resepcija, o budintis darbuotojas sprendžia vienu paspaudimu.",
+          "text": "Svečias nori vėlyvo išsiregistravimo pilnai dienai. Agentas klausia #reception, o budintis darbuotojas sprendžia vienu paspaudimu.",
           "demo": {
-            "channel": "resepcija",
+            "channel": "reception",
             "members": "3 žmonės · 1 agentas",
-            "person": "Resepcijos agentas",
+            "person": "Registratūros agentas",
             "agent": "Sam",
             "ask": "7 kambarys prašo išsiregistruoti sekmadienį 14:00 — kambarys išvalomas 15:00. Leisti?",
             "reply": "Taip, leiskite. Pasakykite, kad 14:00 tinka.",
@@ -301,7 +301,7 @@
       ],
       "together": {
         "title": "Jūsų komanda nustato taisykles; agentai jų laikosi",
-        "text": "Namų taisykles, kainas ir išimtis nustatote jūs. Agentai veikia pagal jas ir klausia, kai kas nors išeina už ribų. Resepcija, kambarių priežiūra ir agentai naudoja tuos pačius kanalus, todėl vėlyvas atvykimas ar sugedęs katilas yra vienas pokalbis, kurį mato visi.",
+        "text": "Namų taisykles, kainas ir išimtis nustatote jūs. Agentai veikia pagal jas ir klausia, kai kas nors išeina už ribų. Registratūra, kambarių priežiūra ir agentai naudoja tuos pačius kanalus, todėl vėlyvas atvykimas ar sugedęs katilas yra vienas pokalbis, kurį mato visi.",
         "points": [
           "Kainas ir grąžinimus keičia tik žmogaus sutikimas.",
           "Svečio skundas visada pasiekia žmogų.",
@@ -342,7 +342,7 @@
         "regulars": {
           "label": "Nuolatiniai klientai",
           "title": "Nuolatiniai klientai apie penktadienio pasiūlymą sužino žinute.",
-          "summary": "Virėjas penktadienio pasiūlymą užrašo kanale #virtuve. Agentas tai paverčia SMS ar WhatsApp žinute nuolatiniams klientams, kurie norėjo sužinoti, ir surenka atsakymus į rezervacijas.",
+          "summary": "Virėjas penktadienio pasiūlymą užrašo kanale #kitchen. Agentas tai paverčia SMS ar WhatsApp žinute nuolatiniams klientams, kurie norėjo sužinoti, ir surenka atsakymus į rezervacijas.",
           "stages": [
             "Virėjas skelbia pasiūlymą",
             "Parengia žinutę",
@@ -397,11 +397,11 @@
       ],
       "together": {
         "title": "Virtuvė, salė ir agentai — viename kambaryje",
-        "text": "Virėjas, vadybininkas ir agentai naudoja tuos pačius kanalus. Pasiūlymą kanale #virtuve skelbia žmogus; agentas jį paverčia žinute nuolatiniams. Tiekėjo užsakymas laukia savininko „taip“. Jei agentas kartą klaidingai atsako, jūs jam pasakote, ir tai daugiau nepasikartoja.",
+        "text": "Virėjas, vadybininkas ir agentai naudoja tuos pačius kanalus. Pasiūlymą kanale #kitchen skelbia žmogus; agentas jį paverčia žinute nuolatiniams. Tiekėjo užsakymas laukia savininko „taip“. Jei agentas kartą klaidingai atsako, jūs jam pasakote, ir tai daugiau nepasikartoja.",
         "points": [
           "Savininkas patvirtina kiekvieną tiekėjo užsakymą ir kiekvieną grąžinimą.",
           "Skundo niekada neatsako vien agentas.",
-          "Darbuotojai mato, ką agentas išsiuntė ir kam, tame pačiame gijoje."
+          "Darbuotojai mato, ką agentas išsiuntė ir kam, toje pačioje gijoje."
         ]
       }
     },
@@ -931,7 +931,7 @@
           "title": "Klientas nuolat informuojamas",
           "text": "Viena objekto vadovo eilutė tampa viena SMS klientui firmos tonu su nauja data.",
           "demo": {
-            "channel": "darbas-17-oakfield",
+            "channel": "job-17-oakfield",
             "members": "4 žmonės · 1 agentas",
             "person": "Gary Holt",
             "agent": "Biuras",
@@ -942,9 +942,9 @@
         },
         {
           "title": "Užsako, kol sunkvežimis nelaukia",
-          "text": "Prisijungęs prie jūsų prekybininko paskyros, agentas mato, ko reikia kitam etapui, ir klausia jūsų prieš užsakydamas.",
+          "text": "Prisijungęs prie jūsų tiekėjo paskyros, agentas mato, ko reikia kitam etapui, ir klausia jūsų prieš užsakydamas.",
           "demo": {
-            "system": "Prekybininkas · Oakfield darbas",
+            "system": "Tiekėjas · Oakfield darbas",
             "ask": "Gipso kartono baigsis iki ketvirtadienio — užsakyti 40 lakštų trečiadieniui?",
             "chip": "Užsakymą patvirtino Gary · trečiadienis 07:00",
             "items": [
@@ -961,7 +961,7 @@
         "points": [
           "Sąmatų rengėjas patvirtina kiekvieną pasiūlymą; vadovas patvirtina kiekvieną konkursą.",
           "Kliento atnaujinimai ateina iš to, ką objekto vadovas iš tikrųjų įrašė.",
-          "Medžiagos užsakomos su žmogaus „taip“, iš jūsų pačių prekybininko paskyros."
+          "Medžiagos užsakomos su žmogaus „taip“, iš jūsų pačių tiekėjo paskyros."
         ]
       }
     },
@@ -997,7 +997,7 @@
         },
         "vendors": {
           "label": "Pardavėjai",
-          "title": "Pardavėjo penktadienio atnaujinimas parašo pats.",
+          "title": "Pardavėjo penktadienio atnaujinimas parašomas savaime.",
           "summary": "Apžiūros, atsiliepimai, peržiūros portale: agentas parengia savaitinį laišką kiekvienam pardavėjui iš to, kas įvyko. Konsultantas jį patvirtina vienu paspaudimu.",
           "stages": [
             "Penktadienis 16:00",

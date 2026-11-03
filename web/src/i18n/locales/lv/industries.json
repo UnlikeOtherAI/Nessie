@@ -1,7 +1,7 @@
 {
   "page": {
     "kicker": "Nozare · {{label}}",
-    "cta": "Pieteikt uzaicinājumu",
+    "cta": "Pieprasīt ielūgumu",
     "intro": "Situācija",
     "day": "Dienas darbs",
     "tabs": "Darba virzieni",
@@ -22,7 +22,7 @@
   "items": {
     "breweries": {
       "intro": [
-        "Alus darītavas pārdošanas problēma nav alus, bet darbs ar kontaktiem. Ir tūkstošiem krogu, katram vajadzīga pirmā ziņa, atkārtota ziņa, paraugs un zvans, bet cilvēki, kuriem vajadzētu līt alu degustācijās, tā vietā raksta e-pastus, uz kuriem neviens neatbild.",
+        "Alus darītavas pārdošanas problēma nav alus, bet darbs ar kontaktiem. Ir tūkstošiem krogu, katram vajadzīga pirmā ziņa, atkārtota ziņa, paraugs un zvans, bet cilvēki, kuriem vajadzētu liet alu degustācijās, tā vietā raksta e-pastus, uz kuriem neviens neatbild.",
         "Nessie aģenti izpēta katru krogu valstī, kas pārdod amatniecisko alu, noskaidro, kuri der, un sāk sarunu tā, kā jūsu pārdevēji to izvēlas: vispirms īsziņa, pēc tam e-pasts ar piedāvājumu, kad krogs atbild. Katra atkārtotā ziņa tiek nosūtīta laikā. Pirms piedāvājuma nosūtīšanas aģents pārbauda jūsu krājumus, tāpēc nekad nesola mucu, kas vairs nav."
       ],
       "lines": {
@@ -111,15 +111,15 @@
         "text": "Stratēģiju — vispirms īsziņa, ko zvanīt, ko piedāvāt — vienojas jūsu pārdevēji un aģenti kanālā #pārdošana, un katra partija tiek nosūtīta tikai pēc cilvēka apstiprinājuma. Kad krogs piekrīt, aģents nodod to pārdevējam ar visu vēsturi. Jūsu komanda dienu pavada ar siltiem kontaktiem un degustācijām, nevis ar pirmajām ziņām.",
         "points": [
           "Pārdevējs apstiprina katru kontaktu partiju un katru piedāvājumu.",
-          "Siltu atbildi cilvēkam nodod ar pilnu saraksti.",
+          "Siltu atbildi cilvēkam nodod ar visu sarakstes vēsturi.",
           "Krājumi tiek nolasīti reāllaikā; aģents nekad nepārsola."
         ]
       }
     },
     "escapeRooms": {
       "intro": [
-        "Neliela izbēgšanas istaba dzīvo no rezervācijām. Kontaktforma piepildās naktī, rezervāciju kalendārā ir tukšumi, ko neviens nepaspēj aizpildīt, un jaunumu vēstule tiek nosūtīta, kad kāds beidzot tam tiek pie. Tūristi raksta japāņu, spāņu un vācu valodā, un saņemtā atbilde ir novēlota vai nesaprotamā valodā.",
-        "Ar Nessie vietas aģenti izlasa katru formu un katru e-pastu, atbild, pamatojoties uz to, ko jūs esat pastāstījis par savām istabām, uztur kalendāru un nosūta jaunumu vēstuli katram cilvēkam valodā, kurā viņš rakstīja. Kad istaba applūst un sestdiena jāpārceļ, aģents atrod visus, kas bija pierakstīti, un informē viņus, pirms viņi dodas ceļā."
+        "Neliela izbēgšanas istaba dzīvo no rezervācijām. Kontaktu veidlapa piepildās naktī, rezervāciju kalendārā ir tukšumi, ko neviens nepaspēj aizpildīt, un jaunumu vēstule tiek nosūtīta, kad kāds beidzot tam tiek pie. Tūristi raksta japāņu, spāņu un vācu valodā, un saņemtā atbilde ir novēlota vai nesaprotamā valodā.",
+        "Ar Nessie vietas aģenti izlasa katru veidlapu un katru e-pastu, atbild, pamatojoties uz to, ko jūs esat pastāstījis par savām istabām, uztur kalendāru un nosūta jaunumu vēstuli katram cilvēkam valodā, kurā viņš rakstīja. Kad istaba applūst un sestdiena jāpārceļ, aģents atrod visus, kas bija pierakstīti, un informē viņus, pirms viņi dodas ceļā."
       ],
       "lines": {
         "bookings": {
@@ -127,7 +127,7 @@
           "title": "Katrs pieprasījums kļūst par rezervāciju vai skaidru atbildi.",
           "summary": "Japāņu ģimene pusnaktī jautā par sestdienu. Līdz jūs pamostaties, viņi ir pierakstīti un saņēmuši norādes.",
           "stages": [
-            "Forma pusnaktī",
+            "Veidlapa pusnaktī",
             "Izlasa japāņu valodā",
             "Pārbauda kalendāru",
             "Atbilst jūsu noteikumiem",
@@ -161,8 +161,8 @@
       },
       "next": [
         {
-          "title": "Atbild uz formu, pirms jūs esat nomodā",
-          "text": "Katrs kontaktformas iesniegums tiek izlasīts, atbildēts, pamatojoties uz jūsu piezīmēm par istabām, un rezervēts, ja apmeklētājs lūdz laiku.",
+          "title": "Atbild uz veidlapu, pirms jūs esat nomodā",
+          "text": "Katrs kontaktu veidlapas iesniegums tiek izlasīts, atbildēts, pamatojoties uz jūsu piezīmēm par istabām, un rezervēts, ja apmeklētājs lūdz laiku.",
           "demo": {
             "from": "Yuki Tanaka",
             "ask": "土曜日の午後、4人で予約できますか？",
@@ -191,7 +191,7 @@
         },
         {
           "title": "Uztur jaunumu vēstuli",
-          "text": "Saraksts aug no reģistrācijas formas jūsu vietnē. Aģents sagatavo mēneša e-pastu; jūs to apstiprināt; tas tiek nosūtīts, un aģents ziņo, kurš to atvēra.",
+          "text": "Saraksts aug no pierakstīšanās veidlapas jūsu vietnē. Aģents sagatavo mēneša e-pastu; jūs to apstiprināt; tas tiek nosūtīts, un aģents ziņo, kurš to atvēra.",
           "demo": {
             "when": "Pirmā pirmdiena · 09:00",
             "chores": [
@@ -425,8 +425,8 @@
         },
         "deadlines": {
           "label": "Termiņi",
-          "title": "Katrs iesniegums ir panelī ar savu datumu.",
-          "summary": "PVN, gada beigas, gada paziņojumi: aģents tos tur panelī, pārvieto, kad darbs paveikts, un brīdina divas nedēļas iepriekš.",
+          "title": "Katrs iesniegums ir dēlī ar savu datumu.",
+          "summary": "PVN, gada beigas, gada paziņojumi: aģents tos tur dēlī, pārvieto, kad darbs paveikts, un brīdina divas nedēļas iepriekš.",
           "stages": [
             "Termiņš iestatīts",
             "Seko darbam",
@@ -477,7 +477,7 @@
           }
         },
         {
-          "title": "Uztur paneli pareizu",
+          "title": "Uztur dēli pareizu",
           "text": "Katrs termiņš ir uzdevums. Aģents to pārvieto, kad darbs notiek, un pirms iesniegšanas lūdz partneri to pārskatīt.",
           "demo": {
             "ask": "Iesniegt PVN deklarāciju uzņēmumam Barker Ltd · 4 120 £ jāmaksā",
@@ -530,7 +530,7 @@
           "title": "Sestdienu organizē pirmdien.",
           "summary": "Aģents jautā, kas var ierasties, aizpilda dežūru grafiku, nosūta informāciju WhatsApp katra brīvprātīgā valodā un pasaka koordinatoram, kam trūkst.",
           "stages": [
-            "Pasākums panelī",
+            "Pasākums dēlī",
             "Jautā, kas var ierasties",
             "Aizpilda grafiku",
             "Koordinators pārbauda",
@@ -729,7 +729,7 @@
       "next": [
         {
           "title": "Meklē naktī",
-          "text": "Dēļi un jūsu pašu datubāze tiek lasīti katru nakti katrai atvērtai lomai. Tas, kas atbilst, tiek novērtēts un gaida no rīta.",
+          "text": "Darba portāli un jūsu pašu datubāze tiek lasīti katru nakti katrai atvērtai lomai. Tas, kas atbilst, tiek novērtēts un gaida no rīta.",
           "demo": {
             "source": "Portāli + datubāze · 6 atvērtas lomas",
             "query": "Senior QS, Mančestra",
@@ -832,7 +832,7 @@
             "found": [
               "Līdsas pilsētas dome · skolas paplašinājums",
               "Bristoles pilsētas dome · bibliotēkas atjaunošana",
-              "Kentas apgabala dome · 40 māju ietvars"
+              "Kentas apgabala dome · 40 māju ietvarlīgums"
             ],
             "chip": "4 priekšlikumi sagatavoti līdz 08:00"
           }
@@ -847,15 +847,15 @@
         },
         {
           "title": "Nekad nepalaiž garām termiņu",
-          "text": "Katrs aktīvais piedāvājums ir panelī ar savu termiņu. Aģents pieprasa dokumentus, kas vēl vajadzīgi no jūsu komandas, kanālā.",
+          "text": "Katrs aktīvais piedāvājums ir dēlī ar savu termiņu. Aģents pieprasa dokumentus, kas vēl vajadzīgi no jūsu komandas, kanālā.",
           "demo": {
             "when": "Katru rītu · 07:30",
             "chores": [
               "Bristole: 6 dienas atlikušas, trūkst 2 dokumenti",
-              "Kentas ietvars: jautājumi atbildēti",
+              "Kentas ietvarlīgums: jautājumi atbildēti",
               "Līdsa: iesniegts, gaida rezultātu"
             ],
-            "chip": "Panelis atjaunināts · 2 cilvēki informēti"
+            "chip": "Dēlis atjaunināts · 2 cilvēki informēti"
           }
         }
       ],
@@ -1035,7 +1035,7 @@
             "agent": "Hartley",
             "subject": "14 Elm Road",
             "reply": "Labi, ka patīk. Jo šodien jums piezvanīs par piedāvājumu.",
-            "chip": "Nodots Jo ar pilnu sarakstu"
+            "chip": "Nodots Jo ar visu sarakstes vēsturi"
           }
         },
         {
@@ -1094,7 +1094,7 @@
         },
         "campaign": {
           "label": "Kampaņas",
-          "title": "Mēneša kampaņa tiek sagatavota, nevis baidīta.",
+          "title": "Mēneša kampaņa ir sagatavota, nevis bailēs gaidīta.",
           "summary": "Aģents sagatavo e-pastu un ierakstus no tā, kas ir jauns un kas pārdevās. Jūsu komanda rediģē un apstiprina; tā nosūta un izmēra rezultātus.",
           "stages": [
             "Mēnesis sākas",
@@ -1111,13 +1111,13 @@
           "text": "Viena ziņa par piegādi, nosūtīta tiem klientiem, kas to vēlējās, katram viņa valodā, kanālā, ko viņi dod priekšroku.",
           "demo": {
             "channel": "WhatsApp · 40 klienti, kas jautāja",
-            "message": "Vilnas mēteli atkal ir visos izmēros. Vai lai atturam vienu jums?",
+            "message": "Vilnas mēteļi atkal ir visos izmēros. Vai lai paturam vienu jums?",
             "languages": [
               "Angļu",
               "Poļu",
               "Portugāļu"
             ],
-            "chip": "Nosūtītas 40 · 12 atturētas · 9 pārdotas"
+            "chip": "Nosūtītas 40 · 12 paturētas · 9 pārdotas"
           }
         },
         {
@@ -1130,14 +1130,14 @@
         },
         {
           "title": "Uztur sociālo kontu dzīvu",
-          "text": "Tas publicē to, ko jūs apstiprinājāt, un atbild uz zem tā esošajiem komentāriem, tā kā jūs to iemācījāt.",
+          "text": "Tas publicē to, ko jūs apstiprinājāt, un atbild uz zem tā esošajiem komentāriem, tā, kā jūs to iemācījāt.",
           "demo": {
             "network": "Facebook · Harbour Outfitters",
             "post": "Vilnas mēteļi atkal ir. Visi izmēri, veikalā un tiešsaistē.",
             "person": "Ola Nowak",
             "comment": "Vai jums ir zaļš 12. izmērā?",
-            "reply": "Ir — divi palikuši zaļi, 12. izmērā. Vai lai atturu vienu jums līdz sestdienai?",
-            "chip": "Atbildēts 4 minūtēs · viens atturēts"
+            "reply": "Ir — divi palikuši zaļi, 12. izmērā. Vai lai paturu vienu jums līdz sestdienai?",
+            "chip": "Atbildēts 4 minūtēs · viens paturēts"
           }
         }
       ],

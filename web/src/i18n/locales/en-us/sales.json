@@ -6,7 +6,7 @@
   "legwork": {
     "title": "The legwork, done by agents",
     "items": [
-      "<strong>Lead lists built from research.</strong> Name a market — every craft beer pub in the country, every architecture studio in a region — and the agents read directories, websites and social pages and build the list in the CRM with what each prospect already buys.",
+      "<strong>Lead lists built from research.</strong> Name a market — every craft beer bar in the country, every architecture studio in a region — and the agents read directories, websites and social pages and build the list in the CRM with what each prospect already buys.",
       "<strong>First contact the way you choose.</strong> A text first, an email, a call from the agent’s own number. The strategy is agreed with your salespeople in <code>#sales</code>, and each batch goes out when a person approves it.",
       "<strong>Follow-ups that never slip.</strong> Every reply is answered and every silence is chased on the day you set. “Can we send you an email with our offer?” becomes the offer, sent when the prospect says yes.",
       "<strong>Offers that match your inventory.</strong> Before an offer goes out the agent reads your inventory system, so it never promises a product you no longer have.",
@@ -15,16 +15,16 @@
   },
   "research": {
     "title": "Research and bid watching",
-    "text": "Some work is not sold; it is found. The agents split the country into its councils and administrative areas and watch each one’s portals. They watch the biggest companies for announcements that will need what you do. When a construction company or an architecture studio comes in on Monday, the four contracts worth bidding on are drafted and waiting, and the person in charge approves the ones to chase.",
+    "text": "Some work is not sold; it is found. The agents split the country into its municipalities and administrative areas and watch each one’s portals. They watch the biggest companies for announcements that will need what you do. When a construction company or an architecture studio comes in on Monday, the four contracts worth bidding on are drafted and waiting, and the person in charge approves the ones to chase.",
     "demo": {
-      "source": "Portals · 317 councils",
+      "source": "Portals · 317 municipalities",
       "query": "your trade",
       "found": [
         "Leeds CC · elementary school addition",
         "Bristol CC · library renovation",
         "Kent CC · 40-home framework"
       ],
-      "chip": "4 proposals drafted for 08:00"
+      "chip": "4 proposals drafted for 8:00 AM"
     }
   },
   "people": {
@@ -38,7 +38,7 @@
   },
   "see": {
     "title": "See it in your trade",
-    "text": "The <brewery>brewery</brewery> page follows a text-first strategy across every pub in the country; the <architects>architecture studio</architects> and <builders>builder</builders> pages watch councils and bids; the <recruiters>recruiting</recruiters> page sources overnight. The same mechanisms run on the <crm>CRM, phone numbers and shared mailboxes</crm>.",
+    "text": "The <brewery>brewery</brewery> page follows a text-first strategy across every bar in the country; the <architects>architecture studio</architects> and <builders>builder</builders> pages watch municipalities and bids; the <recruiters>recruiting</recruiters> page sources overnight. The same mechanisms run on the <crm>CRM, phone numbers and shared mailboxes</crm>.",
     "cta": "Request an invitation"
   }
 }

@@ -132,7 +132,7 @@
       "Permintaan konfirmasi kofinansiasi"
     ],
     "ask": "Adakah hibah di Jerman yang bisa kita ajukan?",
-    "clock": "Sel 08.30",
+    "clock": "Sel 08:30",
     "composer": "Tulis pesan ke Asisten",
     "day": "Selasa",
     "found": [
@@ -148,7 +148,7 @@
     "sub": "Asisten pribadi Anda",
     "toast": "5 permohonan terkirim — saya akan memeriksa lagi dalam dua minggu",
     "toastTitle": "Asisten · Pemberitahuan",
-    "trigger": "Pemicu dibuat · setiap dua minggu sekali pada hari Senin, 08.00",
+    "trigger": "Pemicu dibuat · setiap dua minggu sekali pada hari Senin, 08:00",
     "writing": [
       "Membaca aturan pendanaan untuk tiga teratas",
       "Mengambil roadmap dan anggaran dari Dokumen",
@@ -220,7 +220,7 @@
     ],
     "mailSnippet": "Kami punya 40 petugas pengiriman di tiga depo, dan setengah hari habis untuk membalas email ekspedisi yang sama. Bisakah agen Anda membantu?",
     "mailSubject": "Agen AI untuk tim pengiriman kami?",
-    "morning": "Pipa penjualan pagi ini: 12 kesepakatan terbuka, 2 menunggu balasan dari kami.",
+    "morning": "Pipeline penjualan pagi ini: 12 kesepakatan terbuka, 2 menunggu balasan dari kami.",
     "replied": "Dibalas · prospek ditambahkan ke CRM",
     "status": "menganalisis",
     "sub": "4 anggota · 1 agen · {{address}}",

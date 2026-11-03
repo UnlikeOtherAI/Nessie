@@ -2,7 +2,7 @@
   "draft": "<strong>Aquest és un esborrany.</strong> Descriu què fa realment el programari avui, però no l’ha revisat cap advocat i Nessie encara no s’ha llançat.",
   "forms": {
     "heading": "1. Autoallotjat o Nessie Cloud: això és el primer que importa",
-    "intro": "Nessie existeix en dues modalitats, i pel que fa a la privacitat són completament diferents. Esbrina de quina de les dues estàs llegint abans de llegir res més.",
+    "intro": "Nessie existeix en dues modalitats, i pel que fa a la privadesa són completament diferents. Esbrina de quina de les dues estàs llegint abans de llegir res més.",
     "items": [
       "<strong>Autoallotjat.</strong> Executes Nessie a la teva pròpia infraestructura. La teva organització és la responsable del tractament de tot el que hi ha. UnlikeOtherAI no té accés a la teva instància, no en rep res i no tracta cap dada personal per compte teu. Aquesta política descriu el comportament del programari perquè puguis redactar la teva; no ens converteix en encarregats del tractament per a tu.",
       "<strong>Nessie Cloud.</strong> El gestionem nosaltres. Per a les dades personals que la teva organització hi introdueix, actuem com a <strong>encarregats del tractament</strong>, seguint les seves instruccions; la teva organització n’és la responsable. Per a la petita quantitat de dades que tractem pel nostre compte (administració de comptes, facturació, correspondència d’assistència i aquest web), som els responsables del tractament. La resta d’aquesta política tracta de Nessie Cloud."
@@ -100,7 +100,7 @@
     "models": {
       "heading": "Proveïdors de models: el més important",
       "leaves": "Quan un agent s’executa, el contingut de la conversa va a un model de llenguatge. Això vol dir que els missatges, els fitxers rellevants, el correu en què està treballant i els resultats de les eines que ha cridat surten de Nessie i arriben al proveïdor de models amb què estigui configurat el teu desplegament. No hi ha cap manera d’executar un agent sense que això passi.",
-      "which": "Quin proveïdor sigui depèn de la configuració. Nessie pot comunicar-se amb un petit conjunt fix de proveïdors que figuren al seu codi, o amb qualsevol punt final compatible amb OpenAI que designi un operador, i cada persona pot connectar les seves pròpies subscripcions d’IA perquè els seus agents s’executin en un compte que ja paga. A Nessie Cloud, les crides passen per una passarel·la gestionada per UnlikeOtherAI, que les transmet al proveïdor de destinació juntament amb informació signada que identifica l’organització, l’equip, la persona, l’agent i l’execució d’on prové la crida. La cerca web i la recerca en profunditat passen per la mateixa passarel·la.",
+      "which": "Quin proveïdor sigui depèn de la configuració. Nessie pot comunicar-se amb un petit conjunt fix de proveïdors que figuren al seu codi, o amb qualsevol endpoint compatible amb OpenAI que designi un operador, i cada persona pot connectar les seves pròpies subscripcions d’IA perquè els seus agents s’executin en un compte que ja paga. A Nessie Cloud, les crides passen per una passarel·la gestionada per UnlikeOtherAI, que les transmet al proveïdor de destinació juntament amb informació signada que identifica l’organització, l’equip, la persona, l’agent i l’execució d’on prové la crida. La cerca web i la recerca en profunditat passen per la mateixa passarel·la.",
       "training": "<strong>Alguns nivells de model són més barats perquè el proveïdor de destinació té permís per entrenar-se amb el trànsit.</strong> És un compromís real que implica l’elecció del model, i s’aplica al contingut dels clients. La configuració que avui inclou aquest repositori selecciona un nivell així per al producte allotjat. Ho assenyalem en lloc d’amagar-ho, perquè ningú no hauria de descobrir-ho llegint un fitxer de configuració."
     },
     "others": {
@@ -186,6 +186,6 @@
   },
   "contact": {
     "heading": "13. Contacte",
-    "body": "<contact>{{email}}</contact>, per a preguntes de privacitat, sol·licituds d’exercici de drets i qualsevol altra cosa d’aquesta pàgina."
+    "body": "<contact>{{email}}</contact>, per a preguntes de privadesa, sol·licituds d’exercici de drets i qualsevol altra cosa d’aquesta pàgina."
   }
 }

@@ -1,47 +1,47 @@
 {
-  "intro": "L-executor jgħaqqad kompjuter li tikkontrollaw ma' Nessie. Installawh taħt l-account tal-OS li l-fajls u l-programmi tiegħu għandhom jużaw. M'għandkomx bżonn Node.js jew checkout tas-source.",
+  "intro": "L-executor jgħaqqad kompjuter li tikkontrolla ma’ Nessie. Installah taħt l-account tal-OS li l-fajls u l-programmi tiegħu għandhom jużaw. M’għandekx bżonn Node.js jew checkout tas-source.",
   "macos": {
     "heading": "macOS",
     "cli": "Is-CLI jeħtieġ macOS 15 jew aktar tard fuq Apple Silicon:",
-    "apps": "Għall-app sħiħa tad-desktop ta' Nessie, jew għall-executor standalone bil-fenestra lokali tal-permessi:",
-    "choose": "Agħżlu l-interface li tridu tużaw. Ħaddmu supervisor wieħed għal kull ipparjar. Fl-app tal-executor, <strong>Settings → Open Nessie Executor when I log in</strong> jikkontrolla t-tnedija awtomatika."
+    "apps": "Għall-app sħiħa tad-desktop ta’ Nessie, jew għall-executor standalone bil-fenestra lokali tal-permessi:",
+    "choose": "Agħżel l-interface li trid tuża. Ħaddem supervisor wieħed għal kull ipparjar. Fl-app tal-executor, <strong>Settings → Open Nessie Executor when I log in</strong> jikkontrolla t-tnedija awtomatika."
   },
   "debian": {
     "heading": "Debian u Ubuntu",
-    "intro": "Użaw ir-repożitorju APT iffirmat fuq x86_64 Debian 12+ jew Ubuntu 22.04+:"
+    "intro": "Uża r-repożitorju APT iffirmat fuq x86_64 Debian 12+ jew Ubuntu 22.04+:"
   },
   "fedora": {
     "heading": "Fedora, Rocky Linux u AlmaLinux",
-    "intro": "Użaw ir-repożitorju RPM iffirmat fuq x86_64 Fedora jew Rocky Linux / AlmaLinux 9+:",
+    "intro": "Uża r-repożitorju RPM iffirmat fuq x86_64 Fedora jew Rocky Linux / AlmaLinux 9+:",
     "services": "Is-servizzi tal-background tal-Linux jeħtieġu systemd. Il-pakketti jinkludu r-runtime; APT jew DNF jinstallaw Git u tmux bħala dipendenzi."
   },
   "windows": {
     "heading": "Executor tal-Windows",
-    "intro": "Installaw l-executor standalone iffirmat billi tużaw WinGet:",
-    "open": "Iftħu <strong>Nessie Executor</strong> mill-Start jew mit-tray. Konnessjonijiet ġodda tat-timijiet jaħdmu bħala l-account tal-Windows li fih tkunu mdaħħlin. L-installer jipprovdi wkoll is-supervisor indipendenti tal-account tas-servizz. Programmi terminali interattivi jaħdmu biss f'konnessjoni ta' sessjoni tal-utent, fejn il-kredenzjali tad-dħul tagħhom huma disponibbli."
+    "intro": "Installa l-executor standalone iffirmat billi tuża WinGet:",
+    "open": "Iftaħ <strong>Nessie Executor</strong> mill-Start jew mit-tray. Konnessjonijiet ġodda tat-timijiet jaħdmu bħala l-account tal-Windows li fih tkun mdaħħlin. L-installer jipprovdi wkoll is-supervisor indipendenti tal-account tas-servizz. Programmi terminali interattivi jaħdmu biss f’konnessjoni ta’ sessjoni tal-utent, fejn il-kredenzjali tad-dħul tagħhom huma disponibbli."
   },
   "pair": {
     "heading": "Ipparja tim",
-    "intro": "Ħaddmu s-CLI bl-account ordinarju tagħkom, mingħajr sudo:",
-    "ownServer": "Għas-server Nessie tagħkom stess, ibdlu <code>nessie</code> bl-URL tal-API HTTPS tiegħu. <strong>Add team</strong> fl-executor tad-desktop jibda l-istess fluss.",
+    "intro": "Ħaddem s-CLI bl-account ordinarju tiegħek, mingħajr sudo:",
+    "ownServer": "Għas-server Nessie tiegħek stess, ibdel <code>nessie</code> bl-URL tal-API HTTPS tiegħu. <strong>Add team</strong> fl-executor tad-desktop jibda l-istess fluss.",
     "steps": [
-      "Ikkopjaw il-kodiċi ta' tmien ċifri li jidher fuq il-kompjuter.",
-      "F'Nessie, iftħu <strong>Admin › Computers › Add a computer</strong>. Iddaħħlu l-kodiċi, agħżlu l-organizzazzjoni, it-tim u l-ambitu tal-aċċess, u rivedu l-fingerprint.",
-      "Ikkonfermaw fuq il-kompjuter l-organizzazzjoni u t-tim iddikjarati.",
-      "Iċċekkjaw li l-executor huwa online, irrevedu l-kapaċitajiet tiegħu f'Nessie u agħtu lill-aġenti maħsubin aċċess."
+      "Ikkopjaw il-kodiċi ta’ tmien ċifri li jidher fuq il-kompjuter.",
+      "F’Nessie, iftaħ <strong>Admin › Computers › Add a computer</strong>. Iddaħħlu l-kodiċi, agħżel l-organizzazzjoni, it-tim u l-ambitu tal-aċċess, u rivedu l-fingerprint.",
+      "Ikkonferma fuq il-kompjuter l-organizzazzjoni u t-tim iddikjarati.",
+      "Iċċekkja li l-executor huwa online, irrevedi l-kapaċitajiet tiegħu f’Nessie u agħtu lill-aġenti maħsubin aċċess."
     ],
-    "another": "Il-kodiċijiet jiskadu wara għaxar minuti u jaħdmu darba biss. Erġgħu tużaw <code>login</code> jew <strong>Add team</strong> biex tipparja tim ieħor. Kull konnessjoni għandha ċavetta tal-magna tagħha, il-folders tagħha, ir-regoli tal-kmand tagħha u s-servizz tal-bidu tagħha stess.",
-    "permissions": "Il-kmandi kollha huma permessi b'mod awtomatiku, suġġetti għal kontrolli strutturali tas-sigurtà; id-denylist lokali jipprevali fuq l-allowlist. Il-permessi għall-folders u għall-kmandi jinħażnu biss fuq dan il-kompjuter u ma jistgħux jinbidlu permezz ta' Nessie. Nessie jikkontrolla liema persuni u aġenti jistgħu jużaw il-konnessjoni fi ħdan it-tim tagħha. Waqqfu d-daemon lokali qabel tbiddlu l-permessi, imbagħad erġgħu ibdewh.",
-    "terminal": "L-aġenti jistgħu wkoll jibdew Codex, Gemini, Claude, shell jew kwalunkwe programm ieħor installat f'terminal interattiv fuq dan il-kompjuter, sa fejn dawn ir-regoli tal-kmand jippermettu; xejn ieħor m'hu kkonfigurat. Dawn il-programmi jridu jkunu diġà installati u mdaħħla taħt l-istess account, u macOS u Linux jeħtieġu tmux. Programm terminali għandu l-aċċess tal-account tal-OS, u l-folder tiegħu mhuwiex sandbox. Il-<code>command.run</code> imħares (sandboxed) jeħtieġ separatament l-<executors>guest runtime</executors>."
+    "another": "Il-kodiċijiet jiskadu wara għaxar minuti u jaħdmu darba biss. Erġa’ tuża <code>login</code> jew <strong>Add team</strong> biex tipparja tim ieħor. Kull konnessjoni għandha ċavetta tal-magna tagħha, il-folders tagħha, ir-regoli tal-kmand tagħha u s-servizz tal-bidu tagħha stess.",
+    "permissions": "Il-kmandi kollha huma permessi b’mod awtomatiku, suġġetti għal kontrolli strutturali tas-sigurtà; id-denylist lokali jipprevali fuq l-allowlist. Il-permessi għall-folders u għall-kmandi jinħażnu biss fuq dan il-kompjuter u ma jistgħux jinbidlu permezz ta’ Nessie. Nessie jikkontrolla liema persuni u aġenti jistgħu jużaw il-konnessjoni fi ħdan it-tim tagħha. Waqqaf d-daemon lokali qabel tbiddel l-permessi, imbagħad erġa’ ibdih.",
+    "terminal": "L-aġenti jistgħu wkoll jibdew Codex, Gemini, Claude, shell jew kwalunkwe programm ieħor installat f’terminal interattiv fuq dan il-kompjuter, sa fejn dawn ir-regoli tal-kmand jippermettu; xejn ieħor m’hu kkonfigurat. Dawn il-programmi jridu jkunu diġà installati u mdaħħla taħt l-istess account, u macOS u Linux jeħtieġu tmux. Programm terminali għandu l-aċċess tal-account tal-OS, u l-folder tiegħu mhuwiex sandbox. Il-<code>command.run</code> imħares (sandboxed) jeħtieġ separatament l-<executors>guest runtime</executors>."
   },
   "startup": {
     "heading": "Bidu, status u aġġornamenti",
-    "autostart": "Il-<code>login</code> interattiv jattiva t-tnedija awtomatika wara li tikkonfermaw l-ipparjar. Fuq macOS, aġent launchd jibda dak it-tim meta tidħlu. Fuq Linux, servizz tal-utent systemd u l-lingering iżommuh konness matul il-ħruġ mill-account u meta l-kompjuter jerġa' jibda.",
-    "foreground": "<code>disable</code> iwaqqaf is-servizz mingħajr ma jħassar l-ipparjar jew il-permessi. Għal sessjoni fil-foreground, waqqfu l-ewwel is-servizz tagħha, imbagħad użaw <daemonCommand/>. Ipparjar li jinħoloq b'<code>--state-dir</code> espliċitu juża s-supervisjoni fil-foreground.",
-    "logs": "Il-logs tas-CLI tal-Mac jinsabu f'<macLog/>. Il-logs tal-Linux huma disponibbli b'<linuxLog/>.",
-    "upgrade": "Aġġornaw bil-manager tal-pakketti tagħkom:",
-    "windowsUpgrade": "Fuq Windows, użaw <wingetUpgrade/>. Erġgħu ibdew kull servizz tas-CLI billi tużaw <code>disable</code> segwit minn <code>enable</code> wara l-aġġornament. Iċ-ċavetti tal-ipparjar tas-CLI u l-permessi lokali jinsabu f'<stateDir/>. L-app tad-desktop iżomm l-istat tagħha fid-direttorju tad-dejta tal-applikazzjoni tal-account. It-tnejn huma barra mill-pakkett installat, għalhekk l-aġġornamenti ma jitilfuhomx.",
-    "remove": "Biex tneħħew s-software, iddiżattivaw kull servizz tas-CLI jew itfgħu s-settings tal-login tal-app u għalqu l-app, imbagħad ikkanċellaw l-installazzjoni bl-istess manager tal-pakketti. Il-kanċellazzjoni tippreserva l-istat tal-ipparjar. <strong>Disconnect</strong> jew <strong>Delete</strong> l-executor f'Nessie biex tirrevokaw l-aċċess; it-tneħħija tal-fajls lokali waħedhom ma tirrevokax ir-rekord tas-server.",
+    "autostart": "Il-<code>login</code> interattiv jattiva t-tnedija awtomatika wara li tikkonferma l-ipparjar. Fuq macOS, aġent launchd jibda dak it-tim meta tidħol. Fuq Linux, servizz tal-utent systemd u l-lingering iżommuh konness matul il-ħruġ mill-account u meta l-kompjuter jerġa’ jibda.",
+    "foreground": "<code>disable</code> iwaqqaf is-servizz mingħajr ma jħassar l-ipparjar jew il-permessi. Għal sessjoni fil-foreground, waqqaf l-ewwel is-servizz tagħha, imbagħad użaw <daemonCommand/>. Ipparjar li jinħoloq b’<code>--state-dir</code> espliċitu juża s-supervisjoni fil-foreground.",
+    "logs": "Il-logs tas-CLI tal-Mac jinsabu f’<macLog/>. Il-logs tal-Linux huma disponibbli b’<linuxLog/>.",
+    "upgrade": "Aġġorna bil-manager tal-pakketti tiegħek:",
+    "windowsUpgrade": "Fuq Windows, użaw <wingetUpgrade/>. Erġa’ ibda kull servizz tas-CLI billi tuża <code>disable</code> segwit minn <code>enable</code> wara l-aġġornament. Iċ-ċavetti tal-ipparjar tas-CLI u l-permessi lokali jinsabu f’<stateDir/>. L-app tad-desktop iżomm l-istat tagħha fid-direttorju tad-dejta tal-applikazzjoni tal-account. It-tnejn huma barra mill-pakkett installat, għalhekk l-aġġornamenti ma jitilfuhomx.",
+    "remove": "Biex tneħħi s-software, iddiżattivaw kull servizz tas-CLI jew itfa’ s-settings tal-login tal-app u agħlaq l-app, imbagħad ikkanċella l-installazzjoni bl-istess manager tal-pakketti. Il-kanċellazzjoni tippreserva l-istat tal-ipparjar. <strong>Disconnect</strong> jew <strong>Delete</strong> l-executor f’Nessie biex tirrevoka l-aċċess; it-tneħħija tal-fajls lokali waħedhom ma tirrevokax ir-rekord tas-server.",
     "details": "Għal dettalji lokali tal-konfigurazzjoni, ara <executors>il-kontrolli lokali</executors>."
   }
 }

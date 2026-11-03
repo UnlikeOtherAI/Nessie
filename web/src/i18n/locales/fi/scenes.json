@@ -2,7 +2,7 @@
   "chrome": {
     "agentBadge": "Agentti",
     "agentNames": {
-      "assistant": "Assistentti",
+      "assistant": "Avustaja",
       "compliance": "Compliance",
       "cto": "CTO",
       "pm": "PM",
@@ -97,7 +97,7 @@
     ]
   },
   "compliance": {
-    "ask": "Täytämmekö EU:n tekoälysäädöksen (AI Act) vaatimukset? Tarkista verkkosivut, dokumentit ja koodi.",
+    "ask": "Täytämmekö EU:n tekoälyasetuksen (AI Act) vaatimukset? Tarkista verkkosivut, dokumentit ja koodi.",
     "composer": "Viesti: Compliance",
     "findings": [
       "Kerro selvästi, kun agentti on kirjoittanut asiakassähköpostin",
@@ -133,7 +133,7 @@
     ],
     "ask": "Onko Saksassa avustuksia, joita voisimme hyödyntää?",
     "clock": "ti 08:30",
-    "composer": "Viesti: Assistentti",
+    "composer": "Viesti: Avustaja",
     "day": "Tiistai",
     "found": [
       "ZIM – keskitetty innovaatio-ohjelma pk-yrityksille",
@@ -147,7 +147,7 @@
     "researching": "tutkii",
     "sub": "Henkilökohtainen avustajasi",
     "toast": "5 hakemusta lähetetty – tarkistan uudelleen kahden viikon päästä",
-    "toastTitle": "Assistentti · Ilmoitus",
+    "toastTitle": "Avustaja · Ilmoitus",
     "trigger": "Triggeri luotu · joka toinen maanantai, 08:00",
     "writing": [
       "Luin kolmen parhaan avustuksen säännöt",

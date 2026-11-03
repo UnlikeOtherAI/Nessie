@@ -22,7 +22,7 @@
     "sidebar": {
       "projects": "项目",
       "starred": "星标",
-      "threads": "话题",
+      "threads": "线程",
       "unread": "未读消息"
     },
     "tabs": {
@@ -87,11 +87,11 @@
     "reply": "完成了。周二的重构把增值税改为按行取整，而不是按订单。我已修复，补充了回归测试，并开了 PR #128 供你审查。",
     "request": "结账测试在 main 上失败。你能查一下原因、修好并开个 PR 吗？",
     "status": "进行中",
-    "toast": "完成了 — PR #128 可以审查了",
+    "toast": "完成了，PR #128 可以审查了",
     "toastTitle": "CTO · 提醒",
     "work": [
       "读取了 main 上最近 12 次提交",
-      "运行了结账测试套件 — 3 个测试失败",
+      "运行了结账测试套件：3 个测试失败",
       "修复了 cart/total.ts 中的增值税取整",
       "214 个测试全部通过 · 已开 PR #128"
     ]
@@ -119,7 +119,7 @@
     "status": "审查中",
     "sub": "政策、合同与法规",
     "summary": "基本符合。有三项需要修正，按重要性排列：",
-    "toast": "AI 法案审查完成 — 3 条建议",
+    "toast": "AI 法案审查完成：3 条建议",
     "toastTitle": "合规 · 提醒"
   },
   "grants": {
@@ -146,7 +146,7 @@
     "researchQuestion": "为德国一家 AI 软件公司找补助金，并说明如何争取最合适的项目",
     "researching": "研究中",
     "sub": "你的个人助理",
-    "toast": "已发出 5 份申请 — 两周后我再检查",
+    "toast": "已发出 5 份申请，两周后我再检查",
     "toastTitle": "助理 · 提醒",
     "trigger": "已创建触发器 · 每两周的周一 08:00",
     "writing": [
@@ -186,7 +186,7 @@
       "handoff": "编写工单",
       "researchQuestion": "最常见的门禁系统是哪些？汽车如何打开它们？",
       "researching": "研究中",
-      "toast": "计划已批准 — 主看板中有 5 个工单",
+      "toast": "计划已批准，主看板中有 5 个工单",
       "toastTitle": "项目经理 · 提醒",
       "wroteOne": "已在主看板中写入 {{count}} 个工单。",
       "wroteOther": "已在主看板中写入 {{count}} 个工单。"
@@ -226,7 +226,7 @@
     "sub": "4 名成员 · 1 个智能体 · {{address}}",
     "toast": {
       "mail": "Hannah Becker：要为我们的调度团队配备 AI 智能体吗？",
-      "ping": "Nordlicht Logistics 已回复 — 已提供演示时段",
+      "ping": "Nordlicht Logistics 已回复，已提供演示时段",
       "pingTitle": "销售 · 提醒"
     },
     "verdict": "很好的线索。分析报告和回复草稿已准备好，请你审批。"

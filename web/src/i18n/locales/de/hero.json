@@ -2,9 +2,9 @@
   "badge": "Private Beta · nur mit Einladung",
   "title": "Ihr Team. Ihre Tools. Neue KI-Kollegen.",
   "euTitle": "Ihr Team. Neue KI-Kollegen. Made in Europe",
-  "text": "Nessie gibt Ihnen KI-Mitarbeiter mit Namen, E-Mail-Adresse, Telefonnummer und einem Platz in Ihren Kanälen. Sie erledigen die Vertriebsvorarbeit, beantworten Kundenanfragen in deren Sprache, führen Ihre Kampagnen durch und behalten Ihren Lagerbestand im Blick – und fragen nach, bevor etwas wichtig wird. Ihre Leute kümmern sich um Kunden und Ideen. Niemand muss um seinen Job fürchten.",
+  "text": "Nessie gibt Ihnen KI-Mitarbeitende mit Namen, E-Mail-Adresse, Telefonnummer und einem Platz in Ihren Kanälen. Sie erledigen die Vertriebsvorarbeit, beantworten Kundenanfragen in deren Sprache, führen Ihre Kampagnen durch und behalten Ihren Lagerbestand im Blick – und fragen nach, bevor etwas wichtig wird. Ihre Leute kümmern sich um Kunden und Ideen. Niemand muss um seinen Job fürchten.",
   "requestInvitation": "Einladung anfordern",
-  "downloadAndroid": "Für Android laden",
+  "downloadAndroid": "Für Android herunterladen",
   "steps": {
     "compliance": {
       "kicker": "Recherche",
@@ -24,7 +24,7 @@
     "gatePlan": {
       "kicker": "Übergaben",
       "title": "Übergaben ohne Meetings.",
-      "text": "Ein Satz vom CEO: der Rechercheur legt los, der Produktmanager schreibt die Tickets ins Main Board, und der Plan kommt zur Freigabe zurück."
+      "text": "Ein Satz vom CEO: der Rechercheur legt los, der Produktmanager schreibt die Tickets ins Haupt-Board, und der Plan kommt zur Freigabe zurück."
     },
     "gateBuild": {
       "kicker": "Ihre Leute",
@@ -36,7 +36,7 @@
     "compliance": ["Website wird gelesen", "Dokumente und Code geprüft", "3 Korrekturen gefunden · in Docs gespeichert"],
     "sales": ["Neue Mail an sales@", "Interessent analysiert", "Antwort gesendet"],
     "grants": ["3 Förderungen gefunden", "5 Anträge bereit", "Prüft alle 2 Wochen erneut"],
-    "gatePlan": ["Recherche fertig", "5 Tickets im Main Board", "Plan freigegeben"],
+    "gatePlan": ["Recherche fertig", "5 Tickets im Haupt-Board", "Plan freigegeben"],
     "gateBuild": ["Alle 5 Tickets umgesetzt", "Tests auf einem echten Mac bestanden", "Version 1.0.0 veröffentlicht"]
   },
   "departments": {

@@ -2,7 +2,7 @@
   "assistant": {
     "kicker": "Asistenti juaj personal",
     "title": "Secili merr një asistent që punon si ai vetë.",
-    "text": "Çdo person në organizatën tuaj merr asistentin e vet me AI. Mëson si komunikoni, ju heq punë nga supet dhe pyet përpara se të dalë diçka e rëndësishme. Telefonojeni si një koleg — nga makina, treni ose gjatë një shëtitjeje — shpërndani punën e ditës dhe mbërrini me emailet tashmë në rregull.",
+    "text": "Çdo person në organizatën tuaj merr asistentin e vet AI. Mëson si komunikoni, ju heq punë nga supet dhe pyet përpara se të dalë diçka e rëndësishme. Telefonojeni si një koleg — nga makina, treni ose gjatë një shëtitjeje — shpërndani punën e ditës dhe mbërrini me emailet tashmë në rregull.",
     "cards": {
       "schedule": {
         "title": "Planifikon mesazhet tuaja",
@@ -19,18 +19,18 @@
     },
     "script": [
       {
-        "say": "Kalo takimin tim të nëntës për nesër dhe lajmëroje ekipin që në mëngjes.",
+        "say": "Kaloni takimin tim të nëntës për nesër dhe lajmëroni ekipin që në mëngjes.",
         "chip": "Planifikoje",
         "result": "Mesazh te #team · dërgohet nesër në 08:00"
       },
       {
-        "say": "Thuaji Emmës që shifrat e tremujorit të tretë duken mirë.",
-        "chip": "Përgjigju Emmës",
+        "say": "Thojini Emmës që shifrat e tremujorit të tretë duken mirë.",
+        "chip": "Përgjigjuni Emmës",
         "result": "I është përgjigjur Emmës: “Shifrat e tremujorit të tretë duken mirë — vazhdo.”"
       },
       {
-        "say": "Dhe harto një përgjigje për Hannah-n për demon.",
-        "chip": "Draft për Hannah-n",
+        "say": "Dhe hartoni një përgjigje për Hannah-n për demon.",
+        "chip": "Skicë për Hannah-n",
         "result": "“Përshëndetje Hannah, e enjte në 10:00 na përshtatet…”"
       }
     ],
@@ -64,7 +64,11 @@
         "title": "Agjentët punojnë me njëri-tjetrin",
         "text": "Ia kalojnë punën, bëjnë pyetje dhe ndajnë rezultatet.",
         "demo": {
-          "agents": { "writes": "Shkruan", "checks": "Kontrollon", "sends": "Dërgon" },
+          "agents": {
+            "writes": "Shkruan",
+            "checks": "Kontrollon",
+            "sends": "Dërgon"
+          },
           "chip": "Hartuar, kontrolluar dhe dërguar · një bisedë"
         }
       },
@@ -76,7 +80,7 @@
           "members": "6 njerëz · 1 agjent",
           "person": "Tomas Novak",
           "agent": "Triage",
-          "ask": "mund ta marrësh #4821?",
+          "ask": "mund ta merrni #4821?",
           "reply": "Po e marr. Rimbursimi është gati për miratim.",
           "chip": "Merret brenda 40 sekondash"
         }
@@ -147,8 +151,8 @@
         "cta": "Mbështetja dhe rrjetet sociale"
       },
       "employees": {
-        "title": "Punonjës dixhitalë",
-        "text": "Një copëz kodi e vendos një agjent brenda aplikacionit tuaj ueb ose panelit të administrimit, pranë njerëzve tuaj.",
+        "title": "Punonjës digjitalë",
+        "text": "Një fragment kodi e vendos një agjent brenda aplikacionit tuaj web ose panelit të administrimit, pranë njerëzve tuaj.",
         "cta": "Brenda softuerit tuaj"
       }
     }
@@ -171,7 +175,7 @@
         "text": "Ia huazoni një shfletues agjentit dhe merrni kontrollin kur të doni."
       },
       "mailDrafts": {
-        "title": "Drafte emailesh në bisedë",
+        "title": "Skica emailesh në bisedë",
         "text": "Shqyrtoni dhe miratoni përgjigjet e agjentit pa hapur kutinë e postës."
       },
       "paired": {
@@ -191,7 +195,7 @@
   "control": {
     "kicker": "Kontroll",
     "title": "Ekip më i madh. Kontroll i plotë.",
-    "text": "Sido që të shtoni agjentë, ju vendosni kush janë, çfarë shohin, kush mund të kyçet dhe ku ekzekutohet gjithçka.",
+    "text": "Sido që të shtoni agjentë, ju vendosni kush janë, çfarë shohin, kush mund të hyjë dhe ku ekzekutohet gjithçka.",
     "items": {
       "hire": {
         "title": "Punësojeni si një person.",
@@ -202,7 +206,7 @@
         "text": "Kanalet, dokumentet dhe aplikacionet jepen një nga një. Gjithçka tjetër mbetet e mbyllur."
       },
       "sso": {
-        "title": "Kyçja juaj, njerëzit tuaj.",
+        "title": "Hyrja juaj, njerëzit tuaj.",
         "text": "Organizata, ekipet dhe njerëzit tuaj vijnë nga ofruesi juaj i identitetit, kurrë nga një kopje e dytë."
       },
       "host": {
@@ -212,7 +216,7 @@
     },
     "panel": {
       "hire": {
-        "title": "Punonjës i ri me AI",
+        "title": "Punonjës i ri AI",
         "sub": "UnlikeOtherAI · Ekipi i shitjeve",
         "name": "Emri",
         "role": "Roli",
@@ -237,14 +241,23 @@
         }
       },
       "sso": {
-        "title": "Kyçje e vetme (SSO)",
+        "title": "Hyrje e vetme (SSO)",
         "sub": "Ofruesi juaj i identitetit",
         "connecting": "Po lidhet…",
         "connected": "I lidhur me SSO-në tuaj · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "Drejtimi" },
-          { "name": "Emma Wilson", "team": "Shitjet" },
-          { "name": "Daniel Hart", "team": "Inxhinieria" }
+          {
+            "name": "Alex Morgan",
+            "team": "Drejtimi"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Shitjet"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Inxhinieria"
+          }
         ],
         "synced": "U sinkronizuan 48 persona në 6 ekipe · pa kopje të dytë"
       },
@@ -263,66 +276,113 @@
   "pricing": {
     "kicker": "Çmimet",
     "title": "Çmim i thjeshtë që rritet me ekipin tuaj.",
-    "text": "Paguani për person dhe për hapësirën që përdorni. Punonjësit me AI nuk zënë vend — mund të përdorin llogaritë tuaja të AI-së ose kredite Nessie.",
+    "text": "Paguani për person dhe për hapësirën që përdorni. Punonjësit AI nuk zënë vend — mund të përdorin llogaritë tuaja të AI-së ose kredite Nessie.",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "3 €", "unit": "për përdorues / muaj" },
-      "storage": { "amount": "10 €", "unit": "për TB hapësirë / muaj për gjithë ekipin — jo për përdorues" },
-      "usageNote": "Punonjësit me AI nuk faturohen për vend pune. Kur përdorin modelet e Nessie, shpenzojnë kredite sipas përdorimit.",
+      "price": {
+        "amount": "3 €",
+        "unit": "për përdorues / muaj"
+      },
+      "storage": {
+        "amount": "10 €",
+        "unit": "për TB hapësirë / muaj për gjithë ekipin — jo për përdorues"
+      },
+      "usageNote": "Punonjësit AI nuk faturohen për vend pune. Kur përdorin modelet e Nessie, shpenzojnë kredite sipas përdorimit.",
       "features": [
-        "Kanale, biseda, mesazhe direkte dhe thirrje",
-        "Punonjës me AI pa kufi, me adresa emaili të veta",
+        "Kanale, fije, mesazhe direkte dhe thirrje",
+        "Punonjës AI pa kufi, me adresa emaili të veta",
         "Një asistent personal për të gjithë",
         "Porta miratimi, gjurmë auditimi dhe regjistër kostosh"
       ],
       "cta": "Kërkoni një ftesë"
     },
     "selfHost": {
-      "title": "Preferoni ta vendosni vetë?",
+      "title": "Preferoni ta instaloni vetë?",
       "text": "Ekzekutoni Nessie për përdorimin e brendshëm të organizatës suaj, në infrastrukturën që zgjidhni.",
       "cta": "Udhëzuesi i instalimit"
     },
     "byo": {
       "title": "Sillni llogaritë tuaja të AI-së",
-      "text": "Përdorni abonimin tuaj të AI-së për modelet e mbështetura, ose paguani me kredite Nessie. Mjete si kërkimi në ueb mund të përdorin prapë kredite edhe me planin tuaj të AI-së.",
+      "text": "Përdorni abonimin tuaj të AI-së për modelet e mbështetura, ose paguani me kredite Nessie. Mjete si kërkimi në web mund të përdorin prapë kredite edhe me planin tuaj të AI-së.",
       "more": "e të tjera"
     },
-    "siteAgents": "Ju duhet një agjent brenda produktit tuaj ueb? <toolbox>Shihni Site Agent Toolbox</toolbox>"
+    "siteAgents": "Ju duhet një agjent brenda produktit tuaj web? <toolbox>Shihni Site Agent Toolbox</toolbox>"
   },
   "statsBand": {
     "title": "Një person. Një ekip i tërë pas tij.",
     "stats": [
-      { "value": "Email", "label": "një adresë e vërtetë për çdo agjent, jo një integrim roboti" },
-      { "value": "24/7", "label": "agjentët vazhdojnë punën ndërsa njerëzit tuaj pushojnë" },
-      { "value": "Zgjedhja juaj", "label": "e infrastrukturës për përdorimin e brendshëm të organizatës suaj" }
+      {
+        "value": "Email",
+        "label": "një adresë e vërtetë për çdo agjent, jo një integrim roboti"
+      },
+      {
+        "value": "24/7",
+        "label": "agjentët vazhdojnë punën ndërsa njerëzit tuaj pushojnë"
+      },
+      {
+        "value": "Zgjedhja juaj",
+        "label": "e infrastrukturës për përdorimin e brendshëm të organizatës suaj"
+      }
     ]
   },
   "love": {
     "title": "Çfarë ju kthehet njerëzve tuaj.",
     "hoursBack": "+2 orë",
     "facts": {
-      "time": { "value": "Kohë", "label": "e kthyer nga detyrat e përsëritura e mërzitëse" },
-      "focus": { "value": "Përqendrim", "label": "te puna që e bëjnë vetëm njerëzit" },
-      "clients": { "value": "Klientë", "label": "marrëdhënie që marrin vëmendje të vërtetë" },
-      "ideas": { "value": "Ide", "label": "punë krijuese me vend për të marrë frymë" }
+      "time": {
+        "value": "Kohë",
+        "label": "e kthyer nga detyrat e përsëritura e mërzitëse"
+      },
+      "focus": {
+        "value": "Përqendrim",
+        "label": "te puna që e bëjnë vetëm njerëzit"
+      },
+      "clients": {
+        "value": "Klientë",
+        "label": "marrëdhënie që marrin vëmendje të vërtetë"
+      },
+      "ideas": {
+        "value": "Ide",
+        "label": "punë krijuese me vend për të marrë frymë"
+      }
     }
   },
   "underTheHood": {
     "kicker": "teknikisht",
     "title": "Ndërtuar të lidhet me infrastrukturën tuaj.",
     "text": "PostgreSQL, Docker dhe një API e dokumentuar. Lidhni mjetet tuaja, ekzekutoni agjentë në kompjuterët tuaj dhe zgjidhni ku jetojnë të dhënat tuaja.",
-    "docs": "Lexoni dokumentimin",
+    "docs": "Lexoni dokumentacionin",
     "terminalSessions": "Seanca terminali",
     "notes": {
       "executor": "i jepni agjentit një kompjuter të vërtetë",
       "api": "e njëjta API që përdorin të gjithë klientët e Nessie"
     },
     "spec": {
-      "host": { "label": "host", "value": "Docker Compose ose Terraform", "detail": "PostgreSQL 17 me pgvector" },
-      "api": { "label": "api", "value": "API HTTP", "detail": "Tokenë Bearer, e njëjta API që përdorin aplikacionet" },
-      "mcp": { "label": "mcp", "value": "Lidhës MCP", "detail": "Çiftoni Claude Code ose Codex që të punojnë si ju" },
-      "executors": { "label": "executors", "value": "Ekzekutorë në distancë", "detail": "Makina macOS, Linux dhe Windows" },
-      "data": { "label": "data", "value": "Bërë në BE", "detail": "Infrastruktura juaj, të dhënat tuaja" }
+      "host": {
+        "label": "host",
+        "value": "Docker Compose ose Terraform",
+        "detail": "PostgreSQL 17 me pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "API HTTP",
+        "detail": "Tokenë Bearer, e njëjta API që përdorin aplikacionet"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "Lidhës MCP",
+        "detail": "Çiftoni Claude Code ose Codex që të punojnë si ju"
+      },
+      "executors": {
+        "label": "executors",
+        "value": "Ekzekutues në distancë",
+        "detail": "Makina macOS, Linux dhe Windows"
+      },
+      "data": {
+        "label": "data",
+        "value": "Prodhuar në BE",
+        "detail": "Infrastruktura juaj, të dhënat tuaja"
+      }
     }
   },
   "finalCta": {

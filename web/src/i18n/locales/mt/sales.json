@@ -1,13 +1,13 @@
 {
   "intro": [
     "Il-parti l-kbira ta’ jum ta’ bejgħ m’hijiex bejgħ. Hija t-tfassil tal-lista, il-kitba tal-ewwel messaġġ, it-tiftakir li tkompli tħares lejn il-klijent, u l-għarfien ta’ x’tagħmel il-kumpanija qabel it-telefonata. L-aġenti ta’ Nessie jieħdu ħsieb din il-parti. In-nies tal-bejgħ tiegħek jżommu l-parti li teħtieġ persuna: il-konversazzjoni ma’ min hu lest.",
-    "Għalhekk dan mhux biss iffrankar. Tim li ma jagħmilx aktar ix-xogħol tedjuż tiegħu stess jitkellem ma’ aktar leads sħan f’jum milli kien jitkellem f’ġimgħa, u lead sħun li jiġi segwit fil-ħin jikkonverti. Żomm it-tim tal-bejgħ tiegħek; agħtih aġenti; ara kemm jiżdiedu l-konversazzjonijiet."
+    "Għalhekk dan mhux biss iffrankar. Tim li ma jagħmilx aktar il-ħidma preparatorja tiegħu stess jitkellem ma’ aktar leads sħan f’jum milli kien jitkellem f’ġimgħa, u lead sħun li jiġi segwit fil-ħin jikkonverti. Żomm it-tim tal-bejgħ tiegħek; agħtih aġenti; ara kemm jiżdiedu l-konversazzjonijiet."
   ],
   "legwork": {
-    "title": "Ix-xogħol tedjuż, magħmul mill-aġenti",
+    "title": "Il-ħidma preparatorja, magħmula mill-aġenti",
     "items": [
-      "<strong>Listi ta’ leads mibnija mir-riċerka.</strong> Semmi suq — kull pub tal-birra artiġjanali fil-pajjiż, kull studju tal-arkitettura f’reġjun — u l-aġenti jaqraw direttorji, websajts u paġni soċjali u jibnu l-lista fis-CRM b’dak li kull prospett diġà jixtri.",
-      "<strong>L-ewwel kuntatt kif tagħżel int.</strong> Test l-ewwel, email, telefonata min-numru tal-aġent stess. L-istrateġija tiġi miftehma man-nies tal-bejgħ tiegħek f’<code>#sales</code>, u kull lott joħroġ meta persuna tapprovah.",
+      "<strong>Listi ta’ leads mibnija mir-riċerka.</strong> Semmi suq — kull pub tal-birra artiġjanali fil-pajjiż, kull studju tal-arkitettura f’reġjun — u l-aġenti jaqraw direttorji, siti web u paġni soċjali u jibnu l-lista fis-CRM b’dak li kull prospett diġà jixtri.",
+      "<strong>L-ewwel kuntatt kif tagħżel int.</strong> SMS l-ewwel, email, telefonata min-numru tal-aġent stess. L-istrateġija tiġi miftehma man-nies tal-bejgħ tiegħek f’<code>#sales</code>, u kull lott joħroġ meta persuna tapprovah.",
       "<strong>Segwiment li ma jiżloqx.</strong> Kull tweġiba tiġi mwieġba u kull skiet jiġi segwit fil-jum li tistabbilixxi. “Nistgħu nibagħtulek email bl-offerta tagħna?” issir l-offerta, mibgħuta meta l-prospett jgħid iva.",
       "<strong>Offerti li jaqblu mal-istokk tiegħek.</strong> Qabel ma toħroġ offerta, l-aġent jaqra s-sistema tal-istokk tiegħek, u għalhekk qatt ma jwiegħed prodott li m’għadekx għandek.",
       "<strong>Leads sħan jingħataw lin-nies.</strong> Hekk kif prospett jinteressa, l-aġent jgħaddi l-konversazzjoni lil bejjiegħ bl-istorja kollha, u joħroġ mit-triq."
@@ -38,7 +38,7 @@
   },
   "see": {
     "title": "Ara kif jaħdem fil-qasam tiegħek",
-    "text": "Il-paġna tal-<brewery>birrerija</brewery> issegwi strateġija li tibda bit-test fuq kull pub tal-pajjiż; il-paġni tal-<architects>istudju tal-arkitettura</architects> u tal-<builders>bennej</builders> josservaw il-kunsilli u s-sejħiet għall-offerti; il-paġna tar-<recruiters>rekrutaġġ</recruiters> issib kandidati matul il-lejl. L-istess mekkaniżmi jaħdmu fuq is-<crm>CRM, in-numri tat-telefon u l-kaxxi tal-posta kondiviżi</crm>.",
+    "text": "Il-paġna tal-<brewery>birrerija</brewery> issegwi strateġija li tibda bl-SMS fuq kull pub tal-pajjiż; il-paġni tal-<architects>istudju tal-arkitettura</architects> u tal-<builders>bennej</builders> josservaw il-kunsilli u s-sejħiet għall-offerti; il-paġna tar-<recruiters>rekrutaġġ</recruiters> issib kandidati matul il-lejl. L-istess mekkaniżmi jaħdmu fuq is-<crm>CRM, in-numri tat-telefon u l-kaxxi tal-posta kondiviżi</crm>.",
     "cta": "Itlob stedina"
   }
 }

@@ -22,7 +22,7 @@
     "sidebar": {
       "projects": "Projekte",
       "starred": "Favoriten",
-      "threads": "Unterhaltungen",
+      "threads": "Threads",
       "unread": "Ungelesene Nachrichten"
     },
     "tabs": {
@@ -37,8 +37,8 @@
   "widgets": {
     "agentBrowsing": "Agent im Browser",
     "approval": {
-      "approve": "Genehmigen",
-      "approved": "Genehmigt von {{name}}",
+      "approve": "Freigeben",
+      "approved": "Freigegeben von {{name}}",
       "askForChanges": "Änderungen anfragen",
       "waiting": "Wartet auf {{name}}"
     },
@@ -54,8 +54,8 @@
       "ticketPill": "Haupt-Board · Zu erledigen"
     },
     "draft": {
-      "approveAndSend": "Genehmigen und senden",
-      "approveAndSendAll": "Alle genehmigen und senden",
+      "approveAndSend": "Freigeben und senden",
+      "approveAndSendAll": "Alle freigeben und senden",
       "draft": "Entwurf",
       "edit": "Bearbeiten",
       "sent": "Gesendet"
@@ -75,7 +75,7 @@
   "cto": {
     "action": "PR #128 · bereit zur Prüfung",
     "composer": "Nachricht an CTO",
-    "hint": "Stellen Sie eine beliebige Frage. Sie wird im Hintergrund bearbeitet, und Sie erhalten eine Nachricht, sobald sie fertig ist.",
+    "hint": "Fragen Sie nach allem – die Arbeit läuft im Hintergrund, und Sie bekommen einen Ping, sobald sie fertig ist.",
     "history": [
       "Führ die nächtlichen Tests auf dem Büro-Mac aus",
       "Prüf die Pull Requests zum Smart Gate",
@@ -105,7 +105,7 @@
       "Einen KI-Hinweis im Website-Chat ergänzen"
     ],
     "pageTitles": [
-      "Nessie — KI-Mitarbeiter für Ihr Team",
+      "Nessie — KI-Mitarbeitende für Ihr Team",
       "Datenschutz und Hinweis zu KI",
       "Verordnung (EU) 2024/1689 — Transparenzpflichten"
     ],
@@ -142,7 +142,7 @@
     ],
     "no": "Nicht jetzt",
     "question": "Soll ich alle zwei Wochen nach neuen Fördermitteln suchen?",
-    "ready": "Fünf Anträge sind fertig, geschrieben aus den Projektdokumenten. Genehmige sie, dann sende ich sie ab.",
+    "ready": "Fünf Anträge sind fertig, geschrieben aus den Projektdokumenten. Gib sie frei, dann sende ich sie ab.",
     "researchQuestion": "Fördermittel für ein KI-Softwareunternehmen in Deutschland und wie wir die besten Chancen darauf haben",
     "researching": "recherchiert",
     "sub": "Ihr persönlicher Assistent",
@@ -162,7 +162,7 @@
       "handoff": "Alle fünf Tickets sind erledigt. GATE-5 geht an den Tester.",
       "machine": "Büro-Mac · Android-Emulator",
       "released": "Version 1.0.0 im Play Store veröffentlicht",
-      "releaseDetail": "Smart Gate 1.0.0 hat auf dem Mac alle Tests bestanden. Soll ich sie im Play Store veröffentlichen?",
+      "releaseDetail": "Smart Gate 1.0.0 hat auf dem Mac alle Tests bestanden. Soll ich die Version im Play Store veröffentlichen?",
       "releaseTitle": "Veröffentlichung zur Freigabe",
       "testLines": [
         "Mit Büro-Mac verbunden · macOS 15",
@@ -186,7 +186,7 @@
       "handoff": "Tickets schreiben",
       "researchQuestion": "Welche Torsysteme sind am verbreitetsten, und wie kann ein Auto sie öffnen?",
       "researching": "recherchiert",
-      "toast": "Plan genehmigt — 5 Tickets im Haupt-Board",
+      "toast": "Plan freigegeben — 5 Tickets im Haupt-Board",
       "toastTitle": "PM · Ping",
       "wroteOne": "{{count}} Ticket im Haupt-Board angelegt.",
       "wroteOther": "{{count}} Tickets im Haupt-Board angelegt."
@@ -202,7 +202,7 @@
   },
   "sales": {
     "analysis": {
-      "fit": "Passung",
+      "fit": "Eignung",
       "fitValue": "Hoch",
       "need": "Bedarf",
       "needValue": "E-Mail-Verkehr mit Spediteuren und Tourenplanung",

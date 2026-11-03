@@ -119,7 +119,7 @@
   "suite": {
     "kicker": "La suite empresarial",
     "title": "Un sol lloc per a tot el negoci.",
-    "text": "Vendes, clients, campanyes, suport i el programari que ja fas servir, gestionats per agents que viuen als teus canals i pregunten abans que res importi.",
+    "text": "Vendes, clients, campanyes, atenció al client i el programari que ja fas servir, gestionats per agents que viuen als teus canals i pregunten abans que res importi.",
     "cards": {
       "sales": {
         "title": "Departament de vendes",
@@ -142,9 +142,9 @@
         "cta": "Campanyes"
       },
       "support": {
-        "title": "Suport i xarxes socials",
+        "title": "Atenció al client i xarxes socials",
         "text": "Respostes a partir dels teus propis documents, en qualsevol idioma; publicacions i respostes als teus comptes socials des d’un navegador que l’agent controla.",
-        "cta": "Suport i xarxes"
+        "cta": "Atenció i xarxes"
       },
       "employees": {
         "title": "Empleats digitals",
@@ -175,8 +175,8 @@
         "text": "Revisa i aprova les respostes d’un agent sense obrir la safata d’entrada."
       },
       "paired": {
-        "title": "Agents vinculats",
-        "text": "Vincula un agent extern perquè treballi a Nessie en nom teu."
+        "title": "Agents emparellats",
+        "text": "Empareja un agent extern perquè treballi a Nessie en nom teu."
       },
       "voice": {
         "title": "Trucades de veu a l’iPhone",
@@ -231,7 +231,7 @@
         "grants": {
           "sales": "#sales",
           "crm": "CRM · contactes i oportunitats",
-          "playbook": "Docs › Guia de vendes",
+          "playbook": "Documents › Guia de vendes",
           "leadership": "#leadership",
           "finance": "Fulls de càlcul de finances"
         }
@@ -320,7 +320,7 @@
     "spec": {
       "host": { "label": "allotjament", "value": "Docker Compose o Terraform", "detail": "PostgreSQL 17 amb pgvector" },
       "api": { "label": "api", "value": "API HTTP", "detail": "Tokens Bearer, la mateixa API que fan servir les aplicacions" },
-      "mcp": { "label": "mcp", "value": "Connectors MCP", "detail": "Vincula Claude Code o Codex perquè treballin en nom teu" },
+      "mcp": { "label": "mcp", "value": "Connectors MCP", "detail": "Empareja Claude Code o Codex perquè treballin en nom teu" },
       "executors": { "label": "executors", "value": "Executors remots", "detail": "Màquines macOS, Linux i Windows" },
       "data": { "label": "dades", "value": "Fet a la UE", "detail": "La teva infraestructura, les teves dades" }
     }

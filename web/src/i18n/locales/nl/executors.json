@@ -215,7 +215,7 @@
         },
         {
           "symptom": "Een run eindigt met een onbekende uitkomst",
-          "meaning": "Een terminale bevestiging is verloren gegaan. Nessie meldt geen resultaat dat het niet heeft ontvangen: het commando wordt als onbekend gemarkeerd, de run volgt het herstelpad en het neveneffect wordt niet herhaald. Een late ontvangstbevestiging van de daemon kan het alsnog oplossen."
+          "meaning": "Een eindbevestiging is verloren gegaan. Nessie meldt geen resultaat dat het niet heeft ontvangen: het commando wordt als onbekend gemarkeerd, de run volgt het herstelpad en het neveneffect wordt niet herhaald. Een late ontvangstbevestiging van de daemon kan het alsnog oplossen."
         },
         {
           "symptom": "Een bewerking die gisteren werkte, wordt vandaag geweigerd",

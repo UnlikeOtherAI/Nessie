@@ -5,13 +5,13 @@
   },
   "can": {
     "title": "An méid is féidir leis an ngníomhaire a dhéanamh",
-    "inspect": "Nuair atá duine sínithe isteach ar an suíomh ceangailte agus cead aige gníomhú, is féidir leis an ngníomhaire an leathanach reatha a scrúdú, nasc infheicthe a leanúint, foirm a líonadh agus a rialuithe a úsáid. Feiceann sé an leathanach a bhfuil an duine air agus úsáideann sé ceadanna atá ann cheana ar an suíomh. Fanann an comhrá i seisiún reatha an bhrabhsálaí. Ní stórálann Nessie tras-scríbhinn ná stair rith don chúntóir leathanaigh seo.",
+    "inspect": "Nuair atá duine logáilte isteach ar an suíomh ceangailte agus cead aige gníomhú, is féidir leis an ngníomhaire an leathanach reatha a scrúdú, nasc infheicthe a leanúint, foirm a líonadh agus a rialuithe a úsáid. Feiceann sé an leathanach a bhfuil an duine air agus úsáideann sé ceadanna atá ann cheana ar an suíomh. Fanann an comhrá i seisiún reatha an bhrabhsálaí. Ní stórálann Nessie tras-scríbhinn ná stair rith don chúntóir leathanaigh seo.",
     "teach": "Is féidir le riarthóir suiteála nós imeachta leathanaigh in-athúsáidte a mhúineadh ón gcomhrá. Déanann Jev athbhreithniú ar gach cuimhne mholta. Baintear faisnéis atá sonrach do dhuine nó d’fhoireann agus athbhreithnítear arís í sula bhféadfar nós imeachta a shábháil. Déanann taifid mhúinte cur síos ar rialuithe agus ar chéimeanna leathanaigh, seachas ar chustaiméirí nó ar ábhar foirne."
   },
   "pays": {
-    "title": "Íocann d’fhoireann shínithe isteach as úsáid AI",
-    "signIn": "Síníonn daoine isteach le UnlikeOtherAI i gcomhrá Nessie agus roghnaíonn an fhoireann a íocann as tátal. Leanann an úsáid rialacha samhla agus creidmheasa atá ann cheana na foirne sin. Ní ghníomhachtaíonn suiteáil síntiús ná triail; níl táillí suiteála athfhillteacha ná trialacha ar fáil go fóill.",
-    "frame": "Faigheann an suíomh gréasáin nasc na n-uirlisí leathanaigh. Coinníonn an fráma Nessie sínú isteach, roghnú foirne agus iarratais tátail ar bhunús Nessie."
+    "title": "Íocann d’fhoireann logáilte isteach as úsáid AI",
+    "signIn": "Logálann daoine isteach le UnlikeOtherAI i gcomhrá Nessie agus roghnaíonn an fhoireann a íocann as tátal. Leanann an úsáid rialacha samhla agus creidmheasa atá ann cheana na foirne sin. Ní ghníomhachtaíonn suiteáil síntiús ná triail; níl táillí suiteála athfhillteacha ná trialacha ar fáil go fóill.",
+    "frame": "Faigheann an suíomh gréasáin nasc na n-uirlisí leathanaigh. Coinníonn an fráma Nessie logáil isteach, roghnú foirne agus iarratais tátail ar bhunús Nessie."
   },
   "start": {
     "title": "Ag tosú",

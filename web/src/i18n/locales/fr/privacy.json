@@ -71,7 +71,7 @@
           "basis": "Exécution du contrat."
         },
         {
-          "why": "Le journal d’audit, les points de validation et l’isolation des tenants",
+          "why": "Le journal d’audit, les points de validation et l’isolation des locataires",
           "basis": "Notre intérêt légitime, et celui de votre organisation, à disposer d’un service sûr et responsable."
         },
         {
@@ -100,7 +100,7 @@
     "models": {
       "heading": "Les fournisseurs de modèles — le point essentiel",
       "leaves": "Lorsqu’un agent s’exécute, le contenu de la conversation part vers un modèle de langage. Cela signifie que les messages, les fichiers pertinents, le courrier traité et les résultats des outils appelés quittent Nessie et parviennent au fournisseur de modèles configuré pour votre déploiement. Il n’existe aucun moyen de faire fonctionner un agent sans cela.",
-      "which": "Le fournisseur concerné dépend de la configuration. Nessie peut communiquer avec un petit ensemble fixe de fournisseurs nommés dans son code, ou avec tout point d’accès compatible OpenAI désigné par un opérateur, et chacun peut connecter ses propres abonnements d’IA afin que ses agents fonctionnent sur un compte qu’il paie déjà. Dans Nessie Cloud, les appels passent par une passerelle exploitée par UnlikeOtherAI, qui les transmet au fournisseur en amont accompagnés d’informations signées identifiant l’organisation, l’équipe, la personne, l’agent et l’exécution dont provient l’appel. La recherche web et la recherche approfondie passent par la même passerelle.",
+      "which": "Le fournisseur concerné dépend de la configuration. Nessie peut communiquer avec un petit ensemble fixe de fournisseurs nommés dans son code, ou avec tout point de terminaison compatible OpenAI désigné par un opérateur, et chacun peut connecter ses propres abonnements d’IA afin que ses agents fonctionnent sur un compte qu’il paie déjà. Dans Nessie Cloud, les appels passent par une passerelle exploitée par UnlikeOtherAI, qui les transmet au fournisseur en amont accompagnés d’informations signées identifiant l’organisation, l’équipe, la personne, l’agent et l’exécution dont provient l’appel. La recherche web et la recherche approfondie passent par la même passerelle.",
       "training": "<strong>Certains niveaux de modèles sont moins chers parce que le fournisseur en amont est autorisé à entraîner ses modèles sur le trafic.</strong> C’est un véritable arbitrage que fait le choix du modèle, et il s’applique au contenu des clients. La configuration livrée aujourd’hui dans ce dépôt sélectionne un tel niveau pour le produit hébergé. Nous le signalons plutôt que de l’enfouir, car personne ne devrait le découvrir en lisant un fichier de configuration."
     },
     "others": {
@@ -138,10 +138,10 @@
     "intro": "Concrètement, et uniquement ce qui existe dans le code :",
     "items": [
       "<strong>Les secrets ne se trouvent jamais en clair dans la base de données.</strong> Les secrets des clients vont dans un coffre-fort dédié ; si aucun coffre-fort n’est configuré, Nessie refuse d’en enregistrer un plutôt que de se rabattre sur du texte en clair. Les identifiants des abonnements d’IA personnels vont dans un second coffre-fort distinct, de sorte qu’une identité limitée à l’un ne puisse pas lire l’autre. Les identifiants de renouvellement, les jetons de connecteurs et les clés push sont stockés sous forme d’enveloppes AES-256-GCM sous un trousseau de clés versionné qui peut faire l’objet d’une rotation.",
-      "<strong>Les éléments secrets sont tenus à l’écart des modèles.</strong> Un agent peut savoir qu’un secret existe et être autorisé à l’utiliser, mais la valeur ne doit jamais entrer dans une invite, un argument d’outil, un résultat d’outil, la mémoire, les embeddings, les journaux ou une notification. Un agent ne peut jamais recevoir la permission d’en révéler un.",
+      "<strong>Les éléments secrets sont tenus à l’écart des modèles.</strong> Un agent peut savoir qu’un secret existe et être autorisé à l’utiliser, mais la valeur ne doit jamais entrer dans un prompt, un argument d’outil, un résultat d’outil, la mémoire, les embeddings, les journaux ou une notification. Un agent ne peut jamais recevoir la permission d’en révéler un.",
       "<strong>Un détecteur refuse les messages contenant des identifiants</strong>, à la fois dans le champ de saisie et de nouveau côté serveur, et peut effacer rétroactivement un identifiant déjà publié — y compris de la mémoire de l’agent tirée de ce message.",
       "<strong>Le journal d’audit rend toute falsification détectable</strong> : il est chaîné par organisation avec SHA-256 et vérifiable après coup.",
-      "<strong>Les agents ne voient que ce qui leur a été donné</strong>, et ce qu’un agent a lu limite qui peut lire sa réponse, de sorte qu’un contenu issu d’une source privée ne puisse pas être blanchi dans un salon public.",
+      "<strong>Les agents ne voient que ce qui leur a été donné</strong>, et ce qu’un agent a lu limite qui peut lire sa réponse, de sorte qu’un contenu issu d’une source privée ne puisse pas être blanchi dans un canal public.",
       "<strong>Les requêtes sortantes sont épinglées sur une adresse IP</strong> et revalidées à chaque redirection, de sorte qu’une adresse fournie par un modèle ou un utilisateur ne puisse pas être redirigée vers l’infrastructure interne.",
       "<strong>Les métadonnées de localisation sont supprimées des photos téléversées</strong> (EXIF et GPS) au point unique où les fichiers sont stockés, sauf si une organisation désactive cette suppression.",
       "Tout est chiffré en transit, et l’accès est limité par rôle au niveau de l’organisation, de l’équipe et du projet."

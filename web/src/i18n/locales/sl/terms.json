@@ -2,7 +2,7 @@
   "draft": "<strong>To je osnutek.</strong> Opisuje, kako Nessie dejansko deluje danes, vendar ga odvetnik ni pregledal in Nessie še ni zaživel. Obravnavajte ga kot izjavo o namerah, ne kot dokončano pogodbo.",
   "parties": {
     "heading": "1. S kom sklepate dogovor",
-    "company": "Nessie izdeluje podjetje <strong>UnlikeOtherAI s.r.o.</strong>, registrirano na Češkem. V teh pogojih »mi« in »nas« pomenita to podjetje, »vi« pa osebo ali organizacijo, ki uporablja Nessie."
+    "company": "Nessie izdeluje podjetje <strong>UnlikeOtherAI s.r.o.</strong>, registrirano na Češkem. V teh pogojih „mi“ in „nas“ pomenita to podjetje, „vi“ pa osebo ali organizacijo, ki uporablja Nessie."
   },
   "cloud": {
     "heading": "2. Uporaba storitve Nessie Cloud",
@@ -25,7 +25,7 @@
       "usmeriti orodij agenta proti infrastrukturi, ki je ne nadzorujete, z namenom napada ali preobremenitve;",
       "preprodajati ali pod drugo blagovno znamko ponujati storitve Nessie Cloud ali je uporabljati kot zaledje konkurenčnega izdelka."
     ],
-    "credentials": "Nessie poskuša poverilnice ohranjati zunaj pogovorov: samodejni pregled zavrne sporočila, ki izgledajo, kot da vsebujejo skrivnost, in ponudi, da vrednost shrani v trezor. To je varovalka, ne jamstvo. Skrb, da poverilnice ne pridejo v klepet, ostaja vaša odgovornost."
+    "credentials": "Nessie poskuša poverilnice ohranjati zunaj pogovorov: samodejni pregled zavrne sporočila, ki so videti, kot da vsebujejo skrivnost, in ponudi, da vrednost shrani v trezor. To je varovalka, ne jamstvo. Skrb, da poverilnice ne pridejo v klepet, ostaja vaša odgovornost."
   },
   "fees": {
     "heading": "5. Cene, obračun in davek",
@@ -48,7 +48,7 @@
           "counted": "En račun za celotno ekipo. Nikoli se ne pomnoži s številom uporabnikov."
         },
         {
-          "what": "Zaposleni z UI",
+          "what": "AI zaposleni",
           "price": "Brez doplačila za sedež",
           "counted": "Agenti ne zasedejo sedeža, ne glede na to, koliko jih ustvarite."
         },
@@ -59,7 +59,7 @@
         }
       ]
     },
-    "ownAccounts": "<strong>Uporabite lahko svoje račune UI.</strong> Če povežete račune UI, ki jih že plačujete – vključno z naročninami – vaši agenti delujejo na njih in za to sklepanje ne zaračunamo ničesar. Ponudniku plačate neposredno, po njegovih pogojih. Če namesto tega uporabite modele, ki jih zagotavljamo mi, zaračunamo na žeton.",
+    "ownAccounts": "<strong>Uporabite lahko svoje račune AI.</strong> Če povežete račune AI, ki jih že plačujete – vključno z naročninami – vaši agenti delujejo na njih in za to sklepanje ne zaračunamo ničesar. Ponudniku plačate neposredno, po njegovih pogojih. Če namesto tega uporabite modele, ki jih zagotavljamo mi, zaračunamo na žeton.",
     "ledger": "Nessie beleži vsak klic modela v knjigo stroškov žetonov: ponudnika, model, število žetonov in ocenjen strošek, razčlenjene po organizaciji, ekipi, projektu, kanalu, agentu in osebi. Na tej knjigi temeljijo stroški uporabe in vanjo imate vpogled.",
     "billing": "Sam obračun poteka v UnlikeOtherAI, ne znotraj Nessie. Tam so vaš izpisek, vaša naročnina in vaši plačilni podatki, plačila s karticami pa obdeluje Stripe. Nessie ne hrani podatkov o karticah, naročnine ali računov."
   },
@@ -67,10 +67,10 @@
     "heading": "6. Vaši podatki in kdo je njihov lastnik",
     "ownership": "<strong>Vaša vsebina ostaja vaša.</strong> Sporočila, datoteke, dokumenti, naloge, nastavitve agentov in vse drugo, kar vnesete v Nessie, je vaše. Lastništva nad tem ne uveljavljamo in tega ne prodajamo.",
     "processing": "Obdelujemo jih zato, da lahko izvajamo storitev: da jih shranimo in dostavimo, da jih ob delovanju agenta pošljemo ponudniku modela, nastavljenemu za vašo namestitev, da jih indeksiramo, tako da jih agenti in iskanje lahko najdejo, ter da vodimo revizijsko sled in knjigo stroškov, okoli katerih je izdelek zgrajen. Kaj se zgodi z osebnimi podatki in kdo se jih še dotakne, je opisano v <privacy>politiki zasebnosti</privacy>.",
-    "selfHosted": "Če gostujete sami, nobenih od teh podatkov ne hranimo. Ti so na vaši infrastrukturi in jih nikoli ne vidimo."
+    "selfHosted": "Če Nessie gostite sami, nobenih od teh podatkov ne hranimo. Ti so na vaši infrastrukturi in jih nikoli ne vidimo."
   },
   "agents": {
-    "heading": "7. Zaposleni z UI in za kaj ste odgovorni",
+    "heading": "7. AI zaposleni in za kaj ste odgovorni",
     "software": "Agenti Nessie so programska oprema. Niso ljudje, niso zaposleni in niso strokovni svetovalci. Odgovore ustvarjajo tako, da povprašajo jezikovni model, zato so lahko napačni, nepopolni ali izmišljeni – in napačni na način, ki zveni samozavestno.",
     "responsibility": "<strong>Za dejanja svojih agentov ste odgovorni vi.</strong> Vi odločate, kateri agenti obstajajo, do česa lahko dostopajo, katera orodja imajo, katere poštne predale lahko uporabljajo in kaj se izvede, ne da bi to najprej pregledala oseba. Nessie vam ponuja odobritvene prehode, ki zadržijo posledična dejanja, dokler jih nekdo ne odobri, revizijsko sled o tem, kaj je posamezen agent storil in kaj je bilo zavrnjeno, ter omejevanje obsega po agentih, tako da agent vidi le kanale, projekte in dokumente, ki ste mu jih dali. Ali ta varovala vklopite in kje postavite mejo, je vaša odločitev.",
     "actions": "Agenti lahko pošiljajo e-pošto z resničnega naslova, odgovarjajo v poštnem predalu, ki ste ga povezali, kličejo zunanja orodja in delujejo v drugih sistemih. Ko to storijo, to velja za dejanje vaše organizacije. Izhodnih podatkov agentov ne uporabljajte za nič pravnega, zdravstvenega, finančnega ali varnostno kritičnega, ne da bi jih preveril usposobljen strokovnjak."
@@ -87,7 +87,7 @@
   },
   "warranties": {
     "heading": "9. Jamstva",
-    "disclaimer": "Storitev Nessie Cloud izvajamo z razumno strokovnostjo in skrbnostjo. Preko tega in v obsegu, ki ga dopušča zakon, ne dajemo nobenega jamstva: ne, da bo storitev delovala brez prekinitev ali napak, ne, da bo ustrezala vašim zahtevam, in ne, da bo karkoli, kar prek nje ustvari model UI, točno."
+    "disclaimer": "Storitev Nessie Cloud izvajamo z razumno strokovnostjo in skrbnostjo. Preko tega in v obsegu, ki ga dopušča zakon, ne dajemo nobenega jamstva: ne, da bo storitev delovala brez prekinitev ali napak, ne, da bo ustrezala vašim zahtevam, in ne, da bo karkoli, kar prek nje ustvari model AI, točno."
   },
   "liability": {
     "heading": "10. Odgovornost",

@@ -53,7 +53,7 @@
   "configuration": {
     "heading": "Konfigurácia",
     "layers": "Konfigurácia za behu je vrstvená: súbor <code>nessie.config.json</code> pripojený len na čítanie do API a workera, nad ktorým sú premenné prostredia. Mapovanie medzi nimi je <code>ConfigEnvMap</code> v <code>packages/config</code> a je to autoritatívny zoznam.",
-    "mode": "<code>NESSIE_MODE</code> určuje tvar nasadenia: <code>local</code> (predvolený a vývojársky režim), <code>hosted</code> alebo <code>selfHosted</code> — ten nastavuje self-hostovaná inštalácia. Vypína vývojárske prihlasovanie a vyžaduje zoznam povolených CORS.",
+    "mode": "<code>NESSIE_MODE</code> určuje tvar nasadenia: <code>local</code> (predvolený a vývojársky režim), <code>hosted</code> alebo <code>selfHosted</code> — ten nastavuje inštalácia prevádzkovaná vlastnými silami. Vypína vývojárske prihlasovanie a vyžaduje zoznam povolených CORS.",
     "tableIntro": "Toto sú nastavenia, bez ktorých sa nasadenie <code>selfHosted</code> nespustí alebo nebude fungovať:",
     "columns": {
       "variable": "Premenná",
@@ -119,9 +119,9 @@
   "upgrading": {
     "heading": "Aktualizácia",
     "steps": "Aktualizácia je <code>prisma migrate deploy</code> nad existujúcou databázou, potom seed dáta a potom <code>reconcile</code>. Sú to tie isté štyri príkazy ako pri prvom nasadení.",
-    "tested": "Postup je otestovaný na ceste, ktorou skutočne ide self-hostujúci používateľ, a nie na čerstvej databáze: CI obnoví snímku zachytenú dvadsať migrácií pozadu, migruje ju na aktuálnu najnovšiu verziu, overí schému a spustí rýchlu kontrolu nad základnými tabuľkami. Každé vydanie v tomto posuvnom okne je overený zdroj upgradu. Priečinky migrácií sú po commitnutí nemenné a krok lintu zlyhá zostavenie, ak sa niektorý premenuje, prečísluje, zmaže alebo zmení, lebo všetky štyri rozbijú <code>migrate deploy</code> pre databázu, ktorá už zaznamenala starý riadok.",
+    "tested": "Postup je otestovaný na ceste, ktorou skutočne ide používateľ prevádzkujúci Nessie sám, a nie na čerstvej databáze: CI obnoví snímku zachytenú dvadsať migrácií pozadu, migruje ju na aktuálnu najnovšiu verziu, overí schému a spustí rýchlu kontrolu nad základnými tabuľkami. Každé vydanie v tomto posuvnom okne je overený zdroj upgradu. Priečinky migrácií sú po commitnutí nemenné a krok lintu zlyhá zostavenie, ak sa niektorý premenuje, prečísluje, zmaže alebo zmení, lebo všetky štyri rozbijú <code>migrate deploy</code> pre databázu, ktorá už zaznamenala starý riadok.",
     "parked": "<strong>Jedna zlyhaná migrácia zablokuje každé nasadenie po nej.</strong> <code>migrate deploy</code> sa zastaví na prvom zlyhaní a odmietne každú neskoršiu migráciu s <code>P3009</code>, takže inštalácia zostáva na starom vydaní, kým ju niekto ručne neuvoľní. Produkcia projektu sama strávila jeden deň odmietaním každého nasadenia takýmto spôsobom. Uvoľnenie vyžaduje potvrdiť, že zlyhaná migrácia sa naozaj vrátila späť — žiadny z objektov, ktoré vytvára, by nemal existovať, a všetko, čo mení, by malo mať pôvodný tvar — a až potom ju označiť ako vrátenú späť. Migrácia, ktorá sa aplikovala len čiastočne, nie je kandidát.",
-    "backupGap": "Zálohovanie a obnova pre self-hostované nasadenie Docker Compose nie sú v repozitári zdokumentované, preto táto stránka neopisuje postup pre ne."
+    "backupGap": "Zálohovanie a obnova pre nasadenie Docker Compose prevádzkované vlastnými silami nie sú v repozitári zdokumentované, preto táto stránka neopisuje postup pre ne."
   },
   "scaling": {
     "heading": "Jeden stroj, alebo spravovaný cloud",

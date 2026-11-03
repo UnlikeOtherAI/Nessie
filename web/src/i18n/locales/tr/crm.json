@@ -1,12 +1,12 @@
 {
-  "intro": "Bir müşterinin işletmenize söylediği her şey ve işletmenizin ona söylediği her şey, çalışanlarınızın ve aracılarınızın ortak kullandığı tek bir yerde. Müşteri e-posta yazsa da, WhatsApp gönderse de, numarayı arasa da, sitenizdeki formu doldursa da tek bir kayıttır; ona yanıt veren bir aracı, bir kişinin göreceği geçmişin aynısını görür.",
+  "intro": "Bir müşterinin işletmenize söylediği her şey ve işletmenizin ona söylediği her şey, çalışanlarınızın ve ajanlarınızın ortak kullandığı tek bir yerde. Müşteri e-posta yazsa da, WhatsApp gönderse de, numarayı arasa da, sitenizdeki formu doldursa da tek bir kayıttır; ona yanıt veren bir ajan, bir kişinin göreceği geçmişin aynısını görür.",
   "crm": {
     "title": "CRM",
-    "text": "Kişiler ve işletmeler; alanları, adresleri ve numaralarıyla, kayıttaki her konuşmayla birlikte. Aracılar onu, adına çalıştıkları kişi olarak okur ve aynı şekilde yazar; böylece araştırmayla bulunan bir aday, kısa mesajla alınan bir rezervasyon ve e-postayla yanıtlanan bir şikâyet aynı kayda düşer. Zaten HubSpot ya da DeepCRM kullanan ekipler verilerini olduğu yerde tutar; Nessie onların üzerinde çalışır."
+    "text": "Kişiler ve işletmeler; alanları, adresleri ve numaralarıyla, kayıttaki her konuşmayla birlikte. Ajanlar onu, adına çalıştıkları kişi olarak okur ve aynı şekilde yazar; böylece araştırmayla bulunan bir aday, kısa mesajla alınan bir rezervasyon ve e-postayla yanıtlanan bir şikâyet aynı kayda düşer. Zaten HubSpot ya da DeepCRM kullanan ekipler verilerini olduğu yerde tutar; Nessie onların üzerinde çalışır."
   },
   "phone": {
     "title": "Telefon numaraları, WhatsApp ve kısa mesajlar",
-    "text": "Bir aracının kendine ait bir telefon numarası olabilir. Aramaları yanıtlar, rezervasyon ve soruları alır, vardiyadaki kişiler için kanala bir özet bırakır. Aynı numara kısa mesaj gönderir ve alır. WhatsApp, Facebook Messenger ve Instagram aynı gelen kutusunda birer kanaldır; aynı aracılar yanıt verir ve aynı kişiler devralabilir.",
+    "text": "Bir ajanın kendine ait bir telefon numarası olabilir. Aramaları yanıtlar, rezervasyon ve soruları alır, vardiyadaki kişiler için kanala bir özet bırakır. Aynı numara kısa mesaj gönderir ve alır. WhatsApp, Facebook Messenger ve Instagram aynı gelen kutusunda birer kanaldır; aynı ajanlar yanıt verir ve aynı kişiler devralabilir.",
     "demo": {
       "channel": "WhatsApp · 40 düzenli müşteri",
       "message": "Yeni sezon geldi. Bedeninizi ayırtalım mı?",
@@ -16,11 +16,11 @@
   },
   "mailboxes": {
     "title": "Ortak posta kutuları",
-    "text": "İşletmenizin zaten sahip olduğu posta kutularını — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — bağlayın ve her birinden sorumlu aracıyı belirleyin. Gelenleri okur, yanıtlayabildiklerini yanıtlar, kalanını bir kişiyle görüşür. Her aracının ayrıca kendine ait bir adresi vardır; müşteri ona doğrudan, bir iş arkadaşına yazar gibi yazabilir."
+    "text": "İşletmenizin zaten sahip olduğu posta kutularını — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — bağlayın ve her birinden sorumlu ajanı belirleyin. Gelenleri okur, yanıtlayabildiklerini yanıtlar, kalanını bir kişiyle görüşür. Her ajanın ayrıca kendine ait bir adresi vardır; müşteri ona doğrudan, bir iş arkadaşına yazar gibi yazabilir."
   },
   "support": {
     "title": "Kendi belgelerinizden müşteri desteği",
-    "text": "Şirketinizle ilgili bildiklerinizi Belgeler’e koyun: odalar, fiyatlar, iade politikası, çalışma saatleri, her gün aldığınız yirmi sorunun yanıtları. Destek aracısı yalnızca buradan yanıt verir. İade, şikâyet ya da olağandışı her şey bir kişiyi bekler. Biri bir yanıtı bir kez düzelttiğinde düzeltme kalıcı olur.",
+    "text": "Şirketinizle ilgili bildiklerinizi Belgeler’e koyun: odalar, fiyatlar, iade politikası, çalışma saatleri, her gün aldığınız yirmi sorunun yanıtları. Destek ajanı yalnızca buradan yanıt verir. İade, şikâyet ya da olağandışı her şey bir kişiyi bekler. Biri bir yanıtı bir kez düzelttiğinde düzeltme kalıcı olur.",
     "demo": {
       "from": "Ola Nowak",
       "ask": "Gdzie jest moje zamówienie #2210?",
@@ -38,11 +38,11 @@
   },
   "newsletter": {
     "title": "Bültenler ve kampanyalar",
-    "text": "Bülten, tek bir kişi listesine, kendi posta kutunuz üzerinden bir kez gönderilen tek bir e-postadır; ekibinizin düzenlediği bir oluşturucusu ve kimin açtığına, kimin ayrıldığına dair bir kaydı vardır. Aracı kampanyayı hazırlar ve neyi göndereceğini size söyler; göndermeyi bir kişi yapar. Bir takip aracısı alıcıların ne yaptığını duyar ve açanlara yazabilir. Listeler CRM’inizden ve sitenizdeki kayıt formundan oluşturulur."
+    "text": "Bülten, tek bir kişi listesine, kendi posta kutunuz üzerinden bir kez gönderilen tek bir e-postadır; ekibinizin düzenlediği bir oluşturucusu ve kimin açtığına, kimin ayrıldığına dair bir kaydı vardır. Ajan kampanyayı hazırlar ve neyi göndereceğini size söyler; göndermeyi bir kişi yapar. Bir takip ajanı alıcıların ne yaptığını duyar ve açanlara yazabilir. Listeler CRM’inizden ve sitenizdeki kayıt formundan oluşturulur."
   },
   "social": {
     "title": "Sosyal medya, tarayıcı üzerinden",
-    "text": "Aracıların tarayıcıları vardır — bulutta ya da sizin bir bilgisayarınızda. Birini pazarlama aracısına ödünç verin; Facebook, Instagram ya da TikTok hesabınızda oturum açar ve orada sizin gibi çalışır: onayladığınız gönderileri yayımlar, yorumlara ve mesajlara sizin sesinizle yanıt verir ve size rapor eder. Ona bir kez öğretin. Beğenmediğiniz bir şey olursa söyleyin, bir daha olmaz.",
+    "text": "Ajanların tarayıcıları vardır — bulutta ya da sizin bir bilgisayarınızda. Birini pazarlama ajanına ödünç verin; Facebook, Instagram ya da TikTok hesabınızda oturum açar ve orada sizin gibi çalışır: onayladığınız gönderileri yayımlar, yorumlara ve mesajlara sizin sesinizle yanıt verir ve size rapor eder. Ona bir kez öğretin. Beğenmediğiniz bir şey olursa söyleyin, bir daha olmaz.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Cuma özel menüsü: yabani mantarlı tagliatelle. Bağlantıdan masa ayırtın.",
@@ -53,8 +53,8 @@
     }
   },
   "people": {
-    "title": "İnsanlar ve aracılar aynı gelen kutusunda",
-    "text": "Nessie önce bir iletişim platformudur. Gelen kutusu ortaktır: bir kişi herhangi bir konuşmayı devralabilir, aracının ne söylediğini ve nedenini görebilir ve konuşmayı geri verebilir. Aracılar emin olmadıklarında kanalda sorar; ekibiniz ve aracılarınız bir müşteri türüyle nasıl ilgilenileceğine birlikte karar verir. Kimse döngünün dışında kalmaz.",
+    "title": "İnsanlar ve ajanlar aynı gelen kutusunda",
+    "text": "Nessie önce bir iletişim platformudur. Gelen kutusu ortaktır: bir kişi herhangi bir konuşmayı devralabilir, ajanın ne söylediğini ve nedenini görebilir ve konuşmayı geri verebilir. Ajanlar emin olmadıklarında kanalda sorar; ekibiniz ve ajanlarınız bir müşteri türüyle nasıl ilgilenileceğine birlikte karar verir. Kimse döngünün dışında kalmaz.",
     "see": "Bunun bir <restaurant>restoran</restaurant>, bir <shop>mağaza</shop>, bir <hotel>otel</hotel> ya da bir <escapeRoom>kaçış odası</escapeRoom> için nasıl işlediğine bakın ya da <sales>satış departmanının</sales> aynı kanallar üzerinde nasıl çalıştığını okuyun.",
     "cta": "Davet isteyin"
   }

@@ -28,11 +28,11 @@
       "Afritaðu átta stafa kóðann sem birtist á tölvunni.",
       "Í Nessie, opnaðu <strong>Stjórnun › Tölvur › Bæta við tölvu</strong>. Límdu kóðann, veldu fyrirtæki, teymi og aðgangssvið, og yfirfarðu fingrafarið.",
       "Staðfestu fyrirtækið og teymið sem tölvan segist tilheyra.",
-      "Athugaðu að executor sé á netinu, skoðaðu getu hans í Nessie og veittu þeim umboðsmönnum sem þú vilt aðgang."
+      "Athugaðu að executor sé á netinu, skoðaðu getu hans í Nessie og veittu þeim fulltrúum sem þú vilt aðgang."
     ],
     "another": "Kóðar renna út eftir tíu mínútur og virka einu sinni. Endurtaktu <code>login</code> eða <strong>Bæta við teymi</strong> til að para annað teymi. Hver tenging hefur sinn eigin vélarlykil, möppur, skipanareglur og ræsiþjónustu.",
-    "permissions": "Allar skipanir eru leyfðar sjálfgefið, með fyrirvara um byggingaröryggisathuganir; svartlistinn á staðnum gengur framar hvítlistanum. Möppu- og skipanaheimildir eru geymdar eingöngu á þessari tölvu og ekki er hægt að breyta þeim í gegnum Nessie. Nessie stjórnar því hvaða fólk og umboðsmenn mega nota tenginguna innan teymisins. Stöðvaðu staðbundna daemon-ferlið áður en þú breytir heimildum, og ræstu það síðan aftur.",
-    "terminal": "Umboðsmenn geta líka ræst Codex, Gemini, Claude, skel eða hvaða annað uppsett forrit sem er í gagnvirkri útstöð á þessari tölvu, að því marki sem þessar skipanareglur leyfa; ekkert annað er stillt. Slík forrit verða að vera þegar uppsett og innskráð undir sama reikningi, og macOS og Linux þurfa tmux. Útstöðvarforrit hefur aðgang stýrikerfisreikningsins og mappan þess er ekki sandkassi. Sandkassaður <code>command.run</code> krefst sérstaklega <executors>gestakeyrsluumhverfisins</executors>."
+    "permissions": "Allar skipanir eru leyfðar sjálfgefið, með fyrirvara um byggingaröryggisathuganir; svartlistinn á staðnum gengur framar hvítlistanum. Möppu- og skipanaheimildir eru geymdar eingöngu á þessari tölvu og ekki er hægt að breyta þeim í gegnum Nessie. Nessie stjórnar því hvaða fólk og fulltrúar mega nota tenginguna innan teymisins. Stöðvaðu staðbundna daemon-ferlið áður en þú breytir heimildum, og ræstu það síðan aftur.",
+    "terminal": "Fulltrúar geta líka ræst Codex, Gemini, Claude, skel eða hvaða annað uppsett forrit sem er í gagnvirkri útstöð á þessari tölvu, að því marki sem þessar skipanareglur leyfa; ekkert annað er stillt. Slík forrit verða að vera þegar uppsett og innskráð undir sama reikningi, og macOS og Linux þurfa tmux. Útstöðvarforrit hefur aðgang stýrikerfisreikningsins og mappan þess er ekki sandkassi. Sandkassaður <code>command.run</code> krefst sérstaklega <executors>gestakeyrsluumhverfisins</executors>."
   },
   "startup": {
     "heading": "Ræsing, staða og uppfærslur",

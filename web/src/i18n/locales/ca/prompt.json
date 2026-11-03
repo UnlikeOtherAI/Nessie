@@ -1,7 +1,7 @@
 {
-  "label": "Suggeriment d'idioma",
-  "question": "Vols llegir aquest lloc web en la llengua següent: {{language}}?",
-  "hint": "Pots canviar d'idioma quan vulguis des del menú de la part superior de la pàgina.",
-  "accept": "Sí, canvia a l'idioma: {{language}}",
-  "decline": "No, queda't amb l'idioma: {{language}}"
+  "label": "Suggeriment d’idioma",
+  "question": "Vols llegir aquest lloc web en l’idioma següent: {{language}}?",
+  "hint": "Pots canviar d’idioma quan vulguis des del menú de la part superior de la pàgina.",
+  "accept": "Sí, canvia a l’idioma: {{language}}",
+  "decline": "No, queda’t amb l’idioma: {{language}}"
 }

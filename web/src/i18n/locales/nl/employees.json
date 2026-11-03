@@ -21,11 +21,11 @@
   },
   "team": {
     "title": "Hij werkt met je hele team, niet in plaats ervan",
-    "text": "Een digitale medewerker is lid van hetzelfde Nessie-team als je mensen en je andere agents. Wat hij leert over een procedure in je beheerpaneel, is er ook voor de supportagent die een e-mail beantwoordt en de salesagent die de CRM bijwerkt. Hij voegt zich bij kanalen, je kunt hem iets vragen in een thread, en de persoon die het hulpmiddel gebruikt, blijft de baas over elke handeling die hij namens hem of haar uitvoert."
+    "text": "Een digitale medewerker is lid van hetzelfde Nessie-team als je mensen en je andere agents. Wat hij leert over een procedure in je beheerpaneel, is er ook voor de supportagent die een e-mail beantwoordt en de salesagent die het CRM bijwerkt. Hij voegt zich bij kanalen, je kunt hem iets vragen in een thread, en de persoon die het hulpmiddel gebruikt, blijft de baas over elke handeling die hij namens hem of haar uitvoert."
   },
   "suite": {
     "title": "Onderdeel van het geheel",
-    "text": "Digitale medewerkers staan naast de rest van Nessie: de <crm>CRM en klantkanalen</crm>, de <sales>verkoopafdeling</sales> en de agents met hun eigen e-mailadressen en telefoonnummers. De agent van een restaurant controleert de voorraad in het voorraadsysteem en vraagt woensdag of hij de bestelling moet plaatsen; die van een kliniek boekt in het agendasysteem dat hij heeft gekregen. Bekijk de pagina’s voor <restaurant>restaurants</restaurant>, <clinic>klinieken</clinic> en <estateAgents>makelaars</estateAgents>."
+    "text": "Digitale medewerkers staan naast de rest van Nessie: het <crm>CRM en klantkanalen</crm>, de <sales>verkoopafdeling</sales> en de agents met hun eigen e-mailadressen en telefoonnummers. De agent van een restaurant controleert de voorraad in het voorraadsysteem en vraagt woensdag of hij de bestelling moet plaatsen; die van een kliniek boekt in het agendasysteem dat hij heeft gekregen. Bekijk de pagina’s voor <restaurant>restaurants</restaurant>, <clinic>klinieken</clinic> en <estateAgents>makelaars</estateAgents>."
   },
   "start": {
     "title": "Aan de slag",

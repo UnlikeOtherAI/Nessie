@@ -32,11 +32,11 @@
       "items": {
         "sales": {
           "label": "Prodajni odjel",
-          "summary": "Popisi potencijalnih kupaca, prvi kontakt i naknadno praćenje od strane agenata; topli upiti vašim ljudima."
+          "summary": "Popisi potencijalnih kupaca, prvi kontakt i naknadno praćenje od strane agenata; topli potencijalni kupci vašim ljudima."
         },
         "crm": {
           "label": "CRM i kanali za kupce",
-          "summary": "Telefonski brojevi, WhatsApp, SMS, zajedničke sandučiće e-pošte, newsletteri, društvene mreže."
+          "summary": "Telefonski brojevi, WhatsApp, SMS, zajedničke poštanske sandučiće, newsletteri, društvene mreže."
         },
         "employees": {
           "label": "Digitalni zaposlenici",
@@ -44,7 +44,7 @@
         },
         "industries": {
           "label": "Djelatnosti",
-          "summary": "Sobe za bijeg, restorani, arhitekti, graditelji, pivovare i ostali."
+          "summary": "Escape roomovi, restorani, arhitekti, graditelji, pivovare i ostali."
         }
       }
     },
@@ -97,7 +97,7 @@
       "installation": "Instalacija",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Udaljeni izvršitelji"
+      "executors": "Udaljeni executori"
     },
     "why": {
       "title": "Zašto Nessie",
@@ -116,12 +116,12 @@
     "sales": {
       "navLabel": "Prodajni odjel",
       "title": "Vaš prodajni odjel, a agenti obavljaju pripremni posao",
-      "summary": "Agenti izrađuju popise potencijalnih kupaca, prvi kontakt i svako naknadno praćenje. Vaši prodavači razgovaraju s toplim upitima."
+      "summary": "Agenti izrađuju popise potencijalnih kupaca, prvi kontakt i svako naknadno praćenje. Vaši prodavači razgovaraju s toplim potencijalnim kupcima."
     },
     "crm": {
       "navLabel": "CRM i kanali za kupce",
       "title": "CRM, telefonski brojevi i svi kanali za kupce",
-      "summary": "Jedan CRM za ljude i agente, uz telefonske brojeve, WhatsApp, SMS, zajedničke sandučiće e-pošte, newslettere i društvene mreže."
+      "summary": "Jedan CRM za ljude i agente, uz telefonske brojeve, WhatsApp, SMS, zajedničke poštanske sandučiće, newslettere i društvene mreže."
     },
     "employees": {
       "navLabel": "Digitalni zaposlenici",
@@ -130,8 +130,8 @@
     },
     "siteAgents": {
       "navLabel": "Postavljanje agenta za stranicu",
-      "title": "Alati za agente na stranici",
-      "summary": "Kako se digitalni zaposlenik instalira: domena na kojoj radi, skripta, što smije raditi i tko plaća njegovu upotrebu AI-ja."
+      "title": "Site Agent Toolbox",
+      "summary": "Kako se digitalni zaposlenik instalira: izvor (origin) stranice, skripta, što smije raditi i tko plaća njegovu upotrebu AI-ja."
     },
     "installation": {
       "navLabel": "Instalacija",
@@ -154,13 +154,13 @@
       "summary": "Povežite Nessie s MCP poslužiteljima i uparite vanjskog agenta da može raditi u Nessieju u vaše ime."
     },
     "executors": {
-      "navLabel": "Udaljeni izvršitelji",
-      "title": "Udaljeni izvršitelji",
+      "navLabel": "Udaljeni executori",
+      "title": "Udaljeni executori",
       "summary": "Dajte agentu stvarno računalo za rad, na Linuxu, macOS-u ili Windowsu."
     },
     "executorSetup": {
-      "navLabel": "Instalirajte izvršitelja",
-      "title": "Postavite udaljenog izvršitelja",
+      "navLabel": "Instalirajte executor",
+      "title": "Postavite udaljeni executor",
       "summary": "Instalirajte, uparite i upravljajte računalom koje radi s Nessie agentima."
     },
     "eu": {

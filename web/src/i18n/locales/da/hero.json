@@ -1,7 +1,7 @@
 {
   "badge": "Privat beta · kun med invitation",
-  "title": "Dit team. Dine værktøjer. Nye AI-ansatte.",
-  "euTitle": "Dit team. Nye AI-ansatte. Bygget i Europa",
+  "title": "Dit team. Dine værktøjer. Nye AI-medarbejdere.",
+  "euTitle": "Dit team. Nye AI-medarbejdere. Bygget i Europa",
   "text": "Nessie giver dig AI-medarbejdere med navn, mailadresse, telefonnummer og en plads i dine kanaler. De klarer benarbejdet i salget, svarer dine kunder på deres eget sprog, kører dine kampagner og holder øje med dit lager – og spørger, før noget tæller. Dine folk kan koncentrere sig om kunder og ideer. Ingen behøver at miste jobbet.",
   "requestInvitation": "Anmod om en invitation",
   "downloadAndroid": "Download til Android",
@@ -24,7 +24,7 @@
     "gatePlan": {
       "kicker": "Overdragelser",
       "title": "Overdragelser uden møder.",
-      "text": "Én sætning fra direktøren: researcheren graver sig ned, produktchefen skriver opgaverne ind på Main Board, og planen kommer tilbage til godkendelse."
+      "text": "Én sætning fra direktøren: researcheren graver sig ned, produktchefen skriver opgaverne ind på Hovedtavlen, og planen kommer tilbage til godkendelse."
     },
     "gateBuild": {
       "kicker": "Dine folk",
@@ -33,10 +33,10 @@
     }
   },
   "callouts": {
-    "compliance": ["Læser din hjemmeside", "Dokumenter og kode tjekket", "3 rettelser fundet · gemt i Docs"],
+    "compliance": ["Læser din hjemmeside", "Dokumenter og kode tjekket", "3 rettelser fundet · gemt i Dokumenter"],
     "sales": ["Ny mail til sales@", "Lead analyseret", "Svar sendt"],
     "grants": ["3 tilskud fundet", "5 ansøgninger klar", "Tjekker igen hver 2. uge"],
-    "gatePlan": ["Research færdig", "5 opgaver på Main Board", "Plan godkendt"],
+    "gatePlan": ["Research færdig", "5 opgaver på Hovedtavlen", "Plan godkendt"],
     "gateBuild": ["Alle 5 opgaver bygget", "Test bestået på en rigtig Mac", "Udgav 1.0.0"]
   },
   "departments": {

@@ -84,7 +84,7 @@
     "loadMore": "Luchtaigh níos mó",
     "newConversation": "Comhrá nua",
     "newConversationWith": "Comhrá nua le CTO",
-    "reply": "Déanta. Bhí athscríobh Dé Máirt ag timthriall CBL de réir líne in ionad de réir ordaithe. Cheartaigh mé é, chuir mé tástáil athchúrsa leis agus d’oscail mé PR #128 le haghaidh d’athbhreithnithe.",
+    "reply": "Déanta. Shlánaigh athchóiriú Dé Máirt CBL de réir líne in ionad de réir ordaithe. Cheartaigh mé é, chuir mé tástáil chúlchéimnithe leis agus d’oscail mé PR #128 le hathbhreithniú.",
     "request": "Tá tástálacha an tseiceála ag teip ar main. An bhféadfá a fháil amach cén fáth, é a shocrú agus PR a oscailt?",
     "status": "ag obair",
     "toast": "Déanta — tá PR #128 réidh le haghaidh athbhreithnithe",
@@ -92,8 +92,8 @@
     "work": [
       "Léigh na 12 thiomantas is déanaí ar main",
       "Rith sraith an tseiceála — 3 thástáil ag teip",
-      "Shocraigh timthriall CBL i gcart/total.ts",
-      "Pasáil na 214 tástáil go léir · d’oscail PR #128"
+      "Cheartaigh slánú CBL i gcart/total.ts",
+      "Phas na 214 tástáil go léir · d’oscail PR #128"
     ]
   },
   "compliance": {
@@ -105,7 +105,7 @@
       "Cuir fógra AI leis an gcomhrá ar an suíomh"
     ],
     "pageTitles": [
-      "Nessie — fostaithe AI do d’fhoireann",
+      "Nessie — fostaithe intleachta shaorga do d’fhoireann",
       "Príobháideachas agus nochtadh AI",
       "Rialachán (AE) 2024/1689 — oibleagáidí trédhearcachta"
     ],
@@ -221,7 +221,7 @@
     "mailSnippet": "Oibrímid le 40 dhíspeálaí thar trí dhépó, agus caitheann muid leath an lae ag freagairt ríomhphost den chineál chéanna ó iompróirí. An bhféadfadh do ghníomhairí cabhrú?",
     "mailSubject": "Gníomhairí AI d’fhoireann seolta?",
     "morning": "Píblíne na maidine: 12 mhargadh oscailte, 2 ag fanacht ar fhreagra uainn.",
-    "replied": "Freagraithe · ceannaire curtha leis an CRM",
+    "replied": "Freagraithe · custaiméir féideartha curtha leis an CRM",
     "status": "ag anailísiú",
     "sub": "4 bhall · aon ghníomhaire · {{address}}",
     "toast": {
@@ -229,6 +229,6 @@
       "ping": "D’fhreagair Nordlicht Logistics — tairgeadh amanna taispeántais",
       "pingTitle": "Díolacháin · Fógra"
     },
-    "verdict": "Ceannaire láidir. Seo an tuairisc agus freagra le do cheadú."
+    "verdict": "Custaiméir féideartha láidir. Seo an tuairisc agus freagra le do cheadú."
   }
 }

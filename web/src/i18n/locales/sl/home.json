@@ -1,8 +1,8 @@
 {
   "assistant": {
-    "kicker": "Vaš osebni asistent",
-    "title": "Vsak dobi asistenta, ki dela po njegovo.",
-    "text": "Vsak v vaši organizaciji dobi svojega AI asistenta. Spozna vaš način komuniciranja, vzame delo z vaših ramen in vas vpraša, preden gre karkoli pomembnega ven. Pokličite ga kot sodelavca – iz avta, vlaka ali med sprehodom – razdelite dnevne naloge in e-pošto uredite, še preden prispete.",
+    "kicker": "Vaš osebni pomočnik",
+    "title": "Vsak dobi pomočnika, ki dela po njegovo.",
+    "text": "Vsak v vaši organizaciji dobi svojega AI pomočnika. Spozna vaš način komuniciranja, vzame delo z vaših ramen in vas vpraša, preden gre karkoli pomembnega ven. Pokličite ga kot sodelavca – iz avta, vlaka ali med sprehodom – razdelite dnevne naloge in e-pošto uredite, še preden prispete.",
     "cards": {
       "schedule": {
         "title": "Načrtuje vaša sporočila",
@@ -26,17 +26,17 @@
       {
         "say": "Povej Emmi, da so številke za 3. četrtletje v redu.",
         "chip": "Odgovori Emmi",
-        "result": "Odgovor Emmi: »Številke za 3. četrtletje so v redu – kar naprej.«"
+        "result": "Odgovor Emmi: „Številke za 3. četrtletje so v redu – kar naprej.“"
       },
       {
         "say": "In pripravi osnutek odgovora Hannah glede predstavitve.",
         "chip": "Osnutek za Hannah",
-        "result": "»Pozdravljena, Hannah, četrtek ob 10:00 nam ustreza …«"
+        "result": "„Pozdravljena, Hannah, četrtek ob 10:00 nam ustreza …“"
       }
     ],
     "call": {
       "you": "Vi",
-      "assistant": "Osebni asistent",
+      "assistant": "Osebni pomočnik",
       "calling": "Kličem …",
       "ended": "Klic končan",
       "approve": "Odobri"
@@ -172,7 +172,7 @@
       },
       "mailDrafts": {
         "title": "Osnutki e-pošte v klepetu",
-        "text": "Odgovore agenta pregledate in odobrite, ne da bi odprli nabiralnik."
+        "text": "Odgovore agenta pregledate in odobrite, ne da bi odprli poštni predal."
       },
       "paired": {
         "title": "Seznanjeni agenti",
@@ -191,7 +191,7 @@
   "control": {
     "kicker": "Nadzor",
     "title": "Večja ekipa. Popoln nadzor.",
-    "text": "Koliko agentov koli dodate, vi odločate, kdo so, kaj vidijo, kdo se lahko prijavi in kje vse deluje.",
+    "text": "Ne glede na to, koliko agentov dodate, vi odločate, kdo so, kaj vidijo, kdo se lahko prijavi in kje vse deluje.",
     "items": {
       "hire": {
         "title": "Zaposlite ga kot človeka.",
@@ -272,7 +272,7 @@
       "features": [
         "Kanali, niti, neposredna sporočila in klici",
         "Neomejeno AI zaposlenih z lastnimi e-poštnimi naslovi",
-        "Osebni asistent za vsakogar",
+        "Osebni pomočnik za vsakogar",
         "Vrata odobritev, revizijska sled in knjiga stroškov"
       ],
       "cta": "Zaprosite za povabilo"
@@ -308,13 +308,13 @@
     }
   },
   "underTheHood": {
-    "kicker": "pod-pokrovom",
+    "kicker": "pod pokrovom",
     "title": "Zgrajeno za povezavo z vašo infrastrukturo.",
     "text": "PostgreSQL, Docker in dokumentiran API. Povežite svoja orodja, zaženite agente na svojih računalnikih in izberite, kje živijo vaši podatki.",
     "docs": "Preberite dokumentacijo",
     "terminalSessions": "Terminalske seje",
     "notes": {
-      "executor": "agentu daj pravi računalnik",
+      "executor": "agentu dajte pravi računalnik",
       "api": "isti API, ki ga uporabljajo vsi odjemalci Nessie"
     },
     "spec": {

@@ -39,9 +39,9 @@
     },
     "restaurants": {
       "label": "Restaurants and cafés",
-      "subtitle": "Stock, bookings, reviews and the Wednesday order.",
+      "subtitle": "Inventory, bookings, reviews and the Wednesday order.",
       "title": "A restaurant that orders before the shelf is empty",
-      "summary": "Agents that see your stock system, your bookings and your reviews, and ask on Wednesday whether to place the order so you are not short at the weekend."
+      "summary": "Agents that see your inventory system, your bookings and your reviews, and ask on Wednesday whether to place the order so you are not short on the weekend."
     },
     "accountants": {
       "label": "Accountants and advisors",
@@ -83,11 +83,11 @@
       "label": "Real estate and property management",
       "subtitle": "Showings booked, buyers followed up, landlords kept told.",
       "title": "A real estate office where no showing is forgotten",
-      "summary": "Agents that answer every portal inquiry, book the showings, follow up every buyer and keep landlords and sellers told without anyone on your team lifting the phone."
+      "summary": "Agents that answer every portal inquiry, book the showings, follow up every buyer and keep landlords and sellers told without anyone on your team picking up the phone."
     },
     "shops": {
       "label": "Stores and online shops",
-      "subtitle": "Stock updates to regulars, support from your own docs, campaigns.",
+      "subtitle": "Inventory updates to regulars, support from your own docs, campaigns.",
       "title": "A store whose regulars always know what is in",
       "summary": "Agents that tell your regular customers what just came in by WhatsApp or text, answer support from your own documents, and run the campaigns your team approves."
     }

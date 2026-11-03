@@ -1,12 +1,12 @@
 {
   "what": {
     "heading": "Čo je API",
-    "oneApi": "Nessie má jediné HTTP API. Webová aplikácia pre správu, klienti pre macOS a iOS aj vzdialený démon executora sú všetko bežní klienti tohto API a nič, čo dokážu urobiť, nie je dostupné inou cestou. Je to JSON API nad serverom Fastify, nie je to GraphQL a nemá žiadnu samostatnú „verejnú“ časť: rozhranie, ktoré volajú vaše vlastné skripty, je to isté, ktoré volá samotný produkt.",
+    "oneApi": "Nessie má jediné HTTP API. Webová aplikácia pre správu, klienti pre macOS a iOS aj vzdialený daemon executora sú všetko bežní klienti tohto API a nič, čo dokážu urobiť, nie je dostupné inou cestou. Je to JSON API nad serverom Fastify, nie je to GraphQL a nemá žiadnu samostatnú „verejnú“ časť: rozhranie, ktoré volajú vaše vlastné skripty, je to isté, ktoré volá samotný produkt.",
     "versioning": "V ceste nie je žiadny segment s verziou. Každá trasa je pod <code>/api</code>, okrem prichádzajúceho MCP endpointu na <code>POST /mcp</code> a niekoľkých dokumentov na objavovanie v <code>/.well-known/</code>. Kompatibilitu zabezpečujeme tak, že sa polia iba pridávajú, takže klient, ktorý ignoruje to, čo nepozná, funguje ďalej."
   },
   "baseUrl": {
     "heading": "Základná URL adresa",
-    "origin": "Nessie je self-hosted, takže základnou URL adresou je ten pôvod (origin), na ktorom vaše nasadenie poskytuje API. Prevádzkovateľ ho nastaví ako <code>NESSIE_API_PUBLIC_URL</code> a tá istá hodnota sa použije, keď si API musí vytvoriť vlastnú absolútnu URL adresu. Na inštancii, ktorú prevádzkujeme my, je to <code>https://api.nessie.works</code>; vývojová inštancia spustená príkazom <code>pnpm dev</code> odpovedá na <code>http://localhost:5454</code>.",
+    "origin": "Nessie prevádzkujete sami, takže základnou URL adresou je ten pôvod (origin), na ktorom vaše nasadenie poskytuje API. Prevádzkovateľ ho nastaví ako <code>NESSIE_API_PUBLIC_URL</code> a tá istá hodnota sa použije, keď si API musí vytvoriť vlastnú absolútnu URL adresu. Na inštancii, ktorú prevádzkujeme my, je to <code>https://api.nessie.works</code>; vývojová inštancia spustená príkazom <code>pnpm dev</code> odpovedá na <code>http://localhost:5454</code>.",
     "cors": "Webová aplikácia pre správu beží na inom pôvode než API, takže prehliadačoví klienti podliehajú zoznamu povolených CORS pôvodov (<code>NESSIE_CORS_ORIGINS</code>). Požiadavky zo skriptu alebo zo servera nemajú žiadny pôvod, ktorý by sa kontroloval, a na tie sa to nevzťahuje."
   },
   "auth": {
@@ -127,7 +127,7 @@
         "family": "Náklady a využitie"
       },
       "executors": {
-        "covers": "Počítače, na ktorých agenti pracujú, ich prostredia a kanál párovania démona.",
+        "covers": "Počítače, na ktorých agenti pracujú, ich prostredia a kanál párovania daemona.",
         "family": "Executory"
       },
       "health": {
@@ -147,8 +147,8 @@
         "family": "Organizácia a tímy"
       },
       "projects": {
-        "covers": "Sledovanie práce: nástenky a stĺpce v rámci projektu, úlohy na nich a iterácie nad nimi.",
-        "family": "Projekty a nástenky"
+        "covers": "Sledovanie práce: tabule a stĺpce v rámci projektu, úlohy na nich a iterácie nad nimi.",
+        "family": "Projekty a tabule"
       },
       "runs": {
         "covers": "Živé behy agentov: zrušenie, pokračovanie, reštart, väzba na executor.",

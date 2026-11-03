@@ -15,7 +15,7 @@
   },
   "start": {
     "title": "Kā sākt",
-    "text": "Nessie Admin atveriet sadaļu Vietņu aģenti izvēlētajai komandai, reģistrējiet vietnes precīzo drošo avotu (origin) un nokopējiet tās instalēšanas skriptu. Pievienojiet šo vienu skriptu vietnei, lai parādītu tērzēšanu. Nessie to pašu integrāciju izmanto savā palīdzības panelī, kur cilvēki var pārslēgties starp lapas palīdzību un tērzēšanu.",
+    "text": "Nessie Admin atveriet sadaļu Vietņu aģenti izvēlētajai komandai, reģistrējiet vietnes precīzo drošo avotu (origin) un nokopējiet tās uzstādīšanas skriptu. Pievienojiet šo vienu skriptu vietnei, lai parādītu tērzēšanu. Nessie to pašu integrāciju izmanto savā palīdzības panelī, kur cilvēki var pārslēgties starp lapas palīdzību un tērzēšanu.",
     "setUp": "Iestatīt vietnes aģentu"
   }
 }

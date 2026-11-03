@@ -1,9 +1,9 @@
 {
   "home": {
-    "kicker": "Obory",
+    "kicker": "Odvětví",
     "title": "V jakém oboru působíte?",
     "text": "Klepněte na svůj obor a uvidíte, co tým agentů v něm dělá celý den, co udělá i bez vyzvání a kde zůstávají rozhodnutí na vašich lidech.",
-    "other": "Další obory"
+    "other": "Další odvětví"
   },
   "suite": {
     "sales": "Obchodní oddělení",
@@ -26,7 +26,7 @@
       "summary": "Agenti sestaví seznam každé hospody, která stojí za dodávku, zahájí konverzaci e-mailem nebo SMS, průběžně navazují, aby nic nevypadlo, a nabídnou jen pivo, které máte skladem."
     },
     "escapeRooms": {
-      "label": "Úniková hra a atrakce",
+      "label": "Únikové hry a atrakce",
       "subtitle": "Rezervace, dotazy a newslettery v jazyce každého návštěvníka.",
       "title": "Úniková hra, která odpoví každému návštěvníkovi v jeho jazyce",
       "summary": "Kontaktní formulář, kalendář rezervací a seznam pro newsletter, to vše vyřizují agenti, kteří si pamatují každého návštěvníka a píší mu v jeho jazyce."

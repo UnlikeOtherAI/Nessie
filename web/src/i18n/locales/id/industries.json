@@ -12,7 +12,7 @@
     },
     "together": {
       "kicker": "Tetap platform komunikasi",
-      "text": "Nessie pada dasarnya adalah platform chat: channel, thread, pesan langsung, dan panggilan. Tim dan agen Anda merencanakan di ruang yang sama, memutuskan strategi bersama, dan melihat pekerjaan satu sama lain. Tidak ada yang berada di luar alur."
+      "text": "Nessie pada dasarnya adalah platform chat: kanal, utas, pesan langsung, dan panggilan. Tim dan agen Anda merencanakan di ruang yang sama, memutuskan strategi bersama, dan melihat pekerjaan satu sama lain. Tidak ada yang berada di luar alur."
     },
     "suite": {
       "title": "Yang menjadi dasar halaman ini",
@@ -41,7 +41,7 @@
         "outreach": {
           "label": "Penjangkauan",
           "title": "Pesan dulu, lalu penawaran, lalu tindak lanjut. Tidak pernah terlewat.",
-          "summary": "Tenaga penjualan Anda menyetujui strategi sekali saja. Agen mengirim pesan pertama, dan ketika pemilik pub membalas “boleh, kirimkan”, email berisi penawaran menyusul.",
+          "summary": "Tenaga penjual Anda menyetujui strategi sekali saja. Agen mengirim pesan pertama, dan ketika pemilik pub membalas “boleh, kirimkan”, email berisi penawaran menyusul.",
           "stages": [
             "Strategi disetujui",
             "Mengirim pesan",
@@ -80,7 +80,7 @@
         },
         {
           "title": "Dibuka dengan pesan, sesuai kesepakatan",
-          "text": "Pesan pertama singkat dan dikirim lewat SMS. Tenaga penjualan Anda menyetujui kelompok pesan di #penjualan; balasan memindahkan percakapan ke email, tempat penawaran berada.",
+          "text": "Pesan pertama singkat dan dikirim lewat SMS. Tenaga penjual Anda menyetujui kelompok pesan di #penjualan; balasan memindahkan percakapan ke email, tempat penawaran berada.",
           "demo": {
             "channel": "penjualan",
             "members": "2 orang · 1 agen",
@@ -107,11 +107,11 @@
         }
       ],
       "together": {
-        "title": "Tenaga penjualan Anda menentukan strategi; agen mengerjakan kerja pendahuluan",
-        "text": "Strategi (pesan dulu, siapa yang dihubungi, apa yang ditawarkan) disepakati antara tenaga penjualan Anda dan agen di #penjualan, dan setiap kelompok pesan hanya dikirim setelah disetujui orang. Ketika pub menjawab ya, agen menyerahkannya kepada tenaga penjualan Anda beserta seluruh riwayatnya. Tim Anda menghabiskan hari untuk prospek hangat dan degustasi, bukan untuk pesan pertama.",
+        "title": "Tenaga penjual Anda menentukan strategi; agen mengerjakan kerja pendahuluan",
+        "text": "Strategi (pesan dulu, siapa yang dihubungi, apa yang ditawarkan) disepakati antara tenaga penjual Anda dan agen di #penjualan, dan setiap kelompok pesan hanya dikirim setelah disetujui orang. Ketika pub menjawab ya, agen menyerahkannya kepada tenaga penjual Anda beserta seluruh riwayatnya. Tim Anda menghabiskan hari untuk prospek hangat dan degustasi, bukan untuk pesan pertama.",
         "points": [
-          "Tenaga penjualan menyetujui setiap kelompok pesan dan setiap penawaran.",
-          "Balasan hangat diserahkan kepada orang dengan seluruh thread.",
+          "Tenaga penjual menyetujui setiap kelompok pesan dan setiap penawaran.",
+          "Balasan hangat diserahkan kepada orang dengan seluruh utas.",
           "Stok dibaca secara langsung; agen tidak pernah menjanjikan lebih dari yang ada."
         ]
       }
@@ -205,10 +205,10 @@
       ],
       "together": {
         "title": "Tetap usaha Anda, tetap suara Anda",
-        "text": "Agen bekerja di channel yang sama dengan staf Anda. Pertanyaan tentang rombongan 20 orang diangkat di #pemesanan dan orang yang bertugas menjawabnya; agen mengerjakan sisanya. Tidak ada yang dikirim ke pengunjung tanpa persetujuan Anda, dan ketika Anda memperbaiki satu jawaban, jawaban itu tidak akan kembali salah.",
+        "text": "Agen bekerja di kanalyang sama dengan staf Anda. Pertanyaan tentang rombongan 20 orang diangkat di #pemesanan dan orang yang bertugas menjawabnya; agen mengerjakan sisanya. Tidak ada yang dikirim ke pengunjung tanpa persetujuan Anda, dan ketika Anda memperbaiki satu jawaban, jawaban itu tidak akan kembali salah.",
         "points": [
           "Anda menyetujui setiap pesan tentang perubahan pemesanan.",
-          "Staf dan agen merencanakan akhir pekan di satu channel.",
+          "Staf dan agen merencanakan akhir pekan di satu kanal.",
           "Pengunjung yang lebih suka bicara dengan orang akan dihubungkan; agen menyerahkan percakapan."
         ]
       }
@@ -216,7 +216,7 @@
     "hotels": {
       "intro": [
         "Tamu menanyakan hal yang sama setiap jam: bisakah check-in lebih awal, apakah ada parkir, seberapa jauh dari stasiun, bisakah faktur dikirimkan. Resepsionis menjawab yang bisa dijawab, dan sisanya menunggu sampai pagi.",
-        "Agen Nessie menyimpan semua yang Anda ketahui tentang properti dan menjawab berdasarkan itu, dalam bahasa tamu sendiri, melalui kanal yang digunakan tamu. Agen menerima permintaan pemesanan, mengirim detail kedatangan, dan menyampaikan hal tidak biasa kepada tim Anda di channel tempat Anda sudah bekerja."
+        "Agen Nessie menyimpan semua yang Anda ketahui tentang properti dan menjawab berdasarkan itu, dalam bahasa tamu sendiri, melalui kanal yang digunakan tamu. Agen menerima permintaan pemesanan, mengirim detail kedatangan, dan menyampaikan hal tidak biasa kepada tim Anda di kanaltempat Anda sudah bekerja."
       ],
       "lines": {
         "enquiry": {
@@ -291,7 +291,7 @@
           "demo": {
             "channel": "resepsionis",
             "members": "3 orang · 1 agen",
-            "person": "Agen Resepsionis",
+            "person": "Staf Resepsionis",
             "agent": "Sam",
             "ask": "Kamar 7 meminta check-out pukul 14:00 pada hari Minggu, dan kamar itu dibersihkan pukul 15:00. Izinkan?",
             "reply": "Ya, izinkan. Beri tahu mereka pukul 14:00 tidak apa-apa.",
@@ -301,11 +301,11 @@
       ],
       "together": {
         "title": "Tim Anda menetapkan aturan; agen menjaganya",
-        "text": "Aturan rumah, tarif, dan pengecualian adalah milik Anda. Agen bekerja di dalamnya dan bertanya ketika ada hal di luar aturan. Resepsionis, bagian kebersihan, dan agen berbagi channel yang sama, sehingga kedatangan terlambat atau boiler rusak menjadi satu thread yang bisa dilihat semua orang.",
+        "text": "Aturan rumah, tarif, dan pengecualian adalah milik Anda. Agen bekerja di dalamnya dan bertanya ketika ada hal di luar aturan. Resepsionis, bagian kebersihan, dan agen berbagi kanalyang sama, sehingga kedatangan terlambat atau boiler rusak menjadi satu utas yang bisa dilihat semua orang.",
         "points": [
           "Tarif dan pengembalian dana hanya berubah dengan persetujuan orang.",
           "Keluhan tamu selalu sampai ke orang.",
-          "Bagian kebersihan melihat daftar kedatangan agen di channel yang sama."
+          "Bagian kebersihan melihat daftar kedatangan agen di kanalyang sama."
         ]
       }
     },
@@ -397,11 +397,11 @@
       ],
       "together": {
         "title": "Dapur, lantai, dan agen dalam satu ruangan",
-        "text": "Koki, manajer, dan agen berbagi channel yang sama. Menu spesial diposting di #dapur oleh orang; agen mengubahnya menjadi pesan untuk pelanggan tetap. Pesanan pemasok menunggu persetujuan pemilik. Jika agen salah membalas sekali, Anda memberi tahu, dan itu tidak akan terulang.",
+        "text": "Koki, manajer, dan agen berbagi kanalyang sama. Menu spesial diposting di #dapur oleh orang; agen mengubahnya menjadi pesan untuk pelanggan tetap. Pesanan pemasok menunggu persetujuan pemilik. Jika agen salah membalas sekali, Anda memberi tahu, dan itu tidak akan terulang.",
         "points": [
           "Pemilik menyetujui setiap pesanan pemasok dan setiap pengembalian dana.",
           "Keluhan tidak pernah dijawab oleh agen sendirian.",
-          "Staf melihat apa yang dikirim agen dan kepada siapa, dalam thread yang sama."
+          "Staf melihat apa yang dikirim agen dan kepada siapa, dalam utas yang sama."
         ]
       }
     },
@@ -487,7 +487,7 @@
       ],
       "together": {
         "title": "Agen menagih; akuntan memberi saran",
-        "text": "Kantor dan agennya berbagi satu channel per klien. Agen mengerjakan penagihan, pengarsipan, dan pengaturan; mitra meninjau setiap laporan dan memberi setiap saran. Agen tidak pernah memberi saran, dan ketika ragu, ia bertanya di channel.",
+        "text": "Kantor dan agennya berbagi satu kanalper klien. Agen mengerjakan penagihan, pengarsipan, dan pengaturan; mitra meninjau setiap laporan dan memberi setiap saran. Agen tidak pernah memberi saran, dan ketika ragu, ia bertanya di kanal.",
         "points": [
           "Mitra meninjau setiap laporan sebelum dikirim.",
           "Saran datang dari orang; agen hanya menjawab fakta dari panduan Anda.",
@@ -578,7 +578,7 @@
       ],
       "together": {
         "title": "Agen mencari; orang Anda memutuskan apa yang akan diminta",
-        "text": "Direktur, penggalang dana, dan agen bekerja di channel yang sama. Agen membawa hibah dan draf; orang memutuskan mana yang diajukan dan apa yang akan dijanjikan lembaga. Hubungan dengan donatur tetap dipegang orang; agen memastikan tidak ada yang terlupakan.",
+        "text": "Direktur, penggalang dana, dan agen bekerja di kanalyang sama. Agen membawa hibah dan draf; orang memutuskan mana yang diajukan dan apa yang akan dijanjikan lembaga. Hubungan dengan donatur tetap dipegang orang; agen memastikan tidak ada yang terlupakan.",
         "points": [
           "Orang menyetujui setiap permohonan dan setiap pesan kepada donatur.",
           "Agen menjelaskan mengapa sebuah hibah cocok, dan belajar dari yang Anda tolak.",
@@ -594,7 +594,7 @@
       "lines": {
         "booking": {
           "label": "Pemesanan",
-          "title": "Dipesan lewat saluran apa pun yang mereka gunakan.",
+          "title": "Dipesan lewat kanal apa pun yang mereka gunakan.",
           "summary": "Pesan teks, telepon, atau pesan di Instagram: agen membaca agenda, menawarkan jam kosong, dan mengonfirmasi jam yang mereka pilih.",
           "stages": [
             "Klien menulis atau menelepon",
@@ -675,24 +675,24 @@
       ],
       "together": {
         "title": "Meja depan Anda, dengan pekerjaan rutin yang diambil alih",
-        "text": "Resepsionis dan agen bekerja di channel yang sama. Agen memesan dan mengingatkan; resepsionis menangani klien yang ingin bicara, dan memberi tahu agen sekali ketika sesuatu sebaiknya dilakukan berbeda. Apa pun yang bersifat medis, pribadi, atau tidak biasa menjadi tugas orang.",
+        "text": "Resepsionis dan agen bekerja di kanalyang sama. Agen memesan dan mengingatkan; resepsionis menangani klien yang ingin bicara, dan memberi tahu agen sekali ketika sesuatu sebaiknya dilakukan berbeda. Apa pun yang bersifat medis, pribadi, atau tidak biasa menjadi tugas orang.",
         "points": [
           "Harga dan biaya pembatalan hanya berubah jika Anda memutuskannya.",
           "Apa pun yang medis atau pribadi selalu diteruskan kepada orang.",
-          "Staf melihat setiap pemesanan yang dibuat agen, di agenda dan di channel."
+          "Staf melihat setiap pemesanan yang dibuat agen, di agenda dan di kanal."
         ]
       }
     },
     "recruiters": {
       "intro": [
         "Jam tagihan seorang konsultan adalah jam yang dihabiskan bersama kandidat yang tepat untuk sebuah posisi, atau bersama klien yang akan segera merekrut. Sisa hari habis untuk pencarian kandidat, penyaringan awal, bolak-balik jadwal, dan tindak lanjut yang terlewat.",
-        "Agen Nessie mencari di papan lowongan dan database Anda untuk setiap posisi, mengirim pesan pertama, menjalankan pertanyaan penyaringan yang disusun konsultan Anda, dan memesan wawancara di kedua agenda. Setiap kandidat dan klien mendapat tindak lanjut tepat waktu. Konsultan melihat daftar pendek, bukan tumpukan."
+        "Agen Nessie mencari di papan lowongan dan basis data Anda untuk setiap posisi, mengirim pesan pertama, menjalankan pertanyaan penyaringan yang disusun konsultan Anda, dan memesan wawancara di kedua agenda. Setiap kandidat dan klien mendapat tindak lanjut tepat waktu. Konsultan melihat daftar pendek, bukan tumpukan."
       ],
       "lines": {
         "sourcing": {
           "label": "Pencarian",
           "title": "Daftar pendek untuk setiap posisi pada pagi hari.",
-          "summary": "Agen mencari di papan lowongan dan database Anda semalam, menilai setiap kandidat terhadap uraian posisi, dan konsultan memulai hari dengan sepuluh nama.",
+          "summary": "Agen mencari di papan lowongan dan basis data Anda semalam, menilai setiap kandidat terhadap uraian posisi, dan konsultan memulai hari dengan sepuluh nama.",
           "stages": [
             "Posisi dibuka",
             "Mencari semalam",
@@ -729,9 +729,9 @@
       "next": [
         {
           "title": "Mencari semalam",
-          "text": "Papan lowongan dan database Anda dibaca setiap malam untuk setiap posisi yang terbuka. Yang cocok dinilai dan sudah menunggu pada pagi hari.",
+          "text": "Papan lowongan dan basis data Anda dibaca setiap malam untuk setiap posisi yang terbuka. Yang cocok dinilai dan sudah menunggu pada pagi hari.",
           "demo": {
-            "source": "Papan lowongan + database · 6 posisi terbuka",
+            "source": "Papan lowongan + basis data · 6 posisi terbuka",
             "query": "Senior QS, Manchester",
             "found": [
               "J. Okafor · QS, 7 thn, pemberitahuan 4 mgg",
@@ -750,7 +750,7 @@
               "Penyaringan",
               "Pemesanan"
             ],
-            "chip": "Disaring dan dipesan · satu thread per kandidat"
+            "chip": "Disaring dan dipesan · satu utas per kandidat"
           }
         },
         {
@@ -771,7 +771,7 @@
       ],
       "together": {
         "title": "Konsultan menempatkan; agen menjaga pipeline tetap bergerak",
-        "text": "Tim dan agen berbagi satu channel per posisi. Agen membawa daftar pendek beserta alasannya; konsultan memilih siapa yang dihubungi dan memberi tahu agen apa yang harus dicari berikutnya. Tawaran, tarif, dan hal apa pun yang mungkin keberatan bagi klien dibuat oleh orang.",
+        "text": "Tim dan agen berbagi satu kanalper posisi. Agen membawa daftar pendek beserta alasannya; konsultan memilih siapa yang dihubungi dan memberi tahu agen apa yang harus dicari berikutnya. Tawaran, tarif, dan hal apa pun yang mungkin keberatan bagi klien dibuat oleh orang.",
         "points": [
           "Konsultan menyetujui setiap daftar pendek dan setiap pesan kepada klien.",
           "Agen mempelajari aturan tim sekali dan mematuhinya.",
@@ -847,7 +847,7 @@
         },
         {
           "title": "Tidak pernah melewatkan tenggat",
-          "text": "Setiap penawaran yang masih berjalan ada di papan dengan tenggatnya. Agen menagih dokumen yang masih dibutuhkan dari tim Anda, di channel.",
+          "text": "Setiap penawaran yang masih berjalan ada di papan dengan tenggatnya. Agen menagih dokumen yang masih dibutuhkan dari tim Anda, di kanal.",
           "demo": {
             "when": "Setiap pagi · 07:30",
             "chores": [
@@ -861,10 +861,10 @@
       ],
       "together": {
         "title": "Agen menemukan pekerjaan; arsitek memutuskan apa yang dikejar",
-        "text": "Tender mana yang diikuti adalah percakapan antara mitra dan agen, di channel, setiap pagi. Agen membawa daftar pendek beserta alasannya; mitra memilih. Gagasan desain tetap di tangan arsitek; formulir, tenggat, dan penagihan diserahkan kepada agen.",
+        "text": "Tender mana yang diikuti adalah percakapan antara mitra dan agen, di kanal, setiap pagi. Agen membawa daftar pendek beserta alasannya; mitra memilih. Gagasan desain tetap di tangan arsitek; formulir, tenggat, dan penagihan diserahkan kepada agen.",
         "points": [
           "Mitra menyetujui setiap penawaran sebelum dikirim.",
-          "Arsitek menyunting proposal di thread yang sama tempat agen menyusunnya.",
+          "Arsitek menyunting proposal di utas yang sama tempat agen menyusunnya.",
           "Agen menjelaskan mengapa ia memasukkan sebuah tender ke daftar pendek, dan belajar dari yang Anda buang."
         ]
       }
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Perusahaan bangunan kehilangan pekerjaan di dua tempat: tender yang tidak pernah mereka lihat, dan penawaran harga yang terkirim seminggu terlambat karena estimator sedang di lokasi. Lalu mereka kehilangan kepercayaan ketika klien harus menelepon untuk bertanya kenapa tukang plester tidak datang.",
-        "Agen Nessie memantau portal tender publik dan asosiasi perumahan di wilayah kerja Anda, membaca setiap pertanyaan yang masuk ke kotak surat perusahaan, dan menyusun penawaran harga dari daftar harga Anda sendiri. Selama proyek berjalan, mereka mengubah pesan manajer lokasi di channel menjadi pembaruan yang diterima klien lewat SMS, dan memesan material sebelum truk harus menunggu."
+        "Agen Nessie memantau portal tender publik dan asosiasi perumahan di wilayah kerja Anda, membaca setiap pertanyaan yang masuk ke kotak surat perusahaan, dan menyusun penawaran harga dari daftar harga Anda sendiri. Selama proyek berjalan, mereka mengubah pesan manajer lokasi di kanalmenjadi pembaruan yang diterima klien lewat SMS, dan memesan material sebelum truk harus menunggu."
       ],
       "lines": {
         "tenders": {
@@ -902,7 +902,7 @@
         "site": {
           "label": "Di lokasi",
           "title": "Klien mendengar sebelum harus bertanya.",
-          "summary": "Manajer lokasi memposting “tukang plester pindah ke Kamis” di channel proyek. Agen memberi tahu klien lewat SMS dan memesan ulang pengiriman.",
+          "summary": "Manajer lokasi memposting “tukang plester pindah ke Kamis” di kanalproyek. Agen memberi tahu klien lewat SMS dan memesan ulang pengiriman.",
           "stages": [
             "Manajer lokasi memposting",
             "Memberi tahu klien",
@@ -957,7 +957,7 @@
       ],
       "together": {
         "title": "Lokasi menjalankan proyek; agen mengurus administrasi",
-        "text": "Manajer lokasi, estimator, dan agen berbagi satu channel per proyek. Penawaran harga hanya terkirim jika estimator menyetujuinya; penawaran tender hanya jika pimpinan mengatakannya. Agen mempelajari tarif dan aturan Anda sekali dan mematuhinya.",
+        "text": "Manajer lokasi, estimator, dan agen berbagi satu kanalper proyek. Penawaran harga hanya terkirim jika estimator menyetujuinya; penawaran tender hanya jika pimpinan mengatakannya. Agen mempelajari tarif dan aturan Anda sekali dan mematuhinya.",
         "points": [
           "Estimator menyetujui setiap penawaran harga; pimpinan menyetujui setiap penawaran tender.",
           "Pembaruan untuk klien berasal dari apa yang benar-benar diposting manajer lokasi.",
@@ -1035,7 +1035,7 @@
             "agent": "Hartley",
             "subject": "14 Elm Road",
             "reply": "Senang mendengarnya. Jo akan menelepon Anda hari ini mengenai penawaran.",
-            "chip": "Diserahkan ke Jo dengan seluruh thread"
+            "chip": "Diserahkan ke Jo dengan seluruh utas"
           }
         },
         {
@@ -1054,7 +1054,7 @@
       ],
       "together": {
         "title": "Negosiator menutup; agen menjaga agenda",
-        "text": "Tim dan agen berbagi satu channel per properti. Agen memesan, mengingatkan, dan menindaklanjuti; negosiator membuat panggilan ketika pembeli siap. Tawaran, perubahan harga, dan hal apa pun yang mungkin keberatan bagi penjual hanya dikirim jika orang yang menyatakannya.",
+        "text": "Tim dan agen berbagi satu kanalper properti. Agen memesan, mengingatkan, dan menindaklanjuti; negosiator membuat panggilan ketika pembeli siap. Tawaran, perubahan harga, dan hal apa pun yang mungkin keberatan bagi penjual hanya dikirim jika orang yang menyatakannya.",
         "points": [
           "Negosiator menyetujui setiap pembaruan penjual dan setiap pembicaraan harga.",
           "Pembeli hangat diserahkan kepada orang beserta seluruh riwayatnya.",
@@ -1143,11 +1143,11 @@
       ],
       "together": {
         "title": "Lantai toko dan agen berbagi meja kasir",
-        "text": "Staf dan agen berbicara di channel yang sama. Pertanyaan pelanggan yang membutuhkan orang akan diteruskan kepada orang; pesan kepada empat puluh pelanggan hanya dikirim setelah seseorang di tim menyetujuinya. Harga, pengembalian dana, dan kampanye tetap di tangan orang.",
+        "text": "Staf dan agen berbicara di kanalyang sama. Pertanyaan pelanggan yang membutuhkan orang akan diteruskan kepada orang; pesan kepada empat puluh pelanggan hanya dikirim setelah seseorang di tim menyetujuinya. Harga, pengembalian dana, dan kampanye tetap di tangan orang.",
         "points": [
           "Setiap siaran kepada pelanggan disetujui orang terlebih dahulu.",
           "Pengembalian dana dan perubahan harga menunggu persetujuan Anda.",
-          "Pelanggan yang meminta bicara dengan orang akan diteruskan, beserta thread-nya."
+          "Pelanggan yang meminta bicara dengan orang akan diteruskan, beserta utasnya."
         ]
       }
     }

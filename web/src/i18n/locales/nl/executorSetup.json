@@ -1,5 +1,5 @@
 {
-  "intro": "De executor koppelt een computer die jij beheert aan Nessie. Installeer hem onder het besturingssysteemaccount wier bestanden en programma’s hij moet gebruiken. Je hebt geen Node.js of broncodecheckout nodig.",
+  "intro": "De executor koppelt een computer die jij beheert aan Nessie. Installeer hem onder het besturingssysteemaccount waarvan hij de bestanden en programma’s moet gebruiken. Je hebt geen Node.js of broncodecheckout nodig.",
   "macos": {
     "heading": "macOS",
     "cli": "De CLI vereist macOS 15 of later op Apple Silicon:",
@@ -18,7 +18,7 @@
   "windows": {
     "heading": "Windows-executor",
     "intro": "Installeer de ondertekende losse executor met WinGet:",
-    "open": "Open <strong>Nessie Executor</strong> via het Startmenu of het systeemvak. Nieuwe teamverbindingen draaien als jouw aangemelde Windows-account. Het installatieprogramma levert ook de onafhankelijke service-accountsupervisor. Interactieve terminalprogramma’s draaien alleen in een verbinding binnen de gebruikerssessie, waar hun inloggegevens beschikbaar zijn."
+    "open": "Open <strong>Nessie Executor</strong> via het Startmenu of het systeemvak. Nieuwe teamverbindingen draaien als jouw ingelogde Windows-account. Het installatieprogramma levert ook de onafhankelijke service-accountsupervisor. Interactieve terminalprogramma’s draaien alleen in een verbinding binnen de gebruikerssessie, waar hun inloggegevens beschikbaar zijn."
   },
   "pair": {
     "heading": "Een team koppelen",
@@ -32,7 +32,7 @@
     ],
     "another": "Codes verlopen na tien minuten en werken één keer. Herhaal <code>login</code> of <strong>Team toevoegen</strong> om nog een team te koppelen. Elke verbinding heeft zijn eigen machinesleutel, eigen mappen, eigen regels voor opdrachten en eigen opstartservice.",
     "permissions": "Alle opdrachten zijn standaard toegestaan, onder voorbehoud van structurele veiligheidscontroles; de lokale blokkeerlijst wint van de toegestane lijst. Map- en opdrachtrechten worden alleen op deze computer opgeslagen en kunnen niet via Nessie worden gewijzigd. Nessie bepaalt welke personen en agents de verbinding binnen hun team mogen gebruiken. Stop de lokale daemon voordat je rechten wijzigt, en start hem daarna weer.",
-    "terminal": "Agents kunnen ook Codex, Gemini, Claude, een shell of elk ander geïnstalleerd programma starten in een interactieve terminal op deze computer, voor zover deze regels voor opdrachten dat toestaan; er is verder niets ingesteld. Zulke programma’s moeten al geïnstalleerd zijn en onder hetzelfde account zijn aangemeld, en macOS en Linux hebben tmux nodig. Een terminalprogramma heeft de toegang van het besturingssysteemaccount, en de map ervan is geen sandbox. In een sandbox draaiende <code>command.run</code> vereist apart de <executors>gastruntime</executors>."
+    "terminal": "Agents kunnen ook Codex, Gemini, Claude, een shell of elk ander geïnstalleerd programma starten in een interactieve terminal op deze computer, voor zover deze regels voor opdrachten dat toestaan; er is verder niets ingesteld. Zulke programma’s moeten al geïnstalleerd zijn en onder hetzelfde account zijn ingelogd, en macOS en Linux hebben tmux nodig. Een terminalprogramma heeft de toegang van het besturingssysteemaccount, en de map ervan is geen sandbox. In een sandbox draaiende <code>command.run</code> vereist apart de <executors>gastruntime</executors>."
   },
   "startup": {
     "heading": "Opstarten, status en updates",

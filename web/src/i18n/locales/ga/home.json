@@ -148,7 +148,7 @@
       },
       "employees": {
         "title": "Fostaithe digiteacha",
-        "text": "Cuireann píosa cóid amháin gníomhaire isteach i d’iarratas gréasáin nó i do phainéal riaracháin atá ann cheana, ag obair taobh le do chuid daoine.",
+        "text": "Cuireann píosa cóid amháin gníomhaire isteach i d’aip ghréasáin nó i do phainéal riaracháin atá ann cheana, ag obair taobh le do chuid daoine.",
         "cta": "Laistigh de do bhogearraí"
       }
     }
@@ -163,7 +163,7 @@
     },
     "items": {
       "invite": {
-        "title": "Tabhair cuireadh isteach i roinnt foirne ag an am céanna",
+        "title": "Tabhair cuireadh do dhuine chuig roinnt foirne ag an am céanna",
         "text": "Cuireadh amháin ó liosta na heagraíochta."
       },
       "browser": {
@@ -237,7 +237,7 @@
         }
       },
       "sso": {
-        "title": "Aonsíniú isteach",
+        "title": "Aon-logáil isteach",
         "sub": "Do sholáthraí aitheantais",
         "connecting": "Ag nascadh…",
         "connected": "Nasctha le do SSO · SAML",
@@ -284,7 +284,7 @@
     },
     "byo": {
       "title": "Tabhair do chuntais AI féin leat",
-      "text": "Úsáid do shuibscríbhinn AI féin do shamhlacha tacaithe, nó íoc le creidmheasanna Nessie. Is féidir le huirlisí ar nós taighde gréasáin creidmheasanna a úsáid fós le do phlean AI féin.",
+      "text": "Úsáid do shíntiús AI féin do shamhlacha tacaithe, nó íoc le creidmheasanna Nessie. Is féidir le huirlisí ar nós taighde gréasáin creidmheasanna a úsáid fós le do phlean AI féin.",
       "more": "agus tuilleadh"
     },
     "siteAgents": "An bhfuil gníomhaire de dhíth ort taobh istigh de do tháirge gréasáin? <toolbox>Féach ar Site Agent Toolbox</toolbox>"
@@ -310,7 +310,7 @@
   "underTheHood": {
     "kicker": "faoin-gcochall",
     "title": "Tógtha le nascadh le do bhonneagar.",
-    "text": "PostgreSQL, Docker agus API doiciméadaithe. Nasc do uirlisí, rith gníomhairí ar do ríomhairí agus roghnaigh cá bhfuil do shonraí.",
+    "text": "PostgreSQL, Docker agus API doiciméadaithe. Nasc d’uirlisí, rith gníomhairí ar do ríomhairí agus roghnaigh cá bhfuil do shonraí.",
     "docs": "Léigh na doiciméid",
     "terminalSessions": "Seisiúin teirminéil",
     "notes": {
@@ -321,7 +321,7 @@
       "host": { "label": "óstach", "value": "Docker Compose nó Terraform", "detail": "PostgreSQL 17 le pgvector" },
       "api": { "label": "api", "value": "API HTTP", "detail": "Comharthaí Bearer, an API céanna a úsáideann na haipeanna" },
       "mcp": { "label": "mcp", "value": "Naisc MCP", "detail": "Péireáil Claude Code nó Codex chun oibriú mar thusa" },
-      "executors": { "label": "forghníomhaithe", "value": "Forghníomhaithe cianda", "detail": "Meaisíní macOS, Linux agus Windows" },
+      "executors": { "label": "executors", "value": "Executors cianda", "detail": "Meaisíní macOS, Linux agus Windows" },
       "data": { "label": "sonraí", "value": "Déanta san Eoraip", "detail": "Do bhonneagar, do shonraí" }
     }
   },

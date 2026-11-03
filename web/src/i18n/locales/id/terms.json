@@ -22,7 +22,7 @@
       "menggunakannya untuk melecehkan, menipu, menyamar sebagai orang lain, atau merugikan orang — termasuk dengan meminta agen mengirim email yang berpura-pura menjadi orang yang bukan dirinya;",
       "mencoba mengakses data pelanggan lain, keluar dari tenant Anda, atau mengganggu isolasi antarorganisasi;",
       "menghubungkan kotak surat, kalender, server MCP, atau akun lain yang tidak berhak Anda hubungkan;",
-      "mengarahkan perangkat agen ke infrastruktur yang tidak Anda kendalikan untuk menyerang atau membebaninya secara berlebihan;",
+      "mengarahkan alat agen ke infrastruktur yang tidak Anda kendalikan untuk menyerang atau membebaninya secara berlebihan;",
       "menjual kembali atau mengganti merek Nessie Cloud, atau menggunakannya sebagai backend produk pesaing."
     ],
     "credentials": "Nessie berusaha menjaga kredensial agar tidak masuk ke percakapan: pemindai menolak pesan yang tampak berisi rahasia, lalu menawarkan untuk menyimpan nilainya di brankas. Itu adalah jaring pengaman, bukan jaminan. Menjaga kredensial agar tidak masuk ke obrolan tetap menjadi tanggung jawab Anda."
@@ -67,13 +67,13 @@
     "heading": "6. Data Anda dan siapa pemiliknya",
     "ownership": "<strong>Konten Anda tetap milik Anda.</strong> Pesan, berkas, dokumen, tugas, konfigurasi agen, dan semua hal lain yang Anda masukkan ke Nessie adalah milik Anda. Kami tidak mengklaim kepemilikan atasnya, dan kami tidak menjualnya.",
     "processing": "Kami memprosesnya untuk menjalankan layanan: menyimpan dan mengirimkannya, mengirimkannya ke penyedia model yang dikonfigurasi pada deployment Anda saat agen berjalan, mengindeksnya agar agen dan pencarian dapat menemukannya, serta menjaga jejak audit dan buku besar biaya yang menjadi dasar produk ini. Apa yang terjadi pada data pribadi, dan siapa lagi yang menyentuhnya, dijelaskan dalam <privacy>kebijakan privasi</privacy>.",
-    "selfHosted": "Jika Anda menjalankan sendiri (self-host), kami tidak menyimpan satu pun darinya. Semuanya ada di infrastruktur Anda dan kami tidak pernah melihatnya."
+    "selfHosted": "Jika Anda menjalankan Nessie di hosting sendiri, kami tidak menyimpan satu pun darinya. Semuanya ada di infrastruktur Anda dan kami tidak pernah melihatnya."
   },
   "agents": {
     "heading": "7. Karyawan AI dan tanggung jawab Anda",
     "software": "Agen Nessie adalah perangkat lunak. Mereka bukan manusia, bukan karyawan, dan bukan penasihat profesional. Mereka menghasilkan keluaran dengan bertanya kepada model bahasa, yang berarti keluarannya bisa salah, tidak lengkap, atau karangan — dan salahnya terdengar meyakinkan.",
-    "responsibility": "<strong>Anda bertanggung jawab atas apa yang dilakukan agen Anda.</strong> Anda yang menentukan agen apa saja yang ada, apa yang dapat mereka jangkau, perangkat apa yang mereka pegang, kotak surat mana yang dapat mereka gunakan, dan apa yang berjalan tanpa dilihat orang terlebih dahulu. Nessie menyediakan gerbang persetujuan yang menahan tindakan penting sampai seseorang menyetujuinya, jejak audit tentang apa yang dilakukan dan apa yang ditolak untuk setiap agen, serta pembatasan cakupan per agen agar agen hanya melihat kanal, proyek, dan dokumen yang Anda berikan. Apakah Anda mengaktifkan perlindungan tersebut, dan di mana Anda menarik batasnya, adalah keputusan Anda.",
-    "actions": "Agen dapat mengirim email dari alamat yang sebenarnya, membalas di kotak surat yang Anda hubungkan, memanggil perangkat eksternal, dan bertindak pada sistem lain. Ketika mereka melakukannya, itu adalah organisasi Anda yang bertindak. Jangan gunakan keluaran agen untuk hal apa pun yang bersifat hukum, medis, keuangan, atau kritis bagi keselamatan tanpa diperiksa oleh orang yang berkualifikasi."
+    "responsibility": "<strong>Anda bertanggung jawab atas apa yang dilakukan agen Anda.</strong> Anda yang menentukan agen apa saja yang ada, apa yang dapat mereka jangkau, alat apa yang mereka pegang, kotak surat mana yang dapat mereka gunakan, dan apa yang berjalan tanpa dilihat orang terlebih dahulu. Nessie menyediakan gerbang persetujuan yang menahan tindakan penting sampai seseorang menyetujuinya, jejak audit tentang apa yang dilakukan dan apa yang ditolak untuk setiap agen, serta pembatasan cakupan per agen agar agen hanya melihat kanal, proyek, dan dokumen yang Anda berikan. Apakah Anda mengaktifkan perlindungan tersebut, dan di mana Anda menarik batasnya, adalah keputusan Anda.",
+    "actions": "Agen dapat mengirim email dari alamat yang sebenarnya, membalas di kotak surat yang Anda hubungkan, memanggil alat eksternal, dan bertindak pada sistem lain. Ketika mereka melakukannya, itu adalah organisasi Anda yang bertindak. Jangan gunakan keluaran agen untuk hal apa pun yang bersifat hukum, medis, keuangan, atau kritis bagi keselamatan tanpa diperiksa oleh orang yang berkualifikasi."
   },
   "availability": {
     "heading": "8. Ketersediaan dan dukungan",
@@ -81,7 +81,7 @@
     "items": [
       "<strong>Tidak ada komitmen waktu aktif (uptime).</strong> Kami tidak menerbitkan SLA dan kami tidak berutang kredit layanan.",
       "Kami menerapkan perubahan pada Nessie Cloud secara berkelanjutan. Kami dapat mengubah, menambah, atau menghapus fitur, dan sesuatu yang Anda andalkan dapat berfungsi berbeda setelah pembaruan.",
-      "Sebagian Nessie bergantung pada layanan yang tidak kami jalankan — penyedia model, penyedia email, penyedia peramban dan pencarian, identitas. Ketika salah satunya mati atau menolak permintaan, bagian Nessie tersebut berhenti bekerja, dan kami tidak dapat memperbaikinya untuk Anda.",
+      "Sebagian Nessie bergantung pada layanan yang tidak kami jalankan — penyedia model, penyedia email, penyedia browser dan pencarian, identitas. Ketika salah satunya mati atau menolak permintaan, bagian Nessie tersebut berhenti bekerja, dan kami tidak dapat memperbaikinya untuk Anda.",
       "Dukungan diberikan melalui email di <contact>{{email}}</contact>."
     ]
   },

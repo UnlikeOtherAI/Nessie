@@ -1,7 +1,7 @@
 {
   "what": {
-    "heading": "Ce qu’est un exécuteur distant",
-    "agentHasNoComputer": "Un agent dans Nessie n’a pas d’ordinateur. Il peut lire ce qui se trouve dans Nessie, parler avec les personnes et appeler des outils connectés par le réseau, mais il ne peut ni ouvrir un fichier sur un ordinateur portable, ni exécuter une commande, ni consulter une page qui n’existe que derrière la connexion de quelqu’un. Un exécuteur distant est le moyen de lui donner une machine sur laquelle travailler.",
+    "heading": "Ce qu’est un exécuteur à distance",
+    "agentHasNoComputer": "Un agent dans Nessie n’a pas d’ordinateur. Il peut lire ce qui se trouve dans Nessie, parler avec les personnes et appeler des outils connectés par le réseau, mais il ne peut ni ouvrir un fichier sur un ordinateur portable, ni exécuter une commande, ni consulter une page qui n’existe que derrière la connexion de quelqu’un. Un exécuteur à distance est le moyen de lui donner une machine sur laquelle travailler.",
     "daemon": "Un exécuteur est un petit démon que vous installez sur un ordinateur que vous contrôlez. Il s’appaire vers l’extérieur avec votre instance Nessie, prouve quelle machine il est grâce à une clé qui ne quitte jamais l’hôte, puis propose un ensemble fixe d’opérations nommées, et rien d’autre. Le travail arrive sous forme de commandes signées individuelles ; les résultats reviennent sous forme de comptes rendus structurés et bornés. La machine n’accepte jamais de connexion entrante venant de Nessie.",
     "isNot": "Il est utile de préciser ce qu’un exécuteur <strong>n’est pas</strong>, car la plupart des outils d’accès à distance relèvent de l’une de ces catégories, et un exécuteur est délibérément aucune d’elles. Il n’y a ni SSH, ni shell distant permanent, ni rattachement à un multiplexeur de terminal déjà ouvert, ni entrée standard côté cloud, ni proxy général du réseau local. Ce n’est pas un serveur MCP, et ce n’est pas un conteneur ni un environnement d’exécution dans le cloud : Nessie dispose déjà de ceux-ci, et ce sont des choses différentes. Un exécuteur est un point de terminaison porteur de capacités, avec une liste fermée d’opérations, et cette liste constitue à elle seule toute sa surface.",
     "owner": {
@@ -123,7 +123,7 @@
   },
   "install": {
     "heading": "Installer et appairer un exécuteur",
-    "summary": "Installez le CLI Mac avec Homebrew, les applications Mac avec les casks Homebrew, le CLI Linux via APT ou DNF, ou l’exécuteur Windows via WinGet. Chaque équipe appairée dispose de permissions distinctes, stockées sur l’ordinateur. Nessie contrôle les accès au sein de l’équipe ; elle ne peut pas modifier les ressources locales.",
+    "summary": "Installez la CLI Mac avec Homebrew, les applications Mac avec les casks Homebrew, la CLI Linux via APT ou DNF, ou l’exécuteur Windows via WinGet. Chaque équipe appairée dispose de permissions distinctes, stockées sur l’ordinateur. Nessie contrôle les accès au sein de l’équipe ; elle ne peut pas modifier les ressources locales.",
     "guide": "Le <setup>guide d’installation et d’appairage</setup> donne les commandes exactes, le déroulement à deux côtés avec le code à huit chiffres, les réglages locaux, le démarrage, les mises à jour et la désinstallation.",
     "proven": {
       "heading": "Degré de validation réel de chaque plateforme",
@@ -145,7 +145,7 @@
     },
     "guest": {
       "heading": "L’invitée n’a pas de réseau, et la sortie est forcée",
-      "isolation": "Lorsqu’une opération a besoin d’une invitée, il s’agit d’une micro-VM Linux par session, sans répertoire personnel de l’hôte, sans socket Docker, sans agent SSH, sans environnement hérité et sans montage de l’hôte autre que le partage de l’espace de travail. Le montage exécutable du runtime est en lecture seule ; le montage de l’espace de travail accessible en écriture interdit l’exécution, si bien que tout ce qui s’exécute provient de la charge utile du runtime vérifiée, et non de quelque chose qu’un agent aurait écrit. L’invitée abandonne une identité non privilégiée avant d’ouvrir le moindre socket, et un partage appartenant à root fait échouer le démarrage plutôt que de laisser une charge de travail privilégiée en marche.",
+      "isolation": "Lorsqu’une opération a besoin d’une invitée, il s’agit d’une micro-VM Linux par session, sans répertoire personnel de l’hôte, sans socket Docker, sans agent SSH, sans environnement hérité et sans montage de l’hôte autre que le partage de l’espace de travail. Le montage exécutable de l’environnement d’exécution est en lecture seule ; le montage de l’espace de travail accessible en écriture interdit l’exécution, si bien que tout ce qui s’exécute provient de la charge utile de l’environnement d’exécution vérifiée, et non de quelque chose qu’un agent aurait écrit. L’invitée abandonne une identité non privilégiée avant d’ouvrir le moindre socket, et un partage appartenant à root fait échouer le démarrage plutôt que de laisser une charge de travail privilégiée en marche.",
       "noNetwork": "Le point le plus important : l’invitée n’a aucune interface réseau. Sous Linux, la séquence de lancement ne configure délibérément aucune interface et ne crée aucun périphérique TAP ; sous Windows, la carte réseau virtuelle que Hyper-V ajoute par défaut est supprimée pendant l’installation. La seule route de l’invitée vers l’extérieur est un proxy de boucle locale à l’intérieur de l’invitée, tunnelisé par un socket virtuel vers un pont sur l’hôte, qui transmet les octets à la passerelle propre du démon — un écouteur à socket local réservé au propriétaire, sans écouteur TCP ni mode de redirection générale. C’est dans cette passerelle que s’appliquent les politiques HTTP, CONNECT, WebSocket, de redirection, d’origine, de téléchargement et de téléversement, à l’aide du mécanisme de requête épinglée déjà en place dans Nessie, plutôt que d’une seconde implémentation de ces mêmes règles. Il n’existe ni pont NAT ni résolveur DNS direct : le DNS alternatif, le TCP brut, QUIC et le contournement du proxy sont tous refusés.",
       "origins": "La liste d’origines appliquée par cette passerelle est configurée sur la machine par son propriétaire et n’est délibérément jamais envoyée. L’interface signale cette absence, au lieu de prétendre que Nessie est un éditeur de politique d’origines : pour savoir ce qu’un exécuteur de navigateur peut atteindre, demandez à la personne qui possède la machine."
     },
@@ -169,7 +169,7 @@
     "health": {
       "heading": "Vérifier qu’il fonctionne",
       "liveness": "Ce que vérifie Nessie elle-même, c’est la présence en ligne. Le démon signe un signal de présence, et un exécuteur dont la dernière activité authentifiée remonte à plus de soixante secondes est marqué durablement hors ligne avant de pouvoir être listé, sélectionné ou recevoir du travail. Un exécuteur affiché en ligne a prouvé qu’il était actif au cours de la dernière minute.",
-      "noEndpoint": "Il n’existe aucun point de terminaison de santé sur la machine : le démon n’écoute sur aucun port destiné à l’opérateur, par conception. Sous macOS et Linux, interrogez directement le CLI :",
+      "noEndpoint": "Il n’existe aucun point de terminaison de santé sur la machine : le démon n’écoute sur aucun port destiné à l’opérateur, par conception. Sous macOS et Linux, interrogez directement la CLI :",
       "where": "Sous macOS, le statut indique l’agent launchd de chaque équipe. La commande systemctl est réservée à Linux. Sous Windows, l’icône de la zone de notification donne la réponse d’un coup d’œil, son menu indique la raison, et le journal du service contient le détail. Sur les deux plateformes, l’onglet <strong>Vue d’ensemble</strong> de l’exécuteur dans Nessie affiche ses profils approuvés, sa frontière de données, la date de sa dernière activité et toute proposition de politique locale en attente d’examen."
     },
     "logs": {
@@ -180,12 +180,12 @@
       },
       "linux": "<linuxLog/> ; le démon ne tient aucun fichier journal propre",
       "windows": "<windowsLog/>, ouvert par <strong>Ouvrir le dossier des journaux</strong> depuis l’icône de la zone de notification",
-      "refusals": "Chaque refus sur lequel une personne peut agir est consigné à cet endroit : un runtime non signé ou altéré, un répertoire d’état qui ne peut pas être sécurisé, un exécuteur qui n’a pas démarré au lancement du système. Ne sont jamais consignés ici un défi d’appairage, une clé, ni la sortie d’un processus enfant. Il n’existe aucun réglage de niveau de journalisation à augmenter, car il n’y a rien de plus détaillé à activer.",
-      "mac": "Le CLI Mac écrit le journal de service de chaque équipe dans <macLog/>."
+      "refusals": "Chaque refus sur lequel une personne peut agir est consigné à cet endroit : un environnement d’exécution non signé ou altéré, un répertoire d’état qui ne peut pas être sécurisé, un exécuteur qui n’a pas démarré au lancement du système. Ne sont jamais consignés ici un défi d’appairage, une clé, ni la sortie d’un processus enfant. Il n’existe aucun réglage de niveau de journalisation à augmenter, car il n’y a rien de plus détaillé à activer.",
+      "mac": "La CLI Mac écrit le journal de service de chaque équipe dans <macLog/>."
     },
     "upgrading": {
       "heading": "Mise à jour",
-      "body": "Mettez à jour le CLI via Homebrew, APT ou DNF, puis redémarrez le service de chaque équipe avec <code>disable</code> suivi de <code>enable</code>. WinGet met à jour l’exécuteur Windows. Les installeurs directs de Nessie Desktop proposent des mises à jour signées dans l’application ; les installations MSI et Debian utilisent leur gestionnaire de paquets. Les appairages et les permissions locales survivent aux mises à jour."
+      "body": "Mettez à jour la CLI via Homebrew, APT ou DNF, puis redémarrez le service de chaque équipe avec <code>disable</code> suivi de <code>enable</code>. WinGet met à jour l’exécuteur Windows. Les installeurs directs de Nessie Desktop proposent des mises à jour signées dans l’application ; les installations MSI et Debian utilisent leur gestionnaire de paquets. Les appairages et les permissions locales survivent aux mises à jour."
     },
     "removing": {
       "heading": "Arrêt et suppression",
@@ -207,7 +207,7 @@
         },
         {
           "symptom": "Les commandes de l’exécuteur sont absentes",
-          "meaning": "Le build n’est pas vérifiablement issu de l’éditeur attendu. Sous Linux, le runtime doit appartenir à root et ne porter ni bit d’écriture pour le groupe ni bit d’écriture pour tous ; sous Windows et macOS, la signature doit correspondre à l’éditeur ou à l’équipe épinglés dans le build. Chacun de ces cas refuse en l’expliquant et nomme la solution, au lieu de masquer les commandes."
+          "meaning": "Le build n’est pas vérifiablement issu de l’éditeur attendu. Sous Linux, l’environnement d’exécution doit appartenir à root et ne porter ni bit d’écriture pour le groupe ni bit d’écriture pour tous ; sous Windows et macOS, la signature doit correspondre à l’éditeur ou à l’équipe épinglés dans le build. Chacun de ces cas refuse en l’expliquant et nomme la solution, au lieu de masquer les commandes."
         },
         {
           "symptom": "Le service tourne mais ne démarre aucun démon et refuse chaque commande",

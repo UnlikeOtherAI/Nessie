@@ -88,7 +88,7 @@
             "agent": "Scout",
             "ask": "Le lot 3 me paraît bon, envoyez les SMS.",
             "reply": "40 SMS envoyés. 11 ont répondu oui ; leurs offres sont envoyées par e-mail et leurs relances sont programmées.",
-            "chip": "11 pistes chaudes transmises à Priya"
+            "chip": "11 prospects chauds transmis à Priya"
           }
         },
         {
@@ -108,7 +108,7 @@
       ],
       "together": {
         "title": "Vos commerciaux décident de la stratégie ; les agents font le gros du travail",
-        "text": "La stratégie — SMS d’abord, à qui téléphoner, quelle offre faire — est convenue entre vos commerciaux et les agents dans #ventes, et chaque lot ne part qu’après validation d’une personne. Lorsqu’un pub accepte, l’agent le transmet à votre commercial avec tout l’historique. Votre équipe consacre sa journée aux pistes chaudes et aux dégustations, et non aux premiers messages.",
+        "text": "La stratégie — SMS d’abord, à qui téléphoner, quelle offre faire — est convenue entre vos commerciaux et les agents dans #ventes, et chaque lot ne part qu’après validation d’une personne. Lorsqu’un pub accepte, l’agent le transmet à votre commercial avec tout l’historique. Votre équipe consacre sa journée aux prospects chauds et aux dégustations, et non aux premiers messages.",
         "points": [
           "Un commercial valide chaque lot de prospection et chaque offre.",
           "Une réponse positive est transmise à une personne, avec tout le fil.",
@@ -118,8 +118,8 @@
     },
     "escapeRooms": {
       "intro": [
-        "Un petit établissement vit de ses réservations. Le formulaire de contact se remplit la nuit, le calendrier de réservation présente des trous que personne n’a le temps de combler, et la lettre d’information part quand quelqu’un finit par y penser. Les touristes écrivent en japonais, en espagnol et en allemand, et la réponse qu’ils reçoivent arrive en retard ou dans la mauvaise langue.",
-        "Avec Nessie, les agents de l’établissement lisent chaque formulaire et chaque e-mail, répondent à partir de ce que vous leur avez indiqué sur vos salles, tiennent le calendrier et envoient la lettre d’information à chaque personne dans la langue dans laquelle elle a écrit. Lorsqu’une salle est inondée et que le samedi doit être reporté, l’agent retrouve toutes les réservations concernées et les prévient avant qu’elles ne partent de chez elles."
+        "Un petit établissement vit de ses réservations. Le formulaire de contact se remplit la nuit, le calendrier de réservation présente des trous que personne n’a le temps de combler, et la newsletter part quand quelqu’un finit par y penser. Les touristes écrivent en japonais, en espagnol et en allemand, et la réponse qu’ils reçoivent arrive en retard ou dans la mauvaise langue.",
+        "Avec Nessie, les agents de l’établissement lisent chaque formulaire et chaque e-mail, répondent à partir de ce que vous leur avez indiqué sur vos salles, tiennent le calendrier et envoient la newsletter à chaque personne dans la langue dans laquelle elle a écrit. Lorsqu’une salle est inondée et que le samedi doit être reporté, l’agent retrouve toutes les réservations concernées et les prévient avant qu’elles ne partent de chez elles."
       ],
       "lines": {
         "bookings": {
@@ -147,8 +147,8 @@
           ]
         },
         "newsletter": {
-          "label": "Lettre d’information",
-          "title": "Une lettre d’information, rédigée une fois, lue en douze langues.",
+          "label": "Newsletter",
+          "title": "Une newsletter, rédigée une fois, lue en douze langues.",
           "summary": "Vous rédigez l’actualité de la nouvelle salle. Chaque abonné la reçoit dans la langue dans laquelle il s’est inscrit, et l’agent relance les personnes qui l’ont ouverte.",
           "stages": [
             "Vous rédigez l’actualité",
@@ -167,12 +167,12 @@
             "from": "Yuki Tanaka",
             "ask": "土曜日の午後、4人で予約できますか？",
             "slots": [
-              "sam. 13:00",
-              "sam. 14:30",
-              "sam. 16:00",
-              "sam. 17:30"
+              "sam. 13 h 00",
+              "sam. 14 h 30",
+              "sam. 16 h 00",
+              "sam. 17 h 30"
             ],
-            "chip": "Réservé sam. 16:00 · confirmé en japonais"
+            "chip": "Réservé sam. 16 h 00 · confirmé en japonais"
           }
         },
         {
@@ -190,10 +190,10 @@
           }
         },
         {
-          "title": "Fait vivre la lettre d’information",
+          "title": "Fait vivre la newsletter",
           "text": "La liste grossit grâce au formulaire d’inscription de votre site. L’agent prépare l’e-mail du mois ; vous le validez ; il part, et l’agent indique qui l’a ouvert.",
           "demo": {
-            "when": "Premier lundi · 09:00",
+            "when": "Premier lundi · 9 h 00",
             "chores": [
               "Rédiger la lettre du mois",
               "Traduire en 12 langues",
@@ -264,7 +264,7 @@
             "from": "Lena Fischer",
             "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
             "working": "Vérification des départs de vendredi…",
-            "checked": "La chambre 4 est libre à partir de 10:00 vendredi",
+            "checked": "La chambre 4 est libre à partir de 10 h 00 vendredi",
             "agent": "Réception",
             "subject": "Früher Check-in",
             "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
@@ -276,7 +276,7 @@
           "text": "Un message d’accueil, rédigé une fois par vous, parvient à chaque client arrivant dans sa propre langue, trois jours avant son départ.",
           "demo": {
             "channel": "WhatsApp · arrivées ce vendredi",
-            "message": "Votre chambre est prête à partir de 15:00. Le code de la porte et l’itinéraire figurent ci-dessous.",
+            "message": "Votre chambre est prête à partir de 15 h 00. Le code de la porte et l’itinéraire figurent ci-dessous.",
             "languages": [
               "Allemand",
               "Français",
@@ -293,8 +293,8 @@
             "members": "3 personnes · 1 agent",
             "person": "Agent de réception",
             "agent": "Sam",
-            "ask": "La chambre 7 demande un départ à 14:00 dimanche — la chambre est libérée à 15:00. On accepte ?",
-            "reply": "Oui, acceptez. Dites-leur que 14:00 convient.",
+            "ask": "La chambre 7 demande un départ à 14 h 00 dimanche — la chambre est libérée à 15 h 00. On accepte ?",
+            "reply": "Oui, acceptez. Dites-leur que 14 h 00 convient.",
             "chip": "Client prévenu en 1 minute"
           }
         }
@@ -359,7 +359,7 @@
           "demo": {
             "system": "Stock · Cuisine",
             "ask": "Voulez-vous que je passe la commande mercredi, pour ne pas être en rupture le week-end ?",
-            "chip": "Commande validée · livraison vendredi à 07:00",
+            "chip": "Commande validée · livraison vendredi à 7 h 00",
             "items": [
               "Steaks hachés",
               "Fruits de mer",
@@ -375,7 +375,7 @@
             "post": "Suggestion du vendredi : tagliatelles aux champignons sauvages. Réservez une table via le lien.",
             "person": "Marta Ruiz",
             "comment": "C’est végétarien ? Je viens avec ma sœur vendredi !",
-            "reply": "Oui, et nous avons une table pour deux à 19:30 si cela vous convient. Je la réserve ?",
+            "reply": "Oui, et nous avons une table pour deux à 19 h 30 si cela vous convient. Je la réserve ?",
             "chip": "Répondu en 3 minutes · table réservée"
           }
         },
@@ -386,12 +386,12 @@
             "from": "Daniel Kowalski",
             "ask": "Une table pour 6 samedi soir ?",
             "slots": [
-              "sam. 18:00",
-              "sam. 18:30",
-              "sam. 20:00",
-              "sam. 21:00"
+              "sam. 18 h 00",
+              "sam. 18 h 30",
+              "sam. 20 h 00",
+              "sam. 21 h 00"
             ],
-            "chip": "Réservé sam. 20:00 · confirmé par SMS"
+            "chip": "Réservé sam. 20 h 00 · confirmé par SMS"
           }
         }
       ],
@@ -453,7 +453,7 @@
           "title": "Relance ce qui manque",
           "text": "Chaque lundi, l’agent écrit aux clients qui doivent encore des pièces, dans votre ton, et vous indique qui est en retard.",
           "demo": {
-            "when": "Chaque lundi · 08:00",
+            "when": "Chaque lundi · 8 h 00",
             "chores": [
               "Relancer 9 clients pour leurs relevés",
               "Classer 4 pièces arrivées",
@@ -566,7 +566,7 @@
           "text": "Un seul message concernant le samedi parvient à chaque bénévole du planning, dans sa langue, par WhatsApp.",
           "demo": {
             "channel": "WhatsApp · les 18 bénévoles de samedi",
-            "message": "Samedi : rendez-vous au pavillon à 09:00. Gilets haute visibilité et gants fournis ; apportez de l’eau.",
+            "message": "Samedi : rendez-vous au pavillon à 9 h 00. Gilets haute visibilité et gants fournis ; apportez de l’eau.",
             "languages": [
               "Anglais",
               "Ourdou",
@@ -607,9 +607,9 @@
         "cancellation": {
           "label": "Annulations",
           "title": "Un créneau annulé est repourvu avant de vous coûter.",
-          "summary": "Le rendez-vous de 10:00 est annulé à 08:10. À 08:20, l’agent l’a proposé aux trois personnes en attente, et la première à répondre oui l’obtient.",
+          "summary": "Le rendez-vous de 10 h 00 est annulé à 8 h 10. À 8 h 20, l’agent l’a proposé aux trois personnes en attente, et la première à répondre oui l’obtient.",
           "stages": [
-            "Annulation à 08:10",
+            "Annulation à 8 h 10",
             "Consulte la liste d’attente",
             "Propose le créneau",
             "Le premier oui l’emporte",
@@ -637,12 +637,12 @@
             "from": "Sofia Rossi",
             "ask": "Serait-il possible d’avoir une coupe et une couleur jeudi après-midi ?",
             "slots": [
-              "jeu. 13:00",
-              "jeu. 14:30",
-              "jeu. 16:00",
-              "ven. 10:00"
+              "jeu. 13 h 00",
+              "jeu. 14 h 30",
+              "jeu. 16 h 00",
+              "ven. 10 h 00"
             ],
-            "chip": "Réservé jeu. 16:00 avec Leah · rappel mardi"
+            "chip": "Réservé jeu. 16 h 00 avec Leah · rappel mardi"
           }
         },
         {
@@ -650,7 +650,7 @@
           "text": "Le créneau est proposé à la liste d’attente dès qu’il se libère, chaque personne recevant un message dans sa langue.",
           "demo": {
             "channel": "SMS · liste d’attente, 3 personnes",
-            "message": "Un créneau de 10:00 vient de se libérer aujourd’hui. La première personne qui répond l’obtient.",
+            "message": "Un créneau de 10 h 00 vient de se libérer aujourd’hui. La première personne qui répond l’obtient.",
             "languages": [
               "Anglais",
               "Roumain",
@@ -663,7 +663,7 @@
           "title": "Envoie les rappels chaque jour",
           "text": "Deux jours avant, chaque rendez-vous reçoit un rappel. Les réponses qui demandent un changement sont reprogrammées ; les autres sont confirmées dans l’agenda.",
           "demo": {
-            "when": "Chaque jour · 09:00",
+            "when": "Chaque jour · 9 h 00",
             "chores": [
               "Rappeler les 14 clients de jeudi",
               "Reprogrammer les 2 qui ont répondu",
@@ -760,12 +760,12 @@
             "from": "Responsable du recrutement, Fairbank",
             "ask": "Peut-on voir J. Okafor cette semaine ?",
             "slots": [
-              "mar. 10:00",
-              "mer. 14:00",
-              "jeu. 11:00",
-              "ven. 09:30"
+              "mar. 10 h 00",
+              "mer. 14 h 00",
+              "jeu. 11 h 00",
+              "ven. 9 h 30"
             ],
-            "chip": "Réservé jeu. 11:00 · les deux parties invitées"
+            "chip": "Réservé jeu. 11 h 00 · les deux parties invitées"
           }
         }
       ],
@@ -834,7 +834,7 @@
               "Bristol · rénovation de la bibliothèque",
               "Kent · accord-cadre de 40 logements"
             ],
-            "chip": "4 propositions rédigées pour 08:00"
+            "chip": "4 propositions rédigées pour 8 h 00"
           }
         },
         {
@@ -842,14 +842,14 @@
           "text": "Chaque brouillon attend un associé. Vous le lisez autour d’un café et l’approuvez, le renvoyez avec des remarques, ou l’abandonnez.",
           "demo": {
             "ask": "Déposer la réponse : rénovation de la bibliothèque de Bristol, honoraires de 48 000 £",
-            "chip": "Approuvé par Marek · déposé à 09:12"
+            "chip": "Approuvé par Marek · déposé à 9 h 12"
           }
         },
         {
           "title": "Ne rate jamais une échéance",
           "text": "Chaque réponse en cours figure au tableau avec sa date limite. L’agent relance, dans le canal, les documents qu’il lui manque encore auprès de votre équipe.",
           "demo": {
-            "when": "Chaque matin · 07:30",
+            "when": "Chaque matin · 7 h 30",
             "chores": [
               "Bristol : 6 jours restants, 2 documents manquants",
               "Accord-cadre de Kent : questions répondues",
@@ -946,7 +946,7 @@
           "demo": {
             "system": "Fournisseur · chantier Oakfield",
             "ask": "Les plaques de plâtre seront épuisées avant jeudi : commander 40 plaques pour mercredi ?",
-            "chip": "Commande approuvée par Gary · mercredi 07:00",
+            "chip": "Commande approuvée par Gary · mercredi 7 h 00",
             "items": [
               "Plaques de plâtre",
               "Isolation",
@@ -998,9 +998,9 @@
         "vendors": {
           "label": "Vendeurs",
           "title": "Le point du vendredi pour le vendeur se rédige tout seul.",
-          "summary": "Visites, retours, consultations sur le portail : l’agent rédige le courriel hebdomadaire pour chaque vendeur à partir de ce qui s’est passé. Le négociateur l’approuve d’un seul geste.",
+          "summary": "Visites, retours, consultations sur le portail : l’agent rédige l’e-mail hebdomadaire pour chaque vendeur à partir de ce qui s’est passé. Le négociateur l’approuve d’un seul geste.",
           "stages": [
-            "Vendredi 16:00",
+            "Vendredi 16 h 00",
             "Rassemble la semaine",
             "Rédige par vendeur",
             "Vous validez",
@@ -1011,17 +1011,17 @@
       "next": [
         {
           "title": "Réserve la visite à partir de la demande",
-          "text": "L’acheteur écrit depuis le portail à 23:40. L’agent répond à partir de l’annonce et propose les créneaux que vos négociateurs gardent libres.",
+          "text": "L’acheteur écrit depuis le portail à 23 h 40. L’agent répond à partir de l’annonce et propose les créneaux que vos négociateurs gardent libres.",
           "demo": {
             "from": "Amira Haddad",
             "ask": "Le 14 Elm Road est-il toujours disponible ? Pourrions-nous le visiter cette semaine ?",
             "slots": [
-              "mer. 17:30",
-              "jeu. 12:00",
-              "jeu. 18:00",
-              "sam. 10:30"
+              "mer. 17 h 30",
+              "jeu. 12 h 00",
+              "jeu. 18 h 00",
+              "sam. 10 h 30"
             ],
-            "chip": "Réservé jeu. 18:00 · rappel programmé"
+            "chip": "Réservé jeu. 18 h 00 · rappel programmé"
           }
         },
         {
@@ -1042,7 +1042,7 @@
           "title": "Rédige le point pour le vendeur",
           "text": "Chaque vendredi, chaque vendeur reçoit le bilan : visites, retours et intérêt sur le portail, rédigé pour que le négociateur l’approuve.",
           "demo": {
-            "when": "Chaque vendredi · 16:00",
+            "when": "Chaque vendredi · 16 h 00",
             "chores": [
               "14 Elm Road : 3 visites, 1 intéressé",
               "7 Mill Lane : révision du prix suggérée",
@@ -1095,7 +1095,7 @@
         "campaign": {
           "label": "Campagnes",
           "title": "La campagne mensuelle est rédigée, sans appréhension.",
-          "summary": "L’agent rédige le courriel et les publications à partir de ce qui est nouveau et de ce qui s’est vendu. Votre équipe corrige et valide ; l’envoi part et les résultats sont mesurés.",
+          "summary": "L’agent rédige l’e-mail et les publications à partir de ce qui est nouveau et de ce qui s’est vendu. Votre équipe corrige et valide ; l’envoi part et les résultats sont mesurés.",
           "stages": [
             "Début du mois",
             "Rédige e-mail et publications",

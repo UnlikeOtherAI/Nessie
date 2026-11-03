@@ -30,7 +30,7 @@
       "web": "Avalik veebisait. Staatiline, valikuline ja toote käitamisega mitteseotud.",
       "worker": "Agentide orkestreerimine ja taustakäitused. Küsitleb tööjärjekorda; ei seo ühtegi porti."
     },
-    "oneImage": "API ja worker on <strong>üks image</strong>. Need kaks paketti on tihedalt omavahel seotud, seega ehitab <code>Dockerfile.app</code> kogu tiimi ühe korra ning worker-konteiner asendab käsu käsuga <code>node worker/dist/index.js</code>. Režiimis <code>local</code> ei ole worker-konteinerit üldse: API käitab workerit oma protsessis.",
+    "oneImage": "API ja worker on <strong>üks image</strong>. Need kaks paketti on tihedalt omavahel seotud, seega ehitab <code>Dockerfile.app</code> kogu puu ühe korra ning worker-konteiner asendab käsu käsuga <code>node worker/dist/index.js</code>. Režiimis <code>local</code> ei ole worker-konteinerit üldse: API käitab workerit oma protsessis.",
     "noRedis": "<strong>Redist ei ole.</strong> Tööjärjekord ja reaalajaedastus põhinevad mõlemad Postgresel — see on otsus, mitte unustus. Google Cloudi puu kustutab Pub/Sub ja Redis moodulid samal põhjusel.",
     "ports": {
       "heading": "Pordid",
@@ -53,7 +53,7 @@
   "configuration": {
     "heading": "Seadistus",
     "layers": "Käituskonfiguratsioon on kihiline: fail <code>nessie.config.json</code> on API-le ja workerile ette nähtud kirjutuskaitstult ning keskkonnamuutujad lähevad selle peale. Nende kahe vastavuse määrab <code>ConfigEnvMap</code> paketis <code>packages/config</code>, mis on autoriteetne loend.",
-    "mode": "<code>NESSIE_MODE</code> valib juurutuse kuju: <code>local</code> (vaikimisi ja arendaja tee), <code>hosted</code> või <code>selfHosted</code> — mida isehostitud paigaldus seab. See keelab arendaja sisselogimise ja nõuab CORS-lubade loendit.",
+    "mode": "<code>NESSIE_MODE</code> valib juurutuse kuju: <code>local</code> (vaikimisi ja arendaja tee), <code>hosted</code> või <code>selfHosted</code> — mida isemajutatud paigaldus seab. See keelab arendaja sisselogimise ja nõuab CORS-lubade loendit.",
     "tableIntro": "Need on seadistused, ilma milleta <code>selfHosted</code> juurutus ei käivitu või ei tööta:",
     "columns": {
       "variable": "Muutuja",
@@ -83,7 +83,7 @@
     "heading": "Esimese omaniku konto",
     "intro": "Värske <code>selfHosted</code> paigaldus ei sisalda ühtegi kasutajat, seega API loob ühekordse käivitustõendi ja logib seadistamise URL-i. Tõend elab Postgresis, mitte protsessis, nii et kõik replikad on selle osas ühel meelel.",
     "open": "Avage <bootstrapUrl/> ja looge omaniku konto. Tõend aegub 15 minuti pärast; uue saamiseks taaskäivitage API teenus.",
-    "sso": "<strong>Kui seadistate SSO, ei ole käivitussammu üldse.</strong> Käivitusrežiim on välja lülitatud kohe, kui väline autentimisteenus on lubatud — muidu röövib see sisselogimisvaate — ning esimene isik, kes SSO kaudu sisse logib, loob vaiketiimi ja saab selle omanikuks."
+    "sso": "<strong>Kui seadistate SSO, ei ole käivitussammu üldse.</strong> Käivitusrežiim on välja lülitatud kohe, kui väline autentimisteenus on lubatud — muidu röövib see sisselogimisvaate — ning esimene isik, kes SSO kaudu sisse logib, loob vaikemeeskonna ja saab selle omanikuks."
   },
   "inference": {
     "heading": "Mudelipäringute seadistamine",
@@ -93,7 +93,7 @@
   },
   "signIn": {
     "heading": "Sisselogimine",
-    "intro": "Nessie autentib inimesi UnlikeOtherAI kaudu, mis haldab ka organisatsiooni ja tiimi struktuuri. Admini sisselogimisvaates on üks nupp „Logi sisse / Registreeru“.",
+    "intro": "Nessie autentib inimesi UnlikeOtherAI kaudu, mis haldab ka organisatsiooni ja meeskonna struktuuri. Admini sisselogimisvaates on üks nupp „Logi sisse / Registreeru“.",
     "flow": "Integratsioon on konfiguratsiooni-JWT-voog, mitte standardne OIDC: API pakub allkirjastatud RS256 konfiguratsioonidokumenti aadressil <code>GET /api/auth/sso/config</code> ja vastavat JWKS-i aadressil <code>GET /.well-known/jwks.json</code>, mõlemad API hostil. Seadistamine on ühekordne jada — genereerige RSA-2048 võtmepaar ja määrake <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> ja <code>UOA_CONTACT_EMAIL</code>; nupule klõpsatakse üks kord, mis loob integratsioonitaotluse; taotlus kiidetakse heaks, mis saadab kontaktaadressile ühekordse lingi koos kliendisaladusega; seejärel määratakse <code>UOA_CLIENT_SECRET</code> ja API taaskäivitatakse. <code>kid</code> peab olema domeenis unikaalne."
   },
   "domain": {
@@ -101,7 +101,7 @@
     "origins": "Juurutus teenindab kolme nime: avalikku veebisaiti, adminit ja API-t. <strong>Admini ja API päritolud ei ole omavahel asendatavad.</strong> <code>Dockerfile.admin</code> lisab <code>VITE_API_BASE_URL</code> paketti ehitamise ajal, seega peab iga ehitatud admini artefakt — kaasa arvatud töölauarakendus, mis seda sisaldab — olema ehitatud API päritolu vastu. Kui ehitate selle admini enda päritolu vastu, lahendub <code>/api/auth/providers</code> admini HTML-kestaks ning sisselogimine jääb seisma tekstiga „Teenusepakkujate laadimine...“.",
     "proxy": "Tootmises lõpetab TLS Caddy, mis hangib hostinimede kaupa sertifikaadid HTTP-01 kaudu ega vaja selleks DNS-teenusepakkuja pistikprogrammi. Suunake proksi admini ja veebi konteineritele pordil 80 ning API-le selle sisemisel pordil.",
     "hops": "Määrake <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> API ees olevate proksite arvuks — üks ühe pöördproksi taga. Vaikimisi on <code>0</code>, mis ignoreerib <code>X-Forwarded-For</code>-i täielikult. See on üks otsus kahe tagajärjega: sama arv määrab ka autentimise päringupiirangute võtmed, nii et liiga madal väärtus paneb kõik kliendid jagama proksi ämbrit ja liiga kõrge väärtus lubab kliendil oma aadressi võltsida. Eksige madalale ja mõõtke.",
-    "subdomains": "Iga organisatsiooni ja tiimi teenindamine oma alamdomeenil on võimalik ja vaikimisi väljas. Seda reguleerib <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> — kui see on määramata, ei suunata organisatsioone hostinime järgi üldse — ning sertifikaadi väljastamise värav <code>NESSIE_TLS_CHECK_KEY</code> keeldub kõigest, kui see on määramata. See on õige vaikeväärtus juurutusele, mis seda funktsiooni ei kasuta.",
+    "subdomains": "Iga organisatsiooni ja meeskonna teenindamine oma alamdomeenil on võimalik ja vaikimisi väljas. Seda reguleerib <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> — kui see on määramata, ei suunata organisatsioone hostinime järgi üldse — ning sertifikaadi väljastamise värav <code>NESSIE_TLS_CHECK_KEY</code> keeldub kõigest, kui see on määramata. See on õige vaikeväärtus juurutusele, mis seda funktsiooni ei kasuta.",
     "health": {
       "heading": "Tervisekontrollid",
       "columns": {
@@ -119,9 +119,9 @@
   "upgrading": {
     "heading": "Uuendamine",
     "steps": "Uuendus on <code>prisma migrate deploy</code> olemasoleva andmebaasi vastu, seejärel algandmed ja seejärel <code>reconcile</code>. Samad neli käsku, mis esimesel juurutusel.",
-    "tested": "Teekonda on testitud sellele marsruudile, mida isehostija tegelikult järgib, mitte värske andmebaasi vastu: CI taastab hetktõmmise, mis on võetud kahekümne migratsiooni kaugusel, migreerib selle praeguse tipuni, valideerib skeemi ja käivitab põhitabelite üle suitsukontrolli. Iga väljalase selles viimases aknas on tõestatud uuenduse allikas. Migratsioonikaustad on pärast kinnitamist muutumatud ning lint ebaõnnestub ehituse, kui mõnda neist nimetatakse ümber, nummerdatakse ümber, kustutatakse või muudetakse — kõik need neli katkestavad <code>migrate deploy</code>-i andmebaasi jaoks, mis on juba salvestanud vana rea.",
+    "tested": "Teekonda on testitud sellele marsruudile, mida isemajutaja tegelikult järgib, mitte värske andmebaasi vastu: CI taastab hetktõmmise, mis on võetud kahekümne migratsiooni kaugusel, migreerib selle praeguse tipuni, valideerib skeemi ja käivitab põhitabelite üle suitsukontrolli. Iga väljalase selles viimases aknas on tõestatud uuenduse allikas. Migratsioonikaustad on pärast kinnitamist muutumatud ning lint ebaõnnestub ehituse, kui mõnda neist nimetatakse ümber, nummerdatakse ümber, kustutatakse või muudetakse — kõik need neli katkestavad <code>migrate deploy</code>-i andmebaasi jaoks, mis on juba salvestanud vana rea.",
     "parked": "<strong>Üks ebaõnnestunud migratsioon blokeerib kõik sellele järgnevad juurutused.</strong> <code>migrate deploy</code> peatub esimese tõrke juures ja keeldub kõigist hilisematest migratsioonidest veakoodiga <code>P3009</code>, nii et paigaldus jääb vanale väljalasttele, kuni keegi selle käsitsi puhastab. Projekti enda tootmine veetis ühe päeva, lükates iga juurutuse nii tagasi. Ühe puhastamine tähendab kinnitamist, et ebaõnnestunud migratsioon tõesti tagasi võeti — ükski objekt, mida see loob, ei tohi eksisteerida ja kõik, mida see muudab, peab olema algsel kujul — ning alles siis märkida see tagasi võetuks. Pooleldi rakendatud migratsioon ei ole kandidaat.",
-    "backupGap": "Varundamist ja taastamist isehostitud Compose-juurutusele ei ole hoidlas dokumenteeritud, seega ei kirjelda see leht selle protseduuri."
+    "backupGap": "Varundamist ja taastamist isemajutatud Compose-juurutusele ei ole hoidlas dokumenteeritud, seega ei kirjelda see leht selle protseduuri."
   },
   "scaling": {
     "heading": "Üks masin või hallatud pilv",

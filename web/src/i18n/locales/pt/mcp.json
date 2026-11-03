@@ -61,7 +61,7 @@
       "body": "Algumas chamadas de ferramentas param e aguardam uma pessoa. Quando isso acontece, a execução não falha: a invocação fica congelada — o nome da ferramenta, um hash dos respetivos argumentos e o estado suficiente para retomar — e um pedido de aprovação aparece em <code>/api/approvals</code> para que alguém o responda. Retomar é idempotente, por isso uma aprovação duplicada não consegue executar a chamada duas vezes. A pessoa que decide vê um resumo limitado do que está a ser pedido; os argumentos exatos e a execução de origem ficam do lado do servidor.",
       "intro": "Existem dois controlos distintos, e são configurados de forma diferente.",
       "items": [
-        "<strong>Os controlos estruturais</strong> são uma propriedade de certas ferramentas incorporadas e não são configuráveis. Enviar correio a partir da caixa de correio de um agente ou de uma caixa ligada, enviar um rascunho do Gmail, desligar uma conta de correio, criar, alterar ou cancelar um evento de calendário, e uma ação no browser que escrevesse num site em que o browser não tem sessão iniciada, estão todos controlados desta forma. Dispõem de uma janela de 24 horas para serem respondidos, em vez das habituais 30 minutos.",
+        "<strong>Os controlos estruturais</strong> são uma propriedade de certas ferramentas incorporadas e não são configuráveis. Enviar correio a partir da caixa de correio de um agente ou de uma caixa ligada, enviar um rascunho do Gmail, desligar uma conta de correio, criar, alterar ou cancelar um evento de calendário, e uma ação no navegador que escrevesse num site em que o navegador não tem sessão iniciada, estão todos controlados desta forma. Dispõem de uma janela de 24 horas para serem respondidos, em vez das habituais 30 minutos.",
         "<strong>Os controlos de política</strong> vêm de regras de política no par <code>tool</code>/<code>invoke</code>. Uma regra que permite uma invocação pode ter <code>requiresApproval</code>, e sem uma aprovação verificada a avaliação devolve <code>APPROVAL_REQUIRED</code> em vez de executar. As regras são avaliadas primeiro as recusas e ordenadas por âmbito."
       ],
       "gap": "Não conseguimos confirmar qual o ecrã da admin que cria uma regra de política <code>requiresApproval</code> para uma ferramenta — o modelo de dados e a aplicação estão ambos em vigor, mas não foi possível confirmar o ecrã que escreve essa regra."
@@ -79,8 +79,8 @@
     },
     "connect": {
       "heading": "Duas formas de ligar",
-      "browser": "Uma aplicação que consegue abrir um browser — ChatGPT, Claude, Claude Code, Codex — usa o perfil de autorização MCP: OAuth 2.1 com PKCE (S256), registo dinâmico de clientes em <code>POST /mcp/oauth/register</code>, tokens de atualização e indicadores de recurso. A aplicação envia a pessoa para <code>/settings/security</code>, esta escolhe o que a aplicação pode fazer e a que equipas suas tem acesso, e o browser regressa à aplicação com um código. O token de acesso dura uma hora e é renovado; a ligação dura 90 dias.",
-      "device": "Um agente de linha de comandos não controla nenhum browser e não consegue alojar um URL de callback, por isso emparelha-se com a concessão de autorização por dispositivo (RFC 8628).",
+      "browser": "Uma aplicação que consegue abrir um navegador — ChatGPT, Claude, Claude Code, Codex — usa o perfil de autorização MCP: OAuth 2.1 com PKCE (S256), registo dinâmico de clientes em <code>POST /mcp/oauth/register</code>, tokens de atualização e indicadores de recurso. A aplicação envia a pessoa para <code>/settings/security</code>, esta escolhe o que a aplicação pode fazer e a que equipas suas tem acesso, e o navegador regressa à aplicação com um código. O token de acesso dura uma hora e é renovado; a ligação dura 90 dias.",
+      "device": "Um agente de linha de comandos não controla nenhum navegador e não consegue alojar um URL de callback, por isso emparelha-se com a concessão de autorização por dispositivo (RFC 8628).",
       "steps": [
         "O agente chama <code>POST /mcp/auth/device</code> com um <code>clientName</code> e os <code>scopes</code> que pretende. Recebe de volta um <code>device_code</code>, um <code>user_code</code> curto, um <code>verification_uri</code> e um <code>verification_uri_complete</code> com o código já incluído no query string, além do <code>interval</code> de sondagem e de um <code>expires_in</code>. Imprime o URI.",
         "Uma pessoa abre esse URI com sessão iniciada, em <code>/settings/security</code>. Vê qual o agente que pede acesso, em nome de qual conta funcionaria, até quando, e exatamente o que poderia fazer — e escolhe <strong>Permitir</strong> ou <strong>Não permitir</strong>.",
@@ -99,8 +99,8 @@
       "scopeHeader": "Âmbito",
       "reachesHeader": "Dá acesso a",
       "rows": {
-        "boardsRead": "Projetos, quadros e tickets, com os respetivos comentários, ficheiros, etiquetas, tipos e listas de verificação",
-        "boardsWrite": "Criar, editar e mover tickets, e tudo o que neles existe",
+        "boardsRead": "Projetos, quadros e tarefas, com os respetivos comentários, ficheiros, etiquetas, tipos e listas de verificação",
+        "boardsWrite": "Criar, editar e mover tarefas, e tudo o que neles existe",
         "documentsRead": "Espaços de conhecimento, documentos e folhas de cálculo",
         "documentsWrite": "Redigir e editar esses documentos, e pedir a publicação de um deles",
         "clientsRead": "A caixa de entrada de clientes, contactos, listas de contactos, newsletters e formulários de contacto",
@@ -108,7 +108,7 @@
         "clientsSend": "Tudo o que um cliente recebe: uma resposta, um primeiro email ou uma mensagem de texto. Nunca vem marcado por predefinição; só fica ativo se a pessoa o marcar"
       },
       "missingScope": "Uma chamada sem o âmbito de que precisa regressa como resultado de ferramenta que indica o âmbito a pedir, e não como erro de transporte, para que o modelo consiga comunicar algo útil em vez de repetir a tentativa contra um muro.",
-      "trackers": "Não existe uma família separada de ferramentas para os sistemas externos de acompanhamento. Um quadro é um quadro, quer as suas tarefas tenham origem no Nessie quer sejam espelhadas do Linear, Jira, GitHub ou Trello, por isso um único conjunto de ferramentas cobre ambos, e cada tarefa indica de onde vem. A diferença está na escrita: um quadro espelhado de uma origem só de leitura recusa uma escrita com uma mensagem explícita, a dizer ao agente que o ticket pertence ao outro sistema e que repetir a tentativa não resolve."
+      "trackers": "Não existe uma família separada de ferramentas para os sistemas externos de acompanhamento. Um quadro é um quadro, quer as suas tarefas tenham origem no Nessie quer sejam espelhadas do Linear, Jira, GitHub ou Trello, por isso um único conjunto de ferramentas cobre ambos, e cada tarefa indica de onde vem. A diferença está na escrita: um quadro espelhado de uma origem só de leitura recusa uma escrita com uma mensagem explícita, a dizer ao agente que a tarefa pertence ao outro sistema e que repetir a tentativa não resolve."
     },
     "publishing": {
       "heading": "Publicar um documento é uma aprovação, nunca um âmbito",
@@ -128,7 +128,7 @@
       "items": [
         "O chat, os canais, as execuções e a gestão de agentes não são expostos através de MCP.",
         "Um programa prepara uma newsletter e uma pessoa a envia: nada envia, agenda ou apaga uma campanha, e o próprio email é escrito no designer.",
-        "A associação e a fusão de contactos, as alterações ao esquema do CRM, as importações e a configuração de canais continuam a cargo de uma pessoa, no browser.",
+        "A associação e a fusão de contactos, as alterações ao esquema do CRM, as importações e a configuração de canais continuam a cargo de uma pessoa, no navegador.",
         "A opção que permite ligar é uma definição ao nível da organização. As substituições ao nível da equipa e pessoais não são algo que uma equipa ou uma pessoa consiga definir hoje."
       ]
     }

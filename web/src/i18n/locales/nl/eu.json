@@ -48,9 +48,9 @@
     "qualifications": "Twee eerlijke kanttekeningen. De keten maakt manipulatie van het logboek <em>aantoonbaar</em>, niet onmogelijk: er is geen intrekking van schrijfrechten op databaseniveau en geen write-once-opslag achter, dus de garantie is detectie, geen preventie. En vermeldingen worden standaard onbeperkt bewaard – configureerbare bewaartermijnen met export vóór verwijdering zijn ontworpen, niet gebouwd. Vermeldingen mogen bovendien geen geheimen of volledige request bodies bevatten, en een vaste set gevoelige metadataveldnamen wordt bij binnenkomst afgeschermd."
   },
   "ledger": {
-    "title": "Het kostenboek",
+    "title": "Het kostenregister",
     "recorded": "Elke aanroep van een model wordt vastgelegd bij de organisatie, en bij de gebruiker, het team, het project, het kanaal, de agent en de run waar de aanroep vandaan kwam, met de verbruikte tokens en naast elkaar zowel de door de provider gerapporteerde kosten als de eigen schatting van Nessie. Een meetwaarde die een provider niet rapporteert, wordt als null opgeslagen en niet geraden. Rapporten kunnen door een organisatie-eigenaar worden gelezen.",
-    "telemetry": "Dit boek is operationele telemetrie – wat een organisatie heeft uitgegeven en namens wie. Het is geen factuur en geen autoriteit voor facturering."
+    "telemetry": "Dit register is operationele telemetrie – wat een organisatie heeft uitgegeven en namens wie. Het is geen factuur en geen autoriteit voor facturering."
   },
   "thirdParties": {
     "title": "Derde partijen, wanneer je het gehoste product gebruikt",

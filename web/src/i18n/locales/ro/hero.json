@@ -9,7 +9,7 @@
     "compliance": {
       "kicker": "Cercetare",
       "title": "Găsește ce are nevoie.",
-      "text": "Întrebați dacă respectați Legea UE privind IA. Deschide un browser, citește site-ul, documentele și codul dvs. și revine cu ce trebuie corectat."
+      "text": "Întrebați dacă respectați Legea UE privind AI. Deschide un browser, citește site-ul, documentele și codul dvs. și revine cu ce trebuie corectat."
     },
     "sales": {
       "kicker": "O căsuță proprie",
@@ -24,7 +24,7 @@
     "gatePlan": {
       "kicker": "Predări",
       "title": "Predări fără ședințe.",
-      "text": "O singură propoziție de la CEO: cercetătorul se documentează, managerul de produs scrie tichetele în Main Board, iar planul se întoarce la aprobare."
+      "text": "O singură propoziție de la CEO: cercetătorul se documentează, managerul de produs scrie tichetele pe Tabla principală, iar planul se întoarce la aprobare."
     },
     "gateBuild": {
       "kicker": "Oamenii dvs.",
@@ -36,7 +36,7 @@
     "compliance": ["Citește site-ul dvs.", "Documente și cod verificate", "3 corecturi găsite · salvate în Documente"],
     "sales": ["E-mail nou la sales@", "Potențial client analizat", "Răspuns trimis"],
     "grants": ["3 granturi găsite", "5 cereri gata", "Verifică din nou la 2 săptămâni"],
-    "gatePlan": ["Cercetare încheiată", "5 tichete în Main Board", "Plan aprobat"],
+    "gatePlan": ["Cercetare încheiată", "5 tichete pe Tabla principală", "Plan aprobat"],
     "gateBuild": ["Toate cele 5 tichete realizate", "Teste trecute pe un Mac real", "Lansat 1.0.0"]
   },
   "departments": {

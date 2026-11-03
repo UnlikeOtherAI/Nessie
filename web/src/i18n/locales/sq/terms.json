@@ -1,8 +1,8 @@
 {
-  "draft": "<strong>Ky është një draft.</strong> Ai përshkruan se si funksionon Nessie në fakt sot, por nuk është shqyrtuar nga një avokat dhe Nessie nuk është lansuar ende. Trajtojeni si një deklaratë qëllimi, jo si një kontratë të përfunduar.",
+  "draft": "<strong>Ky është një skicë.</strong> Ai përshkruan se si funksionon Nessie në fakt sot, por nuk është shqyrtuar nga një avokat dhe Nessie nuk është lansuar ende. Trajtojeni si një deklaratë qëllimi, jo si një kontratë të përfunduar.",
   "parties": {
     "heading": "1. Me kë po merreni vesh",
-    "company": "Nessie është krijuar nga <strong>UnlikeOtherAI s.r.o.</strong>, një shoqëri e regjistruar në Republikën Çeke. Në këto kushte, „ne“ dhe „na“ nënkuptojnë atë shoqëri, ndërsa „ju“ nënkupton personin ose organizatën që përdor Nessie."
+    "company": "Nessie është krijuar nga <strong>UnlikeOtherAI s.r.o.</strong>, një shoqëri e regjistruar në Republikën Çeke. Në këto kushte, “ne” dhe “na” nënkuptojnë atë shoqëri, ndërsa “ju” nënkupton personin ose organizatën që përdor Nessie."
   },
   "cloud": {
     "heading": "2. Përdorimi i Nessie Cloud",
@@ -23,7 +23,7 @@
       "tentoni të hyni te të dhënat e një klienti tjetër, të dilni nga tenant-i juaj ose të ndërhyni te ndarja mes organizatave;",
       "lidhni një kuti postare, një kalendar, një server MCP ose çfarëdo llogarie tjetër që nuk jeni të autorizuar ta lidhni;",
       "drejtoni mjetet e një agjenti drejt infrastrukturës që nuk e kontrolloni, me qëllim që ta sulmoni ose ta mbingarkoni;",
-      "rishitni ose riemërtoni Nessie Cloud, ose ta përdorni si backend të një produkti konkurrues."
+      "rishitni ose riemërtoni Nessie Cloud, ose e përdorni si backend të një produkti konkurrues."
     ],
     "credentials": "Nessie përpiqet t’i mbajë kredencialet jashtë bisedave: një skaner refuzon mesazhet që duken sikur përmbajnë një sekret dhe ofron ta ruajë vlerën në një kasafortë. Kjo është një rrjetë sigurie, jo një garanci. Mbajtja e kredencialeve jashtë bisedës mbetet përgjegjësia juaj."
   },
@@ -48,7 +48,7 @@
           "counted": "Një faturë për gjithë ekipin. Nuk shumëzohet kurrë me numrin e përdoruesve."
         },
         {
-          "what": "Punonjësit me AI",
+          "what": "Punonjësit AI",
           "price": "Pa tarifë për vend pune",
           "counted": "Agjentët nuk zënë vend pune, sido që të krijoni."
         },
@@ -70,7 +70,7 @@
     "selfHosted": "Nëse e instaloni vetë, ne nuk mbajmë asgjë prej tyre. Ato ndodhen në infrastrukturën tuaj dhe ne nuk i shohim kurrë."
   },
   "agents": {
-    "heading": "7. Punonjësit me AI dhe për çfarë jeni përgjegjës",
+    "heading": "7. Punonjësit AI dhe për çfarë jeni përgjegjës",
     "software": "Agjentët e Nessie janë softuer. Nuk janë njerëz, nuk janë punonjës dhe nuk janë këshilltarë profesionistë. Ata prodhojnë rezultat duke pyetur një model gjuhësor, që do të thotë se rezultati mund të jetë i gabuar, i paplotë ose i shpikur — dhe i gabuar në mënyrë që tingëllon i sigurt.",
     "responsibility": "<strong>Ju jeni përgjegjës për atë që bëjnë agjentët tuaj.</strong> Ju vendosni cilët agjentë ekzistojnë, çfarë mund të arrijnë, cilat mjete kanë, cilat kuti postare mund të përdorin dhe çfarë ekzekutohet pa e parë më parë një person. Nessie ju jep porta miratimi që mbajnë veprimet me pasoja derisa dikush t’i pranojë, një gjurmë auditimi të asaj që ka bërë çdo agjent dhe çfarë është refuzuar, dhe kufizim për çdo agjent, që ai të shohë vetëm kanalet, projektet dhe dokumentet që i keni dhënë. Nëse i aktivizoni këto mbrojtje dhe ku e vendosni kufirin, është vendimi juaj.",
     "actions": "Agjentët mund të dërgojnë email nga një adresë reale, të përgjigjen në një kuti postare që keni lidhur, të thërrasin mjete të jashtme dhe të veprojnë mbi sisteme të tjera. Kur e bëjnë këtë, është organizata juaj që vepron. Mos e përdorni rezultatin e agjentëve për asgjë ligjore, mjekësore, financiare ose kritike për sigurinë pa e kontrolluar një person i kualifikuar."
@@ -101,7 +101,7 @@
   },
   "changes": {
     "heading": "12. Ndryshimet në këto kushte",
-    "update": "Mund t’i përditësojmë këto kushte. Kur një ndryshim prek në mënyrë thelbësore klientët e Nessie Cloud, do t’ju njoftojmë para se të hyjë në fuqi dhe versioni i përditësuar do të publikohet në këtë faqe me datën e tij. Nëse nuk e pranoni një ndryshim, mjeti juaj është të ndaloni përdorimin e Nessie Cloud dhe ta anuloni."
+    "update": "Mund t’i përditësojmë këto kushte. Kur një ndryshim prek në mënyrë thelbësore klientët e Nessie Cloud, do t’ju njoftojmë para se të hyjë në fuqi dhe versioni i përditësuar do të publikohet në këtë faqe me datën e tij. Nëse nuk e pranoni një ndryshim, zgjidhja juaj është të ndaloni përdorimin e Nessie Cloud dhe ta anuloni."
   },
   "law": {
     "heading": "13. E drejta e zbatueshme dhe juridiksioni",

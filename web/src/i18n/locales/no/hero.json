@@ -56,7 +56,7 @@
         "stages": ["Lansering ute", "Skriver innleggene", "Velger bildene", "Du godkjenner", "Uken er planlagt"]
       },
       "support": {
-        "label": "Support",
+        "label": "Kundestøtte",
         "title": "Svar basert på det du faktisk vet.",
         "summary": "Spørsmål kl. 02 om natten besvares fra din egen kunnskapsbase.",
         "stages": ["Kunden skriver", "Leser bestillingen", "Sjekker dokumentene dine", "Innenfor reglene dine", "Besvart"]

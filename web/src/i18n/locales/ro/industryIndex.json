@@ -2,34 +2,34 @@
   "home": {
     "kicker": "Industrii",
     "title": "În ce industrie activați?",
-    "text": "Apăsați pe industria dumneavoastră ca să vedeți ce face o echipă de agenți acolo toată ziua, ce face mai departe fără să i se ceară și unde rămân oamenii dumneavoastră în control.",
+    "text": "Apăsați pe industria dvs. ca să vedeți ce face o echipă de agenți acolo toată ziua, ce face mai departe fără să i se ceară și unde rămân oamenii dvs. în control.",
     "other": "Alte industrii"
   },
   "suite": {
     "sales": "Departamentul de vânzări",
-    "research": "Cercetare și monitorizarea licitațiilor",
+    "research": "Cercetare și urmărirea licitațiilor",
     "crm": "CRM",
     "phone": "Numere de telefon, WhatsApp și SMS",
-    "mailboxes": "Căsuțe poștale comune",
-    "newsletter": "Buletine informative și campanii",
+    "mailboxes": "Căsuțe de e-mail comune",
+    "newsletter": "Newslettere și campanii",
     "social": "Rețele sociale",
-    "support": "Asistență pentru clienți din documentele dumneavoastră",
+    "support": "Suport pentru clienți din documentele dvs.",
     "translation": "Orice limbă",
-    "documents": "Documentele dumneavoastră",
+    "documents": "Documentele dvs.",
     "employees": "Angajați digitali în propriul software"
   },
   "items": {
     "breweries": {
       "label": "Fabrici de bere și producători de băuturi",
-      "subtitle": "Fiecare berărie din țară, găsită, contactată și urmărită.",
-      "title": "O fabrică de bere care ajunge la fiecare berărie artizanală din țară",
+      "subtitle": "Fiecare pub din țară, găsit, contactat și urmărit.",
+      "title": "O fabrică de bere care ajunge la fiecare pub cu bere artizanală din țară",
       "summary": "Agenți care construiesc lista fiecărui local care merită aprovizionat, deschid conversația prin SMS sau e-mail, urmăresc fără să uite și oferă doar berea pe care o aveți în stoc."
     },
     "escapeRooms": {
       "label": "Camere de evadare și atracții",
-      "subtitle": "Rezervări, întrebări și buletine informative, în limba fiecărui vizitator.",
+      "subtitle": "Rezervări, întrebări și newslettere, în limba fiecărui vizitator.",
       "title": "O cameră de evadare care răspunde fiecărui vizitator, în limba lui",
-      "summary": "Formular de contact, calendar de rezervări și lista buletinului informativ, toate gestionate de agenți care țin minte fiecare vizitator și îi scriu în limba lui."
+      "summary": "Formular de contact, calendar de rezervări și lista de abonați la newsletter, toate gestionate de agenți care țin minte fiecare vizitator și îi scriu în limba lui."
     },
     "hotels": {
       "label": "Hoteluri și cazări de vacanță",
@@ -41,7 +41,7 @@
       "label": "Restaurante și cafenele",
       "subtitle": "Stoc, rezervări, recenzii și comanda de miercuri.",
       "title": "Un restaurant care comandă înainte ca rafturile să se golească",
-      "summary": "Agenți care văd sistemul dumneavoastră de stocuri, rezervările și recenziile și vă întreabă miercurea dacă să plasați comanda, ca să nu rămâneți fără produse în weekend."
+      "summary": "Agenți care văd sistemul dvs. de stocuri, rezervările și recenziile și vă întreabă miercurea dacă să plasați comanda, ca să nu rămâneți fără produse în weekend."
     },
     "accountants": {
       "label": "Contabili și consultanți",
@@ -64,7 +64,7 @@
     "recruiters": {
       "label": "Agenții de recrutare",
       "subtitle": "Candidați găsiți, preselectați și programați; clienții rămân în legătură.",
-      "title": "Un birou de recrutare care caută candidați în timp ce dumneavoastră plasați",
+      "title": "Un birou de recrutare care caută candidați în timp ce dvs. plasați",
       "summary": "Agenți care găsesc candidați, fac prima selecție, programează interviurile și țin în legătură fiecare client și candidat, ca consultanții să își petreacă ziua plasând oameni."
     },
     "architects": {
@@ -77,7 +77,7 @@
       "label": "Constructori și meseriași",
       "subtitle": "Licitații găsite, oferte redactate, clienți informați.",
       "title": "O firmă de construcții care depune ofertă la fiecare lucrare pentru care trebuie",
-      "summary": "Agenți care urmăresc licitațiile publice și solicitările private, redactează devizele din lista dumneavoastră de prețuri și țin fiecare client informat despre ce se întâmplă pe șantier."
+      "summary": "Agenți care urmăresc licitațiile publice și solicitările private, redactează devizele din lista dvs. de prețuri și țin fiecare client informat despre ce se întâmplă pe șantier."
     },
     "estateAgents": {
       "label": "Agenții imobiliare și de închiriere",
@@ -87,9 +87,9 @@
     },
     "shops": {
       "label": "Magazine și magazine online",
-      "subtitle": "Actualizări de stoc pentru clienții fideli, asistență din propriile documente, campanii.",
+      "subtitle": "Actualizări de stoc pentru clienții fideli, suport din propriile documente, campanii.",
       "title": "Un magazin ai cărui clienți fideli știu mereu ce a sosit",
-      "summary": "Agenți care îi informează pe clienții fideli prin WhatsApp sau SMS despre ce a sosit de curând, răspund la întrebările de asistență din propriile documente și derulează campaniile aprobate de echipă."
+      "summary": "Agenți care îi informează pe clienții fideli prin WhatsApp sau SMS despre ce a sosit de curând, răspund la întrebările de suport din propriile documente și derulează campaniile aprobate de echipă."
     }
   }
 }

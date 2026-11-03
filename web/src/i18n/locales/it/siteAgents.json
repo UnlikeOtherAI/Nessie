@@ -1,21 +1,21 @@
 {
   "product": {
     "title": "Dai a ogni prodotto il suo agente di sito",
-    "text": "Site Agent Toolbox collega un agente a un prodotto web che usa il tuo team. In Nessie Admin crei un'installazione per quel prodotto, ne configuri la connessione e copi il suo snippet nel sito. Puoi aggiungere un'altra installazione per un altro prodotto senza condividerne la connessione, le note di configurazione o l'accesso al sito."
+    "text": "Site Agent Toolbox collega un agente a un prodotto web che usa il tuo team. In Nessie Admin crei un’installazione per quel prodotto, ne configuri la connessione e copi il suo snippet nel sito. Puoi aggiungere un’altra installazione per un altro prodotto senza condividerne la connessione, le note di configurazione o l’accesso al sito."
   },
   "can": {
-    "title": "Che cosa può fare l'agente",
-    "inspect": "Con una persona che ha effettuato l'accesso al sito collegato e il permesso di agire, l'agente può ispezionare la pagina corrente, seguire un link visibile, compilare un modulo e usarne i controlli. Vede la pagina in cui si trova la persona e usa i permessi già esistenti del sito. La chat resta nella sessione corrente del browser. Nessie non conserva una trascrizione né uno storico delle esecuzioni per questo assistente di pagina.",
-    "teach": "L'amministratore di un'installazione può insegnare dalla chat una procedura di pagina riutilizzabile. Jev rivede ogni memoria proposta. Le informazioni specifiche di una persona o di un team vengono rimosse e riviste di nuovo prima che una procedura possa essere salvata. I record di insegnamento descrivono controlli e passaggi della pagina, non clienti o contenuti del team."
+    "title": "Che cosa può fare l’agente",
+    "inspect": "Con una persona che ha effettuato l’accesso al sito collegato e il permesso di agire, l’agente può ispezionare la pagina corrente, seguire un link visibile, compilare un modulo e usarne i controlli. Vede la pagina in cui si trova la persona e usa i permessi già esistenti del sito. La chat resta nella sessione corrente del browser. Nessie non conserva una trascrizione né uno storico delle esecuzioni per questo assistente di pagina.",
+    "teach": "L’amministratore di un’installazione può insegnare dalla chat una procedura di pagina riutilizzabile. Jev rivede ogni memoria proposta. Le informazioni specifiche di una persona o di un team vengono rimosse e riviste di nuovo prima che una procedura possa essere salvata. I record di insegnamento descrivono controlli e passaggi della pagina, non clienti o contenuti del team."
   },
   "pays": {
-    "title": "Il tuo team, una volta effettuato l'accesso, paga l'uso dell'IA",
-    "signIn": "Le persone accedono con UnlikeOtherAI nella chat di Nessie e scelgono il team che paga l'inferenza. L'utilizzo segue le regole su modelli e crediti già in vigore per quel team. Un'installazione non attiva un abbonamento o una prova; canoni ricorrenti e prove per le installazioni non sono ancora disponibili.",
-    "frame": "Il sito web riceve la connessione degli strumenti di pagina. Il frame di Nessie mantiene l'accesso, la scelta del team e le richieste di inferenza sull'origine di Nessie."
+    "title": "Il tuo team, una volta effettuato l’accesso, paga l’uso dell’AI",
+    "signIn": "Le persone accedono con UnlikeOtherAI nella chat di Nessie e scelgono il team che paga l’inferenza. L’utilizzo segue le regole su modelli e crediti già in vigore per quel team. Un’installazione non attiva un abbonamento o una prova; canoni ricorrenti e prove per le installazioni non sono ancora disponibili.",
+    "frame": "Il sito web riceve la connessione degli strumenti di pagina. Il frame di Nessie mantiene l’accesso, la scelta del team e le richieste di inferenza sull’origine di Nessie."
   },
   "start": {
     "title": "Per iniziare",
-    "text": "In Nessie Admin apri Agenti di sito per il team selezionato, registra l'origine sicura esatta del sito e copia il suo script di installazione. Aggiungi quell'unico script al sito per mostrare la chat. Nessie usa la stessa integrazione nel proprio pannello Aiuto, dove le persone possono passare tra aiuto sulla pagina e Chat.",
+    "text": "In Nessie Admin apri Agenti di sito per il team selezionato, registra l’origine sicura esatta del sito e copia il suo script di installazione. Aggiungi quell’unico script al sito per mostrare la chat. Nessie usa la stessa integrazione nel proprio pannello Aiuto, dove le persone possono passare tra aiuto sulla pagina e Chat.",
     "setUp": "Configura un agente di sito"
   }
 }

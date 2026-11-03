@@ -1,8 +1,8 @@
 {
   "badge": "Suljettu beta · vain kutsulla",
-  "title": "Sinun tiimisi. Sinun työkalusi. Uudet tekoälypalkkaukset.",
-  "euTitle": "Sinun tiimisi. Uudet tekoälypalkkaukset. Tehty Euroopassa",
-  "text": "Nessie antaa sinulle tekoälytyöntekijät, joilla on nimi, sähköpostiosoite, puhelinnumero ja paikka kanavillasi. Ne hoitavat myynnin jalkatyön, vastaavat asiakkaillesi näiden omalla kielellä, pyörittävät kampanjasi ja pitävät silmällä varastoa – ja kysyvät ennen kuin mikään on tärkeää. Ihmisesi keskittyvät asiakkaisiin ja ideoihin. Kenenkään ei tarvitse menettää työtään.",
+  "title": "Sinun tiimisi. Sinun työkalusi. Uudet tekoälytyöntekijät.",
+  "euTitle": "Sinun tiimisi. Uudet tekoälytyöntekijät. Tehty Euroopassa",
+  "text": "Nessie antaa sinulle tekoälytyöntekijät, joilla on nimi, sähköpostiosoite, puhelinnumero ja paikka kanavillasi. Ne hoitavat myynnin pohjatyön, vastaavat asiakkaillesi näiden omalla kielellä, pyörittävät kampanjasi ja pitävät silmällä varastoa – ja kysyvät ennen kuin mikään on tärkeää. Ihmisesi keskittyvät asiakkaisiin ja ideoihin. Kenenkään ei tarvitse menettää työtään.",
   "requestInvitation": "Pyydä kutsu",
   "downloadAndroid": "Lataa Androidille",
   "steps": {
@@ -33,7 +33,7 @@
     }
   },
   "callouts": {
-    "compliance": ["Luetaan verkkosivuasi", "Dokumentit ja koodi tarkistettu", "3 korjausta löytyi · tallennettu Docsiin"],
+    "compliance": ["Luetaan verkkosivuasi", "Dokumentit ja koodi tarkistettu", "3 korjausta löytyi · tallennettu Dokumentteihin"],
     "sales": ["Uusi sähköposti osoitteeseen sales@", "Liidi analysoitu", "Vastaus lähetetty"],
     "grants": ["3 avustusta löytyi", "5 hakemusta valmiina", "Tarkistaa uudelleen 2 viikon välein"],
     "gatePlan": ["Selvitys valmis", "5 tikettiä päätaulussa", "Suunnitelma hyväksytty"],

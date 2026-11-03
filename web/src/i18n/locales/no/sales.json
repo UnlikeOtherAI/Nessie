@@ -24,7 +24,7 @@
         "Bristol CC · oppussing av bibliotek",
         "Kent CC · rammeavtale for 40 boliger"
       ],
-      "chip": "4 forslag utarbeidet til kl. 08.00"
+      "chip": "4 forslag utarbeidet til kl. 08:00"
     }
   },
   "people": {
@@ -39,6 +39,6 @@
   "see": {
     "title": "Se det i din bransje",
     "text": "Siden for <brewery>bryggeriet</brewery> følger en tekst-først-strategi mot hver eneste pub i landet; sidene for <architects>arkitektkontoret</architects> og <builders>byggefirmaet</builders> overvåker kommuner og anbud; siden for <recruiters>rekruttering</recruiters> finner kandidater over natten. De samme mekanismene kjører på <crm>CRM-et, telefonnumrene og de delte postboksene</crm>.",
-    "cta": "Be om en invitasjon"
+    "cta": "Be om invitasjon"
   }
 }

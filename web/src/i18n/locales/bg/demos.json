@@ -5,9 +5,9 @@
   },
   "approval": {
     "waiting": "Чака вашето одобрение",
-    "approve": "Одобри",
+    "approve": "Одобрете",
     "approved": "Одобрено",
-    "decline": "Откажи"
+    "decline": "Откажете"
   },
   "cost": {
     "auditLog": "Одитен дневник"

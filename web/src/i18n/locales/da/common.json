@@ -18,7 +18,7 @@
           "summary": "Et team af agenter, der arbejder, som et team gør."
         },
         "people": {
-          "label": "Dine medarbejdere",
+          "label": "Dine folk",
           "summary": "Mere tid til kunderne, fokus og kreativt arbejde."
         },
         "control": {
@@ -80,7 +80,7 @@
       "title": "Produkt",
       "employees": "AI-medarbejdere",
       "teamwork": "Teamwork",
-      "people": "Dine medarbejdere",
+      "people": "Dine folk",
       "control": "Kontrol",
       "pricing": "Priser",
       "android": "Android-app"
@@ -97,7 +97,7 @@
       "installation": "Installation",
       "api": "API",
       "mcp": "MCP",
-      "executors": "Fjernudførere"
+      "executors": "Fjern-executors"
     },
     "why": {
       "title": "Hvorfor Nessie",
@@ -154,13 +154,13 @@
       "summary": "Forbind Nessie til MCP-servere, og par en ekstern agent, så den kan arbejde i Nessie som dig."
     },
     "executors": {
-      "navLabel": "Fjernudførere",
-      "title": "Fjernudførere",
+      "navLabel": "Fjern-executors",
+      "title": "Fjern-executors",
       "summary": "Giv en agent en rigtig computer at arbejde på — på Linux, macOS eller Windows."
     },
     "executorSetup": {
-      "navLabel": "Installer en fjernudfører",
-      "title": "Opsæt en fjernudfører",
+      "navLabel": "Installer en fjern-executor",
+      "title": "Opsæt en fjern-executor",
       "summary": "Installer, par og administrer en computer, der virker sammen med Nessie-agenter."
     },
     "eu": {

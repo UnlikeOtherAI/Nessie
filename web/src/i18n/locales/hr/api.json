@@ -6,8 +6,8 @@
   },
   "baseUrl": {
     "heading": "Osnovni URL",
-    "origin": "Nessie se postavlja na vlastitom poslužitelju, pa je osnovni URL adresa (origin) na kojoj vaša instalacija poslužuje API. Operater je postavlja kao <code>NESSIE_API_PUBLIC_URL</code>, a ista vrijednost upotrebljava se kada API mora sam izraditi vlastiti apsolutni URL. Na instanci koju mi pokrećemo to je <code>https://api.nessie.works</code>; razvojna instanca pokrenuta naredbom <code>pnpm dev</code> odgovara na <code>http://localhost:5454</code>.",
-    "cors": "Web aplikacija za administraciju ima drugi origin od API-ja, pa se na browser klijente primjenjuje popis dopuštenih CORS izvora (<code>NESSIE_CORS_ORIGINS</code>). Zahtjevi iz skripte ili poslužitelja nemaju origin koji bi se provjeravao i na njih to ne utječe."
+    "origin": "Nessie se postavlja na vlastitom poslužitelju, pa je osnovni URL adresa (origin) na kojoj vaša instalacija poslužuje API. Operator je postavlja kao <code>NESSIE_API_PUBLIC_URL</code>, a ista vrijednost upotrebljava se kada API mora sam izraditi vlastiti apsolutni URL. Na instanci koju mi pokrećemo to je <code>https://api.nessie.works</code>; razvojna instanca pokrenuta naredbom <code>pnpm dev</code> odgovara na <code>http://localhost:5454</code>.",
+    "cors": "Web aplikacija za administraciju ima drugi izvor (origin) od API-ja, pa se na klijente u pregledniku primjenjuje popis dopuštenih CORS izvora (<code>NESSIE_CORS_ORIGINS</code>). Zahtjevi iz skripte ili poslužitelja nemaju izvor (origin) koji bi se provjeravao i na njih to ne utječe."
   },
   "auth": {
     "heading": "Autentikacija",
@@ -16,14 +16,14 @@
     "getting": {
       "heading": "Dobivanje tokena",
       "session": "<code>POST /api/auth/session</code> izrađuje sesiju. Odgovara pristupnim tokenom i identitetom pozivatelja te postavlja token za obnavljanje kao zaseban kolačić dostupan samo putem HTTP-a.",
-      "modes": "Kako dokazujete tko ste, ovisi o tome kako je instanca postavljena. Instanca u načinu rada <code>local</code> prihvaća e-mail adresu i lozinku. Na instancama <code>hosted</code> ili <code>selfHosted</code> prijava lozinkom odbija se bez iznimke s <code>403 PASSWORD_AUTH_DISABLED</code>, a jedini ulaz je konfigurirani pružatelj identiteta, pa račun nikada ne može dobiti drugi, slabiji put prijave uz njega."
+      "modes": "Kako dokazujete tko ste, ovisi o tome kako je instanca postavljena. Instanca u načinu rada <code>local</code> prihvaća adresu e-pošte i lozinku. Na instancama <code>hosted</code> ili <code>selfHosted</code> prijava lozinkom odbija se bez iznimke s <code>403 PASSWORD_AUTH_DISABLED</code>, a jedini ulaz je konfigurirani pružatelj identiteta, pa račun nikada ne može dobiti drugi, slabiji put prijave uz njega."
     },
     "sso": {
       "heading": "Prijava putem pružatelja identiteta",
       "intro": "Jedinstvena prijava (single sign-on) jest razmjena autorizacijskog koda OAuth-a s PKCE-om u tri koraka. Pružatelj identiteta koji koristi sam Nessie je UnlikeOtherAI, koji ujedno posjeduje strukturu organizacija i timova koju instanca preslikava; razmjena u nastavku ima isti oblik za svakog konfiguriranog pružatelja.",
       "providers": "<code>GET /api/auth/providers</code> popisuje što instanca prihvaća, svakog s <code>providerId</code>, oznakom i time treba li stranica za prijavu na njega preusmjeriti automatski.",
       "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, s parametrima upita <code>codeChallenge</code>, <code>redirectUri</code> i <code>state</code>, odgovara s <code>{{authorizeResponse}}</code>. Pošaljite osobu tamo.",
-      "exchange": "Pružatelj vraća osobu na vaš <code>redirectUri</code> s kodom. Taj kod pošaljite natrag kao <code>POST /api/auth/session</code> s <code>{{sessionBody}}</code> — sva četiri podatka obavezna su zajedno, a nepotpun skup daje <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+      "exchange": "Pružatelj vraća osobu na vaš <code>redirectUri</code> s kodom. Taj kod pošaljite natrag kao <code>POST /api/auth/session</code> s <code>{{sessionBody}}</code> — sva četiri podatka obvezna su zajedno, a nepotpun skup daje <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
     },
     "renewing": {
       "heading": "Obnavljanje sesije",
@@ -128,7 +128,7 @@
       },
       "executors": {
         "covers": "Računala na kojima agenti rade, njihova okruženja i kanal za povezivanje daemona.",
-        "family": "Executors"
+        "family": "Executori"
       },
       "health": {
         "covers": "Živost i spremnost, obje javne. <code>/api/health/ready</code> također provjerava bazu podataka.",

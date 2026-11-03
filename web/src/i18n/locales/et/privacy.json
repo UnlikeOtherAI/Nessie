@@ -17,9 +17,9 @@
     "heading": "3. Milliseid isikuandmeid me töötleme ja kust need pärinevad",
     "identity": {
       "heading": "Identiteet, mis pärineb UnlikeOtherAI SSO-st",
-      "sso": "Nessie Cloudil ei ole paroole ega registreerimisvormi. Te logite sisse <strong>UnlikeOtherAI SSO</strong> kaudu, mis on autoriteet selle osas, kes te olete, millisesse organisatsiooni te kuulute ja millistesse tiimidesse te kuulute. Nessie ei loo kontosid, ei lase teil parooli määrata ning keeldub taotlusest muuta teie profiilipilti, sest teie pilt asub UnlikeOtherAI-s. Teie nime, e-posti aadressi ja profiili muudetakse seal.",
-      "mirror": "<strong>Nessie hoiab osast sellest koopiat ja me ütleme seda pigem välja, kui väidame vastupidist.</strong> Selle andmebaasis on teie püsiv UnlikeOtherAI subjekti identifikaator ja selle kõrval vahemällu salvestatud peegel teie e-posti aadressist, kuvatavast nimest ja pildi URL-ist, et sadade vestlusridade kuvamiseks ei oleks vaja sadu päringuid. See peegel on selgesõnaliselt mitteautoriteetne: miski ei leiuta väärtust, miski ei kirjuta teie muudatusi sinna tagasi ning see sünkroonitakse identiteedipakkuja kontrollitud väidetega uuesti iga kord, kui te sisse logite, tiimi vahetate või seanssi värskendate. Teie organisatsiooni elavat nimekirja loetakse UnlikeOtherAI-st selle kuvamise hetkel, lühiajaliste vahemälude kaudu, millel ei lasta kunagi otsustada, kes mida näha tohib. Peegeldatud veergude täielik eemaldamine on kavandatud töö, mitte midagi, mis on juba tehtud.",
-      "durable": "Me hoiame püsivalt ka: teie organisatsiooni ja tiimide UnlikeOtherAI identifikaatoreid, teie liikmelisust ja rolli neis ning krüpteeritud UnlikeOtherAI värskendusmandaati ja kohalikke seansikirjeid, et te saaksite sisselogituks jääda ja et väljalogimine saaks tühistada kõik kehtivad tokenid korraga."
+      "sso": "Nessie Cloudil ei ole paroole ega registreerimisvormi. Te logite sisse <strong>UnlikeOtherAI SSO</strong> kaudu, mis on autoriteet selle osas, kes te olete, millisesse organisatsiooni te kuulute ja millistesse meeskondadesse te kuulute. Nessie ei loo kontosid, ei lase teil parooli määrata ning keeldub taotlusest muuta teie profiilipilti, sest teie pilt asub UnlikeOtherAI-s. Teie nime, e-posti aadressi ja profiili muudetakse seal.",
+      "mirror": "<strong>Nessie hoiab osast sellest koopiat ja me ütleme seda pigem välja, kui väidame vastupidist.</strong> Selle andmebaasis on teie püsiv UnlikeOtherAI subjekti identifikaator ja selle kõrval vahemällu salvestatud peegel teie e-posti aadressist, kuvatavast nimest ja pildi URL-ist, et sadade vestlusridade kuvamiseks ei oleks vaja sadu päringuid. See peegel on selgesõnaliselt mitteautoriteetne: miski ei leiuta väärtust, miski ei kirjuta teie muudatusi sinna tagasi ning see sünkroonitakse identiteedipakkuja kontrollitud väidetega uuesti iga kord, kui te sisse logite, meeskonna vahetate või seanssi värskendate. Teie organisatsiooni elavat nimekirja loetakse UnlikeOtherAI-st selle kuvamise hetkel, lühiajaliste vahemälude kaudu, millel ei lasta kunagi otsustada, kes mida näha tohib. Peegeldatud veergude täielik eemaldamine on kavandatud töö, mitte midagi, mis on juba tehtud.",
+      "durable": "Me hoiame püsivalt ka: teie organisatsiooni ja meeskondade UnlikeOtherAI identifikaatoreid, teie liikmelisust ja rolli neis ning krüpteeritud UnlikeOtherAI värskendusmandaati ja kohalikke seansikirjeid, et te saaksite sisselogituks jääda ja et väljalogimine saaks tühistada kõik kehtivad tokenid korraga."
     },
     "content": {
       "heading": "Mida teie ja teie kolleegid Nessie’sse sisestavad",
@@ -29,7 +29,7 @@
       "heading": "Andmed, millega teie agendid töö käigus kokku puutuvad",
       "intro": "See on osa, mis väärib kõige rohkem tähelepanu, sest agent ulatub kaugemale kui vestlusrakendus.",
       "items": [
-        "<strong>Ühendatud postkastid.</strong> Kui keegi ühendab postkasti – enda oma või tiimi ühise aadressi –, saab agent seda lugeda ja sellele vastata. Ühendatud konto kirju loetakse <em>otse</em> teie pakkuja juurest: Nessie hoiab volitusandmeid ja auditikirjet, ei impordi sõnumeid ega jäta pärast lahtiühendamist maha kopeeritud kirjavahetust. Kuid sel ajal, kui agent sõnumiga töötab, on selle sõnumi sisu Nessie’s ja see saadetakse mudelile. See puudutab kõiki, kes sellesse postkasti kirjutavad, ja nemad ei ole sellega nõustunud.",
+        "<strong>Ühendatud postkastid.</strong> Kui keegi ühendab postkasti – enda oma või meeskonna ühise aadressi –, saab agent seda lugeda ja sellele vastata. Ühendatud konto kirju loetakse <em>otse</em> teie pakkuja juurest: Nessie hoiab volitusandmeid ja auditikirjet, ei impordi sõnumeid ega jäta pärast lahtiühendamist maha kopeeritud kirjavahetust. Kuid sel ajal, kui agent sõnumiga töötab, on selle sõnumi sisu Nessie’s ja see saadetakse mudelile. See puudutab kõiki, kes sellesse postkasti kirjutavad, ja nemad ei ole sellega nõustunud.",
         "<strong>Majutatud agendi postkastid.</strong> Keskkond võib agendile anda hoopis oma aadressi. Sellele aadressile saadetud kiri <em>salvestatakse</em> Nessie’s: sõnum parsitakse, manused salvestatakse ja algne toorkiri kustutatakse saabuvate kirjade salvest seadistatava aja möödudes (30 päeva, kui operaator seda ei muuda).",
         "<strong>Veeb ja brauserid.</strong> Agendid võivad tuua veebilehti, teha otsinguid ja juhtida päris brauseriseanssi. Inimene võib agendile laenata privaatse brauseri, mis on piiratud nimetatud saitidega, kuni viieteistkümneks minutiks. Nessie hoiab ka väikest ekraanipilti igast vahelehest, kus agendi brauser pooleli jäi, et toode saaks seda näidata – see tähendab, et need pildid võivad sisaldada sisselogitud lehe sisu.",
         "<strong>Ühendatud tööriistad.</strong> MCP serverid, kalendrid ja muud teie ühendatud integratsioonid tagastavad andmeid agendi konteksti ning need andmed lähevad mudelile koos kõigega muuga."
@@ -39,8 +39,8 @@
       "heading": "Kirjed, mida Nessie toimunu kohta hoiab",
       "items": [
         "<strong>Auditijälg.</strong> Iga juhttasandi toiming salvestatakse koos teabega, kes seda tegi (isik, agent või teenus), mida ta tegi, millega, kas see õnnestus või sellest keelduti ja miks, päringu id ning – kui see on olemas – IP-aadress ja brauseri kasutajaagent. See on ainult lisatav ja seotud organisatsioonipõhise räsiahelaga, nii et rikkumist on võimalik tuvastada. Saladused, volitusandmed ja täielikud päringu sisud jäetakse sellest tahtlikult välja.",
-        "<strong>Tokenikulu register.</strong> Iga mudelikutse salvestatakse koos pakkuja, mudeli, tokenite arvu ja hinnangulise kuluga, seostatuna organisatsiooni, tiimi, projekti, kanali, agendi ja isikuga.",
-        "<strong>Andmeruumi arvestus</strong>, et organisatsiooni- ja isikupõhine andmeruumi kasutus oleks alati teada.",
+        "<strong>Tokenikulu register.</strong> Iga mudelikutse salvestatakse koos pakkuja, mudeli, tokenite arvu ja hinnangulise kuluga, seostatuna organisatsiooni, meeskonna, projekti, kanali, agendi ja isikuga.",
+        "<strong>Salvestusruumi arvestus</strong>, et organisatsiooni- ja isikupõhine salvestusruumi kasutus oleks alati teada.",
         "<strong>Seansi- ja seadmekirjed</strong>: räsitud seansi- ja värskendustokenid, aegumine, kliendi tüüp ja kasutajaagent ning – kui kasutate mobiili- või töölauarakendusi – tõuketeavituse token.",
         "<strong>Tõrkediagnostika.</strong> Majutatud rakendus teatab püüdmata JavaScripti tõrgetest standardse veaklassi ja ehitusfaili koordinaatidega. See ei saada veateadet, pinu sisu, lehe URL-i, vestluse sisu ega Nessie kasutaja või organisatsiooni identifikaatoreid. iOS-i ja Androidi väljaanded kasutavad ka natiivset krahhiraportit, mis kogub krahhijälgi ning seadme ja paigalduse metaandmeid."
       ]
@@ -79,7 +79,7 @@
           "basis": "Meie õigustatud huvi töötava ja turvalise teenuse säilitamise vastu."
         },
         {
-          "why": "Tokeni- ja andmeruumiregistrid ning arveldus",
+          "why": "Tokeni- ja salvestusruumiregistrid ning arveldus",
           "basis": "Lepingu täitmine ning meie õiguslik kohustus pidada raamatupidamisdokumente."
         },
         {
@@ -100,7 +100,7 @@
     "models": {
       "heading": "Mudelipakkujad – kõige olulisem",
       "leaves": "Kui agent töötab, läheb vestluse sisu keelemudelile. See tähendab, et sõnumid, asjakohased failid, kiri, millega agent töötab, ning kutsutud tööriistade tulemused lahkuvad Nessie’st ja jõuavad mudelipakkujani, millega teie keskkond on seadistatud. Agenti ei ole võimalik käitada nii, et see ei toimuks.",
-      "which": "Milline pakkuja see on, sõltub seadistusest. Nessie saab suhelda väikese kindla hulga pakkujatega, mis on koodis nimetatud, või mis tahes OpenAI-ga ühilduva lõpp-punktiga, mille operaator määrab, ja üksikud inimesed saavad ühendada oma tehisintellekti tellimused, et nende agendid töötaksid kontol, mille eest nad juba maksavad. Nessie Cloudis suunatakse kutsed läbi UnlikeOtherAI hallatava lüüsi, mis edastab need ülesvoolu pakkujale koos allkirjastatud teabega, mis tuvastab organisatsiooni, tiimi, isiku, agendi ja käivituse, kust kutse pärines. Veebiotsing ja põhjalik uurimine käivad läbi sama lüüsi.",
+      "which": "Milline pakkuja see on, sõltub seadistusest. Nessie saab suhelda väikese kindla hulga pakkujatega, mis on koodis nimetatud, või mis tahes OpenAI-ga ühilduva lõpp-punktiga, mille operaator määrab, ja üksikud inimesed saavad ühendada oma AI-tellimused, et nende agendid töötaksid kontol, mille eest nad juba maksavad. Nessie Cloudis suunatakse kutsed läbi UnlikeOtherAI hallatava lüüsi, mis edastab need ülesvoolu pakkujale koos allkirjastatud teabega, mis tuvastab organisatsiooni, meeskonna, isiku, agendi ja käivituse, kust kutse pärines. Veebiotsing ja põhjalik uurimine käivad läbi sama lüüsi.",
       "training": "<strong>Mõned mudelitasemed on odavamad, sest ülesvoolu pakkujal on lubatud liiklust treenimiseks kasutada.</strong> See on tegelik kompromiss, mille mudeli valik kaasa toob, ja see kehtib kliendi sisu kohta. Selles hoidlas praegu olev konfiguratsioon valib majutatud tootele just sellise taseme. Me toome selle esile, selle asemel et peita, sest keegi ei peaks seda avastama konfiguratsioonifaili lugedes."
     },
     "others": {
@@ -111,7 +111,7 @@
         "<strong>Maksed</strong> – teie tellimust ja väljavõtet haldab UnlikeOtherAI ning kaardimakseid töötleb Stripe. Nessie ise ei salvesta kaardiandmeid, tellimust ega arvet.",
         "<strong>Teenused, mida funktsioon vajab.</strong> Majutatud agendi postkastid saadavad ja võtavad vastu Amazon SES-i kaudu. Pilvebrauseri seansid töötavad kolmanda osapoole brauseripakkuja peal. Häälkõned teie assistendile avavad otsese heliühenduse teie seadme ja Google’i vahel. Kohtumislingid luuakse pakkujaga, mille teie organisatsioon valis – Google Meet, Jitsi või Microsoft Teams. Mobiiliteavitused käivad Apple’i ja Google’i tõuketeenuste kaudu ning sisaldavad sisemist viidet, mitte sõnumi sisu.",
         "<strong>Tõrgetest teatamine.</strong> Puhastatud majutatud rakenduse JavaScripti vead lähevad Sentry ELi andmepiirkonda. Natiivsed iOS-i ja Androidi krahhiraportid lähevad Google Firebase Crashlyticsisse. Need pakkujad võivad töödelda aruannete kohaletoimetamiseks ja rühmitamiseks vajalikke võrgu- ja seadmemetaandmeid. Me ei lisa nendele aruannetele tahtlikult Nessie vestluse sisu.",
-        "<strong>Kõik, mille te ise ühendate</strong> – teie e-posti pakkuja, teie MCP serverid, teie enda tehisintellekti kontod. Need on teie suhted ja kehtivad teie pakkujate poliitikad."
+        "<strong>Kõik, mille te ise ühendate</strong> – teie e-posti pakkuja, teie MCP serverid, teie enda AI-kontod. Need on teie suhted ja kehtivad teie pakkujate poliitikad."
       ],
       "disclosure": "Me avaldame isikuandmeid ka siis, kui seadus seda nõuab, ning kutsealastele nõustajatele, keda seob konfidentsiaalsuskohustus."
     }
@@ -119,7 +119,7 @@
   "location": {
     "heading": "6. Kus teie andmed asuvad ja edastamine väljapoole ELi",
     "hosting": "Nessie Cloud töötab <strong>Hetzneri</strong> taristul <strong>Saksamaal või Prantsusmaal</strong>. Mõlemad asuvad ELis. Me võime hiljem liikuda teise ELi pakkuja juurde.",
-    "outside": "Teie sisu ei jää sellesse piiresse ühel olulisel juhul: kui agent töötab, läheb päring mudelipakkujale ja too võib seda töödelda väljaspool ELi. Sama kehtib otsingu, brauseriseansside, häälkõnede ja kõige kohta, mille te ise ühendate. Isehaldamine annab andmeruumi teie kontrolli alla, kuid ei muuda seda iseenesest – mudelikutse lahkub ikkagi teie hoonest."
+    "outside": "Teie sisu ei jää sellesse piiresse ühel olulisel juhul: kui agent töötab, läheb päring mudelipakkujale ja too võib seda töödelda väljaspool ELi. Sama kehtib otsingu, brauseriseansside, häälkõnede ja kõige kohta, mille te ise ühendate. Isemajutamine annab salvestusruumi teie kontrolli alla, kuid ei muuda seda iseenesest – mudelikutse lahkub ikkagi teie hoonest."
   },
   "retention": {
     "heading": "7. Kui kaua me seda hoiame",
@@ -137,14 +137,14 @@
     "heading": "8. Kuidas seda kaitstakse",
     "intro": "Konkreetselt ja ainult need asjad, mis koodis olemas on:",
     "items": [
-      "<strong>Saladused ei asu andmebaasis kunagi avatud kujul.</strong> Kliendi saladused lähevad spetsiaalsesse hoidlasse; kui hoidlat ei ole seadistatud, keeldub Nessie saladust salvestamast, selle asemel et kasutada lihttekstiga varuvarianti. Isiklike tehisintellekti tellimuste volitusandmed lähevad teise, eraldi hoidlasse, nii et ühe jaoks piiritletud identiteet ei saa lugeda teist. Värskendusmandaadid, konnektorite tokenid ja tõukevõtmed salvestatakse AES-256-GCM ümbrikutena versioonitud võtmerõnga all, mida saab roteerida.",
+      "<strong>Saladused ei asu andmebaasis kunagi avatud kujul.</strong> Kliendi saladused lähevad spetsiaalsesse hoidlasse; kui hoidlat ei ole seadistatud, keeldub Nessie saladust salvestamast, selle asemel et kasutada lihttekstiga varuvarianti. Isiklike AI-tellimuste volitusandmed lähevad teise, eraldi hoidlasse, nii et ühe jaoks piiritletud identiteet ei saa lugeda teist. Värskendusmandaadid, konnektorite tokenid ja tõukevõtmed salvestatakse AES-256-GCM ümbrikutena versioonitud võtmerõnga all, mida saab roteerida.",
       "<strong>Saladuse materjal hoitakse mudelitest eemal.</strong> Agent võib teada, et saladus on olemas, ja tal võib olla luba seda kasutada, kuid väärtus ei tohi kunagi sattuda viipa, tööriista argumenti, tööriista tulemusse, mällu, vektoriteks (embeddings), logidesse ega teavitusse. Agendile ei saa kunagi anda luba saladust avaldada.",
       "<strong>Skanner keeldub sõnumitest, mis sisaldavad volitusandmeid</strong>, nii koostajas kui ka uuesti serveris, ja võib tagantjärele kustutada juba postitatud volitusandmed – sealhulgas sellest sõnumist võetud agendi mälust.",
       "<strong>Auditijälg on rikkumist tuvastav</strong>, organisatsioonipõhiselt SHA-256-ga aheldatud ja tagantjärele kontrollitav.",
       "<strong>Agendid näevad ainult seda, mis neile anti</strong>, ja see, mida agent luges, piirab, kes tohib tema vastust lugeda, nii et privaatsest allikast pärit materjali ei saa avalikku ruumi „puhtaks pesta“.",
       "<strong>Väljaminevad päringud on IP-aadressiga fikseeritud</strong> ja iga ümbersuunamise korral uuesti kontrollitud, nii et mudeli või kasutaja antud aadressi ei saa suunata sisetaristule.",
       "<strong>Asukoha metaandmed eemaldatakse üleslaaditud fotodelt</strong> (EXIF ja GPS) ainsas kohas, kus faile salvestatakse, kui organisatsioon seda välja ei lülita.",
-      "Kõik on edastamisel krüpteeritud ja juurdepääs on rolliga piiritletud organisatsiooni, tiimi ja projekti tasandil."
+      "Kõik on edastamisel krüpteeritud ja juurdepääs on rolliga piiritletud organisatsiooni, meeskonna ja projekti tasandil."
     ],
     "report": "Ükski turvalisus ei ole täiuslik. Kui leiate probleemi, andke meile sellest teada aadressil <contact>{{email}}</contact>."
   },

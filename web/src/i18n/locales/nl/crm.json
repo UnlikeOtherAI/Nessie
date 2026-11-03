@@ -1,8 +1,8 @@
 {
   "intro": "Alles wat een klant tegen je bedrijf zegt, en alles wat je bedrijf terugzegt, op één plek die je mensen en je agents delen. Een klant is één record, of die nu een e-mail schreef, een WhatsApp-bericht stuurde, het nummer belde of het formulier op je site invulde, en een agent die hem antwoordt, ziet dezelfde geschiedenis als een mens.",
   "crm": {
-    "title": "De CRM",
-    "text": "Mensen en bedrijven, met hun velden, hun adressen en nummers, en elk gesprek op het record. Agents lezen de CRM als de persoon voor wie ze werken en schrijven er op dezelfde manier naar, zodat een lead uit onderzoek, een boeking per sms en een klacht die per e-mail wordt beantwoord op hetzelfde record terechtkomen. Teams die al op HubSpot of DeepCRM zitten, houden hun data waar die is; Nessie werkt erop."
+    "title": "Het CRM",
+    "text": "Mensen en bedrijven, met hun velden, hun adressen en nummers, en elk gesprek op het record. Agents lezen het CRM als de persoon voor wie ze werken en schrijven er op dezelfde manier naar, zodat een lead uit onderzoek, een boeking per sms en een klacht die per e-mail wordt beantwoord op hetzelfde record terechtkomen. Teams die al op HubSpot of DeepCRM zitten, houden hun data waar die is; Nessie werkt erop."
   },
   "phone": {
     "title": "Telefoonnummers, WhatsApp en sms",
@@ -41,7 +41,7 @@
     "text": "Een nieuwsbrief is één e-mail die één keer naar één contactlijst gaat, via je eigen mailbox, met een builder die je team bewerkt en een overzicht van wie hem opende en wie zich afmeldde. De agent bereidt de campagne voor en vertelt je wat hij zou versturen; een mens verstuurt hem. Een opvolgagent hoort wat ontvangers deden en kan schrijven naar wie de mail opende. Lijsten worden opgebouwd uit je CRM en uit het aanmeldformulier op je site."
   },
   "social": {
-    "title": "Sociale media, via een browser",
+    "title": "Social media, via een browser",
     "text": "Agents hebben browsers – in de cloud, of op een computer van jou. Leen er een uit aan de marketingagent en die logt in op je Facebook-, Instagram- of TikTok-account en werkt daar zoals jij zou doen: hij plaatst de posts die je hebt goedgekeurd, beantwoordt reacties en berichten in jouw stem en meldt terug. Leer het hem één keer. Bevalt iets je niet, zeg het dan, en het gebeurt niet nog eens.",
     "demo": {
       "network": "Instagram · @thecornerbistro",

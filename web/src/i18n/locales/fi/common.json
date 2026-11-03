@@ -129,7 +129,7 @@
       "summary": "Yksi koodinpätkä tuo Nessie-agentin web-sovellukseen tai hallintapaneeliin, jota tiimisi jo käyttää."
     },
     "siteAgents": {
-      "navLabel": "Sivuston agentin asennus",
+      "navLabel": "Sivuagentin asennus",
       "title": "Site Agent Toolbox",
       "summary": "Miten digitaalinen työntekijä asennetaan: sivuston osoite, skripti, mitä se saa tehdä ja kuka maksaa sen tekoälyn käytöstä."
     },
