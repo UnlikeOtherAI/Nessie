@@ -230,6 +230,7 @@ try {
   await surfaces.getByRole('button', { name: 'Set model not-shared', exact: true }).click()
   await assertMarkers('offline')
   await agentList.getByText('Local model not shared with your team').first().waitFor()
+  assert.equal(await agentList.locator('p', { hasText: 'Online local agent' }).getByRole('link', { name: 'Repair' }).count(), 0)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'teammate-computer-not-shared.png') })
   await surfaces.getByRole('button', { name: 'Set model online', exact: true }).click()
   await assertMarkers('online')

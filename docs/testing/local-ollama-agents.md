@@ -28,6 +28,10 @@ the slot is held. The worker's `test/db/local-inference-team-share.test.ts`
 (`pnpm --filter @nessie/worker test:db`) runs a teammate's admission through
 the real binding, run-proof and recipient checks, and turns the share off
 between admission and dispatch.
+The headless `pnpm --filter @nessie/admin test:e2e:local-ollama-agents` journey
+renders the picker's share line before and after sharing (with its People-tab
+link) and a teammate's *shared*, *busy* and *not shared* badges
+(`team-share-picker-*.png`, `teammate-*.png`).
 The native Windows suite verifies that private writes retain the account SID
 as owner and refuse broad DACLs when normalizing an elevated creator's owner.
 `executor/test/local-inference-poll-reservation.test.ts` holds a Windows
