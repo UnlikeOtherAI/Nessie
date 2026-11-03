@@ -387,6 +387,11 @@ export class ActionRunner {
     await assertLinkFreeParents(ctx.teamDir, absolute, true)
     const found = await lstatOrNull(absolute)
     if (found !== null && found.type !== 'directory') throw new FolderSyncLocalDriftError('Something else took the path.')
+    // A directory another entry still holds is not this page's to take: two pages would share it.
+    if (found !== null && ctx.store.entries().some((other) => other.pageId !== action.pageId
+      && nameKey(other.relPath) === nameKey(action.relPath))) {
+      throw new FolderSyncLocalDriftError('Another entry holds this folder.')
+    }
     if (found === null) await mkdir(fsPath(absolute))
     await recordOnDisk(ctx, page, action.relPath, headBaseOf(page))
   }
