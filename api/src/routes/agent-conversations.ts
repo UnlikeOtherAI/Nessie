@@ -65,9 +65,8 @@ export const registerAgentConversationRoutes = (
   } = deps
 
   for (const summary of [false, true]) {
-  app.get(summary ? '/api/agents/:agentId/conversation-summaries' : '/api/agents/:agentId/conversations', {
-    config: { reuseUoaRead: true },
-  }, async (request, reply) => {
+  app.get(summary ? '/api/agents/:agentId/conversation-summaries' : '/api/agents/:agentId/conversations',
+    async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

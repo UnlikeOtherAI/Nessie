@@ -6,6 +6,8 @@ import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from './uoa-a
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from './uoa-org-request.js'
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps, type UoaLiveEntitlementsPrisma } from './uoa-live-entitlements.js'
+import { registerUoaLiveCache } from './uoa-live-cache.js'
+import type { UoaOrgMeRequestScope } from './uoa-org-me.js'
 
 export type HumanAuthorityScope = {
   organizationId: string
@@ -20,7 +22,12 @@ export type HumanAuthorityDecision =
 declare const receiptBrand: unique symbol
 export type HumanAuthorityReceipt = { readonly [receiptBrand]: true }
 export type PreparedHumanAuthorityAdmission = { decision: HumanAuthorityDecision; receipt?: HumanAuthorityReceipt }
-export type HumanAuthorityPrepareOptions = { fresh?: boolean }
+export type HumanAuthorityPrepareOptions = {
+  /** Ask UOA again even inside a reusable decision's deadline: writes, upgrades and grants. */
+  fresh?: boolean
+  /** The admitted HTTP request's scope, so its handler reuses this admission's `/org/me` answer. */
+  uoaReadScope?: UoaOrgMeRequestScope
+}
 export type HumanAuthorityAdmission = {
   readonly assuranceResolver?: UoaAssuranceResolver
   (scope: HumanAuthorityScope): Promise<HumanAuthorityDecision>
@@ -42,13 +49,34 @@ type LockedCustody = { id: string; subject: string; organizationId: string; team
 
 
 /** App-owned bounded decisions. Every use still checks exact local custody and stable references.
- * Cached deadlines are absolute UOA deadlines; hops never move them forward.
+ * Cached deadlines are absolute UOA deadlines; hops never move them forward. A UOA revocation
+ * signal (`invalidateUoaLiveCaches`) drops them and orphans any read already in flight.
  */
 export const createUoaHumanAdmission = (
   prisma: HumanAuthorityAdmissionDb, deps: ResolveLiveEntitlementsDeps = {}, clock: () => number = Date.now,
 ): HumanAuthorityAdmission => {
-  const allowed = new Map<string, { result: Allowed; deadline: number }>()
-  const inFlight = new Map<string, Promise<HumanAuthorityDecision>>()
+  type Pending = { read: Promise<HumanAuthorityDecision>; externalOrgId: string; invalidated: boolean }
+  const decisions = {
+    allowed: new Map<string, { result: Allowed; deadline: number; externalOrgId: string }>(),
+    inFlight: new Map<string, Pending>(),
+    invalidateOrganization(externalOrgId: string) {
+      for (const [key, entry] of decisions.allowed) {
+        if (entry.externalOrgId === externalOrgId) decisions.allowed.delete(key)
+      }
+      for (const [key, entry] of decisions.inFlight) {
+        if (entry.externalOrgId !== externalOrgId) continue
+        entry.invalidated = true
+        decisions.inFlight.delete(key)
+      }
+    },
+    invalidateAll() {
+      decisions.allowed.clear()
+      for (const entry of decisions.inFlight.values()) entry.invalidated = true
+      decisions.inFlight.clear()
+    },
+  }
+  // Held weakly by the registry: `check` reaches the maps only through `decisions`, keeping it alive.
+  registerUoaLiveCache(decisions)
   const receipts = new WeakMap<HumanAuthorityReceipt, { key: string; result: Allowed; deadline: number | null }>()
   const scopeKey = (scope: HumanAuthorityScope) => JSON.stringify([scope.organizationId, scope.teamId, scope.userId,
     scope.uoaIdentity?.subject, scope.uoaIdentity?.organizationId, scope.uoaIdentity?.teamId,
@@ -88,21 +116,25 @@ export const createUoaHumanAdmission = (
       throw error
     }
     const key = scopeKey(scope)
-    const cached = allowed.get(key)
+    const cached = decisions.allowed.get(key)
     if (!options.fresh && cached && cached.deadline > clock()) {
       return copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) })
     }
-    allowed.delete(key)
-    const pending = inFlight.get(key)
-    if (pending) {
-      const result = await pending
+    decisions.allowed.delete(key)
+    const joined = decisions.inFlight.get(key)
+    if (joined) {
+      const result = await joined.read
       return result.status === 'allowed' ? copyAllowed(result) : result
     }
-    const read = (async (): Promise<HumanAuthorityDecision> => {
+    const read = async (): Promise<HumanAuthorityDecision> => {
       const startedAt = clock()
-      const assurance = await validateUoaAssurance(settings, identity, deps)
+      // Both questions are independent reads of the same proof; asking them together halves a miss.
+      const [assurance, live] = await Promise.all([
+        validateUoaAssurance(settings, identity, deps),
+        resolveLiveEntitlementDecision(prisma, { ...scope, uoaReadScope: options.uoaReadScope },
+          { ...deps, settings }),
+      ])
       if (assurance.status !== 'allowed') return assurance
-      const live = await resolveLiveEntitlementDecision(prisma, scope, { ...deps, settings })
       if (live.status !== 'allowed') return live.status === 'unavailable'
         ? live : { status: 'denied', interactionRequired: true }
       if (live.entitlements.kind !== 'uoa' || !live.entitlements.teamIds.includes(scope.teamId)
@@ -123,12 +155,18 @@ export const createUoaHumanAdmission = (
         throw error
       }
       const result: Allowed = { ...live, recheckBy }
-      if (allowed.size >= 256) allowed.delete(allowed.keys().next().value!)
-      allowed.set(key, { result: copyAllowed(result), deadline: recheckBy.getTime() })
+      if (!pending.invalidated) {
+        if (decisions.allowed.size >= 256) decisions.allowed.delete(decisions.allowed.keys().next().value!)
+        decisions.allowed.set(key, { result: copyAllowed(result), deadline: recheckBy.getTime(),
+          externalOrgId: identity.organizationId })
+      }
       return copyAllowed(result)
-    })().finally(() => { inFlight.delete(key) })
-    inFlight.set(key, read)
-    const result = await read
+    }
+    // `read` touches `pending` only after its first await, once this binding exists.
+    const pending: Pending = { externalOrgId: identity.organizationId, invalidated: false,
+      read: read().finally(() => { if (decisions.inFlight.get(key) === pending) decisions.inFlight.delete(key) }) }
+    decisions.inFlight.set(key, pending)
+    const result = await pending.read
     return result.status === 'allowed' ? copyAllowed(result) : result
   }
   const admission = check as HumanAuthorityAdmission

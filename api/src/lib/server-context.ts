@@ -345,11 +345,9 @@ export const createServerContext = () => {
   const isSessionRevokedById = createAuthSessionRevocationChecker(prisma)
   const authenticateRequest = createRequestAdmission({
     authSecret,
-    config,
     getAuthorizationToken,
     isSessionRevokedById,
     authorizeUoaRequest: authorizeUoa,
-    uoaDirectoryRefreshDeps: uoaReadDeps,
     humanAuthority,
     prisma,
   })

@@ -163,10 +163,10 @@ export const registerAuthCoreRoutes = (
 
   app.patch('/api/auth/me/preferences', async (request, reply) => {
     const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState || !authenticatedState.me) return reply
+    if (!authenticatedState) return reply
     const body = parseInput(UpdatePreferencesSchema, request.body, reply)
     if (!body) return reply
-    const existing = (authenticatedState.me.user.preferences ?? {}) as Record<string, unknown>
+    const existing = (authenticatedState.user.preferences ?? {}) as Record<string, unknown>
     if (body.theme?.startsWith('custom:')) {
       const actor = authenticatedState.actorContext
       const teamId = actor.tenant.teamId
@@ -199,7 +199,7 @@ export const registerAuthCoreRoutes = (
 
   app.patch('/api/auth/me/avatar', async (request, reply) => {
     const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState || !authenticatedState.me) return reply
+    if (!authenticatedState) return reply
     // UnlikeOtherAI owns the profile of everyone who signs in through it, so a
     // UOA session cannot keep a local picture that would override the one UOA
     // holds. Those sessions change it at the source through the relay

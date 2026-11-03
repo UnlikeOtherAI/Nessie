@@ -22,7 +22,11 @@ already implements the counter). A cache is allowed only when it is
 read-through, bounded, carries a TTL, and is **never** the authority for a
 decision — `knowledge-query-embedding.ts` (4.4) and the 30 s UOA roster-subject
 cache (3.1) are the passing shape, and the second one documents its staleness
-window in the module because the staleness is user-visible.
+window in the module because the staleness is user-visible. The human-admission
+decision map that GET/HEAD admission reuses (`uoa-human-admission.ts`) holds
+UOA's own answer no longer than UOA's `recheck_by`; any replica can ask UOA for
+the same answer, and local revocation is still checked in Postgres on every
+request ([session assurance](../uoa-session-assurance.md#http-request-admission)).
 
 **A rate limit is that state, and there is one counter store for all of them.**
 `packages/db/src/rate-limit-window.ts` owns the `rate_limit_buckets` statement
