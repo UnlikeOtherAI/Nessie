@@ -68,10 +68,63 @@ Screenshots land in `COLLAB_PRESENCE_EVIDENCE_DIR` as
 `<width>-<theme>-<state>.png`; a failing context writes `<tag>-failure.json`
 with the page text and the last presence frames it sent.
 
-## The real journey
+## The real journey (local only, headless)
 
-The two-person, two-replica journey against the real API, worker and
-mock-LLM agent (work-split.md §Journey) runs once the backend lane and
-ingress routes are integrated; the existing `test:e2e:spreadsheets` cases
-`two-browsers` and `agent-presence` read the shared strip's
+```
+DATABASE_URL=<fresh migrated database> \
+COLLAB_PRESENCE_EVIDENCE_DIR=/outside/the/checkout \
+NAV_E2E_API_PORT=<free> NAV_E2E_ADMIN_PORT=<free> \
+  pnpm --filter @nessie/admin test:e2e:collab-presence-journey
+```
+
+`admin/e2e/collab-presence/journey.mjs` starts this worktree's API (local
+mode, embedded worker) and admin, a mock model serving
+`packages/mock-llm/scenarios/collab-presence-agent.json`, and seeds through
+the ordinary routes: Dana Rivera and Alex Chen in the project, Mira Patel in
+the team but outside its project, the document `Q3 budget` (headings Pricing
+and Forecast), the markdown file node `Q3 forecast.md`, and the agent
+`Forecast Assistant` with `kb_page_presence`, `kb_document_edit` and
+`kb_page_read` granted. The database must be fresh: the seed takes the owner
+bootstrap. The seed makes all three members of the project's team,
+because a local install names people only from the selected team's members.
+It walks work-split.md §Journey and asserts what a person reads, on the
+navigation layer on top (a phone keeps covered layers mounted):
+
+1. Solo: no strip, no bars, and the pane joined as `viewing`.
+2. Alex (390 px, touch) joins: each sees one tile for the other, ringed in
+   `presenceColorFor`; Dana's hover card and Alex's press card read
+   `<name> · person` and `viewing`.
+3. Dana scrolls to Forecast: Alex reads `viewing “Forecast”` and one bar in
+   Dana's colour.
+4. Alex presses Edit and puts the caret under Pricing: Dana reads
+   `editing “Pricing”` and a bar in Alex's colour.
+5. Dana's second tab: Alex still has one Dana tile, whose card says
+   `2 tabs`; the second tab shows only Alex.
+7. Go to: pressing Alex's tile scrolls Pricing into view and flashes its bar.
+8. Idle: Alex's clock jumps 61 s; Dana reads `idle` on a muted tile, and one
+   key brings back `editing “Pricing”`.
+6. The agent, on the file node it can edit (after 7 and 8, which need the
+   document editor): Dana asks it in a conversation, the real run loads its
+   tools, `kb_page_presence` answers with Dana in Forecast and Alex, and
+   during the edit both see `Forecast Assistant · writing in “Forecast”`,
+   `for Dana Rivera`, and a bar in the agent's avatar colour; the tile goes
+   when the run ends.
+9. Alex's browser closes: his tile goes; Dana's own tabs never draw her.
+10. The API and the admin's dev server stop: Dana reads `Live updates
+    paused`; after both restart she rejoins and sees Alex again. (The dev
+    server too: the Vite proxy keeps a browser's event stream open after the
+    API behind it dies, so stopping the API alone never reaches the pane.)
+11. On a page in Dana's My Documents (only those can be shared with a
+    person), Mira's lane is refused (403) and nobody sees her; after Dana's
+    view share her `viewing` frame reaches Dana's strip, the snapshot she may
+    read names Dana, and her `editing` frame is a 400. Mira is driven through
+    the routes her pane calls: the Docs surface of a team member in none of its
+    projects does not load at all, before any presence code runs.
+12. A spreadsheet uses the same strip (`editing Sheet1, B2` for a writer) and the grid
+    overlay still draws the range.
+
+Screenshots (light, and dark for the key moments) and `timings.json` land in
+`COLLAB_PRESENCE_EVIDENCE_DIR`; a failure writes `failure-<page>.png/.json`
+with the tiles, bars and page text. The existing `test:e2e:spreadsheets`
+cases `two-browsers` and `agent-presence` read the same
 `collab-presence-strip` test id and must stay green on the same wire.

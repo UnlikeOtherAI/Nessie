@@ -40,6 +40,14 @@ export type PresencePeer = {
 
 export type PresenceStore = ReturnType<typeof createPresenceStore>
 
+/**
+ * Keyed by who *and* which client. Every reader sees every client id on the
+ * lane, so a frame or a leave under somebody else's id must never replace or
+ * remove them — the server stamps the participant on both.
+ */
+const peerKey = (event: Pick<CollabPresenceEvent, 'clientId' | 'participant'>): string =>
+  `${participantKey(event.participant)}\u0000${event.clientId}`
+
 export const createPresenceStore = (options: { selfClientId: string; now?: () => number }) => {
   const now = options.now ?? Date.now
   const peers = new Map<string, PresencePeer & { seq: number }>()
@@ -50,9 +58,9 @@ export const createPresenceStore = (options: { selfClientId: string; now?: () =>
   const expire = (): boolean => {
     const cutoff = now() - PEER_EXPIRY_MS
     let changed = false
-    for (const [clientId, peer] of peers) {
+    for (const [key, peer] of peers) {
       if (peer.seenAt <= cutoff) {
-        peers.delete(clientId)
+        peers.delete(key)
         changed = true
       }
     }
@@ -66,13 +74,22 @@ export const createPresenceStore = (options: { selfClientId: string; now?: () =>
       // Drawing them would put a second cursor on the person's own cell.
       if (event.clientId === options.selfClientId) return expire()
       seq += 1
-      peers.set(event.clientId, { event, seenAt: now(), seq })
+      peers.set(peerKey(event), { event, seenAt: now(), seq })
       expire()
       return true
     },
-    /** A `collab.presence.leave`: gone now, not in 30 s. */
-    leave: (clientId: string): boolean => {
-      const removed = peers.delete(clientId)
+    /**
+     * A `collab.presence.leave`: gone now, not in 30 s — that participant's
+     * client only. An old replica's leave names nobody and removes the client.
+     */
+    leave: (clientId: string, leaver: string | null): boolean => {
+      let removed = false
+      for (const [key, peer] of peers) {
+        if (peer.event.clientId !== clientId) continue
+        if (leaver !== null && participantKey(peer.event.participant) !== leaver) continue
+        peers.delete(key)
+        removed = true
+      }
       return expire() || removed
     },
     /** Called on a timer so a peer that stopped sending actually disappears. */
@@ -146,7 +163,7 @@ export const collapse = (peers: PresencePeer[], selfKey: string | null): Collaps
 /** What the lane carried, read through both the new and the one-release-old names. */
 export type LanePresenceSignal =
   | { kind: 'presence'; event: CollabPresenceEvent }
-  | { kind: 'leave'; clientId: string }
+  | { kind: 'leave'; clientId: string; participantKey: string | null }
   | { kind: 'request'; fromClientId: string | null }
 
 export const adaptLaneEvent = (event: DocumentSseEvent): LanePresenceSignal | null => {
@@ -154,14 +171,14 @@ export const adaptLaneEvent = (event: DocumentSseEvent): LanePresenceSignal | nu
     case 'collab.presence':
       return { kind: 'presence', event: event.data }
     case 'collab.presence.leave':
-      return { kind: 'leave', clientId: event.data.clientId }
+      return { kind: 'leave', clientId: event.data.clientId, participantKey: event.data.participantKey }
     case 'collab.presence.request':
       return { kind: 'request', fromClientId: event.data.fromClientId }
     // An old replica's spelling, accepted for one release (contract §10).
     case 'sheet.presence':
       return { kind: 'presence', event: spreadsheetFrameToCollab(event.data) }
     case 'sheet.presence.leave':
-      return { kind: 'leave', clientId: event.data.clientId }
+      return { kind: 'leave', clientId: event.data.clientId, participantKey: null }
     case 'sheet.presence.request':
       return { kind: 'request', fromClientId: null }
     default:

@@ -22,7 +22,7 @@ everywhere — `collab.*` events, `CollabPresence*` schemas,
   0–500 ms (`reason: 'reannounce'`), skipping its own request. Receivers expire
   a peer after 30 s of silence; `collab.presence.leave` removes it at once.
 - **"Who is here now" is a bounded listen.** `collectCollabPresence`
-  (`@nessie/knowledge`) subscribes, publishes one request, waits 700 ms, keeps
+  (`@nessie/knowledge`) subscribes, publishes one request, waits 2 s, keeps
   the latest frame per client and drops a client that leaves inside the
   window. Every replica LISTENs on the one notification channel, so a
   collector on any process hears every pane whichever replica its socket is
@@ -73,6 +73,20 @@ file — streamed and agent-composed documents save that way, and
   the authenticated actor (the person-display resolver; `presenceColorFor` for
   a person, the avatar background for an agent), never from the frame. A frame
   may only describe the page and surface its route opened.
+- **A client is its participant's.** Every reader sees every client id on
+  the lane, so receivers and the collector key a client by participant *and*
+  id, and a `collab.presence.leave` carries the leaver's `participantKey`,
+  stamped from the session (the `DELETE`, the socket close, the run's
+  registry). A leave or a frame under somebody else's id never removes or
+  replaces them; only the one-release `sheet.presence.leave` names nobody.
+- **Only the pane on top is somewhere.** A navigation stage can keep a
+  retained copy of a page rendering into a detached container
+  (`navigation/NestedStage.tsx`), and a phone keeps the reader mounted,
+  covered, under an editor stage. `usePanePresent`
+  (`admin/src/components/shared/presence/`) is true only for an element that is
+  connected and on an uncovered layer (`useOverlayLayerCovered`); the document
+  anchor and the spreadsheet pane report no location otherwise, so neither copy
+  announces a second client.
 - **No leak through metadata.** A frame carries the `resourceId` and an anchor,
   never a title. A section anchor's heading text is the page's own content,
   shown only through the gate that shows the body.

@@ -123,13 +123,15 @@ describe('collaboration presence frame', () => {
   })
 
   it('parses leave and request, and carries all three on the lane union', () => {
-    assert.equal(CollabPresenceLeaveSchema.safeParse({ resourceId: PAGE, clientId: 'tab-1' }).success, true)
+    assert.equal(CollabPresenceLeaveSchema.safeParse({ resourceId: PAGE, clientId: 'tab-1', participantKey: 'user:' + PAGE }).success, true)
+    // Whose leave it is, stamped by the server: one without it is not honoured.
+    assert.equal(CollabPresenceLeaveSchema.safeParse({ resourceId: PAGE, clientId: 'tab-1' }).success, false)
     assert.equal(CollabPresenceRequestSchema.safeParse({ resourceId: PAGE, fromClientId: 'tab-1' }).success, true)
     assert.equal(CollabPresenceRequestSchema.safeParse({ resourceId: PAGE }).success, false)
     const event = { ...frame(), participant: { type: 'user', id: USER, displayName: null, color: '#2563eb' } }
     for (const candidate of [
       { event: 'collab.presence', data: event },
-      { event: 'collab.presence.leave', data: { resourceId: PAGE, clientId: 'tab-1' } },
+      { event: 'collab.presence.leave', data: { resourceId: PAGE, clientId: 'tab-1', participantKey: 'user:' + PAGE } },
       { event: 'collab.presence.request', data: { resourceId: PAGE, fromClientId: 'tab-1' } },
     ]) {
       assert.equal(DocumentSseEventSchema.safeParse(candidate).success, true, candidate.event)

@@ -9,7 +9,7 @@ import {
 } from '../../../facades/knowledge/hooks'
 import { knowledgeKeys } from '../../../facades/knowledge/keys'
 import { AUTOSAVE_REST_MS, useAutosave } from '../../../hooks/useAutosave'
-import { useCollaborationPresence } from '../../../hooks/useCollaborationPresence'
+import { useCollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { PresenceStrip } from '../../shared/presence/PresenceStrip'
 import { SaveStatus } from '../../shared/SaveStatus'

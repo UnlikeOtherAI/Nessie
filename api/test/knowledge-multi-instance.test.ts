@@ -369,7 +369,9 @@ dbTest('two replicas share one page: ops cross, presence re-announces, the cache
     const left = await collectOnB(page.id, async () => {
       await waitForFrame(instanceA!.written, 'collab.presence.request')
       await publishOnA('a-pane')
-      await publishCollabPresenceLeave(instanceA!.presence, { organizationId, resourceId: page.id, clientId: 'a-pane' })
+      await publishCollabPresenceLeave(instanceA!.presence, {
+        organizationId, resourceId: page.id, clientId: 'a-pane', participantKey: `user:${userId}`,
+      })
     })
     assert.deepEqual(left.participants, [], 'a leave on another replica empties the snapshot at once')
 

@@ -11,7 +11,8 @@ import {
 import {
   useCollaborationPresence,
   type CollaborationPresence,
-} from '../../../../../hooks/useCollaborationPresence'
+} from '../../../../shared/presence/useCollaborationPresence'
+import { usePanePresent } from '../../../../shared/presence/usePanePresent'
 import type { CollabDetail, CollabLocation } from '@nessie/schemas'
 import { clipDraft } from '../../../../../lib/collaboration-presence/store'
 import { useApiClient } from '../../../../../providers/ApiClientProvider'
@@ -87,8 +88,11 @@ type OwnPlace = { location: Pick<CollabLocation, 'mode' | 'anchor'>; detail: Col
 export const useSpreadsheetLive = (input: {
   canWrite: boolean
   pageId?: string
+  /** The pane's widget host: only a pane on screen announces a place. */
+  element: HTMLElement | null
 }): SpreadsheetLive => {
   const { canWrite, pageId } = input
+  const present = usePanePresent(input.element)
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   const fetchOps = useSpreadsheetOpsFetcher(pageId)
@@ -142,7 +146,9 @@ export const useSpreadsheetLive = (input: {
     canWrite,
     lane: 'external',
     laneStatus: state.status,
-    location: place?.location ?? null,
+    // A navigation stage's retained copy, or a covered layer, is not where
+    // the person is: it would announce them a second time ("2 tabs").
+    location: present ? place?.location ?? null : null,
     resourceId: pageId,
     surface: 'spreadsheet',
     ...(place ? { detail: place.detail } : {}),

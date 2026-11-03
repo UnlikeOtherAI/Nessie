@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { CollaborationPresence, Participant } from '../../../hooks/useCollaborationPresence'
+import type { CollaborationPresence, Participant } from './useCollaborationPresence'
 import { useViewport } from '../../../hooks/useViewport'
 import { locationText } from '../../../lib/collaboration-presence/location-text'
 import { ParticipantAvatar } from './ParticipantAvatar'
