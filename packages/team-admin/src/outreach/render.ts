@@ -26,7 +26,8 @@ Promise<{ translatedText: string }>
 
 export const outreachBaseLanguage = (tag: string): string => tag.split('-')[0]!.toLowerCase()
 
-const sameLanguage = (left: string, right: string): boolean => outreachBaseLanguage(left) === outreachBaseLanguage(right)
+const sameLanguage = (left: string, right: string): boolean =>
+  outreachBaseLanguage(left) === outreachBaseLanguage(right)
 
 type Wording = { subject: string | null; body: string; variantId: string | null; fromLanguage: string }
 
@@ -47,7 +48,9 @@ const variantFor = (variants: Map<string, MessageTemplateVariant>, language: str
 /** Where a language's text comes from before any translation: its own variant, or the source. */
 const sourceWording = async (batch: OutreachBatchRow, language: string,
   variants: Map<string, MessageTemplateVariant> | null): Promise<Wording | null> => {
-  if (!variants) return { body: batch.body, fromLanguage: batch.sourceLanguage, subject: batch.subject, variantId: null }
+  if (!variants) {
+    return { body: batch.body, fromLanguage: batch.sourceLanguage, subject: batch.subject, variantId: null }
+  }
   const own = variantFor(variants, language)
   if (own) return { body: own.body, fromLanguage: own.language, subject: own.subject, variantId: own.id }
   // WhatsApp never translates: a language with no approved variant is not sent.

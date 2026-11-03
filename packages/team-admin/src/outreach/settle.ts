@@ -166,7 +166,8 @@ Promise<Extract<OutreachBatchStatus, 'cancelled' | 'sent'> | null> => {
     WITH batch AS (
       SELECT id, cancel_requested_at IS NOT NULL AS cancelling FROM outreach_batches
        WHERE id = ${batchId}::uuid AND status IN ('sending', 'paused')
-         AND NOT EXISTS (SELECT 1 FROM outreach_recipients r WHERE r.batch_id = ${batchId}::uuid AND r.state = 'sending')
+         AND NOT EXISTS (SELECT 1 FROM outreach_recipients r
+           WHERE r.batch_id = ${batchId}::uuid AND r.state = 'sending')
        FOR UPDATE
     ), done AS (
       SELECT id, cancelling FROM batch
