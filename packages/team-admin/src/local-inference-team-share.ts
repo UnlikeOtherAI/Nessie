@@ -35,7 +35,8 @@ export const localInferenceHostComputers = async (db: Database, input: {
   select: { id: true, executorId: true, custodianUserId: true } })
   const executors = await db.executor.findMany({ where: { id: { in: hosts.flatMap(host => host.executorId ?? []) },
     organizationId: input.organizationId, removedAt: null },
-  select: { id: true, label: true, pairingOwnerUserId: true, teamAccess: { select: { teamId: true, everyone: true } } } })
+  select: { id: true, label: true, pairingOwnerUserId: true,
+    teamAccess: { select: { teamId: true, everyone: true } } } })
   const computers = new Map<string, { executorId: string; label: string; sharedWithTeam: boolean }>()
   for (const host of hosts) {
     const executor = executors.find(entry => entry.id === host.executorId
