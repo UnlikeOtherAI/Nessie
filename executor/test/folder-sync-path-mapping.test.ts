@@ -206,6 +206,10 @@ test('copy names keep the extension, stay within a segment and are never ignored
   const long = conflictedCopyName(`${'x'.repeat(400)}.md`, 'PC', '2026-11-03 1405')
   assert.ok(utf8Bytes(long) <= FOLDER_SYNC_PATH_LIMITS.segmentBytes)
   assert.ok(long.endsWith('(conflicted copy – PC – 2026-11-03 1405).md'))
+  // Nessie's labels can be long: the label gives way, never the name or the extension.
+  const named = conflictedCopyName('Plan.md', `Žluťoučký ${'počítač '.repeat(40)}`, '2026-11-03 1405')
+  assert.ok(utf8Bytes(named) <= FOLDER_SYNC_PATH_LIMITS.segmentBytes)
+  assert.match(named, /^Plan \(conflicted copy – Žluťoučký počítač .* – 2026-11-03 1405\)\.md$/u)
 })
 
 test('ignore list (§2.3)', () => {

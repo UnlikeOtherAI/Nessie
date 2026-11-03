@@ -68,7 +68,8 @@ the table below.
 `basename(root)`, never a path. The only route that creates the sync row (as
 `requested`); see the standard for re-asking and re-pairing. The answer:
 `status`, `teamLabel` (the team's display name, for the team folder),
-effective `includeSensitive` (false when the organisation or team locks it
+`computerLabel` (the computer's name as Nessie shows it, for conflicted copies
+and change comments), effective `includeSensitive` (false when the organisation or team locks it
 off), `manageUrl` (`<admin origin>/admin/computers/<executorId>?tab=sync`, the
 console's Open Nessie), `limits` (`maxUploadBytes`, the lower of 5 GiB and the
 server's upload ceiling; `partBytes`; `markdownMaxBytes`) and
