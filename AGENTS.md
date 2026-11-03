@@ -163,7 +163,9 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
 
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
-  (`dist/`); `pnpm --filter @nessie/admin preview` serves it. Prod/CI only —
+  (`dist/`) with Brotli/gzip copies and fails over its entry-size budget
+  ([hosted admin delivery](docs/standards/build-and-release.md#hosted-admin-delivery-and-the-bundle-budget));
+  `pnpm --filter @nessie/admin preview` serves it. Prod/CI only —
   use `pnpm dev` for the local loop.
 - The backend image installs `libarchive-tools` for Documents archive browsing and extraction; see [knowledge-base requirements](docs/knowledge-base-requirements.md).
 - The Linux desktop workflow generates Prisma, builds `@nessie/executor` with

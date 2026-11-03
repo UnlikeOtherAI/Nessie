@@ -1,4 +1,4 @@
-import i18n, { type BackendModule, type ResourceKey } from 'i18next'
+import i18n, { type BackendModule, type InitOptions, type ResourceKey } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { loadCatalog } from './catalogs'
 import { translationNamespaces, type TranslationNamespace } from './namespaces'
@@ -66,7 +66,7 @@ export const chooseInitialLanguage = async (
  * language's namespaces before it switches to it, so `init` and every
  * `changeLanguage` wait for that one chunk and never paint raw keys.
  */
-const catalogBackend: BackendModule = {
+export const catalogBackend: BackendModule = {
   type: 'backend',
   init: () => undefined,
   read: (language, namespace, callback) => {
@@ -83,24 +83,27 @@ const catalogBackend: BackendModule = {
   },
 }
 
+/** The shared instance's options, for a language that `catalogBackend` loads. */
+export const localizationOptions = (language: Language): InitOptions => ({
+  lng: language,
+  supportedLngs: LANGUAGES.map(({ code }) => code),
+  // Each language is loaded alone. Translation lint keeps every catalog
+  // complete against en-GB, so a second language as a fallback would only
+  // double the download.
+  load: 'currentOnly',
+  fallbackLng: false,
+  defaultNS: 'accountMenu',
+  ns: [...translationNamespaces],
+  interpolation: { escapeValue: false },
+  returnNull: false,
+})
+
 export const initializeLocalization = async (): Promise<unknown> => {
   if (i18n.isInitialized) return
   const initial = await chooseInitialLanguage(
     readPendingLanguage(), readStoredLanguage(), interfaceLanguages(), lookupCountry,
   )
-  return i18n.use(catalogBackend).use(initReactI18next).init({
-    lng: initial,
-    supportedLngs: LANGUAGES.map(({ code }) => code),
-    // Each language is loaded alone. Translation lint keeps every catalog
-    // complete against en-GB, so a second language as a fallback would only
-    // double the download.
-    load: 'currentOnly',
-    fallbackLng: false,
-    defaultNS: 'accountMenu',
-    ns: [...translationNamespaces],
-    interpolation: { escapeValue: false },
-    returnNull: false,
-  })
+  return i18n.use(catalogBackend).use(initReactI18next).init(localizationOptions(initial))
 }
 
 export default i18n
