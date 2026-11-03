@@ -62,7 +62,8 @@ export class SimServer extends FolderSyncFakeServer {
       receipts: new Map(),
       uploads: new Map(),
       instructions: { heldDeletes: null, resolveConflicts: [] },
-      fetch: async (input: RequestInfo | URL, init?: RequestInit) => handleFakeSyncRequest(view, new Request(input, init)),
+      fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
+        handleFakeSyncRequest(view, new Request(input, init)),
     }
     for (const [key, value] of Object.entries(own)) {
       Object.defineProperty(view, key, { value, writable: true, enumerable: true, configurable: true })
@@ -90,7 +91,8 @@ export class SimServer extends FolderSyncFakeServer {
   private effect(executorId: string | null, kind: SimEffect['kind'], page: FakePage, contentHash: string | null): void {
     if (executorId === null) return
     this.audit.effects.push({
-      executorId, kind, pageId: page.id, pageKind: page.kind, contentHash, parentPageId: page.parentPageId, title: page.title,
+      executorId, kind, pageId: page.id, pageKind: page.kind, contentHash,
+      parentPageId: page.parentPageId, title: page.title,
     })
   }
 
@@ -136,7 +138,9 @@ export class SimServer extends FolderSyncFakeServer {
     if (executorId !== null) {
       this.requireGuard(page, executorId, 'a move')
       const parent = to.parentPageId === null ? null : this.pages.get(to.parentPageId)
-      const cycle = parent ? parent.id === page.id || this.descendants(page.id).some((child) => child.id === parent.id) : false
+      const cycle = parent
+        ? parent.id === page.id || this.descendants(page.id).some((child) => child.id === parent.id)
+        : false
       const parentLive = to.parentPageId === null
         || (parent !== undefined && parent !== null && parent.status === 'live' && parent.kind === 'folder'
           && parent.spaceId === to.spaceId)

@@ -81,7 +81,8 @@ const classifyAll = (ctx: ReconcileContext): EntryPlanState[] => {
   // one whose file id it carries; the other must not read it as its own.
   const atPath = new Map<string, SyncEntry[]>()
   for (const entry of input.entries) atPath.set(entry.relPath, [...(atPath.get(entry.relPath) ?? []), entry])
-  const heldByOther = (entry: SyncEntry, item: LocalScanItem) => item.fileId !== null && item.fileId !== entry.local?.fileId
+  const heldByOther = (entry: SyncEntry, item: LocalScanItem) => item.fileId !== null
+    && item.fileId !== entry.local?.fileId
     && (atPath.get(entry.relPath) ?? []).some((other) => other !== entry && other.local?.fileId === item.fileId)
   const states = input.entries.map((entry): EntryPlanState => {
     const L: LocalState | null = classifyLocal(entry, local, input.now, isUntracked, heldByOther)
