@@ -7,7 +7,7 @@ import {
 import { PHASE, operationKeyFor, pageKeyFor, quarantineCopyName } from './reconcile-model.js'
 import type { LocalState, RemoteState } from './reconcile-classify.js'
 import { readOnlyReasonCode, type ReconcileContext } from './reconcile-context.js'
-import { baseName, isWithin, nameKey, parentPath, titleForLocalName } from './path-mapping.js'
+import { baseName, idTag, isWithin, nameKey, parentPath, titleForLocalName } from './path-mapping.js'
 import type { ExpectedLocal, ReconcileAction, RemoteParent, SyncEntry } from './types.js'
 
 /**
@@ -477,15 +477,29 @@ export class EntryPlanner {
     }, cur)
   }
 
+  /**
+   * Move a tracked file to where Nessie now maps it. A path another tracked
+   * file still holds is never overwritten: when that file is about to take
+   * this one's place (two names swapped in Nessie), both go through a hidden
+   * parking name first; otherwise this one waits a pass for the holder to
+   * move. The executor's journal completes a parked move after a crash.
+   */
   private moveLocal(entry: SyncEntry, cur: string, want: string, local: LocalState): string {
     if (this.ctx.claim(this.ctx.pages.get(entry.pageId)!, want) === 'wait') return cur
-    this.plan.add(PHASE.localMoves, {
-      type: 'moveLocal',
-      pageId: entry.pageId,
-      fromRelPath: cur,
-      toRelPath: want,
-      expect: { base: entry.base, local: this.expectNow(local, entry) },
-    }, want)
+    const expect = { base: entry.base, local: this.expectNow(local, entry) }
+    const holderPath = this.ctx.raw(want)
+    const holder = this.ctx.local.byPath.has(holderPath) && nameKey(holderPath) !== nameKey(local.item?.relPath ?? '')
+      ? this.ctx.input.entries.find((other) => other.relPath === holderPath && other.pageId !== entry.pageId)
+      : undefined
+    let from = cur
+    const holderMapped = holder ? this.ctx.mapping.paths.get(holder.pageId) : undefined
+    // A holder whose page is gone is trashed before any local move runs.
+    if (holder && holderMapped) {
+      if (nameKey(this.ctx.wanted(holderMapped)) !== nameKey(cur)) return cur
+      from = `${parentPath(cur)}/.nessie-sync-move-${idTag(entry.pageId)}`
+      this.plan.add(PHASE.vacate, { type: 'moveLocal', pageId: entry.pageId, fromRelPath: cur, toRelPath: from, expect }, cur)
+    }
+    this.plan.add(PHASE.localMoves, { type: 'moveLocal', pageId: entry.pageId, fromRelPath: from, toRelPath: want, expect }, want)
     this.ctx.movedLocally(cur, want)
     return want
   }
