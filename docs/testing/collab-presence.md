@@ -59,7 +59,9 @@ state in ui.md §7 runs at 1280 and 390, in the `nessie` and `midnight` themes:
    paused` until the lane reopens.
 9. The editor — the strip after `SaveStatus`, bars over the editor's DOM,
    and placing the caret under a heading announces `editing “Forecast”`.
-10. The spreadsheet — the same strip reads `viewing Sheet1, B4` and the grid
+10. A markdown file node — the page `kb_document_edit` writes into mounts the
+    same strip and bars inside its preview box.
+11. The spreadsheet — the same strip reads `viewing Sheet1, B4` and the grid
     overlay still draws the rectangle and tag.
 
 Screenshots land in `COLLAB_PRESENCE_EVIDENCE_DIR` as

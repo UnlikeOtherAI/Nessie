@@ -9,6 +9,12 @@ import {
 } from '../document-reader/fixtures.mjs'
 
 export { htmlId as documentId, plainId as sheetId, spaceId }
+/** A markdown file node: the page `kb_document_edit` writes into, rendered by `FileNodeViewer`. */
+export const fileNodeId = '00000000-0000-4000-8000-000000000105'
+export const fileNodeMarkdown = [
+  '# Q3 notes', '', '## Pricing', '', ...[1, 2, 3].map((n) => `Pricing paragraph ${n}.\n`),
+  '## Forecast', '', 'Q3 grows.', '', ...[4, 5, 6].map((n) => `Forecast paragraph ${n}.\n`),
+].join('\n')
 
 const at = '2026-11-03T12:00:00.000Z'
 const person = (n, displayName) => ({
@@ -57,6 +63,10 @@ export const installPresenceFixture = async (context, { theme = 'nessie' } = {})
   const page = fixture.documentFixture.listedPages.find((row) => row.id === htmlId)
   Object.assign(page, { title: 'Q3 budget', parentPageId: null })
   page.latestVersion.body = documentBody
+  const node = structuredClone(page)
+  Object.assign(node, { id: fileNodeId, kind: 'file', title: 'notes.md' })
+  Object.assign(node.latestVersion, { id: fileNodeId, pageId: fileNodeId, body: null, attachmentId: fileNodeId })
+  fixture.documentFixture.listedPages.push(node)
   const sheet = fixture.documentFixture.listedPages.find((row) => row.id === plainId)
   Object.assign(sheet, { kind: 'spreadsheet', title: 'Q3 Forecast', parentPageId: null })
   const snapshot = (await readFile(new URL('../../test/fixtures/q3-forecast.icalc', import.meta.url))).toString('base64')
@@ -75,6 +85,10 @@ export const installPresenceFixture = async (context, { theme = 'nessie' } = {})
     if (path.endsWith('/presence') && request.method() === 'DELETE') {
       leaves.push(new URL(request.url()).searchParams.get('clientId'))
       return json({ left: true })
+    }
+    if (path === `/api/knowledge-base/pages/${fileNodeId}`) return json(node)
+    if (path === `/api/knowledge-base/pages/${fileNodeId}/versions/${fileNodeId}/download`) {
+      return route.fulfill({ body: fileNodeMarkdown, contentType: 'text/markdown' })
     }
     if (path === `/api/knowledge-base/pages/${plainId}/spreadsheet`) return json({ pageId: plainId,
       engineVersion: '0.8.3', headSeq: 0, revision: 1, title: 'Q3 Forecast', batches: [],
