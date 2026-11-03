@@ -131,7 +131,9 @@ export const readFolderSyncVersionBytes = async (
     ? (page.head?.id === input.versionId ? page.head : null)
     : await readVersion(prisma, input.pageId, input.versionId)
   if (!version) throw folderSyncError('NOT_FOUND', 'The version is not in this mirror.')
-  const rendered = await renderVersion(prisma, deps, page.record, version)
+  const rendered = await renderVersion(prisma, deps, page.record, version).catch(() => {
+    throw folderSyncError('NOT_FOUND', 'The bytes of this version cannot be read.')
+  })
   const etag = folderSyncDownloadEtag(rendered.versionId, rendered.contentHash)
   const range = parseByteRange(input.range, rendered.byteLength)
   const common = {
