@@ -170,6 +170,11 @@ upstream deadline, capped at sixty seconds from the start of the authoritative
 read. A hop never slides that deadline forward. Expired decisions require a new
 UOA assurance and membership read; outages never reuse a prior allow.
 
+Each allowed UOA decision also keeps the exact `/org/me` answer it was derived
+from, beside it in the same map and for the same deadline. `prepare` hands the
+admitted request a handle that seeds a live request read scope with a copy of
+that answer (`adoptUoaOrgMeRead`) and refuses once the deadline has passed.
+
 `prepare(scope)` returns the decision and an opaque receipt for allowed work.
 `consume(transaction, scope, receipt)` performs no HTTP: it rechecks stable
 references, local custody and the original deadline. In a protected transaction
@@ -366,3 +371,36 @@ has valid custody. Withdrawal of its last valid source in a later revocation
 batch closes it as well. Machine pairing and unrelated healthy sources survive.
 
 Saved settings and unattended work use `prepareSavedActorAuthority` with the application's existing admission factory before taking locks. Consumption rechecks the same persisted source and original local custody under the transaction; it cannot adopt another login. Bound legacy settings without an original source remain closed. Local legacy settings retain exact organisation and team membership checks. Captures persist stable references only.
+
+## Request admission
+
+Ordinary API requests are admitted through the application's own factory
+(`api/src/services/request-admission.ts`). The token signature, the token
+version, session revocation, the active refresh family, the selected team's
+local binding and the assurance custody row are checked on every request. The
+UOA verdict is the factory's bounded decision: one assurance validation and one
+`GET /org/me` per identity and custody per recheck window, which ends at UOA's
+`recheck_by`, the assurance expiry or sixty seconds after the read, whichever
+comes first. The organisation role and team roles come from that decision; its
+local team IDs must include the selected team. Admission makes no second
+`/org/me` for roles.
+
+Me is built only when a route asks for it (`readMe`). Its team directory and
+self profile, and a reviewed finite GET's handler reads (`reuseUoaRead`), adopt
+the decision's `/org/me` answer while the decision is inside its deadline.
+Writes, sockets and unflagged reads keep their own downstream reads.
+Organisation-purpose routes (`sessionAuthority: 'organization'`) use the same
+decision when it admits the selected team. When it does not, `authorizeUoaRequest`
+reads the organisation role, and the selected-team check decides only whether
+Me may be published.
+
+The freshness trade-off is explicit. A membership, role or assurance change
+made in UOA takes effect when the current window ends, at most sixty seconds
+later, instead of on the next request. A refusal or outage is never retained,
+so the request after one asks UOA again. Nessie-side logout, session
+revocation, deactivation, token-version bumps and revoked assurance custody are
+unchanged: the very next request is refused, with no UOA call.
+
+Every API response carries `Server-Timing: admission;dur=…, uoa;dur=…;desc="<calls>"`.
+`uoa` sums the UOA calls the request itself started; a read it joined while
+another request had it in flight is not counted again.

@@ -201,7 +201,7 @@ dbTest('unbound local admission retains current role and deactivation checks', a
     const admitted = await authenticate(context, seeded.token)
     assert.deepEqual(admitted.state?.actorContext.actor.roles, ['member'])
     if (admitted.state?.authority === 'selected-team') {
-      assert.deepEqual(admitted.state.me.user.roleIds, ['member'])
+      assert.deepEqual((await admitted.state.readMe()).user.roleIds, ['member'])
     }
     await prisma.organizationMember.update({ where: { organizationId_userId: {
       organizationId: seeded.organizationId, userId: seeded.userId,

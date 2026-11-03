@@ -49,7 +49,8 @@ const makeApp = (initialPreferences: Record<string, unknown>) => {
     prisma,
     config: { mode: 'local', auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false } },
     authenticateRequest: async () => ({
-      me: { user: { preferences: state.stored } },
+      authority: 'selected-team',
+      readMe: async () => ({ user: { preferences: state.stored } }),
       claims,
     }),
   } as unknown as Parameters<typeof registerAuthRoutes>[1])

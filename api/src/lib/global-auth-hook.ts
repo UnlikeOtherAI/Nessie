@@ -16,6 +16,7 @@ import { sendApiError } from './api.js'
 import { resolveMcpResourceOrigin } from './public-origin.js'
 import type { ServerContext } from './server-context.js'
 import { retireRequestUoaRead } from '../services/request-uoa-read.js'
+import { registerServerTiming } from './server-timing.js'
 
 type GlobalAuthHookDeps = Pick<
   ServerContext,
@@ -57,7 +58,8 @@ const agentResourceMetadataUrl = (
 }
 
 /**
- * Apply the API-wide rate-limit and authentication gate.
+ * Apply the API-wide rate-limit and authentication gate, and report its cost
+ * in every response's `Server-Timing` (`./server-timing.ts`).
  *
  * Routes opt out of authentication only with Fastify's explicit
  * `config.public` metadata. This keeps every other route fail-closed by
@@ -68,6 +70,8 @@ export const registerGlobalAuthHook = (
   app: FastifyInstance,
   { authenticateRequest, authorizeUoaRequest, config, prisma, rateLimiter }: GlobalAuthHookDeps,
 ): void => {
+  // First, so the rate limit and admission below run inside the request's timing context.
+  registerServerTiming(app)
   app.addHook('onResponse', async (request) => {
     retireRequestUoaRead(request.actorContext)
   })

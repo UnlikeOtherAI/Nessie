@@ -10,10 +10,11 @@ export type UoaAssuranceDecision =
   | { status: 'denied'; interactionRequired: boolean }
   | { status: 'unavailable' }
 
-/** One fresh exact-scope admission. No refresh, cache renewal or invented presence. */
+/** One fresh exact-scope admission. No refresh, cache renewal or invented presence.
+ * `clock` is the caller's: a bounded admission measures UOA's deadlines and its own on one clock. */
 export const validateUoaAssurance = async (
   settings: UoaDelegatedIdentitySettings, identity: UoaSessionIdentity,
-  deps: Omit<UoaOrgRequestDeps, 'subjectAssertion'> = {},
+  deps: Omit<UoaOrgRequestDeps, 'subjectAssertion'> = {}, clock: () => number = Date.now,
 ): Promise<UoaAssuranceDecision> => {
   if (identity.tokenVersion === null || !identity.assuranceCredentialId) {
     return { status: 'denied', interactionRequired: true }
@@ -30,7 +31,7 @@ export const validateUoaAssurance = async (
     const row = payload && typeof payload === 'object' ? payload as Record<string, unknown> : undefined
     const expiresAt = new Date(typeof row?.expires_at === 'string' ? row.expires_at : '')
     const recheckBy = new Date(typeof row?.recheck_by === 'string' ? row.recheck_by : '')
-    const now = Date.now()
+    const now = clock()
     if (row?.ok !== true || row.active !== true || typeof row.assurance_id !== 'string'
       || !row.assurance_id || !Number.isSafeInteger(row.policy_generation)
       || Number(row.policy_generation) < 0 || !['independent', 'sso', 'recovery'].includes(String(row.method))

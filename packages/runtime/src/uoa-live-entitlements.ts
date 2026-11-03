@@ -253,11 +253,24 @@ export const resolveLiveEntitlementDecision = async (
   prisma: UoaLiveEntitlementsPrisma,
   input: ResolveLiveEntitlementsInput,
   deps: ResolveLiveEntitlementsDeps = {},
-): Promise<LiveEntitlementDecision> => {
-  const resolved = await resolveLiveEntitlementsInternal(prisma, input, deps)
-  if (resolved.kind === 'unavailable') return { status: 'unavailable' }
-  if (resolved.kind === 'denied') return { status: 'denied' }
-  return { status: 'allowed', entitlements: resolved }
+): Promise<LiveEntitlementDecision> => (await resolveLiveEntitlementRead(prisma, input, deps)).decision
+
+/**
+ * The same decision together with the exact `/org/me` answer it was derived
+ * from (absent for a local install). The human admission keeps that answer
+ * beside its bounded verdict so the request it admits can reuse it.
+ */
+export const resolveLiveEntitlementRead = async (
+  prisma: UoaLiveEntitlementsPrisma,
+  input: ResolveLiveEntitlementsInput,
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<{ decision: LiveEntitlementDecision; payload?: unknown }> => {
+  let payload: unknown
+  const resolved = await resolveLiveEntitlementsInternal(prisma, input, deps, read => { payload = read.payload })
+  if (resolved.kind === 'unavailable') return { decision: { status: 'unavailable' } }
+  if (resolved.kind === 'denied') return { decision: { status: 'denied' } }
+  return { decision: { status: 'allowed', entitlements: resolved },
+    ...(payload === undefined ? {} : { payload }) }
 }
 
 /** Prepare one fresh canonical read for immediate consumption after local locks.

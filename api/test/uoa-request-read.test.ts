@@ -36,9 +36,15 @@ Object.assign(process.env, {
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-databaseTest('HTTP read reuse retires after response while independent admission validates original custody', async (t) => {
+databaseTest('one bounded UOA verdict per identity serves its window while local custody is checked per request',
+  async (t) => {
   let calls = 0
   let assuranceCalls = 0
+  // The admission factory's clock; UOA's own deadlines in this fixture are read on it too.
+  let offset = 0
+  const clock = () => Date.now() + offset
+  const expireVerdict = () => { offset += 61_000 }
+  let sessionRevoked = false
   let unavailable = false
   let role = 'owner'
   const extraProofIds: string[] = []
@@ -50,8 +56,8 @@ databaseTest('HTTP read reuse retires after response while independent admission
       assuranceCalls += 1
       if (unavailable) return new Response('{}', { status: 503 })
       return new Response(JSON.stringify({ ok: true, active: true, assurance_id: 'request-proof', method: 'sso',
-        policy_generation: 1, expires_at: new Date(Date.now() + 600_000).toISOString(),
-        recheck_by: new Date(Date.now() + 60_000).toISOString() }), { status: 200 })
+        policy_generation: 1, expires_at: new Date(clock() + 600_000).toISOString(),
+        recheck_by: new Date(clock() + 60_000).toISOString() }), { status: 200 })
     }
     if (url.pathname.startsWith('/domain/')) {
       addressReads += 1
@@ -113,7 +119,7 @@ databaseTest('HTTP read reuse retires after response while independent admission
         expiresAt: new Date(Date.now() + 600_000) } } })
   const resolver = createUoaAssuranceResolver(prisma, encryption)
   const upstream = { ...transport, settings, assuranceResolver: resolver }
-  const humanAuthority = createUoaHumanAdmission(prisma, upstream)
+  const humanAuthority = createUoaHumanAdmission(prisma, upstream, clock)
   const secret = 'synthetic-request-proof-secret'
   const { createSessionIssuers } = await import('../src/services/session-issuers.js')
   const issuers = createSessionIssuers({ authSecret: secret, defaultProviderType: 'local-bootstrap', prisma,
@@ -152,7 +158,7 @@ databaseTest('HTTP read reuse retires after response while independent admission
     providerId: 'uoa', providerType: 'uoa', tv: 0, uoaIdentity: identity }, secret, 60, sid)).token
   const config = loadConfig({ argv: [], env: { NESSIE_MODE: 'local' } })
   const admit = createRequestAdmission({ authSecret: secret, config, getAuthorizationToken,
-    isSessionRevokedById: async () => false, prisma,
+    isSessionRevokedById: async () => sessionRevoked, prisma,
     humanAuthority, uoaDirectoryRefreshDeps: upstream,
     authorizeUoaRequest: (org, session, scope) => authorizeUoaRequest(org, session, { ...scope, ...upstream }),
   })
@@ -201,7 +207,7 @@ databaseTest('HTTP read reuse retires after response while independent admission
   app.post('/api/proof', { config: { reuseUoaRead: true } }, handle)
   app.get('/api/unscoped', handle)
   app.get('/api/context-me', { config: { public: true, reuseUoaRead: true } }, async (request, reply) =>
-    (await admit(request, reply))?.me)
+    (await admit(request, reply))?.readMe())
   app.get('/api/consume-context', { config: { reuseUoaRead: true } }, async request => {
     const decision = await prisma.$transaction(tx => consumeActorHumanAuthority(tx, request.actorContext!))
     assert.equal(decision.status, 'allowed')
@@ -213,44 +219,60 @@ databaseTest('HTTP read reuse retires after response while independent admission
   assert.equal(read.statusCode, 200, read.body)
   assert.deepEqual(read.json(), { kind: 'uoa', scoped: true })
   assert.equal(assuranceCalls, 1, 'HTTP admission separately validates original assurance')
-  assert.equal(calls, 2, 'one factory org read plus the request reusable org read; service adds none')
+  assert.equal(calls, 1, 'one admission org read; the reviewed handler reuses that exact answer')
+  assert.match(String(read.headers['server-timing']), /^admission;dur=\d+\.\d, uoa;dur=\d+\.\d;desc="2"$/)
   assert.ok(escaped)
   assert.throws(() => readUoaOrgMe(settings, identity, transport, escaped), UoaOrgMeRequestScopeError)
+  const repeated = await app.inject({ url: '/api/proof', headers })
+  assert.equal(repeated.statusCode, 200, repeated.body)
+  assert.deepEqual({ calls, assuranceCalls }, { calls: 1, assuranceCalls: 1 },
+    'a second request inside the recheck window asks UOA nothing')
+  assert.match(String(repeated.headers['server-timing']), /uoa;dur=0\.0;desc="0"$/)
+  expireVerdict()
+  assert.equal((await app.inject({ url: '/api/proof', headers })).statusCode, 200)
+  assert.deepEqual({ calls, assuranceCalls }, { calls: 2, assuranceCalls: 2 },
+    'after the deadline the next request validates assurance and reads membership again')
   const write = await app.inject({ method: 'POST', url: '/api/proof', headers })
   assert.deepEqual(write.json(), { kind: 'uoa', scoped: false })
-  assert.equal(assuranceCalls, 2, 'each HTTP admission refreshes its receipt rather than carrying cached roles')
-  assert.equal(calls, 6, 'write requests retain their own fresh downstream checks')
+  assert.equal(assuranceCalls, 2, 'a write inside the window is admitted by the same bounded verdict')
+  assert.equal(calls, 3, 'write requests retain their own fresh downstream checks')
   const upgraded = await app.inject({ url: '/api/proof', headers: { ...headers, upgrade: 'websocket' } })
   assert.deepEqual(upgraded.json(), { kind: 'uoa', scoped: false })
-  assert.equal(calls, 10, 'upgraded requests never retain admission authority')
+  assert.equal(calls, 4, 'upgraded requests never retain admission authority')
   const unscoped = await app.inject({ url: '/api/unscoped', headers })
   assert.deepEqual(unscoped.json(), { kind: 'uoa', scoped: false })
-  assert.equal(calls, 14, 'unreviewed streaming/other GETs never receive reusable authority')
+  assert.equal(calls, 5, 'unreviewed streaming/other GETs never receive reusable authority')
   const beforeRemoval = resourceReads
   teamMember = false
+  const stillWindowed = await app.inject({ url: '/api/proof', headers })
+  assert.equal(stillWindowed.statusCode, 200, 'a UOA-side team removal takes effect at the verdict deadline')
+  assert.equal(calls, 5)
+  expireVerdict()
   const removed = await app.inject({ url: '/api/proof', headers })
   assert.equal(removed.statusCode, 403, removed.body)
-  assert.equal(calls, 15, 'an org proof and stale team role never replace live selected-team membership')
+  assert.equal(calls, 6, 'an org proof and stale team role never replace live selected-team membership')
   await prisma.team.update({ where: { id }, data: { organizationWide: true } })
   const orgWide = await app.inject({ url: '/api/proof', headers })
   assert.equal(orgWide.statusCode, 403, orgWide.body)
   assert.equal(orgWide.json().error.code, 'UOA_ACCESS_REVOKED')
-  assert.equal(resourceReads, beforeRemoval, 'neither local flag nor stale roles reach resource reads')
-  assert.equal(calls, 16, 'a local organisation-wide flag never replaces actual UOA team membership')
+  assert.equal(resourceReads, beforeRemoval + 1, 'neither local flag nor stale roles reach resource reads')
+  assert.equal(calls, 7, 'a refusal is never retained, and a local organisation-wide flag grants nothing')
   await prisma.team.update({ where: { id }, data: { organizationWide: false } })
   teamMember = true
   const restored = await app.inject({ url: '/api/proof', headers })
   assert.equal(restored.statusCode, 200, restored.body)
-  assert.equal(calls, 18, 'restored membership is checked on the next fresh request')
+  assert.equal(calls, 8, 'restored membership is checked on the next request after a refusal')
   revoked = true
+  expireVerdict()
   const next = await app.inject({ url: '/api/proof', headers })
   assert.equal(next.statusCode, 403)
-  assert.equal(calls, 19)
+  assert.equal(calls, 9)
   revoked = false
   role = 'member'
   const currentMe = await app.inject({ url: '/api/context-me', headers })
   assert.equal(currentMe.statusCode, 200, currentMe.body)
   assert.deepEqual(currentMe.json().user.roleIds, ['member'], 'Me never falls back to signed owner roles')
+  assert.equal(calls, 10, 'Me reads its directory and profile from the admission answer')
   const consumer = await app.inject({ url: '/api/consume-context', headers })
   assert.deepEqual(consumer.json(), { role: 'member' }, 'the actual under-lock receipt also reflects demotion')
   assert.equal((await prisma.user.findUniqueOrThrow({ where: { id } })).displayName, null)
@@ -276,7 +298,10 @@ databaseTest('HTTP read reuse retires after response while independent admission
     expiresAt: new Date(Date.now() - 1000) } })
   assert.equal((await variant({ uoaIdentity: { ...identity, assuranceCredentialId: expiredId } })).statusCode, 403)
   unavailable = true
-  assert.equal((await app.inject({ url: '/api/proof', headers })).statusCode, 503)
+  assert.equal((await app.inject({ url: '/api/proof', headers })).statusCode, 200, 'the open window needs no UOA')
+  expireVerdict()
+  assert.equal((await app.inject({ url: '/api/proof', headers })).statusCode, 503,
+    'an outage after the deadline never reuses the earlier allow')
   unavailable = false
   teamMember = false
   const organizationRead = await app.inject({ url: '/api/organization/current', headers })
@@ -285,11 +310,16 @@ databaseTest('HTTP read reuse retires after response while independent admission
   assert.equal(me.statusCode, 401, me.body)
   assert.equal(me.json().error.code, 'REFRESH_REAUTH_REQUIRED')
   assert.equal(me.json().data, undefined, 'a refused selected context cannot activate saved content through Me')
-  assert.equal(resourceReads, beforeRemoval + 1, 'recovery reads do not execute resource handlers')
+  assert.equal(resourceReads, beforeRemoval + 3, 'recovery reads do not execute resource handlers')
   teamMember = true
   const conversations = await app.inject({ url: `/api/agents/${agent.id}/conversation-summaries`, headers })
   assert.equal(conversations.statusCode, 200, conversations.body)
   assert.deepEqual(conversations.json().data, [])
+  const beforeOrganizationMe = { calls, assuranceCalls }
+  const organizationMe = await app.inject({ url: '/api/auth/me', headers })
+  assert.equal(organizationMe.statusCode, 200, organizationMe.body)
+  assert.deepEqual({ calls, assuranceCalls }, beforeOrganizationMe,
+    'an admitted selected team answers organisation-purpose Me from the same window')
   for (const url of [
     '/api/hosts/team?host=acme.nessie.test&team=design',
     '/api/hosts/team?host=design.acme.nessie.test',
@@ -301,8 +331,7 @@ databaseTest('HTTP read reuse retires after response while independent admission
     hostScope = undefined
     const response = await app.inject({ url, headers })
     assert.equal(response.statusCode, 200, response.body)
-    assert.equal(calls - before.calls, 2, `${url}: fresh factory read plus one request read; no duplicate hydration/directory read`)
-    assert.equal(assuranceCalls - before.assuranceCalls, 1, 'every request validates original assurance independently')
+    assert.deepEqual({ calls, assuranceCalls }, before, `${url}: the window's verdict and answer serve the host route`)
     if (url.startsWith('/api/hosts/team')) {
       assert.deepEqual(response.json().data.team, {
         externalOrgId: identity.organizationId, externalTeamId: identity.teamId,
@@ -314,19 +343,31 @@ databaseTest('HTTP read reuse retires after response while independent admission
   }
   const beforeHostRevocation = { calls, addressReads }
   revoked = true
+  expireVerdict()
   const refusedHost = await app.inject({ url: '/api/hosts/team?host=acme.nessie.test&team=design', headers })
   assert.equal(refusedHost.statusCode, 403, refusedHost.body)
-  assert.equal(calls, beforeHostRevocation.calls + 1, 'the next host request rechecks live authority')
+  assert.equal(calls, beforeHostRevocation.calls + 1, 'the first host request after the deadline rechecks UOA')
   assert.equal(addressReads, beforeHostRevocation.addressReads, 'revocation prevents even address resolution')
   revoked = false
   const recoveredHost = await app.inject({ url: '/api/hosts/team?host=acme.nessie.test&team=design', headers })
   assert.equal(recoveredHost.statusCode, 200, recoveredHost.body)
-  assert.equal(calls, beforeHostRevocation.calls + 3, 'a later recovery also starts fresh')
+  assert.equal(calls, beforeHostRevocation.calls + 2, 'a later recovery starts fresh and its handler reuses it')
+  // Local revocation never waits for the window: each of these refuses a request the verdict would admit.
+  const beforeLocal = { calls, assuranceCalls }
+  sessionRevoked = true
+  assert.equal((await app.inject({ url: '/api/proof', headers })).statusCode, 401, 'a revoked session refuses at once')
+  sessionRevoked = false
+  await prisma.user.update({ where: { id }, data: { tokenVersion: 1 } })
+  const bumped = await app.inject({ url: '/api/proof', headers })
+  assert.equal(bumped.statusCode, 401, bumped.body)
+  assert.equal(bumped.json().error.code, 'TOKEN_REVOKED', 'a token-version bump refuses inside the window')
+  await prisma.user.update({ where: { id }, data: { tokenVersion: 0 } })
+  assert.equal((await app.inject({ url: '/api/proof', headers })).statusCode, 200)
   await prisma.uoaAssuranceCredential.update({ where: { id: identity.assuranceCredentialId },
     data: { revokedAt: new Date() } })
-  assert.equal((await app.inject({ url: '/api/proof', headers })).statusCode, 403)
-  assert.ok(assuranceCalls >= 1, 'real admission performs its separate assurance validation')
-
+  assert.equal((await app.inject({ url: '/api/proof', headers })).statusCode, 403,
+    'revoked assurance custody refuses inside the window')
+  assert.deepEqual({ calls, assuranceCalls }, beforeLocal, 'none of the local refusals needed UOA')
 })
 
 test('selected-team admission requires an admitted exact binding, not local roles', async () => {

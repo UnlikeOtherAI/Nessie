@@ -1,11 +1,13 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { HumanAuthorityAdmission, HumanAuthorityAdmissionDb, HumanAuthorityDecision,
-  HumanAuthorityReceipt, HumanAuthorityScope, HumanAuthorityPrepareOptions } from './uoa-human-admission.js'
+  HumanAuthorityOrgMeAdoption, HumanAuthorityReceipt, HumanAuthorityScope,
+  HumanAuthorityPrepareOptions } from './uoa-human-admission.js'
+import type { UoaOrgMeRequestScope } from './uoa-org-me.js'
 
 // Immutable private key only: no process-global authority registry or state.
 const authorityCarrier = Symbol('nessie.actor-human-authority')
 type Carrier = { readonly admission: HumanAuthorityAdmission; readonly receipt: HumanAuthorityReceipt;
-  readonly scope: HumanAuthorityScope; readonly binding: string }
+  readonly scope: HumanAuthorityScope; readonly binding: string; readonly adoptOrgMe?: HumanAuthorityOrgMeAdoption }
 type CarriedActor = AuthorizedActionContext & { [authorityCarrier]?: Carrier }
 
 const scopeOf = (actor: AuthorizedActionContext): HumanAuthorityScope | null => {
@@ -49,9 +51,18 @@ export const prepareActorHumanAuthority = async (
   if (scope.uoaIdentity) Object.freeze(scope.uoaIdentity)
   Object.freeze(scope)
   const carrier: Carrier = Object.freeze({ admission, receipt: prepared.receipt,
-    scope, binding: bindingOf(actor, scope) })
+    scope, binding: bindingOf(actor, scope), ...(prepared.adoptOrgMe ? { adoptOrgMe: prepared.adoptOrgMe } : {}) })
   const actorContext: CarriedActor = { ...actor, [authorityCarrier]: carrier }
   return { decision: prepared.decision, actorContext }
+}
+
+/** Seeds a live request read scope with the `/org/me` answer this actor's prepared verdict was derived
+ * from, while that verdict is inside its deadline. False for a clone, another scope or an expired verdict. */
+export const adoptActorHumanOrgMe = (actor: AuthorizedActionContext, requestScope: UoaOrgMeRequestScope): boolean => {
+  const carrier = (actor as CarriedActor)[authorityCarrier]
+  const scope = scopeOf(actor)
+  if (!carrier?.adoptOrgMe || !scope || bindingOf(actor, scope) !== carrier.binding) return false
+  return carrier.adoptOrgMe(requestScope)
 }
 
 /** Under-lock use performs only same-factory receipt consumption and custody checks. */

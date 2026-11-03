@@ -3,6 +3,8 @@ import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { createUoaHumanAdmission } from '../src/uoa-human-admission.js'
+import { createUoaOrgMeRequestScope, readUoaOrgMe, retireUoaOrgMeRequestScope,
+  UoaOrgMeRequestScopeError } from '../src/uoa-org-me.js'
 import { UoaOrgRequestRejectedError } from '../src/uoa-org-request.js'
 
 const privateKeyPem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
@@ -80,6 +82,34 @@ test('expired authority is freshly checked and an outage never reuses an earlier
   f.outage()
   assert.deepEqual(await admit(scope), { status: 'unavailable' })
   assert.equal(f.paths.length, 3)
+})
+
+test('an allowed decision lends its exact /org/me answer to a request scope until its deadline', async () => {
+  const f = fixture()
+  const admit = createUoaHumanAdmission(f.prisma, f.deps, f.now)
+  const prepared = await admit.prepare(scope)
+  assert.ok(prepared.adoptOrgMe)
+  const first = createUoaOrgMeRequestScope()
+  assert.equal(prepared.adoptOrgMe(first), true)
+  const payload = await readUoaOrgMe(settings, identity, f.deps, first) as { org: { org_role: string } }
+  assert.equal(payload.org.org_role, 'admin')
+  assert.equal(f.paths.length, 2, 'the adopted answer needs no further UOA read')
+  payload.org.org_role = 'owner'
+  f.advance(20_000)
+  const cached = await admit.prepare(scope)
+  const second = createUoaOrgMeRequestScope()
+  assert.equal(cached.adoptOrgMe?.(second), true, 'a decision served from the window lends the same answer')
+  const copy = await readUoaOrgMe(settings, identity, f.deps, second) as { org: { org_role: string } }
+  assert.equal(copy.org.org_role, 'admin', 'one reader cannot change what another request reads')
+  assert.equal(f.paths.length, 2)
+  assert.throws(() => readUoaOrgMe(settings, { ...identity, teamId: 'other' }, f.deps, second),
+    UoaOrgMeRequestScopeError, 'an adopted scope still serves exactly one identity')
+  f.advance(40_001)
+  const late = createUoaOrgMeRequestScope()
+  assert.equal(prepared.adoptOrgMe(late), false, 'no answer is lent past the verdict deadline')
+  retireUoaOrgMeRequestScope(first)
+  retireUoaOrgMeRequestScope(second)
+  retireUoaOrgMeRequestScope(late)
 })
 
 test('under-lock receipts cannot cross scope, factory, serialization, expiry or local revocation', async () => {

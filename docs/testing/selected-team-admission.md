@@ -1,16 +1,27 @@
 # Selected-team admission and recovery
 
-Ordinary session requests default to selected-team admission. A fresh UOA
-organisation verdict must include the exact selected team's external ID, and
-that non-system local team must bind the same external organisation inside the
+Ordinary session requests default to selected-team admission. The human
+admission's bounded UOA verdict must include the exact selected team, and that
+non-system local team must bind the same external organisation inside the
 selected local organisation. Local flags/projections and stale roles grant
 nothing. Resource and source-disclosure checks remain independent.
+
+The verdict is reused for its recheck window (UOA's deadline, at most sixty
+seconds); its roles and the selected-team check come from it, with no second
+`/org/me`. Token, session, refresh-family and custody revocation are still
+checked on every request. A UOA-side team removal therefore refuses requests
+once the window ends, not on the very next request; a refusal or outage is never
+reused. See [UOA session assurance](../standards/uoa-session-assurance.md#request-admission).
 
 The existing Fastify route config `sessionAuthority: organization` is explicit
 at identity/org-owned routes: Me, auth sessions/password/source team recovery,
 UOA profile avatar, organisation descriptor/membership/ownership management,
 and organisation/team provisioning. Those actors have no selected product
-project/team, no eagerly built Me and no reusable finite resource-read receipt.
+project/team and no reusable finite resource-read receipt. No route receives an
+eagerly built Me: `readMe()` builds it on first use, from the verdict's own
+`/org/me` answer while that is inside its deadline. An organisation-purpose
+request whose selected team the bounded verdict admits uses that verdict;
+otherwise `authorizeUoaRequest` supplies its organisation role.
 Product mail/accounts and every ordinary resource route retain selected-team
 admission. Preferences/local-avatar responses still require an admitted Me
 before mutation. An organisation-purpose route retains its own subject/admin

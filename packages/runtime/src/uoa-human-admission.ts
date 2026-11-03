@@ -1,10 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
+import { loadUoaDelegatedIdentitySettings, type UoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import { validateUoaAssurance } from './uoa-assurance-validation.js'
 import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from './uoa-org-request.js'
-import { resolveLiveEntitlementDecision, type LiveEntitlements,
+import { adoptUoaOrgMeRead, type UoaOrgMeRequestScope } from './uoa-org-me.js'
+import { resolveLiveEntitlementDecision, resolveLiveEntitlementRead, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps, type UoaLiveEntitlementsPrisma } from './uoa-live-entitlements.js'
 
 export type HumanAuthorityScope = {
@@ -19,7 +20,11 @@ export type HumanAuthorityDecision =
   | { status: 'unavailable' }
 declare const receiptBrand: unique symbol
 export type HumanAuthorityReceipt = { readonly [receiptBrand]: true }
-export type PreparedHumanAuthorityAdmission = { decision: HumanAuthorityDecision; receipt?: HumanAuthorityReceipt }
+/** Seeds a live request read scope with the `/org/me` answer an allowed decision came from, while the
+ * decision is inside its deadline. False once the deadline has passed; the scope then reads for itself. */
+export type HumanAuthorityOrgMeAdoption = (requestScope: UoaOrgMeRequestScope) => boolean
+export type PreparedHumanAuthorityAdmission = { decision: HumanAuthorityDecision; receipt?: HumanAuthorityReceipt
+  adoptOrgMe?: HumanAuthorityOrgMeAdoption }
 export type HumanAuthorityPrepareOptions = { fresh?: boolean }
 export type HumanAuthorityAdmission = {
   readonly assuranceResolver?: UoaAssuranceResolver
@@ -37,108 +42,128 @@ const copyAllowed = (value: Allowed): Allowed => ({ status: 'allowed',
     teamIds: [...value.entitlements.teamIds], teamRoles: { ...value.entitlements.teamRoles } }
     : { ...value.entitlements },
 })
+/** The exact `/org/me` answer a bounded UOA decision was derived from, kept only beside that decision. */
+type OrgMeRead = { payload: unknown; settings: UoaDelegatedIdentitySettings }
+type Checked = { decision: HumanAuthorityDecision; read?: OrgMeRead }
 type LockedCustody = { id: string; subject: string; organizationId: string; teamId: string; tokenVersion: number;
   clientDomain: string | null; revokedAt: Date | null; expiresAt: Date }
 
 
 /** App-owned bounded decisions. Every use still checks exact local custody and stable references.
- * Cached deadlines are absolute UOA deadlines; hops never move them forward.
+ * Cached deadlines are absolute UOA deadlines; hops never move them forward. Each allowed UOA decision keeps
+ * the `/org/me` answer it came from, which the admitted request may adopt until the same deadline.
  */
 export const createUoaHumanAdmission = (
   prisma: HumanAuthorityAdmissionDb, deps: ResolveLiveEntitlementsDeps = {}, clock: () => number = Date.now,
 ): HumanAuthorityAdmission => {
-  const allowed = new Map<string, { result: Allowed; deadline: number }>()
-  const inFlight = new Map<string, Promise<HumanAuthorityDecision>>()
+  const allowed = new Map<string, { result: Allowed; deadline: number; read?: OrgMeRead }>()
+  const inFlight = new Map<string, Promise<Checked>>()
   const receipts = new WeakMap<HumanAuthorityReceipt, { key: string; result: Allowed; deadline: number | null }>()
   const scopeKey = (scope: HumanAuthorityScope) => JSON.stringify([scope.organizationId, scope.teamId, scope.userId,
     scope.uoaIdentity?.subject, scope.uoaIdentity?.organizationId, scope.uoaIdentity?.teamId,
     scope.uoaIdentity?.tokenVersion, scope.uoaIdentity?.assuranceCredentialId])
+  const copyChecked = (checked: Checked): Checked => checked.decision.status === 'allowed'
+    ? { ...checked, decision: copyAllowed(checked.decision) } : checked
   const check = async (scope: HumanAuthorityScope, options: HumanAuthorityPrepareOptions = {}):
-    Promise<HumanAuthorityDecision> => {
+    Promise<Checked> => {
     const [organization, principal, team] = await Promise.all([
       prisma.organization.findUnique({ where: { id: scope.organizationId }, select: { externalOrgId: true } }),
       prisma.user.findUnique({ where: { id: scope.userId }, select: { uoaSub: true } }),
       prisma.team.findFirst({ where: { id: scope.teamId, project: { organizationId: scope.organizationId } },
         select: { externalOrgId: true, externalTeamId: true, systemManaged: true } }),
     ])
-    if (!organization || !principal || !team || team.systemManaged) return { status: 'denied', interactionRequired: false }
+    const denied = (interactionRequired: boolean): Checked => ({ decision: { status: 'denied', interactionRequired } })
+    const unavailable: Checked = { decision: { status: 'unavailable' } }
+    if (!organization || !principal || !team || team.systemManaged) return denied(false)
     const identity = scope.uoaIdentity
     if (!organization.externalOrgId) {
-      if (principal.uoaSub !== null || identity || team.externalOrgId || team.externalTeamId) {
-        return { status: 'denied', interactionRequired: false }
-      }
+      if (principal.uoaSub !== null || identity || team.externalOrgId || team.externalTeamId) return denied(false)
       const local = await resolveLiveEntitlementDecision(prisma, scope, deps)
-      return local.status === 'allowed' ? { ...local, recheckBy: null }
-        : local.status === 'unavailable' ? local : { status: 'denied', interactionRequired: false }
+      return local.status === 'allowed' ? { decision: { ...local, recheckBy: null } }
+        : local.status === 'unavailable' ? unavailable : denied(false)
     }
     if (!identity?.assuranceCredentialId || identity.tokenVersion === null
       || principal.uoaSub !== identity.subject || organization.externalOrgId !== identity.organizationId
       || team.externalOrgId !== identity.organizationId || team.externalTeamId !== identity.teamId) {
-      return { status: 'denied', interactionRequired: true }
+      return denied(true)
     }
     const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
-    if (!settings) return { status: 'unavailable' }
+    if (!settings) return unavailable
     const resolver = deps.assuranceResolver ?? settings.assuranceResolver
-    try {
-      await resolveUoaAssuranceReference({ ...identity, tokenVersion: identity.tokenVersion,
-        clientDomain: settings.sourceDomain }, resolver)
-    } catch (error) {
-      if (error instanceof UoaOrgRequestRejectedError) return { status: 'denied', interactionRequired: true }
-      if (error instanceof UoaOrgRequestUnavailableError) return { status: 'unavailable' }
-      throw error
-    }
-    const key = scopeKey(scope)
-    const cached = allowed.get(key)
-    if (!options.fresh && cached && cached.deadline > clock()) {
-      return copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) })
-    }
-    allowed.delete(key)
-    const pending = inFlight.get(key)
-    if (pending) {
-      const result = await pending
-      return result.status === 'allowed' ? copyAllowed(result) : result
-    }
-    const read = (async (): Promise<HumanAuthorityDecision> => {
-      const startedAt = clock()
-      const assurance = await validateUoaAssurance(settings, identity, deps)
-      if (assurance.status !== 'allowed') return assurance
-      const live = await resolveLiveEntitlementDecision(prisma, scope, { ...deps, settings })
-      if (live.status !== 'allowed') return live.status === 'unavailable'
-        ? live : { status: 'denied', interactionRequired: true }
-      if (live.entitlements.kind !== 'uoa' || !live.entitlements.teamIds.includes(scope.teamId)
-        || !['owner', 'admin', 'member'].includes(live.entitlements.organizationRole)
-        || !['owner', 'admin', 'member'].includes(live.entitlements.teamRoles[identity.teamId] ?? '')) {
-        return { status: 'denied', interactionRequired: true }
-      }
-      const recheckBy = new Date(Math.min(assurance.recheckBy.getTime(),
-        assurance.expiresAt.getTime(), startedAt + 60_000))
-      if (recheckBy.getTime() <= clock()) return { status: 'unavailable' }
-      // The remote read can race a locally consumed revocation; custody wins.
+    const custodyRefusal = async (): Promise<Checked | null> => {
       try {
         await resolveUoaAssuranceReference({ ...identity, tokenVersion: identity.tokenVersion!,
           clientDomain: settings.sourceDomain }, resolver)
+        return null
       } catch (error) {
-        if (error instanceof UoaOrgRequestRejectedError) return { status: 'denied', interactionRequired: true }
-        if (error instanceof UoaOrgRequestUnavailableError) return { status: 'unavailable' }
+        if (error instanceof UoaOrgRequestRejectedError) return denied(true)
+        if (error instanceof UoaOrgRequestUnavailableError) return unavailable
         throw error
       }
-      const result: Allowed = { ...live, recheckBy }
+    }
+    const refused = await custodyRefusal()
+    if (refused) return refused
+    const key = scopeKey(scope)
+    const cached = allowed.get(key)
+    if (!options.fresh && cached && cached.deadline > clock()) {
+      return { decision: copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) }),
+        ...(cached.read ? { read: cached.read } : {}) }
+    }
+    allowed.delete(key)
+    const pending = inFlight.get(key)
+    if (pending) return copyChecked(await pending)
+    const read = (async (): Promise<Checked> => {
+      const startedAt = clock()
+      const assurance = await validateUoaAssurance(settings, identity, deps, clock)
+      if (assurance.status !== 'allowed') return { decision: assurance }
+      const live = await resolveLiveEntitlementRead(prisma, scope, { ...deps, settings })
+      if (live.decision.status !== 'allowed') return live.decision.status === 'unavailable' ? unavailable : denied(true)
+      const entitlements = live.decision.entitlements
+      if (entitlements.kind !== 'uoa' || !entitlements.teamIds.includes(scope.teamId)
+        || !['owner', 'admin', 'member'].includes(entitlements.organizationRole)
+        || !['owner', 'admin', 'member'].includes(entitlements.teamRoles[identity.teamId] ?? '')) {
+        return denied(true)
+      }
+      const recheckBy = new Date(Math.min(assurance.recheckBy.getTime(),
+        assurance.expiresAt.getTime(), startedAt + 60_000))
+      if (recheckBy.getTime() <= clock()) return unavailable
+      // The remote read can race a locally consumed revocation; custody wins.
+      const revoked = await custodyRefusal()
+      if (revoked) return revoked
+      const result: Allowed = { ...live.decision, recheckBy }
+      const orgMe = live.payload === undefined ? undefined : { payload: live.payload, settings }
       if (allowed.size >= 256) allowed.delete(allowed.keys().next().value!)
-      allowed.set(key, { result: copyAllowed(result), deadline: recheckBy.getTime() })
-      return copyAllowed(result)
+      allowed.set(key, { result: copyAllowed(result), deadline: recheckBy.getTime(),
+        ...(orgMe ? { read: orgMe } : {}) })
+      return { decision: copyAllowed(result), ...(orgMe ? { read: orgMe } : {}) }
     })().finally(() => { inFlight.delete(key) })
     inFlight.set(key, read)
-    const result = await read
-    return result.status === 'allowed' ? copyAllowed(result) : result
+    return copyChecked(await read)
   }
-  const admission = check as HumanAuthorityAdmission
+  /** The admitted request may adopt the answer only for this exact identity, and only before the deadline. */
+  const adoption = (scope: HumanAuthorityScope, read: OrgMeRead, deadline: number | null):
+    HumanAuthorityOrgMeAdoption | undefined => {
+    const identity = scope.uoaIdentity
+    if (!identity || identity.tokenVersion === null || deadline === null) return undefined
+    const assertionIdentity = { subject: identity.subject, organizationId: identity.organizationId,
+      teamId: identity.teamId, tokenVersion: identity.tokenVersion,
+      assuranceCredentialId: identity.assuranceCredentialId }
+    return (requestScope) => {
+      if (deadline <= clock()) return false
+      adoptUoaOrgMeRead(requestScope, read.settings, assertionIdentity, { fetchImpl: deps.fetchImpl,
+        resolveHost: deps.resolveHost, assuranceResolver: deps.assuranceResolver }, read.payload)
+      return true
+    }
+  }
+  const admission = (async (scope: HumanAuthorityScope) => (await check(scope)).decision) as HumanAuthorityAdmission
   admission.prepare = async (scope, options) => {
-    const decision = await check(scope, options)
+    const { decision, read } = await check(scope, options)
     if (decision.status !== 'allowed') return { decision }
     const receipt = Object.freeze(Object.create(null)) as HumanAuthorityReceipt
-    receipts.set(receipt, { key: scopeKey(scope), result: copyAllowed(decision),
-      deadline: decision.recheckBy?.getTime() ?? null })
-    return { decision, receipt }
+    const deadline = decision.recheckBy?.getTime() ?? null
+    receipts.set(receipt, { key: scopeKey(scope), result: copyAllowed(decision), deadline })
+    const adoptOrgMe = read ? adoption(scope, read, deadline) : undefined
+    return { decision, receipt, ...(adoptOrgMe ? { adoptOrgMe } : {}) }
   }
   admission.consume = async (db, scope, receipt) => {
     const prepared = receipts.get(receipt)

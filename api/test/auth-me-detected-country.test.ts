@@ -26,7 +26,7 @@ const makeApp = () => {
     prisma: {} as PrismaClient,
     config: { mode: 'hosted', auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false } },
     getAuthorizationToken: () => 'token',
-    authenticateRequest: async () => ({ me, claims: { sub: userId } }),
+    authenticateRequest: async () => ({ authority: 'selected-team', readMe: async () => me, claims: { sub: userId } }),
   } as unknown as Parameters<typeof registerAuthRoutes>[1])
   return app
 }

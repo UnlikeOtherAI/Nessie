@@ -454,11 +454,12 @@ URL remains valid for renewal; a later deliberate team switch remains available.
 Enterprise intents keep their exact registered configuration and owning UOA scope.
 
 The authenticated `GET /api/hosts/team` and `GET /api/hosts/address` routes use
-the existing identity-bound HTTP request read scope. Admission still validates
-original assurance and current selected-team authority; profile hydration and
-the handler's directory read reuse that request's exact UOA `/org/me` answer.
-The scope retires when the response ends. A later request checks UOA again,
-including after revocation; POST requests and handoff issuance gain no reuse.
+the existing identity-bound HTTP request read scope. Admission checks original
+assurance custody and uses the bounded selected-team verdict; profile hydration
+and the handler's directory read reuse the exact UOA `/org/me` answer that
+verdict came from. The scope retires when the response ends. Requests after the
+verdict's deadline (at most sixty seconds) check UOA again, including after
+revocation; POST requests and handoff issuance gain no handler reuse.
 Public address resolution remains separate from membership admission.
 
 Targeted reauthorization pins the existing source account's stable user reference

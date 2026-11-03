@@ -451,7 +451,8 @@ for the notification and reminder behavior.
 `setChannelArchived`, `createChannelForUser`, `mapChannelRecord` and
 `listChannelsForUser`. `request-admission.ts` sets those roles from UOA's live
 authorization in a bound organisation, so a demotion or promotion upstream
-takes effect on the next request. Only callers with no request role — the
+takes effect when the bounded verdict's recheck window ends (at most sixty
+seconds; [request admission](uoa-session-assurance.md#request-admission)). Only callers with no request role — the
 worker's assistant tools, `resolveActingMember` — still read the
 `OrganizationMember` row, which remains the migration gap described below.
 

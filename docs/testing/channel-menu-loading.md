@@ -20,8 +20,8 @@ remain mounted during a background refresh, including a transient failure.
 Only explicitly reviewed finite routes set `config.reuseUoaRead: true`;
 `GET /api/people` reuses it for its administration check and team directory.
 Admission creates a scope only for GET/HEAD without an Upgrade header. The
-scope captures that request's signed canonical `/org/me` response and also
-serves a cold UOA directory refresh in `buildMeResponse`. The conversation
+scope holds the signed canonical `/org/me` answer the request's bounded verdict
+came from, and also serves Me's directory and profile when the route reads Me. The conversation
 reader still verifies the product link's subject/epoch and resolves current
 local team references before reusing the resulting live entitlements for
 agent visibility and message/run disclosure.
@@ -34,9 +34,10 @@ same transport is carried into the Knowledge viewer.
 The opaque scope stays outside response schemas, session claims and jobs.
 The actor binding includes actor type/id, effective user, organisation,
 selected team and exact UOA identity. Different identities/transports and
-retired scopes are refused. `onResponse` retires the scope. A following
-request checks UOA again, so it observes revocation. Writes, sockets, streams
-and unflagged reads retain their existing fresh-check behaviour.
+retired scopes are refused. `onResponse` retires the scope. A request after
+the verdict's deadline checks UOA again, so it observes revocation within at
+most sixty seconds. Writes, sockets, streams and unflagged reads keep their own
+downstream reads.
 
 ## Verification
 

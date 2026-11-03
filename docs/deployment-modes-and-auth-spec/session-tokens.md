@@ -58,3 +58,16 @@ eight times; saturated concurrency-16 throughput drops about half. These
 are measurable costs, even though the absolute sequential increase is below
 0.1 ms. Production request latency and network-bound capacity remain
 unmeasured; these results do not claim that the migration preserves them.
+
+Token mechanics are a small part of an admitted request in a UOA-bound
+organisation; UOA round trips dominate. On 2026-11-03 production paid three
+serial UOA phases per selected-team request (about 1.1 s). Admission now reuses
+the human admission's bounded verdict: one assurance validation and one
+`/org/me` per identity per recheck window (at most sixty seconds), with roles,
+the selected-team check and Me's directory and profile served from that one
+answer ([request admission](../standards/uoa-session-assurance.md#request-admission)).
+Local token, session and custody checks stay per request. Every response's
+`Server-Timing` header reports `admission` and `uoa` durations, so production
+cost can be read from the browser's network panel. The benchmark script above
+predates this change and the removed UOA directory cache; it does not run
+against the current tree.

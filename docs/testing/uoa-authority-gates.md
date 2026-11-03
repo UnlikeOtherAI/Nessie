@@ -259,9 +259,14 @@ with regressions also covered by `test:selected-team-admission`,
 prerequisites with an isolated migrated `DATABASE_URL` and `TZ=UTC`. The request
 journey uses the actual app-owned admission factory, encrypted original proof,
 zero membership mirrors and canonical live Me roles. Its call accounting separates
-assurance validation from reusable `/org/me` reads; writes and upgrades receive no
-reusable read scope. Local bootstrap/deactivation and organisation-only recovery
-remain separate cases.
+assurance validation from reusable `/org/me` reads: one of each per recheck window,
+none for a second request inside it, a fresh pair after its deadline, and a reread
+after any refusal or outage. A UOA-side removal or revocation is asserted to hold
+until the deadline and refuse after it; session revocation, a token-version bump
+and revoked assurance custody are asserted to refuse inside the window with no UOA
+call. Writes and upgrades receive no reusable read scope. The `Server-Timing`
+header's call count is checked on the same requests. Local bootstrap/deactivation
+and organisation-only recovery remain separate cases.
 
 ### Identity contract fixtures
 

@@ -2,6 +2,7 @@ import type { UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import crypto from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
 
+import { recordRequestTiming } from './request-timing.js'
 import { safeFetch, type PinnedFetch, type ResolveHost } from './url-safety.js'
 
 const REQUEST_TIMEOUT_MS = 10_000
@@ -143,12 +144,27 @@ const urlFor = (
 /**
  * A pinned UOA call. Only GET retries explicitly transient failures, at most
  * three attempts within one ten-second deadline. No cached authority is used.
+ * Its duration is added to the current HTTP request's `Server-Timing`.
  */
 export const requestUoaOrganization = async (
   settings: UoaOrgRequestSettings,
   path: string,
   init: UoaOrgRequestInit = { method: 'GET' },
   deps: UoaOrgRequestDeps = {},
+): Promise<unknown> => {
+  const startedAt = performance.now()
+  try {
+    return await sendUoaOrganizationRequest(settings, path, init, deps)
+  } finally {
+    recordRequestTiming('uoa', startedAt)
+  }
+}
+
+const sendUoaOrganizationRequest = async (
+  settings: UoaOrgRequestSettings,
+  path: string,
+  init: UoaOrgRequestInit,
+  deps: UoaOrgRequestDeps,
 ): Promise<unknown> => {
   const now = deps.now ?? Date.now
   const deadlineAt = Math.min(now() + REQUEST_TIMEOUT_MS, init.deadlineAt ?? Infinity)
