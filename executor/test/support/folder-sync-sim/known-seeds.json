@@ -173,5 +173,10 @@
     "seed": 1036,
     "steps": 25,
     "found": "kept edits deleted with their folder were not released (simulator)"
+  },
+  {
+    "seed": 2416,
+    "steps": 12,
+    "found": "renamed on both sides to one name in another case; the folder kept the local spelling"
   }
 ]
