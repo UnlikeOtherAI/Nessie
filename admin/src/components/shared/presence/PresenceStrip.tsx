@@ -10,7 +10,7 @@ import { PresenceParticipantPopover } from './PresenceParticipantPopover'
  * Who else is in this document — presence's *home* (Rule zero), in the screen
  * header's `titleAside` slot of every document and spreadsheet page.
  *
- * Newest first, five tiles then `+N`, each ringed in the participant's colour
+ * Newest first, five tiles then `+N`, overlapping by 4 px, each ringed in the participant's colour
  * and dimmed when idle. Hover (pointer) or press (touch, keyboard focus) opens
  * the one card; a pointer press goes to the participant. Nothing is drawn when
  * you are alone, and when the lane is down the tiles stay as last seen until
@@ -28,7 +28,8 @@ export const hasPresenceToShow = (presence: Pick<CollaborationPresence, 'partici
 const HOVER_OPEN_MS = 120
 const HOVER_CLOSE_MS = 200
 
-type Card = { anchor: HTMLElement; participants: Participant[] }
+/** Which participants the card lists — by key, so it reads the live roster, never a snapshot. */
+type Card = { anchor: HTMLElement; keys: string[] | 'all' }
 
 export const PresenceStrip = ({ presence }: PresenceStripProps) => {
   const { t } = useTranslation('presence')
@@ -39,33 +40,38 @@ export const PresenceStrip = ({ presence }: PresenceStripProps) => {
   const anchorRef = useRef<HTMLElement | null>(null)
   anchorRef.current = card?.anchor ?? null
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Only a card opened by keyboard focus closes on blur: a pressed tile loses
+  // focus to the card's own button, which must not close it under the finger.
+  const openedByFocus = useRef(false)
   const clearTimer = useCallback(() => {
     if (timer.current) clearTimeout(timer.current)
     timer.current = null
   }, [])
   useEffect(() => clearTimer, [clearTimer])
 
-  const open = useCallback((anchor: HTMLElement, shown: Participant[]) => {
+  const open = useCallback((anchor: HTMLElement, keys: Card['keys'], byFocus = false) => {
     clearTimer()
-    setCard({ anchor, participants: shown })
+    openedByFocus.current = byFocus
+    setCard({ anchor, keys })
   }, [clearTimer])
   const close = useCallback(() => { clearTimer(); setCard(null) }, [clearTimer])
   const closeLater = useCallback(() => {
     clearTimer()
     timer.current = setTimeout(() => setCard(null), HOVER_CLOSE_MS)
   }, [clearTimer])
-  const openLater = useCallback((anchor: HTMLElement, shown: Participant[]) => {
+  const openLater = useCallback((anchor: HTMLElement, keys: Card['keys']) => {
     clearTimer()
-    timer.current = setTimeout(() => setCard({ anchor, participants: shown }), HOVER_OPEN_MS)
+    openedByFocus.current = false
+    timer.current = setTimeout(() => setCard({ anchor, keys }), HOVER_OPEN_MS)
   }, [clearTimer])
 
+  const listed = card
+    ? card.keys === 'all' ? participants : participants.filter((participant) => card.keys.includes(participant.key))
+    : []
   // A card whose participant has left closes with them.
   useEffect(() => {
-    if (!card) return
-    const keys = new Set(participants.map((participant) => participant.key))
-    if (card.participants.every((participant) => keys.has(participant.key))) return
-    setCard(null)
-  }, [card, participants])
+    if (card && listed.length === 0) setCard(null)
+  }, [card, listed.length])
 
   if (participants.length === 0) {
     if (status !== 'paused') return null
@@ -84,11 +90,11 @@ export const PresenceStrip = ({ presence }: PresenceStripProps) => {
   // Pointer: hover shows the card and a press goes there. Touch (and a phone,
   // whatever the pointer) and keyboard: a press or focus shows the card, and
   // the card's own button goes there.
-  const press = (event: ReactPointerEvent<HTMLElement>, shownHere: Participant[], target: Participant | null) => {
+  const press = (event: ReactPointerEvent<HTMLElement>, keys: Card['keys'], target: Participant | null) => {
     const touch = phone || event.pointerType === 'touch'
     if (touch || !target) {
       if (card?.anchor === event.currentTarget) close()
-      else open(event.currentTarget, shownHere)
+      else open(event.currentTarget, keys)
       return
     }
     close()
@@ -98,26 +104,26 @@ export const PresenceStrip = ({ presence }: PresenceStripProps) => {
   return (
     <div
       aria-label={t('strip.label')}
-      className="ml-auto flex shrink-0 items-center pl-1"
+      className="ml-auto flex shrink-0 items-center justify-end pl-1"
       data-testid="collab-presence-strip"
       role="group"
     >
       {shown.map((participant, index) => (
         <button
           aria-label={`${participant.name} · ${locationText(participant.location, t)}`}
-          className={`inline-flex rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--accent)] ${index > 0 ? '-ml-1.5' : ''}`}
+          className={`inline-flex rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--accent)] ${index > 0 ? '-ml-1' : ''}`}
           data-idle={participant.idle ? 'true' : undefined}
           data-participant={participant.key}
           data-testid="collab-presence-tile"
           key={participant.key}
-          onBlur={closeLater}
-          onFocus={(event) => { if (!phone) open(event.currentTarget, [participant]) }}
+          onBlur={() => { if (openedByFocus.current) closeLater() }}
+          onFocus={(event) => { if (!phone && event.target.matches(':focus-visible')) open(event.currentTarget, [participant.key], true) }}
           onPointerEnter={(event) => {
             if (phone || event.pointerType === 'touch') return
-            openLater(event.currentTarget, [participant])
+            openLater(event.currentTarget, [participant.key])
           }}
           onPointerLeave={(event) => { if (!phone && event.pointerType !== 'touch') closeLater() }}
-          onPointerUp={(event) => press(event, [participant], participant)}
+          onPointerUp={(event) => press(event, [participant.key], participant)}
           title={t('strip.goTo', { name: participant.name })}
           type="button"
         >
@@ -129,7 +135,7 @@ export const PresenceStrip = ({ presence }: PresenceStripProps) => {
           aria-label={t('strip.moreLabel', { count: overflow })}
           className="ml-1.5 rounded px-1 text-xs text-[color:var(--tx3)] hover:text-[color:var(--tx)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--accent)]"
           data-testid="collab-presence-more"
-          onPointerUp={(event) => press(event, participants, null)}
+          onPointerUp={(event) => press(event, 'all', null)}
           type="button"
         >
           {t('strip.more', { count: overflow })}
@@ -142,7 +148,7 @@ export const PresenceStrip = ({ presence }: PresenceStripProps) => {
         onPointerEnter={clearTimer}
         onPointerLeave={(event) => { if (event.pointerType !== 'touch') closeLater() }}
         open={card !== null}
-        participants={card?.participants ?? []}
+        participants={listed}
       />
     </div>
   )
