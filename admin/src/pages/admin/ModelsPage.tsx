@@ -4,6 +4,7 @@ import { ModelsScopeHome } from '../../components/features/inference-models/home
 import { AdminScopeNotice } from '../../components/features/settings/AdminScopeNotice'
 import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { useModelsScope } from './useModelsScope'
+import { useToolGroupEvaluationWebMcp } from '../../components/features/inference-models/useToolGroupEvaluationWebMcp'
 
 /**
  * AI models (`/admin/models`): which of the deployment's models the
@@ -18,6 +19,7 @@ import { useModelsScope } from './useModelsScope'
 export const ModelsPage = () => {
   const { t } = useTranslation('operations')
   const { isOrganizationAdmin, resolution, scopeOf, strip } = useModelsScope()
+  useToolGroupEvaluationWebMcp(isOrganizationAdmin && resolution.status === 'ready')
   const host: SettingsTabHostProps = { tabs: strip, title: t('adminPages.models') }
 
   if (resolution.status !== 'ready') {

@@ -227,8 +227,10 @@ test('real webhook validates exact URL and every original form field, refusing d
     fields.__proto__ = 'original-prototype-field'
     const path = `/api/comms/webhooks/sms/inbound?allocation=${fixture.allocation.id}`
     const url = `https://sms-api.example.test${path}`
-    const sign = (base: string) => createHmac('sha1', fixture.transport.provider.config.webhookAuthToken)
-      .update(Object.keys(fields).sort().reduce((value, key) => value + key + fields[key], base)).digest('base64')
+    const sign = (base: string, signedFields = fields) =>
+      createHmac('sha1', fixture.transport.provider.config.webhookAuthToken)
+        .update(Object.keys(signedFields).sort().reduce((value, key) => value + key + signedFields[key], base))
+        .digest('base64')
     const payload = new URLSearchParams(fields).toString()
     const headers = { 'content-type': 'application/x-www-form-urlencoded', 'x-twilio-signature': sign(url),
       // eslint-disable-next-line no-restricted-syntax -- Hostile fixture proves forwarded origin is ignored.
@@ -236,6 +238,26 @@ test('real webhook validates exact URL and every original form field, refusing d
     const accepted = await fixture.app.inject({ method: 'POST', url: path, headers, payload })
     assert.equal(accepted.statusCode, 200, accepted.body)
     await fixture.prisma.smsReceipt.findFirstOrThrow({ where: { messageSid: fields.MessageSid } })
+    // Branded one-way senders cannot pass UOA phone admission, but their signed
+    // callbacks must still be acknowledged and retained as denied receipts.
+    await fixture.prisma.smsNumber.update({ where: { id: fixture.number.id }, data: { status: 'active' } })
+    await fixture.prisma.commsEndpoint.update({ where: { id: fixture.allocation.endpointId },
+      data: { status: 'active' } })
+    const brandedSid = 'SM' + randomUUID().replaceAll('-', '')
+    const fetchProvider = fixture.transport.provider.fetchImpl
+    fixture.transport.provider.fetchImpl = async (request, init) => {
+      const response = await fetchProvider(request, init)
+      if (!String(request).endsWith('/Messages/' + brandedSid + '.json')) return response
+      return new Response(JSON.stringify({ ...(await response.json() as Record<string, unknown>), from: 'Apple' }),
+        { status: response.status })
+    }
+    const brandedFields = { ...fields, MessageSid: brandedSid, From: 'Apple', Body: 'Verification message' }
+    const branded = await fixture.app.inject({ method: 'POST', url: path,
+      headers: { ...headers, 'x-twilio-signature': sign(url, brandedFields) },
+      payload: new URLSearchParams(brandedFields).toString() })
+    assert.equal(branded.statusCode, 200, branded.body)
+    const brandedReceipt = await fixture.prisma.smsReceipt.findFirstOrThrow({ where: { messageSid: brandedSid } })
+    assert.equal(brandedReceipt.senderAdmissionStatus, 'denied')
     const tampered = new URLSearchParams(fields)
     tampered.set('__proto__', 'changed-after-signing')
     assert.equal((await fixture.app.inject({ method: 'POST', url: path, headers,

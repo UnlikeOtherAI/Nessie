@@ -5,6 +5,11 @@
     "actionFailed": "Si è verificato un errore. Riprova.",
     "signInAgain": "La sessione è scaduta. Accedi di nuovo.",
     "forbidden": "Non hai il permesso di eseguire questa azione.",
+    "agentMentionUnavailable": "Messaggio non inviato. Questo agente non è disponibile in questo canale. Rimuovi la menzione o scegli un altro agente.",
+    "agentBindingPrivate": "Questo agente è privato e non può essere aggiunto a un canale.",
+    "agentBindingDifferentTeam": "Questo agente può essere aggiunto solo ai canali del suo team.",
+    "agentBindingReadOnlyChannel": "Questo canale accetta solo messaggi degli amministratori e non può includere agenti.",
+    "channelReadOnly": "Solo gli amministratori possono pubblicare in questo canale.",
     "accessUnavailable": "Al momento non è stato possibile verificare il tuo accesso. Riprova tra poco.",
     "serviceUnavailable": "Il servizio è temporaneamente non disponibile. Riprova tra poco."
   },
@@ -366,8 +371,9 @@
     "conflict": "Aggiornato da qualcun altro proprio ora"
   },
   "siteAgent": {
-    "tabs": "Guida e chat",
-    "chat": "Chat",
+    "tabs": "Guida e assistente",
+    "chat": "Assistente",
+    "pageAssistant": "Assistente della pagina",
     "intro": "Cosa vuoi fare?",
     "teaching": "La modalità apprendimento è attiva. Prima di salvare le procedure, viene verificato che non contengano informazioni private.",
     "you": "Tu",
@@ -395,7 +401,7 @@
     "signInExplanation": "Accedi per usare la chat.",
     "signingIn": "Accesso in corso…",
     "signIn": "Accedi",
-    "connectionRefused": "La chat non è riuscita a collegarsi a questa pagina. Riprova.",
+    "connectionRefused": "L’assistente non è riuscito a connettersi a questa pagina.",
     "connecting": "Connessione a questa pagina…",
     "procedurePublished": "Procedura dell’agente web pubblicata",
     "retry": "Riprova",
@@ -404,6 +410,10 @@
       "service": "L’assistente è temporaneamente non disponibile. Prova a inviare di nuovo il messaggio.",
       "connection": "La connessione è stata interrotta. Prova a inviare di nuovo il messaggio.",
       "billing": "La fatturazione è temporaneamente non disponibile. Riprova tra poco."
-    }
+    },
+    "earlierMessages": "Messaggi precedenti",
+    "runningElsewhere": "Questa chat è in esecuzione in un’altra finestra.",
+    "cardLoading": "Caricamento della scheda…",
+    "cardUnavailable": "Questo elemento non è disponibile."
   }
 }

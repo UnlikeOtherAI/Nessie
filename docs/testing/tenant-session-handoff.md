@@ -23,6 +23,12 @@ Explicit entry accepts a recent predecessor only through the ordinary refresh
 validator's cryptographic replacement chain and 60-second grace. It never finds
 an arbitrary live family row to authenticate with. Temporary authority and
 address lookup failures retain the selector for retry without rotating cookies.
+The entry and address fixtures keep an outage active through the full bounded
+GET retry budget. Separate cases recover after one failed read and verify the
+same stable target reaches ordinary refresh consumption once. Persistent entry
+outages leave consumption and cookie writes at zero. Definitive refusals and
+organisation/team creation POSTs remain single-attempt failures; a later
+scripted success cannot cause a retry of those mutations.
 Handoff issuance uses that same read-only replay validation when a concurrent
 refresh leaves its request carrying the predecessor. The bearer must still match
 the verified descendant's user, session and provider, and tenant membership is

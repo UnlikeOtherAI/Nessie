@@ -14,11 +14,13 @@ import { familyForFilename } from '../../../shared/file-icons'
 import { knowledgeIconForFamily } from '../knowledge-icons'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { hasPendingIndexing } from './indexing-copy'
+import { useFinderUploadImports } from './useFinderUploadImports'
 import {
   useUploadQueue,
   failureLine,
   queueHeadline,
   type UploadEntry,
+  type UploadTarget,
   type UploadQueue as UploadQueueApi,
 } from './useUploadQueue'
 
@@ -275,13 +277,15 @@ export const UploadLeaveGuard = ({ queue }: { queue: UploadQueueApi }) => {
 // ── What the Finder mounts ──────────────────────────────────────────────────
 
 export type FinderUploads = {
+  importDialogs: ReactNode
   /** Whether the tray's per-file rows are open. Held here, not in the tray,
    *  because the rows render as a band above the status bar the tray sits in. */
   expanded: boolean
   toggleExpanded: () => void
   /** The file picker's own props; the toolbar's "Upload…" clicks it. */
-  openPicker: () => void
+  openPicker: (target?: UploadTarget) => void
   pickerRef: React.RefObject<HTMLInputElement | null>
+  pickerTargetRef: React.RefObject<UploadTarget | undefined>
   queue: UploadQueueApi
   /**
    * `onDragOver`/`onDrop` for a column that is not a place a file can live —
@@ -311,9 +315,11 @@ const REFUSED_HERE = 'Drop files into a folder to upload them'
 export const useFinderUploads = ({
   pages,
   spaceId,
+  onOpenSpreadsheet,
 }: {
   pages: readonly KnowledgePageRecord[]
   spaceId: string | undefined
+  onOpenSpreadsheet: (page: KnowledgePageRecord) => void
 }): FinderUploads => {
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const notice = useCallback((message: string) => {
@@ -321,7 +327,8 @@ export const useFinderUploads = ({
     setTimeout(() => setStatusMessage((current) => (current === message ? null : current)), 3_000)
   }, [])
 
-  const queue = useUploadQueue({ driver: useUploadDriver(), onNotice: notice })
+  const imports = useFinderUploadImports(onOpenSpreadsheet)
+  const queue = useUploadQueue({ driver: useUploadDriver(imports.onImported), onNotice: notice })
   useIndexingRefresh(spaceId, hasPendingIndexing(pages))
 
   const [expanded, setExpanded] = useState(false)
@@ -339,7 +346,11 @@ export const useFinderUploads = ({
   }, [busy])
 
   const pickerRef = useRef<HTMLInputElement>(null)
-  const openPicker = useCallback(() => pickerRef.current?.click(), [])
+  const pickerTargetRef = useRef<UploadTarget | undefined>(undefined)
+  const openPicker = useCallback((target?: UploadTarget) => {
+    pickerTargetRef.current = target
+    pickerRef.current?.click()
+  }, [])
 
   const refuse = useCallback((event: DragEvent<HTMLElement>) => {
     if (!Array.from(event.dataTransfer?.types ?? []).includes('Files')) return
@@ -349,10 +360,12 @@ export const useFinderUploads = ({
   }, [notice])
 
   return {
+    importDialogs: imports.dialogs,
     expanded,
     notice,
     openPicker,
     pickerRef,
+    pickerTargetRef,
     queue,
     refuseProps: { onDragOver: refuse, onDrop: refuse },
     statusMessage,
@@ -381,8 +394,9 @@ export const FinderUploadInput = ({
       const files = Array.from(event.target.files ?? [])
       event.target.value = ''
       if (files.length === 0 || !spaceId) return
+      const target = uploads.pickerTargetRef.current ?? { parentPageId, spaceId }
       void readDroppedItems([], files)
-        .then((drop) => uploads.queue.enqueue(drop, { parentPageId, spaceId }))
+        .then((drop) => uploads.queue.enqueue(drop, target))
     }}
     ref={uploads.pickerRef}
     type="file"

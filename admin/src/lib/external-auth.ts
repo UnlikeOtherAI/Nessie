@@ -34,6 +34,13 @@ export type ExternalSignInOptions = {
   addAccount?: boolean
   // App route to land on after the exchange completes (defaults to /channels).
   returnPath?: string
+  /**
+   * Where a *completed* flow lands, when the ordinary destination is not the
+   * right one. A team switch normally arrives at the home every team has;
+   * provisioning passes the billing-region prompt instead, because the
+   * organisation it just founded has no region yet.
+   */
+  successPath?: string
   // Exact external team a reauthorization flow must land on.
   targetTeam?: PendingExternalAuthTarget
   sourceUserId?: string
@@ -125,6 +132,7 @@ export const startExternalSignIn = async (
     ...(replacePendingState ? { replacePendingState } : {}),
     redirectUri,
     ...(options.returnPath ? { returnPath: options.returnPath } : {}),
+    ...(options.successPath ? { successPath: options.successPath } : {}),
     ...(options.targetTeam ? { targetTeam: options.targetTeam } : {}),
     ...(options.sourceUserId ? { sourceUserId: options.sourceUserId } : {}),
     ...(options.teamHint ? { teamHint: options.teamHint } : {}),
@@ -166,11 +174,14 @@ export const startTeamSwitchReauthorization = async (input: {
   providerId: string
   sourceUserId: string
   isCurrent?: () => boolean
+  /** Where a completed switch lands, when `/channels` is not the right arrival. */
+  successPath?: string
   targetTeam: PendingExternalAuthTarget
   theme: SignInTheme
 }): Promise<void> =>
   startExternalSignIn(input.providerId, input.theme, {
     returnPath: appRoutePath(window.location.pathname + window.location.search),
+    ...(input.successPath ? { successPath: input.successPath } : {}),
     targetTeam: input.targetTeam,
     sourceUserId: input.sourceUserId,
     isCurrent: input.isCurrent,

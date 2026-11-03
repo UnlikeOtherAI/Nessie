@@ -33,8 +33,10 @@ export const SpreadsheetImportDialog = ({
   uploading,
   error,
   warnings,
+  fileName,
 }: {
   error?: string | null
+  fileName?: string
   /**
    * The bytes are up and the worker is still reading them. The route answers
    * `202`, so "Imported" is not the same moment as "there is a workbook in
@@ -63,11 +65,11 @@ export const SpreadsheetImportDialog = ({
 
   return (
     <Dialog
-      description={t('importDescription')}
+      description={done ? fileName ?? pickedName ?? undefined : t('importDescription')}
       dismissDisabled={uploading}
       onClose={onClose}
       open
-      title={t('importSpreadsheet')}
+      title={t(done ? (importing ? 'stillReadingFile' : 'importedSpreadsheet') : 'importSpreadsheet')}
     >
       <div className="grid gap-3" data-testid="spreadsheet-import-dialog">
         {done ? null : (

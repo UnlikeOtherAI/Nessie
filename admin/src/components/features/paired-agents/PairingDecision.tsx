@@ -8,11 +8,10 @@ import { Checkbox } from '../../primitives/Checkbox'
 import { SCOPE_ORDER, UNTICKED_SCOPES, formatCredentialDate } from './paired-agent-presentation'
 
 /**
- * The scopes a person grants, starting from everything asked for but
- * messaging customers.
+ * The scopes a person grants, starting from the ordinary workspace scopes asked for.
  *
- * Granting *less* is the deliberate act, with one exception: messaging a
- * customer reaches somebody outside Nessie, so that one starts unticked
+ * Messaging a customer and operating a website can act outside Nessie, so
+ * those permissions start unticked
  * (`UNTICKED_SCOPES`). Publishing left this screen entirely and became an
  * approval per document.
  */

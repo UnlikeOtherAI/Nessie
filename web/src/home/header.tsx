@@ -41,7 +41,7 @@ const NavMenu = ({ item, onNavigate }: {
     href: string
     items?: { href: string; label: string; summary: string }[]
     label: string
-    menu: 'resources' | 'team' | 'why'
+    menu: 'resources' | 'solutions' | 'team' | 'why'
   }
   onNavigate: () => void
 }) => {
@@ -51,7 +51,7 @@ const NavMenu = ({ item, onNavigate }: {
   // of places on this page. Both render the same; only where they come from
   // differs, because a homepage section is not a page and never will be.
   const entries = item.items
-    ?? pagesInGroup(item.menu as 'resources' | 'why').map((page) => ({
+    ?? pagesInGroup(item.menu as 'resources' | 'solutions' | 'why').map((page) => ({
       href: page.path,
       label: page.navLabel ?? page.title,
       summary: page.summary,

@@ -1,7 +1,7 @@
 import { isKnowledgeHtml } from '../../../lib/knowledge-body'
 import { isDeepWaterReport } from '../../../lib/research-report'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
-import { MessageMarkdown } from '../channels/MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { ResearchReportReader } from '../deep-water/ResearchReportReader'
 import { PageNotesLayer } from './notes/PageNotesLayer'
 import { RichTextContent } from './RichTextContent'

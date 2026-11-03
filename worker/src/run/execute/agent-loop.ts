@@ -18,7 +18,7 @@ import { createInlineWorkerExecutor, isInlineWorkerTool } from './inline-workers
 import { meterDelegationInlineTool } from '../delegation/inference.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildBrowserActApprovalHook } from '../browser-cloud/act-approval-gate.js'
-import { effectiveUserIdOfActor } from '../pa-tools/access.js'
+import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
 import { composeStructuralGates } from './structural-gates.js'
 import { buildSocialCommentApprovalHook } from './social-comment-gate.js'
 import { buildEmailSendApprovalHook } from './email-send-gate.js'
@@ -189,6 +189,7 @@ export const runExecutionAgentLoop = async (
           }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver }),
           buildClientsTextApprovalHook(deps.prisma, context, {
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
+            teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
           }),
         ]),
         maySuspendForApproval: options.maySuspendForApproval ?? !input.isHandoffTurn,
@@ -321,13 +322,14 @@ export const runExecutionAgentLoop = async (
         return { inputSummary: summarizeToolInput(args), ...result }
       }
       const { loaded, ...result } = catalog.execute(args)
-      if (result.success && (args.action === 'search'
-        || (args.action === 'open' && isConnectorGuidePage(args.capabilityId)))) {
+      if (result.selectionError || (result.success && (args.action === 'search'
+        || (args.action === 'open' && isConnectorGuidePage(args.capabilityId))))) {
         await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
           input.mcpToolset.entries, result.output, context.channel)
       }
-      if (result.success && args.action === 'open' && args.capabilityId === 'agent-design'
-        && input.catalogGuideSourceUserId) {
+      if (input.catalogGuideSourceUserId && ((result.success && args.action === 'open'
+        && args.capabilityId === 'agent-design') || [...(result.selectionError?.matches ?? []),
+        ...(result.selectionError?.availableChildren ?? [])].some((entry) => entry.capabilityId === 'agent-design'))) {
         context.consumedSources?.add({ scopeType: 'user', scopeId: input.catalogGuideSourceUserId })
       }
       // What the catalog loaded, a whole group included — not what the model named.

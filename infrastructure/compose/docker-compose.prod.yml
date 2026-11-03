@@ -183,6 +183,8 @@ services:
     environment:
       NODE_ENV: production
       NESSIE_MODE: selfHosted
+      # From the verified backend image's OCI revision label, set by redeploy.sh.
+      NESSIE_SOURCE_REVISION: ${NESSIE_SOURCE_REVISION:-}
       NESSIE_API_HOST: 0.0.0.0
       NESSIE_API_PORT: "5554"
       NESSIE_API_TRUSTED_PROXY_HOPS: "1"
@@ -283,6 +285,7 @@ services:
     environment:
       NODE_ENV: production
       NESSIE_MODE: selfHosted
+      NESSIE_SOURCE_REVISION: ${NESSIE_SOURCE_REVISION:-}
       NESSIE_API_PUBLIC_URL: https://api.nessie.works
       NESSIE_ADMIN_PUBLIC_URL: https://nessie.works
       UOA_REDIRECT_URL: https://nessie.works/login

@@ -329,19 +329,9 @@
     "loadFailed": "Couldn't load these tickets."
   },
   "files": {
-    "title": "Conversation files",
-    "description": "Files shared in this {{surface}} will live here instead of getting mixed into runs or agent controls.",
-    "uploadBackendNext": "Upload backend next",
-    "empty": "No files yet",
-    "emptyDescription": "Attachment upload is the next backend step. Once it lands, files attached to messages and added directly to this surface will be searchable and manageable from this tab.",
-    "scope": "Scope",
-    "surface": "Surface",
-    "conversation": "Conversation",
-    "channel": "Channel",
-    "owner": "Owner",
-    "personalAssistantDm": "Personal Assistant DM",
-    "currentChannel": "Current channel",
-    "scopeDescription": "This tab is intentionally visible on every channel so file management has one predictable home."
+    "unavailable": "File browsing isn’t available yet",
+    "messageAttachments": "You can open files from the messages they’re attached to.",
+    "openMessages": "View messages"
   },
   "assistantPresences": {
     "title": "Personal Assistant presences",
@@ -378,9 +368,10 @@
   },
   "composer": {
     "creditCapInvalid": "Enter a non-negative credit amount with up to six decimal places.",
-    "inviteAgent": "{{name}} isn’t in this channel yet. Invite it to answer this message.",
+    "inviteAgent": "isn’t in #{{channel}} and won’t reply until added.",
     "inviting": "Inviting…",
-    "inviteAndReply": "Invite & reply",
+    "inviteAndReply": "Add to #{{channel}} & reply",
+    "askAdminToAddAgent": "Ask an organisation admin to add {{name}} to #{{channel}}.",
     "dismiss": "Dismiss",
     "mentionPersonAgent": "Mention person or agent",
     "mentionChannel": "Mention channel",
@@ -908,6 +899,9 @@
     },
     "sendError": "Could not send this message. Please try again.",
     "inviteAgentError": "Could not invite this agent. Please try again.",
+    "inviteAgentPolicyDenied": "Nessie’s policy does not allow this agent in this channel.",
+    "inviteAgentSystemChannel": "Agents can’t be added to system conversations.",
+    "inviteAgentUnavailable": "This agent is no longer available in the selected team.",
     "integrationStatus": {
       "integration": "Integration",
       "idle": "Idle",

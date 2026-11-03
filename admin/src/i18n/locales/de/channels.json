@@ -329,19 +329,9 @@
     "loadFailed": "Die Tickets konnten nicht geladen werden."
   },
   "files": {
-    "title": "Konversationsdateien",
-    "description": "In dieser {{surface}} geteilte Dateien findest du hier, getrennt von Ausführungen und Agentensteuerung.",
-    "uploadBackendNext": "Datei-Upload folgt",
-    "empty": "Noch keine Dateien",
-    "emptyDescription": "Der nächste Schritt ist der Upload von Anhängen. Danach kannst du Dateien aus Nachrichten und direkt hier suchen und verwalten.",
-    "scope": "Umfang",
-    "surface": "Bereich",
-    "conversation": "Unterhaltung",
-    "channel": "Kanal",
-    "owner": "Besitzer",
-    "personalAssistantDm": "Direktnachricht mit dem persönlichen Assistenten",
-    "currentChannel": "Aktueller Kanal",
-    "scopeDescription": "Dieser Tab ist bewusst in jedem Kanal sichtbar, damit die Dateiverwaltung einen festen Ort hat."
+    "unavailable": "Die Dateiübersicht ist noch nicht verfügbar",
+    "messageAttachments": "Dateien können Sie in den Nachrichten öffnen, denen sie angehängt sind.",
+    "openMessages": "Nachrichten anzeigen"
   },
   "assistantPresences": {
     "title": "Präsenz persönlicher Assistenten",
@@ -378,9 +368,10 @@
   },
   "composer": {
     "creditCapInvalid": "Geben Sie einen nicht negativen Credit-Betrag mit höchstens sechs Dezimalstellen ein.",
-    "inviteAgent": "{{name}} ist noch nicht in diesem Kanal. Lade ihn ein, um auf diese Nachricht zu antworten.",
+    "inviteAgent": "ist noch nicht in #{{channel}} und antwortet ohne Aufnahme nicht.",
     "inviting": "Wird eingeladen…",
-    "inviteAndReply": "Einladen und antworten",
+    "inviteAndReply": "Zu #{{channel}} hinzufügen und antworten",
+    "askAdminToAddAgent": "Bitten Sie eine Organisationsadministration, {{name}} zu #{{channel}} hinzuzufügen.",
     "dismiss": "Ausblenden",
     "mentionPersonAgent": "Person oder Agent erwähnen",
     "mentionChannel": "Kanal erwähnen",
@@ -908,6 +899,9 @@
     },
     "sendError": "Diese Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
     "inviteAgentError": "Dieser Agent konnte nicht eingeladen werden. Bitte versuchen Sie es erneut.",
+    "inviteAgentPolicyDenied": "Die Nessie-Richtlinie erlaubt diesen Agenten in diesem Kanal nicht.",
+    "inviteAgentSystemChannel": "Systemunterhaltungen können keine Agenten hinzugefügt werden.",
+    "inviteAgentUnavailable": "Dieser Agent ist im ausgewählten Team nicht mehr verfügbar.",
     "integrationStatus": {
       "integration": "Integration",
       "idle": "Inaktiv",

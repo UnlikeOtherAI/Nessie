@@ -5,6 +5,7 @@
     "outDir": "dist",
     "rootDir": "src",
     "paths": {
+      "@nessie/site-agent-browser/page-tools": ["../packages/site-agent-browser/dist/page-tool-descriptors.d.ts"],
       "@nessie/worker": ["../worker/dist/index.d.ts"],
       "@nessie/worker/*": ["../worker/dist/*.d.ts"],
       "@nessie/runtime/responses-input": ["../packages/runtime/dist/inference/responses-input.d.ts"],

@@ -224,6 +224,16 @@ mod tests {
         let scripts = &manifest["scripts"];
         let store_build = scripts["tauri:build:appstore"].as_str().unwrap();
         assert!(store_build.contains("tauri.appstore.conf.json"));
+        // The store build tells the admin it sells nothing; no other build does.
+        assert!(store_build.contains("--features app-store"));
+        for (name, script) in scripts.as_object().unwrap() {
+            if name != "tauri:build:appstore" {
+                assert!(
+                    !script.as_str().unwrap().contains("app-store"),
+                    "{name} must not claim to be the App Store build",
+                );
+            }
+        }
         assert!(
             !store_build.contains(EXECUTOR_MENU_BAR_CONFIG_FILE),
             "the store build must never be handed the nesting configuration",

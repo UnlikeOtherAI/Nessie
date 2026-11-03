@@ -90,7 +90,7 @@ try {
       { reply: 'The help explains how to prepare a draft.' }])
     await send(page, 'Show this page’s help.')
     await page.waitForFunction(() => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Help')
-    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+    await page.getByRole('tab', { name: 'Assistant', exact: true }).click()
     await page.getByText('The help explains how to prepare a draft.', { exact: true }).waitFor()
     await queue(page, [{ reply: 'Here is a reusable procedure.',
       procedureCandidate: 'Choose the queue on this page, then open Review draft.' }])
@@ -107,7 +107,7 @@ try {
     await invoke(page, 'help_show', { mode: 'help' })
     await page.getByRole('tab', { name: 'Help', exact: true }).waitFor()
     assert.equal(await page.getByRole('tab', { name: 'Help', exact: true }).getAttribute('aria-selected'), 'true')
-    assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'false')
+    assert.equal(await page.getByRole('tab', { name: 'Assistant', exact: true }).getAttribute('aria-selected'), 'false')
     await page.screenshot({ path: resolve(directory, `help-${width}.png`), fullPage: true, animations: 'disabled' })
     await page.getByRole('button', { name: 'Hide help', exact: true }).click()
     await page.waitForTimeout(400)
@@ -138,7 +138,7 @@ try {
     assert.equal(afterNavigation.messages[0].content, 'Take me to projects.')
     await openChat(page, false)
     await page.getByText('Projects is open.', { exact: true }).waitFor()
-    assert.equal(await page.getByRole('tablist', { name: 'Help and chat', exact: true }).count(), 0,
+    assert.equal(await page.getByRole('tablist', { name: 'Help and assistant', exact: true }).count(), 0,
       'Projects has no written help, so Chat opens directly without a tablist')
     await page.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
     await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))

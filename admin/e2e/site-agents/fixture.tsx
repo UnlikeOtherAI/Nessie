@@ -29,7 +29,7 @@ const initial: SiteAgentInstallation = {
   id, teamId, agentId: '71000000-0000-4000-8000-000000000006',
   publicId: 'site_test', name: 'Orders', frontendOrigin: 'https://orders.example.test',
   scriptUrl: 'https://api.example.test/api/site-agent/script.js',
-  instructions: 'Help staff find orders and prepare drafts.', state: 'draft',
+  instructions: 'Help staff find orders and prepare drafts.', state: 'draft', conversationEnabled: false,
   createdAt: '2026-10-17T00:00:00.000Z',
 }
 const rows = scenario === 'empty' || scenario === 'new' ? [] : [initial]
@@ -39,6 +39,7 @@ Object.assign(window, { __siteAgentsFixture: { rows, writes } })
 const client = {
   get: async (path: string) => {
     if (path === '/api/site-agents') return rows
+    if (path.endsWith('/host-identity')) return null
     if (path.startsWith('/api/site-agents/')) {
       return rows.find((row) => row.id === path.slice('/api/site-agents/'.length))
     }

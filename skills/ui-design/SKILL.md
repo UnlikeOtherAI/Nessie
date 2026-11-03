@@ -118,7 +118,9 @@ Dialogs must fit or scroll with their buttons reachable.
 
 1. Draw the screens over mock data in a fixture (`admin/e2e/<name>/`, a
    `NESSIE_<NAME>_E2E_FIXTURE` flag, query switches for every state) and
-   screenshot each state at 1280 and 390 px. Run it on Minis, never on the Mac.
+   screenshot each state at 1280 and 390 px. Run the UI tests in a local or
+   test environment; headless is the default, with desktop and phone visual
+   verification.
 2. Hand every screenshot to an Opus subagent briefed as a naive first-time
    user, in each state, and ask for ranked problems with exact replacement
    wording. Adopt the wording and flow fixes; list what you did not adopt and

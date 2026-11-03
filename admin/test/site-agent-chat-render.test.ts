@@ -63,6 +63,40 @@ test('site chat identifies both speakers and renders message contents as text', 
   assert.equal(document.querySelector('[role="log"]')?.getAttribute('aria-live'), 'polite')
 }))
 
+test('site chat renders Markdown with lists, emphasis, code, links and tables', async () => withChat(async ({ dom, draw }) => {
+  await draw({ messages: [{ role: 'user', content: '**Check stock**' }, { role: 'assistant', content: [
+    '## Current stock', '**Five** units and *one* proposal.', '- First item\n- Second item',
+    '`stock = 5`', '[Open stock](https://example.com/stock)',
+    '| Item | Quantity |\n| --- | --- |\n| Flour | 5 |', '```json\n{"stock":5}\n```',
+  ].join('\n\n') }] })
+  const document = dom.window.document
+  const body = document.querySelector('[data-site-agent-message="assistant"]')!
+  assert.equal(document.querySelector('[data-site-agent-message="user"] strong')?.textContent, 'Check stock')
+  assert.equal(body.querySelector('h2')?.textContent, 'Current stock')
+  assert.equal(body.querySelector('strong')?.textContent, 'Five')
+  assert.equal(body.querySelector('em')?.textContent, 'one')
+  assert.equal(body.querySelectorAll('li').length, 2)
+  assert.equal(body.querySelector('table tbody td')?.textContent, 'Flour')
+  assert.equal(body.querySelector('pre code')?.textContent?.trim(), '{"stock":5}')
+  const link = body.querySelector('a')!
+  assert.equal(link.getAttribute('href'), 'https://example.com/stock')
+  assert.equal(link.getAttribute('rel'), 'noreferrer noopener')
+}))
+
+test('site Markdown cannot load images, execute HTML or offer team diagram writes', async () => withChat(async ({ dom, draw }) => {
+  await draw({ messages: [{ role: 'assistant', content: [
+    '![beacon](https://attacker.example/pixel)',
+    '![private](/api/attachments/22222222-2222-4222-8222-222222222222)',
+    '<script>alert(1)</script>', '[bad](javascript:alert(1))', '```mermaid\ngraph TD; A-->B\n```',
+  ].join('\n\n') }] })
+  const body = dom.window.document.querySelector('[data-site-agent-message="assistant"]')!
+  assert.equal(body.querySelectorAll('img,script,iframe,[data-attachment-src]').length, 0)
+  assert.equal(body.querySelectorAll('[data-testid="blocked-remote-image"]').length, 2)
+  assert.equal(body.querySelector('a')?.getAttribute('href')?.startsWith('javascript:'), false)
+  assert.equal(body.querySelector('pre code')?.textContent?.trim(), 'graph TD; A-->B')
+  assert.equal(body.querySelectorAll('button').length, 0)
+}))
+
 test('site chat sends Enter, preserves Shift+Enter and composition, and refuses a busy send',
   async () => withChat(async ({ dom, draw, sent }) => {
     const field = dom.window.document.querySelector('textarea')!

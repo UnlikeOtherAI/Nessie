@@ -79,6 +79,7 @@ export const beginExternalAuth = (input: {
   replacePendingState?: string
   redirectUri: string
   returnPath?: string
+  successPath?: string
   targetTeam?: PendingExternalAuthTarget
   sourceUserId?: string
   organizationId?: string
@@ -101,6 +102,7 @@ export const beginExternalAuth = (input: {
     redirectUri: input.redirectUri,
     ...(input.returnPath ? { returnPath: input.returnPath } : {}),
     storage,
+    ...(input.successPath ? { successPath: input.successPath } : {}),
     ...(input.targetTeam ? { targetTeam: input.targetTeam } : {}),
     ...(input.sourceUserId !== undefined ? { sourceUserId: input.sourceUserId } : {}),
     ...(input.teamHint ? { teamHint: input.teamHint } : {}),

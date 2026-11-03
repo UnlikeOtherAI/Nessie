@@ -326,3 +326,8 @@ export * from './document-reading.js'
 export * from './document-limits.js'
 
 export * from './client-tasks.js'
+export * from './tool-group-evaluation.js'
+
+export * from './site-agent-host-conversation.js'
+
+export * from './site-agent-host-resource.js'

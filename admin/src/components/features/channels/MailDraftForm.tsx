@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import type { PresentedAgentCardBlock } from '@nessie/schemas'
 import { AgentCardBlocks, type AgentCardFieldValue } from './AgentCardBlocks'
-import { ChatCardShell } from './ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 import { FormError } from '../../shared/FormActions'
 
 type Draft = { mailboxAddress: string; to: string[]; cc?: string[]; bcc?: string[]; subject: string; text: string }

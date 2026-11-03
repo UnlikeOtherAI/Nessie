@@ -19,7 +19,7 @@ test('buildVisibleAgentWhere centralizes channel reach, live stewardship, and pr
   assert.deepEqual(buildVisibleAgentWhere({ organizationId, teamId, userId }), {
     organizationId,
     systemManaged: false,
-    siteAgentInstallation: { is: null },
+    siteAgentInstallation: { isNot: { conversationEnabled: false } },
     // A soft-deleted agent is excluded for everybody, owner included. The row
     // survives for audit history; every capability it had was revoked by
     // `DELETE /api/agents/:agentId`, and this is what keeps it out of the list

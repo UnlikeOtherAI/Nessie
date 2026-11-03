@@ -687,7 +687,8 @@
       "clientsRead": "Read Clients",
       "clientsWrite": "Work in Clients",
       "clientsSend": "Message customers",
-      "separator": ", "
+      "separator": ", ",
+      "websiteTools": "website tools"
     },
     "pair": "Pair an agent",
     "title": "Paired agents",
@@ -766,6 +767,10 @@
       "clients_send": {
         "label": "Message customers",
         "detail": "Reply to customers and start email or SMS conversations as you. Customers receive these. Off unless you turn it on."
+      },
+      "website_tools": {
+        "label": "Use website tools",
+        "detail": "Read and operate registered websites through hosted browsers you may control. Page actions can change or delete website data. This does not grant a browser or a login."
       }
     },
     "revokedAt": "revoked {{date}}",

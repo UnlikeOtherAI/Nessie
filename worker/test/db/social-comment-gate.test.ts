@@ -19,7 +19,7 @@ import { runDatabaseTest } from './support.js'
 
 const runContext = (fixture: SocialFixture): RunContext => ({
   agent: { agentKind: 'shared', id: fixture.agentId, systemSlug: null },
-  channel: { id: randomUUID(), organizationId: fixture.organizationId },
+  channel: { id: randomUUID(), organizationId: fixture.organizationId, owningTeamId: fixture.teamId },
   consumedSources: createConsumedSourceSink(),
   run: { id: randomUUID(), threadId: randomUUID() },
   task: { id: randomUUID() },

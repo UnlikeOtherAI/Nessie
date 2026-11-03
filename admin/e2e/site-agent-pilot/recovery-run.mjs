@@ -129,10 +129,10 @@ try {
     const open = async () => {
       currentPageRequests = 0
       await page.goto(`${ADMIN_URL}/admin/site-agents?assistant=chat`)
-      if (!await page.getByRole('tab', { name: 'Chat', exact: true }).isVisible()) {
-        await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+      if (!await page.getByRole('tab', { name: 'Assistant', exact: true }).isVisible()) {
+        await page.getByRole('button', { name: 'Assistant', exact: true }).click()
       }
-      await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+      await page.getByRole('tab', { name: 'Assistant', exact: true }).click()
       await page.waitForFunction(() => document.querySelector('[data-nessie-embed-host]'))
       const frame = await (async () => {
         for (let i = 0; i < 200; i += 1) {

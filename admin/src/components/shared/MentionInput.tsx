@@ -66,6 +66,8 @@ export type MentionInputHandle = {
 type Props = {
   /** Enter sends an empty draft — set while staged files are the message. */
   canSubmitEmpty?: boolean
+  /** Keep text and structured mentions until the owning composer confirms success. */
+  clearOnSubmit?: boolean
   entities: MentionEntity[]
   maxLength?: number
   onChange?: (text: string) => void
@@ -89,6 +91,7 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
   (
     {
       canSubmitEmpty = false,
+      clearOnSubmit = true,
       entities,
       maxLength,
       onChange,
@@ -310,6 +313,12 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
       setText(text: string) {
         const el = editorRef.current
         if (!el) return
+        if (!text) {
+          clearChildren(el)
+          setHasContent(false)
+          setMentionContext(null)
+          return
+        }
         decorateMarkdownEditor(el, text)
         setHasContent(text.trim().length > 0)
       },
@@ -439,12 +448,14 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
               const text = extractEditorText(editor).trim()
               if (!text && !canSubmitEmpty) return
               const agentMentions = readAgentMentions(editor)
-              // Clear synchronously BEFORE notifying the caller so a second
-              // Enter keystroke can't re-read the same text.
-              clearChildren(editor)
-              setHasContent(false)
-              setMentionContext(null)
-              onChange?.('')
+              // Persisted composers clear only after acknowledgement so a
+              // refusal can leave its exact text and mention tags available.
+              if (clearOnSubmit) {
+                clearChildren(editor)
+                setHasContent(false)
+                setMentionContext(null)
+                onChange?.('')
+              }
               onSubmit(text, agentMentions)
             }
           }}

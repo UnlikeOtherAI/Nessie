@@ -125,6 +125,9 @@ fi
 # a failed cutover. An old image cannot pass by carrying newer source files.
 APP_IMAGE="${NESSIE_APP_IMAGE:-nessie-app:latest}"
 bash "$COMPATIBILITY_GUARD" check-image "$APP_IMAGE"
+source infrastructure/compose/runtime-source-revision.sh
+NESSIE_SOURCE_REVISION="$(resolve_runtime_source_revision "$APP_IMAGE")"
+export NESSIE_SOURCE_REVISION
 
 # The migrate step runs with --no-deps, which bypasses the nessie-postgres
 # `depends_on: service_healthy` gate. A freshly (re)started Postgres can still be

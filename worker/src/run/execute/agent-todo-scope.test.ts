@@ -15,13 +15,14 @@ const actor = (userId: string): AuthorizedActionContext => ({
 for (const slug of [null, 'agent-designer', 'dashboard-designer', 'delivery-manager']) {
   test(`${slug ?? 'Personal Assistant'} working state requires its exact requester-private home`, () => {
     const context = {
-      agent: { agentKind: slug ? 'shared' : 'personal_assistant', systemSlug: slug },
+      agent: { id: 'agent', agentKind: slug ? 'shared' : 'personal_assistant', systemSlug: slug },
       channel: { organizationId: 'org', owningTeamId: 'team', systemChannelType: slug ? 'system_agent' : 'personal_assistant',
         dmKey: slug ? `gagent:${slug}:org:alice:team` : 'pa:org:alice:team' },
     } as RunContext
     assert.deepEqual(resolveRunAgentTodoScope(context, actor('alice')), { principalUserId: 'alice', teamId: 'team' })
     assert.deepEqual(privateTodoRecallScopeForTools(resolveRunAgentTodoScope(context, actor('alice')),
-      'home', new Set(['todo_start'])), { principalUserId: 'alice', homeChannelId: 'home' })
+      'home', new Set(['todo_start']), context.agent),
+    { principalUserId: 'alice', homeChannelId: 'home', agentId: 'agent', coreAgentId: 'agent' })
     assert.equal(resolveRunAgentTodoScope(context, actor('bob')), null)
     assert.equal(resolveRunAgentTodoScope(context, undefined), null)
     assert.equal(resolveRunAgentTodoScope({ ...context,

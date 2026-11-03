@@ -82,6 +82,18 @@ databaseTest('installation agents remain outside ordinary owner, admin and membe
       }
     }
   }
+  const optedInId = installationIds[0]!
+  await prisma.siteAgentInstallation.update({ where: { agentId: optedInId }, data: { conversationEnabled: true } })
+  for (const user of users) {
+    const scope = { organizationId, teamId: team.id, userId: user.id }
+    assert.equal(await isAgentVisibleToUser(prisma, { ...scope, agentId: optedInId }), true,
+      'explicit opt-in gives the existing agent its ordinary team audience')
+    assert.equal(await isAgentVisibleToUser(prisma, { ...scope, agentId: installationIds[1]! }), false,
+      'another installation remains hidden')
+    assert.equal(await isAgentVisibleToUser(prisma, { ...scope, teamId: randomUUID(), agentId: optedInId }), false,
+      'opt-in never widens the selected team boundary')
+  }
+  await prisma.siteAgentInstallation.update({ where: { agentId: optedInId }, data: { conversationEnabled: false } })
   await prisma.siteAgentInstallation.updateMany({ where: { agentId: { in: installationIds } },
     data: { state: 'deleted', deletedAt: new Date() } })
   assert.deepEqual(await listVisibleAgentIdsForUser(prisma,

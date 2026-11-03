@@ -1,4 +1,6 @@
+import { readResourceControl, type ResourceControl } from './resource-contract.js'
 import { isRecord } from './contract.js'
+import { readChatControl, type ChatControl } from './chat-contract.js'
 import { PAGE_TOOL_NAMES, type PageToolName } from './page-tools.js'
 import { readSiteAgentClick } from './control-gestures.js'
 
@@ -24,7 +26,7 @@ export type EmbedReady = {
 type Header = {
   protocol: typeof SITE_AGENT_EMBED_PROTOCOL; channelId: string; instanceId: string; epoch: string; sequence: number
 }
-export type EmbedMessage = Header & (
+export type EmbedMessage = Header & (ChatControl | ResourceControl
   | { type: 'ready' | 'changed'; routeTemplate: string; title: string }
   | { type: 'inspect'; requestId: string }
   | { type: 'execute'; requestId: string; name: PageToolName; args: Record<string, unknown> }
@@ -93,6 +95,8 @@ export const readEmbedMessage = (value: unknown): EmbedMessage | null => {
   if (value.type === 'ready' || value.type === 'changed') return keys(value, [...base, 'routeTemplate', 'title'])
     && text(value.routeTemplate, 255) && value.routeTemplate.startsWith('/')
     && !/[?#\\]/.test(value.routeTemplate) && text(value.title, 200) ? value as EmbedMessage : null
+  const control = readChatControl(value, base) ?? readResourceControl(value, base)
+  if (control) return value as EmbedMessage
   if (!isEmbedId(value.requestId)) return null
   if (value.type === 'inspect' || value.type === 'cancel') {
     return keys(value, [...base, 'requestId']) ? value as EmbedMessage : null

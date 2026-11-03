@@ -1,3 +1,5 @@
+import { MemoryRouter } from 'react-router-dom'
+import { initializeLocalization } from '../../src/i18n/i18n'
 // The Phase 3a stub harness.
 //
 // Phase 2's routes do not exist yet, so the pane is driven against
@@ -237,12 +239,13 @@ const Fixture = () => {
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Spreadsheet shell fixture root is missing.')
+await initializeLocalization()
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthSessionProvider>
         <ApiClientProvider>
-          <Fixture />
+          <MemoryRouter><Fixture /></MemoryRouter>
         </ApiClientProvider>
       </AuthSessionProvider>
     </QueryClientProvider>
