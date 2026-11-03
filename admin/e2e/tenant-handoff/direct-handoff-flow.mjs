@@ -171,9 +171,9 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     if (scenario === 'direct-handoff') {
       await page.goto(`${APP}/login?return=${encodeURIComponent(RETURN)}`)
       // The form is up while the return is still being validated.
-      await page.getByRole('button', { name: 'Continue with UOA', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Log in or sign up', exact: true }).waitFor()
       await shot('direct-handoff-form-pending-return')
-      await page.getByRole('button', { name: 'Continue with UOA', exact: true }).click()
+      await page.getByRole('button', { name: 'Log in or sign up', exact: true }).click()
       releaseValidation()
       await page.waitForURL((url) => url.origin === PROVIDER)
       const exchanging = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/session')
@@ -181,7 +181,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
       await exchanging
       assert.equal(new URL(page.url()).pathname, '/login', 'the callback completes in place')
       await page.getByText('Opening your team…', { exact: true }).waitFor()
-      assert.equal(await page.getByRole('button', { name: 'Continue with UOA' }).count(), 0, 'no form during the callback')
+      assert.equal(await page.getByRole('button', { name: 'Log in or sign up' }).count(), 0, 'no form during the callback')
       await shot('direct-handoff-callback')
       const callbackDocument = documents.length
       releaseExchange()
