@@ -412,7 +412,7 @@ all writes are intercepted and no message is sent.
 
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
-- Customer services follow [customer services](../standards/clients-services.md#verification): `test:clients-services` through Turbo with a migrated `DATABASE_URL` exported; the schemas contract (`src/__tests__/customer-comms-services.test.ts`) and the drain-alone purpose in `@nessie/db` run there today.
+- Customer services follow [customer services](../standards/clients-services.md#verification): `test:clients-services` through Turbo with a migrated `DATABASE_URL` exported; the schemas contract (`src/__tests__/customer-comms-services.test.ts`) and the drain-alone purpose in `@nessie/db` run there today, with the services writer's authority, revision and refusal cases in `@nessie/team-admin`, `@nessie/api` and `@nessie/worker` (`clients_service_configure`) and its strict tool arguments in `@nessie/runtime`.
 
 - The customer services admin surface (channel Services section, website chat page, Inbox request lines) has the headless `@nessie/admin test:e2e:clients-services` journey at 1280 and 390 px over a mocked `/api`; it runs locally only, never in CI ([admin surface](../standards/clients-services.md#admin-surface)).
 

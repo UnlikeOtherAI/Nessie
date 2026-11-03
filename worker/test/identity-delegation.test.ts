@@ -404,7 +404,7 @@ test('the Designer holds the full connector surface on its home DM', () => {
 
 test('incoming-mail settings and Clients helper tools are callable only on the Designer requester surface', () => {
   const tools = ['email_account_sync_settings', 'email_account_actions_read', 'email_account_actions_set',
-    'email_account_clients_access', 'email_trigger_setup_read', 'email_trigger_setup']
+    'email_account_clients_access', 'email_trigger_setup_read', 'email_trigger_setup', 'clients_service_configure']
   const delegated = resolveIdentityDelegatedToolIds(designerHome, USER)
   const resolved = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, AGENT_DESIGNER_BLUEPRINT.toolPolicy,
     null, 'shared', { identityToolIds: delegated, liveRequester: true })
