@@ -2,6 +2,7 @@ import {
   assertAgentModelFunding,
   assertServerSubscriptionProvider,
   type AgentFundingPin,
+  type FundingOwnerAuthority,
   ModelSubscriptionError,
   SUBSCRIPTION_ERROR_CODES,
   SUBSCRIPTION_PROVIDER_PREFIX,
@@ -13,6 +14,7 @@ import {
   resolveSubscriptionCredential,
 } from '@nessie/model-subscriptions'
 import type { AgentModelReplacement, SubscriptionModelOption } from '@nessie/schemas'
+import { fundingOwnerAuthority } from './funding-owner-authority.js'
 import { applyPrivateBuiltInModelChoice, readRunModelGrant } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -30,6 +32,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  */
 export type RunSubscriptionBinding = {
   fundingPin: AgentFundingPin
+  ownerAuthority: FundingOwnerAuthority
   subscriptionId: string
   epoch: number
   providerKey: string
@@ -37,10 +40,13 @@ export type RunSubscriptionBinding = {
   contextWindowTokens?: number
 }
 
+/** What fixes an unavailable lane; absent means reconnecting the plan. */
+export type SubscriptionRemedy = 'models' | 'computer' | 'owner_access'
+
 export type RunSubscriptionResolution =
   | { kind: 'ledger' }
   | { kind: 'subscription'; binding: RunSubscriptionBinding }
-  | { kind: 'unavailable'; reason: string; ownerUserId?: string; remedy?: 'models' | 'computer'; replacement?: { binding: AgentModelReplacement; models: SubscriptionModelOption[] } }
+  | { kind: 'unavailable'; reason: string; ownerUserId?: string; remedy?: SubscriptionRemedy; replacement?: { binding: AgentModelReplacement; models: SubscriptionModelOption[] } }
 
 /**
  * Resolve the run's lane from the agent's persisted selection.
@@ -103,8 +109,10 @@ export const resolveRunSubscriptionBinding = async (
     kind: 'unavailable', reason: 'This run’s personal model assignment changed. Start a new run',
   }
 
+  const ownerAuthority = fundingOwnerAuthority(deps, context, ownerUserId)
   try {
-    await assertAgentModelFunding(deps.prisma, { organizationId, subscriptionId, ownerUserId, pin: fundingPin })
+    await assertAgentModelFunding(deps.prisma, { organizationId, subscriptionId, ownerUserId, pin: fundingPin,
+      ownerAuthority })
     const subscription = await loadSpendableSubscription(
       { prisma: deps.prisma, secretStore: deps.subscriptionSecrets ?? null },
       {
@@ -159,6 +167,7 @@ export const resolveRunSubscriptionBinding = async (
     return {
       binding: {
         fundingPin,
+        ownerAuthority,
         epoch,
         ...(contextWindowTokens ? { contextWindowTokens } : {}),
         ownerUserId,
@@ -171,11 +180,19 @@ export const resolveRunSubscriptionBinding = async (
     if (error instanceof ModelSubscriptionError) {
       return { kind: 'unavailable', ownerUserId, reason: error.message.replace(/\.$/, ''),
         ...(error.code === SUBSCRIPTION_ERROR_CODES.VERIFY_FAILED ? { remedy: 'models' as const }
-          : error.code === SUBSCRIPTION_ERROR_CODES.PROVIDER_RETIRED ? { remedy: 'computer' as const } : {}) }
+          : error.code === SUBSCRIPTION_ERROR_CODES.PROVIDER_RETIRED ? { remedy: 'computer' as const }
+          : error.code === SUBSCRIPTION_ERROR_CODES.OWNER_INACTIVE ? { remedy: 'owner_access' as const } : {}) }
     }
     throw error
   }
 }
+
+/** The binding's stored facts; its owner proof is live and never persisted. */
+export const subscriptionPinFields = (binding: RunSubscriptionBinding) => ({
+  fundingPin: binding.fundingPin, epoch: binding.epoch, ownerUserId: binding.ownerUserId,
+  providerKey: binding.providerKey, subscriptionId: binding.subscriptionId,
+  ...(binding.contextWindowTokens ? { contextWindowTokens: binding.contextWindowTokens } : {}),
+})
 
 /** Persist the pin so continuations and restarts re-enter the same lane. */
 export const persistRunSubscriptionBinding = async (
@@ -202,9 +219,13 @@ export const subscriptionUnavailableNotice = (input: {
   reason: string
   isOwnerViewing: boolean
   ownerName?: string | null
-  remedy?: 'models' | 'computer'
+  remedy?: SubscriptionRemedy
 }): string =>
-  input.remedy === 'computer'
+  input.remedy === 'owner_access'
+    ? input.isOwnerViewing
+      ? `${input.reason}. Sign out and back in, then send your message again.`
+      : `${input.reason}. Choose your own model for this agent, or ask ${input.ownerName ?? 'its owner'} to send it.`
+    : input.remedy === 'computer'
     ? input.isOwnerViewing
       ? `${input.reason}.`
       : 'Ask the connection owner to connect ChatGPT on their computer and choose its model for this agent.'

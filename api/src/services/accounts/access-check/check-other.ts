@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveConnectionForRun } from '@nessie/browser-cloud'
 import { isMcpRegistryRowExposed } from '@nessie/mcp-manage'
 import { assertAgentModelFunding, loadSpendableSubscription } from '@nessie/model-subscriptions'
-import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
+import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin, resolveOriginalActorEntitlements } from '@nessie/runtime'
 import type { AccessCheckStep, AccountRecord } from '@nessie/schemas'
 
 import type { AccountViewer } from '../account-sources.js'
@@ -110,6 +110,12 @@ export const checkAiPlan = async (
         organizationId: viewer.organizationId, subscriptionId: id, ownerUserId: viewer.userId,
         pin: { agentId: agent.id, version: grant.version, model: grant.model, provider: grant.provider,
           privateUserId: agent.systemManaged ? viewer.userId : null },
+        // The viewer is the plan owner here, so their own admitted request proves their standing.
+        ownerAuthority: async () => {
+          const entitlements = viewer.actorContext
+            ? await resolveOriginalActorEntitlements(prisma, viewer.actorContext) : { kind: 'denied' as const }
+          return entitlements.kind === 'denied' ? { status: 'denied' } : { status: 'allowed', entitlements }
+        },
       })
       await loadSpendableSubscription({ prisma, secretStore: null }, {
         expectedOwnerUserId: viewer.userId,
