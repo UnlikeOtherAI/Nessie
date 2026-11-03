@@ -349,7 +349,8 @@ ask, never a customer's.
 - **A replayed call proposes nothing more.** The approval is keyed on the run
   and tool call; a second call answers with the batch already proposed. A
   proposal whose approval cannot be opened (the pending ceiling, a template
-  with no wording for the channel, too many people) deletes its batch.
+  with no wording for the channel, too many people, nobody in the audience
+  who can be sent it) deletes its batch.
 - `clients_template_list` reads `listMessageTemplates`, the one reader of a
   team's templates, filtered by channel and base language; a WhatsApp
   wording shows its approval state.
