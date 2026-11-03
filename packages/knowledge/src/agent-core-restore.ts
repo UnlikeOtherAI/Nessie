@@ -4,6 +4,7 @@ import { conversableSiteAgentFilter, knowledgePageSourcePolicyAgentIdsInTransact
 import { assertAgentFieldAuthority, AgentEditAuthorityError, type AgentEditActor } from '@nessie/runtime'
 import { CoreDocumentArchivedError, readActiveAgentCoreSources, type CoreDocumentRole } from './agent-core-documents.js'
 import { KnowledgeConflictError } from './errors.js'
+import { recordKnowledgeChange } from './change-journal.js'
 
 /** A deliberate human repair of one retained canonical page; never an instruction read side effect. */
 export const restoreArchivedAgentCoreDocument = async (
@@ -50,6 +51,11 @@ export const restoreArchivedAgentCoreDocument = async (
       publishedVersionId: input.expectedPublishedVersionId, documentRole: input.role,
     }, data: { status: 'published', revision: { increment: 1 } } })
     if (restored.count !== 1) throw new KnowledgeConflictError('The required instruction file changed. Reload before restoring it.')
+    const page = await tx.knowledgePage.findUniqueOrThrow({ where: { id: input.pageId },
+      select: { spaceId: true, revision: true, parentPageId: true, title: true } })
+    await recordKnowledgeChange(tx, { organizationId: input.organizationId, spaceId: page.spaceId,
+      kind: 'page_restored', pageId: input.pageId, revision: page.revision, parentPageId: page.parentPageId,
+      title: page.title, actor: { type: 'user', id: input.actor.userId } })
     return true
   })
 }

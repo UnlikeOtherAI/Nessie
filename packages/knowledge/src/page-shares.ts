@@ -2,6 +2,9 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
 
 import { pageSharedWithUser, type KnowledgePageShareAccessLevel, type SpaceViewer } from './access.js'
+import {
+  recordKnowledgeChange, SYSTEM_KNOWLEDGE_CHANGE_ACTOR, type KnowledgeChangeActor,
+} from './change-journal.js'
 
 /**
  * Person-to-person page shares: the data layer under
@@ -111,6 +114,24 @@ export const viewerHoldsPageShare = async (
   })
 }
 
+const inTransaction = <T>(
+  client: PrismaClient | Prisma.TransactionClient,
+  run: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> => (typeof (client as Partial<PrismaClient>).$transaction === 'function'
+  ? (client as PrismaClient).$transaction(run)
+  : run(client))
+
+const shareActor = (userId: string | undefined): KnowledgeChangeActor =>
+  userId ? { type: 'user', id: userId } : SYSTEM_KNOWLEDGE_CHANGE_ACTOR
+
+/** A grant, level change or revocation changes who may read the space's pages. */
+const journalShareChange = (
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+  share: { spaceId: string },
+  actor: KnowledgeChangeActor,
+) => recordKnowledgeChange(tx, { organizationId, spaceId: share.spaceId, kind: 'access_changed', actor })
+
 /** Every share on one page, oldest first, so the dialog's list is stable. */
 export const listPageShares = async (
   prisma: PrismaClient,
@@ -163,29 +184,31 @@ export const upsertPageShare = async (
   previousAccess: KnowledgePageShareAccessLevel | null
 }> => {
   const existing = await findPageShare(prisma, input)
-  if (existing) {
-    if (existing.access === input.access) {
-      return { share: existing, created: false, previousAccess: existing.access }
-    }
-    const updated = await prisma.knowledgePageShare.update({
-      where: { id: existing.id },
-      data: { access: input.access },
-      select: shareSelect,
-    })
-    return { share: mapPageShare(updated), created: false, previousAccess: existing.access }
+  if (existing?.access === input.access) {
+    return { share: existing, created: false, previousAccess: existing.access }
   }
-  const created = await prisma.knowledgePageShare.create({
-    data: {
-      organizationId: input.organizationId,
-      pageId: input.pageId,
-      spaceId: input.spaceId,
-      granteeUserId: input.granteeUserId,
-      grantedByUserId: input.grantedByUserId,
-      access: input.access,
-    },
-    select: shareSelect,
+  const actor = { type: 'user' as const, id: input.grantedByUserId }
+  return inTransaction(prisma, async (tx) => {
+    const row = existing
+      ? await tx.knowledgePageShare.update({
+        where: { id: existing.id },
+        data: { access: input.access },
+        select: shareSelect,
+      })
+      : await tx.knowledgePageShare.create({
+        data: {
+          organizationId: input.organizationId,
+          pageId: input.pageId,
+          spaceId: input.spaceId,
+          granteeUserId: input.granteeUserId,
+          grantedByUserId: input.grantedByUserId,
+          access: input.access,
+        },
+        select: shareSelect,
+      })
+    await journalShareChange(tx, input.organizationId, row, actor)
+    return { share: mapPageShare(row), created: !existing, previousAccess: existing?.access ?? null }
   })
-  return { share: mapPageShare(created), created: true, previousAccess: null }
 }
 
 export const setPageShareAccess = async (
@@ -195,6 +218,8 @@ export const setPageShareAccess = async (
     pageId: string
     granteeUserId: string
     access: KnowledgePageShareAccessLevel
+    /** Who changed it, for the change journal. */
+    actorUserId?: string
   },
 ): Promise<{
   share: KnowledgePageShareRow
@@ -205,27 +230,34 @@ export const setPageShareAccess = async (
   if (existing.access === input.access) {
     return { share: existing, previousAccess: existing.access }
   }
-  const updated = await prisma.knowledgePageShare.update({
-    where: { id: existing.id },
-    data: { access: input.access },
-    select: shareSelect,
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.knowledgePageShare.update({
+      where: { id: existing.id },
+      data: { access: input.access },
+      select: shareSelect,
+    })
+    await journalShareChange(tx, input.organizationId, updated, shareActor(input.actorUserId))
+    return { share: mapPageShare(updated), previousAccess: existing.access }
   })
-  return { share: mapPageShare(updated), previousAccess: existing.access }
 }
 
 export const removePageShare = async (
   prisma: PrismaClient,
-  input: { organizationId: string; pageId: string; granteeUserId: string },
+  input: { organizationId: string; pageId: string; granteeUserId: string; actorUserId?: string },
 ): Promise<KnowledgePageShareRow | null> => {
   const existing = await findPageShare(prisma, input)
   if (!existing) return null
-  // Delete by id under the same organization fence the read used, so a
-  // concurrent revoke resolves to "already gone" rather than to a delete that
-  // could ever address another tenant's row.
-  const deleted = await prisma.knowledgePageShare.deleteMany({
-    where: { id: existing.id, organizationId: input.organizationId },
+  return prisma.$transaction(async (tx) => {
+    // Delete by id under the same organization fence the read used, so a
+    // concurrent revoke resolves to "already gone" rather than to a delete that
+    // could ever address another tenant's row.
+    const deleted = await tx.knowledgePageShare.deleteMany({
+      where: { id: existing.id, organizationId: input.organizationId },
+    })
+    if (deleted.count === 0) return null
+    await journalShareChange(tx, input.organizationId, existing, shareActor(input.actorUserId))
+    return existing
   })
-  return deleted.count > 0 ? existing : null
 }
 
 /** How many people a page is shared with; the row's `faUserGroup` glyph. */

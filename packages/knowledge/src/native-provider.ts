@@ -4,7 +4,6 @@ import { createPageInTransaction } from './native-page-create.js'
 import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
-import { collectTransferSubtree } from './transfer/collect.js'
 import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
 import { enrichKnowledgePageRecords } from './native-list-enrichment.js'
 import { listNativeRecentPages } from './native-recent-pages.js'
@@ -24,6 +23,8 @@ import {
 
 import { migrateAgentCoreDocuments, updateAgentCoreDocuments } from './agent-core-migration.js'
 import { coreDocumentFilename } from './agent-core-contract.js'
+import { archivePage, restoreArchivedPage, type RestoreArchivedPageOptions } from './native-page-archive.js'
+export { archivablePageIds } from './native-page-archive.js'
 import {
   archiveSpace,
   createSpace,
@@ -32,6 +33,7 @@ import {
   updateSpace,
 } from './native-space-operations.js'
 import { KnowledgePageRevisionConflictError } from './types.js'
+import { recordKnowledgeChange, SYSTEM_KNOWLEDGE_CHANGE_ACTOR } from './change-journal.js'
 import type {
   KnowledgePageTreeNode,
   KnowledgeProvider,
@@ -75,53 +77,6 @@ const assertMoveDoesNotCycle = async (
     nextParentId = parent?.parentPageId ?? null
   }
   return true
-}
-
-const archivePage = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  pageId: string,
-) => {
-  const core = await prisma.agentCoreDocument.findUnique({
-    where: { pageId }, select: { role: true },
-  })
-  if (core) {
-    throw new KnowledgeConflictError(
-      `Required agent instructions cannot be archived; edit ${coreDocumentFilename(core.role)} instead`,
-    )
-  }
-  // A folder takes everything inside it along: archiving the folder row alone
-  // left its documents live under a parent nobody could open — still found by
-  // search, Latest and the agents' tools, and still holding storage.
-  const pageIds = await archivablePageIds(prisma, organizationId, pageId)
-  await prisma.knowledgePage.updateMany({
-    where: { id: { in: pageIds }, organizationId, deletedAt: null },
-    data: { status: 'archived' },
-  })
-  return fetchPage(prisma, organizationId, pageId)
-}
-
-/**
- * The page and every live page under it — what one Delete archives and whose
- * stored files it purges. Required agent instructions are top-level by
- * contract, so one found inside the subtree is refused like the page itself.
- */
-export const archivablePageIds = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  pageId: string,
-): Promise<string[]> => {
-  const subtree = await collectTransferSubtree(prisma, { organizationId, pageIds: [pageId] })
-  const pageIds = subtree.length > 0 ? subtree.map((node) => node.id) : [pageId]
-  const core = await prisma.agentCoreDocument.findFirst({
-    where: { pageId: { in: pageIds } }, select: { role: true },
-  })
-  if (core) {
-    throw new KnowledgeConflictError(
-      `Required agent instructions cannot be archived; edit ${coreDocumentFilename(core.role)} instead`,
-    )
-  }
-  return pageIds
 }
 
 const listPages = async (
@@ -225,6 +180,11 @@ const movePage = async (
       if (!current) return null
       throw new KnowledgePageRevisionConflictError(current.revision)
     }
+    await recordKnowledgeChange(tx, {
+      organizationId: input.organizationId, spaceId: page.spaceId, kind: 'page_moved', pageId: input.pageId,
+      revision: page.revision + 1, parentPageId: input.parentPageId ?? null, title: page.title,
+      actor: input.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+    })
     return fetchPage(tx, input.organizationId, input.pageId)
   })
 
@@ -258,8 +218,12 @@ const publishPage = async (
     const wasAlreadyPublished = page.status === 'published' && page.publishedVersionId === latest.id
     await tx.knowledgePage.update({
       where: { id: input.pageId },
-      // Publishing seals: a later autosave starts a new draft above it.
-      data: { openVersionId: null, publishedVersionId: latest.id, status: 'published' },
+      // Publishing seals: a later autosave starts a new draft above it. A
+      // publication moves the revision; re-sealing the published version does not.
+      data: {
+        openVersionId: null, publishedVersionId: latest.id, status: 'published',
+        ...(wasAlreadyPublished ? {} : { revision: { increment: 1 } }),
+      },
     })
     if (!wasAlreadyPublished && options.onPagePublished) {
       await options.onPagePublished(tx, {
@@ -271,11 +235,23 @@ const publishPage = async (
         versionId: latest.id,
       })
     }
+    // Re-publishing the published version changes nothing a reader sees.
+    if (!wasAlreadyPublished) {
+      await recordKnowledgeChange(tx, {
+        organizationId: input.organizationId, spaceId: page.spaceId, kind: 'page_published', pageId: page.id,
+        versionId: latest.id, revision: page.revision + 1, parentPageId: page.parentPageId, title: page.title,
+        actor: input.actorUserId ? { type: 'user', id: input.actorUserId } : SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+      })
+    }
     return fetchPage(tx, input.organizationId, input.pageId)
   })
 
 export type NativeKnowledgeProvider = KnowledgeProvider & {
   createPageInTransaction: (tx: Prisma.TransactionClient, input: CreatePageInput) => Promise<KnowledgePageRecord>
+  /** Undo one archive operation (`native-page-archive.ts`). */
+  restoreArchivedPage: (
+    organizationId: string, pageId: string, options: RestoreArchivedPageOptions,
+  ) => Promise<KnowledgePageRecord | null>
 }
 
 export const supportsKnowledgeCreationReceipts = (provider: KnowledgeProvider): provider is NativeKnowledgeProvider =>
@@ -290,8 +266,9 @@ export const createNativeKnowledgeProvider = (
   kind: 'first_party',
   releasedPublishedPage: (page, viewer) => releasedPublishedPage(prisma, page, viewer),
   addFileVersion: (input) => addFileVersion(prisma, options, input),
-  archivePage: (organizationId, pageId) => archivePage(prisma, organizationId, pageId),
-  archiveSpace: (organizationId, spaceId) => archiveSpace(prisma, organizationId, spaceId),
+  archivePage: (organizationId, pageId, archiveOptions) =>
+    archivePage(prisma, organizationId, pageId, archiveOptions),
+  archiveSpace: (organizationId, spaceId, spaceOptions) => archiveSpace(prisma, organizationId, spaceId, spaceOptions),
   createPage: (input) => createPage(prisma, options, input),
   createPageInTransaction: (tx, input) => createPageInTransaction(tx, options, input),
   createSpace: (input) => createSpace(prisma, input),
@@ -321,10 +298,13 @@ export const createNativeKnowledgeProvider = (
   movePage: (input) => movePage(prisma, input),
   publishPage: (input) => publishPage(prisma, options, input),
   restoreVersion: (input) => restoreVersion(prisma, options, input),
+  restoreArchivedPage: (organizationId, pageId, restoreOptions) =>
+    restoreArchivedPage(prisma, organizationId, pageId, restoreOptions),
   searchPages: (input) => searchNativePages(prisma, input),
   searchPagesHybrid: (input) => searchNativePagesHybrid(prisma, input),
   updatePage: (pageId, input) => updatePage(prisma, options, pageId, input),
-  updateSpace: (organizationId, spaceId, input) => updateSpace(prisma, organizationId, spaceId, input),
+  updateSpace: (organizationId, spaceId, input, spaceOptions) =>
+    updateSpace(prisma, organizationId, spaceId, input, spaceOptions),
 })
 
 export const buildNativeSourceRef = (pageId: string, versionId: string | null): string =>
