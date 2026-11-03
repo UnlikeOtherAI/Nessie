@@ -40,7 +40,7 @@ export const ApiPage = () => (
     </p>
     <pre><code>{`Authorization: Bearer <token>`}</code></pre>
     <p>
-      The token is a signed JWT minted by the API. It expires — after twelve hours by
+      The token is a signed JWT minted by the API. It is short-lived — thirty minutes by
       default (<code>NESSIE_AUTH_TOKEN_TTL</code>) — and it is the only credential an
       ordinary caller ever presents. <strong>Nessie has no long-lived personal API
       keys.</strong> If you want a script to call the API, it signs in the same way a

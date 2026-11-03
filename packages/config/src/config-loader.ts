@@ -229,7 +229,7 @@ const DEFAULT_CONFIG: NessieConfig = {
   auth: {
     providers: [],
     autoRedirectToSso: false,
-    tokenTtlSeconds: 12 * 60 * 60,
+    tokenTtlSeconds: 30 * 60,
     refreshTokenTtlSeconds: 30 * 24 * 60 * 60,
   },
   encryption: {
