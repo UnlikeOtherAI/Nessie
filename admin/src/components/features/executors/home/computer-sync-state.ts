@@ -53,7 +53,7 @@ export const computerSyncState = (sync: ComputerSync): ComputerSyncState => {
     || report.state === 'offline' || report.state === 'paused') return report.state
   if (report.state === 'needs_reauthorization') return 'needs_reauthorization'
   const { counts } = report
-  if (counts.openConflicts > 0 || counts.heldDeletes > 0) return 'needs_attention'
+  if (counts.openConflicts > 0 || counts.heldDeletes > 0 || counts.errors > 0) return 'needs_attention'
   if (!folderSyncCountsAreSettled(counts)) return 'syncing'
   if (report.state === 'up_to_date') return 'up_to_date'
   return report.state === 'syncing' || report.state === 'needs_attention' ? 'syncing' : 'starting'
