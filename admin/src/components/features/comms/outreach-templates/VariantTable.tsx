@@ -23,7 +23,9 @@ const RowMenu = ({ cell, canWrite, onAction, sourceLanguage }: {
   const label = t('grid.actionsFor', { language: languageName(cell.language, i18n.language) })
   if (!canWrite) return null
   return (
-    <>
+    // The menu renders in a portal, and React carries its clicks up to the row: they stop here, or a
+    // choice would also open the row's wording.
+    <span onClick={(event) => event.stopPropagation()}>
       <button aria-haspopup="menu" aria-label={label}
         className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
         onClick={(event) => { event.stopPropagation(); setOpen(true) }} ref={button} type="button">
@@ -44,7 +46,7 @@ const RowMenu = ({ cell, canWrite, onAction, sourceLanguage }: {
         onClose={() => setOpen(false)}
         returnFocusRef={button}
       />
-    </>
+    </span>
   )
 }
 
