@@ -45,7 +45,8 @@ export type FolderSyncStatusFile = {
 }
 
 export const EMPTY_COUNTS: FolderSyncCounts = {
-  entries: 0, pendingUploads: 0, pendingDownloads: 0, openConflicts: 0, waiting: 0, errors: 0, heldDeletes: 0, notSynced: 0,
+  entries: 0, pendingUploads: 0, pendingDownloads: 0, openConflicts: 0,
+  waiting: 0, errors: 0, heldDeletes: 0, notSynced: 0,
 }
 
 export const emptyStatusFile = (): FolderSyncStatusFile => ({
@@ -86,7 +87,9 @@ export const notSyncedItems = (
     ...manifest.pages
       .filter((page): page is SyncPage & { notSyncedReason: NonNullable<SyncPage['notSyncedReason']> } =>
         page.notSyncedReason !== null)
-      .map((page) => ({ relPath: mapping.paths.get(page.id) ?? null, spaceId: page.spaceId, reason: page.notSyncedReason })),
+      .map((page) => ({
+        relPath: mapping.paths.get(page.id) ?? null, spaceId: page.spaceId, reason: page.notSyncedReason,
+      })),
     ...links.map((relPath) => ({ relPath, spaceId: null, reason: 'link' as const })),
   ]
   return { items: all.slice(0, FOLDER_SYNC_CONSOLE_LIST_LIMIT), count: all.length }

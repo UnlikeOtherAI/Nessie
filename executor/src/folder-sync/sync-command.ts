@@ -72,7 +72,8 @@ const configure = async (
   const root = resolve(command.root)
   await prepareDefaultRoot(root, context.home ?? homedir())
   const refusal = await syncRootRefusal(root, {
-    workspaceFolders: context.workspaceFolders, stateDir: context.stateDir, ...(context.home ? { home: context.home } : {}),
+    workspaceFolders: context.workspaceFolders, stateDir: context.stateDir,
+    ...(context.home ? { home: context.home } : {}),
   })
   if (refusal) return refused(refusal)
   const marker = await readMarker(root, context.executorId)
@@ -87,7 +88,9 @@ const configure = async (
     }
     syncId = randomUUID()
     teamFolder = null
-    await writeMarker(root, { syncId, executorId: context.executorId, teamFolder: null, createdAt: new Date().toISOString() })
+    await writeMarker(root, {
+      syncId, executorId: context.executorId, teamFolder: null, createdAt: new Date().toISOString(),
+    })
   }
   await saveFolderSyncConfig(context.stateDir, {
     ...config, root, rootRealPath: await realpath(root), enabled: true, syncId, teamFolder,
@@ -143,7 +146,9 @@ export const runConsoleCommand = async (
 }
 
 /** `sync verify`: needs the team folder the engine named. */
-export const runVerify = async (context: SyncCommandContext, transport: FolderSyncTransport): Promise<FolderSyncVerifyReport> => {
+export const runVerify = async (
+  context: SyncCommandContext, transport: FolderSyncTransport,
+): Promise<FolderSyncVerifyReport> => {
   const config = await loadFolderSyncConfig(context.stateDir)
   if (!config.root || !config.teamFolder) throw new Error('Folder sync has not started on this computer yet.')
   return verifyFolderSync(transport, join(config.root, config.teamFolder))

@@ -15,7 +15,6 @@ import {
   FolderSyncHandshakeRequestSchema,
   FolderSyncHandshakeResponseSchema,
   FolderSyncMoveRequestSchema,
-  FolderSyncPageResponseSchema,
   FolderSyncReportRequestSchema,
   FolderSyncReportResponseSchema,
   FolderSyncSnapshotRequestSchema,
@@ -58,7 +57,9 @@ const verified = (server: FolderSyncFakeServer, payload: Record<string, unknown>
   }
 }
 
-const parseSigned = <T extends { signature: string }>(server: FolderSyncFakeServer, schema: ZodType<T>, body: unknown): T => {
+const parseSigned = <T extends { signature: string }>(
+  server: FolderSyncFakeServer, schema: ZodType<T>, body: unknown,
+): T => {
   const parsed = schema.safeParse(body)
   if (!parsed.success) throw new Refusal(400, 'VALIDATION_ERROR', parsed.error.issues)
   const { signature, ...payload } = parsed.data
@@ -82,7 +83,8 @@ const parseEnvelope = <T>(server: FolderSyncFakeServer, schema: ZodType<T>, requ
 }
 
 const requestDigest = (body: Record<string, unknown>): string => {
-  const { signature: _s, connectionEpoch: _c, observedAt: _o, ...rest } = body
+  const rest = { ...body }
+  for (const key of ['signature', 'connectionEpoch', 'observedAt']) delete rest[key]
   return sha(canonicalExecutorJson(rest))
 }
 
@@ -103,10 +105,13 @@ const writable = (server: FolderSyncFakeServer, page: FakePage): void => {
   if (server.project(page).readOnly) throw new Refusal(403, 'EXECUTOR_FOLDER_SYNC_READ_ONLY')
 }
 
-const guarded = (server: FolderSyncFakeServer, page: FakePage | undefined, baseRevision: number, baseVersionId?: string | null) => {
+const guarded = (
+  server: FolderSyncFakeServer, page: FakePage | undefined, baseRevision: number, baseVersionId?: string | null,
+) => {
   const refusal = server.guard(page, baseRevision, baseVersionId)
   if (!refusal) return page!
-  throw new Refusal(refusal.status, refusal.code, refusal.reason ? { page: server.project(page!), reason: refusal.reason } : undefined)
+  const details = refusal.reason ? { page: server.project(page!), reason: refusal.reason } : undefined
+  throw new Refusal(refusal.status, refusal.code, details)
 }
 
 /** A3: decide by hash before writing — the head's bytes, the base's bytes, or a new version. */
@@ -135,7 +140,9 @@ const completeUpload = (server: FolderSyncFakeServer, uploadId: string): FolderS
   const upload = server.uploads.get(uploadId)
   if (!upload) throw new Refusal(410, 'EXECUTOR_FOLDER_SYNC_UPLOAD_EXPIRED')
   if (upload.completed) return upload.completed as FolderSyncPageResponse
-  const request = upload.request as { byteLength: number; digest: string; partCount: number; filename: string; intent: FolderSyncUploadIntent }
+  const request = upload.request as {
+    byteLength: number; digest: string; partCount: number; filename: string; intent: FolderSyncUploadIntent
+  }
   const parts: Uint8Array[] = []
   for (let n = 1; n <= request.partCount; n += 1) {
     const part = upload.parts.get(n)
@@ -170,7 +177,10 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
     return FolderSyncHandshakeResponseSchema.parse({
       status: server.status, teamLabel: server.teamLabel, includeSensitive: true,
       manageUrl: `https://unlikeotherai.nessie.test/team/computers/${server.executorId}?tab=sync`,
-      limits: { maxUploadBytes: server.maxUploadBytes, partBytes: FOLDER_SYNC_PART_BYTES, markdownMaxBytes: FOLDER_SYNC_MARKDOWN_MAX_BYTES },
+      limits: {
+        maxUploadBytes: server.maxUploadBytes, partBytes: FOLDER_SYNC_PART_BYTES,
+        markdownMaxBytes: FOLDER_SYNC_MARKDOWN_MAX_BYTES,
+      },
       retentionFloorSeq: '0',
     })
   } },
@@ -224,7 +234,8 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
       server.uploads.set(upload.uploadId, upload)
     }
     return FolderSyncUploadBeginResponseSchema.parse({
-      uploadId: upload.uploadId, partCount: request.partCount, partsReceived: [...upload.parts.keys()].sort((a, b) => a - b),
+      uploadId: upload.uploadId, partCount: request.partCount,
+      partsReceived: [...upload.parts.keys()].sort((a, b) => a - b),
       expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
     })
   } },
@@ -236,7 +247,8 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
     const request = parseSigned(server, FolderSyncMoveRequestSchema, body)
     return receipted(server, request.operationKey, requestDigest(body), () => {
       const page = guarded(server, server.pages.get(request.pageId), request.baseRevision)
-      server.moveRecord(page, { parentPageId: request.parentPageId, spaceId: request.spaceId, title: request.title }, server.executorId)
+      const to = { parentPageId: request.parentPageId, spaceId: request.spaceId, title: request.title }
+      server.moveRecord(page, to, server.executorId)
       return { outcome: 'written' as const, page: server.project(page) }
     })
   } },
@@ -291,12 +303,14 @@ const bytesRoute = async (server: FolderSyncFakeServer, request: Request, path: 
       throw new Refusal(410, 'EXECUTOR_FOLDER_SYNC_UPLOAD_EXPIRED')
     }
     const bytes = new Uint8Array(await request.arrayBuffer())
-    const expected = folderSyncPartByteLength((upload.request as { byteLength: number }).byteLength, envelope.partNumber)
+    const total = (upload.request as { byteLength: number }).byteLength
+    const expected = folderSyncPartByteLength(total, envelope.partNumber)
     if (bytes.length !== envelope.byteLength || bytes.length !== expected || sha(bytes) !== envelope.digest) {
       throw new Refusal(400, 'EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID')
     }
     upload.parts.set(envelope.partNumber, bytes)
-    return json(200, { data: FolderSyncUploadPartResponseSchema.parse({ partsReceived: [...upload.parts.keys()].sort((a, b) => a - b) }) })
+    const partsReceived = [...upload.parts.keys()].sort((a, b) => a - b)
+    return json(200, { data: FolderSyncUploadPartResponseSchema.parse({ partsReceived }) })
   }
   return null
 }
@@ -326,7 +340,8 @@ export const handleFakeSyncRequest = async (server: FolderSyncFakeServer, reques
     return json(200, { data })
   } catch (error) {
     if (error instanceof Refusal) {
-      return json(error.status, { error: { code: error.code, message: error.code, ...(error.details ? { details: error.details } : {}) } })
+      const details = error.details ? { details: error.details } : {}
+      return json(error.status, { error: { code: error.code, message: error.code, ...details } })
     }
     throw error
   }

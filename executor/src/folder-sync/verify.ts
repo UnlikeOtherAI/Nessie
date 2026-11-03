@@ -16,7 +16,9 @@ import type { FolderSyncTransport } from './transport.js'
  * `skipped` names each documented exclusion. A page that has no path on disk
  * is `missing`: nothing is excused without a reason code.
  */
-export const verifyFolderSync = async (transport: FolderSyncTransport, teamDir: string): Promise<FolderSyncVerifyReport> => {
+export const verifyFolderSync = async (
+  transport: FolderSyncTransport, teamDir: string,
+): Promise<FolderSyncVerifyReport> => {
   const pages = await takeSnapshot(transport)
   const spaces = pages[0]!.spaces
   const all = pages.flatMap((page) => page.pages)

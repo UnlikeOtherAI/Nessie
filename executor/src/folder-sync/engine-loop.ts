@@ -92,7 +92,8 @@ export const startFolderSyncLoop = (
       if (answer?.news || answer?.snapshot) return { scope: [], snapshot: answer.snapshot }
       // A server that answered at once (or not at all) is asked again only after the pull interval.
       const waited = Date.now() - pollStarted
-      if (waited < FOLDER_SYNC_TIMING.pullIntervalMs) await sleep(Math.min(left, FOLDER_SYNC_TIMING.pullIntervalMs - waited))
+      const { pullIntervalMs } = FOLDER_SYNC_TIMING
+      if (waited < pullIntervalMs) await sleep(Math.min(left, pullIntervalMs - waited))
     }
     const scope = takeHint()
     return { scope: scope === undefined ? null : scope, snapshot: false }
@@ -105,7 +106,8 @@ export const startFolderSyncLoop = (
       if (Date.now() - lastFull >= FOLDER_SYNC_TIMING.fullReconcileMs) {
         lastFull = Date.now()
         reconciles += 1
-        next = { scope: null, snapshot: next.snapshot === true || reconciles % FOLDER_SYNC_TIMING.snapshotEveryReconciles === 0 }
+        const sixth = reconciles % FOLDER_SYNC_TIMING.snapshotEveryReconciles === 0
+        next = { scope: null, snapshot: next.snapshot === true || sixth }
       }
       try {
         const result = await engine.runPass(next)

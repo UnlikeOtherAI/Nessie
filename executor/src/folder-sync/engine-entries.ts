@@ -103,7 +103,10 @@ export const refreshedEntries = (
       if (hash !== undefined) {
         next = {
           ...next,
-          local: { fileId: item.fileId, size: item.size, mtimeMs: item.mtimeMs, contentHash: hash, seenAt: entry.local?.seenAt ?? now },
+          local: {
+            fileId: item.fileId, size: item.size, mtimeMs: item.mtimeMs, contentHash: hash,
+            seenAt: entry.local?.seenAt ?? now,
+          },
         }
       }
     }

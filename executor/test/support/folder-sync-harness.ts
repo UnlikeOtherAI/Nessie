@@ -40,7 +40,9 @@ export const createSyncHarness = async (options: {
   const api = createExecutorApi({ fetchImpl: server.fetch })
   const signed = createFolderSyncTransport(() => server.connection(), api)
   const transport: FolderSyncTransport = options.wrap ? options.wrap(signed) : signed
-  const context: SyncCommandContext = { stateDir, executorId: server.executorId, workspaceFolders: [], home, security: testSecurity }
+  const context: SyncCommandContext = {
+    stateDir, executorId: server.executorId, workspaceFolders: [], home, security: testSecurity,
+  }
   const newEngine = () => new FolderSyncEngine({
     stateDir, executorId: server.executorId, transport, security: testSecurity,
     now: () => clock, computerLabel: 'Laptop', utcOffsetMinutes: () => 0,
