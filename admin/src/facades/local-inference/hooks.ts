@@ -27,7 +27,7 @@ export type LocalInferenceHost = {
   }
 }
 
-type HostList = { hosts: LocalInferenceHost[]; meta: { total: number } }
+type HostList = { chatgptAvailable: boolean; hosts: LocalInferenceHost[]; meta: { total: number } }
 
 export const useLocalInferenceHosts = () => {
   const apiClient = useApiClient()

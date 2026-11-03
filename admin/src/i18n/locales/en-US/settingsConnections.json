@@ -479,6 +479,7 @@
     },
     "chatgpt": {
       "setup": "Sign in to ChatGPT locally on a supported paired computer, then choose it for your private agents.",
+      "unavailableHere": "ChatGPT plans can’t be connected to this Nessie service. Agents here use the team’s AI models or your other AI plans.",
       "terminationUncertain": "The previous request may still be running at OpenAI. Check it on this computer before resuming.",
       "actionFailed": "Could not update your ChatGPT connection. Try again.",
       "loadFailed": "Could not load your ChatGPT computers.",
