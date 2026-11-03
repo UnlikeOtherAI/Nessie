@@ -49,8 +49,10 @@ export const outreachWorld = async (t: test.TestContext) => {
   await seed.authority(seed.teamB, 'deepcrm')
   const sms = await prisma.commsEndpoint.create({ data: {
     address: '+420777000111', externalAccountId: `sms-${randomUUID()}`, label: 'Shop number',
-    organizationId: seed.organizationId, provider: 'sms', teamId: seed.teamA,
+    organizationId: seed.organizationId, provider: 'sms', status: 'active', teamId: seed.teamA,
   } })
+  // Channels that are sending, as a connected mailbox or WhatsApp number is.
+  await prisma.commsEndpoint.updateMany({ where: { organizationId: seed.organizationId }, data: { status: 'active' } })
   await prisma.commsEndpointGrant.createMany({ data: [
     { endpointId: sms.id, grantedByUserId: seed.manager.id, role: 'manager', userId: seed.manager.id },
     { endpointId: sms.id, grantedByUserId: seed.manager.id, role: 'responder', userId: seed.responder.id },

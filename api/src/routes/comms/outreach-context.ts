@@ -63,6 +63,20 @@ export const createOutreachServices = (
     ledgerIdentity: deps.ledgerIdentity, logger: input.logger, prisma: deps.prisma }),
 })
 
+/**
+ * The same services, made the first time an approval effect asks for them:
+ * the approval routes and the maintenance sweep need them only for an
+ * outreach batch's Send, and build nothing until one is pressed.
+ */
+export const lazyOutreachServices = (
+  deps: RouteDeps,
+  input: Parameters<typeof createOutreachServices>[1],
+  options: OutreachServiceOptions = {},
+): (() => OutreachServices) => {
+  let services: OutreachServices | undefined
+  return () => (services ??= createOutreachServices(deps, input, options))
+}
+
 export type OutreachRouteContext = {
   /** A signed-in person, or null with the reply already sent. */
   actorFor: (request: FastifyRequest, reply: FastifyReply) => AuthorizedActionContext | null

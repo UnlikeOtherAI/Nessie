@@ -49,7 +49,7 @@ dbTest('Send on the card admits the batch as the person who pressed it', async (
   assert.equal(refused && 'error' in refused ? refused.error : null, 'APPROVER_REQUIRED')
 
   const result = await resolveApprovalRequest(f.prisma, approval.id, actorFor(f.seed.organizationId, f.seed.manager.id),
-    'approved', undefined, undefined, { outreach: f.services() })
+    'approved', undefined, undefined, { outreach: f.services })
   assert.equal(result && 'approval' in result ? result.approval.status : null, 'approved')
   const stored = await f.prisma.outreachBatch.findUniqueOrThrow({ where: { id: batch.id },
     include: { currentAuthority: true } })
@@ -74,8 +74,8 @@ dbTest('a press in a process without outreach is retried, and the retry sends it
   assert.equal((await f.prisma.outreachBatch.findUniqueOrThrow({ where: { id: batch.id } })).status, 'proposed')
 
   await f.prisma.approvalRequest.update({ where: { id: approval.id }, data: { effectRetryAt: new Date(0) } })
-  await deliverApprovalEffect(f.prisma, approval.id, undefined, { outreach: f.services() })
-  await deliverApprovalEffect(f.prisma, approval.id, undefined, { outreach: f.services() })
+  await deliverApprovalEffect(f.prisma, approval.id, undefined, { outreach: f.services })
+  await deliverApprovalEffect(f.prisma, approval.id, undefined, { outreach: f.services })
   const sent = await f.prisma.outreachBatch.findUniqueOrThrow({ where: { id: batch.id } })
   assert.equal(sent.status, 'sending')
   assert.equal(await f.prisma.outreachSendAuthorityEpoch.count({ where: { batchId: batch.id } }), 1)
@@ -87,7 +87,7 @@ dbTest('Cancel on the card, or a card nobody answered, ends the proposal and sen
   f.person('r1', 'Jana Nováková'); f.person('r2', 'Marek Horák')
   const cancelled = await proposal(f)
   await resolveApprovalRequest(f.prisma, cancelled.approval.id, actorFor(f.seed.organizationId, f.seed.manager.id),
-    'rejected', undefined, undefined, { outreach: f.services() })
+    'rejected', undefined, undefined, { outreach: f.services })
   assert.equal((await f.prisma.outreachBatch.findUniqueOrThrow({ where: { id: cancelled.batch.id } })).status,
     'rejected')
 
