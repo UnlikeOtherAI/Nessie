@@ -142,7 +142,7 @@ export const DocumentPresenceMarks = ({ container, participants, registerScrollT
           />
           <span
             aria-hidden="true"
-            className="collab-presence-mark-flag pointer-events-none absolute left-4 top-0 hidden max-w-[12rem] truncate rounded-sm px-1.5 text-[10px] font-medium leading-4 text-[color:var(--on-accent)] group-hover:block"
+            className="collab-presence-mark-flag pointer-events-none absolute -top-5 left-1 hidden max-w-[20rem] truncate rounded-sm px-1.5 text-[10px] font-medium leading-4 text-[color:var(--on-accent)] group-hover:block"
             style={{ backgroundColor: mark.color }}
           >
             {mark.isAgent ? '⌬ ' : ''}{mark.label}

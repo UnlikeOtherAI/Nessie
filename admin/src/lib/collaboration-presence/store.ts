@@ -42,7 +42,10 @@ export type PresenceStore = ReturnType<typeof createPresenceStore>
 
 export const createPresenceStore = (options: { selfClientId: string; now?: () => number }) => {
   const now = options.now ?? Date.now
-  const peers = new Map<string, PresencePeer>()
+  const peers = new Map<string, PresencePeer & { seq: number }>()
+  // Arrival order breaks a same-millisecond tie, so "newest first" holds
+  // for frames that landed in one batch.
+  let seq = 0
 
   const expire = (): boolean => {
     const cutoff = now() - PEER_EXPIRY_MS
@@ -62,7 +65,8 @@ export const createPresenceStore = (options: { selfClientId: string; now?: () =>
       // This pane's own frames come back off the lane like everybody else's.
       // Drawing them would put a second cursor on the person's own cell.
       if (event.clientId === options.selfClientId) return expire()
-      peers.set(event.clientId, { event, seenAt: now() })
+      seq += 1
+      peers.set(event.clientId, { event, seenAt: now(), seq })
       expire()
       return true
     },
@@ -75,7 +79,9 @@ export const createPresenceStore = (options: { selfClientId: string; now?: () =>
     expire,
     /** Newest first, so the strip's five tiles are the five most recent. */
     list: (): PresencePeer[] =>
-      [...peers.values()].sort((left, right) => right.seenAt - left.seenAt),
+      [...peers.values()]
+        .sort((left, right) => right.seenAt - left.seenAt || right.seq - left.seq)
+        .map(({ event, seenAt }) => ({ event, seenAt })),
     clear: (): boolean => {
       const had = peers.size > 0
       peers.clear()
