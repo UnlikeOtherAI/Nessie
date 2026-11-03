@@ -19,6 +19,7 @@ await context.addInitScript(({ host, paired }) => {
   }
   const invoke = async (command, args = {}) => {
     window.calls.push({ command, args })
+    if (window.syncHost && (command.startsWith('executor_sync_') || command === 'executor_open_path')) return window.syncHost(command, args)
     const id = args.executorId
     if (command === 'executor_personal_chatgpt') {
       if (window.chatgptOffline) throw new Error('offline')
