@@ -22,7 +22,7 @@ everywhere — `collab.*` events, `CollabPresence*` schemas,
   0–500 ms (`reason: 'reannounce'`), skipping its own request. Receivers expire
   a peer after 30 s of silence; `collab.presence.leave` removes it at once.
 - **"Who is here now" is a bounded listen.** `collectCollabPresence`
-  (`@nessie/knowledge`) subscribes, publishes one request, waits 700 ms, keeps
+  (`@nessie/knowledge`) subscribes, publishes one request, waits 2 s, keeps
   the latest frame per client and drops a client that leaves inside the
   window. Every replica LISTENs on the one notification channel, so a
   collector on any process hears every pane whichever replica its socket is
@@ -79,10 +79,12 @@ file — streamed and agent-composed documents save that way, and
   stamped from the session (the `DELETE`, the socket close, the run's
   registry). A leave or a frame under somebody else's id never removes or
   replaces them; only the one-release `sheet.presence.leave` names nobody.
-- **Only a pane in the document is somewhere.** A navigation stage can keep a
+- **Only the pane on top is somewhere.** A navigation stage can keep a
   retained copy of a page rendering into a detached container
-  (`navigation/NestedStage.tsx`); `useDocumentAnchor` reports no location for
-  a body that is not connected, so the copy never announces a second client.
+  (`navigation/NestedStage.tsx`), and a phone keeps the reader mounted,
+  covered, under an editor stage. `useDocumentAnchor` reports no location for
+  a body that is not connected or whose layer is covered
+  (`useOverlayLayerCovered`), so neither announces a second client.
 - **No leak through metadata.** A frame carries the `resourceId` and an anchor,
   never a title. A section anchor's heading text is the page's own content,
   shown only through the gate that shows the body.
