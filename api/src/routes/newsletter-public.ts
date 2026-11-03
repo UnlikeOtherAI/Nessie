@@ -5,12 +5,16 @@ import {
   readNewsletterAsset,
   readNewsletterLink,
   readNewsletterUnsubscribe,
+  readOutreachUnsubscribe,
   recordNewsletterClick,
   recordNewsletterOpen,
   resubscribeNewsletterRecipient,
+  resubscribeOutreachRecipient,
   unsubscribeNewsletterRecipient,
+  unsubscribeOutreachRecipient,
   verifyNewsletterAssetToken,
   verifyNewsletterRecipientToken,
+  verifyOutreachRecipientToken,
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
@@ -71,6 +75,8 @@ export const registerNewsletterPublicRoutes = (
   const linkInvalid = (reply: FastifyReply): FastifyReply =>
     sendApiError(reply, 404, 'NEWSLETTER_UNSUBSCRIBE_LINK_INVALID', 'This link is not valid')
   const recipientOf = (token: string): string | null => verifyNewsletterRecipientToken(token, authSecret)
+  // An outreach email's way out is this page and route too, under its `o:` token (docs/standards/outreach.md).
+  const outreachOf = (token: string): string | null => verifyOutreachRecipientToken(token, authSecret)
 
   app.get<{ Params: { file: string } }>(
     '/api/newsletter/o/:file',
@@ -144,8 +150,10 @@ export const registerNewsletterPublicRoutes = (
       '/api/newsletter/unsubscribe/:token',
       { config: { public: true } },
       async (request, reply) => {
-        const recipientId = recipientOf(request.params.token)
-        const view = recipientId ? await readNewsletterUnsubscribe(prisma, recipientId) : null
+        const outreachId = outreachOf(request.params.token)
+        const recipientId = outreachId ? null : recipientOf(request.params.token)
+        const view = outreachId ? await readOutreachUnsubscribe(prisma, outreachId)
+          : recipientId ? await readNewsletterUnsubscribe(prisma, recipientId) : null
         if (!view) return linkInvalid(reply)
         reply.header('cache-control', 'no-store')
         return createApiResponse(NewsletterPublicUnsubscribeSchema.parse(view))
@@ -156,15 +164,18 @@ export const registerNewsletterPublicRoutes = (
       '/api/newsletter/unsubscribe/:token',
       { config: { public: true } },
       async (request, reply) => {
-        const recipientId = recipientOf(request.params.token)
-        if (!recipientId) return linkInvalid(reply)
+        const outreachId = outreachOf(request.params.token)
+        const recipientId = outreachId ? null : recipientOf(request.params.token)
+        if (!outreachId && !recipientId) return linkInvalid(reply)
         // A mail app's own button leaves the list the email was sent to; the page says which and why.
         const written = NewsletterPublicUnsubscribeRequestSchema.safeParse(request.body)
         const choice = request.body instanceof OneClickForm
           ? (request.body.asked ? { reason: null, scope: 'list' as const } : null)
           : (written.success ? written.data : null)
         if (!choice) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Say what to unsubscribe from', 'body')
-        const view = await unsubscribeNewsletterRecipient(prisma, { ...choice, recipientId })
+        const view = outreachId
+          ? await unsubscribeOutreachRecipient(prisma, { reason: choice.reason, recipientId: outreachId })
+          : recipientId ? await unsubscribeNewsletterRecipient(prisma, { ...choice, recipientId }) : null
         if (!view) return linkInvalid(reply)
         reply.header('cache-control', 'no-store')
         return createApiResponse(NewsletterPublicUnsubscribeSchema.parse(view))
@@ -175,8 +186,10 @@ export const registerNewsletterPublicRoutes = (
       '/api/newsletter/unsubscribe/:token/resubscribe',
       { config: { public: true } },
       async (request, reply) => {
-        const recipientId = recipientOf(request.params.token)
-        const view = recipientId ? await resubscribeNewsletterRecipient(prisma, recipientId) : null
+        const outreachId = outreachOf(request.params.token)
+        const recipientId = outreachId ? null : recipientOf(request.params.token)
+        const view = outreachId ? await resubscribeOutreachRecipient(prisma, outreachId)
+          : recipientId ? await resubscribeNewsletterRecipient(prisma, recipientId) : null
         if (!view) return linkInvalid(reply)
         reply.header('cache-control', 'no-store')
         return createApiResponse(NewsletterPublicUnsubscribeSchema.parse(view))
