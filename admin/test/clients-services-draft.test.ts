@@ -54,6 +54,12 @@ test('a website chat offers services for anyone only', () => {
   assert.deepEqual(codes(ready({ identity: 'sender' }), 'sms'), [])
 })
 
+test('without the channel's manager grant a new service asks a person whatever it does', () => {
+  assert.equal(emptyServiceDraft('email', false).approval, 'ask')
+  assert.equal(withEffect(emptyServiceDraft('email', false), 'read', false).approval, 'ask')
+  assert.equal(withEffect(emptyServiceDraft('email', true), 'read', true).approval, 'automatic')
+})
+
 test('approval follows what the service does until a person chooses', () => {
   const acting = withEffect(ready(), 'act')
   assert.equal(acting.approval, 'ask')

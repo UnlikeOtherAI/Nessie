@@ -30,11 +30,14 @@ const EFFECTS: readonly CommsServiceEffect[] = ['read', 'act']
 const IDENTITIES: readonly CommsServiceIdentity[] = ['sender', 'none']
 
 type Endpoint = { id: string; provider: string }
+/** Whether the viewer holds the channel's manager grant, which a service that runs without asking needs. */
+type Authority = { canRunAutomatically: boolean }
 
 const issueAt = (issues: DraftIssue[], at: DraftIssue['at']) => issues.find((issue) => issue.at === at)
 
 /** The form itself, shared by Add and Edit; `onDraft` decides what a change does. */
-const ServiceForm = ({ draft, issues, onDraft, provider }: {
+const ServiceForm = ({ canRunAutomatically, draft, issues, onDraft, provider }: {
+  canRunAutomatically: boolean
   draft: ServiceDraft
   issues: DraftIssue[]
   onDraft: (next: ServiceDraft, immediate: boolean) => void
@@ -67,7 +70,7 @@ const ServiceForm = ({ draft, issues, onDraft, provider }: {
         <span className="form-field-label">{t('services.dialog.effect')}</span>
         <TabBar ariaLabel={t('services.dialog.effect')} role="radiogroup" touchTarget value={draft.effect}
           items={EFFECTS.map((effect) => ({ label: t(`services.effect.${effect}`), value: effect }))}
-          onChange={(effect) => onDraft(withEffect(draft, effect), true)} />
+          onChange={(effect) => onDraft(withEffect(draft, effect, canRunAutomatically), true)} />
       </div>
       <div className="grid gap-2">
         <span className="form-field-label">{t('services.dialog.identity')}</span>
@@ -85,9 +88,13 @@ const ServiceForm = ({ draft, issues, onDraft, provider }: {
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm text-[color:var(--tx)]">{t('services.dialog.approval')}</span>
           <Switch checked={draft.approval === 'ask'} label={t('services.dialog.approval')}
+            disabled={!canRunAutomatically && draft.approval === 'ask'}
             onChange={(ask) => patch({ approval: ask ? 'ask' : 'automatic', approvalChosen: true }, true)} />
         </div>
         <p className="text-xs text-[color:var(--tx3)]">{t(`services.dialog.approvalHelp.${draft.approval}`)}</p>
+        {canRunAutomatically ? null : (
+          <p className="text-xs text-[color:var(--tx3)]">{t('services.dialog.approvalManagerOnly')}</p>
+        )}
       </div>
       <Disclosure data-testid="service-limits" label={t('services.dialog.more')}
         summary={t('services.dialog.limitsSummary', { customer: draft.perCustomerPerDay, channel: draft.perEndpointPerHour })}>
@@ -112,11 +119,13 @@ const ServiceForm = ({ draft, issues, onDraft, provider }: {
 }
 
 /** Adding: nothing exists until Add is pressed, so the one button is named for what it does. */
-const AddServiceDialog = ({ endpoint, onClose }: { endpoint: Endpoint; onClose: () => void }) => {
+const AddServiceDialog = ({ canRunAutomatically, endpoint, onClose }: Authority & {
+  endpoint: Endpoint; onClose: () => void
+}) => {
   const { t } = useTranslation('comms')
   const save = useSetCommsEndpointService(endpoint.id)
   const refusal = useServiceRefusal()
-  const [draft, setDraft] = useState(() => emptyServiceDraft(endpoint.provider))
+  const [draft, setDraft] = useState(() => emptyServiceDraft(endpoint.provider, canRunAutomatically))
   const [issues, setIssues] = useState<DraftIssue[]>([])
   const [tried, setTried] = useState(false)
   const [error, setError] = useState('')
@@ -145,7 +154,8 @@ const AddServiceDialog = ({ endpoint, onClose }: { endpoint: Endpoint; onClose: 
             type="button">{save.isPending ? t('services.dialog.creating') : t('services.dialog.create')}</button>
         </div>
       )}>
-      <ServiceForm draft={draft} issues={issues} onDraft={onDraft} provider={endpoint.provider} />
+      <ServiceForm canRunAutomatically={canRunAutomatically} draft={draft} issues={issues} onDraft={onDraft}
+          provider={endpoint.provider} />
     </Dialog>
   )
 }
@@ -154,7 +164,7 @@ const AddServiceDialog = ({ endpoint, onClose }: { endpoint: Endpoint; onClose: 
  * Editing: every change is saved as it is made, held while it breaks a rule
  * the form shows, and each save is a new revision of the service.
  */
-const EditServiceDialog = ({ endpoint, onClose, service }: {
+const EditServiceDialog = ({ canRunAutomatically, endpoint, onClose, service }: Authority & {
   endpoint: Endpoint; onClose: () => void; service: CommsEndpointServiceRecord
 }) => {
   const { t } = useTranslation('comms')
@@ -200,7 +210,8 @@ const EditServiceDialog = ({ endpoint, onClose, service }: {
             <SaveStatus error={error || undefined} onRetry={autosave.retry} state={error ? 'failed' : autosave.state} />
           </div>
         )}>
-        <ServiceForm draft={draft} issues={issues} onDraft={onDraft} provider={endpoint.provider} />
+        <ServiceForm canRunAutomatically={canRunAutomatically} draft={draft} issues={issues} onDraft={onDraft}
+          provider={endpoint.provider} />
       </Dialog>
       <ConfirmDialog blocking body={t('services.dialog.removeBody')} cancelLabel={t('services.dialog.cancel')}
         confirmLabel={t('services.dialog.remove')} destructive onCancel={() => setConfirming(false)}
@@ -210,11 +221,12 @@ const EditServiceDialog = ({ endpoint, onClose, service }: {
   )
 }
 
-export const ServiceDialog = ({ endpoint, onClose, service }: {
+export const ServiceDialog = ({ canRunAutomatically, endpoint, onClose, service }: Authority & {
   endpoint: Endpoint
   onClose: () => void
   /** Null adds a new service. */
   service: CommsEndpointServiceRecord | null
 }) => service
-  ? <EditServiceDialog endpoint={endpoint} onClose={onClose} service={service} />
-  : <AddServiceDialog endpoint={endpoint} onClose={onClose} />
+  ? <EditServiceDialog canRunAutomatically={canRunAutomatically} endpoint={endpoint} onClose={onClose}
+    service={service} />
+  : <AddServiceDialog canRunAutomatically={canRunAutomatically} endpoint={endpoint} onClose={onClose} />

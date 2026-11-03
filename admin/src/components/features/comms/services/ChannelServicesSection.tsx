@@ -4,9 +4,11 @@ import { COMMS_SERVICE_LIMITS, type CommsEndpoint, type CommsEndpointServiceReco
 
 import { QueryState } from '../../../shared/QueryState'
 import { useCommsEndpointAgents } from '../../../../facades/comms/agents'
+import { useCommsGrants } from '../../../../facades/comms/management'
 import { useCommsEndpointServices } from '../../../../facades/comms/services'
 import { ServiceDialog } from './ServiceDialog'
 import { ServiceRow } from './ServiceRow'
+import { useAuthSession } from '../../../../providers/auth-session-context'
 
 /**
  * The jobs this channel's agent may do for a customer
@@ -20,6 +22,12 @@ export const ChannelServicesSection = ({ endpoint }: { endpoint: CommsEndpoint }
   const enabled = endpoint.canManageAgents
   const services = useCommsEndpointServices(endpoint.id, enabled)
   const agents = useCommsEndpointAgents(endpoint.id, enabled)
+  const grants = useCommsGrants(endpoint.id, enabled)
+  const { me } = useAuthSession()
+  // An organisation owner or admin without the channel's manager grant may set services up, but every
+  // request then waits for a manager's Approve: the server refuses `automatic` from them.
+  const canRunAutomatically = (grants.data?.grants ?? [])
+    .some((grant) => grant.userId === me?.user.id && grant.role === 'manager')
   // `undefined` is closed; `null` is a new service.
   const [editing, setEditing] = useState<CommsEndpointServiceRecord | null | undefined>(undefined)
   if (!enabled) return null
@@ -54,8 +62,8 @@ export const ChannelServicesSection = ({ endpoint }: { endpoint: CommsEndpoint }
         )}
       </QueryState>
       {editing !== undefined ? (
-        <ServiceDialog endpoint={endpoint} key={editing?.id ?? 'new'} onClose={() => setEditing(undefined)}
-          service={editing} />
+        <ServiceDialog canRunAutomatically={canRunAutomatically} endpoint={endpoint} key={editing?.id ?? 'new'}
+          onClose={() => setEditing(undefined)} service={editing} />
       ) : null}
     </section>
   )

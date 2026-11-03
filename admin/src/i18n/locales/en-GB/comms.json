@@ -1061,7 +1061,8 @@
       "cancel": "Cancel",
       "remove": "Remove service",
       "removeTitle": "Remove {{name}}?",
-      "removeBody": "The agent can no longer request it, and its past requests are removed with it."
+      "removeBody": "The agent can no longer request it, and its past requests are removed with it.",
+      "approvalManagerOnly": "You don’t hold this channel’s manager grant, so each request waits for a channel manager to approve it."
     },
     "issues": {
       "name": {
