@@ -37,7 +37,9 @@ const headFor = (canonical: string | null, get: CopyGetter) => {
   const common = get('common')
   if (canonical === '/') return { description: common.meta.homeDescription, title: common.meta.homeTitle }
   const page = pages.find((entry) => entry.path === canonical)
-  if (!page) return { description: common.notFound.lede, title: fill(common.meta.pageTitle, { title: common.notFound.title }) }
+  if (!page) {
+    return { description: common.notFound.lede, title: fill(common.meta.pageTitle, { title: common.notFound.title }) }
+  }
   const copy = page.copy(get)
   return { description: copy.summary, title: fill(common.meta.pageTitle, { title: copy.title }) }
 }
