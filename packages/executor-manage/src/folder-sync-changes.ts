@@ -62,7 +62,8 @@ const readChanges = async (
   const { organizationId, mirrored } = input
   const mirroredIds = [...mirrored.spaces.keys()]
   const requested = Object.keys(input.cursors).sort()
-  let spacesChanged = requested.some((id) => !mirrored.spaces.has(id)) || mirroredIds.some((id) => !(id in input.cursors))
+  let spacesChanged = requested.some((id) => !mirrored.spaces.has(id))
+    || mirroredIds.some((id) => !(id in input.cursors))
   const floor = await readKnowledgeChangeFloor(prisma)
   const rows: JournalRow[] = []
   const cursors: Record<string, string> = {}
@@ -186,7 +187,9 @@ export const pullFolderSyncChanges = async (
   const mirrored = await listMirroredSpaces(prisma, {
     organizationId, ownerUserId: admission.sync.ownerUserId, viewer: admission.viewer, includeSensitive,
   })
-  const read = () => readChanges(prisma, deps, { organizationId, viewer: admission.viewer, mirrored, cursors: body.cursors })
+  const read = () => readChanges(prisma, deps, {
+    organizationId, viewer: admission.viewer, mirrored, cursors: body.cursors,
+  })
   const first = await read()
   const quiet = first.changes.length === 0 && !first.spacesChanged && first.cursorExpired.length === 0
   if (!body.wait || !quiet) return first

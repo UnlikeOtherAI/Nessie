@@ -65,7 +65,10 @@ export type FolderSyncReceiptResult =
 
 /** The digest a receipt keeps: the body without its signature and connection fields. */
 export const folderSyncOperationDigest = (body: Record<string, unknown>): string => {
-  const { signature: _s, connectionEpoch: _c, observedAt: _o, ...request } = body
+  const request = { ...body }
+  delete request.signature
+  delete request.connectionEpoch
+  delete request.observedAt
   return `sha256:${createHash('sha256').update(canonicalExecutorJson(request)).digest('hex')}`
 }
 

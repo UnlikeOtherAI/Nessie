@@ -160,7 +160,11 @@ const EXTENSION = /^[a-z0-9][a-z0-9._+-]{0,31}$/
 const prefixed = (hex: string): string => (hex.startsWith('sha256:') ? hex : `sha256:${hex}`)
 
 /** What a version's file holds, byte for byte. `bytes` is present unless it is a stored file. */
-export type RenderedVersion = SyncPageHead & { fidelity: FolderSyncFidelity; bytes: Buffer | null; attachmentId: string | null }
+export type RenderedVersion = SyncPageHead & {
+  fidelity: FolderSyncFidelity
+  bytes: Buffer | null
+  attachmentId: string | null
+}
 
 /**
  * Render one version the way the download route serves it. Throws when a
@@ -183,7 +187,8 @@ export const renderVersion = async (
   if (page.kind === 'spreadsheet') {
     if (!deps.renderSpreadsheet) throw new Error('Spreadsheet renditions are not available here')
     const rendition = await deps.renderSpreadsheet({
-      organizationId: page.organizationId, pageId: page.id, versionId: version.id, modifiedAt: new Date(version.createdAt),
+      organizationId: page.organizationId, pageId: page.id, versionId: version.id,
+      modifiedAt: new Date(version.createdAt),
     })
     return {
       versionId: version.id, contentHash: prefixed(rendition.sha256), byteLength: rendition.byteLength,
@@ -227,7 +232,12 @@ export type ReadablePage = {
 export const readMirroredPages = async (
   client: Client,
   deps: FolderSyncProjectionDeps,
-  input: { viewer: SpaceViewer; where: Prisma.KnowledgePageWhereInput; orderBy?: Prisma.KnowledgePageOrderByWithRelationInput; take?: number },
+  input: {
+    viewer: SpaceViewer
+    where: Prisma.KnowledgePageWhereInput
+    orderBy?: Prisma.KnowledgePageOrderByWithRelationInput
+    take?: number
+  },
 ): Promise<{ rows: number; pages: ReadablePage[]; lastId: string | null }> => {
   const rows = await client.knowledgePage.findMany({
     where: input.where, include: pageInclude, orderBy: input.orderBy ?? { id: 'asc' }, ...(input.take ? { take: input.take } : {}),
@@ -249,7 +259,8 @@ export const readMirroredPages = async (
     }
     if (!readable) continue
     const publishedOnly = readable.publishedReadOnly === true
-    pages.push({ record: readable, head: publishedOnly ? readable.publishedVersion : readable.latestVersion, publishedOnly })
+    const head = publishedOnly ? readable.publishedVersion : readable.latestVersion
+    pages.push({ record: readable, head, publishedOnly })
   }
   return { rows: rows.length, pages, lastId: rows.at(-1)!.id }
 }
@@ -292,7 +303,11 @@ export const describePage = async (
   }
   const rendered = await renderVersion(client, deps, record, page.head)
   const reason = readOnlyReasonOf(page, rendered.fidelity, space.writable)
-  const { fidelity, bytes: _bytes, attachmentId: _attachmentId, ...head } = rendered
+  const head = {
+    versionId: rendered.versionId, contentHash: rendered.contentHash, byteLength: rendered.byteLength,
+    mime: rendered.mime, extension: rendered.extension,
+  }
+  const { fidelity } = rendered
   return { ...base, head, readOnly: reason !== null, readOnlyReason: reason, fidelity, notSyncedReason: null }
 }
 

@@ -243,3 +243,58 @@ export * from './executor-command-cancellation.js'
 export { prepareExecutorSharingPeople, type PreparedExecutorSharingPeople } from './executor-sharing-people.js'
 
 export * from './executor-binding-authority.js'
+
+// Folder sync (docs/standards/folder-sync.md): the daemon's sync routes, the
+// person's sync controls and the retention sweeps.
+export {
+  admitFolderSyncRequest,
+  admitFolderSyncSignature,
+  folderSyncAttribution,
+  prepareFolderSyncAuthority,
+  resolveExecutorLocalTeam,
+  type FolderSyncAdmission,
+  type FolderSyncDeps,
+} from './folder-sync-authority.js'
+export { FOLDER_SYNC_RATE, FolderSyncError } from './folder-sync-errors.js'
+export {
+  folderSyncConflictEventKey,
+  folderSyncHealthEventKey,
+  transitionFolderSyncHealthInTransaction,
+} from './folder-sync-health.js'
+export {
+  createFolderSyncDigestCache,
+  effectiveIncludeSensitive,
+  FOLDER_SYNC_INCLUDE_SENSITIVE_SETTING,
+  type FolderSyncDigestCache,
+  type FolderSyncSpreadsheetRenderer,
+} from './folder-sync-projection.js'
+export { folderSyncManageUrl, handshakeFolderSync, type FolderSyncHandshakeDeps } from './folder-sync-record.js'
+export { snapshotFolderSync, type FolderSyncReadDeps } from './folder-sync-snapshot.js'
+export { pullFolderSyncChanges, type FolderSyncChangesDeps } from './folder-sync-changes.js'
+export { readFolderSyncVersionBytes, type FolderSyncDownload } from './folder-sync-bytes.js'
+export {
+  archiveFolderSyncPage,
+  createFolderSyncPage,
+  moveFolderSyncPage,
+  writeFolderSyncDocument,
+} from './folder-sync-writes.js'
+export type { CreatePageWithReceiptInTransaction, FolderSyncWriteDeps } from './folder-sync-write-support.js'
+export {
+  beginFolderSyncUpload,
+  completeFolderSyncUpload,
+  putFolderSyncUploadPart,
+  type FolderSyncUploadDeps,
+} from './folder-sync-uploads.js'
+export { reportFolderSync, type FolderSyncReportOutcome } from './folder-sync-report.js'
+export {
+  confirmFolderSync,
+  decideFolderSyncHeldDeletes,
+  disableFolderSync,
+  listFolderSyncComputers,
+  pauseFolderSync,
+  readFolderSyncStatus,
+  reauthorizeFolderSync,
+  resolveFolderSyncConflict,
+  resumeFolderSync,
+} from './folder-sync-person.js'
+export { FOLDER_SYNC_SWEEP_LOCK, runFolderSyncSweeps, type FolderSyncSweepResult } from './folder-sync-sweeps.js'

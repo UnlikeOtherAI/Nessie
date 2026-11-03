@@ -358,12 +358,16 @@ const completeSession = async (
         return result
       })
     }
-    if (target.page.record.revision !== intent.baseRevision) throw new KnowledgePageRevisionConflictError(target.page.record.revision)
+    if (target.page.record.revision !== intent.baseRevision) {
+      throw new KnowledgePageRevisionConflictError(target.page.record.revision)
+    }
   }
   // Lease the session, so the expiry sweep leaves its parts alone while they stream.
   const leased = await prisma.executorFolderSyncUpload.updateMany({
     where: { id: session.id, completedAt: null, expiresAt: { gt: now } },
-    data: { expiresAt: new Date(Math.max(session.expiresAt.getTime(), now.getTime() + FOLDER_SYNC_COMPLETION_LEASE_MS)) },
+    data: {
+      expiresAt: new Date(Math.max(session.expiresAt.getTime(), now.getTime() + FOLDER_SYNC_COMPLETION_LEASE_MS)),
+    },
   })
   if (leased.count === 0) throw folderSyncError('UPLOAD_EXPIRED', 'The upload session is gone; begin again.')
   const scope = await admitIntent(prisma, deps, admission, intent)
@@ -374,7 +378,9 @@ const completeSession = async (
   })
   const attachmentId = stored.attachment.id
   try {
-    const projection = await markdownProjectionForAttachment(prisma, deps.knowledgeOptions, organizationId, attachmentId)
+    const projection = await markdownProjectionForAttachment(
+      prisma, deps.knowledgeOptions, organizationId, attachmentId,
+    )
     return await prisma.$transaction(async (tx) => {
       await lockOpenSession(tx, session.id)
       let result: SessionResult
@@ -394,7 +400,8 @@ const completeSession = async (
         result = await describe(tx, intent.pageId, 'written')
         await settleFolderSyncReceiptInTransaction(tx, { ...receiptKey!, result: { response: result } })
       } else {
-        const { kind: _kind, ...receiptBody } = intent
+        const receiptBody: Partial<typeof intent> = { ...intent }
+        delete receiptBody.kind
         const created = await deps.createPageWithReceipt(tx, admission.actorContext, intent.pageKey,
           { operation: 'upload_complete', ...receiptBody, digest: session.digest }, {
             organizationId, projectId: scope.projectId, spaceId: intent.spaceId, parentPageId: intent.parentPageId,
