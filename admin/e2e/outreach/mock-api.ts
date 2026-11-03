@@ -1,0 +1,201 @@
+import {
+  OutreachBatchCreateSchema,
+  OutreachBatchReviewSchema,
+  OutreachBatchSendSchema,
+  OutreachBatchUpdateSchema,
+  outreachMergeKeys,
+  type OutreachBatch,
+  type OutreachBatchPreview,
+  type OutreachErrorCode,
+} from '@nessie/schemas'
+
+import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEMPLATES, id, recipientsOf, seedBatches }
+  from './mock-data'
+
+/**
+ * The fixture's API: `fetch` answered in the browser, in the contract's own
+ * words (docs/standards/outreach.md), so the screens run on exactly what the
+ * server will send them. A request the contract would not accept, and an
+ * outreach route the mock does not know, are page errors: the suite fails on
+ * what the real API would refuse.
+ *
+ * Switches (`state=`): empty (no batch yet), reading (Review stays on its first
+ * slice), list-moved (the first Send finds the audience moved), loading, failing.
+ */
+
+export const SCENARIOS = ['empty', 'reading', 'list-moved', 'loading', 'failing'] as const
+export type Scenario = (typeof SCENARIOS)[number]
+
+const ROOT = '/api/comms/outreach'
+
+class Refusal extends Error {
+  constructor(readonly status: number, readonly code: OutreachErrorCode | 'NOT_FOUND' | 'VALIDATION_ERROR') {
+    super(code)
+  }
+}
+
+const problem = (text: string): void => { window.setTimeout(() => { throw new Error(`Outreach mock API: ${text}`) }) }
+
+type Parser<Output> = { safeParse: (value: unknown) => { data: Output; success: true } | { error: { message: string };
+  success: false } }
+const parse = <Output>(schema: Parser<Output>, value: unknown, what: string): Output => {
+  const result = schema.safeParse(value)
+  if (result.success) return result.data
+  problem(`${what} does not match the contract: ${result.error.message}`)
+  throw new Refusal(400, 'VALIDATION_ERROR')
+}
+
+const json = (data: unknown, status = 200): Response => new Response(JSON.stringify(status < 400 ? { data }
+  : { error: data }), { headers: { 'content-type': 'application/json' }, status })
+
+const page = <Row>(rows: Row[]) => ({ meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length }, rows })
+
+const summaryOf = (batch: OutreachBatch) => {
+  const { approvalId: _a, audience: _b, audienceProgress: _c, body: _d, estimate: _e, fields: _f, renderings: _g,
+    subject: _h, ...summary } = batch
+  return summary
+}
+
+const previewOf = (batch: OutreachBatch): OutreachBatchPreview => {
+  const languages = batch.translate ? ['cs', 'de', 'en'] : [batch.sourceLanguage]
+  const per = [28, 9, 3]
+  const samples: Record<string, string> = {
+    cs: 'Dobrý den Jano, v sobotu 8. 11. máme kvůli inventuře zavřeno. Děkujeme za pochopení!',
+    de: 'Guten Tag Jonas, am Samstag, 8. 11., haben wir wegen Inventur geschlossen. Danke für Ihr Verständnis!',
+    en: 'Hello Emma, we are closed on Saturday 8 November for stocktaking. Thank you for understanding!',
+  }
+  const sample = (language: string) => samples[language] ?? batch.body.replace(/\{\{\s*first_name\s*\}\}/gu, 'Jana')
+  const recipients = languages.reduce((sum, _language, index) => sum + (per[index] ?? 1), 0)
+  return {
+    batchId: batch.id, channel: batch.channel, endpoint: { address: batch.endpoint?.address ?? '', label:
+      batch.endpoint?.label ?? '' },
+    estimate: batch.channel === 'sms' ? { byCountry: [{ country: 'CZ', credits: 31.2, recipients, segments: 78 }],
+      credits: 31.2, currency: 'CZK', recipients, segments: 78, translations: languages.length - 1 } : null,
+    languages: languages.map((language, index) => ({ language, recipients: per[index] ?? 1,
+      sample: { body: batch.translate ? sample(language) : sample(language), subject: batch.subject } })),
+    name: batch.name, purpose: batch.purpose, recipients, scheduledFor: batch.scheduledFor,
+    skipped: { declined: 0, duplicate: 1, missingField: 1, noAddress: 0, noApprovedTemplate: 0, notConfirmed: 0,
+      optedOut: 2, restricted: 0, suppressed: 0, tooRecent: 0 },
+  }
+}
+
+type Route = { handle: (request: { body: unknown; params: string[]; query: URLSearchParams }) => unknown; method: string;
+  pattern: RegExp }
+const route = (method: string, pattern: RegExp, handle: Route['handle']): Route => ({ handle, method, pattern })
+
+const never = new Promise<Response>(() => undefined)
+
+export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
+  let batches = scenario.has('empty') ? [] : seedBatches()
+  const reviews = new Map<string, number>()
+  let moved = scenario.has('list-moved')
+  const find = (batchId: string | undefined) => {
+    const found = batches.find((row) => row.id === batchId)
+    if (!found) throw new Refusal(404, 'OUTREACH_BATCH_NOT_FOUND')
+    return found
+  }
+  const put = (next: OutreachBatch) => {
+    batches = batches.map((row) => (row.id === next.id ? next : row))
+    return { batch: next }
+  }
+  const routes: Route[] = [
+    route('GET', new RegExp(`^${ROOT}/batches$`), ({ query }) => {
+      // The doorways: one conversation's batches, one CRM record's.
+      if (query.get('conversationId')) {
+        return page(query.get('conversationId') === CONVERSATION_ID ? [summaryOf(find(BATCH.sent))] : [])
+      }
+      if (query.get('recordId')) return page(query.get('recordId') === RECORD_ID
+        ? [summaryOf(find(BATCH.sent)), summaryOf(find(BATCH.paused))] : [])
+      return page([...batches].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(summaryOf))
+    }),
+    route('POST', new RegExp(`^${ROOT}/batches$`), ({ body }) => {
+      const input = parse(OutreachBatchCreateSchema, body, 'Batch create')
+      const ep = ENDPOINTS.find((row) => row.id === input.endpointId)
+      if (!ep) throw new Refusal(404, 'OUTREACH_SENDER_UNAVAILABLE')
+      const batch: OutreachBatch = { ...seedBatches()[0]!, audience: input.audience, body: input.body ?? '',
+        channel: ep.provider as OutreachBatch['channel'], createdAt: NOW_ISO,
+        endpoint: { address: ep.address, id: ep.id, label: ep.label }, id: id('4', 100 + batches.length),
+        name: input.name, purpose: input.purpose, subject: input.subject ?? null, templateId: input.templateId ?? null,
+        translate: false, updatedAt: NOW_ISO }
+      batches = [batch, ...batches]
+      return json({ batch }, 201)
+    }),
+    route('GET', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ params }) => ({ batch: find(params[0]) })),
+    route('PATCH', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ body, params }) => {
+      const patch = parse(OutreachBatchUpdateSchema, body, 'Batch update')
+      const batch = find(params[0])
+      if (patch.expectedRevision !== batch.revision) throw new Refusal(409, 'OUTREACH_REVISION_CONFLICT')
+      const { expectedRevision: _r, ...changes } = patch
+      const onlyName = Object.keys(changes).every((key) => key === 'name')
+      const { scheduledFor, subject, templateId, ...rest } = changes
+      return put({ ...batch, ...rest,
+        ...(scheduledFor === undefined ? {} : { scheduledFor }), ...(subject === undefined ? {} : { subject }),
+        ...(templateId === undefined ? {} : { templateId }),
+        revision: onlyName ? batch.revision : batch.revision + 1, updatedAt: NOW_ISO })
+    }),
+    route('POST', new RegExp(`^${ROOT}/batches/([^/]+)/review$`), ({ body, params }) => {
+      const input = parse(OutreachBatchReviewSchema, body, 'Review')
+      const batch = find(params[0])
+      const step = input.restart ? 1 : (reviews.get(batch.id) ?? 0) + 1
+      reviews.set(batch.id, step)
+      const malformed = outreachMergeKeys(batch.body).some((key) => key !== 'first_name')
+      if (malformed) throw new Refusal(400, 'OUTREACH_MERGE_FIELD_INVALID')
+      const ready = step >= 2 && !scenario.has('reading')
+      return { audience: { looked: ready ? 42 : 20, recipients: ready ? 40 : 0, skipped: { declined: 0, duplicate: 1,
+        missingField: 1, noAddress: 0, noApprovedTemplate: 0, notConfirmed: 0, optedOut: 2, restricted: 0, suppressed: 0,
+        tooRecent: 0 }, state: ready ? 'ready' : 'resolving', total: 42 }, preview: ready ? previewOf(batch) : null }
+    }),
+    route('POST', new RegExp(`^${ROOT}/batches/([^/]+)/send$`), ({ body, params }) => {
+      const input = parse(OutreachBatchSendSchema, body, 'Send')
+      const batch = find(params[0])
+      if (input.expectedRevision !== batch.revision) throw new Refusal(409, 'OUTREACH_RENDERING_STALE')
+      if (moved) { moved = false; throw new Refusal(409, 'OUTREACH_AUDIENCE_NOT_READY') }
+      return put({ ...batch, counts: { ...batch.counts, pending: 40, recipients: 40 }, sentAt: batch.scheduledFor ? null : NOW_ISO,
+        status: batch.scheduledFor ? 'approved' : 'sending', updatedAt: NOW_ISO })
+    }),
+    route('POST', new RegExp(`^${ROOT}/batches/([^/]+)/cancel$`), ({ params }) => {
+      const batch = find(params[0])
+      const going = batch.status === 'sending' || batch.status === 'paused'
+      return put({ ...batch, cancelRequested: going, status: going ? batch.status : 'cancelled', updatedAt: NOW_ISO })
+    }),
+    route('POST', new RegExp(`^${ROOT}/batches/([^/]+)/resume$`), ({ params }) => {
+      const batch = find(params[0])
+      if (batch.status !== 'paused') throw new Refusal(409, 'OUTREACH_NOT_RESUMABLE')
+      return put({ ...batch, paused: null, status: 'sending', updatedAt: NOW_ISO })
+    }),
+    route('GET', new RegExp(`^${ROOT}/batches/([^/]+)/recipients$`), ({ params, query }) => {
+      const state = query.get('state')
+      const q = (query.get('q') ?? '').toLocaleLowerCase()
+      return page(recipientsOf(find(params[0])).filter((row) => (!state || row.state === state)
+        && (!q || `${row.name} ${row.address}`.toLocaleLowerCase().includes(q))).slice(0, 50))
+    }),
+    route('GET', new RegExp(`^${ROOT}/templates$`), ({ query }) =>
+      ({ templates: TEMPLATES.filter((row) => row.variants.some((variant) => variant.channel === query.get('channel'))) })),
+    route('GET', /^\/api\/comms\/endpoints$/, () => ({ availableMailboxes: [], endpoints: ENDPOINTS })),
+    route('GET', /^\/api\/comms\/contact-lists$/, () => ({ lists: LISTS })),
+    route('GET', /^\/api\/comms\/newsletter\/records\/([^/]+)$/, () => ({
+      consent: { at: NOW_ISO, source: 'manual', state: 'confirmed' }, recent: [], skipped: [] })),
+  ]
+  const network = window.fetch.bind(window)
+  window.fetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, window.location.href)
+    if (!url.pathname.startsWith('/api/')) return network(input, init)
+    const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
+    const ours = url.pathname.startsWith(ROOT)
+    if (scenario.has('loading') && ours) return never
+    if (scenario.has('failing') && ours && method === 'GET') return json({ code: 'INTERNAL_ERROR', message: 'Asked to fail.' }, 500)
+    const found = routes.find((entry) => entry.method === method && entry.pattern.test(url.pathname))
+    if (!found) {
+      if (ours) problem(`no route for ${method} ${url.pathname}`)
+      return json({ code: 'NOT_FOUND', message: `The fixture has no ${method} ${url.pathname}.` }, 404)
+    }
+    try {
+      const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+      const answer = found.handle({ body, params: found.pattern.exec(url.pathname)?.slice(1) ?? [], query: url.searchParams })
+      return answer instanceof Response ? answer : json(answer)
+    } catch (error) {
+      if (!(error instanceof Refusal)) throw error
+      return json({ code: error.code, message: `Refused: ${error.code}.` }, error.status)
+    }
+  }
+}
