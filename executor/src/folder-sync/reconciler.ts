@@ -30,9 +30,13 @@ export const reconcile = (input: ReconcileInput): ReconcilePlan => {
   const decisions = decide(ctx, states, entries)
   const settled = new Set<string>()
   const planner = new EntryPlanner(ctx, decisions, settled)
-  const ordered = [...states].sort((a, b) => (
-    depthOf(a.L?.item?.relPath ?? a.entry.relPath) - depthOf(b.L?.item?.relPath ?? b.entry.relPath)
-  ))
+  // Top-down on both sides: an entry comes after the folders that hold it
+  // here and the ones that hold it in Nessie, whose moves decide where it goes.
+  const depthOfState = (state: EntryPlanState) => {
+    const here = depthOf(state.L?.item?.relPath ?? state.entry.relPath)
+    return Math.max(here, state.mapped === null ? here : depthOf(state.mapped))
+  }
+  const ordered = [...states].sort((a, b) => depthOfState(a) - depthOfState(b))
   for (const state of ordered) planner.planEntry(state)
 
   planRemoteOnly(ctx, new Set([...entries.keys(), ...decisions.adoptedTwins]))

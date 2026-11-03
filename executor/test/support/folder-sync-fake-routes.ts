@@ -261,6 +261,8 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
     const request = parseSigned(server, FolderSyncMoveRequestSchema, body)
     return receipted(server, request.operationKey, requestDigest(body), () => {
       const page = guarded(server, server.pages.get(request.pageId), request.baseRevision)
+      // As `moveFolderSyncPage`: a page changes space only by Nessie's own transfer.
+      if (request.spaceId !== page.spaceId) throw new Refusal(403, 'EXECUTOR_FOLDER_SYNC_READ_ONLY', { reason: 'other_space' })
       const to = { parentPageId: request.parentPageId, spaceId: request.spaceId, title: request.title }
       server.moveRecord(page, to, server.executorId)
       return { outcome: 'written' as const, page: server.project(page) }

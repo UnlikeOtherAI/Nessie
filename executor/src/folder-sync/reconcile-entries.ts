@@ -564,13 +564,16 @@ export class EntryPlanner {
    * What a local move asks of the page: a new parent, space or title. Null
    * when the move changes none (an enclosing folder moved, or the name only
    * differs in Unicode normalisation); `unplaceable` when the item left every
-   * space (it is then a delete of the page and a local item that cannot sync).
+   * space (it is then a delete of the page and a local item that cannot sync)
+   * or went to another space: Nessie moves a page between spaces only by its own
+   * transfer (the sync move route refuses `other_space`), so the page is
+   * archived and the item becomes a new page where it now is.
    */
   private localStructure(
     entry: SyncEntry, local: LocalState, cur: string,
   ): { spaceId: string; parent: RemoteParent; title: string } | null | 'unplaceable' {
     const resolved = this.ctx.parentFor(parentPath(cur))
-    if (!resolved) return 'unplaceable'
+    if (!resolved || resolved.spaceId !== entry.spaceId) return 'unplaceable'
     const renamed = baseName(local.item!.relPath).normalize('NFC') !== baseName(entry.relPath).normalize('NFC')
     const title = renamed ? titleForLocalName(baseName(cur), entry.kind) : entry.title
     if (title === null) return 'unplaceable'
