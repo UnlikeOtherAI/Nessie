@@ -348,3 +348,8 @@ export { lockNativePage } from './native-page-lock.js'
 
 export * from './project-body-disclosure.js'
 export { releasedPublishedPage, releasedProjectBodyProjection } from './project-body-projection.js'
+
+// Folder sync: the Documents change journal and archive operations.
+export * from './change-journal.js'
+export { archivePage, restoreArchivedPage, type RestoreArchivedPageOptions } from './native-page-archive.js'
+export type { ArchivePageOptions, KnowledgeSpaceChangeOptions } from './types.js'
