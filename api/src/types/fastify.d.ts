@@ -1,6 +1,7 @@
 import type { FastifyCorsOptions } from '@fastify/cors'
 import type { AgentAccessCredential, VoiceDeviceCredential } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { RequestTiming } from '@nessie/runtime'
 
 declare module 'fastify' {
   interface FastifyContextConfig {
@@ -66,5 +67,7 @@ declare module 'fastify' {
      * (`taskEventOriginFor`, docs/standards/ticket-work.md).
      */
     authenticatedWith?: 'session'
+    /** This request's Server-Timing store (`lib/request-timing.ts`); null only before `onRequest`. */
+    timing: RequestTiming | null
   }
 }
