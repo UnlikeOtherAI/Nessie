@@ -66,7 +66,7 @@ const passwordHash = async (password) => {
  * holds for people with elevated rights, and the project's own rule is that
  * every member of a space edits it on equal terms.
  */
-const addColleagues = async ({ organizationId, people, projectId }) => {
+export const addColleagues = async ({ organizationId, people, projectId }) => {
   const prisma = new PrismaClient()
   try {
     const created = []
@@ -89,8 +89,10 @@ const addColleagues = async ({ organizationId, people, projectId }) => {
       }
       // A knowledge space is always project-scoped, so project membership is
       // what actually decides whether these two can open the workbook at all.
+      // `outsideProject` is the colleague an authorisation case needs: in the
+      // organisation, refused the space until somebody shares a page.
       const inProject = await prisma.projectMember.findFirst({ where: { projectId, userId: user.id } })
-      if (!inProject) {
+      if (!inProject && !person.outsideProject) {
         await prisma.projectMember.create({ data: { projectId, role: 'member', userId: user.id } })
       }
       created.push({ ...person, id: user.id })
@@ -101,7 +103,7 @@ const addColleagues = async ({ organizationId, people, projectId }) => {
   }
 }
 
-const signIn = async (person) => {
+export const signIn = async (person) => {
   const result = await call('/api/auth/session', {
     body: { email: person.email, password: person.password, providerId: 'local' },
     method: 'POST',
@@ -244,7 +246,8 @@ export const legacyXlsBytes = () =>
 export const serverCsv = async (pageId, token) =>
   raw(`/api/knowledge-base/pages/${pageId}/spreadsheet/export?format=csv&sheet=0`, token)
 
-export const seedOrganisation = async (apiServer) => {
+/** `people` defaults to this suite's two; the presence journey brings its own. */
+export const seedOrganisation = async (apiServer, { people: wanted = PEOPLE } = {}) => {
   const ownerToken = await signInOwner(apiServer)
   const me = await call('/api/auth/me', { token: ownerToken })
   const organizationId = me.context.organizationId
@@ -256,7 +259,7 @@ export const seedOrganisation = async (apiServer) => {
     method: 'POST',
     token: ownerToken,
   })
-  const people = await addColleagues({ organizationId, people: PEOPLE, projectId: project.id })
+  const people = await addColleagues({ organizationId, people: wanted, projectId: project.id })
   const tokens = []
   for (const person of people) tokens.push({ ...person, token: await signIn(person) })
   return { organizationId, ownerToken, people: tokens, projectId: project.id, spaceId: space.id }

@@ -64,7 +64,12 @@ const buildWorker = () => {
  * actually travels, and it makes the fixture say out loud that this agent was
  * let in rather than that it happened to reach far enough.
  */
-export const seedAgent = async ({ organizationId, people, projectId, spaceId }) => {
+export const seedAgent = async (
+  { organizationId, people, projectId, spaceId },
+  // The presence journey runs a real agent loop, which needs a fixed name to
+  // read on screen and the knowledge tools granted.
+  { name = `Sheets Analyst ${Date.now() % 100_000}`, toolPolicy } = {},
+) => {
   const prisma = new PrismaClient()
   try {
     // A run row, because the write door keys the automatic "before: <agent>
@@ -81,12 +86,13 @@ export const seedAgent = async ({ organizationId, people, projectId, spaceId }) 
     const agent = await prisma.agent.create({
       data: {
         bindings: { create: [{ channelId: channel.id }] },
-        name: `Sheets Analyst ${Date.now() % 100_000}`,
+        name,
         organizationId,
         ownerUserId: people[0].id,
         projectId,
         role: 'analyst',
         teamId: channel.teamId,
+        ...(toolPolicy ? { toolPolicy } : {}),
       },
     })
     await prisma.knowledgeSpaceMember.create({
