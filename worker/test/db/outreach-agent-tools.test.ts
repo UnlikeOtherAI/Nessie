@@ -176,6 +176,16 @@ databaseTest('a replayed call proposes nothing more', async () => {
   })
 })
 
+databaseTest('an audience nobody in it can be sent proposes nothing', async () => {
+  await withOutreachAgent(async (fixture) => {
+    const message = await refusal(propose(fixture, fixture.managerId, { name: 'Nobody',
+      audience: { recipients: [{ to: 'not a number' }, { to: 'call me maybe' }] } }))
+    assert.equal(message, 'Nobody in that audience can be sent this (noAddress 2). Nothing was proposed.')
+    assert.equal(await fixture.prisma.outreachBatch.count({ where: { name: 'Nobody' } }), 0)
+    assert.equal(await fixture.prisma.approvalRequest.count({ where: { organizationId: fixture.organizationId } }), 0)
+  })
+})
+
 databaseTest('the template list shows the team’s wording for a channel and language', async () => {
   await withOutreachAgent(async (fixture) => {
     await fixture.prisma.messageTemplate.create({ data: {
