@@ -58,13 +58,14 @@ export const useBanner = () => {
   })
 }
 
-export const useNews = () => {
+/** `enabled: false` holds the read back, e.g. a badge that can wait for idle. */
+export const useNews = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const apiClient = useApiClient()
   const { me } = useAuthSession()
   return useQuery<NewsFeed>({
     queryKey: keys.newsForUser(me?.user.id),
     queryFn: () => apiClient.get('/api/news'),
-    enabled: Boolean(me?.user.id),
+    enabled: enabled && Boolean(me?.user.id),
     refetchInterval: 30_000,
   })
 }
