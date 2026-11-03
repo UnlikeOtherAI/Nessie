@@ -63,13 +63,69 @@ contract the code keeps.
 | `CLIENTS_SERVICE_START_JOB`, `ClientsServiceStartJobSchema` | `clients-service-start` job: `requestId`, `startedBy` (`grant` or `approval`), `approverUserId` exactly when approved |
 | `CommsEndpointServiceInputSchema` | `PUT /api/comms/endpoints/:id/services/:serviceId` body; `approval` defaults from `effect` (`act` → `ask`, `read` → `automatic`) |
 | `CommsEndpointServicePauseInputSchema` | `PUT /api/comms/endpoints/:id/services/:serviceId/pause` body |
-| `CommsEndpointServicesSchema` | `GET /api/comms/endpoints/:id/services`: rows with `authorized`, `todayCount`, `lastFailure` |
+| `CommsEndpointServiceRemoveInputSchema` | `DELETE /api/comms/endpoints/:id/services/:serviceId` body, `{ remove: true }` |
+| `CommsEndpointServicesSchema` | `GET /api/comms/endpoints/:id/services`: rows with `authorized`, `originsWithoutTeamSignIn`, `todayCount`, `lastFailure` |
 | `APPROVAL_ACTIONS.clientsServiceRun` | `clients.service.run`; Approve starts the service run |
 
 ## Writer, routes and authority
 
-To be written with `setCommsEndpointService` and
-`api/src/routes/customer-comms-endpoint-services.ts`.
+One writer, `@nessie/team-admin` `comms-endpoint-services.ts`, called alike by
+the routes and by the PA/Designer tool `clients_service_configure`; reads live
+beside it in `comms-endpoint-service-records.ts`.
+
+| Route | Writer |
+| --- | --- |
+| `GET /api/comms/endpoints/:id/services` | `listCommsEndpointServices` |
+| `PUT /api/comms/endpoints/:id/services/:serviceId` | `setCommsEndpointService` (create with this id, or replace) |
+| `PUT /api/comms/endpoints/:id/services/:serviceId/pause` | `setCommsEndpointServicePaused` (`{ paused }`) |
+| `DELETE /api/comms/endpoints/:id/services/:serviceId` | `deleteCommsEndpointService` (`{ remove: true }`) |
+
+- **Who.** `findCommsServiceEndpoint`: the channel is in the caller's selected
+  team, and the caller holds its `manager` grant or is an organisation owner
+  or admin — the caller's live standing (`isAdminActor`,
+  `resolveLiveActingMember`), never a local role copy. Anybody else, and any
+  channel of another team or organisation, is told it does not exist (404).
+- **Automatic needs the grant.** `approval: automatic` runs on its saver's
+  standing grant, re-checked at every start as an `auto` reply is
+  (`clients-send-gate.ts` rule 1), so only a holder of the `manager` grant may
+  save one (`AUTOMATIC_NEEDS_MANAGER`). An owner or admin without the grant
+  saves `ask` services; each run is then a manager's Approve. The defaults
+  follow `effect` (`act` → `ask`, `read` → `automatic`), so an owner or admin
+  saving a `read` service says `approval: ask`.
+- **Every save re-authorizes.** `grantedByUserId` and `authorizationOrigin`
+  (captured with `captureCommsSourceAuthority`, as `CommsEndpointAgentAccess`
+  is) become the saver's, and `revision` increments, so a request pinned to
+  the old definition no longer matches. Pause and resume change neither;
+  resuming clears a capability-health pause (`healthReason`) too.
+- **Refusals** (409 unless noted): `SERVICES_UNAVAILABLE` (a disconnected
+  channel, or one no agent can answer); `SENDER_ON_WEBSITE` (a website visitor
+  is anonymous); `NO_TEAM_BROWSER` (a `team_browser` service needs an active
+  cloud browser connection the team may use — `resolveConnectionForRun` with
+  no requester); `CAPABILITY_UNAVAILABLE` (a connector not installed for the
+  team or the organisation, a tool it does not offer, or a calendar that is
+  not the saver's own Google account in the team); `NAME_TAKEN`;
+  `SERVICE_LIMIT` (20 per channel); `OPEN_REQUESTS` (a delete while a request
+  is `proposed`, `awaiting_approval` or `running` — its requests would go with
+  it, so pause instead).
+- **Standing.** `prepareCommsServiceGrantAuthority(prisma, { organizationId,
+  serviceId, revision? })` prepares the saver's authority before any lock and
+  answers inside the caller's transaction whether the service still stands:
+  same saver, same revision when pinned, channel connected, saver a live team
+  member, and either the `manager` grant or — for an `ask` service only — owner
+  or admin. The list's `authorized` is this answer; request starts use it.
+- **No team sign-in yet.** Sign-ins are recorded per browser session, not per
+  site, so `originsWithoutTeamSignIn` lists a browser service's origins while
+  the team session holds no sign-in its signer shared with the team, and is
+  empty otherwise. A save never requires a sign-in.
+- **Audit.** Every change writes `clients.service.configured` with the
+  service and endpoint ids, the change, revision, effect, approval and
+  capability kind — never the name, procedure, fields or origins.
+- **`clients_service_configure`** is `personalAssistantOnly` and
+  `requiresLiveRequester` (the Designer reaches it through its derived
+  identity tools), in the `channels` category rather than `clients`, because
+  a customer's wake holds every `clients` builtin. Without `endpointId` it
+  lists the channels the person may configure; with it, `read`, `save`,
+  `pause`, `resume` and `delete` call the writer above and return the rows.
 
 ## The customer run
 
@@ -101,7 +157,10 @@ The `clients.reply` run proposes; it never carries a request out.
 - **Under the conversation's locks** (`lockCommsConversation`: endpoint,
   stream, conversation) in one transaction: an existing request for the same
   `(conversation, inbound message, service)` is handed back instead
-  (`alreadyRequested`); the service's revision, the token's revision and send
+  (`alreadyRequested`); the saver's standing grant at the pinned revision
+  (`prepareCommsServiceGrantAuthority`, prepared before the locks and checked
+  under them) — without it nothing is written and nothing starts; the
+  service's revision, the token's revision and send
   fence, the latest unanswered inbound message and "no person handling it"
   are re-checked; the limits are counted — this service's requests for this
   customer address in the last 24 hours against `perCustomerPerDay`, and this
@@ -135,7 +194,7 @@ The `clients.reply` run proposes; it never carries a request out.
   back.
 - **Refusals by name:** `CLIENTS_SERVICE_NOT_THIS_RUN`,
   `CLIENTS_SERVICE_UNKNOWN`, `CLIENTS_SERVICE_CHANGED`,
-  `CLIENTS_SERVICE_PERSON_HANDLING`, `CLIENTS_SERVICE_CUSTOMER_LIMIT`,
+  `CLIENTS_SERVICE_PERSON_HANDLING`, `CLIENTS_SERVICE_UNAVAILABLE`, `CLIENTS_SERVICE_CUSTOMER_LIMIT`,
   `CLIENTS_SERVICE_CHANNEL_LIMIT`, and the approval ceiling's own sentence.
 
 ## The service run

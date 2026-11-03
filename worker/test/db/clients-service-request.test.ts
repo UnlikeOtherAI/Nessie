@@ -17,6 +17,7 @@ import { runClientsReadTool } from '../../src/run/pa-tools/clients-tools.js'
 import {
   CLIENTS_SERVICE_CUSTOMER_LIMIT,
   CLIENTS_SERVICE_NOT_THIS_RUN,
+  CLIENTS_SERVICE_UNAVAILABLE,
   CLIENTS_SERVICE_UNKNOWN,
   runClientsServiceRequestTool,
   runClientsServicesTool,
@@ -55,13 +56,13 @@ const BROWSER: CommsServiceCapability = { kind: 'team_browser', origins: ['https
 
 const addService = (fixture: ClientsFixture, input: {
   name: string; approval: 'ask' | 'automatic'; identity?: 'sender' | 'none'; paused?: boolean
-  limits?: { perCustomerPerDay: number; perEndpointPerHour: number }
+  limits?: { perCustomerPerDay: number; perEndpointPerHour: number }; grantedByUserId?: string
 }) => fixture.prisma.commsEndpointService.create({ data: {
   organizationId: fixture.organizationId, teamId: fixture.teamId, endpointId: fixture.facebookEndpointId,
   name: input.name, procedure: 'Open the booking page, pick the date and time, and book the table.',
   fields: TABLE_FIELDS, capability: BROWSER, effect: 'act', identity: input.identity ?? 'sender',
   approval: input.approval, limits: input.limits ?? { perCustomerPerDay: 5, perEndpointPerHour: 20 },
-  grantedByUserId: fixture.memberId, ...(input.paused ? { pausedAt: new Date(), healthReason: 'paused' } : {}),
+  grantedByUserId: input.grantedByUserId ?? fixture.memberId, ...(input.paused ? { pausedAt: new Date(), healthReason: 'paused' } : {}),
 }, select: { id: true } })
 
 /** A customer conversation the agent has been woken for, with its room and thread, and a fresh token. */
@@ -261,5 +262,34 @@ databaseTest('an ask service opens one approval, carded in the request thread an
     assert.equal(again.requestId, result.requestId)
     assert.equal(await prisma.approvalRequest.count({ where: { organizationId: fixture.organizationId } }), 1)
     assert.ok(assistant.id, 'the assistant and its home go with the organisation')
+  })
+})
+
+databaseTest('an automatic service whose saver no longer manages the channel writes and starts nothing', async () => {
+  await withServices(async (fixture) => {
+    const { prisma } = fixture
+    const former = await prisma.user.create({ data: { email: `former-${randomUUID()}@example.test`,
+      displayName: 'Lukáš Former' } })
+    try {
+      await prisma.organizationMember.create({ data: { organizationId: fixture.organizationId, userId: former.id,
+        role: 'member' } })
+      await prisma.teamMember.create({ data: { teamId: fixture.teamId, userId: former.id } })
+      // Saved while Lukáš managed the channel; the manager grant has since gone.
+      const service = await addService(fixture, { name: 'Book a table', approval: 'automatic',
+        grantedByUserId: former.id })
+      const { conversationId } = await openConversation(fixture, CUSTOMER_TEXT.slang)
+      const token = await readToken(fixture, conversationId)
+      assert.equal(await refusal(request(fixture, conversationId, { replyToken: token, serviceId: service.id,
+        input: TABLE_FOR_FOUR })), CLIENTS_SERVICE_UNAVAILABLE)
+      // No request row, so no start job could name one, and the read token is not spent.
+      assert.equal(await prisma.commsServiceRequest.count({ where: { conversationId } }), 0)
+      assert.equal(await prisma.commsActivity.count({ where: { conversationId, kind: 'service_request' } }), 0)
+      assert.equal(await readToken(fixture, conversationId), token)
+    } finally {
+      await prisma.commsEndpointService.deleteMany({ where: { grantedByUserId: former.id } })
+      await prisma.organizationMember.deleteMany({ where: { userId: former.id } })
+      await prisma.teamMember.deleteMany({ where: { userId: former.id } })
+      await prisma.user.delete({ where: { id: former.id } })
+    }
   })
 })
