@@ -84,6 +84,18 @@ export const applyResolution = async (ctx: ResolveContext, request: ResolutionRe
     const currentHash = current?.type === 'file' ? await hashFile(canonical) : null
     await installFile(ctx.teamDir, copyPath, canonical, { expectHash: currentHash, readOnly: false, keepSource: true })
   }
+  if (report.kind === 'conflicted_copy' && request.resolution === 'keep_nessie' && report.pageId) {
+    // The canonical file may still hold edits made while the row was open, kept
+    // in the copy (A4). Keep Nessie's must not send them as the canonical page:
+    // the entry agrees on Nessie's version and the next pass fetches its bytes.
+    const entry = ctx.store.entry(report.pageId)
+    const canonical = entry ? confinedPath(ctx.teamDir, entry.relPath) : null
+    const found = canonical ? await lstatOrNull(canonical) : null
+    const hash = found?.type === 'file' ? await hashFile(canonical!) : null
+    if (entry && hash !== null && hash !== entry.base.contentHash && hash === entry.openConflict?.copyHash) {
+      await ctx.store.put({ ...entry, base: { ...entry.base, contentHash: hash } })
+    }
+  }
   const discardCopy = report.copy && copyFound
     && (report.kind === 'conflicted_copy' || request.resolution === 'keep_nessie')
   if (discardCopy) {

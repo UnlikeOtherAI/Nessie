@@ -5,7 +5,7 @@ import {
 } from '@nessie/schemas'
 
 import { PHASE, operationKeyFor, pageKeyFor, quarantineCopyName } from './reconcile-model.js'
-import type { LocalState, RemoteState } from './reconcile-classify.js'
+import { localUnchanged, type LocalState, type RemoteState } from './reconcile-classify.js'
 import { readOnlyReasonCode, type ReconcileContext } from './reconcile-context.js'
 import { baseName, idTag, isWithin, nameKey, parentPath, titleForLocalName } from './path-mapping.js'
 import type { ExpectedLocal, ReconcileAction, RemoteParent, SyncEntry } from './types.js'
@@ -41,6 +41,11 @@ export type EntryDecisions = {
   trashedFolders: string[]
   /** Archives the brake decides on. */
   archives: ArchiveCandidate[]
+  /**
+   * Untracked live folders a recreated folder adopted instead of making a
+   * twin: another computer recreated it first, at the same path.
+   */
+  adoptedTwins: string[]
 }
 
 export type ArchiveCandidate = {
@@ -144,7 +149,9 @@ export class EntryPlanner {
     const underRecreated = this.recreatedAncestor(entry)
     if (entry.kind === 'folder') {
       if (this.decisions.recreate.has(entry.pageId)) {
-        this.recreate(entry, L!, cur)
+        const twin = L!.item ? this.ctx.twinAt(cur, this.decisions.adoptedTwins) : null
+        if (twin?.kind === 'folder') this.adoptTwin(entry, L!, twin, cur)
+        else this.recreate(entry, L!, cur)
         if (this.decisions.recreateRowOnFolder.has(entry.pageId)) {
           this.plan.record('folder_deleted_in_nessie_child_recreated', { pageId: entry.pageId, relPath: cur }, entry.pageId)
         }
@@ -159,6 +166,14 @@ export class EntryPlanner {
       return
     }
     if (this.tooLarge(entry, L!, cur)) return
+    const twin = L!.item ? this.ctx.twinAt(cur, this.decisions.adoptedTwins) : null
+    if (twin && twin.kind !== 'folder') {
+      // Another computer recreated it here first: the twin takes the path and
+      // this file is adopted or kept beside it, as any item in its way (C6).
+      this.plan.add(PHASE.bookkeeping, { type: 'forgetEntry', pageId: entry.pageId, relPath: entry.relPath })
+      this.ctx.release(L!.item!)
+      return
+    }
     this.recreate(entry, L!, cur)
     const reason = underRecreated ? 'folder_deleted_in_nessie_child_recreated' : 'deleted_in_nessie_edit_kept'
     this.plan.record(reason, { pageId: entry.pageId, relPath: cur }, L!.contentHash ?? cur)
@@ -180,6 +195,14 @@ export class EntryPlanner {
       relPath: cur,
       expect: { base: entry.base, local: this.expectNow(L, entry) },
     }, cur)
+  }
+
+  /** Another computer recreated this folder first: the local folder becomes that page's. */
+  private adoptTwin(entry: SyncEntry, L: LocalState, twin: SyncPage, cur: string): void {
+    this.decisions.adoptedTwins.push(twin.id)
+    this.plan.add(PHASE.bookkeeping, { type: 'forgetEntry', pageId: entry.pageId, relPath: entry.relPath })
+    this.plan.add(PHASE.materialize, { type: 'adopt', pageId: twin.id, relPath: cur, base: this.ctx.headBase(twin) }, cur)
+    this.ctx.registerFolder(L.item!.relPath, { spaceId: twin.spaceId, parent: { type: 'existing', pageId: twin.id } })
   }
 
   /** A new page for content Nessie deleted; the old entry is dropped and the file re-tracked. */
@@ -298,8 +321,11 @@ export class EntryPlanner {
       return
     }
 
+    // Both sides changed it to the same bytes (C33): nothing to send, nothing to keep apart.
+    const sameAsHead = local.contentChanged && R.contentChanged && local.contentHash !== null
+      && local.contentHash === page.head?.contentHash
     // C1, C24: both sides changed the content.
-    if (local.contentChanged && R.contentChanged) {
+    if (local.contentChanged && R.contentChanged && !sameAsHead) {
       this.bothChanged(entry, local, page, cur, want, ownLocal !== null || remoteRenamed || cur !== want)
       return
     }
@@ -337,7 +363,9 @@ export class EntryPlanner {
     }
 
     // Content.
-    if (local.contentChanged) {
+    if (sameAsHead) {
+      this.plan.add(PHASE.materialize, { type: 'adopt', pageId: entry.pageId, relPath: finalPath, base: this.ctx.headBase(page) }, finalPath)
+    } else if (local.contentChanged) {
       if (this.tooLarge(entry, local, finalPath)) return
       this.plan.add(PHASE.content, {
         type: 'upload',
@@ -348,7 +376,10 @@ export class EntryPlanner {
         changeComment: SYNC_COMMENT(this.ctx.input.computerLabel),
         expect: { base: this.ctx.rebased(entry, page), local: this.expectNow(local, entry) },
       }, finalPath)
-    } else if (R.contentChanged || R.renderingChanged || page.readOnly !== (entry.remote?.readOnly ?? page.readOnly)) {
+    } else if ((!ownLocal || remoteRenamed)
+      && (R.contentChanged || R.renderingChanged || page.readOnly !== (entry.remote?.readOnly ?? page.readOnly))) {
+      // (A move this pass sends first: replacing the file now would fail the move's
+      // check and leave the entry at the new path under the old parent.)
       this.plan.add(PHASE.materialize, {
         type: 'download',
         pageId: entry.pageId,
@@ -485,23 +516,42 @@ export class EntryPlanner {
    * move. The executor's journal completes a parked move after a crash.
    */
   private moveLocal(entry: SyncEntry, cur: string, want: string, local: LocalState): string {
-    if (this.ctx.claim(this.ctx.pages.get(entry.pageId)!, want) === 'wait') return cur
+    if (this.ctx.claim(this.ctx.pages.get(entry.pageId)!, want, false) === 'wait') return cur
     const expect = { base: entry.base, local: this.expectNow(local, entry) }
     const holderPath = this.ctx.raw(want)
-    const holder = this.ctx.local.byPath.has(holderPath) && nameKey(holderPath) !== nameKey(local.item?.relPath ?? '')
-      ? this.ctx.input.entries.find((other) => other.relPath === holderPath && other.pageId !== entry.pageId)
+    // Exact paths: an NFD name and its NFC twin are two files, though one name key.
+    // The holder is the entry at that path, or the one whose item was moved there (by its file id).
+    // On a case-insensitive disk an item named like `want` in another case holds it too.
+    const own = local.item?.relPath ?? entry.relPath
+    const held = this.ctx.local.byPath.get(holderPath) ?? [...this.ctx.local.byPath.values()]
+      .find((item) => item.relPath !== own && item.relPath.toLowerCase() === holderPath.toLowerCase())
+    const holder = held && held.relPath !== own
+      ? this.ctx.input.entries.find((other) => other.pageId !== entry.pageId && (other.relPath === holderPath
+        || (held.fileId !== null && other.local?.fileId === held.fileId)))
       : undefined
     let from = cur
     const holderMapped = holder ? this.ctx.mapping.paths.get(holder.pageId) : undefined
-    // A holder whose page is gone is trashed before any local move runs.
-    if (holder && holderMapped) {
-      if (nameKey(this.ctx.wanted(holderMapped)) !== nameKey(cur)) return cur
+    // A holder whose page is gone is trashed before any local move runs,
+    // unless an edit keeps it there as a new page (C2, C5b): then wait a pass.
+    if (holder && !holderMapped && this.keptInPlace(holder)) return cur
+    // Into a path below its own name ("DOCS" into "Docs/DOCS" on a disk that ignores case): park it first.
+    const intoItself = want.toLowerCase().startsWith(`${cur.toLowerCase()}/`)
+    if ((holder && holderMapped) || intoItself) {
+      if (!intoItself && nameKey(this.ctx.wanted(holderMapped!)) !== nameKey(cur)) return cur
       from = `${parentPath(cur)}/.nessie-sync-move-${idTag(entry.pageId)}`
       this.plan.add(PHASE.vacate, { type: 'moveLocal', pageId: entry.pageId, fromRelPath: cur, toRelPath: from, expect }, cur)
     }
     this.plan.add(PHASE.localMoves, { type: 'moveLocal', pageId: entry.pageId, fromRelPath: from, toRelPath: want, expect }, want)
     this.ctx.movedLocally(cur, want)
     return want
+  }
+
+  /** A tracked item whose page is gone that stays where it is (recreated), rather than going to the trash. */
+  private keptInPlace(holder: SyncEntry): boolean {
+    if (holder.kind === 'folder') return this.decisions.recreate.has(holder.pageId) || this.decisions.keepWhole.has(holder.pageId)
+    const item = this.ctx.local.byPath.get(holder.relPath)
+    const hash = item?.contentHash ?? (item && localUnchanged(holder.local, item) ? holder.local!.contentHash : null)
+    return hash === null || hash !== holder.base.contentHash
   }
 
   /**

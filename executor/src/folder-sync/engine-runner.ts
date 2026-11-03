@@ -27,7 +27,7 @@ import {
   setReadOnly,
   trashItem,
 } from './local-fs.js'
-import { baseName, isWithin } from './path-mapping.js'
+import { baseName, isWithin, nameKey } from './path-mapping.js'
 import { conflictReportForCopy } from './reconcile-model.js'
 import { recordTrashed } from './trash-book.js'
 import { isTransientSyncError } from './transport.js'
@@ -99,12 +99,21 @@ export class ActionRunner {
       }
       const limit = action.type === 'download' ? FOLDER_SYNC_CONCURRENCY.downloads : FOLDER_SYNC_CONCURRENCY.uploads
       let cursor = 0
+      // A failure that ends the pass stops the batch, but only once every
+      // transfer already started has finished: none may outlive the pass and
+      // race the next one (or a restarted engine) over the same journal.
+      let stop: { error: unknown } | null = null
       await Promise.all(Array.from({ length: Math.min(limit, batch.length) }, async () => {
-        while (cursor < batch.length) {
+        while (cursor < batch.length && stop === null) {
           const i = batch[cursor++]!
-          await this.execute(actions[i]!, actions, i)
+          try {
+            await this.execute(actions[i]!, actions, i)
+          } catch (error) {
+            stop ??= { error }
+          }
         }
       }))
+      if (stop !== null) throw (stop as { error: unknown }).error
       index = next
     }
     // Follow-ups journaled ahead of a step that then failed never ran: they are not pending.
@@ -136,6 +145,23 @@ export class ActionRunner {
       }
     }
     return settled
+  }
+
+  /**
+   * A crash inside a replace (a merge, a re-rendered file) can leave the
+   * person's file renamed aside under the action's id: put it back, or drop
+   * the leftover, before the action replays.
+   */
+  async recoverReplaces(pending: ReadonlyArray<{ actionId: string; action: ReconcileAction }>): Promise<void> {
+    for (const { actionId, action } of pending) {
+      for (const relPath of pathsOf(action)) {
+        try {
+          await recoverInstall(confinedPath(this.ctx.teamDir, relPath), actionId)
+        } catch {
+          // A refused or held path: the replayed action re-checks it anyway.
+        }
+      }
+    }
   }
 
   /** The conflicted-copy rows of this pass, raised last (A12.9). */
@@ -206,13 +232,13 @@ export class ActionRunner {
     const { ctx } = this
     switch (action.type) {
       case 'download': return runDownload(ctx, action, id)
-      case 'upload': return runUpload(ctx, action)
-      case 'createRemote': return runCreate(ctx, action)
+      case 'upload': return runUpload(ctx, action, id)
+      case 'createRemote': return runCreate(ctx, action, id)
       case 'merge':
         // The keep-both steps that follow a merge are journaled with it, so a
         // replayed merge that falls back resumes the whole chain (A12.9).
         await this.preBegin(all, index, this.followsCopy(action.fallback))
-        if (!await runMerge(ctx, action)) await this.conflictCopy(action.fallback, all, index)
+        if (!await runMerge(ctx, action, id)) await this.conflictCopy(action.fallback, all, index)
         return
       case 'conflictCopy': return this.conflictCopy(action, all, index)
       case 'quarantine': return this.quarantine(action)
@@ -298,7 +324,14 @@ export class ActionRunner {
       })
     }
     await this.preBegin(all, index, this.followsCopy(action))
-    await this.move(action.relPath, action.copyRelPath, action.expect.local)
+    try {
+      await this.move(action.relPath, action.copyRelPath, action.expect.local)
+    } catch (error) {
+      // Nothing was copied (the file changed, or is held): no conflict is open.
+      // A crash is not this: its replay finds the copy made or makes it.
+      if (entry && !isTransientSyncError(error)) await ctx.store.put(entry)
+      throw error
+    }
     const current = action.pageId ? ctx.store.entry(action.pageId) : undefined
     if (current) await ctx.store.put({ ...current, local: null })
     const headVersionId = action.pageId ? ctx.pages.get(action.pageId)?.head?.versionId ?? null : null
@@ -333,6 +366,10 @@ export class ActionRunner {
     const carried = ctx.store.entriesWithin(action.fromRelPath).filter((entry) => entry.relPath !== action.fromRelPath
       || entry.pageId === action.pageId || (entry.kind === 'folder') === (moved?.type === 'directory'))
     for (const entry of rewritePaths(carried, action.fromRelPath, action.toRelPath)) await ctx.store.put(entry)
+    // The page's own item is at the target now, wherever its entry last saw it
+    // (a person may have moved it first): a stale path would be planned again forever.
+    const own = action.pageId ? ctx.store.entry(action.pageId) : undefined
+    if (own && own.relPath !== action.toRelPath) await ctx.store.put({ ...own, relPath: action.toRelPath })
     const page = action.pageId ? ctx.pages.get(action.pageId) : undefined
     const entry = action.pageId ? ctx.store.entry(action.pageId) : undefined
     if (page && entry && !parking) {
@@ -366,6 +403,11 @@ export class ActionRunner {
     await assertLinkFreeParents(ctx.teamDir, absolute, true)
     const found = await lstatOrNull(absolute)
     if (found !== null && found.type !== 'directory') throw new FolderSyncLocalDriftError('Something else took the path.')
+    // A directory another entry still holds is not this page's to take: two pages would share it.
+    if (found !== null && ctx.store.entries().some((other) => other.pageId !== action.pageId
+      && nameKey(other.relPath) === nameKey(action.relPath))) {
+      throw new FolderSyncLocalDriftError('Another entry holds this folder.')
+    }
     if (found === null) await mkdir(fsPath(absolute))
     await recordOnDisk(ctx, page, action.relPath, headBaseOf(page))
   }

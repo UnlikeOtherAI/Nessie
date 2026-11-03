@@ -206,6 +206,7 @@ export class FolderSyncEngine {
     const settled = await replayer.settleInstalls()
     const pending = store.index.pending.filter((item) => !settled.has(item.actionId))
     if (pending.length > 0) {
+      await replayer.recoverReplaces(pending)
       const ids = new Map(pending.map((item) => [item.action, item.actionId]))
       await replayer.run(pending.map((item) => item.action), ids)
       await this.persistPages(store, ctx)
@@ -226,7 +227,7 @@ export class FolderSyncEngine {
     }
 
     const now = this.now()
-    const scope = options.scope ?? null
+    const scope = options.scope ? await this.scanner.canonicalScope(teamDir, options.scope) : null
     const scan = await this.scanner.scan(teamDir, store.entries(), scope, now)
     const plan = reconcile({
       now,
@@ -284,7 +285,8 @@ export class FolderSyncEngine {
     }
     if (this.heldDecision && plan.heldDeletes?.batchId !== this.heldDecision.batchId) this.heldDecision = null
 
-    const unsettled = scan.items.filter((item) => item.type === 'file'
+    // A new folder waits to be still too: without a retry it would wait for the next full reconcile.
+    const unsettled = scan.items.filter((item) => item.type !== 'link'
       && (item.unopenableSinceMs !== null || now - item.stableSinceMs < FOLDER_SYNC_STABLE_MS))
     const retryAts = store.entries()
       .map((entry) => entry.detail?.retryAt)
