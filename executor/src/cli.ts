@@ -39,6 +39,10 @@ import {
 } from './service-linux.js'
 import { workspaceFoldersFromInput, type ExecutorWorkspaceFolder } from './workspace-folder-arguments.js'
 import { parseCommand } from './cli-arguments.js'
+import { describeFolderSync } from './folder-sync/console-state.js'
+import { runSyncCli } from './folder-sync/sync-cli.js'
+import { createFolderSyncTransport } from './folder-sync/transport.js'
+import { defaultPairingDirectory } from './pairing-code-directory.js'
 import {
   loadExecutorDeepTestSourceGrant,
   loadExecutorDeepTestExecutionGrant,
@@ -200,6 +204,14 @@ export const run = async (args: string[]): Promise<void> => {
     await serveDirectLocalInference()
     return
   }
+  if (command.kind === 'sync') {
+    const stateDir = command.stateDir ?? await defaultPairingDirectory(command.executorId)
+    process.exitCode = await runSyncCli(command, {
+      stdin: process.stdin, stdout: process.stdout, stateDir, state: await loadExecutorState(stateDir),
+      transport: (state) => createFolderSyncTransport(() => state),
+    })
+    return
+  }
   const state = await loadExecutorState(command.stateDir)
   if (command.kind === 'configure') {
     const input: Partial<ExecutorConfigurationInput> = command.configurationInputFromStandardInput
@@ -248,6 +260,7 @@ export const run = async (args: string[]): Promise<void> => {
   }
   if (command.kind === 'describe') {
     process.stdout.write(`${JSON.stringify({ ...describeExecutor(state),
+      folderSync: await describeFolderSync(command.stateDir, state.executorId),
       existingCodingSessionsEnabled: await existingSessionsEnabled(command.stateDir),
       existingClaudeChannelConfiguration: existingClaudeChannelConfiguration(state, command.stateDir) }, undefined, 2)}\n`)
     return

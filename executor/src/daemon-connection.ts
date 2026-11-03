@@ -1,4 +1,9 @@
-import type { ExecutorLocalMcpReport } from '@nessie/schemas'
+import {
+  FolderSyncHeartbeatSummarySchema,
+  type ExecutorDaemonHeartbeatWithFolderSyncRequest,
+  type ExecutorLocalMcpReport,
+  type FolderSyncHeartbeatSummary,
+} from '@nessie/schemas'
 import { executorApi, ExecutorApiError, type ExecutorApiClient } from './api-client.js'
 import { signExecutorDaemonPayload } from './daemon-signature.js'
 import { signedDescriptorForState } from './pair.js'
@@ -56,28 +61,28 @@ export const heartbeatExecutor = async (
   state: ExecutorLocalState,
   localMcp?: ExecutorLocalMcpReport,
   onExistingSessionAccess?: (allowed: boolean) => void,
+  folderSync?: FolderSyncHeartbeatSummary,
+  api: Pick<ExecutorApiClient, 'heartbeat'> = executorApi,
 ): Promise<unknown> => {
   if (!state.connectionEpoch) {
     throw new Error('Executor has not claimed a live daemon connection.')
   }
   const observedAt = new Date().toISOString()
-  // The field joins the signed payload exactly when it is present. Canonical
-  // JSON distinguishes an absent key from a present one, so a daemon that
-  // reports nothing still signs — and verifies — the payload it always did.
+  // Each optional field joins the signed payload exactly when it is present.
+  // Canonical JSON distinguishes an absent key from a present one, so a daemon
+  // that reports nothing still signs — and verifies — the payload it always did.
   const signed = {
     connectionEpoch: state.connectionEpoch,
     executorId: state.executorId,
+    // Checked against its contract before it is signed.
+    ...(folderSync === undefined ? {} : { folderSync: FolderSyncHeartbeatSummarySchema.parse(folderSync) }),
     ...(localMcp === undefined ? {} : { localMcp }),
     observedAt,
   }
   const signature = signExecutorDaemonPayload(state.machinePrivateKey, 'heartbeat', signed)
-  const response = await executorApi.heartbeat(state.apiBaseUrl, {
-    connectionEpoch: state.connectionEpoch,
-    executorId: state.executorId,
-    ...(localMcp === undefined ? {} : { localMcp }),
-    observedAt,
-    signature,
-  })
+  type HeartbeatBody = Omit<ExecutorDaemonHeartbeatWithFolderSyncRequest, 'executorId'> & { executorId: string }
+  const body: HeartbeatBody = { ...signed, signature }
+  const response = await api.heartbeat(state.apiBaseUrl, body)
   onExistingSessionAccess?.(response.existingSessionsAllowed === true)
   return response.codingSessionClose
 }
