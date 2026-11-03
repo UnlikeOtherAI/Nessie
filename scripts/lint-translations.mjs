@@ -410,6 +410,103 @@ export async function checkRustNativeKeys(sourceRoot, catalogRoot) {
   return errors;
 }
 
+// The public website (web/) has its own language list and catalog layout:
+// web/src/i18n/locales/<code>/<namespace>.json, British English the source.
+// Docs: docs/standards/website-localisation.md.
+
+function flattenWithArrays(value, prefix = '', output = new Map()) {
+  if (typeof value === 'string') output.set(prefix, value);
+  else if (Array.isArray(value)) value.forEach((child, index) => flattenWithArrays(child, `${prefix}[${index}]`, output));
+  else if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) flattenWithArrays(child, prefix ? `${prefix}.${key}` : key, output);
+  } else output.set(prefix, value);
+  return output;
+}
+
+function richTags(value) {
+  return [...value.matchAll(/<\/?([a-zA-Z][\w-]*)\s*\/?>/g)].map((match) => match[0].replace(/\s+/g, '')).sort();
+}
+
+/** The website's language codes, as declared in web/src/i18n/locales.ts. */
+export async function webLocaleCodes(localesFile) {
+  const source = await readFile(localesFile, 'utf8');
+  return [...source.matchAll(/(?:ltr\(\s*'|code:\s*')([a-z-]+)'/g)].map((match) => match[1]);
+}
+
+const SLUG = /^[\p{Ll}\p{Lo}\p{Lm}\p{Mn}\p{Mc}\p{Nd}]+(?:-[\p{Ll}\p{Lo}\p{Lm}\p{Mn}\p{Mc}\p{Nd}]+)*$/u;
+
+/** Validate the website catalogs: same shape, placeholders and markup in every language, valid addresses. */
+export async function checkWebCatalogs(localesRoot, codes, { advanced = false } = {}) {
+  const errors = [];
+  const source = 'en-gb';
+  const files = await jsonFiles(join(localesRoot, source));
+  if (!files.length) return [`web/${source}: no catalogs found`];
+  const read = async (code, file) => {
+    try {
+      return JSON.parse(await readFile(join(localesRoot, code, file), 'utf8'));
+    } catch (error) {
+      errors.push(`web/${code}/${file}: ${error.code === 'ENOENT' ? 'missing catalog' : `invalid JSON (${error.message})`}`);
+      return null;
+    }
+  };
+  const reference = new Map();
+  for (const file of files) reference.set(file, flattenWithArrays(await read(source, file) ?? {}));
+
+  for (const code of codes) {
+    const present = await jsonFiles(join(localesRoot, code));
+    for (const file of present) {
+      if (!files.includes(file)) errors.push(`web/${code}: unexpected catalog ${file}`);
+    }
+    for (const file of files) {
+      const parsed = code === source ? {} : await read(code, file);
+      if (parsed === null) continue;
+      const sourceLeaves = reference.get(file);
+      const leaves = code === source ? sourceLeaves : flattenWithArrays(parsed);
+      for (const [key, value] of leaves) {
+        if (typeof value !== 'string') errors.push(`web/${code}/${file}: ${key || '(root)'} is not a string`);
+        else if (!value.trim()) errors.push(`web/${code}/${file}: ${key} is empty`);
+      }
+      if (code === source) continue;
+      for (const key of sourceLeaves.keys()) {
+        if (!leaves.has(key)) errors.push(`web/${code}/${file}: missing ${key}`);
+      }
+      for (const [key, value] of leaves) {
+        const original = sourceLeaves.get(key);
+        if (original === undefined) {
+          errors.push(`web/${code}/${file}: unexpected ${key}`);
+          continue;
+        }
+        if (typeof value !== 'string' || typeof original !== 'string') continue;
+        if (JSON.stringify(interpolationTokens(value)) !== JSON.stringify(interpolationTokens(original))) {
+          errors.push(`web/${code}/${file}: ${key} placeholders differ from en-gb`);
+        }
+        if (JSON.stringify(richTags(value)) !== JSON.stringify(richTags(original))) {
+          errors.push(`web/${code}/${file}: ${key} markup tags differ from en-gb`);
+        }
+        if (advanced && code !== 'en-us' && file !== 'routes.json' && untranslatedSentence(original, value)) {
+          errors.push(`web/${code}/${file}: ${key} is still the English sentence`);
+        }
+      }
+    }
+    // Every address segment is a lowercase slug in the language's own script, unique within it.
+    const routes = files.includes('routes.json') ? await read(code, 'routes.json') : null;
+    if (routes) {
+      const seen = new Map();
+      for (const [segment, slug] of Object.entries(routes)) {
+        if (typeof slug !== 'string') continue;
+        if (!SLUG.test(slug)) errors.push(`web/${code}/routes.json: ${segment} → "${slug}" is not a lowercase slug`);
+        if (seen.has(slug)) errors.push(`web/${code}/routes.json: "${slug}" is used by both ${seen.get(slug)} and ${segment}`);
+        seen.set(slug, segment);
+        if (code === source && slug !== segment) errors.push(`web/${code}/routes.json: ${segment} must map to itself`);
+      }
+    }
+  }
+  for (const entry of await readdir(localesRoot, { withFileTypes: true }).catch(() => [])) {
+    if (entry.isDirectory() && !codes.includes(entry.name)) errors.push(`web/${entry.name}: not a declared language`);
+  }
+  return errors;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const root = process.cwd();
   const advanced = process.argv.includes('--advanced');
@@ -425,6 +522,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     ...await checkRustNativeKeys(
       join(root, 'desktop/src-tauri/src'),
       join(root, 'desktop/src-tauri/locales'),
+    ),
+    ...await checkWebCatalogs(
+      join(root, 'web/src/i18n/locales'),
+      await webLocaleCodes(join(root, 'web/src/i18n/locales.ts')),
+      { advanced },
     ),
   ];
   if (errors.length) {
