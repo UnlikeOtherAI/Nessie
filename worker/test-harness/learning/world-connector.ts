@@ -17,7 +17,8 @@ import type { SeedScope } from '../pipeline.js'
 /** A reserved name (RFC 2606): it can never resolve, so a missed seam fails rather than dials out. */
 export const WORLD_HOST = 'learning-world.invalid'
 
-export type WorldConnector = { instanceId: string; registryEntryIds: Map<string, string> }
+/** Plain data, so a prepared organisation can be handed from one harness process to the next. */
+export type WorldConnector = { instanceId: string; registryEntryIds: Record<string, string> }
 
 /** The active world per organisation. One per harness, never module state. */
 export type WorldRegistry = {
@@ -78,7 +79,7 @@ export const installWorldConnector = async (
     organizationId: scope.organizationId, catalogEntryId: catalog.id, installedBy: scope.userId,
     scopeType: 'team', scopeId: scope.teamId, lifecycleState: 'active', requiresExplicitToolGrant: true,
   } })
-  const registryEntryIds = new Map<string, string>()
+  const registryEntryIds: Record<string, string> = {}
   for (const tool of fixture.world.tools) {
     const entry = await prisma.toolRegistryEntry.create({ data: {
       organizationId: scope.organizationId, scopeKey: instance.id, toolId: `mcp:${instance.id}:${tool.name}`,
@@ -90,7 +91,7 @@ export const installWorldConnector = async (
       agentId: scope.agentId, organizationId: scope.organizationId, actorUserId: scope.userId,
       actorTeamId: scope.teamId, toolRegistryEntryId: entry.id, enabled: true,
     })
-    registryEntryIds.set(tool.name, entry.id)
+    registryEntryIds[tool.name] = entry.id
   }
   return { instanceId: instance.id, registryEntryIds }
 }
@@ -101,6 +102,6 @@ export const withholdWorldTools = async (
   connector: WorldConnector,
   toolNames: readonly string[],
 ): Promise<void> => {
-  const ids = toolNames.map((name) => connector.registryEntryIds.get(name)).filter((id): id is string => Boolean(id))
+  const ids = toolNames.map((name) => connector.registryEntryIds[name]).filter((id): id is string => Boolean(id))
   if (ids.length > 0) await prisma.toolRegistryEntry.updateMany({ where: { id: { in: ids } }, data: { enabled: false } })
 }

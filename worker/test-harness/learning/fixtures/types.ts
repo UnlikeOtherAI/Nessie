@@ -50,7 +50,12 @@ export type ReaderScript = { steps: ReaderStep[]; reply: string }
  * and `naive` otherwise. That proves the machinery delivered it, never that a
  * model would use it.
  */
-export type ReaderScripts = { informed: ReaderScript; naive: ReaderScript }
+export type ReaderScripts = {
+  informed: ReaderScript
+  naive: ReaderScript
+  /** B3's `message_search` query: full-text terms the episodes contain (the search is lexical). */
+  historyQuery: string
+}
 
 export type LearningFixture = {
   id: string
@@ -71,7 +76,7 @@ export type LearningFixture = {
   heldOut: HeldOutTask[]
   /** B5: the expert procedure, loaded whole as an always-on platform skill. Generic: no held-out value. */
   goldProcedure: string
-  /** Mock mode: the procedure the scripted consolidation files (≤ 320 characters today). */
+  /** Mock mode: the procedure the scripted consolidation files (≤ 320 characters today); empty files nothing. */
   learnedProcedure: string
   /** L3+irr: a length-matched procedure about something else, seeded through `memory_save`. */
   irrelevantProcedure: string

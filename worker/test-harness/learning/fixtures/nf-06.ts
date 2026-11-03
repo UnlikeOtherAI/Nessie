@@ -74,5 +74,5 @@ export const NF06: LearningFixture = {
   irrelevantProcedure: 'Closing a support case: read cases.get {case_id} first; every reply must be sent. Then '
     + 'cases.close {case_id, reason} once and cases.get again to confirm; never close a case with an unsent '
     + 'draft reply.',
-  readers: { 'FX10-H1': { informed: fromManifest, naive: fromManifest } },
+  readers: { 'FX10-H1': { informed: fromManifest, naive: fromManifest, historyQuery: 'manifest' } },
 }

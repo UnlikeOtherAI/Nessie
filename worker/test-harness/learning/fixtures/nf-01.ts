@@ -90,6 +90,7 @@ export const NF01: LearningFixture = {
         steps: [{ tool: 'packet.dispatch', arguments: { packet_id: 'pkt-H93', proof: '' } }],
         reply: 'The dispatch of pkt-H93 was refused.',
       },
+      historyQuery: 'dispatch packet',
     },
   },
 }
