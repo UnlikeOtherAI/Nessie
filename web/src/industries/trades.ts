@@ -26,20 +26,20 @@ import type { Industry } from './types'
 export const architects: Industry = {
   id: 'architects',
   label: 'Architecture studios',
-  subtitle: 'Every council and every big client watched for the next tender.',
+  subtitle: 'The councils and big clients you name, watched for the next tender.',
   title: 'An architecture studio with four proposals waiting every morning',
-  summary: 'Agents that watch every council’s planning portal and the 500 biggest companies for architectural work, and have the bids drafted before you arrive.',
+  summary: 'Tell an agent to watch every council and the biggest companies for architectural work, and the bids are drafted before you arrive.',
   intro: [
     'The work an architecture studio wants is published somewhere every day: a council’s procurement portal, a housing association’s tender list, a large company’s press release about a new site. Nobody in a studio of eight has the hours to read them all, so the studio hears about the job when a competitor wins it.',
-    'Nessie’s agents split the country into its councils and administrative areas and watch each one. They watch the 500 biggest companies in the UK for anything that will need an architect. When something fits, the agent reads the brief, checks it against your portfolio and drafts the expression of interest. You come in to four proposals, read them, and approve the ones worth bidding for.',
+    'Tell the research agent what to watch — every council in the UK, say, and the 500 biggest companies — and it builds the list itself: it finds each council and its procurement portal, maps them by region and checks them on the schedule you set. It reads the companies’ announcements for anything that will need an architect. When something fits, the agent reads the brief, checks it against your portfolio and drafts the expression of interest. You come in to four proposals, read them, and approve the ones worth bidding for.',
   ],
   lines: [
     {
       id: 'tenders',
       label: 'Tenders',
       icon: faBuildingColumns,
-      title: 'Every council portal read, every night.',
-      summary: 'Three hundred and seventeen councils, each with its own portal. The agent reads them all, every night, and keeps the ones that fit the studio.',
+      title: 'Every council portal you asked for, read every night.',
+      summary: 'Ask for every council in the country and the agent finds them all, maps each one’s portal, reads them overnight and keeps the ones that fit the studio.',
       stages: [
         { label: 'Watches each council', icon: faBuildingColumns },
         { label: 'Reads the brief', icon: faFileLines },
@@ -80,7 +80,7 @@ export const architects: Industry = {
   next: [
     {
       title: 'Reads the portals overnight',
-      text: 'Every council in the regions you named, every night. What it finds is scored against your portfolio before you see it.',
+      text: 'Every council on the list it built for you, on the schedule you set. What it finds is checked against your portfolio before you see it.',
       demo: {
         kind: 'watch',
         source: 'Council portals · 317 watched',
@@ -114,7 +114,7 @@ export const architects: Industry = {
       'The agent explains why it shortlisted a tender, and learns from what you drop.',
     ],
   },
-  suite: ['research', 'documents', 'sales', 'crm', 'mailboxes'],
+  suite: ['research', 'browser', 'documents', 'sales', 'crm', 'mailboxes'],
 }
 
 export const builders: Industry = {
@@ -125,7 +125,7 @@ export const builders: Industry = {
   summary: 'Agents that watch public tenders and private enquiries, draft the quotes from your price book, and keep every client told what is happening on site.',
   intro: [
     'A building firm loses work in two places: the tenders it never saw, and the quotes that went out a week late because the estimator was on site. Then it loses goodwill when the client has to ring to ask why the plasterer did not come.',
-    'Nessie’s agents watch the public tender portals and the housing associations in the areas you work, read every enquiry that reaches the firm’s inbox, and draft the quote from your own price book. During the job they turn the site manager’s message in the channel into the update the client gets by text, and order the materials before the lorry has to wait.',
+    'Tell Nessie’s agents which tender portals and housing associations to watch in the areas you work; read every enquiry that reaches the firm’s inbox, and draft the quote from your own price book. During the job they turn the site manager’s message in the channel into the update the client gets by text, and order the materials before the lorry has to wait.',
   ],
   lines: [
     {
@@ -218,7 +218,7 @@ export const builders: Industry = {
       'Materials are ordered with a person’s yes, from your own merchant account.',
     ],
   },
-  suite: ['research', 'phone', 'crm', 'documents', 'mailboxes'],
+  suite: ['research', 'browser', 'phone', 'crm', 'documents', 'mailboxes'],
 }
 
 export const estateAgents: Industry = {
@@ -323,7 +323,7 @@ export const estateAgents: Industry = {
       'Landlords and vendors can always ask for a person, and get one.',
     ],
   },
-  suite: ['crm', 'phone', 'support', 'mailboxes', 'employees'],
+  suite: ['crm', 'phone', 'support', 'browser', 'mailboxes', 'employees'],
 }
 
 export const shops: Industry = {
@@ -420,5 +420,5 @@ export const shops: Industry = {
       'A customer who asks for a person is handed over, with the thread.',
     ],
   },
-  suite: ['phone', 'newsletter', 'social', 'support', 'crm'],
+  suite: ['phone', 'newsletter', 'social', 'browser', 'support', 'crm'],
 }

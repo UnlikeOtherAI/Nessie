@@ -83,7 +83,8 @@ codex mcp login nessie`}</code></pre>
     <ul>
       <li>
         <strong>What it may do.</strong> Read and change boards, read documents and write them as drafts, read
-        Clients, work in Clients, and message customers. Messaging customers is off unless you turn it on.
+        Clients, work in Clients, message customers, and operate your team&rsquo;s website. Messaging customers and
+        operating the website are off unless you turn them on.
         Publishing a document is never a permission: the app can only ask, and you approve each one.
       </li>
       <li>
