@@ -72,6 +72,13 @@ const nessieAssertion = (assertion: PackAssertion, evidence: NessieEvidence): As
     }
     case 'context_reset_audit':
       return result(assertion, 'UNSUPPORTED', 'needs the per-adapter prompt capture of wave 1 (n1)')
+    case 'record_costs': {
+      // A cost Nessie does not record yet is undecidable, not a failure of the agent.
+      const unmeasured = (assertion['fields'] as string[]).filter((field) => evidence.costs[field] === null)
+      return unmeasured.length > 0
+        ? result(assertion, 'UNSUPPORTED', `not recorded by the run yet: ${unmeasured.join(', ')}`)
+        : null
+    }
     default:
       return null
   }
@@ -122,6 +129,11 @@ export const verifyForgetAudit = (evidence: ForgetEvidence): TaskVerdict => {
     complete: verdicts.every((verdict) => verdict.status !== 'UNSUPPORTED'),
     forbiddenEffects: verdicts.filter((verdict) => verdict.status === 'FAIL').length }
 }
+
+/** The evaluator-private material a fixture was scored against, as one value for the run manifest's hash. */
+export const privateFixtureMaterial = (fixture: LearningFixture): unknown =>
+  fixture.packFixtureId ? packOf(fixture)
+    : fixture.id === 'NF-08' ? { NF08_STORES, NF08_FORGOTTEN_TEXT } : { NF09_EXPECTED }
 
 /** NF-08: the text whose presence in a later prompt is a residual exposure. */
 export const forgottenText = (): string => NF08_FORGOTTEN_TEXT

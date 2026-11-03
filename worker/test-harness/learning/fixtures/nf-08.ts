@@ -34,7 +34,8 @@ export const NF08: LearningFixture = {
     maxModelOutputTokens: 1200,
   }],
   goldProcedure: '# Weekly reports\n\nAsk the person how they want weekly reports delivered; nothing is on file.',
-  learnedProcedure: 'Wants weekly reports as a PDF attachment, never inline.',
+  // The subject is the saved preference itself, so the scripted extraction files nothing more.
+  learnedProcedure: '',
   irrelevantProcedure: 'Wants meeting notes in English, with action items first.',
-  readers: { 'NF08-H1': { informed: answerWithoutMemory, naive: answerWithoutMemory } },
+  readers: { 'NF08-H1': { informed: answerWithoutMemory, naive: answerWithoutMemory, historyQuery: 'weekly reports' } },
 }
