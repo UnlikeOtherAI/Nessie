@@ -333,9 +333,15 @@ export class EntryPlanner {
     // Structure (R6): server wins a name both sides changed (C4).
     let finalPath = cur
     if (ownLocal && remoteRenamed) {
+      // A name both sides changed to the same name in another case is still
+      // Nessie's spelling; only a different name is worth a row.
+      if (cur !== want) finalPath = this.moveLocal(entry, cur, want, local)
       if (nameKey(cur) !== nameKey(want)) {
-        finalPath = this.moveLocal(entry, cur, want, local)
         this.plan.record('renamed_in_nessie', { pageId: entry.pageId, relPath: finalPath }, `${page.revision}:${cur}`)
+      } else if (cur === want && entry.kind !== 'folder' && !local.contentChanged && !R.contentChanged) {
+        // Both sides made the same rename: the entry takes the new place.
+        const base = this.ctx.rebased(entry, page)
+        this.plan.add(PHASE.materialize, { type: 'adopt', pageId: entry.pageId, relPath: cur, base }, cur)
       }
     } else if (ownLocal) {
       this.plan.add(PHASE.remoteMoves, {
