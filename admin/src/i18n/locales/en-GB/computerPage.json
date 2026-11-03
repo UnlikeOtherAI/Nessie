@@ -279,9 +279,9 @@
       "sensitiveIncluded": "Included",
       "sensitiveExcluded": "Left out"
     },
-    "notSynced": "{{count}} documents stay in Nessie only, such as restricted ones.",
-    "notSynced_one": "One document stays in Nessie only, such as a restricted one.",
-    "notSynced_other": "{{count}} documents stay in Nessie only, such as restricted ones.",
+    "notSynced": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links.",
+    "notSynced_one": "One item isn’t synced: a space left out on purpose, a document with nothing to copy yet, or a link.",
+    "notSynced_other": "{{count}} items aren’t synced: spaces left out on purpose, such as restricted ones, documents with nothing to copy yet, and links.",
     "controls": {
       "pause": "Pause",
       "resume": "Resume",
@@ -322,6 +322,11 @@
       "open": "Open document",
       "applying": "Applying your choice on {{name}}…"
     },
+    "notes": {
+      "title": "Notes from sync",
+      "description": "What sync settled by itself, or can’t sync yet. Nothing here needs a choice; dismiss a note once you’ve read it.",
+      "list": "Notes from sync"
+    },
     "reason": {
       "edited_on_both_sides": "Changed in Nessie and on {{name}} at the same time. Both versions are kept: yours as a conflicted copy.",
       "created_on_both_sides": "Created in both places with the same name. Both are kept: yours as a conflicted copy.",
@@ -336,7 +341,7 @@
       "read_only_spreadsheet": "Spreadsheets are read-only on {{name}}; edit them in Nessie. Your edit is kept beside it.",
       "read_only_published": "You can read this document but not change it. Your edit is kept beside it.",
       "read_only_no_write_access": "You cannot change this document. Your edit is kept beside it.",
-      "access_removed": "You can no longer open this document, so it was removed from {{name}}.",
+      "access_removed": "You no longer have access to this space in Nessie, so its folder was moved to Deleted files on {{name}}.",
       "access_removed_edit_kept": "You lost access while editing. Your edit was not uploaded and is kept on {{name}}.",
       "too_large": "Too large to sync. It stays on {{name}}.",
       "storage_full": "Your organisation’s storage is full. Sync tries again later.",

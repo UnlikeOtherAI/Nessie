@@ -279,9 +279,9 @@
       "sensitiveIncluded": "Eingeschlossen",
       "sensitiveExcluded": "Ausgelassen"
     },
-    "notSynced": "{{count}} Dokumente bleiben nur in Nessie, etwa eingeschränkte.",
-    "notSynced_one": "Ein Dokument bleibt nur in Nessie, etwa ein eingeschränktes.",
-    "notSynced_other": "{{count}} Dokumente bleiben nur in Nessie, etwa eingeschränkte.",
+    "notSynced": "{{count}} Elemente werden nicht synchronisiert: absichtlich ausgelassene Bereiche, etwa eingeschränkte, Dokumente, die noch nichts zum Kopieren haben, und Links.",
+    "notSynced_one": "Ein Element wird nicht synchronisiert: ein absichtlich ausgelassener Bereich, ein Dokument, das noch nichts zum Kopieren hat, oder ein Link.",
+    "notSynced_other": "{{count}} Elemente werden nicht synchronisiert: absichtlich ausgelassene Bereiche, etwa eingeschränkte, Dokumente, die noch nichts zum Kopieren haben, und Links.",
     "controls": {
       "pause": "Pausieren",
       "resume": "Fortsetzen",
@@ -322,6 +322,11 @@
       "open": "Dokument öffnen",
       "applying": "Ihre Wahl wird auf {{name}} angewendet…"
     },
+    "notes": {
+      "title": "Hinweise der Synchronisierung",
+      "description": "Was die Synchronisierung selbst geregelt hat oder noch nicht synchronisieren kann. Hier ist nichts zu entscheiden; schließen Sie einen Hinweis, sobald Sie ihn gelesen haben.",
+      "list": "Hinweise der Synchronisierung"
+    },
     "reason": {
       "edited_on_both_sides": "Gleichzeitig in Nessie und auf {{name}} geändert. Beide Versionen bleiben: Ihre als Konfliktkopie.",
       "created_on_both_sides": "An beiden Orten mit demselben Namen erstellt. Beide bleiben: Ihre als Konfliktkopie.",
@@ -336,7 +341,7 @@
       "read_only_spreadsheet": "Tabellen sind auf {{name}} schreibgeschützt; bearbeiten Sie sie in Nessie. Ihre Änderung liegt daneben.",
       "read_only_published": "Sie können dieses Dokument lesen, aber nicht ändern. Ihre Änderung liegt daneben.",
       "read_only_no_write_access": "Sie können dieses Dokument nicht ändern. Ihre Änderung liegt daneben.",
-      "access_removed": "Sie können dieses Dokument nicht mehr öffnen, daher wurde es von {{name}} entfernt.",
+      "access_removed": "Sie haben in Nessie keinen Zugriff mehr auf diesen Bereich, daher liegt sein Ordner auf {{name}} jetzt unter Gelöschte Dateien.",
       "access_removed_edit_kept": "Sie haben beim Bearbeiten den Zugriff verloren. Ihre Änderung wurde nicht hochgeladen und bleibt auf {{name}}.",
       "too_large": "Zu groß zum Synchronisieren. Bleibt auf {{name}}.",
       "storage_full": "Der Speicher Ihrer Organisation ist voll. Die Synchronisierung versucht es später erneut.",

@@ -71,6 +71,19 @@ export const computerSyncVisible = (sync: ComputerSync | null | undefined): sync
 export const openSyncConflicts = (sync: ComputerSync): FolderSyncConflictRow[] =>
   sync.conflicts?.items.filter((row) => row.state === 'open') ?? []
 
+/**
+ * The rows as the tab groups them: a file edited in both places is the only
+ * decision (Keep mine or Keep Nessie's); everything else is a note to read and
+ * dismiss — an edit kept beside a read-only file, a space that went away, a
+ * file too large to sync.
+ */
+export const syncConflictGroups = (rows: readonly FolderSyncConflictRow[]): {
+  decisions: FolderSyncConflictRow[]; notes: FolderSyncConflictRow[]
+} => ({
+  decisions: rows.filter((row) => row.kind === 'conflicted_copy'),
+  notes: rows.filter((row) => row.kind !== 'conflicted_copy'),
+})
+
 /** The tab's badge: open conflicts, as the owner's list has them or the report counts them. */
 export const computerSyncBadge = (sync: ComputerSync): number =>
   sync.conflicts ? openSyncConflicts(sync).length : sync.report?.counts.openConflicts ?? 0
