@@ -345,8 +345,8 @@ test('the host gate asks which team an organisation address opens, as it does fo
   const gate = readSource('../src/layouts/tenant/TenantHostGate.tsx')
   // Beside /api/auth/me, as soon as a bearer worth sending exists — never
   // after it, which made the two reads serial on every cold load.
-  assert.match(gate,
-    /useTenantTeam\(\s*Boolean\(token && accessTokenTiming\(token\) !== 'expired' && data\?\.kind\),\s*me\?\.user\.id \?\? null,/)
+  assert.match(gate, new RegExp(String.raw`useTenantTeam\(\s*Boolean\(token && accessTokenTiming\(token\) `
+    + String.raw`!== 'expired' && data\?\.kind\),\s*me\?\.user\.id \?\? null,`))
   assert.doesNotMatch(gate, /sessionState === 'authenticated' && Boolean\(me\)/)
   // The portal is drawn only when the decision says so; everything else on a
   // tenant host goes through the one curtained subtree.
