@@ -259,14 +259,15 @@ export class ReconcileContext {
    * file with the head's exact bytes); kept as a conflicted copy when it is a
    * different file; moved aside to ` (2)` when it is the other type. Returns
    * `adopted`, `cleared` (nothing there, or moved away), or `wait` (the item
-   * is still changing).
+   * is still changing). A page whose own item is moving to `path` passes
+   * `adopt: false`: the item in its way is a new one and is moved aside.
    */
-  claim(page: SyncPage, path: string): 'adopted' | 'cleared' | 'wait' {
+  claim(page: SyncPage, path: string, adopt = true): 'adopted' | 'cleared' | 'wait' {
     const occupant = this.untrackedAt(path)
     if (!occupant) return 'cleared'
     if (!this.stable(occupant)) return 'wait'
     const sameType = (page.kind === 'folder') === (occupant.type === 'directory')
-    if (sameType && (page.kind === 'folder' || occupant.contentHash === page.head?.contentHash)) {
+    if (adopt && sameType && (page.kind === 'folder' || occupant.contentHash === page.head?.contentHash)) {
       this.consume(occupant)
       this.plan.add(PHASE.materialize, { type: 'adopt', pageId: page.id, relPath: path, base: this.headBase(page) }, path)
       if (page.kind === 'folder') {
@@ -274,8 +275,8 @@ export class ReconcileContext {
       }
       return 'adopted'
     }
-    const aside = this.reserve(sameType ? this.conflictedCopyPath(path) : path)
-    if (sameType) {
+    const aside = this.reserve(sameType && page.kind !== 'folder' ? this.conflictedCopyPath(path) : path)
+    if (sameType && page.kind !== 'folder') {
       this.plan.add(PHASE.vacate, {
         type: 'conflictCopy',
         pageId: null,
@@ -292,10 +293,25 @@ export class ReconcileContext {
         toRelPath: aside,
         expect: { base: null, local: this.expectItem(occupant) },
       }, path)
-      this.plan.record('type_changed', { pageId: page.id, relPath: path }, aside)
+      if (!sameType) this.plan.record('type_changed', { pageId: page.id, relPath: path }, aside)
     }
     this.movedLocally(path, aside)
     return 'cleared'
+  }
+
+  /**
+   * A live page no entry tracks whose mapped path is `path`: another computer
+   * recreated something deleted in Nessie there first (C2, C5b on two
+   * computers). Recreating it again would give one path to two pages.
+   */
+  twinAt(path: string, skip: readonly string[]): SyncPage | null {
+    const tracked = new Set(this.input.entries.map((entry) => entry.pageId))
+    for (const [pageId, mapped] of this.mapping.paths) {
+      if (tracked.has(pageId) || skip.includes(pageId)) continue
+      const page = this.pages.get(pageId)
+      if (page && nameKey(this.wanted(mapped)) === nameKey(path)) return page
+    }
+    return null
   }
 
   conflictedCopyPath(path: string): string {
