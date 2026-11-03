@@ -23,6 +23,7 @@ import {
   FolderSyncConflictReasonSchema,
   FolderSyncConflictResolutionSchema,
   FolderSyncConflictStateSchema,
+  FolderSyncExpectedOccurredAtSchema,
 } from './executor-folder-sync-conflicts.js'
 import { TimestampSchema } from './schema-primitives.js'
 
@@ -135,9 +136,12 @@ export type FolderSyncHeldDeletesDecisionRequest = z.infer<typeof FolderSyncHeld
 /**
  * `POST …/conflicts/:id/resolve`. `dismiss` closes the row at once;
  * `keep_mine`/`keep_nessie` mark it `resolving` until the daemon acts.
+ * `expectedOccurredAt` is the row's `occurredAt` as listed: when the daemon
+ * has re-reported the row since, the server refuses with 409
+ * `EXECUTOR_FOLDER_SYNC_STATE_INVALID` and the screen reloads.
  */
 export const FolderSyncResolveConflictRequestSchema = z
-  .object({ resolution: FolderSyncConflictResolutionSchema })
+  .object({ resolution: FolderSyncConflictResolutionSchema, expectedOccurredAt: FolderSyncExpectedOccurredAtSchema })
   .strict()
 export type FolderSyncResolveConflictRequest = z.infer<typeof FolderSyncResolveConflictRequestSchema>
 export const FolderSyncResolveConflictResponseSchema = z.object({ conflict: FolderSyncConflictRowSchema }).strict()
