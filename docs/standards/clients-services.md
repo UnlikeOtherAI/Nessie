@@ -93,7 +93,7 @@ To be written with `clients-service-setup.ts` and `clients_service_result`.
   (`identity`), what it may use, today's count and the last failure, each
   only when there is one. The `Switch` is pause/resume and saves on press
   (`PUT …/pause`). `authorized: false` offers "Run it on my authority", the
-  same save made by the person pressing it. `originsWithoutSignIn` (on the
+  same save made by the person pressing it. `originsWithoutTeamSignIn` (on the
   record, filled by the writer) draws "The team browser isn't signed in to …
   yet" with a Sign in doorway: the person's own conversation with themselves,
   Browser on the team session (`useTeamBrowserSignInDoorway`,

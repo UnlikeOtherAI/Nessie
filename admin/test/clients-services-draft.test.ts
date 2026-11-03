@@ -68,7 +68,8 @@ test('a saved service reads back into the same input', () => {
       { name: 'Size', type: 'enum', options: ['S', 'M'], required: true }],
     capability: { kind: 'connector', instanceId: crypto.randomUUID(), toolNames: ['orders_get'] },
     effect: 'read', identity: 'sender', approval: 'ask', limits: { perCustomerPerDay: 3, perEndpointPerHour: 9 },
-    revision: 4, pausedAt: null, healthReason: null, authorized: true, todayCount: 0, lastFailure: null,
+    revision: 4, pausedAt: null, healthReason: null, authorized: true, originsWithoutTeamSignIn: [],
+    todayCount: 0, lastFailure: null,
     updatedAt: new Date().toISOString(),
   })
   const check = checkServiceDraft(draftFromRecord(record), 'email')

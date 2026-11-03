@@ -982,7 +982,10 @@
       "openRequests": "A request for this service is still in progress. Remove it once that request has finished.",
       "notManager": "Only someone who manages this channel can let a service run without asking.",
       "noBrowser": "This team has no cloud browser it may use yet.",
-      "tooMany": "A channel can have at most 20 services."
+      "tooMany": "A channel can have at most 20 services.",
+      "capabilityUnavailable": "What this service uses isn’t available to this team. Choose it again.",
+      "senderOnWebsite": "Website visitors are anonymous, so a website chat can only offer services for anyone.",
+      "unavailable": "Services can’t be added to this channel."
     },
     "dialog": {
       "addTitle": "Add a service",

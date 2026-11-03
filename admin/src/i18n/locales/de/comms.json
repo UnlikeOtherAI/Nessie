@@ -982,7 +982,10 @@
       "openRequests": "Eine Anfrage für diesen Dienst läuft noch. Entfernen Sie ihn, sobald sie abgeschlossen ist.",
       "notManager": "Nur wer diesen Kanal verwaltet, kann einen Dienst ohne Rückfrage laufen lassen.",
       "noBrowser": "Dieses Team hat noch keinen Cloud-Browser, den es nutzen darf.",
-      "tooMany": "Ein Kanal kann höchstens 20 Dienste haben."
+      "tooMany": "Ein Kanal kann höchstens 20 Dienste haben.",
+      "capabilityUnavailable": "Was dieser Dienst nutzt, ist für dieses Team nicht verfügbar. Wählen Sie es erneut.",
+      "senderOnWebsite": "Website-Besucher sind anonym, daher kann ein Website-Chat nur Dienste für alle anbieten.",
+      "unavailable": "Diesem Kanal können keine Dienste hinzugefügt werden."
     },
     "dialog": {
       "addTitle": "Dienst hinzufügen",

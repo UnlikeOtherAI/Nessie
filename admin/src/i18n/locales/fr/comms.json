@@ -982,7 +982,10 @@
       "openRequests": "Une demande pour ce service est encore en cours. Supprimez-le une fois la demande terminée.",
       "notManager": "Seule une personne qui gère ce canal peut laisser un service s’exécuter sans demander.",
       "noBrowser": "Cette équipe n’a pas encore de navigateur cloud qu’elle peut utiliser.",
-      "tooMany": "Un canal peut avoir au plus 20 services."
+      "tooMany": "Un canal peut avoir au plus 20 services.",
+      "capabilityUnavailable": "Ce que ce service utilise n’est pas disponible pour cette équipe. Choisissez-le à nouveau.",
+      "senderOnWebsite": "Les visiteurs du site sont anonymes : un chat de site ne peut proposer que des services pour tout le monde.",
+      "unavailable": "Impossible d’ajouter des services à ce canal."
     },
     "dialog": {
       "addTitle": "Ajouter un service",

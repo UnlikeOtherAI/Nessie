@@ -24,7 +24,7 @@ const record = (fields) => ({
   procedure: 'Open the booking page, pick the date and time, enter the guests and the name, then confirm.',
   fields: [], effect: 'read', identity: 'sender', approval: 'automatic',
   limits: { perCustomerPerDay: 5, perEndpointPerHour: 20 }, revision: 0, pausedAt: null, healthReason: null,
-  authorized: true, todayCount: 0, lastFailure: null, originsWithoutSignIn: [], updatedAt: NOW, ...fields,
+  authorized: true, todayCount: 0, lastFailure: null, originsWithoutTeamSignIn: [], updatedAt: NOW, ...fields,
 })
 
 const initialServices = (emailId) => ({
@@ -35,7 +35,7 @@ const initialServices = (emailId) => ({
         { name: 'Guests', type: 'integer', required: true },
         { name: 'Seating', type: 'enum', options: ['Terrace', 'Inside'], required: false }],
       capability: { kind: 'team_browser', origins: ['https://booking.example.com'] },
-      originsWithoutSignIn: ['https://booking.example.com'],
+      originsWithoutTeamSignIn: ['https://booking.example.com'],
       lastFailure: { requestId: svcIds.done, status: 'expired', reason: 'expired', at: minutesAgo(90) },
     }),
     record({
@@ -112,7 +112,7 @@ export const createServicesFixtures = () => {
         const input = JSON.parse(body)
         const held = list.find((item) => item.id === serviceId)
         const saved = record({ ...held, ...input, id: serviceId, revision: (held?.revision ?? -1) + 1,
-          originsWithoutSignIn: input.capability.kind === 'team_browser' ? input.capability.origins : [] })
+          originsWithoutTeamSignIn: input.capability.kind === 'team_browser' ? input.capability.origins : [] })
         services[endpointId] = held ? list.map((item) => (item.id === serviceId ? saved : item)) : [...list, saved]
         return json(route, saved)
       }

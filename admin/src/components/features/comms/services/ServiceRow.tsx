@@ -87,7 +87,7 @@ export const ServiceRow = ({ endpointId, onEdit, provider, service }: {
       {service.healthReason ? (
         <p className="text-xs text-[color:var(--warning-text)]">{t('services.unhealthy')}</p>
       ) : null}
-      {service.originsWithoutSignIn.map((origin) => (
+      {service.originsWithoutTeamSignIn.map((origin) => (
         <div className="flex flex-wrap items-center gap-2 text-xs text-[color:var(--warning-text)]" key={origin}
           data-testid="service-no-sign-in">
           <span>{t('services.noSignIn', { origin: hostOf(origin) })}</span>

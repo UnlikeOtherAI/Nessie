@@ -63,7 +63,7 @@ export const useRemoveCommsEndpointService = (endpointId: string) => {
   const api = useApiClient()
   const refresh = useRefreshServices(endpointId)
   return useMutation({
-    mutationFn: async (serviceId: string) => api.delete(servicePath(endpointId, serviceId)),
+    mutationFn: async (serviceId: string) => api.delete(servicePath(endpointId, serviceId), { remove: true }),
     onSuccess: refresh,
     onError: refresh,
   })

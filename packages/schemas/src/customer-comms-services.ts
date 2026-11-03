@@ -371,15 +371,15 @@ export const CommsEndpointServiceRecordSchema = z.object({
   healthReason: z.string().nullable(),
   /** False when the person who saved it no longer manages the channel. */
   authorized: z.boolean(),
+  /**
+   * A `team_browser` service's origins known to have no team sign-in yet:
+   * every origin while the team's browser session holds no sign-in its signer
+   * shared with the team. Empty otherwise, and for every other capability.
+   */
+  originsWithoutTeamSignIn: z.array(z.string()).max(COMMS_SERVICE_LIMITS.origins),
   /** Requests since the start of today (UTC). */
   todayCount: z.number().int().min(0),
   lastFailure: CommsServiceLastFailureSchema.nullable(),
-  /**
-   * A `team_browser` service's origins the team browser holds no sign-in for
-   * yet, so the section can say where a person still has to sign in; empty
-   * for every other capability.
-   */
-  originsWithoutSignIn: z.array(z.string()).max(COMMS_SERVICE_LIMITS.origins).default([]),
   updatedAt: z.string().datetime(),
 }).strict()
 export type CommsEndpointServiceRecord = z.output<typeof CommsEndpointServiceRecordSchema>
