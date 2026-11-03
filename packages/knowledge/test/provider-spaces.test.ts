@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, KnowledgeConflictError } from '../src/index.js'
-import { agentA, agentB, deploymentPageTransaction, foreignAgent, now, organizationId,
+import { agentA, agentB, deploymentPageTransaction, fixtureJournal, foreignAgent, now, organizationId,
   projectId, spaceId, spaceRow, type QueryArgs } from './provider-fixture.js'
 
 test('native listSpaces paginates backwards with the readable count and an executable boundary', async () => {
@@ -145,7 +145,7 @@ test('native createSpace rejects unknown/foreign agent ids in memberAgentIds', a
 
 test('native createSpace writes agent member rows (agentId set, userId null) after validating org membership', async () => {
   const createCalls: Array<Record<string, unknown>> = []
-  const prisma = {
+  const client = {
     project: { findFirst: async () => ({ id: projectId }) },
     organizationMember: { findMany: async () => [{ userId: 'user-1' }] },
     agent: {
@@ -161,6 +161,11 @@ test('native createSpace writes agent member rows (agentId set, userId null) aft
         ])
       },
     },
+  }
+  // The space and its journal row are one transaction.
+  const prisma = {
+    ...client,
+    $transaction: async <T>(callback: (tx: typeof client) => Promise<T>) => callback(deploymentPageTransaction(client)),
   } as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
@@ -263,6 +268,8 @@ test('native updateSpace replaces agent members without touching user members wh
   const provider = createNativeKnowledgeProvider(prisma)
 
   const updated = await provider.updateSpace(organizationId, spaceId, { memberAgentIds: [agentB] })
+  assert.deepEqual(fixtureJournal.at(-1), { kind: 'access_changed', spaceId, pageId: null },
+    'a membership change is journalled as an access change')
 
   assert.deepEqual(updated?.memberAgentIds, [agentB])
   // Only the agent-member rows were touched; user membership was never deleted.
