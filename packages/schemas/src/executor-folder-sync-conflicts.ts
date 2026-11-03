@@ -1,8 +1,10 @@
 import { z } from 'zod'
 
 import {
+  FolderSyncContentHashSchema,
   FolderSyncPageIdSchema,
   FolderSyncRelPathSchema,
+  FolderSyncVersionIdSchema,
 } from './executor-folder-sync.js'
 import { TimestampSchema } from './schema-primitives.js'
 
@@ -72,7 +74,8 @@ export const FOLDER_SYNC_CONFLICT_REASON_KIND: Readonly<Record<FolderSyncConflic
 export const FOLDER_SYNC_MATRIX_CASES = [
   'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10',
   'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C20',
-  'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27',
+  'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28', 'C29', 'C30',
+  'C31', 'C32', 'C33', 'C34', 'C35', 'C36',
   'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7',
 ] as const
 export type FolderSyncMatrixCase = (typeof FOLDER_SYNC_MATRIX_CASES)[number]
@@ -82,7 +85,10 @@ export type FolderSyncMatrixCase = (typeof FOLDER_SYNC_MATRIX_CASES)[number]
  * list is a deliberate statement that the case leaves no row: it converges
  * silently (C9, C10, C16, C25–C27, R3, R5), is shown as an engine state
  * (C19 `disk_full`, C21 `root_missing`), is asked before it happens (C22), or
- * is the held-deletes block rather than a row (C23). R7 governs every row.
+ * is the held-deletes block rather than a row (C23). C28–C31 and C33–C36
+ * converge through operation receipts, generation-aware acknowledgements,
+ * the revision guard and the hash outcomes; C32 re-reports its row as C1.
+ * R7 governs every row.
  * The simulator asserts each case against this table.
  */
 export const FOLDER_SYNC_CASE_REASONS: Readonly<Record<FolderSyncMatrixCase, readonly FolderSyncConflictReason[]>> = {
@@ -118,6 +124,15 @@ export const FOLDER_SYNC_CASE_REASONS: Readonly<Record<FolderSyncMatrixCase, rea
   C25: [],
   C26: [],
   C27: [],
+  C28: [],
+  C29: [],
+  C30: [],
+  C31: [],
+  C32: ['edited_on_both_sides'],
+  C33: [],
+  C34: [],
+  C35: [],
+  C36: [],
   R1: [
     'read_only_document_formatting',
     'read_only_spreadsheet',
@@ -146,6 +161,12 @@ export const FOLDER_SYNC_CASE_REASONS: Readonly<Record<FolderSyncMatrixCase, rea
 export const FolderSyncConflictResolutionSchema = z.enum(['keep_mine', 'keep_nessie', 'dismiss'])
 export type FolderSyncConflictResolution = z.infer<typeof FolderSyncConflictResolutionSchema>
 
+/**
+ * A row's `occurredAt` named back by a resolution, compared as an instant.
+ * An ISO 8601 timestamp, so a value that is not one is refused, not mismatched.
+ */
+export const FolderSyncExpectedOccurredAtSchema = z.string().datetime({ offset: true })
+
 /** `open` → (`resolving` while a Nessie choice waits for the daemon) → `resolved`. */
 export const FolderSyncConflictStateSchema = z.enum(['open', 'resolving', 'resolved'])
 export type FolderSyncConflictState = z.infer<typeof FolderSyncConflictStateSchema>
@@ -156,6 +177,13 @@ export const FolderSyncConflictCopySchema = z
     relPath: FolderSyncRelPathSchema,
     /** The sibling page R2 created in Nessie; null for a local-only copy. */
     pageId: FolderSyncPageIdSchema.nullable(),
+    /**
+     * The copy's bytes when the row was reported. A resolution applies only
+     * while the copy still hashes to this; otherwise the row is re-reported.
+     * Optional on the wire only so rows reported before it existed parse;
+     * the daemon always sends it.
+     */
+    contentHash: FolderSyncContentHashSchema.optional(),
   })
   .strict()
 export type FolderSyncConflictCopy = z.infer<typeof FolderSyncConflictCopySchema>
@@ -163,6 +191,8 @@ export type FolderSyncConflictCopy = z.infer<typeof FolderSyncConflictCopySchema
 /**
  * One conflict as the daemon reports it, upserted by
  * `(executorId, clientConflictId)`. The kind follows from the reason.
+ * `occurredAt` is the row's version: a re-report after drift carries a new
+ * one, and a person's resolution names the one it saw (`expectedOccurredAt`).
  */
 export const ConflictReportSchema = z
   .object({
@@ -173,6 +203,12 @@ export const ConflictReportSchema = z
     pageId: FolderSyncPageIdSchema.nullable(),
     copy: FolderSyncConflictCopySchema.nullable(),
     occurredAt: TimestampSchema,
+    /**
+     * Nessie's head version the row was decided against; null when the page
+     * had none. A resolution applies only while the head is still this one.
+     * Optional on the wire only so earlier rows parse; the daemon always sends it.
+     */
+    headVersionId: FolderSyncVersionIdSchema.nullable().optional(),
   })
   .strict()
   .superRefine((report, context) => {

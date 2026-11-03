@@ -12,6 +12,7 @@ export const ids = {
   batch: '00000000-0000-4000-8000-000000000007',
   upload: '00000000-0000-4000-8000-000000000008',
   key: '00000000-0000-4000-8000-000000000009',
+  operation: '00000000-0000-4000-8000-00000000000a',
 }
 
 export const hash = (character: string): string => `sha256:${character.repeat(64)}`
@@ -79,3 +80,20 @@ export const signed = (operation: string) => ({
   operation,
   signature: 's'.repeat(86),
 })
+
+/**
+ * Bodies as they were before operation receipts, the archive guard and
+ * guarded resolution: each omits the fields T0.1 added as optional, and
+ * must keep parsing.
+ */
+export const staleBodies = {
+  writeDocument: {
+    ...signed('write_document'), pageId: ids.page, baseRevision: 4, baseVersionId: ids.version,
+    markdown: 'Hello\n', changeComment: 'Synced from Minis',
+  },
+  archive: { ...signed('archive'), pageId: ids.page, baseRevision: 3, heldDeleteBatchId: null },
+  newVersionIntent: {
+    kind: 'new_version', pageId: ids.page, baseRevision: 2, baseVersionId: ids.version, changeComment: 'Synced',
+  },
+  resolveInstruction: { clientConflictId: ids.conflict, resolution: 'keep_mine' },
+}
