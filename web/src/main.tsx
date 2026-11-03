@@ -1,6 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill'
+import flagFont from 'country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2?url'
 import '@fontsource-variable/geist'
 import '@nessie/sign-in-surface/tokens.css'
 import '@nessie/sign-in-surface/styles.css'
@@ -10,6 +12,10 @@ import { loadNamespaces } from './i18n/catalog'
 import { isLocaleCode, localeFromPath } from './i18n/locales'
 import { namespacesForPath, SiteRoutes } from './routes'
 import './styles.css'
+import './i18n/language.css'
+
+// Windows draws flag emoji as two letters; this adds a flag-only font there.
+polyfillCountryFlagEmojis('Twemoji Country Flags', flagFont)
 
 // The prerendered page names its own language; the dev server's bare
 // template does not, so there the address decides.

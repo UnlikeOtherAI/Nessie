@@ -1,0 +1,253 @@
+/* Languages: the header menu, the language offer, flags, and what each
+   script needs from the type. The page itself is direction-neutral — the main
+   stylesheet uses logical properties — so Arabic needs only the overrides
+   below. */
+
+/* Flags: Windows has no flag emoji, so main.tsx adds a flag-only font there
+   (country-flag-emoji-polyfill). Everywhere else the system's own flags. */
+.n-flag {
+  font-family: "Twemoji Country Flags", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-style: normal;
+  line-height: 1;
+}
+
+/* Header menu */
+.n-lang {
+  position: relative;
+}
+
+.n-lang-trigger {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.n-lang-trigger .n-flag {
+  font-size: 18px;
+}
+
+.n-lang-panel {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 12px);
+  inset-inline-end: -8px;
+  display: grid;
+  width: min(300px, calc(100vw - 32px));
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: var(--n-deep);
+  box-shadow: 0 24px 60px rgba(4, 12, 24, 0.45);
+}
+
+.n-lang-search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.n-lang-search::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.n-lang-search:focus {
+  border-color: var(--n-teal);
+}
+
+.n-lang-list {
+  display: grid;
+  max-height: min(360px, 60vh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.n-lang-option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.n-lang-option .n-flag {
+  font-size: 18px;
+}
+
+.n-lang-option[data-active="true"] {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.n-lang-option[aria-selected="true"] .n-lang-name {
+  color: var(--n-teal);
+  font-weight: 600;
+}
+
+.n-lang-local {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+}
+
+.n-lang-empty {
+  padding: 10px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 13px;
+}
+
+/* The language offer */
+.n-offer-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(4, 12, 24, 0.55);
+}
+
+.n-offer {
+  display: grid;
+  box-sizing: border-box;
+  width: min(460px, 100%);
+  gap: 18px;
+  padding: 32px 28px 28px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 30px 80px rgba(4, 12, 24, 0.35);
+  text-align: center;
+}
+
+.n-offer-flag {
+  font-size: 48px;
+}
+
+.n-offer h2 {
+  color: var(--n-ink);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.n-offer-hint {
+  color: var(--n-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.n-offer-sub {
+  display: block;
+  margin-top: 4px;
+  color: var(--n-muted);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.n-offer-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.n-offer-actions .n-btn {
+  min-height: 52px;
+  padding: 10px 18px;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+}
+
+.n-offer-actions .n-btn .n-offer-sub {
+  margin-top: 2px;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.n-translation-notice {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-inline-start: 3px solid var(--n-sun);
+  background: var(--n-sand);
+  font-size: 14px;
+}
+
+/* Long compound words (German, Finnish, Hungarian…) break inside headings
+   rather than overflowing a phone screen; `lang` gives the browser the right
+   hyphenation dictionary. */
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Scripts Geist does not draw fall through to each platform's own face for
+   that script. Tight negative tracking suits Latin display type but breaks
+   joined Arabic and Devanagari letters and cramps CJK, so those scripts take
+   the type's natural spacing. */
+html:lang(ar) body {
+  font-family: 'Geist Variable', 'Segoe UI', 'Noto Sans Arabic', 'Geeza Pro', Tahoma, sans-serif;
+  line-height: 1.6;
+}
+
+html:lang(hi) body {
+  font-family: 'Geist Variable', 'Nirmala UI', 'Kohinoor Devanagari', 'Noto Sans Devanagari', sans-serif;
+}
+
+html:lang(ja) body {
+  font-family: 'Geist Variable', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, 'Noto Sans JP', sans-serif;
+  line-break: strict;
+}
+
+html:lang(zh) body {
+  font-family: 'Geist Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  line-break: strict;
+}
+
+html:lang(ko) body {
+  font-family: 'Geist Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+  word-break: keep-all;
+}
+
+html:is(:lang(ar), :lang(hi), :lang(ja), :lang(zh), :lang(ko)) body * {
+  letter-spacing: normal !important;
+}
+
+/* Right to left: arrows point the way the text reads, and the few
+   transforms that move along the line move the other way. */
+[dir="rtl"] .fa-arrow-right,
+[dir="rtl"] .fa-chevron-right,
+[dir="rtl"] .fa-arrow-left,
+[dir="rtl"] .fa-chevron-left {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .n-cp-switch.n-cp-on i {
+  transform: translateX(-14px);
+}
+
+[dir="rtl"] .n-spec-row a:hover svg {
+  transform: scaleX(-1) translateX(3px);
+}
