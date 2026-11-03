@@ -1,0 +1,83 @@
+// Fail the admin build when the JavaScript a browser must download before the
+// first render outgrows its budget. Runs as the last step of
+// `pnpm --filter @nessie/admin build`, so CI's Build check and the admin
+// Production Image enforce it wherever the admin bundle is built.
+//
+// "Entry" is the module script index.html loads; "initial" adds every chunk
+// index.html preloads beside it (the vendor chunk and any shared chunk the
+// entry imports statically). Lazy pages and the per-language catalog chunks
+// are not counted: they load on demand.
+//
+// Raise a budget deliberately, in the change that needs the room and with the
+// reason in its description, never to make a build pass unseen. The admin
+// entry once reached 10.5 MB because every language's catalog rode in it.
+//
+//   node scripts/check-bundle-budget.mjs [distDir]
+import { readFile, stat } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { precompressedPath } from './precompress-dist.mjs'
+
+export const BUDGETS = {
+  // 2026-11-03: entry 3,849,802 raw / 1,167,995 gzip; initial 4,382,293 raw / 1,328,914 gzip.
+  entry: { raw: 4_200_000, gzip: 1_280_000 },
+  initial: { raw: 4_800_000, gzip: 1_460_000 },
+}
+
+const assetPaths = (html, pattern) => [...html.matchAll(pattern)].map((match) => match[1])
+
+/** The entry script and the modules preloaded beside it, as dist-relative paths. */
+export const initialScripts = (html) => {
+  const [entry, ...extra] = assetPaths(html, /<script\b[^>]*type="module"[^>]*\ssrc="\/([^"]+)"/g)
+  if (!entry || extra.length) throw new Error('index.html must load exactly one module entry script')
+  return { entry, preloads: assetPaths(html, /<link\b[^>]*rel="modulepreload"[^>]*\shref="\/([^"]+)"/g) }
+}
+
+const sizeOf = async (distDir, path) => {
+  const file = join(distDir, path)
+  const copies = [file, precompressedPath(file, 'gz'), precompressedPath(file, 'br')]
+  const [raw, gzip, brotli] = await Promise.all(copies.map(async (candidate) => {
+    try {
+      return (await stat(candidate)).size
+    } catch {
+      throw new Error(`${candidate} is missing; run scripts/precompress-dist.mjs first`)
+    }
+  }))
+  return { raw, gzip, brotli }
+}
+
+const sum = (sizes) => sizes.reduce((total, size) => ({
+  raw: total.raw + size.raw, gzip: total.gzip + size.gzip, brotli: total.brotli + size.brotli,
+}), { raw: 0, gzip: 0, brotli: 0 })
+
+export const checkBundleBudget = async (distDir, budgets = BUDGETS) => {
+  const { entry, preloads } = initialScripts(await readFile(join(distDir, 'index.html'), 'utf8'))
+  const entrySize = await sizeOf(distDir, entry)
+  const measured = {
+    entry: entrySize,
+    initial: sum([entrySize, ...await Promise.all(preloads.map((path) => sizeOf(distDir, path)))]),
+  }
+  const failures = []
+  for (const [name, size] of Object.entries(measured)) {
+    for (const kind of ['raw', 'gzip']) {
+      if (size[kind] > budgets[name][kind]) {
+        failures.push(`${name} ${kind} ${size[kind]} bytes exceeds its budget of ${budgets[name][kind]}`)
+      }
+    }
+  }
+  return { entry, preloads, measured, failures }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const distDir = process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
+  const { entry, preloads, measured, failures } = await checkBundleBudget(distDir)
+  console.log(`admin entry ${entry}; preloaded ${preloads.join(', ') || 'nothing'}`)
+  for (const [name, size] of Object.entries(measured)) {
+    console.log(`  ${name}: ${size.raw} raw, ${size.gzip} gzip, ${size.brotli} br`
+      + ` (budget ${BUDGETS[name].raw} raw, ${BUDGETS[name].gzip} gzip)`)
+  }
+  if (failures.length) {
+    console.error(`Admin bundle budget exceeded:\n  ${failures.join('\n  ')}`)
+    process.exit(1)
+  }
+}
