@@ -1,10 +1,6 @@
-import {
-  publishSpreadsheetPresence,
-  publishSpreadsheetPresenceLeave,
-  type SpreadsheetServiceDeps,
-  type SpreadsheetWriteActor,
-} from '@nessie/knowledge'
-import { SPREADSHEET_LIMITS, type SpreadsheetSelection } from '@nessie/schemas'
+import { SPREADSHEET_LIMITS, type CollabDetail, type SpreadsheetSelection } from '@nessie/schemas'
+
+import type { AgentPresenceLocation, AgentPresencePublisher } from './collaboration-presence.js'
 
 /**
  * An agent editing a spreadsheet looks like a person editing a spreadsheet.
@@ -112,39 +108,19 @@ export const planAgentPresence = (input: PresencePlanInput): AgentPresencePlan =
   return { arrival, drafts, settled: { ...base, draft: null } }
 }
 
-export type PresencePublisher = {
-  /** The tool is looking at, or about to write, this range. */
+/** A planned frame as the shared publisher's location: the cells anchor, in the tool's mode. */
+const locationOf = (frame: PresenceFrame, mode: 'reading' | 'writing'): AgentPresenceLocation => ({
+  mode,
+  anchor: { kind: 'cells', sheet: frame.sheet, selection: frame.selection, cursor: frame.cursor },
+})
+
+const detailOf = (frame: PresenceFrame): CollabDetail => ({ surface: 'spreadsheet', draft: frame.draft })
+
+export type SpreadsheetPresence = {
+  /** The tool is looking at, or about to write, this range; a small write drafts cell by cell. */
   announce: (input: Omit<PresencePlanInput, 'now' | 'clientId'>) => Promise<void>
   /** The batch landed: keep the selection, drop the draft. */
   settle: (input: Omit<PresencePlanInput, 'now' | 'clientId' | 'rows'>) => Promise<void>
-  /**
-   * The run finished with this page.
-   *
-   * Not called on a timer. `agent-tools.md` specified a 60 s idle timer on the
-   * run context, but the overlay already expires a peer that has not sent a
-   * frame for 30 s — so the timer would have made the agent linger *longer*
-   * than doing nothing does, for the cost of a dangling handle in a draining
-   * worker. This exists for a run-teardown hook to call when there is one; the
-   * expiry is what removes the agent today, and it removes it sooner.
-   */
-  leave: () => Promise<void>
-}
-
-export type PresencePublisherInput = {
-  organizationId: string
-  pageId: string
-  actor: SpreadsheetWriteActor
-  /**
-   * One presence participant per run. `agent-tools.md` says `runId:pageId`,
-   * but a presence frame's `clientId` is capped at 64 characters and two uuids
-   * with a separator are 73 — the frame was silently refused. The page is not
-   * needed to disambiguate anyway: frames are published on that page's own
-   * lane, so a run is already one participant per document.
-   */
-  clientId: string
-  canWrite: boolean
-  sleep?: (ms: number) => Promise<void>
-  now?: () => Date
 }
 
 // Deliberately NOT unref'd. An awaited sleep has to hold the event loop open:
@@ -160,57 +136,29 @@ const sleepFor = (ms: number): Promise<void> =>
   })
 
 /**
- * Publishing is best-effort by construction.
- *
- * Presence is ephemeral and unrecoverable by design (`realtime-and-presence.md`
- * §7): a dropped frame costs a peer one heartbeat of staleness. Failing a tool
- * call because the animation did not go out would trade a real edit for a
- * cosmetic one.
+ * The spreadsheet's own choreography over the shared publisher: the plan
+ * decides the frames, the collaboration layer sends them. A read tool is
+ * `reading`, a write tool `writing` — what the tool structurally does.
  */
-export const createAgentPresencePublisher = (
-  deps: SpreadsheetServiceDeps,
-  input: PresencePublisherInput,
-): PresencePublisher => {
-  const sleep = input.sleep ?? sleepFor
-  const now = input.now ?? (() => new Date())
-
-  const publish = async (frame: PresenceFrame): Promise<void> => {
-    try {
-      await publishSpreadsheetPresence(deps, {
-        organizationId: input.organizationId,
-        pageId: input.pageId,
-        actor: input.actor,
-        frame,
-        canWrite: input.canWrite,
-      })
-    } catch {
-      // Ephemeral by design; the next frame supersedes this one.
-    }
-  }
-
+export const createSpreadsheetPresence = (
+  publisher: AgentPresencePublisher,
+  options: { mode: 'reading' | 'writing'; sleep?: (ms: number) => Promise<void>; now?: () => Date },
+): SpreadsheetPresence => {
+  const sleep = options.sleep ?? sleepFor
+  const now = options.now ?? (() => new Date())
   return {
-    announce: async (plan) => {
-      const planned = planAgentPresence({ ...plan, clientId: input.clientId, now: now() })
-      await publish(planned.arrival)
+    announce: async (input) => {
+      const planned = planAgentPresence({ ...input, clientId: '', now: now() })
+      await publisher.announce(locationOf(planned.arrival, options.mode), detailOf(planned.arrival))
       for (const step of planned.drafts) {
         await sleep(step.delayMs)
-        await publish(step.frame)
+        await publisher.announce(locationOf(step.frame, options.mode), detailOf(step.frame))
       }
     },
-    settle: async (plan) => {
-      const planned = planAgentPresence({ ...plan, clientId: input.clientId, now: now() })
-      await publish(planned.settled)
-    },
-    leave: async () => {
-      try {
-        await publishSpreadsheetPresenceLeave(deps, {
-          organizationId: input.organizationId,
-          pageId: input.pageId,
-          clientId: input.clientId,
-        })
-      } catch {
-        // Peers wait out the expiry instead of seeing the avatar disappear.
-      }
+    settle: async (input) => {
+      const planned = planAgentPresence({ ...input, clientId: '', now: now() })
+      await publisher.settle(locationOf(planned.settled, options.mode))
     },
   }
 }
+

@@ -81,6 +81,31 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: true,
 }
 
+/**
+ * Who is in a document right now — the agent's view of the participant strip
+ * a person sees at the top of the page. A tool rather than injected context:
+ * presence matters at one moment, before writing into a page somebody is in.
+ * docs/standards/collaboration-presence.md
+ */
+export const KB_PAGE_PRESENCE_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'kb_page_presence',
+  category: 'knowledge',
+  label: 'Who is in a document',
+  summary: 'Lists the people and agents currently in a document or spreadsheet, and where each one is.',
+  description:
+    'Call before editing a page somebody may be working in. Returns one line per participant: name, '
+    + 'person or agent, and their location (section, sheet and cells) as text. Nothing is stored; the '
+    + 'answer is who announced themselves within the last moment.',
+  parameters: {
+    type: 'object',
+    properties: {
+      pageId: { type: 'string', description: 'Knowledge-base page id' },
+    },
+    required: ['pageId'],
+  },
+  safe: true,
+}
+
 export const KB_PAGE_DIFF_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'kb_page_diff',
   category: 'knowledge',
@@ -348,6 +373,7 @@ export const KB_PUBLISH_REQUEST_TOOL_DEFINITION: BuiltinToolDefinition = {
 export const KB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   KB_SEARCH_TOOL_DEFINITION,
   KB_PAGE_READ_TOOL_DEFINITION,
+  KB_PAGE_PRESENCE_TOOL_DEFINITION,
   KB_PAGE_DIFF_TOOL_DEFINITION,
   KB_LIST_TOOL_DEFINITION,
   KB_DRAFT_WRITE_TOOL_DEFINITION,

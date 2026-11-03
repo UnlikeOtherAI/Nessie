@@ -31,6 +31,7 @@ import { recordKnowledgeSpaceRead, recordKnowledgeVersionRead } from './knowledg
 import { truncate } from './tool-output.js'
 import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeSpaceAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
 import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
+import { announcePageRead } from './collaboration-presence.js'
 import {
   NO_FOLDERS_ON_THIS_CHANNEL,
   websiteChatAnswerSpaceIds,
@@ -231,6 +232,8 @@ export const runKbPageReadTool = async (
   recordKnowledgeSpaceRead(context, [space])
   if (holdsMetadata) await recordPageVersionRead(context, originalPage)
   recordKnowledgeVersionRead(context, version)
+  // In the room, reading the whole page — only now that every gate passed.
+  await announcePageRead(context, originalPage)
 
   if (version.attachmentId) {
     const file = await context.prisma.attachment.findUnique({ where: { id: version.attachmentId,

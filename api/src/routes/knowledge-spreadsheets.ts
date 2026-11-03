@@ -1,7 +1,6 @@
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { FastifyInstance } from 'fastify'
 import {
   applySpreadsheetBatch,
-  canWriteSpace,
   bootstrapSpreadsheet,
   createSpreadsheetPage,
   findInSpreadsheet,
@@ -9,17 +8,15 @@ import {
   readSpreadsheetRange,
   replaceInSpreadsheet,
   restructureSpreadsheet,
-  type KnowledgePageRecord,
 } from '@nessie/knowledge'
 import {
   SPREADSHEET_LIMITS,
   SpreadsheetOpBatchInputSchema,
   parseA1Range,
-  type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseInput } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import {
   attachPageEnvelope,
@@ -29,6 +26,7 @@ import {
   type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
 import {
+  createPageOpener,
   createSpreadsheetRouteContext,
   spreadsheetReadServiceFor,
   sendSpreadsheetError,
@@ -38,7 +36,6 @@ import {
 } from './knowledge-spreadsheets-context.js'
 import { registerKnowledgeSpreadsheetFilterRoutes } from './knowledge-spreadsheets-filters.js'
 import { registerKnowledgeSpreadsheetIoRoutes } from './knowledge-spreadsheets-io.js'
-import { registerKnowledgeSpreadsheetLiveRoute } from './knowledge-spreadsheet-live.js'
 
 /**
  * The spreadsheet REST surface.
@@ -46,8 +43,8 @@ import { registerKnowledgeSpreadsheetLiveRoute } from './knowledge-spreadsheet-l
  * Permissions are the kind's siblings' exactly: create is
  * `accessSpaceForPageCreate` + `page:create`; bootstrap, catch-up, read, find
  * and export are `accessPageSpace(read)` — which also enforces
- * every-version-readable; batches, structure, filters, replace, presence
- * drafts, save-version and restore are `accessPageSpace(write)` + `page:edit`.
+ * every-version-readable; batches, structure, filters, replace,
+ * save-version and restore are `accessPageSpace(write)` + `page:edit`.
  *
  * A person-to-person share (`KnowledgePageShare`) reaches all of it through
  * those same two helpers and nowhere else: a `view` share opens every read
@@ -116,44 +113,14 @@ export const registerKnowledgeSpreadsheetRoutes = (
   const context: SpreadsheetRouteContext = spreadsheetContext ?? createSpreadsheetRouteContext(deps)
   const { service, access } = context
   const { prisma, requireActorContext } = deps
-  const { buildViewer, accessPageSpace, accessSpaceForPageCreate, pageShareAllows } = access
+  const { buildViewer, accessSpaceForPageCreate } = access
 
-  /**
-   * Load a spreadsheet page and enforce the space's read or write grant.
-   * Returns null having already answered the request when the caller may not
-   * proceed — including for a page that is not a spreadsheet, which is a 404
-   * rather than a 400 so the routes reveal nothing about a page the caller
-   * cannot see.
-   */
-  const openPage = async (
-    actorContext: AuthorizedActionContext,
-    pageId: string,
-    mode: 'read' | 'write',
-    reply: FastifyReply,
-  ): Promise<{ page: KnowledgePageRecord; canWrite: boolean } | null> => {
-    const page = await access.provider.getPage(actorContext.tenant.organizationId, pageId)
-    if (!page || page.kind !== 'spreadsheet') {
-      sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Spreadsheet not found')
-      return null
-    }
-    const viewer = await buildViewer(actorContext)
-    // Both halves of the rule: the space grant, and every retained version
-    // readable — a version's disclosure basis is what stops an agent's private
-    // material reaching somebody the conversation was never shared with.
-    if (!(await accessPageSpace(actorContext, page, viewer, mode, reply))) return null
-    if (mode === 'write') return { page, canWrite: true }
-    // A reader is told whether they may write, so the pane opens read-only
-    // rather than discovering it on the first edit. The version half has
-    // already been answered above and is not re-run — it would put a second
-    // `listVersions` on the hottest read path — but *both* ways write can be
-    // true are asked, because they are the two the write door itself accepts:
-    // the space grant, and an `edit` share on this page or a folder above it.
-    // Asking only the space question opened a shared spreadsheet read-only for
-    // the one person the owner had deliberately given edit to.
-    const space = await access.provider.getSpace(actorContext.tenant.organizationId, page.spaceId)
-    if (space !== null && canWriteSpace(space, viewer)) return { page, canWrite: true }
-    return { page, canWrite: await pageShareAllows(actorContext, page, viewer, 'write') }
-  }
+  // A page that is not a spreadsheet is the same 404 as a missing one, so the
+  // routes reveal nothing about a page the caller cannot see.
+  const openPage = createPageOpener(access, {
+    accepts: (page) => page.kind === 'spreadsheet',
+    notFoundMessage: 'Spreadsheet not found',
+  })
 
   // ─── Create ───────────────────────────────────────────────────────────────
   app.post('/api/knowledge-base/spaces/:spaceId/spreadsheets', async (request, reply) => {
@@ -400,5 +367,4 @@ export const registerKnowledgeSpreadsheetRoutes = (
 
   registerKnowledgeSpreadsheetFilterRoutes(app, deps, context, openPage)
   registerKnowledgeSpreadsheetIoRoutes(app, deps, context)
-  registerKnowledgeSpreadsheetLiveRoute(app, deps, context)
 }

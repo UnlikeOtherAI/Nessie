@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
-import { requestSpreadsheetPresence } from '@nessie/knowledge'
+import { collabSurfaceForPage, requestCollabPresence } from '@nessie/knowledge'
+import { COLLAB_PRESENCE_LIMITS } from '@nessie/schemas'
 
 import { sendApiError } from '../lib/api.js'
 import { buildStreamCorsHeaders } from '../lib/server-context.js'
@@ -9,29 +10,32 @@ import {
 } from './knowledge-base-access.js'
 import {
   publishLeaveOnClose,
-  type SpreadsheetRouteContext,
-} from './knowledge-spreadsheets-context.js'
+  type KnowledgePresenceRouteContext,
+} from './knowledge-presence.js'
 
 /**
- * The per-document live lane.
+ * The per-page live lane, for every page kind with a presence surface
+ * (documents and spreadsheets; a file node has none in v1).
  *
  * One hijacked SSE route, one hub connection kind, one NOTIFY envelope kind.
  * Nothing durable rides it: there is no `Last-Event-ID`, no hydration and no
  * pending buffer, because the client bootstraps over REST *after* the stream
- * is open. The bootstrap carries `headSeq`, so anything the stream delivered
- * below it is discarded, anything above is applied in order, and a gap is
- * filled from `…/spreadsheet/ops?afterSeq=`.
+ * is open. For a spreadsheet the bootstrap carries `headSeq`, so anything the
+ * stream delivered below it is discarded, anything above is applied in order,
+ * and a gap is filled from `…/spreadsheet/ops?afterSeq=`. Collaboration
+ * presence rides the same lane.
  *
  * `teamHostBaseDomain` is passed to `buildStreamCorsHeaders` — without it a
  * client on a tenant host is refused by CORS and silently loses the lane
  * (PR #501 was exactly that bug on three other streams).
  *
+ * docs/standards/collaboration-presence.md
  * docs/plans/2026-09-15-spreadsheets-ironcalc/realtime-and-presence.md
  */
-export const registerKnowledgeSpreadsheetLiveRoute = (
+export const registerKnowledgeLiveRoute = (
   app: FastifyInstance,
   deps: KnowledgeRouteDeps,
-  context: SpreadsheetRouteContext,
+  context: KnowledgePresenceRouteContext,
 ): void => {
   const {
     config,
@@ -40,7 +44,7 @@ export const registerKnowledgeSpreadsheetLiveRoute = (
     requireActorContext,
     teamHostBaseDomain,
   } = deps
-  const { service, access } = context
+  const { presence, access } = context
 
   app.get('/api/knowledge-base/pages/:pageId/live', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -50,8 +54,10 @@ export const registerKnowledgeSpreadsheetLiveRoute = (
     }
     const { pageId } = request.params as { pageId: string }
     const { clientId } = request.query as { clientId?: string }
-    if (!clientId) {
-      sendApiError(reply, 400, 'CLIENT_ID_REQUIRED', 'A clientId is required')
+    // Bounded like every presence frame's own, so the request and the leave
+    // this lane publishes in its name can always be sent.
+    if (!clientId || clientId.length > COLLAB_PRESENCE_LIMITS.maxClientIdChars) {
+      sendApiError(reply, 400, 'CLIENT_ID_REQUIRED', 'A clientId of at most 64 characters is required')
       return reply
     }
     if (actorContext.actor.actorType !== 'user') {
@@ -63,8 +69,10 @@ export const registerKnowledgeSpreadsheetLiveRoute = (
     }
 
     const page = await access.provider.getPage(actorContext.tenant.organizationId, pageId)
-    if (!page || page.kind !== 'spreadsheet') {
-      sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Spreadsheet not found')
+    // A file node is the same 404 as a missing page: which it was is not
+    // something to learn by walking ids.
+    if (!page || collabSurfaceForPage(page) === null) {
+      sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
       return reply
     }
     const viewer = await access.buildViewer(actorContext)
@@ -112,19 +120,21 @@ export const registerKnowledgeSpreadsheetLiveRoute = (
       realtimeHub.removeDocumentConnection(connection)
       // The socket closing is the only reliable signal that a pane went away —
       // a browser that crashed or lost power sends no `pagehide`.
-      void publishLeaveOnClose(service, {
+      void publishLeaveOnClose(presence, {
         organizationId: actorContext.tenant.organizationId,
-        pageId,
+        resourceId: pageId,
         clientId,
       })
       reply.raw.end()
     })
 
     // Peers re-announce themselves, so a pane that joined late sees everybody
-    // without waiting out their 10 s heartbeat.
-    await requestSpreadsheetPresence(service, {
+    // without waiting out their 10 s heartbeat. Named for the joining pane so
+    // it does not answer its own request.
+    await requestCollabPresence(presence, {
       organizationId: actorContext.tenant.organizationId,
-      pageId,
+      resourceId: pageId,
+      fromClientId: clientId,
     }).catch(() => undefined)
 
     return reply
