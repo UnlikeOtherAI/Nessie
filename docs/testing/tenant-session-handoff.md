@@ -203,6 +203,19 @@ and fragment cleanup before screenshots. No proof is written to screenshots
 or diagnostic output. Server cryptography and live UOA authority remain the
 server gate's responsibility; the browser fixture makes no live provider call.
 
+The `first-paint`, `direct-handoff` and `switch-handoff` cases
+(`direct-handoff-flow.mjs`) cover the sign-in chain carrying its destination.
+`first-paint` serves the entry stylesheet without the app and checks the static
+card in `index.html`. `direct-handoff` starts signed out at
+`/login?return=<team address>`, holds the return's validation and requires the
+form (and a click) before it settles; the exchange must carry
+`browserHandoff.targetUrl`, the callback must stay on `/login` behind the card,
+and the answered `tenantHandoff` must produce exactly one document navigation
+straight to the team. `switch-handoff` picks a team in the switcher, requires
+`browserHandoff: true` and follows the answered URL. Both redeem a proof whose
+`tenantTeam` answers the destination's team read, and both fail on any
+`/api/hosts/team`, `/api/hosts/address` or `/api/auth/tenant-handoff` request.
+
 The two renewal-refusal cases begin with a stale bearer on both origins and
 an API `403 UOA_SESSION_REQUIRED` or `SSO_TEAM_REAUTH_REQUIRED`. Each origin
 tries renewal once, then offers sign-in. The journey continues through the

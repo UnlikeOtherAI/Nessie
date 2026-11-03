@@ -23,7 +23,6 @@ import { identityRingRadius } from '../../lib/identity-shape'
 import { CreateTeamDialog } from './CreateTeamDialog'
 import { TeamMenu } from './TeamMenu'
 import { useTeamSelect } from './useTeamSelect'
-import { TeamOpeningOverlay } from './TeamOpeningOverlay'
 import { useTransientMenu } from './TransientMenuContext'
 
 type NativeTeamWindow = Window & {
@@ -304,8 +303,6 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         teams={teams}
         placement={nativeTablet ? 'bottom-end' : 'right'}
       />
-      {openingTeam ? <TeamOpeningOverlay name={openingTeam.name} imageUrl={openingTeam.imageUrl}
-        message={t('tenantPortal.openingTeam')} /> : null}
       <CreateTeamDialog
         canCreateTeam={canCreateTeam && Boolean(active?.uoaTeam)}
         onClose={() => setCreateOpen(false)}
