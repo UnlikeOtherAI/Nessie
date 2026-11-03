@@ -206,6 +206,9 @@ export class ActionRunner {
       case 'upload': return runUpload(ctx, action)
       case 'createRemote': return runCreate(ctx, action)
       case 'merge':
+        // The keep-both steps that follow a merge are journaled with it, so a
+        // replayed merge that falls back resumes the whole chain (A12.9).
+        await this.preBegin(all, index, this.followsCopy(action.fallback))
         if (!await runMerge(ctx, action)) await this.conflictCopy(action.fallback, all, index)
         return
       case 'conflictCopy': return this.conflictCopy(action, all, index)
@@ -258,6 +261,12 @@ export class ActionRunner {
     await moveItem(this.ctx.teamDir, from, to, expected)
   }
 
+  /** The steps of a keep-both after its copy: create the copy page, download the head. */
+  private followsCopy(action: ConflictCopyAction): (later: ReconcileAction) => boolean {
+    return (later) => (later.type === 'createRemote' && later.relPath === action.copyRelPath)
+      || (later.type === 'download' && later.relPath === action.relPath)
+  }
+
   /** Journal the steps that must follow `index` before the first of them runs. */
   private async preBegin(all: readonly ReconcileAction[], index: number, pick: (a: ReconcileAction) => boolean) {
     for (const later of all.slice(index + 1)) {
@@ -284,8 +293,7 @@ export class ActionRunner {
         },
       })
     }
-    await this.preBegin(all, index, (later) => (later.type === 'createRemote' && later.relPath === action.copyRelPath)
-      || (later.type === 'download' && later.relPath === action.relPath))
+    await this.preBegin(all, index, this.followsCopy(action))
     await this.move(action.relPath, action.copyRelPath, action.expect.local)
     const current = action.pageId ? ctx.store.entry(action.pageId) : undefined
     if (current) await ctx.store.put({ ...current, local: null })

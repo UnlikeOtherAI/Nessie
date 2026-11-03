@@ -301,16 +301,25 @@ const bytesRoute = async (server: FolderSyncFakeServer, request: Request, path: 
   return null
 }
 
+const takeFault = (server: FolderSyncFakeServer, operation: string) => {
+  const index = server.faults.findIndex((candidate) => candidate.operation === operation)
+  return index >= 0 ? server.faults.splice(index, 1)[0]! : null
+}
+
 export const handleFakeSyncRequest = async (server: FolderSyncFakeServer, request: Request): Promise<Response> => {
   const path = new URL(request.url).pathname
+  if (server.offline) throw new TypeError('fetch failed')
   try {
+    const byteOperation = request.method === 'GET' ? 'download' : request.method === 'PUT' ? 'upload_part' : null
+    const byteFault = byteOperation ? takeFault(server, byteOperation) : null
+    if (byteFault?.mode === 'refuse') return json(byteFault.status, { error: { code: byteFault.code, message: byteFault.code } })
     const bytes = await bytesRoute(server, request, path)
+    if (byteFault?.mode === 'lose_answer') throw new TypeError('fetch failed')
     if (bytes) return bytes
     const route = routes.find((candidate) => candidate.method === request.method && candidate.path.test(path))
     if (!route) return json(404, { error: { code: 'NOT_FOUND', message: path } })
     server.calls.push(route.operation)
-    const fault = server.faults.findIndex((candidate) => candidate.operation === route.operation)
-    const planned = fault >= 0 ? server.faults.splice(fault, 1)[0]! : null
+    const planned = takeFault(server, route.operation)
     if (planned?.mode === 'refuse') return json(planned.status, { error: { code: planned.code, message: planned.code } })
     const data = route.handle(server, await request.json() as Record<string, unknown>, path.match(route.path)!)
     if (planned?.mode === 'lose_answer') throw new TypeError('fetch failed')

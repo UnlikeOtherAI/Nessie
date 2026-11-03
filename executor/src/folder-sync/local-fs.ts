@@ -352,6 +352,7 @@ export const openForUpload = async (absolute: string): Promise<FileHandle> => {
   try {
     return await open(fsPath(absolute), process.platform === 'win32' ? constants.O_RDONLY | EXCLUSIVE_LOCK : 'r')
   } catch (error) {
+    if (errorCode(error) === 'ENOENT') throw new FolderSyncLocalDriftError(`${basename(absolute)} is gone.`)
     if (isBusyError(error)) throw new FolderSyncFileBusyError(`${basename(absolute)} is in use.`)
     throw error
   }
