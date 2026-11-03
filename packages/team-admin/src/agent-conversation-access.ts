@@ -8,8 +8,8 @@ export type PrismaLike = PrismaClient | Prisma.TransactionClient
  * How many of a viewer's candidate threads one list read considers.
  *
  * The page is ordered by *activity*, which is `MAX(messages.created_at)` per
- * thread and therefore not a column any index can sort — the same reason the
- * Threads inbox (`listThreadActivity`) orders its candidate set in memory. The
+ * thread and therefore not a column any index can sort, so the newest threads
+ * by `updated_at` are the candidates and their activity orders them. The
  * cap keeps that honest: one agent's conversations visible to one person is a
  * list of tens, and a deployment that ever exceeds it wants a materialised
  * activity column, not a bigger fetch.
@@ -36,14 +36,24 @@ export const buildViewerThreadWhere = (
  * - X sent an explicitly recorded update into the conversation.
  * Delegation-only execution containers belong to the communication projection.
  */
-export const buildAgentConversationWhere = (input: {
+export const buildAgentConversationWhere = (input: AgentConversationViewer): Prisma.ThreadWhereInput => ({
+  ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId),
+  OR: buildAgentConversationArms(input),
+})
+
+type AgentConversationViewer = {
   agentId: string
   organizationId: string
   teamId: string
   userId: string
-}): Prisma.ThreadWhereInput => ({
-  ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId),
-  OR: [
+}
+
+/**
+ * The participation arms of `buildAgentConversationWhere`, for a reader that
+ * must walk each arm on its own index (`selectAgentConversationPage`): the
+ * union of the arms under the viewer predicate is exactly that predicate.
+ */
+export const buildAgentConversationArms = (input: AgentConversationViewer): Prisma.ThreadWhereInput[] => [
     { agentId: input.agentId },
     {
       agentId: null,
@@ -63,5 +73,4 @@ export const buildAgentConversationWhere = (input: {
       agentId: input.agentId, role: 'assistant', deletedAt: null,
       metadata: { path: ['agentConversationDelivery'], not: Prisma.AnyNull },
     } } },
-  ],
-})
+]

@@ -4417,6 +4417,8 @@ model AgentDelegation {
   @@index([parentRunId, deliveredAt])
   @@index([relationshipId, status])
   @@index([targetRunId])
+  @@index([organizationId, coordinatorAgentId, updatedAt(sort: Desc), id(sort: Desc)], map: "agent_delegations_org_coordinator_updated_idx")
+  @@index([organizationId, targetAgentId, updatedAt(sort: Desc), id(sort: Desc)], map: "agent_delegations_org_target_updated_idx")
   @@map("agent_delegations")
 }
 
@@ -6171,6 +6173,7 @@ model AgentMailboxMessage {
   @@index([planId, createdAt])
   @@index([workflowRunId, createdAt])
   @@index([threadId, status, visibleAt])
+  @@index([organizationId, fromAgentId], map: "agent_mailbox_messages_org_from_agent_idx")
   /// The worker dispatch poll filters `status='queued' AND to_agent_id IS NOT
   /// NULL` ordered by (visible_at, created_at). That is served by a partial
   /// index Prisma cannot express natively; it lives in raw SQL in migration

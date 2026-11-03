@@ -1,5 +1,8 @@
 import { enqueueQueueJob, withSweepLock } from '@nessie/db'
+import { generateAgentConversationSuggestions } from '@nessie/team-admin'
 import {
+  AGENT_HOME_SUGGESTIONS_TOPIC,
+  AgentHomeSuggestionsJobPayloadSchema,
   KNOWLEDGE_EMBED_TOPIC,
   KNOWLEDGE_EXTRACT_TOPIC,
   KNOWLEDGE_TRANSFER_TOPIC,
@@ -239,6 +242,18 @@ export const registerContentIndexingSubscriptions = (
       await executeConversationTitleJob(
         { ledgerSigningConfigured, modelClient, prisma, realtime: realtimeTransport },
         payload,
+      )
+    },
+    { signal: abortSignal },
+  )
+  // An agent home's suggested questions, enqueued by the home's read when it
+  // claimed the hourly attempt; saved only while that claim stands.
+  subscribe(
+    AGENT_HOME_SUGGESTIONS_TOPIC,
+    async (job) => {
+      await generateAgentConversationSuggestions(
+        { ledgerSigningConfigured, modelClient, prisma },
+        AgentHomeSuggestionsJobPayloadSchema.parse(job.payload),
       )
     },
     { signal: abortSignal },

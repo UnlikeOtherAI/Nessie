@@ -20,9 +20,15 @@
 
 The owning surface is `AgentSessionHome`, reached by tapping an agent in the
 sidebar. `GET /api/agents/:agentId/conversation-suggestions?channelId=...` reads
-and lazily refreshes the cache. Nothing is generated for an unattended homepage;
-conversation activity makes the next read eligible after the cooldown. The open
-home checks once per minute, and checks on returning to it. A conversation has no
+the cache and never waits for the model: when history changed and the hourly
+window is free, it claims the window and enqueues one `agent.home_suggestions`
+worker job in the same transaction (`@nessie/team-admin`
+`agent-home-suggestions.ts`). The worker saves only while that claim is still
+the latest attempt, so a redelivered or superseded job changes nothing; a job
+that finds a run answering or unchanged history hands the window back. Nothing
+is generated for an unattended homepage; conversation activity makes the next
+read eligible after the cooldown. The open home checks once per minute, and
+checks on returning to it, which is how it shows what the worker saved. A conversation has no
 explicit finish operation: a terminal agent run and its completed message supply
 the finished activity. No additional settings or status UI are added.
 
@@ -46,7 +52,7 @@ Inference uses the configured shared model and attributes usage to the requester
 ## Verification commands
 
 - API regression: `api/test/agent-conversation-suggestions.test.ts`, using `pnpm exec turbo run test:agent-suggestions --filter=@nessie/api`
-  with a migrated `DATABASE_URL`.
+  with a migrated `DATABASE_URL`; it drives the worker half directly from the enqueued jobs.
 - Rendered flow: `pnpm --filter @nessie/admin test:e2e:agent-suggestions`, with a
   dedicated migrated `DATABASE_URL` and free `NAV_E2E_API_PORT` /
   `NAV_E2E_ADMIN_PORT`. It uses scripted inference with the real API and worker,
