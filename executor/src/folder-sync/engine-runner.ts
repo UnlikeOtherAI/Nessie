@@ -354,6 +354,10 @@ export class ActionRunner {
     const carried = ctx.store.entriesWithin(action.fromRelPath).filter((entry) => entry.relPath !== action.fromRelPath
       || entry.pageId === action.pageId || (entry.kind === 'folder') === (moved?.type === 'directory'))
     for (const entry of rewritePaths(carried, action.fromRelPath, action.toRelPath)) await ctx.store.put(entry)
+    // The page's own item is at the target now, wherever its entry last saw it
+    // (a person may have moved it first): a stale path would be planned again forever.
+    const own = action.pageId ? ctx.store.entry(action.pageId) : undefined
+    if (own && own.relPath !== action.toRelPath) await ctx.store.put({ ...own, relPath: action.toRelPath })
     const page = action.pageId ? ctx.pages.get(action.pageId) : undefined
     const entry = action.pageId ? ctx.store.entry(action.pageId) : undefined
     if (page && entry && !parking) {
