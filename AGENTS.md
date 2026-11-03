@@ -163,7 +163,9 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
 
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
-  (`dist/`); `pnpm --filter @nessie/admin preview` serves it. Prod/CI only —
+  (`dist/`) with Brotli/gzip copies and fails over its entry-size budget
+  ([hosted admin delivery](docs/standards/build-and-release.md#hosted-admin-delivery-and-the-bundle-budget));
+  `pnpm --filter @nessie/admin preview` serves it. Prod/CI only —
   use `pnpm dev` for the local loop.
 - The backend image installs `libarchive-tools` for Documents archive browsing and extraction; see [knowledge-base requirements](docs/knowledge-base-requirements.md).
 - The Linux desktop workflow generates Prisma, builds `@nessie/executor` with
@@ -602,6 +604,7 @@ when one changes, the same turn updates it, not this section.
   worker import/export, agent resize/format/export, live publication and the
   `test:spreadsheet-publication` gate follow [the spreadsheet standard](docs/standards/spreadsheets.md).
   Read it before writing code here.
+- Who is in a document or spreadsheet — people and agents, the `collab.*` lane events, `kb_page_presence` — is one stateless layer; read [collaboration presence](docs/standards/collaboration-presence.md) before changing it.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a
   transport onto servers the reviewed policy names, never a capability of their
   own; only a server's name travels, so its launch spec stays on the host and

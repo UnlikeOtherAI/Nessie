@@ -11,7 +11,7 @@ import { I18nextProvider } from 'react-i18next'
 
 import { WorkflowRunDetail } from '../src/components/features/workflows/WorkflowRunDetail.js'
 import { workflowKeys } from '../src/facades/workflows/keys.js'
-import { catalogs, translationNamespaces } from '../src/i18n/catalogs.js'
+import { catalogs, translationNamespaces } from './support/catalogs.js'
 import { initializeLocalization } from '../src/i18n/i18n.js'
 import type { WorkflowRunDetail as WorkflowRunDetailRecord } from '../src/lib/api-client.js'
 

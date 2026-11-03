@@ -21,7 +21,8 @@ import {
 } from '@nessie/runtime'
 import { registerGlobalAuthHook } from './lib/global-auth-hook.js'
 import { authorizeUoaRequest } from './services/uoa-request-authorization.js'
-import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, resolveUoaBaseUrl } from '@nessie/team-admin'
+import { registerRequestTiming } from './lib/request-timing.js'
 import { createUoaIdentityDirectory } from './services/uoa-identity-directory.js'
 import { registerAccountSlotGuard } from './lib/refresh-cookie.js'
 import { registerRawBodyJsonParser } from './lib/raw-body-json-parser.js'
@@ -204,10 +205,10 @@ export const buildApp = async (
   //   Prisma pool (config.database.poolMax, default 10)
   // + this pg.Pool     (config.database.poolMax, default 10)
   // + 1 dedicated LISTEN client held by PgRealtimeTransport
-  //   = poolMax * 2 + 1, i.e. 21 by default — down from 31, because the
-  //     separate memory pool was a third pool on the same URL. Multiply by
-  //     replica count against Postgres `max_connections`, and size with
-  //     NESSIE_DB_POOL_MAX / NESSIE_DB_POOL_MIN.
+  // + 1 dedicated LISTEN client for the local-inference relay below
+  //   = poolMax * 2 + 2, i.e. 22 by default. Multiply by replica count
+  //     against Postgres `max_connections` (production's arithmetic is in
+  //     docs/deployment/request-timing.md), and size with NESSIE_DB_POOL_MAX.
   const memoryPool = realtimeHub.pool
   // This replica's local-inference transport: host sockets, worker channels and their wake-ups.
   const localInferenceRelay = createLocalInferenceRelayHub({ listener: createPgListener(databaseUrl), prisma,
@@ -270,6 +271,9 @@ export const buildApp = async (
   app.addHook('onRequest', (_request, _reply, done) => {
     runKnowledgeInferenceRequestContext(done)
   })
+  // Server-Timing and Timing-Allow-Origin; before the rate limiter so its database time counts.
+  registerRequestTiming(app, { allowedOrigins: allowedCorsOrigins, mode: config.mode, teamHostBaseDomain,
+    uoaBaseUrl: resolveUoaBaseUrl() })
   // Ordering matters and is unchanged: the hub goes first (it stops the LISTEN
   // client before ending the pool it owns — the same pool `memoryPool` aliases,
   // so there is no second `end()` here), then Prisma disconnects.

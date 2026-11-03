@@ -1,0 +1,47 @@
+{
+  "location": {
+    "viewing": {
+      "whole": "viewing",
+      "section": "viewing “{{heading}}”",
+      "cells": "viewing {{sheet}}, {{cell}}"
+    },
+    "editing": {
+      "whole": "editing",
+      "section": "editing “{{heading}}”",
+      "cells": "editing {{sheet}}, {{cell}}"
+    },
+    "reading": {
+      "whole": "reading",
+      "section": "reading “{{heading}}”",
+      "cells": "reading {{sheet}}, {{range}}"
+    },
+    "writing": {
+      "whole": "writing",
+      "section": "writing in “{{heading}}”",
+      "cells": "writing {{sheet}}, {{range}}"
+    },
+    "idle": "idle"
+  },
+  "participant": {
+    "you": "you",
+    "agent": "agent",
+    "person": "person",
+    "actingFor": "for {{name}}",
+    "tabs": "{{count}} tabs",
+    "tabs_one": "{{count}} tab",
+    "tabs_other": "{{count}} tabs",
+    "runs": "{{count}} tasks",
+    "runs_one": "{{count}} task",
+    "runs_other": "{{count}} tasks"
+  },
+  "strip": {
+    "label": "People and agents in this document",
+    "more": "+{{count}}",
+    "moreLabel": "{{count}} more",
+    "paused": "Live updates paused",
+    "goTo": "Go to {{name}}"
+  },
+  "mark": {
+    "label": "{{name}} — {{location}}"
+  }
+}
