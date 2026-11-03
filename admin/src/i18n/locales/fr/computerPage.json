@@ -279,9 +279,9 @@
       "sensitiveIncluded": "Inclus",
       "sensitiveExcluded": "Exclus"
     },
-    "notSynced": "{{count}} documents restent uniquement dans Nessie, par exemple les documents restreints.",
-    "notSynced_one": "Un document reste uniquement dans Nessie, par exemple un document restreint.",
-    "notSynced_other": "{{count}} documents restent uniquement dans Nessie, par exemple les documents restreints.",
+    "notSynced": "{{count}} éléments ne sont pas synchronisés : des espaces laissés de côté exprès, comme les espaces restreints, des documents qui n’ont encore rien à copier et des liens.",
+    "notSynced_one": "Un élément n’est pas synchronisé : un espace laissé de côté exprès, un document qui n’a encore rien à copier ou un lien.",
+    "notSynced_other": "{{count}} éléments ne sont pas synchronisés : des espaces laissés de côté exprès, comme les espaces restreints, des documents qui n’ont encore rien à copier et des liens.",
     "controls": {
       "pause": "Mettre en pause",
       "resume": "Reprendre",
@@ -322,6 +322,11 @@
       "open": "Ouvrir le document",
       "applying": "Votre choix est appliqué sur {{name}}…"
     },
+    "notes": {
+      "title": "Notes de la synchronisation",
+      "description": "Ce que la synchronisation a réglé seule, ou ne peut pas encore synchroniser. Rien ici n’attend de choix ; ignorez une note une fois lue.",
+      "list": "Notes de la synchronisation"
+    },
     "reason": {
       "edited_on_both_sides": "Modifié dans Nessie et sur {{name}} en même temps. Les deux versions sont gardées : la vôtre comme copie en conflit.",
       "created_on_both_sides": "Créé aux deux endroits avec le même nom. Les deux sont gardés : le vôtre comme copie en conflit.",
@@ -336,7 +341,7 @@
       "read_only_spreadsheet": "Les feuilles de calcul sont en lecture seule sur {{name}} ; modifiez-les dans Nessie. Votre modification est gardée à côté.",
       "read_only_published": "Vous pouvez lire ce document mais pas le modifier. Votre modification est gardée à côté.",
       "read_only_no_write_access": "Vous ne pouvez pas modifier ce document. Votre modification est gardée à côté.",
-      "access_removed": "Vous ne pouvez plus ouvrir ce document ; il a donc été retiré de {{name}}.",
+      "access_removed": "Vous n’avez plus accès à cet espace dans Nessie, son dossier a donc été placé dans Fichiers supprimés sur {{name}}.",
       "access_removed_edit_kept": "Vous avez perdu l’accès pendant la modification. Votre modification n’a pas été envoyée et reste sur {{name}}.",
       "too_large": "Trop volumineux pour être synchronisé. Il reste sur {{name}}.",
       "storage_full": "Le stockage de votre organisation est plein. La synchronisation réessaiera plus tard.",

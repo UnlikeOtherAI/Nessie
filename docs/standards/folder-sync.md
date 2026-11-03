@@ -667,8 +667,13 @@ home. It is hidden on a shared computer, and from an administrator who is not
 the owner until the computer has asked. The owner sees the state pill, the
 folder's name, counts, the allow step with its disclosure (documents stored
 unencrypted on that computer's disk), Pause/Resume, Reauthorize, held
-deletions (Put the files back, Delete in Nessie too), the conflicts list with Open document, Keep mine, Keep Nessie's
-and Dismiss, and Turn off. An administrator sees the state and Turn off,
+deletions (Put the files back, Delete in Nessie too), the rows in two groups
+(`syncConflictGroups`) — "Needs your decision" holds only conflicted copies,
+with Keep mine and Keep Nessie's; "Notes from sync" holds every other row
+(quarantined edits, closed spaces, refused moves, errors), each with Dismiss —
+with Open document where a row names a page, and Turn off. The not-synced line
+counts items, not documents: excluded spaces, pages with nothing to copy yet
+and links are all in `counts.notSynced`. An administrator sees the state and Turn off,
 never a file name. The state is `computerSyncState`, derived from the report's
 counts as under Honest status; the tab's badge counts open conflicts.
 
