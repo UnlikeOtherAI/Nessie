@@ -124,9 +124,10 @@ const assertAlertAccess = async (
 ): Promise<void> => {
   const input = { organizationId: fixture.organizationId, userId: fixture.userId }
   const expectedIds = visible ? [fixture.alertId] : []
-  const listed = await listUserAlerts(prisma, input)
+  const listed = await listUserAlerts(prisma, { ...input, includeTotal: true })
   assert.deepEqual(listed.data.map((alert) => alert.id), expectedIds, 'the list follows current scope')
   assert.equal(listed.meta.total, expectedIds.length, 'the list total follows current scope')
+  assert.equal((await listUserAlerts(prisma, input)).meta.total, undefined, 'a bell page counts no total')
 
   const summary = await getAttentionSummary(prisma, input)
   assert.equal(summary.unreadCount, expectedIds.length, 'the unread count follows current scope')

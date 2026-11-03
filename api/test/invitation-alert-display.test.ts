@@ -175,7 +175,7 @@ test('registered alerts GET preserves row/paging/action references, including mi
   registerApiErrorHandler(app)
   registerAlertRoutes(app, { prisma, requireActorContext: () => admittedActor } as unknown as RouteDeps, wire.deps)
   try {
-    const response = await app.inject({ method: 'GET', url: '/api/alerts' })
+    const response = await app.inject({ method: 'GET', url: '/api/alerts?includeTotal=true' })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'private, no-store')
     const result = response.json<{ data: UserAlertRecord[]; meta: { total: number } }>()

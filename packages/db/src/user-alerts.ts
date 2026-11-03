@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { alertReaderWhere, alertAdministratorWhere, type UserAlertVisibilityInput } from './user-alert-authority.js'
+import { readerAlertsWhere } from './user-alert-bounds.js'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
 import { userAlertTeamWhere } from './user-alert-team.js'
 import {
@@ -27,10 +28,12 @@ export const CLIENTS_ATTENTION_PAUSE_REASONS = {
 /** A conversation still paused for `reason`'s pause, with nobody assigned. */
 const clientsConversationStillPaused = (
   reason: keyof typeof CLIENTS_ATTENTION_PAUSE_REASONS,
+  organizationId: string,
 ): Prisma.UserAlertWhereInput => ({
   metadata: { path: ['reason'], equals: reason },
   commsConversation: {
     is: {
+      organizationId,
       assignedUserId: null,
       automationPausedAt: { not: null },
       automationPausedReason: { in: [...CLIENTS_ATTENTION_PAUSE_REASONS[reason]] },
@@ -42,12 +45,16 @@ const clientsConversationStillPaused = (
  * A durable alert row is not proof that its recipient can still see its
  * source. Every list, count, read, and delivery caller uses this predicate so
  * revoked access and superseded work leave no stale attention behind.
+ *
+ * Every arm's relation filter names a tenant — the resource's own
+ * organisation, or the reader's own alerts where it has none
+ * (`readerAlertsWhere`) — so no subquery reads another organisation's rows.
  */
 export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.UserAlertWhereInput => ({
   organizationId: input.organizationId,
   userId: input.userId,
   ...alertReaderWhere(input),
-  ...(input.teamId ? { AND: [userAlertTeamWhere(input.teamId)] } : {}),
+  ...(input.teamId ? { AND: [userAlertTeamWhere(input.teamId, input)] } : {}),
   OR: [
     {
       kind: 'task_set_health',
@@ -107,7 +114,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       // organisation.
       kind: 'trigger_health',
       trigger: {
-        is: { status: { in: ['error', 'needs_reauthorization'] } },
+        is: { status: { in: ['error', 'needs_reauthorization'] }, healthAlerts: readerAlertsWhere(input) },
       },
     },
     {
@@ -127,6 +134,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
               agent: { is: { deletedAt: null } },
               standingPolicies: { none: { status: { in: ['preparing', 'live'] } } },
               type: 'ticket_changed',
+              healthAlerts: readerAlertsWhere(input),
             },
           },
         },
@@ -194,7 +202,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       AND: [
         {
           automaticMembershipRule: {
-            is: { healthState: 'needs_reauthorization' },
+            is: { healthState: 'needs_reauthorization', healthAlerts: readerAlertsWhere(input) },
           },
         },
         // Repair permission is live, not something the alert remembered when
@@ -213,6 +221,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       kind: 'board_source_health',
       boardSource: {
         is: {
+          organizationId: input.organizationId,
           healthState: {
             in: ['needs_reauthorization', 'owner_inactive', 'misconfigured', 'error'],
           },
@@ -228,7 +237,8 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       // own team (`approvalInTeamWhere`), as the approvals list does.
       kind: 'approval_requested',
       approvalRequest: {
-        is: { status: 'pending', ...(input.teamId ? { AND: [approvalInTeamWhere(input.teamId)] } : {}) },
+        is: { organizationId: input.organizationId, status: 'pending',
+          ...(input.teamId ? { AND: [approvalInTeamWhere(input.teamId)] } : {}) },
       },
     },
     {
@@ -238,32 +248,33 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       // original audience after membership changes.
       kind: 'workflow_run_failed',
       AND: [
-        { workflowRun: { is: { status: 'failed' } } },
+        { workflowRun: { is: { organizationId: input.organizationId, status: 'failed' } } },
         {
           OR: [
             alertAdministratorWhere(input),
             {
+              // An installation with no channel, or one whose channel the
+              // recipient can read.
               workflowRun: {
                 is: {
-                  installation: {
-                    is: { channelId: null },
-                  },
-                },
-              },
-            },
-            {
-              workflowRun: {
-                is: {
+                  organizationId: input.organizationId,
                   installation: {
                     is: {
-                      channel: {
-                        is: {
-                          OR: [
-                            { visibility: 'public' },
-                            { members: { some: { userId: input.userId } } },
-                          ],
+                      organizationId: input.organizationId,
+                      OR: [
+                        { channelId: null },
+                        {
+                          channel: {
+                            is: {
+                              organizationId: input.organizationId,
+                              OR: [
+                                { visibility: 'public' },
+                                { members: { some: { userId: input.userId } } },
+                              ],
+                            },
+                          },
                         },
-                      },
+                      ],
                     },
                   },
                 },
@@ -278,7 +289,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       // relation check keeps a concurrent source deletion from leaking a stale
       // bell item through a read/count/write query.
       kind: 'call_missed',
-      call: { is: {} },
+      call: { is: { missedAlerts: readerAlertsWhere(input) } },
     },
     {
       // Invitations live in UOA, so there is no local relation to revalidate.
@@ -341,10 +352,10 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       OR: [
         {
           commsConversationId: null,
-          commsEndpoint: { is: { syncHealthCode: 'provider_needs_reauthorization' } },
+          commsEndpoint: { is: { organizationId: input.organizationId, syncHealthCode: 'provider_needs_reauthorization' } },
         },
-        clientsConversationStillPaused('agent_needs_help'),
-        clientsConversationStillPaused('auto_replies_paused'),
+        clientsConversationStillPaused('agent_needs_help', input.organizationId),
+        clientsConversationStillPaused('auto_replies_paused', input.organizationId),
       ],
     },
     {
@@ -377,9 +388,11 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       kind: 'agent_store',
       OR: [
         {
+          // The submission is another organisation's listing; the review
+          // queue is every super-admin's, so it is bounded by the reader.
           metadata: { path: ['reason'], equals: 'submitted' },
-          user: { superAdmin: true },
-          agentListingVersion: { is: { status: 'in_review' } },
+          user: { id: input.userId, superAdmin: true },
+          agentListingVersion: { is: { status: 'in_review', alerts: readerAlertsWhere(input) } },
         },
         {
           NOT: { metadata: { path: ['reason'], equals: 'submitted' } },
