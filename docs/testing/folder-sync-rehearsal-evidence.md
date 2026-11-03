@@ -141,11 +141,20 @@ says (`_CON.md`, `_aux.md`, `_COM1.txt`, `_.hidden notes.md`, `REPORT (2).md`,
   idle daemon learns of the pause only at its next write or ten-minute report,
   and keeps downloading meanwhile. Nothing is written; the console says Up to
   date until then.
-- **One lost update, not reproduced.** Right after a Keep mine resolved on B,
-  simultaneous non-overlapping saves on A and B ended with B's save (v7, base
-  v6) replacing A's line from v6; no copy, no row, no trash entry. Five further
-  conflict/resolve/race cycles (Keep mine on either computer, Keep Nessie's)
-  merged cleanly. It needs a trace of B's plan to say more.
+- **One lost update — explained (T12).** Right after a Keep mine resolved on
+  B, saves on A and B ended with B's save (v7, base v6) replacing A's line
+  from v6; no copy, no row, no trash entry. The API log shows B fetching v6
+  in one pass and sending v7 as a plain write, without a 409, in a later pass
+  on a new connection; a merge would have fetched and sent in one pass. So v6
+  was installed on B first and B's text, computed from the pre-v6 file, was
+  written over it afterwards: the edit files of that run (`a6.tmp`, `b6.tmp`)
+  were written 4.1 s apart, unlike the later script's 1 ms. To sync that is a
+  person's later save that removes the line; v6 stays in the history. The
+  later 1 ms races merged cleanly. Looking for it found a real hole: a save
+  landing between an install's rename and its record was recorded as the
+  installed version, never uploaded, and stalled later downloads; the record
+  now hashes the file (`folder-sync-save-after-install.test.ts`,
+  `folder-sync-keep-mine-race.test.ts`).
 - **Known simulator seed 642 fails** on this branch and on `a8dd351d67`
   without these fixes (`PC1: Shared is on disk but not in Nessie`).
 - The executor's `renderSpreadsheet` builds a second spreadsheet service per
