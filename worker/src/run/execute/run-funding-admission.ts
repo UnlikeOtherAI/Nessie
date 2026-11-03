@@ -32,6 +32,7 @@ export const admitRunFunding = async (
         isOwnerViewing:
           localOwnerUserId !== null && localOwnerUserId === payload.actorContext.actionContext.effectiveUserId,
         reason: localLane.reason,
+        ...(localLane.remedy ? { remedy: localLane.remedy } : {}),
       }),
       {
         terminalMessageMetadata: {
