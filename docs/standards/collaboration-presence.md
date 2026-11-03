@@ -82,9 +82,11 @@ file — streamed and agent-composed documents save that way, and
 - **Only the pane on top is somewhere.** A navigation stage can keep a
   retained copy of a page rendering into a detached container
   (`navigation/NestedStage.tsx`), and a phone keeps the reader mounted,
-  covered, under an editor stage. `useDocumentAnchor` reports no location for
-  a body that is not connected or whose layer is covered
-  (`useOverlayLayerCovered`), so neither announces a second client.
+  covered, under an editor stage. `usePanePresent`
+  (`admin/src/components/shared/presence/`) is true only for an element that is
+  connected and on an uncovered layer (`useOverlayLayerCovered`); the document
+  anchor and the spreadsheet pane report no location otherwise, so neither copy
+  announces a second client.
 - **No leak through metadata.** A frame carries the `resourceId` and an anchor,
   never a title. A section anchor's heading text is the page's own content,
   shown only through the gate that shows the body.
