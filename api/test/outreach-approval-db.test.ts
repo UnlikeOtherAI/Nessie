@@ -92,7 +92,12 @@ dbTest('Cancel on the card, or a card nobody answered, ends the proposal and sen
     'rejected')
 
   const lapsed = await proposal(f, { expiresAt: new Date(Date.now() - 1_000) })
-  await sweepExpiredApprovals(f.prisma)
+  // The sweep takes a bounded page of the whole database's lapsed cards; ours is reached within a few.
+  for (let pass = 0; pass < 10; pass += 1) {
+    await sweepExpiredApprovals(f.prisma)
+    const row = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: lapsed.approval.id } })
+    if (row.status === 'expired') break
+  }
   assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: lapsed.approval.id } })).status,
     'expired')
   assert.equal((await f.prisma.outreachBatch.findUniqueOrThrow({ where: { id: lapsed.batch.id } })).status, 'rejected')
