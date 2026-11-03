@@ -83,6 +83,12 @@ export const CommsNewsletterCampaignPage = lazy(() =>
 export const CommsNewsletterContentPage = lazy(() =>
   import('./pages/comms/CommsNewsletterContentPage').then((m) => ({ default: m.CommsNewsletterContentPage })),
 )
+export const CommsOutreachHomePage = lazy(() =>
+  import('./pages/comms/CommsOutreachHomePage').then((m) => ({ default: m.CommsOutreachHomePage })),
+)
+export const CommsOutreachBatchPage = lazy(() =>
+  import('./pages/comms/CommsOutreachBatchPage').then((m) => ({ default: m.CommsOutreachBatchPage })),
+)
 export const NewsletterUnsubscribePage = lazy(() =>
   import('./pages/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })),
 )

@@ -1,0 +1,354 @@
+{
+  "actions": {
+    "cancel": "Annulla",
+    "cancelBatch": "Annulla l’invio",
+    "more": "Altro",
+    "retry": "Riprova"
+  },
+  "batch": {
+    "loadFailed": "Non è stato possibile caricare l’invio.",
+    "loading": "Caricamento dell’invio…",
+    "notFound": "Questo invio non esiste più, oppure appartiene a un altro team."
+  },
+  "cancel": {
+    "body": "Non è stato inviato nulla. L’invio finisce qui e non potrà essere inviato più tardi.",
+    "failed": "Non è stato possibile annullare l’invio.",
+    "goingBody": "I {{count, number}} messaggi non ancora inviati verranno fermati. I messaggi già inviati non si possono ritirare.",
+    "goingBody_one": "Il messaggio non ancora inviato verrà fermato. I messaggi già inviati non si possono ritirare.",
+    "goingBody_other": "I {{count, number}} messaggi non ancora inviati verranno fermati. I messaggi già inviati non si possono ritirare.",
+    "keep": "Tienilo",
+    "stop": "Ferma l’invio",
+    "title": "Annullare «{{name}}»?"
+  },
+  "channels": {
+    "email": "Email",
+    "sms": "SMS",
+    "whatsapp": "WhatsApp"
+  },
+  "delivery": {
+    "ended": {
+      "cancelled": "Questo invio è stato annullato prima di partire.",
+      "rejected": "Questo invio non è stato approvato, quindi non è partito nulla."
+    },
+    "goingOut": "I messaggi partono pochi al minuto. Puoi lasciare questa pagina.",
+    "openChannel": "Apri il canale",
+    "paused": {
+      "authorization": "L’invio si è fermato perché chi ha premuto Invia non può più inviare su questo canale. Premi Riprendi per continuare a tuo nome.",
+      "credits": "L’invio si è fermato: il credito SMS non basta. Ricarica, poi premi Riprendi.",
+      "providerLimit": "Il fornitore ha chiesto di rallentare. L’invio riprende alle {{when}}.",
+      "senderUnavailable": "Il canale non è riuscito a inviare. Nessie riprova alle {{when}}."
+    },
+    "resume": "Riprendi",
+    "resumeFailed": "Non è stato possibile riprendere l’invio.",
+    "stopping": "Arresto in corso. I messaggi già consegnati al fornitore vengono completati.",
+    "tally": {
+      "failed": "{{count, number}} non riusciti",
+      "failed_one": "1 non riuscito",
+      "failed_other": "{{count, number}} non riusciti",
+      "replied": "{{count, number}} risposte",
+      "replied_one": "1 risposta",
+      "replied_other": "{{count, number}} risposte",
+      "sent": "{{count, number}} inviati",
+      "sent_one": "1 inviato",
+      "sent_other": "{{count, number}} inviati",
+      "skipped": "{{count, number}} non inviati",
+      "skipped_one": "1 non inviato",
+      "skipped_other": "{{count, number}} non inviati",
+      "unknown": "{{count, number}} non confermati",
+      "unknown_one": "1 non confermato",
+      "unknown_other": "{{count, number}} non confermati"
+    },
+    "topUp": "Ricarica",
+    "unknownExplained": "Non confermato vuol dire che il fornitore ha preso il messaggio ma non ha mai detto se è arrivato. Questi messaggi non vengono reinviati, così nessuno riceve un messaggio due volte."
+  },
+  "doorways": {
+    "messageList": "Scrivi a questa lista…",
+    "recentBatches": "Invii ricevuti",
+    "sentIn": "Inviato in:"
+  },
+  "errors": {
+    "CRM_UNAUTHORIZED": "Il CRM non ha accettato il tuo accesso. Accedi di nuovo al CRM e riprova.",
+    "CRM_UNAVAILABLE": "Al momento non è possibile leggere il CRM. Riprova tra un minuto.",
+    "CRM_UPSTREAM_ERROR": "Il CRM ha risposto con un errore. Riprova tra un minuto.",
+    "OUTREACH_AUDIENCE_NOT_READY": "La lista è cambiata da quando è stata letta. Viene riletta.",
+    "OUTREACH_AUDIENCE_TOO_LARGE": "Questa lista ha più persone di quante un invio possa raggiungere. Usa una lista più piccola.",
+    "OUTREACH_BATCH_NOT_FOUND": "Questo invio non esiste più.",
+    "OUTREACH_BODY_TOO_LONG": "Il messaggio è troppo lungo per questo canale.",
+    "OUTREACH_CHANNEL_UNSUPPORTED": "Gli invii possono partire solo da canali SMS, email o WhatsApp.",
+    "OUTREACH_MERGE_FIELD_INVALID": "Qualcosa tra doppie graffe non è un campo. Usa nomi minuscoli come {{field}}.",
+    "OUTREACH_NOBODY_TO_SEND_TO": "Nessuno nella lista può ricevere questo messaggio.",
+    "OUTREACH_NOT_AUTHORIZED": "Con il tuo accesso non puoi inviare su questo canale. Chiedi a un responsabile del canale di aggiungerti.",
+    "OUTREACH_NOT_CANCELLABLE": "Questo invio è finito, non c’è nulla da annullare.",
+    "OUTREACH_NOT_EDITABLE": "Per questo invio è già stato premuto Invia, quindi non si può modificare.",
+    "OUTREACH_NOT_RESUMABLE": "Questo invio non aspetta che tu lo riprenda.",
+    "OUTREACH_NOT_SENDABLE": "Questo invio non può partire nello stato attuale.",
+    "OUTREACH_RENDERING_STALE": "Il messaggio è cambiato dopo il controllo. Controllalo di nuovo.",
+    "OUTREACH_REVISION_CONFLICT": "Qualcun altro ha modificato questo invio. La pagina ora mostra la sua versione.",
+    "OUTREACH_SCHEDULE_IN_PAST": "Scegli un orario nel futuro.",
+    "OUTREACH_SENDER_UNAVAILABLE": "Questo canale al momento non può inviare. Controllalo in Canali.",
+    "OUTREACH_TEMPLATE_NAME_TAKEN": "Il team ha già un modello con questo nome.",
+    "OUTREACH_TEMPLATE_NOT_FOUND": "Questo modello non esiste più.",
+    "OUTREACH_TEMPLATE_REQUIRED": "Un invio WhatsApp deve usare un modello approvato.",
+    "OUTREACH_TRANSLATION_FIELDS_CHANGED": "Una traduzione ha perso o aggiunto un campo, quindi non è stato salvato nulla. Riprova, oppure invia senza tradurre.",
+    "OUTREACH_TRANSLATION_UNAVAILABLE": "La traduzione non è configurata per questo team. Configurala, oppure disattiva la traduzione.",
+    "OUTREACH_VARIANT_NOT_FOUND": "Questa versione del modello non esiste più.",
+    "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Questa versione ora non può essere inviata per l’approvazione.",
+    "notSaved": "Non salvato."
+  },
+  "help": {
+    "replies": {
+      "body": "Ogni persona riceve un normale messaggio dal canale. Quando risponde, la risposta arriva nella posta di Clienti come tutte le altre, e la conversazione mostra quale invio l’ha avviata.",
+      "title": "Dove arrivano le risposte"
+    },
+    "terms": {
+      "batch": {
+        "meaning": "un messaggio a molte persone su un canale, approvato una volta.",
+        "term": "Invio"
+      },
+      "fields": {
+        "meaning": "parole tra doppie graffe, come {{field}}, compilate per ogni persona. Chi non ha un valore viene escluso invece di ricevere uno spazio vuoto.",
+        "term": "Campi"
+      },
+      "marketing": {
+        "meaning": "va solo a chi ha il consenso al marketing confermato nel CRM. Gli SMS finiscono con una riga su come smettere di riceverli.",
+        "term": "Marketing"
+      },
+      "paused": {
+        "meaning": "fermo per ora. La pagina dice perché e se devi fare qualcosa.",
+        "term": "In pausa"
+      },
+      "proposed": {
+        "meaning": "l’ha scritto un agente e aspetta che una persona lo approvi.",
+        "term": "Proposto"
+      },
+      "scheduled": {
+        "meaning": "approvato, e in attesa dell’orario previsto.",
+        "term": "Programmato"
+      },
+      "sending": {
+        "meaning": "sta partendo ora, pochi messaggi al minuto.",
+        "term": "In invio"
+      },
+      "sent": {
+        "meaning": "ogni messaggio è partito o ha una risposta.",
+        "term": "Inviato"
+      },
+      "service": {
+        "meaning": "informazioni che servono, come una chiusura o un cambio di prenotazione. Salta il consenso ma non raggiunge mai chi ha risposto STOP.",
+        "term": "Servizio"
+      },
+      "skipped": {
+        "meaning": "non inviato a questa persona, con il motivo accanto.",
+        "term": "Non inviato"
+      },
+      "title": "Cosa significano le parole",
+      "unknown": {
+        "meaning": "il fornitore ha preso il messaggio e non ha mai detto se è arrivato. Non viene reinviato.",
+        "term": "Non confermato"
+      }
+    },
+    "what": {
+      "body": "Outreach invia un breve messaggio a molte persone su un canale Clienti — SMS, email o WhatsApp. Prima che parta qualcosa vedi esattamente cosa dirà ogni lingua e quanto costerà.",
+      "title": "Che cos’è"
+    },
+    "who": {
+      "body": "Chiunque possa inviare su un canale può farne partire un invio. Un agente può solo proporlo: lo approva un responsabile del canale dalla scheda nella sua conversazione o da qui.",
+      "title": "Chi decide"
+    }
+  },
+  "home": {
+    "firstTime": {
+      "body": "Scrivi un messaggio, scegli una lista di contatti e un canale e controllalo prima che parta. Ognuno lo riceve come un messaggio normale, quindi le risposte arrivano nella posta.",
+      "title": "Invia un messaggio a molte persone"
+    },
+    "loadFailed": "Non è stato possibile caricare gli invii.",
+    "loading": "Caricamento degli invii…",
+    "loadingMore": "Caricamento…",
+    "more": "Mostra altro",
+    "newBatch": "Nuovo invio",
+    "title": "Outreach"
+  },
+  "message": {
+    "body": "Messaggio",
+    "bodyHelp": "{{used}} di {{limit}} caratteri. Scrivi {{field}} per il nome di ogni persona.",
+    "bodyPlaceholder": "Ciao {{field}}, …",
+    "braces": "Questi non sono campi: {{tokens}}. Usa nomi minuscoli come {{field}}.",
+    "chooseTemplate": "Scegli un modello approvato",
+    "ownWords": "Scrivi un messaggio mio",
+    "subject": "Oggetto",
+    "template": "Modello",
+    "templateHelp": "Usa uno dei modelli del team, oppure scrivi qui il messaggio.",
+    "templateRequired": "Scegli un modello.",
+    "whatsappHelp": "WhatsApp consente come primo messaggio solo modelli approvati da Meta."
+  },
+  "new": {
+    "channel": "Invia da",
+    "channelHelp": "Il numero o l’indirizzo da cui le persone lo vedono arrivare, e dove arrivano le risposte.",
+    "channelOption": "{{channel}} · {{label}}",
+    "chooseList": "Scegli una lista",
+    "create": "Crea bozza",
+    "failed": "Non è stato possibile creare l’invio.",
+    "lead": "Viene salvato come bozza. Non parte nulla finché non lo controlli e premi Invia.",
+    "list": "A",
+    "listHelp": "Una lista di contatti. Chi si è disiscritto o non può ricevere marketing viene escluso per te.",
+    "listOption": "{{name}} ({{people}})",
+    "name": "Nome",
+    "nameHelp": "Solo per il tuo team. I destinatari non lo vedono mai.",
+    "noChannel": "Non c’è ancora un canale SMS, email o WhatsApp su cui puoi inviare.",
+    "noChannelLink": "Collegane uno in Canali",
+    "title": "Nuovo invio"
+  },
+  "purpose": {
+    "help": {
+      "marketing": "Offerte e novità. Va solo a chi ha il consenso confermato nel CRM.",
+      "service": "Qualcosa che le persone devono sapere, come una chiusura. Salta il consenso, non raggiunge mai chi ha risposto STOP."
+    },
+    "label": "Scopo",
+    "marketing": "Marketing",
+    "service": "Servizio"
+  },
+  "recipientStates": {
+    "failed": "Non riuscito",
+    "pending": "In attesa",
+    "sending": "In invio",
+    "sent": "Inviato",
+    "skipped": "Non inviato",
+    "unknown": "Non confermato"
+  },
+  "recipients": {
+    "count": "{{count, number}} persone",
+    "count_one": "1 persona",
+    "count_other": "{{count, number}} persone",
+    "empty": "Nessuno qui.",
+    "failedWith": "Il fornitore l’ha rifiutato ({{code}}).",
+    "filterLabel": "Mostra destinatari",
+    "filters": {
+      "all": "Tutti",
+      "failed": "Non riusciti",
+      "pending": "In attesa",
+      "sent": "Inviati",
+      "skipped": "Non inviati",
+      "unknown": "Non confermati"
+    },
+    "label": "Destinatari",
+    "language": "Lingua",
+    "loadFailed": "Non è stato possibile caricare i destinatari.",
+    "loading": "Caricamento dei destinatari…",
+    "loadingMore": "Caricamento…",
+    "more": "Mostra altro",
+    "openContact": "Apri {{name}}",
+    "openConversation": "Apri la conversazione con {{name}}",
+    "outcome": "Cosa è successo",
+    "person": "Persona",
+    "search": "Cerca destinatari",
+    "showing": "{{shown}} di {{total}}",
+    "title": "Destinatari",
+    "unknownDetail": "Non viene reinviato."
+  },
+  "rename": {
+    "label": "Rinomina invio"
+  },
+  "review": {
+    "changed": "La lista è cambiata dalla prima lettura, quindi è stata riletta.",
+    "confirm": "Invia a {{count, number}} persone",
+    "confirmScheduled": "Programma per {{count, number}} persone",
+    "confirmScheduled_one": "Programma per 1 persona",
+    "confirmScheduled_other": "Programma per {{count, number}} persone",
+    "confirm_one": "Invia a 1 persona",
+    "confirm_other": "Invia a {{count, number}} persone",
+    "failed": "Non è stato possibile controllare l’invio.",
+    "irreversible": "Una volta inviati, i messaggi non si possono ritirare.",
+    "nobody": "Nessuno nella lista può ricevere questo messaggio.",
+    "reading": "Lettura della lista: {{looked}} di {{total}}",
+    "send": "Invia",
+    "sendFailed": "Non è stato possibile inviare.",
+    "starting": "Lettura della lista…",
+    "title": "Controlla e invia"
+  },
+  "setup": {
+    "channel": "Invia da",
+    "channelHelp": "Scelto alla creazione. Le risposte arrivano qui.",
+    "language": "Lingua",
+    "languageHelp": "La lingua in cui è scritto il messaggio.",
+    "listCount": "{{count, number}} persone nella lista",
+    "listCount_one": "1 persona nella lista",
+    "listCount_other": "{{count, number}} persone nella lista",
+    "listHelp": "Scegli la lista di contatti a cui va.",
+    "message": "Messaggio",
+    "messageHelp": "Quello che ricevono tutti, con i propri dati inseriti.",
+    "namedAddresses": "{{count, number}} numeri o indirizzi indicati dall’agente",
+    "namedAddresses_one": "1 numero o indirizzo indicato dall’agente",
+    "namedAddresses_other": "{{count, number}} numeri o indirizzi indicati dall’agente",
+    "namedRecords": "{{count, number}} persone del CRM indicate dall’agente",
+    "namedRecords_one": "1 persona del CRM indicata dall’agente",
+    "namedRecords_other": "{{count, number}} persone del CRM indicate dall’agente",
+    "notReady": "Manca ancora: {{steps}}.",
+    "proposedNotice": "Un agente ha proposto questo invio. Controllalo, cambia ciò che vuoi, poi controllalo e invialo — oppure annullalo.",
+    "ready": "Pronto per il controllo.",
+    "recipients": "A",
+    "review": "Controlla…",
+    "saving": "Salvataggio…",
+    "scheduledNotice": "Programmato per {{when}} a {{count, number}} persone. Annullalo per cambiare qualcosa.",
+    "scheduledNotice_one": "Programmato per {{when}} a 1 persona. Annullalo per cambiare qualcosa.",
+    "scheduledNotice_other": "Programmato per {{when}} a {{count, number}} persone. Annullalo per cambiare qualcosa.",
+    "sourceLanguage": "Scritto in",
+    "steps": {
+      "message": "un messaggio",
+      "recipients": "una lista"
+    },
+    "title": "Da controllare prima dell’invio",
+    "translate": "Traduci per ogni persona",
+    "translateHelp": "Ognuno lo riceve nella lingua indicata dal suo contatto. Vedi ogni traduzione prima dell’invio.",
+    "translateLink": "Impostazioni di traduzione",
+    "when": "Quando",
+    "whenAt": "Invia alle",
+    "whenHelp": "Orari in {{zone}}.",
+    "whenLater": "A un orario che scelgo",
+    "whenNow": "Appena premo Invia"
+  },
+  "skipReasons": {
+    "cancelled": "L’invio è stato annullato",
+    "declined": "Ha rifiutato il marketing",
+    "duplicate": "Già nella lista",
+    "missing_field": "Manca un valore che serve al messaggio",
+    "no_address": "Nessun numero o indirizzo",
+    "no_approved_template": "Nessun modello WhatsApp approvato nella sua lingua",
+    "not_confirmed": "Consenso al marketing non confermato",
+    "opted_out": "Ha risposto STOP",
+    "restricted": "Non puoi vedere questa persona nel CRM",
+    "suppressed": "Disiscritto o indirizzo non valido",
+    "too_recent": "Ha ricevuto un altro invio nelle ultime 24 ore"
+  },
+  "status": {
+    "approved": "Programmato",
+    "cancelled": "Annullato",
+    "cancelledSentence": "Non è stato inviato nulla",
+    "draft": "Bozza",
+    "editedOn": "Modificato {{when}}",
+    "paused": "In pausa",
+    "pausedSentence": "Aspetta te",
+    "pausedUntil": "Riprende alle {{when}}",
+    "proposed": "Proposto",
+    "proposedSentence": "Un agente aspetta l’approvazione",
+    "rejected": "Non approvato",
+    "rejectedSentence": "Non è stato inviato nulla",
+    "scheduledFor": "Parte {{when}}",
+    "sending": "In invio",
+    "sent": "Inviato",
+    "sentOn": "Inviato {{when}}",
+    "sentSoFar": "Inviato a {{sent}} di {{total}}"
+  },
+  "table": {
+    "batch": "Invio",
+    "channelGone": "{{channel}} · canale rimosso",
+    "label": "Invii",
+    "open": "Apri {{name}}",
+    "people": "{{count, number}} persone",
+    "people_one": "1 persona",
+    "people_other": "{{count, number}} persone",
+    "replied": "Risposte",
+    "status": "Stato",
+    "to": "A",
+    "via": "{{channel}} · {{label}}"
+  }
+}

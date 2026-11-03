@@ -7,6 +7,7 @@ import {
   useNewsletterRecordStanding,
   useRemoveNewsletterSuppression,
 } from '../../../../facades/comms-newsletter/hooks'
+import { useOutreachBatches } from '../../../../facades/comms/outreach'
 import { Pill } from '../../../primitives/Pill'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { FormError } from '../../../shared/FormActions'
@@ -16,6 +17,7 @@ import { useNewsletterRefusal } from './newsletter-errors'
 import { newsletterCampaignPath } from './newsletter-model'
 import { OUTCOME_TONE } from './RecipientsTable'
 import { ConsentBlock } from './signup/ConsentBlock'
+import { OutreachRecordBatches } from '../outreach/OutreachRecordBatches'
 
 type Skip = NewsletterRecordStanding['skipped'][number]
 
@@ -24,13 +26,14 @@ const skipKind = (skip: Skip): 'all' | 'bounced' | 'list' =>
   (skip.kind === 'bounced' ? 'bounced' : skip.list ? 'list' : 'all')
 
 /**
- * What the newsletters know about one person, on their record: whether an
- * address of theirs is skipped and why — they unsubscribed from a list, or
- * from every newsletter, or their mail bounced — each with the one action
- * that undoes it, and what they did with the last campaigns they got. It is
- * drawn only when there is something to say; a person no newsletter ever
- * reached, whose consent the CRM cannot state, has no section at all. Whether
- * they may be sent marketing at all comes first (`ConsentBlock`).
+ * *Marketing & messages* on one person's record: whether an address of
+ * theirs is skipped and why — they unsubscribed from a list, or from every
+ * newsletter, or their mail bounced — each with the one action that undoes
+ * it, what they did with the last campaigns they got, and the outreach
+ * batches that reached them. It is drawn only when there is something to say;
+ * a person nothing ever reached, whose consent the CRM cannot state, has no
+ * section at all. Whether they may be sent marketing at all comes first
+ * (`ConsentBlock`), because it decides newsletters and marketing batches alike.
  */
 export const NewsletterRecordBlock = ({ recordId }: { recordId: string }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
@@ -38,6 +41,8 @@ export const NewsletterRecordBlock = ({ recordId }: { recordId: string }) => {
   const refusal = useNewsletterRefusal()
   const standing = useNewsletterRecordStanding(recordId)
   const remove = useRemoveNewsletterSuppression()
+  const outreach = useOutreachBatches({ recordId })
+  const batches = outreach.data?.pages[0]?.rows ?? []
   const [undoing, setUndoing] = useState<Skip | null>(null)
   const [error, setError] = useState('')
   const undoingId = undoing?.id ?? null
@@ -54,7 +59,8 @@ export const NewsletterRecordBlock = ({ recordId }: { recordId: string }) => {
     )
   }
   const data = standing.data
-  if (!data || (data.consent === null && data.skipped.length === 0 && data.recent.length === 0)) return null
+  if (!data || (data.consent === null && data.skipped.length === 0 && data.recent.length === 0
+    && batches.length === 0)) return null
 
   const reasonOf = (skip: Skip) => (skip.reason ? ` ${t('record.reason', { reason: t(`reasons.${skip.reason}`) })}` : '')
   return (
@@ -96,6 +102,7 @@ export const NewsletterRecordBlock = ({ recordId }: { recordId: string }) => {
           </ul>
         </div>
       ) : null}
+      <OutreachRecordBatches batches={batches} />
       <ConfirmDialog
         body={(
           <div className="grid gap-3">

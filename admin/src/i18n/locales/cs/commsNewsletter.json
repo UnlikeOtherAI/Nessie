@@ -995,7 +995,7 @@
     "declined_other": "{{count, number}} odmítlo marketing"
   },
   "record": {
-    "title": "Newslettery",
+    "title": "Marketing a zprávy",
     "loadFailed": "Nepodařilo se načíst, co newslettery o tomto člověku vědí.",
     "skipped": {
       "list": "Adresa {{email}} byla {{when}} odhlášena ze seznamu {{list}}.",

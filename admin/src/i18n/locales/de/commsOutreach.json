@@ -1,0 +1,354 @@
+{
+  "actions": {
+    "cancel": "Abbrechen",
+    "cancelBatch": "Aussendung abbrechen",
+    "more": "Mehr",
+    "retry": "Erneut versuchen"
+  },
+  "batch": {
+    "loadFailed": "Die Aussendung konnte nicht geladen werden.",
+    "loading": "Aussendung wird geladen…",
+    "notFound": "Diese Aussendung gibt es nicht mehr, oder sie gehört einem anderen Team."
+  },
+  "cancel": {
+    "body": "Es wurde nichts gesendet. Die Aussendung endet hier und kann später nicht gesendet werden.",
+    "failed": "Die Aussendung konnte nicht abgebrochen werden.",
+    "goingBody": "Die {{count, number}} noch nicht gesendeten Nachrichten werden gestoppt. Bereits gesendete Nachrichten lassen sich nicht zurückholen.",
+    "goingBody_one": "Die 1 noch nicht gesendete Nachricht wird gestoppt. Bereits gesendete Nachrichten lassen sich nicht zurückholen.",
+    "goingBody_other": "Die {{count, number}} noch nicht gesendeten Nachrichten werden gestoppt. Bereits gesendete Nachrichten lassen sich nicht zurückholen.",
+    "keep": "Behalten",
+    "stop": "Senden stoppen",
+    "title": "„{{name}}“ abbrechen?"
+  },
+  "channels": {
+    "email": "E-Mail",
+    "sms": "SMS",
+    "whatsapp": "WhatsApp"
+  },
+  "delivery": {
+    "ended": {
+      "cancelled": "Diese Aussendung wurde abgebrochen, bevor sie gesendet wurde.",
+      "rejected": "Diese Aussendung wurde nicht freigegeben, also wurde nichts gesendet."
+    },
+    "goingOut": "Die Nachrichten gehen mit einigen pro Minute hinaus. Sie können diese Seite verlassen.",
+    "openChannel": "Kanal öffnen",
+    "paused": {
+      "authorization": "Das Senden wurde gestoppt, weil die Person, die auf Senden gedrückt hat, auf diesem Kanal nicht mehr senden darf. Drücken Sie Fortsetzen, um als Sie weiterzumachen.",
+      "credits": "Das Senden wurde gestoppt: Es ist nicht genug SMS-Guthaben da. Laden Sie auf und drücken Sie dann Fortsetzen.",
+      "providerLimit": "Der Anbieter hat um eine Pause gebeten. Das Senden geht um {{when}} weiter.",
+      "senderUnavailable": "Der Kanal konnte nicht senden. Nessie versucht es um {{when}} erneut."
+    },
+    "resume": "Fortsetzen",
+    "resumeFailed": "Das Senden konnte nicht fortgesetzt werden.",
+    "stopping": "Wird gestoppt. Nachrichten, die schon beim Anbieter sind, werden noch fertig.",
+    "tally": {
+      "failed": "{{count, number}} fehlgeschlagen",
+      "failed_one": "1 fehlgeschlagen",
+      "failed_other": "{{count, number}} fehlgeschlagen",
+      "replied": "{{count, number}} Antworten",
+      "replied_one": "1 Antwort",
+      "replied_other": "{{count, number}} Antworten",
+      "sent": "{{count, number}} gesendet",
+      "sent_one": "1 gesendet",
+      "sent_other": "{{count, number}} gesendet",
+      "skipped": "{{count, number}} nicht gesendet",
+      "skipped_one": "1 nicht gesendet",
+      "skipped_other": "{{count, number}} nicht gesendet",
+      "unknown": "{{count, number}} unbestätigt",
+      "unknown_one": "1 unbestätigt",
+      "unknown_other": "{{count, number}} unbestätigt"
+    },
+    "topUp": "Aufladen",
+    "unknownExplained": "Unbestätigt heißt: Der Anbieter hat die Nachricht angenommen, aber nie gemeldet, ob sie ankam. Sie wird nicht erneut gesendet, damit niemand eine Nachricht doppelt bekommt."
+  },
+  "doorways": {
+    "messageList": "Dieser Liste schreiben…",
+    "recentBatches": "Erhaltene Aussendungen",
+    "sentIn": "Gesendet in:"
+  },
+  "errors": {
+    "CRM_UNAUTHORIZED": "Das CRM hat Ihre Anmeldung nicht akzeptiert. Melden Sie sich erneut beim CRM an und versuchen Sie es noch einmal.",
+    "CRM_UNAVAILABLE": "Das CRM ist gerade nicht lesbar. Versuchen Sie es in einer Minute erneut.",
+    "CRM_UPSTREAM_ERROR": "Das CRM hat mit einem Fehler geantwortet. Versuchen Sie es in einer Minute erneut.",
+    "OUTREACH_AUDIENCE_NOT_READY": "Die Liste hat sich seit dem Lesen geändert. Sie wird erneut gelesen.",
+    "OUTREACH_AUDIENCE_TOO_LARGE": "Diese Liste hat mehr Personen, als eine Aussendung erreichen darf. Nehmen Sie eine kleinere Liste.",
+    "OUTREACH_BATCH_NOT_FOUND": "Diese Aussendung gibt es nicht mehr.",
+    "OUTREACH_BODY_TOO_LONG": "Die Nachricht ist für diesen Kanal zu lang.",
+    "OUTREACH_CHANNEL_UNSUPPORTED": "Aussendungen gehen nur über SMS-, E-Mail- oder WhatsApp-Kanäle.",
+    "OUTREACH_MERGE_FIELD_INVALID": "Etwas in doppelten geschweiften Klammern ist kein Feld. Verwenden Sie Kleinbuchstaben wie {{field}}.",
+    "OUTREACH_NOBODY_TO_SEND_TO": "Niemand auf der Liste kann diese Nachricht bekommen.",
+    "OUTREACH_NOT_AUTHORIZED": "Mit Ihrer Anmeldung können Sie auf diesem Kanal nicht senden. Bitten Sie einen Kanalverwalter, Sie hinzuzufügen.",
+    "OUTREACH_NOT_CANCELLABLE": "Diese Aussendung ist beendet, es gibt nichts abzubrechen.",
+    "OUTREACH_NOT_EDITABLE": "Für diese Aussendung wurde schon auf Senden gedrückt, sie kann nicht mehr geändert werden.",
+    "OUTREACH_NOT_RESUMABLE": "Diese Aussendung wartet nicht darauf, dass Sie sie fortsetzen.",
+    "OUTREACH_NOT_SENDABLE": "Diese Aussendung kann im jetzigen Zustand nicht gesendet werden.",
+    "OUTREACH_RENDERING_STALE": "Die Nachricht hat sich seit der Prüfung geändert. Prüfen Sie sie erneut.",
+    "OUTREACH_REVISION_CONFLICT": "Jemand anderes hat diese Aussendung geändert. Die Seite zeigt jetzt diese Fassung.",
+    "OUTREACH_SCHEDULE_IN_PAST": "Wählen Sie einen Zeitpunkt in der Zukunft.",
+    "OUTREACH_SENDER_UNAVAILABLE": "Dieser Kanal kann gerade nicht senden. Prüfen Sie ihn unter Kanäle.",
+    "OUTREACH_TEMPLATE_NAME_TAKEN": "Das Team hat schon eine Vorlage mit diesem Namen.",
+    "OUTREACH_TEMPLATE_NOT_FOUND": "Diese Vorlage gibt es nicht mehr.",
+    "OUTREACH_TEMPLATE_REQUIRED": "Eine WhatsApp-Aussendung muss eine freigegebene Vorlage verwenden.",
+    "OUTREACH_TRANSLATION_FIELDS_CHANGED": "Eine Übersetzung hat ein Feld verloren oder hinzugefügt, daher wurde nichts gespeichert. Versuchen Sie es erneut oder senden Sie ohne Übersetzung.",
+    "OUTREACH_TRANSLATION_UNAVAILABLE": "Für dieses Team ist keine Übersetzung eingerichtet. Richten Sie sie ein oder schalten Sie das Übersetzen aus.",
+    "OUTREACH_VARIANT_NOT_FOUND": "Diese Fassung der Vorlage gibt es nicht mehr.",
+    "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Diese Fassung kann gerade nicht zur Freigabe eingereicht werden.",
+    "notSaved": "Nicht gespeichert."
+  },
+  "help": {
+    "replies": {
+      "body": "Jede Person bekommt eine normale Nachricht vom Kanal. Antwortet sie, landet die Antwort wie jede andere im Clients-Posteingang, und die Unterhaltung zeigt, welche Aussendung sie begonnen hat.",
+      "title": "Wohin die Antworten gehen"
+    },
+    "terms": {
+      "batch": {
+        "meaning": "eine Nachricht an viele Personen über einen Kanal, einmal freigegeben.",
+        "term": "Aussendung"
+      },
+      "fields": {
+        "meaning": "Wörter in doppelten geschweiften Klammern wie {{field}}, die für jede Person ausgefüllt werden. Wer keinen Wert hat, wird ausgelassen statt eine Lücke zu bekommen.",
+        "term": "Felder"
+      },
+      "marketing": {
+        "meaning": "geht nur an Personen, deren Marketing-Einwilligung im CRM bestätigt ist. SMS enden mit einem Satz, wie man sie abbestellt.",
+        "term": "Marketing"
+      },
+      "paused": {
+        "meaning": "vorerst angehalten. Die Seite sagt, warum, und ob Sie etwas tun müssen.",
+        "term": "Pausiert"
+      },
+      "proposed": {
+        "meaning": "ein Agent hat sie geschrieben und wartet, dass ein Mensch sie freigibt.",
+        "term": "Vorgeschlagen"
+      },
+      "scheduled": {
+        "meaning": "freigegeben und wartet auf den eingestellten Zeitpunkt.",
+        "term": "Geplant"
+      },
+      "sending": {
+        "meaning": "geht gerade hinaus, einige Nachrichten pro Minute.",
+        "term": "Wird gesendet"
+      },
+      "sent": {
+        "meaning": "jede Nachricht ist hinaus oder hat eine Antwort.",
+        "term": "Gesendet"
+      },
+      "service": {
+        "meaning": "Informationen, die Leute brauchen, etwa eine Schließung oder eine Buchungsänderung. Ohne Einwilligungsprüfung, erreicht aber nie jemanden, der STOP geantwortet hat.",
+        "term": "Service"
+      },
+      "skipped": {
+        "meaning": "an diese Person nicht gesendet, der Grund steht daneben.",
+        "term": "Nicht gesendet"
+      },
+      "title": "Was die Wörter bedeuten",
+      "unknown": {
+        "meaning": "der Anbieter hat die Nachricht angenommen und nie gemeldet, ob sie ankam. Sie wird nicht erneut gesendet.",
+        "term": "Unbestätigt"
+      }
+    },
+    "what": {
+      "body": "Outreach sendet eine kurze Nachricht an viele Personen über einen Clients-Kanal — SMS, E-Mail oder WhatsApp. Bevor etwas hinausgeht, sehen Sie genau, was in jeder Sprache dasteht und was es kostet.",
+      "title": "Was das ist"
+    },
+    "who": {
+      "body": "Wer auf einem Kanal senden darf, kann von dort eine Aussendung senden. Ein Agent kann sie nur vorschlagen: Ein Kanalverwalter gibt sie über die Karte in seiner Unterhaltung oder hier frei.",
+      "title": "Wer entscheidet"
+    }
+  },
+  "home": {
+    "firstTime": {
+      "body": "Schreiben Sie eine Nachricht, wählen Sie eine Kontaktliste und einen Kanal und prüfen Sie alles, bevor es hinausgeht. Jede Person bekommt sie als normale Nachricht, Antworten landen also im Posteingang.",
+      "title": "Eine Nachricht an viele Personen senden"
+    },
+    "loadFailed": "Die Aussendungen konnten nicht geladen werden.",
+    "loading": "Aussendungen werden geladen…",
+    "loadingMore": "Wird geladen…",
+    "more": "Mehr anzeigen",
+    "newBatch": "Neue Aussendung",
+    "title": "Outreach"
+  },
+  "message": {
+    "body": "Nachricht",
+    "bodyHelp": "{{used}} von {{limit}} Zeichen. Schreiben Sie {{field}} für den Vornamen jeder Person.",
+    "bodyPlaceholder": "Hallo {{field}}, …",
+    "braces": "Das sind keine Felder: {{tokens}}. Verwenden Sie Kleinbuchstaben wie {{field}}.",
+    "chooseTemplate": "Freigegebene Vorlage wählen",
+    "ownWords": "Eigene Nachricht schreiben",
+    "subject": "Betreff",
+    "template": "Vorlage",
+    "templateHelp": "Nehmen Sie eine Vorlage des Teams oder schreiben Sie die Nachricht hier.",
+    "templateRequired": "Wählen Sie eine Vorlage.",
+    "whatsappHelp": "WhatsApp erlaubt als erste Nachricht nur Vorlagen, die Meta freigegeben hat."
+  },
+  "new": {
+    "channel": "Senden von",
+    "channelHelp": "Die Nummer oder Adresse, von der die Nachricht kommt und an die Antworten gehen.",
+    "channelOption": "{{channel}} · {{label}}",
+    "chooseList": "Liste wählen",
+    "create": "Entwurf erstellen",
+    "failed": "Die Aussendung konnte nicht erstellt werden.",
+    "lead": "Sie wird als Entwurf gespeichert. Nichts wird gesendet, bevor Sie sie prüfen und auf Senden drücken.",
+    "list": "An",
+    "listHelp": "Eine Kontaktliste. Wer sich abgemeldet hat oder kein Marketing bekommen darf, wird automatisch ausgelassen.",
+    "listOption": "{{name}} ({{people}})",
+    "name": "Name",
+    "nameHelp": "Nur für Ihr Team. Empfänger sehen ihn nie.",
+    "noChannel": "Es gibt noch keinen SMS-, E-Mail- oder WhatsApp-Kanal, auf dem Sie senden können.",
+    "noChannelLink": "Unter Kanäle verbinden",
+    "title": "Neue Aussendung"
+  },
+  "purpose": {
+    "help": {
+      "marketing": "Angebote und Neuigkeiten. Geht nur an Personen mit bestätigter Einwilligung im CRM.",
+      "service": "Etwas, das Leute wissen müssen, etwa eine Schließung. Ohne Einwilligungsprüfung, erreicht nie jemanden, der STOP geantwortet hat."
+    },
+    "label": "Zweck",
+    "marketing": "Marketing",
+    "service": "Service"
+  },
+  "recipientStates": {
+    "failed": "Fehlgeschlagen",
+    "pending": "Wartet",
+    "sending": "Wird gesendet",
+    "sent": "Gesendet",
+    "skipped": "Nicht gesendet",
+    "unknown": "Unbestätigt"
+  },
+  "recipients": {
+    "count": "{{count, number}} Personen",
+    "count_one": "1 Person",
+    "count_other": "{{count, number}} Personen",
+    "empty": "Niemand hier.",
+    "failedWith": "Der Anbieter hat sie abgelehnt ({{code}}).",
+    "filterLabel": "Empfänger anzeigen",
+    "filters": {
+      "all": "Alle",
+      "failed": "Fehlgeschlagen",
+      "pending": "Wartet",
+      "sent": "Gesendet",
+      "skipped": "Nicht gesendet",
+      "unknown": "Unbestätigt"
+    },
+    "label": "Empfänger",
+    "language": "Sprache",
+    "loadFailed": "Die Empfänger konnten nicht geladen werden.",
+    "loading": "Empfänger werden geladen…",
+    "loadingMore": "Wird geladen…",
+    "more": "Mehr anzeigen",
+    "openContact": "{{name}} öffnen",
+    "openConversation": "Unterhaltung mit {{name}} öffnen",
+    "outcome": "Was passiert ist",
+    "person": "Person",
+    "search": "Empfänger suchen",
+    "showing": "{{shown}} von {{total}}",
+    "title": "Empfänger",
+    "unknownDetail": "Wird nicht erneut gesendet."
+  },
+  "rename": {
+    "label": "Aussendung umbenennen"
+  },
+  "review": {
+    "changed": "Die Liste hat sich seit dem ersten Lesen geändert und wurde neu gelesen.",
+    "confirm": "An {{count, number}} Personen senden",
+    "confirmScheduled": "Für {{count, number}} Personen planen",
+    "confirmScheduled_one": "Für 1 Person planen",
+    "confirmScheduled_other": "Für {{count, number}} Personen planen",
+    "confirm_one": "An 1 Person senden",
+    "confirm_other": "An {{count, number}} Personen senden",
+    "failed": "Die Aussendung konnte nicht geprüft werden.",
+    "irreversible": "Gesendete Nachrichten lassen sich nicht zurückholen.",
+    "nobody": "Niemand auf der Liste kann diese Nachricht bekommen.",
+    "reading": "Liste wird gelesen: {{looked}} von {{total}}",
+    "send": "Senden",
+    "sendFailed": "Die Aussendung konnte nicht gesendet werden.",
+    "starting": "Liste wird gelesen…",
+    "title": "Prüfen und senden"
+  },
+  "setup": {
+    "channel": "Sendet von",
+    "channelHelp": "Beim Erstellen festgelegt. Antworten kommen hier an.",
+    "language": "Sprache",
+    "languageHelp": "Die Sprache, in der die Nachricht geschrieben ist.",
+    "listCount": "{{count, number}} Personen auf der Liste",
+    "listCount_one": "1 Person auf der Liste",
+    "listCount_other": "{{count, number}} Personen auf der Liste",
+    "listHelp": "Wählen Sie die Kontaktliste, an die sie geht.",
+    "message": "Nachricht",
+    "messageHelp": "Was alle bekommen, mit ihren eigenen Angaben ausgefüllt.",
+    "namedAddresses": "{{count, number}} Nummern oder Adressen, die der Agent genannt hat",
+    "namedAddresses_one": "1 Nummer oder Adresse, die der Agent genannt hat",
+    "namedAddresses_other": "{{count, number}} Nummern oder Adressen, die der Agent genannt hat",
+    "namedRecords": "{{count, number}} Personen aus dem CRM, die der Agent genannt hat",
+    "namedRecords_one": "1 Person aus dem CRM, die der Agent genannt hat",
+    "namedRecords_other": "{{count, number}} Personen aus dem CRM, die der Agent genannt hat",
+    "notReady": "Es fehlt noch: {{steps}}.",
+    "proposedNotice": "Ein Agent hat diese Aussendung vorgeschlagen. Prüfen Sie sie, ändern Sie, was Sie möchten, und senden Sie sie dann — oder brechen Sie sie ab.",
+    "ready": "Bereit zur Prüfung.",
+    "recipients": "An",
+    "review": "Prüfen…",
+    "saving": "Wird gespeichert…",
+    "scheduledNotice": "Geplant für {{when}} an {{count, number}} Personen. Brechen Sie sie ab, um etwas zu ändern.",
+    "scheduledNotice_one": "Geplant für {{when}} an 1 Person. Brechen Sie sie ab, um etwas zu ändern.",
+    "scheduledNotice_other": "Geplant für {{when}} an {{count, number}} Personen. Brechen Sie sie ab, um etwas zu ändern.",
+    "sourceLanguage": "Geschrieben auf",
+    "steps": {
+      "message": "eine Nachricht",
+      "recipients": "eine Liste"
+    },
+    "title": "Vor dem Senden prüfen",
+    "translate": "Für jede Person übersetzen",
+    "translateHelp": "Jede Person bekommt sie in der Sprache, die ihr Kontakt angibt. Sie sehen jede Übersetzung vor dem Senden.",
+    "translateLink": "Übersetzungseinstellungen",
+    "when": "Wann",
+    "whenAt": "Senden um",
+    "whenHelp": "Zeiten in {{zone}}.",
+    "whenLater": "Zu einem Zeitpunkt, den ich wähle",
+    "whenNow": "Sobald ich auf Senden drücke"
+  },
+  "skipReasons": {
+    "cancelled": "Die Aussendung wurde abgebrochen",
+    "declined": "Marketing abgelehnt",
+    "duplicate": "Schon auf der Liste",
+    "missing_field": "Ein Wert fehlt, den die Nachricht braucht",
+    "no_address": "Keine Nummer oder Adresse",
+    "no_approved_template": "Keine freigegebene WhatsApp-Vorlage in der eigenen Sprache",
+    "not_confirmed": "Marketing-Einwilligung nicht bestätigt",
+    "opted_out": "Hat STOP geantwortet",
+    "restricted": "Sie können diese Person im CRM nicht sehen",
+    "suppressed": "Abgemeldet oder unzustellbar",
+    "too_recent": "Hat in den letzten 24 Stunden eine andere Aussendung bekommen"
+  },
+  "status": {
+    "approved": "Geplant",
+    "cancelled": "Abgebrochen",
+    "cancelledSentence": "Nichts wurde gesendet",
+    "draft": "Entwurf",
+    "editedOn": "Bearbeitet {{when}}",
+    "paused": "Pausiert",
+    "pausedSentence": "Wartet auf Sie",
+    "pausedUntil": "Geht um {{when}} weiter",
+    "proposed": "Vorgeschlagen",
+    "proposedSentence": "Ein Agent wartet auf Freigabe",
+    "rejected": "Nicht freigegeben",
+    "rejectedSentence": "Nichts wurde gesendet",
+    "scheduledFor": "Geht {{when}} hinaus",
+    "sending": "Wird gesendet",
+    "sent": "Gesendet",
+    "sentOn": "Gesendet {{when}}",
+    "sentSoFar": "An {{sent}} von {{total}} gesendet"
+  },
+  "table": {
+    "batch": "Aussendung",
+    "channelGone": "{{channel}} · Kanal entfernt",
+    "label": "Aussendungen",
+    "open": "{{name}} öffnen",
+    "people": "{{count, number}} Personen",
+    "people_one": "1 Person",
+    "people_other": "{{count, number}} Personen",
+    "replied": "Antworten",
+    "status": "Status",
+    "to": "An",
+    "via": "{{channel}} · {{label}}"
+  }
+}
