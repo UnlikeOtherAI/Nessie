@@ -99,12 +99,13 @@ databaseTest('a receipt that lapses before the read is prepared again; an outage
   const agent = await prisma.$transaction(tx => createAgentRecord(tx, { name: 'Personal model agent',
     role: 'assistant', visibility: 'private', organizationId: organization.id, teamId: team.id,
     ownerUserId: user.id, sourceActor: actor }))
-  const read = async (recheckMs: number) => {
+  const read = async (recheckMs: number, upstreamDownAfterPrepare = false) => {
     // A request prepared on a decision UOA allows reusing only briefly, read after it lapsed.
     state.recheckMs = recheckMs
     const { actorContext } = await prepareActorHumanAuthority(admission, source, { fresh: true })
     assert.ok(actorContext)
     state.recheckMs = 60_000
+    state.upstreamDown = upstreamDownAfterPrepare
     await new Promise(resolve => setTimeout(resolve, recheckMs + 500))
     return findEntitledAgent(prisma, agent.id, { userId: user.id, organizationId: organization.id,
       teamId: team.id, includeUnbound: false, sourceActor: actorContext })
@@ -112,6 +113,5 @@ databaseTest('a receipt that lapses before the read is prepared again; an outage
   const before = state.requests
   assert.equal((await read(1_000))?.id, agent.id)
   assert.ok(state.requests > before + 2, 'the lapsed decision was read again from UOA')
-  state.upstreamDown = true
-  await assert.rejects(read(1_000), AgentAccessUnavailableError)
+  await assert.rejects(read(1_000, true), AgentAccessUnavailableError)
 })
