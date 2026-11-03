@@ -39,6 +39,9 @@ import {
 } from './service-linux.js'
 import { workspaceFoldersFromInput, type ExecutorWorkspaceFolder } from './workspace-folder-arguments.js'
 import { parseCommand } from './cli-arguments.js'
+import { runSyncCli } from './folder-sync/sync-cli.js'
+import { createFolderSyncTransport } from './folder-sync/transport.js'
+import { defaultPairingDirectory } from './pairing-code-directory.js'
 import {
   loadExecutorDeepTestSourceGrant,
   loadExecutorDeepTestExecutionGrant,
@@ -198,6 +201,14 @@ export const run = async (args: string[]): Promise<void> => {
   if (command.kind === 'serve-direct-local-inference') {
     await assertPackagedExecutorRuntime()
     await serveDirectLocalInference()
+    return
+  }
+  if (command.kind === 'sync') {
+    const stateDir = command.stateDir ?? await defaultPairingDirectory(command.executorId)
+    process.exitCode = await runSyncCli(command, {
+      stdin: process.stdin, stdout: process.stdout, stateDir, state: await loadExecutorState(stateDir),
+      transport: (state) => createFolderSyncTransport(() => state),
+    })
     return
   }
   const state = await loadExecutorState(command.stateDir)

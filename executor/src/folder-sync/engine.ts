@@ -1,0 +1,434 @@
+import { randomUUID } from 'node:crypto'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { hostname } from 'node:os'
+import { join } from 'node:path'
+
+import {
+  EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES,
+  FOLDER_SYNC_MAX_FILE_BYTES,
+  FOLDER_SYNC_STABLE_MS,
+  FOLDER_SYNC_TIMING,
+  type FolderSyncHandshakeResponse,
+  type FolderSyncHeartbeatSummary,
+  type FolderSyncRecordStatus,
+} from '@nessie/schemas'
+
+import type { StateSecurityDeps } from '../state-security.js'
+import {
+  folderSyncRootLabel,
+  loadFolderSyncConfig,
+  readMarker,
+  saveFolderSyncConfig,
+  teamFoldersOfOtherSyncs,
+  writeMarker,
+  type FolderSyncConfig,
+} from './config.js'
+import { EMPTY_COUNTS, notSyncedItems, readStatusFile, writeStatusFile, type FolderSyncStatusFile } from './console-state.js'
+import { refreshedEntries } from './engine-entries.js'
+import { manifestWith, pullRemote } from './engine-pull.js'
+import { applyResolution } from './engine-resolve.js'
+import { StopPassError, type BusyLedger } from './engine-failures.js'
+import { ActionRunner } from './engine-runner.js'
+import { EngineStore } from './engine-store.js'
+import type { RunnerContext } from './engine-writes.js'
+import { isDirectory, lstatOrNull, rootRealPath, sweepTrash } from './local-fs.js'
+import { LocalScanner } from './local-scan.js'
+import { teamFolderName } from './path-mapping.js'
+import type { HeldDeleteDecision } from './reconcile-model.js'
+import { reconcile } from './reconciler.js'
+import { ConflictBook, countEntries, engineStateOf, heartbeatSummaryOf } from './report.js'
+import {
+  createIndexStorePort, ensureFolderSyncDirectories, folderSyncPaths, takeConsoleRequests, type FolderSyncPaths,
+} from './state-files.js'
+import { isTransientSyncError, syncErrorCode, type FolderSyncTransport } from './transport.js'
+
+/**
+ * One pass of folder sync (plan §2.6–2.7): handshake, replay what a crash or
+ * a lost answer left pending, pull, scan, plan with the pure reconciler, act,
+ * then report. A pass is self-contained; `engine-loop.ts` decides when the
+ * next one runs.
+ */
+
+export type FolderSyncEngineOptions = {
+  stateDir: string
+  executorId: string
+  transport: FolderSyncTransport
+  security?: StateSecurityDeps
+  now?: () => number
+  computerLabel?: string
+  utcOffsetMinutes?: () => number
+}
+
+export type PassOptions = {
+  /** Team-relative subtrees to walk; null walks everything. */
+  scope?: readonly string[] | null
+  snapshot?: boolean
+}
+
+export type PassResult = {
+  /** The pass changed something or was cut short: run another soon. */
+  more: boolean
+  /** Something is waiting to settle: look again in this long. */
+  retryInMs: number | null
+  /** Where the next look should go (null: everywhere). */
+  retryScope: string[] | null
+  /** The engine is not syncing (off, paused, waiting for Nessie, folder missing). */
+  idle: boolean
+}
+
+const IDLE: PassResult = { more: false, retryInMs: null, retryScope: null, idle: true }
+const STOP_STATUS: Record<string, FolderSyncRecordStatus | 'not_private'> = {
+  [CODES.PAUSED]: 'paused',
+  [CODES.DISABLED]: 'disabled',
+  [CODES.REAUTHORIZE]: 'needs_reauthorization',
+  [CODES.NOT_CONFIRMED]: 'requested',
+  [CODES.NOT_REQUESTED]: 'requested',
+  [CODES.PRIVATE_ONLY]: 'not_private',
+}
+const REPORT_EVERY_MS = 10 * 60 * 1000
+const TRASH_SWEEP_EVERY_MS = 24 * 60 * 60 * 1000
+const caseFold = (path: string) => (process.platform === 'win32' || process.platform === 'darwin' ? path.toLowerCase() : path)
+
+export class FolderSyncEngine {
+  readonly paths: FolderSyncPaths
+  private readonly now: () => number
+  private readonly scanner = new LocalScanner()
+  private readonly busy: BusyLedger = new Map()
+  private store: EngineStore | null = null
+  private book: ConflictBook | null = null
+  private handshake: FolderSyncHandshakeResponse | null = null
+  private serverStatus: FolderSyncRecordStatus | 'not_private' | null = null
+  private status: FolderSyncStatusFile | null = null
+  private config: FolderSyncConfig | null = null
+  private heldDecision: HeldDeleteDecision | null = null
+  private diskFull = false
+  private lastReportKey = ''
+  private lastReportAt = 0
+  private lastTrashSweep = 0
+  offline = false
+
+  constructor(private readonly options: FolderSyncEngineOptions) {
+    this.paths = folderSyncPaths(options.stateDir)
+    this.now = options.now ?? Date.now
+  }
+
+  /** The team folder, once the handshake has named it. */
+  teamDir(): string | null {
+    return this.config?.root && this.config.teamFolder ? join(this.config.root, this.config.teamFolder) : null
+  }
+
+  /** The heartbeat's `folderSync` summary; absent while sync was never switched on here. */
+  summary(): FolderSyncHeartbeatSummary | undefined {
+    if (!this.config?.root || !this.status) return undefined
+    return heartbeatSummaryOf(this.config.enabled, this.status.state, this.status.counts, this.status.lastReconcileAt)
+  }
+
+  async runPass(options: PassOptions = {}): Promise<PassResult> {
+    await ensureFolderSyncDirectories(this.paths, this.options.security)
+    this.status ??= await readStatusFile(this.options.stateDir)
+    this.book ??= await ConflictBook.open(this.paths.conflicts, this.options.security)
+    const config = await loadFolderSyncConfig(this.options.stateDir)
+    this.config = config
+    if (!config.enabled || !config.root) return this.settle({ state: 'off' })
+    if (config.paused) {
+      await this.reportQuietly()
+      return this.settle({ state: 'paused' })
+    }
+    try {
+      return await this.pass(config, options)
+    } catch (error) {
+      if (error instanceof StopPassError) {
+        this.serverStatus = STOP_STATUS[error.code] ?? this.serverStatus
+        this.handshake = this.serverStatus === 'live' ? this.handshake : null
+        return this.settle({})
+      }
+      if (isTransientSyncError(error)) {
+        this.offline = true
+        await this.settle({})
+      }
+      throw error
+    }
+  }
+
+  private async pass(config: FolderSyncConfig, options: PassOptions): Promise<PassResult> {
+    const { executorId, transport } = this.options
+    const book = this.book!
+    if (!this.handshake || this.serverStatus !== 'live') {
+      try {
+        this.handshake = await transport.handshake({
+          rootLabel: folderSyncRootLabel(config.root!), includeSensitive: config.includeSensitive,
+        })
+        this.serverStatus = this.handshake.status
+      } catch (error) {
+        const code = syncErrorCode(error)
+        if (code && STOP_STATUS[code]) throw new StopPassError(code)
+        throw error
+      }
+      this.offline = false
+    }
+    if (this.serverStatus !== 'live') {
+      await this.reportQuietly()
+      return this.settle({})
+    }
+    const rootPresent = await this.rootPresent(config)
+    if (!rootPresent) {
+      await this.reportQuietly()
+      return this.settle({ state: 'root_missing' })
+    }
+    const teamDir = await this.teamFolder(config)
+    const store = await this.openStore(config)
+    if (store.entries().length === 0 && !await isDirectory(teamDir)) await mkdir(teamDir, { recursive: true })
+    const teamFolderPresent = await isDirectory(teamDir)
+    if (this.now() - this.lastTrashSweep > TRASH_SWEEP_EVERY_MS) {
+      await sweepTrash(this.paths.trash, this.now())
+      this.lastTrashSweep = this.now()
+    }
+
+    const ctx = this.context(teamDir, store)
+    let more = false
+    ctx.replan = () => { more = true }
+    // Replay first: an install whose bookkeeping never came, then every action
+    // a crash or a lost answer left pending, each re-checking what it expects.
+    const replayer = new ActionRunner(ctx, this.busy)
+    const settled = await replayer.settleInstalls()
+    const pending = store.index.pending.filter((item) => !settled.has(item.actionId))
+    if (pending.length > 0) {
+      await replayer.run(pending.map((item) => item.action), new Map(pending.map((item) => [item.action, item.actionId])))
+      await this.persistPages(store, ctx)
+      ctx.pages = new Map(store.index.manifest.pages.map((page) => [page.id, page]))
+      more = true
+    }
+
+    const pulled = await pullRemote(store, transport, executorId, {
+      snapshot: options.snapshot === true, takenAt: new Date(this.now()).toISOString(),
+    })
+    this.offline = false
+    if (pulled.excludedSpaces) this.status!.excludedSpaces = pulled.excludedSpaces
+    ctx.pages = new Map(store.index.manifest.pages.map((page) => [page.id, page]))
+
+    for (const request of await takeConsoleRequests(this.paths)) {
+      if (request.kind === 'held_deletes') this.heldDecision = { batchId: request.batchId, decision: request.decision }
+      else await applyResolution(ctx, { ...request, expectedOccurredAt: null })
+    }
+
+    const now = this.now()
+    const scope = options.scope ?? null
+    const scan = await this.scanner.scan(teamDir, store.entries(), scope, now)
+    const plan = reconcile({
+      now,
+      passId: randomUUID(),
+      computerLabel: this.options.computerLabel ?? hostname(),
+      utcOffsetMinutes: this.options.utcOffsetMinutes?.() ?? -new Date(now).getTimezoneOffset(),
+      maxUploadBytes: this.handshake!.limits.maxUploadBytes ?? FOLDER_SYNC_MAX_FILE_BYTES,
+      entries: store.entries(),
+      local: { rootPresent, teamFolderPresent, scope, items: scan.items },
+      remote: store.index.manifest,
+      knownConflictIds: new Set([...store.index.knownConflictIds, ...book.open().map((row) => row.report.clientConflictId)]),
+      mergeBases: store.mergeBases(),
+      heldDecision: this.heldDecision,
+    })
+    const effects = plan.actions.filter((action) => action.type !== 'recordConflict' && action.type !== 'setEntryState')
+    await this.writeStatus({
+      activity: {
+        uploading: effects.filter((a) => a.type === 'upload' || a.type === 'merge' || a.type === 'createRemote').length,
+        downloading: effects.filter((a) => a.type === 'download').length,
+      },
+    })
+
+    const runner = new ActionRunner(ctx, this.busy)
+    await runner.run(plan.actions)
+    this.diskFull = runner.diskFull
+    if (runner.executed > 0 || runner.replanNeeded) more = true
+    await this.persistPages(store, ctx)
+
+    // Rows raised last (A12.9): this pass's copies, then any open conflict
+    // whose copy page exists but whose row was never raised (a replayed chain).
+    const occurredAt = new Date(this.now()).toISOString()
+    const rows = runner.copyReports(occurredAt)
+    for (const entry of store.entries()) {
+      const open = entry.openConflict
+      if (!open?.copyPageId || book.has(open.clientConflictId) || rows.some((row) => row.clientConflictId === open.clientConflictId)) continue
+      rows.push({
+        clientConflictId: open.clientConflictId, kind: 'conflicted_copy', reason: 'edited_on_both_sides',
+        relPath: entry.relPath, pageId: entry.pageId, occurredAt,
+        copy: { relPath: open.copyRelPath, pageId: open.copyPageId, ...(open.copyHash ? { contentHash: open.copyHash } : {}) },
+        headVersionId: ctx.pages.get(entry.pageId)?.head?.versionId ?? null,
+      })
+    }
+    await book.add(rows)
+    await store.rememberConflicts(rows.map((row) => row.clientConflictId))
+
+    const byPath = new Map(scan.items.map((item) => [item.relPath, item]))
+    const acted = new Set([...runner.touched, ...replayer.touched])
+    for (const entry of refreshedEntries(store.entries(), store.index.manifest, byPath, (id) => !acted.has(id), now)) {
+      await store.put(entry)
+    }
+    if (this.heldDecision && plan.heldDeletes?.batchId !== this.heldDecision.batchId) this.heldDecision = null
+
+    const unsettled = scan.items.filter((item) => item.type === 'file'
+      && (item.unopenableSinceMs !== null || now - item.stableSinceMs < FOLDER_SYNC_STABLE_MS))
+    const retryAts = store.entries().map((entry) => entry.detail?.retryAt).filter((at): at is number => at !== undefined && at > now)
+    const retryInMs = unsettled.length > 0 ? FOLDER_SYNC_STABLE_MS
+      : retryAts.length > 0 ? Math.max(FOLDER_SYNC_TIMING.backoffInitialMs, Math.min(...retryAts) - now) : null
+    const retryScope = unsettled.length > 0 && retryAts.length === 0 ? unsettled.map((item) => item.relPath) : null
+
+    const notSynced = notSyncedItems(store.index.manifest, this.status!.excludedSpaces, scan.links)
+    const counts = countEntries(store.entries(), runner.remainder, book.openNeedingAttention(), plan.heldDeletes, notSynced.count)
+    this.status = {
+      ...this.status!,
+      heldDeletes: plan.heldDeletes,
+      notSynced: notSynced.items,
+      counts,
+      lastReconcileAt: new Date(now).toISOString(),
+    }
+    await this.report()
+    const result = await this.settle({ activity: { uploading: 0, downloading: 0 } })
+    return { ...result, more: more || result.more, retryInMs, retryScope, idle: false }
+  }
+
+  private context(teamDir: string, store: EngineStore): RunnerContext {
+    return {
+      teamDir,
+      paths: this.paths,
+      store,
+      transport: this.options.transport,
+      pages: new Map(store.index.manifest.pages.map((page) => [page.id, page])),
+      gone: new Set(),
+      scanner: this.scanner,
+      book: this.book!,
+      now: this.now,
+      pageKeys: new Map(),
+      ownRevisions: new Map(),
+      copiesCreated: new Map(),
+      replan: () => undefined,
+    }
+  }
+
+  private async persistPages(store: EngineStore, ctx: RunnerContext): Promise<void> {
+    const next = manifestWith(store.index.manifest, ctx.pages, ctx.gone)
+    if (JSON.stringify(next.pages) !== JSON.stringify(store.index.manifest.pages)) {
+      await store.replaceManifest(next, store.index.cursors)
+    }
+  }
+
+  /** C21: the root is the folder chosen (same real path) and holds this sync's marker. */
+  private async rootPresent(config: FolderSyncConfig): Promise<boolean> {
+    const real = await rootRealPath(config.root!)
+    if (!real || (config.rootRealPath && caseFold(real) !== caseFold(config.rootRealPath))) return false
+    const marker = await readMarker(config.root!, this.options.executorId)
+    return marker !== null && marker.syncId === config.syncId
+  }
+
+  /** The team's folder under the root: named once from the handshake's label, then fixed. */
+  private async teamFolder(config: FolderSyncConfig): Promise<string> {
+    if (!config.teamFolder) {
+      const taken = await teamFoldersOfOtherSyncs(config.root!, this.options.executorId)
+      config.teamFolder = teamFolderName(this.handshake!.teamLabel, this.options.executorId, taken)
+      await saveFolderSyncConfig(this.options.stateDir, config, this.options.security)
+      const marker = await readMarker(config.root!, this.options.executorId)
+      await writeMarker(config.root!, {
+        syncId: config.syncId!, executorId: this.options.executorId, teamFolder: config.teamFolder,
+        createdAt: marker?.createdAt ?? new Date(this.now()).toISOString(),
+      })
+    }
+    return join(config.root!, config.teamFolder)
+  }
+
+  /**
+   * The index belongs to one folder identity. A new `syncId` (another folder
+   * was chosen) starts a fresh index, so nothing the old folder held is read
+   * as deleted from the new one.
+   */
+  private async openStore(config: FolderSyncConfig): Promise<EngineStore> {
+    const owner = join(this.paths.dir, 'index-sync-id')
+    const current = await readFile(owner, 'utf8').catch(() => null)
+    if (this.store && current === config.syncId) return this.store
+    if (current !== config.syncId) {
+      this.store = null
+      for (const name of ['index.json', 'journal.ndjson']) await rm(join(this.paths.dir, name), { force: true })
+      for (const name of await readdir(this.paths.bases).catch(() => [] as string[])) {
+        await rm(join(this.paths.bases, name), { force: true })
+      }
+      await writeFile(owner, config.syncId ?? '', { mode: 0o600 })
+    }
+    this.store = await EngineStore.open(createIndexStorePort(this.paths, this.options.security))
+    return this.store
+  }
+
+  /** Send the report when something changed (or every ten minutes); apply Nessie's answer. */
+  private async report(): Promise<void> {
+    const book = this.book!
+    const status = this.status!
+    const outbox = book.outbox()
+    const state = this.stateNow()
+    const key = JSON.stringify({ state, counts: status.counts, held: status.heldDeletes?.batchId ?? null })
+    const quiet = outbox.conflicts.length === 0 && outbox.resolved.length === 0
+    if (quiet && key === this.lastReportKey && this.now() - this.lastReportAt < REPORT_EVERY_MS) return
+    const answer = await this.options.transport.report({
+      state, counts: status.counts, lastReconcileAt: status.lastReconcileAt, heldDeletes: status.heldDeletes, ...outbox,
+    })
+    await book.delivered(outbox)
+    this.lastReportKey = key
+    this.lastReportAt = this.now()
+    this.serverStatus = answer.status
+    if (answer.status !== 'live') this.handshake = null
+    const held = answer.instructions.heldDeletes
+    if (held && held.batchId === status.heldDeletes?.batchId) this.heldDecision = held
+    if (answer.instructions.resolveConflicts.length > 0 && this.store && this.teamDir()) {
+      const ctx = this.context(this.teamDir()!, this.store)
+      for (const choice of answer.instructions.resolveConflicts) {
+        await applyResolution(ctx, { ...choice, expectedOccurredAt: choice.expectedOccurredAt ?? null })
+      }
+    }
+  }
+
+  /** Report outside a syncing pass (paused, waiting, folder missing); a failure only marks offline. */
+  private async reportQuietly(): Promise<void> {
+    if (this.serverStatus === null || this.serverStatus === 'not_private') return
+    try {
+      await this.report()
+    } catch (error) {
+      const code = syncErrorCode(error)
+      if (code && STOP_STATUS[code]) this.serverStatus = STOP_STATUS[code]!
+      else if (isTransientSyncError(error)) this.offline = true
+      else throw error
+    }
+  }
+
+  private stateNow(override?: FolderSyncStatusFile['state']) {
+    return override ?? engineStateOf({
+      enabled: this.config?.enabled === true && this.config.root !== null,
+      paused: this.config?.paused === true,
+      serverStatus: this.serverStatus,
+      rootPresent: true,
+      diskFull: this.diskFull,
+      offline: this.offline,
+      snapshotTaken: this.store?.index.manifest.snapshotAt != null,
+      counts: this.status?.counts ?? EMPTY_COUNTS,
+    })
+  }
+
+  private async writeStatus(patch: Partial<FolderSyncStatusFile>): Promise<void> {
+    this.status = { ...this.status!, ...patch }
+    await writeStatusFile(this.options.stateDir, this.status, this.options.security)
+  }
+
+  private async settle(patch: Partial<FolderSyncStatusFile>): Promise<PassResult> {
+    const state = this.stateNow(patch.state)
+    await this.writeStatus({
+      ...patch,
+      state,
+      serverStatus: this.serverStatus === 'not_private' ? null : this.serverStatus,
+      manageUrl: this.handshake?.manageUrl ?? this.status?.manageUrl ?? null,
+      teamLabel: this.handshake?.teamLabel ?? this.status?.teamLabel ?? null,
+      updatedAt: new Date(this.now()).toISOString(),
+    })
+    return IDLE
+  }
+
+  /** True while the root's marker is present: used by the loop to arm its watcher. */
+  async watchable(): Promise<boolean> {
+    const dir = this.teamDir()
+    return dir !== null && (await lstatOrNull(dir))?.type === 'directory'
+  }
+}

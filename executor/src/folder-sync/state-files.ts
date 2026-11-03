@@ -1,4 +1,5 @@
-import { mkdir, open, readFile, rename, rm } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { mkdir, open, readdir, readFile, rename, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { replaceOwnerOnlyJson, replaceOwnerOnlyText } from '../owner-only-json.js'
@@ -19,7 +20,7 @@ export type FolderSyncPaths = {
   status: string
   /** Conflict rows: open ones for the console, unreported ones for the next report. */
   conflicts: string
-  /** Console choices waiting for the engine: resolutions and held-delete decisions. */
+  /** Console choices waiting for the engine, one file each: resolutions and held-delete decisions. */
   requests: string
   /** Local recycle copies, `<yyyy-mm-dd>/<relPath>`, kept 30 days. */
   trash: string
@@ -36,7 +37,7 @@ export const folderSyncPaths = (stateDir: string): FolderSyncPaths => {
     config: join(dir, 'config.json'),
     status: join(dir, 'status.json'),
     conflicts: join(dir, 'conflicts.json'),
-    requests: join(dir, 'requests.json'),
+    requests: join(dir, 'requests'),
     trash: join(dir, 'trash'),
     pending: join(dir, 'pending'),
     bases: join(dir, 'bases'),
@@ -49,7 +50,7 @@ export const ensureFolderSyncDirectories = async (
   security: StateSecurityDeps = {},
 ): Promise<void> => {
   await ensureOwnerOnlyStateDirectory(paths.dir, security)
-  for (const child of [paths.trash, paths.pending, paths.bases]) await mkdir(child, { recursive: true })
+  for (const child of [paths.trash, paths.pending, paths.bases, paths.requests]) await mkdir(child, { recursive: true })
 }
 
 const absent = (error: unknown): boolean => (error as NodeJS.ErrnoException).code === 'ENOENT'
@@ -66,6 +67,30 @@ export const readStateJson = async <T>(path: string, fallback: T): Promise<T> =>
 
 export const writeStateJson = (path: string, value: unknown, security: StateSecurityDeps = {}): Promise<void> =>
   replaceOwnerOnlyJson(path, value, security)
+
+/** A choice the console made, for the engine to carry out on its next pass. */
+export type ConsoleRequest =
+  | { kind: 'resolve'; clientConflictId: string; resolution: 'keep_mine' | 'keep_nessie' | 'dismiss' }
+  | { kind: 'held_deletes'; batchId: string; decision: 'confirm' | 'restore' }
+
+export const queueConsoleRequest = async (
+  paths: FolderSyncPaths, request: ConsoleRequest, security: StateSecurityDeps = {},
+): Promise<void> => {
+  await mkdir(paths.requests, { recursive: true })
+  await writeStateJson(join(paths.requests, `${Date.now()}-${randomUUID()}.json`), request, security)
+}
+
+/** Every queued request, oldest first; each is removed once read. */
+export const takeConsoleRequests = async (paths: FolderSyncPaths): Promise<ConsoleRequest[]> => {
+  const names = (await readdir(paths.requests).catch(() => [] as string[])).filter((name) => name.endsWith('.json')).sort()
+  const requests: ConsoleRequest[] = []
+  for (const name of names) {
+    const path = join(paths.requests, name)
+    requests.push(await readStateJson<ConsoleRequest>(path, null as unknown as ConsoleRequest))
+    await rm(path, { force: true })
+  }
+  return requests.filter(Boolean)
+}
 
 /** The index store's disk: atomic replaces, flushed appends, and the base texts. */
 export const createIndexStorePort = (paths: FolderSyncPaths, security: StateSecurityDeps = {}): IndexStorePort => {
