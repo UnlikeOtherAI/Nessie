@@ -19,7 +19,12 @@
     <script src="/boot-theme.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- The first paint is the one waiting card (TeamOpeningCard), so loading
+         the bundle is not a blank screen. Markup only: the entry stylesheet is a
+         render-blocking <link> in production and already styles these classes in
+         the theme boot-theme.js chose; React replaces it on mount. Its message is
+         a placeholder bar because the person's language is not known yet. -->
+    <div id="root"><main class="team-opening" aria-busy="true"><section class="team-opening__card"><span class="team-opening__pending" aria-hidden="true"></span></section></main></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

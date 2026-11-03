@@ -7233,6 +7233,18 @@ select.admin-input.admin-input-compact {
   overflow-wrap: anywhere;
 }
 
+/* The static first-paint card in index.html stands in for the message line
+   until the bundle knows the person's language. Same line box, so mounting
+   the real card does not move anything. */
+.team-opening__pending {
+  display: block;
+  width: 9rem;
+  max-width: 100%;
+  height: calc(var(--font-size-base) * 1.5);
+  border-radius: 999px;
+  background: var(--line);
+}
+
 .team-switch-curtain,
 .team-opening-overlay {
   position: fixed;

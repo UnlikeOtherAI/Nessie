@@ -25,20 +25,26 @@ import { prepareTenantDocumentNavigation, readIncomingTenantSession } from '../.
 import { teamPathSegment, tenantTeamQuery } from '../../lib/team-path'
 
 /**
- * The two ends of the tenant sign-in round trip. Holds the shared entry until
- * an incoming return has been validated, so its active-team redirect cannot race it.
+ * The two ends of the tenant sign-in round trip. A signed-in session is held
+ * until an incoming return has been validated, so its active-team redirect
+ * cannot race it; a signed-out visitor gets the sign-in form at once, because
+ * only the *leaving* step needs the answer.
  *
  * It sits in the root route so every callback and route transition is observed.
  * Sign-in does not finish on one screen:
- * the provider comes back to `/login`, which forwards to `/login/completing`,
+ * the provider comes back to `/login`, which completes the callback in place,
  * and a session can also arrive from a desktop or mobile import. Putting the
  * handoff on any one of those screens would work for one path and quietly not
  * for the others. A callback must finish before the restored source session
- * can start another team switch or leave for the tenant.
+ * can start another team switch or leave for the tenant. When the exchange
+ * already answered with a verified `tenantHandoff`, the callback leaves for it
+ * directly (providers/ExternalAuthProvider.tsx) and this never runs.
  *
  * **Arriving** — a `?return=` on any URL is checked for shape and then against
  * `/api/hosts/resolve`, which answers only for real tenants of this
- * deployment, and only then kept. It is deliberately NOT stripped from the
+ * deployment, and only then kept. A provider pressed before that answer
+ * arrives resolves the same return again at launch
+ * (lib/tenant-sign-in-organization.ts). It is deliberately NOT stripped from the
  * address bar here: the router owns the address, and a
  * bare `history.replaceState` would leave the navigation ledger holding a
  * location it never saw. Leaving it costs nothing — reading it again is
@@ -202,7 +208,9 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
     sessionState, signInTheme, switchUoaTeam, validatedReturn,
     checkingReturn, navigationKey, arrivingWithSession, candidate])
 
-  if (failed) return (
+  // A signed-out visitor keeps the form: nothing has to leave yet, and a
+  // launch re-resolves the return itself.
+  if (failed && sessionState !== 'unauthenticated') return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6">
       <p role="alert">{t('tenantPortal.addressUnavailable')}</p>
       <button className="underline" type="button" onClick={() => window.location.reload()}>
@@ -216,10 +224,12 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   // session owns a pending restore: ordinary Sign in must remain usable when
   // an ambient /me request stalls. Callback completion keeps its
   // existing owner; cancellation removes the stored return before resuming it.
+  // A signed-out visitor is never held: the sign-in form shows while the
+  // return is still being checked.
+  const holdsEntry = sessionState === 'authenticated' || (sessionState === 'loading' && arrivingWithSession)
   const returning = Boolean(readTenantReturn()) && !isNativeShell()
-    && !hasWebExternalAuthCallback(location.search)
-    && (sessionState === 'authenticated' || (sessionState === 'loading' && arrivingWithSession))
-  if (checkingReturn || returning) return <TeamOpeningCard name={openingTeam?.name}
+    && !hasWebExternalAuthCallback(location.search) && holdsEntry
+  if ((checkingReturn && holdsEntry) || returning) return <TeamOpeningCard name={openingTeam?.name}
     imageUrl={openingTeam?.imageUrl} message={t('tenantPortal.openingTeam')} />
   return <>{children}</>
 }
