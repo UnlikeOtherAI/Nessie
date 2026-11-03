@@ -514,12 +514,10 @@ export class EntryPlanner {
     if (this.ctx.claim(this.ctx.pages.get(entry.pageId)!, want, false) === 'wait') return cur
     const expect = { base: entry.base, local: this.expectNow(local, entry) }
     const holderPath = this.ctx.raw(want)
-    const holder = this.ctx.local.byPath.has(holderPath) && nameKey(holderPath) !== nameKey(local.item?.relPath ?? '')
+    // Exact paths: an NFD name and its NFC twin are two files, though one name key.
+    const holder = this.ctx.local.byPath.has(holderPath) && holderPath !== (local.item?.relPath ?? entry.relPath)
       ? this.ctx.input.entries.find((other) => other.relPath === holderPath && other.pageId !== entry.pageId)
       : undefined
-    // An entry whose file left `want` still names it until it is planned again: wait for that pass.
-    if (!holder && this.ctx.input.entries.some((other) => other.pageId !== entry.pageId
-      && nameKey(other.relPath) === nameKey(holderPath) && !this.ctx.local.byPath.has(other.relPath))) return cur
     let from = cur
     const holderMapped = holder ? this.ctx.mapping.paths.get(holder.pageId) : undefined
     // A holder whose page is gone is trashed before any local move runs,
