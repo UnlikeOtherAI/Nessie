@@ -56,7 +56,7 @@ export const useTeamSwitchNavigation = (): (
       })
       if (!isCurrent()) return
       if (destination.kind === 'none') throw new Error('The team address is unavailable.')
-      if (destination.kind === 'route') {
+      if (destination.kind === 'in-app') {
         void navigate(destination.path, { replace: true })
         return 'route'
       }

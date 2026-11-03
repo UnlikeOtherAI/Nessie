@@ -26,10 +26,9 @@ standard OIDC — Nessie integrates via UOA's config-JWT flow
   login page, opens the UOA authorize URL in the user's system browser, and uses
   `redirect_url=nessie://auth/callback`.
 - UOA renders its login UI (email/password, Google, …). On web success it redirects
-  to `https://nessie.works/login?code=…` (byte-exact allowlist; the
-  admin immediately replaces that landing with its dedicated
-  `/login/completing?code=…` screen while retaining `/login` as the redirect URI
-  used for the code exchange). On desktop success macOS opens
+  to `https://nessie.works/login?code=…` (byte-exact allowlist), where the
+  admin completes the exchange in place behind its waiting card instead of the
+  sign-in form. On desktop success macOS opens
   `nessie://auth/callback?code=…`; Tauri's deep-link plugin delivers that URL to
   the admin login page, which exchanges the code with the same redirect URL.
 - The API exchanges the code server-to-server at `POST <uoa>/auth/token`
