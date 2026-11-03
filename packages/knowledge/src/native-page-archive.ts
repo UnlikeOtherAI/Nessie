@@ -159,8 +159,13 @@ const archiveLockedSubtree = async (
   await lockKnowledgeTreeMoves(tx, root.spaceId)
   // Read again under the tree lock: a page moved in since the plan goes too.
   const pageIds = await archivablePageIds(tx, organizationId, pageId)
-  if (options.expectedDescendantCount !== undefined && pageIds.length - 1 !== options.expectedDescendantCount) {
-    throw new KnowledgeArchiveSubtreeChangedError(pageIds.length - 1)
+  if (options.expectedDescendantCount !== undefined) {
+    // Live descendants only: a child archived earlier is in the subtree walk
+    // but in no caller's plan, and this archive leaves it as it is.
+    const live = await tx.knowledgePage.count({
+      where: { id: { in: pageIds.filter((id) => id !== pageId) }, status: { not: 'archived' } },
+    })
+    if (live !== options.expectedDescendantCount) throw new KnowledgeArchiveSubtreeChangedError(live)
   }
   const archived = await tx.knowledgePage.updateMany({
     where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },
