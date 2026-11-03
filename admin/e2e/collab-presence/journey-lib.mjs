@@ -159,10 +159,16 @@ export const openKnowledgePage = async (page, seed, pageId, ready) => {
   await ready()
 }
 
-export const tiles = (page) => page.locator('[data-testid="collab-presence-tile"]:visible')
+// A phone keeps a covered layer mounted, painted and inert under the one on
+// top (navigation/overlay-layer.tsx); what a person reads is the top layer.
+const ON_TOP = ':visible:not([inert] *)'
+export const tileWhere = (page, filter = '') =>
+  page.locator(`[data-testid="collab-presence-tile"]${filter}${ON_TOP}`)
+export const tiles = (page) => tileWhere(page)
+export const strips = (page) => page.locator(`[data-testid="collab-presence-strip"]${ON_TOP}`)
 export const tileLabels = (page) =>
   tiles(page).evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label') ?? ''))
-export const marks = (page) => page.getByTestId('collab-presence-mark')
+export const marks = (page) => page.locator(`[data-testid="collab-presence-mark"]:not([inert] *)`)
 export const markInfo = (page) => marks(page).evaluateAll((nodes) => nodes.map((node) => ({
   color: getComputedStyle(node.querySelector('.collab-presence-mark-bar')).backgroundColor,
   flash: node.getAttribute('data-flash') === 'true',
