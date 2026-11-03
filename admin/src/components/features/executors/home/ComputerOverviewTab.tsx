@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName } from '../../../primitives/icons'
+import { Notice } from '../../../primitives/Notice'
 import { Section } from '../../../shared/PageBody'
 import type { ComputerTab } from './ComputerPage'
 import type { ComputerDetail, ComputerPageActions } from './computer-page-model'
@@ -42,7 +43,8 @@ const LINK = 'justify-self-start text-sm text-[color:var(--lnk)] hover:underline
 /**
  * Overview: whether an agent can use it right now, what the owner allowed on
  * the machine (set there, shown here), and the decisions made on this page,
- * each a link to its tab.
+ * each a link to its tab. A request to sync documents that waits for the
+ * owner leads the page, with the way to its Sync tab.
  */
 export const ComputerOverviewTab = ({
   actions, children, computer, now, onShowTab, teamName,
@@ -58,8 +60,20 @@ export const ComputerOverviewTab = ({
       : t('overview.whoOwner', { owner: sharing?.owner })
   const projects = sharing?.projects.length
     ? t('overview.whoProjects', { names: sharing.projects.map((entry) => entry.name).join(', ') }) : ''
+  const syncRequest = computer.sync?.status === 'requested' && computer.sync.canManage ? computer.sync : null
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      {syncRequest ? (
+        <div className="lg:col-span-2" data-folder-sync-request>
+          <Notice tone="info">
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>{t('overview.syncRequest', { folder: syncRequest.rootLabel ?? t('sync.folderUnknown'), name: computer.name })}</span>
+              <button className="font-medium text-[color:var(--lnk)] hover:underline" onClick={() => onShowTab('sync')}
+                type="button">{t('overview.syncReview')}</button>
+            </span>
+          </Notice>
+        </div>
+      ) : null}
       <div className="grid content-start gap-8">
         <Section title={t('overview.now')}>
           <p className="text-sm text-[color:var(--tx2)]">
