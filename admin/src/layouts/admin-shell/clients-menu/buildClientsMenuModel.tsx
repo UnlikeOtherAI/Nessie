@@ -21,19 +21,25 @@ import type { CommsTeam } from '../../../facades/comms/teams'
 import { compareClientsNames, mailboxOrderId, orderMailboxes } from './mailbox-order'
 import {
   COMMS_NEWSLETTER_ROWS,
+  COMMS_OUTREACH_ROWS,
   commsContactsPath,
   commsMenuSection,
   commsNewsletterPath,
+  commsOutreachPath,
   isCommsContactsRowActive,
   isCommsInboxRowActive,
   isCommsNewsletterRowActive,
+  isCommsOutreachRowActive,
   type CommsNewsletterRow,
+  type CommsOutreachRow,
   type CommsContactsRow,
 } from '../comms-menu'
 
 const NEWSLETTER_ICONS: Record<CommsNewsletterRow, IconName> = {
   campaigns: 'newsletter', forms: 'checklist', performance: 'trendingUp', settings: 'settings',
 }
+
+const OUTREACH_ICONS: Record<CommsOutreachRow, IconName> = { batches: 'announcements' }
 
 const VIEWS = ['all', 'mine', 'unassigned'] as const
 const VIEW_ICONS: Record<(typeof VIEWS)[number], IconName> = {
@@ -47,6 +53,9 @@ export const INBOX_EXPANSION_ID = groupExpansionId('inbox')
 
 /** Newsletter's section id, likewise. */
 export const NEWSLETTER_EXPANSION_ID = groupExpansionId('newsletter')
+
+/** Outreach's section id, likewise. */
+export const OUTREACH_EXPANSION_ID = groupExpansionId('outreach')
 
 /** Contacts' section id, likewise. */
 export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
@@ -422,6 +431,18 @@ export const buildClientsMenuModel = ({
         items: COMMS_NEWSLETTER_ROWS.map((row) =>
           page(`newsletter:${row}`, t.comms(`navigation.${row === 'forms' ? 'signupForms' : row}`), NEWSLETTER_ICONS[row],
             commsNewsletterPath(row), isCommsNewsletterRowActive(row, pathname, search))),
+        status: 'ready',
+      },
+    },
+    // One short message to many people on a text, email or WhatsApp channel,
+    // beside the newsletter it is not.
+    {
+      header: { label: t.comms('navigation.outreach') },
+      id: 'outreach',
+      items: {
+        items: COMMS_OUTREACH_ROWS.map((row) =>
+          page(`outreach:${row}`, t.comms(`navigation.outreachRows.${row}`), OUTREACH_ICONS[row],
+            commsOutreachPath(row), isCommsOutreachRowActive(row, pathname, search))),
         status: 'ready',
       },
     },

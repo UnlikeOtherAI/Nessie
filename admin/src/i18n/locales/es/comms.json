@@ -24,7 +24,11 @@
     "lists": "Listas",
     "signupForms": "Formularios de suscripción",
     "contactForms": "Formularios de contacto",
-    "tasks": "Tareas"
+    "tasks": "Tareas",
+    "outreach": "Outreach",
+    "outreachRows": {
+      "batches": "Envíos"
+    }
   },
   "accounts": {
     "title": "Canales",

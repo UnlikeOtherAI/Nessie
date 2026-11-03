@@ -1,0 +1,354 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "cancelBatch": "Cancel batch",
+    "more": "More",
+    "retry": "Try again"
+  },
+  "batch": {
+    "loadFailed": "The batch could not be loaded.",
+    "loading": "Loading the batch…",
+    "notFound": "This batch does not exist any more, or it belongs to another team."
+  },
+  "cancel": {
+    "body": "Nothing has been sent. The batch ends here and can't be sent later.",
+    "failed": "The batch could not be cancelled.",
+    "goingBody": "The {{count, number}} messages not sent yet will stop. Messages already sent can't be taken back.",
+    "goingBody_one": "The 1 message not sent yet will stop. Messages already sent can't be taken back.",
+    "goingBody_other": "The {{count, number}} messages not sent yet will stop. Messages already sent can't be taken back.",
+    "keep": "Keep it",
+    "stop": "Stop sending",
+    "title": "Cancel “{{name}}”?"
+  },
+  "channels": {
+    "email": "Email",
+    "sms": "SMS",
+    "whatsapp": "WhatsApp"
+  },
+  "delivery": {
+    "ended": {
+      "cancelled": "This batch was cancelled before it was sent.",
+      "rejected": "This batch was not approved, so nothing was sent."
+    },
+    "goingOut": "Messages go out a few a minute. You can leave this page.",
+    "openChannel": "Open the channel",
+    "paused": {
+      "authorization": "Sending stopped because the person who pressed Send can no longer send on this channel. Press Resume to carry on as you.",
+      "credits": "Sending stopped: there is not enough SMS credit. Top up, then press Resume.",
+      "providerLimit": "The provider asked us to slow down. Sending carries on at {{when}}.",
+      "senderUnavailable": "The channel could not send. Nessie tries again at {{when}}."
+    },
+    "resume": "Resume",
+    "resumeFailed": "Sending could not be resumed.",
+    "stopping": "Stopping. Messages already handed to the provider still finish.",
+    "tally": {
+      "failed": "{{count, number}} failed",
+      "failed_one": "1 failed",
+      "failed_other": "{{count, number}} failed",
+      "replied": "{{count, number}} replied",
+      "replied_one": "1 replied",
+      "replied_other": "{{count, number}} replied",
+      "sent": "{{count, number}} sent",
+      "sent_one": "1 sent",
+      "sent_other": "{{count, number}} sent",
+      "skipped": "{{count, number}} not sent",
+      "skipped_one": "1 not sent",
+      "skipped_other": "{{count, number}} not sent",
+      "unknown": "{{count, number}} unconfirmed",
+      "unknown_one": "1 unconfirmed",
+      "unknown_other": "{{count, number}} unconfirmed"
+    },
+    "topUp": "Top up",
+    "unknownExplained": "Unconfirmed means the provider took the message but never said whether it arrived. Those are not sent again, so nobody gets a message twice."
+  },
+  "doorways": {
+    "messageList": "Message this list…",
+    "recentBatches": "Outreach batches they got",
+    "sentIn": "Sent in:"
+  },
+  "errors": {
+    "CRM_UNAUTHORIZED": "The CRM did not accept your sign-in. Sign in to the CRM again, then try once more.",
+    "CRM_UNAVAILABLE": "The CRM could not be read just now. Try again in a minute.",
+    "CRM_UPSTREAM_ERROR": "The CRM answered with an error. Try again in a minute.",
+    "OUTREACH_AUDIENCE_NOT_READY": "The list changed since it was read. It is being read again.",
+    "OUTREACH_AUDIENCE_TOO_LARGE": "This list has more people than one batch may send to. Use a smaller list.",
+    "OUTREACH_BATCH_NOT_FOUND": "This batch does not exist any more.",
+    "OUTREACH_BODY_TOO_LONG": "The message is too long for this channel.",
+    "OUTREACH_CHANNEL_UNSUPPORTED": "Batches can go out on SMS, email or WhatsApp channels only.",
+    "OUTREACH_MERGE_FIELD_INVALID": "Something in double braces is not a field. Use lowercase names like {{field}}.",
+    "OUTREACH_NOBODY_TO_SEND_TO": "Nobody on the list can be sent this message.",
+    "OUTREACH_NOT_AUTHORIZED": "Your sign-in can't send on this channel. Ask a channel manager to add you.",
+    "OUTREACH_NOT_CANCELLABLE": "This batch has finished, so there is nothing to cancel.",
+    "OUTREACH_NOT_EDITABLE": "This batch was already sent for, so it can't be changed.",
+    "OUTREACH_NOT_RESUMABLE": "This batch is not waiting for you to resume it.",
+    "OUTREACH_NOT_SENDABLE": "This batch can't be sent in its current state.",
+    "OUTREACH_RENDERING_STALE": "The message changed since it was reviewed. Review it again.",
+    "OUTREACH_REVISION_CONFLICT": "Someone else changed this batch. The page now shows their version.",
+    "OUTREACH_SCHEDULE_IN_PAST": "Choose a time in the future.",
+    "OUTREACH_SENDER_UNAVAILABLE": "This channel can't send right now. Check it in Channels.",
+    "OUTREACH_TEMPLATE_NAME_TAKEN": "The team already has a template with this name.",
+    "OUTREACH_TEMPLATE_NOT_FOUND": "That template does not exist any more.",
+    "OUTREACH_TEMPLATE_REQUIRED": "A WhatsApp batch has to use an approved template.",
+    "OUTREACH_TRANSLATION_FIELDS_CHANGED": "A translation lost or added a field, so nothing was saved. Try again, or send without translating.",
+    "OUTREACH_TRANSLATION_UNAVAILABLE": "Translation is not set up for this team. Set it up, or turn off translating.",
+    "OUTREACH_VARIANT_NOT_FOUND": "That wording of the template does not exist any more.",
+    "OUTREACH_VARIANT_NOT_SUBMITTABLE": "That wording can't be sent for approval now.",
+    "notSaved": "Not saved."
+  },
+  "help": {
+    "replies": {
+      "body": "Each person gets an ordinary message from the channel. When they answer, the reply lands in the Clients inbox like any other, and the conversation shows which batch started it.",
+      "title": "Where the replies go"
+    },
+    "terms": {
+      "batch": {
+        "meaning": "one message to many people on one channel, approved once.",
+        "term": "Batch"
+      },
+      "fields": {
+        "meaning": "words in double braces, like {{field}}, filled in for each person. Someone without a value is left out rather than sent a gap.",
+        "term": "Fields"
+      },
+      "marketing": {
+        "meaning": "goes only to people whose consent to marketing is confirmed in the CRM. Texts end with a line on how to stop them.",
+        "term": "Marketing"
+      },
+      "paused": {
+        "meaning": "stopped for now. The page says why and whether you need to do anything.",
+        "term": "Paused"
+      },
+      "proposed": {
+        "meaning": "an agent wrote it and is waiting for a person to approve it.",
+        "term": "Proposed"
+      },
+      "scheduled": {
+        "meaning": "approved, and waiting for the time it was set to go.",
+        "term": "Scheduled"
+      },
+      "sending": {
+        "meaning": "going out now, a few messages a minute.",
+        "term": "Sending"
+      },
+      "sent": {
+        "meaning": "every message has gone or has an answer.",
+        "term": "Sent"
+      },
+      "service": {
+        "meaning": "information people need, such as a closure or a change to a booking. It skips consent but never reaches anyone who replied STOP.",
+        "term": "Service"
+      },
+      "skipped": {
+        "meaning": "not sent to this person, with the reason beside them.",
+        "term": "Not sent"
+      },
+      "title": "What the words mean",
+      "unknown": {
+        "meaning": "the provider took the message and never said whether it arrived. It is not sent again.",
+        "term": "Unconfirmed"
+      }
+    },
+    "what": {
+      "body": "Outreach sends one short message to many people on one Clients channel — SMS, email or WhatsApp. You see exactly what each language will say and what it costs before anything goes.",
+      "title": "What this is"
+    },
+    "who": {
+      "body": "Anyone who may send on a channel can send a batch from it. An agent can only propose one: a channel manager approves it from the card in their conversation or here.",
+      "title": "Who decides"
+    }
+  },
+  "home": {
+    "firstTime": {
+      "body": "Write one message, pick a contact list and a channel, and review it before it goes. Each person gets it as an ordinary message, so their replies land in the inbox.",
+      "title": "Send one message to many people"
+    },
+    "loadFailed": "The batches could not be loaded.",
+    "loading": "Loading the batches…",
+    "loadingMore": "Loading…",
+    "more": "Show more",
+    "newBatch": "New batch",
+    "title": "Outreach"
+  },
+  "message": {
+    "body": "Message",
+    "bodyHelp": "{{used}} of {{limit}} characters. Write {{field}} to use each person's first name.",
+    "bodyPlaceholder": "Hi {{field}}, …",
+    "braces": "These are not fields: {{tokens}}. Use lowercase names like {{field}}.",
+    "chooseTemplate": "Choose an approved template",
+    "ownWords": "Write my own message",
+    "subject": "Subject",
+    "template": "Template",
+    "templateHelp": "Use one of the team's templates, or write the message here.",
+    "templateRequired": "Choose a template.",
+    "whatsappHelp": "WhatsApp only allows templates Meta has approved for a first message."
+  },
+  "new": {
+    "channel": "Send from",
+    "channelHelp": "The number or address people see it come from, and where their replies arrive.",
+    "channelOption": "{{channel}} · {{label}}",
+    "chooseList": "Choose a list",
+    "create": "Create draft",
+    "failed": "The batch could not be created.",
+    "lead": "It is saved as a draft. Nothing is sent until you review it and press Send.",
+    "list": "To",
+    "listHelp": "A contact list. People who opted out or may not get marketing are left out for you.",
+    "listOption": "{{name}} ({{people}})",
+    "name": "Name",
+    "nameHelp": "For your team only. People never see it.",
+    "noChannel": "There is no SMS, email or WhatsApp channel you can send on yet.",
+    "noChannelLink": "Connect one in Channels",
+    "title": "New batch"
+  },
+  "purpose": {
+    "help": {
+      "marketing": "Offers and news. Goes only to people whose consent is confirmed in the CRM.",
+      "service": "Something people need to know, such as a closure. Skips consent, never reaches anyone who replied STOP."
+    },
+    "label": "Purpose",
+    "marketing": "Marketing",
+    "service": "Service"
+  },
+  "recipientStates": {
+    "failed": "Failed",
+    "pending": "Waiting",
+    "sending": "Sending",
+    "sent": "Sent",
+    "skipped": "Not sent",
+    "unknown": "Unconfirmed"
+  },
+  "recipients": {
+    "count": "{{count, number}} people",
+    "count_one": "1 person",
+    "count_other": "{{count, number}} people",
+    "empty": "Nobody here.",
+    "failedWith": "The provider refused it ({{code}}).",
+    "filterLabel": "Show recipients",
+    "filters": {
+      "all": "All",
+      "failed": "Failed",
+      "pending": "Waiting",
+      "sent": "Sent",
+      "skipped": "Not sent",
+      "unknown": "Unconfirmed"
+    },
+    "label": "Recipients",
+    "language": "Language",
+    "loadFailed": "The recipients could not be loaded.",
+    "loading": "Loading the recipients…",
+    "loadingMore": "Loading…",
+    "more": "Show more",
+    "openContact": "Open {{name}}",
+    "openConversation": "Open the conversation with {{name}}",
+    "outcome": "What happened",
+    "person": "Person",
+    "search": "Search recipients",
+    "showing": "Showing {{shown}} of {{total}}",
+    "title": "Recipients",
+    "unknownDetail": "Not sent again."
+  },
+  "rename": {
+    "label": "Rename batch"
+  },
+  "review": {
+    "changed": "The list changed since it was first read, so it was read again.",
+    "confirm": "Send to {{count, number}} people",
+    "confirmScheduled": "Schedule for {{count, number}} people",
+    "confirmScheduled_one": "Schedule for 1 person",
+    "confirmScheduled_other": "Schedule for {{count, number}} people",
+    "confirm_one": "Send to 1 person",
+    "confirm_other": "Send to {{count, number}} people",
+    "failed": "The batch could not be reviewed.",
+    "irreversible": "Messages can't be taken back once they are sent.",
+    "nobody": "Nobody on the list can be sent this message.",
+    "reading": "Reading the list: {{looked}} of {{total}}",
+    "send": "Send",
+    "sendFailed": "The batch could not be sent.",
+    "starting": "Reading the list…",
+    "title": "Review and send"
+  },
+  "setup": {
+    "channel": "Sends from",
+    "channelHelp": "Set when the batch was made. Replies arrive here.",
+    "language": "Language",
+    "languageHelp": "The language the message is written in.",
+    "listCount": "{{count, number}} people on the list",
+    "listCount_one": "1 person on the list",
+    "listCount_other": "{{count, number}} people on the list",
+    "listHelp": "Choose the contact list it goes to.",
+    "message": "Message",
+    "messageHelp": "What everyone gets, with their own details filled in.",
+    "namedAddresses": "{{count, number}} numbers or addresses the agent named",
+    "namedAddresses_one": "1 number or address the agent named",
+    "namedAddresses_other": "{{count, number}} numbers or addresses the agent named",
+    "namedRecords": "{{count, number}} people from the CRM the agent named",
+    "namedRecords_one": "1 person from the CRM the agent named",
+    "namedRecords_other": "{{count, number}} people from the CRM the agent named",
+    "notReady": "Still needed: {{steps}}.",
+    "proposedNotice": "An agent proposed this batch. Check it, change anything you like, then review and send it — or cancel it.",
+    "ready": "Ready to review.",
+    "recipients": "To",
+    "review": "Review…",
+    "saving": "Saving…",
+    "scheduledNotice": "Scheduled for {{when}} to {{count, number}} people. Cancel it to change anything.",
+    "scheduledNotice_one": "Scheduled for {{when}} to 1 person. Cancel it to change anything.",
+    "scheduledNotice_other": "Scheduled for {{when}} to {{count, number}} people. Cancel it to change anything.",
+    "sourceLanguage": "Written in",
+    "steps": {
+      "message": "a message",
+      "recipients": "a list"
+    },
+    "title": "Check before sending",
+    "translate": "Translate for each person",
+    "translateHelp": "Each person gets it in the language their contact says they speak. You see every translation before sending.",
+    "translateLink": "Translation settings",
+    "when": "When",
+    "whenAt": "Send at",
+    "whenHelp": "Times are in {{zone}}.",
+    "whenLater": "At a time I choose",
+    "whenNow": "As soon as I press Send"
+  },
+  "skipReasons": {
+    "cancelled": "The batch was cancelled",
+    "declined": "Declined marketing",
+    "duplicate": "Already on the list",
+    "missing_field": "Missing a value the message needs",
+    "no_address": "No number or address",
+    "no_approved_template": "No approved WhatsApp template in their language",
+    "not_confirmed": "Marketing consent not confirmed",
+    "opted_out": "Replied STOP",
+    "restricted": "You can't see this person in the CRM",
+    "suppressed": "Unsubscribed or bounced",
+    "too_recent": "Got another batch in the last 24 hours"
+  },
+  "status": {
+    "approved": "Scheduled",
+    "cancelled": "Cancelled",
+    "cancelledSentence": "Nothing was sent",
+    "draft": "Draft",
+    "editedOn": "Edited {{when}}",
+    "paused": "Paused",
+    "pausedSentence": "Waiting for you",
+    "pausedUntil": "Carries on at {{when}}",
+    "proposed": "Proposed",
+    "proposedSentence": "An agent is waiting for approval",
+    "rejected": "Not approved",
+    "rejectedSentence": "Nothing was sent",
+    "scheduledFor": "Sends {{when}}",
+    "sending": "Sending",
+    "sent": "Sent",
+    "sentOn": "Sent {{when}}",
+    "sentSoFar": "Sent to {{sent}} of {{total}}"
+  },
+  "table": {
+    "batch": "Batch",
+    "channelGone": "{{channel}} · channel removed",
+    "label": "Batches",
+    "open": "Open {{name}}",
+    "people": "{{count, number}} people",
+    "people_one": "1 person",
+    "people_other": "{{count, number}} people",
+    "replied": "Replied",
+    "status": "Status",
+    "to": "To",
+    "via": "{{channel}} · {{label}}"
+  }
+}

@@ -1,0 +1,368 @@
+{
+  "actions": {
+    "cancel": "Zrušit",
+    "cancelBatch": "Zrušit rozesílku",
+    "more": "Další",
+    "retry": "Zkusit znovu"
+  },
+  "batch": {
+    "loadFailed": "Rozesílku se nepodařilo načíst.",
+    "loading": "Načítání rozesílky…",
+    "notFound": "Tato rozesílka už neexistuje, nebo patří jinému týmu."
+  },
+  "cancel": {
+    "body": "Nic nebylo odesláno. Rozesílka tím skončí a později ji odeslat nepůjde.",
+    "failed": "Rozesílku se nepodařilo zrušit.",
+    "goingBody": "{{count, number}} zpráv, které ještě neodešly, se zastaví. Už odeslané zprávy vzít zpět nejde.",
+    "goingBody_one": "1 zpráva, která ještě neodešla, se zastaví. Už odeslané zprávy vzít zpět nejde.",
+    "goingBody_few": "{{count, number}} zprávy, které ještě neodešly, se zastaví. Už odeslané zprávy vzít zpět nejde.",
+    "goingBody_other": "{{count, number}} zpráv, které ještě neodešly, se zastaví. Už odeslané zprávy vzít zpět nejde.",
+    "keep": "Ponechat",
+    "stop": "Zastavit odesílání",
+    "title": "Zrušit „{{name}}“?"
+  },
+  "channels": {
+    "email": "E-mail",
+    "sms": "SMS",
+    "whatsapp": "WhatsApp"
+  },
+  "delivery": {
+    "ended": {
+      "cancelled": "Tato rozesílka byla zrušena dřív, než se odeslala.",
+      "rejected": "Tato rozesílka nebyla schválena, takže se nic neodeslalo."
+    },
+    "goingOut": "Zprávy odcházejí po několika za minutu. Tuto stránku můžete zavřít.",
+    "openChannel": "Otevřít kanál",
+    "paused": {
+      "authorization": "Odesílání se zastavilo, protože ten, kdo stiskl Odeslat, už na tomto kanálu odesílat nemůže. Stiskněte Pokračovat a odesílání převezmete vy.",
+      "credits": "Odesílání se zastavilo: nemáte dost kreditu na SMS. Dobijte kredit a stiskněte Pokračovat.",
+      "providerLimit": "Poskytovatel požádal o zpomalení. Odesílání pokračuje v {{when}}.",
+      "senderUnavailable": "Kanál nemohl odesílat. Nessie to zkusí znovu v {{when}}."
+    },
+    "resume": "Pokračovat",
+    "resumeFailed": "V odesílání se nepodařilo pokračovat.",
+    "stopping": "Zastavuje se. Zprávy už předané poskytovateli se ještě dokončí.",
+    "tally": {
+      "failed": "{{count, number}} selhalo",
+      "failed_one": "1 selhala",
+      "failed_few": "{{count, number}} selhaly",
+      "failed_other": "{{count, number}} selhalo",
+      "replied": "{{count, number}} odpovědí",
+      "replied_one": "1 odpověď",
+      "replied_few": "{{count, number}} odpovědi",
+      "replied_other": "{{count, number}} odpovědí",
+      "sent": "{{count, number}} odesláno",
+      "sent_one": "1 odeslána",
+      "sent_few": "{{count, number}} odeslány",
+      "sent_other": "{{count, number}} odesláno",
+      "skipped": "{{count, number}} neodesláno",
+      "skipped_one": "1 neodeslána",
+      "skipped_few": "{{count, number}} neodeslány",
+      "skipped_other": "{{count, number}} neodesláno",
+      "unknown": "{{count, number}} nepotvrzeno",
+      "unknown_one": "1 nepotvrzena",
+      "unknown_few": "{{count, number}} nepotvrzeny",
+      "unknown_other": "{{count, number}} nepotvrzeno"
+    },
+    "topUp": "Dobít kredit",
+    "unknownExplained": "Nepotvrzeno znamená, že poskytovatel zprávu převzal, ale nikdy neřekl, zda dorazila. Takové zprávy se znovu neposílají, aby nikdo nedostal zprávu dvakrát."
+  },
+  "doorways": {
+    "messageList": "Napsat tomuto seznamu…",
+    "recentBatches": "Rozesílky, které dostal(a)",
+    "sentIn": "Odesláno v:"
+  },
+  "errors": {
+    "CRM_UNAUTHORIZED": "CRM nepřijalo vaše přihlášení. Přihlaste se do CRM znovu a zkuste to ještě jednou.",
+    "CRM_UNAVAILABLE": "CRM teď nejde přečíst. Zkuste to za minutu.",
+    "CRM_UPSTREAM_ERROR": "CRM odpovědělo chybou. Zkuste to za minutu.",
+    "OUTREACH_AUDIENCE_NOT_READY": "Seznam se od načtení změnil. Načítá se znovu.",
+    "OUTREACH_AUDIENCE_TOO_LARGE": "Seznam má víc lidí, než smí jedna rozesílka oslovit. Použijte menší seznam.",
+    "OUTREACH_BATCH_NOT_FOUND": "Tato rozesílka už neexistuje.",
+    "OUTREACH_BODY_TOO_LONG": "Zpráva je pro tento kanál příliš dlouhá.",
+    "OUTREACH_CHANNEL_UNSUPPORTED": "Rozesílky mohou odcházet jen přes SMS, e-mail nebo WhatsApp.",
+    "OUTREACH_MERGE_FIELD_INVALID": "Něco ve dvojitých složených závorkách není pole. Použijte malá písmena, třeba {{field}}.",
+    "OUTREACH_NOBODY_TO_SEND_TO": "Tuto zprávu nemůže dostat nikdo ze seznamu.",
+    "OUTREACH_NOT_AUTHORIZED": "Ze svého přihlášení nemůžete na tomto kanálu odesílat. Požádejte správce kanálu, ať vás přidá.",
+    "OUTREACH_NOT_CANCELLABLE": "Tato rozesílka skončila, není co rušit.",
+    "OUTREACH_NOT_EDITABLE": "Tato rozesílka už byla odeslána ke zpracování, změnit ji nejde.",
+    "OUTREACH_NOT_RESUMABLE": "Tato rozesílka nečeká, až v ní budete pokračovat.",
+    "OUTREACH_NOT_SENDABLE": "Tuto rozesílku teď odeslat nejde.",
+    "OUTREACH_RENDERING_STALE": "Zpráva se od kontroly změnila. Zkontrolujte ji znovu.",
+    "OUTREACH_REVISION_CONFLICT": "Rozesílku mezitím změnil někdo jiný. Stránka teď ukazuje jeho verzi.",
+    "OUTREACH_SCHEDULE_IN_PAST": "Vyberte čas v budoucnosti.",
+    "OUTREACH_SENDER_UNAVAILABLE": "Tento kanál teď nemůže odesílat. Zkontrolujte ho v Kanálech.",
+    "OUTREACH_TEMPLATE_NAME_TAKEN": "Tým už šablonu s tímto názvem má.",
+    "OUTREACH_TEMPLATE_NOT_FOUND": "Tato šablona už neexistuje.",
+    "OUTREACH_TEMPLATE_REQUIRED": "Rozesílka přes WhatsApp musí použít schválenou šablonu.",
+    "OUTREACH_TRANSLATION_FIELDS_CHANGED": "Překlad ztratil nebo přidal pole, proto se nic neuložilo. Zkuste to znovu, nebo odešlete bez překladu.",
+    "OUTREACH_TRANSLATION_UNAVAILABLE": "Tým nemá nastavený překlad. Nastavte ho, nebo překlad vypněte.",
+    "OUTREACH_VARIANT_NOT_FOUND": "Toto znění šablony už neexistuje.",
+    "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Toto znění teď nejde odeslat ke schválení.",
+    "notSaved": "Neuloženo."
+  },
+  "help": {
+    "replies": {
+      "body": "Každý dostane běžnou zprávu z kanálu. Když odpoví, odpověď přijde do schránky Klientů jako každá jiná a konverzace ukáže, ze které rozesílky vznikla.",
+      "title": "Kam chodí odpovědi"
+    },
+    "terms": {
+      "batch": {
+        "meaning": "jedna zpráva mnoha lidem přes jeden kanál, schválená jednou.",
+        "term": "Rozesílka"
+      },
+      "fields": {
+        "meaning": "slova ve dvojitých složených závorkách, třeba {{field}}, doplněná pro každého zvlášť. Kdo hodnotu nemá, je vynechán, místo aby dostal mezeru.",
+        "term": "Pole"
+      },
+      "marketing": {
+        "meaning": "jde jen lidem, kteří mají v CRM potvrzený souhlas s marketingem. SMS končí větou, jak je odhlásit.",
+        "term": "Marketing"
+      },
+      "paused": {
+        "meaning": "zatím zastavená. Stránka řekne proč a jestli máte něco udělat.",
+        "term": "Pozastaveno"
+      },
+      "proposed": {
+        "meaning": "napsal ji agent a čeká, až ji člověk schválí.",
+        "term": "Navrženo"
+      },
+      "scheduled": {
+        "meaning": "schválená a čeká na nastavený čas.",
+        "term": "Naplánováno"
+      },
+      "sending": {
+        "meaning": "právě odchází, po několika zprávách za minutu.",
+        "term": "Odesílá se"
+      },
+      "sent": {
+        "meaning": "každá zpráva odešla nebo má odpověď.",
+        "term": "Odesláno"
+      },
+      "service": {
+        "meaning": "informace, kterou lidé potřebují, třeba zavřeno nebo změna rezervace. Nehledí na souhlas, ale nikdy nepřijde nikomu, kdo odpověděl STOP.",
+        "term": "Služba"
+      },
+      "skipped": {
+        "meaning": "tomuto člověku neodesláno, důvod je u něj.",
+        "term": "Neodesláno"
+      },
+      "title": "Co slova znamenají",
+      "unknown": {
+        "meaning": "poskytovatel zprávu převzal a nikdy neřekl, zda dorazila. Znovu se neposílá.",
+        "term": "Nepotvrzeno"
+      }
+    },
+    "what": {
+      "body": "Oslovení pošle jednu krátkou zprávu mnoha lidem přes jeden kanál Klientů — SMS, e-mail nebo WhatsApp. Než cokoli odejde, uvidíte přesně, co bude v každém jazyce psát a kolik to bude stát.",
+      "title": "Co to je"
+    },
+    "who": {
+      "body": "Rozesílku může z kanálu poslat každý, kdo na něm smí odesílat. Agent ji může jen navrhnout: schválí ji správce kanálu z karty ve své konverzaci nebo tady.",
+      "title": "Kdo rozhoduje"
+    }
+  },
+  "home": {
+    "firstTime": {
+      "body": "Napište jednu zprávu, vyberte seznam kontaktů a kanál a před odesláním ji zkontrolujte. Každý ji dostane jako běžnou zprávu, takže jeho odpovědi přijdou do schránky.",
+      "title": "Pošlete jednu zprávu mnoha lidem"
+    },
+    "loadFailed": "Rozesílky se nepodařilo načíst.",
+    "loading": "Načítání rozesílek…",
+    "loadingMore": "Načítání…",
+    "more": "Zobrazit další",
+    "newBatch": "Nová rozesílka",
+    "title": "Oslovení"
+  },
+  "message": {
+    "body": "Zpráva",
+    "bodyHelp": "{{used}} z {{limit}} znaků. Napište {{field}} a doplní se křestní jméno každého člověka.",
+    "bodyPlaceholder": "Dobrý den, {{field}}, …",
+    "braces": "Tohle nejsou pole: {{tokens}}. Použijte malá písmena, třeba {{field}}.",
+    "chooseTemplate": "Vyberte schválenou šablonu",
+    "ownWords": "Napsat vlastní zprávu",
+    "subject": "Předmět",
+    "template": "Šablona",
+    "templateHelp": "Použijte některou ze šablon týmu, nebo zprávu napište sem.",
+    "templateRequired": "Vyberte šablonu.",
+    "whatsappHelp": "WhatsApp jako první zprávu povolí jen šablony, které schválila Meta."
+  },
+  "new": {
+    "channel": "Odeslat z",
+    "channelHelp": "Číslo nebo adresa, odkud lidé zprávu uvidí přijít a kam přijdou jejich odpovědi.",
+    "channelOption": "{{channel}} · {{label}}",
+    "chooseList": "Vyberte seznam",
+    "create": "Vytvořit koncept",
+    "failed": "Rozesílku se nepodařilo vytvořit.",
+    "lead": "Uloží se jako koncept. Nic se neodešle, dokud ji nezkontrolujete a nestisknete Odeslat.",
+    "list": "Komu",
+    "listHelp": "Seznam kontaktů. Lidé, kteří se odhlásili nebo nesmí dostávat marketing, se vynechají sami.",
+    "listOption": "{{name}} ({{people}})",
+    "name": "Název",
+    "nameHelp": "Jen pro váš tým. Lidé ho neuvidí.",
+    "noChannel": "Zatím nemáte kanál SMS, e-mailu ani WhatsAppu, na kterém můžete odesílat.",
+    "noChannelLink": "Připojte ho v Kanálech",
+    "title": "Nová rozesílka"
+  },
+  "purpose": {
+    "help": {
+      "marketing": "Nabídky a novinky. Jde jen lidem s potvrzeným souhlasem v CRM.",
+      "service": "Něco, co lidé potřebují vědět, třeba že máte zavřeno. Nehledí na souhlas, nikdy nepřijde nikomu, kdo odpověděl STOP."
+    },
+    "label": "Účel",
+    "marketing": "Marketing",
+    "service": "Služba"
+  },
+  "recipientStates": {
+    "failed": "Selhalo",
+    "pending": "Čeká",
+    "sending": "Odesílá se",
+    "sent": "Odesláno",
+    "skipped": "Neodesláno",
+    "unknown": "Nepotvrzeno"
+  },
+  "recipients": {
+    "count": "{{count, number}} lidí",
+    "count_one": "1 člověk",
+    "count_few": "{{count, number}} lidé",
+    "count_other": "{{count, number}} lidí",
+    "empty": "Nikdo tu není.",
+    "failedWith": "Poskytovatel ji odmítl ({{code}}).",
+    "filterLabel": "Zobrazit příjemce",
+    "filters": {
+      "all": "Všichni",
+      "failed": "Selhalo",
+      "pending": "Čeká",
+      "sent": "Odesláno",
+      "skipped": "Neodesláno",
+      "unknown": "Nepotvrzeno"
+    },
+    "label": "Příjemci",
+    "language": "Jazyk",
+    "loadFailed": "Příjemce se nepodařilo načíst.",
+    "loading": "Načítání příjemců…",
+    "loadingMore": "Načítání…",
+    "more": "Zobrazit další",
+    "openContact": "Otevřít {{name}}",
+    "openConversation": "Otevřít konverzaci s {{name}}",
+    "outcome": "Co se stalo",
+    "person": "Člověk",
+    "search": "Hledat příjemce",
+    "showing": "Zobrazeno {{shown}} z {{total}}",
+    "title": "Příjemci",
+    "unknownDetail": "Znovu se neposílá."
+  },
+  "rename": {
+    "label": "Přejmenovat rozesílku"
+  },
+  "review": {
+    "changed": "Seznam se od prvního načtení změnil, proto se načetl znovu.",
+    "confirm": "Odeslat {{count, number}} lidem",
+    "confirmScheduled": "Naplánovat pro {{count, number}} lidí",
+    "confirmScheduled_one": "Naplánovat pro 1 člověka",
+    "confirmScheduled_few": "Naplánovat pro {{count, number}} lidi",
+    "confirmScheduled_other": "Naplánovat pro {{count, number}} lidí",
+    "confirm_one": "Odeslat 1 člověku",
+    "confirm_few": "Odeslat {{count, number}} lidem",
+    "confirm_other": "Odeslat {{count, number}} lidem",
+    "failed": "Rozesílku se nepodařilo zkontrolovat.",
+    "irreversible": "Odeslané zprávy už vzít zpět nejde.",
+    "nobody": "Tuto zprávu nemůže dostat nikdo ze seznamu.",
+    "reading": "Načítání seznamu: {{looked}} z {{total}}",
+    "send": "Odeslat",
+    "sendFailed": "Rozesílku se nepodařilo odeslat.",
+    "starting": "Načítání seznamu…",
+    "title": "Kontrola a odeslání"
+  },
+  "setup": {
+    "channel": "Odesílá z",
+    "channelHelp": "Nastaveno při vytvoření rozesílky. Sem přijdou odpovědi.",
+    "language": "Jazyk",
+    "languageHelp": "Jazyk, ve kterém je zpráva napsaná.",
+    "listCount": "{{count, number}} lidí na seznamu",
+    "listCount_one": "1 člověk na seznamu",
+    "listCount_few": "{{count, number}} lidé na seznamu",
+    "listCount_other": "{{count, number}} lidí na seznamu",
+    "listHelp": "Vyberte seznam kontaktů, kterému půjde.",
+    "message": "Zpráva",
+    "messageHelp": "Co dostanou všichni, s doplněnými vlastními údaji.",
+    "namedAddresses": "{{count, number}} čísel nebo adres, které agent uvedl",
+    "namedAddresses_one": "1 číslo nebo adresa, kterou agent uvedl",
+    "namedAddresses_few": "{{count, number}} čísla nebo adresy, které agent uvedl",
+    "namedAddresses_other": "{{count, number}} čísel nebo adres, které agent uvedl",
+    "namedRecords": "{{count, number}} lidí z CRM, které agent uvedl",
+    "namedRecords_one": "1 člověk z CRM, kterého agent uvedl",
+    "namedRecords_few": "{{count, number}} lidé z CRM, které agent uvedl",
+    "namedRecords_other": "{{count, number}} lidí z CRM, které agent uvedl",
+    "notReady": "Ještě chybí: {{steps}}.",
+    "proposedNotice": "Tuto rozesílku navrhl agent. Zkontrolujte ji, změňte, co chcete, a pak ji zkontrolujte a odešlete — nebo ji zrušte.",
+    "ready": "Připraveno ke kontrole.",
+    "recipients": "Komu",
+    "review": "Zkontrolovat…",
+    "saving": "Ukládání…",
+    "scheduledNotice": "Naplánováno na {{when}} pro {{count, number}} lidí. Chcete-li něco změnit, zrušte ji.",
+    "scheduledNotice_one": "Naplánováno na {{when}} pro 1 člověka. Chcete-li něco změnit, zrušte ji.",
+    "scheduledNotice_few": "Naplánováno na {{when}} pro {{count, number}} lidi. Chcete-li něco změnit, zrušte ji.",
+    "scheduledNotice_other": "Naplánováno na {{when}} pro {{count, number}} lidí. Chcete-li něco změnit, zrušte ji.",
+    "sourceLanguage": "Napsáno v jazyce",
+    "steps": {
+      "message": "zpráva",
+      "recipients": "seznam"
+    },
+    "title": "Před odesláním zkontrolujte",
+    "translate": "Přeložit pro každého",
+    "translateHelp": "Každý ji dostane v jazyce, kterým podle svého kontaktu mluví. Všechny překlady uvidíte před odesláním.",
+    "translateLink": "Nastavení překladu",
+    "when": "Kdy",
+    "whenAt": "Odeslat v",
+    "whenHelp": "Časy jsou v pásmu {{zone}}.",
+    "whenLater": "V čase, který vyberu",
+    "whenNow": "Hned po stisknutí Odeslat"
+  },
+  "skipReasons": {
+    "cancelled": "Rozesílka byla zrušena",
+    "declined": "Odmítl(a) marketing",
+    "duplicate": "Už je na seznamu",
+    "missing_field": "Chybí hodnota, kterou zpráva potřebuje",
+    "no_address": "Bez čísla nebo adresy",
+    "no_approved_template": "Žádná schválená šablona WhatsApp v jeho jazyce",
+    "not_confirmed": "Souhlas s marketingem není potvrzen",
+    "opted_out": "Odpověděl(a) STOP",
+    "restricted": "Tohoto člověka v CRM nevidíte",
+    "suppressed": "Odhlásil(a) se nebo e-mail nedošel",
+    "too_recent": "Za posledních 24 hodin dostal(a) jinou rozesílku"
+  },
+  "status": {
+    "approved": "Naplánováno",
+    "cancelled": "Zrušeno",
+    "cancelledSentence": "Nic se neodeslalo",
+    "draft": "Koncept",
+    "editedOn": "Upraveno {{when}}",
+    "paused": "Pozastaveno",
+    "pausedSentence": "Čeká na vás",
+    "pausedUntil": "Pokračuje v {{when}}",
+    "proposed": "Navrženo",
+    "proposedSentence": "Agent čeká na schválení",
+    "rejected": "Neschváleno",
+    "rejectedSentence": "Nic se neodeslalo",
+    "scheduledFor": "Odejde {{when}}",
+    "sending": "Odesílá se",
+    "sent": "Odesláno",
+    "sentOn": "Odesláno {{when}}",
+    "sentSoFar": "Odesláno {{sent}} z {{total}}"
+  },
+  "table": {
+    "batch": "Rozesílka",
+    "channelGone": "{{channel}} · kanál odebrán",
+    "label": "Rozesílky",
+    "open": "Otevřít {{name}}",
+    "people": "{{count, number}} lidí",
+    "people_one": "1 člověk",
+    "people_few": "{{count, number}} lidé",
+    "people_other": "{{count, number}} lidí",
+    "replied": "Odpovědi",
+    "status": "Stav",
+    "to": "Komu",
+    "via": "{{channel}} · {{label}}"
+  }
+}
