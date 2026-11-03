@@ -27,7 +27,7 @@ import {
   setReadOnly,
   trashItem,
 } from './local-fs.js'
-import { baseName, isWithin } from './path-mapping.js'
+import { baseName, isWithin, nameKey } from './path-mapping.js'
 import { conflictReportForCopy } from './reconcile-model.js'
 import { recordTrashed } from './trash-book.js'
 import { isTransientSyncError } from './transport.js'
@@ -99,12 +99,21 @@ export class ActionRunner {
       }
       const limit = action.type === 'download' ? FOLDER_SYNC_CONCURRENCY.downloads : FOLDER_SYNC_CONCURRENCY.uploads
       let cursor = 0
+      // A failure that ends the pass stops the batch, but only once every
+      // transfer already started has finished: none may outlive the pass and
+      // race the next one (or a restarted engine) over the same journal.
+      let stop: { error: unknown } | null = null
       await Promise.all(Array.from({ length: Math.min(limit, batch.length) }, async () => {
-        while (cursor < batch.length) {
+        while (cursor < batch.length && stop === null) {
           const i = batch[cursor++]!
-          await this.execute(actions[i]!, actions, i)
+          try {
+            await this.execute(actions[i]!, actions, i)
+          } catch (error) {
+            stop ??= { error }
+          }
         }
       }))
+      if (stop !== null) throw (stop as { error: unknown }).error
       index = next
     }
     // Follow-ups journaled ahead of a step that then failed never ran: they are not pending.
@@ -327,6 +336,11 @@ export class ActionRunner {
     const parking = baseName(action.toRelPath).startsWith(PARKING)
     // A swap goes through a hidden parking name: both legs are journaled before the first runs.
     if (parking) await this.preBegin(all, index, (later) => later.type === 'moveLocal' && later.fromRelPath === action.toRelPath)
+    // A path another entry still names is not free, even when its file has gone
+    // elsewhere: two entries at one path would each read the other's file.
+    const holder = ctx.store.entries().find((other) => other.pageId !== action.pageId
+      && nameKey(other.relPath) === nameKey(action.toRelPath) && !isWithin(other.relPath, action.fromRelPath))
+    if (holder) throw new FolderSyncLocalDriftError(`${action.toRelPath} is still another entry's.`)
     const moved = await lstatOrNull(confinedPath(ctx.teamDir, action.fromRelPath))
       ?? await lstatOrNull(confinedPath(ctx.teamDir, action.toRelPath))
     await this.move(action.fromRelPath, action.toRelPath, action.expect.local)
