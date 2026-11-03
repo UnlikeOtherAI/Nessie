@@ -231,6 +231,25 @@ Nessie's Sessions surface exposes live terminal views under its existing
 access checks. The full contract is
 [terminal sessions](executor-protocol/terminal-sessions.md#what-a-terminal-may-start).
 
+## Document folder sync on this computer
+
+The console's **Sync** tab, for the team picked in the header, keeps a copy of
+that team's documents in a folder on this computer: **Sync documents**, the
+folder with **Choose folder…** (suggested `~/Documents/Nessie`), **Pause**,
+**Open folder**, **Deleted files…** (30 days, each with **Restore**), the
+honest status line, **Files to check** (Use my version, Use Nessie's version,
+Keep both, Show in folder) and held deletions. It is offered only on a
+computer that is the owner's alone; the person then allows it in Nessie
+(**Open Nessie**), and nothing is copied before that. Every change autosaves
+through `sync --input-stdin`, so no path travels on a command line, and the
+switch is not a permission: it never restarts the connection or changes the
+signed descriptor. The sync folder is never a file-tool folder, and it may not
+overlap one. Windows uses `executor_sync_*` Tauri commands and macOS the same
+names in `ExecutorConsoleBridge.swift`; both run the CLI's `sync` command.
+`executor/tray-windows/test/renderer-harness.mjs --sync-only` checks the tab.
+The CLI is in [executor packages](running-the-apps/executor-cli.md#folder-sync)
+and the rules in [the folder sync standard](standards/folder-sync.md).
+
 ## CLI
 
 ```sh
