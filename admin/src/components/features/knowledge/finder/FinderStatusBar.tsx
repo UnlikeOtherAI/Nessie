@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { StorageUsageMeter } from '../StorageUsageMeter'
 import { finderText } from './finder-text'
+import { FolderSyncChip } from './FolderSyncChip'
 import {
   UploadQueueRows,
   UploadQueueTray,
@@ -19,6 +20,10 @@ import {
  *
  * Hidden on `single`: an item count is not worth 28px on a screen showing one
  * column, and storage moves to Get Info on My Documents there.
+ *
+ * Beside the storage meter, the doorway to the reader's own computers that
+ * keep these documents in a folder (`FolderSyncChip`): where they are synced
+ * to, or the request or problem that waits for them on a computer's Sync tab.
  */
 
 type FinderStatusBarProps = {
@@ -40,7 +45,10 @@ type FinderStatusBarProps = {
   selectedCount?: number
   /** A virtual column has read a page of an unknown total. */
   more?: boolean
-  /** Organisation scope only: a project tab has no organisation quota to show. */
+  /**
+   * Organisation scope only: a project tab has no organisation quota to show,
+   * and sync mirrors the team's documents, not one project's tab.
+   */
   showStorage: boolean
   /** More readable folders than the root read; the person should know. */
   truncated?: boolean
@@ -83,7 +91,12 @@ export const FinderStatusBar = ({
           : itemLine(itemCount, selectedCount, more, truncated))}
     </span>
     {children ? <span className="min-w-0 flex-1">{children}</span> : null}
-    {showStorage ? <StorageUsageMeter /> : null}
+    {showStorage ? (
+      <span className="flex min-w-0 items-center gap-3">
+        <FolderSyncChip />
+        <StorageUsageMeter />
+      </span>
+    ) : null}
   </div>
 )
 
