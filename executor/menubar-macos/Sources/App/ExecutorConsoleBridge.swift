@@ -198,6 +198,7 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         case "executor_chatgpt_usage":
             if let url = URL(string: "https://chatgpt.com/settings/usage") { NSWorkspace.shared.open(url) }
         case "executor_choose_folder": return chooseFolder()
+        case "executor_sync_pick_folder": return chooseSyncFolder()
         case "executor_copy_code": try copyCode(args)
         case "executor_autostart", "executor_set_autostart": return try autostart(command, args: args)
         case "executor_auto_restart", "executor_set_auto_restart": return try autoRestart(command, args: args)
@@ -238,6 +239,8 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
             controller.wantsDaemon = true
             controller.startDaemon()
             return view()
+        case let sync where sync.hasPrefix("executor_sync_") || sync == "executor_open_path":
+            return try await invokeSync(sync, args: args, controller: controller)
         default: throw ExecutorRefusal("Unknown local executor action.")
         }
         return NSNull()
@@ -277,5 +280,125 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(code, forType: .string)
+    }
+}
+
+// MARK: - Folder sync
+
+/// The Sync tab. Every path this window opens is read from the CLI's own
+/// `sync status --json`, never taken from the page, and a file is shown
+/// selected in Finder rather than opened, because it may be a program.
+extension ExecutorConsoleBridge {
+    private static let missingSyncFolder = "The sync folder is missing. Choose it again."
+
+    private func invokeSync(
+        _ command: String, args: [String: Any], controller: ExecutorController
+    ) async throws -> Any {
+        guard let executorId = args["executorId"] as? String,
+              executorId == controller.model.description?.executorId else {
+            throw ExecutorRefusal("Choose a paired team.")
+        }
+        let directory = controller.stateDirectory
+        switch command {
+        case "executor_sync_status":
+            return try await json(ExecutorCLI.syncStatus(stateDirectory: directory), controller: controller)
+        case "executor_sync_configure":
+            guard let input = args["command"] as? [String: Any] else {
+                throw ExecutorRefusal(ExecutorCLI.invalidSyncAction)
+            }
+            return try await json(ExecutorCLI.syncChange(input, stateDirectory: directory), controller: controller)
+        case "executor_sync_resolve":
+            let invocation = try ExecutorCLI.syncResolve(
+                clientConflictId: text(args, "clientConflictId"),
+                resolution: text(args, "resolution"),
+                stateDirectory: directory
+            )
+            return try await json(invocation, controller: controller)
+        case "executor_sync_trash_list":
+            return try await json(ExecutorCLI.syncTrashList(stateDirectory: directory), controller: controller)
+        case "executor_sync_trash_restore":
+            let entryId = try text(args, "entryId")
+            let invocation = try ExecutorCLI.syncRestoreTrash(entryId: entryId, stateDirectory: directory)
+            return try await json(invocation, controller: controller)
+        case "executor_open_path": try await openSyncLocation(args, controller: controller)
+        case "executor_sync_open_nessie":
+            guard let address = try await syncState(controller)["manageUrl"] as? String else {
+                throw ExecutorRefusal("Nessie has not answered this computer yet. Try again shortly.")
+            }
+            let url = try ExecutorCLI.syncManageURL(address, isDevelopmentBuild: controller.isDevelopmentBuild)
+            NSWorkspace.shared.open(url)
+        default: throw ExecutorRefusal("Unknown local executor action.")
+        }
+        return NSNull()
+    }
+
+    private func chooseSyncFolder() -> Any {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.canCreateDirectories = true
+        panel.message = "Choose the folder to keep in sync with Nessie"
+        panel.directoryURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+        if panel.runModal() == .OK, let path = panel.url?.path { return path }
+        return NSNull()
+    }
+
+    private func syncState(_ controller: ExecutorController) async throws -> [String: Any] {
+        let invocation = ExecutorCLI.syncStatus(stateDirectory: controller.stateDirectory)
+        guard let state = try await json(invocation, controller: controller) as? [String: Any] else {
+            throw ExecutorRefusal("Couldn’t read this team’s sync status.")
+        }
+        return state
+    }
+
+    private func openSyncLocation(_ args: [String: Any], controller: ExecutorController) async throws {
+        let location = try text(args, "location")
+        let state = try await syncState(controller)
+        switch location {
+        case "root":
+            let folder = try syncFolder(state["root"] as? String, missing: Self.missingSyncFolder)
+            NSWorkspace.shared.open(folder)
+        case "trash":
+            let folder = try syncFolder(state["trashPath"] as? String, missing: "Nothing has been deleted yet.")
+            NSWorkspace.shared.open(folder)
+        case "file":
+            let file = try listedSyncFile(state, relPath: text(args, "relPath"))
+            NSWorkspace.shared.activateFileViewerSelecting([file])
+        default: throw ExecutorRefusal(ExecutorCLI.invalidSyncAction)
+        }
+    }
+
+    private func syncFolder(_ path: String?, missing: String) throws -> URL {
+        guard let path = path, path.hasPrefix("/"),
+              let type = (try? FileManager.default.attributesOfItem(atPath: path))?[.type] as? FileAttributeType,
+              type == .typeDirectory else {
+            throw ExecutorRefusal(missing)
+        }
+        return URL(fileURLWithPath: path, isDirectory: true)
+    }
+
+    /// A file the CLI lists as an open conflict, reached from the sync root
+    /// without passing through a link.
+    private func listedSyncFile(_ state: [String: Any], relPath: String) throws -> URL {
+        let rows = state["conflicts"] as? [[String: Any]] ?? []
+        guard rows.contains(where: { $0["relPath"] as? String == relPath }) else {
+            throw ExecutorRefusal("That file is no longer listed.")
+        }
+        guard let team = state["teamLabel"] as? String else {
+            throw ExecutorRefusal("This team’s folder is not ready yet.")
+        }
+        var url = try syncFolder(state["root"] as? String, missing: Self.missingSyncFolder)
+        for segment in try ExecutorCLI.syncSegments(teamLabel: team, relPath: relPath) {
+            url.appendPathComponent(segment)
+            let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
+            guard let type = attributes?[.type] as? FileAttributeType else {
+                throw ExecutorRefusal("That file is no longer in the folder.")
+            }
+            guard type != .typeSymbolicLink else {
+                throw ExecutorRefusal("That file is behind a link, so it isn’t shown.")
+            }
+        }
+        return url
     }
 }
