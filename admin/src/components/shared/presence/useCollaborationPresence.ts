@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useActorNames } from '../components/shared/ActorName'
-import { createPresenceSender, useDocumentLiveLane } from '../facades/knowledge/presence-lane'
+import { useActorNames } from '../ActorName'
+import { createPresenceSender, useDocumentLiveLane } from '../../../facades/knowledge/presence-lane'
 import {
   isWriteMode,
   participantKey,
@@ -20,8 +20,8 @@ import {
   createFrameThrottle,
   createPresenceStore,
   resolveFrameNames,
-} from '../lib/collaboration-presence/store'
-import { useAuthSession } from '../providers/AuthSessionProvider'
+} from '../../../lib/collaboration-presence/store'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
 /**
  * Who else is in this document, and where — the one hook every surface mounts

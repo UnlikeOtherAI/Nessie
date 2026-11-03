@@ -184,7 +184,7 @@ preceding the selection's `$from` block in the ProseMirror doc; mode
 
 ## 5. Hook contract — `useCollaborationPresence`
 
-`admin/src/hooks/useCollaborationPresence.ts`
+`admin/src/components/shared/presence/useCollaborationPresence.ts`
 
 ```ts
 type Participant = {
@@ -264,7 +264,7 @@ New and moved files, each under the 500-line cap:
 | `admin/src/components/shared/presence/PresenceParticipantPopover.tsx` | the hover/press card and `Go to` | 90 |
 | `admin/src/components/features/knowledge/presence/DocumentPresenceMarks.tsx` | gutter bars + flags | 160 |
 | `admin/src/components/features/knowledge/presence/useDocumentAnchor.ts` | own location from DOM / ProseMirror; idle | 140 |
-| `admin/src/hooks/useCollaborationPresence.ts` | the contract above | 200 |
+| `admin/src/components/shared/presence/useCollaborationPresence.ts` | the contract above | 200 |
 | `admin/src/lib/collaboration-presence/store.ts` | moved + `collapse` + adapter | 180 |
 | `admin/src/lib/collaboration-presence/location-text.ts` | renderer | 60 |
 | `admin/src/facades/knowledge/presence-lane.ts` | sender + lane hook, moved | 150 |

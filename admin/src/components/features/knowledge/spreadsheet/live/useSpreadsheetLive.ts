@@ -11,7 +11,7 @@ import {
 import {
   useCollaborationPresence,
   type CollaborationPresence,
-} from '../../../../../hooks/useCollaborationPresence'
+} from '../../../../shared/presence/useCollaborationPresence'
 import type { CollabDetail, CollabLocation } from '@nessie/schemas'
 import { clipDraft } from '../../../../../lib/collaboration-presence/store'
 import { useApiClient } from '../../../../../providers/ApiClientProvider'

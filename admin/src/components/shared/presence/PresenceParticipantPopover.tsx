@@ -1,7 +1,7 @@
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { locationText } from '../../../lib/collaboration-presence/location-text'
-import type { Participant } from '../../../hooks/useCollaborationPresence'
+import type { Participant } from './useCollaborationPresence'
 import { Popover } from '../../overlays/Popover'
 import { ParticipantAvatar } from './ParticipantAvatar'
 
