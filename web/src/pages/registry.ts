@@ -169,7 +169,7 @@ export const pages: Page[] = [
     copy: commonCopy('terms'),
     group: 'none',
     legal: true,
-    namespaces: [],
+    namespaces: ['terms'],
     path: '/terms',
   },
   {
@@ -177,7 +177,7 @@ export const pages: Page[] = [
     copy: commonCopy('privacy'),
     group: 'none',
     legal: true,
-    namespaces: [],
+    namespaces: ['privacy'],
     path: '/privacy',
   },
 ]

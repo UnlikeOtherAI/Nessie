@@ -20,7 +20,9 @@ import type executors from './locales/en-gb/executors.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
 import type installation from './locales/en-gb/installation.json'
 import type mcp from './locales/en-gb/mcp.json'
+import type privacy from './locales/en-gb/privacy.json'
 import type prompt from './locales/en-gb/prompt.json'
+import type terms from './locales/en-gb/terms.json'
 import { useLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
@@ -32,7 +34,9 @@ export type Catalogs = {
   executorSetup: typeof executorSetup
   installation: typeof installation
   mcp: typeof mcp
+  privacy: typeof privacy
   prompt: typeof prompt
+  terms: typeof terms
 }
 
 export type Namespace = keyof Catalogs
