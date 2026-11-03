@@ -1,18 +1,28 @@
 import type { Prisma } from '@prisma/client'
 import { approvalInTeamWhere, channelInTeamWhere, knowledgeSpaceInTeamWhere,
   projectInTeamWhere, taskInTeamWhere, workflowInstallationInTeamWhere } from './team-scope.js'
+import { readerAlertsWhere } from './user-alert-bounds.js'
 
-/** Resource ownership, independent of the recipient's organisation administration role. */
-export const userAlertTeamWhere = (teamId: string): Prisma.UserAlertWhereInput => ({ OR: [
+/**
+ * Resource ownership, independent of the recipient's organisation administration role. An arm whose
+ * resource is not found through the team's own rows is bounded by the reader's tenant (`readerAlertsWhere`).
+ */
+export const userAlertTeamWhere = (
+  teamId: string, reader: { organizationId: string; userId: string },
+): Prisma.UserAlertWhereInput => ({ OR: [
   { kind: 'mention', channel: { is: channelInTeamWhere(teamId) } },
   { kind: { in: ['task_assigned', 'task_due'] }, task: { is: taskInTeamWhere(teamId) } },
-  { kind: 'task_set_health', taskSet: { is: { launchOrigin: { path: ['tenant', 'teamId'], equals: teamId } } } },
-  { kind: { in: ['trigger_health', 'trigger_machine_access'] }, trigger: { is: { OR: [
-    { scopeProject: { is: projectInTeamWhere(teamId) } },
-    { targetChannel: { is: channelInTeamWhere(teamId) } },
-    { agent: { is: { teamId } } },
-    { workflowInstallation: { is: workflowInstallationInTeamWhere(teamId) } },
-  ] } } },
+  { kind: 'task_set_health', taskSet: { is: { organizationId: reader.organizationId,
+    launchOrigin: { path: ['tenant', 'teamId'], equals: teamId } } } },
+  { kind: { in: ['trigger_health', 'trigger_machine_access'] }, trigger: { is: {
+    healthAlerts: readerAlertsWhere(reader),
+    OR: [
+      { scopeProject: { is: projectInTeamWhere(teamId) } },
+      { targetChannel: { is: channelInTeamWhere(teamId) } },
+      { agent: { is: { teamId } } },
+      { workflowInstallation: { is: workflowInstallationInTeamWhere(teamId) } },
+    ],
+  } } },
   { kind: { in: ['deep_crm_tools_changed', 'deep_crm_sync_health'] }, productTeamEnablement: { is: { teamId } } },
   { kind: 'automatic_membership_health', automaticMembershipRule: { is: { teamId } } },
   { kind: 'board_source_health', boardSource: { is: { project: { is: projectInTeamWhere(teamId) } } } },
@@ -26,11 +36,12 @@ export const userAlertTeamWhere = (teamId: string): Prisma.UserAlertWhereInput =
   } } },
   { kind: 'clients_attention', commsEndpoint: { is: { teamId } } },
   { kind: 'agent_store', agentListingVersion: { is: { listing: { is: { teamId } } } } },
-  { kind: 'agent_store', metadata: { path: ['reason'], equals: 'submitted' }, user: { superAdmin: true } },
+  { kind: 'agent_store', metadata: { path: ['reason'], equals: 'submitted' },
+    user: { id: reader.userId, superAdmin: true } },
   { kind: { in: ['billing_attention', 'billing_funding_request'] }, billingTeamId: teamId },
   { kind: 'budget_alert', OR: [
-    { budgetAlert: { is: { scopeType: 'organization' } } },
-    { budgetAlert: { is: { scopeType: 'team', scopeId: teamId } } },
+    { budgetAlert: { is: { organizationId: reader.organizationId, scopeType: 'organization' } } },
+    { budgetAlert: { is: { organizationId: reader.organizationId, scopeType: 'team', scopeId: teamId } } },
     { project: { is: projectInTeamWhere(teamId) } },
   ] },
   // These are expressly organisation/personal resources, not another team's content.
