@@ -22,7 +22,8 @@ import { call, createSpreadsheet } from '../spreadsheets/lib/seed.mjs'
 import { gotoCell, focusGrid, openSpreadsheet, peersOnScreen } from '../spreadsheets/lib/grid.mjs'
 import {
   contextFor, evidencePath, isFinished, laneStatus, markInfo, marks, openKnowledgePage, popover, postFrame,
-  recordPresencePosts, rgb, runInThread, seedJourney, startAgentRun, startModel, tileLabels, tiles, until,
+  recordPresencePosts, rgb, runInThread, seedJourney, startAgentRun, startModel, strips, tileLabels, tileWhere, tiles,
+  until,
 } from './journey-lib.mjs'
 
 const output = process.env.COLLAB_PRESENCE_EVIDENCE_DIR
@@ -55,7 +56,7 @@ const model = await startModel({ holdLastTurnMs: HOLD_LAST_TURN_MS })
 // The embedded worker reads its model endpoint when the API starts.
 process.env.NESSIE_MODEL_BASE_URL = model.url
 let api = await startApi({ reuseExisting: false })
-const admin = await startAdmin({ reuseExisting: false })
+let admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 const pages = {}
 const shot = async (name, page, { dark = false } = {}) => {
@@ -89,8 +90,10 @@ try {
   await b.clock.install()
   const bPosts = recordPresencePosts(b)
   const readerReady = (page) => () => page.getByRole('heading', { name: 'Pricing' }).first().waitFor()
-  const joined = (posts, pageId) => () => until(`a join on ${pageId}`, async () =>
-    posts.some((frame) => frame?.reason === 'join' && frame.location?.resourceId === pageId), 60_000)
+  // The pane's first frame: a join when its body is ready before its lane, a
+  // move when the lane opened first (a file node's text arrives after it).
+  const joined = (posts, pageId) => () => until(`the first frame on ${pageId}`, async () =>
+    posts.some((frame) => frame?.location?.resourceId === pageId), 60_000)
   const labelsOn = (page) => tileLabels(page)
   const noDanaTileOn = async (page, where) => {
     const labels = await labelsOn(page)
@@ -102,7 +105,7 @@ try {
   await openKnowledgePage(a, seed, budgetId, readerReady(a))
   await joined(aPosts, budgetId)()
   await a.waitForTimeout(2_000)
-  expectEqual('1 solo: no strip', await a.locator('[data-testid="collab-presence-strip"]').count(), 0)
+  expectEqual('1 solo: no strip', await strips(a).count(), 0)
   expectEqual('1 solo: no marks', await marks(a).count(), 0)
   expectEqual('1 solo: the pane joined as viewing', aPosts.find((frame) => frame.reason === 'join')?.location.mode,
     'viewing')
@@ -117,12 +120,16 @@ try {
   expectEqual('2 one tile on A', (await labelsOn(a)).length, 1)
   expectEqual('2 one tile on B', (await labelsOn(b)).length, 1)
   const ring = await tiles(a).first().evaluate((node) => node.firstElementChild?.style.boxShadow ?? '')
-  expectTrue('2 Alex\'s tile is ringed in his presence colour', ring.includes(alexColor), ring)
+  expectTrue('2 Alex\'s tile is ringed in his presence colour',
+    ring.toLowerCase().includes(presenceColorFor(alex.id).toLowerCase()), ring)
   await tiles(a).first().hover()
   await popover(a).waitFor()
   const aCard = await popover(a).innerText()
   expectTrue('2 hover card names Alex, person, viewing', /Alex Chen · person/.test(aCard) && /\nviewing\n/.test(`\n${aCard}\n`),
     aCard)
+  // One phone pane is one client: a navigation stage's detached copy of the
+  // page must not announce Alex a second time.
+  expectTrue('2 Alex on a phone is one client, not "2 tabs"', !/tabs/.test(aCard), aCard)
   await shot('02-join-dana-desktop-card', a, { dark: true })
   await a.mouse.move(5, 5)
   await tiles(b).first().tap()
@@ -174,7 +181,7 @@ try {
   expectEqual('5 C shows only Alex', await labelsOn(c), ['Alex Chen · editing “Pricing”'])
   const danaTiles = (await labelsOn(b)).filter((label) => label.startsWith('Dana Rivera'))
   expectEqual('5 B still shows one Dana tile', danaTiles.length, 1)
-  await b.locator('[data-testid="collab-presence-tile"][aria-label^="Dana Rivera"]:visible').tap()
+  await tileWhere(b, '[aria-label^="Dana Rivera"]').tap()
   await popover(b).waitFor()
   expectTrue('5 the card says 2 tabs', /2 tabs/.test(await popover(b).innerText()), await popover(b).innerText())
   await shot('05-two-tabs-alex-phone-card', b)
@@ -182,7 +189,7 @@ try {
   await noDanaTileOn(c, 'C')
 
   // ── 7. Go to ────────────────────────────────────────────────────────────
-  await a.locator('[data-testid="collab-presence-tile"][aria-label^="Alex Chen"]:visible').click()
+  await tileWhere(a, '[aria-label^="Alex Chen"]').click()
   await until('Pricing in view on A', async () => a.evaluate(() => {
     const heading = [...document.querySelectorAll('h2')].find((node) => node.textContent?.trim() === 'Pricing')
     const top = heading?.getBoundingClientRect().top ?? -1
@@ -196,7 +203,7 @@ try {
   await timed('8 Dana sees Alex idle', () => until('Alex idle on A', async () =>
     (await labelsOn(a)).includes('Alex Chen · idle'), 20_000))
   expectEqual('8 the idle tile is muted',
-    await a.locator('[data-testid="collab-presence-tile"][aria-label^="Alex Chen"][data-idle="true"]:visible').count(), 1)
+    await tileWhere(a, '[aria-label^="Alex Chen"][data-idle="true"]').count(), 1)
   await shot('08-idle-dana-desktop', a)
   await b.keyboard.press('ArrowRight')
   await until('Alex back to editing on A', async () =>
@@ -205,8 +212,8 @@ try {
   // ── 6. The agent, on the file node it writes ───────────────────────────
   // After the people steps, because the agent edits a markdown file node and
   // the editing and idle steps need the document page's editor.
-  const mdReady = (page) => () => page.getByTestId('markdown-file-preview').getByRole('heading', { name: 'Forecast' })
-    .waitFor({ timeout: 120_000 })
+  const mdReady = (page) => () => page.getByTestId('markdown-file-preview').getByRole('heading', { name: 'Forecast', exact: true })
+    .first().waitFor({ timeout: 120_000 })
   await openKnowledgePage(a, seed, forecastId, mdReady(a))
   await joined(aPosts, forecastId)()
   await openKnowledgePage(b, seed, forecastId, mdReady(b))
@@ -222,7 +229,7 @@ try {
   const agentLabel = 'Forecast Assistant · writing in “Forecast”'
   await timed('6 both see the agent writing', () => until('agent tile on A and B', async () =>
     (await labelsOn(a)).includes(agentLabel) && (await labelsOn(b)).includes(agentLabel), 120_000))
-  await a.locator(`[data-testid="collab-presence-tile"][aria-label="${agentLabel}"]:visible`).hover()
+  await tileWhere(a, `[aria-label="${agentLabel}"]`).hover()
   await popover(a).waitFor()
   const agentCard = await popover(a).innerText()
   expectTrue('6 the card names the agent', /Forecast Assistant · agent/.test(agentCard), agentCard)
@@ -233,7 +240,7 @@ try {
   const agentMark = (await markInfo(a)).find((mark) => mark.title === 'Forecast Assistant — writing in “Forecast”')
   expectTrue('6 a bar beside Forecast for the agent', Boolean(agentMark), JSON.stringify(await markInfo(a)))
   expectEqual('6 the bar is the agent\'s avatar colour', agentMark.color, agentColor)
-  await b.locator(`[data-testid="collab-presence-tile"][aria-label="${agentLabel}"]:visible`).tap()
+  await tileWhere(b, `[aria-label="${agentLabel}"]`).tap()
   await popover(b).waitFor()
   expectTrue('6 B\'s card says for Dana Rivera', /for Dana Rivera/.test(await popover(b).innerText()))
   await shot('06-agent-alex-phone-card', b)
@@ -265,16 +272,24 @@ try {
   await c.close()
   await a.waitForTimeout(1_500)
   await noDanaTileOn(a, 'A after C closed')
-  expectEqual('9 A alone draws nothing', await a.locator('[data-testid="collab-presence-strip"]').count(), 0)
+  expectEqual('9 A alone draws nothing', await strips(a).count(), 0)
 
   // ── 10. Lane down ───────────────────────────────────────────────────────
+  // The Vite dev proxy holds a browser's event stream open after the API
+  // behind it dies (measured: still open after 40 s, where the direct stream
+  // ends in about a second), and an offline browser keeps an open stream too,
+  // so the proxy goes down with the API: its close is what a production
+  // proxy's close looks like to the pane.
   await stopProcess(api)
+  await stopProcess(admin)
   const down = Date.now()
-  await until('A paused', async () => (await a.getByTestId('collab-presence-paused').count()) === 1, 60_000)
-  timings.push({ label: '10 paused shown after the API stopped', ms: Date.now() - down })
+  // The header draws its aside twice (one copy hidden), so count what is seen.
+  await until('A paused', async () => (await a.locator('[data-testid="collab-presence-paused"]:visible').count()) === 1, 60_000)
+  timings.push({ label: '10 paused shown after the lane dropped', ms: Date.now() - down })
   expectEqual('10 no tiles while paused', (await labelsOn(a)).length, 0)
   await shot('10-paused-dana-desktop', a, { dark: true })
   api = await startApi({ reuseExisting: false })
+  admin = await startAdmin({ reuseExisting: false })
   alexContext = await contextFor(browser, alex, { phone: true })
   b = await alexContext.newPage()
   pages.b = b
@@ -283,36 +298,47 @@ try {
   await timed('10 A rejoined and shows Alex', () => until('Alex on A after the restart', async () =>
     (await labelsOn(a)).some((label) => label.startsWith('Alex Chen')), 120_000))
   log(`10 Alex back on A ${Date.now() - reopened} ms after B reopened`)
-  expectEqual('10 the paused line is gone', await a.getByTestId('collab-presence-paused').count(), 0)
+  expectEqual('10 the paused line is gone', await a.locator('[data-testid="collab-presence-paused"]:visible').count(), 0)
 
   // ── 11. Authorisation ───────────────────────────────────────────────────
-  await openKnowledgePage(a, seed, budgetId, readerReady(a))
-  await joined(aPosts, budgetId)()
-  expectEqual('11 Mira is refused the lane', await laneStatus(budgetId, mira.token), 404)
-  const miraContext = await contextFor(browser, mira)
-  const m = await miraContext.newPage()
-  pages.m = m
-  await m.goto(`${ADMIN_URL}/knowledge-base/spaces/${seed.spaceId}?pageId=${budgetId}`)
-  await m.waitForTimeout(5_000)
-  expectEqual('11 Mira sees no strip', await m.locator('[data-testid="collab-presence-strip"]').count(), 0)
-  expectTrue('11 A never shows Mira', !(await labelsOn(a)).some((label) => label.startsWith('Mira')))
-  await shot('11-refused-mira-desktop', m)
-  await call(`/api/knowledge-base/pages/${budgetId}/shares`, {
-    body: { access: 'view', granteeUserId: mira.id }, method: 'POST', token: seed.ownerToken,
+  // A person may share only their own documents with another person, so the
+  // shared page is in Dana's My Documents; Mira is in the team, outside both.
+  const myDocs = await call('/api/knowledge-base/my-docs', { method: 'POST', token: dana.token })
+  const notes = await call(`/api/knowledge-base/spaces/${myDocs.spaceId}/pages`, {
+    body: { body: '<h2>Pricing</h2><p>Dana\'s notes.</p><h2>Forecast</h2><p>More notes.</p>', kind: 'document',
+      title: 'Dana notes' },
+    method: 'POST',
+    token: dana.token,
   })
-  expectEqual('11 the view share opens the lane', await laneStatus(budgetId, mira.token), 200)
-  await m.reload()
-  await m.getByRole('heading', { name: 'Pricing' }).first().waitFor({ timeout: 120_000 })
-  await until('Mira sees Dana', async () => (await labelsOn(m)).some((label) => label.startsWith('Dana Rivera')), 20_000)
-  await until('A sees Mira viewing', async () => (await labelsOn(a)).some((label) =>
-    label.startsWith('Mira Patel · viewing')), 20_000)
-  await shot('11-view-share-mira-desktop', m)
+  const notesUrl = `${ADMIN_URL}/knowledge-base/spaces/${myDocs.spaceId}?pageId=${notes.id}`
+  await a.goto(notesUrl)
+  await readerReady(a)()
+  await joined(aPosts, notes.id)()
+  // 403, as every knowledge read answers somebody outside the space (the plan said 404).
+  expectEqual('11 Mira is refused the lane', await laneStatus(notes.id, mira.token), 403)
+  // Mira's own browser cannot be the reader here: the Docs surface of
+  // somebody in the team but in none of its projects fails to load at all
+  // ("Couldn't load your documents"), before any presence code runs. Her side
+  // is driven through the same routes her pane would call.
+  expectEqual('11 refused, Mira cannot announce herself', (await postFrame(notes.id, mira.token, { mode: 'viewing' })).status, 403)
+  await a.waitForTimeout(1_500)
+  expectTrue('11 A never shows Mira', !(await labelsOn(a)).some((label) => label.startsWith('Mira')))
+  await call(`/api/knowledge-base/pages/${notes.id}/shares`, {
+    body: { access: 'view', granteeUserId: mira.id }, method: 'POST', token: dana.token,
+  })
+  expectEqual('11 the view share opens the lane', await laneStatus(notes.id, mira.token), 200)
+  expectEqual('11 a view share may say viewing', (await postFrame(notes.id, mira.token, { mode: 'viewing' })).status, 200)
+  await until('A sees Mira viewing', async () => (await labelsOn(a)).includes('Mira Patel · viewing'), 20_000)
   await shot('11-view-share-dana-desktop', a)
-  const refused = await postFrame(budgetId, mira.token, { mode: 'editing' })
+  // A view-only reader sees names: the snapshot she can read lists Dana.
+  const seen = await call(`/api/knowledge-base/pages/${notes.id}/presence`, { token: mira.token })
+  expectTrue('11 the view-only reader sees Dana by name',
+    seen.participants.some((event) => event.participant.id === dana.id && event.participant.displayName === 'Dana Rivera'),
+    JSON.stringify(seen.participants.map((event) => event.participant)))
+  const refused = await postFrame(notes.id, mira.token, { mode: 'editing' })
   expectEqual('11 a view share cannot say editing', refused.status, 400)
   await a.waitForTimeout(1_500)
   expectTrue('11 Mira never shows as editing', !(await labelsOn(a)).some((label) => label.startsWith('Mira Patel · editing')))
-  await miraContext.close()
 
   // ── 12. The spreadsheet on the same layer ───────────────────────────────
   const sheet = await createSpreadsheet({ spaceId: seed.spaceId, title: 'Q3 numbers', token: seed.ownerToken })
@@ -320,13 +346,19 @@ try {
   await openSpreadsheet(b, { pageId: sheet.id, spaceId: seed.spaceId })
   await focusGrid(a)
   await gotoCell(a, 'B2')
-  await until('Dana at B2 on B', async () => (await labelsOn(b)).includes('Dana Rivera · viewing Sheet1, B2'), 20_000)
-  expectEqual('12 the same strip component', await b.locator('[data-testid="collab-presence-strip"]:visible').count(), 1)
+  // A person who can write and has a cell selected is editing it.
+  await until('Dana at B2 on B', async () => (await labelsOn(b)).includes('Dana Rivera · editing Sheet1, B2'), 20_000)
+  expectEqual('12 the same strip component', await strips(b).count(), 1)
   const overlay = await until('the overlay draws Dana', async () => {
     const peers = await peersOnScreen(b)
     return peers.tags.some((tag) => tag.includes('Dana')) ? peers : null
   })
   expectTrue('12 the overlay draws a rectangle', overlay.ranges.length > 0, JSON.stringify(overlay))
+  await tileWhere(a, '[aria-label^="Alex Chen"]').hover()
+  await popover(a).waitFor()
+  const sheetCard = await popover(a).innerText()
+  expectTrue('12 Alex on a phone spreadsheet is one client', !/tabs/.test(sheetCard), sheetCard)
+  await a.mouse.move(5, 5)
   await shot('12-spreadsheet-alex-phone', b)
   await shot('12-spreadsheet-dana-desktop', a)
 

@@ -81,11 +81,14 @@ NAV_E2E_API_PORT=<free> NAV_E2E_ADMIN_PORT=<free> \
 mode, embedded worker) and admin, a mock model serving
 `packages/mock-llm/scenarios/collab-presence-agent.json`, and seeds through
 the ordinary routes: Dana Rivera and Alex Chen in the project, Mira Patel in
-the organisation but outside it, the document `Q3 budget` (headings Pricing
+the team but outside its project, the document `Q3 budget` (headings Pricing
 and Forecast), the markdown file node `Q3 forecast.md`, and the agent
 `Forecast Assistant` with `kb_page_presence`, `kb_document_edit` and
 `kb_page_read` granted. The database must be fresh: the seed takes the owner
-bootstrap. It walks work-split.md §Journey and asserts what a person reads:
+bootstrap. The seed makes all three members of the project's team,
+because a local install names people only from the selected team's members.
+It walks work-split.md §Journey and asserts what a person reads, on the
+navigation layer on top (a phone keeps covered layers mounted):
 
 1. Solo: no strip, no bars, and the pane joined as `viewing`.
 2. Alex (390 px, touch) joins: each sees one tile for the other, ringed in
@@ -107,11 +110,17 @@ bootstrap. It walks work-split.md §Journey and asserts what a person reads:
    `for Dana Rivera`, and a bar in the agent's avatar colour; the tile goes
    when the run ends.
 9. Alex's browser closes: his tile goes; Dana's own tabs never draw her.
-10. The API stops: Dana reads `Live updates paused`; after a restart she
-    rejoins and sees Alex again.
-11. Mira's lane is a 404 and nobody sees her; after a view share she sees
-    Dana, Dana sees her `viewing`, and her `editing` frame is a 400.
-12. A spreadsheet uses the same strip (`viewing Sheet1, B2`) and the grid
+10. The API and the admin's dev server stop: Dana reads `Live updates
+    paused`; after both restart she rejoins and sees Alex again. (The dev
+    server too: the Vite proxy keeps a browser's event stream open after the
+    API behind it dies, so stopping the API alone never reaches the pane.)
+11. On a page in Dana's My Documents (only those can be shared with a
+    person), Mira's lane is refused (403) and nobody sees her; after Dana's
+    view share her `viewing` frame reaches Dana's strip, the snapshot she may
+    read names Dana, and her `editing` frame is a 400. Mira is driven through
+    the routes her pane calls: the Docs surface of a team member in none of its
+    projects does not load at all, before any presence code runs.
+12. A spreadsheet uses the same strip (`editing Sheet1, B2` for a writer) and the grid
     overlay still draws the range.
 
 Screenshots (light, and dark for the key moments) and `timings.json` land in

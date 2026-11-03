@@ -95,6 +95,16 @@ export const addColleagues = async ({ organizationId, people, projectId }) => {
       if (!inProject && !person.outsideProject) {
         await prisma.projectMember.create({ data: { projectId, role: 'member', userId: user.id } })
       }
+      // And the project's team: a local install names people from the selected
+      // team's own members (team-admin live-person-display.ts), so a colleague
+      // who is only an organisation and project member has no name anywhere a
+      // server stamps one — the journal's batch actor, an agent's view of who
+      // is in a document.
+      // Everybody, the outsider too: she is in the team and outside its project.
+      const team = await prisma.team.findFirst({ where: { projectId } })
+      if (team && !(await prisma.teamMember.findFirst({ where: { teamId: team.id, userId: user.id } }))) {
+        await prisma.teamMember.create({ data: { role: 'member', teamId: team.id, userId: user.id } })
+      }
       created.push({ ...person, id: user.id })
     }
     return created
