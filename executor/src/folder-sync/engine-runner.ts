@@ -343,11 +343,6 @@ export class ActionRunner {
     const parking = baseName(action.toRelPath).startsWith(PARKING)
     // A swap goes through a hidden parking name: both legs are journaled before the first runs.
     if (parking) await this.preBegin(all, index, (later) => later.type === 'moveLocal' && later.fromRelPath === action.toRelPath)
-    // A path another entry still names is not free, even when its file has gone
-    // elsewhere: two entries at one path would each read the other's file.
-    const holder = ctx.store.entries().find((other) => other.pageId !== action.pageId
-      && nameKey(other.relPath) === nameKey(action.toRelPath) && !isWithin(other.relPath, action.fromRelPath))
-    if (holder) throw new FolderSyncLocalDriftError(`${action.toRelPath} is still another entry's.`)
     const moved = await lstatOrNull(confinedPath(ctx.teamDir, action.fromRelPath))
       ?? await lstatOrNull(confinedPath(ctx.teamDir, action.toRelPath))
     await this.move(action.fromRelPath, action.toRelPath, action.expect.local)

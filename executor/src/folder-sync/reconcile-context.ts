@@ -264,13 +264,10 @@ export class ReconcileContext {
    */
   claim(page: SyncPage, path: string, adopt = true): 'adopted' | 'cleared' | 'wait' {
     // Another entry still at `path` keeps it until it is planned away (moved,
-    // trashed, recreated elsewhere): putting this page's file there first would
-    // fail, or â€” when that entry's file has left â€” make it read this file as its
-    // own. A page moving its own item here (`adopt: false`) handles a holder that
-    // is present itself, by parking.
-    const named = this.input.entries.some((entry) => entry.pageId !== page.id
-      && nameKey(this.current(entry.relPath)) === nameKey(path)
-      && (adopt || !this.local.inScope(entry.relPath) || !this.local.byPath.has(entry.relPath)))
+    // trashed, recreated elsewhere): a download there would only fail. A page
+    // moving its own item here (`adopt: false`) parks a holder instead.
+    const named = adopt && this.input.entries.some((entry) => entry.pageId !== page.id
+      && nameKey(this.current(entry.relPath)) === nameKey(path))
     if (named) return 'wait'
     const occupant = this.untrackedAt(path)
     if (!occupant) return 'cleared'
