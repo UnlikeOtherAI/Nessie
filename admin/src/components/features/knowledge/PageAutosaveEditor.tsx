@@ -9,10 +9,14 @@ import {
 } from '../../../facades/knowledge/hooks'
 import { knowledgeKeys } from '../../../facades/knowledge/keys'
 import { AUTOSAVE_REST_MS, useAutosave } from '../../../hooks/useAutosave'
+import { useCollaborationPresence } from '../../../hooks/useCollaborationPresence'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
+import { PresenceStrip } from '../../shared/presence/PresenceStrip'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { KnowledgePane } from './KnowledgePane'
 import { PageEditorForm, pageLocation, splitLabels, type PageFormValues } from './PageEditorForm'
+import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
+import { useDocumentAnchor } from './presence/useDocumentAnchor'
 import { VersionNameDialog } from './VersionNameDialog'
 
 /** A body is longer than a field: the server rewrites the open version, so it waits for a real pause. */
@@ -86,6 +90,14 @@ export const PageAutosaveEditor = ({
   const revision = useRef(page.revision)
   // Something changed since the last sealing save, so leaving has a version to mint.
   const unsealed = useRef(false)
+  const [body, setBody] = useState<HTMLDivElement | null>(null)
+  const presence = useCollaborationPresence({
+    canWrite: true,
+    lane: 'own',
+    location: useDocumentAnchor({ container: body, mode: 'editing' }),
+    resourceId: page.id,
+    surface: 'document',
+  })
 
   const send = useCallback(async (patch: Patch) => {
     const { title, body, labels } = patch.values
@@ -201,16 +213,25 @@ export const PageAutosaveEditor = ({
               onRetry={conflict ? undefined : retry}
               state={conflict ? 'failed' : state}
             />
+            <PresenceStrip presence={presence} />
           </div>
         )}
       >
         <PageEditorForm
           bodyFormat={bodyFormat}
+          bodyRef={setBody}
           formId={formId}
           labelsEditable={labelsEditable}
           locationEditable={false}
           onChange={change}
           onCommit={flush}
+          overlay={(
+            <DocumentPresenceMarks
+              container={body}
+              participants={presence.participants}
+              registerScrollTo={presence.registerScrollTo}
+            />
+          )}
           page={page}
           pages={pages}
           showChangeComment={false}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Model } from '@ironcalc/wasm'
-import { columnIndexToLabel, type SpreadsheetPresenceEvent } from '@nessie/schemas'
+import type { CollabCellsAnchor, CollabPresenceEvent } from '@nessie/schemas'
 import { cellRect, HEADER_COLUMN_WIDTH, HEADER_ROW_HEIGHT } from '../spreadsheet-geometry'
 import type { TouchSelectionHandle } from './useTouchSelection'
 import { userDisplayLabel } from '../../../../../lib/user-display-label'
@@ -10,9 +10,12 @@ import { userDisplayLabel } from '../../../../../lib/user-display-label'
  * their own colour, a name tag at their cursor, and the text they are typing
  * ghosted inside the cell **before they press Enter**.
  *
- * The strip above the grid is presence's *home* (Rule zero); this is the
- * in-context doorway, and it answers the question the strip cannot — not "who
- * is here" but "do not touch that row, Dana is in it".
+ * The strip in the header is presence's *home* (Rule zero); this is the
+ * spreadsheet's in-context doorway, and it answers the question the strip
+ * cannot — not "who is here" but "do not touch that row, Dana is in it". It
+ * reads the shared layer's raw `frames` and draws only those whose anchor is
+ * `cells` on this sheet: the spreadsheet-specific half of presence that stays
+ * beside the grid (docs/standards/collaboration-presence.md).
  *
  * It never touches IronCalc's canvas. Everything is absolutely positioned in a
  * layer over the pane, placed by the same `cellRect` the filter funnels use,
@@ -22,9 +25,8 @@ import { userDisplayLabel } from '../../../../../lib/user-display-label'
  * a lie about where they are.
  *
  * An agent is drawn exactly as a person — same rectangle, same tag, same draft
- * ghost — with a glyph before the name. That is the point of the whole lane:
- * Phase 4 publishes an agent's frames through the same route, and nothing here
- * branches on `actor.type` except for that one glyph.
+ * ghost — with a glyph before the name. Nothing here branches on the
+ * participant's type except for that one glyph.
  *
  * Each mark carries a stable class name — `spreadsheet-presence-cursor`,
  * `-label`, `-draft` — beside its `data-testid`. The class is the name the
@@ -38,12 +40,21 @@ type PresenceOverlayProps = {
   /** IronCalc's scroll element, the frame `cellRect` answers in. */
   container: HTMLElement | null
   model: Model | null
-  peers: SpreadsheetPresenceEvent[]
+  peers: CollabPresenceEvent[]
   /** Bumped after every applied batch, to force a re-measure. */
   revision: number
   sheet: number
   /** Drawn by the touch layer; empty on a pointer device. */
   touchHandles?: TouchSelectionHandle[]
+}
+
+type CellPeer = {
+  clientId: string
+  anchor: CollabCellsAnchor
+  draft: { r: number; c: number; text: string } | null
+  color: string
+  isAgent: boolean
+  name: string | null
 }
 
 type PlacedPeer = {
@@ -62,6 +73,24 @@ type PlacedPeer = {
 const clamp = (value: number, low: number, high: number): number =>
   Math.max(low, Math.min(high, value))
 
+/** The frames this overlay can place: a `cells` anchor on the sheet in view. */
+const cellPeersOn = (peers: CollabPresenceEvent[], sheet: number): CellPeer[] => {
+  const result: CellPeer[] = []
+  for (const peer of peers) {
+    const { anchor } = peer.location
+    if (!anchor || anchor.kind !== 'cells' || anchor.sheet !== sheet) continue
+    result.push({
+      clientId: peer.clientId,
+      anchor,
+      draft: peer.detail?.surface === 'spreadsheet' ? peer.detail.draft : null,
+      color: peer.participant.color,
+      isAgent: peer.participant.type === 'agent',
+      name: peer.participant.displayName,
+    })
+  }
+  return result
+}
+
 export const PresenceOverlay = ({
   bounds,
   container,
@@ -75,13 +104,13 @@ export const PresenceOverlay = ({
 
   // Peers on this sheet only, and identified by the frame's own fields so a
   // peer this client cannot resolve locally still gets drawn.
-  const onSheet = peers.filter((peer) => peer.sheet === sheet)
+  const onSheet = cellPeersOn(peers, sheet)
   const key = onSheet
     .map((peer) =>
       [
-        peer.clientId, peer.actor.type, peer.actor.displayName, peer.actor.color,
-        peer.selection.r0, peer.selection.c0, peer.selection.r1, peer.selection.c1,
-        peer.cursor?.r, peer.cursor?.c,
+        peer.clientId, peer.isAgent, peer.name, peer.color,
+        peer.anchor.selection.r0, peer.anchor.selection.c0, peer.anchor.selection.r1, peer.anchor.selection.c1,
+        peer.anchor.cursor?.r, peer.anchor.cursor?.c,
         peer.draft?.r, peer.draft?.c, peer.draft?.text,
       ].join(':'))
     .join('|')
@@ -95,8 +124,9 @@ export const PresenceOverlay = ({
       const dy = frame.top - origin.top
       const next: PlacedPeer[] = []
       for (const peer of onSheet) {
-        const start = cellRect(model, sheet, peer.selection.r0, peer.selection.c0)
-        const end = cellRect(model, sheet, peer.selection.r1, peer.selection.c1)
+        const { selection, cursor } = peer.anchor
+        const start = cellRect(model, sheet, selection.r0, selection.c0)
+        const end = cellRect(model, sheet, selection.r1, selection.c1)
         const left = start.left
         const top = start.top
         const width = end.left + end.width - start.left
@@ -119,20 +149,18 @@ export const PresenceOverlay = ({
               width: clamp(left + width, HEADER_COLUMN_WIDTH, frame.width) - clippedLeft,
             }
           : null
-        const cursor = peer.cursor
-          ? cellRect(model, sheet, peer.cursor.r, peer.cursor.c)
-          : null
-        const tag = cursor && cursor.left < frame.width && cursor.top < frame.height
+        const cursorRect = cursor ? cellRect(model, sheet, cursor.r, cursor.c) : null
+        const tag = cursorRect && cursorRect.left < frame.width && cursorRect.top < frame.height
           ? {
-              below: cursor.top - 18 < HEADER_ROW_HEIGHT,
-              left: dx + Math.max(cursor.left, HEADER_COLUMN_WIDTH),
-              top: dy + (cursor.top - 18 < HEADER_ROW_HEIGHT ? cursor.top : cursor.top - 18),
+              below: cursorRect.top - 18 < HEADER_ROW_HEIGHT,
+              left: dx + Math.max(cursorRect.left, HEADER_COLUMN_WIDTH),
+              top: dy + (cursorRect.top - 18 < HEADER_ROW_HEIGHT ? cursorRect.top : cursorRect.top - 18),
             }
           : null
         const draftCell = peer.draft ? cellRect(model, sheet, peer.draft.r, peer.draft.c) : null
         next.push({
           clientId: peer.clientId,
-          color: peer.actor.color,
+          color: peer.color,
           draft: peer.draft && draftCell
             ? {
                 left: dx + draftCell.left,
@@ -143,8 +171,8 @@ export const PresenceOverlay = ({
                 width: Math.max(draftCell.width, 120),
               }
             : null,
-          isAgent: peer.actor.type === 'agent',
-          name: userDisplayLabel(peer.actor.displayName),
+          isAgent: peer.isAgent,
+          name: userDisplayLabel(peer.name),
           rect,
           tag,
         })
@@ -241,7 +269,3 @@ export const PresenceOverlay = ({
     </div>
   )
 }
-
-/** Exported for the strip's tooltip, which names a peer's cell in A1. */
-export const peerCellLabel = (peer: SpreadsheetPresenceEvent): string | null =>
-  peer.cursor ? `${columnIndexToLabel(peer.cursor.c)}${peer.cursor.r}` : null
