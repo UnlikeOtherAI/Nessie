@@ -414,6 +414,8 @@ all writes are intercepted and no message is sent.
 
 - Customer services follow [customer services](../standards/clients-services.md#verification): `test:clients-services` through Turbo with a migrated `DATABASE_URL` exported; the schemas contract (`src/__tests__/customer-comms-services.test.ts`) and the drain-alone purpose in `@nessie/db` run there today.
 
+- The customer services admin surface (channel Services section, website chat page, Inbox request lines) has the headless `@nessie/admin test:e2e:clients-services` journey at 1280 and 390 px over a mocked `/api`; it runs locally only, never in CI ([admin surface](../standards/clients-services.md#admin-surface)).
+
 - Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
