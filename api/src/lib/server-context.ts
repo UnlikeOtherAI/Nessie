@@ -1,5 +1,5 @@
 import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
-import { createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
+import { createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
 import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 
@@ -88,6 +88,7 @@ export const createServerContext = () => {
   const prisma = getPrismaClient({
     connectionLimit: config.database.poolMax,
     log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
+    onOperation: createDatabaseOperationObserver({ slowQueryMs: config.database.slowQueryMs }),
   })
 
   /**
