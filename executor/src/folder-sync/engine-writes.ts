@@ -140,6 +140,15 @@ const withUploadSource = async <T>(
   }
 }
 
+/**
+ * A document's Markdown, read whole under the exclusive open and released
+ * before it is sent, so an editor saving during the request is not refused;
+ * its save is the next generation (A5).
+ */
+const readDocument = (
+  absolute: string, expected: { fileId: string | null; contentHash: string | null } | null,
+): Promise<string> => withUploadSource(absolute, expected, async (_source, whole) => markdownOf(await whole()))
+
 /** Fetch a version into `pending/` and prove its bytes; the `.part` resumes on a retry. */
 export const fetchVerified = async (
   ctx: RunnerContext, pageId: string, versionId: string, contentHash: string, byteLength: number,
@@ -252,15 +261,13 @@ export const runUpload = async (
 ): Promise<void> => {
   const absolute = confinedPath(ctx.teamDir, action.relPath)
   const baseRevision = baseRevisionFor(ctx, action.pageId, action.expect.base.revision)
-  const answer = await withUploadSource(absolute, action.expect.local, async (source, whole) => {
-    if (action.kind === 'document') {
-      return ctx.transport.writeDocument({
-        operationKey: action.operationKey, pageId: action.pageId, baseRevision,
-        baseVersionId: action.expect.base.versionId, markdown: markdownOf(await whole()),
-        changeComment: action.changeComment,
-      })
-    }
-    return ctx.transport.uploadFile({
+  const answer = action.kind === 'document'
+    ? await ctx.transport.writeDocument({
+      operationKey: action.operationKey, pageId: action.pageId, baseRevision,
+      baseVersionId: action.expect.base.versionId, markdown: await readDocument(absolute, action.expect.local),
+      changeComment: action.changeComment,
+    })
+    : await withUploadSource(absolute, action.expect.local, (source) => ctx.transport.uploadFile({
       sessionKey: uploadSessionKey({ pageId: action.pageId }, source.expectedHash),
       intent: {
         kind: 'new_version', operationKey: action.operationKey, pageId: action.pageId, baseRevision,
@@ -268,8 +275,7 @@ export const runUpload = async (
       },
       filename: baseName(action.relPath),
       mime: mimeFor(action.relPath),
-    }, source)
-  })
+    }, source))
   await afterWrite(ctx, answer, action.expect.local!.contentHash!, action.relPath)
 }
 
@@ -294,12 +300,13 @@ export const runCreate = async (
   if (action.kind === 'folder') {
     if (!await matchesExpected(absolute, action.expect.local)) throw new FolderSyncLocalDriftError('The folder moved.')
     answer = await ctx.transport.createPage({ ...placement, kind: 'folder' })
+  } else if (action.kind === 'document') {
+    const markdown = await readDocument(absolute, action.expect.local)
+    sentHash = action.expect.local!.contentHash
+    answer = await ctx.transport.createPage({ ...placement, kind: 'document', markdown })
   } else {
-    answer = await withUploadSource(absolute, action.expect.local, async (source, whole) => {
+    answer = await withUploadSource(absolute, action.expect.local, (source) => {
       sentHash = source.expectedHash
-      if (action.kind === 'document') {
-        return ctx.transport.createPage({ ...placement, kind: 'document', markdown: markdownOf(await whole()) })
-      }
       return ctx.transport.uploadFile({
         sessionKey: uploadSessionKey({ relPath: action.relPath }, source.expectedHash),
         intent: { kind: 'new_page', ...placement },
