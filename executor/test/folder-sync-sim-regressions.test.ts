@@ -127,3 +127,22 @@ test('seed 625: an entry whose folder left its path does not take the folder ano
   const refreshed = changed.find((entry) => entry.pageId === pageId(2))
   assert.equal((refreshed ?? archive).local!.fileId, archive.local!.fileId)
 })
+
+test('seed 1092: a new file replanned after a refused create starts a new upload, not the old session', async (t) => {
+  const h = await createSyncHarness()
+  t.after(h.cleanup)
+  await h.enable()
+  await h.settle()
+  await h.write('Projects/file.bin', 'bytes')
+  // The first create is refused once it completes (as when its parent went): the plan that follows has a
+  // new page key, so its intent differs, and Nessie refuses a session key reused for another upload.
+  h.server.faults.push({ operation: 'upload_complete', mode: 'refuse', status: 404, code: 'EXECUTOR_FOLDER_SYNC_NOT_FOUND' })
+  for (let n = 0; n < 8 && !h.server.find('Projects/file.bin'); n += 1) {
+    h.advance(10_000)
+    await h.pass()
+  }
+  const file = h.server.find('Projects/file.bin')
+  assert.ok(file, 'the file reached Nessie')
+  assert.equal(h.server.text(file), 'bytes')
+  assert.equal(h.server.uploads.size, 2)
+})
