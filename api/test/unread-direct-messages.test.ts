@@ -135,10 +135,15 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
       },
     },
     channel: {
-      findMany: async () => [
-        channel({ id: dmChannelId, label: 'Ada Lovelace', threadId: dmThreadId, type: 'dm' }),
-        channel({ id: standardChannelId, label: 'general', threadId: standardThreadId, type: 'standard' }),
-      ],
+      // The inbox asks for direct messages only, inside the channel list's own
+      // visibility `where`; it never loads the rest of the sidebar.
+      findMany: async (args: { where: { AND: unknown[]; type?: string } }) => {
+        assert.equal(args.where.AND.length, 1)
+        return [
+          channel({ id: dmChannelId, label: 'Ada Lovelace', threadId: dmThreadId, type: 'dm' }),
+          channel({ id: standardChannelId, label: 'general', threadId: standardThreadId, type: 'standard' }),
+        ].filter((row) => !args.where.type || row.type === args.where.type)
+      },
     },
     message: {
       findMany: async () => [{
@@ -177,9 +182,10 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
           { thread_id: standardThreadId, unread_count: 7n },
         ]
       }
-      if (query.sql.includes('last_message_at')) return []
+      assert.doesNotMatch(query.sql, /last_message_at/, 'the inbox never computes sidebar recency')
       assert.match(query.sql, /message_conversation_read_states/)
-      assert.match(query.sql, /DISTINCT ON \(m\.thread_id\)/)
+      assert.match(query.sql, /CROSS JOIN LATERAL/)
+      assert.match(query.sql, /LIMIT 1/)
       return unreadCount > 0 ? [{ message_id: unreadMessageId, thread_id: dmThreadId }] : []
     },
   } as unknown as PrismaClient

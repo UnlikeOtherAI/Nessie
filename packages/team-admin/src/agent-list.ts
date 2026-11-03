@@ -3,11 +3,8 @@ import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentW
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 
-import {
-  agentOwnerPrincipalSelect,
-  buildAccessibleChannelWhere,
-  mapAgentRecord,
-} from './agent-record.js'
+import { agentActivityChannelWhere, mapEntitledAgentRecords } from './agent-activity.js'
+import { agentOwnerPrincipalSelect } from './agent-record.js'
 
 /**
  * The agents a person is entitled to see, as `GET /api/agents` answers it and
@@ -116,45 +113,19 @@ export const buildAgentEntitlementWhere = (
   }
 }
 
-/** The joins `mapAgentRecord` reads, scoped to channels the caller can see. */
-export const agentEntitlementInclude = (scope: AgentEntitlementScope) => {
-  const visibleChannelWhere = buildAccessibleChannelWhere({
-    includeAllOrgChannels: scope.includeUnbound,
-    organizationId: scope.organizationId,
-    teamId: scope.teamId,
-    userId: scope.userId,
-  })
-  return {
-    ownerPrincipal: agentOwnerPrincipalSelect(scope.organizationId),
-    bindings: {
-      where: { channel: visibleChannelWhere },
-      orderBy: { createdAt: 'asc' },
-      select: { channelId: true },
-    },
-    messages: {
-      where: { thread: { channel: visibleChannelWhere } },
-      orderBy: { createdAt: 'desc' },
-      select: { createdAt: true },
-      take: 1,
-    },
-    runs: {
-      include: {
-        toolCalls: {
-          orderBy: { startedAt: 'desc' },
-          select: {
-            endedAt: true,
-            startedAt: true,
-            toolName: true,
-          },
-          take: 1,
-        },
-      },
-      where: { thread: { channel: visibleChannelWhere } },
-      orderBy: { createdAt: 'desc' },
-      take: 1,
-    },
-  } satisfies Prisma.AgentInclude
-}
+/**
+ * The joins `mapAgentRecord` reads, scoped to channels the caller can see.
+ * The latest message and run are not joins: `mapEntitledAgentRecords` reads
+ * them with the limit pushed into SQL, through the same channel `where`.
+ */
+export const agentEntitlementInclude = (scope: AgentEntitlementScope) => ({
+  ownerPrincipal: agentOwnerPrincipalSelect(scope.organizationId),
+  bindings: {
+    where: { channel: agentActivityChannelWhere(scope) },
+    orderBy: { createdAt: 'asc' },
+    select: { channelId: true },
+  },
+} satisfies Prisma.AgentInclude)
 
 export const listAgentsForUser = async (
   prisma: PrismaClient,
@@ -179,7 +150,7 @@ export const listAgentsForUser = async (
     orderBy: { createdAt: 'asc' },
   })
 
-  return agents.map(mapAgentRecord)
+  return mapEntitledAgentRecords(prisma, agents, scope)
 }
 
 /**
@@ -198,7 +169,7 @@ export const findEntitledAgent = async (
     where: { ...buildAgentEntitlementWhere(prepared), id: agentId },
     include: agentEntitlementInclude(scope),
   })
-  return agent ? mapAgentRecord(agent) : null
+  return agent ? (await mapEntitledAgentRecords(prisma, [agent], scope))[0]! : null
 }
 
 /** The index is bounded; full selector catalogues keep using listAgentsForUser. */
@@ -233,5 +204,5 @@ export const listAgentsPage = async (
       take: limit + 1, orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
   ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
   const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
-  return { meta: page.meta, data: page.data.map(mapAgentRecord) }
+  return { meta: page.meta, data: await mapEntitledAgentRecords(prisma, page.data, scope) }
 }
