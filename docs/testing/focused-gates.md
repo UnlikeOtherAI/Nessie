@@ -1,5 +1,10 @@
 # Focused verification gates
 
+Request timing (`Server-Timing`, `Timing-Allow-Origin`, the slow-query log):
+`turbo run test:request-timing --filter=@nessie/api --filter=@nessie/runtime
+--filter=@nessie/db --concurrency=1` with `DATABASE_URL` exported; only the db
+leg opens Postgres, read-only. See [request timing](../deployment/request-timing.md).
+
 Private checklist source admission: `turbo run test:todo-source-admission
 --filter=@nessie/worker --concurrency=1` with an exclusive migrated `DATABASE_URL`
 and the hosted test encryption ring exported. This gate covers the exact agent

@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 
 import {
@@ -14,6 +14,7 @@ import {
 import { createGlobalRateLimitCheck } from '../routes/auth-rate-limit.js'
 import { sendApiError } from './api.js'
 import { resolveMcpResourceOrigin } from './public-origin.js'
+import { timeAdmission } from './request-timing.js'
 import type { ServerContext } from './server-context.js'
 import { retireRequestUoaRead } from '../services/request-uoa-read.js'
 
@@ -89,7 +90,7 @@ export const registerGlobalAuthHook = (
     return undefined
   })
 
-  app.addHook('preHandler', async (request, reply) => {
+  const admit = async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
     if (request.routeOptions.config.public === true) {
       return
     }
@@ -188,5 +189,8 @@ export const registerGlobalAuthHook = (
     if (await authenticateRequest(request, reply)) {
       request.authenticatedWith = 'session'
     }
-  })
+  }
+
+  // Server-Timing's `admission` span is this gate, public routes included (as ~0).
+  app.addHook('preHandler', async (request, reply) => timeAdmission(() => admit(request, reply)))
 }
