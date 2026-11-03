@@ -135,6 +135,11 @@
     "found": "two entries at one path deadlocked waiting for each other"
   },
   {
+    "seed": 625,
+    "steps": 25,
+    "found": "an entry whose folder a person moved took the stat of the folder Nessie's rename put at its path; its real folder was created again every pass"
+  },
+  {
     "seed": 642,
     "steps": 25,
     "found": "a lost space was forgotten on a scoped pass"
