@@ -372,7 +372,8 @@ above). The contract is [multiple-accounts.md](multiple-accounts.md).
 
 - `proj` and `team` claims are the user's **active** project and team, not their only one
 - local/non-UOA project/team switching: `POST /api/auth/switch-context` with `{ organizationId, projectId, teamId }` → issues a new JWT with updated claims (and rotates the refresh cookie)
-- UOA team switching: `POST /api/auth/uoa/team` with external `{ organizationId, teamId }` → rescope-rotates the bound UOA/local refresh family and issues the corresponding JWT without leaving the app
+- UOA team switching: `POST /api/auth/uoa/team` with external `{ organizationId, teamId }` → rescope-rotates the bound UOA/local refresh family and issues the corresponding JWT without leaving the app; with `browserHandoff: true` a team that has a path address is answered as `tenantHandoff: { url }` (its `/channels`, carrying a proof for the rotated session), so the browser leaves without `GET /api/hosts/address` and `POST /api/auth/tenant-handoff`
+- redeeming a handoff or landing entry through `POST /api/auth/refresh` answers `tenantTeam: { externalOrgId, externalTeamId }` when the proof names the team its issuer verified
 - the active project/team determines the default scope for channel listing, agent discovery, and policy evaluation
 
 #### Server-side signing secret
@@ -402,8 +403,18 @@ For SSO providers, the flow is:
 2. web frontend navigates to the SSO provider and returns to `/login?code=...`
 3. Tauri desktop opens the authorize URL in the system browser and returns via
    `nessie://auth/callback?code=...`
-4. frontend calls `POST /api/auth/session` with `{ providerId, code, codeVerifier, redirectUri }`
+4. frontend calls `POST /api/auth/session` with `{ providerId, code, codeVerifier, redirectUri }`,
+   plus `browserHandoff: { targetUrl }` when a browser is returning to a team address
 5. API exchanges code for user info, creates or matches the user, issues JWT
+6. for a UOA exchange with `browserHandoff`, when the exchanged directory holds
+   the team the address names, the response also carries
+   `tenantHandoff: { url }` — the address with a handoff proof for the family
+   the exchange just issued — and the browser leaves for it directly. Otherwise
+   the field is absent and the browser resolves the address, switches team and
+   requests a handoff as before. The field never refuses a sign-in; the
+   `expectedTeam` recovery exchange answers it the same way.
+   [Team hostnames](../standards/team-hosts.md#the-selected-sign-in-follows-a-browser-across-origins)
+   owns the rules.
 
 The always-mounted callback owner handles web `/login`, Tauri deep links, and
 the iOS/Android WebView bridge through the same single-claim completion path.

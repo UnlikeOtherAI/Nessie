@@ -21,6 +21,7 @@ import {
 } from '../services/session-client.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import { completeConsumedAuthSession } from './auth-session-completion.js'
+import { teamSwitchHandoff } from './auth-browser-handoff.js'
 import type { RouteDeps } from './types.js'
 
 const sendSwitchFailure = (
@@ -53,8 +54,9 @@ export const registerAuthUoaTeamRoute = (
   app.post('/api/auth/uoa/team', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const body = parseInput(UoaTeamSwitchRequestSchema, request.body, reply)
-    if (!body) return reply
+    const parsed = parseInput(UoaTeamSwitchRequestSchema, request.body, reply)
+    if (!parsed) return reply
+    const { browserHandoff, ...body } = parsed
     const bearer = getAuthorizationToken(request)
     const verification = bearer ? (await verifySessionToken(bearer, authSecret)) : null
     const source = verification?.ok ? verification.claims : null
@@ -169,10 +171,14 @@ export const registerAuthUoaTeamRoute = (
       )
       return reply
     }
+    // The team the switch landed on, as the rotated UOA credential names it.
+    const switched = consumed.uoaIdentity
     return completeConsumedAuthSession(deps, reply, {
       consumed,
       forgetOrganizationWideTeam: true,
       presentedRawToken: rawToken,
+      ...(browserHandoff && switched ? { tenantHandoff: teamSwitchHandoff(request, deps,
+        { externalOrgId: switched.organizationId, externalTeamId: switched.teamId }) } : {}),
     })
   })
 }

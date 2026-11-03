@@ -9,6 +9,8 @@ export type IssueRefreshCookie = (
   params: {
     frameSession?: boolean
     expectedPasswordHash?: string
+    /** A server-chosen family id, so the caller can bind a handoff proof to it. */
+    familyId?: string
     organizationId: string
     providerId: string
     providerType: string
