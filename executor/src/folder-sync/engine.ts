@@ -227,7 +227,11 @@ export class FolderSyncEngine {
     }
 
     const now = this.now()
-    const scope = options.scope ? await this.scanner.canonicalScope(teamDir, options.scope) : null
+    // While deletes are held, every pass walks the whole folder: a scoped pass
+    // (a watcher hint, journal news) sees none of them, so it dropped the held
+    // set — and any decision a person sent for it — until the next full reconcile.
+    const wanted = this.status?.heldDeletes ? null : options.scope
+    const scope = wanted ? await this.scanner.canonicalScope(teamDir, wanted) : null
     const scan = await this.scanner.scan(teamDir, store.entries(), scope, now)
     const plan = reconcile({
       now,
