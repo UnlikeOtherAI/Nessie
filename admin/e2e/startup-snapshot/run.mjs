@@ -35,7 +35,9 @@ const run = async (browser, scenario, width) => {
   const renewedToken = bearer(7_200)
   const log = []
   let holdMe = false
-  let releaseMe = () => undefined
+  // Every held /me waits here; the dev build's StrictMode can send two.
+  const heldMe = new Set()
+  const releaseMe = () => { for (const done of heldMe) done(); heldMe.clear() }
   let closing = false
   const cors = (request) => ({
     'access-control-allow-origin': request.headers().origin ?? TENANT,
@@ -65,7 +67,7 @@ const run = async (browser, scenario, width) => {
         bearer: (await request.allHeaders()).authorization ?? null }
       log.push(entry)
       if (path === '/api/auth/me') {
-        if (holdMe) await new Promise((done) => { releaseMe = done })
+        if (holdMe) await new Promise((done) => { heldMe.add(done) })
         if (closing) return route.abort().catch(() => undefined)
         return answer(route, entry, fixture.me())
       }
@@ -121,6 +123,7 @@ const run = async (browser, scenario, width) => {
     await page.goto(`${TENANT}/design/channels`)
     const deadline = Date.now() + 300_000
     while (!first('/api/auth/me') && Date.now() < deadline) await page.waitForTimeout(100)
+    assert.ok(first('/api/auth/me'), 'the first visit reads /me')
     while (!first('/api/hosts/team') && Date.now() < deadline && Date.now() - first('/api/auth/me').startedAt < 20_000) {
       await page.waitForTimeout(100)
     }
@@ -157,7 +160,9 @@ const run = async (browser, scenario, width) => {
     console.log(`  ${width}px: shell painted ${paintedAt - navigationStarted} ms after reload with /me unanswered`)
     holdMe = false
     releaseMe()
-    while (first('/api/auth/me').answeredAt === null) await page.waitForTimeout(50)
+    const answerDeadline = Date.now() + 60_000
+    while (first('/api/auth/me').answeredAt === null && Date.now() < answerDeadline) await page.waitForTimeout(50)
+    assert.notEqual(first('/api/auth/me').answeredAt, null, 'the held /me was answered')
     assert.equal(await shell.count(), 1, 'the admitted /me keeps the shell')
     assert.deepEqual(errors, [])
   } catch (error) {
