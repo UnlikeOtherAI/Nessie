@@ -73,6 +73,10 @@ launch leases and unattended ticket policies retain their separate rules.
   confer no executor administration.
 - **Everyone in this team** grants use to the current team's members. There is
   one switch, with no list of teams and no selectable team role.
+- **Everyone in this team** also lets that team's members talk to a team agent
+  whose model the owner pinned to this computer; the run re-checks the share
+  every time ([shared computers](local-ollama-agents.md#shared-computers)).
+  A project share does not.
 - Sharing with a project or the whole team also grants the team's administrators
   management access. They cannot see an otherwise personal executor merely
   because they administer the team. Organisation ownership alone grants no

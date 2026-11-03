@@ -10,7 +10,10 @@
     "offline": "Local model offline",
     "unknown": "Local model availability unknown",
     "repair": "Repair",
-    "reselect": "Local model needs choosing again"
+    "reselect": "Local model needs choosing again",
+    "busy": "Local model busy — new messages wait their turn",
+    "shared": "Runs on {{computer}}, shared with your team",
+    "notShared": "Local model not shared with your team"
   },
   "ownership": {
     "providedByNessie": "Provided by Nessie",

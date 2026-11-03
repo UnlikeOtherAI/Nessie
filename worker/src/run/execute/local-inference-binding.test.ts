@@ -73,3 +73,10 @@ test('a refused requester sign-in says to sign in again, not to repair the model
   assert.match(localInferenceUnavailableNotice({ isOwnerViewing: true,
     reason: 'The original local model authority cannot be verified' }), /Repair it in Agent Designer → Model\.$/)
 })
+
+test('a computer not shared with the team names who can share it', () => {
+  const notice = localInferenceUnavailableNotice({ isOwnerViewing: false,
+    reason: 'This agent’s model runs on a computer that is not shared with this team', remedy: 'share' })
+  assert.match(notice, /Ask its owner to share that computer with everyone in the team\.$/)
+  assert.doesNotMatch(notice, /repair/)
+})

@@ -42,9 +42,16 @@ export const AgentAvailability = ({
   const state = availability.isError || !Number.isFinite(expiresAt) || expiresAt <= Math.max(now, Date.now())
     ? 'unknown' : value?.availability ?? 'unknown'
   const effectiveProvider = value?.inference?.provider ?? provider
+  const chatgpt = effectiveProvider === 'executor/chatgpt'
   // A binding whose saved proof no longer holds is not offline: the person chooses the model again.
-  const shown = state === 'offline' && value?.reason === 'needs_reauthorization' ? 'reselect' : state
-  const label = t(effectiveProvider === 'executor/chatgpt' ? `availability.chatgpt.${shown}` : `availability.${shown}`)
+  // On a computer shared with the team the label says where it runs and when it is full.
+  const shown = state === 'offline' && value?.reason === 'needs_reauthorization' ? 'reselect'
+    : chatgpt ? state
+    : state === 'offline' && value?.reason === 'not_shared' ? 'notShared'
+    : state === 'online' && value?.reason === 'busy' ? 'busy'
+    : state === 'online' && value?.inference?.sharedWithTeam ? 'shared' : state
+  const label = t(chatgpt ? `availability.chatgpt.${shown}` : `availability.${shown}`,
+    { computer: value?.inference?.computerLabel })
   const repair = !compact && state !== 'online' && canRepair
 
   return (

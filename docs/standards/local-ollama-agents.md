@@ -1,7 +1,9 @@
 # Local Ollama agents
 
 An existing person-owned agent — or a person's own copy of a built-in — may pin
-its generative lane to an Ollama model running on that same person's computer. The host connects through a paired
+its generative lane to an Ollama model running on that same person's computer.
+A team agent pinned that way answers its owner's teammates too while the owner
+shares that computer with everyone in the team ([shared computers](#shared-computers)). The host connects through a paired
 executor or the signed Nessie Desktop application. The worker remains the
 agent runtime: it assembles context, enforces disclosure, authorizes tools,
 records usage and writes conversation state. A local host is only an inference
@@ -13,9 +15,11 @@ The rules below are the standing implementation contract.
 
 ## Authority and scope
 
-- V1 is owner-host-only. The agent owner (on a built-in, the person whose
-  private choice it is), host custodian and UOA subject are the same person. A team policy lets each enabled member use their own host;
-  it never offers one member's computer to another.
+- Choosing and saving is owner-host-only. The agent owner (on a built-in, the person whose
+  private choice it is), host custodian and UOA subject are the same person. A team policy lets each enabled member bind their own host;
+  it never offers one member's computer to another. Only the computer owner's
+  own share does that, and only for running a team agent they already pinned
+  there ([shared computers](#shared-computers)).
 - Local inference uses the ordinary typed setting cascade. Organisation
   owners/admins may enable an organisation, team or person. Enabling only
   permits setup: it does not discover a machine, select a model, grant host
@@ -40,6 +44,61 @@ The executor's owner-configured OpenAI-compatible extension is specified in
 Its identity is explicitly an owner configuration pin, not an observed Ollama
 weight manifest. The local/ollama provider ID remains the existing signed
 local-device lane identifier; it does not select the executor transport.
+
+## Shared computers
+
+A person who pins a **team-visible** agent they own to a model on their own
+computer may let everyone in that team talk to it there by sharing the
+computer with the team: **Everyone in {team}** in the Computers list's Access
+menu or the computer's People tab ([executor sharing](executor-sharing.md)).
+That share is the machine owner's authorization. Nothing else changes who
+binds: the computer's owner still picks the model and presses Save, nobody
+else can prepare or activate a binding on it, and a teammate's run never
+re-pins anything.
+
+- **What qualifies.** A person-owned, team-visible agent in the selected team
+  whose owner is the host's custodian; a physical local-weights host (a
+  personal ChatGPT host is never shared); an executor that is not removed or
+  revoked, paired by that same person, with `ExecutorTeamAccess` for that team
+  and `everyone` on. `localInferenceTeamShareAllows` (`@nessie/team-admin`) is
+  the one predicate; the worker and the availability read both call it.
+  A private agent, a built-in's private choice and a project-only share never
+  qualify.
+- **Every run re-checks it.** When the person whose live turn the run answers
+  is not the agent's owner, run admission reads the share before preparing any
+  authority and refuses with *not shared with this team* when it is off. The
+  run proof is then the asking teammate's own (`preparePersonalInferenceRunAuthority`
+  for them, so UOA decides their live membership of the selected team), the
+  editor proof stays the owner's original Save proof, and the share is read
+  again inside the dispatch transaction (`sourceStillAuthorized`). Turning the
+  share off, the owner leaving the team, the teammate leaving it, or the binding
+  being fenced stops the next generation. There is no cloud fallback: a refused
+  run ends with the notice that names who can fix it.
+- **The asking teammate is the prompt's sender.** The computer remains a
+  prompt recipient ([execution](#execution-and-storage)), but on a shared
+  computer the disclosure subject is the teammate asking, not the owner: the
+  prompt may carry only what that teammate may read, and from private
+  conversations only what the teammate or the computer's owner wrote. A
+  teammate's own direct conversation with the agent therefore runs; a third
+  person's private message in the same room still refuses delivery. Runs with
+  no live person (triggers, schedules) keep the owner as subject, as before.
+- **Disclosure of where it runs.** A teammate's availability for the agent
+  carries the computer's label with `sharedWithTeam`, so the conversation
+  header and agent pages say *Runs on {computer}, shared with your team*; the
+  owner's name is not disclosed by it. While the share is off a teammate sees
+  *Local model not shared with your team* (`not_shared`). The owner's model
+  picker says whether the selected computer is shared and links to its People
+  tab when it is not.
+- **Funding and attribution.** Local inference stays free (`local_device`, no
+  Ledger credits, no organisation budget gate). The run is the teammate's: its
+  authority origin, usage rows and the conversation name the teammate who
+  asked, never the computer's owner.
+- **One slot.** The computer's coordinator capacity (1 by default) is shared by
+  everyone using it. A teammate's request queues in the same FIFO as the
+  owner's own; nobody gets priority. While every slot is held the availability
+  reads online with reason `busy` (*Local model busy — new messages wait their
+  turn*). A request still not picked up after the five-minute pickup deadline
+  ends with the existing *the computer never picked the request up* notice.
 
 ## Selection and Save
 

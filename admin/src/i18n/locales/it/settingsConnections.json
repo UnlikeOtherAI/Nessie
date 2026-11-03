@@ -493,7 +493,12 @@
     },
     "openComputer": "Apri computer",
     "advanced": "Avanzate",
-    "requestsAtOnce": "Richieste alla volta"
+    "requestsAtOnce": "Richieste alla volta",
+    "teamShare": {
+      "shared": "{{computer}} è condiviso con tutto il team, quindi tutti possono parlare con questo agente su di esso. Risponde a un messaggio alla volta; gli altri aspettano il loro turno.",
+      "notShared": "Solo tu puoi parlare con questo agente su {{computer}}. Per farlo usare al tuo team, condividi il computer con tutto il team.",
+      "share": "Condividi {{computer}}"
+    }
   },
   "accountsPresentation": {
     "statusConnected": "Connesso",

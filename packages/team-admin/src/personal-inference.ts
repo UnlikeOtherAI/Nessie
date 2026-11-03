@@ -20,3 +20,4 @@ export { preparePersonalInferenceRunAuthority, consumePersonalInferenceRunAuthor
 
 export { PersonalInferenceAuthorityUnavailableError, personalInferenceAuthorityIsUnavailable }
   from './personal-inference-authority-error.js'
+export { localInferenceTeamShareAllows, localInferenceHostComputers } from './local-inference-team-share.js'

@@ -493,7 +493,12 @@
     },
     "openComputer": "Ouvrir l’ordinateur",
     "advanced": "Avancé",
-    "requestsAtOnce": "Requêtes simultanées"
+    "requestsAtOnce": "Requêtes simultanées",
+    "teamShare": {
+      "shared": "{{computer}} est partagé avec toute l’équipe : chacun peut parler à cet agent dessus. Il répond à un message à la fois ; les autres attendent leur tour.",
+      "notShared": "Vous seul pouvez parler à cet agent sur {{computer}}. Pour que votre équipe l’utilise, partagez l’ordinateur avec toute l’équipe.",
+      "share": "Partager {{computer}}"
+    }
   },
   "accountsPresentation": {
     "statusConnected": "Connecté",
