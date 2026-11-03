@@ -175,6 +175,11 @@
     "found": "kept edits deleted with their folder were not released (simulator)"
   },
   {
+    "seed": 1063,
+    "steps": 25,
+    "found": "a new page downloaded under a parent that could not land made the directory, which a stale entry then held forever"
+  },
+  {
     "seed": 2357,
     "steps": 12,
     "found": "a choice made in Nessie, applied from a report answer, was never carried out or reported resolved"

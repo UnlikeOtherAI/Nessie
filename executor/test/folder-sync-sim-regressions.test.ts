@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { effects, moveLocalItem, ofType, reasons, run, syncedWorld, updateRemote } from './folder-sync-fixtures.js'
+import {
+  NOW, deleteRemote, effects, moveLocalItem, ofType, page, reasons, run, syncedWorld, updateRemote,
+} from './folder-sync-fixtures.js'
 import { createSyncHarness } from './support/folder-sync-harness.js'
 
 /**
@@ -29,6 +31,18 @@ test('renamed on both sides to the same name — the entry takes the new place, 
   assert.deepEqual(effects(plan), ['adopt'])
   assert.deepEqual(reasons(plan), [])
   assert.equal(ofType(plan, 'adopt')[0]!.relPath, 'Space/Plan.md')
+})
+
+test('seed 1063: a new page waits while its parent folder cannot land, rather than make the directory for another entry', () => {
+  const world = syncedWorld([{ n: 1, title: 'Work', kind: 'folder' }])
+  // Renamed here a moment ago (still settling) and deleted in Nessie, where a new Work holds a new file.
+  moveLocalItem(world, 'Space/Work', 'Space/x')
+  world.items = world.items.map((item) => (item.relPath === 'Space/x' ? { ...item, stableSinceMs: NOW } : item))
+  deleteRemote(world, 1)
+  world.pages.push(page({ n: 2, title: 'Work', kind: 'folder' }), page({ n: 3, title: 'Report', parent: 2 }))
+  const plan = run(world)
+  assert.deepEqual(effects(plan), [])
+  assert.equal(ofType(plan, 'setEntryState')[0]!.state, 'waiting')
 })
 
 test('seeds 2357, 2360: Keep mine picked in Nessie survives a lost answer, is carried out and reported resolved', async (t) => {
