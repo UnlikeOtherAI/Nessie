@@ -3,10 +3,14 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
+import { useCollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { Pill } from '../../primitives/Pill'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { PresenceStrip, hasPresenceToShow } from '../../shared/presence/PresenceStrip'
 import { QueryState } from '../../shared/QueryState'
 import { AgentDraftBadge } from './AgentDraftBadge'
+import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
+import { useDocumentAnchor } from './presence/useDocumentAnchor'
 import { BacklinksPanel } from './backlinks/BacklinksPanel'
 import { CommentsSection } from './comments/CommentsSection'
 import { KnowledgePane } from './KnowledgePane'
@@ -66,6 +70,16 @@ export const PagePreview = ({
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
   const [archiveConfirmOpen, setArchiveConfirmOpen] = useState(false)
   const [archiveError, setArchiveError] = useState<string | null>(null)
+  // State, not a ref: the marks and the anchor walk measure the body element,
+  // and a ref assignment schedules no render to hand it to them.
+  const [body, setBody] = useState<HTMLDivElement | null>(null)
+  const presence = useCollaborationPresence({
+    canWrite,
+    lane: 'own',
+    location: useDocumentAnchor({ container: body, mode: 'viewing' }),
+    resourceId: page.id,
+    surface: 'document',
+  })
   const focusComments = () => {
     commentsComposerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     commentsComposerRef.current?.focus()
@@ -140,6 +154,7 @@ export const PagePreview = ({
       onBack={onBack}
       screen={screen}
       title={page.title}
+      titleAside={hasPresenceToShow(presence) ? <PresenceStrip presence={presence} /> : undefined}
     >
       <>
         <div className={`kb-reader mx-auto my-8 w-full rounded-xl px-4 py-8 sm:px-8 ${isDeepWaterReport(page.metadata) ? 'max-w-6xl' : 'max-w-3xl'}`}>
@@ -189,7 +204,7 @@ export const PagePreview = ({
           </div>
         ) : null}
 
-        <div className="mt-6">
+        <div className="relative mt-6" ref={setBody}>
           <QueryState
             errorLabel={t('pageLoadError')}
             loadingLabel={t('loading')}
@@ -205,6 +220,11 @@ export const PagePreview = ({
               )
             }
           </QueryState>
+          <DocumentPresenceMarks
+            container={body}
+            participants={presence.participants}
+            registerScrollTo={presence.registerScrollTo}
+          />
         </div>
 
         {!page.publishedReadOnly ? <>
