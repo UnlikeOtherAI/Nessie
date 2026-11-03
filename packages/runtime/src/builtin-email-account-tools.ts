@@ -1,5 +1,8 @@
 import { z } from 'zod'
-import { EmailCommsAgentModeSchema, MailAutomationSettingsInputSchema, SetMailSyncSettingsSchema } from '@nessie/schemas'
+import {
+  CLIENTS_SERVICE_CONFIGURE_TOOL_ID, CommsEndpointServiceInputSchema, EmailCommsAgentModeSchema,
+  MailAutomationSettingsInputSchema, SetMailSyncSettingsSchema,
+} from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
@@ -54,9 +57,23 @@ const EmailAccountClientsAccessInputSchema = z.object({
   .refine(input => input.mode !== null || input.questionChannelId === undefined,
     'Remove a role without configuring a question channel')
 
+/** `clients_service_configure`: the Services section's reads and writes, one action per call. */
+export const ClientsServiceConfigureInputSchema = z.object({
+  endpointId: z.string().uuid().optional(),
+  action: z.enum(['read', 'save', 'pause', 'resume', 'delete']).default('read'),
+  serviceId: z.string().uuid().optional(),
+  service: CommsEndpointServiceInputSchema.optional(),
+}).strict()
+  .refine((input) => input.action === 'read' || input.endpointId !== undefined, 'Changing a service needs its endpointId')
+  .refine((input) => !['pause', 'resume', 'delete'].includes(input.action) || input.serviceId !== undefined,
+    'Pausing, resuming or deleting needs the serviceId')
+  .refine((input) => (input.action === 'save') === (input.service !== undefined),
+    'service is given exactly when saving')
+
 const EMAIL_ACCOUNT_TOOL_INPUT_SCHEMAS = {
   [EMAIL_ACCOUNT_SYNC_SETTINGS_TOOL_ID]: EmailAccountSyncSettingsInputSchema,
   [EMAIL_ACCOUNT_CLIENTS_ACCESS_TOOL_ID]: EmailAccountClientsAccessInputSchema,
+  [CLIENTS_SERVICE_CONFIGURE_TOOL_ID]: ClientsServiceConfigureInputSchema,
   [EMAIL_ACCOUNT_ACTIONS_READ_TOOL_ID]: EmailAccountReferenceToolInputSchema,
   [EMAIL_ACCOUNT_ACTIONS_SET_TOOL_ID]: EmailAccountActionsSetInputSchema,
   [EMAIL_ACCOUNT_LIST_TOOL_ID]: EmailAccountListToolInputSchema,
@@ -302,5 +319,62 @@ export const EMAIL_ACCOUNT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     personalAssistantOnly: true,
     safe: false,
     summary: 'Grant or revoke one agent’s access to an IMAP/SMTP mailbox.',
+  },
+]
+
+/**
+ * The PA/Designer mirror of the Clients services writer (docs/standards/clients-services.md).
+ * It sits beside the Clients role tool but is not an email-account tool, so it is its own
+ * family; its arguments are parsed strictly with the account tools (`parseEmailAccountToolArgs`).
+ */
+export const CLIENTS_SERVICE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  {
+    // Deliberately not the `clients` category: a customer's wake holds that
+    // whole category (`clientsReplyRunHolds`), and this is a manager's verb.
+    id: CLIENTS_SERVICE_CONFIGURE_TOOL_ID, category: 'channels', label: 'Configure Clients Services',
+    summary: 'List, add, change, pause or delete what customers may ask a Clients channel to do.',
+    description: 'Mirror a Clients channel’s Services section for the requesting person, who must manage the channel '
+      + 'or be an organisation owner or admin. Without endpointId, read lists the channels they may configure; '
+      + 'with it, read lists its services. save creates (omit serviceId) or replaces a service and bumps its '
+      + 'revision; pause, resume and delete take serviceId. A service names plain steps, typed fields a customer '
+      + 'supplies, and one capability: the team browser on exact https origins, named tools of one installed '
+      + 'connector, or one Google calendar of the requester. effect act defaults to approval ask, read to '
+      + 'automatic; automatic needs the channel’s manager grant. identity sender passes the customer’s observed '
+      + 'address to the run; a website chat allows only none. Customers request services through their own '
+      + 'tools; this never runs one. Delete is refused while a request is open; pause instead.',
+    inputSchema: ClientsServiceConfigureInputSchema,
+    parameters: { type: 'object', properties: {
+      endpointId: { type: 'string', description: 'Clients channel ID; omit with read to list channels.' },
+      action: { type: 'string', enum: ['read', 'save', 'pause', 'resume', 'delete'], description: 'Default read.' },
+      serviceId: { type: 'string', description: 'The service to replace, pause, resume or delete.' },
+      service: { type: 'object', description: 'The whole service, for save.', required: ['name', 'procedure',
+        'fields', 'capability', 'effect', 'identity'], properties: {
+        name: { type: 'string', description: 'One line, at most 80 characters, unique on the channel.' },
+        procedure: { type: 'string', description: 'The steps the service run follows, at most 4000 characters.' },
+        fields: { type: 'array', description: 'What the customer supplies; at most 20.', items: { type: 'object',
+          required: ['name', 'type'], properties: {
+            name: { type: 'string' }, required: { type: 'boolean' },
+            type: { type: 'string', enum: ['date', 'time', 'integer', 'enum', 'text'] },
+            options: { type: 'array', items: { type: 'string' }, description: 'enum only.' },
+            maxLength: { type: 'integer', minimum: 1, maximum: 200, description: 'text only.' },
+          } } },
+        capability: { type: 'object', required: ['kind'], description: 'team_browser {origins}, connector '
+          + '{instanceId, toolNames} or calendar {accountId, calendarId, operations: freebusy|create}.', properties: {
+          kind: { type: 'string', enum: ['team_browser', 'connector', 'calendar'] },
+          origins: { type: 'array', items: { type: 'string' } },
+          instanceId: { type: 'string' }, toolNames: { type: 'array', items: { type: 'string' } },
+          accountId: { type: 'string' }, calendarId: { type: 'string' },
+          operations: { type: 'array', items: { type: 'string', enum: ['freebusy', 'create'] } },
+        } },
+        effect: { type: 'string', enum: ['read', 'act'] },
+        identity: { type: 'string', enum: ['sender', 'none'] },
+        approval: { type: 'string', enum: ['ask', 'automatic'] },
+        limits: { type: 'object', properties: {
+          perCustomerPerDay: { type: 'integer', minimum: 1, maximum: 20 },
+          perEndpointPerHour: { type: 'integer', minimum: 1, maximum: 100 },
+        } },
+      } },
+    } },
+    personalAssistantOnly: true, requiresLiveRequester: true, safe: false,
   },
 ]
