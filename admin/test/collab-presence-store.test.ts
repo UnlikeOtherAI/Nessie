@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { CollabPresenceEvent, DocumentSseEvent } from '../src/lib/collaboration-presence/contract'
+import type { CollabPresenceEvent, DocumentSseEvent } from '@nessie/schemas'
 import {
   PEER_EXPIRY_MS,
   adaptLaneEvent,

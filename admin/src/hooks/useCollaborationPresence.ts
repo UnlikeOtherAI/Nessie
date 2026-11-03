@@ -11,7 +11,7 @@ import {
   type CollabPresenceFrame,
   type CollabSurface,
   type DocumentSseEvent,
-} from '../lib/collaboration-presence/contract'
+} from '@nessie/schemas'
 import {
   PRESENCE_HEARTBEAT_MS,
   PRESENCE_REANNOUNCE_MS,
@@ -19,6 +19,7 @@ import {
   collapse,
   createFrameThrottle,
   createPresenceStore,
+  resolveFrameNames,
 } from '../lib/collaboration-presence/store'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 
@@ -262,10 +263,6 @@ export const useCollaborationPresence = (input: CollaborationPresenceInput): Col
 
   // ── What the surfaces read ────────────────────────────────────────────────
   const selfKey = me ? participantKey({ type: 'user', id: me.user.id }) : null
-  const nameFor = useCallback((ref: CollabParticipantRef, stamped: string | null): string => {
-    const resolved = resolveActor(ref.type, ref.id)
-    return resolved.named || !stamped ? resolved.name : stamped
-  }, [resolveActor])
 
   const participants = useMemo<Participant[]>(
     () => collapse(peers, selfKey).map((entry) => {
@@ -273,7 +270,9 @@ export const useCollaborationPresence = (input: CollaborationPresenceInput): Col
       return {
         key: entry.key,
         ref: entry.ref,
-        name: nameFor(entry.ref, entry.displayName),
+        // The directory's answer, short id included: a stale stamped name is
+        // never shown for somebody the directory no longer names.
+        name: resolveActor(entry.ref.type, entry.ref.id).name,
         color: entry.color,
         isAgent: entry.isAgent,
         actingForName: actingFor?.named ? actingFor.name : null,
@@ -283,21 +282,15 @@ export const useCollaborationPresence = (input: CollaborationPresenceInput): Col
         clients: entry.clients,
       }
     }),
-    [nameFor, peers, resolveActor, selfKey],
+    [peers, resolveActor, selfKey],
   )
 
-  // Coordinates remain ephemeral; displayed names follow the current directory.
   const frames = useMemo<CollabPresenceEvent[]>(
-    () => peers
-      .filter((peer) => participantKey(peer.event.participant) !== selfKey)
-      .map((peer) => ({
-        ...peer.event,
-        participant: {
-          ...peer.event.participant,
-          displayName: nameFor(peer.event.participant, peer.event.participant.displayName),
-        },
-      })),
-    [nameFor, peers, selfKey],
+    () => resolveFrameNames(
+      peers.filter((peer) => participantKey(peer.event.participant) !== selfKey).map((peer) => peer.event),
+      resolveActor,
+    ),
+    [peers, resolveActor, selfKey],
   )
 
   const scrollToRef = useRef<((location: CollabLocation) => void) | null>(null)

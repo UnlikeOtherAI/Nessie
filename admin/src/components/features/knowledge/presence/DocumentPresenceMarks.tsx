@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { CollabLocation } from '../../../../lib/collaboration-presence/contract'
+import type { CollabLocation } from '@nessie/schemas'
 import { headingIndexFor, sectionBounds } from '../../../../lib/collaboration-presence/document-anchor'
 import { locationText } from '../../../../lib/collaboration-presence/location-text'
 import type { CollaborationPresence, Participant } from '../../../../hooks/useCollaborationPresence'

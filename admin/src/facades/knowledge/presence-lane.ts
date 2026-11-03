@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import {
-  CollabDocumentSseEventSchema,
+  DocumentSseEventSchema,
   type CollabPresenceFrame,
   type DocumentSseEvent,
-} from '../../lib/collaboration-presence/contract'
+} from '@nessie/schemas'
 import { getBaseUrl } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -146,7 +146,7 @@ export const useDocumentLiveLane = (input: {
             if (!frame.event || !frame.data) return
             let payload: unknown
             try { payload = JSON.parse(frame.data) } catch { return }
-            const parsed = CollabDocumentSseEventSchema.safeParse({ event: frame.event, data: payload })
+            const parsed = DocumentSseEventSchema.safeParse({ event: frame.event, data: payload })
             if (!parsed.success) return
             latest.current.onEvent(parsed.data)
           })

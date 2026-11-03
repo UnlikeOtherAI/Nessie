@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CollabLocation } from '../../../../lib/collaboration-presence/contract'
+import type { CollabLocation } from '@nessie/schemas'
 import {
   createIdleTracker,
   headingIndexAtLine,

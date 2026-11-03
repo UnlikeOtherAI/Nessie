@@ -1,4 +1,4 @@
-import { COLLAB_PRESENCE_LIMITS, type CollabSectionAnchor } from './contract'
+import { COLLAB_PRESENCE_LIMITS, type CollabSectionAnchor } from '@nessie/schemas'
 
 /**
  * Where in a document somebody is, decided from structure alone: the heading

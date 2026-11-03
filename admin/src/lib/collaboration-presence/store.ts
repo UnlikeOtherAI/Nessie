@@ -8,7 +8,7 @@ import {
   type CollabPresenceEvent,
   type CollabPresenceFrame,
   type DocumentSseEvent,
-} from './contract'
+} from '@nessie/schemas'
 
 /**
  * Who else is in this document, kept as **ephemeral facts with an expiry**
@@ -220,6 +220,20 @@ export const createFrameThrottle = (options: {
     dispose: (): void => { cancel?.(); cancel = null; pending = null },
   }
 }
+
+/**
+ * Coordinates remain ephemeral; displayed names follow the current identity
+ * directory. The directory's answer is the name even when it is only the short
+ * id — a person removed since the frame was stamped must not keep a stale name
+ * (docs/testing/identity-readers-delivery.md).
+ */
+export const resolveFrameNames = (
+  frames: CollabPresenceEvent[],
+  resolve: (kind: 'user' | 'agent', id: string) => { name: string },
+): CollabPresenceEvent[] => frames.map((frame) => ({
+  ...frame,
+  participant: { ...frame.participant, displayName: resolve(frame.participant.type, frame.participant.id).name },
+}))
 
 /** Clip a draft to what the contract carries, so an over-long one is truncated
  *  rather than refused by the server and silently never shown. */

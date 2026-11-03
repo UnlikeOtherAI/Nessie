@@ -1,5 +1,5 @@
 import { columnIndexToLabel, formatA1Range } from '@nessie/schemas'
-import type { CollabCellsAnchor, CollabLocation } from './contract'
+import type { CollabCellsAnchor, CollabLocation } from '@nessie/schemas'
 
 /** The `presence` namespace's translator, as `useTranslation('presence')` hands it out. */
 export type PresenceTranslate = (key: string, options?: Record<string, unknown>) => string
