@@ -82,6 +82,17 @@ pub fn tray_state(view: &ServiceView) -> TrayState {
     TrayState::Idle
 }
 
+/// Folder sync that needs the person — a conflict, held deletions, a missing
+/// folder, an Allow in Nessie — is amber too, over green or grey; it never
+/// hides a red service.
+pub fn with_sync(state: TrayState, sync_needs_you: bool) -> TrayState {
+    if sync_needs_you && matches!(state, TrayState::Idle | TrayState::Running) {
+        TrayState::Attention
+    } else {
+        state
+    }
+}
+
 /// The disabled first line of the menu. It says what the icon means, because a
 /// colour alone cannot name a remedy.
 pub fn header_label(view: &ServiceView) -> String {
@@ -107,7 +118,7 @@ pub fn short_id(executor_id: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{header_label, short_id, tray_state, ExecutorStatus, ServiceView, TrayState};
+    use super::{header_label, short_id, tray_state, with_sync, ExecutorStatus, ServiceView, TrayState};
 
     fn executor(daemon_status: &str) -> ExecutorStatus {
         ExecutorStatus {
@@ -159,6 +170,14 @@ mod tests {
             header_label(&view),
             "Nessie Executor — the packaged runtime did not pass integrity verification",
         );
+    }
+
+    #[test]
+    fn sync_that_needs_the_person_is_amber_but_never_hides_red() {
+        assert_eq!(with_sync(TrayState::Running, true), TrayState::Attention);
+        assert_eq!(with_sync(TrayState::Idle, true), TrayState::Attention);
+        assert_eq!(with_sync(TrayState::Error, true), TrayState::Error);
+        assert_eq!(with_sync(TrayState::Running, false), TrayState::Running);
     }
 
     #[test]

@@ -247,5 +247,55 @@ export const verifySyncTab = async (browser, ui, files, root) => {
     assert.deepEqual(errors, [])
     await context.close()
   }
-  process.stdout.write(`Sync tab: ${shots} state screenshots in 7 locales at 390 and 1280 px, actions on both hosts. Screenshots: ${output}\n`)
+  await verifyTrayDoorway(browser, ui, files)
+  process.stdout.write(`Sync tab: ${shots} state screenshots in 7 locales at 390 and 1280 px, actions and the tray's Sync line on both hosts. Screenshots: ${output}\n`)
+}
+
+/**
+ * The tray's and menu bar's Sync line opens this tab on the team its status is
+ * about — also when the window is still loading its team list, as a window the
+ * menu bar has just created is.
+ */
+const verifyTrayDoorway = async (browser, ui, files) => {
+  for (const host of ['windows', 'macos']) {
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { width: 640, height: 900 } })
+    await installRendererHost(context, host, { paired: true })
+    await context.addInitScript(() => {
+      window.claimInNessie()
+      window.addEventListener('load', () => window.emitTray('tray://section/sync', { executorId: 'team-1' }))
+    })
+    await installSyncHost(context, syncState(host, { executorId: 'team-1' }), syncTrash)
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    page.setDefaultTimeout(12000)
+    await page.route('http://localhost:5875/**', async (route) => {
+      const file = new URL(route.request().url()).pathname.slice(1) || 'index.html'
+      assert.ok(files.includes(file), file)
+      await route.fulfill({ body: await readFile(join(ui, file)), contentType: file.endsWith('.js')
+        ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html' })
+    })
+    await page.goto('http://localhost:5875/')
+    const selected = () => page.getByRole('tab', { name: 'Sync' }).getAttribute('aria-selected')
+    await statusIs(page, 'Up to date')
+    await page.waitForFunction(() => document.querySelectorAll('#connection option').length >= 2)
+    assert.equal(await page.locator('#connection').inputValue(), 'team-1', `${host} opens the named team`)
+    assert.equal(await selected(), 'true')
+    // The other team's sync was never read, so its status was never on screen.
+    assert.deepEqual([...new Set((await calls(page, 'executor_sync_status')).map((args) => args.executorId))], ['team-1'])
+
+    // A team this computer does not list is ignored, and the tab still opens; so does a line naming no team.
+    for (const target of [{ executorId: 'team-9' }, null, {}]) {
+      await page.getByRole('tab', { name: 'Teams' }).click()
+      await page.evaluate((payload) => window.emitTray('tray://section/sync', payload), target)
+      await page.waitForFunction(() => document.getElementById('tab-button-sync').getAttribute('aria-selected') === 'true')
+      assert.equal(await page.locator('#connection').inputValue(), 'team-1', `${host} ${JSON.stringify(target)}`)
+    }
+    // The line can also move the window to another team's Sync tab.
+    await page.evaluate(() => window.emitTray('tray://section/sync', { executorId: 'team-0' }))
+    await page.waitForFunction(() => document.getElementById('connection').value === 'team-0')
+    await page.waitForFunction(() => window.calls.some((call) => call.command === 'executor_sync_status' && call.args.executorId === 'team-0'))
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
 }
