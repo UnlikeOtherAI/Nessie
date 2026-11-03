@@ -29,6 +29,7 @@ import {
   type FolderSyncAdmission,
 } from './folder-sync-authority.js'
 import { folderSyncError } from './folder-sync-errors.js'
+import { mirroredPageWhere, readMirroredPages } from './folder-sync-projection.js'
 import {
   folderSyncConflict,
   folderSyncOperationDigest,
@@ -238,9 +239,9 @@ export const moveFolderSyncPage = async (
   let stored = await readFolderSyncReceipt(prisma, key)
   if (stored && 'response' in stored) return stored.response as FolderSyncPageResponse
   const target = await requireMirroredPage(prisma, deps, admission, body.pageId)
-  if (target.page.publishedOnly || !target.space.writable) {
-    refuseReadOnly(target.page.publishedOnly ? 'published' : 'no_write_access')
-  }
+  // As for content (R1): a spreadsheet, a lossy document or a published-only
+  // page is not renamed or moved from a computer either.
+  if (target.described.readOnly) refuseReadOnly(target.described.readOnlyReason)
   if (body.spaceId !== target.page.record.spaceId) {
     throw folderSyncError('READ_ONLY', 'Move a page to another space in Nessie.', { reason: 'other_space' })
   }
@@ -317,14 +318,27 @@ export const archiveFolderSyncPage = async (
   const replay = await readFolderSyncReceipt(prisma, key)
   if (replay) return answerOf(replay)
   const target = await requireMirroredPage(prisma, deps, admission, body.pageId)
-  if (target.page.publishedOnly || !target.space.writable) {
-    refuseReadOnly(target.page.publishedOnly ? 'published' : 'no_write_access')
-  }
+  if (target.described.readOnly) refuseReadOnly(target.described.readOnlyReason)
+  const organizationId = admission.executor.organizationId
   try {
     return answerOf(await runReceiptedWrite(prisma, key, async (tx) => {
-      const archived = await archivePageInTransaction(tx, admission.executor.organizationId, body.pageId, {
+      const archived = await archivePageInTransaction(tx, organizationId, body.pageId, {
         expectedRevision: body.baseRevision,
-        ...(body.descendantCount === undefined ? {} : { expectedDescendantCount: body.descendantCount }),
+        expectedDescendantCount: body.descendantCount,
+        // Every page the archive would take must be one this computer shows:
+        // a restricted, agent-private, excluded or undisclosed child is never
+        // archived (and later purged) by a delete on a computer that never saw it.
+        admitLivePages: async (pageIds) => {
+          const { pages } = await readMirroredPages(tx, deps, {
+            viewer: admission.viewer,
+            where: {
+              organizationId, id: { in: [...pageIds] },
+              ...mirroredPageWhere([...target.mirrored.spaces.keys()], target.mirrored.includeSensitive),
+            },
+          })
+          const shown = new Set(pages.map((page) => page.record.id))
+          if (pageIds.some((id) => !shown.has(id))) refuseReadOnly('no_write_access')
+        },
         actor: actorOf(admission),
       })
       if (!archived) throw new PageGone()

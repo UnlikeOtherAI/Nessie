@@ -39,9 +39,12 @@ test('every receipted write carries an operation key, and bodies from before it 
   roundTrips(FolderSyncWriteDocumentRequestSchema, { ...writeDocument, operationKey: ids.operation })
   assert.equal(FolderSyncWriteDocumentRequestSchema.safeParse({ ...writeDocument, operationKey: 'k1' }).success, false)
 
-  roundTrips(FolderSyncArchiveRequestSchema, archive)
+  // An archive without the descendants its plan saw no longer parses: it could reach pages no mirror showed.
+  assert.equal(FolderSyncArchiveRequestSchema.safeParse(archive).success, false)
+  roundTrips(FolderSyncArchiveRequestSchema, { ...archive, descendantCount: 0 })
   roundTrips(FolderSyncArchiveRequestSchema, { ...archive, operationKey: ids.operation, descendantCount: 0 })
-  assert.equal(FolderSyncArchiveRequestSchema.safeParse({ ...archive, operationKey: 7 }).success, false)
+  const badKey = { ...archive, descendantCount: 0, operationKey: 7 }
+  assert.equal(FolderSyncArchiveRequestSchema.safeParse(badKey).success, false)
 
   const upload = {
     ...signed('upload_begin'), sessionKey: ids.key, filename: 'scan.pdf', mime: 'application/pdf',
