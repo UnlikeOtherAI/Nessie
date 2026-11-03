@@ -313,6 +313,14 @@ export class ReconcileContext {
       }
       return 'adopted'
     }
+    // An item a folder's local move is still carrying here (space renames run
+    // first): moving it aside now would run before it arrives. Next pass, as
+    // the C6 it is — not a new page of its own meanwhile.
+    const inSpace = (relPath: string) => relPath.slice(relPath.indexOf('/'))
+    if (inSpace(occupant.relPath) !== inSpace(path)) {
+      this.consume(occupant)
+      return 'wait'
+    }
     const aside = this.reserve(sameType && page.kind !== 'folder' ? this.conflictedCopyPath(path) : path)
     if (sameType && page.kind !== 'folder') {
       this.plan.add(PHASE.vacate, {
