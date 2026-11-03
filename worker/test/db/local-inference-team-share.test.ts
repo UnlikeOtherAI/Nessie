@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import type { TestContext } from 'node:test'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
+import { loadRunContext } from '../../src/run/execute/lifecycle.js'
+import { resolveRunLocalInferenceBinding } from '../../src/run/execute/local-inference-binding.js'
+import { authorizeLocalInferenceRecipient } from '../../src/run/execute/local-inference-recipient.js'
+import { runDatabaseTest } from './support.js'
+
+process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
+process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-team-share-fixture'
+process.env['OPENAI_API_KEY'] = 'unavailable-team-share-fixture'
+process.env['NESSIE_MODEL_BASE_URL'] = 'http://127.0.0.1:9/v1'
+process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
+
+/**
+ * A team agent pinned to its owner's computer answers a teammate only while
+ * the owner shares that computer with everyone in the team
+ * (docs/standards/local-ollama-agents.md → "Shared computers"). The share is
+ * read at admission and again inside the dispatch transaction.
+ */
+const fixture = async (t: TestContext) => {
+  const pipeline = await startMockPipeline({ workers: 0 })
+  const { prisma } = pipeline
+  const scope = await seedScope(prisma, 'local-team-share')
+  const seeded = await seedRun(prisma, scope, 'Kolik je 2+2? quick pls')
+  const teammate = await prisma.user.create({ data: { displayName: 'Teammate', email: `${randomUUID()}@example.com` } })
+  await prisma.organizationMember.create({ data: { organizationId: scope.organizationId, role: 'member', userId: teammate.id } })
+  await prisma.teamMember.create({ data: { role: 'member', teamId: scope.teamId, userId: teammate.id } })
+  await prisma.channelMember.create({ data: { channelId: scope.channelId, role: 'member', userId: teammate.id } })
+  const modelName = 'strata:local'
+  const manifestDigest = 'b'.repeat(64)
+  const executor = await prisma.executor.create({ data: { organizationId: scope.organizationId, scopeKind: 'private',
+    pairingOwnerUserId: scope.userId, pairingTeamId: scope.teamId, label: 'Maxis', status: 'online' } })
+  const host = await prisma.localInferenceHost.create({ data: {
+    organizationId: scope.organizationId, custodianUserId: scope.userId, displayLabel: 'Maxis', transport: 'executor',
+    executorId: executor.id, publicKey: generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' })
+      .toString(), publicKeyFingerprint: randomUUID(), lastSeenAt: new Date(), inventoryObservedAt: new Date(),
+    inventory: [{ capabilities: ['text'], manifestDigest, name: modelName, numCtxCap: 8192,
+      remoteHost: null, remoteModel: null, reportedAt: new Date().toISOString(), sizeBytes: 100 }],
+  } })
+  const agent = await prisma.agent.findUniqueOrThrow({ where: { id: scope.agentId } })
+  const owner = await prisma.user.findUniqueOrThrow({ where: { id: scope.userId } })
+  const stored = await prisma.agentLocalInferenceBinding.create({ data: {
+    organizationId: scope.organizationId, agentId: scope.agentId, hostId: host.id, modelName, manifestDigest,
+    numCtx: 8192, policyVersion: 0, capabilitySnapshot: {}, agentEditRevision: agent.updatedAt, status: 'active',
+    preparedEditorUserId: owner.id, preparedEditorTokenVersion: owner.tokenVersion,
+  } })
+  await prisma.scopedSetting.create({ data: { organizationId: scope.organizationId, scope: 'organization',
+    key: 'inference.localAgents.enabled', value: true, updatedByUserId: scope.userId } })
+  await prisma.agent.update({ where: { id: agent.id },
+    data: { provider: 'local/ollama', localInferenceBindingId: stored.id, visibility: 'team' } })
+  const context = await loadRunContext(prisma, seeded.payload)
+  assert(context)
+  const ownerActor = context.originalHumanActor
+  const teammateActor: AuthorizedActionContext = await prepareLocalFixtureActor(prisma, {
+    ...seeded.payload.actorContext,
+    actor: { actorId: teammate.id, actorType: 'user', roles: ['member'] },
+    actionContext: { ...seeded.payload.actorContext.actionContext, effectiveUserId: teammate.id,
+      requestId: randomUUID() },
+  } as AuthorizedActionContext)
+  const share = (everyone: boolean) => prisma.executorTeamAccess.upsert({ where: { executorId: executor.id },
+    create: { executorId: executor.id, teamId: scope.teamId, everyone }, update: { everyone } })
+  t.after(async () => {
+    await prisma.executorTeamAccess.deleteMany({ where: { executorId: executor.id } })
+    await prisma.agent.update({ where: { id: agent.id }, data: { localInferenceBindingId: null } })
+    await prisma.agentLocalInferenceBinding.delete({ where: { id: stored.id } })
+    await prisma.localInferenceHost.delete({ where: { id: host.id } })
+    await prisma.executor.delete({ where: { id: executor.id } })
+    try { await cleanupScope(prisma, pipeline.pool, scope, [seeded.runId]) }
+    finally {
+      await prisma.user.delete({ where: { id: teammate.id } }).catch(() => undefined)
+      await pipeline.stop()
+    }
+  })
+  return { context, deps: pipeline.deps, ownerActor, prisma, share, stored, teammateActor }
+}
+
+runDatabaseTest('a teammate runs a team agent on its owner\'s computer only while it is shared with the team', async t => {
+  const f = await fixture(t)
+  f.context.originalHumanActor = f.teammateActor
+  const refused = await resolveRunLocalInferenceBinding(f.deps, f.context)
+  assert.equal(refused.kind, 'unavailable')
+  assert.equal(refused.kind === 'unavailable' && refused.remedy, 'share')
+
+  // A project or person share is not the team switch.
+  await f.share(false)
+  assert.equal((await resolveRunLocalInferenceBinding(f.deps, f.context)).kind, 'unavailable')
+
+  await f.share(true)
+  const shared = await resolveRunLocalInferenceBinding(f.deps, f.context)
+  assert.equal(shared.kind, 'local', JSON.stringify(shared))
+  assert.equal(shared.kind === 'local' && shared.binding.bindingId, f.stored.id)
+  assert.equal(await authorizeLocalInferenceRecipient(f.deps, f.context), true,
+    'the teammate is the sender of a public team room\'s prompt')
+  const stillShared = shared.kind === 'local' ? shared.binding.sourceStillAuthorized : undefined
+  assert(stillShared)
+  assert.equal(await f.prisma.$transaction(tx => stillShared(tx)), true)
+
+  // Turning the share off stops the next generation, re-read inside the dispatch transaction.
+  await f.share(false)
+  assert.equal(await f.prisma.$transaction(tx => stillShared(tx)), false)
+})
+
+runDatabaseTest('the owner\'s own run never needs the share, and a private agent is never shared', async t => {
+  const f = await fixture(t)
+  assert.equal((await resolveRunLocalInferenceBinding(f.deps, f.context)).kind, 'local')
+  await f.share(true)
+  await f.prisma.agent.update({ where: { id: f.context.agent.id }, data: { visibility: 'private' } })
+  f.context.originalHumanActor = f.teammateActor
+  assert.equal((await resolveRunLocalInferenceBinding(f.deps, f.context)).kind, 'unavailable')
+  f.context.agent.visibility = 'private'
+  assert.equal(await authorizeLocalInferenceRecipient(f.deps, f.context), false)
+})

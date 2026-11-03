@@ -4,7 +4,7 @@ import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, type HumanAuthorityAdmission,
   resolveScopedSetting } from '@nessie/runtime'
 import { personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent,
   prepareLocalInferenceBindingActivation, consumeLocalInferenceBindingAuthority,
-  personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
+  personalInferenceAuthorityIsUnavailable, localInferenceTeamShareAllows } from '@nessie/team-admin'
 import { ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, isPersonalInferenceBuiltin,
   isExecutorLocalWeightsSource, ObservedLocalModelSchema, sameExecutorInferenceSource,
   samePersonalInferenceCustodian, type AgentAvailabilityProjection } from '@nessie/schemas'
@@ -65,15 +65,25 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
     organizationId: input.organizationId, ...(personal ? { role: 'chatgpt', personalTeamId: input.selectedTeamId,
       custodianUserId: ownerUserId! } : { role: 'local_weights' }) },
     select: { id: true, displayLabel: true, executorId: true, custodianUserId: true, inventory: true,
-      inventoryObservedAt: true, lastSeenAt: true, pausedAt: true, revokedAt: true } })
+      inventoryObservedAt: true, lastSeenAt: true, pausedAt: true, revokedAt: true, inferenceResourceId: true } })
   if (!host) return describe('offline', 'needs_reauthorization', revision)
-  if (input.callerUserId === ownerUserId && host.custodianUserId === ownerUserId) {
+  const ownerViewing = input.callerUserId === ownerUserId && host.custodianUserId === ownerUserId
+  // A teammate sees where the model runs only while its owner shares that
+  // computer with everyone in the selected team; otherwise it is not theirs to use.
+  const teamShared = !personal && !agent.systemManaged && Boolean(input.selectedTeamId)
+    && await localInferenceTeamShareAllows(prisma, { agentId: agent.id, hostId: host.id,
+      organizationId: input.organizationId, teamId: input.selectedTeamId! })
+  if (!ownerViewing && input.callerUserId && !agent.systemManaged && !teamShared) {
+    return describe('offline', 'not_shared', revision)
+  }
+  if (ownerViewing || teamShared) {
     const computer = host.executorId ? await prisma.executor.findFirst({ where: { id: host.executorId,
-      organizationId: input.organizationId, pairingOwnerUserId: ownerUserId!, removedAt: null },
+      organizationId: input.organizationId, pairingOwnerUserId: host.custodianUserId, removedAt: null },
       select: { label: true } })
       : null
     inference = { provider, source: source.data, hostId: host.id, executorId: host.executorId,
-      computerLabel: computer?.label ?? host.displayLabel, modelName: binding.modelName }
+      computerLabel: computer?.label ?? host.displayLabel, modelName: binding.modelName,
+      ...(personal ? {} : { sharedWithTeam: teamShared }) }
   }
   if (binding.status === 'needs_rebinding') return describe('offline', 'needs_reauthorization', revision)
   if (binding.status === 'revoked' || host.revokedAt) return describe('offline', 'revoked', revision)
@@ -130,6 +140,15 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
         return describe('offline', 'policy_denied', revision)
       }
     } catch { return describe('unknown', 'entitlement_unavailable', revision) }
+  }
+  // One generation at a time on most computers: a full one is still online,
+  // and a message sent now waits its turn.
+  if (host.inferenceResourceId) {
+    const resource = await prisma.localInferenceResource.findUnique({ where: { id: host.inferenceResourceId },
+      select: { capacity: true } })
+    const occupied = resource ? await prisma.inferenceResourceAdmission.count({ where: {
+      resourceId: host.inferenceResourceId, state: { not: 'released' } } }) : 0
+    if (resource && occupied >= resource.capacity) return describe('online', 'busy', revision)
   }
   return describe('online', 'ready', revision)
 }
