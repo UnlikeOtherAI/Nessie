@@ -13,13 +13,19 @@
 
 import { use } from 'react'
 
+import type api from './locales/en-gb/api.json'
 import type common from './locales/en-gb/common.json'
+import type connect from './locales/en-gb/connect.json'
+import type installation from './locales/en-gb/installation.json'
 import type prompt from './locales/en-gb/prompt.json'
 import { useLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
 export type Catalogs = {
+  api: typeof api
   common: typeof common
+  connect: typeof connect
+  installation: typeof installation
   prompt: typeof prompt
 }
 
