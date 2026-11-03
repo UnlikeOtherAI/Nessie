@@ -63,17 +63,21 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   latest.current = { location, navigation, wide, setMode, setFallbackOpen, fallbackOpen, chatOpen }
   const currentRail = useCallback(() => store.rail(latest.current.location.pathname), [store])
   const show = useCallback((next: SiteAgentMode) => {
-    handle.current?.open()
     latest.current.setMode(next)
     const rail = currentRail()
     if (rail) rail.show()
     else latest.current.setFallbackOpen(true)
   }, [currentRail])
-  const registerRail = useCallback((id: string, rail: SiteAgentRail) => {
-    const dispose = store.registerRail(id, rail)
-    if (rail.open) handle.current?.open()
-    return dispose
-  }, [store])
+  // The frame (and the session handoff its load asks for) waits until Chat is
+  // on screen: an open rail showing Help, or the doorway alone, costs nothing.
+  // Hiding Chat again only records it — the loaded frame stays alive — and a
+  // host created later (a team switch) starts open only while Chat is showing.
+  const chatVisible = useRef(false)
+  const setChatVisible = useCallback((visible: boolean) => {
+    chatVisible.current = visible
+    if (visible) handle.current?.open()
+  }, [])
+  const registerRail = useCallback((id: string, rail: SiteAgentRail) => store.registerRail(id, rail), [store])
   useLayoutEffect(() => {
     if (!admitted || !config?.installationPublicId) return
     mount.setAttribute('data-nessie-expected-team-scope', content.key!)
@@ -88,7 +92,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
         if (!isCurrentTeamContent(content)) throw new Error('context_retired')
         return token
       },
-      mount, launcher: false, open: true,
+      mount, launcher: false, open: chatVisible.current,
       routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
       pageAddress: () => siteAgentPageAddress(window.location),
       roots: () => isCurrentTeamContent(content) ? siteAgentPageRoots(document) : [], showHelp: show,
@@ -121,7 +125,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     handle.current?.close()
   }
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
-    registerRail, mount, suspend, chatOpen, actionHidden, globalRail: true,
+    registerRail, mount, suspend, setChatVisible, chatOpen, actionHidden, globalRail: true,
     railStore: store,
     connection: admitted ? undefined : { loading: pilot.isFetching, retry: () => { void pilot.refetch() } } }
   return <SiteAgentDrawerContext.Provider value={value}>
