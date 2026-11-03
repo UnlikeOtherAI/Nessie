@@ -175,6 +175,10 @@ test('buildConfigJwt requests UOA team features', async () => {
   await withUoaEnv(async () => {
     const payload = decodeJwtPayload(buildConfigJwt(loadUoaSettings()))
 
+    assert.deepEqual(payload.enabled_auth_methods, [
+      'email_password', 'google', 'apple', 'github', 'linkedin', 'facebook', 'x',
+    ])
+
     assert.deepEqual(payload.org_features, {
       allow_user_create_org: true,
       allow_user_create_team: true,
