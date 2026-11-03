@@ -74,9 +74,14 @@ export type PassResult = {
   retryScope: string[] | null
   /** The engine is not syncing (off, paused, waiting for Nessie, folder missing). */
   idle: boolean
+  /**
+   * Something waits on a person (an open conflict, held deletes): their choice
+   * in Nessie arrives only in a report answer, so the loop reports again soon.
+   */
+  awaitingPerson: boolean
 }
 
-const IDLE: PassResult = { more: false, retryInMs: null, retryScope: null, idle: true }
+const IDLE: PassResult = { more: false, retryInMs: null, retryScope: null, idle: true, awaitingPerson: false }
 const STOP_STATUS: Record<string, FolderSyncRecordStatus | 'not_private'> = {
   [CODES.PAUSED]: 'paused',
   [CODES.DISABLED]: 'disabled',
@@ -300,7 +305,10 @@ export class FolderSyncEngine {
     }
     await this.report()
     const result = await this.settle({ activity: { uploading: 0, downloading: 0 } })
-    return { ...result, more: more || result.more, retryInMs, retryScope, idle: false }
+    return {
+      ...result, more: more || result.more, retryInMs, retryScope, idle: false,
+      awaitingPerson: this.awaitingPerson(),
+    }
   }
 
   private context(teamDir: string, store: EngineStore): RunnerContext {
@@ -381,7 +389,8 @@ export class FolderSyncEngine {
     const state = this.stateNow()
     const key = JSON.stringify({ state, counts: status.counts, held: status.heldDeletes?.batchId ?? null })
     const quiet = outbox.conflicts.length === 0 && outbox.resolved.length === 0
-    if (quiet && key === this.lastReportKey && this.now() - this.lastReportAt < REPORT_EVERY_MS) return
+    const every = this.awaitingPerson() ? 0 : REPORT_EVERY_MS
+    if (quiet && key === this.lastReportKey && this.now() - this.lastReportAt < every) return
     const answer = await this.options.transport.report({
       state, counts: status.counts, lastReconcileAt: status.lastReconcileAt, heldDeletes: status.heldDeletes, ...outbox,
     })
@@ -398,6 +407,11 @@ export class FolderSyncEngine {
         await applyResolution(ctx, { ...choice, expectedOccurredAt: choice.expectedOccurredAt ?? null })
       }
     }
+  }
+
+  /** An open conflict or held deletes: a person's decision may be waiting in Nessie. */
+  private awaitingPerson(): boolean {
+    return (this.status?.counts.openConflicts ?? 0) > 0 || this.status?.heldDeletes != null
   }
 
   /** Report outside a syncing pass (paused, waiting, folder missing); a failure only marks offline. */

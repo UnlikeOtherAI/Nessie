@@ -23,6 +23,7 @@ export type FolderSyncLoop = {
 type Wake = { scope: string[] | null; snapshot: boolean }
 
 const CONFIG_POLL_MS = 2_000
+const AWAITING_PERSON_MS = 30_000
 
 export const startFolderSyncLoop = (
   engine: FolderSyncEngine,
@@ -119,7 +120,11 @@ export const startFolderSyncLoop = (
         } else if (result.more) {
           next = { scope: null }
         } else {
-          next = await idle(result.retryInMs, result.retryScope)
+          // A person's choice in Nessie arrives with a report: ask again soon while one may be waiting.
+          const retryInMs = result.awaitingPerson
+            ? Math.min(result.retryInMs ?? AWAITING_PERSON_MS, AWAITING_PERSON_MS)
+            : result.retryInMs
+          next = await idle(retryInMs, result.retryInMs === null && result.awaitingPerson ? [] : result.retryScope)
         }
       } catch (error) {
         if (!isTransientSyncError(error)) options.onError?.(error)
