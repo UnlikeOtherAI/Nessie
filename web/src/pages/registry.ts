@@ -11,7 +11,7 @@ import type { ComponentType } from 'react'
 
 import type { Catalogs, CopyGetter, Namespace } from '../i18n/catalog'
 
-import { industries, industryPath } from '../industries'
+import { industryPath, industryStructures } from '../industries'
 import { industryComponent } from '../industries/UseCasePage'
 import { ApiPage } from './api'
 import { ConnectPage } from './connect'
@@ -93,11 +93,14 @@ export const pages: Page[] = [
     namespaces: [],
     path: '/employees',
   },
-  ...industries.map((industry): Page => ({
+  ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),
-    copy: () => ({ navLabel: industry.label, summary: industry.summary, title: industry.title }),
+    copy: (get) => {
+      const { label, summary, title } = get('industryIndex').items[industry.key]
+      return { navLabel: label, summary, title }
+    },
     group: 'industries',
-    namespaces: [],
+    namespaces: ['industryIndex', 'industries'],
     path: industryPath(industry),
     wide: true,
   })),

@@ -2,10 +2,13 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import test from 'node:test'
-import { footerColumns, navItems, suiteBand } from '../src/home/content'
-import { industries, industryIcon, industryPath, suite } from '../src/industries'
-import { pages } from '../src/pages/registry'
 import { englishCopy } from './support/catalogs'
+import { footerColumns, navItems, suiteBand } from '../src/home/content'
+import { industryIcon, industryPath, suiteHref } from '../src/industries'
+import { industriesFrom } from '../src/industries/copy'
+import { pages } from '../src/pages/registry'
+
+const industries = industriesFrom(englishCopy)
 
 const paths = new Set(pages.map((page) => page.path))
 const sitePath = (href: string) => href.split('#')[0] ?? ''
@@ -32,8 +35,8 @@ test('every industry is a wide page of the site with an icon file', () => {
 })
 
 test('every suite chip, suite card, menu entry and footer link opens a page that exists', () => {
-  for (const key of Object.keys(suite) as (keyof typeof suite)[]) {
-    assert.ok(reachable(suite[key].href), `${key} → ${suite[key].href}`)
+  for (const key of Object.keys(suiteHref) as (keyof typeof suiteHref)[]) {
+    assert.ok(reachable(suiteHref[key]), `${key} → ${suiteHref[key]}`)
   }
   for (const card of suiteBand.cards) assert.ok(reachable(card.href), card.href)
   for (const item of navItems) {
