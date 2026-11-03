@@ -180,7 +180,8 @@ of them names its claim, so a worker that lost its rows writes nothing.
   | `PROVIDER_REJECTED` otherwise | `failed`, the provider's code | — |
   | `ADDRESS_INVALID` | `skipped: no_address` | — |
   | `BILLING_SMS_INSUFFICIENT_CREDITS` | back to `pending` | `paused: credits` until Resume |
-  | `PREPAID_*`, `REPLY_UNAVAILABLE` | back to `pending` | `paused: senderUnavailable`, looked at in 10 minutes |
+  | `PREPAID_*`, `REPLY_UNAVAILABLE`, the mailbox's `NEEDS_REAUTHORIZATION`, `CAPABILITY_UNSUPPORTED`, `NOT_FOUND`, the worker's `SENDER_FAULT` | back to `pending` | `paused: senderUnavailable`, looked at in 10 minutes |
+  | `FORBIDDEN` (the presser may no longer send) | back to `pending` | `paused: authorization` until Resume |
   | `CONVERSATION_CHANGED`, `REPLY_LIMIT_REACHED` | back to `pending` | — |
 
   A pre-dispatch code a new sender introduces goes into
@@ -197,6 +198,86 @@ of them names its claim, so a worker that lost its rows writes nothing.
 - **Pacing.** `OUTREACH_PACING` is `{ sms: 20, email: 20, whatsapp: 60 }`
   messages per minute per batch. Email batches do not share the newsletter's
   minute budget.
+
+## Delivery worker
+
+`worker/src/control/outreach/` is the `outreach.send` subscription and the
+outreach sweep. The newsletter's worker is the model; the two share
+functions and no tables.
+
+- **One job, one minute.** A job sends at most one minute's pace
+  (`OUTREACH_PACING`) and queues the next with `enqueueOutreachSend`. The
+  key is `outreach-send:<batch>:<epoch>:<minute>`, with the minute read from
+  the database's clock. Replicas, retries and revivals that ask for the same
+  minute land on one job. The epoch in the key means a job queued under an
+  earlier Send or Resume never stands in for the current one. Admission and
+  Resume queue the first job under their own keys (`outreach-send:<batch>`,
+  `…:resume:<epoch>`).
+- **Every job looks again.** It settles stale claims, ends a pause whose time
+  is up (`reviveOutreachBatch`), and then checks three things. An endpoint
+  that is not active pauses the batch `senderUnavailable` for ten minutes. A
+  changed epoch or channel binding (`currentOutreachSendAuthority`) pauses it
+  `authorization`. The presser's captured authority is re-admitted
+  (`prepareSavedActorAuthority`): "unavailable" waits ten minutes, "denied"
+  waits for a person.
+- **Each message.** The worker claims a slice and runs the second look. Then,
+  per row: merge (`outreachMessageFor`); in one transaction, check the
+  presser still holds a responder or manager grant and consume their
+  authority, then write the send key; send; settle. Nothing is begun more
+  than 90 seconds after the claim, so a slow provider cannot carry a claim to
+  the four-minute horizon. A drain stops between two messages, and the rows
+  not begun go back.
+- **The channel's own sender.** SMS goes through `startCommsSmsConversation`.
+  When the number already has a conversation, the text goes into it through
+  `sendCommsSmsReply`, if the author may write there as any reply's author
+  could. Otherwise the row fails `CONVERSATION_HELD`, because that
+  conversation belongs to someone else. A batch an agent proposed is sent as
+  that agent, on its standing SMS grant (`smsAgentPrepaidAuthority`), with
+  the agent reply limits. A person's own batch is sent as them, through the
+  injected `personSmsPrepaid` port. The worker has no person billing session
+  today, so such a batch waits `senderUnavailable`. Email is always the
+  presser's own first email, through `startCommsEmailConversation`
+  (`@nessie/team-admin`, lifted from the API's
+  `startHumanEmailConversation`, which now calls it). WhatsApp has no sender
+  yet, and its rows wait.
+- **Settle from the message the key left.** Both senders write the message
+  under the send key in the claim that comes before any provider call. So
+  `outreachSettlementForAnswer` reads that message to learn how far the send
+  got:
+  - no message: nothing was offered to anyone, and the settle table decides;
+  - `failed`: nothing left; a release code puts the row back, and any other
+    code is the provider's no, failed with its code (Twilio 21610 is a stop);
+  - any other state: the message may have left, so the row is `unknown` and
+    is never sent again.
+- **Three in a row.** Three provider refusals in a row pause the batch
+  `providerLimit`. The wait is twice the time since the batch's last
+  accepted message, between five minutes and six hours (`newsletterPauseMs`).
+  Every pause the worker ends itself also queues the job that ends it.
+- **The sweep** runs on every worker each minute, under
+  `withSweepLock('outreach-sweep')`. It:
+  - starts scheduled batches that are due (`startScheduledOutreachBatch`;
+    the approver must still be a live team member, and when UOA cannot say,
+    the batch waits for the next pass);
+  - revives `providerLimit` and `senderUnavailable` waits that are over;
+  - gives a `sending` batch with no live job a revival job
+    (`…:<epoch>:revive:<ten minutes>`);
+  - settles the claims a dead worker left on a paused batch, so a cancel
+    asked while it waited can end it.
+- **STOP reaches the CRM.** A STOP on a team number writes the SMS stop.
+  `queueSmsStopConsent` then follows the number to its Clients contact. If
+  the contact has an active CRM record link, each email address the contact
+  is known by is queued `declined` through the newsletter's consent write
+  (source `unsubscribe`), so the CRM's one fact covers email too. A personal
+  number's STOP does not. START never touches consent.
+
+`pnpm exec turbo run test:outreach --filter=@nessie/worker` with
+`DATABASE_URL` exported (an exclusive migrated database) covers pacing key
+collapse, pause and revive, unknown never resent (including a dead worker's
+claim), credit pause and Resume under a new epoch, three refusals, cancel
+mid-batch and a presser losing the channel. The settle-from-message table
+runs as a unit test. The STOP write is
+`packages/team-admin/test/outreach-stop-consent-db.test.ts`, in the
+team-admin `test:outreach`.
 
 ## Consent, opt-out, STOP
 

@@ -34,13 +34,20 @@ export type OutreachSettlement =
 /** Refusals raised before anything was handed to a provider, and the pause each one means. */
 export const OUTREACH_RELEASE_CODES: Readonly<Record<string, OutreachPauseReason | null>> = {
   BILLING_SMS_INSUFFICIENT_CREDITS: 'credits',
+  // The mailbox's own refusals before SMTP was offered anything: the account cannot send, or needs a person.
+  CAPABILITY_UNSUPPORTED: 'senderUnavailable',
   CONVERSATION_CHANGED: null,
+  FORBIDDEN: 'authorization',
+  NEEDS_REAUTHORIZATION: 'senderUnavailable',
+  NOT_FOUND: 'senderUnavailable',
   PREPAID_AUTHORIZATION_REQUIRED: 'senderUnavailable',
   PREPAID_DISPATCH_UNAVAILABLE: 'senderUnavailable',
   PREPAID_SCOPE_CHANGED: 'senderUnavailable',
   PREPAID_UNAVAILABLE: 'senderUnavailable',
   REPLY_LIMIT_REACHED: null,
   REPLY_UNAVAILABLE: 'senderUnavailable',
+  /** The worker's own: the sender failed in a way that is no refusal, and its key left no message that went. */
+  SENDER_FAULT: 'senderUnavailable',
 }
 
 /** Refusals that settle the row for good without anything having left. */
