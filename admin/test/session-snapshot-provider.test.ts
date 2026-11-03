@@ -200,29 +200,79 @@ test('a refused /me after a snapshot withdraws it and signs out with the reason'
   })
 })
 
-test('an expired bearer renews first and never sends the doomed /me', async () => {
+const claimBearer = (secondsLeft: number): string => {
+  const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url')
+  return `${encode({ alg: 'HS256' })}.${encode({ exp: Math.floor(Date.now() / 1000) + secondsLeft,
+    org: me().context.organizationId, sub: me().user.id, team: me().context.teamId })}.sig`
+}
+
+const readCacheFileFor = async (): Promise<string> => {
+  const { READ_CACHE_KEY } = await import('../src/lib/read-query-cache.js')
+  const { scopedContentStorageKey, teamContentKey } = await import('../src/lib/team-content-context.js')
+  return scopedContentStorageKey(READ_CACHE_KEY, { key: teamContentKey({ apiOrigin: ORIGIN, userId: me().user.id,
+    organizationId: me().context.organizationId, teamId: me().context.teamId }) })!
+}
+
+test('an expired bearer paints its snapshot at once and renews behind it, with no /me first', async () => {
   await withDom(async () => {
-    const expired = bearer(-60)
+    const expired = claimBearer(-3_600)
     storeSession(expired)
     await storeSnapshotFor(expired, me())
+    const readCache = await readCacheFileFor()
+    dom.window.localStorage.setItem(readCache, '{"kept":true}')
     const renewed = bearer(3_600)
+    let answerRefresh!: () => void
+    const refreshAnswered = new Promise<void>((resolve) => { answerRefresh = resolve })
 
-    const mount = await mountProvider((path) => {
-      if (path === '/api/auth/refresh') return json({ me: me('Renewed'), token: renewed })
+    const mount = await mountProvider(async (path) => {
+      if (path === '/api/auth/refresh') { await refreshAnswered; return json({ me: me('Renewed'), token: renewed }) }
       return new Response('unexpected request', { status: 500 })
     })
     try {
-      // An expired bearer's snapshot is never painted.
-      assert.equal(mount.first().state, 'loading')
+      // Painted from the snapshot while the renewal is still unanswered.
+      assert.equal(mount.first().state, 'authenticated')
+      assert.ok(mount.first().contentKey)
+      assert.equal(mount.state(), 'authenticated')
+      assert.deepEqual(mount.requests, ['/api/auth/refresh'], 'the renewal is the first and only auth request')
+      answerRefresh()
       await settle(mount.act)
       assert.deepEqual(mount.requests, ['/api/auth/refresh'])
       assert.equal(mount.state(), 'authenticated')
       assert.equal(mount.session().token, renewed)
       assert.equal(mount.session().me?.user.displayName, 'Renewed')
+      // Expiry is not a refusal: the device's saved reads survive the renewal.
+      assert.equal(dom.window.localStorage.getItem(readCache), '{"kept":true}')
     } finally { await mount.unmount() }
   })
 })
 
+test('a renewal that fails for now keeps the snapshot painted; a definitive 401 ends the session', async () => {
+  await withDom(async () => {
+    const expired = bearer(-60)
+    storeSession(expired)
+    await storeSnapshotFor(expired, me())
+    let outcome = 503
+    const mount = await mountProvider((path) => path === '/api/auth/refresh'
+      ? json({ error: { code: outcome === 503 ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'REFRESH_REAUTH_REQUIRED',
+        message: 'Renewal failed' } }, outcome)
+      : new Response('unexpected request', { status: 500 }))
+    try {
+      await settle(mount.act)
+      assert.ok(mount.requests.includes('/api/auth/refresh'))
+      assert.equal(mount.state(), 'authenticated', 'an outage is not a sign-out')
+      assert.equal(mount.session().me?.user.displayName, 'Ada')
+      assert.equal(dom.window.localStorage.getItem(TOKEN_KEY), expired)
+
+      // The retry ladder's next attempt meets a definitive answer.
+      outcome = 401
+      await mount.act(async () => { dom.window.dispatchEvent(new dom.window.Event('online')) })
+      await settle(mount.act)
+      assert.equal(mount.state(), 'unauthenticated')
+      assert.equal(dom.window.localStorage.getItem(TOKEN_KEY), null)
+      assert.equal(dom.window.localStorage.getItem(SNAPSHOT_KEY), null)
+    } finally { await mount.unmount() }
+  })
+})
 test('an imported bearer never paints from a snapshot or writes one', async () => {
   await withDom(async () => {
     const token = bearer(3_600)

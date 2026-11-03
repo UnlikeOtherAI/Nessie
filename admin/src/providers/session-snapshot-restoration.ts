@@ -38,8 +38,10 @@ export const restoreSessionSnapshot = async ({
   // doomed read is not sent: an expired bearer, or a renewable one inside the
   // renewal leeway, is renewed first (an imported one, which cannot renew,
   // ends there). Expiry is not a refusal — nothing was refused, so nothing is
-  // withheld and no read snapshot is retired; the renewal's own answer is
-  // what admits or ends the session.
+  // withheld and no read snapshot is retired, and a startup painting from its
+  // session snapshot stays painted while data requests wait on this one
+  // renewal. Its answer admits or ends the session: a definitive 401 clears it
+  // through the coordinator, a transient failure throws into the retry ladder.
   const timing = expected.token ? accessTokenTiming(expected.token) : 'unknown'
   if (timing === 'expired' || (timing === 'due' && expected.mode === 'renewable')) {
     await refreshAccessToken(expected)

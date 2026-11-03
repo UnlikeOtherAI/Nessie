@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -13,7 +14,9 @@ import { createAdminProxy } from '../tenant-handoff/admin-proxy.mjs'
 //
 //   first-visit   no snapshot: `/api/hosts/team` is asked while `/me` is held
 //   cold-return   snapshot + remembered team: the shell paints with `/me` held
-//   expired       an expired bearer: renewal first, no `/api/auth/me` at all
+//   expired         an expired bearer and nothing saved: renewal first, no `/me`, no request with it
+//   expired-return  an expired bearer with its snapshot: the shell paints while the renewal is held,
+//                   the renewal is the first auth request, and nothing is sent with the expired bearer
 const TENANT = 'https://acme.nessie.test'
 const API = 'https://api.nessie.test'
 const SLOT = '0123456789abcdef'
@@ -38,6 +41,9 @@ const run = async (browser, scenario, width) => {
   // Every held /me waits here; the dev build's StrictMode can send two.
   const heldMe = new Set()
   const releaseMe = () => { for (const done of heldMe) done(); heldMe.clear() }
+  let holdRefresh = false
+  const heldRefresh = new Set()
+  const releaseRefresh = () => { holdRefresh = false; for (const done of heldRefresh) done(); heldRefresh.clear() }
   let holdResolve = false
   const heldResolve = new Set()
   const releaseResolve = () => { holdResolve = false; for (const done of heldResolve) done(); heldResolve.clear() }
@@ -75,6 +81,8 @@ const run = async (browser, scenario, width) => {
         return answer(route, entry, fixture.me())
       }
       if (path === '/api/auth/refresh') {
+        if (holdRefresh) await new Promise((done) => { heldRefresh.add(done) })
+        if (closing) return route.abort().catch(() => undefined)
         return answer(route, entry, { me: fixture.me(), token: renewedToken, accountSlot: SLOT })
       }
       if (path === '/api/hosts/resolve') {
@@ -119,6 +127,44 @@ const run = async (browser, scenario, width) => {
         'nothing at all is sent with the expired bearer')
       assert.equal(await page.evaluate(() => localStorage.getItem('nessie.admin.token')), renewedToken)
       await page.screenshot({ path: resolve(SHOTS, `expired-renewed-${width}.png`) })
+      return
+    }
+    if (scenario === 'expired-return') {
+      // A visit that leaves its snapshot and the address's team behind...
+      await page.goto(`${TENANT}/design/channels`)
+      await shell.waitFor({ timeout: 300_000 })
+      await page.waitForFunction(() => Boolean(localStorage.getItem('nessie.admin.session-snapshot')
+        && localStorage.getItem('nessie.admin.tenant-teams')))
+      // ...then a long time away: the same sign-in, its access token expired.
+      // The snapshot is re-bound the way the app binds it (session-snapshot-storage.ts).
+      const expiredToken = bearer(-3_600)
+      const binding = createHash('sha256').update(JSON.stringify([API, SLOT, expiredToken])).digest('hex')
+      await page.evaluate(({ token, slot, binding }) => {
+        const snapshot = JSON.parse(localStorage.getItem('nessie.admin.session-snapshot'))
+        localStorage.setItem('nessie.admin.session-snapshot', JSON.stringify({ ...snapshot, binding }))
+        localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token }))
+        localStorage.setItem('nessie.admin.token', token)
+        localStorage.setItem('nessie.admin.account-slot', JSON.stringify({ slot, token }))
+      }, { token: expiredToken, slot: SLOT, binding })
+      log.length = 0
+      holdRefresh = true
+      await page.reload({ waitUntil: 'commit' })
+      await shell.waitFor({ timeout: 300_000 })
+      await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+      await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
+      const authReads = log.filter((entry) => entry.path.startsWith('/api/auth/'))
+      assert.equal(authReads[0]?.path, '/api/auth/refresh', 'the renewal is the first auth request')
+      assert.equal(first('/api/auth/refresh').answeredAt, null, 'the shell painted before the renewal answered')
+      assert.equal(first('/api/auth/me'), undefined, 'no doomed /me')
+      await page.screenshot({ path: resolve(SHOTS, `expired-return-first-paint-${width}.png`) })
+      releaseRefresh()
+      await page.waitForFunction((token) => localStorage.getItem('nessie.admin.token') === token, renewedToken)
+      await page.waitForTimeout(1_000)
+      assert.equal(log.filter((entry) => entry.bearer === `Bearer ${expiredToken}`).length, 0,
+        'data reads waited for the renewal and went with the new bearer')
+      assert.ok(log.some((entry) => entry.bearer === `Bearer ${renewedToken}`), 'data reads ran after the renewal')
+      assert.equal(first('/api/auth/me'), undefined)
+      assert.deepEqual(errors, [])
       return
     }
 
@@ -183,6 +229,7 @@ const run = async (browser, scenario, width) => {
     closing = true
     releaseMe()
     releaseResolve()
+    releaseRefresh()
     await context.unrouteAll({ behavior: 'ignoreErrors' })
     await context.close()
   }
@@ -192,7 +239,7 @@ await mkdir(SHOTS, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
-  const scenarios = process.env.NESSIE_STARTUP_SNAPSHOT_SCENARIOS?.split(',') ?? ['cold-return', 'expired']
+  const scenarios = process.env.NESSIE_STARTUP_SNAPSHOT_SCENARIOS?.split(',') ?? ['cold-return', 'expired', 'expired-return']
   const widths = process.env.NESSIE_STARTUP_SNAPSHOT_WIDTHS?.split(',').map(Number) ?? [1280, 390]
   for (const width of widths) for (const scenario of scenarios) {
     await run(browser, scenario, width)

@@ -68,13 +68,15 @@ export type StartupSession = {
  * not one to hand back. The person is told why they are being asked again,
  * and the sign-in screen still offers the accounts this device holds.
  *
- * A return visit with a renewable bearer that is still fresh by its own `exp`
- * (more than the renewal leeway left), and a snapshot written for exactly that
- * bearer, slot and origin, starts `authenticated` on that snapshot: the shell
- * paints at once and the startup restore re-reads `/api/auth/me` behind it,
- * replacing the snapshot or withholding it on the server's answer. An expired
- * or nearly expired bearer, an imported one, an opaque one and one behind the
- * fence never paint from a snapshot.
+ * A return visit with a renewable bearer whose `exp` can be read, and a
+ * snapshot written for exactly that bearer, slot and origin, starts
+ * `authenticated` on that snapshot: the shell paints at once. Behind it the
+ * startup restore re-reads `/api/auth/me` for a fresh bearer, or — for one
+ * that has expired or is inside the renewal leeway — renews it through the
+ * coordinator, while every data request waits on that one renewal
+ * (`renewExpiredBearer`) and then runs with the new bearer. The server's
+ * answer replaces the snapshot, or a refusal withholds it. An imported
+ * bearer, an opaque one and one behind the fence never paint from a snapshot.
  */
 export const resolveStartupSession = (stored: {
   accountSlot: string | null
@@ -95,7 +97,7 @@ export const resolveStartupSession = (stored: {
     }
   }
   const me = stored.token && stored.mode === 'renewable'
-    && accessTokenTiming(stored.token, stored.nowMs) === 'fresh'
+    && accessTokenTiming(stored.token, stored.nowMs) !== 'unknown'
     ? stored.readSnapshot?.(stored.token) ?? null
     : null
   return {

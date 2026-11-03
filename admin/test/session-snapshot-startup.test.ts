@@ -136,20 +136,22 @@ test('behind the sign-out fence a snapshot is never applied', async () => {
   })
 })
 
-test('an expired, nearly expired, opaque or imported bearer waits for the server', () => {
+test('an expired or nearly expired renewable bearer still paints its snapshot; an opaque or imported one waits', () => {
   let reads = 0
   const readSnapshot = () => { reads += 1; return me() }
   const startup = (token: string, mode: 'imported' | 'renewable' = 'renewable') =>
     resolveStartupSession({ accountSlot: SLOT, fenced: false, mode, readSnapshot, token })
 
-  assert.equal(startup(bearer(-10)).sessionState, 'loading')
-  assert.equal(startup(bearer(60)).sessionState, 'loading', 'inside the renewal leeway')
   assert.equal(startup('opaque-bearer').sessionState, 'loading')
   assert.equal(startup(bearer(3_600), 'imported').sessionState, 'loading')
+  assert.equal(startup(bearer(-10), 'imported').sessionState, 'loading')
   assert.equal(reads, 0, 'the snapshot is not even read for them')
 
+  // The renewal runs behind the painted shell (session-snapshot-restoration.ts).
+  assert.equal(startup(bearer(-3_600)).sessionState, 'authenticated', 'expired an hour ago')
+  assert.equal(startup(bearer(60)).sessionState, 'authenticated', 'inside the renewal leeway')
   assert.equal(startup(bearer(3_600)).sessionState, 'authenticated')
-  assert.equal(reads, 1)
+  assert.equal(reads, 3)
 })
 
 test('bearer timing reads the bearer’s own exp against the renewal leeway', () => {
