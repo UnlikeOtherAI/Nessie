@@ -70,7 +70,8 @@ const classifyAll = (ctx: ReconcileContext): EntryPlanState[] => {
   const tracked = new Set<string>()
   for (const entry of input.entries) {
     const item = local.byPath.get(entry.relPath)
-    if (item && item.type !== 'link' && (entry.kind === 'folder') === (item.type === 'directory')) {
+    // A link at an entry's path is that entry's to report (C17), not a new item.
+    if (item && (item.type === 'link' || (entry.kind === 'folder') === (item.type === 'directory'))) {
       tracked.add(entry.relPath)
     }
   }
