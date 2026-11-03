@@ -26,7 +26,7 @@ import {
 } from './local-fs.js'
 import type { LocalScanner } from './local-scan.js'
 import { mergeText } from './merge.js'
-import { baseName, parentPath } from './path-mapping.js'
+import { baseName, nameKey, parentPath } from './path-mapping.js'
 import { uploadSessionKey } from './reconcile-model.js'
 import type { FolderSyncPaths } from './state-files.js'
 import type { FolderSyncTransport, FolderSyncUploadSource } from './transport.js'
@@ -332,9 +332,17 @@ export const runCreate = async (
     ctx.pages.set(page.id, page)
     ctx.ownRevisions.set(page.id, page.revision)
     await recordOnDisk(ctx, page, action.relPath, { versionId: null, revision: page.revision, contentHash: null })
-    return
+  } else {
+    await afterWrite(ctx, answer, sentHash!, action.relPath)
   }
-  await afterWrite(ctx, answer, sentHash!, action.relPath)
+  // The entry this create replaces (its page is gone: C2, C5b) leaves with it,
+  // not at the end of the pass: a crash in between would leave it to be
+  // recreated a second time, and two entries naming one path.
+  for (const other of ctx.store.entries()) {
+    if (other.pageId !== page.id && !ctx.pages.has(other.pageId) && nameKey(other.relPath) === nameKey(action.relPath)) {
+      await ctx.store.forget(other.pageId)
+    }
+  }
 }
 
 /**
