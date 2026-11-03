@@ -4,6 +4,7 @@ import {
   SyncPageSchema,
   type ConflictReport,
   type FolderSyncConflictErrorReason,
+  type FolderSyncConflictResolution,
   type FolderSyncRecordStatus,
   type FolderSyncReportRequest,
   type FolderSyncReportResponse,
@@ -57,7 +58,13 @@ export type FakeUpload = {
 }
 
 /** A fault for the next matching request: refuse it, or do it and lose the answer. */
-export type FakeFault = { operation: string; mode: 'refuse'; status: number; code: string } | { operation: string; mode: 'lose_answer' }
+/** A conflict row as the real server keeps it (`executor_folder_sync_conflicts`). */
+export type FakeConflictRow = ConflictReport & {
+  state: 'open' | 'resolving' | 'resolved'
+  resolution: FolderSyncConflictResolution | null
+}
+
+export type FakeFault ={ operation: string; mode: 'refuse'; status: number; code: string } | { operation: string; mode: 'lose_answer' }
 
 export const sha = (bytes: Uint8Array | string): string =>
   `sha256:${createHash('sha256').update(typeof bytes === 'string' ? Buffer.from(bytes, 'utf8') : bytes).digest('hex')}`
@@ -86,9 +93,14 @@ export class FolderSyncFakeServer {
   /** Operation, page and session receipts: key → request digest and answer. */
   readonly receipts = new Map<string, { digest: string; answer: unknown }>()
   readonly uploads = new Map<string, FakeUpload>()
-  readonly conflicts = new Map<string, ConflictReport & { state: 'open' | 'resolved'; resolution: string | null }>()
+  readonly conflicts = new Map<string, FakeConflictRow>()
   readonly reports: FolderSyncReportRequest[] = []
   readonly calls: string[] = []
+  /**
+   * Instructions for the next report answer only, on top of the relay of the
+   * rows in `resolving`: lets a test hand the daemon a choice the real resolve
+   * route would refuse (a stale `expectedOccurredAt`).
+   */
   instructions: FolderSyncReportResponse['instructions'] = { heldDeletes: null, resolveConflicts: [] }
   faults: FakeFault[] = []
   /** Every request fails as a network error, as if the computer were offline. */
@@ -119,6 +131,20 @@ export class FolderSyncFakeServer {
   tick(): string {
     this.clock += 1000
     return new Date(this.clock).toISOString()
+  }
+
+  /**
+   * The person's choice in Nessie, as T7's resolve route takes it
+   * (`resolveFolderSyncConflict`): only on an open row whose `occurredAt` is
+   * the one they saw. Dismiss closes the row; Keep mine / Keep Nessie's mark
+   * it `resolving`, and every report answer relays it until the daemon
+   * reports it resolved or re-reports it with a new `occurredAt`.
+   */
+  resolveInNessie(clientConflictId: string, resolution: FolderSyncConflictResolution, expectedOccurredAt: string): boolean {
+    const row = this.conflicts.get(clientConflictId)
+    if (!row || row.state !== 'open' || row.occurredAt !== expectedOccurredAt) return false
+    this.conflicts.set(clientConflictId, { ...row, state: resolution === 'dismiss' ? 'resolved' : 'resolving', resolution })
+    return true
   }
 
   // ── Projections ─────────────────────────────────────────────────────────────

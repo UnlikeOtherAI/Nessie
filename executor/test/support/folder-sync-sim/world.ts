@@ -213,13 +213,12 @@ export class SimWorld {
       await runConsoleCommand(replica.context, { command: 'resolve', clientConflictId: row.clientConflictId, resolution })
       this.log(`${replica.label} person picks ${resolution} in the console for ${row.relPath}`)
     } else {
+      // The person picks on the row Nessie shows them; one drawn before the row
+      // changed carries an old `occurredAt`, which the resolve route refuses.
       const seen = replica.view.conflicts.get(row.clientConflictId)
       const expectedOccurredAt = rng.chance(0.8) && seen ? seen.occurredAt : '2020-01-01T00:00:00.000Z'
-      replica.view.instructions = {
-        heldDeletes: null,
-        resolveConflicts: [{ clientConflictId: row.clientConflictId, resolution, expectedOccurredAt }],
-      }
-      this.log(`${replica.label} person picks ${resolution} in Nessie for ${row.relPath}`)
+      const taken = replica.view.resolveInNessie(row.clientConflictId, resolution, expectedOccurredAt)
+      this.log(`${replica.label} person picks ${resolution} in Nessie for ${row.relPath}${taken ? '' : ' (refused: stale)'}`)
     }
     return true
   }

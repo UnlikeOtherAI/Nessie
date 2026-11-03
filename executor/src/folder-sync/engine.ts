@@ -306,7 +306,8 @@ export class FolderSyncEngine {
       counts,
       lastReconcileAt: new Date(now).toISOString(),
     }
-    await this.report()
+    // A choice made in Nessie arrives with the report: the next pass carries it out.
+    if (await this.report()) more = true
     const result = await this.settle({ activity: { uploading: 0, downloading: 0 } })
     return {
       ...result, more: more || result.more, retryInMs, retryScope, idle: false,
@@ -384,8 +385,11 @@ export class FolderSyncEngine {
     return this.store
   }
 
-  /** Send the report when something changed (or every ten minutes); apply Nessie's answer. */
-  private async report(): Promise<void> {
+  /**
+   * Send the report when something changed (or every ten minutes); apply
+   * Nessie's answer. True when it carried a person's decision that acted here.
+   */
+  private async report(): Promise<boolean> {
     const book = this.book!
     const status = this.status!
     const outbox = book.outbox()
@@ -393,7 +397,7 @@ export class FolderSyncEngine {
     const key = JSON.stringify({ state, counts: status.counts, held: status.heldDeletes?.batchId ?? null })
     const quiet = outbox.conflicts.length === 0 && outbox.resolved.length === 0
     const every = this.awaitingPerson() ? 0 : REPORT_EVERY_MS
-    if (quiet && key === this.lastReportKey && this.now() - this.lastReportAt < every) return
+    if (quiet && key === this.lastReportKey && this.now() - this.lastReportAt < every) return false
     const answer = await this.options.transport.report({
       state, counts: status.counts, lastReconcileAt: status.lastReconcileAt, heldDeletes: status.heldDeletes, ...outbox,
     })
@@ -402,14 +406,20 @@ export class FolderSyncEngine {
     this.lastReportAt = this.now()
     this.serverStatus = answer.status
     if (answer.status !== 'live') this.handshake = null
+    let decided = false
     const held = answer.instructions.heldDeletes
-    if (held && held.batchId === status.heldDeletes?.batchId) this.heldDecision = held
+    if (held && held.batchId === status.heldDeletes?.batchId) {
+      decided = this.heldDecision?.batchId !== held.batchId || this.heldDecision.decision !== held.decision
+      this.heldDecision = held
+    }
     if (answer.instructions.resolveConflicts.length > 0 && this.store && this.teamDir()) {
       const ctx = this.context(this.teamDir()!, this.store)
       for (const choice of answer.instructions.resolveConflicts) {
-        await applyResolution(ctx, { ...choice, expectedOccurredAt: choice.expectedOccurredAt ?? null })
+        const outcome = await applyResolution(ctx, { ...choice, expectedOccurredAt: choice.expectedOccurredAt ?? null })
+        if (outcome !== 'not_found') decided = true
       }
     }
+    return decided
   }
 
   /** An open conflict or held deletes: a person's decision may be waiting in Nessie. */
