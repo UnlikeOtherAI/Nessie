@@ -29,7 +29,8 @@ export const reconcile = (input: ReconcileInput): ReconcilePlan => {
 
   const decisions = decide(ctx, states, entries)
   const settled = new Set<string>()
-  const planner = new EntryPlanner(ctx, decisions, settled)
+  const items = new Map(states.map((state) => [state.entry.pageId, state.L?.item ?? null]))
+  const planner = new EntryPlanner(ctx, decisions, settled, items)
   // Top-down on both sides: an entry comes after the folders that hold it
   // here and the ones that hold it in Nessie, whose moves decide where it goes.
   const depthOfState = (state: EntryPlanState) => {

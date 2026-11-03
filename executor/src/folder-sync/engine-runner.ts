@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 
-import { FOLDER_SYNC_CONCURRENCY, type ConflictReport } from '@nessie/schemas'
+import type { ConflictReport } from '@nessie/schemas'
 
 import { headBaseOf, remoteOf, rewritePaths } from './engine-entries.js'
 import { recordFailure, type BusyLedger } from './engine-failures.js'
@@ -98,7 +98,7 @@ export class ActionRunner {
         batch.push(next)
         next += 1
       }
-      const limit = action.type === 'download' ? FOLDER_SYNC_CONCURRENCY.downloads : FOLDER_SYNC_CONCURRENCY.uploads
+      const limit = action.type === 'download' ? this.ctx.concurrency.downloads : this.ctx.concurrency.uploads
       let cursor = 0
       // A failure that ends the pass stops the batch, but only once every
       // transfer already started has finished: none may outlive the pass and
@@ -360,8 +360,10 @@ export class ActionRunner {
   private async moveLocal(action: Extract<ReconcileAction, { type: 'moveLocal' }>, all: readonly ReconcileAction[], index: number) {
     const { ctx } = this
     const parking = baseName(action.toRelPath).startsWith(PARKING)
-    // A swap goes through a hidden parking name: both legs are journaled before the first runs.
-    if (parking) await this.preBegin(all, index, (later) => later.type === 'moveLocal' && later.fromRelPath === action.toRelPath)
+    // A swap or a lift goes through a hidden parking name: every leg leaving it is journaled before the first runs.
+    if (parking) {
+      await this.preBegin(all, index, (later) => later.type === 'moveLocal' && isWithin(later.fromRelPath, action.toRelPath))
+    }
     const moved = await lstatOrNull(confinedPath(ctx.teamDir, action.fromRelPath))
       ?? await lstatOrNull(confinedPath(ctx.teamDir, action.toRelPath))
     await this.move(action.fromRelPath, action.toRelPath, action.expect.local)

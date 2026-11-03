@@ -206,3 +206,22 @@ test('a local edit of a page named x.tmp reaches Nessie', async (t) => {
   assert.equal(h.server.text(h.server.pages.get(doc.id)), 'edited here')
   assert.equal((await h.state()).state, 'up_to_date')
 })
+
+test('seeds 863, 5386: a folder Nessie put inside its own subfolder is lifted: park, child out, parent in', () => {
+  const world = syncedWorld([
+    { n: 1, title: 'docs', kind: 'folder' },
+    { n: 2, title: 'docs', kind: 'folder', parent: 1 },
+    { n: 3, title: 'plan', parent: 1 },
+  ])
+  updateRemote(world, 2, { parentPageId: null })
+  updateRemote(world, 1, { parentPageId: pageId(2) })
+  const plan = run(world)
+  const park = `Space/.nessie-sync-move-${pageId(1).slice(0, 6)}`
+  assert.deepEqual(effects(plan).filter((type) => type !== 'adopt'), ['moveLocal', 'moveLocal', 'moveLocal'])
+  assert.deepEqual(ofType(plan, 'moveLocal').map((move) => [move.pageId, move.fromRelPath, move.toRelPath]), [
+    [pageId(1), 'Space/docs', park],
+    [pageId(2), `${park}/docs`, 'Space/docs'],
+    [pageId(1), park, 'Space/docs/docs'],
+  ])
+  assert.deepEqual(ofType(plan, 'createRemote'), [])
+})
