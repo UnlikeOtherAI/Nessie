@@ -916,7 +916,8 @@ answers is the organisation's binding, as everywhere else in this document:
   `organization-roster-access.ts`), a team's with no local gate in front, so
   the provider decides whether this person may read that exact team. The
   provider's organisation roster carries no teams, so each person's teams are
-  the organisation's team rosters read with the same assertion
+  the organisation's team rosters read as the same person, each assertion built
+  from the route's own relay deps, assurance resolver included
   (`uoa-team-memberships.ts`); a team the caller may not read adds nothing
   rather than failing the rest, and an outage fails the read rather than
   answering with fewer teams. That map is held in process memory only, in the
