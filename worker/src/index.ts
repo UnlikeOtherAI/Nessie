@@ -1,4 +1,4 @@
-import { createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
+import { createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
@@ -59,6 +59,8 @@ const databaseUrl = process.env.DATABASE_URL
 const prisma = getPrismaClient({
   connectionLimit: config.database.poolMax,
   log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
+  // The slow-query log only: the worker has no request, so nothing sums into `db`.
+  onOperation: createDatabaseOperationObserver({ slowQueryMs: config.database.slowQueryMs }),
 })
 
 /**

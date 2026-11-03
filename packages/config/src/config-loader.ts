@@ -30,12 +30,13 @@ export const ConfigEnvMap = {
   NESSIE_DB_URL: 'database.url',
   // Postgres pool sizing per process. Until these existed only
   // `nessie.config.json` could move them, so a containerised deployment was
-  // pinned to the 10/2 defaults; at ~21 connections per API replica
-  // (`poolMax * 2 + 1` — the arithmetic is spelled out in `api/src/index.ts`,
+  // pinned to the 10/2 defaults; at ~22 connections per API replica
+  // (`poolMax * 2 + 2` — the arithmetic is spelled out in `api/src/index.ts`,
   // which owns it) that is what makes the connection ceiling scale with
   // replica count.
   NESSIE_DB_POOL_MAX: 'database.poolMax',
   NESSIE_DB_POOL_MIN: 'database.poolMin',
+  NESSIE_DB_SLOW_QUERY_MS: 'database.slowQueryMs',
   NESSIE_SHUTDOWN_TIMEOUT_MS: 'shutdownTimeoutMs',
   NESSIE_STORAGE_PROVIDER: 'storage.provider',
   NESSIE_STORAGE_BUCKET: 'storage.bucket',
@@ -238,6 +239,7 @@ const DEFAULT_CONFIG: NessieConfig = {
     url: DEFAULT_LOCAL_DATABASE_URL,
     poolMin: 2,
     poolMax: 10,
+    slowQueryMs: 250,
   },
   storage: {
     provider: 'filesystem',
