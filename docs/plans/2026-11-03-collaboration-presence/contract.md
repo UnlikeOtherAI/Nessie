@@ -384,6 +384,11 @@ list records it. The standard is [collaboration presence](../../standards/collab
   a frame whose location.surface differs, besides the esourceId check. The
   surface rule map also refuses a cells anchor on a document and a section
   anchor on a spreadsheet.
+- **§5 the budget left the spreadsheet service.** `createSpreadsheetService`
+  no longer carries a `presenceBudget`; `createKnowledgePresenceService` owns
+  it, built once per registration (once per process) by
+  `createKnowledgePresenceRouteContext` in the API and per publisher in the
+  worker.
 - **§6 worker adapter.** Document envelopes are always inline, so the worker
   parses the kind: 'document' envelope itself rather than through
   esolveRealtimeNotification; the channel is the transport's own,
