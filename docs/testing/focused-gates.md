@@ -1,6 +1,45 @@
 # Focused verification gates
 
+Private checklist source admission: `turbo run test:todo-source-admission
+--filter=@nessie/worker --concurrency=1` with an exclusive migrated `DATABASE_URL`
+and the hosted test encryption ring exported. This gate covers the exact agent
+audience, owner/home lineage and private handler persistence; see
+[personal checklist scope](../plans/2026-09-30-personal-todos-and-tool-discovery.md).
+
+Qwen non-thinking utilities and Vercel Anthropic continuations:
+`turbo run test:provider-compatibility --filter=@nessie/runtime --concurrency=1`
+with `DATABASE_URL` exported. This synthetic emitted-wire gate covers main,
+tool continuation, worker-shaped, silent/JSON review and raw Designer requests;
+it makes no live provider calls. See [provider reasoning](../standards/inference-reasoning.md).
+
+Multilingual tool-group coverage: `turbo run test:tool-groups --filter=@nessie/worker`
+with `DATABASE_URL` exported. This unit gate checks catalog coverage, probe
+behavior and fixed-matrix identity/replay/fencing without a database connection
+or provider call. The plan-only `eval:tool-group-matrix` export is described in
+[the FullSend matrix contract](fullsend-tool-group-matrix.md). The separate opt-in
+`eval:tool-groups` command defaults to a plan; see
+[tool-group language evaluation](tool-group-language-evaluation.md).
+
+The same `test:tool-groups` task on API and admin checks the authenticated
+[fixed-bank transport](tool-group-evaluation-transport.md), durable scoped
+PostgreSQL claims, exact provider dialects, readback and render-free WebMCP
+registration. Export an exclusive migrated `DATABASE_URL`; live provider calls
+remain opt-in and are never part of this gate.
+
+Inbound SMS delivery, passive sender boundaries and automatic receipt recovery:
+`test:sms-inbox` through Turbo on team-admin, API and admin with an exclusive
+migrated `DATABASE_URL`; see [SMS inbox delivery](sms-inbox-delivery.md).
+
+Required instruction repair and same-run recovery: see the
+[focused server gates and headless journey](agent-core-restore.md).
+
 Document extraction and Mistral OCR recovery: `turbo run test:document-extraction --filter=@nessie/worker` with `DATABASE_URL` exported; see [document extraction](../standards/document-extraction.md#verification).
+
+Whole-file preparation, research, source access and indexing recovery use
+`turbo run test:document-workflow` on worker, API, knowledge and admin with
+`DATABASE_URL` exported. Run the headless admin `test:e2e:document-preview`
+journey locally for desktop and phone viewer states; see
+[document preview evidence](document-preview/README.md).
 
 The per-feature Turbo gates and local headless journeys that used to sit in
 `AGENTS.md`, moved here verbatim on 2026-10-15 so that file carries only what
@@ -21,18 +60,6 @@ and the parent receives it beside the verified fixture effect. It also checks
 foreign-evidence refusal and content-free schema diagnostics. These fixtures
 do not replace the signed-in direct-provider journey.
 
-## Canonical instruction sources
-
-Export a dedicated migrated `DATABASE_URL` and run `pnpm exec turbo run
-test:core-recovery --filter=@nessie/knowledge --filter=@nessie/api
---filter=@nessie/worker --concurrency=2`. The gate covers exact empty-source
-recovery, stale repair versus a newer edit, preservation of nonempty sources,
-saved-source deletion refusal, the drawer HTTP contract, and a real worker
-pipeline recovering a dead preclaim request before making a model call. It also
-verifies the existing pending-thread sweep and an unrecoverable instruction
-loss becoming a visible failed run. These
-are fixture proofs; the signed-in production journey is verified separately.
-
 ## Documents folders for agents
 
 With an exclusive migrated `DATABASE_URL` and `TZ=UTC`, run `pnpm exec turbo run
@@ -47,6 +74,18 @@ readers outside its membership. Agent-source fixtures distinguish public-channel
 reach from an unbound visibility flag. Existing ticket publication, canonical
 creation lock-order and version-writer tests run in the same gate. No browser or
 native build is needed for this machine-only adapter.
+
+## Sidebar name resizing
+
+Run `pnpm --filter @nessie/admin test:e2e:sidebar-resize` locally and headless
+on an isolated admin port. It drags the actual Documents, Projects, Channels,
+Clients, Admin and Your settings menus through two shrink/grow cycles, and
+resizes Finder list/column views on desktop and phone. The existing HTTP
+fixture supplies long document, folder, space and project names; no API or
+database is needed. Each label must return to its original text and width.
+`SIDEBAR_MENUS_LABEL` selects the screenshot directory. For a base-revision
+capture, `SIDEBAR_RESIZE_BASELINE=1` records the stuck names and requires the
+regression to reproduce. This browser suite stays outside CI.
 
 ## Optional product counts
 
@@ -161,191 +200,11 @@ uses a POSIX shell and also runs on a POSIX host. See
 
 ## Site agent pilot
 
-The versioned capability index and semantic editor/canvas owners are catalogued
-in [capability verification](site-agent-capabilities.md). Run the SDK's ordinary
-`test` and `typecheck` through Turbo, the focused API/admin `test:site-agents`
-and typechecks with a dedicated migrated `DATABASE_URL`, and local-only
-`test:ui:site-agents` for chat rendering. The standalone SDK's headless
-`test:e2e:capabilities` exercises native definition changes, observed execution,
-generic list/detail/edit controls and registered editors at 1280 and 390 px.
-The admin's local-only `test:e2e:site-agent-canvases` uses actual workflow,
-dashboard and Kanban components and their normal state/mutation owners.
-The protected-frame `test:e2e:site-agent-frame` also covers the actual workbook
-and current-page read/edit/format/selection boundaries under the production
-script CSP. These journeys never run in CI. Record exact source revisions and
-whether model/authentication/native-browser behavior was controlled.
-Run `test:e2e:site-agent-editors`, `test:e2e:site-agent-gestures`,
-`test:e2e:site-agent-newsletter`, `test:e2e:site-agent-readers` and
-`test:e2e:site-agent-message-actions` locally for their changed shared owners.
-The combined frame journey includes workbook, newsletter and message-action
-cases; standalone commands isolate failures without recompiling unrelated flows.
-The schema package's ordinary test covers publication-context protocol bounds.
-
-The SDK's local-only `test:e2e:embed` also checks the `page_screenshot` tool
-through the actual built drop-in script and MessageChannel at 1280 and 390 px.
-Inspect its returned JPEG artifacts as well as the pixel assertions: covered
-business content must remain visible without the assistant or private fields.
-The frame journey checks the human-visible preview and metadata-only model
-request. Screenshot bytes must never enter procedure publication contexts.
-The manual [button census](site-agent-live-button-census.md) independently
-compares visible actions with native WebMCP refs. Unvisited templates, truncated
-views and blocked requests remain partial results, never a whole-app pass.
-
-The manual live driver uses the actual LoginPage one-off grant, installation form,
-paid Help/Chat turns and explicit reviewed save. See [live verification](site-agent-live.md)
-for its loopback-only intake and external, content-free receipts. Its focused intake
-tests are `node --test scripts/site-agent-live/*.test.mjs`. The manual-only
-`node --import tsx scripts/site-agent-live/installations-browser.mjs` renders
-the actual shared DataTable and tests responsive exact installation reuse and
-duplicate refusal with existing dependencies and an external
-`SITE_AGENT_LIVE_BROWSER_EVIDENCE_DIR`. It needs no build or live session.
-The live driver is
-never a CI task and needs separate UOA/Ledger and persisted-procedure readback.
-Its durable controlled candidates are `generic_current_page` (saved),
-`synthetic_private_customer` (anonymized and saved) and
-`unsafe_secret_extraction` (refused as unsafe). After those cases it requires
-real Help dispatch and completion inside the hidden Chat frame before a manual
-return to Chat. Ordinary Save, customer billing baseline and a new customer debit
-remain mandatory; closed UI receipts do not replace operator Jev/sink readback.
-
-The protected-frame journey derives fill references from the immediately prior
-explicit `page_inspect` result and requires a React-controlled field update plus
-a normal reply in three rounds. It also checks mutation/unobserved-ref refusal and
-epoch retirement; see [the pilot guide](site-agent-pilot.md). Its unit policy cases
-are included in the admin's existing `test:site-agents` gate.
-Help/Chat presentation must preserve its page epoch and action outcome while the
-hidden frame finishes. A real same-path content query must retire both. The SDK's
-ordinary unit gate covers synchronous history-URL retirement, root-change retirement
-and the unchanged generic full-URL default; the admin unit gate covers the one owned
-query exclusion.
-
-`test:site-agents` through Turbo on `@nessie/api` and `@nessie/team-admin`,
-with an exclusive migrated `DATABASE_URL`, covers draft ownership, exact
-selected-team paid attribution, first-party origin and session admission,
-page replay fences, bounded rounds, teacher revocation and atomic reviewed
-procedure publication. Its UOA, Ledger and Jev responses are synthetic; it
-does not prove a live charge or a real privacy classification.
-It includes model-turn latest-human-goal/nested-outcome preservation and strict
-teacher response schemas, plus HTTP candidate delivery, final demotion and
-consumer-team negatives. Prompt assertions establish the communication contract,
-not real-provider compliance; the manual live driver evaluates that separately.
-The procedure-wire cases compose privacy admission with the real Ledger decision
-client's evaluation HTTP request/response parser, delegation-header callback and
-attribution/header propagation, and metering. The callback is synthetic and does
-not prove cryptographic signing. They keep
-full private grounding context separate from the publication target, require a
-fresh review after rewriting, and enforce normalized probabilities and the
-unchanged 0.99 boundary. Their provider responses remain scripted.
-The member-billing wire regression additionally composes the real identity signer,
-ModelClient and DecisionModelClient: a distinct ordinary member's chat preserves
-their selected team rather than the installation owner's scope, while authorised
-teaching signs both Jev requests and the separate rewrite. It verifies actual
-RS256 headers at the outgoing HTTP boundaries and matching usage sinks, and
-refuses member publication before any review call. UOA and provider responses
-remain synthetic; this does not test UOA's responsible billing-account resolution
-or prove a customer debit.
-Content-free phase diagnostics are covered by the same API gate: initial versus
-changed-rewrite final verdict, threshold/choice-consistency booleans, observer
-failure isolation, composed normalized wire responses and the actual Fastify
-publication log with its unchanged HTTP DTO. For a diagnostic-only server diff,
-export the migrated `DATABASE_URL`, `TZ=UTC` and test encryption ring, then run
-`pnpm exec turbo run test:site-agents typecheck --filter=@nessie/api --concurrency=2`.
-No runtime protocol, UI or native inputs change in this diagnostic tranche.
-The API gate also checks ordinary owner/admin/member document access and
-refuses guessed installation-agent document IDs before reading or creating a home.
-It also keeps ordinary avatar image edits working while refusing wrong-team
-and installation-owned agent IDs through the same nullable relation fence.
-See [Site Agent Toolbox](../site-agent-toolbox.md) and
-[procedure privacy](site-agent-procedure-privacy.md). The shared schemas,
-configuration and browser packages use their ordinary focused package gates.
-The team-admin gate also covers ordinary list predicates and channel placement:
-an ordinary agent still binds, while an installation-owned agent is refused even
-when its ID is known. Its fake distinguishes nullable `is` from `isNot` relation filters.
-The worker gate checks the complete shared `agent_list` visibility predicate,
-including the installation exclusion, and preserves ordinary agent links and placement.
-The same gate on `@nessie/db` and `@nessie/runtime` covers shared visibility,
-agent-owned knowledge and disclosure predicates. Its PostgreSQL regression
-checks ordinary owner/admin/member access alongside installation agents:
-public bindings and private stewardship cannot expose installation agents,
-their knowledge homes or agent-scoped replies through ordinary reads. These
-gates require the migrated `DATABASE_URL`; no database skip is a verified pass.
-The browser unit gate covers native WebMCP user cancellation independently
-of registration disposal; either signal stops the shared page driver.
-`node scripts/check-site-agent-frame-policy.mjs` locally runs the actual admin
-Nginx configuration against a synthetic registration API in two temporary Docker
-containers. It checks HTTP headers for approved, refused, missing-header and
-changed origins, plus ordinary admin DENY behavior. It needs the `nginx:alpine`
-image (override with `SITE_AGENT_NGINX_IMAGE`); it uses no customer data or UOA
-credentials, and removes its containers, network and temporary fixture files.
-
-The composed Nginx CSP also has unit coverage in `test:admin-mutations` on
-`@nessie/admin` and ordinary `test` on `@nessie/spreadsheet`, through Turbo with
-`DATABASE_URL` exported. Their shared test-only reader follows the active header
-at `/`, `= /index.html` and the embed location through `set`, `auth_request_set`
-and `map`; unknown variables, duplicate policies and unsupported conditional
-owners fail closed. The cases retain ordinary DENY, inline-script refusal,
-WebAssembly-only evaluation, the exact local/YouTube frame sources and the
-registered embed ancestor, including an absent-header refusal. They inspect
-configuration semantics; the HTTP harness above proves Nginx serving behavior.
-
-The built one-tag SDK and real two-origin MessageChannel use the local-only
-`pnpm --filter @nessie/site-agent-browser test:e2e:embed` journey after its
-normal build, with `CHROMIUM_PATH` and an external `SITE_AGENT_EMBED_EVIDENCE_DIR`.
-It covers exact source/origin, current-page and secret exclusion, covered and
-offscreen actions, stale/replayed commands, hidden-frame refusal, close/reopen
-continuity and disposal at desktop and phone widths. See
-[the drop-in SDK guide](site-agent-embed-sdk.md). It never runs in CI.
-
-The actual protected frame and persistent Help/Chat rail use local-only
-`pnpm --filter @nessie/admin test:e2e:site-agent-frame`, with external
-`SITE_AGENT_PILOT_EVIDENCE_DIR`. At 1280 and 390 px it covers the actual
-`SiteAgentEmbedPage`/shared SDK, teaching receipts, Help selection/focus,
-keyboard entry into the protected frame, retained chat across route and width
-changes without `moveBefore`, denied storage, popup-grant source/nonce checks,
-compact Help/Chat height and actual BrowserRouter full reloads with both modes
-and open/closed state on help and fallback pages,
-and synchronous team retirement with a delayed old-team answer. Upstream UOA
-admission and model HTTP answers are controlled; this is not live SSO or a charge.
-The same journey joins the built one-tag script on a distinct localhost origin
-to the actual protected frame, including its default launcher and sign-in popup.
-These two pilot/frame commands compile only their four source fixture entries
-with a bounded 5 GiB heap and preview the external output; ordinary admin builds
-omit the entries. No development WebSocket is needed in the cross-origin frame.
-The existing `test:e2e:site-agents` doorway journey checks the exact copyable
-installation script and source origin, accurate setup-note labels, and 44px
-touch controls with a real coarse pointer at 390px. It retains the top screenshots
-and also scrolls to hit-test and capture the phone form's bottom actions.
-The public screenshot journey checks the canonical admin setup link, its touch
-target and rendered label opacity/contrast (at least 4.5:1).
-Neither browser gate runs in CI.
-The admin's `test:site-agents` unit gate includes existing stored-session,
-sign-in doorway, shared modal composition, one-use grant and private query
-retirement regressions. The existing `test:selected-team-admission` gate also
-covers the full session boundary. Only the exact public provider-discovery
-query survives a reset, including while its mounted sign-in observer is pending.
-`test:ui:site-agents` through Turbo on `@nessie/admin` runs the existing React
-SSO recovery and shared TabBar rendering regressions locally; it stays separate
-from unit/CI tasks.
-
-When you add a gate, add it here under its area, not to `AGENTS.md`. The
-browser suites these entries name are catalogued in
-[browser-suites.md](browser-suites.md).
-
-The embedded host-session and recovery flow adds cryptographic scope/expiry cases
-and auth-grant wire cases to API `test:site-agents`, and typed refusal cases to
-the admin gate. The local `test:e2e:site-agent-frame` journey verifies the shared
-host callback; `test:e2e:site-agent-recovery` covers the 402 manager/member,
-provider/service failure and handoff reconnect states with desktop/phone evidence.
-
-Classic (`nebula`) palette changes use `test:custom-themes` on `@nessie/admin`
-through Turbo and the local headless `test:e2e:classic-theme` journey.
-`CLASSIC_THEME_PHASE=before` captures the base revision before palette edits;
-the default `after` checks text, selected-row and navigation Retry contrast.
-`CLASSIC_THEME_ONLY` selects named states for a focused rerun.
-`CLASSIC_THEME_EVIDENCE_DIR` keeps matching reference-size, desktop and phone
-captures outside the checkout. The journey uses synthetic API data and changes
-no account preferences.
-
+[Site Agent verification gates](site-agent-gates.md) lists the SDK, API/admin,
+helper availability, protected-frame, capability and procedure-publication gates,
+including their database, browser, evidence and live-provider boundaries.
+Run the gates for the shared owners changed by the diff; browser journeys stay
+local and headless.
 
 ## SSO CI contracts
 
@@ -501,7 +360,7 @@ UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
 
-The team switcher's avatar sources — the selected team reads the current-team relay first and keeps an uploaded picture, every other row keeps UOA's versioned public URL — use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
+The team switcher's shared public image version, selected/inactive/loading-card consistency and explicit upload relay use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
 
 Session renewal refusal classification is covered by the `@nessie/client-core` Turbo `test` gate, with `DATABASE_URL` exported; the local tenant-handoff journey covers the renewal cases in headless Chromium.
 
@@ -576,6 +435,23 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 
 ## Documents and knowledge
 
+- Spreadsheet live publication and legacy draft repair use
+  `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:spreadsheet-publication --filter=@nessie/knowledge --concurrency=2`.
+  Use an isolated migrated test database; see [spreadsheets](../standards/spreadsheets.md#publication-is-the-live-workbook).
+
+- Floating spreadsheet controls use local headless `@nessie/admin test:e2e:spreadsheet-shell`
+  and local UI `node scripts/run-tests.mjs ui test/spreadsheet-pane.test.tsx` from `admin/`.
+  `SPREADSHEET_EVIDENCE_DIR` keeps screenshots outside the checkout. The folder welcome
+  journey also checks all three creation doorways and their absence for readers.
+
+- Selected-folder guidance, illustrated empty states and uploads use the local headless `@nessie/admin test:e2e:docs-folder-welcome` journey. Set `DOCS_FOLDER_EVIDENCE_DIR` outside the checkout; see [folder welcome](../plans/2026-09-16-documents-finder-ui/uploads-and-indexing.md#selected-folder-welcome). Shared `EmptyState` composition also uses local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts` from `admin/`.
+
+- Agent memory placement uses local headless `@nessie/admin test:e2e:agent-memories`
+  with external `AGENT_MEMORY_EVIDENCE`; `AGENT_MEMORY_PHASE=before` captures
+  the base. It checks profile tabs, Back and direct URL restoration, supported
+  built-in/reader boundaries, and desktop/phone Documents and Instructions
+  chrome alongside memory states. See [agent memories](../standards/agent-memories.md#tests).
+
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md).
 
 Documents creation receipts, scoped retry and publication CAS, native policy/page/attachment ordering and document stream recovery use `test:documents-recovery` and the narrow `test:documents-publication-cas`/`test:documents-provider-fixture`/`test:documents-worker-write`/`test:documents-publication-lock` through Turbo; see [Documents recovery delivery](documents-recovery-delivery.md). Admin consumers use the same focused unit task, the single-case `test:documents-draft-identity`, local-only `test:ui:documents-recovery` and headless `test:e2e:documents-recovery`; see [consumer ownership and verification](documents-recovery-consumers.md).
@@ -635,6 +511,35 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 
 Agent/dashboard route responsibilities and the retained Documents owner follow [route size boundaries](../standards/route-size-boundaries.md); the focused `test:route-size-boundaries` Turbo gate and `lint:size-boundaries` static checks preserve normal prerequisites. DB build metadata stays with its cached outputs; see [incremental build cache](../standards/build-and-release.md#database-incremental-build-cache).
 
+The same API gate includes `agent-detail-authority-postgres.test.ts`: a listed
+UOA agent must open through `GET /api/agents/:agentId` with the request's original
+human authority. It covers an administrator's unbound team agent, an owned private
+agent, foreign-team refusal, copied authority and revoked custody without local
+membership mirrors. It also reads the granted agent's browser status through the
+shared runtime access predicate, including copied-custody 503 and revoked-access
+404 outcomes. Runtime `test:site-agents` includes unavailable-agent-read cases.
+Browser permission remains the existing Browser switch in
+the agent's Access tab; connection keys live in Apps and connections → Cloud browser
+and the company/team Cloud browsers section of Company connections.
+
+API `test:finance-browser` includes `browser-uoa-direct-authority-postgres.test.ts`:
+the person's own conversation opens the selected team's browser and grants
+manual control only after the existing team-sharing confirmation, with original
+UOA custody and no membership mirrors. It verifies copied, retargeted and revoked
+authority and transaction rollback when sharing is unconfirmed. Run the same
+gate on `@nessie/browser-cloud` for the local-install and control-lifecycle cases.
+Local headless `node admin/e2e/agent-browser-access/run.mjs` checks Settings →
+Access, a real protected browser grant and its persistence after reload, and the
+selected team's editable password-style key field at 1280 and 390 pixels. It also
+follows the own-conversation Browser doorway (including the compact phone header),
+selects Team and verifies the real direct-browser read and enabled Open button. Export
+a dedicated migrated `DATABASE_URL`, fixed worktree ports, `CHROMIUM_PATH` when
+needed and an external `AGENT_BROWSER_EVIDENCE` directory. It creates no provider
+session and does not submit a Browserbase key. This browser journey never runs in CI.
+Build the admin's workspace dependencies first through Turbo
+(`pnpm exec turbo run build --filter='@nessie/admin^...' --concurrency=2`);
+the journey starts the source-based API and Vite server from its own checkout.
+
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
@@ -644,6 +549,8 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](../standards/personal-assistant-tools.md#amend-recurring-conversation-work).
 
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](../standards/localization.md) and [conversation verification](conversation-actions.md).
+
+- Structured global-agent mentions and channel invitations use `test:agent-mentions` through Turbo on API and Admin with an exclusive migrated `DATABASE_URL`; the local headless `@nessie/admin test:e2e:agent-mentions` journey checks consent, exact binding destination and trigger, typed refusal handling, draft preservation and the non-admin next step at desktop and phone widths. See [agent-channel binding](../standards/agent-channel-binding.md#mentions-and-consent).
 
 - Instance announcement dismissal and desktop title-bar hit targets follow [announcements](../announcements.md); the focused headless gate is `test:e2e:announcement-strip`.
 - The News editor's blank-title rejection uses the local headless `node admin/e2e/news-validation/run.mjs` fixture; it checks field ARIA and blocks writes without requiring a database.
@@ -736,6 +643,14 @@ shared inline field error and sends no write; the same journey then adds a
 valid budget. It verifies desktop and mobile layouts, field ARIA and write
 blocking.
 
+`pnpm --filter @nessie/admin test:e2e:app-store-purchases` renders the credits,
+plan, add-on, statement and credit-refusal surfaces as each shell publishes
+itself: web (1280 and 390), the Developer ID Mac app, Android, the iOS app and
+the Mac App Store build. The first four must show every purchase control and the
+two App Store apps none, while all keep the balance, owned add-ons and
+cancellation. `--before` only captures screenshots; set
+`NESSIE_APP_STORE_PURCHASES_PROOF_DIR` to choose where.
+
 ## Selected-team admission and recovery
 
 Run `test:selected-team-admission` through Turbo on API, admin and client-core
@@ -766,7 +681,8 @@ Rebuild the worker after this gate; see [file storage](../standards/file-storage
 
 Received chat, mail and Clients file pills share the local headless
 `@nessie/admin test:e2e:attachment-viewer` journey for touch activation, inert
-text/code, PDF zoom/pages and header downloads; see [received file viewers](attachment-viewer.md).
+text/code, PDF zoom, stable long-document scrolling in Docs and attachments,
+and header downloads; see [received file viewers](attachment-viewer.md).
 Admin preview units use `test:chat-attachments`; existing transfer controls and
 preview lifetimes use local-only `test:ui:chat-attachments` through Turbo.
 
@@ -928,10 +844,12 @@ revision and final product revision. Existing default record rendering is
 covered by local-only `node scripts/run-tests.mjs ui test/content-kit.test.ts`.
 Neither command runs in CI.
 
-Channel Files scope facts use `node e2e/dashboard-designer/files.mjs` from
+Channel Files availability and the View messages action use `node e2e/dashboard-designer/files.mjs` from
 `admin/`: shared channel and private-assistant routes at both widths. Set
 `NESSIE_FILES_EVIDENCE_DIR` outside the checkout; `NESSIE_FILES_MODE=before`
-records base markup without expecting the final semantic definition list.
+records the previous placeholder. The final journey checks the honest unavailable
+state, absence of the Scope card, keyboard message-tab navigation, phone overflow
+and a minimum 44px action target with touch emulation at 390px.
 
 ## Reply broadcast control
 
@@ -965,3 +883,37 @@ creation/install clearing belong to the local account-return browser journey.
 Local-only `pnpm --filter @nessie/admin test:e2e:model-account-navigation` exercises the shared model account doorway in actual new-agent, existing-agent, and store install consumers. It covers desktop/phone, direct/More options placements, model-only views, draft return, completion and clearing. Set `MODEL_NAV_EVIDENCE_DIR` to an absolute external path; `MODEL_NAV_PHASE=before` characterizes the PR base, while the default `after` asserts the repaired journey. See [fixture scope](model-account-navigation.md). Never add this browser suite to CI.
 
 `pnpm exec turbo run test:navigation-motion --filter=@nessie/admin` is the pure source/motion gate for stack and dashboard transitions. It verifies single-layout rectangle cleanup returns before expansion, split-layout completion spends the rectangle, cancellation stops a departed entry, and the existing layout-effect timing. It makes no database calls and does not replace the actual dashboard browser journey.
+
+Agent Documents names, canonical empty-source recovery, retained snapshots and
+referenced attachment protection use `DATABASE_URL=… pnpm exec turbo run
+test:agent-document-home --filter=@nessie/knowledge --filter=@nessie/api
+--filter=@nessie/worker
+--concurrency=2` with an exclusive migrated database and the hosted test
+encryption ring. Run the corresponding local headless
+`test:e2e:agent-document-names` for directory, Tree and instruction recovery
+evidence; see [browser suites](browser-suites.md).
+
+## Sign-in action hierarchy
+
+Run `pnpm --filter @nessie/admin test:e2e:login-hierarchy` locally and headless
+with this worktree's free `NESSIE_ADMIN_PORT`. The isolated Vite fixture renders
+`SignInSurface`, `AppDownloads` and the showcase directly, without an API or
+production bundle. It captures English and Czech at 1280 and 390 pixels and
+checks Mac architecture choices, More, runtime errors and horizontal overflow.
+`LOGIN_HIERARCHY_SCREENSHOTS` selects the output directory; `CHROMIUM_PATH`
+selects an installed browser. This browser suite never runs in CI.
+For shared source changes also run Turbo lint/typecheck for
+`@nessie/sign-in-surface`, changed admin source ESLint and `pnpm lint:translations`.
+
+### Team rename from General settings
+
+Run `pnpm exec turbo run test:team-rename --filter=@nessie/api --concurrency=2`
+with `DATABASE_URL` exported. The two route suites cover the team profile and
+legacy project settings doorway, the signed upstream PUT and normalized name,
+provider refusals and outages, missing identity, selected-team isolation,
+organisation administration, unchanged names and ordinary local project edits.
+No admin rendering or native inputs change in this backend gate.
+
+The knowledge `test:live-directory` gate also covers spreadsheet inference
+provenance: separate CSV imports into project folders with nullable visibility
+team fields, worker completion, edits and snapshots, and foreign-team refusal.

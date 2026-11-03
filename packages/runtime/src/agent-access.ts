@@ -2,11 +2,11 @@ import { isAdminActor, isAdminRole } from '@nessie/schemas'
 import type { ChannelSystemType, Prisma, PrismaClient } from '@prisma/client'
 import {
   agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, channelInTeamWhere,
+  conversableSiteAgentFilter,
 } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { matchesCapturedHumanAuthority } from './captured-human-authority.js'
-
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps } from './uoa-live-entitlements.js'
 
@@ -96,7 +96,9 @@ export class AgentAccessUnavailableError extends Error {
 
 /**
  * Live entitlements for an agent read: an authoritative refusal is `denied`,
- * and a UOA that could not answer throws `AgentAccessUnavailableError`.
+ * and a UOA that could not answer throws `AgentAccessUnavailableError`. A
+ * caller that carries the request's admitted actor as `sourceActor` is
+ * answered from that original authority, once its fields name that actor.
  */
 export const resolveAgentReadEntitlements = async (
   prisma: Parameters<typeof resolveLiveEntitlementDecision>[0],
@@ -111,9 +113,7 @@ export const resolveAgentReadEntitlements = async (
       tenant: { organizationId: input.organizationId, teamId: input.teamId ?? actor.tenant.teamId },
       actionContext: { requestId: 'agent-read', uoaIdentity: input.uoaIdentity ?? actor.actionContext.uoaIdentity },
     }, actor)) return { kind: 'denied' }
-    const current = await consumeActorHumanAuthority(prisma as PrismaClient, actor)
-    if (current.status === 'unavailable') throw new AgentAccessUnavailableError()
-    return current.status === 'allowed' ? current.entitlements : { kind: 'denied' }
+    return resolveOriginalActorEntitlements(prisma as PrismaClient, actor)
   }
   const decision = await resolveLiveEntitlementDecision(prisma, input, deps)
   if (decision.status === 'unavailable') throw new AgentAccessUnavailableError()
@@ -121,11 +121,34 @@ export const resolveAgentReadEntitlements = async (
 }
 
 /**
+ * The request actor's own live entitlements, consumed from its original
+ * admitted authority. A UOA read rebuilt from the session's identity fields
+ * loses the app's private assurance resolver and always reads as an outage, so
+ * every surface deciding for the person asking takes its answer from here.
+ */
+export const resolveOriginalActorEntitlements = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+): Promise<LiveEntitlements> => {
+  if (actorContext.actionContext.uoaIdentity) {
+    const decision = await consumeActorHumanAuthority(prisma, actorContext)
+    if (decision.status === 'unavailable' || decision.status === 'expired') throw new AgentAccessUnavailableError()
+    return decision.status === 'allowed' ? decision.entitlements : { kind: 'denied' }
+  }
+  return resolveAgentReadEntitlements(prisma, {
+    organizationId: actorContext.tenant.organizationId,
+    userId: actorContext.actor.actorId,
+  })
+}
+
+/**
  * The one agent reachability predicate shared by edit authority and surfaces.
  * The selected team (`tenant.teamId`) is checked first, for an organisation
  * owner or admin too: their reach is every agent of that team, never another.
  *
- * A UOA outage throws `AgentAccessUnavailableError` rather than answering
+ * UOA reads consume the request's original admitted authority. Rebuilding a
+ * read from identity fields loses its private resolver. Missing or expired
+ * custody and a UOA outage throw `AgentAccessUnavailableError` rather than answering
  * false. Answering false turned every per-agent read into "agent not found"
  * while the agent list (which needs no live UOA read) still listed the agent,
  * and the client's read cache treats a 404 as a revocation and blanks the
@@ -139,13 +162,7 @@ export const isAgentAccessibleToActor = async (
 ): Promise<boolean> => {
   const teamId = actorContext.tenant.teamId ?? null
   if (!teamId) return false
-  const entitlements = verifiedEntitlements ?? await resolveAgentReadEntitlements(prisma, {
-    sourceActor: actorContext,
-    teamId,
-    organizationId: actorContext.tenant.organizationId,
-    uoaIdentity: actorContext.actionContext.uoaIdentity,
-    userId: actorContext.actor.actorId,
-  })
+  const entitlements = verifiedEntitlements ?? await resolveOriginalActorEntitlements(prisma, actorContext)
   if (
     entitlements.kind === 'denied'
     || entitlements.organizationId !== actorContext.tenant.organizationId
@@ -169,7 +186,7 @@ export const isAgentAccessibleToActor = async (
         organizationId: actorContext.tenant.organizationId,
         systemManaged: false,
         deletedAt: null,
-        siteAgentInstallation: { is: null },
+        siteAgentInstallation: conversableSiteAgentFilter(),
       },
     })) > 0
   }

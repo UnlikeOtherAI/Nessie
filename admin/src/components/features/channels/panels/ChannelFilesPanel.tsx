@@ -1,81 +1,30 @@
 import { useTranslation } from 'react-i18next'
-import type { ChannelRecord } from '../../../../lib/api-client'
-import { Card } from '../../../shared/Card'
-import { KeyValueList } from '../../../shared/KeyValueList'
-import { SectionLabel } from '../../../primitives/SectionLabel'
+import { Icon } from '../../../primitives/icons'
+import { EmptyState } from '../../../shared/EmptyState'
 
-/**
- * The Files section, shown on every conversation. Attachment upload is the
- * next backend step; until it lands this states that honestly rather than
- * pretending to an empty list.
- */
-export const ChannelFilesPanel = ({
-  activeChannel,
-  isConversationSurface,
-  isPersonalAssistantConversation,
-}: {
-  activeChannel: ChannelRecord | null
-  isConversationSurface: boolean
-  isPersonalAssistantConversation: boolean
-}) => {
+/** Files has no inventory reader yet; do not imply an empty attachment list. */
+export const ChannelFilesPanel = ({ onOpenMessages }: { onOpenMessages: () => void }) => {
   const { t } = useTranslation('channels')
   return (
-  <div className="grid gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-    <section className="admin-card p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <SectionLabel>{t('files.title')}</SectionLabel>
-          <p className="mt-2 text-sm leading-6 text-[color:var(--tx2)]">
-            {t('files.description', { surface: isConversationSurface ? t('files.conversation') : t('files.channel') })}
-          </p>
-        </div>
-        <span className="rounded-full border border-[color:var(--sep)] bg-[var(--scrim-weak)] px-3 py-1 text-xs font-semibold text-[color:var(--tx3)]">
-          {t('files.uploadBackendNext')}
-        </span>
-      </div>
-
-      <div className="mt-5 rounded-xl border border-dashed border-[color:var(--sep)] bg-[var(--scrim-weak)] p-8 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--overlay-weak)] text-[color:var(--tx2)]">
-          <svg
-            className="h-6 w-6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            viewBox="0 0 24 24"
-          >
-            <path
-              d="M15.172 7 8.586 13.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656L5.757 10.757a6 6 0 108.486 8.486L20.5 13"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
-        <div className="mt-4 text-sm font-semibold text-[var(--tx)]">{t('files.empty')}</div>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[color:var(--tx3)]">
-          {t('files.emptyDescription')}
-        </p>
-      </div>
+    <section className="px-[var(--page-gutter)] py-5" aria-label={t('tabs.files')}>
+      <EmptyState
+        className="text-center"
+        title={
+          <>
+            <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-[var(--radius-md)] bg-[var(--overlay-weak)] text-[color:var(--tx2)]">
+              <Icon name="paperclip" size="lg" />
+            </span>
+            <h2 className="text-base font-semibold leading-6">{t('files.unavailable')}</h2>
+          </>
+        }
+        action={
+          <button className="admin-button admin-button-primary" onClick={onOpenMessages} type="button">
+            {t('files.openMessages')}
+          </button>
+        }
+      >
+        <p className="mx-auto max-w-sm">{t('files.messageAttachments')}</p>
+      </EmptyState>
     </section>
-
-    <Card as="aside">
-      <SectionLabel>{t('files.scope')}</SectionLabel>
-      <KeyValueList
-        className="mt-4"
-        items={[
-          {
-            label: t('files.surface'),
-            value: isConversationSurface ? t('files.conversation') : t('files.channel'),
-          },
-          {
-            label: t('files.owner'),
-            value: isPersonalAssistantConversation
-              ? t('files.personalAssistantDm')
-              : activeChannel?.label ?? t('files.currentChannel'),
-          },
-        ]}
-      />
-      <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('files.scopeDescription')}</p>
-    </Card>
-  </div>
   )
 }

@@ -687,7 +687,8 @@
       "clientsRead": "Číst Klienty",
       "clientsWrite": "Pracovat v Klientech",
       "clientsSend": "Psát zákazníkům",
-      "separator": ", "
+      "separator": ", ",
+      "websiteTools": "nástroje webů"
     },
     "pair": "Spárovat agenta",
     "title": "Spárovaní agenti",
@@ -766,6 +767,10 @@
       "clients_send": {
         "label": "Psát zákazníkům",
         "detail": "Odpovídat zákazníkům a začínat konverzace e-mailem nebo SMS vaším jménem. Zákazníci tyto zprávy dostanou. Vypnuto, dokud to nezapnete."
+      },
+      "website_tools": {
+        "label": "Používat nástroje webů",
+        "detail": "Číst a ovládat registrované weby prostřednictvím hostovaných prohlížečů, které smíte ovládat. Akce na stránce mohou změnit nebo smazat data webu. Toto oprávnění neposkytuje prohlížeč ani přihlášení."
       }
     },
     "revokedAt": "odvoláno {{date}}",

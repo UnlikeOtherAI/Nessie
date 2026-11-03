@@ -201,6 +201,7 @@ export const AuditActionSchema = z.enum([
   // Simple model choices (`inference.modelTiers`) written through their own
   // route: scope, team, on/off, tier count and lock — no model names.
   'inference.model_tiers.updated',
+  'inference.evaluation.usage_evidence_appended',
   // The installation's default levels, written by the instance operator:
   // on/off, tier count, whether a credits-per-dollar conversion is set, and
   // the lock — no model names and no figures.

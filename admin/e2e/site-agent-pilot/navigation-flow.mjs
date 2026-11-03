@@ -29,7 +29,7 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
       if (width === 1280) {
         assert.equal(await page.getByTestId('help-rail').filter({ visible: true }).count(), 1,
           'The docked Chat must stay open on the editor after navigation')
-        assert.equal(await page.getByRole('tablist', { name: 'Help and chat' }).count(), 0,
+        assert.equal(await page.getByRole('tablist', { name: 'Help and assistant' }).count(), 0,
           'Pages without guidance show Chat without a Help tab')
       }
       assert.equal(input.messages.some((message) => message.content.includes('Prior-page detail')), false)
@@ -76,7 +76,7 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
       writes: await page.evaluate(() => window.__siteAgentJourneyFixture.writes).catch(() => []),
     }), { cause: error }) })
   await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor({ state: 'visible' })
-  assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'true')
+  assert.equal(await page.getByRole('tab', { name: 'Assistant', exact: true }).getAttribute('aria-selected'), 'true')
   await frame.getByRole('button', { name: 'Send', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
   assert.equal(requests.length - first, 6)
   assert.equal(await frame.getByRole('alert').count(), 0)

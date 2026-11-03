@@ -479,6 +479,7 @@
     },
     "chatgpt": {
       "setup": "Connectez-vous à ChatGPT localement sur un ordinateur connecté compatible, puis choisissez-le pour vos agents privés.",
+      "unavailableHere": "Les forfaits ChatGPT ne peuvent pas être connectés à ce service Nessie. Ici, les agents utilisent les modèles d’IA de l’équipe ou vos autres forfaits d’IA.",
       "terminationUncertain": "La requête précédente est peut-être encore en cours chez OpenAI. Vérifiez-la sur cet ordinateur avant de reprendre.",
       "actionFailed": "Impossible de modifier votre connexion ChatGPT. Réessayez.",
       "loadFailed": "Impossible de charger vos ordinateurs avec ChatGPT.",

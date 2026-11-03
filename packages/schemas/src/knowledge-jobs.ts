@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DOCUMENT_SOURCE_MAX_BYTES } from './document-limits.js'
 
 /**
  * Queue constants the knowledge subsystem shares with the worker.
@@ -16,7 +17,7 @@ import { z } from 'zod'
 // answers "why is this file not indexed?" — `not_indexed/too_large` — from the
 // same number, and a cap that disagreed with the worker's would make that
 // answer a lie for files between the two values.
-export const KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024
+export const KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES = DOCUMENT_SOURCE_MAX_BYTES
 
 // `knowledge.transfer` queue job — a cross-space move or copy of more than 500
 // pages, which is where a transaction-and-a-request stops being the right

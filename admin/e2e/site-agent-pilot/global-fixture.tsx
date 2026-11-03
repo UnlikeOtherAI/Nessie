@@ -30,7 +30,7 @@ Object.assign(window, { __siteAgentGlobalFixture: {
 } })
 const record: SiteAgentInstallation = { id: '78000000-0000-4000-8000-000000000021', teamId: identity.teamId,
   agentId: '78000000-0000-4000-8000-000000000022', publicId, name: 'Journey product',
-  frontendOrigin: 'https://journey.example.test', instructions: '', state: 'draft', createdAt: '2026-10-21T00:00:00Z' }
+  frontendOrigin: 'https://journey.example.test', instructions: '', state: 'draft', conversationEnabled: false, createdAt: '2026-10-21T00:00:00Z' }
 const writes: string[] = []
 Object.assign(window, { __siteAgentJourneyFixture: { record, writes } })
 const invited: { email: string; name?: string }[] = []
@@ -39,6 +39,13 @@ const page = (items: unknown[], permissions: unknown) => ({ data: { items, permi
   meta: { hasMore: false, limit: 25, total: items.length } })
 const hostPost = createApiClient({ baseUrl: location.origin, token: 'fixture-grant-source-token' }).post
 const api = { get: async (path: string) => {
+  if (path === '/api/site-agent/pilot' && new URLSearchParams(location.search).has('fixturePilot')) {
+    const response = await fetch('/__site-agent-fixture/pilot')
+    if (!response.ok || response.headers.has('x-fixture-admission-failed')) {
+      throw new Error('Fixture pilot admission failed')
+    }
+    return response.json()
+  }
   if (path === '/api/users') return [{ id: identity.userId, displayName: 'Fixture owner',
     email: 'owner@example.test', role: 'owner', roleIds: ['owner'] }]
   if (path === '/api/agents?scope=all') return []

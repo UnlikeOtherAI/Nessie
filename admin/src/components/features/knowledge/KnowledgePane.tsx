@@ -13,13 +13,7 @@ type KnowledgePaneProps = {
   actions?: PageHeaderAction[]
   bottomActions?: PageHeaderAction[]
   bottomActionLabel?: string
-  /**
-   * A pane's own toolbar, rendered **inside** the header block rather than as a
-   * second bordered bar under it (`ResponsivePageHeader`'s `below` slot: "one
-   * bordered block, never a second header"). The spreadsheet pane is what
-   * needs it — it already stacks IronCalc's own toolbar and formula bar above
-   * the grid, and a third bordered row of ours read as chrome nobody chose.
-   */
+  /** Supporting header content; document actions use the shared floating bar. */
   below?: ReactNode
   footer?: ReactNode
   /** A standalone Documents route owns its screen-role header. */

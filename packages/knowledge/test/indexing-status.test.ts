@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import {
+  DOCUMENT_INDEX_TOPIC,
   KNOWLEDGE_EMBED_TOPIC,
   KNOWLEDGE_EXTRACT_MAX_ATTACHMENT_BYTES,
   KNOWLEDGE_EXTRACT_TOPIC,
@@ -131,11 +132,11 @@ dbTest('indexing status tells the truth about every kind of row', async (t) => {
     title: 'broken.txt',
   })
 
-  const enqueue = async (pageId: string, versionId: string, status: string) => {
+  const enqueue = async (pageId: string, versionId: string, status: string, topic = KNOWLEDGE_EXTRACT_TOPIC) => {
     await prisma.$executeRaw(Prisma.sql`
       INSERT INTO queue_jobs (topic, payload, status, idempotency_key, attempt, max_attempts)
       VALUES (
-        ${KNOWLEDGE_EXTRACT_TOPIC},
+        ${topic},
         ${'{}'}::jsonb,
         ${status},
         ${`${knowledgeExtractJobKey(pageId, versionId)}:${suffix}`},
@@ -146,7 +147,7 @@ dbTest('indexing status tells the truth about every kind of row', async (t) => {
   }
   // The key the status read matches on is the (page, version) prefix, so a
   // suffixed test key is found exactly as a real retry would be.
-  await enqueue(queuedFile.id, queuedFile.latestVersion?.id ?? '', 'processing')
+  await enqueue(queuedFile.id, queuedFile.latestVersion?.id ?? '', 'processing', DOCUMENT_INDEX_TOPIC)
   await enqueue(deadFile.id, deadFile.latestVersion?.id ?? '', 'dead')
 
   const states = await indexingStatesFor(prisma, [

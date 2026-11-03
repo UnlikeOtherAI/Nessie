@@ -85,7 +85,8 @@
       "settings": "Son nom, son rôle, son modèle, ses efforts, ses limites d'exécution, sa voix, sa propriété et ses tâches.",
       "subAgents": "consulter la structure des spécialistes ; poursuivre dans le chat pour concevoir et enregistrer une équipe",
       "todos": "Créez, consultez et gérez les tâches et modèles réutilisables de cet agent.",
-      "skills": "choisir les compétences que cet agent peut utiliser"
+      "skills": "choisir les compétences que cet agent peut utiliser",
+      "memories": "Ce que cet agent retient de son travail avec vous ou pour l’équipe."
     },
     "continueFailedBody": "Le brouillon reste ici ; essayer à nouveau.",
     "continueFailedTitle": "Impossible de continuer le chat",
@@ -161,6 +162,7 @@
     "openConversationFailed": "Une conversation avec cet agent n'a pas pu être ouverte."
   },
   "instructions": {
+    "loadError": "Impossible de charger les instructions de cet agent.",
     "allowed": "autorisé",
     "checklists": "Listes de contrôle",
     "checklistsDescription": "Tâches réutilisables que cet agent peut effectuer ; on peut répéter selon un horaire.",
@@ -170,7 +172,13 @@
     "overTokenLimit": "Ces instructions sont trop longues pour ce modèle. Raccourcissez-les avant de démarrer ou de reprendre le travail.",
     "todosOff": "Les tâches sont terminées pour cet agent.",
     "turnOnTodos": "Activez-les dans les paramètres",
-    "openTodos": "Ouvrir les tâches"
+    "openTodos": "Ouvrir les tâches",
+    "restoreTitle": "Restaurer les instructions requises",
+    "restoreDescription": "Un fichier requis a été archivé. Restaurez-le pour lire ou modifier ces instructions. Son historique sera conservé.",
+    "restoring": "Restauration…",
+    "restoreFile": "Restaurer le fichier requis",
+    "restoreOwner": "Demandez à la personne qui gère cet agent de restaurer le fichier requis.",
+    "restoreFailed": "Impossible de restaurer ce fichier. Rechargez les instructions et réessayez."
   },
   "save": {
     "discard": "Abandonner les modifications",
@@ -214,7 +222,8 @@
     "settings": "Paramètres",
     "subAgents": "Sous-agents",
     "todos": "Tâches",
-    "skills": "Compétences"
+    "skills": "Compétences",
+    "memories": "Souvenirs"
   },
   "proposal": {
     "body": "L’assistant a modifié : {{fields}}. Rien n’est enregistré tant que vous ne l’appliquez pas.",

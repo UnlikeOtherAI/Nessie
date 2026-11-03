@@ -12,6 +12,24 @@ test('acting agent is told its own name in the system prompt', () => {
   assert.match(systemContent(messages), /^You are Aria\./)
 })
 
+test('every agent gets the repeatable-work doorway without needing a to-do inventory', () => {
+  const shared = makeContext('Researcher')
+  const assistant = makeContext('Assistant')
+  const helper = makeContext('Helper')
+  assistant.agent.agentKind = 'personal_assistant'
+  helper.agent.parentAgentId = shared.agent.id
+
+  for (const context of [shared, assistant, helper]) {
+    const messages = buildModelPrompt([], context, 'Zkontroluj další firmu', null)
+    const system = systemContent(messages)
+    assert.match(system, /Use available To-dos for repeatable multi-step work/)
+    assert.match(system, /reuse or propose a template/)
+    assert.match(system, /tick off only completed deliverables/)
+    assert.doesNotMatch(system, /To-do facts:|templateId=|todoId=/)
+    assert.equal(finalizeProvenancedProviderInput(messages).kind, 'ready')
+  }
+})
+
 test('published skills add only a compact doorway when both readers are available', () => {
   const context = makeContext('Aria')
   for (const request of ['Nastav mi klienty', 'help wiv clients', 'Configure mes clients']) {
@@ -20,10 +38,15 @@ test('published skills add only a compact doorway when both readers are availabl
     const enabled = systemContent(buildModelPrompt([], context, request, null, { hasPlatformSkills: true }))
     assert.equal(disabled, without)
     assert.doesNotMatch(without, /skills_list|skill_read/)
-    assert.match(enabled, /skills_list.*skill_read/)
+    assert.match(enabled, /skills_list/)
+    assert.match(enabled, /skill_read/)
     assert.match(enabled, /linked references only as needed/)
     assert.match(enabled, /Skills grant no permissions/)
-    assert.ok(enabled.length - without.length < 400, 'skill bodies must stay out of the system prompt')
+    assert.match(enabled, /literal substring filter/)
+    assert.match(enabled, /clear query and cursor/)
+    assert.match(enabled, /meta.hasMore and meta.nextCursor even when data is empty/)
+    assert.match(enabled, /If none is relevant, continue without unrelated reads/)
+    assert.ok(enabled.length - without.length < 1_400, 'skill bodies must stay out of the system prompt')
   }
 })
 

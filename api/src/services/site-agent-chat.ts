@@ -4,18 +4,25 @@ import {
   type AuthorizedActionContext, type SiteAgentChatInput,
 } from '@nessie/schemas'
 import { checkBudget, isCreditsExhaustedError, isRequesterIdentityRefusal, LedgerIdentityError,
-  type LedgerIdentityService, type ModelClient } from '@nessie/runtime'
+  type HumanAuthorityAdmission, type LedgerIdentityService, type ModelClient } from '@nessie/runtime'
 
 import { loadSiteAgentAuthority, SiteAgentError } from './site-agent-authority.js'
 import { buildSiteAgentModelMessages } from './site-agent-model-contract.js'
 import { recordSiteAgentPage, requireSiteAgentObservation, requireSiteAgentRoute } from './site-agent-observations.js'
+import { buildSiteAgentModelTools } from './site-agent-model-tools.js'
+import type { SiteAgentDecisionClient } from './site-agent-decision-client.js'
 import type { SiteAgentPilotConfig } from './site-agent-pilot-config.js'
 import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
+export type SiteAgentModelRefusal = 'provider' | 'schema' | 'action_shape' | 'capability' | 'empty'
 export type SiteAgentChatDeps = {
-  prisma: PrismaClient; modelClient: Pick<ModelClient, 'chatJson' | 'chatResult'> | null
+  historyWarning?: 'uncertain_action'
+  onModelRefusal?: (reason: SiteAgentModelRefusal) => void
+  prisma: PrismaClient; modelClient: Pick<ModelClient, 'chatResult'> | null
+  siteAgentDecisionClient: SiteAgentDecisionClient | null
   ledgerIdentity: LedgerIdentityService | null
   pilot: SiteAgentPilotConfig | null; ledgerRouted: boolean
+  humanAuthority?: HumanAuthorityAdmission
   authorize?: typeof authorizeUoaRequest
 }
 
@@ -31,9 +38,13 @@ export const answerSiteAgent = async (
     requireSiteAgentRoute(step.fromRouteTemplate)
     requireSiteAgentRoute(step.toRouteTemplate)
   }
-  if (!deps.modelClient) throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Site assistance is unavailable.')
+  if (!deps.siteAgentDecisionClient) throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Site assistance is unavailable.')
   const authority = await loadSiteAgentAuthority({ ...deps, actor })
-  const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: true })
+  const agentName = authority.installation.conversationEnabled ? await deps.prisma.agent.findFirst({
+    where: { id: authority.installation.agentId, organizationId: authority.installation.organizationId,
+      teamId: authority.installation.teamId, deletedAt: null }, select: { name: true },
+  }) : null
+  const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: actor.actor.actorType === 'user' })
   if (budget.action === 'block') throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', budget.reason)
   const observation = await recordSiteAgentPage(deps.prisma, {
     installationId: authority.installation.id, scope: authority.scope, page: input.page, snapshot: input.page, context,
@@ -47,25 +58,35 @@ export const answerSiteAgent = async (
     }, orderBy: { createdAt: 'desc' }, take: 10, select: { text: true } }) : []
   let raw: unknown
   try {
-    raw = await deps.modelClient.chatJson(buildSiteAgentModelMessages(input,
-      procedures.map((procedure) => procedure.text), authority.canTeach), { usage: authority.usage, maxTokens: 2_000 })
+    const decision = buildSiteAgentModelTools(input, authority.canTeach)
+    const result = await deps.siteAgentDecisionClient.decide(buildSiteAgentModelMessages(input,
+      procedures.map((procedure) => procedure.text), authority.canTeach, deps.historyWarning === 'uncertain_action', agentName?.name),
+    decision.tools, authority.usage)
+    raw = decision.answer(result.toolCalls, result.outputText, result.finishReason)
   } catch (error) {
     if (isCreditsExhaustedError(error) || isRequesterIdentityRefusal(error)
       || error instanceof LedgerIdentityError) throw error
+    deps.onModelRefusal?.('provider')
     // Provider/JSON errors can quote the ephemeral page. Never send them to the global logger.
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   const parsed = SiteAgentModelAnswerSchema.safeParse(raw)
-  if (!parsed.success || (!parsed.data.reply.trim() && !parsed.data.action
+  if (!parsed.success) {
+    deps.onModelRefusal?.('schema')
+    throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
+  }
+  if ((!parsed.data.reply.trim() && !parsed.data.action
     && !(authority.canTeach && parsed.data.procedureCandidate)) || (parsed.data.action
     && !input.page.tools.some((tool) => tool.name === parsed.data.action?.name))
     || (parsed.data.action ? parsed.data.turnState !== undefined : parsed.data.turnState === undefined)) {
+    deps.onModelRefusal?.('action_shape')
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   const action = parsed.data.action
   if (action?.name === 'page_tool_execute' && (input.page.capabilityStatus !== 'ready'
     || action.arguments.capabilityFingerprint !== input.page.capabilityFingerprint
     || !input.page.capabilities.some((capability) => capability.ref === action.arguments.ref))) {
+    deps.onModelRefusal?.('capability')
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   const current = await loadSiteAgentAuthority({ ...deps, actor })
@@ -74,6 +95,7 @@ export const answerSiteAgent = async (
     instanceId: input.page.instanceId })
   const { procedureCandidate, ...answer } = parsed.data
   if (!answer.reply.trim() && !answer.action && !(current.canTeach && procedureCandidate)) {
+    deps.onModelRefusal?.('empty')
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   return { ...answer, ...(current.canTeach && procedureCandidate ? { procedureCandidate } : {}),

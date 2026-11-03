@@ -144,7 +144,7 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   placement inside the WebView. The team item carries its anchor through the
   keyed action dispatcher.
   A selected custom theme may supply a bounded canonical PNG data URI for the
-  team avatar. UOA uploaded/provider overrides retain their public URL and
+  team avatar. UOA uploaded/provider overrides use the same provider-versioned public URL as the picker (the supported `v` parameter) and
   revision-driven revalidation. The web Teams menu shares the theme's fixed
   organisation wordmark; neither image creates a second identity store.
 
@@ -559,6 +559,10 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   visibly on opener failure, timeout, or an older shell without that field.
   Existing connector callers omit `requestId` and keep their established
   fire-and-forget behavior.
+- **The iOS app sells nothing.** `platform: 'ios'` in
+  `window.__nessieNativeShell` makes `isAppStoreApp()` true, and the admin
+  hides every purchase control; Android keeps them. See
+  [customer billing](../standards/customer-billing.md#app-store-apps-sell-nothing).
 - **A tab tap selects a section.** The shell hands the tapped tab's `path`
   from `TABS` to `window.__nessieSelectTab`, which selects through the shared
   ledger after `nativeTabRoot` (`admin/src/navigation/native-tab-roots.ts`)
@@ -650,3 +654,7 @@ The existing full-refresh path preserves the acknowledged destination and
 notification queue. Recovery is a transport state of that frame, not a route
 or navigation stack of its own. See [mobile connection recovery](../running-the-apps/mobile.md#connection-recovery)
 for the lifecycle and local headless verification.
+
+Web action presentation may carry a button ref for an anchored popover. This stays
+in the web renderer and never enters the published screen-bar descriptor; floating
+spreadsheet controls use it for Find and Filter.

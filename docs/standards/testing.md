@@ -28,8 +28,10 @@ The Site Agent route catalog and chat contract in
 `packages/schemas/src/site-agent-{routes,chat}.ts` belong to the API and admin;
 `packages/schemas/src/landing-teams.ts` belongs to the API and public website.
 These browser-only contracts skip native packaging and edge publication. The native-input
-regression gate checks that no desktop or executor source consumes these
-contracts; adding such a consumer requires removing its exclusion.
+regression gate checks their actual exported identifiers and import paths in
+native sources and runtime dependencies. A consumer of those contracts requires
+removing its exclusion. Backend helper names alone do not imply a dependency on
+the browser contracts.
 
 Native CI and automatic Windows releases share `scripts/native-build-inputs.mjs`.
 The Turbo comparison accepts its commented JSON syntax and compares only build
@@ -66,6 +68,11 @@ and scheduled audits or unavailable history retain full verification. These
 automated policies do not expand an agent's local task scope.
 
 ## How tests are invoked
+
+Campaign suites, provider argument capture, structural scoring, skill behavior,
+dispatch scope and bounded-worker acceptance use the
+[agent reliability focused gates](../testing/agent-reliability-focused-gates.md).
+They remain deterministic checks; paid readiness and live acceptance are separate.
 
 Server-Codex retirement uses `test:server-codex-retirement` through Turbo with
 filters for API, runtime and model-subscriptions. Export a dedicated migrated

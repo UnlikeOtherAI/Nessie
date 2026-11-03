@@ -1,4 +1,5 @@
 import { selectedTeamIdOf } from '@nessie/db'
+import { personalChatgptDeploymentAvailable } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 import { LocalInferenceHostListSchema, ObservedLocalModelSchema, isExecutorLocalWeightsSource,
   sameExecutorInferenceSource } from '@nessie/schemas'
@@ -86,6 +87,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
     }
     const now = Date.now()
     return createApiResponse(LocalInferenceHostListSchema.parse({
+      chatgptAvailable: personalChatgptDeploymentAvailable(deps.config),
       hosts: rows.map((host) => ({
         availability: host.revokedAt || host.pausedAt || !host.lastSeenAt || now - host.lastSeenAt.getTime() > 60_000
           ? 'offline' : 'online',

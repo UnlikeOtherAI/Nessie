@@ -25,6 +25,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       teamId: selectedTeamIdOf(actorContext.tenant),
       includeUnbound: isAdminActor(actorContext),
       includeSystemManaged: true,
+      sourceActor: actorContext,
     })
     if (!agent) return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
     return createApiResponse(AgentRecordSchema.parse(agent))

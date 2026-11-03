@@ -2,7 +2,9 @@ import { SaxesParser } from 'saxes'
 import { Open } from 'unzipper'
 
 /** OpenDocument slides and HWPX keep their readable content in bounded XML parts. */
-export const extractXmlDocument = async (bytes: Buffer, format: 'odp' | 'hwpx'): Promise<string> => {
+export const extractXmlDocument = async (
+  bytes: Buffer, format: 'odp' | 'hwpx', maxCharacters = 500_000,
+): Promise<string> => {
   const archive = await Open.buffer(bytes)
   if (archive.files.length > 10_000
     || archive.files.reduce((sum, file) => sum + file.uncompressedSize, 0) > 100 * 1024 * 1024) {
@@ -49,7 +51,7 @@ export const extractXmlDocument = async (bytes: Buffer, format: 'odp' | 'hwpx'):
     parser.on('text', text => {
       if (textDepth === null) return
       characters += text.length
-      if (characters > 500_000) throw new Error('Document XML text exceeds 500000 characters.')
+      if (characters > maxCharacters) throw new Error('Document XML text exceeds the processing limit.')
       output.push(text)
     })
     parser.on('closetag', tag => {

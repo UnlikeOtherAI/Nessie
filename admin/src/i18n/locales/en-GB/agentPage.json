@@ -85,7 +85,8 @@
       "settings": "Its name, role, model, effort, credit budgets, voice, ownership and to-dos.",
       "subAgents": "inspect the specialist structure; continue in chat to design and save a team",
       "todos": "Create, review and administer this agent’s to-dos and reusable templates.",
-      "skills": "choose the skills this agent may use"
+      "skills": "choose the skills this agent may use",
+      "memories": "What this agent remembers with you or for the team."
     },
     "continueFailedBody": "The draft stays here; try again.",
     "continueFailedTitle": "Could not continue in chat",
@@ -161,6 +162,7 @@
     "openConversationFailed": "A conversation with this agent could not be opened."
   },
   "instructions": {
+    "loadError": "Couldn’t load this agent’s instructions.",
     "allowed": "allowed",
     "checklists": "Checklists",
     "checklistsDescription": "Reusable to-dos this agent can work through; one can repeat on a schedule.",
@@ -170,7 +172,13 @@
     "overTokenLimit": "These instructions are too long for this model. Shorten them before the agent starts or resumes work.",
     "todosOff": "To-dos are off for this agent.",
     "turnOnTodos": "Turn them on in Settings",
-    "openTodos": "Open to-dos"
+    "openTodos": "Open to-dos",
+    "restoreTitle": "Restore required instructions",
+    "restoreDescription": "A required file was archived. Restore it to read or edit these instructions. Its saved history will be kept.",
+    "restoring": "Restoring…",
+    "restoreFile": "Restore required file",
+    "restoreOwner": "Ask the person who manages this agent to restore the required file.",
+    "restoreFailed": "Couldn’t restore this file. Reload the instructions and try again."
   },
   "save": {
     "discard": "Discard changes",
@@ -214,7 +222,8 @@
     "settings": "Settings",
     "subAgents": "Sub-agents",
     "todos": "To-dos",
-    "skills": "Skills"
+    "skills": "Skills",
+    "memories": "Memories"
   },
   "proposal": {
     "body": "The assistant changed {{fields}}. Nothing is saved until you apply it.",

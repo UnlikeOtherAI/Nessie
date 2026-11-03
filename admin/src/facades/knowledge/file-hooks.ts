@@ -13,6 +13,8 @@ import {
   type UploadStart,
 } from '../../lib/upload-xhr'
 import type { KnowledgePageRecord, KnowledgeVersionRecord } from './hooks'
+import type { SpreadsheetImportResult } from './spreadsheet-hooks'
+import { spreadsheetSourceFor } from '../../lib/spreadsheet-source'
 
 export type StorageUsage = { usedBytes: string; limitBytes: string | null }
 export type StorageScopeType = 'organization' | 'project' | 'team' | 'space' | 'uploader'
@@ -221,6 +223,8 @@ export type StartUploadInput = {
   title?: string
 }
 
+export type SpreadsheetUploadReceipt = SpreadsheetImportResult & { fileName: string }
+
 /**
  * The queue's four calls, bound once. Passed into `useUploadQueue` rather than
  * imported by it, so the queue's ordering, concurrency and failure rules can
@@ -235,10 +239,12 @@ export type UploadDriver = {
   /** A cancelled upload whose bytes already landed leaves a page behind. */
   deletePage: (pageId: string) => Promise<void>
   invalidateSpace: (spaceId: string) => void
-  startUpload: (input: StartUploadInput) => UploadStart<KnowledgePageRecord>
+  startUpload: (input: StartUploadInput) => UploadStart<KnowledgePageRecord> & { onComplete?: () => void }
 }
 
-export const useUploadDriver = (): UploadDriver => {
+export const useUploadDriver = (
+  onSpreadsheetImported?: (result: SpreadsheetUploadReceipt) => void,
+): UploadDriver => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   const { token } = useAuthSession()
@@ -264,6 +270,23 @@ export const useUploadDriver = (): UploadDriver => {
       if (parentPageId) params.set('parentPageId', parentPageId)
       if (title) params.set('title', title)
       const query = params.toString()
+      if (onSpreadsheetImported && spreadsheetSourceFor(file.name) === 'convertible') {
+        const importQuery = parentPageId ? `?parentPageId=${encodeURIComponent(parentPageId)}` : ''
+        let receipt: SpreadsheetImportResult | undefined
+        const upload = startFileUpload<SpreadsheetImportResult>({
+          file, onProgress, token,
+          path: `/api/knowledge-base/spaces/${spaceId}/spreadsheets/import${importQuery}`,
+        })
+        return {
+          ...upload,
+          result: upload.result.then(result => {
+            receipt = result
+            void refreshWrittenKnowledgePage(queryClient, apiClient, result.page)
+            return result.page
+          }),
+          onComplete: () => { if (receipt) onSpreadsheetImported({ ...receipt, fileName: file.name }) },
+        }
+      }
       const upload = startFileUpload<KnowledgePageRecord>({
         file,
         onProgress,
@@ -275,7 +298,7 @@ export const useUploadDriver = (): UploadDriver => {
         return page
       }) }
     },
-  }), [apiClient, queryClient, token])
+  }), [apiClient, onSpreadsheetImported, queryClient, token])
 }
 
 /**

@@ -12,6 +12,8 @@ import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { SiteAgentProvider } from '../providers/SiteAgentProvider'
 
+import { SiteAgentHostEmbedPage } from './SiteAgentHostEmbedPage'
+
 export const SiteAgentEmbedPage = () => {
   const { publicId = '' } = useParams()
   const [params] = useSearchParams()
@@ -26,6 +28,10 @@ export const SiteAgentEmbedPage = () => {
     {session.state === 'failed' ? <button className="admin-button admin-button-secondary min-h-11"
       onClick={session.retry} type="button">{t('siteAgent.retry')}</button> : null}
   </main>
+  if (session.hostIdentity) return <SiteAgentHostEmbedPage publicId={publicId}
+    hostOrigin={params.get('hostOrigin') ?? ''} assistantName={session.hostIdentity.assistantName}
+    presentation={params.get('presentation') === 'product' ? 'product' : undefined}
+    controls={params.get('sdk') === 'chat-v1'} language={params.get('lang') ?? undefined} />
   return <TeamQueryProvider key={content.generation}>
     <SiteAgentEmbedContent reconnect={session.retry} />
   </TeamQueryProvider>
@@ -39,7 +45,7 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
   const requestedOrigin = params.get('hostOrigin')
   const auth = useAuthSession()
   const content = useTeamContentContext()
-  const config = useSiteAgentEmbedConfig(publicId, auth.sessionState === 'authenticated')
+  const config = useSiteAgentEmbedConfig(publicId, auth.sessionState === 'authenticated', requestedOrigin)
   const [transport, setTransport] = useState<SiteAgentFrameTransport | null>(null)
   const [error, setError] = useState<'signIn' | 'connection' | null>(null)
   const [connectionAttempt, setConnectionAttempt] = useState(0)

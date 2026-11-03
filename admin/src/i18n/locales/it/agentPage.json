@@ -85,7 +85,8 @@
       "settings": "Il suo nome, ruolo, modello, impegno, budget di crediti, voce, proprietà e cose da fare.",
       "subAgents": "esaminare la struttura degli specialisti; continuare in chat per progettare e salvare un team",
       "todos": "Crea, consulta e gestisci le attività e i modelli riutilizzabili di questo agente.",
-      "skills": "scegliere le competenze che questo agente può usare"
+      "skills": "scegliere le competenze che questo agente può usare",
+      "memories": "Ciò che questo agente ricorda del lavoro con te o per il team."
     },
     "continueFailedBody": "La bozza resta qui; riprova.",
     "continueFailedTitle": "Impossibile continuare nella chat",
@@ -161,6 +162,7 @@
     "openConversationFailed": "Impossibile aprire una conversazione con questo agente."
   },
   "instructions": {
+    "loadError": "Impossibile caricare le istruzioni di questo agente.",
     "allowed": "consentito",
     "checklists": "Liste di controllo",
     "checklistsDescription": "Cose da fare riutilizzabili su cui questo agente può lavorare; si può ripetere secondo un programma.",
@@ -170,7 +172,13 @@
     "overTokenLimit": "Queste istruzioni sono troppo lunghe per questo modello. Accorciale prima di avviare o riprendere il lavoro.",
     "todosOff": "Le cose da fare sono terminate per questo agente.",
     "turnOnTodos": "Attivali nelle Impostazioni",
-    "openTodos": "Apri le attività"
+    "openTodos": "Apri le attività",
+    "restoreTitle": "Ripristina le istruzioni obbligatorie",
+    "restoreDescription": "Un file obbligatorio è stato archiviato. Ripristinalo per leggere o modificare queste istruzioni. La cronologia verrà conservata.",
+    "restoring": "Ripristino…",
+    "restoreFile": "Ripristina il file obbligatorio",
+    "restoreOwner": "Chiedi alla persona che gestisce questo agente di ripristinare il file obbligatorio.",
+    "restoreFailed": "Impossibile ripristinare il file. Ricarica le istruzioni e riprova."
   },
   "save": {
     "discard": "Scarta le modifiche",
@@ -214,7 +222,8 @@
     "settings": "Impostazioni",
     "subAgents": "Sottoagenti",
     "todos": "Attività",
-    "skills": "Competenze"
+    "skills": "Competenze",
+    "memories": "Ricordi"
   },
   "proposal": {
     "body": "L’assistente ha modificato: {{fields}}. Non viene salvato nulla finché non lo applichi.",

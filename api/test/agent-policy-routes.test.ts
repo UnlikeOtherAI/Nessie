@@ -181,6 +181,8 @@ test('an entitled member may edit a team-owned agent', async () => {
 
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(state.updateCalls, 1)
+    assert.equal(state.agents.get(agentId)?.name, 'Weekly numbers')
+    assert.equal(state.agentHomes.get(agentId)?.name, 'Weekly numbers — Documents')
   } finally {
     await state.app.close()
   }

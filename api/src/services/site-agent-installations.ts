@@ -9,6 +9,7 @@ export type SiteAgentInstallationInput = {
   name: string
   frontendOrigin: string
   instructions?: string
+  conversationEnabled?: boolean
 }
 
 export class SiteAgentInstallationError extends Error {
@@ -63,7 +64,8 @@ export const createSiteAgentInstallation = async (
   const matchesRetry = (existing: SiteAgentInstallation | null) =>
     existing?.organizationId === tenant.organizationId && existing.teamId === tenant.teamId
     && existing.name === name && existing.frontendOrigin === frontendOrigin
-    && existing.instructions === instructions && existing.deletedAt === null
+    && existing.instructions === instructions && existing.conversationEnabled === (input.conversationEnabled ?? false)
+    && existing.deletedAt === null
   try {
     return await prisma.$transaction(async (tx) => {
       const existing = await tx.siteAgentInstallation.findUnique({ where: { id: input.id } })
@@ -79,12 +81,13 @@ export const createSiteAgentInstallation = async (
       if (!team) throw new SiteAgentInstallationError('SITE_AGENT_TEAM_REQUIRED', 'Select a team first', 403)
       const agentId = randomUUID()
       await createAgentRecord(tx, {
-        id: agentId, name: `Site agent ${input.id.slice(0, 8)}: ${name}`,
+        id: agentId, name: input.conversationEnabled ? name : `Site agent ${input.id.slice(0, 8)}: ${name}`,
         role: 'Site agent', organizationId: tenant.organizationId, teamId: tenant.teamId,
         visibility: 'team', systemPrompt: instructions,
       })
       return tx.siteAgentInstallation.create({
-        data: { id: input.id, agentId, name, frontendOrigin, instructions, ...tenant },
+        data: { id: input.id, agentId, name, frontendOrigin, instructions,
+          conversationEnabled: input.conversationEnabled ?? false, ...tenant },
       })
     })
   } catch (error) {
@@ -99,7 +102,7 @@ export const createSiteAgentInstallation = async (
 /** Draft-only changes: an activated installation will need a UOA gate first. */
 export const updateSiteAgentInstallation = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, id: string,
-  input: { name?: string; instructions?: string; frontendOrigin?: string },
+  input: { name?: string; instructions?: string; frontendOrigin?: string; conversationEnabled?: boolean },
   allowLoopback = false,
 ): Promise<SiteAgentInstallation> => {
   const tenant = scope(actor)
@@ -109,20 +112,23 @@ export const updateSiteAgentInstallation = async (
     throw new SiteAgentInstallationError('SITE_AGENT_NOT_EDITABLE', 'This installation cannot be edited', 409)
   }
   const name = input.name?.trim() ?? row.name
+  const conversationEnabled = input.conversationEnabled ?? row.conversationEnabled
   const instructions = input.instructions?.trim() ?? row.instructions
   const frontendOrigin = input.frontendOrigin
     ? siteAgentOrigin(input.frontendOrigin, allowLoopback) : row.frontendOrigin
   return prisma.$transaction(async (tx) => {
     const claimed = await tx.siteAgentInstallation.updateMany({
       where: { id, ...tenant, state: 'draft', deletedAt: null },
-      data: { name, instructions, frontendOrigin },
+      data: { name, instructions, frontendOrigin, conversationEnabled },
     })
     if (claimed.count !== 1) {
       throw new SiteAgentInstallationError('SITE_AGENT_NOT_EDITABLE', 'This installation changed', 409)
     }
     await tx.agent.update({
       where: { id: row.agentId },
-      data: { name: `Site agent ${id.slice(0, 8)}: ${name}`, systemPrompt: instructions },
+      data: { ...(conversationEnabled !== row.conversationEnabled || name !== row.name
+        ? { name: conversationEnabled ? name : `Site agent ${id.slice(0, 8)}: ${name}` } : {}),
+        ...(row.conversationEnabled ? {} : { systemPrompt: instructions }) },
     })
     return tx.siteAgentInstallation.findUniqueOrThrow({ where: { id } })
   })

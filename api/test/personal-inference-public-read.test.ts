@@ -37,6 +37,18 @@ for (const builtin of [undefined, 'personal_assistant', 'agent-designer'] as con
   })
 }
 
+dbTest('a Personal Assistant binding whose saving proof is refused needs selecting again, not unknown', async t => {
+  const f = await personalAdmissionFixture(t, 'personal_assistant')
+  const input = { agentId: f.seed.agentId, organizationId: f.seed.organizationId,
+    callerUserId: f.owner.id, selectedTeamId: f.teamId, config: f.config }
+  assert.equal((await projectAgentLocalInferenceAvailability(f.prisma, input)).availability, 'online')
+  // A later forced sign-out ends the proof the choice was saved under; no later login restores it.
+  await f.prisma.user.update({ where: { id: f.owner.id }, data: { tokenVersion: { increment: 1 } } })
+  const refused = await projectAgentLocalInferenceAvailability(f.prisma, input)
+  assert.equal(refused.availability, 'offline')
+  assert.equal(refused.reason, 'needs_reauthorization')
+})
+
 dbTest('own Personal Assistant availability is readable, while another person and team are denied', async t => {
   const f = await personalAdmissionFixture(t, 'personal_assistant')
   const binding = await f.prisma.agentBinding.create({ data: { agentId: f.seed.agentId,
@@ -107,6 +119,7 @@ dbTest('actual host list projects closed roles and excludes another team cloud p
     const response = await app.inject({ method: 'GET', url: '/api/local-inference/hosts' })
     assert.equal(response.statusCode, 200, response.body)
     const result = LocalInferenceHostListSchema.parse(response.json().data)
+    assert.equal(result.chatgptAvailable, true)
     assert.equal(result.hosts.some(host => host.id === hidden.id), false)
     const cloud = result.hosts.find(host => host.id === f.host.id)
     assert.equal(cloud?.role, 'chatgpt')
@@ -119,6 +132,19 @@ dbTest('actual host list projects closed roles and excludes another team cloud p
     assert.equal(local?.role, 'local_weights')
     assert.equal(local?.personalProfileId, null)
     assert.equal(local?.personalTeamId, null)
+    // Hosted Nessie has no OpenAI integration for personal plans, so the page must not ask for one.
+    const hosted = Fastify()
+    registerLocalInferenceRoutes(hosted, { prisma: f.prisma, config: { ...f.config, mode: 'hosted' },
+      encryptionKeyRing: f.ring, requireActorContext: () => ({ actor: { actorType: 'user', actorId: f.owner.id },
+        tenant: { organizationId: f.seed.organizationId, teamId: f.teamId }, actionContext: {} }),
+      requireUserActor: () => true,
+    } as unknown as RouteDeps)
+    try {
+      const hostedList = await hosted.inject({ method: 'GET', url: '/api/local-inference/hosts' })
+      assert.equal(LocalInferenceHostListSchema.parse(hostedList.json().data).chatgptAvailable, false)
+    } finally {
+      await hosted.close()
+    }
   } finally {
     await app.close()
     await f.prisma.localInferenceHost.delete({ where: { id: hidden.id } })

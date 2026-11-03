@@ -133,3 +133,5 @@ send approval gate. Hosted sends retain accounted, email-owned snapshots with
 an atomic manifest before becoming queued. The same transaction creates the
 send job, which resumes partial preparation using its exact admitted source
 digests and existing snapshots; a process crash cannot orphan the send intent.
+
+Readable Office/iWork previews, whole-file sections, OCR and resumable agent research use the existing Documents viewer and file gates; see [document extraction](document-extraction.md) for formats, limits and completeness guarantees.

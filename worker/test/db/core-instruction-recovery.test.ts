@@ -4,8 +4,9 @@ import type { Prisma } from '@prisma/client'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { setTimeout as pause } from 'node:timers/promises'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { createNativeKnowledgeProvider, ensureCanonicalAgentCore } from '@nessie/knowledge'
+import { createNativeKnowledgeProvider, ensureCanonicalAgentCore, restoreArchivedAgentCoreDocument } from '@nessie/knowledge'
 import { runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
@@ -22,6 +23,7 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
   process.env['NESSIE_MODEL_BASE_URL'] = `${server.url}/v1`
   const { cleanupScope, seedRun, seedScope, startMockPipeline } = await import('../../test-harness/pipeline.js')
   const { executeRunJob } = await import('../../src/run/execute.js')
+  const { HumanAuthorityDeferredError } = await import('../../src/run/human-authority.js')
   const { fileServiceFor } = await import('../../src/run/file-service.js')
   const { recoverUnstartedCoreRuns } = await import('../../src/run/core-instruction-recovery.js')
   const { sweepPendingThreadMessages } = await import('../../src/run/thread-serialization.js')
@@ -49,6 +51,36 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     runIds.push(pending.runId)
     const oldJob = await prisma.queueJob.create({ data: { topic: 'run.execute', payload: pending.payload,
       status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
+    await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { status: 'archived' } })
+    const child = await prisma.agent.create({ data: { name: 'Source-borrowing worker',
+      organizationId: scope.organizationId, projectId: scope.projectId, teamId: scope.teamId,
+      parentAgentId: scope.agentId, ownerUserId: scope.userId } })
+    const borrowed = await seedRun(prisma, { ...scope, agentId: child.id }, 'Use the parent’s instructions.')
+    runIds.push(borrowed.runId)
+    await prisma.queueJob.create({ data: { topic: 'run.execute', payload: borrowed.payload,
+      status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
+    const heldKeys = [pending.runId, borrowed.runId].map(id => `run-core-source-recovery:${id}`)
+    const assertHeld = async (message: string) => assert.equal(await prisma.queueJob.count({
+      where: { idempotencyKey: { in: heldKeys } },
+    }), 0, message)
+    await recoverUnstartedCoreRuns(prisma)
+    await assertHeld('an archived parent source holds both fixture requests')
+    await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { status: 'published', deletedAt: new Date() } })
+    await recoverUnstartedCoreRuns(prisma)
+    await assertHeld('deleted mapped pages consume neither fixture recovery key')
+    await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { deletedAt: null } })
+    await prisma.knowledgeSpace.update({ where: { id: empty.spaceId }, data: { deletedAt: new Date() } })
+    await recoverUnstartedCoreRuns(prisma)
+    await assertHeld('a deleted parent home holds both fixture requests')
+    await prisma.knowledgeSpace.update({ where: { id: empty.spaceId }, data: { deletedAt: null } })
+    await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { status: 'archived' } })
+    await restoreArchivedAgentCoreDocument(prisma, { agentId: scope.agentId, organizationId: scope.organizationId,
+      role: 'working_rules', pageId: empty.pageId, expectedPublishedVersionId: empty.versionId,
+      actor: { organizationId: scope.organizationId, teamId: scope.teamId, userId: scope.userId,
+        sourceActor: pending.payload.actorContext } })
+    assert.equal((await prisma.knowledgePage.findUniqueOrThrow({ where: { id: empty.pageId } })).publishedVersionId,
+      empty.versionId, 'explicit restore preserves the source and leaves byte repair to normal admission')
+    await prisma.run.update({ where: { id: borrowed.runId }, data: { status: 'cancelled' } })
     const before = await prisma.run.findUniqueOrThrow({ where: { id: pending.runId } })
     const excluded: string[] = []
     const conditions: Array<{ label: string; data: Prisma.RunUpdateInput; live?: boolean }> = [
@@ -79,7 +111,10 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     assert.deepEqual(recovered[0]!.payload, oldJob.payload)
     assert.equal(requests(), 0, 'the sweep never performs research or inference')
     assert.equal((await prisma.queueJob.findUniqueOrThrow({ where: { id: oldJob.id } })).status, 'dead')
-    assert.equal(await recoverUnstartedCoreRuns(prisma), 0)
+    await recoverUnstartedCoreRuns(prisma)
+    assert.equal(await prisma.queueJob.count({ where: {
+      idempotencyKey: `run-core-source-recovery:${pending.runId}`,
+    } }), 1, 'another sweep retains the fixture’s one admitted recovery job')
     await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(recovered[0]!.payload),
       { attempt: 1, maxAttempts: 3 })
     const finished = await prisma.run.findUniqueOrThrow({ where: { id: pending.runId } })
@@ -94,6 +129,66 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     await executeRunJob(pipeline.deps, pending.payload, { attempt: 2, maxAttempts: 3 })
     assert.equal(requests(), completedRequests, 'a completed recovered run is never replayed')
 
+    const racing = await seedRun(prisma, scope, 'A Stop request wins over a recovery already waiting on the row.')
+    runIds.push(racing.runId)
+    await prisma.queueJob.create({ data: { topic: 'run.execute', payload: racing.payload,
+      status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
+    let racingRecovery: Promise<number> | undefined
+    try {
+      await prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM runs WHERE id = ${racing.runId}::uuid FOR NO KEY UPDATE`
+        const [holder] = await tx.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid() AS pid`
+        racingRecovery = recoverUnstartedCoreRuns(prisma)
+        let blocked = false
+        const deadline = Date.now() + 5_000
+        while (!blocked && Date.now() < deadline) {
+          const [row] = await tx.$queryRaw<Array<{ blocked: boolean }>>`
+            SELECT EXISTS (SELECT 1 FROM pg_stat_activity
+              WHERE ${holder!.pid}::integer = ANY(pg_blocking_pids(pid))) AS blocked`
+          blocked = row!.blocked
+          if (!blocked) await pause(20)
+        }
+        assert.equal(blocked, true, 'the real recovery is waiting for this exact run row lock')
+        await tx.run.update({ where: { id: racing.runId }, data: { cancelRequestedAt: new Date(),
+          cancelDeadlineAt: new Date(Date.now() + 35_000) } })
+      }, { timeout: 15_000 })
+    } finally {
+      await racingRecovery
+    }
+    assert.equal(await prisma.queueJob.count({ where: {
+      idempotencyKey: `run-core-source-recovery:${racing.runId}`,
+    } }), 0, 'the locked recheck observes Stop and admits no fixture replacement job')
+
+    const guarded = await seedRun(prisma, scope, 'Only the original author with current authority may resume this.')
+    runIds.push(guarded.runId)
+    const guardedOriginal = await prisma.queueJob.create({ data: { topic: 'run.execute', payload: guarded.payload,
+      status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
+    await recoverUnstartedCoreRuns(prisma)
+    const guardedJob = await prisma.queueJob.findUniqueOrThrow({ where: {
+      idempotencyKey: `run-core-source-recovery:${guarded.runId}`,
+    } })
+    assert.deepEqual(guardedJob.payload, guardedOriginal.payload)
+    const member = await prisma.organizationMember.findUniqueOrThrow({ where: {
+      organizationId_userId: { organizationId: scope.organizationId, userId: scope.userId },
+    } })
+    await prisma.organizationMember.update({ where: { id: member.id }, data: { deactivatedAt: new Date() } })
+    try {
+      await assert.rejects(executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(guardedJob.payload),
+        { attempt: 1, maxAttempts: 3 }),
+      error => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'denied')
+      const refused = await prisma.run.findUniqueOrThrow({ where: { id: guarded.runId } })
+      assert.equal(refused.startedAt, null)
+      assert.equal(refused.coreDocumentsAdmittedAt, null)
+      assert.equal(requests(), completedRequests, 'historical authority never authorizes a provider call')
+    } finally {
+      await prisma.organizationMember.update({ where: { id: member.id }, data: { deactivatedAt: null } })
+    }
+    await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(guardedJob.payload),
+      { attempt: 2, maxAttempts: 3 })
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: guarded.runId } })).status, 'completed')
+    assert.equal((await prisma.queueJob.findUniqueOrThrow({ where: { id: guardedOriginal.id } })).status, 'dead')
+    const authorizedRequests = requests()
+
     const identity = core.documents.find(document => document.role === 'identity')!
     const identityVersion = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: identity.versionId } })
     await files.delete(identityVersion.attachmentId!, scope.organizationId, attribution)
@@ -105,7 +200,7 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: failing.taskId } })).status, 'failed')
     const notice = await prisma.message.findFirst({ where: { threadId: failing.threadId, role: 'assistant' } })
     assert.ok(notice, 'the person sees a failure instead of an indefinitely pending request')
-    assert.equal(requests(), completedRequests, 'missing approved instructions cannot reach the model')
+    assert.equal(requests(), authorizedRequests, 'missing approved instructions cannot reach the model')
   } finally {
     await cleanupScope(prisma, pipeline.pool, scope, runIds)
     await pipeline.stop()

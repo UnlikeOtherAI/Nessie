@@ -11,7 +11,7 @@ const agentId = '71000000-0000-4000-8000-000000000005'
 const channelId = '71000000-0000-4000-8000-000000000007'
 const input = { organizationId, userId, agentId, channelId }
 
-const fixture = (installed: boolean) => {
+const fixture = (installed: boolean, conversationEnabled = false) => {
   const bindings: Array<{ agentId: string; channelId: string }> = []
   const row = {
     id: agentId, organizationId, teamId, agentKind: 'shared', systemManaged: false, visibility: 'team',
@@ -31,6 +31,9 @@ const fixture = (installed: boolean) => {
           if (relation === null) { if (installed) return null }
           else if (Object.keys(relation).length === 1 && 'is' in relation && relation.is === null) {
             if (installed) return null
+          } else if (Object.keys(relation).length === 1 && 'isNot' in relation
+            && JSON.stringify(relation.isNot) === '{"conversationEnabled":false}') {
+            if (installed && !conversationEnabled) return null
           } else if (Object.keys(relation).length === 1 && 'isNot' in relation && relation.isNot === null) {
             if (!installed) return null
           } else assert.fail('The binding fixture does not implement this relation predicate')
@@ -62,5 +65,13 @@ test('an ordinary team agent without an installation still binds through the sam
   assert.ok(result)
   assert.equal(result.id, agentId)
   assert.deepEqual(result.channelIds, [channelId])
+  assert.deepEqual(f.bindings, [{ agentId, channelId }])
+})
+
+
+test('an opted-in website agent binds through the ordinary team entry point', async () => {
+  const f = fixture(true, true)
+  const result = await bindAgentToChannel(f.prisma, input)
+  assert.ok(result)
   assert.deepEqual(f.bindings, [{ agentId, channelId }])
 })

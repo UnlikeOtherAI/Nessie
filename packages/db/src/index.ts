@@ -41,6 +41,7 @@ export {
   type TaskSearchText,
 } from './task-embedding-claim.js'
 export {
+  conversableSiteAgentFilter,
   agentInSelectedTeamWhere,
   agentWorkingInTeamWhere,
   buildAgentVisibilityWhere,

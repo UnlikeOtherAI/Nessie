@@ -7,7 +7,7 @@ import type { AgentContextStrategy } from '@nessie/schemas'
 
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { agentWorkingInTeamWhere, conversableSiteAgentFilter, selectedTeamIdOf } from '@nessie/db'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/executor-manage'
 import type {
   AgentAvatarBackgroundColor,
@@ -137,9 +137,9 @@ export const updateAgentRecord = async (
       where: {
         id: agentId,
         organizationId: input.organizationId,
-        // Installation instructions and policy belong to the site setup.
-        // A guessed agent ID must not turn it into a generic editable agent.
-        siteAgentInstallation: { is: null },
+        // Website-only installations are managed in site setup. Opted-in agents
+        // use the same private instructions and settings as ordinary agents.
+        siteAgentInstallation: conversableSiteAgentFilter(),
       },
     })
     if (!existing) return null
@@ -381,6 +381,14 @@ export const updateAgentRecord = async (
         },
       },
     })
+    if (agent.name !== existing.name) {
+      // The existing space trigger publishes the same id-only directory hint
+      // as any folder rename, repairing mounted Finder/Latest/Recent readers.
+      await tx.knowledgeSpace.updateMany({
+        where: { ownerAgentId: agentId, organizationId: input.organizationId, deletedAt: null },
+        data: { name: `${agent.name} — Documents` },
+      })
+    }
     // The agent's definition is part of what a standing policy's author
     // agreed to: an edit of it pauses their machine access, whoever saved it.
     await suspendStandingPoliciesForAgentChangeInTransaction(tx, { actor: { userId: actor.userId }, agentId })
@@ -410,7 +418,7 @@ export const updateAgentAvatar = async (
       organizationId: actor.organizationId,
       deletedAt: null,
       AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
-      siteAgentInstallation: { is: null },
+      siteAgentInstallation: conversableSiteAgentFilter(),
     },
     select: {
       id: true,
@@ -437,7 +445,7 @@ export const updateAgentAvatar = async (
     where: {
       id: agentId, organizationId: actor.organizationId, deletedAt: null,
       AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
-      siteAgentInstallation: { is: null },
+      siteAgentInstallation: conversableSiteAgentFilter(),
     },
     data: {
       avatarAttachmentId,

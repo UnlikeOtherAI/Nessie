@@ -9,7 +9,7 @@ import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { EmptyState } from '../../shared/EmptyState'
 import { RetryableTextFilePreview } from '../../shared/TextFilePreview'
 import { PdfPreview } from '../../shared/PdfPreview'
-import { MessageMarkdown } from '../channels/MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CommentsSection } from './comments/CommentsSection'
 import { isArchiveFilename, isMarkdownFilename, isSpreadsheetSourceFilename, previewKindForFilename } from '../../shared/file-icons'
 import { KnowledgePane } from './KnowledgePane'
@@ -21,6 +21,9 @@ import { HtmlFileViewer } from './HtmlFileViewer'
 import { useKnowledge } from './KnowledgeProvider'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
+import { classifyUpload } from '@nessie/schemas'
+import { useDocumentContentController } from '../../../facades/knowledge/document-content'
+import { ReadableFilePagination, ReadableFilePreview } from './ReadableFilePreview'
 
 // Which filenames can become a workbook is `file-icons.ts`'s answer, because
 // the Finder's file-row menu asks the same question and two spellings of it
@@ -72,6 +75,12 @@ export const FileNodeViewer = ({
   // A verified canonical projection is authoritative even after the display
   // title is renamed to another extension (or has no extension).
   const previewKind = version?.sourceContentHash ? 'text' : titlePreviewKind
+  const documentKind = classifyUpload(page.title, 'application/octet-stream')
+  // An original workbook has its own sheet preview; the readable-text pager is for everything else.
+  const documentPreview = !workbookFile && !version?.sourceContentHash
+    && (documentKind === 'docx' || documentKind === 'document'
+      || previewKind === null && !isArchiveFilename(page.title))
+  const readableFile = useDocumentContentController(page.id, version?.id, documentPreview)
   // A `.md` file node is a document that happens to be stored as a file — a
   // streamed document saves exactly this way — so it renders as markdown
   // through the message renderer (not TipTap, which owns *editing* documents).
@@ -105,6 +114,14 @@ export const FileNodeViewer = ({
     // Only the PDF iframe needs a pinned MIME; <img>/<video>/<audio> can't execute
     // scripts, so they keep the server's media type for correct codec selection.
     previewMime,
+  )
+  const unavailablePreview = (
+    <EmptyState action={
+      <button className="admin-button admin-button-secondary admin-button-compact"
+        onClick={() => downloadPath && void downloadAuthedPath(downloadPath, page.title, token)} type="button">
+        {t('downloadToView')}
+      </button>
+    }>{t('noInlinePreview')}</EmptyState>
   )
   const detailActions: PageHeaderAction[] = [
     ...(htmlPreview && downloadPath
@@ -216,7 +233,8 @@ export const FileNodeViewer = ({
       bottomActionLabel={t('fileActions')}
       bottomActions={detailActions}
       hideNavigation={hideNavigation}
-      footer={workbookPreview.footer}
+      footer={workbookFile ? workbookPreview.footer
+        : documentPreview ? <ReadableFilePagination controller={readableFile} /> : undefined}
       onBack={onBack}
       screen={screen}
       title={page.title}
@@ -238,7 +256,9 @@ export const FileNodeViewer = ({
         <div className="mt-6">
           {!version?.attachmentId ? (
             <EmptyState>{t('fileNoContent')}</EmptyState>
-          ) : workbookFile ? workbookPreview.body : previewKind === 'image' && previewUrl ? (
+          ) : workbookFile ? workbookPreview.body : documentPreview ? (
+            <ReadableFilePreview controller={readableFile} fallback={unavailablePreview} />
+          ) : previewKind === 'image' && previewUrl ? (
             <img
               alt={page.title}
               className="mx-auto max-h-[70vh] rounded-lg border border-[color:var(--sep)] object-contain"
@@ -315,19 +335,7 @@ export const FileNodeViewer = ({
             // in-flight load — see the knowledge content-kit migration report.
             <p className="py-12 text-center text-sm text-[color:var(--tx3)]">{t('loadingPreview')}</p>
           ) : (
-            <EmptyState
-              action={
-                <button
-                  className="admin-button admin-button-secondary admin-button-compact"
-                  onClick={() => downloadPath && void downloadAuthedPath(downloadPath, page.title, token)}
-                  type="button"
-                >
-                  {t('downloadToView')}
-                </button>
-              }
-            >
-              {t('noInlinePreview')}
-            </EmptyState>
+            unavailablePreview
           )}
         </div>
 

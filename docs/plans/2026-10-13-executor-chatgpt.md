@@ -440,7 +440,7 @@ The experience has one owner and contextual entry points:
 | Surface | What the person does |
 | --- | --- |
 | Local Nessie Computer console, selected team's **AI accounts** section | Connect/disconnect ChatGPT, see account and status, opt in to authorized background use, manage provider usage |
-| Existing **Connected accounts / Your AI plans** | See ChatGPT availability and the computer it uses; reach the existing owned-computer setup/detail doorway |
+| Existing **Connected accounts / Your AI plans** | See ChatGPT availability and the computer it uses; reach the existing owned-computer setup/detail doorway. On hosted Nessie it says ChatGPT plans can't be connected to this service and offers no setup |
 | Existing private agent model picker | Choose a discovered ChatGPT model on their computer and save the existing agent settings |
 | Private conversation composer/model display | See **Using ChatGPT plan**, reach usage, and repair an unavailable connection |
 

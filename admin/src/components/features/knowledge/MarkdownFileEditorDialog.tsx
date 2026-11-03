@@ -105,7 +105,7 @@ export const MarkdownFileEditorDialog = ({
       initialFocusRef={editorRef}
       onClose={onClose}
       open
-      size="xl"
+      size="full"
       title={t('editMarkdown')}
     >
       {loaded ? null : source.loading ? (
@@ -121,7 +121,7 @@ export const MarkdownFileEditorDialog = ({
         <>
           <textarea
             aria-label={t('markdownSource')}
-            className="admin-input min-h-[52vh] w-full resize-y font-mono text-sm leading-relaxed"
+            className="admin-input admin-input-mono admin-markdown-file-source"
             onBlur={flush}
             onChange={(event) => {
               current.current = event.target.value
@@ -134,7 +134,7 @@ export const MarkdownFileEditorDialog = ({
             spellCheck={false}
             value={draft}
           />
-          <div className="mt-4 flex items-center justify-end gap-3">
+          <div className="mt-4 flex shrink-0 items-center justify-end gap-3">
             <SaveStatus
               className="mr-auto"
               error={conflict ? common('autosave.conflict') : state === 'failed' ? t('markdownSaveError') : null}

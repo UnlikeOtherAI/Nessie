@@ -1,6 +1,7 @@
 export {
   ensureInitialPlatformSkills, type InitialPlatformSkill,
 } from './platform-skill-seed.js'
+export { documentSourceKey, documentTextSections, prepareDocumentSections, readDocumentSections } from './document-sections.js'
 export { validatePlatformSkillReferences } from './platform-skill-references.js'
 export {
   createPlatformSkillCategory, updatePlatformSkillCategory, resolvePlatformSkillCategory,
@@ -20,7 +21,15 @@ export {
 } from './agent-skill-portable.js'
 export {
   PlatformSkillError, listPlatformSkills, readPublishedPlatformSkill, authorizePublishedPlatformSkillVersion,
+  authorizePublishedPlatformSkillMetadata,
 } from './platform-skill-read.js'
+export {
+  formatPlatformSkillCatalogue, platformSkillCatalogueEntry, platformSkillCatalogueMetadataHash,
+} from './platform-skill-catalogue.js'
+export type {
+  PlatformSkillCatalogueEntry, PlatformSkillCatalogueDiscovery, PlatformSkillCatalogueMeta,
+  PlatformSkillCataloguePage, FormattedPlatformSkillCatalogue,
+} from './platform-skill-catalogue.js'
 export {
   getPlatformSkill, getPlatformSkillPage, listPlatformSkillCategories,
   listPlatformSkillPages, listPlatformSkillVersions,
@@ -35,10 +44,12 @@ export {
 export {
   CORE_DOCUMENT_ROLES,
   CoreDocumentIntegrityError,
+  CoreDocumentArchivedError,
   coreDocumentFilename,
   isAgentCoreDocumentPage,
   loadActiveAgentCoreDocuments,
 } from './agent-core-documents.js'
+export { restoreArchivedAgentCoreDocument } from './agent-core-restore.js'
 export { CORE_DOCUMENT_FILENAMES } from './agent-core-contract.js'
 export { migrateAgentCoreDocuments, updateAgentCoreDocuments } from './agent-core-migration.js'
 export {

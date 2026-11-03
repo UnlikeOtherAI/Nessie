@@ -3,6 +3,7 @@ import {
   agentBrowserScope,
   browserTeamForChannel,
   chooseBrowserSession,
+  hasBrowserTeamMembership,
   hasActiveSessionControlClaim,
   selfConversationTeam,
   loadAgentBrowserLoginStatus,
@@ -315,10 +316,13 @@ export const loadViewableSession = async (
       : null
     if (team === null || team !== selectedTeamId) return null
     if (session.agentBrowser !== null && session.agentBrowser.teamId !== team) return null
+    if (!(await hasBrowserTeamMembership(prisma, { organizationId: input.actorContext.tenant.organizationId,
+      teamId: team, userId: viewerId, sourceActor: input.actorContext }))) return null
     return viewableOf(session, {
       agentName: null,
       canControl: await userMayClaimCloudBrowserSessionControl(prisma, {
         sessionId: session.id, teamId: selectedTeamId, userId: viewerId,
+        sourceActor: input.actorContext,
       }),
       viewerId,
     })
@@ -357,7 +361,8 @@ export const loadViewableSession = async (
 
   return viewableOf(session, {
     agentName: agent.name,
-    canControl: await userMayClaimCloudBrowserSessionControl(prisma, { sessionId: session.id, userId: viewerId }),
+    canControl: await userMayClaimCloudBrowserSessionControl(prisma, { sessionId: session.id, userId: viewerId,
+      teamId: input.actorContext.tenant.teamId, sourceActor: input.actorContext }),
     shared: browserSessionIsShared({
       agentVisibility: agent.visibility,
       principalUserId: session.agentBrowser?.principalUserId,

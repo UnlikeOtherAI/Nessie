@@ -6,6 +6,7 @@ export { resolveModelName, resolveRuntimeProvider } from '@nessie/runtime'
 import {
   assertAgentModelFunding,
   type AgentFundingPin,
+  type FundingOwnerAuthority,
   resolveSubscriptionCredential,
   ModelSubscriptionError,
   SUBSCRIPTION_ERROR_CODES,
@@ -49,7 +50,8 @@ export type ResolvedProviderConfig = {
  * subscription-routed run.
  */
 export type StageSubscriptionBinding = {
-  fundingPin?: AgentFundingPin
+  /** The run's admitted grant and its owner's live proof; checked around every credential read. */
+  funding?: { pin: AgentFundingPin; ownerAuthority: FundingOwnerAuthority }
   epoch?: number
   subscriptionId: string
   ownerUserId: string
@@ -144,9 +146,10 @@ export const resolveStageProviderConfig = async (
   // the effective base URL is not a Ledger origin, so the existing identity
   // resolver already declines to attach Nessie/UOA assertions to it.
   if (input.subscription) {
-    if (input.subscription.fundingPin) await assertAgentModelFunding(prisma, {
+    const funding = input.subscription.funding
+    if (funding) await assertAgentModelFunding(prisma, {
       organizationId: input.organizationId, subscriptionId: input.subscription.subscriptionId,
-      ownerUserId: input.subscription.ownerUserId, pin: input.subscription.fundingPin,
+      ownerUserId: input.subscription.ownerUserId, pin: funding.pin, ownerAuthority: funding.ownerAuthority,
     })
     const resolved = await resolveSubscriptionCredential(
       { prisma, secretStore: input.subscription.secretStore },
@@ -156,12 +159,12 @@ export const resolveStageProviderConfig = async (
         subscriptionId: input.subscription.subscriptionId,
       },
     )
-    if (input.subscription.fundingPin) {
-      if (input.subscription.fundingPin.model !== input.requestedModel) throw new ModelSubscriptionError(
+    if (funding) {
+      if (funding.pin.model !== input.requestedModel) throw new ModelSubscriptionError(
         SUBSCRIPTION_ERROR_CODES.NOT_ACTIVE, 'This model is not authorized by the agent’s personal connection assignment.')
       await assertAgentModelFunding(prisma, {
         organizationId: input.organizationId, subscriptionId: input.subscription.subscriptionId,
-        ownerUserId: input.subscription.ownerUserId, pin: input.subscription.fundingPin,
+        ownerUserId: input.subscription.ownerUserId, pin: funding.pin, ownerAuthority: funding.ownerAuthority,
       })
     }
     if (input.subscription.epoch !== undefined && input.subscription.epoch !== resolved.epoch) {

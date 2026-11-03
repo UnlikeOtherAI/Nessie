@@ -546,7 +546,10 @@ example page (`example-page.ts`) is authored as HTML and demonstrates the editor
 
 Page bodies are stored as HTML. Editing uses a **TipTap** (ProseMirror) WYSIWYG —
 `RichTextEditor` (StarterKit + Placeholder; toolbar for bold/italic/headings/
-lists/quote/code/link). Rendering uses `RichTextContent`, a **read-only** TipTap
+lists/quote/code/link). The document toolbar stays at the top of the editor's
+scrolling viewport while the body scrolls, with an opaque themed background;
+its controls wrap on narrow screens. This applies to the shared document editor
+opened from Documents or a project's Docs tab. Rendering uses `RichTextContent`, a **read-only** TipTap
 instance: parsing through the ProseMirror schema drops scripts, event handlers and
 unknown tags, so stored HTML cannot execute as markup — the content never reaches
 the DOM as a raw HTML string, so no separate sanitizer is needed. Editor and
@@ -661,7 +664,11 @@ closes or after ten quiet minutes. An upload somebody else beat reloads the
 newest version and the dialog's status line says so; the dialog has **Done**,
 not Save or Cancel. The attachment remains the download source for every
 version, while the body is the searchable/renderable projection rather than a
-second source of truth.
+second source of truth. The Markdown file editor uses the shared inset
+full-size dialog: a visible viewport margin remains on desktop and phone,
+the source field fills the space between the fixed header and action row,
+and long source text scrolls inside the field. Done and save feedback remain
+visible without scrolling the document.
 
 **Verification.** `admin/e2e/knowledge-markdown/run.mjs` starts the local API
 and Vite admin, checks their real readiness, then uses an authenticated browser
@@ -670,6 +677,11 @@ file. It asserts byte/hash/projection equality, that a sitting's autosaves are
 one version, and that the stale editor reloads the newest version after the
 server rejects its pinned base. The run captures the conflict at
 `e2e/screenshots/knowledge-markdown/canonical-flow.png`.
+The focused `test:e2e:knowledge-markdown-layout` browser journey checks the
+inset editor's desktop and phone geometry, scrolling, reachable actions,
+loading/refusal/save/conflict states, and save/reopen behavior using synthetic
+file responses. It runs locally and headless, outside CI; it does not replace
+the real API byte/version journey above.
 
 **Type-aware file viewer.** Non-markdown file nodes keep the file-node path, with
 the viewer inferred from the filename (`previewKindForFilename`): **images** and

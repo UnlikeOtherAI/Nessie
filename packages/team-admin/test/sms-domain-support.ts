@@ -19,7 +19,8 @@ export const withSmsNumber = async (run: (fixture: Awaited<ReturnType<typeof cre
     const receipts = await prisma.smsReceipt.findMany(
       { where: { allocation: { numberId: fixture.number.id } }, select: { id: true } })
     for (const item of receipts) await prisma.queueJob.deleteMany(
-      { where: { idempotencyKey: { in: [`sms-receipt:${item.id}`, `sms-inbound-financial:${item.id}`] } } })
+      { where: { OR: [{ idempotencyKey: { in: [`sms-receipt:${item.id}`, `sms-inbound-financial:${item.id}`] } },
+        { idempotencyKey: { startsWith: `sms-inbox-recovery:${item.id}:` } }] } })
     await prisma.smsReceipt.deleteMany({ where: { allocation: { numberId: fixture.number.id } } })
     await prisma.commsConversation.deleteMany({ where: { organizationId: fixture.organizationId } })
     await prisma.smsAllocation.deleteMany({ where: { numberId: fixture.number.id } })

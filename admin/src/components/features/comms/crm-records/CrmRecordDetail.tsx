@@ -1,3 +1,5 @@
+import { PaginationFooter } from '../../../shared/PaginationFooter'
+import { ClientTaskList, useClientTaskRows } from '../tasks/ClientTaskList'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,7 +18,7 @@ import {
 } from '../../../../facades/comms-crm/profiles'
 import { TabBar } from '../../../primitives/TabBar'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { PageBody } from '../../../shared/PageBody'
+import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { EmptyState } from '../../../shared/EmptyState'
 import { QueryState } from '../../../shared/QueryState'
 import { CrmRecordForm } from './CrmRecordForm'
@@ -87,7 +89,8 @@ export const CrmRecordDetail = ({ below, kind }: {
     record: detail ? { displayName: detail.record.displayName, id: detail.record.id,
       objectId: detail.schema.objectId } : null,
   })
-  const panels: { value: string; label?: string; roles?: ClientRelationRole[] }[] = [{ value: 'details' }]
+  const panels: { value: string; label?: string; roles?: ClientRelationRole[] }[] = [{ value: 'details' },
+    { value: 'tasks', label: t('tasks.nextSteps') }]
   if (person?.sections) panels.push({ value: 'conversations', label: t('contact.sections.conversations') })
   if (role === 'business')
     panels.push(
@@ -104,6 +107,9 @@ export const CrmRecordDetail = ({ below, kind }: {
   panels.push({ value: 'relationships' })
   if (person?.sections) panels.push({ value: 'history', label: t('contact.sections.history') })
   const section = panels.find((panel) => panel.value === params.get('section')) ?? panels[0]!
+  const taskReference = detail && scope ? { provider: scope.provider, teamId: scope.teamId,
+    objectId: detail.schema.objectId, recordId: detail.record.id } : undefined
+  const taskRows = useClientTaskRows(taskReference, section.value === 'tasks' && Boolean(taskReference))
   const actions = scope
     ? [
         {
@@ -186,7 +192,9 @@ export const CrmRecordDetail = ({ below, kind }: {
                           id={`client-record-tabpanel-${section.value}`}
                           role="tabpanel"
                         >
-                          {section.value === 'details' ? (
+                          {section.value === 'tasks' && detail && scope ? (
+                            <ClientTaskList reference={taskReference} rows={taskRows} />
+                          ) : section.value === 'details' ? (
                             <div className="grid gap-4">
                               {role === 'affiliation' ? (
                                 <CrmAffiliationEnd schema={detail.schema} record={detail.record} />
@@ -253,6 +261,7 @@ export const CrmRecordDetail = ({ below, kind }: {
           }
         </QueryState>
       </PageBody>
+      {section.value === 'tasks' ? <PageFooter><PaginationFooter {...taskRows} /></PageFooter> : null}
       {person?.dialogs}
     </div>
   )

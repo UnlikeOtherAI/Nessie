@@ -16,7 +16,7 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 
 /** The slice of pdf.js's page proxy that pdf-parse hands a page renderer. */
-type PdfPage = {
+export type PdfPage = {
   pageNumber: number
   getViewport: (scale: number) => { width: number; height: number }
   getOperatorList: () => Promise<{ fnArray: number[]; argsArray: number[][] }>
@@ -24,15 +24,26 @@ type PdfPage = {
     Promise<{ items: Array<{ str: string; transform: number[] }> }>
 }
 
-type PdfParse = (
-  bytes: Uint8Array,
-  options?: { max?: number; pagerender?: (page: PdfPage) => Promise<string> },
-) => Promise<{ numpages: number; text: string }>
-
-const pdfParse = require('pdf-parse') as PdfParse
-const { OPS } = require('pdf-parse/lib/pdf.js/v1.10.100/build/pdf.js') as {
-  OPS: Record<string, number>
+export type PdfDocumentHandle = {
+  numPages: number
+  getPage: (page: number) => Promise<PdfPage>
+  destroy: () => Promise<void>
 }
+const pdfjs = require('pdf-parse/lib/pdf.js/v1.10.100/build/pdf.js') as {
+  OPS: Record<string, number>
+  PDFJS: { disableWorker: boolean; isEvalSupported: boolean; disableFontFace: boolean }
+  getDocument: (bytes: Uint8Array) => { promise: Promise<PdfDocumentHandle> }
+}
+// This bundled pdf.js version reads these documented legacy global settings,
+// not per-document options. They are fixed parser configuration, never run state.
+pdfjs.PDFJS.disableWorker = true
+pdfjs.PDFJS.isEvalSupported = false
+pdfjs.PDFJS.disableFontFace = true
+const { OPS } = pdfjs
+
+/** One loader for short reads and resumable section extraction; never hand pdf.js a pooled Buffer. */
+export const openPdfDocument = (bytes: Buffer): Promise<PdfDocumentHandle> =>
+  pdfjs.getDocument(new Uint8Array(bytes)).promise
 
 /** Image placement is a structural coverage signal, independent of the text's language. */
 export const substantialPdfImage = (
@@ -73,17 +84,19 @@ export const substantialPdfImage = (
  * pool's other contents: an earlier document's objects, or "bad XRef entry".
  * A plain `Uint8Array` clones into a buffer of its own.
  */
-const pdfBytes = (bytes: Buffer): Uint8Array => new Uint8Array(bytes)
 
 /** The whole document's text, pages joined — what Knowledge indexes. */
-export const parsePdfText = (buffer: Buffer): Promise<{ text: string }> => pdfParse(pdfBytes(buffer))
+export const parsePdfText = async (buffer: Buffer): Promise<{ text: string }> => {
+  const pdf = await readPdfPages(buffer, Number.MAX_SAFE_INTEGER)
+  return { text: pdf.pages.map(page => `\n\n${page}`).join('') }
+}
 
 /**
  * One page's text, assembled exactly as pdf-parse's own renderer assembles it
  * — a new line wherever the baseline moves — so a page read here reads like
  * the same page in the text Knowledge indexes.
  */
-const renderPageText = async (page: PdfPage): Promise<string> => {
+export const renderPageText = async (page: PdfPage): Promise<string> => {
   const content = await page.getTextContent({ normalizeWhitespace: false, disableCombineTextItems: false })
   let lastY: number | undefined
   let text = ''
@@ -114,35 +127,29 @@ export type PdfPages = {
 export const readPdfPages = async (
   buffer: Buffer, maxPages: number, inspectForOcr = false,
 ): Promise<PdfPages> => {
-  const rendered = new Map<number, string>()
-  const needsOcr = new Set<number>()
-  const parsed = await pdfParse(pdfBytes(buffer), {
-    max: maxPages,
-    pagerender: async (page) => {
-      const text = await renderPageText(page)
-      if (inspectForOcr) {
-        const viewport = page.getViewport(1)
-        const corrupt = (text.match(/\uFFFD/g)?.length ?? 0) > text.length * 0.05
-        const image = await page.getOperatorList().then(
-          ops => substantialPdfImage(ops, viewport.width * viewport.height),
-          () => true,
-        )
-        if (!text.trim() || corrupt || image) needsOcr.add(page.pageNumber - 1)
+  const pdf = await openPdfDocument(buffer)
+  const pages: string[] = []
+  const ocrPageIndexes: number[] = []
+  try {
+    for (let index = 0; index < Math.min(maxPages, pdf.numPages); index++) {
+      try {
+        const page = await pdf.getPage(index + 1)
+        const text = await renderPageText(page)
+        if (inspectForOcr) {
+          const viewport = page.getViewport(1)
+          const corrupt = (text.match(/\uFFFD/g)?.length ?? 0) > text.length * 0.05
+          const image = await page.getOperatorList().then(
+            ops => substantialPdfImage(ops, viewport.width * viewport.height), () => true)
+          if (!text.trim() || corrupt || image) ocrPageIndexes.push(index)
+        }
+        pages.push(text)
+      } catch {
+        pages.push('')
+        if (inspectForOcr) ocrPageIndexes.push(index)
       }
-      rendered.set(page.pageNumber, text)
-      return text
-    },
-  })
-  const read = Math.min(maxPages, parsed.numpages)
-  return {
-    pageCount: parsed.numpages,
-    pages: Array.from({ length: read }, (_, index) => rendered.get(index + 1) ?? ''),
-    ...(inspectForOcr ? {
-      // pdf-parse swallows page-render errors; a missing page must still be recovered.
-      ocrPageIndexes: Array.from({ length: read }, (_, index) => index)
-        .filter(index => !rendered.has(index + 1) || needsOcr.has(index)),
-    } : {}),
-  }
+    }
+    return { pageCount: pdf.numPages, pages, ...(inspectForOcr ? { ocrPageIndexes } : {}) }
+  } finally { await pdf.destroy() }
 }
 
 /** pdf.js refuses an encrypted document it holds no password for with a `PasswordException`. */

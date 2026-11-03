@@ -127,14 +127,19 @@ const KEPT_ON_REFUSAL: readonly AgentField[] = ['systemPrompt', 'speakingStyle']
  * but what it writes is a proposal: drawn on the fields and saved only when the
  * person applies it. A field the person edits is theirs again.
  */
-export const useAgentAutosave = ({ actions, agent, funding, modelOnly, selectedModel, state }: {
+export const useAgentAutosave = ({
+  actions, agent, funding, localNeedsReselect = false, modelOnly, selectedModel, state, instructionsReadable = true,
+}: {
   actions: AgentDesignerActions
   /** The agent being edited; absent while one is created, when nothing saves until Create. */
   agent?: AgentRecord
   funding?: Funding
+  /** The stored local model's binding no longer verifies: choosing it again prepares a new one. */
+  localNeedsReselect?: boolean
   modelOnly: boolean
   selectedModel: AgentModelOption | undefined
   state: AgentFormState
+  instructionsReadable?: boolean
 }) => {
   const enabled = Boolean(agent)
   const queryClient = useQueryClient()
@@ -143,8 +148,8 @@ export const useAgentAutosave = ({ actions, agent, funding, modelOnly, selectedM
   const { mutateAsync: prepareLocal } = usePrepareLocalInferenceBinding()
   const { dispatch } = actions
 
-  const latest = useRef({ funding, selectedModel, state })
-  latest.current = { funding, selectedModel, state }
+  const latest = useRef({ funding, localNeedsReselect, selectedModel, state })
+  latest.current = { funding, localNeedsReselect, selectedModel, state }
   // What the server holds, as far as this page knows: the agent as the page
   // read it, then every save that landed.
   const stored = useRef<StoredAgent>(storedFrom(state))
@@ -208,15 +213,19 @@ export const useAgentAutosave = ({ actions, agent, funding, modelOnly, selectedM
 
   const send = async (patch: AgentFieldPatch) => {
     if (!agent) return
+    if (!instructionsReadable && (patch.systemPrompt !== undefined || patch.speakingStyle !== undefined
+      || patch.instructionsVersion)) throw new Error(i18n.t('instructions.loadError', { ns: 'agentPage' }))
     const changes = Object.fromEntries(Object.entries(storedValues(patch))
       .filter(([key, value]) => stored.current[key as StoredKey] !== value)) as Partial<StoredAgent>
-    const option = patch.model && MODEL_STATE.some((key) => key in changes) ? patch.model : undefined
+    // The same local model chosen again is a new selection while its binding cannot be verified.
+    const reselect = Boolean(patch.model && latest.current.localNeedsReselect && modelOptionUsesExecutor(patch.model))
+    const option = patch.model && (reselect || MODEL_STATE.some((key) => key in changes)) ? patch.model : undefined
     if (modelOnly) {
       if (option) await sendFunding(agent, option)
       return
     }
     const seal = patch.instructionsVersion === true && instructionsOpen.current
-    if (Object.keys(changes).length === 0 && !seal) return
+    if (Object.keys(changes).length === 0 && !seal && !option) return
     const boundId = option && modelOptionUsesExecutor(option) ? await bindingFor(agent.id, option) : null
     await updateAgent({
       agentId: agent.id,

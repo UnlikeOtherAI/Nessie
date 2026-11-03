@@ -40,6 +40,7 @@ export const registerBrowserCloudConnectionRoutes = (app: FastifyInstance, deps:
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
+      sourceActor: actorContext,
     })
     return createApiResponse(
       CloudBrowserConnectionListSchema.parse({

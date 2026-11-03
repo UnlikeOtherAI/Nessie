@@ -14,12 +14,16 @@ type PrincipalSource = { principal: PersonalInferencePrincipal; scope?: HumanAut
 const preparedSources = new WeakMap<PreparedExecutorPersonalPrincipal, { source: PrincipalSource;
   admission?: HumanAuthorityAdmission; receipt?: HumanAuthorityReceipt }>()
 
+/** Hosted Nessie has no OpenAI integration for personal ChatGPT plans; only local SIWC deployments do. */
+export const personalChatgptDeploymentAvailable = (config: Pick<NessieConfig, 'mode'>): boolean =>
+  ['local', 'selfHosted'].includes(config.mode)
+
 /** No email/profile or persisted UOA membership is an authority for this projection. */
 const loadExecutorPersonalPrincipal = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: ExecutorPersonalPrincipalInput,
 ): Promise<PrincipalSource> => {
-  if (!['local', 'selfHosted'].includes(input.config.mode)) throw new Error('CHATGPT_DEPLOYMENT_UNAVAILABLE')
+  if (!personalChatgptDeploymentAvailable(input.config)) throw new Error('CHATGPT_DEPLOYMENT_UNAVAILABLE')
   const executor = await prisma.executor.findFirst({ where: { id: input.executorId, status: 'online', removedAt: null },
     select: { activeConnectionEpoch: true, organizationId: true, pairingOwnerUserId: true,
       pairingTeamId: true, pairingUoaIdentity: true, machinePublicKey: true } })

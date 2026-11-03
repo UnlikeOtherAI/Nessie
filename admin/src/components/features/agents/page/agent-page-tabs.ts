@@ -13,6 +13,7 @@ import { hasPersonalAgentTodoScope } from '@nessie/schemas'
 export const AGENT_PAGE_TABS = [
   'about',
   'instructions',
+  'memories',
   'skills',
   'access',
   'todos',
@@ -28,6 +29,7 @@ const TAB_KEYS: Record<AgentPageTab, string> = {
   access: 'tabs.access',
   activity: 'tabs.activity',
   instructions: 'tabs.instructions',
+  memories: 'tabs.memories',
   skills: 'tabs.skills',
   todos: 'tabs.todos',
   schedule: 'tabs.schedule',
@@ -95,6 +97,7 @@ const DESCRIPTION_KEYS: Record<AgentPageTab, string> = {
   access: 'assistant.context.access',
   activity: 'assistant.context.activity',
   instructions: 'assistant.context.instructions',
+  memories: 'assistant.context.memories',
   skills: 'assistant.context.skills',
   todos: 'assistant.context.todos',
   schedule: 'assistant.context.schedule',

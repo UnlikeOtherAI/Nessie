@@ -491,6 +491,9 @@ campaign's row lock.
 
 ## Agents
 
+Campaign lists preserve the requested status, including drafts, and do not imply
+further reads or writes; see [communication list scope](agent-communication-scope.md).
+
 An agent prepares a campaign; a person sends it. Every button short of Send
 is a function in `@nessie/team-admin` that its route and its builtin tool
 both call ([personal-assistant tools](personal-assistant-tools.md)). The

@@ -17,11 +17,12 @@ described below.
 
 ## Home and doorways
 
-- **The Memories view** lives beside an agent's documents: Documents |
-  Memories (`AgentKnowledgeTabs`, `?agentView=memories`) in the Documents
-  section of the agent page's Instructions tab, and the same view at the
-  agent's Knowledge doorway (`/knowledge-base/agents/:agentId`). One component
-  (`AgentLearningPane`) serves both.
+- **The Memories view** lives on the agent profile in Admin → Agents →
+  the agent → Memories (`/admin/agents/:agentId?tab=memories`). The profile's
+  existing URL-backed tab strip opens `AgentLearningPane` without the
+  configuration Designer; its controls and rows keep their natural height. Built-in agents
+  keep only their supported tabs. Documents in the Instructions tab and the
+  Knowledge Finder remain document views, with no Documents/Memories switch.
 - **The connection** lives on Memory's page in Apps › Integrations
   (`/admin/apps/integrations/memory`, slug `memory`, the AI group): whether
   this Nessie is connected, and **Check connection**. The Memories view links
@@ -399,3 +400,10 @@ The personal-home recall exception requires an explicit selected tenant team
 that agrees with the admitted run's physical room team and organization. Membership in both teams
 or a missing selection cannot substitute for this agreement. The general durable
 run-team resolver and ordinary shared-room recall remain unchanged.
+
+The local headless `@nessie/admin test:e2e:agent-memories` journey checks the
+profile doorway, URL restoration, Back, built-in and reader boundaries, and
+document chrome without memory reads. It captures desktop and phone documents,
+instructions, and loaded, detail, shared, empty, disconnected, loading and error
+memory states. Set `AGENT_MEMORY_EVIDENCE` to an external directory;
+`AGENT_MEMORY_PHASE=before` captures those states on the base revision.

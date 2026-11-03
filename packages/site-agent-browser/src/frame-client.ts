@@ -1,3 +1,5 @@
+import { createFrameResources } from './resource-frame.js'
+import { createFrameChat } from './chat-frame.js'
 import type { SiteAgentResult } from './contract.js'
 import {
   exactEmbedOrigin, isEmbedId, readEmbedAction, readEmbedHello, readEmbedMessage, SITE_AGENT_EMBED_PROTOCOL,
@@ -6,6 +8,8 @@ import {
 import { PAGE_TOOL_DESCRIPTORS, type PageToolDescriptor } from './page-tools.js'
 
 export type SiteAgentFrameTransport = {
+  resources?: ReturnType<typeof createFrameResources>
+  chat?: ReturnType<typeof createFrameChat>
   descriptors: PageToolDescriptor[]
   inspect: (signal?: AbortSignal) => Promise<SiteAgentResult>
   execute: (name: string, args: unknown, signal?: AbortSignal) => Promise<SiteAgentResult>
@@ -20,7 +24,7 @@ const failed = (error: string): SiteAgentResult => ({ status: 'failed', error })
 
 /** This module never reads frame DOM, storage, cookies, API headers or authentication state. */
 export const connectSiteAgentFrame = (options: {
-  installationId: string; hostOrigin: string; window?: Window; signal?: AbortSignal
+  installationId: string; hostOrigin: string; window?: Window; signal?: AbortSignal; chatControls?: boolean
 }): Promise<SiteAgentFrameTransport> => new Promise((resolve, reject) => {
   const window = options.window ?? globalThis.window
   try {
@@ -45,6 +49,8 @@ export const connectSiteAgentFrame = (options: {
     port.postMessage({ protocol: SITE_AGENT_EMBED_PROTOCOL, channelId, instanceId: page.instanceId,
       epoch: page.epoch, sequence: ++sequence, ...payload })
   }
+  const chat = createFrameChat(send, () => ready && visible && !disposed)
+  const resources = createFrameResources(send, () => ready && visible && !disposed)
   const clear = (reason: string) => {
     for (const [id, item] of pending) {
       clearTimeout(item.timer); item.finish(failed(reason)); pending.delete(id)
@@ -52,10 +58,12 @@ export const connectSiteAgentFrame = (options: {
   }
   const dispose = () => {
     if (disposed) return
+    // Cancellation must leave the port before its send guard and channel are retired.
+    chat.suspend(); resources.dispose()
     disposed = true
     window.removeEventListener('message', connect)
     options.signal?.removeEventListener('abort', dispose)
-    clear('frame_closed')
+    clear('frame_closed'); chat.dispose()
     port?.close()
     port = null
     listeners.clear()
@@ -86,11 +94,14 @@ export const connectSiteAgentFrame = (options: {
     if (!message || message.channelId !== channelId || message.instanceId !== page?.instanceId
       || message.sequence <= received) { dispose(); return }
     received = message.sequence
+    if (message.type === 'resource-result' && resources.receive(message)) return
+    if ((message.type === 'chat-command' || message.type === 'page-presented' || message.type === 'page-revoked')
+      && chat.receive(message)) return
     if (message.type === 'closed') { dispose(); return }
     if (message.type === 'suspended' || message.type === 'resumed') {
       if (!ready || message.epoch !== page?.epoch) { dispose(); return }
       visible = message.type === 'resumed'
-      if (!visible) clear('frame_hidden')
+      if (!visible) { clear('frame_hidden'); chat.suspend(); resources.suspend() }
       for (const listener of visibilityListeners) listener(visible)
       return
     }
@@ -103,7 +114,7 @@ export const connectSiteAgentFrame = (options: {
       if (!ready) {
         send({ type: 'accepted' })
         ready = true
-        resolve({ descriptors: PAGE_TOOL_DESCRIPTORS, inspect: (signal) => request('inspect', undefined, undefined, signal),
+        resolve({ ...(options.chatControls ? { chat, resources } : {}), descriptors: PAGE_TOOL_DESCRIPTORS, inspect: (signal) => request('inspect', undefined, undefined, signal),
           execute: (name, args, signal) => request('execute', name, args, signal), subscribeEpoch: (listener) => {
             listeners.add(listener); return () => { listeners.delete(listener) }
           }, getPage: () => ({ ...page! }), isVisible: () => visible, subscribeVisibility: (listener) => {

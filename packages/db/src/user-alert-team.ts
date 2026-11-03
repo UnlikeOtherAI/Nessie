@@ -5,7 +5,7 @@ import { approvalInTeamWhere, channelInTeamWhere, knowledgeSpaceInTeamWhere,
 /** Resource ownership, independent of the recipient's organisation administration role. */
 export const userAlertTeamWhere = (teamId: string): Prisma.UserAlertWhereInput => ({ OR: [
   { kind: 'mention', channel: { is: channelInTeamWhere(teamId) } },
-  { kind: 'task_assigned', task: { is: taskInTeamWhere(teamId) } },
+  { kind: { in: ['task_assigned', 'task_due'] }, task: { is: taskInTeamWhere(teamId) } },
   { kind: 'task_set_health', taskSet: { is: { launchOrigin: { path: ['tenant', 'teamId'], equals: teamId } } } },
   { kind: { in: ['trigger_health', 'trigger_machine_access'] }, trigger: { is: { OR: [
     { scopeProject: { is: projectInTeamWhere(teamId) } },

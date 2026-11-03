@@ -368,5 +368,14 @@
   "transferProgress": "{{done}} di {{total}}",
   "unarchive": "Estrai",
   "unarchiveDone": "Estratto in «{{title}}»",
-  "unarchiveFailed": "Impossibile estrarre il file."
+  "unarchiveFailed": "Impossibile estrarre il file.",
+  "folderWelcomeDescription": "Apri un file dalla barra laterale oppure aggiungine altri qui.",
+  "folderWelcomeReadOnly": "Puoi visualizzare questa cartella, ma non puoi aggiungere file. Apri un file dalla barra laterale per leggerlo.",
+  "folderWelcomeFormats": "Carica file di qualsiasi tipo. I file XLSX, CSV e TSV diventano fogli di calcolo modificabili.",
+  "folderWelcomeUpload": "Scegli file",
+  "folderWelcomeEmpty": "Trascina qui i file oppure selezionali dal tuo dispositivo.",
+  "folderWelcomeEmptyReadOnly": "Puoi visualizzare questa cartella, ma non puoi aggiungere file.",
+  "folderWelcomeTitle": "Nessun file per ora",
+  "folderWelcomeEmptyTouch": "Seleziona i file dal tuo dispositivo per aggiungerli a questa cartella.",
+  "folderWelcomeRelease": "Rilascia i file per caricarli in questa cartella."
 }

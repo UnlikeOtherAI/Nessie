@@ -1,0 +1,191 @@
+{
+  "sourceRevision": "9227e4a01ffe69b58963e50dba717656e331f5b8",
+  "revision": "after",
+  "baseRevision": "7df8dce36efb59feb1e8559578d7f55ee80c81a0",
+  "viewports": [
+    1280,
+    390
+  ],
+  "captures": [
+    {
+      "width": 1280,
+      "state": "directory",
+      "file": "after-1280-directory.png"
+    },
+    {
+      "width": 1280,
+      "state": "home",
+      "file": "after-1280-home.png"
+    },
+    {
+      "width": 1280,
+      "state": "tree",
+      "file": "after-1280-tree.png"
+    },
+    {
+      "width": 1280,
+      "state": "tree-live-rename",
+      "file": "after-1280-tree-live-rename.png"
+    },
+    {
+      "width": 1280,
+      "state": "document",
+      "file": "after-1280-document.png"
+    },
+    {
+      "width": 1280,
+      "state": "saved-source-attachments",
+      "file": "after-1280-saved-source-attachments.png"
+    },
+    {
+      "width": 1280,
+      "state": "instructions-loading",
+      "file": "after-1280-instructions-loading.png"
+    },
+    {
+      "width": 1280,
+      "state": "instructions-empty-source",
+      "file": "after-1280-instructions-empty-source.png"
+    },
+    {
+      "width": 1280,
+      "state": "instructions-unavailable",
+      "file": "after-1280-instructions-unavailable.png"
+    },
+    {
+      "width": 1280,
+      "state": "instructions-retry",
+      "file": "after-1280-instructions-retry.png"
+    },
+    {
+      "width": 1280,
+      "state": "instructions-no-access",
+      "file": "after-1280-instructions-no-access.png"
+    },
+    {
+      "width": 1280,
+      "state": "instructions-published",
+      "file": "after-1280-instructions-published.png"
+    },
+    {
+      "width": 1280,
+      "state": "core-document-published",
+      "file": "after-1280-core-document-published.png"
+    },
+    {
+      "width": 1280,
+      "state": "channel-card-published",
+      "file": "after-1280-channel-card-published.png"
+    },
+    {
+      "width": 1280,
+      "state": "channel-card-loading",
+      "file": "after-1280-channel-card-loading.png"
+    },
+    {
+      "width": 1280,
+      "state": "channel-card-refused",
+      "file": "after-1280-channel-card-refused.png"
+    },
+    {
+      "width": 1280,
+      "state": "channel-card-error",
+      "file": "after-1280-channel-card-error.png"
+    },
+    {
+      "width": 1280,
+      "state": "channel-card-retry",
+      "file": "after-1280-channel-card-retry.png"
+    },
+    {
+      "width": 390,
+      "state": "directory",
+      "file": "after-390-directory.png"
+    },
+    {
+      "width": 390,
+      "state": "home",
+      "file": "after-390-home.png"
+    },
+    {
+      "width": 390,
+      "state": "tree",
+      "file": "after-390-tree.png"
+    },
+    {
+      "width": 390,
+      "state": "tree-live-rename",
+      "file": "after-390-tree-live-rename.png"
+    },
+    {
+      "width": 390,
+      "state": "document",
+      "file": "after-390-document.png"
+    },
+    {
+      "width": 390,
+      "state": "saved-source-attachments",
+      "file": "after-390-saved-source-attachments.png"
+    },
+    {
+      "width": 390,
+      "state": "instructions-loading",
+      "file": "after-390-instructions-loading.png"
+    },
+    {
+      "width": 390,
+      "state": "instructions-empty-source",
+      "file": "after-390-instructions-empty-source.png"
+    },
+    {
+      "width": 390,
+      "state": "instructions-unavailable",
+      "file": "after-390-instructions-unavailable.png"
+    },
+    {
+      "width": 390,
+      "state": "instructions-retry",
+      "file": "after-390-instructions-retry.png"
+    },
+    {
+      "width": 390,
+      "state": "instructions-no-access",
+      "file": "after-390-instructions-no-access.png"
+    },
+    {
+      "width": 390,
+      "state": "instructions-published",
+      "file": "after-390-instructions-published.png"
+    },
+    {
+      "width": 390,
+      "state": "core-document-published",
+      "file": "after-390-core-document-published.png"
+    },
+    {
+      "width": 390,
+      "state": "channel-card-published",
+      "file": "after-390-channel-card-published.png"
+    },
+    {
+      "width": 390,
+      "state": "channel-card-loading",
+      "file": "after-390-channel-card-loading.png"
+    },
+    {
+      "width": 390,
+      "state": "channel-card-refused",
+      "file": "after-390-channel-card-refused.png"
+    },
+    {
+      "width": 390,
+      "state": "channel-card-error",
+      "file": "after-390-channel-card-error.png"
+    },
+    {
+      "width": 390,
+      "state": "channel-card-retry",
+      "file": "after-390-channel-card-retry.png"
+    }
+  ]
+}

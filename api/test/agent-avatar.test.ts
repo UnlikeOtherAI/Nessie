@@ -60,7 +60,7 @@ const makeAgent = (avatarAttachmentId: string | null, installationOwned = false)
   surfacePolicy: 'shared' as const,
   systemManaged: false,
   systemPrompt: null,
-  siteAgentInstallation: installationOwned ? { id: 'installation-1' } : null,
+  siteAgentInstallation: installationOwned ? { id: 'installation-1', conversationEnabled: false } : null,
   teamId,
   todosEnabled: false,
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -250,6 +250,11 @@ test('the avatar fake distinguishes absent and present nullable installation rel
   assert.equal(matchesVisibilityWhere(installed, uninstalledWhere), false)
   assert.equal(matchesVisibilityWhere(ordinary, { siteAgentInstallation: { isNot: null } }), false)
   assert.equal(matchesVisibilityWhere(installed, { siteAgentInstallation: { isNot: null } }), true)
-  assert.throws(() => matchesVisibilityWhere(installed, { siteAgentInstallation: { isNot: { id: 'installation-1' } } }),
-    /model non-null inverse relation/)
+  assert.equal(matchesVisibilityWhere(installed, { siteAgentInstallation: { isNot: { id: 'installation-1' } } }), false)
+  assert.equal(matchesVisibilityWhere(ordinary, {
+    siteAgentInstallation: { isNot: { conversationEnabled: false } },
+  }), true)
+  assert.equal(matchesVisibilityWhere(installed, {
+    siteAgentInstallation: { isNot: { conversationEnabled: false } },
+  }), false)
 })

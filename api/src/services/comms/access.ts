@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { isLiveCommsTeamMember, UoaRosterUnavailableError } from '@nessie/team-admin'
+import { isLiveCommsTeamMember, SmsE164, UoaRosterUnavailableError } from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import { listSelectedTeamPeople } from '../selected-team-people.js'
 
@@ -137,11 +137,11 @@ export const loadCommsConversationAccess = async (
   // The same grant and assignee conditions for every provider; what differs is
   // the store that holds the sender's credential.
   const canReply = canHandle && conversation.assignedUserId === actor.actor.actorId
-    && conversation.streams.some(({ stream: { endpoint } }) => endpoint.status === 'active'
+    && conversation.streams.some(({ stream: { endpoint, customerAddress } }) => endpoint.status === 'active'
       && (endpoint.provider === 'email'
         ? endpoint.mailboxConnection?.status === 'active'
         : endpoint.provider === 'sms'
-          ? endpoint.smsAllocations[0]?.number.status === 'active'
+          ? SmsE164.safeParse(customerAddress).success && endpoint.smsAllocations[0]?.number.status === 'active'
             && endpoint.smsAllocations[0].number.routingReady && endpoint.smsAllocations[0].number.registrationReady
           : endpoint.provider === 'web'
             // A website chat has no provider credential: an active one sends.

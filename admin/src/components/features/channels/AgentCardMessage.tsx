@@ -31,7 +31,7 @@ import {
 } from './AgentCardBlocks'
 import { hasChoiceAnswer, type AgentCardChoiceAnswer, type AgentCardChoiceBlock } from './AgentCardChoice'
 import { AgentCardSignIn, signInDoorwayHere, signInPill, signInState } from './AgentCardSignIn'
-import { ChatCardShell } from './ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 import { missingAgentCardFields, refusedAgentCardFields } from './agent-card-field-validation'
 import { clientsQuestionCardLabels } from './clients-question-card'
 import { visibleAgentCardMailFields } from './agent-card-mail-fields'

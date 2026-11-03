@@ -58,8 +58,8 @@ export const run = async ({ contextFor, browser, seed }) => {
       offered.join(' | '),
     )
     checks.ok(
-      'and offers to build one from a file',
-      offered.some((label) => label.trim() === 'Spreadsheet from a file…'),
+      'New has only the general upload doorway',
+      offered.filter((label) => label.trim().startsWith('Upload')).join() === 'Upload…',
       offered.join(' | '),
     )
     await shot(page, 'finder-doorway-2-new-menu')
@@ -213,9 +213,9 @@ export const run = async ({ contextFor, browser, seed }) => {
       const path = join(directory, 'Imported book.xlsx')
       await writeFile(path, await serverXlsx(made.id, seed.ownerToken))
 
-      await page.getByRole('button', { name: 'New', exact: true }).click()
+      await contextMenuLabels(page, page.locator('.finder-drop-body:visible').first())
       await page.getByRole('menu').first()
-        .getByRole('menuitem', { name: 'Spreadsheet from a file…', exact: true }).click()
+        .getByRole('menuitem', { name: 'From an .xlsx, .csv or .tsv', exact: true }).click()
       const dialog = page.getByTestId('spreadsheet-import-dialog')
       await dialog.waitFor({ timeout: 15_000 })
 

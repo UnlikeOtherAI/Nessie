@@ -275,5 +275,23 @@
     "space": "Espace {{label}}",
     "spaceRoot": "Racine spatiale",
     "chooseFile": "Choisissez un fichier"
+  },
+  "readablePreview": {
+    "title": "Aperçu lisible",
+    "layoutNote": "Aperçu du texte. La mise en page originale peut être différente.",
+    "searchLabel": "Rechercher dans ce fichier",
+    "search": "Rechercher",
+    "part": "Partie",
+    "go": "Ouvrir",
+    "preparing": "Préparation du fichier… Du contenu supplémentaire apparaîtra ici.",
+    "failed": "La préparation de l’aperçu n’a pas pu être terminée. Les parties prêtes restent disponibles.",
+    "retry": "Réessayer la préparation",
+    "noMatches": "Aucun résultat dans le texte préparé.",
+    "noText": "Aucun texte lisible n’a été trouvé. Vous pouvez télécharger le fichier original.",
+    "loadFailed": "Impossible de charger l’aperçu.",
+    "tooLarge": "Ce fichier dépasse {{limit}} Mio. Téléchargez-le pour voir l’original.",
+    "matchCount": "Résultats : {{count}}",
+    "openPart": "Lire la partie {{number}}",
+    "partPosition": "Partie {{number}} sur {{count}}"
   }
 }

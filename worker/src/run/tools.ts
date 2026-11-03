@@ -1,3 +1,4 @@
+import { dispatchFileTool } from './file-tool-dispatch.js'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
 import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID } from '@nessie/runtime'
 import { runNessieLink } from './nessie-link.js'
@@ -10,9 +11,6 @@ import {
   runAppConnectRequestTool,
   runAppSearchTool,
   runCardPostTool,
-  runAttachmentListTool,
-  runAttachmentReadTool,
-  runAttachmentUploadTool,
   runAgentCommunicationsListTool, runAgentCommunicationReadTool,
   runAgentConversationSendTool, runAgentConversationStartTool, runAgentConversationsListTool,
   runAuthoredMessageSearchTool,
@@ -126,7 +124,7 @@ export type BuiltinToolDependencies = {
   }
 }
 
-import { coerceJsonEncodedToolArguments } from './tool-argument-coercion.js'
+import { coerceJsonEncodedToolArguments, toolArgumentShapeFailure } from './tool-argument-coercion.js'
 
 const DEFAULT_BUILTIN_TOOL_DEPENDENCIES: Required<BuiltinToolDependencies> = {
   dashboard: {
@@ -183,6 +181,9 @@ const executeBuiltinToolUncorrected = async (
     NEWSLETTER_TOOL_RUNNERS,
   ].find((table) => Object.hasOwn(table, toolName))?.[toolName]
   if (tableTool) return wrapTool(inputSummary, () => tableTool(context, args))
+  const fileResult = dispatchFileTool(toolName, args, context, inputSummary)
+  if (fileResult) return fileResult
+
   switch (toolName) {
     case 'card_post':
       return wrapTool(inputSummary, () => runCardPostTool(context, args))
@@ -438,31 +439,6 @@ const executeBuiltinToolUncorrected = async (
           ...(args.remove === true ? { remove: true } : {}),
         }),
       )
-    case 'attachment_upload':
-      return wrapTool(inputSummary, () =>
-        runAttachmentUploadTool(context, {
-          contentBase64:
-            typeof args.contentBase64 === 'string' ? args.contentBase64 : undefined,
-          filename: typeof args.filename === 'string' ? args.filename : undefined,
-          mime: typeof args.mime === 'string' ? args.mime : undefined,
-        }),
-      )
-    case 'attachment_list':
-      return wrapTool(inputSummary, () =>
-        runAttachmentListTool(context, {
-          channelId: typeof args.channelId === 'string' ? args.channelId : undefined,
-          limit: args.limit,
-          threadId: typeof args.threadId === 'string' ? args.threadId : undefined,
-        }),
-      )
-    case 'attachment_read':
-      return wrapTool(inputSummary, () =>
-        runAttachmentReadTool(context, {
-          id: typeof args.id === 'string' ? args.id : undefined,
-          offset: args.offset,
-          limit: args.limit,
-        }),
-      )
     case 'document_read':
       return wrapTool(inputSummary, () => runDocumentReadTool(String(args.query ?? '')))
     case 'deep_water_run_update':
@@ -490,10 +466,11 @@ export const executeBuiltinTool = async (
   if (refusal) return { inputSummary: summarizeToolInput(args), output: refusal, success: false }
   // Correct a model's double-encoded object/array arguments before dispatch, so
   // one rule covers every builtin instead of each tool learning it separately.
-  return executeBuiltinToolUncorrected(
-    toolName,
-    coerceJsonEncodedToolArguments(toolName, args),
-    context,
-    dependencies,
-  )
+  let corrected: Record<string, unknown>
+  try { corrected = coerceJsonEncodedToolArguments(toolName, args) } catch (error) {
+    const failure = toolArgumentShapeFailure(error)
+    if (failure) return failure
+    throw error
+  }
+  return executeBuiltinToolUncorrected(toolName, corrected, context, dependencies)
 }

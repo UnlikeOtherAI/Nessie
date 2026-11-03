@@ -221,8 +221,8 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
           return { inputSummary: summarizeToolInput(toolArgs), ...answer }
         }
         const { loaded, ...result } = ctx.catalog.execute(toolArgs)
-        if (result.success && (toolArgs.action === 'search'
-          || (toolArgs.action === 'open' && isConnectorGuidePage(toolArgs.capabilityId)))) {
+        if (result.selectionError || (result.success && (toolArgs.action === 'search'
+          || (toolArgs.action === 'open' && isConnectorGuidePage(toolArgs.capabilityId))))) {
           await ctx.recordMcpGuidePage?.(result.output)
         }
         if (loaded) await ctx.recordMcpLoadedSources?.(loaded)

@@ -479,6 +479,7 @@
     },
     "chatgpt": {
       "setup": "Inicia sesión en ChatGPT localmente en un ordenador conectado compatible y luego elígelo para tus agentes privados.",
+      "unavailableHere": "Los planes de ChatGPT no se pueden conectar a este servicio de Nessie. Aquí los agentes usan los modelos de IA del equipo o tus otros planes de IA.",
       "terminationUncertain": "La solicitud anterior puede seguir ejecutándose en OpenAI. Compruébala en este ordenador antes de reanudar.",
       "actionFailed": "No se pudo actualizar tu conexión de ChatGPT. Inténtalo de nuevo.",
       "loadFailed": "No se pudieron cargar tus ordenadores con ChatGPT.",

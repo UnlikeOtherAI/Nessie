@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 import { useBindAgent } from '../../../facades/agents/hooks'
-import type { PendingAgentInvite } from '../../../facades/messages/hooks'
+import type { ChannelPendingAgentInvite } from '../../../facades/messages/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 export const useChannelComposerInvites = (
@@ -10,7 +11,7 @@ export const useChannelComposerInvites = (
 ) => {
   const { t } = useTranslation('channels')
   const bindAgent = useBindAgent()
-  const [pendingAgentInvites, setPendingAgentInvites] = useState<PendingAgentInvite[]>([])
+  const [pendingAgentInvites, setPendingAgentInvites] = useState<ChannelPendingAgentInvite[]>([])
   const [pendingInviteMessageIds, setPendingInviteMessageIds] = useState<Record<string, string>>({})
   const [invitingAgentId, setInvitingAgentId] = useState<string | null>(null)
   const [inviteErrors, setInviteErrors] = useState<Record<string, string>>({})
@@ -53,7 +54,17 @@ export const useChannelComposerInvites = (
       })
       dismissPendingAgent(agentId)
     } catch (error) {
-      setInviteErrors((current) => ({ ...current, [agentId]: formErrorMessage(error, t('child.inviteAgentError')) }))
+      const message = error instanceof ApiClientError && error.status === 403
+        && error.code === 'POLICY_DENIED'
+        ? t('child.inviteAgentPolicyDenied')
+        : error instanceof ApiClientError && error.status === 403
+          && error.code === 'CHANNEL_SYSTEM_MANAGED'
+          ? t('child.inviteAgentSystemChannel')
+          : error instanceof ApiClientError && error.status === 404
+            && error.code === 'AGENT_NOT_FOUND'
+            ? t('child.inviteAgentUnavailable')
+            : formErrorMessage(error, t('child.inviteAgentError'))
+      setInviteErrors((current) => ({ ...current, [agentId]: message }))
     } finally {
       setInvitingAgentId(null)
     }
