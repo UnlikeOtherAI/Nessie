@@ -1,4 +1,4 @@
-import type { Participant } from '../../../hooks/useCollaborationPresence'
+import type { Participant } from './useCollaborationPresence'
 import { identityRingRadius } from '../../../lib/identity-shape'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { AgentAvatar } from '../AgentAvatar'
