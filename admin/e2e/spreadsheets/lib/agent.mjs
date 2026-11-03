@@ -64,20 +64,9 @@ const buildWorker = () => {
  * actually travels, and it makes the fixture say out loud that this agent was
  * let in rather than that it happened to reach far enough.
  */
-export const seedAgent = async ({ organizationId, projectId, spaceId }) => {
+export const seedAgent = async ({ organizationId, people, projectId, spaceId }) => {
   const prisma = new PrismaClient()
   try {
-    const agent = await prisma.agent.create({
-      data: {
-        name: `Sheets Analyst ${Date.now() % 100_000}`,
-        organizationId,
-        projectId,
-        role: 'analyst',
-      },
-    })
-    await prisma.knowledgeSpaceMember.create({
-      data: { agentId: agent.id, organizationId, spaceId },
-    })
     // A run row, because the write door keys the automatic "before: <agent>
     // started editing" version off `runId` and the column is a real uuid.
     const channel = await prisma.channel.findFirst({
@@ -85,6 +74,24 @@ export const seedAgent = async ({ organizationId, projectId, spaceId }) => {
       select: { id: true, projectId: true, teamId: true },
     })
     if (!channel) throw new Error('the seeded organisation has no channel to run in')
+    // In the people's team, owned by the person who watches it and bound to
+    // their channel, so the agent identity directory can name it: the strip
+    // and the grid overlay print the directory's answer, and an agent nobody
+    // can see would show as its short id (packages/db agent-visibility.ts).
+    const agent = await prisma.agent.create({
+      data: {
+        bindings: { create: [{ channelId: channel.id }] },
+        name: `Sheets Analyst ${Date.now() % 100_000}`,
+        organizationId,
+        ownerUserId: people[0].id,
+        projectId,
+        role: 'analyst',
+        teamId: channel.teamId,
+      },
+    })
+    await prisma.knowledgeSpaceMember.create({
+      data: { agentId: agent.id, organizationId, spaceId },
+    })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
     const run = await prisma.run.create({
       data: { agentId: agent.id, status: 'running', threadId: thread.id },
