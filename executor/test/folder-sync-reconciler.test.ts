@@ -499,6 +499,30 @@ test('a file moved into a new local folder names the folder\'s pending page as i
   assert.deepEqual(ofType(plan, 'moveRemote')[0]!.parent, { type: 'pending', pageKey: pageKeyFor(PASS, 'Space/New') })
 })
 
+test('two names swapped in Nessie go through parking names, never over each other', () => {
+  const world = syncedWorld([{ n: 1, title: 'A', content: 'a' }, { n: 2, title: 'B', content: 'b' }])
+  updateRemote(world, 1, { title: 'B' })
+  updateRemote(world, 2, { title: 'A' })
+  const moves = ofType(run(world), 'moveLocal').map((m) => [m.fromRelPath, m.toRelPath])
+  assert.deepEqual(moves, [
+    ['Space/A.md', `Space/.nessie-sync-move-${pageId(1).slice(0, 6)}`],
+    ['Space/B.md', `Space/.nessie-sync-move-${pageId(2).slice(0, 6)}`],
+    [`Space/.nessie-sync-move-${pageId(1).slice(0, 6)}`, 'Space/B.md'],
+    [`Space/.nessie-sync-move-${pageId(2).slice(0, 6)}`, 'Space/A.md'],
+  ])
+})
+
+test('a page taking the name of a page deleted in Nessie moves in after the old file is trashed', () => {
+  const world = syncedWorld([
+    { n: 1, title: 'Report', createdAt: '2026-01-01T00:00:00.000Z' },
+    { n: 2, title: 'Report', createdAt: '2026-01-02T00:00:00.000Z' },
+  ])
+  deleteRemote(world, 1)
+  const plan = run(world)
+  assert.deepEqual(effects(plan), ['trashLocal', 'moveLocal'])
+  assert.deepEqual(ofType(plan, 'moveLocal').map((m) => [m.fromRelPath, m.toRelPath]), [['Space/Report (2).md', 'Space/Report.md']])
+})
+
 test('new pages in Nessie download parents first', () => {
   const world = syncedWorld([])
   world.pages = syncedWorld([{ n: 1, title: 'F', kind: 'folder' }, { n: 2, title: 'Doc', parent: 1 }]).pages.reverse()
