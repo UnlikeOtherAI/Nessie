@@ -14,8 +14,10 @@ import type {
   EncryptionKeyRingInput,
   LedgerIdentityService,
   ModelClient,
+  PgListener,
   PgRealtimeTransport,
 } from '@nessie/runtime'
+import type { AgentPresenceRegistry } from './pa-tools/collaboration-presence-registry.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { CommsContactAgentRequest } from '@nessie/schemas'
 import type { WatchReport } from './tool-loop-detection.js'
@@ -202,6 +204,20 @@ export type BuiltinToolRuntimeContext = {
   modelClient?: ModelClient
   prisma: PrismaClient
   realtimeTransport: PgRealtimeTransport
+  /**
+   * The process's shared LISTEN connection, for a bounded listen on the
+   * realtime channel (`kb_page_presence`'s snapshot). Absent in test fixtures
+   * and paths built without one; the presence tool then answers that it
+   * cannot see who is there rather than guessing.
+   */
+  pgListener?: PgListener
+  /**
+   * The run's collaboration presence registry: every page this run announced
+   * itself on, so the run's end can publish one `leave` each. Built beside
+   * `documentStream`; absent in fixtures, where publishing simply is not
+   * remembered.
+   */
+  presence?: AgentPresenceRegistry
   run: {
     /** Every message a drain folded into this run; the job's own list. */
     batchMessageIds?: readonly string[]

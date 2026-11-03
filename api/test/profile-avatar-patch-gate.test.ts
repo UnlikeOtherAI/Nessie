@@ -118,7 +118,7 @@ const makeApp = async (providerType: 'local-bootstrap' | 'uoa') => {
           actionContext: { requestId: 'req-avatar-gate' },
         },
         claims,
-        me: { user: { preferences: {} } },
+        user: userRow,
       }),
       config: { auth: { autoRedirectToSso: false, providers: [] }, automaticMembership: { enabled: false }, mode: 'hosted' },
       getAuthorizationToken: () => 'token',

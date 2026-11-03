@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { teamContentProjectWhere } from '@nessie/db'
 import { isSpaceInViewerTeam } from '@nessie/knowledge'
-import { UoaOrgMeRequestScopeError } from '@nessie/runtime'
+import { createUoaOrgMeRequestScope, UoaOrgMeRequestScopeError, type UoaOrgMeRequestScope } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { canManageKnowledgeSpaceAccess } from '../src/routes/knowledge-base-access.js'
-import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from '../src/services/request-uoa-read.js'
+import { attachRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from '../src/services/request-uoa-read.js'
 
 const actor = {
   actor: { actorId: 'user-1', actorType: 'user' as const, roles: ['owner'] },
@@ -60,7 +60,8 @@ test('the API knowledge adapter carries finite admission scope and reuses live p
     tenant: { organizationId, teamId },
   })
   let expectedTeamId: string | null = teamId
-  let expectedScope: ReturnType<typeof beginRequestUoaRead> | undefined = beginRequestUoaRead(requestActor)
+  let expectedScope: UoaOrgMeRequestScope | undefined = createUoaOrgMeRequestScope()
+  attachRequestUoaRead(requestActor, expectedScope)
   t.after(() => retireRequestUoaRead(requestActor))
   const { createKnowledgeAccess } = await import('../src/routes/knowledge-base-access.js')
   const uoaReadDeps = { assuranceResolver: async () => 'scoped-proof' }

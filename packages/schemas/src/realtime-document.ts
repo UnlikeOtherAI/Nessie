@@ -1,6 +1,11 @@
 import { z } from 'zod'
 
 import {
+  CollabPresenceEventSchema,
+  CollabPresenceLeaveSchema,
+  CollabPresenceRequestSchema,
+} from './collaboration-presence.js'
+import {
   SpreadsheetAppliedBatchSchema,
   SpreadsheetPresenceEventSchema,
 } from './spreadsheet.js'
@@ -11,24 +16,33 @@ import {
 // here is bounded and none of them is replayable.
 //
 // docs/plans/2026-09-15-spreadsheets-ironcalc/realtime-and-presence.md
+// docs/standards/collaboration-presence.md
 
 export const DOCUMENT_SSE_EVENTS = [
   'sheet.ops',
+  // TODO(next release): remove the three `sheet.presence*` names. Nothing
+  // publishes them any more; they stay one release so a replica still running
+  // the old writer is accepted at the door during a blue-green swap.
   'sheet.presence',
   'sheet.presence.leave',
   'sheet.presence.request',
   'sheet.snapshot',
   'sheet.closed',
+  'collab.presence',
+  'collab.presence.leave',
+  'collab.presence.request',
 ] as const
 
 export const DocumentSseEventNameSchema = z.enum(DOCUMENT_SSE_EVENTS)
 export type DocumentSseEventName = (typeof DOCUMENT_SSE_EVENTS)[number]
 
+/** @deprecated Reader-only for one release; see `CollabPresenceLeaveSchema`. */
 export const SpreadsheetPresenceLeaveSchema = z.object({
   pageId: z.string().uuid(),
   clientId: z.string().min(1).max(64),
 })
 
+/** @deprecated Reader-only for one release; see `CollabPresenceRequestSchema`. */
 export const SpreadsheetPresenceRequestSchema = z.object({
   pageId: z.string().uuid(),
 })
@@ -51,6 +65,10 @@ export const SpreadsheetClosedEventSchema = z.object({
  * parsed is refused at the publish door rather than at each of the readers.
  * The admin's SSE reader validates every frame against the same union and
  * drops an event name it has never heard of.
+ *
+ * The `sheet.presence*` arms are the one-release reader compatibility for an
+ * old replica's frames (adapt them with `spreadsheetFrameToCollab`); remove
+ * them together with their names above.
  */
 export const DocumentSseEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('sheet.ops'), data: SpreadsheetAppliedBatchSchema }),
@@ -59,5 +77,8 @@ export const DocumentSseEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('sheet.presence.request'), data: SpreadsheetPresenceRequestSchema }),
   z.object({ event: z.literal('sheet.snapshot'), data: SpreadsheetSnapshotEventSchema }),
   z.object({ event: z.literal('sheet.closed'), data: SpreadsheetClosedEventSchema }),
+  z.object({ event: z.literal('collab.presence'), data: CollabPresenceEventSchema }),
+  z.object({ event: z.literal('collab.presence.leave'), data: CollabPresenceLeaveSchema }),
+  z.object({ event: z.literal('collab.presence.request'), data: CollabPresenceRequestSchema }),
 ])
 export type DocumentSseEvent = z.infer<typeof DocumentSseEventSchema>

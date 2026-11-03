@@ -2,13 +2,21 @@ import { enqueueQueueJob, writeAuditEntryInTransaction } from '@nessie/db'
 import {
   SpreadsheetEngineError,
   SpreadsheetServiceError,
+  canWriteSpace,
   createSpreadsheetService,
-  publishSpreadsheetPresenceLeave,
+  toCollabParticipant,
+  type KnowledgePageRecord,
   type SpreadsheetServiceDeps,
   type SpreadsheetWriteActor,
 } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { SPREADSHEET_LIMITS, type AuditAction, type AuthorizedActionContext } from '@nessie/schemas'
+import {
+  SPREADSHEET_LIMITS,
+  fallbackAgentBackgroundColor,
+  type AuditAction,
+  type AuthorizedActionContext,
+  type CollabParticipant,
+} from '@nessie/schemas'
 import type { FastifyReply } from 'fastify'
 
 import { organizationPersonNames } from '../services/organization-person-names.js'
@@ -24,9 +32,9 @@ export const SPREADSHEET_COMPACT_TOPIC = 'spreadsheet.compact'
 
 /**
  * Everything the three spreadsheet route modules share, built **once per
- * process**: the model cache and the presence budget are closure state of
- * `createSpreadsheetService`, so building this per request (or per route
- * module) would give each of them their own cache and defeat the point.
+ * process**: the model cache is closure state of `createSpreadsheetService`,
+ * so building this per request (or per route module) would give each of them
+ * their own cache and defeat the point.
  */
 export type SpreadsheetRouteContext = {
   service: ReturnType<typeof createSpreadsheetService>
@@ -160,20 +168,66 @@ export const sendSpreadsheetError = (reply: FastifyReply, error: unknown): Fasti
   )
 }
 
+/** The actor as collaboration presence names it: a stable subject plus stamped name and colour. */
+export const collabParticipantFor = async (
+  deps: KnowledgeRouteDeps,
+  actorContext: AuthorizedActionContext,
+): Promise<CollabParticipant> => {
+  const writer = await spreadsheetActorFor(deps, actorContext)
+  if (writer.type !== 'agent') return toCollabParticipant(writer)
+  const agent = await deps.prisma.agent.findFirst({
+    where: { id: actorContext.actor.actorId, organizationId: actorContext.tenant.organizationId },
+    select: { avatarBackgroundColor: true },
+  })
+  // An agent looks like itself everywhere: its avatar background, the same
+  // colour the worker stamps on its own frames.
+  return toCollabParticipant({
+    ...writer,
+    color: agent?.avatarBackgroundColor ?? fallbackAgentBackgroundColor(actorContext.actor.actorId),
+  })
+}
+
+/** Loads a knowledge page and enforces the space's read or write grant. */
+export type OpenKnowledgePage = (
+  actorContext: AuthorizedActionContext,
+  pageId: string,
+  mode: 'read' | 'write',
+  reply: FastifyReply,
+) => Promise<{ page: KnowledgePageRecord; canWrite: boolean } | null>
+
 /**
- * A pane that went away. Fire-and-forget: presence is ephemeral, and a lost
- * `leave` only means peers wait out the 30 s expiry instead of seeing the
- * avatar disappear at once. Never let it reject into a socket close handler.
+ * The one definition of "load a page and enforce its space", for every route
+ * family that acts on a single page by id: the spreadsheet routes accept only
+ * spreadsheets, the presence and live routes every kind with a presence
+ * surface. Returns null having already answered when the caller may not
+ * proceed — including for a page of a kind the family does not serve, which is
+ * the same 404 as a missing page so a route reveals nothing about a page's kind.
  */
-export const publishLeaveOnClose = async (
-  service: SpreadsheetServiceDeps,
-  input: { organizationId: string; pageId: string; clientId: string },
-): Promise<void> => {
-  try {
-    await publishSpreadsheetPresenceLeave(service, input)
-  } catch {
-    // The replica is shutting down or the page is gone; nothing to recover.
+export const createPageOpener = (
+  access: ReturnType<typeof createKnowledgeAccess>,
+  options: { accepts: (page: KnowledgePageRecord) => boolean; notFoundMessage: string },
+): OpenKnowledgePage => async (actorContext, pageId, mode, reply) => {
+  const { provider, buildViewer, accessPageSpace, pageShareAllows } = access
+  const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
+  if (!page || !options.accepts(page)) {
+    sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', options.notFoundMessage)
+    return null
   }
+  const viewer = await buildViewer(actorContext)
+  // Both halves of the rule: the space grant, and every retained version
+  // readable — a version's disclosure basis is what stops an agent's private
+  // material reaching somebody the conversation was never shared with.
+  if (!(await accessPageSpace(actorContext, page, viewer, mode, reply))) return null
+  if (mode === 'write') return { page, canWrite: true }
+  // A reader is told whether they may write, so a pane opens read-only rather
+  // than discovering it on the first edit. The version half has already been
+  // answered above and is not re-run — it would put a second `listVersions`
+  // on the hottest read path — but *both* ways write can be true are asked,
+  // because they are the two the write door itself accepts: the space grant,
+  // and an `edit` share on this page or a folder above it.
+  const space = await provider.getSpace(actorContext.tenant.organizationId, page.spaceId)
+  if (space !== null && canWriteSpace(space, viewer)) return { page, canWrite: true }
+  return { page, canWrite: await pageShareAllows(actorContext, page, viewer, 'write') }
 }
 
 /** Per-request authority with the existing process-owned workbook/model caches. */

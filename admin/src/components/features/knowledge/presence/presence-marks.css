@@ -1,0 +1,22 @@
+/* The gutter bars' one motion: a single flash when "Go to" lands on a section.
+ * Beside the component rather than under `src/styles/` because
+ * `scripts/lint-admin-layers.mjs` forbids a `components/*` file importing from
+ * the root — the same reason `spreadsheet-live.css` sits where it does. */
+
+.collab-presence-mark[data-flash='true'] .collab-presence-mark-bar {
+  animation: collab-presence-flash 300ms ease-out;
+}
+
+@keyframes collab-presence-flash {
+  0% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 40%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+
+/* A finger cannot hover, and the popover already says where they are. */
+@media (hover: none) {
+  .collab-presence-mark-flag { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collab-presence-mark[data-flash='true'] .collab-presence-mark-bar { animation: none; }
+}

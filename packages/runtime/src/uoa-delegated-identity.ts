@@ -115,6 +115,19 @@ export const loadUoaDelegatedIdentitySettings = (
 const encodeJson = (value: unknown): string =>
   Buffer.from(JSON.stringify(value)).toString('base64url')
 
+// Parsing the PEM costs more than the signature it feeds. A deployment holds one
+// config key, two during rotation, so a handful of derived entries bounds this;
+// a parsed key is the configured key itself, never an authority of its own.
+const parsedConfigKeys = new Map<string, crypto.KeyObject>()
+const configKey = (pem: string): crypto.KeyObject => {
+  const parsed = parsedConfigKeys.get(pem)
+  if (parsed) return parsed
+  const key = crypto.createPrivateKey(pem)
+  if (parsedConfigKeys.size >= 4) parsedConfigKeys.delete(parsedConfigKeys.keys().next().value!)
+  parsedConfigKeys.set(pem, key)
+  return key
+}
+
 /**
  * Sign claims with Nessie's UOA config key — the key its published JWKS names,
  * so any product that registered that JWKS can verify what Nessie asserts.
@@ -127,7 +140,7 @@ export const signWithUoaConfigKey = (
   const payload = encodeJson(claims)
   const signingInput = `${header}.${payload}`
   const signature = crypto
-    .sign('RSA-SHA256', Buffer.from(signingInput), settings.privateKeyPem)
+    .sign('RSA-SHA256', Buffer.from(signingInput), configKey(settings.privateKeyPem))
     .toString('base64url')
   return `${signingInput}.${signature}`
 }
@@ -228,31 +241,38 @@ const buildNessieContext = (
     jti: randomUUID(),
   })
 
+/** Resolve the exact custody reference at the signing boundary, then sign. */
 export const createUoaSubjectAssertion = async (
   settings: UoaDelegatedIdentitySettings,
   identity: UoaSubjectAssertionIdentity,
   audience: string,
   nowSeconds = Math.floor(Date.now() / 1000),
-): Promise<string> => {
-  const assuranceRef = await resolveUoaAssuranceReference({ ...identity,
-    clientDomain: settings.sourceDomain }, settings.assuranceResolver)
-  return signWithUoaConfigKey(settings, {
-    iss: settings.sourceDomain,
-    aud: audience,
-    sub: identity.subject,
-    ...(assuranceRef ? { assurance_ref: assuranceRef } : {}),
-    source_domain: settings.sourceDomain,
-    tv: identity.tokenVersion,
-    active: {
-      orgId: identity.organizationId,
-      teamId: identity.teamId,
-    },
-    iat: nowSeconds,
-    exp: nowSeconds + ASSERTION_TTL_SECONDS,
-    jti: randomUUID(),
-  })
+): Promise<string> => signUoaSubjectAssertion(settings, identity, audience,
+  await resolveUoaAssuranceReference({ ...identity, clientDomain: settings.sourceDomain }, settings.assuranceResolver),
+  nowSeconds)
 
-}
+/** For a caller that has just resolved the same exact custody reference itself. */
+export const signUoaSubjectAssertion = (
+  settings: UoaDelegatedIdentitySettings,
+  identity: UoaSubjectAssertionIdentity,
+  audience: string,
+  assuranceRef: string | undefined,
+  nowSeconds = Math.floor(Date.now() / 1000),
+): string => signWithUoaConfigKey(settings, {
+  iss: settings.sourceDomain,
+  aud: audience,
+  sub: identity.subject,
+  ...(assuranceRef ? { assurance_ref: assuranceRef } : {}),
+  source_domain: settings.sourceDomain,
+  tv: identity.tokenVersion,
+  active: {
+    orgId: identity.organizationId,
+    teamId: identity.teamId,
+  },
+  iat: nowSeconds,
+  exp: nowSeconds + ASSERTION_TTL_SECONDS,
+  jti: randomUUID(),
+})
 
 export const loadUoaProductIdentity = async (
   prisma: UoaIdentityPrisma,

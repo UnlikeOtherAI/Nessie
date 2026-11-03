@@ -72,10 +72,10 @@ export const LiveSpreadsheetPane = ({ canWrite, hideNavigation, onBack, page, sc
   // they can otherwise edit. The prop stands in only until the answer lands.
   const bootstrap = useSpreadsheetBootstrap(page.id).data
   const mayWrite = bootstrap ? bootstrap.viewer.canWrite : canWrite
-  const live = useSpreadsheetLive({ canWrite: mayWrite, pageId: page.id })
+  const [host, setHost] = useState<HTMLElement | null>(null)
+  const live = useSpreadsheetLive({ canWrite: mayWrite, element: host, pageId: page.id })
   const rootRef = useRef<HTMLDivElement>(null)
   const [session, setSession] = useState<WorkbookSession | null>(null)
-  const [host, setHost] = useState<HTMLElement | null>(null)
   const [container, setContainer] = useState<HTMLElement | null>(null)
   const [sheet, setSheet] = useState(0)
   const layer = useOverlayLayer(host)
@@ -127,6 +127,22 @@ export const LiveSpreadsheetPane = ({ canWrite, hideNavigation, onBack, page, sc
 
   useDraftObserver({ enabled: mayWrite, host, onDraft: live.onDraft })
 
+  // The strip's "Go to": select the participant's sheet and cell, through the
+  // same session the find box steps with.
+  const { registerScrollTo } = live.presence
+  useEffect(() => {
+    if (!session) return undefined
+    return registerScrollTo((location) => {
+      const { anchor } = location
+      if (!anchor || anchor.kind !== 'cells') return
+      if (anchor.sheet !== session.model.getSelectedView().sheet) session.model.setSelectedSheet(anchor.sheet)
+      const cell = anchor.cursor ?? { r: anchor.selection.r0, c: anchor.selection.c0 }
+      session.model.setSelectedCell(cell.r, cell.c)
+      session.redraw()
+      setSheet(anchor.sheet)
+    })
+  }, [registerScrollTo, session])
+
   // `touch-action: none` on the scroll element while a range is being dragged.
   // It is set on the element rather than in a class so it can be lifted the
   // instant the finger goes up: leaving it on would stop the sheet scrolling.
@@ -165,8 +181,8 @@ export const LiveSpreadsheetPane = ({ canWrite, hideNavigation, onBack, page, sc
         onPresence={onPresence}
         onSession={onSession}
         page={page}
+        presence={live.presence}
         screen={screen}
-        peers={live.peers}
         versionNotice={live.versionNotice}
       />
       </div>
@@ -176,7 +192,7 @@ export const LiveSpreadsheetPane = ({ canWrite, hideNavigation, onBack, page, sc
               bounds={host}
               container={container}
               model={session?.model ?? null}
-              peers={live.peerFrames}
+              peers={live.presence.frames}
               revision={live.revision}
               sheet={sheet}
               touchHandles={touch.handles}

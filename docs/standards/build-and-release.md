@@ -60,6 +60,46 @@ test pins it) and never replace it with React Router's default screen.
 `pnpm --filter @nessie/admin test:e2e:stale-build` proves both paths against a
 production build (`pnpm --filter @nessie/admin build` first).
 
+## Hosted admin delivery and the bundle budget
+
+The browser downloads and parses everything the entry script holds before
+the first render, so the entry carries only what every screen needs:
+
+- **Languages load one at a time.** Each locale catalog is a lazy chunk; see
+  [localization](localization.md#loading-one-language-at-a-time).
+- **Shared libraries are a stable `vendor` chunk.** `admin/vite.config.ts`
+  puts React, React DOM, React Router, React Query, i18next/react-i18next and
+  zod (with their small dependencies and Rollup's CommonJS helpers) into
+  `admin-assets/vendor-<hash>.js`, which `index.html` preloads. It imports no
+  other chunk, so its hash changes only when those packages change or the
+  admin starts using a part of them it did not use before; an ordinary merge
+  leaves it cached. Add a package there only if the entry already loads it.
+- **Text assets are compressed once, at build time.**
+  `admin/scripts/precompress-dist.mjs` writes a Brotli (quality 11) and a gzip
+  (level 9) copy of every `.js`, `.mjs`, `.css`, `.svg`, `.json` and `.wasm`
+  file in `admin-assets/`, named `<name>.br.<ext>` and `<name>.gz.<ext>` so the
+  real extension stays last. The official `nginx:alpine` image has no Brotli
+  module, so `infrastructure/docker/admin-nginx.conf` picks the copy itself:
+  one regex location maps `Accept-Encoding` to a suffix, `try_files` serves that
+  copy or falls back to the original, a map over the served URI sets
+  `Content-Encoding`, and the location's own `types` table keeps the
+  Content-Type (including `.mjs` and `.wasm`). It sends `Vary: Accept-Encoding`
+  and one `Cache-Control: public, max-age=31536000, immutable`; an `expires`
+  directive beside `add_header` used to send that header twice. The Caddy edge
+  passes an already encoded response through unchanged.
+- **A size budget fails the build.** `admin/scripts/check-bundle-budget.mjs`
+  runs last in `pnpm --filter @nessie/admin build`, so CI's required Build
+  check (and the admin Production Image) fail when the entry script, or the
+  entry plus the chunks `index.html` preloads, exceeds its raw or gzip budget.
+  It prints all sizes, Brotli included, on every build. The same check fails
+  when a `locale-<code>` chunk imports the entry: `main.tsx` awaits the
+  starting language before rendering, so that import is a deadlock and a blank
+  page, not a slow one. Vite's chunking keeps en-GB namespaces that helpers
+  import directly in `i18n-en-GB-<namespace>` chunks for that reason. The budgets sit about
+  ten per cent above the sizes measured when they were set. Raise one only in
+  the change that needs the room, saying why; never to make a build pass
+  unseen.
+
 ## Android signing
 
 - Android uses `com.unlikeotherai.nessie`. Expo prebuild generates the native project locally; Gradle signs the release APK with the dedicated Nessie app signing key. The prebuild plugin refuses a release build without all four `NESSIE_ANDROID_*` signing variables. Never use Expo Cloud for Android builds or commit a keystore.

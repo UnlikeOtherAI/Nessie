@@ -8,6 +8,7 @@ import {
   ADD_STEPS, AddComputerDialog, type AddConnection,
 } from '../../src/components/features/executors/home/AddComputerDialog'
 import { COMPUTER_DOWNLOADS } from '../../src/components/features/executors/home/computer-downloads'
+import { ComputerOwnerConfirmation } from '../../src/components/features/executors/home/ComputerOwnerConfirmation'
 import { ComputerPage } from '../../src/components/features/executors/home/ComputerPage'
 import { useComputerAccessWords } from '../../src/components/features/executors/home/useComputersHomeData'
 import { ComputersHome } from '../../src/components/features/executors/home/ComputersHome'
@@ -35,6 +36,7 @@ import '../../src/styles.css'
  *   add=1&step=installed|code|enter|testing|connected|share
  *        &connect=waiting|slow|online|cancelled&how=1&code=bad
  *   page=computer&tab=overview|agents|people|sessions|activity&access=yours|team
+ *        &owner=unconfirmed   the owner is asked to confirm a computer with no live owner proof
  *   theme=<id>            a built-in theme; the product default, nessie, when absent
  *   sharing=1             read/write the per-computer access controls through mocked API routes
  *   team=other            a second team for access-control isolation checks
@@ -217,6 +219,8 @@ const Fixture = () => {
       <main className="flex min-h-screen min-w-0 flex-1 flex-col">
         {page === 'computer' ? (
           <ComputerPage actions={noActions} computer={computer} now={NOW} onBack={() => undefined}
+            slots={{ notice: <ComputerOwnerConfirmation executorId={computer.id}
+              owner={params.get('owner') === 'unconfirmed'} /> }}
             teamName={TEAM} users={USERS} />
         ) : (
           <ComputersHome

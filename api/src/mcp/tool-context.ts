@@ -94,10 +94,10 @@ export type McpToolContext = {
   scopes: AgentAccessScope[]
   /**
    * The process's one spreadsheet service — the same instance the HTTP routes
-   * and the live lane hold.
+   * hold.
    *
-   * Shared rather than built per request because the model cache and the
-   * presence budget are its closure state: a second instance would give this
+   * Shared rather than built per request because the model cache is its
+   * closure state: a second instance would give this
    * endpoint its own cache of every workbook a paired agent touched, paid for
    * again on the next call. Null on a deployment with no spreadsheet service,
    * which makes the tools say so plainly.

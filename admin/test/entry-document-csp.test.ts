@@ -16,7 +16,9 @@ import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { nginxDirectives, readNginxDocumentPolicy } from '../../packages/spreadsheet/test/support/nginx-document-policy.mjs'
+import {
+  nginxDirectives, parseNginx, readNginxDocumentPolicy,
+} from '../../packages/spreadsheet/test/support/nginx-document-policy.mjs'
 import { THEME_IDS } from '../src/lib/theme-storage.js'
 
 const adminRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -158,14 +160,26 @@ test('the pre-paint script is revalidated, never heuristically cached', () => {
   assert.match(location[1], /add_header\s+Cache-Control\s+"no-cache"/)
 })
 
-test('the PDF module worker is served as JavaScript under nosniff', () => {
+test('the PDF module worker is served as JavaScript under nosniff, precompressed or not', () => {
   // The ordinary /admin-assets/ location uses nginx's MIME table, which has no .mjs
   // entry. An octet-stream response passes build checks but Safari refuses to
-  // start the worker, so the whole PDF preview fails after deployment.
-  const location = /location\s+~\s+\^\/admin-assets\/\.\*\\\.mjs\$\s*\{\s*types\s*\{([^}]+)\}/
-    .exec(adminConf)
-  assert.ok(location, 'admin-nginx.conf must handle fingerprinted .mjs assets')
-  assert.match(location[1], /text\/javascript\s+mjs\s*;/)
+  // start the worker, so the whole PDF preview fails after deployment. Text
+  // assets share one location that serves their build-time Brotli/gzip copies,
+  // and its own MIME table must still name .mjs.
+  type NginxNode = { name: string; args: string[]; children?: NginxNode[] }
+  const configuration: { children: NginxNode[] } = parseNginx(adminConf)
+  const server = configuration.children.find((node) => node.name === 'server')
+  const assetLocation = (server?.children ?? []).find((node) => node.name === 'location' && node.args[0] === '~'
+    && new RegExp(node.args[1] ?? '$^').test('/admin-assets/pdf.worker.min-iDqQPrd3.mjs'))
+  assert.ok(assetLocation, 'admin-nginx.conf must handle fingerprinted .mjs assets')
+  const types = assetLocation.children?.find((node) => node.name === 'types')
+  assert.ok(types?.children?.some((entry) => entry.name === 'text/javascript' && entry.args.includes('mjs')))
+  const headers = nginxDirectives(assetLocation, 'add_header')
+  assert.ok(headers.some(([name, value]) => name === 'X-Content-Type-Options' && value === 'nosniff'))
+  assert.deepEqual(headers.filter(([name]) => name === 'Cache-Control'),
+    [['Cache-Control', 'public, max-age=31536000, immutable', 'always']], 'one Cache-Control header')
+  assert.ok(headers.some(([name]) => name === 'Content-Encoding'), 'a precompressed copy names its encoding')
+  assert.equal(nginxDirectives(assetLocation, 'expires').length, 0, 'expires would send a second Cache-Control')
 })
 
 test('the pre-paint theme list is the full set of concrete themes', () => {
