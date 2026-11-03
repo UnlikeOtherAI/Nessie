@@ -107,7 +107,10 @@ signed-in account's teams in one list.
   The bearer in browser storage signals that a sign-in, account or team changed;
   it is not a team grant. The receiving tab stops old-team reads and hides its
   old selection while `GET /api/auth/me` verifies the replacement bearer. Only
-  that server response supplies the displayed team and reopens its content.
+  that server response supplies the displayed team and reopens its content —
+  never the session snapshot, which another tab's bearer cannot match (it is
+  bound to the bearer, slot and origin it was read with). An account switch
+  replaces the snapshot with the new sign-in's own, and signing out clears it.
   An expired replacement may make one refresh in its token-bound account slot;
   an unavailable server leaves the old content hidden and retries. A late
   old-team read or session mutation cannot republish after this fence. Tabs

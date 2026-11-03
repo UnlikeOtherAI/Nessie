@@ -74,6 +74,12 @@ export type ApiClientConfig = {
   // cookie) and return the new one, or null if renewal failed. When provided, a
   // 401 triggers a single renew-and-retry before the error surfaces.
   onUnauthorized?: () => Promise<string | null>
+  // Optional pre-flight renewal, asked before every first attempt with the
+  // bearer about to be sent. Null (synchronously) sends it as it is; a promise
+  // is awaited and the bearer it resolves to is sent instead (null keeps the
+  // original). It exists for a bearer whose own `exp` has already passed, so
+  // the request waits for the one shared renewal instead of paying a 401 first.
+  renewBeforeRequest?: (token: string | null) => Promise<string | null> | null
   // Optional request-admission recovery (request-admission.ts): told about
   // every 403 that refuses the bearer itself, it returns the renewed bearer to
   // retry with — used once per request — or null to surface the refusal; and
@@ -162,6 +168,7 @@ export const createApiClient = ({
   baseUrl,
   token,
   onUnauthorized,
+  renewBeforeRequest,
   admission,
 }: ApiClientConfig): ApiClient => {
   const resolvedBaseUrl = normaliseBaseUrl(baseUrl)
@@ -184,6 +191,11 @@ export const createApiClient = ({
     schema?: ApiResponseDataSchema<TData>,
     retried = false,
   ): Promise<ApiResponse<TData>> => {
+    const renewal = retried ? null : renewBeforeRequest?.(activeToken) ?? null
+    if (renewal) {
+      const renewedToken = await renewal
+      if (renewedToken) activeToken = renewedToken
+    }
     // Other requests on this client may renew activeToken while this one is in flight.
     // Admission must judge only the bearer actually sent by this request.
     const requestToken = activeToken

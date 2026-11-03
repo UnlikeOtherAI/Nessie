@@ -35,7 +35,10 @@ session coordinator.
   (`ApiClientConfig.admission`), the startup and back/forward-cache
   `/api/auth/me` (`SessionSnapshot` `{ kind: 'refused' }`, no longer thrown
   into the restoration retry loop), and another tab's verification of a
-  replacement bearer. A call refused after the renewal has landed retries
+  replacement bearer. A startup `/me` refusal first withholds whatever a
+  return visit painted from its session snapshot (authentication.md, "a return
+  visit paints from its session snapshot") and drops the snapshot, then
+  recovers exactly as above. A call refused after the renewal has landed retries
   once with the current bearer instead of failing; its query's own retry would
   otherwise reuse the old client. Each response is correlated with the exact
   bearer its request sent, including simultaneous requests on one client: a

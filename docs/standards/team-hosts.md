@@ -84,6 +84,24 @@ the selected team as its basename. `TenantHostGate` holds content until the
 session and address agree. Missing membership, failed switches and unavailable
 lookups fail closed. A stalled public read offers retry after 30 seconds.
 
+The two answers it waits on are asked in parallel, not in turn. `GET
+/api/hosts/team` runs as soon as a bearer worth sending exists — beside
+`/api/auth/me`, never after it; an expired bearer waits for its renewal — on
+the session's own client (`createSessionReadClient`), so the content
+generation `/me` activates does not abort it; every session boundary still
+drops its answer. A named team the address opened is remembered per (origin,
+team path, person) in `localStorage` (`nessie.admin.tenant-teams`,
+`admin/src/lib/tenant-team-storage.ts`, 30 days, cleared with the bearer) and
+seeded into `tenantHostKeys.team(...)` once the person is known — from `/me`,
+or on a return visit from the session snapshot
+([authentication](../deployment-modes-and-auth-spec/authentication.md)). A
+return visit to the same address therefore mounts with neither read answered;
+both still run behind it, and their answers replace the seeds. The seed is a
+hint, never a verdict: a "no team" answer is never remembered, a failed read
+forgets the entry and is treated as today (unavailable, never a verified
+absence), and a seed never overwrites an answer already in the cache, such as
+a redeemed handoff's `tenantTeam`.
+
 `tenant-navigation.ts` is the single document-navigation policy. Team switches,
 invitation acceptance and team creation use it. A different team path replaces
 the document even when the organisation origin stays the same. Address reads

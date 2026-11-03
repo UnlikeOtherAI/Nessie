@@ -343,8 +343,11 @@ test('an organisation address that is its own team keeps it, and gives up any ot
 
 test('the host gate asks which team an organisation address opens, as it does for a team address', () => {
   const gate = readSource('../src/layouts/tenant/TenantHostGate.tsx')
-  assert.match(gate, /useTenantTeam\(\s*Boolean\(token\) && Boolean\(data\?\.kind\)/)
-  assert.match(gate, /&& sessionState === 'authenticated' && Boolean\(me\)/)
+  // Beside /api/auth/me, as soon as a bearer worth sending exists — never
+  // after it, which made the two reads serial on every cold load.
+  assert.match(gate,
+    /useTenantTeam\(\s*Boolean\(token && accessTokenTiming\(token\) !== 'expired' && data\?\.kind\),\s*me\?\.user\.id \?\? null,/)
+  assert.doesNotMatch(gate, /sessionState === 'authenticated' && Boolean\(me\)/)
   // The portal is drawn only when the decision says so; everything else on a
   // tenant host goes through the one curtained subtree.
   assert.match(gate, /if \(render === 'portal' && data\?\.kind === 'organisation'\)/)

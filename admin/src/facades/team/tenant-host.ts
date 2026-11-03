@@ -1,9 +1,14 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 
 import { tenantHostKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { createSessionReadClient, renewExpiredBearer } from '../../lib/api-client'
 import { resolveTenantHost, type TenantTeam } from '../../lib/tenant-host'
+import {
+  forgetTenantTeamAnswer, readTenantTeamAnswer, rememberTenantTeamAnswer,
+} from '../../lib/tenant-team-storage'
 import { currentTeamPath, tenantTeamQuery } from '../../lib/team-path'
 export type { TenantHost, TenantOrganisation, TenantTeam } from '../../lib/tenant-host'
 
@@ -56,25 +61,65 @@ export const useTenantHost = () => {
  * The ids of the team this hostname opens for the caller. Requires a session;
  * null without one, for a team they are not in, and on an organisation's
  * address where they have no team or several.
+ *
+ * It runs as soon as a usable bearer exists, beside the startup `/me` rather
+ * than after it, on the session's own client: the content generation that
+ * `/me` activates must not abort it (`createSessionReadClient`). Every session
+ * boundary still drops its answer (`clearPrivateSessionQueries`).
+ *
+ * The team an address opened for a person is remembered per (origin, team
+ * path, person) and seeded into the cache when that person is known, so a
+ * return visit mounts without waiting for the read; the read still runs behind
+ * the seed and its answer replaces it. A seed is never written over an answer
+ * already in the cache — a redeemed handoff's `tenantTeam` is the server's own.
  */
-export const useTenantTeam = (enabled: boolean) => {
-  const apiClient = useApiClient()
+export const useTenantTeam = (enabled: boolean, userId: string | null) => {
+  const { admission, refreshAccessToken, sessionMode, token } = useAuthSession()
+  const queryClient = useQueryClient()
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname
+  const slug = currentTeamPath().slice(1) || null
+  const queryKey = tenantHostKeys.team(hostname, slug)
+  const address = userId && typeof window !== 'undefined'
+    ? { origin: window.location.origin, slug, userId } : null
+  const allowed = couldBeTenantHost(hostname)
 
-  return useQuery({
-    queryKey: tenantHostKeys.team(hostname, currentTeamPath().slice(1) || null),
-    enabled: enabled && couldBeTenantHost(hostname),
+  if (address && allowed && queryClient.getQueryData(queryKey) === undefined) {
+    const remembered = readTenantTeamAnswer(address)
+    if (remembered) {
+      queryClient.setQueryData(queryKey, { team: remembered.team }, { updatedAt: remembered.savedAt })
+      // Fresh forever by policy, so mark the seed stale: the read runs once.
+      queryClient.getQueryCache().find({ queryKey, exact: true })?.invalidate()
+    }
+  }
+
+  const query = useQuery({
+    queryKey,
+    enabled: enabled && allowed,
     staleTime: Infinity,
     gcTime: Infinity,
     // An unavailable resolver is different from a verified no-team answer.
     // One bounded retry recovers a dropped upstream read on a cold link.
     retry: (failureCount, error) => failureCount < 1 && error instanceof ApiClientError && error.status === 503,
     placeholderData: keepPreviousData,
-    queryFn: () =>
-      apiClient.get<{ team: TenantTeam | null }>(
-        tenantTeamQuery(hostname, currentTeamPath().slice(1) || null),
-      ),
+    queryFn: () => {
+      const renew = () => refreshAccessToken({ mode: sessionMode, token })
+      return createSessionReadClient(token, renew, admission, renewExpiredBearer(sessionMode, renew))
+        .get<{ team: TenantTeam | null }>(tenantTeamQuery(hostname, slug))
+    },
   })
+
+  const answeredTeam = query.isSuccess && !query.isPlaceholderData ? query.data.team : undefined
+  const failed = query.isError
+  const addressKey = address ? JSON.stringify([address.origin, address.slug, address.userId]) : null
+  useEffect(() => {
+    if (!address) return
+    if (failed) forgetTenantTeamAnswer(address)
+    else if (answeredTeam) rememberTenantTeamAnswer(address, answeredTeam, query.dataUpdatedAt)
+    // `address` is rebuilt every render; `addressKey` is its identity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addressKey, answeredTeam, failed, query.dataUpdatedAt])
+
+  return query
 }
 
 /**
