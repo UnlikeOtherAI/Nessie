@@ -31,6 +31,11 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
     // Availability is a separate, polled projection. Its 404 cannot revoke
     // conversations that the same reader just fetched successfully.
     if (key[2] === 'availability') return [key]
+    // Telephone voice is one panel's setting beside the agent, keyed
+    // `['agents', 'telephone-voice', …]`. Falling through to every
+    // `['agents', …]` query let its 404 retire the open agent page itself: the
+    // Personal Assistant's Settings rendered, then said it could not be found.
+    if (key[1] === 'telephone-voice') return [key]
     // One agent's own reads — its status, prewarmed on a row's pointer-down,
     // its conversations, runs, documents — are that agent's family, never the
     // list's. Jakub, 2026-10-21: "agents disappear right after loading" was

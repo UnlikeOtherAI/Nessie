@@ -222,7 +222,10 @@ commit ahead of the protected transaction. Callers prepare outside their locks
 and consume inside the transaction owning the protected effect.
 Unknown, serialized,
 cross-instance, mismatched or expired receipts return `expired`, so a caller
-prepares again outside its locks. Allowed decisions include live organization
+prepares again outside its locks. Agent reads (`prepareAgentEntitlementScope`)
+do so once, and answer an outage as `503 UOA_AUTHORIZATION_UNAVAILABLE`, never
+as "agent not found": the client drops an agent a 404 names, so a lapsed or
+unavailable decision used to blank a page that had already rendered it. Allowed decisions include live organization
 role, team IDs and team roles. Public results and receipt snapshots copy their
 arrays and maps so consumer mutation cannot change a later admission. Receipts are process-local and never queued;
 queued work carries only the original stable identity and custody identifier.
