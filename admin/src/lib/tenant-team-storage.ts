@@ -27,7 +27,8 @@ const sameAddress = (entry: Entry, address: TenantTeamAddress): boolean =>
 const readEntries = (now: number): Entry[] => {
   const parsed = StoreSchema.safeParse(getStoredJson(TENANT_TEAM_ANSWERS_KEY))
   if (!parsed.success) return []
-  return parsed.data.entries.filter((entry) => entry.savedAt <= now && now - entry.savedAt < TENANT_TEAM_ANSWER_MAX_AGE_MS)
+  return parsed.data.entries
+    .filter((entry) => entry.savedAt <= now && now - entry.savedAt < TENANT_TEAM_ANSWER_MAX_AGE_MS)
 }
 
 const writeEntries = (entries: Entry[]): void => {
@@ -53,8 +54,8 @@ export const readTenantTeamAnswer = (
 export const rememberTenantTeamAnswer = (address: TenantTeamAddress, team: TenantTeam, savedAt: number): void => {
   if (isSiteAgentFrame()) return
   const others = readEntries(Date.now()).filter((entry) => !sameAddress(entry, address))
-  writeEntries([{ ...address, savedAt, team: { externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId } },
-    ...others])
+  const kept = { externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId }
+  writeEntries([{ ...address, savedAt, team: kept }, ...others])
 }
 
 /** A read that failed for this address leaves no remembered answer behind. */
