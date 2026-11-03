@@ -112,6 +112,28 @@ possession before ordinary UOA renewal. A rejected proof cannot fall back to an
 unrelated saved account. A 429 honors Retry-After, then obtains a fresh proof.
 See [the handoff verification guide](../testing/tenant-session-handoff.md).
 
+The sign-in chain carries its destination, so a browser does not spend an
+admitted request learning what the server already knows. One service
+(`api/src/services/browser-handoff.ts`) verifies and mints every proof:
+
+- `POST /api/auth/session` takes `browserHandoff: { targetUrl }`. When the UOA
+  exchange's live directory holds what the address names — a team host, a team
+  path on an organisation's address, an organisation root that is the person's
+  sole team there, or a root with several teams (the portal) — the response
+  carries `tenantHandoff: { url }`, the target with its proof fragment, bound to
+  the family the exchange just issued. Anything else (an unheld, malformed or
+  foreign target, UOA unavailable, a non-UOA sign-in) leaves the field out and
+  the client takes its existing path; the sign-in itself never fails over it.
+- `POST /api/auth/uoa/team` takes `browserHandoff: true` and answers
+  `tenantHandoff` for the switched team's path address on `/channels`, bound to
+  the session the switch rotated. A team with no address answers nothing.
+- The proof names the team it was verified for (`team`, absent for a portal or
+  an origin-only request on an organisation's address). Redeeming it, or a
+  landing entry, through `POST /api/auth/refresh` answers
+  `tenantTeam: { externalOrgId, externalTeamId }`, which seeds the tenant's team
+  read instead of a second `GET /api/hosts/team`. Admission on the tenant is
+  unchanged: the app still renders only once the session is on that team.
+
 Sign-in starts and completes at `nessie.works/login`; a verified tenant return
 preserves organisation and team selection. Interactive authorization must finish
 before the handoff. Cancellation clears the pending return. Unavailable return
