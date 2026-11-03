@@ -71,5 +71,13 @@ test('a refused requester sign-in says to sign in again, not to repair the model
   assert.match(signIn, /Sign out, sign in again/)
   assert.doesNotMatch(signIn, /Agent Designer/)
   assert.match(localInferenceUnavailableNotice({ isOwnerViewing: true,
-    reason: 'The original local model authority cannot be verified' }), /Repair it in Agent Designer → Model\.$/)
+    reason: 'The selected local host is offline' }), /Repair it in Agent Designer → Model\.$/)
+})
+
+test('a refused saved choice names the one control that renews it, for its owner only', () => {
+  const reason = 'The original local model authority cannot be verified'
+  assert.match(localInferenceUnavailableNotice({ isOwnerViewing: true, reason, remedy: 'choose-again' }),
+    /Settings → Model and press Choose again\.$/)
+  assert.match(localInferenceUnavailableNotice({ isOwnerViewing: false, reason, remedy: 'choose-again' }),
+    /Ask this agent’s owner/)
 })

@@ -25,7 +25,7 @@ export type RunLocalInferenceBinding = {
 export type RunLocalInferenceResolution =
   | { kind: 'not-local' }
   | { binding: RunLocalInferenceBinding; kind: 'local' }
-  | { kind: 'unavailable'; reason: string; remedy?: 'sign-in' }
+  | { kind: 'unavailable'; reason: string; remedy?: 'sign-in' | 'choose-again' }
 
 const localOutputCap = (snapshot: unknown): number | undefined => {
   const value = snapshot && typeof snapshot === 'object'
@@ -158,7 +158,7 @@ const resolveLocalInferenceBinding = async (
     if (code === 'PERSONAL_RUN_PROOF_REQUIRED') {
       return { kind: 'unavailable', reason: 'Your sign-in could not be verified', remedy: 'sign-in' }
     }
-    return { kind: 'unavailable', reason: 'The original local model authority cannot be verified' }
+    return { kind: 'unavailable', reason: 'The original local model authority cannot be verified', remedy: 'choose-again' }
   }
   const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {
     ownerUserId, policyVersion: binding.policyVersion, entitlements: original.entitlements,
@@ -244,9 +244,12 @@ export const persistRunLocalInferenceBinding = async (
 export const localInferenceUnavailableNotice = (input: {
   isOwnerViewing: boolean
   reason: string
-  remedy?: 'sign-in'
+  remedy?: 'sign-in' | 'choose-again'
 }): string => input.remedy === 'sign-in'
   ? `${input.reason}. Sign out, sign in again, then send your message again.`
+  // The saved choice's proof never heals on its own: name the one control that renews it.
+  : input.remedy === 'choose-again' && input.isOwnerViewing
+    ? `${input.reason}. Sign out and back in, then open this agent’s Settings → Model and press Choose again.`
   : input.isOwnerViewing
   ? `${input.reason}. Repair it in Agent Designer → Model.`
   : `${input.reason}. Ask this agent’s owner to repair its local model connection.`
