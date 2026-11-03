@@ -89,6 +89,8 @@ export class FolderSyncFakeServer {
   readonly calls: string[] = []
   instructions: FolderSyncReportResponse['instructions'] = { heldDeletes: null, resolveConflicts: [] }
   faults: FakeFault[] = []
+  /** Every request fails as a network error, as if the computer were offline. */
+  offline = false
   /** How Nessie re-renders stored Markdown (A11): identity by default. */
   render: (markdown: string) => string = (markdown) => markdown
   /** How Nessie stores uploaded file bytes (images are re-encoded, A11): identity by default. */

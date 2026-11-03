@@ -23,7 +23,11 @@ export const testSecurity: StateSecurityDeps = process.platform === 'win32'
 
 export type SyncHarness = Awaited<ReturnType<typeof createSyncHarness>>
 
-export const createSyncHarness = async (options: { spaceName?: string } = {}) => {
+export const createSyncHarness = async (options: {
+  spaceName?: string
+  /** Wrap the signed transport, to act between a request and its answer. */
+  wrap?: (transport: FolderSyncTransport) => FolderSyncTransport
+} = {}) => {
   const server = new FolderSyncFakeServer()
   const space = server.actor.space(options.spaceName ?? 'Projects')
   const tmp = await mkdtemp(join(tmpdir(), 'nessie-sync-'))
@@ -34,7 +38,8 @@ export const createSyncHarness = async (options: { spaceName?: string } = {}) =>
   const root = join(home, 'Documents', 'Nessie')
   let clock = Date.parse('2026-11-03T10:00:00.000Z')
   const api = createExecutorApi({ fetchImpl: server.fetch })
-  const transport: FolderSyncTransport = createFolderSyncTransport(() => server.connection(), api)
+  const signed = createFolderSyncTransport(() => server.connection(), api)
+  const transport: FolderSyncTransport = options.wrap ? options.wrap(signed) : signed
   const context: SyncCommandContext = { stateDir, executorId: server.executorId, workspaceFolders: [], home, security: testSecurity }
   const newEngine = () => new FolderSyncEngine({
     stateDir, executorId: server.executorId, transport, security: testSecurity,
