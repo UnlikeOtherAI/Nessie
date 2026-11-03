@@ -53,7 +53,10 @@ public enum MenuIcon: Equatable, Sendable {
 /// Amber beats green beats grey: the icon reports the most demanding thing that
 /// is true right now. Paired-but-stopped reads the same as nothing paired,
 /// deliberately — stopping the daemon on purpose must not light the menu bar up.
-public func menuIcon(for model: MenuModel) -> MenuIcon {
+/// Folder sync that needs the person (a conflict, held deletions, a missing
+/// folder, an Allow in Nessie) is amber too, whichever team it is on.
+public func menuIcon(for model: MenuModel, syncNeedsYou: Bool = false) -> MenuIcon {
+    if syncNeedsYou { return .needsAttention }
     switch model.pairing {
     case .unavailable:
         return .needsAttention
