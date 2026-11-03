@@ -149,7 +149,11 @@ The browser side (`admin/src/lib/browser-handoff.ts`):
 - A switcher pick (`useTeamSelect`) sends `browserHandoff: true` and lands on the
   returned URL, skipping `/api/hosts/address` and `/api/auth/tenant-handoff`; on
   the same origin it drops the proof and navigates to the clean path. Other
-  callers of `switchUoaTeam` do not ask for one.
+  callers of `switchUoaTeam` do not ask for one. The attempt and its opening
+  card belong to `TeamOpeningProvider`, above the shell's content fence:
+  applying the switched session retires the old team's content and unmounts
+  the shell, so a switcher-owned attempt would be cancelled before it could
+  leave and the new team would render under the old address.
 - A redeemed proof's `tenantTeam` is written into
   `tenantHostKeys.team(hostname, teamPath)` before the session applies, so the
   gate's `useTenantTeam` is already answered. A portal redemption carries none

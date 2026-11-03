@@ -187,13 +187,13 @@ const run = async (browser, scenario, width) => {
       return { scenario, width, before, documents, counters: fixture.counters }
     }
     if (scenario === 'ended') {
-      await destination.getByRole('button', { name: 'Continue with UOA', exact: true }).waitFor()
+      await destination.getByRole('button', { name: 'Log in or sign up', exact: true }).waitFor()
       assert.equal(fixture.counters.ordinaryRefreshes, 0)
       assert.equal(fixture.counters.unrelatedReads, 0)
       assert.equal(fixture.counters.handoffs, 0)
       await shot('result')
       await destination.reload()
-      await destination.getByRole('button', { name: 'Continue with UOA', exact: true }).waitFor()
+      await destination.getByRole('button', { name: 'Log in or sign up', exact: true }).waitFor()
       assert.equal(fixture.counters.ordinaryRefreshes, 0, 'failed entry remains fenced after reload')
       await shot('reload')
       return { scenario, width, documents, counters: fixture.counters }

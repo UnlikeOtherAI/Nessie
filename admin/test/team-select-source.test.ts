@@ -43,6 +43,7 @@ test('source selection never transfers an old account attempt or its error to a 
   const { AuthSessionContext } = await import('../src/providers/auth-session-context')
   const { ThemeProvider } = await import('../src/providers/ThemeProvider')
   const { useTeamSelect: useSelect } = await import('../src/layouts/admin-shell/useTeamSelect')
+  const { TeamOpeningProvider } = await import('../src/layouts/admin-shell/TeamOpeningProvider')
   const previousFetch = globalThis.fetch
   const requests: string[] = []
   globalThis.fetch = async input => {
@@ -87,7 +88,7 @@ test('source selection never transfers an old account attempt or its error to a 
       try {
         await act(async () => root.render(h(QueryClientProvider, { client: queryClient },
           h(AuthSessionContext.Provider, { value: auth }, h(ApiClientProvider, { client: api },
-            h(ThemeProvider, null, h(MemoryRouter, null, h(Harness))))))))
+            h(ThemeProvider, null, h(MemoryRouter, null, h(TeamOpeningProvider, null, h(Harness)))))))))
         assert.ok(select)
         let pending!: Promise<void>
         await act(async () => {
