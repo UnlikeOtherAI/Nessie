@@ -217,8 +217,8 @@ so every computer and every pass computes the same tree. Disk layout:
    the title `Report`, which Nessie accepts (duplicate titles are legal) and
    the mapping re-suffixes.
 8. The team folder is the team's display name, cleaned like any folder, with
-   the team id's short tag appended when another sync in the same root already
-   holds the name. It is allocated once from the handshake's label and then
+   the executor id's short tag appended when another sync in the same root
+   already holds the name. It is allocated once from the handshake's label and then
    fixed.
 
 Ignored names (`ignore.ts`), never picked up from disk: `.DS_Store`,
