@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
 import {
   CONVERSATION_REF_SCHEMA_VERSION,
@@ -44,7 +45,7 @@ import {
 
 const uuid = (tail: string): string => `00000000-0000-4000-8000-00000000${tail}`
 
-await initializeLocalization()
+await loadAllTestLanguages()
 const localeI18n = i18n.cloneInstance({ lng: 'cs' })
 await localeI18n.changeLanguage('cs')
 

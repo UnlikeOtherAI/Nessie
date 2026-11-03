@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 import {
   projectNavigationTiles,
 } from '../src/components/features/projects/project-navigation-tiles'
-import i18n, { initializeLocalization } from '../src/i18n/i18n'
+import i18n from '../src/i18n/i18n'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 import { projectSections } from '../src/navigation/project-sections'
 
 /**
@@ -18,7 +19,7 @@ import { projectSections } from '../src/navigation/project-sections'
 const source = (path: string): string =>
   readFileSync(fileURLToPath(new URL(`../src/${path}`, import.meta.url)), 'utf8')
 
-await initializeLocalization()
+await loadAllTestLanguages()
 await i18n.changeLanguage('en-GB')
 const t = i18n.getFixedT('en-GB', 'projects')
 

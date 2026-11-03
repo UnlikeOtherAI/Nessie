@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 import { agentMessageDisplayText } from '../src/i18n/agent-failure-notice.js'
 import { parseChannelId } from '@nessie/schemas'
 import { initialIncomingCallState, reduceIncomingCallEvent } from '../src/facades/calls/incoming-call-reducer.js'
@@ -63,7 +64,7 @@ test('an unrelated newer frame cannot discard a delayed authorized ring, while i
 
 
 test('structural missed-call notices use existing translations without rendering a historical copied name', async () => {
-  await initializeLocalization()
+  await loadAllTestLanguages()
   const previousLanguage = i18n.resolvedLanguage ?? i18n.language
   try {
     for (const language of ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { initializeLocalization } from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
 import {
   auditLogPath,
@@ -15,7 +15,7 @@ import {
 import { auditVerificationSentence } from '../src/components/features/audit/audit-verification.js'
 import { auditActionLabel, auditOutcome } from '../src/components/features/audit/audit-words.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 
 // Admin › Security's audit log: its filters live in the address (so a trail is
 // linkable, and an entry's doorways can write one), a filter change starts

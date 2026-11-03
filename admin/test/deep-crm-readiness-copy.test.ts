@@ -8,7 +8,8 @@ import {
   type IntegratedProductResponse,
 } from '@nessie/schemas'
 
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 import {
   crmSettingsReadinessCopy,
   readinessCopy,
@@ -16,7 +17,7 @@ import {
 } from '../src/components/features/deep-crm/deep-crm-readiness-copy.js'
 import { readDeepCrmReadiness } from '../src/facades/integrations/deep-crm-hooks.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 await i18n.changeLanguage('en-GB')
 
 /**

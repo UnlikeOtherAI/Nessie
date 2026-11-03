@@ -9,9 +9,10 @@ import {
   readDroppedItems,
 } from '../src/hooks/useFileDrop.js'
 import { dropZoneLabel } from '../src/components/shared/DropZoneOverlay.js'
-import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import i18n from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 
 /**
  * What a drop carries, and what it refuses

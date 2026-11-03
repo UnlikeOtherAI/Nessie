@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { initializeLocalization } from '../src/i18n/i18n.js'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 import enGBKnowledgeContent from '../src/i18n/locales/en-GB/knowledgeContent.json'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 
 const read = (relativePath: string): string =>
   readFileSync(new URL(`../src/components/features/knowledge/${relativePath}`, import.meta.url), 'utf8')

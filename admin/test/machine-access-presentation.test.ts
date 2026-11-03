@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { StandingPolicyMachineOption, TriggerMachineAccessView } from '@nessie/schemas'
-import i18n, { initializeLocalization } from '../src/i18n/i18n'
+import i18n from '../src/i18n/i18n'
+import { loadAllTestLanguages } from './support/localization-assertions.js'
 
 import {
   machineAccessLimitsLine,
@@ -12,7 +13,7 @@ import {
   sharedCodingRoots,
 } from '../src/components/features/triggers/machine-access-presentation'
 
-await initializeLocalization()
+await loadAllTestLanguages()
 await i18n.changeLanguage('en-GB')
 
 // A ticket trigger's Machine access section and its setup form, in words
