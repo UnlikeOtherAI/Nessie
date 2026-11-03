@@ -258,10 +258,14 @@ with regressions also covered by `test:selected-team-admission`,
 `test:menu-loading`, `test:auth-refresh` and `test:jwt-auth` through normal Turbo
 prerequisites with an isolated migrated `DATABASE_URL` and `TZ=UTC`. The request
 journey uses the actual app-owned admission factory, encrypted original proof,
-zero membership mirrors and canonical live Me roles. Its call accounting separates
-assurance validation from reusable `/org/me` reads; writes and upgrades receive no
-reusable read scope. Local bootstrap/deactivation and organisation-only recovery
-remain separate cases.
+zero membership mirrors and canonical live Me roles. Its call accounting proves a
+GET inside UOA's recheck window makes no UOA call, a GET makes at most one
+`/org/me`, an expired window, a revocation signal and every write or upgrade ask
+UOA again, and local session or custody revocation refuses inside the window.
+Writes and upgrades receive no reusable read scope. Local bootstrap/deactivation
+and organisation-only recovery remain separate cases. `@nessie/runtime`'s
+`uoa-human-admission.test.ts` covers the factory's window, fresh option, request
+scope and invalidation.
 
 ### Identity contract fixtures
 

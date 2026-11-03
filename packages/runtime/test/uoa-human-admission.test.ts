@@ -3,6 +3,8 @@ import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { createUoaHumanAdmission } from '../src/uoa-human-admission.js'
+import { invalidateUoaLiveCaches } from '../src/uoa-live-cache.js'
+import { createUoaOrgMeRequestScope, readUoaOrgMe, retireUoaOrgMeRequestScope } from '../src/uoa-org-me.js'
 import { UoaOrgRequestRejectedError } from '../src/uoa-org-request.js'
 
 const privateKeyPem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
@@ -79,7 +81,69 @@ test('expired authority is freshly checked and an outage never reuses an earlier
   f.advance(60_001)
   f.outage()
   assert.deepEqual(await admit(scope), { status: 'unavailable' })
-  assert.equal(f.paths.length, 3)
+  // The GET read retries a transient outage; the POST validation does not.
+  assert.deepEqual([...new Set(f.paths.slice(2))].sort(), ['/org/assurance/validate', '/org/me'],
+    'a miss asks both questions together, and neither failure reuses the earlier allow')
+})
+
+test('fresh preparation skips the held decision and replaces it for later reads', async () => {
+  const f = fixture()
+  const admit = createUoaHumanAdmission(f.prisma, f.deps, f.now)
+  assert.equal((await admit.prepare(scope)).decision.status, 'allowed')
+  assert.equal((await admit.prepare(scope)).decision.status, 'allowed')
+  assert.equal(f.paths.length, 2, 'a read inside recheck_by makes no UOA call')
+  f.advance(10_000)
+  const fresh = await admit.prepare(scope, { fresh: true })
+  assert.equal(fresh.decision.status, 'allowed')
+  assert.equal(f.paths.length, 4, 'a write asks UOA again inside the window')
+  const later = await admit(scope)
+  assert.equal(later.status, 'allowed')
+  if (fresh.decision.status === 'allowed' && later.status === 'allowed') {
+    assert.equal(later.recheckBy!.getTime(), fresh.decision.recheckBy!.getTime(), 'the fresh answer is held')
+  }
+  assert.equal(f.paths.length, 4)
+})
+
+test('a revocation signal drops held decisions and orphans a read in flight', async () => {
+  const f = fixture()
+  let revokeDuringRead = false
+  const admit = createUoaHumanAdmission(f.prisma, { ...f.deps, fetchImpl: async (url: URL) => {
+    if (revokeDuringRead && url.pathname === '/org/me') invalidateUoaLiveCaches()
+    return f.deps.fetchImpl(url)
+  } }, f.now)
+  assert.equal((await admit(scope)).status, 'allowed')
+  invalidateUoaLiveCaches('another-external-org')
+  assert.equal((await admit(scope)).status, 'allowed')
+  assert.equal(f.paths.length, 2, 'another organisation leaves this decision held')
+  invalidateUoaLiveCaches(identity.organizationId)
+  assert.equal((await admit(scope)).status, 'allowed')
+  assert.equal(f.paths.length, 4, 'the organisation signal makes the next read ask UOA')
+  invalidateUoaLiveCaches()
+  revokeDuringRead = true
+  assert.equal((await admit(scope)).status, 'allowed', 'the orphaned read still answers its own caller')
+  revokeDuringRead = false
+  assert.equal(f.paths.length, 6)
+  assert.equal((await admit(scope)).status, 'allowed')
+  assert.equal(f.paths.length, 8, 'an answer whose read was orphaned is never held')
+})
+
+test('a request scope lets the handler reuse the admission read without another /org/me', async () => {
+  const f = fixture()
+  const admit = createUoaHumanAdmission(f.prisma, f.deps, f.now)
+  const uoaReadScope = createUoaOrgMeRequestScope()
+  assert.equal((await admit.prepare(scope, { uoaReadScope })).decision.status, 'allowed')
+  const transport = { fetchImpl: f.deps.fetchImpl, resolveHost: f.deps.resolveHost,
+    assuranceResolver: f.deps.assuranceResolver }
+  const payload = await readUoaOrgMe(settings, identity, transport, uoaReadScope) as { org: { org_id: string } }
+  assert.equal(payload.org.org_id, identity.organizationId)
+  assert.deepEqual(f.paths.filter(path => path === '/org/me'), ['/org/me'])
+  retireUoaOrgMeRequestScope(uoaReadScope)
+  const held = createUoaOrgMeRequestScope()
+  assert.equal((await admit.prepare(scope, { uoaReadScope: held })).decision.status, 'allowed')
+  assert.equal(f.paths.length, 2, 'a held decision leaves the scope for the handler to fill')
+  await readUoaOrgMe(settings, identity, transport, held)
+  await readUoaOrgMe(settings, identity, transport, held)
+  assert.deepEqual(f.paths.filter(path => path === '/org/me'), ['/org/me', '/org/me'])
 })
 
 test('under-lock receipts cannot cross scope, factory, serialization, expiry or local revocation', async () => {
