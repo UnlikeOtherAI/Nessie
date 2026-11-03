@@ -235,7 +235,8 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
       const found = server.pages.get(request.pageId)
       const page = guarded(server, found, found?.revision ?? request.baseRevision, request.baseVersionId)
       writable(server, page)
-      return contentWrite(server, page, request.baseRevision, request.baseVersionId, markdownBytes(server, request.markdown), page.title)
+      const bytes = markdownBytes(server, request.markdown)
+      return contentWrite(server, page, request.baseRevision, request.baseVersionId, bytes, page.title)
     })
   } },
   { method: 'POST', path: /\/uploads$/u, operation: 'upload_begin', handle: (server, body) => {

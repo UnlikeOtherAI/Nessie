@@ -1,0 +1,177 @@
+[
+  {
+    "seed": 1,
+    "steps": 25,
+    "found": "a quiesce round ended before a computer saw another one's upload (simulator)"
+  },
+  {
+    "seed": 9,
+    "steps": 25,
+    "found": "two computers recreated one deleted folder; one directory became two pages and moved back and forth"
+  },
+  {
+    "seed": 33,
+    "steps": 25,
+    "found": "a lost space was forgotten on a scoped pass and its folder stayed on disk forever"
+  },
+  {
+    "seed": 34,
+    "steps": 25,
+    "found": "C5b on two computers: twin folders livelocked"
+  },
+  {
+    "seed": 57,
+    "steps": 25,
+    "found": "a move onto a path held by a file being recreated in place failed every pass"
+  },
+  {
+    "seed": 58,
+    "steps": 25,
+    "found": "a download replaced a file a person had just moved, reverting the move; twin files livelocked"
+  },
+  {
+    "seed": 61,
+    "steps": 25,
+    "found": "a new folder that had not settled got no retry"
+  },
+  {
+    "seed": 84,
+    "steps": 25,
+    "found": "Dismiss is not relayed through Nessie (simulator)"
+  },
+  {
+    "seed": 103,
+    "steps": 25,
+    "found": "a move adopted a new folder in its way; two entries named one path"
+  },
+  {
+    "seed": 104,
+    "steps": 25,
+    "found": "a space renamed on a scoped pass moved its files one by one and left the folder"
+  },
+  {
+    "seed": 110,
+    "steps": 25,
+    "found": "a file moved into a folder deleted in Nessie had no parent to be created under"
+  },
+  {
+    "seed": 133,
+    "steps": 25,
+    "found": "a transfer outlived its pass and raced a restarted engine over the journal (EPERM)"
+  },
+  {
+    "seed": 136,
+    "steps": 25,
+    "found": "a crash after a recreate left the old entry, so it was recreated twice"
+  },
+  {
+    "seed": 147,
+    "steps": 25,
+    "found": "nothing to unlock (simulator)"
+  },
+  {
+    "seed": 162,
+    "steps": 25,
+    "found": "an NFD name and its NFC twin were taken for one file"
+  },
+  {
+    "seed": 206,
+    "steps": 25,
+    "found": "chained space renames into a freed name"
+  },
+  {
+    "seed": 218,
+    "steps": 25,
+    "found": "a page downloaded onto a path another entry still named"
+  },
+  {
+    "seed": 228,
+    "steps": 25,
+    "found": "a page downloaded onto a path another entry still named"
+  },
+  {
+    "seed": 264,
+    "steps": 25,
+    "found": "a failed keep-both left an open conflict with no copy"
+  },
+  {
+    "seed": 336,
+    "steps": 25,
+    "found": "a crash inside a merge left the file renamed aside"
+  },
+  {
+    "seed": 410,
+    "steps": 25,
+    "found": "a scope hint in the wrong case made every file look new"
+  },
+  {
+    "seed": 437,
+    "steps": 25,
+    "found": "an item moving under its own name (case-insensitive disk)"
+  },
+  {
+    "seed": 452,
+    "steps": 25,
+    "found": "a local move recorded no new path for the read-only mirror"
+  },
+  {
+    "seed": 455,
+    "steps": 25,
+    "found": "a holder found only by its file id"
+  },
+  {
+    "seed": 500,
+    "steps": 25,
+    "found": "a holder found only by its file id"
+  },
+  {
+    "seed": 546,
+    "steps": 25,
+    "found": "a holder named in another case"
+  },
+  {
+    "seed": 580,
+    "steps": 25,
+    "found": "two entries at one path deadlocked waiting for each other"
+  },
+  {
+    "seed": 642,
+    "steps": 25,
+    "found": "a lost space was forgotten on a scoped pass"
+  },
+  {
+    "seed": 670,
+    "steps": 25,
+    "found": "a page downloaded onto a file a person had moved there"
+  },
+  {
+    "seed": 732,
+    "steps": 25,
+    "found": "canonical file holding a copy's bytes (A4)"
+  },
+  {
+    "seed": 755,
+    "steps": 25,
+    "found": "a page downloaded onto a file a person had moved there"
+  },
+  {
+    "seed": 955,
+    "steps": 25,
+    "found": "canonical file holding a copy's bytes (A4)"
+  },
+  {
+    "seed": 1026,
+    "steps": 25,
+    "found": "a page downloaded onto a file a person had moved there"
+  },
+  {
+    "seed": 1030,
+    "steps": 25,
+    "found": "canonical file holding a copy's bytes (A4)"
+  },
+  {
+    "seed": 1036,
+    "steps": 25,
+    "found": "kept edits deleted with their folder were not released (simulator)"
+  }
+]

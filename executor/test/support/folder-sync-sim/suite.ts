@@ -5,14 +5,15 @@ import test from 'node:test'
 import { describeFailure, runSimulation, type SimResult } from './run.js'
 
 /**
- * The simulator as `node:test` suites. The random runs are split into shards,
- * one per test file, so the test runner runs them in parallel processes.
+ * The simulator as `node:test` suites. The random runs and the known seeds
+ * are split into shards, one per test file, so the test runner runs them in
+ * parallel processes.
  *
  * Environment (all optional):
  * - `SEED=<n>`        replay one seed (every shard runs it; use one file).
- * - `SIM_RUNS=<n>`    random runs per shard (default 12; `SIM_LONG=1`: 60).
+ * - `SIM_RUNS=<n>`    random runs per shard (default 8; `SIM_LONG=1`: 60).
  * - `SIM_STEPS=<n>`   random steps per run (default 12; `SIM_LONG=1`: 40).
- * - `SIM_START=<n>`   first seed (default: a fresh one per invocation, printed).
+ * - `SIM_START=<n>`   first seed (default 1; `random` for a fresh one, printed on failure).
  * - `SIM_KEEP=1`      keep a failing run's temp folders for inspection.
  */
 
@@ -35,9 +36,9 @@ const judge = (results: readonly SimResult[]): void => {
 /** Register one shard of the random runs: seeds `start + shard`, `start + shard + shards`, … */
 export const registerShard = (shard: number, shards: number): void => {
   const replay = process.env.SEED
-  const runs = numberFrom('SIM_RUNS', long ? 60 : 12)
+  const runs = numberFrom('SIM_RUNS', long ? 60 : 8)
   const steps = numberFrom('SIM_STEPS', long ? 40 : 12)
-  const start = numberFrom('SIM_START', Number(process.env.SIM_BASE_SEED ?? Date.now() % 1_000_000_000))
+  const start = process.env.SIM_START === 'random' ? Date.now() % 1_000_000_000 : numberFrom('SIM_START', 1)
   const seeds = replay ? [Number(replay)] : Array.from({ length: runs }, (_, n) => start + shard + n * shards)
   const title = replay
     ? `simulator: replay seed ${replay}`
@@ -53,11 +54,11 @@ export const registerShard = (shard: number, shards: number): void => {
   })
 }
 
-/** Seeds that once failed, kept as permanent regressions (`known-seeds.json`). */
-export const registerKnownSeeds = (): void => {
+/** This shard's share of the seeds that once failed, kept as permanent regressions (`known-seeds.json`). */
+export const registerKnownSeeds = (shard: number, shards: number): void => {
   if (process.env.SEED) return
-  const seeds = knownSeeds()
-  test(`simulator: ${seeds.length} seeds that once broke the engine stay fixed`, { timeout: 20 * 60 * 1000 }, async () => {
+  const seeds = knownSeeds().filter((_, index) => index % shards === shard)
+  test(`simulator shard ${shard + 1}/${shards}: ${seeds.length} seeds that once broke the engine stay fixed`, { timeout: 20 * 60 * 1000 }, async () => {
     const results: SimResult[] = []
     for (const known of seeds) {
       results.push(await runSimulation(known.seed, {

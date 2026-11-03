@@ -251,7 +251,9 @@ export const afterWrite = async (
   if (head && head.contentHash !== sentHash && nowHash === sentHash) {
     try {
       const part = await fetchVerified(ctx, page.id, head.versionId, head.contentHash, head.byteLength)
-      await installFile(ctx.teamDir, part, absolute, { expectHash: sentHash, readOnly: page.readOnly, ...(tag ? { tag } : {}) })
+      await installFile(ctx.teamDir, part, absolute, {
+        expectHash: sentHash, readOnly: page.readOnly, ...(tag ? { tag } : {}),
+      })
       await recordOnDisk(ctx, page, relPath, { ...base, contentHash: head.contentHash })
       return
     } catch (error) {
@@ -341,7 +343,8 @@ export const runCreate = async (
   // not at the end of the pass: a crash in between would leave it to be
   // recreated a second time, and two entries naming one path.
   for (const other of ctx.store.entries()) {
-    if (other.pageId !== page.id && !ctx.pages.has(other.pageId) && nameKey(other.relPath) === nameKey(action.relPath)) {
+    const replaced = other.pageId !== page.id && !ctx.pages.has(other.pageId)
+    if (replaced && nameKey(other.relPath) === nameKey(action.relPath)) {
       await ctx.store.forget(other.pageId)
     }
   }

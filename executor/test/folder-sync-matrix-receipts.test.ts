@@ -6,7 +6,8 @@ import { createMatrix, type Computer } from './support/folder-sync-sim/matrix-wo
 /** The conflict matrix, C25–C36: moves across spaces, renamed spaces, receipts, generations and guarded resolution. */
 
 const reasons = (computer: Computer) => computer.openRows().map((row) => row.reason)
-const texts = (page: { versions: Array<{ bytes: Uint8Array }> }) => page.versions.map((version) => Buffer.from(version.bytes).toString())
+const texts = (page: { versions: Array<{ bytes: Uint8Array }> }) =>
+  page.versions.map((version) => Buffer.from(version.bytes).toString())
 
 test('C25 a page moved to another space in Nessie moves here, and its pending edit goes with it — no conflict', async (t) => {
   const w = await createMatrix()
