@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { useCopy } from '../i18n/catalog'
 import { visitorRegion } from '../i18n/visitor-region'
-import { hero } from './hero-content'
 
 export function HeroHeadline({ apiOrigin }: { apiOrigin: string }) {
+  const hero = useCopy('hero')
   const [isEu, setIsEu] = useState(false)
   useEffect(() => {
     let current = true

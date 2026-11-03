@@ -14,13 +14,19 @@
 import { use } from 'react'
 
 import type common from './locales/en-gb/common.json'
+import type hero from './locales/en-gb/hero.json'
+import type newsletter from './locales/en-gb/newsletter.json'
 import type prompt from './locales/en-gb/prompt.json'
+import type signedInTeams from './locales/en-gb/signedInTeams.json'
 import { useLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
 export type Catalogs = {
   common: typeof common
+  hero: typeof hero
+  newsletter: typeof newsletter
   prompt: typeof prompt
+  signedInTeams: typeof signedInTeams
 }
 
 export type Namespace = keyof Catalogs
