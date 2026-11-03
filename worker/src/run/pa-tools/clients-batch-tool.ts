@@ -152,7 +152,7 @@ export const runClientsBatchProposeTool = async (
   if (!context.toolCallId) throw new Error(BATCH_NOT_PROPOSED)
   const replayed = await alreadyProposed(context)
   if (replayed) return { outputPreview: `This batch was already proposed: ${replayed}. Nothing more was done.` }
-  if (args.translate && channel.provider !== 'whatsapp' && !await translationOn(context, channel.teamId)) {
+  if (args.translate && !await translationOn(context, channel.teamId)) {
     throw new Error(BATCH_TRANSLATION_OFF)
   }
   const { organizationId } = context.channel
