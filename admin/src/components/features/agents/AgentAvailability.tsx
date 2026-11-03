@@ -52,8 +52,10 @@ export const AgentAvailability = ({
     : state === 'online' && value?.inference?.sharedWithTeam ? 'shared' : state
   const label = t(chatgpt ? `availability.chatgpt.${shown}` : `availability.${shown}`,
     { computer: value?.inference?.computerLabel })
+  // A built-in's local model is the reader's own private choice (the read is
+  // scoped to them), so they repair it even though they cannot edit the agent.
   // Sharing is the computer owner's switch, not something the agent's settings can repair.
-  const repair = !compact && state !== 'online' && canRepair && shown !== 'notShared'
+  const repair = !compact && state !== 'online' && (canRepair || systemManaged) && shown !== 'notShared'
 
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[color:var(--tx3)]"

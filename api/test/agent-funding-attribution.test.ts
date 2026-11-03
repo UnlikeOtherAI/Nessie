@@ -83,3 +83,30 @@ test('a built-in with null stored model presents the real shared route beside it
   assert.deepEqual(result.sharedDefault, { model: 'meta/muse-spark-1.3-contributor', provider: 'openrouter',
     displayName: 'meta/muse-spark-1.3-contributor', providerDisplayName: 'openrouter', source: 'ledger' })
 })
+
+test('a refused UOA name lookup still shows the reader their own local Personal Assistant choice', async () => {
+  const organizationId = randomUUID(), userId = randomUUID(), agentId = randomUUID(), bindingId = randomUUID()
+  const hostId = randomUUID()
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: 'upstream-org' }) },
+    team: { findFirst: async () => ({ externalTeamId: 'upstream-team' }) },
+    organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    modelSubscription: { findMany: async () => [] },
+    modelSubscriptionAgentGrant: { findUnique: async () => ({ supplierUserId: userId, subscriptionId: null,
+      localInferenceBindingId: bindingId, model: 'qwen3.8', provider: 'local/ollama', version: randomUUID() }) },
+    agentLocalInferenceBinding: { findFirst: async () => ({ id: bindingId, hostId, manifestDigest: 'a'.repeat(64),
+      modelName: 'qwen3.8', inferenceSource: null, capabilitySnapshot: { identitySource: 'owner_configuration' } }) },
+    agent: { findUnique: async () => ({ model: 'shared', provider: 'deepseek' }) },
+  }
+  const actor = { actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actionContext: { uoaIdentity: { organizationId: 'upstream-org', teamId: 'upstream-team', subject: 's',
+      tokenVersion: 1 } } } as AuthorizedActionContext
+  const refused = async () => { throw new Error('UOA_SESSION_REQUIRED') }
+  const result = await readAgentModelFunding(prisma as never, actor, {
+    agentId, systemManaged: true, teamId: randomUUID(),
+    modelConfig: { provider: 'deepseek', serviceId: 'openrouter', modelName: 'deepseek-flash' },
+  }, { personDisplays: { invalidateOrganization() {}, resolve: refused }, readDirectory: refused })
+  assert.equal(result.currentLocalBindingId, bindingId)
+  assert.equal(result.current?.localInferenceHostId, hostId)
+  assert.equal(result.current?.provider, 'local/ollama')
+})
