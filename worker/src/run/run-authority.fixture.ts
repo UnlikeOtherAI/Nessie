@@ -6,7 +6,8 @@ type Scope = { agentId: string; threadId: string; channelId: string;
   principalUserId: string | null; replyPlacement: string | null }
 
 /** Stateful immutable source capture for isolated run-creation tests. */
-export const createRunAuthorityFixture = (organizationId: string, externalOrgId: string | null = null) => {
+export const createRunAuthorityFixture = (organizationId: string, externalOrgId: string | null = null,
+  tenant: { teamId: string | null; projectId: string | null } = { teamId: null, projectId: null }) => {
   const runs = new Map<string, { pending: boolean; origin: unknown; scope?: Scope }>()
   const checkpoints = new Map<string, string>()
   return {
@@ -24,9 +25,11 @@ export const createRunAuthorityFixture = (organizationId: string, externalOrgId:
       const sql = fixtureSql(args)
       if (!sql.text.includes('SET authorization_origin')) return undefined
       assert(sql.text.includes('authority_capture_pending = true'))
-      const [encoded, runId, tenant] = sql.values
+      const [encoded, runId, organization, teamId, agentId, , threadId] = sql.values
       const row = runs.get(String(runId))
-      if (!row?.pending || tenant !== organizationId) return 0
+      if (!row?.pending || organization !== organizationId || teamId !== tenant.teamId
+        || (agentId !== null && row.scope?.agentId !== agentId)
+        || (threadId !== null && row.scope?.threadId !== threadId)) return 0
       row.origin = JSON.parse(String(encoded)) as unknown
       row.pending = false
       return 1
@@ -35,14 +38,15 @@ export const createRunAuthorityFixture = (organizationId: string, externalOrgId:
       const sql = fixtureSql(args)
       const continuation = sql.text.includes('SELECT r.agent_id')
       if (!continuation && !sql.text.includes('SELECT r.authorization_origin')) return undefined
-      const [runId, tenant] = sql.values
+      const [runId, orgFilter] = sql.values
       const row = runs.get(String(runId))
-      if (!row || (!continuation && tenant !== undefined && tenant !== organizationId)) return []
-      if (continuation && checkpoints.get(String(tenant)) !== String(runId)) return []
+      if (!row || (!continuation && orgFilter !== undefined && orgFilter !== organizationId)) return []
+      if (continuation && checkpoints.get(String(orgFilter)) !== String(runId)) return []
       if (continuation) return row.scope ? [{ ...row.scope, organizationId,
         authorizationOrigin: structuredClone(row.origin), authorityCapturePending: row.pending }] : []
       return [{ authorization_origin: structuredClone(row.origin), external_org_id: externalOrgId,
-        organization_id: organizationId }]
+        organization_id: organizationId, project_id: tenant.projectId, team_id: tenant.teamId,
+        agent_id: row.scope?.agentId ?? null, thread_id: row.scope?.threadId ?? null }]
     },
   }
 }

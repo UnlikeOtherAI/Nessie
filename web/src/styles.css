@@ -4451,3 +4451,16 @@ button {
   background: #22a55a;
   color: #fff;
 }
+
+/* The browser replay (demos/browser.tsx): a long address shortens, the sign-in label never wraps. */
+.n-demo-browser .n-demo-url {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.n-demo-browser .n-demo-head em {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

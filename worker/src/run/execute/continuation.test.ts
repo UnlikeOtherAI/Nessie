@@ -86,7 +86,8 @@ test('peer continuations retain channel placement and the original requester', a
   const auth = createBoundWorkerAuthorityFixture({ userId: ids.human,
     organizationId: '00000000-0000-4000-8000-000000000010',
     teamId: '00000000-0000-4000-8000-000000000011' })
-  const authority = createRunAuthorityFixture(auth.organizationId, auth.externalOrgId)
+  const authority = createRunAuthorityFixture(auth.organizationId, auth.externalOrgId,
+    { teamId: auth.teamId, projectId: '00000000-0000-4000-8000-000000000012' })
   const creates: Array<Record<string, unknown>> = []
   const createdRunIds: string[] = []
   const queued: Array<{ values?: unknown[] }> = []
@@ -288,8 +289,9 @@ const continuationOf = (attempt: number): RunAutoContinuationJobPayload => ({
 
 const slotWith = (input: { busy: boolean; consumedByRunId: string | null; goalOwned?: boolean }) => {
   const organizationId = continuationOf(1).stoppedRun.organizationId
-  const authority = createRunAuthorityFixture(organizationId)
   const source = continuationOf(1)
+  const authority = createRunAuthorityFixture(organizationId, null,
+    { teamId: source.source.actorContext.tenant.teamId!, projectId: '00000000-0000-4000-8000-0000000000aa' })
   const runScope = { ...source.stoppedRun }
   authority.registerExisting(source.stoppedRun.id, runScope, source.source.actorContext)
   authority.checkpoint(source.stoppedRun.id, source.checkpointId)

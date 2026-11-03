@@ -6,6 +6,8 @@ import { Prisma, PrismaClient } from '@prisma/client'
 import {
   AGENT_REMINDER_PURPOSE,
   parseOrganizationId,
+  parseProjectId,
+  parseTeamId,
   PERSON_MESSAGE_AUTHORSHIP,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -65,7 +67,8 @@ type Seeded = Awaited<ReturnType<typeof seed>>
 
 const contextOf = (s: Seeded, userId: string, purpose?: string): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: userId, roles: ['member'] },
-  tenant: { organizationId: parseOrganizationId(s.organization.id) },
+  tenant: { organizationId: parseOrganizationId(s.organization.id),
+    teamId: parseTeamId(s.channel.teamId!), projectId: parseProjectId(s.channel.projectId!) },
   actionContext: { requestId: randomUUID(), ...(purpose ? { purpose } : {}) },
 })
 
@@ -212,12 +215,15 @@ runDatabaseTest('a thought steer is taken once, and the end of the run never mar
   const taken = await thoughtSteer(prisma, { content: 'Skip step four.', runId: working.id, userId: s.person.id })
   const waiting = await thoughtSteer(prisma, { content: 'A tu vrtačku taky.', runId: working.id, userId: s.person.id })
 
-  assert.deepEqual(await prisma.$transaction((tx) => claimSteeringInputs(tx, { inputIds: [taken], runId: working.id })), [taken])
-  assert.deepEqual(await prisma.$transaction((tx) => claimSteeringInputs(tx, { inputIds: [taken], runId: working.id })), [],
+  assert.deepEqual(await prisma.$transaction((tx) =>
+    claimSteeringInputs(tx, { inputIds: [taken], runId: working.id })), [taken])
+  assert.deepEqual(await prisma.$transaction((tx) =>
+    claimSteeringInputs(tx, { inputIds: [taken], runId: working.id })), [],
     'a second executor or boundary takes nothing')
   // Another run's id is not this run's to take.
   const other = await prisma.run.create({ data: { agentId: s.agent.id, threadId: s.thread.id, status: 'running' } })
-  assert.deepEqual(await prisma.$transaction((tx) => claimSteeringInputs(tx, { inputIds: [waiting], runId: other.id })), [])
+  assert.deepEqual(await prisma.$transaction((tx) =>
+    claimSteeringInputs(tx, { inputIds: [waiting], runId: other.id })), [])
 
   assert.equal(await dropWaitingSteeringInputs(prisma, { reason: 'paused', runId: working.id }), 1)
   const rows = await prisma.runSteeringInput.findMany({ where: { runId: working.id }, orderBy: { createdAt: 'asc' } })
@@ -228,7 +234,8 @@ runDatabaseTest('a thought steer is taken once, and the end of the run never mar
   assert.equal(byId.get(waiting)?.dropReason, 'paused')
   // Marked once: a second cleanup changes nothing, and a dropped steer cannot be taken.
   assert.equal(await dropWaitingSteeringInputs(prisma, { reason: 'finished', runId: working.id }), 0)
-  assert.deepEqual(await prisma.$transaction((tx) => claimSteeringInputs(tx, { inputIds: [waiting], runId: working.id })), [])
+  assert.deepEqual(await prisma.$transaction((tx) =>
+    claimSteeringInputs(tx, { inputIds: [waiting], runId: working.id })), [])
   assert.equal((await prisma.runSteeringInput.findUniqueOrThrow({ where: { id: waiting } })).dropReason, 'paused')
 })
 

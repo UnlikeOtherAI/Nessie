@@ -55,10 +55,12 @@ export const SalesPage = () => (
 
     <h2 id="research">Research and tender watching</h2>
     <p>
-      Some work is not sold; it is found. The agents split the country into its councils and administrative
-      areas and watch each one&rsquo;s portals. They watch the biggest companies for announcements that will
-      need what you do. When a building company or an architecture studio comes in on Monday, the four
-      tenders worth bidding for are drafted and waiting, and the person in charge approves the ones to chase.
+      Some work is not sold; it is found. Tell your sales agent to research everything around the UK and it
+      does: it loads every council and administrative area, maps each one&rsquo;s tender portal, and checks
+      them on the schedule you set, with its own <Link to="/browsers">browser</Link>. Ask it to watch the
+      biggest companies too, and it reads their announcements for anything that will need what you do. When
+      a building company or an architecture studio comes in on Monday, the tenders worth bidding for are
+      drafted and waiting, and the person in charge approves the ones to chase.
     </p>
     <div className="n-prose-demo">
       <Demo

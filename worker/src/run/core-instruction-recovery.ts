@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { enqueueQueueJob, runOrphanedSql } from '@nessie/db'
+import { enqueueQueueJob, RunAuthorityOriginError, runOrphanedSql, validateRunExecutionOrigin } from '@nessie/db'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 const RECOVERY_PREFIX = 'run-core-source-recovery:'
@@ -52,7 +52,17 @@ export const recoverUnstartedCoreRuns = async (prisma: PrismaClient, limit = 20)
       if (!job) return false
       const payload = RunExecuteJobPayloadSchema.safeParse(job.payload)
       if (!payload.success || payload.data.runId !== candidate.id) return false
-      return enqueueQueueJob(tx, { topic: 'run.execute', payload: payload.data,
+      let actorContext
+      try {
+        actorContext = await validateRunExecutionOrigin(tx, candidate.id, payload.data.actorContext, payload.data)
+      } catch (error) {
+        // One invalid retained source cannot prevent other exact requests from recovering.
+        if (error instanceof RunAuthorityOriginError) return false
+        throw error
+      }
+      // Keep the original admitted cap and immutable physical origin; this is
+      // the same run, so no current agent default or fresh payer is admitted.
+      return enqueueQueueJob(tx, { topic: 'run.execute', payload: { ...payload.data, actorContext },
         idempotencyKey: `${RECOVERY_PREFIX}${candidate.id}` })
     })
     if (inserted) recovered++
