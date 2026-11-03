@@ -284,7 +284,8 @@ export class FolderSyncEngine {
     }
     if (this.heldDecision && plan.heldDeletes?.batchId !== this.heldDecision.batchId) this.heldDecision = null
 
-    const unsettled = scan.items.filter((item) => item.type === 'file'
+    // A new folder waits to be still too: without a retry it would wait for the next full reconcile.
+    const unsettled = scan.items.filter((item) => item.type !== 'link'
       && (item.unopenableSinceMs !== null || now - item.stableSinceMs < FOLDER_SYNC_STABLE_MS))
     const retryAts = store.entries()
       .map((entry) => entry.detail?.retryAt)
