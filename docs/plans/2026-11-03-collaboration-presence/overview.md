@@ -1,7 +1,16 @@
 # Collaboration presence — who is in this document, and where
 
-Status: design, 2026-11-03. Nothing built. The contract is [contract.md](contract.md),
-the admin surface is [ui.md](ui.md), the build order is [work-split.md](work-split.md).
+Status: design, 2026-11-03; the backend is built (as-built corrections are in
+[contract.md §11](contract.md#11-as-built--corrections-to-this-contract), the
+standard is [collaboration presence](../../standards/collaboration-presence.md)).
+The contract is [contract.md](contract.md), the admin surface is [ui.md](ui.md),
+the build order is [work-split.md](work-split.md).
+
+## Table of Contents
+
+- [Contract](contract.md) — schemas, routes, the publish door, timings, the worker side
+- [UI](ui.md) — the admin surface
+- [Work split](work-split.md) — who builds what, the gates and the journey
 
 ## The request
 
