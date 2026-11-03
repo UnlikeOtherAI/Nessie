@@ -76,7 +76,7 @@ export const pages: Page[] = [
     Component: SalesPage,
     copy: commonCopy('sales'),
     group: 'solutions',
-    namespaces: ['demos', 'sales'],
+    namespaces: ['demos', 'sales', 'scenes'],
     path: '/sales',
   },
   {

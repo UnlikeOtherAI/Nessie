@@ -18,7 +18,7 @@ import type { Namespace } from './i18n/catalog'
 
 /** The catalogs the homepage renders from. */
 export const homeNamespaces: Namespace[] = [
-  'common', 'demos', 'hero', 'home', 'industryIndex', 'newsletter', 'signedInTeams',
+  'common', 'demos', 'hero', 'home', 'industryIndex', 'newsletter', 'scenes', 'signedInTeams',
 ]
 
 // Waves only ever sit on the bottom edge of a dark section; a dark section's

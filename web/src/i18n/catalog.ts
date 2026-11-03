@@ -33,6 +33,7 @@ import type newsletter from './locales/en-gb/newsletter.json'
 import type privacy from './locales/en-gb/privacy.json'
 import type prompt from './locales/en-gb/prompt.json'
 import type sales from './locales/en-gb/sales.json'
+import type scenes from './locales/en-gb/scenes.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
 import type siteAgents from './locales/en-gb/siteAgents.json'
 import type terms from './locales/en-gb/terms.json'
@@ -60,6 +61,7 @@ export type Catalogs = {
   privacy: typeof privacy
   prompt: typeof prompt
   sales: typeof sales
+  scenes: typeof scenes
   signedInTeams: typeof signedInTeams
   siteAgents: typeof siteAgents
   terms: typeof terms

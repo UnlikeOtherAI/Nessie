@@ -21,6 +21,7 @@ import {
   type StoryId,
 } from '@nessie/sign-in-surface'
 import { useCopy } from '../i18n/catalog'
+import { SceneCopy } from '../i18n/scene-copy'
 import { HeroHeadline } from './hero-headline'
 import { Button } from './ui'
 
@@ -139,7 +140,7 @@ function useStacked() {
  * screen it stays put on the right while the blocks on the left scroll past,
  * and the block crossing the middle of the screen picks the scene it replays.
  */
-export function Hero({ apiOrigin }: { apiOrigin: string }) {
+function HeroTour({ apiOrigin }: { apiOrigin: string }) {
   const stacked = useStacked()
   const tour = useRef<HTMLElement>(null)
 
@@ -287,3 +288,9 @@ export function Hero({ apiOrigin }: { apiOrigin: string }) {
     </section>
   )
 }
+
+export const Hero = ({ apiOrigin }: { apiOrigin: string }) => (
+  <SceneCopy>
+    <HeroTour apiOrigin={apiOrigin} />
+  </SceneCopy>
+)
