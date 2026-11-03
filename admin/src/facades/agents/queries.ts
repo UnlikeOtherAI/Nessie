@@ -422,6 +422,13 @@ export const useRunToolCalls = (agentId?: string, runId?: string) => {
   })
 }
 
+/**
+ * One landing's observers share a read for this long; after it the cached
+ * answer is gone too, so a later opening still rechecks source access before
+ * anything paints.
+ */
+export const CONVERSATION_SUGGESTIONS_REUSE_MS = 10_000
+
 /** Opening the home rechecks source access; inference cadence belongs to the server. */
 export const useAgentConversationSuggestions = (agentId: string, channelId: string) => {
   const apiClient = useApiClient()
@@ -433,10 +440,9 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
       `/api/agents/${encodeURIComponent(agentId)}/conversation-suggestions?channelId=${encodeURIComponent(channelId)}`,
       AgentConversationSuggestionsSchema,
     ),
-    staleTime: 0,
-    gcTime: 0,
+    staleTime: CONVERSATION_SUGGESTIONS_REUSE_MS,
+    gcTime: CONVERSATION_SUGGESTIONS_REUSE_MS,
     retry: false,
-    refetchOnMount: 'always',
     refetchInterval: 60_000,
   })
 }
