@@ -1,5 +1,5 @@
 /* --line separates content; --control outlines anything a person can operate (≥3:1 on white). */
-:root { color-scheme: light; --bg: #fff; --soft: #f3f4f6; --line: #d8dce2; --control: #858c98; --text: #141820; --muted: #5b6370; --accent: #172a45; --error: #9e2830; --on: #1f7a4d; }
+:root { color-scheme: light; --bg: #fff; --soft: #f3f4f6; --line: #d8dce2; --control: #858c98; --text: #141820; --muted: #5b6370; --accent: #172a45; --error: #9e2830; --on: #1f7a4d; --wait: #8a5a00; }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 /* The window is a column: header and tabs on top, the page scrolls, the footer stays in view. */
@@ -80,4 +80,32 @@ footer { flex-shrink: 0; border-top: 1px solid var(--line); padding: 12px 24px; 
 #pairing-personal-plan-choice .toggle { min-height: 44px; }
 #pair-dialog { max-height: calc(100vh - 32px); overflow-y: auto; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (max-width: 470px) { main, header { padding-left: 16px; padding-right: 16px; } .tabs { margin: 0 16px; } .connection-row { flex-wrap: wrap; } .connection-name { flex-basis: 100%; } }
+/* Sync: a status line, the folder, its actions, then anything waiting for a decision. */
+.sync-heading #sync-switch { font-size: 15px; justify-content: space-between; }
+.sync-status { margin: 4px 0 12px; }
+.sync-state { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
+.sync-status .hint { margin: 2px 0 0 18px; }
+.sync-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--control); }
+.sync-dot[data-tone=ok] { background: var(--on); }
+.sync-dot[data-tone=busy] { background: var(--accent); }
+.sync-dot[data-tone=wait] { background: var(--wait); }
+.sync-dot[data-tone=warn] { background: var(--error); }
+#sync-folder-label { margin-top: 16px; }
+.sync-folder-row { display: flex; align-items: center; gap: 10px; }
+.sync-folder-row .path { flex: 1; margin: 0; font-size: 13px; color: var(--text); }
+.sync-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.sync-actions button, #sync-choose { min-height: 36px; }
+.sync-block { background: var(--soft); border-radius: 8px; padding: 12px 14px; margin-top: 18px; }
+#sync-held h3, #sync-conflicts h3 { font-size: 14px; margin: 0 0 6px; }
+#sync-conflicts { margin-top: 18px; }
+#sync-held .sync-actions { margin-bottom: 0; }
+.sync-paths { margin: 6px 0; padding-left: 18px; font-size: 12px; overflow-wrap: anywhere; }
+.sync-conflict { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sync-conflict p { margin: 0 0 4px; }
+.sync-conflict .sync-actions { margin: 8px 0 0; }
+.sync-path { overflow-wrap: anywhere; min-width: 0; font-weight: 600; }
+.sync-path small { font-weight: 400; }
+#sync-deleted-dialog { max-height: calc(100vh - 32px); overflow-y: auto; }
+#sync-load-error button { padding: 2px 8px; font-size: 12px; }
+@media (max-width: 470px) { main, header { padding-left: 16px; padding-right: 16px; } .tabs { margin: 0 16px; } .connection-row { flex-wrap: wrap; } .connection-name { flex-basis: 100%; }
+  .sync-folder-row { flex-wrap: wrap; } .sync-actions button, #sync-choose, #sync-deleted-dialog button { min-height: 44px; } }
