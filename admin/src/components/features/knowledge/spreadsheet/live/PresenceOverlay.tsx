@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Model } from '@ironcalc/wasm'
-import type { CollabCellsAnchor, CollabPresenceEvent } from '../../../../../lib/collaboration-presence/contract'
+import type { CollabCellsAnchor, CollabPresenceEvent } from '@nessie/schemas'
 import { cellRect, HEADER_COLUMN_WIDTH, HEADER_ROW_HEIGHT } from '../spreadsheet-geometry'
 import type { TouchSelectionHandle } from './useTouchSelection'
 import { userDisplayLabel } from '../../../../../lib/user-display-label'

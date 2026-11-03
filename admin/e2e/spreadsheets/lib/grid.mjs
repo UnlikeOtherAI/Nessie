@@ -161,7 +161,7 @@ export const peersOnScreen = (page) =>
         const box = node.getBoundingClientRect()
         return { height: box.height, left: box.left, top: box.top, width: box.width }
       }),
-      strip: read('[data-testid="spreadsheet-presence-strip"] [title]').map(
+      strip: read('[data-testid="collab-presence-strip"] [title]').map(
         (node) => node.getAttribute('title') ?? '',
       ),
       tags: read('[data-testid="spreadsheet-peer-tag"]').map((node) => node.textContent?.trim() ?? ''),

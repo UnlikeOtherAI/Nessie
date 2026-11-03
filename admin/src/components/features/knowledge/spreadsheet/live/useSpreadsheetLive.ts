@@ -12,7 +12,7 @@ import {
   useCollaborationPresence,
   type CollaborationPresence,
 } from '../../../../../hooks/useCollaborationPresence'
-import type { CollabDetail, CollabLocation } from '../../../../../lib/collaboration-presence/contract'
+import type { CollabDetail, CollabLocation } from '@nessie/schemas'
 import { clipDraft } from '../../../../../lib/collaboration-presence/store'
 import { useApiClient } from '../../../../../providers/ApiClientProvider'
 import type { SpreadsheetVersionSavedNotice } from '../SpreadsheetVersionSavedNotice'
