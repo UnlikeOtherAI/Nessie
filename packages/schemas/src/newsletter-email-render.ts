@@ -282,7 +282,11 @@ const renderCard = (blocks: readonly NewsletterBlock[], draw: Draw, available: n
   }).join('')
 }
 
-const footerWords = (context: NewsletterRenderContext): NewsletterFooterWords => {
+/** What the footer says and links to; an outreach email's plain-text footer is made from the same. */
+export type NewsletterFooterContext = Pick<NewsletterRenderContext,
+  'language' | 'postalAddress' | 'teamName' | 'unsubscribeAllUrl' | 'unsubscribeUrl'>
+
+const footerWords = (context: NewsletterFooterContext): NewsletterFooterWords => {
   const words = NEWSLETTER_FOOTER_WORDS[context.language]
   const named = (text: string) => text.replaceAll('{{team}}', context.teamName)
   return {
@@ -382,15 +386,20 @@ const textOfBlock = (entry: NewsletterBlock, context: NewsletterRenderContext): 
   }
 }
 
-/** The same email for a reader whose mail app shows no HTML. */
-export const renderNewsletterText = (document: NewsletterEmailDocument, context: NewsletterRenderContext): string => {
+/** The footer as plain text, one paragraph a line: why the reader gets it, how to leave, the team's address. */
+export const newsletterFooterLines = (context: NewsletterFooterContext): string[] => {
   const words = footerWords(context)
-  const footer = [
+  return [
     words.because,
     context.unsubscribeUrl ? `${words.unsubscribe}: ${context.unsubscribeUrl}` : '',
     context.unsubscribeAllUrl ? `${words.unsubscribeAll}: ${context.unsubscribeAllUrl}` : '',
     context.postalAddress.trim(),
   ].filter((line) => line.length > 0)
+}
+
+/** The same email for a reader whose mail app shows no HTML. */
+export const renderNewsletterText = (document: NewsletterEmailDocument, context: NewsletterRenderContext): string => {
+  const footer = newsletterFooterLines(context)
   return [
     ...document.content.flatMap((entry) => textOfBlock(entry, context)),
     '----------',

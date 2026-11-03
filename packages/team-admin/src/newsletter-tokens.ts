@@ -14,7 +14,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
  * link, leave or rejoin the list — so there is nothing to revoke.
  */
 
-type TokenKind = 'asset' | 'contactMarketing' | 'recipient' | 'signup'
+type TokenKind = 'asset' | 'contactMarketing' | 'outreachRecipient' | 'recipient' | 'signup'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
@@ -60,7 +60,22 @@ export const issueNewsletterRecipientToken = (recipientId: string, secret: strin
 export const verifyNewsletterRecipientToken = (token: string, secret: string): string | null =>
   verify('recipient', token, secret)
 
-export const issueNewsletterAssetToken = (assetId: string, secret: string): string =>
+/**
+ * An outreach email's own recipient (docs/standards/outreach.md → "Delivery
+ * worker"): the same signed shape under its own kind, marked `o:` so the one
+ * public unsubscribe route tells it from a newsletter recipient's at a glance.
+ */
+export const OUTREACH_RECIPIENT_TOKEN_PREFIX = 'o:'
+
+export const issueOutreachRecipientToken = (recipientId: string, secret: string): string =>
+  `${OUTREACH_RECIPIENT_TOKEN_PREFIX}${issue('outreachRecipient', recipientId, secret)}`
+
+/** The outreach recipient the token names, or null for anything else, a newsletter recipient's token included. */
+export const verifyOutreachRecipientToken = (token: string, secret: string): string | null =>
+  token.startsWith(OUTREACH_RECIPIENT_TOKEN_PREFIX)
+    ? verify('outreachRecipient', token.slice(OUTREACH_RECIPIENT_TOKEN_PREFIX.length), secret) : null
+
+export const issueNewsletterAssetToken =(assetId: string, secret: string): string =>
   issue('asset', assetId, secret)
 
 export const verifyNewsletterAssetToken = (token: string, secret: string): string | null =>
