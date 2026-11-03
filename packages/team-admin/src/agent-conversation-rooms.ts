@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
-import type { LiveEntitlements } from '@nessie/runtime'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import { liveEntitlementsMatchReader, resolveAgentReadEntitlements, type LiveEntitlements } from '@nessie/runtime'
 import { canReadOrdinaryConversationAgent } from './agent-conversation-agent-access.js'
 import { AGENT_CONVERSATION_CANDIDATE_LIMIT, type PrismaLike } from './agent-conversation-access.js'
 import { buildAccessibleChannelWhere } from './agent-record.js'
@@ -98,9 +98,11 @@ export const resolveCallerHomeDm = async (
 export const isAgentVisibleForConversations = async (
   prisma: PrismaLike,
   input: { agentId: string; organizationId: string; teamId: string; userId: string;
-    liveEntitlements?: LiveEntitlements; uoaIdentity?: UoaSessionIdentity },
+    sourceActor?: AuthorizedActionContext; liveEntitlements?: LiveEntitlements; uoaIdentity?: UoaSessionIdentity },
 ): Promise<boolean> => {
-  if (await canReadOrdinaryConversationAgent(prisma, input)) return true
+  const liveEntitlements = input.liveEntitlements ?? await resolveAgentReadEntitlements(prisma, input)
+  if (!liveEntitlementsMatchReader(liveEntitlements, input.organizationId, input.userId, input.teamId)) return false
+  if (await canReadOrdinaryConversationAgent(prisma, { ...input, liveEntitlements })) return true
   const systemAgent = await prisma.agent.findFirst({
     where: { id: input.agentId, systemManaged: true, deletedAt: null,
       OR: [{ organizationId: input.organizationId }, { organizationId: null }] },

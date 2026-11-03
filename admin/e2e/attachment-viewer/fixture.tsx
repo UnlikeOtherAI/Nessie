@@ -17,6 +17,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { activateTeamContent } from '../../src/lib/team-content-context'
+import { WorkbookFixture, workbookClient } from './workbook-fixture'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
@@ -33,7 +34,8 @@ const files = [
 }))
 const token = 'attachment-viewer-fixture'
 const session = { token } as AuthSessionContextValue
-const client = createApiClient({ baseUrl: '', token })
+const workbookMode = new URLSearchParams(location.search).has('workbook')
+const client = workbookMode ? workbookClient : createApiClient({ baseUrl: '', token })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const rowMessage: ThreadMessageRecord = {
   id: '10000000-0000-4000-8000-000000000080', threadId: '10000000-0000-4000-8000-000000000081',
@@ -59,6 +61,7 @@ const documentPage: KnowledgePageRecord = {
 const Fixture = () => {
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   const [activeActions, setActiveActions] = useState<string | null>(null)
+  if (workbookMode) return <WorkbookFixture />
   if (new URLSearchParams(location.search).has('indexing')) return (
     <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
       <h1 className="mb-4 text-xl">Documents</h1>

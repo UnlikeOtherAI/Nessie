@@ -95,6 +95,7 @@ export const runAgentConversationStartTool = async (
     }
     const outcome = await startAgentConversation(tx, {
       agentId: target.id,
+      sourceActor: member.actorContext,
       ...(namedRoom ? { channelId: namedRoom.id } : {}),
       message: args.message,
       organizationId: member.organizationId,
@@ -138,6 +139,7 @@ export const runAgentConversationStartTool = async (
         && destination.members[0]?.userId === member.userId)
     const viewer = destinationIsRequestersOwnRoom
       ? await resolveDisclosureViewer(tx, member.organizationId, member.userId, {
+        sourceActor: member.actorContext,
         teamId: member.actorContext.tenant.teamId ?? null,
         uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       })

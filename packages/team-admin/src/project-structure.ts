@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { projectContentReadLevel } from '@nessie/runtime'
 import { projectInTeamWhere } from '@nessie/db'
 import {
   isAdminRole,
@@ -203,9 +204,8 @@ export const resolveProjectAccess = async (
     },
   })
   if (!project) return 'none'
-  if (project.members.length > 0 || viewer.isOrganizationAdmin) return 'full'
-  if (project.visibility === 'public') return 'full'
-  return 'limited'
+  return projectContentReadLevel({ visibility: project.visibility,
+    isMember: project.members.length > 0, isOrganizationAdmin: viewer.isOrganizationAdmin })
 }
 
 /** The list `GET /api/projects` returns, scoped by the entitlement above. */

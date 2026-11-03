@@ -49,6 +49,32 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Worker receipts
+
+Worker report evidence and strict completion-review repair use
+`pnpm exec turbo run test:worker-receipts --filter=@nessie/worker --concurrency=2`
+with an exclusive migrated `DATABASE_URL` and the hosted test encryption ring.
+This includes the real worker/delegation pipeline: the model fixture reads a
+successful persisted tool id from its actual transcript, returns that receipt,
+and the parent receives it beside the verified fixture effect. It also checks
+foreign-evidence refusal and content-free schema diagnostics. These fixtures
+do not replace the signed-in direct-provider journey.
+
+## Documents folders for agents
+
+With an exclusive migrated `DATABASE_URL` and `TZ=UTC`, run `pnpm exec turbo run
+test:knowledge-folders --filter=@nessie/knowledge --filter=@nessie/worker
+--concurrency=2`. The real PostgreSQL cases cover concurrent exact-folder reuse,
+native published/no-version properties, team/private/restricted and collision
+refusals, plus worker dispatch, discoverability and original-admission custody. The
+gate also interleaves a real transfer with folder creation, checks changed audiences
+and refuses private-source publication in versionless titles, including former
+project members who still own a space, inherited folder shares and public-project
+readers outside its membership. Agent-source fixtures distinguish public-channel
+reach from an unbound visibility flag. Existing ticket publication, canonical
+creation lock-order and version-writer tests run in the same gate. No browser or
+native build is needed for this machine-only adapter.
+
 ## Sidebar name resizing
 
 Run `pnpm --filter @nessie/admin test:e2e:sidebar-resize` locally and headless

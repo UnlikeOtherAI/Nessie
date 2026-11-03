@@ -163,6 +163,7 @@ test('review labels and format diagnostics reach the first durable metering writ
     assert.equal(recorded.metadata.utilityPurpose, 'follow_up_review')
     assert.equal(recorded.metadata.completionReviewAttempt, 2)
     assert.equal(recorded.metadata.completionReviewFormat, format)
+    assert.ok(Array.isArray(recorded.metadata.completionReviewIssues))
     assert.ok(!JSON.stringify(recorded.metadata).includes('previous invalid review'))
   }
   const action = await reviewProposedToolAction(inference.runUtility, { toolName: 'disk', args: {} })

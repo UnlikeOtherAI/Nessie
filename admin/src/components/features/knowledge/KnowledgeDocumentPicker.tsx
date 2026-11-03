@@ -9,25 +9,26 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { QueryState } from '../../shared/QueryState'
 
 /** Documents remains the owner of source files and result folders. */
-export const TaskSetDocumentPicker = ({
+export const KnowledgeDocumentPicker = ({
   label, mode, onSelect, selectedId, selectedSpaceId,
 }: {
   label: string
-  mode: 'file' | 'folder'
+  mode: 'file' | 'folder' | 'spreadsheet'
   onSelect: (selection: { spaceId: string; page?: KnowledgePageRecord }) => void
   selectedId?: string
   selectedSpaceId?: string
 }) => {
-  const { t } = useTranslation('taskSets')
+  const { t } = useTranslation('knowledgeContent')
   const [chosenSpaceId, setSpaceId] = useState<string>()
   const spaceId = chosenSpaceId ?? selectedSpaceId ?? ''
-  const spaces = usePagedList<KnowledgeSpaceRecord>({ preferenceKey: 'task-set-documents',
+  const spaces = usePagedList<KnowledgeSpaceRecord>({ preferenceKey: 'knowledge-document-picker',
     path: '/api/knowledge-base/spaces', queryKey: knowledgeKeys.spaces,
     paramPrefix: `${mode}-spaces-`,
   })
   const pages = useKnowledgePages(spaceId || undefined)
   const options = (pages.data ?? []).filter((page) =>
-    page.spaceId === spaceId && (mode === 'folder' ? page.kind === 'folder' : page.kind === 'file'),
+    page.spaceId === spaceId && (mode === 'folder' ? page.kind === 'folder'
+      : mode === 'spreadsheet' ? page.kind === 'spreadsheet' : page.kind === 'file' || page.kind === 'spreadsheet'),
   )
   return (
     <div className="grid gap-3">
