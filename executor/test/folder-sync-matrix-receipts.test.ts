@@ -283,3 +283,24 @@ test('C31 Keep Nessie\'s after the canonical file diverged into the copy: Nessie
   assert.equal(await w.pc.read('Projects/deck.bin'), 'theirs')
   assert.ok(texts(copyPage).includes('mine 2'), 'the edit is still in Nessie')
 })
+
+test('A1 a rename in Nessie between planning and completing an upload: the same bytes go again at the new revision, in a new session', async (t) => {
+  let armed = false
+  const w = await createMatrix()
+  t.after(w.cleanup)
+  const page = w.server.actor.create({ spaceId: w.space.id, parentPageId: null, kind: 'file', title: 'data.bin', content: 'v1' })
+  w.hook.current = async (_who, operation) => {
+    if (armed && operation === 'uploadFile') {
+      armed = false
+      w.server.actor.rename(page.id, 'renamed.bin')
+    }
+  }
+  await w.start()
+  await w.pc.write('Projects/data.bin', 'v2')
+  armed = true
+  await w.pc.settle()
+  assert.deepEqual(texts(page), ['v1', 'v2'])
+  assert.equal(await w.pc.read('Projects/renamed.bin'), 'v2')
+  assert.deepEqual(w.pc.rows(), [])
+  assert.equal((await w.pc.state()).state, 'up_to_date')
+})

@@ -138,7 +138,7 @@ export const serverInvariants = (world: SimWorld): string[] => {
     if (effect.kind === 'version') key = `version|${effect.executorId}|${effect.pageId}|${effect.contentHash}`
     else if (effect.kind === 'create' && liveIds.has(effect.pageId)) {
       key = effect.pageKind === 'folder'
-        ? `folder|${effect.executorId}|${effect.parentPageId}|${nameKey(effect.title)}`
+        ? `folder|${effect.executorId}|${effect.spaceId}/${effect.parentPageId}|${nameKey(effect.title)}`
         : `create|${effect.executorId}|${effect.contentHash}`
     }
     if (key !== null) counts.set(key, (counts.get(key) ?? 0) + 1)

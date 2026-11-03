@@ -278,7 +278,7 @@ export const runUpload = async (
       changeComment: action.changeComment,
     })
     : await withUploadSource(absolute, action.expect.local, (source) => ctx.transport.uploadFile({
-      sessionKey: uploadSessionKey({ pageId: action.pageId }, source.expectedHash),
+      sessionKey: uploadSessionKey({ pageId: action.pageId }, source.expectedHash, action.operationKey),
       intent: {
         kind: 'new_version', operationKey: action.operationKey, pageId: action.pageId, baseRevision,
         baseVersionId: action.expect.base.versionId, changeComment: action.changeComment,
@@ -391,7 +391,7 @@ export const runMerge = async (
       markdown: result.text, changeComment: action.changeComment,
     })
     : await ctx.transport.uploadFile({
-      sessionKey: uploadSessionKey({ pageId: page.id }, mergedHash),
+      sessionKey: uploadSessionKey({ pageId: page.id }, mergedHash, action.operationKey),
       intent: {
         kind: 'new_version', operationKey: action.operationKey, pageId: page.id, baseRevision,
         baseVersionId: action.remoteVersionId, changeComment: action.changeComment,
