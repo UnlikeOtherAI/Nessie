@@ -413,6 +413,13 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:spreadsheet-publication --filter=@nessie/knowledge --concurrency=2`.
   Use an isolated migrated test database; see [spreadsheets](../standards/spreadsheets.md#publication-is-the-live-workbook).
 
+- Collaboration presence (documents and spreadsheets): `DATABASE_URL=… pnpm exec turbo run test:collab-presence --filter=@nessie/schemas --filter=@nessie/knowledge --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/admin --concurrency=2`
+  — the admin leg covers the store, the location renderer and the heading walk. Local only:
+  `pnpm --filter @nessie/admin test:ui:collab-presence` for the strip's states and the headless
+  `pnpm --filter @nessie/admin test:e2e:collab-presence` fixture journey with `COLLAB_PRESENCE_EVIDENCE_DIR`
+  outside the checkout; the existing `test:e2e:spreadsheets` cases `two-browsers` and `agent-presence` must stay
+  green. See [collaboration presence verification](collab-presence.md).
+
 - Floating spreadsheet controls use local headless `@nessie/admin test:e2e:spreadsheet-shell`
   and local UI `node scripts/run-tests.mjs ui test/spreadsheet-pane.test.tsx` from `admin/`.
   `SPREADSHEET_EVIDENCE_DIR` keeps screenshots outside the checkout. The folder welcome
