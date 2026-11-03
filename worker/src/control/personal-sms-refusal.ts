@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
-import { SmsInboundWebhook, resolveCommsSmsRuntime, sendPrivateSms, smsAgentPrepaidAuthority,
+import { SmsE164, SmsInboundWebhook, resolveCommsSmsRuntime, sendPrivateSms, smsAgentPrepaidAuthority,
   smsAgentGrantAuthorized, smsReplyDependencies } from '@nessie/team-admin'
 
 export const PERSONAL_SMS_UNVERIFIED_REPLY = 'This number accepts messages only from verified members of its team. '
@@ -23,7 +23,8 @@ export const sendPersonalSmsRefusal = async (prisma: PrismaClient, receiptId: st
     || allocation.endedAt || allocation.endpoint.status !== 'active'
     || Date.now() - receipt.receivedAt.getTime() > 5 * 60_000) return
   const event = SmsInboundWebhook.parse(receipt.fields)
-  if (event.OptOutType || (receipt.fields as Record<string, unknown>).nessieRecovered === 'true') return
+  if (!SmsE164.safeParse(event.From).success || event.OptOutType
+    || (receipt.fields as Record<string, unknown>).nessieRecovered === 'true') return
   const endpoint = allocation.endpoint
   const delegate = await prisma.commsEndpointAgentAccess.findFirst({ where: { endpointId: endpoint.id, mode: 'auto' } })
   const runtime = resolveCommsSmsRuntime({ prisma, env: process.env, warn: () => undefined })

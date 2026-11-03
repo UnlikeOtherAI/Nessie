@@ -3,7 +3,8 @@ import type { NessieConfig } from '@nessie/config'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, type HumanAuthorityAdmission,
   resolveScopedSetting } from '@nessie/runtime'
 import { personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent,
-  prepareLocalInferenceBindingActivation, consumeLocalInferenceBindingAuthority } from '@nessie/team-admin'
+  prepareLocalInferenceBindingActivation, consumeLocalInferenceBindingAuthority,
+  personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
 import { ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, isPersonalInferenceBuiltin,
   isExecutorLocalWeightsSource, ObservedLocalModelSchema, sameExecutorInferenceSource,
   samePersonalInferenceCustodian, type AgentAvailabilityProjection } from '@nessie/schemas'
@@ -92,7 +93,14 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
     const authority = await prepareLocalInferenceBindingActivation(prisma, inputScope,
       { humanAuthority: input.humanAuthority })
     original = await consumeLocalInferenceBindingAuthority(prisma, inputScope, authority)
-  } catch { return describe('unknown', 'entitlement_unavailable', revision) }
+  } catch (error) {
+    // Only an outage leaves the answer unknown. A refused original proof (the
+    // saving session ended, or it was saved in another team) never heals on
+    // its own: the person selects the model again.
+    return personalInferenceAuthorityIsUnavailable(error)
+      ? describe('unknown', 'entitlement_unavailable', revision)
+      : describe('offline', 'needs_reauthorization', revision)
+  }
   const setting = await resolveScopedSetting<boolean>(prisma, { organizationId: input.organizationId,
     teamId, userId: ownerUserId }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
   if (setting.value !== true) return describe('offline', 'policy_denied', revision)

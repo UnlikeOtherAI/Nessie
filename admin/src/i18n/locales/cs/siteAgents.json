@@ -38,5 +38,17 @@
   "installTitle": "Instalace na váš web",
   "installCode": "Instalační skript",
   "installHelp": "Přidejte tento skript na {{origin}}. Lidé se z chatu Nessie přihlásí přes UnlikeOtherAI.",
-  "installBilling": "Spotřebu AI hradí přihlášený tým. Toto nastavení neaktivuje předplatné ani zkušební období."
+  "installBilling": "Spotřebu AI hradí přihlášený tým. Toto nastavení neaktivuje předplatné ani zkušební období.",
+  "hostIdentityTitle": "Přihlášení návštěvníci produktu",
+  "hostIdentityHelp": "Produkt ověřuje vlastní uživatele. Povolte této konkrétní stránce a veřejnému podpisovému klíči čerpání AI kreditů týmu. Návštěvníci získají pomoc bez účtu Nessie. Po vypršení ověření přihlášení oprávnění obnovte.",
+  "hostTenant": "Neprůhledný identifikátor organizace produktu",
+  "hostKey": "Veřejný podpisový klíč (JWK)",
+  "hostKeyInvalid": "Zadejte veřejný podpisový klíč RSA ve formátu JSON.",
+  "hostAuthorize": "Povolit návštěvníky produktu",
+  "hostDisable": "Zakázat návštěvníky produktu",
+  "hostReauthorize": "Oprávnění je nutné obnovit. Přihlaste se jako správce a znovu povolte návštěvníky produktu.",
+  "hostUnavailable": "Oprávnění se nepodařilo ověřit. Zkuste to za chvíli.",
+  "conversationEnabled": "Dostupný v Nessie",
+  "conversationHelp": "Členové týmu mohou s tímto agentem mluvit v Nessie a nastavit mu nástroje nebo plánované úkoly. Návštěvníci webu dostávají pouze pomoc se stránkou.",
+  "openAgent": "Otevřít agenta"
 }

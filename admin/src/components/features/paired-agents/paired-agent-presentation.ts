@@ -17,13 +17,14 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'clients_read',
   'clients_write',
   'clients_send',
+  'website_tools',
 ]
 
 /**
- * Asked for, but never ticked for the person: messaging a customer reaches
- * somebody outside Nessie, so granting it is the deliberate act.
+ * External actions start unticked: messaging customers and operating websites
+ * require the person to choose their scope.
  */
-export const UNTICKED_SCOPES: readonly AgentAccessScope[] = ['clients_send']
+export const UNTICKED_SCOPES: readonly AgentAccessScope[] = ['clients_send', 'website_tools']
 
 export type CredentialLifecycle = 'active' | 'expired' | 'revoked'
 
@@ -91,7 +92,8 @@ export const describeScopes = (
       ? t('pairedAgents.scopeSummary.clientsRead')
       : null
   const send = scopes.includes('clients_send') ? t('pairedAgents.scopeSummary.clientsSend') : null
-  const labels = [boards, documents, clients, send].filter((part): part is string => part !== null)
+  const website = scopes.includes('website_tools') ? t('pairedAgents.scopeSummary.websiteTools') : null
+  const labels = [boards, documents, clients, send, website].filter((part): part is string => part !== null)
   return labels.length === 0
     ? t('pairedAgents.scopeSummary.none')
     : labels.join(t('pairedAgents.scopeSummary.separator'))

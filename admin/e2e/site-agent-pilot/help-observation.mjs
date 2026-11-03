@@ -21,7 +21,7 @@ export const verifyHelpObservation = async ({ page, frame, send, requests, until
   try {
     const help = page.getByRole('tab', { name: 'Help', exact: true })
     await page.waitForFunction(() => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Help')
-    assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'false')
+    assert.equal(await page.getByRole('tab', { name: 'Assistant', exact: true }).getAttribute('aria-selected'), 'false')
     assert.equal(await help.evaluate((tab) => tab === document.activeElement), true)
     await page.getByText('Copy the installation script to the registered site.', { exact: true }).waitFor()
     await until(() => continued, 'The help action did not continue with its original page outcome')
@@ -35,7 +35,7 @@ export const verifyHelpObservation = async ({ page, frame, send, requests, until
     await frame.getByRole('button', { name: 'Stop', exact: true, includeHidden: true }).waitFor({ state: 'detached' })
     assert.equal(await frame.getByRole('alert', { includeHidden: true }).count(), 0)
     assert.equal(await help.getAttribute('aria-selected'), 'true')
-    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+    await page.getByRole('tab', { name: 'Assistant', exact: true }).click()
     await frame.getByRole('button', { name: 'Send', exact: true }).waitFor()
     await frame.getByText('The page help is open.', { exact: true }).waitFor()
     await send('Continue in Chat.', [(input) => {

@@ -38,5 +38,17 @@
   "installTitle": "Install on your site",
   "installCode": "Installation script",
   "installHelp": "Add this script to {{origin}}. People sign in with UnlikeOtherAI from Nessie’s chat.",
-  "installBilling": "The signed-in team pays for AI usage. This setup does not activate a subscription or trial."
+  "installBilling": "The signed-in team pays for AI usage. This setup does not activate a subscription or trial.",
+  "hostIdentityTitle": "Authenticated product visitors",
+  "hostIdentityHelp": "The product verifies its own people. Authorize this exact site and public signing key to use this team’s AI credits. Visitors receive page assistance without a Nessie account. Renew this authorization when its sign-in assurance expires.",
+  "hostTenant": "Opaque product tenant reference",
+  "hostKey": "Public signing key (JWK)",
+  "hostKeyInvalid": "Enter a public RSA signing key as JSON.",
+  "hostAuthorize": "Authorize product visitors",
+  "hostDisable": "Disable product visitors",
+  "hostReauthorize": "Authorization needs renewal. Sign in as an administrator and authorize product visitors again.",
+  "hostUnavailable": "Authorization could not be checked. Retry shortly.",
+  "conversationEnabled": "Available in Nessie",
+  "conversationHelp": "Let team members chat with this agent in Nessie and give it tools or schedules. Website visitors only receive page assistance.",
+  "openAgent": "Open agent"
 }

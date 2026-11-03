@@ -1,6 +1,6 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { faLock } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRight, faGlobe } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -98,8 +98,11 @@ export const LoginPage = () => {
   const showMobileSessionImport = sessionState === 'unauthenticated' && !enterpriseEntry && isReactNativeWebView()
   const showWindowsSessionImport = sessionState === 'unauthenticated'
     && desktopPlatform() === 'linux'
-  // Someone already inside the desktop or mobile shell has the app.
-  const showDownloads = !isDesktopApp() && !isReactNativeWebView()
+  // Someone already inside the desktop or mobile shell has the app. That app is
+  // a store release, so it carries no beta label either: App Review reads one
+  // on the first screen as an unfinished app (guideline 2.2).
+  const insideAppShell = isDesktopApp() || isReactNativeWebView()
+  const showDownloads = !insideAppShell
 
   // The API only advertises a `local-bootstrap` provider when running in local
   // mode. Internal email/password + dev login are therefore local-only; in
@@ -245,6 +248,7 @@ export const LoginPage = () => {
 
   const downloadCopy: AppDownloadsCopy = {
     heading: t('downloads.heading'),
+    more: t('downloads.more'),
     androidDetail: t('downloads.androidDetail'),
     comingSoon: t('downloads.comingSoon'),
     iphoneAndIpad: t('downloads.iphoneAndIpad'),
@@ -270,7 +274,7 @@ export const LoginPage = () => {
     <>
       <SignInSurface
         after={showDownloads ? <AppDownloads copy={downloadCopy} /> : null}
-        badge={t('surface.badge')}
+        badge={insideAppShell ? null : t('surface.badge')}
         // Clear the floating session-import control in the mobile WebView so it
         // never covers the last row of the column.
         columnStyle={showMobileSessionImport ? {
@@ -288,6 +292,26 @@ export const LoginPage = () => {
             src={`${getBaseUrl()}/api/brand/logo`}
           />
         )}
+        languageControl={(
+          <label className="signin-language">
+            <FontAwesomeIcon aria-hidden="true" icon={faGlobe} />
+            <select
+              aria-label={t('login.language')}
+              className="signin-language-select"
+              onChange={(event) => {
+                const next = event.target.value as Language
+                setLanguage(next)
+              }}
+              value={language}
+            >
+              {LANGUAGES.map((option) => (
+                <option key={option.code} value={option.code}>
+                  {option.nativeName}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         productName="Nessie"
         reserveWindowControls={isDesktopApp()}
         showcase={<SignInShowcase
@@ -303,24 +327,6 @@ export const LoginPage = () => {
         {signedOutReason ? (
           <p className="signin-notice mb-4" role="status">{signedOutNotes[signedOutReason]}</p>
         ) : null}
-        <label className="signin-field mb-4">
-          <span>{t('login.language')}</span>
-          <select
-            aria-label={t('login.language')}
-            className="admin-input"
-            onChange={(event) => {
-              const next = event.target.value as Language
-              setLanguage(next)
-            }}
-            value={language}
-          >
-            {LANGUAGES.map((option) => (
-              <option key={option.code} value={option.code}>
-                {option.emoji} {option.nativeName}
-              </option>
-            ))}
-          </select>
-        </label>
         {enterpriseEntry && <p className="signin-notice mb-4" role={intentInvalid ? 'alert' : 'status'}>
           {t(intentInvalid ? 'sso.invalidLink' : nativeEnterpriseEntry ? 'sso.browserRequired' : 'sso.continue')}
         </p>}
@@ -343,8 +349,10 @@ export const LoginPage = () => {
               onClick={() => void handleProviderSignIn(provider.providerId)}
               type="button"
             >
-              <FontAwesomeIcon aria-hidden="true" className="signin-cta-icon" icon={faLock} />
-              {isSubmitting ? t('login.signingIn') : provider.label}
+              {isSubmitting ? t('login.signingIn')
+                : ssoProviders.length === 1 && provider.type === 'uoa' && !enterpriseEntry && !addingAccount
+                  ? t('login.signInOrSignUp') : provider.label}
+              <FontAwesomeIcon aria-hidden="true" className="signin-cta-icon" icon={faArrowRight} />
             </button>
           ))
         ) : providersError ? (

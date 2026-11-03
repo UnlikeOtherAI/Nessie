@@ -1,3 +1,5 @@
+import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
+import type { Prisma } from '@prisma/client'
 import { completeLedgerAttribution, type LedgerAttribution } from '@nessie/runtime'
 import { KnowledgeInferenceOriginSchema, type KnowledgeInferenceOrigin } from '@nessie/schemas'
 import { z } from 'zod'
@@ -11,6 +13,15 @@ const HeadOriginSchema = z.object({
 })
 
 type PageScope = { organizationId: string; teamId: string | null }
+
+/** Document visibility fields do not identify the space's owning team. */
+export const spreadsheetInferenceScope = async (
+  tx: Prisma.TransactionClient,
+  page: { organizationId: string; spaceId: string },
+): Promise<PageScope> => ({
+  organizationId: page.organizationId,
+  teamId: await resolveKnowledgeSpaceTeamId(tx, page),
+})
 
 /** Captured admission, never a user/session reconstructed from workbook IDs. */
 export const captureSpreadsheetInferenceOrigin = (input: {

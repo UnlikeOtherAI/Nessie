@@ -329,19 +329,9 @@
     "loadFailed": "Impossible de charger ces tickets."
   },
   "files": {
-    "title": "Fichiers de la conversation",
-    "description": "Les fichiers partagés dans cette {{surface}} seront regroupés ici, à part des exécutions et des commandes des agents.",
-    "uploadBackendNext": "Import de fichiers à venir",
-    "empty": "Aucun fichier pour le moment",
-    "emptyDescription": "L’ajout de pièces jointes est la prochaine étape. Une fois disponible, vous pourrez rechercher et gérer ici les fichiers joints aux messages ou ajoutés directement à cette surface.",
-    "scope": "Portée",
-    "surface": "Surface",
-    "conversation": "conversation",
-    "channel": "canal",
-    "owner": "Propriétaire",
-    "personalAssistantDm": "Conversation privée avec l’assistant personnel",
-    "currentChannel": "Canal actuel",
-    "scopeDescription": "Cet onglet est volontairement visible dans chaque canal pour offrir un emplacement unique à la gestion des fichiers."
+    "unavailable": "La liste des fichiers n’est pas encore disponible",
+    "messageAttachments": "Vous pouvez ouvrir les fichiers depuis les messages auxquels ils sont joints.",
+    "openMessages": "Voir les messages"
   },
   "assistantPresences": {
     "title": "Présences des assistants personnels",
@@ -378,9 +368,10 @@
   },
   "composer": {
     "creditCapInvalid": "Saisissez un montant de crédits positif ou nul avec au plus six décimales.",
-    "inviteAgent": "{{name}} ne fait pas encore partie de ce canal. Invitez-le à répondre à ce message.",
+    "inviteAgent": "ne fait pas encore partie de #{{channel}} et ne répondra pas tant qu’il n’y sera pas ajouté.",
     "inviting": "Invitation…",
-    "inviteAndReply": "Inviter et répondre",
+    "inviteAndReply": "Ajouter à #{{channel}} et répondre",
+    "askAdminToAddAgent": "Demandez à un administrateur de l’organisation d’ajouter {{name}} à #{{channel}}.",
     "dismiss": "Ignorer",
     "mentionPersonAgent": "Mentionner une personne ou un agent",
     "mentionChannel": "Mentionner un canal",
@@ -908,6 +899,9 @@
     },
     "sendError": "Impossible d’envoyer ce message. Réessayez.",
     "inviteAgentError": "Impossible d’inviter cet agent. Réessayez.",
+    "inviteAgentPolicyDenied": "La politique de Nessie n’autorise pas cet agent dans ce canal.",
+    "inviteAgentSystemChannel": "Les agents ne peuvent pas être ajoutés aux conversations système.",
+    "inviteAgentUnavailable": "Cet agent n’est plus disponible dans l’équipe sélectionnée.",
     "integrationStatus": {
       "integration": "Intégration",
       "idle": "Inactif",

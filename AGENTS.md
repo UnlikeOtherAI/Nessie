@@ -91,7 +91,7 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
   gate; an automatic wake-up never re-ships or rolls back what is live, and a
   run that promotes nothing says so in its title and summary. Read
   [`docs/deployment/redeploying.md`](docs/deployment/redeploying.md) before
-  changing deployment automation.
+  changing deployment automation or runtime source-revision metadata.
   Bounded GitHub metadata deadline recovery and its diagnostic limits follow
   the same guide; a request timeout never grants promotion eligibility.
 - Local dev runs with hot reload via `pnpm dev` (root) — API (nodemon) + admin (Vite HMR) in parallel, on this worktree's ports (5454/5455 by default; see "Ports"). (Defaults moved from 5554/5555 to dodge an Android emulator squatting on those ports; production internal port stays 5554.) Admin and API source edits reload automatically; **do not hand-build the admin to see changes.** The repo sits on a macOS data-volume path where fsevents is dead, so watchers must poll: Vite `server.watch.usePolling` and `nodemon --legacy-watch`. Don't remove these.
@@ -248,7 +248,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 The per-feature focused Turbo gates and headless journeys are catalogued in
 [docs/testing/focused-gates.md](docs/testing/focused-gates.md) (including the opt-in [UI catalog](docs/design-system/catalog.md)); find every
 component the diff touches there before verifying, and add a new gate there,
-never here.
+never here. Team rename verification is listed there under General settings.
 
 - **UI tests must never run in CI.** This includes React component-rendering
   tests (`@nessie/admin test:ui`), Playwright/browser suites (`test:e2e:*`),
@@ -257,7 +257,7 @@ never here.
   run relevant UI suites locally and headless when verifying UI changes.
   See [the testing standard](docs/standards/testing.md).
 
-- Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md) as functionality changes; execute selected sections or the whole guide only on request, never as a mandatory release checklist.
+- Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md); evaluations are request-only, never a mandatory release checklist. [Multilingual tool-group evaluation](docs/testing/tool-group-language-evaluation.md) covers the opt-in probe; its machine-only Models-page WebMCP/API doorway uses finite campaign preparation, creator-owned reconciliation and immutable legacy readback under the [authenticated transport](docs/testing/tool-group-evaluation-transport.md), with the scoped Turbo checks in [reliability focused gates](docs/testing/agent-reliability-focused-gates.md).
 
 - Every UI change must be visually verified using Playwright before considering the work complete.
 - Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
@@ -308,7 +308,7 @@ that make it followable. When your change touches a routed area, open the linked
 file first. Standards files live in `docs/standards/` and are authoritative;
 when one changes, the same turn updates it, not this section.
 
-- All standards, specs, and design decisions live in `docs/`.
+- All standards, specs, and design decisions live in `docs/`; bounded skill discovery, exact-release search and empty-page recovery follow [platform skills](docs/standards/platform-skills.md).
 - AI model customer prices are advisory UOA-rated credits; the backend-only Ledger card path and disclosure contract follow [model availability](docs/standards/inference-model-availability.md#customer-price-disclosure).
 - Designer tool-policy overrides and their catalogue defaults follow
   [global agents](docs/standards/global-agents.md); positive entries are not an allowlist.
@@ -359,7 +359,7 @@ when one changes, the same turn updates it, not this section.
   bridge. The focused `test:product-awareness` gate covers Twilio wire and
   call-status ordering alongside agent voice settings; `test:voice-provider`
   covers regional Twilio Call operations and team-visible telephone data;
-  `test:telephone` covers signed webhooks and UOA service assertions;
+  `test:telephone` covers signed webhooks and UOA service assertions; passive SMS delivery and automatic recovery follow [SMS inbox delivery](docs/testing/sms-inbox-delivery.md);
   `test:voice-intent` covers the
   prepaid outbound intent against an exclusive migrated database.
   Read [`docs/standards/voice-calling.md`](docs/standards/voice-calling.md)
@@ -442,9 +442,9 @@ when one changes, the same turn updates it, not this section.
   a scope; and pairing itself is governed by the settings cascade and visible to
   an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
   authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
-  both reach one consent decision. Every tool declares its `effect` and a
-  `title`; `https://nessie.works/mcp` is a proxied alias the API names back as
-  the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
+  both reach one consent decision. Tools declare `effect`, `title` and external reach;
+  `website_tools` separately gates hosted page tools. `https://nessie.works/mcp` is a
+  proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here; connecting a client is
   [connecting MCP clients](docs/connecting-mcp-clients.md), and the directory
@@ -598,15 +598,10 @@ when one changes, the same turn updates it, not this section.
   rather than a rewrite.
   Read [`docs/standards/live-document-streaming.md`](docs/standards/live-document-streaming.md)
   before writing code here.
-- **Spreadsheets.** One write door under a per-page lock assigns the `seq` that
-  is the only order; evaluation is paused around every apply; `toBytes()` is
-  not byte-stable, so identity is the canonical projection and never the bytes;
-  and an engine bump is a data migration, because two uncatchable Rust aborts
-  make imports and large exports worker work. Agent resize sizes are pixels.
-  Explicit number-format mutation and export delivery use the same shared
-  spreadsheet boundaries; their focused proof is in the spreadsheet standard.
-  Read [`docs/standards/spreadsheets.md`](docs/standards/spreadsheets.md)
-  before writing code here.
+- **Spreadsheets.** Per-page locking, canonical identity, engine migrations,
+  worker import/export, agent resize/format/export, live publication and the
+  `test:spreadsheet-publication` gate follow [the spreadsheet standard](docs/standards/spreadsheets.md).
+  Read it before writing code here.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a
   transport onto servers the reviewed policy names, never a capability of their
   own; only a server's name travels, so its launch spec stays on the host and
@@ -795,9 +790,9 @@ when one changes, the same turn updates it, not this section.
   [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).
 - Built-in agents keep requester-private checklist inventories in their exact home
   conversations; shared blueprints never own personal working state. Automatic
-  recall and private checklist writes share the intrinsic owner/home source boundary.
-  Tool catalog entries distinguish callable operations from instructional references and refresh
-  on dynamic discovery. See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
+  recall and private checklist writes share the intrinsic owner/home/agent source boundary.
+  Tool catalog operation/reference separation, dynamic discovery and authorized recovery follow [operation discovery](docs/standards/personal-assistant-tools.md#discover-operations).
+  See [personal checklist scope and catalog verification](docs/plans/2026-09-30-personal-todos-and-tool-discovery.md).
 - Board column emoji is optional in the existing column create/update tools and
   travels through the shared column-name display; see [boards as built](docs/plans/2026-09-05-project-boards-external-sources-and-custom-fields/as-built.md).
 - The CFO and its selectable drafts or full bookkeeping workflow use the existing global-agent

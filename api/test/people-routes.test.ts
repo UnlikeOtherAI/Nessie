@@ -153,17 +153,22 @@ const provider = (calls: StubCall[], options: Options = {}) => teamRosterDeps(ca
   return json({ error: 'NOT_FOUND' }, 404)
 })
 
+// Wired as `index.ts` wires it: the assurance resolver arrives on the route's
+// deps, never on the membership directory, which is built with defaults. Every
+// session here carries its own assurance, so a team read that asserts without
+// the route's resolver fails the roster.
 const makeApp = (actorContext: AuthorizedActionContext, calls: StubCall[], options: Options = {}) => {
-  const deps = provider(calls, options)
+  const { assuranceResolver, ...transport } = provider(calls, options)
   const app = Fastify({ logger: false })
   registerPeopleRoutes(
     app,
     {
       prisma: makePrisma(),
       requireActorContext: () => actorContext,
+      uoaAssuranceResolver: assuranceResolver,
     } as unknown as Parameters<typeof registerPeopleRoutes>[1],
-    deps,
-    createUoaTeamMembershipDirectory({ rosterDeps: deps }),
+    transport,
+    createUoaTeamMembershipDirectory(),
   )
   return app
 }

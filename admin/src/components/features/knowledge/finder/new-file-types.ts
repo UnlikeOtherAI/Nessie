@@ -86,10 +86,9 @@ export const NEW_FILE_TYPES: NewFileType[] = [
   },
   {
     available: ({ openSpreadsheetImport }) => Boolean(openSpreadsheetImport),
-    // Beside "Spreadsheet" rather than under "Upload…", because the answer to
-    // "what are you making?" is the same — a workbook — and only the starting
-    // point differs. An `.xlsx` dropped on the folder is still a file node;
-    // this is the doorway that says otherwise.
+    // The folder background retains an explicit import doorway. The toolbar
+    // omits it: its one upload picker and folder drops import supported
+    // spreadsheets automatically through the shared upload queue.
     description: 'From an .xlsx, .csv or .tsv',
     icon: 'fileImport',
     id: 'spreadsheet-import',

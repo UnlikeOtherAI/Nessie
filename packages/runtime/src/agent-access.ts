@@ -2,6 +2,7 @@ import { isAdminActor, isAdminRole } from '@nessie/schemas'
 import type { ChannelSystemType, Prisma, PrismaClient } from '@prisma/client'
 import {
   agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, channelInTeamWhere,
+  conversableSiteAgentFilter,
 } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -167,7 +168,7 @@ export const isAgentAccessibleToActor = async (
         organizationId: actorContext.tenant.organizationId,
         systemManaged: false,
         deletedAt: null,
-        siteAgentInstallation: { is: null },
+        siteAgentInstallation: conversableSiteAgentFilter(),
       },
     })) > 0
   }

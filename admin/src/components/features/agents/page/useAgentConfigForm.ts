@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import i18n from '../../../../i18n/i18n'
-import { useAgentModelOptions, useCreateAgent } from '../../../../facades/agents/hooks'
+import { useAgentAvailability, useAgentModelOptions, useCreateAgent } from '../../../../facades/agents/hooks'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useEffectiveModelTiers } from '../../../../facades/inference-models/model-tiers'
@@ -177,13 +177,19 @@ export const useAgentConfigForm = ({
     state.localManifestDigest,
   )
   const localSelection = Boolean(selectedModel && modelOptionUsesExecutor(selectedModel))
+  // A stored local choice whose saved proof no longer holds (the session it
+  // was saved in ended, or it was saved in another team) is chosen again here.
+  const availability = useAgentAvailability(agent?.id, isEdit && localSelection)
+  const localNeedsReselect = isEdit && localSelection && availability.data?.reason === 'needs_reauthorization'
   // What Create still needs, said on its button.
   const blocker = state.provider === 'executor/chatgpt' && state.effort === 'none'
     ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' }) : createBlockedReason({
       hasModel: Boolean(selectedModel),
       hasName: Boolean(state.name.trim()),
     }, (key) => i18n.t(key, { ns: 'agents' }))
-  const autosave = useAgentAutosave({ actions, agent, funding, modelOnly, selectedModel, state, instructionsReadable })
+  const autosave = useAgentAutosave({
+    actions, agent, funding, localNeedsReselect, modelOnly, selectedModel, state, instructionsReadable,
+  })
   const catalogueError = privateCreate ? privateModelsQuery.isError && modelOptionsQuery.isError
     : modelOptionsQuery.isError
   const modelOptionsError = modelOnly && !funding
@@ -273,6 +279,8 @@ export const useAgentConfigForm = ({
     /** The amount of credits the levels' estimates are stated for; null when none is. */
     referenceCredits: modelOnly ? null : tiersQuery.data?.referenceCredits ?? null,
     onModelSelect,
+    /** The stored local model must be chosen again before this agent can answer on it. */
+    localNeedsReselect,
     /** The Design Assistant's changes to an existing agent, waiting for Apply. */
     proposal: autosave.proposal,
     saveError,

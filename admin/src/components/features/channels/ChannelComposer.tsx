@@ -9,7 +9,7 @@ import {
   type MentionEntity,
   type MentionInputHandle,
 } from '../../shared/MentionInput'
-import type { PendingAgentInvite } from '../../../facades/messages/hooks'
+import type { ChannelPendingAgentInvite } from '../../../facades/messages/hooks'
 import type { ResearchComposerButton } from '../deep-water/useResearchComposerButton'
 import type { SecretRecord } from '../../../facades/secrets/hooks'
 import { toolbarButtonClass } from './channel-presentation'
@@ -43,7 +43,7 @@ interface ChannelComposerProps {
   onInsertHashSign: () => void
   onInsertAtSign: () => void
   onInsertEmoji: (emoji: string) => void
-  pendingAgentInvites: PendingAgentInvite[]
+  pendingAgentInvites: ChannelPendingAgentInvite[]
   invitingAgentId: string | null
   inviteErrors: Record<string, string>
   onInvitePendingAgent: (agentId: string) => void
@@ -143,24 +143,33 @@ export const ChannelComposer = ({
         <div className="admin-card mb-2 flex flex-col gap-2 p-3">
           {pendingAgentInvites.map((agent) => (
             <div className="flex flex-col gap-1" key={agent.id}>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <div className="flex flex-col gap-2">
                 <span className="min-w-0 text-sm text-[color:var(--tx)]">
                   <span className="font-semibold text-[color:var(--accent)]">
                     @{agent.name}
                   </span>{' '}
-                  {t('composer.inviteAgent', { name: agent.name })}
+                  {t('composer.inviteAgent', { channel: agent.channelLabel })}
                 </span>
-                <span className="flex flex-shrink-0 items-center gap-2">
-                  <button
-                    className="admin-button admin-button-primary"
-                    disabled={invitingAgentId === agent.id}
-                    onClick={() => onInvitePendingAgent(agent.id)}
-                    type="button"
-                  >
-                    {invitingAgentId === agent.id
-                      ? t('composer.inviting')
-                      : t('composer.inviteAndReply')}
-                  </button>
+                {!agent.canBind && (
+                  <span className="text-xs text-[color:var(--tx-muted)]">
+                    {t('composer.askAdminToAddAgent', {
+                      channel: agent.channelLabel, name: agent.name,
+                    })}
+                  </span>
+                )}
+                <span className="flex flex-wrap items-center gap-2">
+                  {agent.canBind && (
+                    <button
+                      className="admin-button admin-button-primary"
+                      disabled={invitingAgentId === agent.id}
+                      onClick={() => onInvitePendingAgent(agent.id)}
+                      type="button"
+                    >
+                      {invitingAgentId === agent.id
+                        ? t('composer.inviting')
+                        : t('composer.inviteAndReply', { channel: agent.channelLabel })}
+                    </button>
+                  )}
                   <button
                     className="admin-button admin-button-secondary"
                     onClick={() => onDismissPendingAgent(agent.id)}
@@ -216,6 +225,7 @@ export const ChannelComposer = ({
           <MentionInput
             ref={mentionRef}
             canSubmitEmpty={attachments.attachmentIds.length > 0}
+            clearOnSubmit={false}
             entities={mentionEntities}
             maxLength={CHAT_MESSAGE_MAX_CHARS}
             onChange={onChangeMessage}

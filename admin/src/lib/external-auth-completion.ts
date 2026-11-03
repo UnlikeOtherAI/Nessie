@@ -77,9 +77,16 @@ export const completeExternalAuthCallback = async (input: {
   // nothing, so the person stays exactly where they were standing. An added
   // account is the same shape: it opens at its own home, and a cancelled one
   // leaves the current account where it was.
+  //
+  // A launcher may name a different arrival for the completed flow, and only
+  // the completed one: founding an organisation sends the person to the
+  // billing-region prompt. It is held to the same in-app-path rules, so it can
+  // only ever be a route this app owns, and it must resolve in any team for the
+  // same reason `/channels` is the default.
   const capturedPath = safeReturnPath(claim.pending.returnPath, DEFAULT_RETURN_PATH)
   const leavesCurrentPlace = Boolean(claim.pending.targetTeam || claim.pending.addAccount)
-  const successPath = leavesCurrentPlace ? DEFAULT_RETURN_PATH : capturedPath
+  const arrivalPath = leavesCurrentPlace ? DEFAULT_RETURN_PATH : capturedPath
+  const successPath = safeReturnPath(claim.pending.successPath, arrivalPath)
   const failurePath = leavesCurrentPlace ? capturedPath : LOGIN_PATH
   if (claim.kind === 'state-mismatch') {
     return {

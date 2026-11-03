@@ -3,7 +3,7 @@ import { useCallback, useEffect } from 'react'
 import type { TicketCommentPublicationPreview } from '@nessie/schemas'
 import { useAuthedImage } from '../../shared/AuthedAttachmentImage'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
-import { MessageMarkdown } from './MessageMarkdown'
+import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { PROVIDER_LABEL } from '../../../facades/board-sources/hooks'
 
 const renderPlainText = (text: string) => text

@@ -13,6 +13,7 @@ import {
 import { listUserAlerts } from '../src/services/alerts.js'
 import { resolveChannelMentionAudience } from '../src/services/channel-mention-audience.js'
 import { addMemberToChannel } from '../src/services/channel-members.js'
+import { findPendingAgentInvites, resolveAgentMentionsForSend } from '../src/services/message-agent-mentions.js'
 import { createThreadMessage } from '../src/services/message-create.js'
 
 /**
@@ -36,6 +37,16 @@ const publicChannelId = id('00000005')
 const dmChannelId = id('00000006')
 const privateThreadId = id('00000007')
 const publicThreadId = id('00000008')
+const otherOrganizationId = id('00000009')
+const otherProjectId = id('0000000a')
+const otherTeamId = id('0000000b')
+const globalManagerId = id('0000000c')
+const otherOrgAgentId = id('0000000d')
+const otherTeamAgentId = id('0000000e')
+const privateAgentId = id('0000000f')
+const deletedAgentId = id('00000020')
+const paAgentId = id('00000021')
+const externalAgentId = id('00000022')
 
 const authorId = id('00000010')
 const memberId = id('00000011')
@@ -117,6 +128,7 @@ const seed = async (prisma: PrismaClient) => {
 }
 
 const cleanup = async (prisma: PrismaClient) => {
+  await prisma.agent.deleteMany({ where: { organizationId: { in: [orgId, otherOrganizationId] } } })
   await prisma.userAlert.deleteMany({ where: { organizationId: orgId } })
   await prisma.auditLog.deleteMany({ where: { organizationId: orgId } })
   await prisma.messageThreadFollow.deleteMany({ where: { userId: { in: userIds } } })
@@ -126,10 +138,14 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.channel.deleteMany({ where: { organizationId: orgId } })
   await prisma.project.updateMany({ where: { id: projectId }, data: { teamId: null } })
   await prisma.team.deleteMany({ where: { id: teamId } })
+  await prisma.project.updateMany({ where: { id: otherProjectId }, data: { teamId: null } })
+  await prisma.team.deleteMany({ where: { id: otherTeamId } })
+  await prisma.project.deleteMany({ where: { id: otherProjectId } })
   await prisma.project.deleteMany({ where: { id: projectId } })
   await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
   await prisma.user.deleteMany({ where: { id: { in: userIds } } })
   await prisma.organization.deleteMany({ where: { id: orgId } })
+  await prisma.organization.deleteMany({ where: { id: otherOrganizationId } })
 }
 
 const withDb = async (run: (prisma: PrismaClient, actor: AuthorizedActionContext) => Promise<void>) => {
@@ -257,6 +273,71 @@ dbTest('active selected-team people are addressable in a public channel', async 
     const alerts = await visibleAlerts(prisma, outsiderId)
     assert.equal(alerts.length, 1, 'the bell shows a public-channel mention to a non-member')
     assert.equal(alerts[0]?.channelId, publicChannelId)
+  })
+})
+
+dbTest('structured mentions resolve global agents in the selected organization for invitation only', async () => {
+  await withDb(async (prisma) => {
+    await prisma.organization.create({ data: { id: otherOrganizationId, name: `other-mentions-${suite}` } })
+    await prisma.project.create({ data: { id: otherProjectId, name: `other-${suite}`, organizationId: orgId } })
+    await prisma.team.create({ data: { id: otherTeamId, name: `other-team-${suite}`, projectId: otherProjectId } })
+    await prisma.project.update({ where: { id: otherProjectId }, data: { teamId: otherTeamId } })
+
+    await prisma.agent.createMany({
+      data: [
+        { id: globalManagerId, name: 'Project Manager', organizationId: orgId,
+          systemManaged: true, systemSlug: `pm-${suite}`, agentKind: 'shared',
+          visibility: 'team', surfacePolicy: 'shared', executionMode: 'inference' },
+        { id: otherOrgAgentId, name: 'Other Org', organizationId: otherOrganizationId,
+          systemManaged: true, systemSlug: `other-org-${suite}`, agentKind: 'shared',
+          visibility: 'team', surfacePolicy: 'shared', executionMode: 'inference' },
+        { id: otherTeamAgentId, name: 'Other Team', organizationId: orgId, teamId: otherTeamId,
+          agentKind: 'shared', visibility: 'team', executionMode: 'inference' },
+        { id: privateAgentId, name: 'Private', organizationId: orgId, teamId,
+          agentKind: 'shared', visibility: 'private', ownerUserId: authorId, executionMode: 'inference' },
+        { id: deletedAgentId, name: 'Deleted', organizationId: orgId, teamId,
+          agentKind: 'shared', visibility: 'team', executionMode: 'inference', deletedAt: new Date() },
+        { id: paAgentId, name: 'Personal Assistant', organizationId: orgId,
+          systemManaged: true, systemSlug: `pa-${suite}`, agentKind: 'personal_assistant', delegationMode: 'act_as_requesting_user',
+          visibility: 'team', surfacePolicy: 'dm_only', executionMode: 'inference' },
+        { id: externalAgentId, name: 'External', organizationId: orgId,
+          systemManaged: true, systemSlug: `external-${suite}`, agentKind: 'shared',
+          visibility: 'team', surfacePolicy: 'shared', executionMode: 'external_mcp' },
+      ],
+    })
+
+    const channel = {
+      adminOnlyPosting: false,
+      agentBindings: [],
+      organizationId: orgId,
+      systemChannelType: null,
+    }
+    const resolve = (agentId: string) => resolveAgentMentionsForSend(prisma, {
+      channel,
+      content: '@Project Manager, help',
+      teamId,
+      userId: authorId,
+      agentMentions: [{ agentId, type: 'agent' }],
+    })
+
+    const resolved = await resolve(globalManagerId)
+    assert.equal(resolved.kind, 'valid')
+    if (resolved.kind !== 'valid') return
+    assert.deepEqual(resolved.channelAgents, [])
+    assert.deepEqual(await findPendingAgentInvites(prisma, {
+      channel,
+      content: '@Project Manager, help',
+      teamId,
+      userId: authorId,
+      resolved,
+    }), [{ id: globalManagerId, name: 'Project Manager' }])
+
+    for (const agentId of [otherOrgAgentId, otherTeamAgentId, privateAgentId,
+      deletedAgentId, paAgentId, externalAgentId]) {
+      assert.deepEqual(await resolve(agentId), { kind: 'invalid' }, agentId)
+    }
+    assert.equal(await prisma.agentBinding.count({ where: { channelId: privateChannelId } }), 0)
+    assert.equal(await prisma.run.count({ where: { agentId: globalManagerId } }), 0)
   })
 })
 

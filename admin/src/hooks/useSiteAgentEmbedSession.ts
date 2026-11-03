@@ -9,6 +9,7 @@ export const useSiteAgentEmbedSession = (publicId: string, hostOrigin: string | 
   const latest = useRef(redeem)
   latest.current = redeem
   const [state, setState] = useState<'connecting' | 'ready' | 'failed'>('connecting')
+  const [hostIdentity, setHostIdentity] = useState<{ assistantName: string } | null>(null)
   const [attempt, setAttempt] = useState(0)
   const inherited = useRef(false)
   useEffect(() => {
@@ -25,10 +26,17 @@ export const useSiteAgentEmbedSession = (publicId: string, hostOrigin: string | 
       const response = await fetch(`${getBaseUrl()}/api/site-agent/installations/${encodeURIComponent(publicId)}`
         + `/bootstrap?origin=${encodeURIComponent(hostOrigin)}`, { credentials: 'omit', signal: controller.signal })
       if (!response.ok) throw new Error('registration_unavailable')
-      const body = await response.json() as { data?: { hostOrigin?: string; frameOrigin?: string } }
+      const body = await response.json() as { data?: { hostOrigin?: string; frameOrigin?: string;
+        hostIdentity?: boolean; assistantName?: string } }
       if (body.data?.hostOrigin !== hostOrigin || body.data.frameOrigin !== window.location.origin) {
         throw new Error('registration_changed')
       }
+      if (body.data.hostIdentity === true) {
+        setHostIdentity({ assistantName: body.data.assistantName ?? '' })
+        setState('ready')
+        return
+      }
+      setHostIdentity(null)
       const token = await requestSiteAgentSession({ installationId: publicId, hostOrigin, signal: controller.signal })
       if (controller.signal.aborted) return
       if (token) {
@@ -39,5 +47,5 @@ export const useSiteAgentEmbedSession = (publicId: string, hostOrigin: string | 
     })().catch(() => { if (!controller.signal.aborted) setState('failed') })
     return () => controller.abort()
   }, [attempt, hostOrigin, publicId])
-  return { state, retry: () => setAttempt((value) => value + 1) }
+  return { state, hostIdentity, retry: () => setAttempt((value) => value + 1) }
 }

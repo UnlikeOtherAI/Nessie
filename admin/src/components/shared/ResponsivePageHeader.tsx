@@ -244,7 +244,10 @@ export const ResponsivePageHeader = ({
               : () => selectMenuItem(action.id)
         }
         ref={(element) => {
-          if (!measuring) triggerRefs.current[action.id] = element
+          if (!measuring) {
+            triggerRefs.current[action.id] = element
+            if (action.buttonRef) action.buttonRef.current = element
+          }
         }}
         style={actionStyle(action)}
         title={('accessibilityLabel' in action ? action.accessibilityLabel : null) ?? action.label}

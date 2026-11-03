@@ -5,22 +5,43 @@ import test from 'node:test';
 
 import { filterNativeInputs, nativeConfigurationChanged, nativeLockfileChanged } from './native-build-inputs.mjs';
 
+const root = new URL('../', import.meta.url);
+const browserContracts = ['packages/schemas/src/site-agent-routes.ts',
+  'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts'];
+const contractNames = browserContracts.flatMap(file => {
+  const source = readFileSync(new URL(file, root), 'utf8');
+  const names = [...source.matchAll(/^export (?:const|type|function|interface|enum|class) (\w+)/gm)]
+    .map(match => match[1]);
+  assert.equal(names.length, [...source.matchAll(/^export /gm)].length,
+    `${file}: model this export form before changing the native boundary`);
+  return names;
+});
+// Inspect the actual excluded contracts, rather than treating every server
+// helper containing "SiteAgent" as a dependency on browser schemas.
+const browserContractUse = new RegExp(`\\b(?:${contractNames.join('|')})\\b`
+  + `|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams)(?:\\.[jt]s)?['"]`);
+
 test('server/browser contracts never select native packaging or releases', () => {
   for (const platform of ['linux', 'windows']) for (const release of [false, true]) {
-    assert.deepEqual(filterNativeInputs(['packages/schemas/src/site-agent-routes.ts',
-      'packages/schemas/src/site-agent-chat.ts',
-      'packages/schemas/src/landing-teams.ts',
-      'packages/schemas/src/executor.ts'], () => null, () => null, platform, release),
+    assert.deepEqual(filterNativeInputs([...browserContracts, 'packages/schemas/src/executor.ts'], () => null, () => null, platform, release),
     ['packages/schemas/src/executor.ts']);
   }
-  const root = new URL('../', import.meta.url);
   const files = execFileSync('git', ['ls-files', '--', 'desktop', 'executor', 'packages/executor-console',
     'packages/db', 'packages/runtime', 'packages/local-inference-host'], { cwd: root, encoding: 'utf8' })
     .split(/\r?\n/).filter(file => /\.(?:[cm]?js|tsx?)$/.test(file)
       && !/(?:^|\/)(?:test|tests|e2e)\/|\.test\./.test(file));
   for (const file of files) assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'),
-    /\b(?:SITE_AGENT_[A-Z_]+|[A-Za-z]*SiteAgent[A-Za-z]*|LandingTeams?[A-Za-z]*)\b|['"][^'"]*(?:site-agent-(?:routes|chat)|landing-teams)(?:\.[jt]s)?['"]/,
+    browserContractUse,
     `${file}: a native consumer requires removing the browser contract scope exclusion`);
+});
+
+test('native contract detection catches real exports and aliases without matching server helpers', () => {
+  assert.ok(contractNames.length > 20);
+  assert.match('import { SiteAgentChatInputSchema as Input } from "@nessie/schemas"', browserContractUse);
+  assert.match('import * as page from "@nessie/schemas/site-agent-chat"', browserContractUse);
+  assert.match('const page: SiteAgentPage = input', browserContractUse);
+  assert.doesNotMatch('const conversableSiteAgentFilter = () => ({ isNot: { conversationEnabled: false } })',
+    browserContractUse);
 });
 
 const lock = `lockfileVersion: '9.0'

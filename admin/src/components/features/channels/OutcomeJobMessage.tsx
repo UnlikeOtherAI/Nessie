@@ -9,7 +9,7 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useConversation } from '../../../facades/threads/hooks'
 import { QueryState } from '../../shared/QueryState'
 import { SpecialistTeamDiagram } from '../../shared/SpecialistTeamDiagram'
-import { ChatCardShell } from './ChatCardShell'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 
 export const readOutcomeJobId = (metadata: unknown): string | null => {
   if (!metadata || typeof metadata !== 'object') return null

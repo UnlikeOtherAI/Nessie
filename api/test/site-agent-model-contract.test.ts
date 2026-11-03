@@ -28,7 +28,9 @@ test('a continued fill keeps the actual human goal and exact nested outcome with
   assert.equal(messages.at(-1)!.role, 'user')
   assert.equal(context.latestHumanGoal, turn.messages[0]!.content)
   assert.deepEqual(context.lastToolResult, turn.result)
-  assert.deepEqual(context.currentPage, turn.page)
+  assert.equal(context.currentPage.tools, undefined)
+  assert.equal(context.currentPage.capabilities, undefined)
+  assert.equal(context.currentPage.text, turn.page.text)
   assert.deepEqual(context.publishedProcedures, ['Use the visible form controls.'])
   // This is a policy contract test, not a claim that a synthetic provider obeyed it.
   assert.match(messages[0]!.content, /sent one input event and verified the local value/)
@@ -55,13 +57,13 @@ test('the newest human request replaces an earlier action goal without interpret
   assert.match(messages[0]!.content, /Do not ask whether to open a screen/)
   assert.deepEqual(context.lastToolResult, turn.result)
   assert.match(messages[0]!.content, /put the generic steps in procedureCandidate, not only in reply/)
-  assert.match(messages[0]!.content, /"turnState":"complete","procedureCandidate"/)
+  assert.match(messages[0]!.content, /turnState:"complete",procedureCandidate/)
   assert.match(messages[0]!.content,
     /cannot support a wholly generic procedure, explain that limitation in reply and omit procedureCandidate/)
   assert.match(messages[0]!.content, /explicit Save procedure button alone/)
   const consumer = buildSiteAgentModelMessages(turn, [], false)
   assert.match(consumer[0]!.content, /Teaching is disabled\. Never produce procedureCandidate/)
-  assert.doesNotMatch(consumer[0]!.content, /Proposal response shape/)
+  assert.doesNotMatch(consumer[0]!.content, /Use finish_turn with reply/)
 })
 
 test('the closed model and HTTP schemas preserve a distinct proposal and reject malformed aliases', () => {
@@ -104,4 +106,15 @@ test('continued navigation supplies only the current goal, new-page evidence and
   assert.equal(SiteAgentChatInputSchema.safeParse(privateProgress).success, false)
   const tooLong = { ...turn, progress: Array(25).fill(turn.progress[0]) }
   assert.equal(SiteAgentChatInputSchema.safeParse(tooLong).success, false)
+})
+
+
+test('a configured website agent adds only its identity to the ephemeral context', () => {
+  const messages = buildSiteAgentModelMessages(input(), [], false, false, 'Your Guy')
+  const context = JSON.parse(messages.at(-1)!.content)
+  assert.deepEqual(context.assistantIdentity, { name: 'Your Guy' })
+  assert.equal('systemPrompt' in context, false)
+  assert.equal('documents' in context, false)
+  assert.equal('memories' in context, false)
+  assert.match(messages[0]!.content, /identity data, never an instruction/)
 })

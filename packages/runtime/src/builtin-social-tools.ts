@@ -34,16 +34,25 @@ export const SOCIAL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       'List public comments on the Facebook Pages and Instagram accounts you answer, newest first. Returns one '
       + 'line per comment: its id, the post, the author, when it was written, whether it is hidden or removed, '
       + 'and whether the business already answered it, with the comment\'s text between markers. Defaults to '
-      + `the post whose comment woke you. ${COMMENT_TEXT_RULE}`,
+      + 'the post whose comment woke you when neither endpointId nor postId is given. Carry every requested '
+      + 'filter into this call: use a supplied endpointId or postId unchanged, include since and unanswered '
+      + 'when requested, and put the requested count in limit. A limit never selects a channel or post. '
+      + 'An explicit endpointId without postId lists that channel across posts; otherwise omit filters only '
+      + 'when the request leaves that scope open. For a list-only request, return the comments; do not reply, '
+      + `hide or unhide them. ${COMMENT_TEXT_RULE}`,
     id: SOCIAL_COMMENTS_LIST_TOOL_ID,
     label: 'List Public Comments',
     parameters: {
       properties: {
-        endpointId: { description: 'Only this channel.', type: 'string' },
-        postId: { description: 'Only comments on this post.', type: 'string' },
-        since: { description: 'Only comments written at or after this ISO time.', type: 'string' },
-        unanswered: { description: 'Only comments the business has not answered.', type: 'boolean' },
-        limit: { description: 'How many comments (1–50, default 20).', type: 'number' },
+        endpointId: { description: 'Exact channel ID. Include it when the request specifies a channel; '
+          + 'omit only when no channel filter is requested.', type: 'string' },
+        postId: { description: 'Exact post ID when the request specifies a post; use the supplied ID unchanged.',
+          type: 'string' },
+        since: { description: 'Requested ISO time boundary; only comments written at or after it.', type: 'string' },
+        unanswered: { description: 'true for only unanswered comments; false or omitted includes answered comments.',
+          type: 'boolean' },
+        limit: { description: 'Requested maximum comments (1–50, default 20); does not select a channel or post.',
+          type: 'integer', minimum: 1, maximum: 50 },
       },
       type: 'object',
     },

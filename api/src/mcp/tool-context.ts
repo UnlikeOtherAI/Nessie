@@ -16,6 +16,7 @@ import type {
 import type { AuthorizedActionContext, TaskEventOrigin, TaskLabelSummary } from '@nessie/schemas'
 
 import type { McpClientsRuntime } from './clients-runtime.js'
+import type { McpSitePagesRuntime } from './site-pages-runtime.js'
 
 /**
  * What a tool is handed, and what a tool is.
@@ -56,6 +57,7 @@ export type McpToolContext = {
    * partial test contexts; absent, those tools say Clients is unavailable.
    */
   clients?: McpClientsRuntime | null
+  sitePages?: McpSitePagesRuntime | null
   /** The shared policy engine, exactly as the routes call it. */
   checkPolicy: (
     prisma: PrismaClient,
@@ -149,6 +151,8 @@ export type KnowledgeAccess = {
 export type McpToolEffect = 'read' | 'write' | 'delete'
 
 export type McpToolDefinition = {
+  /** This tool can reach a registered external website. */
+  openWorld?: boolean
   description: string
   effect: McpToolEffect
   /**

@@ -8,6 +8,8 @@ import { NewsletterSignup } from './home/newsletter-signup'
 import { PeopleBack } from './home/people-back'
 import { Pricing } from './home/pricing'
 import { Departments } from './home/sales'
+import { Suite } from './home/suite'
+import { Industries } from './industries/grid'
 import { UnderTheHood } from './home/under-the-hood'
 import { Wave } from './home/wave'
 import { SignedInTeams } from './signed-in-teams/SignedInTeams'
@@ -27,8 +29,10 @@ export function App({ apiOrigin }: { apiOrigin: string }) {
         <Hero apiOrigin={apiOrigin} />
         <Assistant />
         <Departments />
+        <Industries />
         <AiBand />
         <Wave bottom={light} top="var(--n-ink)" />
+        <Suite />
         <Control />
         <Pricing />
         <Stories />

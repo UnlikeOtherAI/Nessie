@@ -11,8 +11,14 @@ type EmptyStateProps = {
    */
   action?: ReactNode
   children: ReactNode
+  /** Optional artwork and supporting copy, kept inside the one empty-state frame. */
+  illustration?: ReactNode
+  hint?: ReactNode
+  /** Dashed frames identify an actual file drop target, not every empty list. */
+  dropTarget?: boolean
+  dropActive?: boolean
   /**
-   * Spacing and placement only — the dashed border, the fill and the text
+   * Spacing and placement only — the border, the fill and the text
    * scale are what make an empty state recognisable as one, and are not the
    * caller's to change. It exists because an empty state has to sit correctly
    * in whatever it replaces: full-bleed in a table's body, inset in a drawer,
@@ -30,7 +36,7 @@ type EmptyStateProps = {
 /**
  * The admin's one "there is nothing here yet" card.
  *
- * The dashed border is what distinguishes it at a glance from a populated row,
+ * The frame is what distinguishes it at a glance from a populated row,
  * which is the failure the plain-centred-text empty states had: on
  * `/settings/notifications` an empty muted-channels list rendered as an
  * `admin-card p-3` line, visually identical to a list holding one channel.
@@ -41,7 +47,9 @@ type EmptyStateProps = {
  * a person cannot tell from "Could not load documents." rendered in an empty
  * frame whether to wait, retry, or create something.
  */
-export const EmptyState = ({ action, children, className, title }: EmptyStateProps) => (
+export const EmptyState = ({
+  action, children, className, dropActive, dropTarget, hint, illustration, title,
+}: EmptyStateProps) => (
   <div
     className={[
       'admin-empty-state text-sm leading-6 text-[color:var(--tx3)]',
@@ -49,11 +57,16 @@ export const EmptyState = ({ action, children, className, title }: EmptyStatePro
     ]
       .filter(Boolean)
       .join(' ')}
+    data-drop-target={dropTarget || undefined}
+    data-drop-active={dropActive || undefined}
+    data-illustrated={illustration ? true : undefined}
   >
+    {illustration ? <div className="mb-6 flex justify-center">{illustration}</div> : null}
     {title ? (
       <div className="font-semibold text-[color:var(--tx)]">{title}</div>
     ) : null}
-    <div className={title ? 'mt-1' : ''}>{children}</div>
-    {action ? <div className="mt-3">{action}</div> : null}
+    <div className={title ? (illustration ? 'mt-2' : 'mt-1') : ''}>{children}</div>
+    {action ? <div className={illustration ? 'mt-6' : 'mt-3'}>{action}</div> : null}
+    {hint ? <div className="mt-6 text-xs leading-5">{hint}</div> : null}
   </div>
 )

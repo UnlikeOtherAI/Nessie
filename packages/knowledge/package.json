@@ -10,9 +10,10 @@
     }
   },
   "scripts": {
+    "test:spreadsheet-publication": "node --test --test-concurrency=1 --import tsx test/spreadsheet-publication.test.ts test/spreadsheet-documents.test.ts test/spreadsheet-versions.test.ts test/provider-version-writer.test.ts",
     "test:agent-document-home": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/agent-core-source-recovery.test.ts test/provisioning.test.ts",
     "test:document-workflow": "node --test --test-concurrency=1 --import tsx test/indexing-status.test.ts",
-    "test:live-directory": "node --test --test-concurrency=1 --import tsx test/spreadsheet-person-displays.test.ts test/spreadsheet-versions.test.ts",
+    "test:live-directory": "node --test --test-concurrency=1 --import tsx test/spreadsheet-person-displays.test.ts test/spreadsheet-versions.test.ts test/spreadsheet-inference-origin.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/native-root-db.test.ts test/page-summaries-db.test.ts",
     "test:documents-provider-fixture": "node --test --test-concurrency=1 --import tsx test/provider.test.ts",
     "test:documents-recovery": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/native-create-policy-order.test.ts test/native-page-lock.test.ts test/provider-version-writer.test.ts test/version-events-db.test.ts",
@@ -21,7 +22,7 @@
     "lint": "eslint src test --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
     "test:document-links": "node --test --test-concurrency=1 --import tsx test/version-disclosure.test.ts test/version-disclosure-where.test.ts test/native-search.test.ts test/native-search-hybrid.test.ts",
-    "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/platform-skills.test.ts test/agent-skill-policy.test.ts",
+    "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/platform-skills.test.ts test/platform-skill-catalogue.test.ts test/agent-skill-policy.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:agent-store": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/agent-core-source-recovery.test.ts test/provisioning.test.ts"
   },

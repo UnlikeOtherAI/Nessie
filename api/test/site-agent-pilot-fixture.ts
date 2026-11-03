@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, SiteAgentChatInput } from '@nessie/schemas'
-import type { DecisionModelClient, LedgerAttribution, ModelMessage } from '@nessie/runtime'
+import type { DecisionModelClient, LedgerAttribution, ModelMessage, ProviderToolCall } from '@nessie/runtime'
 import type { SiteAgentChatDeps } from '../src/services/site-agent-chat.js'
 
 export const ORIGIN = 'https://app.example.test'
@@ -44,8 +44,9 @@ export const fixture = async () => {
   let onReview: (() => Promise<void>) | undefined
   let onModel: (() => void) | undefined
   let privacyChoices: Array<'safe' | 'private' | 'uncertain'> = []
-  let modelAnswer: unknown = { reply: 'Open the visible control.', action: { name: 'page_click', arguments: { ref: 'r1' } },
+  let modelAnswer: unknown = { reply: 'Open the visible control.', turnState: 'complete',
     procedureCandidate: 'Use the New agent control.' }
+  let selectedCalls: ProviderToolCall[] | undefined
   const modelCalls: { usage: LedgerAttribution | undefined; messages: ModelMessage[] }[] = []
   const signed: LedgerAttribution[] = []
   const rewrites: LedgerAttribution[] = []
@@ -60,13 +61,20 @@ export const fixture = async () => {
     } },
     authorize: async (_org, identity) => revoked ? { status: 'forbidden' }
       : { status: 'allowed', role: liveRole, externalTeamIds: [identity!.teamId] },
+    siteAgentDecisionClient: { close: () => {}, decide: async (messages, tools, usage) => {
+      modelCalls.push({ messages, usage })
+      onModel?.()
+      if (modelAnswer instanceof Error) throw modelAnswer
+      if (selectedCalls) return { toolCalls: selectedCalls, outputText: '', finishReason: 'tool-call' }
+      const answer = modelAnswer as { action?: { name: string; arguments: Record<string, unknown> };
+        reply?: string; turnState?: string; procedureCandidate?: string }
+      const { procedureCandidate, ...rest } = answer
+      const teacher = tools.at(-1)!.inputSchema.properties as Record<string, unknown>
+      return { outputText: '', finishReason: 'tool-call', toolCalls: [{ toolCallId: randomUUID(),
+        toolName: answer.action?.name ?? 'finish_turn', arguments: answer.action?.arguments
+          ?? { ...rest, ...(teacher.procedureCandidate ? { procedureCandidate } : {}) } }] }
+    } },
     modelClient: {
-      chatJson: async <T>(messages: ModelMessage[], options?: { usage?: LedgerAttribution }) => {
-        modelCalls.push({ messages, usage: options?.usage })
-        onModel?.()
-        if (modelAnswer instanceof Error) throw modelAnswer
-        return modelAnswer as T
-      },
       chatResult: async (messages, options) => {
         rewrites.push(options!.usage!)
         rewriteMessages.push(messages)
@@ -94,7 +102,8 @@ export const fixture = async () => {
     setRole: (role: string) => { liveRole = role }, revoke: () => { revoked = true },
     onReview: (callback: () => Promise<void>) => { onReview = callback },
     onModel: (callback: () => void) => { onModel = callback },
-    answer: (value: unknown) => { modelAnswer = value },
+    answer: (value: unknown) => { modelAnswer = value; selectedCalls = undefined },
+    toolCalls: (value: ProviderToolCall[]) => { selectedCalls = value },
     close: async () => {
       await prisma.organization.deleteMany({ where: { id: { in: organizations.map((org) => org.id) } } })
       await prisma.user.delete({ where: { id: userId } })

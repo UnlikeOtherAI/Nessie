@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
-import { resolveCommsSmsRuntime, sweepSmsRoutingRecovery, sweepSmsInboundRecovery } from '@nessie/team-admin'
+import { resolveCommsSmsRuntime, sweepSmsRoutingRecovery, sweepSmsInboundRecovery,
+  sweepSmsInboxRecovery } from '@nessie/team-admin'
 
 /** Routing propagation is retried without a browser; lost callbacks are caught up through the same receipts. */
 export const startSmsNumberRecoverySweep = (deps: {
@@ -17,6 +18,7 @@ export const startSmsNumberRecoverySweep = (deps: {
         { id, code: error && typeof error === 'object' && 'code' in error ? error.code : 'unavailable' })
       await sweepSmsRoutingRecovery(sms, { log })
       await sweepSmsInboundRecovery(sms, { log })
+      await sweepSmsInboxRecovery(deps.prisma, { accountSid: sms.provider.config.accountSid, log })
     }).catch((error: unknown) => console.error('[worker.sms-number-recovery] failed',
       error instanceof Error ? error.name : 'unknown')).finally(() => { running = false })
   }

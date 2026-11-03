@@ -368,5 +368,14 @@
   "transferProgress": "{{done}} de {{total}}",
   "unarchive": "Descomprimir",
   "unarchiveDone": "Descomprimido en «{{title}}»",
-  "unarchiveFailed": "No se pudo descomprimir el archivo."
+  "unarchiveFailed": "No se pudo descomprimir el archivo.",
+  "folderWelcomeDescription": "Abre un archivo desde la barra lateral o añade más archivos aquí.",
+  "folderWelcomeReadOnly": "Puedes ver esta carpeta, pero no añadir archivos. Abre un archivo desde la barra lateral para leerlo.",
+  "folderWelcomeFormats": "Sube archivos de cualquier tipo. Los archivos XLSX, CSV y TSV se convierten en hojas de cálculo editables.",
+  "folderWelcomeUpload": "Elegir archivos",
+  "folderWelcomeEmpty": "Arrastra archivos aquí o selecciónalos en tu dispositivo.",
+  "folderWelcomeEmptyReadOnly": "Puedes ver esta carpeta, pero no añadir archivos.",
+  "folderWelcomeTitle": "Aún no hay archivos",
+  "folderWelcomeEmptyTouch": "Selecciona archivos de tu dispositivo para añadirlos a esta carpeta.",
+  "folderWelcomeRelease": "Suelta los archivos para subirlos a esta carpeta."
 }

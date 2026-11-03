@@ -32,6 +32,7 @@ type StoredMessage = {
 const makePrisma = (seed: StoredMessage[] = []) => {
   const stored = [...seed]
   const calls = { creates: 0, findFirsts: 0 }
+  let adminOnlyPosting = false
   let nextId = stored.length + 1
   // Set to make the next create collide, as a concurrent attempt would.
   let raceWith: StoredMessage | null = null
@@ -41,7 +42,7 @@ const makePrisma = (seed: StoredMessage[] = []) => {
       findUnique: async () => ({
         channel: {
           id: 'channel-1',
-          adminOnlyPosting: false,
+          adminOnlyPosting,
           mandatoryAnnouncements: false,
           agentBindings: [],
           members: [{ user: { id: 'user-1', displayName: 'User One' } }],
@@ -102,7 +103,26 @@ const makePrisma = (seed: StoredMessage[] = []) => {
         return created
       },
     },
-    agent: { findMany: async () => [] },
+    agent: { findMany: async (args?: { where: {
+      AND?: Array<{ OR?: Array<{ systemManaged?: boolean; teamId?: string }> }>
+      agentKind?: string
+      deletedAt?: null
+      executionMode?: { not: string }
+      id?: { in?: string[]; notIn?: string[] }
+      organizationId?: string
+      visibility?: string
+    } }) => {
+      const where = args?.where
+      return where?.id?.in?.includes(globalAgentId)
+        && where.organizationId === 'org-1'
+        && where.agentKind === 'shared'
+        && where.deletedAt === null
+        && where.visibility === 'team'
+        && where.executionMode?.not === 'external_mcp'
+        && where.AND?.[0]?.OR?.some((arm) => arm.systemManaged === true)
+        ? [{ id: globalAgentId, name: 'Project Manager' }]
+        : []
+    } },
     runSteeringInput: { updateMany: async () => ({ count: 0 }) },
     userAlert: { createMany: async ({ data }: { data: unknown[] }) => ({ count: data.length }) },
     messageThreadFollow: { createMany: async () => ({ count: 0 }) },
@@ -117,6 +137,7 @@ const makePrisma = (seed: StoredMessage[] = []) => {
     raceNextCreateWith: (message: StoredMessage) => {
       raceWith = message
     },
+    setAdminOnlyPosting: (value: boolean) => { adminOnlyPosting = value },
     stored,
   }
 }
@@ -128,6 +149,25 @@ const send = (prisma: PrismaClient, clientMessageId?: string) =>
     userId: 'user-1',
     ...(clientMessageId ? { clientMessageId } : {}),
   })
+
+const globalAgentId = '00000000-0000-4000-8000-000000000010'
+
+const storedGlobalMention = (): StoredMessage => ({
+  agent: null,
+  clientMessageId: 'draft-global-agent',
+  createdAt: new Date('2026-10-13T08:00:00Z'),
+  content: '@Project Manager, review this plan',
+  id: 'message-global-agent',
+  metadata: { mentions: { agentIds: [globalAgentId], agentMentions: [
+    { agentId: globalAgentId, type: 'agent' },
+  ] } },
+  reactions: [],
+  role: 'user',
+  rootMessageId: null,
+  userId: 'user-1',
+  threadId: 'thread-1',
+  user: { id: 'user-1', displayName: 'User One' },
+})
 
 test('a send with no idempotency key behaves exactly as before', async () => {
   const { calls, prisma, stored } = makePrisma()
@@ -152,6 +192,34 @@ test('a retry carrying the same key replays the first message instead of posting
   assert.equal(stored.length, 1)
   // The replay answered from the pre-check, without a second insert.
   assert.equal(calls.creates, 1)
+})
+
+test('a recovered send reoffers its original unbound global-agent invitation without dispatch', async () => {
+  const message = storedGlobalMention()
+  const { calls, prisma, stored } = makePrisma([message])
+
+  const result = await send(prisma, 'draft-global-agent')
+
+  assert.equal(result.kind, 'replayed')
+  if (result.kind !== 'replayed') return
+  assert.equal(result.message.id, message.id)
+  assert.deepEqual(result.pendingAgentInvites, [{ id: globalAgentId, name: 'Project Manager' }])
+  assert.equal(stored.length, 1)
+  assert.equal(calls.creates, 0, 'recovery neither reposts nor binds the agent')
+})
+
+test('a replay remains successful and hides the invitation after its channel becomes read-only', async () => {
+  const message = storedGlobalMention()
+  const { prisma, stored, setAdminOnlyPosting } = makePrisma([message])
+  setAdminOnlyPosting(true)
+
+  const result = await send(prisma, 'draft-global-agent')
+
+  assert.equal(result.kind, 'replayed')
+  if (result.kind !== 'replayed') return
+  assert.equal(result.message.id, message.id)
+  assert.deepEqual(result.pendingAgentInvites, [])
+  assert.equal(stored.length, 1)
 })
 
 test('two different drafts in one thread keep their own keys and both post', async () => {

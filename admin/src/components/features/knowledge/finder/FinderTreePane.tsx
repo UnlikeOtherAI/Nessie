@@ -31,6 +31,7 @@ type FinderTreePaneProps = {
   selectedSpaceId?: string
   scopedSpaceId?: string
   documentPane?: ReactNode
+  folderContent?: ReactNode
   /** The Finder's screen header, over the reading pane rather than the tree. */
   header?: ReactNode
   /** The status strip, under the reading pane rather than the tree. */
@@ -85,6 +86,7 @@ export const FinderTreePane = ({
   selectedSpaceId,
   scopedSpaceId,
   documentPane,
+  folderContent,
   footer,
   header,
   onOpenAgent,
@@ -153,6 +155,7 @@ export const FinderTreePane = ({
         <div className="min-h-0 flex-1">
           <FinderTreeDetail
             documentPane={documentPane}
+            folderContent={!pagesQuery.isLoading && !pagesQuery.isError ? folderContent : undefined}
             empty={Boolean(selectedSpaceId) && !pagesQuery.isLoading && !pagesQuery.isError
               && rowsIn(null).length === 0}
             virtualContent={virtualListing ? <FinderTreeVirtualDetail {...virtualListing} /> : undefined}

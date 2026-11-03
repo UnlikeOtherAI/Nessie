@@ -41,6 +41,8 @@ dbTest('ordinary agent home saves private checklists while explicit legacy team 
     const run = await prisma.run.create({ data: { agentId: agent.id,
       threadId: thread.id, status: 'running' } })
     const sources = createConsumedSourceSink()
+    // Mandatory canonical instructions stamp the agent's document audience.
+    sources.add({ scopeType: 'agent', scopeId: agent.id })
     sources.addPrivateConversationSource({ sourceChannelId: channel.id, sourceAuthorUserId: userId })
     const context = { agentId: agent.id, agentKind: 'shared',
       channel: { ...channel, memberUserIds: [userId] }, prisma,

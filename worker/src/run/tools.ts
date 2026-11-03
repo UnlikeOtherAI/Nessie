@@ -124,7 +124,7 @@ export type BuiltinToolDependencies = {
   }
 }
 
-import { coerceJsonEncodedToolArguments } from './tool-argument-coercion.js'
+import { coerceJsonEncodedToolArguments, toolArgumentShapeFailure } from './tool-argument-coercion.js'
 
 const DEFAULT_BUILTIN_TOOL_DEPENDENCIES: Required<BuiltinToolDependencies> = {
   dashboard: {
@@ -466,10 +466,11 @@ export const executeBuiltinTool = async (
   if (refusal) return { inputSummary: summarizeToolInput(args), output: refusal, success: false }
   // Correct a model's double-encoded object/array arguments before dispatch, so
   // one rule covers every builtin instead of each tool learning it separately.
-  return executeBuiltinToolUncorrected(
-    toolName,
-    coerceJsonEncodedToolArguments(toolName, args),
-    context,
-    dependencies,
-  )
+  let corrected: Record<string, unknown>
+  try { corrected = coerceJsonEncodedToolArguments(toolName, args) } catch (error) {
+    const failure = toolArgumentShapeFailure(error)
+    if (failure) return failure
+    throw error
+  }
+  return executeBuiltinToolUncorrected(toolName, corrected, context, dependencies)
 }

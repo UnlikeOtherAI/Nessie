@@ -158,5 +158,6 @@
   "filterValuesSummary": "{{column}}: {{values}}{{rest}}{{blanks}}",
   "columnNamed": "Spalte {{column}}",
   "liveStructuralConflictUnparseable": "Die Tabelle wurde auf eine Weise geändert, die diese Seite nicht verarbeiten kann.",
-  "liveBatchRefused": "Diese Tabellenänderung konnte nicht übernommen werden."
+  "liveBatchRefused": "Diese Tabellenänderung konnte nicht übernommen werden.",
+  "importedSpreadsheet": "Tabelle importiert"
 }

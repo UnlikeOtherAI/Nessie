@@ -92,6 +92,7 @@ const withCatalogueRoute = async (
   const app = Fastify({ logger: false })
   const prisma = makePrisma()
   registerInferenceModelCatalogRoutes(app, {
+    authorize: async () => { throw new Error('The catalogue test does not request evaluation authority') },
     config: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' },
     ledgerIdentity: null,
     prisma: prisma as never,

@@ -7,7 +7,8 @@ import { smsFindAvailableNumber, smsMobileCountries, smsMobileInventory,
 import { smsAcquireNumber } from '../src/sms-provider-numbers.js'
 import { SmsProviderError, smsProviderRequest } from '../src/sms-provider-request.js'
 import type { SmsProviderContext } from '../src/sms-provider-request.js'
-import { verifySmsWebhook } from '../src/sms-provider-webhook.js'
+import { verifySmsWebhook, SmsInboundWebhook } from '../src/sms-provider-webhook.js'
+import { smsReadInboundCreation } from '../src/sms-provider-messaging.js'
 
 const context = (body: unknown, status = 200): SmsProviderContext => ({
   config: { accountSid: 'AC' + 'a'.repeat(32), apiKeySid: 'SK' + 'b'.repeat(32),
@@ -207,4 +208,26 @@ test('digits a person wants in the number are the provider search, and anything 
     await assert.rejects(smsMobileInventory(provider, 'GB', digits))
   }
   assert.equal(asked.length, 2)
+})
+
+test('a signed branded inbound SMS is read from Twilio without treating the sender as a phone number', async () => {
+  const sid = 'SM' + 'f'.repeat(32)
+  const accountSid = 'AC' + 'a'.repeat(32)
+  const sender = 'Apple'
+  const recipient = '+447700900001'
+  const fields = { AccountSid: accountSid, MessageSid: sid, From: sender, To: recipient,
+    Body: 'Verification message', NumMedia: '0' }
+  const publicUrl = 'https://example.com/inbound?allocation=1'
+  const signature = createHmac('sha1', 'test-only-token')
+    .update(Object.keys(fields).sort().reduce((value, key) => value + key + fields[key as keyof typeof fields],
+      publicUrl)).digest('base64')
+  assert.equal(verifySmsWebhook({ fields, publicUrl, authToken: 'test-only-token', signature }), true)
+  assert.equal(SmsInboundWebhook.parse(fields).From, sender)
+  const created = 'Mon, 26 Oct 2026 21:16:10 +0000'
+  const provider = context({ sid, account_sid: accountSid, from: sender, to: recipient,
+    status: 'received', error_code: 11200, direction: 'inbound', date_created: created })
+  assert.equal((await smsReadInboundCreation(provider, { messageSid: sid, from: sender, to: recipient }))
+    .toISOString(), '2026-10-26T21:16:10.000Z')
+  await assert.rejects(smsReadInboundCreation(provider, { messageSid: sid, from: '+447700900002',
+    to: recipient }), { code: 'RECEIPT_MISMATCH' })
 })

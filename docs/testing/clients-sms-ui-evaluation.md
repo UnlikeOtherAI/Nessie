@@ -1,7 +1,18 @@
 # Clients SMS: UI journeys and evaluation
 
 Status: **country-first modal wizard and API wiring implemented; focused mock and actual-API browser journeys passed**.
-The [14 October number setup contract](sms-number-setup.md) supersedes the older team-selection, provider-settings and destination-control journeys below. The [telephone plan](../plans/2026-10-20-agent-telephone-voice.md) extends number setup with exclusive team or named personal ownership and separate text and call responders. A personal number can use its owner's PA or an eligible selected-team agent for texts; a team number can use Clients or an eligible selected-team agent. Only verified members of the selected team can start an inbound text or call. The `--voice-destination-only` browser journey covers these controls in the actual Admin UI against stateful mocks. Provider setup remains automatic.
+The [14 October number setup contract](sms-number-setup.md) supersedes the older
+team-selection, provider-settings and destination-control journeys below. The
+[telephone plan](../plans/2026-10-20-agent-telephone-voice.md) extends number
+setup with exclusive team or named personal ownership and separate text and
+call responders. A personal number can use its owner's PA or an eligible
+selected-team agent for texts; a team number can use Clients or an eligible
+selected-team agent. Only UOA-admitted senders can invoke an SMS agent or start
+an admitted call. Provider-authenticated passive texts remain visible to the
+allocated recipient through [SMS inbox delivery](sms-inbox-delivery.md),
+including branded senders and short codes. The `--voice-destination-only`
+browser journey covers destination controls against stateful mocks. Provider
+setup remains automatic.
 
 Product decisions and Twilio documentation checked on **8 October 2026**.
 The [number detail captures](../plans/2026-10-20-agent-telephone-voice/screenshots/)

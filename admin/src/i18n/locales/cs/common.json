@@ -5,6 +5,11 @@
     "actionFailed": "Něco se nepovedlo. Zkuste to znovu.",
     "signInAgain": "Platnost relace vypršela. Přihlaste se znovu.",
     "forbidden": "K této akci nemáte oprávnění.",
+    "agentMentionUnavailable": "Zpráva nebyla odeslána. Tento agent není v tomto kanálu dostupný. Odeberte zmínku nebo vyberte jiného agenta.",
+    "agentBindingPrivate": "Tento agent je soukromý a nelze ho přidat do kanálu.",
+    "agentBindingDifferentTeam": "Tohoto agenta lze přidat pouze do kanálů jeho vlastního týmu.",
+    "agentBindingReadOnlyChannel": "Tento kanál přijímá pouze zprávy správců a nelze do něj přidat agenty.",
+    "channelReadOnly": "V tomto kanálu mohou přispívat pouze správci.",
     "accessUnavailable": "Váš přístup nyní nelze ověřit. Zkuste to za chvíli znovu.",
     "serviceUnavailable": "Služba je dočasně nedostupná. Zkuste to za chvíli znovu."
   },
@@ -367,8 +372,9 @@
     "conflict": "Právě to upravil někdo jiný"
   },
   "siteAgent": {
-    "tabs": "Nápověda a chat",
-    "chat": "Chat",
+    "tabs": "Nápověda a pomocník",
+    "chat": "Pomocník",
+    "pageAssistant": "Pomocník stránky",
     "intro": "Co chcete udělat?",
     "teaching": "Učení je zapnuté. Před uložením se ověřuje, zda postup neobsahuje soukromé údaje.",
     "you": "Vy",
@@ -396,7 +402,7 @@
     "signInExplanation": "Chcete-li používat chat, přihlaste se.",
     "signingIn": "Přihlašuji…",
     "signIn": "Přihlásit se",
-    "connectionRefused": "Chat se nepodařilo připojit k této stránce. Zkuste to znovu.",
+    "connectionRefused": "Pomocníka se nepodařilo připojit k této stránce.",
     "connecting": "Připojuji se k této stránce…",
     "procedurePublished": "Postup webového agenta byl zveřejněn",
     "retry": "Zkusit znovu",
@@ -405,6 +411,10 @@
       "service": "Asistent je dočasně nedostupný. Zkuste zprávu odeslat znovu.",
       "connection": "Připojení bylo přerušeno. Zkuste zprávu odeslat znovu.",
       "billing": "Účtování je dočasně nedostupné. Zkuste to za chvíli znovu."
-    }
+    },
+    "earlierMessages": "Starší zprávy",
+    "runningElsewhere": "Tento chat běží v jiném okně.",
+    "cardLoading": "Načítání karty…",
+    "cardUnavailable": "Tato položka není dostupná."
   }
 }

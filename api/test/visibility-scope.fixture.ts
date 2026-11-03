@@ -37,8 +37,8 @@ const matchesValue = (value: unknown, condition: unknown): boolean => {
   }
   if (Object.hasOwn(filter, 'isNot')) {
     assert.deepEqual(Object.keys(filter), ['isNot'])
-    assert.equal(filter.isNot, null, 'model non-null inverse relation conditions before adding them to this fake')
-    return value !== null && value !== undefined
+    return filter.isNot === null ? value !== null && value !== undefined
+      : value === null || value === undefined || !matchesVisibilityWhere(value, filter.isNot)
   }
   if (Object.hasOwn(filter, 'some')) {
     assert.deepEqual(Object.keys(filter), ['some'])

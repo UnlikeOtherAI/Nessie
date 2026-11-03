@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { SmsInboundWebhook, SmsDeliveryWebhook } from './sms-provider-webhook.js'
 import { SmsDomainError, lockSmsNumber } from './sms-domain.js'
+import { SmsE164 } from './sms-provider-request.js'
 
 export const SMS_RECEIPT_TOPIC = 'comms.sms.receipt'
 
@@ -57,7 +58,8 @@ export const captureSmsReceipt = async (prisma: PrismaClient, input: {
       throw new SmsDomainError('CALLBACK_ATTRIBUTION_CHANGED', 409)
     }
   }
-  const admitted = input.kind === 'inbound' && input.senderAdmission?.status === 'admitted'
+  const admitted = input.kind === 'inbound' && 'From' in event && SmsE164.safeParse(event.From).success
+    && input.senderAdmission?.status === 'admitted'
     ? input.senderAdmission : null
   if (admitted && (!admitted.subject || admitted.tokenVersion === undefined
     || !admitted.accessScope)) throw new SmsDomainError('CALLBACK_ADMISSION_INVALID', 503)
@@ -71,7 +73,7 @@ export const captureSmsReceipt = async (prisma: PrismaClient, input: {
       senderSubject: admitted?.subject ?? null,
       senderTokenVersion: admitted?.tokenVersion ?? null,
       senderAccessScope: admitted?.accessScope ?? null,
-      personalOwnerSub: input.senderAdmission?.ownerSubject ?? null,
+      personalOwnerSub: allocation?.personalOwnerSub ?? null,
     } : {}),
   } })
   await enqueueQueueJob(tx, { topic: SMS_RECEIPT_TOPIC, payload: { receiptId: receipt.id },
@@ -95,6 +97,12 @@ const inboundAllocation = async (tx: Prisma.TransactionClient, event: { AccountS
     startedAt: { lte: occurredAt }, OR: [{ endedAt: null }, { endedAt: { gte: endOfPrecisionInterval } }],
   } })
   if (historical.length !== 1) throw new SmsDomainError('CALLBACK_ATTRIBUTION_AMBIGUOUS', 409)
+  // Personal claims currently change in place. A late first callback cannot
+  // establish who owned this number before a later ownership change.
+  const ownerChanged = await tx.auditLog.findFirst({ where: { resourceType: 'sms',
+    resourceId: allocation.numberId, action: 'sms.number.owner', outcome: 'success',
+    createdAt: { gte: occurredAt } }, select: { id: true } })
+  if (ownerChanged) throw new SmsDomainError('CALLBACK_ATTRIBUTION_AMBIGUOUS', 409)
   return historical[0]!
 }
 

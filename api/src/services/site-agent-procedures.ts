@@ -65,11 +65,12 @@ export const publishSiteAgentProcedure = async (
     return { status: 'refused' as const, reason: 'invalid_route' }
   }
   const current = await loadSiteAgentAuthority({ ...deps, actor })
-  if (!current.canTeach) throw new SiteAgentError('SITE_AGENT_TEACHER_REQUIRED', 'Teaching permission changed.')
+  if (!authority.scope.userId || !current.canTeach) throw new SiteAgentError('SITE_AGENT_TEACHER_REQUIRED', 'Teaching permission changed.')
+  const humanUserId = authority.scope.userId
   return deps.prisma.$transaction(async (tx) => {
-    await lockUserSessions(tx, authority.scope.userId)
+    await lockUserSessions(tx, humanUserId)
     await lockSiteAgentSession(tx, authority.scope.sessionId)
-    if (!(await hasActiveUserSession(tx, authority.scope.userId, authority.scope.sessionId))
+    if (!(await hasActiveUserSession(tx, humanUserId, authority.scope.sessionId))
       || await isAuthSessionRevoked(tx, authority.scope.sessionId)) {
       throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'This sign-in session has ended.')
     }
@@ -91,7 +92,7 @@ export const publishSiteAgentProcedure = async (
     } })
     await writeAuditEntryInTransaction(tx, {
       organizationId: authority.scope.organizationId, teamId: authority.scope.teamId,
-      actorType: 'user', actorId: authority.scope.userId, action: 'site_agent.procedure_published',
+      actorType: 'user', actorId: humanUserId, action: 'site_agent.procedure_published',
       resourceType: 'site_agent_procedure', resourceId: procedure.id, outcome: 'success',
       requestId: actor.actionContext.requestId,
       metadata: { installationId: installation.id, anonymized: review.anonymized },
