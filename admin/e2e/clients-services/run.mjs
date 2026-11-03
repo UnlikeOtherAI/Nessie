@@ -52,7 +52,8 @@ const createHarness = async (browser, { height, viewport, width }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(`pageerror: ${error}`))
   page.on('requestfailed', (request) => {
-    if (request.failure()?.errorText === 'net::ERR_ABORTED') return
+    // Only this admin's own requests count: an offline headless run cannot reach outside beacons.
+    if (request.failure()?.errorText === 'net::ERR_ABORTED' || !request.url().startsWith(adminUrl)) return
     errors.push(`requestfailed: ${request.url()}: ${request.failure()?.errorText}`)
   })
   page.on('response', (response) => {
