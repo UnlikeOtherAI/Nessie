@@ -442,7 +442,10 @@ below is unaffected and is the only way into a hosted or self-hosted install.
 
 For SSO providers, the flow is:
 1. frontend requests an authorize URL with PKCE and an explicit redirect URI
-2. web frontend navigates to the SSO provider and returns to `/login?code=...`
+2. web frontend navigates to the SSO provider and returns to `/login?code=...`,
+   where the callback completes in place: `LoginRoute` shows the one waiting card
+   (`TeamOpeningCard`) instead of the form while the callback is in the address,
+   and nothing redirects it to another route first
 3. Tauri desktop opens the authorize URL in the system browser and returns via
    `nessie://auth/callback?code=...`
 4. frontend calls `POST /api/auth/session` with `{ providerId, code, codeVerifier, redirectUri }`,
@@ -460,6 +463,12 @@ For SSO providers, the flow is:
 
 The always-mounted callback owner handles web `/login`, Tauri deep links, and
 the iOS/Android WebView bridge through the same single-claim completion path.
+`ExternalAuthRouterBridge` hands the hub the location only when it is `/login`
+with a callback query, after it has registered the router navigator; native
+callbacks arrive through `hub.handleNativeUrl` and never touch a web route. A
+completion whose payload carries a `tenantHandoff` for the requested origin
+forgets the tenant return and replaces the document with it; any other
+completion navigates in-app as before.
 External authorization is single-flight until callback completion conclusively
 clears the pending intent. The intent survives an app or WebView reload, and a
 native callback is retained and redelivered until the SPA acknowledges completed

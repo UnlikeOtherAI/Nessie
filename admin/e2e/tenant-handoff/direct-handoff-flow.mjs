@@ -1,0 +1,223 @@
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+import { createAdminProxy } from './admin-proxy.mjs'
+
+// The sign-in chain carries its destination (docs/standards/team-hosts.md):
+// an exchange or switch that answers `tenantHandoff` leaves for the team
+// address at once, and the redeemed proof's `tenantTeam` answers the
+// destination's team read. Neither journey may ask /api/hosts/team,
+// /api/hosts/address or /api/auth/tenant-handoff.
+export const DIRECT_HANDOFF_SCENARIOS = ['first-paint', 'direct-handoff', 'switch-handoff']
+
+const APP = 'https://nessie.test'
+const TENANT = 'https://acme.nessie.test'
+const API = 'https://api.nessie.test'
+const PROVIDER = 'https://identity.nessie.test'
+const SLOT = '0123456789abcdef'
+const TARGET_TEAM = '99999999-9999-4999-8999-999999999999'
+const SOURCE = { organizationId: 'external-org', teamId: 'source', label: 'UnlikeOtherAI' }
+const TARGET = { organizationId: 'external-org', teamId: 'target', label: 'KiloMayo' }
+const RETURN = `${TENANT}/design/channels`
+const token = (team) => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
+  exp: Math.floor(Date.now() / 1000) + 3600, team,
+})).toString('base64url')}.fixture`
+const TOKEN_SOURCE = token('source')
+const TOKEN_TARGET = token('target')
+
+export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
+  const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'en-GB' })
+  let serverTeam = scenario === 'switch-handoff' ? 'source' : 'target'
+  const session = (me) => ({
+    ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
+    context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_TEAM : ids.team },
+    uoaTeams: [{ ...SOURCE, active: serverTeam === 'source' }, { ...TARGET, active: serverTeam === 'target' }],
+  })
+  const fixture = createSidebarMenuFixtures({ session })
+  const counts = { authorize: 0, exchange: 0, switch: 0, redeem: 0, teamRead: 0, address: 0, mint: 0 }
+  const documents = []
+  let releaseValidation
+  const validation = new Promise((done) => { releaseValidation = done })
+  let releaseExchange
+  const exchangeGate = new Promise((done) => { releaseExchange = done })
+  let closing = false
+  let exchangedSlot = SLOT
+  const proxy = createAdminProxy(context)
+  const cors = (request) => ({
+    'access-control-allow-origin': request.headers().origin ?? APP,
+    'access-control-allow-credentials': 'true',
+    'access-control-allow-headers': 'authorization,content-type,x-nessie-account-slot',
+    'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS',
+  })
+  const json = (route, data, status = 200) => route.fulfill({ status, json: { data }, headers: cors(route.request()) })
+  const refused = (route) => route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'No session.' } },
+    headers: cors(route.request()) })
+  if (scenario === 'switch-handoff') {
+    await context.addCookies([{ name: `nessie_refresh_${SLOT}`, value: 'family-cookie', domain: 'api.nessie.test',
+      path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None' }])
+    await context.addInitScript(({ app, value, slot }) => {
+      if (location.origin !== app || sessionStorage.getItem('fixture-seeded')) return
+      sessionStorage.setItem('fixture-seeded', '1')
+      localStorage.setItem('nessie.admin.token', value)
+      localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token: value }))
+      localStorage.setItem('nessie.admin.account-slot', JSON.stringify({ token: value, slot }))
+    }, { app: APP, value: TOKEN_SOURCE, slot: SLOT })
+  }
+  await context.route('**/*', async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin === API) {
+      if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors(request) })
+      const path = url.pathname
+      if (path === '/api/auth/me') {
+        if (!(await request.allHeaders()).authorization) return refused(route)
+        return fixture.respond({ request: () => request, fulfill: (options) => route.fulfill({
+          ...options, headers: { ...options.headers, ...cors(request) } }) })
+      }
+      if (path === '/api/auth/providers') return json(route, [
+        { providerId: 'uoa', type: 'uoa', label: 'Continue with UOA', enabled: true, autoRedirect: false },
+      ])
+      if (path === '/api/auth/providers/uoa/authorize') {
+        counts.authorize += 1
+        assert.equal(url.searchParams.get('redirectUri'), `${APP}/login`)
+        assert.equal(url.searchParams.get('organizationId'), TARGET.organizationId)
+        return json(route, { authorizeUrl: `${PROVIDER}/signin?state=${url.searchParams.get('state')}` })
+      }
+      if (path === '/api/auth/session') {
+        counts.exchange += 1
+        const body = request.postDataJSON()
+        assert.deepEqual(body.browserHandoff, { targetUrl: RETURN }, 'the exchange carries the validated return')
+        await exchangeGate
+        const slot = (await request.allHeaders())['x-nessie-account-slot']
+        exchangedSlot = slot
+        await context.addCookies([{ name: `nessie_refresh_${slot}`, value: 'family-cookie', domain: 'api.nessie.test',
+          path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None' }])
+        return json(route, { me: fixture.me(), token: TOKEN_TARGET, accountSlot: slot,
+          tenantHandoff: { url: `${RETURN}#nessie-handoff=direct-proof` } })
+      }
+      if (path === '/api/auth/uoa/team') {
+        counts.switch += 1
+        assert.deepEqual(request.postDataJSON(), { organizationId: TARGET.organizationId, teamId: TARGET.teamId,
+          browserHandoff: true })
+        await exchangeGate
+        serverTeam = 'target'
+        return json(route, { me: fixture.me(), token: TOKEN_TARGET,
+          tenantHandoff: { url: `${TENANT}/design/channels#nessie-handoff=switch-proof` } })
+      }
+      if (path === '/api/auth/refresh') {
+        const body = request.postDataJSON()
+        if (!body?.handoff) return refused(route)
+        counts.redeem += 1
+        assert.equal(request.headers().origin, TENANT)
+        assert.equal(body.handoff, scenario === 'switch-handoff' ? 'switch-proof' : 'direct-proof')
+        assert.equal(new URL(request.frame().url()).hash, '', 'the proof leaves the address before redemption')
+        return json(route, { me: fixture.me(), token: TOKEN_TARGET, accountSlot: exchangedSlot,
+          tenantTeam: { externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId } })
+      }
+      if (path === '/api/hosts/resolve') {
+        if (scenario === 'direct-handoff' && request.headers().origin === APP
+          && url.searchParams.get('host') === 'acme.nessie.test') await validation
+        return json(route, url.searchParams.get('host') === 'nessie.test'
+          ? { kind: null }
+          : { kind: 'organisation', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme', iconUrl: null },
+            signInOrigin: APP })
+      }
+      if (path === '/api/hosts/team') counts.teamRead += 1
+      if (path === '/api/hosts/address') counts.address += 1
+      if (path === '/api/auth/tenant-handoff') counts.mint += 1
+      if (['/api/hosts/team', '/api/hosts/address', '/api/auth/tenant-handoff'].includes(path)) {
+        return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED' } }, headers: cors(request) })
+      }
+      return fixture.respond({ request: () => request, fulfill: (options) => route.fulfill({
+        ...options, headers: { ...options.headers, ...cors(request) } }) })
+    }
+    if (url.origin === PROVIDER) {
+      return route.fulfill({ contentType: 'text/html', body:
+        `<h1>Identity provider fixture</h1><a href="${APP}/login?code=fixture-code&state=${url.searchParams.get('state')}">Continue</a>` })
+    }
+    if (url.origin === APP || url.origin === TENANT) {
+      // Before the bundle runs: the entry stylesheet without the app, as a
+      // production first paint has it.
+      if (scenario === 'first-paint' && url.pathname === '/src/main.tsx') {
+        return route.fulfill({ contentType: 'text/javascript', body: "import '/src/styles.css'\n" })
+      }
+      try { return await proxy(route) } catch (error) {
+        if (!closing) throw error
+        return route.abort().catch(() => undefined)
+      }
+    }
+    return route.abort()
+  })
+  const page = await context.newPage()
+  await page.routeWebSocket('**/*', (socket) => socket.onMessage(() => {}))
+  page.on('request', (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      const url = new URL(request.url())
+      documents.push(`${url.origin}${url.pathname}`)
+    }
+  })
+  page.on('pageerror', (error) => console.error(`Fixture page error: ${error.message}`))
+  page.setDefaultTimeout(60_000)
+  page.setDefaultNavigationTimeout(300_000)
+  const shot = (name) => page.screenshot({ path: resolve(shots, `${name}-${width}.png`) })
+  try {
+    if (scenario === 'first-paint') {
+      await page.goto(`${APP}/login`)
+      await page.locator('#root .team-opening__card .team-opening__pending').waitFor()
+      assert.equal(await page.locator('.team-opening[aria-busy="true"]').count(), 1)
+      await shot('first-paint')
+      return
+    }
+    if (scenario === 'direct-handoff') {
+      await page.goto(`${APP}/login?return=${encodeURIComponent(RETURN)}`)
+      // The form is up while the return is still being validated.
+      await page.getByRole('button', { name: 'Log in or sign up', exact: true }).waitFor()
+      await shot('direct-handoff-form-pending-return')
+      await page.getByRole('button', { name: 'Log in or sign up', exact: true }).click()
+      releaseValidation()
+      await page.waitForURL((url) => url.origin === PROVIDER)
+      const exchanging = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/session')
+      await page.getByRole('link', { name: 'Continue', exact: true }).click()
+      await exchanging
+      assert.equal(new URL(page.url()).pathname, '/login', 'the callback completes in place')
+      await page.getByText('Opening your team…', { exact: true }).waitFor()
+      assert.equal(await page.getByRole('button', { name: 'Log in or sign up' }).count(), 0, 'no form during the callback')
+      await shot('direct-handoff-callback')
+      const callbackDocument = documents.length
+      releaseExchange()
+      await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
+      await page.locator('.admin-shell').waitFor()
+      await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+      assert.deepEqual(documents.slice(callbackDocument), [RETURN], 'one document navigation, straight to the team')
+      assert.deepEqual(counts, { authorize: 1, exchange: 1, switch: 0, redeem: 1, teamRead: 0, address: 0, mint: 0 })
+      await page.screenshot({ path: resolve(shots, `direct-handoff-destination-${width}.png`), fullPage: true })
+      return
+    }
+    await page.goto(`${APP}/channels`)
+    await page.getByRole('button', { name: 'Switch team', exact: true }).click()
+    const switching = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/auth/uoa/team')
+    await page.getByRole('menu').getByRole('button', { name: TARGET.label, exact: true }).click()
+    await switching
+    await page.locator('.team-opening-overlay .team-opening__card').waitFor()
+    await shot('switch-handoff-opening')
+    const switchDocument = documents.length
+    releaseExchange()
+    await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
+    await page.locator('.admin-shell').waitFor()
+    await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+    assert.deepEqual(documents.slice(switchDocument), [`${TENANT}/design/channels`])
+    assert.deepEqual(counts, { authorize: 0, exchange: 0, switch: 1, redeem: 1, teamRead: 0, address: 0, mint: 0 })
+    await page.screenshot({ path: resolve(shots, `switch-handoff-destination-${width}.png`), fullPage: true })
+  } catch (error) {
+    await page.screenshot({ path: resolve(shots, `${scenario}-failed-${width}.png`) }).catch(() => undefined)
+    console.error(JSON.stringify({ counts, documents }))
+    console.error((await page.locator('body').innerText().catch(() => '')).slice(0, 2000))
+    throw error
+  } finally {
+    closing = true
+    releaseValidation()
+    releaseExchange()
+    await context.unrouteAll({ behavior: 'ignoreErrors' })
+    await context.close()
+  }
+}

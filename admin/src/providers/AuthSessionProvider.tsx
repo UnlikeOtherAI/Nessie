@@ -251,7 +251,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     [ambientRefreshGate, applySession, authApi, clearSession, coordinatorGeneration, sessionQueryBoundary],
   )
   const incomingSession = useTenantHandoffRestoration({
-    ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, sessionMutations,
+    ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, queryClient, sessionMutations,
   })
   useCrossTabSessionRecovery({ accountSlotRef, ambientRefreshGate, applySession, authApi,
     clearTenantQueries: sessionQueryBoundary.clear, importedApplyTracker,
@@ -371,7 +371,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     sessionMutations,
   })
 
-  const login = useCallback(async (input: LoginInput): Promise<void> => {
+  const login = useCallback(async (input: LoginInput): Promise<SessionPayload> => {
     const stagedLanguage = readPendingLanguage()
     const request = 'providerId' in input && input.providerId === 'uoa' && stagedLanguage
       ? { ...input, locale: stagedLanguage }
@@ -381,6 +381,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
       && !payload.localeWriteFailed && readPendingLanguage() === stagedLanguage) {
       clearPendingLanguage()
     }
+    return payload
   }, [signInToNewSlot])
 
   const addAccount = useCallback(async (input: LoginInput): Promise<void> => {

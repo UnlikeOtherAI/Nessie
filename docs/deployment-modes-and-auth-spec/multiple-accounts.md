@@ -97,12 +97,18 @@ signed-in account's teams in one list.
   target or provider does not inherit it. A stale or mismatched callback cannot
   write it. Cancellation preserves the source session and does not relaunch
   authorization, including after reload.
-- **Opening a selected team** uses the existing “Opening your team…” status
-  through canonical entry, targeted provider completion and the incoming tenant
-  handoff. The app stays unmounted until admission finishes. A known incoming
-  handoff hides Sign in while it is active; the existing 30-second timeout still
-  offers recovery. Ordinary sign-in without a team return retains its completion
-  screen.
+- **Opening a selected team** has one waiting surface, `TeamOpeningCard`
+  (“Opening your team…”, with the team's name and icon whenever they are known),
+  from the static first paint in `index.html` through the provider callback on
+  `/login`, canonical entry, the incoming tenant handoff and the shell's own
+  loading state. The app stays unmounted until admission finishes. A known
+  incoming handoff hides Sign in while it is active; the existing 30-second
+  timeout still offers recovery. An exchange or switcher pick that answers a
+  verified `tenantHandoff` leaves for the team address directly, and the
+  redeemed proof's `tenantTeam` answers the destination's team read
+  ([team hosts](../standards/team-hosts.md#the-selected-sign-in-follows-a-browser-across-origins)).
+  A sign-in form carrying a team `return` is shown at once; only leaving for it
+  waits on its validation.
 - **Another tab's session change invalidates this tab's content immediately.**
   The bearer in browser storage signals that a sign-in, account or team changed;
   it is not a team grant. The receiving tab stops old-team reads and hides its

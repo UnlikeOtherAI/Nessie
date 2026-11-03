@@ -159,6 +159,29 @@ admitted request learning what the server already knows. One service
   read instead of a second `GET /api/hosts/team`. Admission on the tenant is
   unchanged: the app still renders only once the session is on that team.
 
+The browser side (`admin/src/lib/browser-handoff.ts`):
+
+- The callback completes on `/login` itself. `LoginRoute` shows the waiting card
+  instead of the form while `?code=` or `?error=` is in the address; there is no
+  separate completion route. When a validated tenant return is stored and the
+  browser is not a native shell, the exchange (ordinary or targeted) sends it as
+  `browserHandoff.targetUrl`. A `tenantHandoff` on that target's origin is
+  followed at once with `window.location.replace`, which also retires the spent
+  callback URL from history; the return is forgotten first. The session need not
+  already be on the target team: the destination's `TenantHostGate` switches as
+  it does for any arrival. Without the field, `TenantReturnHandoff`'s leaving
+  step runs as before.
+- A switcher pick (`useTeamSelect`) sends `browserHandoff: true` and lands on the
+  returned URL, skipping `/api/hosts/address` and `/api/auth/tenant-handoff`; on
+  the same origin it drops the proof and navigates to the clean path. Other
+  callers of `switchUoaTeam` do not ask for one.
+- A redeemed proof's `tenantTeam` is written into
+  `tenantHostKeys.team(hostname, teamPath)` before the session applies, so the
+  gate's `useTenantTeam` is already answered. A portal redemption carries none
+  and the gate asks as before.
+- On `/login?return=…` the form shows at once; validation runs in the background
+  and only a signed-in session leaving for the return waits on it.
+
 Sign-in starts and completes at `nessie.works/login`; a verified tenant return
 preserves organisation and team selection. Interactive authorization must finish
 before the handoff. Cancellation clears the pending return. Unavailable return

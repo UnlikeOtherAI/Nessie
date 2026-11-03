@@ -12,7 +12,6 @@ import { KnowledgePageRedirect } from './navigation/KnowledgePageRedirect'
 import { Skeleton, type SkeletonVariant } from './components/primitives/Skeleton'
 import { BootstrapPage } from './pages/BootstrapPage'
 import { ChannelsPage } from './pages/ChannelsPage'
-import { ExternalAuthCompletionPage } from './pages/ExternalAuthCompletionPage'
 import { LoginRoute } from './pages/LoginRoute'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
@@ -114,9 +113,9 @@ import {
   YourComputersPage,
 } from './router-lazy-pages'
 
-// Every route below is imported eagerly except the eight eager names above:
-// the shell/layout roots, the auth gate (`LoginRoute`, `BootstrapPage`,
-// `ExternalAuthCompletionPage`), the catch-all, the error screen
+// Every route below is imported eagerly except the seven eager names above:
+// the shell/layout roots, the auth gate (`LoginRoute`, `BootstrapPage`; the
+// provider callback completes on `LoginRoute` itself), the catch-all, the error screen
 // (`RouteErrorPage`), and `ChannelsPage` — the
 // first screen almost every session lands on. Everything else is behind
 // `React.lazy` in `router-lazy-pages.ts`, so the entry chunk stops shipping
@@ -184,10 +183,6 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
   {
     path: '/login',
     element: <LoginRoute />,
-  },
-  {
-    path: '/login/completing',
-    element: <ExternalAuthCompletionPage />,
   },
   { path: '/site-agent/embed/:publicId', element: lazyElement(SiteAgentEmbedPage, 'detail') },
   { path: '/site-agent/sign-in/:publicId', element: lazyElement(SiteAgentSignInPage, 'detail') },
