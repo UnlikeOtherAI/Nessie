@@ -302,17 +302,29 @@ export const moveFolderSyncPage = async (
   }
 }
 
+/**
+ * What the first application of an archive did, for the audit chain: never
+ * called for a receipt replay. `heldDeleteBatchId` is the batch only when the
+ * owner confirmed that batch in Nessie; a batch the daemon names that Nessie
+ * did not record (confirmed on the computer) is `heldDeleteClaimed` alone.
+ */
+export type FolderSyncArchiveApplied = {
+  archivedPageIds: string[]
+  heldDeleteBatchId: string | null
+  heldDeleteClaimed: boolean
+}
+
 /** `POST …/sync/pages/:pageId/archive`: archived with its subtree, its bytes kept for the purge sweep. */
 export const archiveFolderSyncPage = async (
   prisma: PrismaClient,
   deps: FolderSyncWriteDeps,
   pathPageId: string,
   body: FolderSyncArchiveRequest,
-  now?: Date,
+  options: { now?: Date; onApplied?: (applied: FolderSyncArchiveApplied) => Promise<void> } = {},
 ): Promise<FolderSyncArchiveResponse> => {
   pathMatches(pathPageId, body.pageId)
   const operationKey = requireOperationKey(body.operationKey)
-  const admission = await admitWrite(prisma, deps, body, now)
+  const admission = await admitWrite(prisma, deps, body, options.now)
   const key = { executorId: admission.executor.id, operationKey, digest: folderSyncOperationDigest(body) }
   const replay = await readFolderSyncReceipt(prisma, key)
   if (replay) return answerOf(replay)
@@ -320,17 +332,30 @@ export const archiveFolderSyncPage = async (
   if (target.page.publishedOnly || !target.space.writable) {
     refuseReadOnly(target.page.publishedOnly ? 'published' : 'no_write_access')
   }
+  const applied: { pageIds: string[] | null } = { pageIds: null }
+  let answer: FolderSyncArchiveResponse
   try {
-    return answerOf(await runReceiptedWrite(prisma, key, async (tx) => {
+    answer = answerOf(await runReceiptedWrite(prisma, key, async (tx) => {
       const archived = await archivePageInTransaction(tx, admission.executor.organizationId, body.pageId, {
         expectedRevision: body.baseRevision,
         ...(body.descendantCount === undefined ? {} : { expectedDescendantCount: body.descendantCount }),
         actor: actorOf(admission),
       })
       if (!archived) throw new PageGone()
+      applied.pageIds = archived.archivedPageIds
       return { response: { archivedPageIds: archived.archivedPageIds } }
     }))
   } catch (error) {
     return mapWriterError(prisma, deps, admission, body.pageId, body.baseRevision, error)
   }
+  // Committed by this call (a raced duplicate answered from the receipt instead).
+  if (applied.pageIds && options.onApplied) {
+    const batch = body.heldDeleteBatchId ?? null
+    const confirmedInNessie = batch !== null && admission.sync.heldDeletesDecision === 'confirm'
+      && admission.sync.heldDeletesBatchId === batch
+    await options.onApplied({
+      archivedPageIds: applied.pageIds, heldDeleteBatchId: confirmedInNessie ? batch : null, heldDeleteClaimed: batch !== null,
+    })
+  }
+  return answer
 }

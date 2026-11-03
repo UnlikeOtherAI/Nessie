@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { ExecutorFolderSync, PrismaClient } from '@prisma/client'
 import {
   KNOWLEDGE_CHANGE_CHANNEL,
   knowledgeChangeCursorExpired,
@@ -6,6 +6,7 @@ import {
   parseKnowledgeChangeNotification,
   readKnowledgeChangeFloor,
   readKnowledgeChanges,
+  type SpaceViewer,
 } from '@nessie/knowledge'
 import type { PgListener } from '@nessie/runtime'
 import {
@@ -18,7 +19,9 @@ import {
   type SyncPage,
 } from '@nessie/schemas'
 
-import { admitFolderSyncRequest, assertFolderSyncStatusAdmits, signedPayloadOf } from './folder-sync-authority.js'
+import {
+  admitFolderSyncRequest, assertFolderSyncStatusAdmits, prepareFolderSyncAuthority, signedPayloadOf,
+} from './folder-sync-authority.js'
 import { folderSyncError } from './folder-sync-errors.js'
 import {
   describePage,
@@ -187,21 +190,21 @@ export const pullFolderSyncChanges = async (
 ): Promise<FolderSyncChangesResponse> => {
   const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, options.now)
   const organizationId = admission.executor.organizationId
-  const includeSensitive = await effectiveIncludeSensitive(prisma, admission.sync)
-  const mirrored = await listMirroredSpaces(prisma, {
-    organizationId, ownerUserId: admission.sync.ownerUserId, viewer: admission.viewer, includeSensitive,
+  const read = async (sync: ExecutorFolderSync, viewer: SpaceViewer) => readChanges(prisma, deps, {
+    organizationId,
+    viewer,
+    mirrored: await listMirroredSpaces(prisma, {
+      organizationId, ownerUserId: sync.ownerUserId, viewer,
+      includeSensitive: await effectiveIncludeSensitive(prisma, sync),
+    }),
+    cursors: body.cursors,
   })
-  const read = () => readChanges(prisma, deps, {
-    organizationId, viewer: admission.viewer, mirrored, cursors: body.cursors,
-  })
-  const first = await read()
+  const first = await read(admission.sync, admission.viewer)
   const quiet = first.changes.length === 0 && !first.spacesChanged && first.cursorExpired.length === 0
   if (!body.wait || !quiet) return first
   // A pause or turn-off makes no journal row, so the wait looks for it itself:
   // an idle daemon learns within one fallback poll, not at its next write.
-  const status = () => prisma.executorFolderSync.findUnique({
-    where: { executorId: admission.executor.id }, select: { status: true },
-  })
+  const row = () => prisma.executorFolderSync.findUnique({ where: { executorId: admission.executor.id } })
   await waitForKnowledgeChange(prisma, {
     organizationId,
     cursors: first.cursors,
@@ -209,10 +212,13 @@ export const pullFolderSyncChanges = async (
     timeoutMs: FOLDER_SYNC_TIMING.longPollMs,
     fallbackPollMs: deps.fallbackPollMs ?? FALLBACK_POLL_MS,
     ...(options.signal ? { signal: options.signal } : {}),
-    stopped: async () => (await status())?.status !== 'live',
+    stopped: async () => (await row())?.status !== 'live',
   })
-  const now = await status()
-  if (!now) throw folderSyncError('NOT_REQUESTED', 'Turn sync on for this computer first.')
-  assertFolderSyncStatusAdmits(now)
-  return read()
+  // Up to 25 s passed: the answer is read as the owner may read now — the
+  // row's status, the live authority, the spaces and sensitive setting anew.
+  const sync = await row()
+  if (!sync) throw folderSyncError('NOT_REQUESTED', 'Turn sync on for this computer first.')
+  assertFolderSyncStatusAdmits(sync)
+  const { viewer } = await prepareFolderSyncAuthority(prisma, deps, admission.executor, sync)
+  return read(sync, viewer)
 }

@@ -730,6 +730,10 @@ takes a full snapshot. A watcher error or overflow asks for a full rescan.
 Failures back off from 1 s to 5 minutes. The server's long-poll wakes on the
 journal notification for a mirrored space, a listener reconnect or a 5 s
 fallback poll, which also ends the wait when the sync is no longer `live`.
+The wait ends early only when the daemon hangs up (the response closes before
+it is written). After a wait the answer is read afresh: the row's status, the
+owner's live authority and the mirrored spaces, so access lost during the
+wait is never answered with what was readable before it.
 
 ## Security and disclosure
 
@@ -753,7 +757,11 @@ fallback poll, which also ends the wait when the sync is no longer `live`.
 - Audit: `executor.folder_sync.requested` at the handshake, the person's
   transitions as above, and every sync write under the existing
   `kb.page.created|updated|moved|archived` actions with
-  `metadata: { via: 'folder_sync', executorId }`.
+  `metadata: { via: 'folder_sync', executorId }`. An archive is audited once,
+  when it is applied — a receipt replay is not audited again — and names
+  `heldDeleteBatchId` only when the owner confirmed that batch in Nessie; a
+  batch the daemon names that Nessie did not record (confirmed on the
+  computer) is audited as `heldDeleteDecidedOnComputer: true`.
 - Rate limits: per IP before parsing, `executorSyncIp` (300/min) for the JSON
   routes, `executorSyncDownloadIp` (1,200/min) for downloads and
   `executorSyncBytesIp` (120/min) for upload parts; per executor after the
