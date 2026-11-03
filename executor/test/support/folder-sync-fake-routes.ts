@@ -303,6 +303,10 @@ const bytesRoute = async (server: FolderSyncFakeServer, request: Request, path: 
     if (!version) throw new Refusal(404, 'EXECUTOR_FOLDER_SYNC_NOT_FOUND')
     const range = request.headers.get('range')?.match(/^bytes=(\d+)-$/u)
     const start = range ? Number(range[1]) : 0
+    // As the real route (`parseByteRange`): a range starting at or past the end is a bodiless 416.
+    if (range && start >= version.bytes.length) {
+      return new Response(null, { status: 416, headers: { 'content-range': `bytes */${version.bytes.length}` } })
+    }
     return new Response(version.bytes.slice(start), {
       status: range ? 206 : 200,
       headers: { etag: folderSyncDownloadEtag(version.versionId, version.contentHash) },

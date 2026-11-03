@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { open } from 'node:fs/promises'
+import { open, stat } from 'node:fs/promises'
 
 import {
   EXECUTOR_FOLDER_SYNC_ENVELOPE_HEADER,
@@ -102,12 +102,15 @@ export const conflictDetails = (error: unknown): FolderSyncConflictErrorDetails 
 
 /**
  * True when the failure says nothing about this request — the network, a
- * timeout, a 5xx, a retryable code: back off and try the pass again.
+ * timeout, a 5xx, a retryable code, any 429: back off and try the pass again.
+ * A 429 counts whatever its code: the API's per-IP limiter answers the generic
+ * `RATE_LIMITED` before the sync routes run, and treating that as an action
+ * failure re-planned at once and hammered the limiter for its whole window.
  */
 export const isTransientSyncError = (error: unknown): boolean => {
   if (!(error instanceof ExecutorApiError)) return error instanceof TypeError
   const retryable = EXECUTOR_FOLDER_SYNC_RETRYABLE_ERROR_CODES as readonly string[]
-  if (error.code !== undefined && retryable.includes(error.code)) {
+  if ((error.code !== undefined && retryable.includes(error.code)) || error.status === 429) {
     return true
   }
   if (error.code === 'EXECUTOR_API_TIMEOUT' || error.code === 'EXECUTOR_API_CANCELLED') return true
@@ -195,16 +198,24 @@ export const createFolderSyncTransport = (
       'changes', '/changes', { cursors, wait }, { signal, ...(wait ? { timeoutMs: LONG_POLL_TIMEOUT_MS } : {}) },
     )),
     download: async (pageId, versionId, partPath, byteLength) => {
-      const handle = await open(fsPath(partPath), 'a+', 0o600)
+      const found = await stat(fsPath(partPath)).catch(() => null)
+      // A part that already holds every byte (an install refused after the
+      // fetch, A8) is not asked for again: `bytes=<length>-` is a 416, which
+      // failed every later pass. The caller's hash check decides. A part longer
+      // than the version is not this version's and starts over.
+      if (found !== null && found.size === byteLength) return
+      const resumeAt = found !== null && found.size < byteLength ? found.size : 0
+      const { live, headers: envelopeHeaders } = headers('download', { pageId, versionId })
+      const answer = await api.syncGetBytes(live.apiBaseUrl, `${SYNC}/pages/${pageId}/versions/${versionId}/bytes`, {
+        ...envelopeHeaders, ...(resumeAt > 0 ? { range: `bytes=${resumeAt}-` } : {}),
+      }, { timeoutMs: transferTimeoutMs(byteLength) })
+      // A server that ignored the range answered the whole file: start over.
+      // Opened `w` to start over rather than truncated: Windows refuses to
+      // truncate a handle opened for appending (EPERM).
+      const offset = answer.status === 206 ? resumeAt : 0
+      const handle = await open(fsPath(partPath), offset > 0 ? 'r+' : 'w', 0o600)
       try {
-        const offset = (await handle.stat()).size
-        const { live, headers: envelopeHeaders } = headers('download', { pageId, versionId })
-        const answer = await api.syncGetBytes(live.apiBaseUrl, `${SYNC}/pages/${pageId}/versions/${versionId}/bytes`, {
-          ...envelopeHeaders, ...(offset > 0 ? { range: `bytes=${offset}-` } : {}),
-        }, { timeoutMs: transferTimeoutMs(byteLength) })
-        // A server that ignored the range answered the whole file: start over.
-        if (offset > 0 && answer.status !== 206) await handle.truncate(0)
-        let position = answer.status === 206 ? offset : 0
+        let position = offset
         if (answer.body) {
           for await (const chunk of answer.body as unknown as AsyncIterable<Uint8Array>) {
             await handle.write(chunk, 0, chunk.length, position)
