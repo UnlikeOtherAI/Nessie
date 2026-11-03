@@ -6,6 +6,7 @@ import {
   EXECUTOR_FOLDER_SYNC_SIGNATURE_HEADER,
   FOLDER_SYNC_MARKDOWN_MAX_BYTES,
   FOLDER_SYNC_PART_BYTES,
+  FOLDER_SYNC_SPACE_JOURNAL_KINDS,
   FolderSyncArchiveRequestSchema,
   FolderSyncArchiveResponseSchema,
   FolderSyncChangesRequestSchema,
@@ -38,7 +39,8 @@ import { sha, type FakePage, type FolderSyncFakeServer } from './folder-sync-fak
 
 /** The fake's HTTP surface: `/api/executor-daemon/sync/*`, as T2 serves it. */
 
-class Refusal extends Error {
+/** A refusal in the error envelope; exported so a subclassed fake (the simulator) refuses the same way. */
+export class Refusal extends Error {
   constructor(readonly status: number, readonly code: string, readonly details?: unknown) {
     super(code)
   }
@@ -207,7 +209,9 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
       changes: rows.map(({ seqNumber: _n, ...row }) => row),
       pages: [...named].filter((id) => live.has(id)).map((id) => server.project(server.pages.get(id)!)),
       gonePageIds: [...named].filter((id) => !live.has(id)),
-      cursors, hasMore: false, spacesChanged: false, cursorExpired: [],
+      // A space-wide row (renamed, archived, access changed) sends the client to a snapshot.
+      cursors, hasMore: false, cursorExpired: [],
+      spacesChanged: rows.some((row) => (FOLDER_SYNC_SPACE_JOURNAL_KINDS as readonly string[]).includes(row.kind)),
     })
   } },
   { method: 'POST', path: /\/pages$/u, operation: 'create_page', handle: (server, body) => {
