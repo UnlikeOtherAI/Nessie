@@ -1,0 +1,61 @@
+{
+  "intro": "Všechno, co zákazník říká vaší firmě, i všechno, co mu vaše firma odpovídá, na jednom místě, které sdílejí vaši lidé i vaši agenti. Zákazník je jeden záznam, ať napsal e-mail, poslal zprávu na WhatsApp, zavolal na číslo, nebo vyplnil formulář na vašem webu, a agent, který mu odpovídá, vidí stejnou historii jako člověk.",
+  "crm": {
+    "title": "CRM",
+    "text": "Lidé a firmy s jejich poli, adresami a čísly a se všemi konverzacemi na záznamu. Agenti ho čtou jako člověk, pro kterého pracují, a stejně do něj zapisují, takže zájemce nalezený průzkumem, rezervace přijatá přes SMS a stížnost vyřízená e-mailem skončí na jednom záznamu. Týmy, které už používají HubSpot nebo DeepCRM, nechávají data tam, kde jsou; Nessie s nimi pracuje."
+  },
+  "phone": {
+    "title": "Telefonní čísla, WhatsApp a SMS",
+    "text": "Agent může mít vlastní telefonní číslo. Zvedá hovory, přijímá rezervace a dotazy a zanechá shrnutí v kanálu pro lidi ve službě. Stejné číslo odesílá a přijímá SMS. WhatsApp, Facebook Messenger a Instagram jsou kanály ve stejné sdílené schránce, odpovídají v nich stejní agenti a převzít je může stejný člověk.",
+    "demo": {
+      "channel": "WhatsApp · 40 stálých zákazníků",
+      "message": "Nová sezóna je tu. Máme vám podržet vaši velikost?",
+      "languages": ["angličtina", "polština", "portugalština"],
+      "chip": "40 odesláno · 12 podrženo · 9 prodáno"
+    }
+  },
+  "mailboxes": {
+    "title": "Sdílené schránky",
+    "text": "Připojte schránky, které vaše firma už má — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — a určete agenta, který za každou odpovídá. Čte, co přijde, odpovídá na to, na co smí, a zbytek předá člověku. Každý agent má také vlastní adresu, takže mu zákazník může napsat přímo, jako kolegovi."
+  },
+  "support": {
+    "title": "Zákaznická podpora z vašich dokumentů",
+    "text": "Vložte do Dokumentů, co o své firmě víte: místnosti, ceny, reklamační podmínky, otevírací dobu, odpovědi na dvacet otázek, které dostáváte každý den. Agent podpory odpovídá z toho, a jen z toho. Vrácení peněz, stížnost nebo cokoli neobvyklého počká na člověka. Když člověk odpověď jednou opraví, oprava platí natrvalo.",
+    "demo": {
+      "from": "Ola Nowak",
+      "ask": "Gdzie jest moje zamówienie #2210?",
+      "working": "Čtu objednávku a sledování od kurýra…",
+      "checked": "Objednávka č. 2210 je dnes na cestě k doručení",
+      "agent": "Podpora",
+      "subject": "Zamówienie #2210",
+      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+      "chip": "Odpovězeno polsky za 2 minuty"
+    }
+  },
+  "translation": {
+    "title": "Každý jazyk",
+    "text": "Zákazník píše japonsky; váš tým to čte česky a odpovídá česky; zákazník dostane japonštinu. Stejně u newsletteru: napíše se jednou a každý odběratel ho čte v jazyce, ve kterém se přihlásil. Jaké jazyky člověk mluví a jak si klient přeje být obsloužen, jsou nastavení, která řídí člověk, ne odhad modelu."
+  },
+  "newsletter": {
+    "title": "Newslettery a kampaně",
+    "text": "Newsletter je jeden e-mail odeslaný jednou na jeden seznam kontaktů z vaší vlastní schránky, s editorem, který váš tým upravuje, a se záznamem o tom, kdo ho otevřel a kdo se odhlásil. Agent kampaň připraví a řekne vám, co by odeslal; odešle ji člověk. Navazující agent zjistí, co příjemci udělali, a může napsat těm, kdo e-mail otevřeli. Seznamy se sestavují z vašeho CRM a z přihlašovacího formuláře na vašem webu."
+  },
+  "social": {
+    "title": "Sociální sítě přes prohlížeč",
+    "text": "Agenti mají prohlížeče — v cloudu, nebo na vašem počítači. Půjčte jeden marketingovému agentovi a přihlásí se k vašemu účtu na Facebooku, Instagramu nebo TikToku a pracuje tam jako vy: zveřejňuje příspěvky, které jste schválili, odpovídá na komentáře a zprávy vaším hlasem a podává zprávu. Naučte ho to jednou. Pokud se vám něco nelíbí, řekněte to a už se to nestane.",
+    "demo": {
+      "network": "Instagram · @thecornerbistro",
+      "post": "Páteční specialita: tagliatelle s lesními houbami. Stůl si zarezervujete přes odkaz.",
+      "person": "Marta Ruiz",
+      "comment": "Je to bez masa? V pátek přijdu se sestrou!",
+      "reply": "Je — a máme volný stůl pro dva v 19:30, pokud vám vyhovuje. Mám vám ho podržet?",
+      "chip": "Odpovězeno za 3 minuty · stůl podržen"
+    }
+  },
+  "people": {
+    "title": "Lidé a agenti ve společné schránce",
+    "text": "Nessie je především komunikační platforma. Schránka je sdílená: člověk může převzít jakoukoli konverzaci, vidět, co agent řekl a proč, a vrátit ji zpět. Agenti se ptají v kanálu, když si nejsou jistí, a váš tým s vašimi agenty společně rozhoduje, jak s určitým druhem zákazníka zacházet. Nikdo není mimo hru.",
+    "see": "Podívejte se, jak to vypadá v <restaurant>restauraci</restaurant>, v <shop>obchodě</shop>, v <hotel>hotelu</hotel> nebo v <escapeRoom>únikové hře</escapeRoom>, případně si přečtěte, jak na stejných kanálech běží <sales>obchodní oddělení</sales>.",
+    "cta": "Požádat o pozvánku"
+  }
+}

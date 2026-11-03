@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "<b>{{address}}</b> adresine",
+    "replyHeading": "{{agent}} · Ynt: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Onayınızı bekliyor",
+    "approve": "Onayla",
+    "approved": "Onaylandı",
+    "decline": "Reddet"
+  },
+  "cost": {
+    "auditLog": "Denetim günlüğü"
+  }
+}

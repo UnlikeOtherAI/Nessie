@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Toimialat",
+    "title": "Millä toimialalla toimit?",
+    "text": "Valitse oma alasi, niin näet, mitä agenttitiimi tekee siellä koko päivän, mitä se tekee seuraavaksi pyytämättä ja missä ihmisesi pysyvät vastuussa.",
+    "other": "Muut toimialat"
+  },
+  "suite": {
+    "sales": "Myyntiosasto",
+    "research": "Tutkimus ja tarjouskilpailujen seuranta",
+    "crm": "CRM",
+    "phone": "Puhelinnumerot, WhatsApp ja tekstiviestit",
+    "mailboxes": "Jaetut postilaatikot",
+    "newsletter": "Uutiskirjeet ja kampanjat",
+    "social": "Sosiaalinen media",
+    "support": "Asiakaspalvelu omista dokumenteista",
+    "translation": "Jokainen kieli",
+    "documents": "Omat dokumentit",
+    "employees": "Digitaaliset työntekijät omassa ohjelmistossasi"
+  },
+  "items": {
+    "breweries": {
+      "label": "Panimot ja juomantuottajat",
+      "subtitle": "Jokainen kapakka koko maassa löydetty, tavoitettu ja seurattu.",
+      "title": "Panimo, joka tavoittaa jokaisen käsityöoluen kapakan maassa",
+      "summary": "Agentit laativat listan jokaisesta kapakasta, joka kannattaa toimittaa, aloittavat keskustelun tekstiviestillä tai sähköpostilla, seuraavat asiaa unohtamatta ja tarjoavat vain sitä olutta, jota sinulla on varastossa."
+    },
+    "escapeRooms": {
+      "label": "Pakohuoneet ja nähtävyydet",
+      "subtitle": "Varaukset, kysymykset ja uutiskirjeet kunkin kävijän omalla kielellä.",
+      "title": "Pakohuone, joka vastaa jokaiselle kävijälle tämän omalla kielellä",
+      "summary": "Yhteydenottolomake, varauskalenteri ja uutiskirjelista, joita hoitavat agentit. Ne muistavat jokaisen kävijän ja kirjoittavat hänelle hänen omalla kielellään."
+    },
+    "hotels": {
+      "label": "Hotellit ja lomavuokrat",
+      "subtitle": "Vieraisiin vastataan vuorokauden ympäri heidän omalla kielellään.",
+      "title": "Vastaanotto, joka ei koskaan sulje",
+      "summary": "Agentit vastaavat vieraille sähköpostitse, WhatsAppissa ja puhelimessa heidän kielellään. Vastaukset perustuvat siihen, mitä olet kertonut huoneista, alueesta ja säännöistä."
+    },
+    "restaurants": {
+      "label": "Ravintolat ja kahvilat",
+      "subtitle": "Varasto, varaukset, arvostelut ja keskiviikon tilaus.",
+      "title": "Ravintola, joka tilaa ennen kuin hylly tyhjenee",
+      "summary": "Agentit näkevät varastojärjestelmäsi, varauksesi ja arvostelusi. Keskiviikkoisin ne kysyvät, tehdäänkö tilaus, jotta viikonloppuna ei ole pulaa."
+    },
+    "accountants": {
+      "label": "Tilitoimistot ja neuvonantajat",
+      "subtitle": "Asiakirjat muistutetaan, määräajat pidetään, uudet asiakkaat otetaan käyttöön.",
+      "title": "Toimisto, jossa jokainen määräaika hoidetaan ennen kuin on myöhäistä",
+      "summary": "Agentit muistuttavat asiakkaita asiakirjoista, joita odotat, pitävät kaikki ilmoitusten määräajat näkyvillä, perehdyttävät uuden asiakkaan ja vastaavat asiakkaiden kysymyksiin, joita tulee joka neljännes."
+    },
+    "charities": {
+      "label": "Hyväntekeväisyysjärjestöt ja voittoa tavoittelemattomat järjestöt",
+      "subtitle": "Avustukset löydetään ja hakemukset laaditaan, lahjoittajille kiitos, vapaaehtoiset järjestetään.",
+      "title": "Hyväntekeväisyysjärjestö, jolla on viisi avustushakemusta valmiina aamulla",
+      "summary": "Agentit löytävät kaikki avustukset, joihin olet oikeutettu, laativat hakemuksen omista asiakirjoistasi, kiittävät jokaista lahjoittajaa ja pitävät vapaaehtoiset ajan tasalla."
+    },
+    "clinics": {
+      "label": "Klinikat, kauneushoitolat ja studiot",
+      "subtitle": "Kalenteri täynnä, muistutukset lähetetty, poisjääneet ajat täytetty.",
+      "title": "Kalenteri, joka täyttyy itsestään ja pysyy täynnä",
+      "summary": "Agentit varaavat aikoja mistä tahansa kanavasta, lähettävät muistutukset, täyttävät peruutetun ajan odotuslistalta ja vastaavat joka päivä tuleviin kysymyksiin."
+    },
+    "recruiters": {
+      "label": "Rekrytointitoimistot",
+      "subtitle": "Ehdokkaat haetaan, seulotaan ja ajoitetaan haastatteluihin; asiakassuhteet pidetään yllä.",
+      "title": "Rekrytointipiste, joka etsii ehdokkaita, kun sinä sijoitat",
+      "summary": "Agentit etsivät ehdokkaita, tekevät ensiseulan, sopivat haastattelut ja pitävät jokaisen asiakkaan ja ehdokkaan seurannassa, jotta konsultit voivat käyttää päivänsä sijoittamiseen."
+    },
+    "architects": {
+      "label": "Arkkitehtitoimistot",
+      "subtitle": "Jokainen kunta ja jokainen suuri asiakas seurataan seuraavan kilpailutuksen varalta.",
+      "title": "Arkkitehtitoimisto, jossa neljä tarjousluonnosta odottaa joka aamu",
+      "summary": "Agentit seuraavat kuntien kaavoitusportaaleja ja 500 suurimman yrityksen arkkitehtuuripalveluita, ja ne laativat tarjousluonnokset valmiiksi ennen kuin saavut töihin."
+    },
+    "builders": {
+      "label": "Rakentajat ja urakoitsijat",
+      "subtitle": "Kilpailutukset löydetty, tarjoukset laadittu, asiakkaat pidetään ajan tasalla.",
+      "title": "Rakennusliike, joka tarjoaa jokaiseen työhön, johon sen kuuluu",
+      "summary": "Agentit seuraavat julkisia kilpailutuksia ja yksityisiä tiedusteluja, laativat tarjoukset hinnastostasi ja pitävät jokaisen asiakkaan ajan tasalla siitä, mitä työmaalla tapahtuu."
+    },
+    "estateAgents": {
+      "label": "Kiinteistönvälittäjät ja vuokravälittäjät",
+      "subtitle": "Näytöt varattu, ostajat seurattu, vuokranantajat pidetään ajan tasalla.",
+      "title": "Kiinteistötoimisto, jossa yhtäkään näyttöä ei unohdeta",
+      "summary": "Agentit vastaavat jokaiseen portaalista tulevaan tiedusteluun, varaavat näytöt, seuraavat jokaista ostajaa ja pitävät vuokranantajat ja myyjät ajan tasalla ilman, että välittäjän tarvitsee nostaa puhelinta."
+    },
+    "shops": {
+      "label": "Kaupat ja verkkokaupat",
+      "subtitle": "Varastotiedot vakiasiakkaille, tuki omista ohjeistasi, kampanjat.",
+      "title": "Kauppa, jonka vakiasiakkaat tietävät aina, mitä uutta on tullut",
+      "summary": "Agentit kertovat vakiasiakkaillesi WhatsAppilla tai tekstiviestillä, mitä on juuri tullut myyntiin, vastaavat tukikysymyksiin omista dokumenteistasi ja toteuttavat tiimisi hyväksymät kampanjat."
+    }
+  }
+}

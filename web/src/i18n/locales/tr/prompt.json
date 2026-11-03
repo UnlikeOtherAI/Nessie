@@ -1,0 +1,7 @@
+{
+  "label": "Dil önerisi",
+  "question": "Bu web sitesini {{language}} dilinde okumak ister misiniz?",
+  "hint": "Dili istediğiniz zaman sayfanın üst kısmındaki menüden değiştirebilirsiniz.",
+  "accept": "Evet, {{language}} dilini kullan",
+  "decline": "Hayır, {{language}} ile devam et"
+}

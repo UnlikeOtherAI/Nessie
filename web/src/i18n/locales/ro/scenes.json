@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agent",
+    "agentNames": {
+      "assistant": "Asistent",
+      "compliance": "Conformitate",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Cercetător",
+      "sales": "Vânzări",
+      "tester": "Tester"
+    },
+    "handoff": "{{from}} a predat aceasta lui {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Canale",
+      "clients": "Clienți",
+      "docs": "Documente",
+      "projects": "Proiecte"
+    },
+    "search": "Caută în UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Proiecte",
+      "starred": "Marcate",
+      "threads": "Discuții",
+      "unread": "Mesaje necitite"
+    },
+    "tabs": {
+      "agent": "Agent",
+      "board": "Tablă",
+      "docs": "Documente",
+      "files": "Fișiere",
+      "messages": "Mesaje",
+      "triggers": "Declanșatoare"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agentul navighează",
+    "approval": {
+      "approve": "Aprobă",
+      "approved": "Aprobat de {{name}}",
+      "askForChanges": "Cere modificări",
+      "waiting": "Se așteaptă {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Finalizat",
+        "progress": "În lucru",
+        "testing": "Testare",
+        "todo": "De făcut"
+      },
+      "name": "Tabla principală",
+      "summary": "{{name}} · tichete: {{count}}",
+      "ticketPill": "Tabla principală · De făcut"
+    },
+    "draft": {
+      "approveAndSend": "Aprobă și trimite",
+      "approveAndSendAll": "Aprobă și trimite tot",
+      "draft": "Ciornă",
+      "edit": "Editează",
+      "sent": "Trimis"
+    },
+    "mailTo": "Către",
+    "research": {
+      "done": "Gata · surse: {{sources}}",
+      "reading": "Surse citite: {{sources}}",
+      "title": "Cercetare DeepWater"
+    },
+    "severity": {
+      "high": "Ridicată",
+      "low": "Scăzută",
+      "medium": "Medie"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · gata de revizuire",
+    "composer": "Mesaj către CTO",
+    "hint": "Cereți orice — lucrează în fundal și vă anunță când termină.",
+    "history": [
+      "Rulează testele de noapte pe Mac-ul din birou",
+      "Revizuiește PR-urile Smart Gate",
+      "Ce tichete mai rămân în sprintul acesta?"
+    ],
+    "loadMore": "Încarcă mai multe",
+    "newConversation": "Conversație nouă",
+    "newConversationWith": "Conversație nouă cu CTO",
+    "reply": "Gata. Refactorizarea de marți rotunjea TVA-ul pe linie, nu pe comandă. Am reparat-o, am adăugat un test de regresie și am deschis PR #128 pentru revizuirea dumneavoastră.",
+    "request": "Testele de checkout pică pe main. Puteți afla de ce, să o reparați și să deschideți un PR?",
+    "status": "lucrează",
+    "toast": "Gata — PR #128 este gata de revizuire",
+    "toastTitle": "CTO · Notificare",
+    "work": [
+      "Am citit ultimele 12 commit-uri de pe main",
+      "Am rulat suita de checkout — 3 teste eșuate",
+      "Am reparat rotunjirea TVA în cart/total.ts",
+      "Toate cele 214 teste trec · am deschis PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "Suntem conformi cu AI Act al UE? Verificați site-ul, documentația și codul.",
+    "composer": "Mesaj către Conformitate",
+    "findings": [
+      "Spuneți clar când un e-mail către client a fost scris de un agent",
+      "Înregistrați ce model și ce date folosește fiecare agent",
+      "Adăugați o notificare despre IA în chatul de pe site"
+    ],
+    "pageTitles": [
+      "Nessie — angajați IA pentru echipă",
+      "Confidențialitate și declarația privind IA",
+      "Regulamentul (UE) 2024/1689 — obligațiile de transparență"
+    ],
+    "reading": [
+      "Am citit 23 de pagini de pe unlikeotherai.com",
+      "Am citit regulile de transparență din AI Act",
+      "Am citit 14 documente din Documente",
+      "Am scanat 1.284 de fișiere din depozitul nessie"
+    ],
+    "saved": "Salvat în Documente · revizuirea AI Act",
+    "status": "revizuiește",
+    "sub": "Politici, contracte și reglementări",
+    "summary": "În mare parte în regulă. Trei lucruri de reparat, cel mai important primul:",
+    "toast": "Revizuirea AI Act este gata — 3 recomandări",
+    "toastTitle": "Conformitate · Notificare"
+  },
+  "grants": {
+    "ack": "Nicio problemă — mă ocup și vă anunț.",
+    "applications": [
+      "Proiectul de cooperare ZIM · cerere",
+      "Schița KMU-innovativ · Smart Gate",
+      "Cerere scurtă pentru EIC Accelerator",
+      "Scrisoare de intenție · partener de cercetare",
+      "Cerere de confirmare a cofinanțării"
+    ],
+    "ask": "Există granturi în Germania pe care le-am putea accesa?",
+    "clock": "Mar 08:30",
+    "composer": "Mesaj către Asistent",
+    "day": "Marți",
+    "found": [
+      "ZIM — Programul central de inovare pentru IMM-uri",
+      "KMU-innovativ: tehnologii ale informației și comunicațiilor",
+      "EIC Accelerator — programul Orizont Europa"
+    ],
+    "no": "Nu acum",
+    "question": "Să caut granturi noi la fiecare două săptămâni?",
+    "ready": "Cinci cereri sunt gata, scrise pe baza documentelor de proiect. Aprobați-le și le trimit eu.",
+    "researchQuestion": "Granturi pentru o companie de software IA din Germania și cum să câștigăm cele mai potrivite",
+    "researching": "cercetează",
+    "sub": "Asistentul dumneavoastră personal",
+    "toast": "5 cereri trimise — verific din nou peste două săptămâni",
+    "toastTitle": "Asistent · Notificare",
+    "trigger": "Declanșator creat · în fiecare a doua luni, 08:00",
+    "writing": [
+      "Am citit regulile de finanțare pentru primele trei",
+      "Am extras planul și bugetul din Documente",
+      "Scriu cinci cereri"
+    ],
+    "writingStatus": "scrie cereri",
+    "yes": "Da, la fiecare două săptămâni"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Toate cele cinci tichete sunt finalizate. Îl predau pe GATE-5 Testerului.",
+      "machine": "Mac-ul din birou · emulator Android",
+      "released": "Am lansat 1.0.0 în Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 a trecut toate testele pe Mac. Doriți s-o lansez în Play Store?",
+      "releaseTitle": "Lansare pentru aprobare",
+      "testLines": [
+        "Conectat la Mac-ul din birou · macOS 15",
+        "Am pornit emulatorul Android Automotive",
+        "Am instalat Smart Gate 1.0.0 (build 42)",
+        "Am rulat 18 teste UI · poarta s-a deschis în 1,4 s"
+      ],
+      "testing": "testează",
+      "toast": "Smart Gate 1.0.0 este live",
+      "toastTitle": "CTO · Notificare"
+    },
+    "composer": "Mesaj în #general",
+    "plan": {
+      "approvalDetail": "Cinci tichete, aproximativ două săptămâni. CTO construiește, Testerul verifică pe un Mac real.",
+      "approvalTitle": "Plan pentru aprobare",
+      "ask": "@Cercetător @PM avem nevoie ca porțile noastre să se deschidă automat din infotainmentul mașinii, pe măsură ce intrăm.",
+      "findings": [
+        "Controlerele Came, Nice și FAAC pot fi comandate printr-un modul Wi-Fi",
+        "Android Automotive permite o acțiune dintr-o singură atingere când mașina intră într-o zonă virtuală (geofence)"
+      ],
+      "handoff": "scrie tichetele",
+      "researchQuestion": "Ce sisteme de porți sunt cele mai răspândite și cum poate o mașină să le deschidă?",
+      "researching": "cercetează",
+      "toast": "Plan aprobat — 5 tichete pe Tabla principală",
+      "toastTitle": "PM · Notificare",
+      "wroteOne": "Am scris {{count}} tichet pe Tabla principală.",
+      "wroteOther": "Am scris {{count}} tichete pe Tabla principală."
+    },
+    "sub": "Smart Gate · 3 membri · 4 agenți",
+    "tickets": [
+      "Zonă virtuală la alee",
+      "Puntea controlerului de porți",
+      "Ecranul porții din mașină",
+      "Asocierea mașinii cu poarta",
+      "Testul unității centrale"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Potrivire",
+      "fitValue": "Ridicată",
+      "need": "Nevoie",
+      "needValue": "E-mailuri de la transportatori și programarea expedierilor",
+      "next": "Pasul următor",
+      "nextValue": "Apel demo în această săptămână",
+      "plan": "Plan",
+      "planValue": "Nessie Cloud · 40 de locuri · 120 € pe lună"
+    },
+    "composer": "Mesaj în #vânzări",
+    "draftSubject": "Re: Agenți IA pentru echipa noastră de expediere? · două sloturi pentru demo",
+    "lookups": [
+      "Am căutat Nordlicht Logistics: 320 de angajați, trei depozite, Hamburg",
+      "Am citit pagina lor de cariere: angajează șase dispeceri",
+      "Am verificat CRM-ul: niciun contact anterior"
+    ],
+    "mailSnippet": "Avem 40 de dispeceri în trei depozite și pierdem jumătate de zi răspunzând la aceleași e-mailuri de la transportatori. Ar putea ajuta agenții dumneavoastră?",
+    "mailSubject": "Agenți IA pentru echipa noastră de expediere?",
+    "morning": "Pipeline de vânzări de dimineață: 12 oferte deschise, 2 așteaptă un răspuns de la noi.",
+    "replied": "Răspuns trimis · lead adăugat în CRM",
+    "status": "analizează",
+    "sub": "4 membri · 1 agent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: Agenți IA pentru echipa noastră de expediere?",
+      "ping": "Nordlicht Logistics a răspuns — s-au propus sloturi pentru demo",
+      "pingTitle": "Vânzări · Notificare"
+    },
+    "verdict": "Un lead puternic. Iată raportul și un răspuns pentru aprobarea dumneavoastră."
+  }
+}

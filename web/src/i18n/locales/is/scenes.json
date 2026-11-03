@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agent",
+    "agentNames": {
+      "assistant": "Aðstoðarmaður",
+      "compliance": "Regluvarsla",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Rannsakandi",
+      "sales": "Sala",
+      "tester": "Prófari"
+    },
+    "handoff": "{{from}} fól {{to}} þetta · {{what}}",
+    "rail": {
+      "admin": "Stjórnun",
+      "channels": "Rásir",
+      "clients": "Viðskiptavinir",
+      "docs": "Skjöl",
+      "projects": "Verkefni"
+    },
+    "search": "Leita í UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Verkefni",
+      "starred": "Stjörnumerkt",
+      "threads": "Þræðir",
+      "unread": "Ólesin skilaboð"
+    },
+    "tabs": {
+      "agent": "Agent",
+      "board": "Spjald",
+      "docs": "Skjöl",
+      "files": "Skrár",
+      "messages": "Skilaboð",
+      "triggers": "Kveikjur"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agent vafrar",
+    "approval": {
+      "approve": "Samþykkja",
+      "approved": "Samþykkt af {{name}}",
+      "askForChanges": "Biðja um breytingar",
+      "waiting": "Bíð eftir {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Lokið",
+        "progress": "Í vinnslu",
+        "testing": "Prófun",
+        "todo": "Á að gera"
+      },
+      "name": "Aðalspjald",
+      "summary": "{{name}} · {{count}} verkefni",
+      "ticketPill": "Aðalspjald · Á að gera"
+    },
+    "draft": {
+      "approveAndSend": "Samþykkja og senda",
+      "approveAndSendAll": "Samþykkja og senda allt",
+      "draft": "Drög",
+      "edit": "Breyta",
+      "sent": "Sent"
+    },
+    "mailTo": "Til",
+    "research": {
+      "done": "Lokið · heimildir: {{sources}}",
+      "reading": "Lesnar heimildir: {{sources}}",
+      "title": "DeepWater-rannsókn"
+    },
+    "severity": {
+      "high": "Hátt",
+      "low": "Lágt",
+      "medium": "Miðlungs"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · tilbúið til yfirferðar",
+    "composer": "Skrifa til CTO",
+    "hint": "Biddu um hvað sem er. Það vinnur í bakgrunni og lætur þig vita þegar það er tilbúið.",
+    "history": [
+      "Keyra næturprófin á skrifstofu-Macanum",
+      "Yfirfara Smart Gate PR-in",
+      "Hvaða verkefni eru eftir í sprettinum?"
+    ],
+    "loadMore": "Hlaða fleiri",
+    "newConversation": "Nýtt samtal",
+    "newConversationWith": "Nýtt samtal við CTO",
+    "reply": "Búið. Endurskipulagningin á þriðjudag námundaði VSK á hverja línu í stað hverrar pöntunar. Ég lagaði það, bætti við prófi sem grípur afturför og opnaði PR #128 til yfirferðar hjá þér.",
+    "request": "Prófin fyrir greiðsluna falla á main-greininni. Geturðu fundið út af hverju, lagað það og opnað PR?",
+    "status": "vinnur",
+    "toast": "Lokið — PR #128 er tilbúið til yfirferðar",
+    "toastTitle": "CTO · Tilkynning",
+    "work": [
+      "Las 12 síðustu breytingarnar á main",
+      "Keyrði greiðsluprófin — 3 próf falla",
+      "Lagaði VSK-námundun í cart/total.ts",
+      "Öll 214 prófin standast · opnaði PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "Erum við í samræmi við gervigreindarlög ESB? Athugaðu vefsíðuna, skjölin og kóðann.",
+    "composer": "Skrifa til Regluvörslu",
+    "findings": [
+      "Segja skýrt frá þegar Agent skrifaði tölvupóst viðskiptavinar",
+      "Skrá hvaða líkan og gögn hver Agent notar",
+      "Bæta AI-tilkynningu við vefspjallið"
+    ],
+    "pageTitles": [
+      "Nessie — AI-starfsmenn fyrir teymið þitt",
+      "Persónuvernd og tilkynning um gervigreind",
+      "Reglugerð (ESB) 2024/1689 — gagnsæisskyldur"
+    ],
+    "reading": [
+      "Las 23 síður á unlikeotherai.com",
+      "Las gagnsæisreglur AI-laganna",
+      "Las 14 skjöl í Skjölum",
+      "Skannaði 1.284 skrár í nessie-geymslunni"
+    ],
+    "saved": "Vistað í Skjölum · yfirferð AI Act",
+    "status": "fer yfir",
+    "sub": "Stefnur, samningar og reglugerðir",
+    "summary": "Að mestu í lagi. Þrjú atriði þarf að laga, það mikilvægasta fyrst:",
+    "toast": "Yfirferð AI Act lokið — 3 tillögur",
+    "toastTitle": "Regluvarsla · Tilkynning"
+  },
+  "grants": {
+    "ack": "Ekkert mál. Ég skoða þetta og læt þig vita.",
+    "applications": [
+      "ZIM-samstarfsverkefni · umsókn",
+      "KMU-innovativ drög · Smart Gate",
+      "EIC Accelerator, stutt umsókn",
+      "Viljayfirlýsing · rannsóknarsamstarfsaðili",
+      "Beiðni um staðfestingu á samfjármögnun"
+    ],
+    "ask": "Eru einhverjir styrkir í Þýskalandi sem við gætum sótt?",
+    "clock": "Þri 08:30",
+    "composer": "Skrifa til Aðstoðarmanns",
+    "day": "Þriðjudagur",
+    "found": [
+      "ZIM — miðlæga nýsköpunaráætlunin fyrir lítil og meðalstór fyrirtæki",
+      "KMU-innovativ: upplýsinga- og fjarskiptatækni",
+      "EIC Accelerator — Horizon Europe-áætlunin"
+    ],
+    "no": "Ekki núna",
+    "question": "Á ég að leita að nýjum styrkjum á tveggja vikna fresti?",
+    "ready": "Fimm umsóknir eru tilbúnar, skrifaðar út frá verkefnaskjölunum. Samþykktu þær og ég sendi þær.",
+    "researchQuestion": "Styrkir fyrir hugbúnaðarfyrirtæki í gervigreind í Þýskalandi og hvernig á að ná þeim bestu sem henta",
+    "researching": "rannsakar",
+    "sub": "Persónulegi aðstoðarmaðurinn þinn",
+    "toast": "Sendi 5 umsóknir — ég athuga aftur eftir tvær vikur",
+    "toastTitle": "Aðstoðarmaður · Tilkynning",
+    "trigger": "Kveikja búin til · annan hvern mánudag kl. 08:00",
+    "writing": [
+      "Las reglurnar um fjármögnun fyrir þrjá efstu",
+      "Sótti vegvísi og fjárhagsáætlun úr Skjölum",
+      "Skrifa fimm umsóknir"
+    ],
+    "writingStatus": "skrifar umsóknir",
+    "yes": "Já, á tveggja vikna fresti"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Öll fimm verkefnin eru tilbúin. GATE-5 fer nú til Prófara.",
+      "machine": "Skrifstofu-Mac · Android-hermir",
+      "released": "Gefið út 1.0.0 í Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 stóðst öll prófin á Macanum. Á að gefa það út í Play Store?",
+      "releaseTitle": "Útgáfa til samþykkis",
+      "testLines": [
+        "Tengt við skrifstofu-Mac · macOS 15",
+        "Ræsti Android Automotive hermi",
+        "Setti upp Smart Gate 1.0.0 (smíði 42)",
+        "Keyrði 18 UI-próf · hliðið opnaðist á 1,4 s"
+      ],
+      "testing": "prófar",
+      "toast": "Smart Gate 1.0.0 er komið í loftið",
+      "toastTitle": "CTO · Tilkynning"
+    },
+    "composer": "Skrifa í #general",
+    "plan": {
+      "approvalDetail": "Fimm verkefni, um tvær vikur. CTO smíðar og Prófari athugar á alvöru Mac-tölvu.",
+      "approvalTitle": "Áætlun til samþykkis",
+      "ask": "@Researcher @PM okkur vantar að hliðin opnist sjálfkrafa úr afþreyingarkerfi bílsins þegar við keyrum inn.",
+      "findings": [
+        "Stjórnbúnað frá Came, Nice og FAAC má stýra í gegnum Wi-Fi-einingu",
+        "Android Automotive leyfir aðgerð með einum smelli þegar bíllinn kemur inn á landsvæði"
+      ],
+      "handoff": "skrifa verkefnin",
+      "researchQuestion": "Hvaða hliðakerfi eru algengust og hvernig getur bíll opnað þau?",
+      "researching": "rannsakar",
+      "toast": "Áætlun samþykkt — 5 verkefni á Aðalspjaldinu",
+      "toastTitle": "PM · Tilkynning",
+      "wroteOne": "Skráði {{count}} verkefni á Aðalspjaldið.",
+      "wroteOther": "Skráði {{count}} verkefni á Aðalspjaldið."
+    },
+    "sub": "Smart Gate · 3 meðlimir · 4 agentar",
+    "tickets": [
+      "Svæði við innkeyrslu",
+      "Brú að hliðastýringu",
+      "Hliðaskjár í bílnum",
+      "Para bíl og hlið",
+      "Prófun á aðaleiningu"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Passar",
+      "fitValue": "Mikil",
+      "need": "Þörf",
+      "needValue": "Tölvupóstur frá flutningsaðilum og tímasetning sendinga",
+      "next": "Næsta skref",
+      "nextValue": "Kynningarsímtal í þessari viku",
+      "plan": "Áætlun",
+      "planValue": "Nessie Cloud · 40 sæti · 120 € á mánuði"
+    },
+    "composer": "Skrifa í #sales",
+    "draftSubject": "Re: AI-agentar fyrir sendingarteymið okkar? · tveir kynningartímar",
+    "lookups": [
+      "Skoðaði Nordlicht Logistics: 320 manns, þrjár afgreiðslustöðvar, Hamborg",
+      "Las starfssíðuna þeirra: verið að ráða sex sendingarstjóra",
+      "Kannaði CRM: engin fyrri samskipti"
+    ],
+    "mailSnippet": "Við rekum 40 sendingarstjóra á þremur afgreiðslustöðvum og eyðum hálfum degi í að svara sömu tölvupóstum frá flutningsaðilum. Gætu agentarnir þínir hjálpað?",
+    "mailSubject": "AI-agentar fyrir sendingarteymið okkar?",
+    "morning": "Morgunyfirlit söluferlis: 12 opnir samningar, 2 bíða eftir svari frá okkur.",
+    "replied": "Svarað · sölutækifæri skráð í CRM",
+    "status": "greinir",
+    "sub": "4 meðlimir · 1 agent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: AI-agentar fyrir sendingarteymið okkar?",
+      "ping": "Nordlicht Logistics svaraði — kynningartímar boðnir",
+      "pingTitle": "Sala · Tilkynning"
+    },
+    "verdict": "Sterkt sölutækifæri. Hér eru samantektin og svarið til samþykktar."
+  }
+}

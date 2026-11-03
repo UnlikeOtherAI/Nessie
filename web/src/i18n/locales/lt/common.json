@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — didinkite komandą su DI darbuotojais",
+    "homeDescription": "Nessie suteikia jūsų komandai DI darbuotojus su savo el. pašto adresais ir telefono numeriais: pardavimų skyrių, kuris atlieka visą paruošiamąjį darbą, CRM su visais klientų kanalais, kampanijas, pagalbą visomis kalbomis ir skaitmeninius darbuotojus programinėje įrangoje, kurią jau naudojate. Savarankiškai įdiegiama europietiška Slack alternatyva.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Pagrindinis",
+    "team": {
+      "label": "Jūsų komanda",
+      "items": {
+        "employees": {
+          "label": "DI darbuotojai",
+          "summary": "Stebėkite, kaip jie ieško, atsako ir praneša."
+        },
+        "teamwork": {
+          "label": "Komandinis darbas",
+          "summary": "Agentų komanda, dirbanti kaip tikra komanda."
+        },
+        "people": {
+          "label": "Jūsų žmonės",
+          "summary": "Daugiau laiko klientams, susikaupimui ir kūrybiniam darbui."
+        },
+        "control": {
+          "label": "Valdymas",
+          "summary": "Didesnė komanda. Visiška kontrolė."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Sprendimai",
+      "items": {
+        "sales": {
+          "label": "Pardavimų skyrius",
+          "summary": "Potencialių klientų sąrašai, pirmasis kontaktas ir tolesni žingsniai — agentų rankose; šiltus kontaktus perduoda jūsų žmonėms."
+        },
+        "crm": {
+          "label": "CRM ir klientų kanalai",
+          "summary": "Telefono numeriai, WhatsApp, SMS, bendros pašto dėžutės, naujienlaiškiai, socialiniai tinklai."
+        },
+        "employees": {
+          "label": "Skaitmeniniai darbuotojai",
+          "summary": "Viena kodo ištrauka įdeda agentą į programinę įrangą, kurią jau naudojate."
+        },
+        "industries": {
+          "label": "Pramonės šakos",
+          "summary": "Pabėgimo kambariai, restoranai, architektai, statybininkai, alaus daryklos ir kt."
+        }
+      }
+    },
+    "pricing": "Kainos",
+    "docs": "Dokumentacija",
+    "why": "Kodėl Nessie"
+  },
+  "header": {
+    "search": "Ieškoti",
+    "menu": "Meniu",
+    "signIn": "Prisijungti",
+    "account": "Jūsų paskyra"
+  },
+  "language": {
+    "button": "Kalba: {{language}}",
+    "search": "Ieškoti kalbų",
+    "list": "Kalbos",
+    "noMatch": "Pagal šią paiešką kalbų nerasta."
+  },
+  "cookie": {
+    "label": "Slapukų sutikimas",
+    "text": "Šioje svetainėje naudojame būtinus slapukus. Jūsų leidimu naudojame ir analitikos slapukus, kad sužinotume, kurie puslapiai padeda žmonėms.",
+    "policy": "Slapukų politika",
+    "essential": "<strong>Būtinieji</strong> Reikalingi prisijungimui ir saugumui. Visada įjungti.",
+    "analytics": "<strong>Analitika</strong> Padeda suprasti, kurie puslapiai naudingi.",
+    "save": "Išsaugoti pasirinkimus",
+    "preferences": "Nuostatos",
+    "reject": "Atmesti nebūtinus",
+    "accept": "Sutikti su visais"
+  },
+  "footer": {
+    "product": {
+      "title": "Produktas",
+      "employees": "DI darbuotojai",
+      "teamwork": "Komandinis darbas",
+      "people": "Jūsų žmonės",
+      "control": "Valdymas",
+      "pricing": "Kainos",
+      "android": "Android programėlė"
+    },
+    "solutions": {
+      "title": "Sprendimai",
+      "sales": "Pardavimų skyrius",
+      "crm": "CRM ir klientų kanalai",
+      "employees": "Skaitmeniniai darbuotojai",
+      "industries": "Pramonės šakos"
+    },
+    "documentation": {
+      "title": "Dokumentacija",
+      "installation": "Diegimas",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Nuotoliniai vykdytojai"
+    },
+    "why": {
+      "title": "Kodėl Nessie",
+      "eu": "Sukurta ES, duomenų saugojimas ES",
+      "contact": "Kontaktai"
+    },
+    "privacy": "Privatumas",
+    "terms": "Sąlygos",
+    "cookiePreferences": "Slapukų nuostatos",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentacija"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Pardavimų skyrius",
+      "title": "Jūsų pardavimų skyrius, kuriame paruošiamąjį darbą atlieka agentai",
+      "summary": "Agentai rengia potencialių klientų sąrašus, pirmuosius kontaktus ir kiekvieną tolesnį priminimą. Jūsų pardavėjai kalba su šiltais kontaktais."
+    },
+    "crm": {
+      "navLabel": "CRM ir klientų kanalai",
+      "title": "CRM, telefono numeriai ir visi klientų kanalai",
+      "summary": "Vienas CRM žmonėms ir agentams su telefono numeriais, WhatsApp, SMS, bendromis pašto dėžutėmis, naujienlaiškiais ir socialiniais tinklais."
+    },
+    "employees": {
+      "navLabel": "Skaitmeniniai darbuotojai",
+      "title": "Skaitmeniniai darbuotojai jūsų pačių programinėje įrangoje",
+      "summary": "Viena kodo ištrauka įdeda Nessie agentą į žiniatinklio programą ar administravimo skydelį, kurį jūsų komanda jau naudoja."
+    },
+    "siteAgents": {
+      "navLabel": "Svetainės agento diegimas",
+      "title": "Svetainės agentų įrankių rinkinys",
+      "summary": "Kaip įdiegiamas skaitmeninis darbuotojas: leidžiamas svetainės adresas, skriptas, ką jam leidžiama daryti ir kas moka už jo DI naudojimą."
+    },
+    "installation": {
+      "navLabel": "Diegimas",
+      "title": "Nessie diegimas",
+      "summary": "Paleiskite Nessie savo pasirinktoje infrastruktūroje — nuo vieno kompiuterio iki valdomo debesies."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API, kuriuo remiasi visi Nessie klientai, ir kaip jame autentifikuotis."
+    },
+    "connect": {
+      "navLabel": "Prijunkite ChatGPT ir Claude",
+      "title": "Prijunkite ChatGPT, Claude ir kitas DI programas",
+      "summary": "Pridėkite Nessie prie ChatGPT, Claude, Claude Code ar bet kurio MCP kliento ir pasirinkite, ką jis gali daryti jūsų vardu."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP ir prijungti įrankiai",
+      "summary": "Prijunkite Nessie prie MCP serverių ir susiekite išorinį agentą, kad jis galėtų dirbti Nessie jūsų vardu."
+    },
+    "executors": {
+      "navLabel": "Nuotoliniai vykdytojai",
+      "title": "Nuotoliniai vykdytojai",
+      "summary": "Suteikite agentui tikrą kompiuterį darbui — Linux, macOS ar Windows sistemoje."
+    },
+    "executorSetup": {
+      "navLabel": "Įdiekite vykdytoją",
+      "title": "Nustatykite nuotolinį vykdytoją",
+      "summary": "Įdiekite, susiekite ir valdykite kompiuterį, kuris veikia su Nessie agentais."
+    },
+    "eu": {
+      "navLabel": "Sukurta ES, duomenų saugojimas ES",
+      "title": "Sukurta ES ir kur saugomi jūsų duomenys",
+      "summary": "Kur kuriama Nessie, kur saugomi jūsų duomenys ir ką kontroliuojate, kai sistemą talpinate patys."
+    },
+    "contact": {
+      "navLabel": "Kontaktai",
+      "title": "Susisiekite su mumis",
+      "summary": "Klauskite apie Nessie bet ko — nuo pirmo susipažinimo iki sistemos paleidimo visai jūsų įmonei."
+    },
+    "terms": {
+      "navLabel": "Sąlygos",
+      "title": "Naudojimo sąlygos",
+      "summary": "Sąlygos, su kuriomis sutinkate naudodamiesi Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privatumas",
+      "title": "Privatumo politika",
+      "summary": "Kokius asmens duomenis tvarko Nessie, kodėl ir ką galite mūsų paprašyti daryti su jais."
+    }
+  },
+  "legal": {
+    "translationNotice": "Šis puslapis yra vertimas, pateiktas, kad galėtumėte jį skaityti savo kalba. Jei jis skiriasi nuo anglų kalbos versijos, galioja anglų kalbos versija."
+  },
+  "notFound": {
+    "title": "Šio puslapio čia nėra.",
+    "lede": "Adresas galėjo pasikeisti arba niekada neegzistavo. Štai puslapiai, kurie yra.",
+    "home": "Pagrindinis puslapis"
+  }
+}

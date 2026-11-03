@@ -1,0 +1,69 @@
+{
+  "builder": {
+    "title": "Kuka sen rakentaa ja minkä lain alaisena",
+    "company": "Nessien rakentaa <strong>UnlikeOtherAI s.r.o.</strong>, <strong>Tšekissä</strong> rekisteröity yhtiö, joka toimii Tšekin lain alaisena.",
+    "notCompliance": "Tämä sivu kuvaa, miten ohjelmisto on rakennettu ja missä se toimii. Se ei ole vaatimustenmukaisuusilmoitus: Nessiellä ei ole tietoturvasertifiointia, eikä mitään tässä pidä tulkita sellaiseksi. Se, mitä henkilötietoja käsitellään ja millä perusteella, kuuluu <privacy>tietosuojaselosteeseen</privacy>, joka on erillinen sivu."
+  },
+  "hosted": {
+    "title": "Missä isännöity tuote toimii",
+    "text": "Nessie Cloud toimii <strong>Hetznerin</strong> palvelimilla EU:n sisällä — alue on Saksa tai Ranska. Isännöity tuote voi myöhemmin siirtyä ranskalaiselle palveluntarjoajalle.",
+    "gap": "Tätä tarkempaa tietoa — tiettyä toimipaikkaa, kaupunkia tai konesalia — ei tässä tarkoituksella kerrota, koska tieto vanhenisi kenenkään huomaamatta."
+  },
+  "selfHosting": {
+    "title": "Omassa ympäristössä valinta on sinun",
+    "setting": "<strong>Se, missä itse isännöity instanssi toimii, on käyttöönoton asetus, ei tuotteen asetus.</strong> Yhden koneen vaihtoehto on Docker Compose -pino, jonka sijoitat valitsemallesi koneelle. Hallinnoidun pilven Terraform-puussa alue on syöte, jolla ei ole lainkaan oletusarvoa: mitään siellä ei voi arvata, joten millään ei ole oletusta, ja tietokanta, objektivarastosäiliö (bucket) ja palvelut seuraavat kaikki nimeämääsi aluetta.",
+    "structure": "Saman kysymyksen kannalta on kaksi rakenteellista seikkaa. Jono ja reaaliaikainen siirtokerros ovat molemmat PostgreSQL:ää — polulla ei ole Redisiä eikä viestinvälittäjää, joten kolmatta järjestelmää ei tarvitse sijoittaa mihinkään. Lisäksi objektivarasto on S3-yhteensopiva eikä sidottu yhteen toimittajaan; esimerkkiasennuksessa MinIO pyörii kontissa yksityisessä verkossa, jolla ei ole omaa sisääntuloa. Jonkin paikan tarvitsevat osat ovat tietokanta, objektivarasto ja kaksi Node-palvelua, ja ne kaikki sijaitsevat siellä, minne ne asetat. Pystytys on kuvattu <installation>asennussivulla</installation>."
+  },
+  "holds": {
+    "title": "Mitä Nessie säilyttää — ja mitä se tarkoituksella ei säilytä",
+    "identity": {
+      "title": "Identiteettiä ei kopioida",
+      "provider": "UnlikeOtherAI-kirjautumisessa <strong>identiteettipalveluntarjoaja hallinnoi ja tallentaa ihmisten identiteetin</strong> — todennustekijät, profiilit, organisaation ja tiimin jäsenyydet sekä kutsut. Nessie on luottava osapuoli, ei toinen identiteettijärjestelmä. Tämä on yhtä lailla tietoratkaisu kuin arkkitehtuuriratkaisu: identiteetti, jota Nessie ei koskaan tallenna, on sellainen, jota se ei voi vuotaa, hukata tai jättää poistamatta.",
+      "users": "Taulu <code>users</code> säilyttää todellisuudessa palveluntarjoajan pysyvän käyttäjätunnisteen — avaimen, jonka kautta kaikki muu selvitetään — sähköpostiosoitteen, nimen ja avatarin <em>ei-auktoritatiivisen</em> peilin sekä tuotteen omat kentät (asetukset, pronominit ja istuntojen mitätöintiin käytettävän tunnuksen version). Peili on olemassa vain siksi, että nimi ja kuva voidaan näyttää ilman erillistä pyyntöä jokaiselle riville, ja se synkronoidaan uudelleen palveluntarjoajan varmennetuista väitteistä kirjautumisessa, tiimin vaihdossa ja istunnon uusinnassa. Mikään ei tuota arvoja tyhjästä: henkilö, jota palveluntarjoaja ei ole nimennyt, näkyy sähköpostiosoitteellaan, kunnes nimi on olemassa. Salasanatiiviste on olemassa vain sellaisen asennuksen käynnistysomistajalle, jossa ei ole lainkaan identiteettipalveluntarjoajaa.",
+      "structure": "Sama pätee rakenteeseen. Yksi palveluntarjoajan organisaatio on yksi Nessien organisaatio, sidottuna palveluntarjoajan organisaatiotunnisteeseen; tiimi, jolla ei ole yhteyttä ylävirtaan, vastaa <code>404 TEAM_NOT_LINKED</code> eikä palaa paikalliseen arvaukseen, ja reaaliaikainen jäsenluettelon luku menee identiteettipalveluntarjoajalle eikä tallenna mitään.",
+      "mirrors": "<strong>Kaksi peiliä ei ole vielä poistunut, ja olisi epärehellistä antaa ymmärtää toisin.</strong> Organisaatioiden ja tiimien <em>nimet</em> tallennetaan yhä paikallisesti sidontatunnisteiden rinnalle, ja paikalliset jäsenyysrivit valtuuttavat yhä tavalliset pyynnöt synkronointien välillä. Molempien poistaminen on seurannassa oleva, avoin työ repositoriossa, ei jo valmis asia."
+    },
+    "commercial": {
+      "title": "Ei mitään kaupallista",
+      "text": "Maksuja hallinnoi keskitetty laskutuspalvelu. Nessie ei tallenna maksupalvelun asiakasta, tilausta, laskua, hintaa, hyvityssaldoa, latauskäytäntöä, maksusuostumusta, tiliotetta eikä peruutustilaa, eikä se laske hinnastoja. Se lukee valmiiksi näytettäviä arvoja ja näyttää ne."
+    },
+    "secrets": {
+      "title": "Salaisuudet",
+      "vault": "<strong>Salaisuuden tallentaminen edellyttää määritettyä holvia.</strong> Tietokantavaraa tai selväkielistä polkua ei tarkoituksella ole: ilman holvia salaisuuden tallennus, kierrätys ja peruutus palauttavat virheen sen sijaan, että ne heikentyisivät johonkin vähemmän turvalliseen. Nessien omat salaisuutta koskevat tietueet eivät sisällä arvoa, salattua tekstiä, avainta eivätkä holvin tunnusta — vain läpinäkymättömän viitteen ja sen metatiedot — ja holvin polut rakennetaan pelkistä rakenteellisista tunnisteista, ei koskaan organisaation, tiimin, projektin tai henkilön nimestä.",
+      "sealed": "Tunnukset, joita Nessien on säilytettävä itse toimiakseen OAuth-asiakkaana — liittimien ja postilaatikoiden tunnukset, webhook-salaisuudet, istunnon uusintamateriaali ja executor-sisällöt — suljetaan käyttötarkoitukseen sidottuihin AES-256-GCM-kirjekuoriin versioidun avainrenkaan alla, joka on istuntojen allekirjoitussalaisuudesta erillinen juuri ja jolla on dokumentoitu kierrätysmenettely.",
+      "models": "Malleista on myös sääntö: salaisuuden olemassaolo voi olla tiedossa ja sen käyttö voidaan valtuuttaa, mutta salainen aineisto ei saa päätyä mallin kontekstiin, kehotteisiin, työkalun argumentteihin, työkalun tuloksiin, muistiin, upotuksiin, hakuun, lokeihin eikä viesteihin. Agentille voidaan antaa oikeus <em>käyttää</em> salaisuutta. Sille ei voi koskaan antaa oikeutta paljastaa sitä.",
+      "gap": "Se, ovatko taustalla olevat levyt salattuja, riippuu koneesta, jolla käyttöönotto toimii. Repositorio ei osoita tietokannan ja objektivaraston tallennustilavuuksien tasolla tapahtuvaa salausta, joten tämä sivu ei väitä sitä."
+    }
+  },
+  "isolation": {
+    "title": "Vuokraajien eristys",
+    "design": "Nessie on suunnittelultaan monivuokraajainen: yksi tietokanta, jossa jokainen rivi kuuluu täsmälleen yhdelle organisaatiolle ja jokaisella alataululla on sarake <code>organization_id</code>. Eristys toteutetaan kahdessa paikassa — rajausehdossa, jonka jokainen kysely sisältää, sekä tämän sarakkeen aidoilla vierasavaimilla, jotka lisättiin neljänkymmenenkahden rajoitteen verran sen jälkeen, kun sisäinen auditointi oli todennut sarakkeen olevan olemassa mutta ilman rajoitteita kymmenissä tauluissa.",
+    "suite": "Vaatimustenmukaisuustestistö pitää tämän invariantin paikallaan HTTP-rajapinnassa. Se kylvää <em>enimmäisoikeuksilla varustetun</em> hyökkääjän — oman organisaationsa täyden omistajan — ja varmistaa, että jokainen toisen organisaation resurssien kanoninen luku vastaa 403, 404 tai tyhjää ja että jokainen kanoninen muutos hylätään toisen organisaation rivin jäädessä koskemattomaksi. Se kattaa kanavat, hyväksynnät, auditointilokin, liipaisimet, agentit ja niiden sidonnat, ajot, projektit, tehtävät, säikeet, yhteydet, työnkulkuasennukset, MCP-instanssit, tietopankin ja hälytykset.",
+    "mechanism": "Mekanismista tarkasti: <strong>tämä on sovellustason valvontaa ja vierasavaimia, ei PostgreSQL:n rivitason suojausta (row-level security).</strong> RLS-sääntöä tai tietokantapuolen takaporttia ei ole, ja vaatimustenmukaisuustestistö ajetaan uskollista muistinvaraista tallennetta vasten eikä oikeaa tietokantaa vasten, joten se osoittaa koodin kirjoittamat rajausehdot eikä sitä SQL:ää, jonka palvelin suorittaa. Repositorio sanoo tämän testistön omassa dokumentaatiossa, ja niin sanoo tämä sivukin."
+  },
+  "audit": {
+    "title": "Auditointiketju",
+    "recorded": "Jokainen merkittävä toiminto kirjataan: kuka toimi ja missä roolissa — henkilö, agentti, palvelu — mitä hän teki, mille resurssille, missä organisaatiossa, projektissa, tiimissä tai kanavassa, onnistuiko vai evättiinkö se, miksi, sekä pyynnön tunniste, osoite ja käyttäjäagentti, jolla se saapui.",
+    "chained": "Loki on suunnittelultaan vain lisäävä, eikä siihen voi kirjoittaa ulkopuolelta: <code>POST /api/audit-log</code> ei ole olemassa, ja se on tarkoituksellista. Merkinnät on ketjutettu — jokainen sisältää oman kanonisten kenttiensä SHA-256-tiivisteen sekä saman organisaation edellisen merkinnän tiivisteen — joten muokattu tai poistettu rivi katkaisee ketjun ja on havaittavissa. Organisaation omistaja voi kulkea tämän ketjun läpi tarvittaessa ja saa tietää, mistä kohtaa se ensin katkesi, jos katkesi.",
+    "qualifications": "Kaksi rehellistä varausta. Ketju tekee lokista <em>peukaloinnin paljastavan</em>, ei peukaloinnilta immuunia: sen takana ei ole tietokantatason kirjoitusoikeuksien poistoa eikä kertakirjoitettavaa tallennusta, joten takuu on havaitseminen, ei estäminen. Lisäksi merkintöjä säilytetään oletuksena toistaiseksi — muokattava säilytysaika ja vienti ennen poistoa on suunniteltu, ei rakennettu. Merkinnät eivät myöskään saa sisältää salaisuuksia tai pyyntöjen täysiä sisältöjä, ja kiinteä joukko arkaluonteisia metatietokenttiä peitetään sisääntulossa."
+  },
+  "ledger": {
+    "title": "Kustannuskirjanpito",
+    "recorded": "Jokainen mallikutsu kirjataan organisaatiolle sekä käyttäjälle, tiimille, projektille, kanavalle, agentille ja ajolle, josta se tuli, yhdessä kulutettujen tokenien kanssa; palveluntarjoajan ilmoittama kustannus ja Nessien oma arvio säilytetään rinnakkain. Mittari, jota palveluntarjoaja ei ilmoita, tallennetaan nullina eikä arvata. Raportit voi lukea organisaation omistaja.",
+    "telemetry": "Tämä kirjanpito on toiminnallista telemetriaa — mitä organisaatio kulutti ja kenen puolesta. Se ei ole lasku eikä laskutuksen auktoriteetti."
+  },
+  "thirdParties": {
+    "title": "Kolmannet osapuolet isännöityä tuotetta käytettäessä",
+    "fixed": "Isännöity käyttöönotto keskustelee pienen, kiinteän palvelujoukon kanssa. Mallien liikenne ja verkkohaku eivät mene suoraan palveluntarjoajille: molemmat lähtevät yhden UnlikeOtherAI:n ylläpitämän yhdyskäytävän kautta, jonka takana ovat ylävirran malli- ja hakupalveluntarjoajat. Kirjautuminen ja laskutus menevät UnlikeOtherAI:n todentajalle. Salaisuusholvi on isännöity itse sovelluksen rinnalla. Palvelimen luomat videopuhelulinkit käyttävät oletuksena julkista Jitsi-palvelua.",
+    "off": "Lähes kaikki muu on pois päältä, kunnes ylläpitäjä määrittää sen, ja ilmoittaa siitä sen sijaan, että epäonnistuisi hiljaa: yhdistetyt Google-, Microsoft- ja Slack-tilit; agentin sähköposti Amazon SES:n kautta, jota käyttöönotto ajaa omalla tilillään ilman välikättä; mobiili- ja selainpush; tutkimus- ja taulun lähdeliittimet; pilviselaimet. Kaksi seikkaa kannattaa mainita, koska ne muuttavat sitä, minne data kulkee:",
+    "mailboxes": "<strong>Yhdistetyt postilaatikot pysyvät palveluntarjoajallasi.</strong> Posti luetaan oman IMAP- tai SMTP-palvelimesi kautta; Nessie tallentaa salasanan suljettuna eikä mitään muuta tilistä.",
+    "voice": "<strong>Puhelut eivät kulje Nessien kautta.</strong> API välittää tunnuksen ja asiakas avaa äänivirran itse, joten ääni ei koskaan päädy Nessien palvelimelle.",
+    "headers": "Yksi päättelyyn liittyvä seikka noudattaa samaa periaatetta: allekirjoitetut kutsujan identiteettiotsakkeet lähetetään vain määritetylle chat-isännälle, joten upotusten osoittaminen toiseen päätepisteeseen ei koskaan anna kyseiselle päätepisteelle valtuutusväitettä henkilöstä, jonka tekstiä upotetaan.",
+    "gap": "Sitä, millä mallilla isännöity tuote oletuksena toimii ja mitä kyseisen mallin tarjoaja tekee saamallaan liikenteellä — mukaan lukien se, voidaanko sitä käyttää koulutukseen — ei kerrota tällä sivulla, ennen kuin se voidaan kertoa tarkasti ja pitää tarkkana. Se on käyttöönoton asetus, ja itse isännöity instanssi valitsee sen itse."
+  },
+  "yourself": {
+    "title": "Omassa ympäristössä ajaminen muuttaa tämän kaiken",
+    "choices": "Jokainen yllä mainittu kolmas osapuoli on itse isännöidyssä instanssissa konfiguraatiovalinta. Päättely voidaan osoittaa mihin tahansa OpenAI-yhteensopivaan päätepisteeseen, myös omalla laitteistollasi olevaan. Liittimet ovat pois päältä, ellet kytke niitä päälle. UnlikeOtherAI-kirjautuminen on tuettu polku, ja käyttöönotto ilman lainkaan identiteettipalveluntarjoajaa toimii yhtenä sitomattomana organisaationa, jolla on käynnistysomistaja.",
+    "point": "Tämä on koko järjestelyn ydin: ohjelmisto on sama, ja päätökset siitä, missä se toimii ja mihin se pääsee, kuuluvat sille, joka sitä ajaa. <installation>Asennussivu</installation> kertoo, miten."
+  }
+}

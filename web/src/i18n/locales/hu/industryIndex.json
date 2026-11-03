@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Iparágak",
+    "title": "Melyik iparágban dolgozol?",
+    "text": "Koppints a sajátodra, és megnézheted, mit csinál ott egész nap egy ügynökökből álló csapat, mit tesz magától, kérés nélkül is, és hogy hol marad a döntés a munkatársaidnál.",
+    "other": "Más iparágak"
+  },
+  "suite": {
+    "sales": "Értékesítési osztály",
+    "research": "Kutatás és közbeszerzés-figyelés",
+    "crm": "CRM",
+    "phone": "Telefonszámok, WhatsApp és SMS",
+    "mailboxes": "Megosztott postafiókok",
+    "newsletter": "Hírlevelek és kampányok",
+    "social": "Közösségi média",
+    "support": "Ügyfélkiszolgálás a saját dokumentumaidból",
+    "translation": "Minden nyelv",
+    "documents": "A dokumentumaid",
+    "employees": "Digitális munkatársak a saját szoftvereidben"
+  },
+  "items": {
+    "breweries": {
+      "label": "Sörfőzdék és italgyártók",
+      "subtitle": "Az ország minden kocsmáját megtalálják, felveszik vele a kapcsolatot, és követik.",
+      "title": "Egy sörfőzde, amely az ország minden kézműves sörös kocsmáját eléri",
+      "summary": "Ügynökök, amelyek összeállítják azoknak a kocsmáknak a listáját, amelyeknek érdemes szállítani, SMS-ben vagy e-mailben nyitják meg a beszélgetést, nem felejtve követik őket, és csak azt ajánlják, amit készleten tartasz."
+    },
+    "escapeRooms": {
+      "label": "Szabadulószobák és látványosságok",
+      "subtitle": "Foglalások, kérdések és hírlevelek minden látogató saját nyelvén.",
+      "title": "Szabadulószoba, amely minden látogatónak az ő nyelvén válaszol",
+      "summary": "Kapcsolatfelvételi űrlap, foglalási naptár és hírlevél-lista, mindezt olyan ügynökök kezelik, amelyek emlékeznek minden látogatóra, és az ő nyelvén írnak neki."
+    },
+    "hotels": {
+      "label": "Szállodák és üdülőlakások",
+      "subtitle": "A vendégekre éjjel-nappal válaszolnak, az ő nyelvükön.",
+      "title": "Recepció, amely soha nem zár be",
+      "summary": "Ügynökök, amelyek e-mailben, WhatsAppon és telefonon válaszolnak a vendégeknek, az ő nyelvükön, abból, amit a szobákról, a környékről és a szabályokról elmondtál nekik."
+    },
+    "restaurants": {
+      "label": "Éttermek és kávézók",
+      "subtitle": "Készlet, foglalások, vélemények és a szerdai rendelés.",
+      "title": "Étterem, amely még azelőtt rendel, hogy kiürülne a polc",
+      "summary": "Ügynökök, amelyek látják a készletkezelő rendszeredet, a foglalásaidat és a véleményeket, és szerdánként megkérdezik, leadják-e a rendelést, hogy hétvégén ne maradj hiányban."
+    },
+    "accountants": {
+      "label": "Könyvelők és tanácsadók",
+      "subtitle": "Dokumentumok bekérése, határidők betartása, új ügyfelek bevezetése.",
+      "title": "Iroda, ahol minden határidő előtt utánajárnak a teendőknek",
+      "summary": "Ügynökök, amelyek emlékeztetik az ügyfeleket a várt dokumentumokra, minden beadási határidőt rajta tartanak a táblán, új ügyfelet vezetnek be, és válaszolnak az ügyfelek negyedévente ismétlődő kérdéseire."
+    },
+    "charities": {
+      "label": "Jótékonysági és nonprofit szervezetek",
+      "subtitle": "Támogatási lehetőségek megtalálva és pályázatok megírva, adományozók megköszönve, önkéntesek szervezve.",
+      "title": "Jótékonysági szervezet, amelynek öt pályázata reggelre kész",
+      "summary": "Ügynökök, amelyek megtalálják az összes támogatást, amelyre jogosult vagy, a saját dokumentumaidból megírják a pályázatot, megköszönnek minden adományozót, és folyamatosan tájékoztatják az önkénteseket."
+    },
+    "clinics": {
+      "label": "Klinikák, szalonok és stúdiók",
+      "subtitle": "Tele naptár, elküldött emlékeztetők, a nem megjelenések helyét újra betöltik.",
+      "title": "Naptár, amely magától telik meg, és telve is marad",
+      "summary": "Ügynökök, amelyek bármilyen csatornán keresztül foglalnak időpontot, emlékeztetőket küldenek, a lemondott időpontot a várólistáról pótolják, és válaszolnak a napi kérdésekre."
+    },
+    "recruiters": {
+      "label": "Munkaerő-toborzó cégek",
+      "subtitle": "Jelöltek felkutatva, átszűrve és interjúra ütemezve; az ügyfelek kapcsolata életben tartva.",
+      "title": "Toborzóiroda, amely kutat, miközben te elhelyezel",
+      "summary": "Ügynökök, amelyek jelölteket találnak, lefolytatják az első szűrőt, interjúidőpontot foglalnak, és minden ügyfelet és jelöltet nyomon követnek, hogy a tanácsadók napjukat az elhelyezésre tölthessék."
+    },
+    "architects": {
+      "label": "Építészeti stúdiók",
+      "subtitle": "Minden önkormányzat és nagy megrendelő figyelve a következő pályázatra.",
+      "title": "Építészeti stúdió, ahol minden reggel négy ajánlat vár",
+      "summary": "Ügynökök, amelyek figyelik minden önkormányzat tervezési portálját és az 500 legnagyobb céget építészeti munkákért, és mire megérkezel, az ajánlattervezetek már készen állnak."
+    },
+    "builders": {
+      "label": "Kivitelezők és szakipari cégek",
+      "subtitle": "Közbeszerzések megtalálva, árajánlatok megírva, ügyfelek folyamatosan tájékoztatva.",
+      "title": "Kivitelező cég, amely minden érdemes munkára ajánlatot tesz",
+      "summary": "Ügynökök, amelyek figyelik a közbeszerzéseket és a magánmegkereséseket, az árajánlatokat az árjegyzékedből írják meg, és minden ügyfelet tájékoztatnak a helyszínen zajló eseményekről."
+    },
+    "estateAgents": {
+      "label": "Ingatlanirodák és lakáskiadás",
+      "subtitle": "Megtekintések lefoglalva, vevők követve, tulajdonosok tájékoztatva.",
+      "title": "Ingatlaniroda, ahol egyetlen megtekintés sem felejtődik el",
+      "summary": "Ügynökök, amelyek minden portálon érkező megkeresésre válaszolnak, lefoglalják a megtekintéseket, minden vevőt követnek, és tájékoztatják a bérbeadókat és az eladókat, anélkül hogy egy ügyintézőnek fel kellene vennie a telefont."
+    },
+    "shops": {
+      "label": "Üzletek és webáruházak",
+      "subtitle": "Készletfrissítések a törzsvásárlóknak, támogatás a saját dokumentumaidból, kampányok.",
+      "title": "Bolt, amelynek törzsvásárlói mindig tudják, mi érkezett",
+      "summary": "Ügynökök, amelyek WhatsAppon vagy SMS-ben tájékoztatják a törzsvásárlóidat, hogy mi érkezett éppen, a saját dokumentumaidból válaszolnak a támogatási kérdésekre, és a csapatod által jóváhagyott kampányokat futtatják."
+    }
+  }
+}

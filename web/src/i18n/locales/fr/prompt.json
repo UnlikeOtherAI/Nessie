@@ -1,0 +1,7 @@
+{
+  "label": "Suggestion de langue",
+  "question": "Souhaitez-vous lire ce site en {{language}} ?",
+  "hint": "Vous pouvez changer de langue à tout moment depuis le menu en haut de la page.",
+  "accept": "Oui, passer en {{language}}",
+  "decline": "Non, rester en {{language}}"
+}

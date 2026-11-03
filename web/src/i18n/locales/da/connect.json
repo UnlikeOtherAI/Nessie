@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Adressen",
+    "intro": "Hver AI-app forbinder til Nessie på én adresse:",
+    "summary": "Det er alt, de har brug for. Login, registrering af appen og valg af, hvad den må, sker alt sammen i Nessie, på en skærm, der navngiver appen og viser, hvor den sender dig tilbage til. Du kopierer aldrig en nøgle eller et token.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> er den samme server på dens API-adresse, den som Nessie viser under Settings › Security; begge fungerer. Kører du selv Nessie? Brug din egen API-adresse med <code>/mcp</code> til sidst."
+  },
+  "chatgpt": {
+    "steps": [
+      "Åbn <plugins>ChatGPT Plugins</plugins>, tryk på plus-knappen, og vælg derefter <strong>Add custom MCP server</strong>.",
+      "Giv den navnet <strong>Nessie</strong>, og indtast <code>{{endpoint}}</code> under <strong>Connection</strong>.",
+      "Vælg OAuth til godkendelse. ChatGPT registrerer sig selv hos Nessie; der er intet andet at udfylde.",
+      "Bekræft advarslen om brugerdefinerede servere, og tryk derefter på <strong>Create as a plugin</strong>.",
+      "ChatGPT åbner Nessie. Log ind, hvis du bliver bedt om det, vælg hvad den må, og tryk på <strong>Allow</strong>."
+    ],
+    "plans": "Om du kan tilføje en brugerdefineret server, afhænger af din ChatGPT-plan, og i et virksomhedsworkspace af, hvad dets administratorer tillader. OpenAI ændrer disse indstillinger nu og da; hvis dine ser anderledes ud, så følg <openai>OpenAIs aktuelle trin</openai> med adressen ovenfor."
+  },
+  "claude": {
+    "intro": "I claude.ai, desktop-appen eller mobilappen:",
+    "steps": [
+      "Gå til <strong>Customize › Connectors</strong>, og vælg <strong>Add custom connector</strong>.",
+      "Indtast <code>{{endpoint}}</code> som serveradresse. Lad OAuth-klient-ID og -hemmelighed stå tomme.",
+      "Hvis Claude spørger, hvordan den skal identificere sig, vælg <strong>Register automatically</strong>.",
+      "Vælg <strong>Connect</strong>. Claude åbner Nessie, hvor du vælger, hvad den må, og trykker på <strong>Allow</strong>."
+    ],
+    "teamPlans": "Med en Team- eller Enterprise-plan tilføjer en Owner forbindelsen én gang under <strong>Organization settings › Connectors</strong>, og hver person forbinder den derefter med sin egen Nessie-konto. Anthropics vejledning: <anthropic>Tilføj en connector, der ikke findes i kataloget</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Kør derefter <code>/mcp</code> i en session og vælg at godkende; Claude Code åbner din browser. Tilføj ikke selv en <code>Authorization</code>-header."
+  },
+  "other": {
+    "heading": "Enhver anden MCP-klient",
+    "body": "Nessie taler streamable HTTP og MCP-autorisationsprofilen: OAuth 2.1 med PKCE (S256), dynamisk klientregistrering, fornyelsestokens og ressourceindikatorer. En klient, der understøtter fjernservere med OAuth, behøver kun adressen. En kommandolinjeagent, der ikke kan åbne en browser, parrer i stedet med en kort kode; se <mcp>MCP og forbundne værktøjer</mcp>."
+  },
+  "decide": {
+    "heading": "Hvad du bestemmer, når du forbinder",
+    "intro": "Appen arbejder i Nessie som dig og når kun det, du selv kan nå. På godkendelsesskærmen vælger du:",
+    "items": [
+      "<strong>Hvad den må.</strong> Læse og ændre boards, læse dokumenter og skrive dem som udkast, læse Clients, arbejde i Clients og skrive til kunder. Beskeder til kunder er slået fra, medmindre du slår dem til. Det at udgive et dokument er aldrig en tilladelse: appen kan kun spørge, og du godkender hver enkelt.",
+      "<strong>Hvilke teams.</strong> Det team, du er i, og alle andre teams i din organisation, du sætter kryds ved. Appen arbejder i ét team ad gangen og flytter aldrig noget mellem dem."
+    ],
+    "lifetime": "En forbindelse varer 90 dage. Derefter forbinder du appen igen."
+  },
+  "can": {
+    "heading": "Hvad den kan",
+    "items": [
+      "<strong>Opgaver:</strong> find projekter og boards, opret, redigér og flyt opgaver, kommentér, vedhæft filer og administrér labels, opgavetyper og tjeklister.",
+      "<strong>Dokumenter:</strong> læs dine vidensområder, udarbejd og redigér dokumenter og regneark, og bed dig udgive et.",
+      "<strong>Clients:</strong> læs og arbejd i kundeindbakken på tværs af e-mail, sms, Facebook, Instagram og chat på hjemmesiden; hold styr på kontakter og kontaktlister; forbered nyhedsbrevskampagner, som en person altid sender; og læs indsendelser fra kontaktformularer."
+    ],
+    "start": "Start en samtale med noget som »list mine Nessie-projekter«."
+  },
+  "manage": {
+    "heading": "Se og afbryd det, du har forbundet",
+    "body": "Hver forbundet app står opført i Nessie under <strong>Settings › Security › Programs signed in as you</strong>, med hvad den må, hvilke teams den når, og hvornår den sidst blev brugt. Tilbagekald afslutter den med det samme. En organisationsejer ser alle forbindelser i organisationen og kan slå forbindelser helt fra under <strong>Admin › Security › Programs signed in as people</strong>."
+  },
+  "trouble": {
+    "heading": "Hvis noget går galt",
+    "items": [
+      "<strong>»Connect Nessie again.«</strong> De 90 dage er gået, forbindelsen blev tilbagekaldt, eller du logget ud alle steder. Fjern Nessie fra appen, og tilføj den igen.",
+      "<strong>»This connection request has expired or was already answered.«</strong> Godkendelsesskærmen venter ti minutter. Start forbindelsen forfra fra appen.",
+      "<strong>A tool says a permission is missing.</strong> Du satte ikke kryds ved den, da du godkendte appen. Tilbagekald forbindelsen, og forbind igen med krydset sat.",
+      "<strong>»This connection can no longer reach the team…«</strong> Du forlod det team. Forbindelsens andre teams fungerer stadig; forbind igen for at tilføje det tilbage."
+    ]
+  },
+  "discover": {
+    "heading": "Til agenter og værktøjer, der finder servere",
+    "intro": "Nessie publicerer de standarddokumenter, en agent leder efter:",
+    "catalogs": "<code>{{catalog}}</code> og <code>{{apiCatalog}}</code> — AI-kataloget, der navngiver Server Card’et på <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> og <code>{{authorizationServer}}</code> — hvordan man logger ind (RFC 9728 og RFC 8414). Et uautentificeret kald til MCP-endpointet peger på den første.",
+    "registry": "<code>{{registryName}}</code> i det officielle MCP Registry.",
+    "llms": "<code>{{llms}}</code> — denne side og resten af dokumentationen, til en sprogmodel at læse."
+  }
+}

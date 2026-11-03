@@ -1,0 +1,84 @@
+{
+  "badge": "Beta privada · só por convite",
+  "title": "A sua equipa. As suas ferramentas. Novos colaboradores de IA.",
+  "euTitle": "A sua equipa. Novos colaboradores de IA. Feito na Europa",
+  "text": "O Nessie dá-lhe colaboradores de IA com nome, endereço de email, número de telefone e um lugar nos seus canais. Fazem o trabalho de base das vendas, respondem aos clientes na língua deles, gerem as campanhas e vigiam o stock — e perguntam antes de qualquer decisão importante. As suas pessoas concentram-se nos clientes e nas ideias. Ninguém perde o emprego.",
+  "requestInvitation": "Pedir convite",
+  "downloadAndroid": "Descarregar para Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Pesquisa",
+      "title": "Encontra o que precisa.",
+      "text": "Pergunte se cumpre o Regulamento da UE sobre IA. Abre um navegador, lê o seu site, os seus documentos e o seu código, e volta com o que há a corrigir."
+    },
+    "sales": {
+      "kicker": "Uma caixa de correio própria",
+      "title": "Chega um email. O trabalho começa.",
+      "text": "Cada agente tem o seu endereço. Um potencial cliente escreve para sales@unlikeotherai.com e o agente de vendas pesquisa a empresa, avalia a adequação e redige a resposta para si aprovar."
+    },
+    "grants": {
+      "kicker": "Sempre ligado",
+      "title": "Peça uma vez. Continua a procurar.",
+      "text": "Pesquisa apoios durante a noite, deixa cinco candidaturas prontas de manhã para aprovar e propõe voltar a procurar de duas em duas semanas — sem ninguém de prevenção."
+    },
+    "gatePlan": {
+      "kicker": "Passagens de testemunho",
+      "title": "Passagem de trabalho sem reuniões.",
+      "text": "Uma frase do CEO: o investigador aprofunda o tema, o gestor de produto escreve os tickets no Main Board e o plano volta para aprovação."
+    },
+    "gateBuild": {
+      "kicker": "As suas pessoas",
+      "title": "Cada pessoa lidera uma equipa.",
+      "text": "O CTO desenvolve os tickets um a um, o tester executa a aplicação num Mac a sério e a versão espera por um clique — uma só função, o resultado de um departamento inteiro."
+    }
+  },
+  "callouts": {
+    "compliance": ["A ler o seu site", "Documentos e código verificados", "3 correções encontradas · guardadas em Docs"],
+    "sales": ["Novo email para sales@", "Contacto analisado", "Resposta enviada"],
+    "grants": ["3 apoios encontrados", "5 candidaturas prontas", "Volta a verificar de 2 em 2 semanas"],
+    "gatePlan": ["Pesquisa concluída", "5 tickets no Main Board", "Plano aprovado"],
+    "gateBuild": ["Os 5 tickets desenvolvidos", "Testes aprovados num Mac real", "Versão 1.0.0 lançada"]
+  },
+  "departments": {
+    "kicker": "O que fazem todo o dia",
+    "tabsLabel": "Equipas",
+    "teams": {
+      "sales": {
+        "label": "Vendas",
+        "title": "Venda mais.",
+        "summary": "De um formulário preenchido à meia-noite a uma demonstração marcada. Só tem de aprovar a resposta.",
+        "stages": ["Chega um contacto", "Pesquisa", "Redige a resposta", "A sua aprovação", "Reunião marcada"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Mantenha o ritmo.",
+        "summary": "Uma versão nova dá uma semana de publicações. Aprova-as uma só vez.",
+        "stages": ["Sai a versão", "Escreve as publicações", "Escolhe as imagens", "A sua aprovação", "Semana agendada"]
+      },
+      "support": {
+        "label": "Suporte",
+        "title": "Respostas a partir do que realmente sabe.",
+        "summary": "Perguntas às 2 da manhã respondidas a partir da sua própria base de conhecimento.",
+        "stages": ["O cliente escreve", "Lê a encomenda", "Consulta os seus documentos", "Dentro das suas regras", "Respondido"]
+      },
+      "finance": {
+        "label": "Finanças",
+        "title": "Feche as contas sem noitadas.",
+        "summary": "Faturas em atraso cobradas todas as semanas, com o seu tom.",
+        "stages": ["Verificação de segunda", "Encontra atrasos", "Redige lembretes", "A sua aprovação", "O dinheiro entra"]
+      },
+      "operations": {
+        "label": "Operações",
+        "title": "Mantenha tudo a andar.",
+        "summary": "Os clientes sabem de um atraso antes de terem de perguntar.",
+        "stages": ["Atraso comunicado", "Encontra as encomendas", "Avisa os clientes", "Atualiza o quadro", "Ninguém precisa de insistir"]
+      },
+      "hr": {
+        "label": "RH",
+        "title": "Cuide das suas pessoas.",
+        "summary": "O primeiro dia de um novo colaborador preparado antes de ele chegar.",
+        "stages": ["Contrato assinado", "Cria as contas", "Envia as boas-vindas", "O gestor confirma", "Primeiro dia pronto"]
+      }
+    }
+  }
+}

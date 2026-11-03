@@ -1,0 +1,191 @@
+{
+  "draft": "<strong>Dit is een concept.</strong> Het beschrijft wat de software vandaag daadwerkelijk doet, maar het is niet beoordeeld door een jurist en Nessie is nog niet gelanceerd.",
+  "forms": {
+    "heading": "1. Zelf gehost of Nessie Cloud — dit is eerst van belang",
+    "intro": "Nessie bestaat in twee vormen, en voor privacy zijn die totaal verschillend. Bepaal eerst over welke van de twee je leest voordat je verder leest.",
+    "items": [
+      "<strong>Zelf gehost.</strong> Je draait Nessie op je eigen infrastructuur. Jouw organisatie is de verwerkingsverantwoordelijke voor alles wat erin staat. UnlikeOtherAI heeft geen toegang tot jouw instantie, ontvangt er niets van en verwerkt geen persoonsgegevens namens jou. Dit beleid beschrijft het gedrag van de software zodat je je eigen beleid kunt opstellen; het maakt ons niet tot een verwerker voor jou.",
+      "<strong>Nessie Cloud.</strong> Wij draaien het. Voor de persoonsgegevens die je organisatie erin zet, treden wij op als <strong>verwerker</strong>, op jouw instructies; jouw organisatie is de verwerkingsverantwoordelijke. Voor de kleine hoeveelheid gegevens die wij op eigen gezag verwerken — accountbeheer, facturering, correspondentie met de klantenservice, deze website — zijn wij zelf de verwerkingsverantwoordelijke. De rest van dit beleid gaat over Nessie Cloud."
+    ],
+    "caveat": "Eén kanttekening bij zelf hosten. Nessie is software die met andere diensten praat, dus jouw instantie maakt verbinding met alles wat je instelt: een modelaanbieder, een mailaanbieder, een zoek- of browserdienst. Die relaties zijn van jou, en ze vallen buiten onze controle en buiten dit beleid."
+  },
+  "who": {
+    "heading": "2. Wie wij zijn",
+    "company": "<strong>UnlikeOtherAI s.r.o.</strong>, een bedrijf dat is geregistreerd in Tsjechië. Neem contact met ons op over alles op deze pagina via <contact>{{email}}</contact>."
+  },
+  "data": {
+    "heading": "3. Welke persoonsgegevens wij verwerken en waar ze vandaan komen",
+    "identity": {
+      "heading": "Identiteit, afkomstig van UnlikeOtherAI SSO",
+      "sso": "Nessie Cloud heeft geen wachtwoorden en geen aanmeldformulier. Je logt in via <strong>UnlikeOtherAI SSO</strong>, de autoriteit voor wie je bent, bij welke organisatie je hoort en in welke teams je zit. Nessie maakt geen accounts aan, laat je geen wachtwoord instellen en weigert een verzoek om je profielfoto te wijzigen, omdat je foto in UnlikeOtherAI staat. Je naam, je e-mailadres en je profiel wijzig je daar.",
+      "mirror": "<strong>Nessie bewaart wel een kopie van een deel ervan, en dat zeggen we liever dan dat we het tegendeel beweren.</strong> De database bevat je vaste UnlikeOtherAI-subjectidentificatie en daarnaast een gecachte weerspiegeling van je e-mailadres, weergavenaam en de URL van je foto, zodat honderd chatregels een naam kunnen tonen zonder honderd opzoekingen. Die weerspiegeling is uitdrukkelijk niet gezaghebbend: niets verzint een waarde, niets schrijft jouw wijzigingen ernaar terug, en ze wordt opnieuw gesynchroniseerd met de geverifieerde claims van de identiteitsprovider telkens wanneer je inlogt, van team wisselt of je sessie vernieuwt. De actuele ledenlijst van je organisatie wordt op het moment van tonen uit UnlikeOtherAI gelezen, via kortlevende caches die nooit mogen bepalen wie wat mag zien. Het helemaal verwijderen van de weerspiegelde kolommen staat gepland en is nog niet gedaan.",
+      "durable": "Wij bewaren ook duurzaam: de UnlikeOtherAI-identificaties van je organisatie en teams, je lidmaatschap en rol daarin, en een versleutelde UnlikeOtherAI-vernieuwingsreferentie plus lokale sessiegegevens, zodat je ingelogd kunt blijven en een afmelding alle openstaande tokens in één keer kan intrekken."
+    },
+    "content": {
+      "heading": "Wat jij en je collega’s in Nessie zetten",
+      "body": "Berichten, threads en directe berichten; bestanden en bijlagen; documenten in de kennisbank; taken, projecten en kanalen; namen, rollen en instructies van agents; je status en voorkeuren. Dit alles kan persoonsgegevens bevatten over jou, je collega’s of derden zoals je klanten — dat hangt volledig af van wat je organisatie schrijft."
+    },
+    "encountered": {
+      "heading": "Gegevens die je agents tegenkomen tijdens hun werk",
+      "intro": "Dit is het onderdeel dat de meeste aandacht verdient, omdat een agent verder reikt dan een chat-app.",
+      "items": [
+        "<strong>Gekoppelde mailboxen.</strong> Als iemand een mailbox koppelt — de eigen of het gedeelde adres van een team — kan een agent die lezen en erin antwoorden. Mail van een gekoppeld account wordt <em>live</em> bij je aanbieder gelezen: Nessie bewaart de inloggegevens en een auditregistratie, importeert de berichten niet en laat geen gekopieerde correspondentie achter wanneer je de koppeling verbreekt. Maar terwijl een agent aan een bericht werkt, staat de inhoud van dat bericht in Nessie en wordt die naar een model gestuurd. Iedereen die naar die mailbox schrijft, krijgt hiermee te maken, en heeft daar nooit mee ingestemd.",
+        "<strong>Gehoste agentmailboxen.</strong> Een omgeving kan een agent ook een eigen adres geven. Mail naar dat adres wordt <em>wel</em> in Nessie opgeslagen: het bericht wordt verwerkt, de bijlagen worden opgeslagen en het ruwe origineel wordt na een instelbare periode (30 dagen, tenzij de beheerder dat wijzigt) uit de inkomende opslagbucket verwijderd.",
+        "<strong>Het web en browsers.</strong> Agents kunnen pagina’s ophalen, zoekopdrachten uitvoeren en een echte browsersessie aansturen. Een persoon kan een agent een privébrowser lenen die beperkt is tot genoemde sites, voor ten hoogste vijftien minuten. Nessie bewaart ook een kleine schermafbeelding van elk tabblad waarop de browser van een agent is achtergelaten, zodat het product die kan tonen — wat betekent dat die afbeeldingen de inhoud van een pagina waarop is ingelogd kunnen bevatten.",
+        "<strong>Gekoppelde tools.</strong> MCP-servers, agenda’s en andere integraties die je koppelt, leveren gegevens aan in de context van de agent, en die gegevens gaan samen met al het andere naar het model."
+      ]
+    },
+    "records": {
+      "heading": "Registraties die Nessie bijhoudt over wat er is gebeurd",
+      "items": [
+        "<strong>Een auditspoor.</strong> Elke actie in het controlevlak wordt vastgelegd met wie haar uitvoerde (persoon, agent of dienst), wat die deed, waaraan, of het lukte of werd geweigerd en waarom, een verzoek-id en — indien beschikbaar — het IP-adres en de user-agent van de browser. Het is append-only en gekoppeld in een hashketen per organisatie, zodat knoeien opvalt. Geheimen, inloggegevens en volledige verzoekinhoud worden er bewust buiten gehouden.",
+        "<strong>Een tokenkostengrootboek.</strong> Elke modelaanroep wordt vastgelegd met de aanbieder, het model, het aantal tokens en een geschatte prijs, toegewezen aan een organisatie, team, project, kanaal, agent en persoon.",
+        "<strong>Opslagadministratie</strong>, zodat het opslaggebruik per organisatie en per persoon altijd bekend is.",
+        "<strong>Sessie- en apparaatgegevens</strong>: gehashte sessie- en vernieuwingstokens, vervaldatum, clienttype en user-agent, en — als je de mobiele of desktop-apps gebruikt — een pushtoken.",
+        "<strong>Storingsdiagnose.</strong> De gehoste app meldt onafgevangen JavaScript-fouten met een standaardfoutklasse en coördinaten in het buildbestand. De foutmelding, de inhoud van de stack, de pagina-URL, de inhoud van gesprekken en de Nessie-gebruikers- of organisatie-identificaties worden niet verstuurd. iOS- en Android-releases gebruiken daarnaast native crashrapportage, die crashtraces en metadata over apparaat en installatie verzamelt."
+      ]
+    },
+    "derived": {
+      "heading": "Gegevens afgeleid van je inhoud",
+      "body": "Zodat agents dingen kunnen onthouden en zoeken werkt, zet Nessie tekst om in numerieke vectoren (embeddings) en slaat die op in de database. Dit betreft het geheugen van agents, de inhoud van de kennisbank en <em>je zoekopdrachten zelf</em>. Een vector maken betekent dat de tekst naar een embeddingaanbieder wordt gestuurd. Als er geen embeddingaanbieder is ingesteld, vallen onthouden en zoeken terug op gewone trefwoordmatching."
+    },
+    "website": {
+      "heading": "Deze website",
+      "body": "Zie sectie 9 voor voorkeurscookies en de lokale landopzoeking die voor de kop op de homepage wordt gebruikt. Er wordt op nessie.works op dit moment geen analysetool geladen."
+    }
+  },
+  "basis": {
+    "heading": "4. Waarom wij het verwerken en op welke rechtsgrond",
+    "table": {
+      "columns": {
+        "why": "Waarom",
+        "basis": "Grondslag"
+      },
+      "rows": [
+        {
+          "why": "Nessie Cloud draaien voor je organisatie — inhoud opslaan en afleveren, agents laten draaien",
+          "basis": "Uitvoering van onze overeenkomst met je organisatie. Wij handelen op haar instructies."
+        },
+        {
+          "why": "Je laten inloggen en ingelogd houden",
+          "basis": "Uitvoering van de overeenkomst."
+        },
+        {
+          "why": "Het auditspoor, de goedkeuringspoorten en de scheiding tussen tenants",
+          "basis": "Ons gerechtvaardigd belang, en dat van je organisatie, bij een veilige en verantwoordelijke dienst."
+        },
+        {
+          "why": "Storingen en crashes van de app diagnosticeren",
+          "basis": "Ons gerechtvaardigd belang bij het in stand houden van een werkende en veilige dienst."
+        },
+        {
+          "why": "De token- en opslaggrootboeken en de facturering",
+          "basis": "Uitvoering van de overeenkomst, en onze wettelijke verplichting om een administratie bij te houden."
+        },
+        {
+          "why": "Ondersteuning waar je ons om vraagt",
+          "basis": "Uitvoering van de overeenkomst, of ons gerechtvaardigd belang om je te antwoorden."
+        },
+        {
+          "why": "Analysecookies op deze website",
+          "basis": "Je toestemming, die je geeft of weigert in de cookiebalk en op elk moment kunt wijzigen."
+        }
+      ]
+    },
+    "controller": "Waar je organisatie de verwerkingsverantwoordelijke is, moet je organisatie — niet wij — de rechtsgrond vaststellen om de gegevens van een bepaalde persoon, bijvoorbeeld het e-mailadres van een klant, in Nessie te zetten.",
+    "noSale": "<strong>Wij verkopen geen persoonsgegevens</strong> en wij gebruiken je inhoud niet om je advertenties te tonen."
+  },
+  "sharing": {
+    "heading": "5. Wie het verder ziet",
+    "models": {
+      "heading": "Modelaanbieders — de belangrijkste",
+      "leaves": "Wanneer een agent draait, gaat de inhoud van het gesprek naar een taalmodel. Dat betekent dat de berichten, de relevante bestanden, de mail waaraan hij werkt en de resultaten van de tools die hij aanriep Nessie verlaten en terechtkomen bij de modelaanbieder waarmee jouw omgeving is geconfigureerd. Er is geen manier om een agent te laten draaien zonder dat dit gebeurt.",
+      "which": "Welke aanbieder dat is, hangt af van de configuratie. Nessie kan praten met een kleine, vaste set aanbieders die in de code genoemd staan, of met elk OpenAI-compatibel eindpunt dat een beheerder opgeeft, en individuele personen kunnen hun eigen AI-abonnementen koppelen, zodat hun agents draaien op een account waarvoor ze al betalen. In Nessie Cloud lopen aanroepen via een gateway van UnlikeOtherAI, die ze doorgeeft aan de upstream-aanbieder, samen met ondertekende informatie over de organisatie, het team, de persoon, de agent en de run waar de aanroep vandaan komt. Webzoeken en diepgaand onderzoek lopen via dezelfde gateway.",
+      "training": "<strong>Sommige modelniveaus zijn goedkoper omdat de upstream-aanbieder op het verkeer mag trainen.</strong> Dat is een echte afweging die de keuze van het model met zich meebrengt, en ze geldt voor klantinhoud. De configuratie die vandaag in deze repository wordt meegeleverd, kiest voor het gehoste product zo’n niveau. We wijzen hier expliciet op in plaats van het weg te stoppen, want niemand mag het pas ontdekken door een configuratiebestand te lezen."
+    },
+    "others": {
+      "heading": "Anderen op wie wij vertrouwen",
+      "items": [
+        "<strong>Hosting</strong> — Hetzner, in Duitsland of Frankrijk. Zie sectie 6.",
+        "<strong>Identiteit</strong> — UnlikeOtherAI SSO, waar je account, profiel en organisatielidmaatschap staan.",
+        "<strong>Betalingen</strong> — je abonnement en afrekening worden afgehandeld door UnlikeOtherAI, en kaartbetalingen worden verwerkt door Stripe. Nessie zelf slaat geen kaartgegevens, abonnement of factuur op.",
+        "<strong>De diensten die een functie nodig heeft.</strong> Gehoste agentmailboxen verzenden en ontvangen via Amazon SES. Cloudbrowsersessies draaien bij een browseraanbieder van een derde partij. Spraakgesprekken met je assistent openen een directe audioverbinding tussen je apparaat en Google. Vergaderlinks worden aangemaakt bij de aanbieder die je organisatie koos — Google Meet, Jitsi of Microsoft Teams. Mobiele meldingen lopen via de pushdiensten van Apple en Google en bevatten een interne verwijzing in plaats van de inhoud van een bericht.",
+        "<strong>Storingsrapportage.</strong> Gesaneerde JavaScript-fouten van de gehoste app gaan naar de EU-dataregio van Sentry. Native crashrapporten van iOS en Android gaan naar Google Firebase Crashlytics. Deze aanbieders kunnen netwerk- en apparaatmetadata verwerken die nodig is om rapporten te bezorgen en te groeperen. Wij voegen niet bewust de inhoud van Nessie-gesprekken toe aan die rapporten.",
+        "<strong>Alles wat je zelf koppelt</strong> — je mailaanbieder, je MCP-servers, je eigen AI-accounts. Dat zijn jouw relaties en het beleid van jouw aanbieders is van toepassing."
+      ],
+      "disclosure": "Wij verstrekken persoonsgegevens ook wanneer de wet dat vereist, en aan professionele adviseurs die gebonden zijn aan geheimhouding."
+    }
+  },
+  "location": {
+    "heading": "6. Waar je gegevens staan en doorgifte buiten de EU",
+    "hosting": "Nessie Cloud draait op infrastructuur van <strong>Hetzner</strong> in <strong>Duitsland of Frankrijk</strong>. Beide liggen in de EU. Wij kunnen later naar een andere EU-aanbieder verhuizen.",
+    "outside": "In één belangrijk geval blijft je inhoud niet binnen die grens: wanneer een agent draait, gaat het verzoek naar een modelaanbieder, en die kan het buiten de EU verwerken. Hetzelfde geldt voor zoeken, voor browsersessies, voor spraakgesprekken en voor alles wat je zelf koppelt. Zelf hosten brengt de opslag onder je eigen controle, maar verandert daar op zich niets aan — de modelaanroep verlaat nog steeds je gebouw."
+  },
+  "retention": {
+    "heading": "7. Hoe lang wij het bewaren",
+    "honest": "Eerlijk gezegd: <strong>Nessie heeft geen automatisch bewaar- of verwijderschema.</strong> Inhoud blijft staan totdat iemand haar verwijdert. Het auditspoor is bewust append-only en wordt vandaag helemaal niet verwijderd, omdat het hele punt van een logboek dat knoeien zichtbaar maakt is dat er geen regels ongemerkt kunnen verdwijnen. Er is in het product geen self-service gegevensexport en geen self-service verwijdering van een organisatie; wanneer je ons vraagt te exporteren of te wissen, doen we dat met de hand.",
+    "exceptions": "De uitzonderingen die wij in de code kunnen aanwijzen:",
+    "items": [
+      "Ruwe inkomende e-mail voor gehoste agentmailboxen wordt na een instelbare periode, standaard 30 dagen, uit de opslagbucket verwijderd zodra het bericht is geïmporteerd.",
+      "Een tijdelijke toekenning van een privébrowser verloopt na ten hoogste vijftien minuten.",
+      "Identiteitscaches worden alleen in het geheugen bewaard en verlopen na seconden of minuten; ze zijn nooit een duurzame opslag.",
+      "Firebase geeft aan dat Crashlytics crashtraces en bijbehorende installatie-identificaties 90 dagen bewaart voordat het begint met verwijderen. De bewaartermijn van gebeurtenissen bij Sentry volgt het abonnement dat voor onze EU-organisatie is ingesteld.",
+      "Als je de koppeling met een gekoppelde mailbox verbreekt, blijft er geen gekopieerde correspondentie achter, omdat er niets is bewaard."
+    ]
+  },
+  "protection": {
+    "heading": "8. Hoe het is beschermd",
+    "intro": "Concreet, en alleen dingen die in de code bestaan:",
+    "items": [
+      "<strong>Geheimen staan nooit leesbaar in de database.</strong> Geheimen van klanten gaan naar een speciale kluis; als er geen kluis is ingesteld, weigert Nessie er een op te slaan in plaats van terug te vallen op platte tekst. Referenties voor persoonlijke AI-abonnementen gaan naar een tweede, aparte kluis, zodat een identiteit die tot de ene is beperkt de andere niet kan lezen. Vernieuwingsreferenties, connectortokens en pushsleutels worden opgeslagen als AES-256-GCM-enveloppen onder een sleutelring met versies die kan worden geroteerd.",
+      "<strong>Geheim materiaal wordt bij modellen weggehouden.</strong> Een agent mag weten dat een geheim bestaat en het mogen gebruiken, maar de waarde mag nooit in een prompt, een toolargument, een toolresultaat, het geheugen, embeddings, logboeken of een melding terechtkomen. Een agent kan nooit toestemming krijgen om er een te onthullen.",
+      "<strong>Een scanner weigert berichten met inloggegevens</strong>, zowel in de berichteneditor als opnieuw op de server, en kan een inloggegeven dat al is geplaatst achteraf wissen — ook uit het agentgeheugen dat uit dat bericht is gehaald.",
+      "<strong>Het auditspoor maakt knoeien zichtbaar</strong>: het is per organisatie geketend met SHA-256 en achteraf te verifiëren.",
+      "<strong>Agents zien alleen wat ze hebben gekregen</strong>, en wat een agent heeft gelezen, beperkt wie zijn antwoord mag lezen, zodat materiaal uit een privébron niet in een openbare ruimte kan worden witgewassen.",
+      "<strong>Uitgaande verzoeken zijn aan een IP-adres vastgepind</strong> en worden bij elke doorverwijzing opnieuw gevalideerd, zodat een door een model of gebruiker opgegeven adres niet naar interne infrastructuur kan worden omgeleid.",
+      "<strong>Locatiemetadata wordt uit geüploade foto’s verwijderd</strong> (EXIF en GPS) op het ene punt waar bestanden worden opgeslagen, tenzij een organisatie dat uitschakelt.",
+      "Alles is tijdens verzending versleuteld, en toegang is afgebakend per rol op organisatie-, team- en projectniveau."
+    ],
+    "report": "Geen enkele beveiliging is perfect. Als je een probleem vindt, laat het ons dan weten via <contact>{{email}}</contact>."
+  },
+  "cookies": {
+    "heading": "9. Cookies en deze website",
+    "geolocation": "Om de kop van de homepage te kiezen, controleert onze server het land van het IP-adres van je verbinding aan de hand van een lokale database. Er wordt geen IP-adres naar een externe geolocatiedienst gestuurd. Het resultaat van de opzoeking wordt niet in je browser opgeslagen. Dit product bevat GeoLite2-gegevens die zijn gemaakt door MaxMind, beschikbaar via <maxmind>MaxMind</maxmind>, onder de <licence>licentie CC BY-SA 4.0</licence>.",
+    "wholeOfIt": "Dit is alles:",
+    "items": [
+      "<strong>Je cookiekeuze</strong> wordt opgeslagen in een eigen cookie met de naam <code>nessie-cookie-consent</code>, een jaar lang ingesteld op <code>nessie.works</code> en de subdomeinen, zodat één keer antwoorden genoeg is. Het bevat één waarde — of je analyse hebt toegestaan — en geen identificatie. Er wordt ook een kopie bewaard in de lokale opslag van je browser, voor het geval cookies worden geblokkeerd. Geen van beide wordt door een server gelezen.",
+      "<strong>Een voorkeurscookie</strong>, <code>nessie-device-colour</code>, onthoudt welke kleur je op de homepage voor de computer hebt gekozen. Het is een eigen cookie, geldt een jaar en bevat een kleurnaam.",
+      "<strong>Analyse staat uit tenzij je haar aanzet.</strong> De balk biedt de keuze, wij onthouden je antwoord en weigeren kost je niets."
+    ],
+    "noAnalytics": "<strong>Er staat op dit moment geen analysetool op deze website</strong> — geen trackingscript, geen advertentiepixel, geen tag van een derde partij van welke aard dan ook. De toestemmingsbesturing bestaat zodat het antwoord al is vastgelegd mocht dat ooit veranderen. Je kunt de balk opnieuw openen en je keuze wijzigen via de cookielink in de voettekst.",
+    "signIn": "Inloggen in het product plaatst cookies en slaat tokens op die strikt noodzakelijk zijn om je ingelogd te houden. Ze zijn niet optioneel en worden niet gebruikt om je te volgen."
+  },
+  "rights": {
+    "heading": "10. Je rechten",
+    "intro": "Als de AVG op jou van toepassing is, kun je ons vragen om:",
+    "items": [
+      "<strong>je te vertellen</strong> welke persoonsgegevens wij over je hebben, en je een kopie te geven;",
+      "alles wat onjuist is te <strong>rectificeren</strong>;",
+      "ze te <strong>wissen</strong>;",
+      "het gebruik ervan te <strong>beperken</strong> of er <strong>bezwaar tegen te maken</strong>, ook tegen alles wat wij doen op grond van gerechtvaardigde belangen;",
+      "ze naar een andere dienst <strong>over te dragen</strong> in een machineleesbare vorm;",
+      "je <strong>toestemming in te trekken</strong> waar wij ons erop beriepen, wat bij ons neerkomt op analysecookies."
+    ],
+    "write": "Schrijf naar <contact>{{email}}</contact>. Wij reageren binnen één maand.",
+    "caveats": "Twee eerlijke kanttekeningen. Ten eerste: als je organisatie Nessie Cloud gebruikt, is je organisatie de verwerkingsverantwoordelijke voor wat erin staat — dus voor je berichten en bestanden geven wij je verzoek normaal gesproken door aan hen en handelen wij op hun instructie. Vraag het hen rechtstreeks en je krijgt sneller antwoord. Ten tweede: je account zelf staat in UnlikeOtherAI SSO, dus een verzoek over je naam, e-mailadres of profiel is eigenlijk een verzoek aan die dienst; wij verwijzen je daarheen.",
+    "automated": "Nessie neemt over jou geen geautomatiseerde besluiten met rechtsgevolgen of anderszins aanmerkelijke gevolgen. Agents maken concepten, suggesties en acties; wat een agent mag doen zonder dat een persoon het goedkeurt, is een instelling die je organisatie beheert.",
+    "complaint": "Je kunt ook een klacht indienen bij een toezichthoudende autoriteit voor gegevensbescherming — in Tsjechië het Bureau voor de bescherming van persoonsgegevens (Úřad pro ochranu osobních údajů), of de autoriteit in het EU-land waar je woont of werkt. Wij zien liever dat je eerst bij ons komt."
+  },
+  "children": {
+    "heading": "11. Kinderen",
+    "body": "Nessie is een hulpmiddel voor organisaties en is niet bedoeld voor kinderen. Wij verwerken er niet bewust persoonsgegevens mee van iemand jonger dan 16 en richten geen enkel onderdeel ervan op kinderen. Als je denkt dat de gegevens van een kind in Nessie Cloud terecht zijn gekomen, laat het ons weten en wij verwijderen ze."
+  },
+  "changes": {
+    "heading": "12. Wijzigingen in dit beleid",
+    "body": "Wij werken deze pagina bij naarmate het product verandert — en dat gaat gebeuren, want verschillende secties hierboven zeggen openlijk dat er iets ontbreekt. Als een wijziging je wezenlijk raakt, zeggen we dat in plaats van de pagina stilletjes aan te passen, en de bijgewerkte versie draagt haar datum."
+  },
+  "contact": {
+    "heading": "13. Contact",
+    "body": "<contact>{{email}}</contact>, voor privacyvragen, verzoeken over je rechten en al het andere op deze pagina."
+  }
+}

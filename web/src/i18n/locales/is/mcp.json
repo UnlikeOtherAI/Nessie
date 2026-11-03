@@ -1,0 +1,136 @@
+{
+  "whatIs": {
+    "heading": "Hvað er MCP",
+    "body": "Model Context Protocol er lítil, opin samkomulagsregla til að lýsa verkfærum fyrir tungumálalíkan og kalla á þau. Þjónn lýsir því sem hann getur gert — lista af nefndum verkfærum, hvert með JSON-skema fyrir röksemdir sínar — og biðlari uppgötvar listann og kallar á verkfærin fyrir hönd líkansins. Hún er vísvitandi látlaus: gildið er að ein samþætting, skrifuð einu sinni, virkar með sérhverju líkani og sérhverri vöru sem talar hana."
+  },
+  "bothSides": {
+    "heading": "Nessie stendur báðum megin við hana",
+    "intro": "Vert er að vera nákvæmur um það, því helmingana tvo er auðvelt að rugla saman og þeir liggja á vísvitandi ólíkum slóðum.",
+    "items": [
+      "<strong>Útleið.</strong> Nessie er MCP-<em>biðlari</em>. Þú tengir þjóna sem einhver annar rekur, og verkfærin sem þeir bjóða verða verkfæri sem agentarnir þínir geta notað. Stjórnunarviðmótið er <code>/api/mcp/*</code>.",
+      "<strong>Innleið.</strong> Nessie er líka MCP-<em>þjónn</em>. Agent sem keyrir annars staðar — Claude Code eða Codex á tölvu þróunaraðila — getur kallað inn í töflurnar og skjölin þín. Sá endapunktur er <code>POST /mcp</code>, utan <code>/api</code> viljandi, svo tvær andstæðar merkingar lendi ekki á einum og sama slóðarhlutanum."
+    ]
+  },
+  "outbound": {
+    "heading": "Að tengja MCP-þjón við Nessie",
+    "objects": {
+      "heading": "Vörulistafærslur og uppsetningar",
+      "intro": "Hér eru tveir hlutir, og greinarmunurinn skiptir máli:",
+      "items": [
+        "<strong>Vörulistafærsla</strong> er skilgreining þjónsins — nafn hans, flutningsleið og hvernig hann auðkennir sig. Hún er skrifuð einu sinni og má deila henni.",
+        "<strong>Uppsetning</strong> er sú færsla sett upp á einu gildissviði, með þeim auðkenningum sem ná til hans. Að setja sömu færslu upp fyrir tvö mismunandi teymi býr til tvær uppsetningar."
+      ],
+      "appStore": "Flestir snerta hvorugt beint. Inngangurinn í stjórnborðinu er forritaverslunin á <code>/admin/apps</code>: hún flettir sama vörulista með tengiupplýsingarnar faldar, og <code>Tengja</code> á skráningu býr til uppsetningu. Rekstraraðilar sem vilja hrá hlutina nota <code>/api/mcp/catalog</code> og <code>/api/mcp/instances</code>.",
+      "discovery": "Ef þjónn er ekki í vörulistanum enn, tekur <code>POST /api/mcp/discover</code> slóð og les til baka það sem þjónninn segir um sjálfan sig, og <code>POST /api/mcp/library/import</code> sækir færslu úr opna þjónasafninu. Tenging sem er búin til í fyrsta skipti má líka búa til beint úr slóð með <code>POST /api/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Flutningsleiðir",
+      "http": "Nessie tengist fjarþjónum yfir HTTP. Tvær leiðir virka: streamable HTTP (núverandi MCP-flutningur) og eldri HTTP+SSE-flutningurinn. Veldu <code>http</code> nema þjónninn bjóði aðeins <code>sse</code>.",
+      "stdio": "<strong>Flutningsleiðin <code>stdio</code> er hafnað fyrir tengla sem þú skrifar sjálfur.</strong> stdio þýðir að MCP-þjónninn er staðbundið ferli sem gestgjafinn ræsir, og að keyra handahófskenndar forrit innan Nessie-þjónsins er ekki eitthvað sem rekstraraðili getur marktækt yfirfarið. Þjónar sem eru aðeins birtir sem pakki til að keyra staðbundið eru felldir úr innflutningi úr safninu af sömu ástæðu. Gildið <code>ws</code> er til í samskiptareglunni en er ekki útfært — tenging sem notar það mistekst þegar Nessie reynir að opna hana."
+    },
+    "authentication": {
+      "heading": "Hvernig Nessie auðkennir sig gagnvart þjóninum",
+      "methods": "Vörulistafærsla lýsir einni af fimm aðferðum: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> eða <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> er innspýting á haus, og færslan segir hvaða haus og hvaða forskeyti — þannig eru <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> og <code>X-Auth-Token: Token …</code> allar sama aðferðin stillt á mismunandi hátt. Lykillinn sjálfur er settur inn einu sinni með <code>POST /api/mcp/instances/:instanceId/secret</code> og er aldrei hægt að lesa aftur; ekkert svar frá uppsetningarleiðunum inniheldur tilvísun í auðkenni.",
+      "oauth": "<code>oauth2</code> kemur í tveimur gerðum. Þjónn með föst endapunkta hefur þá í vörulistafærslunni. Þjónn sem birtir staðlaðar lýsigögn þarf ekkert stillt: Nessie les skjölin fyrir verndaða auðlind og auðkenningarþjónustuna og útbýr sér biðlara með kvikri skráningu biðlara, eða með biðlaraauðkennis-lýsigagnaskjalinu sem hann birtir á eigin vel þekktu slóð. Hvort sem er felst í handabandinu <code>POST /api/mcp/instances/:instanceId/oauth/start</code> og síðan endurbeiningu veitandans til baka á <code>GET /api/mcp/oauth/callback</code>. Stöðutáknið er notað einu sinni, geymt í gagnagrunninum og gildir í tíu mínútur, og PKCE er alltaf notað.",
+      "personal": "Ein regla kemur fólki á óvart: jafnvel eigandi stofnunar getur ekki fest persónulegt eða OAuth-tóken á annan mann. Sameiginleg auðkenning er aðeins möguleg fyrir API-lykilfærslu sem hefur verið staðfest sem slík; allt annað er hafnað. Auðkenning sem tilheyrir manneskju er áfram auðkenning sem tilheyrir þeirri manneskju."
+    },
+    "credentials": {
+      "heading": "Hvar auðkenningarnar eru geymdar",
+      "body": "Leyndarmál tengla og OAuth-tóken-pakkar eru geymd í þínum eigin Postgres-gagnagrunni, í AES-256-GCM umslögum bundnum við tilgang undir sjálfstætt útgefinni dulritunarlyklakippu uppsetningarinnar, og eru aðeins vistuð undir ógagnsæjum <code>secret_*</code>-tilvísunum. Þau eru viljandi <em>ekki</em> í ytri leyndarmálahvelfingunni sem geymir önnur Nessie-leyndarmál. Framleiðsluuppsetning sem hefur ekki stillt dulritaða geymsluna neitar að ræsast, í stað þess að ljúka OAuth-handabandi sem hún myndi síðan tapa."
+    },
+    "reach": {
+      "heading": "Hvert tenging nær",
+      "scopes": "Uppsetning er sett á eitt af sex gildissviðum: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> eða <code>user</code>. Gildissviðið er harð þak á hvaða keyrslur geta notað hana, og veitingar geta aðeins þrengt það enn frekar, aldrei víkkað — svo tengill sem þú settir upp með þínum eigin aðgangi getur ekki orðið að aðgangi allrar stofnunarinnar í laumi.",
+      "who": "Hver má setja upp hvar fylgir sama formi: eigandi stýrir uppsetningum á öllum gildissviðum; stjórnandi stýrir sameiginlegu gildissviðunum og sínum eigin; allir aðrir setja upp tengla á eigin <code>user</code>-gildissviði og geta séð sameiginlegar uppsetningar sem þeir eiga rétt á að ná til."
+    },
+    "tools": {
+      "heading": "Að gefa agent verkfæri",
+      "projection": "Að tengja þjón afhendir verkfærin hans engum. Þegar uppsetning er gerð prófar Nessie hana og varpar hverju verkfæri sem hún auglýsir inn í verkfærisskrána, sem stjórnborðið sýnir á <code>/admin/advanced/tools</code> — innbyggð verkfæri, MCP-verkfæri, pakkaverkfæri og executor-verkfæri í einum lista, hvert með uppruna sínum og stöðu.",
+      "status": "Varpað verkfæri hefur eina af þremur stöðum: <code>active</code>, <code>pending_review</code> eða <code>disabled</code>. Verkfæri úr sameiginlegri uppsetningu koma sem <code>pending_review</code> og þarf að samþykkja á þeirri síðu áður en agent sér þau, en verkfæri úr þinni eigin <code>user</code>-uppsetningu eru virk strax, því eina manneskjan sem verður fyrir áhrifum ert þú. Yfirferð er endurtekin, ekki einskiptis athöfn: ef síðari prófun kemst að því að lýsing verkfæris eða skema hefur breyst, fer það aftur í <code>pending_review</code> og er ekki boðið fram fyrr en einhver hefur litið á breytinguna.",
+      "whoMayCall": "Hvaða agentar mega síðan kalla á virkt verkfæri er ákveðið á tvo vegu:",
+      "callItems": [
+        "Tenging sem er búin til í gegnum forritaverslunina <strong>krefst skýrrar heimildar</strong>. Agent fær verkfærið aðeins þegar heimild nefnir það, og heimildin er borin saman við núverandi fingrafar verkfærisins, svo breytt verkfæri þarf nýja ákvörðun.",
+        "Annars er verkfærið sjálfgefið virkt fyrir agenta sem ná til gildissviðs þess, og einstökum agentum er slökkt á því á smáatriðaspjaldi verkfærisins."
+      ],
+      "grants": "Heimild nefnir nákvæmlega einn aðila — hlutverk eða agent, aldrei bæði — og bann vinnur leyfi. Fyrir <code>user</code>-gildissviðs tengingu kemur spurningin ekki upp: sérhver agent sem sú manneskja talar við getur notað hana, og skýr slökkvun er eina sem heldur henni frá.",
+      "wrongPlace": "Eitt sem auðvelt er að leita að á röngum stað: <code>/settings/accounts</code> í stjórnborðinu eru <em>tengdir reikningar</em> — Slack, póstbox, gervigreindaráskriftir og OAuth-tengingar við Linear, Jira, GitHub og Trello sem liggja að baki ytri töflum. MCP-tenglar eru á <code>/admin/apps</code>, og verkfærin sem þeir búa til eru á <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Samþykkishlið á verkfærakköllum",
+      "body": "Sum verkfærakköll stöðvast og bíða eftir manneskju. Þegar það gerist mistekst keyrslan ekki: kallið er fryst — heiti verkfærisins, hass af röksemdum þess og nóg ástand til að halda áfram — og samþykkisbeiðni birtist á <code>/api/approvals</code> til að einhver svari. Sá sem tekur ákvörðunina sér afmarkaða samantekt af því sem er beðið um; nákvæmu röksemdirnar og keyrslan sem kallið kemur frá eru áfram á þjóninum. Að halda áfram er óhætt að endurtaka, svo tvítekið samþykki getur ekki keyrt kallið tvisvar.",
+      "intro": "Það eru tvö ólík hlið, og þau eru stillt á mismunandi hátt.",
+      "items": [
+        "<strong>Byggingarhlið</strong> eru eiginleiki ákveðinna innbyggðra verkfæra og eru ekki stillanleg. Að senda póst úr póstboxi agents eða úr tengdu boxi, senda Gmail-drög, aftengja póstreikning, búa til, breyta eða hætta við dagatalsviðburð, og vafraaðgerð sem myndi skrifa á vef sem vafrinn er ekki innskráður á, eru öll hliðuð á þennan hátt. Þau hafa 24 klukkustundir til svars, í stað venjulegra 30 mínútna.",
+        "<strong>Stefnuhlið</strong> koma úr stefnureglum á <code>tool</code>/<code>invoke</code>-parinu. Regla sem leyfir kall getur borið <code>requiresApproval</code>, og án staðfests samþykkis skilar matið <code>APPROVAL_REQUIRED</code> í stað þess að keyra. Reglur eru metnar fyrst með banni og raðað eftir gildissviði."
+      ],
+      "gap": "Hvaða skjár stjórnborðsins býr til <code>requiresApproval</code>-stefnureglu fyrir verkfæri — gagnalíkanið og framfylgdin eru bæði til staðar, en við gátum ekki staðfest hvaða skjár skrifar slíka reglu."
+    }
+  },
+  "inbound": {
+    "heading": "Að tengja utanaðkomandi agent við Nessie",
+    "intro": "Hin áttin. Nessie keyrir eigin MCP-þjón á <code>POST /mcp</code>, yfir streamable HTTP, og hann er án ríkis: sérhvert kall ber sína eigin auðkenningu og leysir sinn eigin geranda, svo það er engin tengiseta til að festa biðlara við eina afritun. ChatGPT, Claude, Claude Code, Codex eða agent á fartölvu einhvers getur unnið með töflurnar þínar, skjöl og viðskiptavini innan hvaða verkfæris sú manneskja notar nú þegar. Skref fyrir skref fyrir hvert forrit er í <connect>Tengdu ChatGPT, Claude og önnur gervigreindarforrit</connect>.",
+    "credential": {
+      "heading": "Hvað pöruð auðkenning er í raun",
+      "intro": "Þetta er hlutinn sem þarf að skilja rétt, því augljósa hugsunarlíkanið — API-lykill með heimildum festum við — er rangt.",
+      "notIdentity": "<strong>Pöruð auðkenning er aldrei auðkenni.</strong> Hún nefnir manneskju, og sérhvert verkfærakall keyrir sem sú manneskja, gegn sömu þjónustufallum og HTTP-leiðirnar kalla á. Agent getur því ekki náð í neitt sem sú manneskja sem lánaði hann gæti ekki náð í með því að smella. Gildissvið þrengja aðeins þá ná; ekkert gildissvið víkkar hana.",
+      "liveness": "Lífsmark er lesið við sérhvert einstakt kall, aldrei treyst úr tókeninu: afturköllun, gildistími, tókenútgáfa notandans, aðild að stofnuninni og núverandi hlutverk. Lækkun í tign, óvirkjun eða „skráðu mig út alls staðar“ lendir við næsta kall agentsins frekar en við gildistíma auðkenningarinnar.",
+      "token": "Tókenið er ógagnsætt, merkt <code>nag1_</code>, geymt aðeins sem SHA-256-hass, og lifir í 90 daga. Því er hafnað með sérstakri <code>403</code>-villu á hvaða leið sem er önnur en MCP-endapunkturinn — að bera það annars staðar er ekki að hluta til árangur sem á að reyna aftur, og það er það sem kemur í veg fyrir að „ég lánaði agent töflurnar mínar“ þýði „ég lánaði honum reikninginn minn“."
+    },
+    "connect": {
+      "heading": "Tvær leiðir til að tengjast",
+      "browser": "Forrit sem getur opnað vafra — ChatGPT, Claude, Claude Code, Codex — notar MCP-auðkenningarsniðið: OAuth 2.1 með PKCE (S256), kvikri skráningu biðlara á <code>POST /mcp/oauth/register</code>, endurnýjunartókenum og auðlindavísum. Forritið sendir manneskjuna á <code>/settings/security</code>, hún velur hvað það má gera og hvaða teymi af hennar eigin teymum það nær til, og vafrinn snýr aftur til forritsins með kóða. Aðgangstóken þess gildir í klukkustund og er endurnýjað; tengingin lifir í 90 daga.",
+      "device": "Skipanalínuagent stjórnar engum vafra og getur ekki hýst endurkallsslóð, svo hann parar í staðinn með tækjaheimildaveitingunni (RFC 8628).",
+      "steps": [
+        "Agentinn kallar á <code>POST /mcp/auth/device</code> með <code>clientName</code> og <code>scopes</code> sem hann vill. Hann fær til baka <code>device_code</code>, stutt <code>user_code</code>, <code>verification_uri</code> og <code>verification_uri_complete</code> með kóðann þegar í fyrirspurninni, auk biðtímans <code>interval</code> og <code>expires_in</code>. Hann prentar slóðina.",
+        "Manneskja opnar þá slóð þegar hún er innskráð, á <code>/settings/security</code>. Hún sér hvaða agent er að biðja, hvers reikningi hann myndi þjóna, til hvenær, og nákvæmlega hvað hann gæti gert — og velur <strong>Leyfa</strong> eða <strong>Ekki leyfa</strong>.",
+        "Agentinn spyr <code>POST /mcp/auth/token</code> með <code>deviceCode</code> reglulega, virðir <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> og <code>access_denied</code>. Við árangur fær hann <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "Hvort sem er krefst þetta skrefs manneskju, því auðkenningin erfir réttindi manneskju, svo manneskja þarf að velja að lána þau. Ekkert hér útbýr aðgang úr engu. Hægt er að slökkva á tengingum fyrir heila stofnun á <code>/admin/security?tab=programs</code>, og það svar er athugað þegar einhver leyfir tengingu, ekki þegar agent byrjar eina."
+    },
+    "discovery": {
+      "heading": "Uppgötvun",
+      "chain": "Óauðkennt <code>POST /mcp</code> svarar <code>401</code> með <code>WWW-Authenticate</code>-haus sem bendir á <code>/.well-known/oauth-protected-resource</code> (RFC 9728), sem nefnir þennan uppruna sem auðkenningarþjóninn; lýsigögn hans á <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nefna skráningar-, heimildar-, tóken- og afturköllunarendapunktana. Sú keðja er allt sem biðlari þarf þegar hann hefur vistfangið. Til að finna vistfangið út frá léni les agent <code>/.well-known/ai-catalog.json</code>, sem nefnir Server Card á <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Endapunktar tækjaheimildarinnar eru skráðir í lýsigögnum verndaðrar auðlindar undir <code>x-nessie-device-authorization</code>.",
+      "alias": "Uppsetning getur líka svarað á öðru, styttra vistfangi: <code>https://nessie.works/mcp</code> í Nessie Cloud er framsent á API-ið, og biðlari sem kom þannig inn fær það vistfang til baka sem auðlind, á meðan innskráning er áfram á API-inu. Endurbeining myndi ekki duga, því biðlari hafnar lýsigögnum sem nefna annað vistfang en það sem hann fékk. Rekstraraðilinn skráir þessa uppruna í <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Gildissvið og verkfæri",
+      "intro": "Gildissviðin eru gróf af ásettu ráði — gildissvið sem enginn getur útskýrt er gildissvið sem enginn stillir rétt. Tenging sem nær til fleiri en eins teymis listar þau með <code>nessie_team_list</code>, og hvert annað verkfæri nefnir þá <code>teamId</code>.",
+      "scopeHeader": "Gildissvið",
+      "reachesHeader": "Nær til",
+      "rows": {
+        "boardsRead": "Verkefni, töflur og miðar, með athugasemdum, skrám, merkimiðum, gerðum og gátlistum",
+        "boardsWrite": "Að búa til, breyta og færa miða, og allt sem er á þeim",
+        "documentsRead": "Þekkingarrými, skjöl og töflureikna",
+        "documentsWrite": "Að semja þau og breyta, og að biðja um birtingu á skjali",
+        "clientsRead": "Pósthólf viðskiptavina, tengiliði, tengiliðalista, fréttabréf og tengiliðaeyðublöð",
+        "clientsWrite": "Minnispunkta, töku mála, úthlutun og lokun samtala, tengiliðalista og undirbúning fréttabréfa",
+        "clientsSend": "Allt sem viðskiptavinur fær: svar, fyrsta tölvupóst eða textaskilaboð. Aldrei hakað nema manneskjan hakar við það"
+      },
+      "missingScope": "Kall án gildissviðsins sem það þarfnast kemur til baka sem niðurstaða verkfæris sem nefnir gildissviðið sem þarf að biðja um, ekki sem flutningsvilla, svo líkanið geti sagt eitthvað gagnlegt í stað þess að reyna aftur inn í vegg.",
+      "trackers": "Það er engin sérstök verkfærafjölskylda fyrir ytri rakningarkerfi. Tafla er tafla hvort sem verkefnin eiga uppruna sinn í Nessie eða eru speglaðar úr Linear, Jira, GitHub eða Trello, svo eitt verkfærasett nær yfir bæði, og hvert verkefni segir hvort er. Það sem er ólíkt er skrifun: tafla sem speglast úr uppsprettu sem er aðeins lesin hafnar skrifun með orðum, og segir agentinum að hitt kerfið eigi miðann og að það hjálpi ekki að reyna aftur."
+    },
+    "publishing": {
+      "heading": "Birting skjals er samþykki, aldrei heimild",
+      "rule": "Agentar semja drög; manneskja birtir. Þessu er framfylgt fyrir innbyggða agenta Nessie með því að hafna agent-geranda alveg — en pöruð auðkenning leysist sem <em>manneskja</em>, svo sú höfnun getur ekki gripið hana. Hliðið verður að vera annars staðar.",
+      "approval": "Svo <code>nessie_doc_publish</code> birtir ekki. Það opnar <code>knowledge.page.publish</code>-samþykki — sama og innbyggður Nessie-agent opnar — og skilar <code>{ status: \"awaiting_approval\", approvalId }</code>. Fyrirspurn skilar sömu beiðni í stað þess að opna aðra. Ákvörðunin er tekin á sama hátt og allar aðrar birtingarákvarðanir í Nessie eru teknar: af manneskju, um það skjal, á því augnabliki sem það verður til.",
+      "noScope": "<strong>Það er vísvitandi engin birtingarheimild.</strong> Hún var til — hak við pörun sem sagði að þessi agent mætti birta — og henni var hætt. Hakið svaraði í níutíu daga spurningu sem varan spyr alls staðar annars staðar um hvert skjal, og það var svarað áður en skjalið var til, svo sú sem setti hakið gat ekki vitað hvað hún var að samþykkja. <code>nessie_doc_publish</code> þarf <code>documents_write</code>, því að biðja er ekki ókeypis — það les síðuna og setur ákvörðun fyrir framan einhvern — en það gildissvið veitir ekkert varðandi birtingu.",
+      "identities": "Tvö auðkenni eru skráð á beiðnina, og greinarmunurinn ber þunga. <strong>Beiðandinn er auðkenningin</strong>, aldrei manneskjan sem hún kemur fram fyrir. <strong>Nauðsynlegi samþykkjandinn er sú manneskja</strong>, og aðeins hún má svara. Ef beiðnin nefndi manneskjuna sem beiðanda, myndi reglan sem kemur í veg fyrir að einhver samþykki eigin beiðni útiloka þá einu manneskju sem hefur rétt til að ákveða."
+    },
+    "revoking": {
+      "heading": "Að sjá og afturkalla það sem er parað",
+      "list": "Pöruðu agentar manneskju eru skráðir á <code>/settings/security</code>, með heiti og afturköllunarstjórn fyrir hvern. Eigandi eða stjórnandi stofnunar sér sérhverja auðkenningu stofnunarinnar á <code>/admin/security?tab=programs</code> — hvað hver heitir, hvað hún má gera, hvort hún er virk og hvers reikning hún fær lánaðan — og getur afturkallað hvaða sem er. Persónulegi listinn er aðeins fyrir eigandann: listi yfir virkar auðkenningar er listi yfir fótfestur, ekki almennur lestur.",
+      "audit": "Skrifanir sem gerðar eru með auðkenningu eru raktar til manneskjunnar sem lánaði hana og bera auðkenni auðkenningarinnar í lýsigögnum endurskoðunarskrárinnar, svo skráin geti greint breytingu manneskju frá breytingu sem agentinn gerði fyrir hana."
+    },
+    "gaps": {
+      "heading": "Það sem er ekki til enn",
+      "intro": "Við erum skýr um þetta, því bilið milli getu samskiptareglu og getu tiltekins þjóns er þar sem skjöl skarast venjulega:",
+      "items": [
+        "Spjall, rásir, keyrslur og stjórnun agenta eru ekki birt yfir MCP.",
+        "Forrit undirbýr fréttabréf og manneskja sendir það: ekkert sendir, skipuleggur eða eyðir herferð, og tölvupósturinn sjálfur er skrifaður í hönnunartólinu.",
+        "Að tengja saman og sameina tengiliði, breytingar á CRM-skema, innflutningar og uppsetning rása eru áfram hjá manneskju í vafranum.",
+        "Tengirofinn er stofnunarstilling. Stillingar á teymisstigi og persónulegar undantekningar eru ekki eitthvað sem teymi eða manneskja getur stillt eins og er."
+      ]
+    }
+  }
+}

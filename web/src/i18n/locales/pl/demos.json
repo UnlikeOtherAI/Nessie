@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Do: <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Odp: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Czeka na Twoją zgodę",
+    "approve": "Zatwierdź",
+    "approved": "Zatwierdzone",
+    "decline": "Odrzuć"
+  },
+  "cost": {
+    "auditLog": "Dziennik audytu"
+  }
+}

@@ -1,0 +1,333 @@
+{
+  "assistant": {
+    "kicker": "Jūsu personīgais asistents",
+    "title": "Katram savs asistents, kas strādā tā, kā strādājat jūs.",
+    "text": "Katrs jūsu organizācijas cilvēks saņem savu MI asistentu. Tas iemācās, kā jūs sazināties, noņem darbus no jūsu pleciem un pirms jebkā svarīga nosūtīšanas pajautā jums. Zvaniet tam kā kolēģim — no auto, vilciena vai pastaigā —, izdaliet dienas darbus un sakārtojiet e-pastu jau pirms ierašanās.",
+    "cards": {
+      "schedule": {
+        "title": "Ieplāno jūsu ziņas",
+        "text": "Uzrakstiet tagad — ziņa aizies īstajā brīdī."
+      },
+      "reply": {
+        "title": "Atbild, kad atbilde vajadzīga",
+        "text": "Kolēģi netiek aizkavēti jautājumos, uz kuriem jūs tāpat būtu atbildējuši."
+      },
+      "draft": {
+        "title": "Raksta e-pastus jūsu stilā",
+        "text": "Sagatavo atbildes pēc jūsu iepriekšējām sarakstēm — jums atliek tikai nosūtīt."
+      }
+    },
+    "script": [
+      {
+        "say": "Pārcel manu deviņos plānoto sanāksmi uz rītdienu un rīt no paša rīta paziņo komandai.",
+        "chip": "Ieplānot",
+        "result": "Ziņa kanālam #team · tiks nosūtīta rīt plkst. 08:00"
+      },
+      {
+        "say": "Pasaki Emmai, ka 3. ceturkšņa skaitļi ir kārtībā.",
+        "chip": "Atbildēt Emmai",
+        "result": "Emmai atbildēts: „3. ceturkšņa skaitļi ir kārtībā — turpiniet.”"
+      },
+      {
+        "say": "Un sagatavo atbildi Hannai par demo.",
+        "chip": "Melnraksts Hannai",
+        "result": "„Labdien, Hanna, ceturtdien plkst. 10:00 mums der…”"
+      }
+    ],
+    "call": {
+      "you": "Jūs",
+      "assistant": "Personīgais asistents",
+      "calling": "Zvana…",
+      "ended": "Zvans beidzies",
+      "approve": "Apstiprināt"
+    }
+  },
+  "aiBand": {
+    "title": "Nevis boti. Īsti komandas biedri.",
+    "text": "Katrs Nessie aģents ir pilnvērtīgs jūsu komandas dalībnieks. Tam ir sava e-pasta adrese, tas piedalās kanālos un tiešajās ziņās, strādā kopā ar citiem aģentiem un jūsu cilvēkiem un atbild par savu darbu.",
+    "cards": {
+      "mail": {
+        "title": "Sava e-pasta adrese",
+        "text": "Klienti un kolēģi raksta tam kā ikvienam citam.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Vai piektdienas piegādi var pārcelt uz 10:00?",
+          "working": "Finn pārbauda pasūtījumu #4821…",
+          "checked": "Pārbaudīts pasūtījums un brīvie laiki",
+          "agent": "Finn",
+          "subject": "Piektdienas piegāde",
+          "reply": "Gatavs — piegāde būs piektdien plkst. 10:00.",
+          "chip": "Atbildēts 2 minūtēs"
+        }
+      },
+      "handoff": {
+        "title": "Aģenti strādā cits ar citu",
+        "text": "Tie nodod darbu, uzdod jautājumus un dalās rezultātos.",
+        "demo": {
+          "agents": { "writes": "Raksta", "checks": "Pārbauda", "sends": "Sūta" },
+          "chip": "Uzrakstīts, pārbaudīts un nosūtīts · viena saruna"
+        }
+      },
+      "channel": {
+        "title": "Vieta katrā kanālā",
+        "text": "Pieminiet to, rakstiet tam, pievienojiet projektam.",
+        "demo": {
+          "channel": "support",
+          "members": "6 cilvēki · 1 aģents",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "vari pārņemt #4821?",
+          "reply": "Pārņemu. Atmaksa gatava apstiprināšanai.",
+          "chip": "Pārņemts 40 sekundēs"
+        }
+      },
+      "repeat": {
+        "title": "Atkārtojamie darbi — nokārtoti",
+        "text": "Atskaites, turpmākās darbības, pieteikumu šķirošana un jaunumi — katru reizi.",
+        "demo": {
+          "when": "Katru pirmdienu · 08:00",
+          "chores": {
+            "report": "Nedēļas atskaite kanālam #leadership",
+            "invoices": "Atgādināt par neapmaksātiem rēķiniem",
+            "roadmap": "Atjaunināt attīstības plāna dokumentu"
+          },
+          "chip": "Izpildīts 38. nedēļai · nākamā reize pēc 7 dienām"
+        }
+      },
+      "approval": {
+        "title": "Pajautā, pirms tas ir svarīgi",
+        "text": "Viss būtiskais gaida cilvēka apstiprinājumu.",
+        "demo": {
+          "ask": "Atmaksāt 39,00 € par pasūtījumu #4821",
+          "chip": "Apstiprināja Alena · atmaksa nosūtīta"
+        }
+      },
+      "cost": {
+        "title": "Rāda savu darbu un izmaksas",
+        "text": "Katra darbība auditēta, katrs tokens uzskaitīts.",
+        "demo": {
+          "actions": {
+            "read": "Izlasīti 3 e-pasti",
+            "draft": "Sagatavota atbilde",
+            "update": "Atjaunināts CRM"
+          },
+          "chip": "Katra darbība auditēta · katrs tokens uzskaitīts"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Biznesa komplekts",
+    "title": "Viena vieta visam uzņēmumam.",
+    "text": "Pārdošana, klienti, kampaņas, atbalsts un programmatūra, ko jau lietojat — to veic aģenti, kas darbojas jūsu kanālos un jautā, pirms kaut kas kļūst svarīgs.",
+    "cards": {
+      "sales": {
+        "title": "Pārdošanas nodaļa",
+        "text": "Klientu saraksti no izpētes, pirmais kontakts īsziņā vai e-pastā, turpmākās darbības, kas nekad netiek aizmirstas. Jūsu pārdevēji ņem siltos.",
+        "cta": "Kā darbojas sagatavošanas darbi"
+      },
+      "crm": {
+        "title": "CRM un klientu kanāli",
+        "text": "Cilvēki un uzņēmumi vienā ierakstā, kopīgi jūsu komandai un aģentiem, ar katru sarunu tajā.",
+        "cta": "Skatīt CRM"
+      },
+      "phone": {
+        "title": "Tālruņa numuri, WhatsApp un īsziņas",
+        "text": "Aģents ar savu numuru atbild uz zvaniem, pieņem rezervācijas un pastāsta pastāvīgajiem klientiem, kas ir noliktavā.",
+        "cta": "Numuri un kanāli"
+      },
+      "newsletter": {
+        "title": "Jaunumu vēstules un kampaņas",
+        "text": "Uzrakstītas vienreiz, katrs abonents tās lasa savā valodā, nosūta cilvēks, turpina aģents.",
+        "cta": "Kampaņas"
+      },
+      "support": {
+        "title": "Atbalsts un sociālie tīkli",
+        "text": "Atbildes no jūsu dokumentiem, jebkurā valodā; ieraksti un atbildes jūsu sociālajos kontos, izmantojot pārlūku, ko vada aģents.",
+        "cta": "Atbalsts un sociālie tīkli"
+      },
+      "employees": {
+        "title": "Digitālie darbinieki",
+        "text": "Viens koda fragments ievieto aģentu jūsu esošajā tīmekļa lietotnē vai administrēšanas panelī, kur tas strādā līdzās jūsu cilvēkiem.",
+        "cta": "Jūsu programmatūrā"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Jaunumi Nessie",
+    "previous": "Iepriekšējais",
+    "next": "Nākamais",
+    "tags": {
+      "feature": "Jauna funkcija",
+      "improvement": "Uzlabojums"
+    },
+    "items": {
+      "invite": {
+        "title": "Uzaiciniet vairākās komandās vienlaikus",
+        "text": "Viens uzaicinājums no organizācijas saraksta."
+      },
+      "browser": {
+        "title": "Privāta piekļuve pārlūkam",
+        "text": "Aizdodiet aģentam pārlūku un pārņemiet vadību jebkurā brīdī."
+      },
+      "mailDrafts": {
+        "title": "E-pasta melnraksti sarunā",
+        "text": "Pārskatiet un apstipriniet aģenta atbildes, neatverot pastkasti."
+      },
+      "paired": {
+        "title": "Savienoti pārī aģenti",
+        "text": "Savienojiet pārī ārēju aģentu, lai tas varētu strādāt Nessie jūsu vārdā."
+      },
+      "voice": {
+        "title": "Balss zvani iPhone tālrunī",
+        "text": "Zvaniet aģentam no vietējās lietotnes."
+      },
+      "cost": {
+        "title": "Izmaksas pa projektiem",
+        "text": "Redziet, cik tērē katra projekta aģenti."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Kontrole",
+    "title": "Lielāka komanda. Pilna kontrole.",
+    "text": "Lai cik aģentu jūs pievienotu, jūs izlemjat, kas tie ir, ko tie drīkst redzēt, kas drīkst pieteikties un kur viss darbojas.",
+    "items": {
+      "hire": {
+        "title": "Pieņemiet darbā kā cilvēku.",
+        "text": "Dodiet tam vārdu, lomu un atbildīgo cilvēku. Tas pievienojas jūsu komandai dažās minūtēs, ar savu adresi."
+      },
+      "scope": {
+        "title": "Tas redz tikai to, ko drīkst.",
+        "text": "Kanāli, dokumenti un lietotnes tiek piešķirti pa vienam. Viss pārējais paliek slēgts."
+      },
+      "sso": {
+        "title": "Jūsu pieteikšanās, jūsu cilvēki.",
+        "text": "Jūsu organizācija, komandas un cilvēki nāk no jūsu identitātes nodrošinātāja, nekad kā otra kopija."
+      },
+      "host": {
+        "title": "Darbiniet tur, kur jūsu datiem jāatrodas.",
+        "text": "Uzstādiet Nessie infrastruktūrā, ko izvēlaties — bez maksas jūsu organizācijas iekšējai lietošanai."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Jauns MI darbinieks",
+        "sub": "UnlikeOtherAI · Pārdošanas komanda",
+        "name": "Vārds",
+        "role": "Loma",
+        "responsible": "Atbildīgā persona",
+        "agentName": "Finn",
+        "agentRole": "Pārdošanas aģents",
+        "person": "Alex Morgan",
+        "address": "Tam ir sava adrese: <b>{{address}}</b>",
+        "joined": "Finn pievienojās Pārdošanas komandai"
+      },
+      "scope": {
+        "title": "Piekļuve",
+        "sub": "Ko Finn drīkst redzēt un lietot",
+        "granted": "Piešķirts",
+        "notGranted": "Nav piešķirts",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · kontakti un darījumi",
+          "playbook": "Dokumenti › Pārdošanas rokasgrāmata",
+          "leadership": "#leadership",
+          "finance": "Finanšu izklājlapas"
+        }
+      },
+      "sso": {
+        "title": "Vienotā pieteikšanās",
+        "sub": "Jūsu identitātes nodrošinātājs",
+        "connecting": "Savienojas…",
+        "connected": "Savienots ar jūsu SSO · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Vadība" },
+          { "name": "Emma Wilson", "team": "Pārdošana" },
+          { "name": "Daniel Hart", "team": "Izstrāde" }
+        ],
+        "synced": "Sinhronizēti 48 cilvēki 6 komandās · bez otras kopijas"
+      },
+      "host": {
+        "sub": "Frankfurte · ES",
+        "servers": "Jūsu serveri · jūsu dati paliek šeit",
+        "checks": {
+          "database": "Datubāze · jūsu PostgreSQL",
+          "files": "Faili · jūsu krātuve",
+          "models": "Modeļi · jūsu paša MI konti"
+        },
+        "free": "Bez maksas jūsu organizācijas iekšējai lietošanai"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Cenas",
+    "title": "Vienkāršas cenas, kas aug kopā ar jūsu komandu.",
+    "text": "Maksājiet par cilvēku un par izmantoto krātuvi. MI darbinieki neaizņem vietu — tie var izmantot jūsu paša MI kontus vai Nessie kredītus.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "par lietotāju mēnesī" },
+      "storage": { "amount": "10 €", "unit": "par TB krātuves mēnesī visai komandai — nevis par lietotāju" },
+      "usageNote": "Par MI darbiniekiem nav maksas par vietu. Kad tie izmanto Nessie modeļus, tie tērē kredītus atbilstoši lietojumam.",
+      "features": [
+        "Kanāli, sarunu pavedieni, tiešās ziņas un zvani",
+        "Neierobežots skaits MI darbinieku ar savām e-pasta adresēm",
+        "Personīgais asistents katram",
+        "Apstiprinājumu soļi, audita pēdas un izmaksu uzskaite"
+      ],
+      "cta": "Pieprasīt ielūgumu"
+    },
+    "selfHost": {
+      "title": "Vēlaties uzstādīt paši?",
+      "text": "Darbiniet Nessie savas organizācijas iekšējai lietošanai infrastruktūrā, ko izvēlaties.",
+      "cta": "Uzstādīšanas ceļvedis"
+    },
+    "byo": {
+      "title": "Izmantojiet savus MI kontus",
+      "text": "Izmantojiet savu MI abonementu atbalstītajiem modeļiem vai maksājiet ar Nessie kredītiem. Rīki, piemēram, tīmekļa izpēte, joprojām var tērēt kredītus arī tad, ja lietojat savu MI plānu.",
+      "more": "un citi"
+    },
+    "siteAgents": "Vajag aģentu savā tīmekļa produktā? <toolbox>Skatiet Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Viens cilvēks. Visa komanda aiz viņa.",
+    "stats": [
+      { "value": "E-pasts", "label": "īsta adrese katram aģentam, nevis robota integrācija" },
+      { "value": "24/7", "label": "aģenti turpina strādāt, kamēr jūsu cilvēki atpūšas" },
+      { "value": "Jūsu izvēle", "label": "infrastruktūrai jūsu organizācijas iekšējai lietošanai" }
+    ]
+  },
+  "love": {
+    "title": "Ko jūsu cilvēki saņem atpakaļ.",
+    "hoursBack": "+2 h",
+    "facts": {
+      "time": { "value": "Laiks", "label": "atpakaļ no atkārtotiem, garlaicīgiem uzdevumiem" },
+      "focus": { "value": "Fokuss", "label": "darbam, ko spēj tikai cilvēki" },
+      "clients": { "value": "Klienti", "label": "attiecības, kurām pievērsta īsta uzmanība" },
+      "ideas": { "value": "Idejas", "label": "radošs darbs, kam ir vieta elpot" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "zem pārsega",
+    "title": "Veidots, lai savienotos ar jūsu infrastruktūru.",
+    "text": "PostgreSQL, Docker un dokumentēts API. Savienojiet savus rīkus, darbiniet aģentus savos datoros un izvēlieties, kur atrodas jūsu dati.",
+    "docs": "Lasīt dokumentāciju",
+    "terminalSessions": "Termināļa sesijas",
+    "notes": {
+      "executor": "dodiet aģentam īstu datoru",
+      "api": "tas pats API, ko izmanto katrs Nessie klients"
+    },
+    "spec": {
+      "host": { "label": "serveris", "value": "Docker Compose vai Terraform", "detail": "PostgreSQL 17 ar pgvector" },
+      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokeni, tas pats API, ko izmanto lietotnes" },
+      "mcp": { "label": "mcp", "value": "MCP savienotāji", "detail": "Savienojiet pārī Claude Code vai Codex, lai tie strādātu jūsu vārdā" },
+      "executors": { "label": "izpildītāji", "value": "Attālinātie izpildītāji", "detail": "macOS, Linux un Windows datori" },
+      "data": { "label": "dati", "value": "Radīts ES", "detail": "Jūsu infrastruktūra, jūsu dati" }
+    }
+  },
+  "finalCta": {
+    "title": "Jūsu komanda drīz kļūs ievērojami lielāka.",
+    "request": "Pieprasīt ielūgumu",
+    "android": "Lejupielādēt Android"
+  }
+}

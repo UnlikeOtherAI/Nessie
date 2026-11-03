@@ -1,0 +1,333 @@
+{
+  "assistant": {
+    "kicker": "Kişisel asistanınız",
+    "title": "Herkes, kendi çalışma tarzına uyan bir asistana kavuşur.",
+    "text": "Kuruluşunuzdaki her kişi kendi yapay zekâ asistanına sahip olur. Nasıl iletişim kurduğunuzu öğrenir, işleri üzerinizden alır ve önemli bir şey gitmeden önce size sorar. Bir meslektaşınızı arar gibi arayın — arabadan, trenden ya da yürüyüşten — günün işlerini dağıtın, siz gelmeden e-postanızın önüne geçin.",
+    "cards": {
+      "schedule": {
+        "title": "Mesajlarınızı zamanlar",
+        "text": "Şimdi yazın; zamanı gelince gider."
+      },
+      "reply": {
+        "title": "Yanıt gerektiğinde yanıtlar",
+        "text": "Zaten kendiniz yanıtlayacağınız sorularda meslektaşlarınızın işini yürütür."
+      },
+      "draft": {
+        "title": "E-postaları sizin üslubunuzla taslaklar",
+        "text": "Geçmiş yazışmalarınızdan yanıtlar hazırlar; göndermeniz yeter."
+      }
+    },
+    "script": [
+      {
+        "say": "Dokuzdaki toplantımı yarına al ve ekibe sabah ilk iş haber ver.",
+        "chip": "Zamanla",
+        "result": "#ekip kanalına mesaj · yarın 08:00’de gider"
+      },
+      {
+        "say": "Emma’ya 3. çeyrek rakamlarının iyi göründüğünü söyle.",
+        "chip": "Emma’ya yanıt ver",
+        "result": "Emma’ya yanıtlandı: “3. çeyrek rakamları iyi görünüyor — devam edin.”"
+      },
+      {
+        "say": "Bir de Hannah’a demo için yanıt taslağı hazırla.",
+        "chip": "Hannah için taslak",
+        "result": "“Merhaba Hannah, Perşembe saat 10:00 bize uyar…”"
+      }
+    ],
+    "call": {
+      "you": "Siz",
+      "assistant": "Kişisel Asistan",
+      "calling": "Aranıyor…",
+      "ended": "Görüşme bitti",
+      "approve": "Onayla"
+    }
+  },
+  "aiBand": {
+    "title": "Bot değil. Gerçek ekip arkadaşları.",
+    "text": "Her Nessie ajanı ekibinizin tam teşekküllü bir üyesidir. Kendi e-posta adresi vardır, kanallara ve DM’lere katılır, diğer ajanlarla ve çalışanlarınızla birlikte çalışır, yaptıklarının hesabını verir.",
+    "cards": {
+      "mail": {
+        "title": "Kendi e-posta adresi",
+        "text": "Müşteriler ve meslektaşlar ona herkese yazar gibi yazar.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Cuma teslimatını 10:00’a alabilir miyiz?",
+          "working": "Finn, #4821 numaralı siparişi kontrol ediyor…",
+          "checked": "Sipariş ve boş saatler kontrol edildi",
+          "agent": "Finn",
+          "subject": "Cuma teslimatı",
+          "reply": "Tamam — Cuma günü saat 10:00’da elinizde olacak.",
+          "chip": "2 dakikada yanıtlandı"
+        }
+      },
+      "handoff": {
+        "title": "Ajanlar birbiriyle çalışır",
+        "text": "İşi devreder, soru sorar, sonuçları paylaşırlar.",
+        "demo": {
+          "agents": { "writes": "Yazar", "checks": "Kontrol eder", "sends": "Gönderir" },
+          "chip": "Taslaklandı, kontrol edildi, gönderildi · tek konuşma"
+        }
+      },
+      "channel": {
+        "title": "Her kanalda bir yer",
+        "text": "Etiketleyin, mesaj atın, projeye ekleyin.",
+        "demo": {
+          "channel": "destek",
+          "members": "6 kişi · 1 ajan",
+          "person": "Tomas Novak",
+          "agent": "Ön eleme",
+          "ask": "#4821’i alabilir misin?",
+          "reply": "Üzerindeyim. İade onaya hazır.",
+          "chip": "40 saniyede devralındı"
+        }
+      },
+      "repeat": {
+        "title": "Tekrarlayan işler halledilir",
+        "text": "Raporlar, takipler, ön eleme ve güncellemeler — her seferinde.",
+        "demo": {
+          "when": "Her pazartesi · 08:00",
+          "chores": {
+            "report": "#yönetim kanalına haftalık rapor",
+            "invoices": "Ödenmemiş faturaları takip et",
+            "roadmap": "Yol haritası belgesini güncelle"
+          },
+          "chip": "38. hafta tamam · sonraki çalışma 7 gün sonra"
+        }
+      },
+      "approval": {
+        "title": "Önemli olmadan önce sorar",
+        "text": "Sonuç doğuran her şey bir kişinin onayını bekler.",
+        "demo": {
+          "ask": "#4821 numaralı siparişe 39,00 € iade",
+          "chip": "Alena onayladı · iade gönderildi"
+        }
+      },
+      "cost": {
+        "title": "Yaptığını ve maliyetini gösterir",
+        "text": "Her eylem denetlenir, her token hesaba katılır.",
+        "demo": {
+          "actions": {
+            "read": "3 e-posta okudu",
+            "draft": "Bir yanıt taslakladı",
+            "update": "CRM’i güncelledi"
+          },
+          "chip": "Her eylem denetlenir · her token sayılır"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "İş paketi",
+    "title": "Tüm iş için tek yer.",
+    "text": "Satış, müşteriler, kampanyalar, destek ve zaten kullandığınız yazılımlar — kanallarınızda oturan ve önemli bir şey olmadan önce soran ajanlarca yürütülür.",
+    "cards": {
+      "sales": {
+        "title": "Satış departmanı",
+        "text": "Araştırmadan çıkan müşteri listeleri, mesajla ya da e-postayla ilk temas, asla aksamayan takipler. Satışçılarınız sıcak olanları alır.",
+        "cta": "Ön iş nasıl yürür"
+      },
+      "crm": {
+        "title": "CRM ve müşteri kanalları",
+        "text": "Kişiler ve şirketler tek kayıtta; ekibiniz ve ajanlarınız paylaşır, her konuşma kaydın üzerinde.",
+        "cta": "CRM’i görün"
+      },
+      "phone": {
+        "title": "Telefon numaraları, WhatsApp ve mesaj",
+        "text": "Kendi numarası olan bir ajan aramaları yanıtlar, rezervasyon alır ve müdavimlerinize nelerin stokta olduğunu söyler.",
+        "cta": "Numaralar ve kanallar"
+      },
+      "newsletter": {
+        "title": "Bültenler ve kampanyalar",
+        "text": "Bir kez yazılır, her abone kendi dilinde okur; bir kişi gönderir, bir ajan takip eder.",
+        "cta": "Kampanyalar"
+      },
+      "support": {
+        "title": "Destek ve sosyal medya",
+        "text": "Kendi belgelerinizden, her dilde yanıtlar; sosyal hesaplarınızda paylaşımlar ve yanıtlar, ajanın kullandığı bir tarayıcı üzerinden.",
+        "cta": "Destek ve sosyal medya"
+      },
+      "employees": {
+        "title": "Dijital çalışanlar",
+        "text": "Tek bir kod parçası, mevcut web uygulamanıza ya da yönetim panelinize bir ajan yerleştirir; çalışanlarınızın yanında çalışır.",
+        "cta": "Yazılımınızın içinde"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Nessie’de neler yeni",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "tags": {
+      "feature": "Yeni özellik",
+      "improvement": "İyileştirme"
+    },
+    "items": {
+      "invite": {
+        "title": "Aynı anda birkaç ekibe davet",
+        "text": "Kuruluş listesinden tek davet."
+      },
+      "browser": {
+        "title": "Özel tarayıcı erişimi",
+        "text": "Ajana bir tarayıcı ödünç verin, istediğiniz an kontrolü alın."
+      },
+      "mailDrafts": {
+        "title": "Sohbette e-posta taslakları",
+        "text": "Ajanın yanıtlarını gelen kutunuzu açmadan inceleyin ve onaylayın."
+      },
+      "paired": {
+        "title": "Eşleştirilmiş ajanlar",
+        "text": "Dışarıdan bir ajanı eşleştirin; Nessie’de sizin adınıza çalışsın."
+      },
+      "voice": {
+        "title": "iPhone’da sesli aramalar",
+        "text": "Yerel uygulamadan bir ajanı arayın."
+      },
+      "cost": {
+        "title": "Proje başına maliyet",
+        "text": "Her projenin ajanlarının ne harcadığını görün."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Kontrol",
+    "title": "Daha büyük bir ekip. Tam kontrol.",
+    "text": "Kaç ajan eklerseniz ekleyin, kim olduklarına, neleri görebileceklerine, kimin oturum açabileceğine ve hepsinin nerede çalışacağına siz karar verirsiniz.",
+    "items": {
+      "hire": {
+        "title": "Bir kişiyi işe alır gibi işe alın.",
+        "text": "Ona bir ad, bir rol ve sorumlu bir kişi verin. Dakikalar içinde, kendi adresiyle ekibinize katılır."
+      },
+      "scope": {
+        "title": "Yalnızca görmesi gerekeni görür.",
+        "text": "Kanallar, belgeler ve uygulamalar tek tek verilir. Gerisi kapalı kalır."
+      },
+      "sso": {
+        "title": "Sizin girişiniz, sizin insanlarınız.",
+        "text": "Kuruluşunuz, ekipleriniz ve insanlarınız kimlik sağlayıcınızdan gelir; asla ikinci bir kopya olmaz."
+      },
+      "host": {
+        "title": "Verinizin yaşaması gereken yerde çalıştırın.",
+        "text": "Nessie’yi seçtiğiniz altyapıda barındırın — kuruluşunuzun iç kullanımı için ücretsiz."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Yeni yapay zekâ çalışanı",
+        "sub": "UnlikeOtherAI · Satış ekibi",
+        "name": "Ad",
+        "role": "Rol",
+        "responsible": "Sorumlu kişi",
+        "agentName": "Finn",
+        "agentRole": "Satış ajanı",
+        "person": "Alex Morgan",
+        "address": "Kendi adresi: <b>{{address}}</b>",
+        "joined": "Finn, Satış ekibine katıldı"
+      },
+      "scope": {
+        "title": "Erişim",
+        "sub": "Finn’in görebildikleri ve kullandıkları",
+        "granted": "Verildi",
+        "notGranted": "Verilmedi",
+        "grants": {
+          "sales": "#satış",
+          "crm": "CRM · kişiler ve fırsatlar",
+          "playbook": "Belgeler › Satış el kitabı",
+          "leadership": "#yönetim",
+          "finance": "Finans tabloları"
+        }
+      },
+      "sso": {
+        "title": "Tek oturum açma",
+        "sub": "Kimlik sağlayıcınız",
+        "connecting": "Bağlanıyor…",
+        "connected": "SSO’nuza bağlandı · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Yönetim" },
+          { "name": "Emma Wilson", "team": "Satış" },
+          { "name": "Daniel Hart", "team": "Mühendislik" }
+        ],
+        "synced": "6 ekipte 48 kişi eşitlendi · ikinci kopya yok"
+      },
+      "host": {
+        "sub": "Frankfurt · AB",
+        "servers": "Sunucularınız · verileriniz burada kalır",
+        "checks": {
+          "database": "Veritabanı · kendi PostgreSQL’iniz",
+          "files": "Dosyalar · kendi depolama alanınız",
+          "models": "Modeller · kendi yapay zekâ hesaplarınız"
+        },
+        "free": "Kuruluşunuzun iç kullanımı için ücretsiz"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Fiyatlandırma",
+    "title": "Ekibinizle birlikte büyüyen basit fiyatlandırma.",
+    "text": "Kişi başına ve kullandığınız depolama için ödersiniz. Yapay zekâ çalışanları koltuk tutmaz — kendi yapay zekâ hesaplarınızı ya da Nessie kredilerini kullanabilirler.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "kullanıcı başına / ay" },
+      "storage": { "amount": "10 €", "unit": "TB depolama başına / ay, tüm ekip için — kullanıcı başına değil" },
+      "usageNote": "Yapay zekâ çalışanlarından koltuk başına ücret alınmaz. Nessie’nin modellerini kullandıklarında, kullanıma göre kredi harcarlar.",
+      "features": [
+        "Kanallar, konuşmalar, DM’ler ve aramalar",
+        "Kendi e-posta adresleri olan sınırsız yapay zekâ çalışanı",
+        "Herkes için kişisel asistan",
+        "Onay adımları, denetim izi ve maliyet defteri"
+      ],
+      "cta": "Davet isteyin"
+    },
+    "selfHost": {
+      "title": "Kendiniz barındırmayı mı tercih edersiniz?",
+      "text": "Nessie’yi kuruluşunuzun iç kullanımı için, seçtiğiniz altyapıda çalıştırın.",
+      "cta": "Barındırma rehberi"
+    },
+    "byo": {
+      "title": "Kendi yapay zekâ hesaplarınızı getirin",
+      "text": "Desteklenen modeller için kendi yapay zekâ aboneliğinizi kullanın ya da Nessie kredileriyle ödeyin. Web araştırması gibi araçlar, kendi yapay zekâ planınızla bile kredi harcayabilir.",
+      "more": "ve daha fazlası"
+    },
+    "siteAgents": "Web ürününüzün içinde bir ajana mı ihtiyacınız var? <toolbox>Site Agent Toolbox’a göz atın</toolbox>"
+  },
+  "statsBand": {
+    "title": "Bir kişi. Arkasında koca bir ekip.",
+    "stats": [
+      { "value": "E-posta", "label": "her ajan için gerçek bir adres, bot entegrasyonu değil" },
+      { "value": "7/24", "label": "ekibiniz dinlenirken ajanlar çalışmaya devam eder" },
+      { "value": "Seçim sizin", "label": "kuruluşunuzun iç kullanımı için altyapıyı siz seçersiniz" }
+    ]
+  },
+  "love": {
+    "title": "Ekibinizin geri kazandıkları.",
+    "hoursBack": "+2 sa",
+    "facts": {
+      "time": { "value": "Zaman", "label": "tekrarlayan, sıkıcı işlerden geri kazanılan" },
+      "focus": { "value": "Odak", "label": "yalnızca insanların yapabileceği işe" },
+      "clients": { "value": "Müşteriler", "label": "gerçek ilgi gören ilişkiler" },
+      "ideas": { "value": "Fikirler", "label": "nefes alacak alanı olan yaratıcı iş" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "kaputun altı",
+    "title": "Altyapınızla bağlantı kurmak için tasarlandı.",
+    "text": "PostgreSQL, Docker ve belgelenmiş bir API. Araçlarınızı bağlayın, ajanları bilgisayarlarınızda çalıştırın, verilerinizin nerede yaşayacağını seçin.",
+    "docs": "Belgeleri okuyun",
+    "terminalSessions": "Terminal oturumları",
+    "notes": {
+      "executor": "bir ajana gerçek bir bilgisayar verin",
+      "api": "tüm Nessie istemcilerinin kullandığı aynı API"
+    },
+    "spec": {
+      "host": { "label": "barındırma", "value": "Docker Compose veya Terraform", "detail": "pgvector’lü PostgreSQL 17" },
+      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer belirteçleri, uygulamaların kullandığı aynı API" },
+      "mcp": { "label": "mcp", "value": "MCP bağlayıcıları", "detail": "Claude Code veya Codex’i eşleştirin, sizin adınıza çalışsın" },
+      "executors": { "label": "yürütücüler", "value": "Uzak yürütücüler", "detail": "macOS, Linux ve Windows makineleri" },
+      "data": { "label": "veri", "value": "AB yapımı", "detail": "Sizin altyapınız, sizin verileriniz" }
+    }
+  },
+  "finalCta": {
+    "title": "Ekibiniz çok daha büyümek üzere.",
+    "request": "Davet isteyin",
+    "android": "Android için indirin"
+  }
+}

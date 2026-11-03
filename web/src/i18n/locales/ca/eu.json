@@ -1,0 +1,69 @@
+{
+  "builder": {
+    "title": "Qui el construeix i sota quina llei",
+    "company": "Nessie el construeix <strong>UnlikeOtherAI s.r.o.</strong>, una empresa registrada a la <strong>República Txeca</strong> i que opera sota la legislació txeca.",
+    "notCompliance": "Aquesta pàgina descriu com es construeix el programari i on s’executa. No és una declaració de compliment: Nessie no té cap certificació de seguretat i res del que hi ha aquí s’ha d’entendre com a tal. Quines dades personals es tracten i amb quina base és matèria de la <privacy>política de privacitat</privacy>, que és una pàgina a part."
+  },
+  "hosted": {
+    "title": "On s’executa el producte allotjat",
+    "text": "Nessie Cloud s’executa a <strong>Hetzner</strong>, dins la UE: la regió és Alemanya o França. És possible que més endavant el producte allotjat passi a un proveïdor francès.",
+    "gap": "Qualsevol dada més precisa que aquesta —un emplaçament, una ciutat o un centre de dades concret— no s’indica aquí de manera deliberada, perquè quedaria desactualitzada sense que ningú se n’adonés."
+  },
+  "selfHosting": {
+    "title": "L’autoallotjament et deixa la decisió a les mans",
+    "setting": "<strong>On s’executa una instància autoallotjada és un paràmetre de desplegament, no un paràmetre del producte.</strong> El camí d’una sola màquina és una pila de Docker Compose que col·loques en una màquina que tries tu. A l’arbre de Terraform per a un núvol gestionat, la regió és una entrada sense cap valor per defecte: res d’allà es pot endevinar, de manera que res no té valor per defecte, i la base de dades, el dipòsit d’emmagatzematge d’objectes i els serveis segueixen tots la regió que indiquis.",
+    "structure": "Hi ha dos detalls estructurals que compten per a la mateixa qüestió. La cua i el transport en temps real són tots dos PostgreSQL: no hi ha Redis ni cap intermediari de missatges pel mig, de manera que no hi ha un tercer sistema que cal ubicar. I l’emmagatzematge d’objectes és compatible amb S3 en lloc d’estar lligat a un sol proveïdor; el desplegament de referència executa MinIO en un contenidor, en una xarxa privada i sense cap entrada pròpia. Les parts que han de viure en algun lloc són la base de dades, el magatzem d’objectes i els dos serveis Node, i totes viuen allà on les posis. Com s’aixeca tot plegat ho trobaràs a la <installation>pàgina d’instal·lació</installation>."
+  },
+  "holds": {
+    "title": "Què guarda Nessie, i què no guarda deliberadament",
+    "identity": {
+      "title": "La identitat no es copia",
+      "provider": "Amb l’inici de sessió d’UnlikeOtherAI, <strong>el proveïdor d’identitat gestiona i guarda la identitat de les persones</strong>: els factors d’autenticació, els perfils, la pertinença a organitzacions i equips, i les invitacions. Nessie és una part confiant, no un segon sistema d’identitat. És una decisió sobre dades tant com d’arquitectura: una identitat que Nessie no guarda mai és una que no pot filtrar, perdre ni deixar d’esborrar.",
+      "users": "El que la taula <code>users</code> guarda realment és l’identificador estable d’usuari del proveïdor —la clau a través de la qual es resol tota la resta—, l’adreça electrònica, un mirall <em>no autoritatiu</em> del nom visible i de l’avatar, i camps propis del producte (preferències, pronoms, una versió de testimoni que serveix per revocar sessions). El mirall només hi és perquè es pugui mostrar un nom i una imatge sense una petició per cada fila, i es torna a sincronitzar a partir de les declaracions verificades del proveïdor a l’inici de sessió, en canviar d’equip i en renovar la sessió. Res no fabrica cap valor: una persona a qui el proveïdor no ha donat nom porta la seva adreça electrònica fins que ho faci. Només hi ha un hash de contrasenya per al propietari d’arrencada d’una instal·lació que no té cap proveïdor d’identitat.",
+      "structure": "El mateix val per a l’estructura. Una organització del proveïdor és una organització de Nessie, vinculada per l’identificador d’organització del proveïdor; un equip sense enllaç amunt respon <code>404 TEAM_NOT_LINKED</code> en lloc de recórrer a una suposició local, i una lectura en directe de la llista de membres va al proveïdor d’identitat i no en conserva res.",
+      "mirrors": "<strong>Encara hi ha dos miralls que no hem eliminat, i seria deshonest suggerir el contrari.</strong> Els <em>noms</em> de l’organització i de l’equip encara es guarden localment al costat dels identificadors de vinculació, i les files locals de pertinença encara autoritzen les peticions ordinàries entre sincronitzacions. Eliminar totes dues coses és feina oberta i registrada al repositori, no pas una cosa ja acabada."
+    },
+    "commercial": {
+      "title": "Res de comercial",
+      "text": "El servei central de facturació gestiona els pagaments. Nessie no guarda cap client, subscripció, factura, preu, saldo de crèdit, política de recàrrega, consentiment de pagament, extracte ni estat de cancel·lació d’un proveïdor de pagaments, i no calcula tarifes. Llegeix valors ja preparats per mostrar i els mostra."
+    },
+    "secrets": {
+      "title": "Secrets",
+      "vault": "<strong>Cal tenir una caixa forta configurada per poder guardar cap secret.</strong> Deliberadament no hi ha cap alternativa a la base de dades ni cap camí en text pla: sense caixa forta, desar, rotar i revocar un secret retornen un error en lloc de degradar-se a una cosa menys segura. Els registres propis de Nessie sobre un secret no contenen cap valor, cap text xifrat, cap clau ni cap testimoni de la caixa forta, només una referència opaca i les seves metadades, i els camins de la caixa forta es construeixen només a partir d’identificadors estructurals, mai amb el nom d’una organització, un equip, un projecte o una persona.",
+      "sealed": "Les credencials que Nessie ha de conservar ell mateix per actuar com a client d’OAuth —credencials de connectors i de bústies, secrets de webhooks, material de renovació de sessió, càrregues de l’executor— es segellen en sobres AES-256-GCM lligats a un propòsit, sota un anell de claus versionat que és una arrel independent del secret de signatura de sessió, amb un procediment de rotació documentat.",
+      "models": "També hi ha una regla sobre els models: es pot saber que un secret existeix i es pot autoritzar el seu ús, però el material del secret no ha d’entrar mai al context del model, als prompts, als arguments d’eines, als resultats d’eines, a la memòria, als embeddings, a la cerca, als registres ni als missatges. A un agent se li pot concedir la capacitat d’<em>usar</em> un secret. Mai no se li pot concedir la de revelar-ne cap.",
+      "gap": "Que els discos subjacents estiguin xifrats és una propietat de la màquina on s’executa un desplegament. El repositori no estableix el xifratge a nivell de volum per als volums de la base de dades i de l’emmagatzematge d’objectes, de manera que aquesta pàgina no ho afirma."
+    }
+  },
+  "isolation": {
+    "title": "Aïllament entre inquilins",
+    "design": "Nessie és multiinquilí per disseny: una sola base de dades en què cada fila pertany exactament a una organització i cada taula filla porta un <code>organization_id</code>. L’aïllament s’aplica en dos llocs: la clàusula d’abast que porta cada consulta, i unes claus foranes reals sobre aquesta columna, que es van afegir en quaranta-dues restriccions després que una auditoria interna trobés que la columna hi era però sense restricció en desenes de taules.",
+    "suite": "Un conjunt de proves de conformitat manté aquesta invariant fixada a la frontera HTTP. Hi sembra un atacant <em>amb el màxim de privilegis</em> —propietari complet de la seva pròpia organització— i comprova que cada lectura canònica de recursos d’una altra organització respongui 403, 404 o buit, i que cada mutació canònica sigui rebutjada deixant intacta la fila de l’altra organització. Cobreix canals, aprovacions, el registre d’auditoria, activadors, agents i els seus vincles, execucions, projectes, tasques, fils, connexions, instal·lacions de fluxos de treball, instàncies MCP, la base de coneixement i les alertes.",
+    "mechanism": "Sent precisos sobre el mecanisme: <strong>això és aplicació a nivell d’aplicació més claus foranes, no seguretat a nivell de fila de PostgreSQL.</strong> No hi ha cap política RLS ni cap suport al costat de la base de dades, i el conjunt de proves s’executa contra un magatzem fidel en memòria i no contra una base de dades real, de manera que demostra les clàusules d’abast que escriu el codi, no l’SQL que executa un servidor. El repositori ho diu a la documentació del mateix conjunt de proves, i aquesta pàgina també."
+  },
+  "audit": {
+    "title": "El registre d’auditoria",
+    "recorded": "Es registra cada acció amb conseqüències: qui ha actuat i com —una persona, un agent, un servei—, què ha fet, sobre quin recurs, en quina organització, projecte, equip o canal, si ha tingut èxit o s’ha denegat, per què, i l’identificador de petició, l’adreça i l’agent d’usuari amb què ha arribat.",
+    "chained": "El registre és només d’afegir per disseny i no hi ha manera d’escriure-hi des de fora: <code>POST /api/audit-log</code> no existeix, i és deliberat. Les entrades estan encadenades —cadascuna porta un resum SHA-256 dels seus propis camps canònics més el resum de l’entrada anterior d’aquella organització—, de manera que una fila modificada o eliminada trenca la cadena i es pot detectar. El propietari d’una organització pot recórrer aquesta cadena quan vulgui, i se li diu on es va trencar per primer cop, si és que es va trencar.",
+    "qualifications": "Dues matisacions honestes. La cadena fa que el registre sigui <em>evident davant de manipulacions</em>, no immune a la manipulació: al darrere no hi ha cap revocació d’escriptura a nivell de base de dades ni cap emmagatzematge d’escriptura única, de manera que la garantia és la detecció, no la prevenció. I les entrades es conserven indefinidament per defecte: la retenció configurable amb exportació abans d’esborrar està dissenyada, no construïda. A més, les entrades tenen prohibit portar secrets o cossos complets de petició, i un conjunt fix de noms de camps de metadades sensibles s’oculta en entrar."
+  },
+  "ledger": {
+    "title": "El llibre de costos",
+    "recorded": "Cada invocació d’un model es registra contra l’organització i contra l’usuari, l’equip, el projecte, el canal, l’agent i l’execució d’on ve, amb els tokens que ha consumit i amb el cost informat pel proveïdor i l’estimació de Nessie guardats un al costat de l’altre. Una mètrica que un proveïdor no informa es guarda com a nul·la en lloc d’endevinar-la. Els propietaris de l’organització poden llegir els informes.",
+    "telemetry": "Aquest llibre és telemetria operativa: què ha gastat una organització i per compte de qui. No és una factura ni una autoritat de facturació."
+  },
+  "thirdParties": {
+    "title": "Tercers, quan fas servir el producte allotjat",
+    "fixed": "Un desplegament allotjat parla amb un conjunt reduït i fix de serveis. El trànsit de models i la cerca web no van directament als proveïdors: tots dos surten per una única passarel·la operada per UnlikeOtherAI, que és on hi ha els proveïdors de models i de cerca. L’inici de sessió i la facturació van a l’autenticador d’UnlikeOtherAI. La caixa forta de secrets està autoallotjada al costat de l’aplicació. Els enllaços de videotrucada generats pel servidor fan servir per defecte el servei públic de Jitsi.",
+    "off": "Gairebé tota la resta està desactivada fins que un operador la configura, i ho diu en lloc de fallar en silenci: comptes connectats de Google, Microsoft i Slack; el correu dels agents mitjançant Amazon SES, que cada desplegament executa al seu propi compte sense cap intermediari; notificacions push mòbils i del navegador; connectors de recerca i de fonts de tauler; navegadors al núvol. Val la pena dir dos detalls perquè canvien on van les dades:",
+    "mailboxes": "<strong>Les bústies connectades es queden amb el teu proveïdor.</strong> El correu es llegeix pel teu propi servidor IMAP o SMTP; Nessie en guarda la contrasenya, segellada, i res més del compte.",
+    "voice": "<strong>Les trucades de veu no passen per Nessie.</strong> L’API fa de corredor d’una credencial i el client obre ell mateix la connexió d’àudio, de manera que l’àudio no arriba mai a cap servidor de Nessie.",
+    "headers": "Un detall d’inferència segueix el mateix principi: les capçaleres signades d’identitat del sol·licitant només s’envien al servidor de xat configurat, de manera que apuntar els embeddings a un altre punt final no li lliura mai una asserció de delegació sobre la persona el text de la qual s’està incrustant.",
+    "gap": "Quin model executa per defecte el producte allotjat, i què fa amb el trànsit que rep el proveïdor d’aquest model —inclosa la possibilitat que s’utilitzi per entrenar—, no s’indica en aquesta pàgina fins que es pugui indicar amb exactitud i mantenir-ho exacte. És un paràmetre de desplegament, i una instància autoallotjada el tria per si mateixa."
+  },
+  "yourself": {
+    "title": "Si l’executes tu mateix, tot això canvia",
+    "choices": "Cada tercer de la llista anterior és una opció de configuració en una instància autoallotjada. La inferència es pot dirigir a qualsevol punt final compatible amb OpenAI, també un al teu propi maquinari. Els connectors estan desactivats tret que els activis. L’inici de sessió d’UnlikeOtherAI és el camí compatible, i un desplegament sense cap proveïdor d’identitat s’executa com una sola organització no vinculada amb un propietari d’arrencada.",
+    "point": "Aquest és tot el sentit de l’arranjament: el programari és el mateix, i les decisions sobre on s’executa i fins on pot arribar corresponen a qui l’executa. La <installation>pàgina d’instal·lació</installation> explica com."
+  }
+}

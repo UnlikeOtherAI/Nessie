@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Bővítsd a csapatodat MI-munkatársakkal",
+    "homeDescription": "A Nessie saját e-mail-címmel és telefonszámmal rendelkező MI-munkatársakat ad a csapatodnak: egy értékesítési osztályt, amely a munka javát elvégzi, CRM-et minden ügyfélcsatornával, kampányokat, ügyfélszolgálatot minden nyelven, és digitális munkatársakat a szoftvereidben, amelyeket már használsz. Európai Slack-alternatíva, amelyet saját magad is üzemeltethetsz.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Fő menü",
+    "team": {
+      "label": "A csapatod",
+      "items": {
+        "employees": {
+          "label": "MI-munkatársak",
+          "summary": "Nézd, ahogy kutatnak, válaszolnak és visszajelentenek."
+        },
+        "teamwork": {
+          "label": "Csapatmunka",
+          "summary": "Ügynökökből álló csapat, amely úgy működik, mint egy csapat."
+        },
+        "people": {
+          "label": "Munkatársaid",
+          "summary": "Több idő az ügyfelekre, a fókuszra és a kreatív munkára."
+        },
+        "control": {
+          "label": "Irányítás",
+          "summary": "Nagyobb csapat. Teljes irányítás."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Megoldások",
+      "items": {
+        "sales": {
+          "label": "Értékesítési osztály",
+          "summary": "Ügyfeljelölt-listák, első megkeresés és utánkövetés ügynökökkel; a meleg érdeklődőket a munkatársaidnak adják át."
+        },
+        "crm": {
+          "label": "CRM és ügyfélcsatornák",
+          "summary": "Telefonszámok, WhatsApp, SMS, közös postafiókok, hírlevelek, közösségi média."
+        },
+        "employees": {
+          "label": "Digitális munkatársak",
+          "summary": "Egyetlen kódrészlet ügynököt tesz abba a szoftverbe, amelyet már használsz."
+        },
+        "industries": {
+          "label": "Iparágak",
+          "summary": "Szabadulószobák, éttermek, építészek, kivitelezők, sörfőzdék és még sok más."
+        }
+      }
+    },
+    "pricing": "Árak",
+    "docs": "Dokumentáció",
+    "why": "Miért a Nessie?"
+  },
+  "header": {
+    "search": "Keresés",
+    "menu": "Menü",
+    "signIn": "Bejelentkezés",
+    "account": "A fiókod"
+  },
+  "language": {
+    "button": "Nyelv: {{language}}",
+    "search": "Nyelvek keresése",
+    "list": "Nyelvek",
+    "noMatch": "Nincs ilyen keresésnek megfelelő nyelv."
+  },
+  "cookie": {
+    "label": "Sütihozzájárulás",
+    "text": "Az oldal működtetéséhez elengedhetetlen sütiket használunk. Ha hozzájárulsz, elemző sütiket is használunk, hogy megtudjuk, mely oldalak segítik az embereket.",
+    "policy": "Sütikre vonatkozó szabályzat",
+    "essential": "<strong>Elengedhetetlen</strong> A bejelentkezéshez és a biztonsághoz szükséges. Mindig aktív.",
+    "analytics": "<strong>Elemzés</strong> Segít megérteni, mely oldalak hasznosak.",
+    "save": "Beállítások mentése",
+    "preferences": "Beállítások",
+    "reject": "Nem szükségesek elutasítása",
+    "accept": "Mindet elfogadom"
+  },
+  "footer": {
+    "product": {
+      "title": "Termék",
+      "employees": "MI-munkatársak",
+      "teamwork": "Csapatmunka",
+      "people": "Munkatársaid",
+      "control": "Irányítás",
+      "pricing": "Árak",
+      "android": "Android-alkalmazás"
+    },
+    "solutions": {
+      "title": "Megoldások",
+      "sales": "Értékesítési osztály",
+      "crm": "CRM és ügyfélcsatornák",
+      "employees": "Digitális munkatársak",
+      "industries": "Iparágak"
+    },
+    "documentation": {
+      "title": "Dokumentáció",
+      "installation": "Telepítés",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Távoli végrehajtók"
+    },
+    "why": {
+      "title": "Miért a Nessie?",
+      "eu": "Uniós fejlesztés és adattárolás",
+      "contact": "Kapcsolat"
+    },
+    "privacy": "Adatvédelem",
+    "terms": "Feltételek",
+    "cookiePreferences": "Sütibeállítások",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentáció"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Értékesítési osztály",
+      "title": "Értékesítési osztályod, ahol az ügynökök végzik a munka javát",
+      "summary": "Az ügynökök összeállítják az ügyfeljelölt-listákat, elvégzik az első megkeresést és minden utánkövetést. Az értékesítőid a meleg érdeklődőkkel beszélnek."
+    },
+    "crm": {
+      "navLabel": "CRM és ügyfélcsatornák",
+      "title": "CRM, telefonszámok és minden ügyfélcsatorna",
+      "summary": "Egy CRM embereknek és ügynököknek, telefonszámokkal, WhatsAppal, SMS-ekkel, közös postafiókokkal, hírlevelekkel és közösségi médiával."
+    },
+    "employees": {
+      "navLabel": "Digitális munkatársak",
+      "title": "Digitális munkatársak a saját szoftveredben",
+      "summary": "Egyetlen kódrészlet egy Nessie-ügynököt tesz abba a webes alkalmazásba vagy adminisztrációs felületbe, amelyet a csapatod már használ."
+    },
+    "siteAgents": {
+      "navLabel": "Weboldali ügynök beállítása",
+      "title": "Site Agent Toolbox",
+      "summary": "Hogyan telepítünk digitális munkatársat: az oldal címét (origin), a szkriptet, azt, mit tehet, és azt, ki fizeti az MI-használatát."
+    },
+    "installation": {
+      "navLabel": "Telepítés",
+      "title": "Nessie telepítése",
+      "summary": "Futtasd a Nessie-t a számodra megfelelő infrastruktúrán, egyetlen gépen vagy felügyelt felhőben."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "A HTTP API, amely minden Nessie-kliens mögött van, és az, hogyan hitelesítheted magad vele szemben."
+    },
+    "connect": {
+      "navLabel": "ChatGPT és Claude csatlakoztatása",
+      "title": "ChatGPT, Claude és más MI-alkalmazások csatlakoztatása",
+      "summary": "Add hozzá a Nessie-t a ChatGPT-hez, a Claude-hoz, a Claude Code-hoz vagy bármely MCP-klienshez, és döntsd el, mit tehet a nevedben."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP és csatlakoztatott eszközök",
+      "summary": "Csatlakoztasd a Nessie-t MCP-szerverekhez, és párosíts egy külső ügynököt, hogy a nevedben dolgozhasson a Nessie-ben."
+    },
+    "executors": {
+      "navLabel": "Távoli végrehajtók",
+      "title": "Távoli végrehajtók",
+      "summary": "Adj egy ügynöknek valódi számítógépet a munkához – Linuxon, macOS-en vagy Windowson."
+    },
+    "executorSetup": {
+      "navLabel": "Végrehajtó telepítése",
+      "title": "Távoli végrehajtó beállítása",
+      "summary": "Telepítsd, párosítsd és kezeld azt a számítógépet, amely a Nessie-ügynökökkel dolgozik."
+    },
+    "eu": {
+      "navLabel": "Uniós fejlesztés és adattárolás",
+      "title": "Uniós fejlesztés és az adataid helye",
+      "summary": "Hol készül a Nessie, hol tárolódnak az adataid, és mit irányíthatsz, ha saját magad üzemelteted."
+    },
+    "contact": {
+      "navLabel": "Kapcsolat",
+      "title": "Lépj kapcsolatba velünk",
+      "summary": "Kérdezz bármit a Nessie-ről, az első ismerkedéstől a teljes cégedre kiterjedő üzemeltetésig."
+    },
+    "terms": {
+      "navLabel": "Feltételek",
+      "title": "Általános szerződési feltételek",
+      "summary": "Azok a feltételek, amelyeket a Nessie Cloud használatakor elfogadsz."
+    },
+    "privacy": {
+      "navLabel": "Adatvédelem",
+      "title": "Adatvédelmi szabályzat",
+      "summary": "Milyen személyes adatokat kezel a Nessie, miért, és mit kérhetsz tőlünk velük kapcsolatban."
+    }
+  },
+  "legal": {
+    "translationNotice": "Ez az oldal fordítás, hogy a saját nyelvedén olvashasd. Ha eltér az angol változattól, az angol változat az irányadó."
+  },
+  "notFound": {
+    "title": "Ez az oldal nincs itt.",
+    "lede": "A cím megváltozhatott, vagy talán soha nem létezett. Íme az oldalak, amelyek léteznek.",
+    "home": "Főoldal"
+  }
+}

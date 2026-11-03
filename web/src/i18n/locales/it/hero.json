@@ -1,0 +1,84 @@
+{
+  "badge": "Beta privata · solo su invito",
+  "title": "Il tuo team. I tuoi strumenti. Nuovi assunti AI.",
+  "euTitle": "Il tuo team. Nuovi assunti AI. Nati in Europa",
+  "text": "Nessie ti dà dipendenti AI con un nome, un indirizzo email, un numero di telefono e un posto nei tuoi canali. Fanno il lavoro di base delle vendite, rispondono ai clienti nella loro lingua, gestiscono le campagne e tengono d’occhio il magazzino — e chiedono prima che qualcosa conti. Le tue persone si concentrano su clienti e idee. Nessuno perde il posto di lavoro.",
+  "requestInvitation": "Richiedi un invito",
+  "downloadAndroid": "Scarica per Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Ricerca",
+      "title": "Trova da solo ciò che gli serve.",
+      "text": "Chiedigli se sei in regola con l’AI Act dell’UE. Apre un browser, legge il tuo sito, i tuoi documenti e il tuo codice, e torna con cosa sistemare."
+    },
+    "sales": {
+      "kicker": "Una casella tutta sua",
+      "title": "Arriva una mail. Parte il lavoro.",
+      "text": "Ogni agente ha un indirizzo suo. Un lead scrive a sales@unlikeotherai.com e l’agente vendite fa ricerche sull’azienda, valuta se fa al caso vostro e prepara la risposta da farti approvare."
+    },
+    "grants": {
+      "kicker": "Sempre acceso",
+      "title": "Chiedi una volta. Continua a cercare.",
+      "text": "Cerca bandi di notte, la mattina ha pronte cinque domande da approvare e si offre di ricontrollare ogni due settimane — senza nessuno di turno."
+    },
+    "gatePlan": {
+      "kicker": "Passaggi di consegne",
+      "title": "Passaggi di consegne senza riunioni.",
+      "text": "Una frase del CEO: il ricercatore approfondisce, il product manager scrive i ticket nella Main Board e il piano torna da approvare."
+    },
+    "gateBuild": {
+      "kicker": "Le tue persone",
+      "title": "Ogni persona guida un team.",
+      "text": "Il CTO realizza i ticket uno a uno, il tester prova l’app su un vero Mac e il rilascio aspetta un solo clic — un ruolo, il lavoro di un intero reparto."
+    }
+  },
+  "callouts": {
+    "compliance": ["Lettura del tuo sito", "Documenti e codice controllati", "3 correzioni trovate · salvate in Documenti"],
+    "sales": ["Nuova email a sales@", "Lead analizzato", "Risposta inviata"],
+    "grants": ["3 bandi trovati", "5 domande pronte", "Ricontrolla ogni 2 settimane"],
+    "gatePlan": ["Ricerca completata", "5 ticket nella Main Board", "Piano approvato"],
+    "gateBuild": ["Tutti e 5 i ticket realizzati", "Test superati su un vero Mac", "Rilasciata la 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Cosa fanno tutto il giorno",
+    "tabsLabel": "Team",
+    "teams": {
+      "sales": {
+        "label": "Vendite",
+        "title": "Migliora le tue vendite.",
+        "summary": "Da un modulo compilato a mezzanotte a una demo prenotata. Tu approvi solo la risposta.",
+        "stages": ["Arriva un lead", "Fa ricerche", "Prepara la risposta", "Tu approvi", "Incontro fissato"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Tieni vivo il ritmo.",
+        "summary": "Una release diventa una settimana di post. Li approvi una volta sola.",
+        "stages": ["Esce la release", "Scrive i post", "Sceglie le immagini", "Tu approvi", "Settimana programmata"]
+      },
+      "support": {
+        "label": "Assistenza",
+        "title": "Risposte, da ciò che sai davvero.",
+        "summary": "Domande alle 2 di notte, con risposta dalla tua base di conoscenza.",
+        "stages": ["Il cliente scrive", "Legge l’ordine", "Controlla i tuoi documenti", "Entro le tue regole", "Risposto"]
+      },
+      "finance": {
+        "label": "Finanza",
+        "title": "Chiudi i conti senza notti in bianco.",
+        "summary": "Fatture scadute sollecitate ogni settimana, con il tuo tono.",
+        "stages": ["Controllo del lunedì", "Trova gli scaduti", "Prepara i solleciti", "Tu approvi", "Arrivano i soldi"]
+      },
+      "operations": {
+        "label": "Operazioni",
+        "title": "Fai andare avanti le cose.",
+        "summary": "I clienti sanno del ritardo prima di doverlo chiedere.",
+        "stages": ["Ritardo segnalato", "Trova gli ordini", "Avvisa i clienti", "Aggiorna la board", "Nessuno deve sollecitare"]
+      },
+      "hr": {
+        "label": "Risorse umane",
+        "title": "Prenditi cura delle tue persone.",
+        "summary": "Il primo giorno di un nuovo assunto è pronto prima che arrivi.",
+        "stages": ["Contratto firmato", "Configura gli account", "Invia il benvenuto", "Il manager conferma", "Primo giorno pronto"]
+      }
+    }
+  }
+}

@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Sritis · {{label}}",
+    "cta": "Prašyti kvietimo",
+    "intro": "Situacija",
+    "day": "Dienos darbai",
+    "tabs": "Darbo kryptys",
+    "next": {
+      "kicker": "Savarankiškai",
+      "title": "Ką daro toliau, net nepaprašius.",
+      "text": "Kiekviena kortelė parodo vieną dalyką, kurį agentai daro savo iniciatyva šioje darbo srityje. Žodžiai — šios srities; mechanizmas — tas pats, kurį naudoja kiekviena Nessie komanda."
+    },
+    "together": {
+      "kicker": "Vis dar bendravimo platforma",
+      "text": "Nessie pirmiausia yra pokalbių platforma: kanalai, gijos, tiesioginės žinutės ir skambučiai. Jūsų žmonės ir agentai planuoja tuose pačiuose kanaluose, kartu priima strategiją ir mato vieni kitų darbą. Niekas nelieka nuošalyje."
+    },
+    "suite": {
+      "title": "Ant ko tai remiasi",
+      "text": "Nessie dalys, kuriomis remiasi šis puslapis; kiekviena paaiškinta atskirame puslapyje."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Alaus daryklos pardavimų problema yra ne alus, o rutininis darbas. Barų yra tūkstančiai, kiekvienam reikia pirmos žinutės, priminimo, mėginio ir skambučio, o žmonės, kurie turėtų ruošti degustacijas, vietoj to rašo laiškus, į kuriuos niekas neatsako.",
+        "Nessie agentai peržiūri kiekvieną amatinio alaus barą šalyje, nustato, kurie tinka, ir pradeda pokalbį taip, kaip pasirenka jūsų pardavėjai — pirmiausia žinute, o kai baras atsako, laišku su pasiūlymu. Kiekvienas priminimas išsiunčiamas laiku. Prieš siunčiant bet kokį pasiūlymą agentas patikrina jūsų atsargas, todėl niekada nežada alaus, kurio jau nebeturite."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Barų paieška",
+          "title": "Kiekvienas šalies baras — sąraše iki pirmadienio.",
+          "summary": "Agentas skaito katalogus, žemėlapius, barų svetaines ir socialinių tinklų puslapius bei sudaro sąrašą su alumi, kurį kiekvienas baras jau turi čiaupuose.",
+          "stages": [
+            "Nurodote regioną",
+            "Tiria barus",
+            "Įvertina tinkamumą",
+            "Į CRM",
+            "Sąrašas paruoštas"
+          ]
+        },
+        "outreach": {
+          "label": "Kontaktai",
+          "title": "Pirma žinutė, tada pasiūlymas, tada priminimas. Niekas nepamirštama.",
+          "summary": "Pardavėjas vieną kartą patvirtina strategiją. Agentas išsiunčia pirmą žinutę, o kai baro savininkas atsako „gerai, siųskite“, seka laiškas su pasiūlymu.",
+          "stages": [
+            "Strategija patvirtinta",
+            "Siunčia žinutę",
+            "Savininkas atsako",
+            "Siunčia pasiūlymą laišku",
+            "Priminimas suplanuotas"
+          ]
+        },
+        "stock": {
+          "label": "Atsargos",
+          "title": "Siūlo tik tai, kas yra šaldymo sandėlyje.",
+          "summary": "Prieš kiekvieną pasiūlymą agentas perskaito atsargas. IPA, kuris praeitą savaitę buvo išparduotas, sąraše nebėra; naujasis pale ale, atvežtas vakar, — yra.",
+          "stages": [
+            "Prašomas pasiūlymas",
+            "Skaito atsargas",
+            "Ruošia pasiūlymą",
+            "Pagal jūsų taisykles",
+            "Išsiųsta, tiksliai"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Sąrašą sudaro, kol jūs verdate alų",
+          "text": "Kiekvieną savaitę vykdoma stebėsena jūsų nurodytame regione. Nauji barai ir nauji savininkai atsiranda sąraše su tuo, ką jie pila.",
+          "demo": {
+            "source": "Barai · Jorkšyras",
+            "query": "amatinio alaus barai",
+            "found": [
+              "The Grey Horse, Lidsas · 8 amatinio alaus čiaupai",
+              "Brewdog alternatyva: Northern Monk Refectory",
+              "The Fox, Harogeitas · naujas savininkas"
+            ],
+            "chip": "142 barai sąraše · 19 naujų per savaitę"
+          }
+        },
+        {
+          "title": "Pradeda žinute, kaip sutarėte",
+          "text": "Pirma žinutė trumpa ir siunčiama SMS. Jūsų pardavėjas patvirtina partiją kanale #pardavimai; atsakymas perkelia pokalbį į el. paštą, kur ir yra pasiūlymas.",
+          "demo": {
+            "channel": "pardavimai",
+            "members": "2 žmonės · 1 agentas",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "3 partija atrodo gerai — siųskite žinutes.",
+            "reply": "Išsiųsta 40 žinučių. 11 atsakė taip; jų pasiūlymai išsiunčiami el. paštu, o priminimai suplanuoti.",
+            "chip": "11 šiltų kontaktų perduota Priya"
+          }
+        },
+        {
+          "title": "Patikrina atsargas prieš pažadėdamas",
+          "text": "Baro gautas pasiūlymas atitinka šaldymo sandėlį. Jei alus baigiasi, agentas jį pakeičia tuo, ką turite.",
+          "demo": {
+            "system": "Atsargos · Šaldymo sandėlis",
+            "ask": "IPA liko 4 kegai — gal vietoj jo pasiūlyti pale ale?",
+            "chip": "Pasiūlymas su pale ale išsiųstas · IPA sulaikytas",
+            "items": [
+              "Pale ale (bačkinis)",
+              "IPA (kegas)",
+              "Stout (bačkinis)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Pardavėjai nusprendžia strategiją; agentai atlieka rutininį darbą",
+        "text": "Strategiją — pirmiausia žinute, kam skambinti, ką siūlyti — sutaria jūsų pardavėjai ir agentai kanale #pardavimai, o kiekvieną partiją išsiunčia tik tada, kai ją patvirtina žmogus. Kai baras sutinka, agentas perduoda jį pardavėjui su visa istorija. Jūsų komanda dieną leidžia šiltiems kontaktams ir degustacijoms, o ne pirmosioms žinutėms.",
+        "points": [
+          "Pardavėjas patvirtina kiekvieną kontaktų partiją ir kiekvieną pasiūlymą.",
+          "Šiltas atsakymas perduodamas žmogui su visa gija.",
+          "Atsargos tikrinamos tiesiogiai; agentas niekada nežada per daug."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Maža pabėgimo kambarių vieta gyvena iš rezervacijų. Kontaktų forma pildosi naktimis, rezervacijų kalendoriuje lieka tuštumų, kurių niekas nespėja užpildyti, o naujienlaiškis išsiunčiamas tada, kai kas nors pagaliau į jį prisimena. Turistai rašo japonų, ispanų ir vokiečių kalbomis, o atsakymas, kurį jie gauna, vėluoja arba parašytas ne ta kalba.",
+        "Su Nessie vietos agentai perskaito kiekvieną formą ir kiekvieną laišką, atsako pagal tai, ką jiems papasakojote apie kambarius, tvarko kalendorių ir naujienlaiškį siunčia kiekvienam asmeniui kalba, kuria jis rašė. Kai kambarį užlieja vanduo ir šeštadienį reikia perkelti, agentas suranda visus užsiregistravusius ir praneša jiems dar prieš išvykstant."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Rezervacijos",
+          "title": "Kiekviena užklausa tampa rezervacija arba aiškiu atsakymu.",
+          "summary": "Japonų šeima vidurnaktį klausia apie šeštadienį. Kai jūs pabundate, jie jau užregistruoti ir turi nurodymus, kaip nuvykti.",
+          "stages": [
+            "Forma vidurnaktį",
+            "Perskaito japoniškai",
+            "Tikrina kalendorių",
+            "Pagal jūsų taisykles",
+            "Rezervuota ir patvirtinta"
+          ]
+        },
+        "incident": {
+          "label": "Incidentas",
+          "title": "Kai šeštadienį reikia perkelti, visi sužino dar prieš išeidami iš namų.",
+          "summary": "Viena jūsų žinutė: „Faraono kambarys šią savaitę uždarytas.“ Agentas suranda visas rezervacijas, parengia pasiūlymą dėl perrezervavimo ir jį išsiunčia, kai tik pasakote.",
+          "stages": [
+            "Jūs pranešate",
+            "Suranda rezervacijas",
+            "Parengia pasiūlymus",
+            "Jūs patvirtinate",
+            "Visi informuoti"
+          ]
+        },
+        "newsletter": {
+          "label": "Naujienlaiškis",
+          "title": "Vienas naujienlaiškis, parašytas kartą, perskaitomas dvylikos kalbų.",
+          "summary": "Jūs rašote naujieną apie naują kambarį. Kiekvienas prenumeratorius ją gauna kalba, kuria užsiprenumeravo, o agentas papildomai susisiekia su tais, kurie laišką atidarė.",
+          "stages": [
+            "Jūs rašote naujieną",
+            "Verčia pagal skaitytoją",
+            "Jūs patvirtinate",
+            "Siunčia sąrašui",
+            "Seka tuos, kurie atidarė"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Atsako į formą, kol jūs nepabudę",
+          "text": "Kiekviena kontaktų formos žinutė perskaitoma, atsakoma pagal jūsų pastabas apie kambarius ir rezervuojama, jei lankytojas prašo laiko.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Šeš 13:00",
+              "Šeš 14:30",
+              "Šeš 16:00",
+              "Šeš 17:30"
+            ],
+            "chip": "Rezervuota šeš 16:00 · patvirtinta japonų kalba"
+          }
+        },
+        {
+          "title": "Praneša apsilankymą užsisakiusiems apie pakeitimą",
+          "text": "Incidentas, uždarymas ar vėlesnis atidarymas: agentas suranda, kam tai aktualu, ir kiekvienam išsiunčia vieną žinutę jo kalba.",
+          "demo": {
+            "channel": "El. paštas · 14 rezervacijų šį šeštadienį",
+            "message": "Faraono kambarys šeštadienį uždarytas. Štai du nauji laikai arba pilnas grąžinimas.",
+            "languages": [
+              "japonų",
+              "ispanų",
+              "vokiečių"
+            ],
+            "chip": "Išsiųsta 14 · perrezervuota 9 · grąžinta 2"
+          }
+        },
+        {
+          "title": "Palaiko naujienlaiškį",
+          "text": "Sąrašas auga iš registracijos formos jūsų svetainėje. Agentas parengia mėnesio laišką, jūs jį patvirtinate, jis išsiunčiamas, o agentas praneša, kas jį atidarė.",
+          "demo": {
+            "when": "Pirmas pirmadienis · 09:00",
+            "chores": [
+              "Parengti šio mėnesio naujienlaiškį",
+              "Išversti į 12 kalbų",
+              "Pateikti praėjusio mėnesio atidarymų ataskaitą"
+            ],
+            "chip": "Juodraštis paruoštas jūsų patvirtinimui"
+          }
+        }
+      ],
+      "together": {
+        "title": "Tai vis dar jūsų vieta, tas pats jūsų balsas",
+        "text": "Agentai dirba tuose pačiuose kanaluose kaip ir jūsų darbuotojai. Klausimas dėl dvidešimties žmonių grupės keliamas kanale #rezervacijos, į jį atsako budintis darbuotojas; likusį darbą atlieka agentas. Lankytojams nieko neišsiunčiama, ko jūs nepatvirtinote, o kai kartą ištaisote atsakymą, jis nebesikartoja.",
+        "points": [
+          "Kiekvieną žinutę apie rezervacijos pakeitimą patvirtinate jūs.",
+          "Darbuotojai ir agentai planuoja savaitgalį viename kanale.",
+          "Lankytojas, norintis kalbėti su žmogumi, jį gauna: agentas perduoda pokalbį."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Svečiai tuos pačius klausimus užduoda bet kuriuo paros metu: ar galima įsiregistruoti anksčiau, ar yra stovėjimo vieta, kiek iki stoties, ar galite atsiųsti sąskaitą. Resepcijos darbuotojas atsako į tuos, į kuriuos gali atsakyti, o likusieji laukia ryto.",
+        "Nessie agentai žino viską, ką žinote apie viešbutį, ir atsako remdamiesi tuo, svečio kalba ir kanalu, kuriuo svečias kreipėsi. Jie priima rezervacijos užklausas, išsiunčia atvykimo informaciją ir perduoda neįprastus atvejus jūsų komandai kanale, kuriame jau dirbate."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Užklausos",
+          "title": "Užklausa 2 val. nakties — rezervacija iki 2:05.",
+          "summary": "Svečias rašo vokiškai, agentas patikrina laisvas vietas ir jūsų kainas bei atsako vokiškai su rezervacijos nuoroda.",
+          "stages": [
+            "Svečias rašo",
+            "Tikrina laisvas vietas",
+            "Pateikia jūsų kainą",
+            "Pagal jūsų taisykles",
+            "Rezervuota"
+          ]
+        },
+        "arrival": {
+          "label": "Atvykimas",
+          "title": "Kiekvienas svečias turi viską, ko reikia, dar prieš atvykdamas.",
+          "summary": "Likus trims dienoms kiekvienas svečias gauna nurodymus, durų kodą ir vietos patarimus savo kalba, o agentas atsako į atsakymus.",
+          "stages": [
+            "Likus trims dienoms",
+            "Parengia sveikinimą",
+            "Verčia pagal svečią",
+            "Siunčia per WhatsApp",
+            "Atsako į atsakymus"
+          ]
+        },
+        "phone": {
+          "label": "Telefonas",
+          "title": "Telefonas atsakomas tada, kai prie resepcijos niekas nesėdi.",
+          "summary": "Agentas priima skambutį, atsako į tai, ką gali, pagal jūsų pastabas, ir palieka ryto pamainai santrauką su tuo, ko neišsprendė.",
+          "stages": [
+            "Skambina telefonas",
+            "Agentas atsako",
+            "Tikrina jūsų pastabas",
+            "Santrauka į #resepcija",
+            "Ryte tęsiama"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Atsako svečiui jo kalba",
+          "text": "Svečias rašo vokiškai; agentas atsako vokiškai, remdamasis jūsų kambarių aprašymu ir namų taisyklėmis.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Tikrinami penktadienio išvykimai…",
+            "checked": "4 kambarys laisvas nuo 10:00 penktadienį",
+            "agent": "Resepcija",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Atsakyta vokiškai per 2 minutes"
+          }
+        },
+        {
+          "title": "Atvykimo informaciją siunčia visiems",
+          "text": "Viena jūsų parašyta sveikinimo žinutė pasiekia kiekvieną atvykstantį svečią jo kalba likus trims dienoms iki kelionės.",
+          "demo": {
+            "channel": "WhatsApp · šio penktadienio atvykimai",
+            "message": "Jūsų kambarys paruoštas nuo 15:00. Durų kodas ir nurodymai — žemiau.",
+            "languages": [
+              "vokiečių",
+              "prancūzų",
+              "italų"
+            ],
+            "chip": "Išsiųsta 11 · atsakyta į 3 klausimus"
+          }
+        },
+        {
+          "title": "Perduoda tai, ko negali išspręsti",
+          "text": "Svečias nori vėlyvo išsiregistravimo pilnai dienai. Agentas klausia #resepcija, o budintis darbuotojas sprendžia vienu paspaudimu.",
+          "demo": {
+            "channel": "resepcija",
+            "members": "3 žmonės · 1 agentas",
+            "person": "Resepcijos agentas",
+            "agent": "Sam",
+            "ask": "7 kambarys prašo išsiregistruoti sekmadienį 14:00 — kambarys išvalomas 15:00. Leisti?",
+            "reply": "Taip, leiskite. Pasakykite, kad 14:00 tinka.",
+            "chip": "Svečias informuotas per 1 minutę"
+          }
+        }
+      ],
+      "together": {
+        "title": "Jūsų komanda nustato taisykles; agentai jų laikosi",
+        "text": "Namų taisykles, kainas ir išimtis nustatote jūs. Agentai veikia pagal jas ir klausia, kai kas nors išeina už ribų. Resepcija, kambarių priežiūra ir agentai naudoja tuos pačius kanalus, todėl vėlyvas atvykimas ar sugedęs katilas yra vienas pokalbis, kurį mato visi.",
+        "points": [
+          "Kainas ir grąžinimus keičia tik žmogaus sutikimas.",
+          "Svečio skundas visada pasiekia žmogų.",
+          "Kambarių priežiūra mato agento atvykimo sąrašą tame pačiame kanale."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Restoranas per dieną priima keliolika mažų sprendimų, kurių per aptarnavimą niekas neturi laiko: tiekėjo užsakymas, staliukas, užimtas dvigubai, atsiliepimas, į kurį reikia atsakyti, nuolatiniai klientai, kurie turėtų sužinoti apie penktadienio pasiūlymą.",
+        "Nessie agentai prisijungia prie jūsų atsargų sistemos, rezervacijų knygos ir socialinių tinklų paskyrų. Jie stebi atsargas ir pastebi, kad burgerių kotletai, jūros vėžiagyviai ir kai kurios daržovės baigsis iki šeštadienio. Trečiadienį jie klausia: „Ar užsakyti prekes, kad savaitgalį nepritrūktų?“ Jūs sakote taip — ir tai atlikta."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Atsargos",
+          "title": "Užsakymas pateikiamas trečiadienį, o ne šeštadienio rytą.",
+          "summary": "Agentas kasdien skaito atsargų sistemą. Kai mato, kad savaitgalį pritrūks, parengia tiekėjo užsakymą ir jūsų paklausia vieną kartą.",
+          "stages": [
+            "Skaito atsargas",
+            "Mato trūkumą",
+            "Parengia užsakymą",
+            "Jūs patvirtinate",
+            "Pristatoma penktadienį"
+          ]
+        },
+        "reviews": {
+          "label": "Atsiliepimai",
+          "title": "Kiekvienas atsiliepimas atsakomas jūsų tonu.",
+          "summary": "Atsiliepimas atsiranda Google ar Instagram. Agentas atsako taip, kaip jį išmokėte; skundas laukia žmogaus.",
+          "stages": [
+            "Atsiliepimas paskelbtas",
+            "Skaito rezervaciją",
+            "Parengia atsakymą",
+            "Pagal jūsų taisykles",
+            "Atsakyta"
+          ]
+        },
+        "regulars": {
+          "label": "Nuolatiniai klientai",
+          "title": "Nuolatiniai klientai apie penktadienio pasiūlymą sužino žinute.",
+          "summary": "Virėjas penktadienio pasiūlymą užrašo kanale #virtuve. Agentas tai paverčia SMS ar WhatsApp žinute nuolatiniams klientams, kurie norėjo sužinoti, ir surenka atsakymus į rezervacijas.",
+          "stages": [
+            "Virėjas skelbia pasiūlymą",
+            "Parengia žinutę",
+            "Jūs patvirtinate",
+            "Išsiųsta nuolatiniams",
+            "Atsakymai surinkti"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Stebi atsargas jūsų vietoje",
+          "text": "Prisijungęs prie jūsų atsargų valdymo sistemos, agentas mato, kas baigiasi, ir ką savaitgalio rezervacijos reikalaus.",
+          "demo": {
+            "system": "Atsargos · Virtuvė",
+            "ask": "Ar užsakyti trečiadienį, kad savaitgalį nepritrūktų?",
+            "chip": "Užsakymas patvirtintas · pristatymas penktadienį 07:00",
+            "items": [
+              "Burgerių kotletai",
+              "Vėžiagyviai",
+              "Daržovės"
+            ]
+          }
+        },
+        {
+          "title": "Atsako į atsiliepimą taip, kaip atsakytumėte jūs",
+          "text": "Agentas perskaitė jūsų ankstesnius atsakymus ir rezervaciją, apie kurią atsiliepimas. Padėka išsiunčiama iš karto; skundas parengiamas jums.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Penktadienio pasiūlymas: laukinių grybų tagliatelės. Rezervuokite staliuką nuorodoje.",
+            "person": "Marta Ruiz",
+            "comment": "Ar tai vegetariška? Penktadienį atvyksiu su seserimi!",
+            "reply": "Taip — ir turime staliuką dviems 19:30, jei tinka. Ar palaikyti?",
+            "chip": "Atsakyta per 3 minutes · staliukas palaikytas"
+          }
+        },
+        {
+          "title": "Priima rezervaciją iš žinutės",
+          "text": "Nuolatinis klientas parašo restorano numeriu. Agentas patikrina knygą, pasiūlo laisvus staliukus ir patvirtina tą, kurį jis pasirenka.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Staliukas šešiems šeštadienio vakare?",
+            "slots": [
+              "Šeš 18:00",
+              "Šeš 18:30",
+              "Šeš 20:00",
+              "Šeš 21:00"
+            ],
+            "chip": "Rezervuota šeš 20:00 · patvirtinta SMS"
+          }
+        }
+      ],
+      "together": {
+        "title": "Virtuvė, salė ir agentai — viename kambaryje",
+        "text": "Virėjas, vadybininkas ir agentai naudoja tuos pačius kanalus. Pasiūlymą kanale #virtuve skelbia žmogus; agentas jį paverčia žinute nuolatiniams. Tiekėjo užsakymas laukia savininko „taip“. Jei agentas kartą klaidingai atsako, jūs jam pasakote, ir tai daugiau nepasikartoja.",
+        "points": [
+          "Savininkas patvirtina kiekvieną tiekėjo užsakymą ir kiekvieną grąžinimą.",
+          "Skundo niekada neatsako vien agentas.",
+          "Darbuotojai mato, ką agentas išsiuntė ir kam, tame pačiame gijoje."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Įmonės laikas nueina į priminimus: bankų išrašai, kurių dar nėra, kvitai, kuriuos klientas nuolat pamiršta, PVM deklaracija, kurią reikia pateikti po devynių dienų, o skaičių vis dar nėra. Partneris, kuris turėtų konsultuoti, rašo priminimo laiškus.",
+        "Nessie agentai žino kiekvieno kliento terminus ir tai, ko jam trūksta. Jie mandagiai primena jūsų tonu, kanalu, kuriuo klientas atsako, ir praneša, kurie klientai dar vėluoja. Naują klientą priima agentas: paslaugų susitarimą, klausimyną, prieigą prie apskaitos sistemos. Jūsų žmonės konsultuoja."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Priminimai",
+          "title": "Trūkstami dokumentai kiekvieną savaitę priminami jūsų tonu.",
+          "summary": "Agentas žino, ko trūksta kiekvienam klientui, ir prašo to. Kai dokumentas atkeliauja, jis įtraukiamas, o sąraše pažymimas. Jūs matote, kas dar vėluoja.",
+          "stages": [
+            "Pirmadienio patikrinimas",
+            "Randa, kas trūksta",
+            "Primena kiekvienam klientui",
+            "Įtraukia gautus",
+            "Matote, kas vėluoja"
+          ]
+        },
+        "deadlines": {
+          "label": "Terminai",
+          "title": "Kiekviena deklaracija lentoje su savo data.",
+          "summary": "PVM, finansinių metų pabaigos, įmonių metinės deklaracijos: agentas jas laiko lentoje, perkelia, kai darbas atliktas, ir įspėja prieš dvi savaites.",
+          "stages": [
+            "Nustatytas terminas",
+            "Seka darbą",
+            "Įspėja prieš dvi savaites",
+            "Partneris peržiūri",
+            "Pateikta"
+          ]
+        },
+        "onboarding": {
+          "label": "Nauji klientai",
+          "title": "Naujas klientas paruošiamas iki pirmojo susitikimo.",
+          "summary": "Išsiųstas paslaugų susitarimas, atsakytas klausimynas, paprašyta prieiga prie apskaitos sistemos: agentas atlieka paruošimą ir praneša, ką sužinojo.",
+          "stages": [
+            "Klientas registruojasi",
+            "Išsiunčia susitarimą",
+            "Surenka atsakymus",
+            "Partneris patvirtina",
+            "Pasirengta konsultuoti"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Primena, ko trūksta",
+          "text": "Kiekvieną pirmadienį agentas rašo klientams, kurie dar nepateikė dokumentų, jūsų tonu ir praneša, kas vėluoja.",
+          "demo": {
+            "when": "Kiekvieną pirmadienį · 08:00",
+            "chores": [
+              "Priminti 9 klientams dėl išrašų",
+              "Įtraukti 4, kurie atkeliavo",
+              "Pranešti, kas dar vėluoja"
+            ],
+            "chip": "3 klientai vis dar vėluoja · partneris informuotas"
+          }
+        },
+        {
+          "title": "Atsako į ketvirčio klausimus",
+          "text": "„Ar galiu tai nurašyti?“ „Kada mokėtinas PVM?“ Agentas atsako pagal jūsų pateiktas gaires; viskas, kas yra patarimas, laukia buhalterio.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Kada mums pateikti PVM deklaraciją ir ko dar iš manęs reikia?",
+            "working": "Tikrinami Tom terminai ir dokumentų sąrašas…",
+            "checked": "Terminas 7 vasario · trūksta 2 banko išrašų",
+            "agent": "Ashdown",
+            "subject": "PVM deklaracija",
+            "reply": "Terminas — 7 vasario. Dar reikia spalio ir lapkričio išrašų.",
+            "chip": "Atsakyta per 1 minutę · patarimas nepateiktas"
+          }
+        },
+        {
+          "title": "Lenta visada tiksli",
+          "text": "Kiekvienas terminas yra užduotis. Agentas ją perkelia, kai darbas vyksta, ir prašo partnerio peržiūrėti prieš pateikiant.",
+          "demo": {
+            "ask": "Pateikti PVM deklaraciją: Barker Ltd · mokėtina 4 120 £",
+            "chip": "Peržiūrėjo ir pateikė Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agentai priminė; buhalteriai konsultuoja",
+        "text": "Įmonė ir jos agentai turi po kanalą kiekvienam klientui. Agentas atlieka priminimus, pateikimą ir paruošimą; partneris peržiūri kiekvieną deklaraciją ir pateikia kiekvieną patarimą. Agentas niekada nekonsultuoja, o kai neaiškus, klausia kanale.",
+        "points": [
+          "Partneris peržiūri kiekvieną deklaraciją prieš ją pateikiant.",
+          "Patarimą duoda žmogus; agentas pateikia tik faktus pagal jūsų gaires.",
+          "Klientai visada gali kreiptis į savo buhalterį, o ne tik į agentą."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Maža labdaros organizacija turi vieną žmogų, kuris rūpinasi lėšų telkimu, komunikacija ir savanorių grafiku, dažniausiai tuo pačiu metu. Dotacijos neišnaudojamos, nes niekas jų nepastebėjo; rėmėjams padėkojama pavėluotai; savanoriai apie šeštadienio darbą sužino penktadienio vakarą.",
+        "Nessie agentai naktį išsiaiškina, kurioms dotacijoms tinkate, ir rengia paraiškas pagal jūsų metinę ataskaitą, politikas ir ankstesnes paraiškas. Penkios paruoštos patvirtinti ryte, o agentas kas dvi savaites siūlo peržiūrėti dar kartą. Kiekviena auka sulaukia padėkos jūsų balsu, o savanoriai apie šeštadienį išgirsta pirmadienį."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Dotacijos",
+          "title": "Kiekviena dotacija, kuriai tinkate, rasta ir parengta.",
+          "summary": "Fondai, savivaldybės, loterijų lėšos: agentas palygina kriterijus su jūsų veikla ir parengia tas, kurios tinka, remdamasis jūsų dokumentais.",
+          "stages": [
+            "Ieško per naktį",
+            "Tikrina tinkamumą",
+            "Rengia pagal jūsų dokumentus",
+            "Jūs patvirtinate",
+            "Pateikta"
+          ]
+        },
+        "donors": {
+          "label": "Rėmėjai",
+          "title": "Kiekvienam rėmėjui padėkojama tą pačią dieną.",
+          "summary": "Atėjo auka; agentas parašo padėką taip, kaip ją parašytų jūsų direktorius, prideda rėmėją prie tinkamo sąrašo ir pažymi, kas jam svarbu.",
+          "stages": [
+            "Atėjo auka",
+            "Rengia padėką",
+            "Pagal jūsų taisykles",
+            "Įtraukia į CRM",
+            "Padėkota"
+          ]
+        },
+        "volunteers": {
+          "label": "Savanoriai",
+          "title": "Šeštadienis organizuojamas pirmadienį.",
+          "summary": "Agentas klausia, kas gali atvykti, sudaro grafiką, išsiunčia detales WhatsApp kiekvieno savanorio kalba ir praneša koordinatoriui, kas trūksta.",
+          "stages": [
+            "Renginys lentoje",
+            "Klausia, kas gali atvykti",
+            "Sudaro grafiką",
+            "Koordinatorius tikrina",
+            "Visi supažindinti"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Dotacijas suranda per naktį",
+          "text": "Paprašykite kartą. Agentas ieško, tikrina kriterijus pagal jūsų labdaros organizaciją ir grąžina tas, kurias galite laimėti.",
+          "demo": {
+            "source": "Dotacijų teikėjai · JK",
+            "query": "jaunimo sportas, iki 25 tūkst. £",
+            "found": [
+              "Sport England · mažos dotacijos, 3 sav.",
+              "Community Fund · Awards for All",
+              "Apskrities fondas · jaunimo programa"
+            ],
+            "chip": "5 paraiškos parengtos patvirtinimui"
+          }
+        },
+        {
+          "title": "Laukia jūsų patvirtinimo prieš pateikiant",
+          "text": "Kiekviena paraiška parengta pagal jūsų dokumentus ir laukia, kol atsakingas žmogus ją perskaitys ir paspaus „Patvirtinti“.",
+          "demo": {
+            "ask": "Pateikti Sport England mažą dotaciją · 9 800 £",
+            "chip": "Patvirtino Hana · pateikta"
+          }
+        },
+        {
+          "title": "Informuoja savanorius",
+          "text": "Viena žinutė apie šeštadienį pasiekia kiekvieną grafike esantį savanorį jo kalba, WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · šeštadienio 18 savanorių",
+            "message": "Šeštadienį: susirinkimas prie paviljono 09:00. Matomumo liemenes ir pirštines duodame; pasiimkite vandens.",
+            "languages": [
+              "anglų",
+              "urdu",
+              "lenkų"
+            ],
+            "chip": "Išsiųsta 18 · patvirtino 16 · priminta 2"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agentai ieško; jūsų žmonės nusprendžia, ko prašyti",
+        "text": "Direktorius, lėšų rinkėjas ir agentai dirba tuose pačiuose kanaluose. Agentas atneša dotacijas ir juodraščius; žmonės nusprendžia, kurias pateikti ir ką labdaros organizacija pažadės. Ryšiai su rėmėjais lieka žmonėms; agentas užtikrina, kad nė vienas nebūtų pamirštas.",
+        "points": [
+          "Žmogus patvirtina kiekvieną paraišką ir kiekvieną žinutę rėmėjui.",
+          "Agentas paaiškina, kodėl dotacija tinka, ir mokosi iš to, ką atmetate.",
+          "Savanoriai ir rėmėjai visada gali pasiekti žmogų."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Kiekvienas, kas dirba pagal registracijas, žino tylaus telefono kainą: rezervacija nuėjo į kaimyninį salioną, nes niekas neatsiliepė, laisvas laikas liko tuščias, nes atšaukimas atėjo aštuntą ryto.",
+        "Nessie agentai atsako į telefoną, svetainės pokalbį, WhatsApp ir el. paštą. Jie įrašo į jūsų kalendorių, prieš dvi dienas išsiunčia priminimą, o kai kas nors atšaukia, pasiūlo laisvą laiką laukiančiųjų sąraše dar prieš tai, kai administratorė nusirengia paltą. Klausimus, į kuriuos atsakote dvidešimt kartų per dieną, agentas atsako pagal jūsų pastabas."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Registracijos",
+          "title": "Užregistruota tuo kanalu, kuriuo klientas kreipėsi.",
+          "summary": "Žinutė, skambutis, pranešimas Instagram: agentas skaito kalendorių, siūlo laisvus laikus ir patvirtina tą, kurį klientas pasirenka.",
+          "stages": [
+            "Klientas rašo ar skambina",
+            "Skaito kalendorių",
+            "Siūlo laisvus laikus",
+            "Pagal jūsų taisykles",
+            "Užregistruota ir priminta"
+          ]
+        },
+        "cancellation": {
+          "label": "Atšaukimai",
+          "title": "Atšauktas laikas užpildomas, kol jis jums kainuoja.",
+          "summary": "10:00 atšaukiama 08:10. Iki 08:20 agentas pasiūlo jį trims laukiantiesiems, ir pirmasis sutikęs jį gauna.",
+          "stages": [
+            "Atšaukimas 08:10",
+            "Skaito laukiančiųjų sąrašą",
+            "Siūlo laiką",
+            "Pirmas „taip“ laimi",
+            "Kalendorius vėl užpildytas"
+          ]
+        },
+        "questions": {
+          "label": "Klausimai",
+          "title": "Dvidešimt kasdienių klausimų, atsakomų pagal jūsų pastabas.",
+          "summary": "Parkavimas, kainos, ką pasiimti, kiek trunka: agentas atsako pagal tai, ką kartą surašėte. Viskas, kas medicininė ar neįprasta, perduodama žmogui.",
+          "stages": [
+            "Ateina klausimas",
+            "Tikrina jūsų pastabas",
+            "Atsako paprastai",
+            "Neįprasta → žmogui",
+            "Atsakyta"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Registruoja iš žinutės",
+          "text": "Klientas parašo studijos numeriu. Agentas skaito kalendorių ir siūlo laisvus laikus; registracija ir priminimas nustatomi vienu žingsniu.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Ar galimas kirpimas ir dažymas ketvirtadienio popiet?",
+            "slots": [
+              "Ket 13:00",
+              "Ket 14:30",
+              "Ket 16:00",
+              "Pen 10:00"
+            ],
+            "chip": "Užregistruota ket 16:00 pas Leah · priminimas antradienį"
+          }
+        },
+        {
+          "title": "Užpildo atšaukimą",
+          "text": "Laikas siūlomas laukiančiųjų sąrašui tą minutę, kai atsiranda, o kiekvienam žmogui rašoma jo kalba.",
+          "demo": {
+            "channel": "SMS · laukiančiųjų sąrašas, 3 žmonės",
+            "message": "Šiandien ką tik atsirado laisvas 10:00 laikas. Pirmas atsakęs jį gauna.",
+            "languages": [
+              "anglų",
+              "rumunų",
+              "ispanų"
+            ],
+            "chip": "Užpildyta per 6 minutes"
+          }
+        },
+        {
+          "title": "Kasdien siunčia priminimus",
+          "text": "Likus dviem dienoms kiekvienai registracijai išsiunčiamas priminimas. Atsakymai, kuriems reikia pakeitimo, perregistruojami; kiti patvirtinami kalendoriuje.",
+          "demo": {
+            "when": "Kasdien · 09:00",
+            "chores": [
+              "Priminti ketvirtadienio 14 klientų",
+              "Perregistruoti 2, kurie atsakė",
+              "Patvirtinti kitus kalendoriuje"
+            ],
+            "chip": "Atlikta · pažymėta 1 nedalyvavimo rizika"
+          }
+        }
+      ],
+      "together": {
+        "title": "Jūsų registratūra be rutininių darbų",
+        "text": "Administratorė ir agentai dirba tuo pačiu kanalu. Agentas registruoja ir primena; administratorė kalba su klientu, kuris nori pasikalbėti, ir kartą pasako agentui, kai ką reikia daryti kitaip. Viskas, kas medicininė, asmeniška ar neįprasta, skirta žmogui.",
+        "points": [
+          "Kainas ir atšaukimo mokesčius keičiate tik jūs.",
+          "Kas medicininė ar asmeniška, visada perduodama žmogui.",
+          "Darbuotojai mato kiekvieną agento sukurtą registraciją kalendoriuje ir kanale."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Konsultanto apmokama valanda — tai valanda su kandidatu, tinkamu pozicijai, arba su klientu, kuris ketina samdyti. Likusi dienos dalis — kandidatų paieška, pirminiai pokalbiai, kalendorių derinimas ir sekimas, kuris neįvyko.",
+        "Nessie agentai kiekvienai pozicijai ieško darbo skelbimų portaluose ir jūsų duomenų bazėje, išsiunčia pirmą žinutę, vykdo atrankos klausimus, kuriuos parašė konsultantas, ir įrašo pokalbį į abu kalendorius. Kiekvienas kandidatas ir klientas sulaukia tęsinio laiku. Konsultantas mato trumpąjį sąrašą, o ne krūvą."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Paieška",
+          "title": "Kiekvienai pozicijai trumpasis sąrašas iki ryto.",
+          "summary": "Agentas per naktį ieško skelbimuose ir jūsų duomenų bazėje, įvertina kiekvieną kandidatą pagal užduotį, ir konsultantas dieną pradeda su dešimčia vardų.",
+          "stages": [
+            "Atidaroma pozicija",
+            "Ieško per naktį",
+            "Vertina tinkamumą",
+            "Konsultantas pasirenka",
+            "Trumpasis sąrašas — 10"
+          ]
+        },
+        "screening": {
+          "label": "Atranka",
+          "title": "Pirminę atranką vykdo pats, pagal jūsų klausimus.",
+          "summary": "Agentas rašo kiekvienam kandidatui, užduoda konsultanto klausimus ir įrašo atsakymus į įrašą. Atlyginimas, įspėjimo terminas, teisė dirbti — viskas sutvarkyta prieš skambutį.",
+          "stages": [
+            "Rašo kandidatui",
+            "Klausia jūsų klausimų",
+            "Įrašo atsakymus",
+            "Pagal jūsų taisykles",
+            "Pasirengta skambučiui"
+          ]
+        },
+        "interviews": {
+          "label": "Pokalbiai",
+          "title": "Pokalbiai suplanuoti be nuolatinio kalendorių derinimo.",
+          "summary": "Agentas randa laiką, tinkantį klientui ir kandidatui, siunčia kvietimus ir pasirengimo užrašus, o vėliau seka atsiliepimą.",
+          "stages": [
+            "Klientas sutinka",
+            "Randa laiką",
+            "Siunčia kvietimus",
+            "Seka atsiliepimą",
+            "Pasiūlymo etapas"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Ieško per naktį",
+          "text": "Skelbimai ir jūsų duomenų bazė kiekvieną naktį peržiūrimi kiekvienai atviraai pozicijai. Tinkami kandidatai įvertinami ir laukia ryte.",
+          "demo": {
+            "source": "Skelbimai + duomenų bazė · 6 atviros pozicijos",
+            "query": "Vyresnysis QS, Mančesteris",
+            "found": [
+              "J. Okafor · QS, 7 m. patirtis, įspėjimas 4 sav.",
+              "M. Lindqvist · vyresnysis QS, kontraktas",
+              "A. Byrne · QS, persikelia į Mančesterį"
+            ],
+            "chip": "10 trumpajame sąraše Danui"
+          }
+        },
+        {
+          "title": "Atlieka pirminę atranką",
+          "text": "Jūsų klausimus užduoda agentas, atsakymai įrašomi į kandidato įrašą, kol konsultantas paima telefoną.",
+          "demo": {
+            "agents": [
+              "Paieška",
+              "Atranka",
+              "Planuoja"
+            ],
+            "chip": "Patikrinta ir suplanuota · viena gija kiekvienam kandidatui"
+          }
+        },
+        {
+          "title": "Suplanuoja pokalbį",
+          "text": "Agentas randa laiką, tinkantį abiem pusėms, ir siunčia kvietimus, adresą bei pasirengimo užrašus.",
+          "demo": {
+            "from": "Samdantis vadovas, Fairbank",
+            "ask": "Ar galime šią savaitę susitikti su J. Okafor?",
+            "slots": [
+              "Antr 10:00",
+              "Trec 14:00",
+              "Ket 11:00",
+              "Pen 09:30"
+            ],
+            "chip": "Suplanuota ket 11:00 · abi pusės pakviestos"
+          }
+        }
+      ],
+      "together": {
+        "title": "Konsultantai įdarbina; agentai palaiko procesą judantį",
+        "text": "Biuras ir agentai turi po kanalą kiekvienai pozicijai. Agentas atneša trumpąjį sąrašą ir jo priežastis; konsultantas pasirenka, kam skambinti, ir pasako agentui, ko ieškoti kitą kartą. Pasiūlymus, įkainius ir viską, dėl ko klientas galėtų nerimauti, daro žmonės.",
+        "points": [
+          "Konsultantas patvirtina kiekvieną trumpąjį sąrašą ir kiekvieną žinutę klientui.",
+          "Agentas kartą išmoksta biuro taisykles ir jų laikosi.",
+          "Kandidatai ir klientai visada gali pasiekti konsultantą, ne tik agentą."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Darbai, kurių siekia architektūros studija, kiekvieną dieną skelbiami kažkur: savivaldybės viešųjų pirkimų portale, būsto asociacijos konkursų sąraše, didelės įmonės pranešime spaudai apie naują vietą. Nė vienas aštuonių žmonių studijos darbuotojas neturi valandų visiems perskaityti, todėl studija apie darbą sužino tada, kai konkurentas jį laimi.",
+        "Nessie agentai padalija šalį į savivaldybes ir administracinius regionus ir stebi kiekvieną. Jie stebi 500 didžiausių Jungtinės Karalystės įmonių, ieškodami to, kam prireiks architekto. Kai kas tinka, agentas perskaito užduotį, palygina su jūsų portfeliu ir parengia susidomėjimo pareiškimą. Jūs gaunate keturis pasiūlymus, juos peržiūrite ir patvirtinate tuos, kurių verta dalyvauti."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Konkursai",
+          "title": "Kiekvieną naktį perskaitomas kiekvienas savivaldybės portalas.",
+          "summary": "Trys šimtai septyniolika savivaldybių, kiekviena su savo portalu. Agentas skaito juos visus kiekvieną naktį ir išsaugo tuos, kurie tinka studijai.",
+          "stages": [
+            "Stebi kiekvieną savivaldybę",
+            "Skaito užduotį",
+            "Tikrina tinkamumą",
+            "Rengia pasiūlymą",
+            "Ant jūsų stalo 8 val."
+          ]
+        },
+        "companies": {
+          "label": "Dideli klientai",
+          "title": "Kai didelė įmonė planuoja pastatą, pirmi sužinote jūs.",
+          "summary": "Nauja būstinė, gamyklos priestatas, parduotuvių tinklas: agentas skaito pranešimus ir statybos leidimų prašymus bei parengia pirmą kreipimąsi.",
+          "stages": [
+            "Įmonė skelbia",
+            "Skaito planus",
+            "Rengia kreipimąsi",
+            "Jūs patvirtinate",
+            "Susitikimas suplanuotas"
+          ]
+        },
+        "bid": {
+          "label": "Pasiūlymas",
+          "title": "Pasiūlymas parengiamas iš jūsų ankstesnių darbų.",
+          "summary": "Agentas rašo pagal jūsų portfelį, honorarų įkainius ir dokumentus. Architektai redaguoja projektavimo idėjas; agentas tvarko formas, terminus ir pateikimą.",
+          "stages": [
+            "Jūs pasirenkate konkursą",
+            "Rengia pagal jūsų dokumentus",
+            "Architektai redaguoja",
+            "Partneris patvirtina",
+            "Pateikta laiku"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Kiekvieną naktį skaito portalus",
+          "text": "Kiekvieną naktį — kiekviena savivaldybė jūsų nurodytuose regionuose. Ką randa, prieš jums pasirodant, įvertinama pagal jūsų portfelį.",
+          "demo": {
+            "source": "Savivaldybių portalai · 317 stebimų",
+            "query": "architektūrinės paslaugos",
+            "found": [
+              "Lidso savivaldybė · pradinės mokyklos priestatas",
+              "Bristolio savivaldybė · bibliotekos renovacija",
+              "Kento apskrities taryba · 40 namų pagrindinė sutartis"
+            ],
+            "chip": "4 pasiūlymai parengti 8:00"
+          }
+        },
+        {
+          "title": "Pasiūlymai paruošti jūsų patvirtinimui",
+          "text": "Kiekvienas juodraštis laukia partnerio. Perskaitote su kava ir patvirtinate, grąžinate su pastabomis arba atmetate.",
+          "demo": {
+            "ask": "Pateikti pasiūlymą: Bristolio bibliotekos renovacija, 48 tūkst. £ honoraras",
+            "chip": "Patvirtino Marek · pateikta 09:12"
+          }
+        },
+        {
+          "title": "Niekada nepraleidžia termino",
+          "text": "Kiekvienas aktyvus pasiūlymas yra lentoje su terminu. Agentas seka dokumentus, kurių jam dar reikia iš jūsų komandos, kanale.",
+          "demo": {
+            "when": "Kiekvieną rytą · 07:30",
+            "chores": [
+              "Bristolis: liko 6 dienos, trūksta 2 dokumentų",
+              "Kento pagrindinė sutartis: klausimai atsakyti",
+              "Lidsas: pateikta, laukiama rezultato"
+            ],
+            "chip": "Lenta atnaujinta · informuoti 2 žmonės"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agentai randa darbą; architektai nusprendžia, ko vytis",
+        "text": "Kuriuos konkursus dalyvauti — pokalbis tarp partnerių ir agentų kanale kiekvieną rytą. Agentas atneša trumpąjį sąrašą ir jo priežastis; partneriai pasirenka. Projektinis mąstymas lieka architektams; formos, terminai ir sekimas tenka agentams.",
+        "points": [
+          "Partneris patvirtina kiekvieną pasiūlymą prieš pateikimą.",
+          "Architektai redaguoja pasiūlymą toje pačioje gijoje, kurioje agentas jį parengė.",
+          "Agentas paaiškina, kodėl įtraukė konkursą į trumpąjį sąrašą, ir mokosi iš to, ką atmetate."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Statybų įmonė netenka darbų dviejose vietose: konkursų, kurių niekada nepamatė, ir kainų pasiūlymų, išsiųstų savaite vėliau, nes sąmatų rengėjas buvo objekte. Paskui netenka ir gero vardo, kai klientas turi skambinti klausti, kodėl tinkuotojas neatvyko.",
+        "Nessie agentai stebi viešųjų konkursų portalus ir būsto asociacijas jūsų darbo vietovėse, skaito kiekvieną užklausą, ateinančią į įmonės pašto dėžutę, ir parengia pasiūlymą pagal jūsų kainų žinyną. Darbo metu jie objekto vadovo žinutę kanale paverčia SMS klientui atnaujinimu ir užsako medžiagas dar prieš tai, kai sunkvežimis turi laukti."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Konkursai",
+          "title": "Kiekvienas viešasis darbas jūsų regione — rastas tą dieną, kai paskelbtas.",
+          "summary": "Savivaldybės, būsto asociacijos ir mokyklos skelbia savo darbus. Agentas skaito visus ir išsaugo tuos, kuriuos jūsų įmonė gali atlikti.",
+          "stages": [
+            "Stebi portalus",
+            "Skaito darbą",
+            "Tikrina pajėgumus",
+            "Rengia pasiūlymą",
+            "Sprendžiate jūs"
+          ]
+        },
+        "quotes": {
+          "label": "Pasiūlymai",
+          "title": "Kainos pasiūlymas parengiamas iš jūsų kainų žinyno tą pačią dieną.",
+          "summary": "Namų savininkas rašo el. paštu apie priestatą. Agentas klausia klausimų, kuriuos visada užduodate, parengia pasiūlymą pagal jūsų įkainius, o sąmatų rengėjas jį patikrina.",
+          "stages": [
+            "Atkeliauja užklausa",
+            "Klausia jūsų klausimų",
+            "Rengia pagal kainų žinyną",
+            "Sąmatų rengėjas patvirtina",
+            "Pasiūlymas išsiųstas"
+          ]
+        },
+        "site": {
+          "label": "Objektas",
+          "title": "Klientas sužino dar prieš tai, kai reikia klausti.",
+          "summary": "Objekto vadovas objekto kanale įrašo „tinkuotojas perkeltas į ketvirtadienį“. Agentas praneša klientui SMS ir perkelia pristatymą.",
+          "stages": [
+            "Objekto vadovas įrašo",
+            "Informuoja klientą",
+            "Perkelia pristatymą",
+            "Pagal jūsų taisykles",
+            "Niekas nevejasi"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Randa konkursus, kuriuos galite laimėti",
+          "text": "Agentas skaito kiekvieną portalą jūsų regione ir atmeta tai, ko nepajėgiate: per toli, per didelė, ne jūsų specialybė.",
+          "demo": {
+            "source": "Konkursai · iki 64 km",
+            "query": "statybos darbai",
+            "found": [
+              "Būsto asociacija · 12 virtuvių atnaujinimų",
+              "Seniūnija · salės stogas",
+              "Mokyklų tinklas · klasių korpusas"
+            ],
+            "chip": "3 tinka · pasiūlymų juodraščiai parengti vadovui"
+          }
+        },
+        {
+          "title": "Klientas nuolat informuojamas",
+          "text": "Viena objekto vadovo eilutė tampa viena SMS klientui firmos tonu su nauja data.",
+          "demo": {
+            "channel": "darbas-17-oakfield",
+            "members": "4 žmonės · 1 agentas",
+            "person": "Gary Holt",
+            "agent": "Biuras",
+            "ask": "Tinkuotojas dabar ketvirtadienį, ne antradienį — pranešti klientui?",
+            "reply": "Pranešiau p. Patel SMS. Jai tinka ketvirtadienis. Gipso kartono pristatymas perkeltas į trečiadienį.",
+            "chip": "Klientas informuotas · pristatymas perkeltas"
+          }
+        },
+        {
+          "title": "Užsako, kol sunkvežimis nelaukia",
+          "text": "Prisijungęs prie jūsų prekybininko paskyros, agentas mato, ko reikia kitam etapui, ir klausia jūsų prieš užsakydamas.",
+          "demo": {
+            "system": "Prekybininkas · Oakfield darbas",
+            "ask": "Gipso kartono baigsis iki ketvirtadienio — užsakyti 40 lakštų trečiadieniui?",
+            "chip": "Užsakymą patvirtino Gary · trečiadienis 07:00",
+            "items": [
+              "Gipso kartonas",
+              "Izoliacija",
+              "Tvirtinimo detalės"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Objektas valdo darbą; agentai — popierius",
+        "text": "Objekto vadovas, sąmatų rengėjas ir agentai turi po vieną kanalą kiekvienam darbui. Pasiūlymas išsiunčiamas tik tada, kai sąmatų rengėjas jį patvirtina; konkursas — tik tada, kai vadovas pasako. Agentas kartą išmoksta jūsų kainas ir taisykles ir jų laikosi.",
+        "points": [
+          "Sąmatų rengėjas patvirtina kiekvieną pasiūlymą; vadovas patvirtina kiekvieną konkursą.",
+          "Kliento atnaujinimai ateina iš to, ką objekto vadovas iš tikrųjų įrašė.",
+          "Medžiagos užsakomos su žmogaus „taip“, iš jūsų pačių prekybininko paskyros."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Nekilnojamojo turto agentūros diena — tai užklausos: portalas atsiunčia keturiasdešimt, skambina telefonas, kiekvienas nori apžiūros, o kiekviena apžiūra reikalauja sekimo. Pardavimų konsultantai, kurie turėtų uždaryti sandorius, popietę perderina ketvirtadienį.",
+        "Nessie agentai atsako į kiekvieną užklausą pagal skelbimą ir jūsų pastabas, įrašo apžiūrą į kalendorių, išsiunčia priminimą, o vėliau paseka klausimu, kurį pats būtumėte uždavęs. Pardavėjas gauna savaitinį atnaujinimą, kurio niekas nerašė. Jūsų konsultantai kalbasi su pirkėjais, kurie pasirengę."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Užklausos",
+          "title": "Keturiasdešimt portalo užklausų atsakoma prieš atidarant biurą.",
+          "summary": "Kiekvienai atsakoma pagal skelbimą ir siūlomi apžiūros laikai. Tie, kurie užsisako, iki devintos jau yra kalendoriuje.",
+          "stages": [
+            "Užklausa iš portalo",
+            "Skaito skelbimą",
+            "Siūlo apžiūros laikus",
+            "Pagal jūsų taisykles",
+            "Apžiūra užsakyta"
+          ]
+        },
+        "followup": {
+          "label": "Sekimas",
+          "title": "Kiekviena apžiūra sulaukia sekimo kitą rytą.",
+          "summary": "Agentas klausia, ką žmogui atrodė, įrašo atsakymą į pirkėjo įrašą ir praneša konsultantui, kurie pirkėjai šilti.",
+          "stages": [
+            "Vyksta apžiūra",
+            "Klausia kitą rytą",
+            "Įrašo atsakymą",
+            "Šiltus perduoda jums",
+            "Pasiūlymas pateiktas"
+          ]
+        },
+        "vendors": {
+          "label": "Pardavėjai",
+          "title": "Pardavėjo penktadienio atnaujinimas parašo pats.",
+          "summary": "Apžiūros, atsiliepimai, peržiūros portale: agentas parengia savaitinį laišką kiekvienam pardavėjui iš to, kas įvyko. Konsultantas jį patvirtina vienu paspaudimu.",
+          "stages": [
+            "Penktadienis 16:00",
+            "Renka savaitės duomenis",
+            "Rengia kiekvienam pardavėjui",
+            "Jūs patvirtinate",
+            "Pardavėjai informuoti"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Apžiūrą užsako iš užklausos",
+          "text": "Pirkėjas rašo per portalą 23:40. Agentas atsako pagal skelbimą ir siūlo laikus, kuriuos jūsų konsultantai palieka laisvus.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Ar 14 Elm Road dar laisvas? Ar galėtume apžiūrėti šią savaitę?",
+            "slots": [
+              "Trec 17:30",
+              "Ket 12:00",
+              "Ket 18:00",
+              "Šeš 10:30"
+            ],
+            "chip": "Užregistruota ket 18:00 · priminimas nustatytas"
+          }
+        },
+        {
+          "title": "Seka kitą rytą",
+          "text": "Žinutė kitą rytą agentūros tonu. Atsakymas patenka į pirkėjo įrašą, o konsultantas mato, kas šiltas.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Labai patiko. Ar jie sutiktų su 5 tūkst. £ mažesne kaina?",
+            "working": "Įrašomi atsiliepimai ir tikrinamos pardavėjo pastabos…",
+            "checked": "Pirkėjas pažymėtas šiltas · konsultantas informuotas",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Malonu girdėti. Jo šiandien paskambins dėl pasiūlymo.",
+            "chip": "Perduota Jo su visa gija"
+          }
+        },
+        {
+          "title": "Parašo pardavėjo atnaujinimą",
+          "text": "Kiekvieną penktadienį kiekvienas pardavėjas sužino, kas įvyko: apžiūras, atsiliepimus ir susidomėjimą portale. Konsultantas patvirtina parengtą laišką.",
+          "demo": {
+            "when": "Kiekvieną penktadienį · 16:00",
+            "chores": [
+              "14 Elm Road: 3 apžiūros, 1 šiltas",
+              "7 Mill Lane: siūloma peržiūrėti kainą",
+              "2 butas, The Maltings: pasiūlymas laukia"
+            ],
+            "chip": "18 pardavėjų atnaujinimų paruošta patvirtinti"
+          }
+        }
+      ],
+      "together": {
+        "title": "Konsultantai uždaro sandorius; agentai tvarko kalendorių",
+        "text": "Komanda ir agentai turi po vieną kanalą kiekvienam objektui. Agentas registruoja, primena ir seka; konsultantas priima sprendimą, kai pirkėjas pasirengęs. Pasiūlymai, kainų pakeitimai ir viskas, dėl ko pardavėjas galėtų nerimauti, išeina tik tada, kai žmogus tai patvirtina.",
+        "points": [
+          "Konsultantas patvirtina kiekvieną pardavėjo atnaujinimą ir kiekvieną kainos pokalbį.",
+          "Šiltas pirkėjas perduodamas žmogui su visa istorija.",
+          "Nuomotojai ir pardavėjai visada gali paprašyti žmogaus — ir jį gauna."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Geriausi parduotuvės klientai yra tie, kurie jau perka. Jie nori žinoti, kada atvyksta naujas sezonas, kada grįžta jų dydis, kada atkeliauja tai, ko jie klausė. Pasakyti jiems užimtų žmogui dieną per savaitę, todėl taip ir nenutinka.",
+        "Nessie agentai prisijungia prie jūsų atsargų sistemos ir CRM. Kai atvyksta prekės, jie praneša klientams, kurie klausė, WhatsApp, SMS ar el. paštu, kliento kalba. „Kur mano užsakymas“ atsako iš užsakymų sistemos, vykdo mėnesio kampaniją, kurią patvirtina jūsų komanda, ir atsako į komentarus jūsų socialinių tinklų įrašuose jūsų balsu."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Naujos prekės",
+          "title": "Atvyksta prekės, ir apie tai sužino reikiami klientai.",
+          "summary": "Keturiasdešimt žmonių klausė apie žieminį paltą. Kai jis atsiranda lentynoje, išsiunčiama keturiasdešimt žinučių, kiekviena kliento kalba, ir kiekvieną pirmiausia patvirtinate jūs.",
+          "stages": [
+            "Pristatymas užregistruotas",
+            "Randa, kas klausė",
+            "Rengia žinutę",
+            "Jūs patvirtinate",
+            "Klientai informuoti"
+          ]
+        },
+        "support": {
+          "label": "Pagalba",
+          "title": "„Kur mano užsakymas?“ atsakoma iš paties užsakymo.",
+          "summary": "Agentas skaito užsakymą, kurjerio sekimą ir jūsų grąžinimo taisykles bei atsako. Grąžinimas laukia žmogaus.",
+          "stages": [
+            "Klientas rašo",
+            "Skaito užsakymą",
+            "Tikrina jūsų taisykles",
+            "Pagal jūsų taisykles",
+            "Atsakyta"
+          ]
+        },
+        "campaign": {
+          "label": "Kampanijos",
+          "title": "Mėnesio kampanija parengiama, o ne baiminamasi jos.",
+          "summary": "Agentas parengia laišką ir įrašus iš to, kas naujo ir kas gerai pardavėsi. Jūsų komanda redaguoja ir patvirtina; agentas išsiunčia ir pateikia rezultatus.",
+          "stages": [
+            "Prasideda mėnuo",
+            "Rengia laišką ir įrašus",
+            "Komanda redaguoja",
+            "Jūs patvirtinate",
+            "Išsiųsta ir įvertinta"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Sako reguliariems klientams, kas atvyko",
+          "text": "Viena žinutė apie pristatymą — klientams, kurie jo norėjo, kiekvienam jo kalba, mėgstamu kanalu.",
+          "demo": {
+            "channel": "WhatsApp · 40 klientų, kurie klausė",
+            "message": "Vilnoninis paltas vėl visų dydžių. Atidėti vieną jums?",
+            "languages": [
+              "anglų",
+              "lenkų",
+              "portugalų"
+            ],
+            "chip": "Išsiųsta 40 · atidėta 12 · parduota 9"
+          }
+        },
+        {
+          "title": "Atsako į klausimus pagal užsakymą",
+          "text": "Agentas skaito užsakymą ir sekimą bei pasako klientui, ką mato. Grąžinimas parengiamas ir laukia jūsų „taip“.",
+          "demo": {
+            "ask": "Grąžinti 64,00 € už užsakymą #2210 (grąžintas, gautas)",
+            "chip": "Patvirtino Nina · grąžinimas išsiųstas"
+          }
+        },
+        {
+          "title": "Palaiko socialinių tinklų paskyrą gyvą",
+          "text": "Ji skelbia tai, ką patvirtinote, ir atsako į komentarus po jais, taip, kaip ją išmokėte.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Vilnoniai paltai grįžo. Visi dydžiai — parduotuvėje ir internetu.",
+            "person": "Ola Nowak",
+            "comment": "Ar turite žalią 12 dydžio?",
+            "reply": "Turime — du žali 12 dydžio. Ar atidėti vieną iki šeštadienio?",
+            "chip": "Atsakyta per 4 minutes · vienas atidėtas"
+          }
+        }
+      ],
+      "together": {
+        "title": "Prekybos salė ir agentai — prie vieno prekystalio",
+        "text": "Darbuotojai ir agentai kalba tuose pačiuose kanaluose. Kliento klausimas, kuriam reikia žmogaus, jį gauna; žinutė keturiasdešimčiai klientų išeina tik tada, kai ją patvirtina kas nors iš komandos. Kainos, grąžinimai ir kampanijos lieka žmonėms.",
+        "points": [
+          "Kiekvieną transliaciją klientams pirmiausia patvirtina žmogus.",
+          "Grąžinimų ir kainų pakeitimų laukia jūsų „taip“.",
+          "Klientas, prašantis žmogaus, perduodamas jam su visa gija."
+        ]
+      }
+    }
+  }
+}

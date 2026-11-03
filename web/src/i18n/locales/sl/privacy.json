@@ -1,0 +1,191 @@
+{
+  "draft": "<strong>To je osnutek.</strong> Opisuje, kaj programska oprema dejansko počne danes, vendar ga odvetnik ni pregledal in Nessie še ni zaživel.",
+  "forms": {
+    "heading": "1. Samostojno gostovanje ali Nessie Cloud – to je najprej pomembno",
+    "intro": "Nessie obstaja v dveh oblikah, ki se glede zasebnosti popolnoma razlikujeta. Preden preberete karkoli drugega, ugotovite, o kateri od njiju berete.",
+    "items": [
+      "<strong>Samostojno gostovanje.</strong> Nessie poganjate na lastni infrastrukturi. Vaša organizacija je upravljavec vsega, kar je v njem. UnlikeOtherAI nima dostopa do vaše instance, iz nje ničesar ne prejema in v vašem imenu ne obdeluje nobenih osebnih podatkov. Ta politika opisuje vedenje programske opreme, da lahko napišete svojo; zaradi nje nismo vaš obdelovalec.",
+      "<strong>Nessie Cloud.</strong> Upravljamo ga mi. Pri osebnih podatkih, ki jih vaša organizacija vnese vanj, delujemo kot <strong>obdelovalec</strong> po vaših navodilih; upravljavec je vaša organizacija. Pri majhni količini podatkov, ki jih obdelujemo kot samostojni upravljavec – administracija računov, obračun, korespondenca s podporo, to spletno mesto – smo upravljavec mi. Preostanek te politike govori o storitvi Nessie Cloud."
+    ],
+    "caveat": "Ena opomba k samostojnemu gostovanju. Nessie je programska oprema, ki komunicira z drugimi storitvami, zato bo vaša instanca vzpostavljala povezave z vsem, kar ji nastavite: ponudnikom modelov, ponudnikom e-pošte, iskalno storitvijo ali storitvijo brskalnika. To so vaša razmerja, ki so zunaj našega nadzora in zunaj te politike."
+  },
+  "who": {
+    "heading": "2. Kdo smo",
+    "company": "<strong>UnlikeOtherAI s.r.o.</strong>, podjetje, registrirano na Češkem. Za karkoli na tej strani nas kontaktirajte na <contact>{{email}}</contact>."
+  },
+  "data": {
+    "heading": "3. Katere osebne podatke obdelujemo in od kod izhajajo",
+    "identity": {
+      "heading": "Identiteta, ki izhaja iz UnlikeOtherAI SSO",
+      "sso": "Nessie Cloud nima gesel in obrazca za registracijo. Prijavite se prek <strong>UnlikeOtherAI SSO</strong>, ki je vir resnice o tem, kdo ste, kateri organizaciji pripadate in v katerih ekipah ste. Nessie ne ustvarja računov, ne omogoča nastavitve gesla in zavrne zahtevo za spremembo vaše profilne slike, ker je vaša slika v UnlikeOtherAI. Vaše ime, e-poštni naslov in profil se spreminjajo tam.",
+      "mirror": "<strong>Nessie del teh podatkov res hrani v kopiji, in raje to povemo, kot da trdimo drugače.</strong> Njegova zbirka podatkov hrani vaš stalni identifikator subjekta UnlikeOtherAI, ob njem pa predpomnjeno zrcalo vašega e-poštnega naslova, prikazanega imena in URL-ja slike, da lahko sto vrstic klepeta prikaže ime brez sto poizvedb. To zrcalo je izrecno neavtoritativno: nič ne izmišlja vrednosti, nič ne zapisuje vaših sprememb nazaj vanj, ob vsaki prijavi, zamenjavi ekipe ali osvežitvi seje pa se znova uskladi s preverjenimi trditvami ponudnika identitete. Živi seznam članov vaše organizacije se bere iz UnlikeOtherAI v trenutku prikaza, prek kratkotrajnih predpomnilnikov, ki nikoli ne smejo odločati o tem, kdo kaj sme videti. Popolna odstranitev zrcaljenih stolpcev je načrtovano delo, ne nekaj, kar je že narejeno.",
+      "durable": "Trajno hranimo tudi: identifikatorje UnlikeOtherAI za vašo organizacijo in ekipe, vaše članstvo in vlogo v njih ter šifrirano poverilnico za osvežitev UnlikeOtherAI in lokalne zapise sej, da lahko ostanete prijavljeni in da lahko odjava naenkrat prekliče vse veljavne žetone."
+    },
+    "content": {
+      "heading": "Kaj vi in vaši sodelavci vnesete v Nessie",
+      "body": "Sporočila, niti in neposredna sporočila; datoteke in priponke; dokumenti v zbirki znanja; naloge, projekti in kanali; imena, vloge in navodila agentov; vaš status in nastavitve. Vse to lahko vsebuje osebne podatke o vas, vaših sodelavcih ali tretjih osebah, na primer vaših strankah – to je povsem odvisno od tega, kar zapiše vaša organizacija."
+    },
+    "encountered": {
+      "heading": "Podatki, na katere agenti naletijo pri delu",
+      "intro": "To je del, ki si zasluži največ pozornosti, saj agent seže dlje kot aplikacija za klepet.",
+      "items": [
+        "<strong>Povezani poštni predali.</strong> Če nekdo poveže poštni predal – svojega ali skupni naslov ekipe – lahko agent bere pošto in nanjo odgovarja. Pošta iz povezanega računa se bere <em>sproti</em> pri vašem ponudniku: Nessie hrani poverilnico in revizijski zapis, sporočil ne uvozi in ob prekinitvi povezave ne pusti nobene kopirane korespondence. Toda medtem ko agent obdeluje sporočilo, je vsebina tega sporočila v Nessie in se pošlje modelu. To zadeva vsakogar, ki piše v ta predal, in s tem se ni nikoli strinjal.",
+        "<strong>Gostovani poštni predali agentov.</strong> Namestitev lahko agentu namesto tega dodeli lasten naslov. Pošta na ta naslov <em>je</em> shranjena v Nessie: sporočilo se razčleni, priponke se shranijo, surovi izvirnik pa se po nastavljivem obdobju izbriše iz vhodnega vedra (30 dni, razen če upravljavec namestitve to spremeni).",
+        "<strong>Splet in brskalniki.</strong> Agenti lahko prenašajo strani, izvajajo iskanja in upravljajo pravo sejo brskalnika. Oseba lahko agentu za največ petnajst minut posodi zasebni brskalnik, omejen na navedena spletna mesta. Nessie hrani tudi majhen posnetek zaslona vsakega zavihka, na katerem je ostal agentov brskalnik, da ga lahko izdelek prikaže – kar pomeni, da lahko te slike vsebujejo vsebino prijavljene strani.",
+        "<strong>Povezana orodja.</strong> Strežniki MCP, koledarji in druge integracije, ki jih povežete, vračajo podatke v kontekst agenta, ti podatki pa gredo modelu skupaj z vsem drugim."
+      ]
+    },
+    "records": {
+      "heading": "Zapisi, ki jih Nessie hrani o dogajanju",
+      "items": [
+        "<strong>Revizijska sled.</strong> Vsako dejanje nadzorne ravni se zabeleži z navedbo, kdo ga je izvedel (oseba, agent ali storitev), kaj je storil, nad čim, ali je uspelo ali je bilo zavrnjeno in zakaj, z ID-jem zahteve ter – kadar je na voljo – naslovom IP in uporabniškim agentom brskalnika. Zapis je samo dodajalen in povezan v verigo zgoščenih vrednosti za posamezno organizacijo, zato je poseg vanj zaznaven. Skrivnosti, poverilnice in celotna telesa zahtev so namenoma izključeni.",
+        "<strong>Knjiga stroškov žetonov.</strong> Vsak klic modela se zabeleži s ponudnikom, modelom, številom žetonov in ocenjenim stroškom ter pripiše organizaciji, ekipi, projektu, kanalu, agentu in osebi.",
+        "<strong>Obračunavanje shrambe</strong>, tako da je poraba shrambe po organizacijah in osebah vedno znana.",
+        "<strong>Zapisi o sejah in napravah</strong>: zgoščeni žetoni sej in osvežitve, potek veljavnosti, vrsta odjemalca in uporabniški agent ter – če uporabljate mobilno ali namizno aplikacijo – potisni žeton.",
+        "<strong>Diagnostika napak.</strong> Gostovana aplikacija poroča o neujetih napakah JavaScript s standardnim razredom napake in koordinatami v datoteki gradnje. Ne pošilja sporočila o napaki, vsebine sklada, URL-ja strani, vsebine pogovorov ali identifikatorjev uporabnika ali organizacije Nessie. Izdaje za iOS in Android uporabljajo tudi izvorno poročanje o sesutjih, ki zbira sledi sesutij ter metapodatke o napravi in namestitvi."
+      ]
+    },
+    "derived": {
+      "heading": "Podatki, izpeljani iz vaše vsebine",
+      "body": "Da si lahko agenti stvari zapomnijo in da iskanje deluje, Nessie besedilo pretvori v številčne vektorje (vdelave) in jih shrani v svojo zbirko podatkov. To zajema pomnilnik agentov, vsebino zbirke znanja in <em>same vaše iskalne poizvedbe</em>. Ustvarjanje vektorja pomeni pošiljanje besedila ponudniku vdelav. Če ponudnik vdelav ni nastavljen, se priklic in iskanje vrneta na preprosto ujemanje ključnih besed."
+    },
+    "website": {
+      "heading": "To spletno mesto",
+      "body": "Za piškotke z nastavitvami in lokalno iskanje države, uporabljeno za naslov na domači strani, glejte razdelek 9. Na nessie.works trenutno ni naloženega nobenega analitičnega orodja."
+    }
+  },
+  "basis": {
+    "heading": "4. Zakaj jih obdelujemo in na kateri pravni podlagi",
+    "table": {
+      "columns": {
+        "why": "Zakaj",
+        "basis": "Podlaga"
+      },
+      "rows": [
+        {
+          "why": "Izvajanje storitve Nessie Cloud za vašo organizacijo – shranjevanje in dostava vsebine, poganjanje agentov",
+          "basis": "Izvajanje naše pogodbe z vašo organizacijo. Delujemo po njenih navodilih."
+        },
+        {
+          "why": "Prijava in ohranjanje prijave",
+          "basis": "Izvajanje pogodbe."
+        },
+        {
+          "why": "Revizijska sled, odobritveni prehodi in ločenost najemnikov",
+          "basis": "Naš zakoniti interes in zakoniti interes vaše organizacije za varno in odgovorno storitev."
+        },
+        {
+          "why": "Diagnosticiranje napak in sesutij aplikacije",
+          "basis": "Naš zakoniti interes za vzdrževanje delujoče in varne storitve."
+        },
+        {
+          "why": "Knjigi žetonov in shrambe ter obračun",
+          "basis": "Izvajanje pogodbe in naša zakonska obveznost vodenja računovodskih evidenc."
+        },
+        {
+          "why": "Podpora, ki jo zahtevate od nas",
+          "basis": "Izvajanje pogodbe ali naš zakoniti interes, da vam odgovorimo."
+        },
+        {
+          "why": "Analitični piškotki na tem spletnem mestu",
+          "basis": "Vaša privolitev, ki jo date ali zavrnete v vrstici s piškotki in jo lahko kadar koli spremenite."
+        }
+      ]
+    },
+    "controller": "Kadar je vaša organizacija upravljavec, je pravna podlaga za vnos podatkov določene osebe v Nessie – na primer e-pošte stranke – stvar vaše organizacije, ne naša.",
+    "noSale": "<strong>Osebnih podatkov ne prodajamo</strong> in vaše vsebine ne uporabljamo za oglaševanje vam."
+  },
+  "sharing": {
+    "heading": "5. Kdo ga še vidi",
+    "models": {
+      "heading": "Ponudniki modelov – najpomembnejši",
+      "leaves": "Ko agent deluje, vsebina pogovora gre jezikovnemu modelu. To pomeni, da sporočila, ustrezne datoteke, pošta, na kateri dela, in rezultati orodij, ki jih je poklical, zapustijo Nessie in pridejo do ponudnika modela, nastavljenega za vašo namestitev. Agenta ni mogoče poganjati brez tega.",
+      "which": "Kateri ponudnik je to, je odvisno od nastavitev. Nessie lahko komunicira z majhnim, določenim naborom ponudnikov, imenovanih v njegovi kodi, ali s katero koli končno točko, združljivo z OpenAI, ki jo navede upravljavec namestitve, posamezniki pa lahko povežejo svoje naročnine na UI, tako da njihovi agenti delujejo na računu, ki ga že plačujejo. V storitvi Nessie Cloud se klici usmerjajo prek prehoda, ki ga upravlja UnlikeOtherAI in ki jih posreduje ponudniku višje v verigi skupaj s podpisanimi podatki, ki določajo organizacijo, ekipo, osebo, agenta in izvajanje, iz katerega je klic prišel. Spletno iskanje in poglobljeno raziskovanje gresta prek istega prehoda.",
+      "training": "<strong>Nekatere ravni modelov so cenejše, ker sme ponudnik višje v verigi promet uporabiti za učenje.</strong> To je resnično nasprotje, ki ga prinaša izbira modela, in velja za vsebino strank. Konfiguracija, ki je danes dostavljena v tem repozitoriju, za gostovani izdelek izbere tako raven. Na to opozarjamo, namesto da bi jo zakopali, ker nihče ne bi smel to odkriti ob branju konfiguracijske datoteke."
+    },
+    "others": {
+      "heading": "Drugi, na katere se zanašamo",
+      "items": [
+        "<strong>Gostovanje</strong> – Hetzner, v Nemčiji ali Franciji. Glejte razdelek 6.",
+        "<strong>Identiteta</strong> – UnlikeOtherAI SSO, ki hrani vaš račun, profil in članstvo v organizaciji.",
+        "<strong>Plačila</strong> – vašo naročnino in izpisek upravlja UnlikeOtherAI, plačila s karticami pa obdeluje Stripe. Nessie sam ne hrani podatkov o karticah, naročnine ali računov.",
+        "<strong>Storitve, ki jih funkcija potrebuje.</strong> Gostovani poštni predali agentov pošiljajo in prejemajo prek Amazon SES. Seje oblačnih brskalnikov tečejo pri zunanjem ponudniku brskalnikov. Glasovni klici vašemu pomočniku vzpostavijo neposredno zvočno povezavo med vašo napravo in Googlom. Povezave do sestankov se ustvarijo pri ponudniku, ki ga je izbrala vaša organizacija – Google Meet, Jitsi ali Microsoft Teams. Mobilna obvestila gredo prek potisnih storitev Applea in Googla ter vsebujejo notranjo referenco, ne vsebine sporočila.",
+        "<strong>Poročanje o napakah.</strong> Očiščene napake JavaScript gostovane aplikacije gredo v podatkovno regijo EU storitve Sentry. Izvorna poročila o sesutjih za iOS in Android gredo v Google Firebase Crashlytics. Ti ponudniki lahko obdelujejo omrežne metapodatke in metapodatke o napravi, potrebne za dostavo in združevanje poročil. Vsebine pogovorov Nessie tem poročilom namenoma ne pripenjamo.",
+        "<strong>Vse, kar povežete sami</strong> – vaš ponudnik e-pošte, vaši strežniki MCP, vaši lastni računi UI. To so vaša razmerja in veljajo politike vaših ponudnikov."
+      ],
+      "disclosure": "Osebne podatke razkrijemo tudi, kadar to zahteva zakon, ter strokovnim svetovalcem, ki so zavezani k zaupnosti."
+    }
+  },
+  "location": {
+    "heading": "6. Kje so vaši podatki in prenosi izven EU",
+    "hosting": "Nessie Cloud deluje na infrastrukturi <strong>Hetzner</strong> v <strong>Nemčiji ali Franciji</strong>. Obe državi sta v EU. Pozneje se lahko preselimo k drugemu ponudniku v EU.",
+    "outside": "Vaša vsebina v enem pomembnem primeru ne ostane znotraj te meje: ko agent deluje, gre zahteva ponudniku modela, ta pa jo lahko obdela zunaj EU. Enako velja za iskanje, seje brskalnika, glasovne klice in vse, kar povežete sami. Samostojno gostovanje da shrambo pod vaš nadzor, vendar samo po sebi tega ne spremeni – klic modela še vedno zapusti vaše prostore."
+  },
+  "retention": {
+    "heading": "7. Kako dolgo ga hranimo",
+    "honest": "Iskreno: <strong>Nessie nima samodejnega urnika hrambe ali brisanja.</strong> Vsebina ostane, dokler je nekdo ne izbriše. Revizijska sled je namenoma samo dodajalna in se danes sploh ne briše, saj je bistvo dnevnika, ki razkrije poseganje, prav v tem, da vnosi ne morejo neopazno izginiti. V izdelku ni samopostrežnega izvoza podatkov in ni samopostrežnega izbrisa organizacije; kadar od nas zahtevate izvoz ali izbris, ga opravimo ročno.",
+    "exceptions": "Izjeme, ki jih lahko pokažemo v kodi:",
+    "items": [
+      "Surova dohodna e-pošta za gostovane poštne predale agentov se po uvozu sporočila izbriše iz vedra za shranjevanje po nastavljivem obdobju, privzeto po 30 dneh.",
+      "Začasno zasebno dovoljenje za brskalnik poteče po največ petnajstih minutah.",
+      "Predpomnilniki identitete se hranijo samo v pomnilniku in potečejo v sekundah ali minutah; nikoli niso trajna shramba.",
+      "Firebase navaja, da Crashlytics hrani sledi sesutij in pripadajoče identifikatorje namestitev 90 dni, preden začne z odstranjevanjem. Hramba dogodkov v storitvi Sentry sledi načrtu, nastavljenemu za našo organizacijo v EU.",
+      "Prekinitev povezave poštnega predala ne pusti nobene kopirane korespondence, ker je nismo hranili."
+    ]
+  },
+  "protection": {
+    "heading": "8. Kako je zaščiten",
+    "intro": "Konkretno in samo stvari, ki obstajajo v kodi:",
+    "items": [
+      "<strong>Skrivnosti nikoli ne ležijo v zbirki podatkov nešifrirane.</strong> Skrivnosti strank gredo v namenski trezor; če trezor ni nastavljen, jih Nessie raje noče shraniti, kot da bi se vrnil na golo besedilo. Poverilnice za osebne naročnine na UI gredo v drugi, ločen trezor, tako da identiteta, omejena na enega, ne more brati drugega. Poverilnice za osvežitev, žetoni konektorjev in potisni ključi so shranjeni kot ovojnice AES-256-GCM pod verzioniranim obročem ključev, ki ga je mogoče rotirati.",
+      "<strong>Skrivni material je skrit pred modeli.</strong> Agent lahko ve, da skrivnost obstaja, in jo sme uporabiti, vendar vrednost nikoli ne sme vstopiti v poziv, argument orodja, rezultat orodja, pomnilnik, vdelave, dnevnike ali obvestilo. Agentu ni mogoče nikoli dodeliti dovoljenja, da bi jo razkril.",
+      "<strong>Samodejni pregled zavrne sporočila s poverilnicami</strong> tako v urejevalniku kot ponovno na strežniku in lahko naknadno izbriše že objavljeno poverilnico – tudi iz pomnilnika agenta, ki je bil vzet iz tega sporočila.",
+      "<strong>Revizijska sled razkrije poseganje</strong>, je povezana po organizacijah s SHA-256 in jo je mogoče preveriti naknadno.",
+      "<strong>Agenti vidijo samo to, kar so dobili</strong>, in to, kar je agent prebral, omejuje, kdo sme prebrati njegov odgovor, zato gradiva iz zasebnega vira ni mogoče skrivaj prenesti v javno sobo.",
+      "<strong>Odhodne zahteve so pripete na IP</strong> in ponovno preverjene ob vsaki preusmeritvi, zato naslova, ki ga poda model ali uporabnik, ni mogoče preusmeriti na notranjo infrastrukturo.",
+      "<strong>Metapodatki o lokaciji se odstranijo iz naloženih fotografij</strong> (EXIF in GPS) na edinem mestu, kjer se datoteke shranjujejo, razen če organizacija to izklopi.",
+      "Vse je šifrirano med prenosom, dostop pa je omejen po vlogah na ravni organizacije, ekipe in projekta."
+    ],
+    "report": "Nobena varnost ni popolna. Če odkrijete težavo, nam jo sporočite na <contact>{{email}}</contact>."
+  },
+  "cookies": {
+    "heading": "9. Piškotki in to spletno mesto",
+    "geolocation": "Da izberemo naslov na domači strani, naš strežnik primerja državo naslova IP vaše povezave z lokalno zbirko podatkov. Noben naslov IP se ne pošilja zunanji storitvi geolokacije. Rezultat iskanja se ne shrani v vaš brskalnik. Ta izdelek vključuje podatke GeoLite2, ki jih je ustvaril MaxMind in so na voljo na <maxmind>MaxMind</maxmind>, pod <licence>licenco CC BY-SA 4.0</licence>.",
+    "wholeOfIt": "To je vse:",
+    "items": [
+      "<strong>Vaša izbira glede piškotkov</strong> je shranjena v lastnem piškotku z imenom <code>nessie-cookie-consent</code>, nastavljenem za eno leto na <code>nessie.works</code> in njegovih poddomenah, tako da zadostuje en odgovor. Vsebuje eno vrednost – ali ste dovolili analitiko – in nobenega identifikatorja. Kopija je shranjena tudi v lokalni shrambi vašega brskalnika za primer, da so piškotki blokirani. Nobenega od obeh ne bere noben strežnik.",
+      "<strong>Piškotek z nastavitvami</strong>, <code>nessie-device-colour</code>, si zapomni, katero barvo ste izbrali za računalnik na domači strani. Je lasten, traja eno leto in vsebuje ime barve.",
+      "<strong>Analitika je izklopljena, razen če jo vklopite.</strong> Vrstica ponuja izbiro, vaš odgovor si zapomnimo, zavrnitev pa vas nič ne stane."
+    ],
+    "noAnalytics": "<strong>Na tem spletnem mestu trenutno ni nobenega analitičnega orodja</strong> – nobene sledilne skripte, nobenega oglaševalskega piksla, nobene oznake tretje osebe. Nadzor privolitve obstaja, da je odgovor že zabeležen, če bi ga kdaj dodali. Vrstico lahko ponovno odprete in premislite prek povezave do piškotkov v nogi.",
+    "signIn": "Prijava v izdelek nastavi piškotke in shrani žetone, ki so nujno potrebni, da ostanete prijavljeni. Niso neobvezni in se ne uporabljajo za sledenje."
+  },
+  "rights": {
+    "heading": "10. Vaše pravice",
+    "intro": "Če za vas velja GDPR, lahko od nas zahtevate, da:",
+    "items": [
+      "<strong>vam sporočimo</strong>, katere osebne podatke o vas hranimo, in vam izročimo kopijo;",
+      "<strong>popravimo</strong> vse, kar je napačno;",
+      "jih <strong>izbrišemo</strong>;",
+      "<strong>omejimo</strong> njihovo uporabo ali <strong>upoštevamo vaš ugovor</strong> zoper njo, vključno z vsem, kar počnemo na podlagi zakonitih interesov;",
+      "jih <strong>prenesemo</strong> k drugi storitvi v strojno berljivi obliki;",
+      "<strong>upoštevamo preklic privolitve</strong>, kjer smo se nanjo zanašali, kar pri nas pomeni analitične piškotke."
+    ],
+    "write": "Pišite na <contact>{{email}}</contact>. Odgovorili bomo v enem mesecu.",
+    "caveats": "Dve iskreni opombi. Prvič, če vaša organizacija uporablja Nessie Cloud, je vaša organizacija upravljavec vsega, kar je v njem – zato bomo za vaša sporočila in datoteke vašo zahtevo običajno posredovali njej in ravnali po njenem navodilu. Če jo vprašate neposredno, boste odgovor dobili hitreje. Drugič, vaš račun je v UnlikeOtherAI SSO, zato je zahteva glede vašega imena, e-poštnega naslova ali profila pravzaprav zahteva za to storitev; napotili vas bomo tja.",
+    "automated": "Nessie ne sprejema avtomatiziranih odločitev, ki bi imele pravne ali podobno pomembne učinke za vas. Agenti pripravljajo osnutke, predloge in dejanja; kaj sme agent storiti brez odobritve osebe, je nastavitev, ki jo nadzoruje vaša organizacija.",
+    "complaint": "Pritožite se lahko tudi pri nadzornem organu za varstvo podatkov – na Češkem pri Uradu za varstvo osebnih podatkov ali pri organu v državi članici EU, v kateri živite ali delate. Raje bi, da se najprej obrnete na nas."
+  },
+  "children": {
+    "heading": "11. Otroci",
+    "body": "Nessie je orodje za organizacije in ni namenjen otrokom. Prek njega zavestno ne obdelujemo osebnih podatkov nikogar, mlajšega od 16 let, in nobenega dela ne usmerjamo na otroke. Če menite, da so podatki otroka končali v storitvi Nessie Cloud, nam to sporočite in jih bomo odstranili."
+  },
+  "changes": {
+    "heading": "12. Spremembe te politike",
+    "body": "To stran bomo posodabljali, ko se bo izdelek spreminjal – in spreminjal se bo, ker več zgornjih razdelkov odkrito pravi, da nekaj manjka. Kadar sprememba bistveno vpliva na vas, vam bomo to povedali, namesto da bi stran tiho urejali, posodobljena različica pa bo imela datum."
+  },
+  "contact": {
+    "heading": "13. Stik",
+    "body": "<contact>{{email}}</contact>, za vprašanja o zasebnosti, zahteve glede pravic in vse drugo na tej strani."
+  }
+}

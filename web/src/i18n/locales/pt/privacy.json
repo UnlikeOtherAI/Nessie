@@ -1,0 +1,191 @@
+{
+  "draft": "<strong>Este documento é um rascunho.</strong> Descreve o que o software faz realmente hoje, mas não foi revisto por um advogado e o Nessie ainda não foi lançado.",
+  "forms": {
+    "heading": "1. Alojamento próprio ou Nessie Cloud — isto é o mais importante",
+    "intro": "O Nessie existe em duas formas, e são completamente diferentes em matéria de privacidade. Antes de ler o resto, perceba de qual delas está a ler.",
+    "items": [
+      "<strong>Alojamento próprio.</strong> O utilizador executa o Nessie na sua própria infraestrutura. A sua organização é a responsável pelo tratamento de tudo o que nele existe. A UnlikeOtherAI não tem acesso à sua instância, não recebe nada dela e não trata dados pessoais por sua conta. Esta política descreve o comportamento do software para que o utilizador possa redigir a sua própria; não faz de nós subcontratante do utilizador.",
+      "<strong>Nessie Cloud.</strong> Somos nós que o operamos. Quanto aos dados pessoais que a organização do utilizador nele introduz, atuamos como <strong>subcontratante</strong>, seguindo as suas instruções; a organização do utilizador é a responsável pelo tratamento. Quanto ao pequeno conjunto de dados que tratamos por conta própria — administração de contas, faturação, correspondência de apoio, este sítio Web — somos nós os responsáveis pelo tratamento. O resto desta política diz respeito ao Nessie Cloud."
+    ],
+    "caveat": "Uma ressalva quanto ao alojamento próprio. O Nessie é software que comunica com outros serviços, pelo que a sua instância contactará tudo aquilo que o utilizador a configurar para contactar: um fornecedor de modelos, um fornecedor de correio eletrónico, um serviço de pesquisa ou de navegador. Essas são relações do utilizador, estão fora do nosso controlo e fora desta política."
+  },
+  "who": {
+    "heading": "2. Quem somos",
+    "company": "<strong>UnlikeOtherAI s.r.o.</strong>, sociedade registada na República Checa. Contacte-nos sobre qualquer assunto desta página através de <contact>{{email}}</contact>."
+  },
+  "data": {
+    "heading": "3. Que dados pessoais tratamos e de onde provêm",
+    "identity": {
+      "heading": "Identidade, que provém do UnlikeOtherAI SSO",
+      "sso": "O Nessie Cloud não tem palavras-passe nem formulário de registo. O início de sessão é feito através do <strong>UnlikeOtherAI SSO</strong>, que é a entidade de referência para saber quem é o utilizador, a que organização pertence e em que equipas se encontra. O Nessie não cria contas, não permite definir uma palavra-passe e recusa um pedido de alteração da fotografia de perfil, porque essa fotografia reside no UnlikeOtherAI. O nome, o endereço de correio eletrónico e o perfil do utilizador são alterados nesse serviço.",
+      "mirror": "<strong>O Nessie guarda, de facto, uma cópia de parte desses dados, e preferimos dizê-lo a afirmar o contrário.</strong> A sua base de dados contém o identificador estável de sujeito do utilizador no UnlikeOtherAI e, a seu lado, um espelho em cache do endereço de correio eletrónico, do nome de apresentação e do URL da fotografia, para que cem linhas de chat possam mostrar um nome sem cem consultas. Esse espelho é, de forma expressa, não autoritativo: nada inventa um valor, nada devolve as alterações do utilizador à origem, e é novamente sincronizado a partir das declarações verificadas do fornecedor de identidade sempre que o utilizador inicia sessão, muda de equipa ou renova a sessão. A lista de membros em tempo real da sua organização é lida do UnlikeOtherAI no momento em que é apresentada, através de caches de curta duração a que nunca é permitido decidir quem pode ver o quê. A remoção total das colunas espelhadas é trabalho planeado, não algo já concluído.",
+      "durable": "Guardamos também, de forma duradoura: os identificadores da organização e das equipas do utilizador no UnlikeOtherAI, a sua pertença e função nelas, e uma credencial de renovação do UnlikeOtherAI cifrada, bem como registos de sessão locais, para que o utilizador se possa manter com a sessão iniciada e para que um fim de sessão possa revogar de uma só vez todos os tokens pendentes."
+    },
+    "content": {
+      "heading": "O que o utilizador e os seus colegas colocam no Nessie",
+      "body": "Mensagens, conversas e mensagens diretas; ficheiros e anexos; documentos da base de conhecimento; tarefas, projetos e canais; nomes, funções e instruções dos agentes; o seu estado e preferências. Qualquer destes elementos pode conter dados pessoais do utilizador, dos seus colegas ou de terceiros, como os seus clientes — isso depende inteiramente do que a organização do utilizador escreve."
+    },
+    "encountered": {
+      "heading": "Dados com que os agentes se deparam no seu trabalho",
+      "intro": "Esta é a parte que merece mais atenção, porque um agente chega mais longe do que uma aplicação de chat.",
+      "items": [
+        "<strong>Caixas de correio ligadas.</strong> Se alguém ligar uma caixa de correio — a sua própria ou o endereço partilhado de uma equipa —, um agente pode lê-la e responder-lhe. O correio de uma conta ligada é lido <em>em direto</em> junto do fornecedor do utilizador: o Nessie guarda a credencial e um registo de auditoria, não importa as mensagens e não deixa correspondência copiada quando o utilizador a desliga. Mas, enquanto um agente trabalha numa mensagem, o conteúdo dessa mensagem está no Nessie e é enviado a um modelo. Todas as pessoas que escrevem para essa caixa de correio são afetadas por isto, e nunca o aceitaram.",
+        "<strong>Caixas de correio de agentes alojadas.</strong> Uma instalação pode, em alternativa, atribuir a um agente um endereço próprio. O correio enviado para esse endereço <em>é</em> guardado no Nessie: a mensagem é analisada, os anexos são guardados e o original em bruto é eliminado do contentor de entrada após um período configurável (30 dias, salvo se o operador o alterar).",
+        "<strong>A Web e os navegadores.</strong> Os agentes podem obter páginas, fazer pesquisas e controlar uma sessão de navegador real. Uma pessoa pode ceder a um agente um navegador privado limitado a sítios indicados, durante no máximo quinze minutos. O Nessie guarda também uma pequena captura de ecrã de cada separador em que o navegador de um agente ficou, para que o produto a possa mostrar — o que significa que essas imagens podem conter o conteúdo de uma página com sessão iniciada.",
+        "<strong>Ferramentas ligadas.</strong> Os servidores MCP, os calendários e outras integrações que o utilizador liga devolvem dados ao contexto do agente, e esses dados seguem para o modelo juntamente com tudo o resto."
+      ]
+    },
+    "records": {
+      "heading": "Registos que o Nessie mantém sobre o que aconteceu",
+      "items": [
+        "<strong>Um registo de auditoria.</strong> Cada ação do plano de controlo é registada com quem a realizou (pessoa, agente ou serviço), o que fez, sobre quê, se teve êxito ou foi recusada e porquê, um identificador do pedido e — quando disponíveis — o endereço IP e o agente de utilizador do navegador. É apenas de acréscimo e está ligado a uma cadeia de hash por organização, pelo que qualquer adulteração é detetável. Os segredos, as credenciais e os corpos completos dos pedidos são deliberadamente mantidos fora dele.",
+        "<strong>Um registo de custos de tokens.</strong> Cada chamada a um modelo é registada com o fornecedor, o modelo, o número de tokens e uma estimativa de custo, atribuídos a uma organização, equipa, projeto, canal, agente e pessoa.",
+        "<strong>Contabilização do armazenamento</strong>, para que a utilização de armazenamento por organização e por pessoa seja sempre conhecida.",
+        "<strong>Registos de sessões e de dispositivos</strong>: tokens de sessão e de renovação em forma de hash, prazo de validade, tipo de cliente e agente de utilizador e — se utilizar as aplicações móveis ou de computador — um token de notificações push.",
+        "<strong>Diagnóstico de falhas.</strong> A aplicação alojada comunica as falhas de JavaScript não tratadas com uma classe de erro padrão e as coordenadas no ficheiro de compilação. Não envia a mensagem de erro, o conteúdo da pilha, o URL da página, o conteúdo das conversas nem os identificadores de utilizador ou de organização do Nessie. As versões para iOS e Android utilizam também comunicação nativa de falhas, que recolhe os registos de falhas e metadados do dispositivo e da instalação."
+      ]
+    },
+    "derived": {
+      "heading": "Dados derivados do conteúdo do utilizador",
+      "body": "Para que os agentes se possam lembrar de coisas e para que a pesquisa funcione, o Nessie transforma texto em vetores numéricos (embeddings) e guarda-os na sua base de dados. Isto abrange a memória dos agentes, o conteúdo da base de conhecimento e <em>as próprias pesquisas do utilizador</em>. Produzir um vetor implica enviar o texto a um fornecedor de embeddings. Se não estiver configurado nenhum fornecedor de embeddings, a recordação e a pesquisa recorrem à simples correspondência de palavras-chave."
+    },
+    "website": {
+      "heading": "Este sítio Web",
+      "body": "Consulte a secção 9 quanto aos cookies de preferências e à consulta local do país utilizada para o título da página inicial. Atualmente não está carregada nenhuma ferramenta de análise em nessie.works."
+    }
+  },
+  "basis": {
+    "heading": "4. Porque tratamos os dados e com que fundamento de licitude",
+    "table": {
+      "columns": {
+        "why": "Finalidade",
+        "basis": "Fundamento"
+      },
+      "rows": [
+        {
+          "why": "Operar o Nessie Cloud para a organização do utilizador — armazenar e entregar conteúdo, executar agentes",
+          "basis": "Execução do nosso contrato com a organização do utilizador. Atuamos segundo as suas instruções."
+        },
+        {
+          "why": "Iniciar a sessão do utilizador e mantê-la iniciada",
+          "basis": "Execução do contrato."
+        },
+        {
+          "why": "O registo de auditoria, os portões de aprovação e o isolamento entre tenants",
+          "basis": "O nosso interesse legítimo, e o da organização do utilizador, num serviço seguro e responsável."
+        },
+        {
+          "why": "Diagnosticar falhas e encerramentos inesperados da aplicação",
+          "basis": "O nosso interesse legítimo em manter um serviço funcional e seguro."
+        },
+        {
+          "why": "Os registos de tokens e de armazenamento, e a faturação",
+          "basis": "Execução do contrato e cumprimento da nossa obrigação legal de manter registos contabilísticos."
+        },
+        {
+          "why": "O apoio que o utilizador nos solicita",
+          "basis": "Execução do contrato ou o nosso interesse legítimo em responder ao utilizador."
+        },
+        {
+          "why": "Cookies de análise neste sítio Web",
+          "basis": "O consentimento do utilizador, que este dá ou recusa na barra de cookies e pode alterar a qualquer momento."
+        }
+      ]
+    },
+    "controller": "Quando a organização do utilizador é a responsável pelo tratamento, o fundamento de licitude para introduzir no Nessie os dados de uma determinada pessoa — o correio eletrónico de um cliente, por exemplo — cabe à organização do utilizador estabelecer, não a nós.",
+    "noSale": "<strong>Não vendemos dados pessoais</strong> e não utilizamos o conteúdo do utilizador para lhe dirigir publicidade."
+  },
+  "sharing": {
+    "heading": "5. Quem mais os vê",
+    "models": {
+      "heading": "Fornecedores de modelos — o mais importante",
+      "leaves": "Quando um agente é executado, o conteúdo da conversa segue para um modelo de linguagem. Isso significa que as mensagens, os ficheiros relevantes, o correio em que está a trabalhar e os resultados das ferramentas que chamou saem do Nessie e chegam ao fornecedor de modelos com o qual a sua instalação está configurada. Não existe forma de executar um agente sem que isto aconteça.",
+      "which": "Qual é esse fornecedor depende da configuração. O Nessie pode comunicar com um pequeno conjunto fixo de fornecedores indicados no seu código, ou com qualquer ponto de acesso compatível com a OpenAI que um operador indique, e cada pessoa pode ligar as suas próprias subscrições de IA para que os seus agentes sejam executados numa conta que já paga. No Nessie Cloud, as chamadas são encaminhadas através de um gateway operado pela UnlikeOtherAI, que as transmite ao fornecedor a montante juntamente com informação assinada que identifica a organização, a equipa, a pessoa, o agente e a execução de onde a chamada proveio. A pesquisa na Web e a investigação aprofundada passam pelo mesmo gateway.",
+      "training": "<strong>Alguns escalões de modelos são mais baratos porque o fornecedor a montante pode treinar com o tráfego.</strong> Trata-se de uma contrapartida real, decorrente da escolha do modelo, e aplica-se ao conteúdo dos clientes. A configuração fornecida atualmente neste repositório seleciona um escalão desse tipo para o produto alojado. Assinalamo-lo em vez de o esconder, porque ninguém deve descobri-lo ao ler um ficheiro de configuração."
+    },
+    "others": {
+      "heading": "Outras entidades em que nos apoiamos",
+      "items": [
+        "<strong>Alojamento</strong> — Hetzner, na Alemanha ou em França. Ver secção 6.",
+        "<strong>Identidade</strong> — UnlikeOtherAI SSO, que guarda a conta, o perfil e a pertença à organização do utilizador.",
+        "<strong>Pagamentos</strong> — a subscrição e o extrato do utilizador são geridos pela UnlikeOtherAI, e os pagamentos com cartão são processados pela Stripe. O próprio Nessie não guarda dados de cartões, subscrições nem faturas.",
+        "<strong>Os serviços de que uma funcionalidade necessita.</strong> As caixas de correio de agentes alojadas enviam e recebem através do Amazon SES. As sessões de navegador na nuvem são executadas num fornecedor de navegadores externo. As chamadas de voz para o seu assistente abrem uma ligação de áudio direta entre o dispositivo do utilizador e a Google. As ligações de reunião são geradas com o fornecedor escolhido pela organização do utilizador — Google Meet, Jitsi ou Microsoft Teams. As notificações móveis passam pelos serviços push da Apple e da Google, transportando uma referência interna e não o conteúdo das mensagens.",
+        "<strong>Comunicação de falhas.</strong> Os erros de JavaScript da aplicação alojada, depois de higienizados, seguem para a região de dados da UE do Sentry. As comunicações de falhas nativas de iOS e Android seguem para o Google Firebase Crashlytics. Estes fornecedores podem tratar metadados de rede e de dispositivo necessários para entregar e agrupar os relatórios. Não anexamos deliberadamente conteúdo de conversas do Nessie a esses relatórios.",
+        "<strong>Tudo o que o utilizador ligar por si</strong> — o seu fornecedor de correio, os seus servidores MCP, as suas próprias contas de IA. Essas são relações do utilizador e aplicam-se as políticas dos respetivos fornecedores."
+      ],
+      "disclosure": "Divulgamos também dados pessoais quando a lei o exige, e a consultores profissionais sujeitos a dever de confidencialidade."
+    }
+  },
+  "location": {
+    "heading": "6. Onde se encontram os dados e transferências para fora da UE",
+    "hosting": "O Nessie Cloud funciona em infraestrutura da <strong>Hetzner</strong> na <strong>Alemanha ou em França</strong>. Ambos os países estão na UE. Poderemos mudar mais tarde para outro fornecedor da UE.",
+    "outside": "O conteúdo do utilizador não permanece dentro dessa fronteira num caso importante: quando um agente é executado, o pedido segue para um fornecedor de modelos, e esse fornecedor pode tratá-lo fora da UE. O mesmo se aplica à pesquisa, às sessões de navegador, às chamadas de voz e a tudo o que o utilizador ligar por si. O alojamento próprio coloca o armazenamento sob o controlo do utilizador, mas não altera por si só este aspeto — a chamada ao modelo continua a sair das suas instalações."
+  },
+  "retention": {
+    "heading": "7. Durante quanto tempo os conservamos",
+    "honest": "Com franqueza: <strong>o Nessie não tem um calendário automático de conservação ou eliminação.</strong> O conteúdo permanece até alguém o eliminar. O registo de auditoria é deliberadamente apenas de acréscimo e, atualmente, não é eliminado de todo, porque o objetivo de um registo à prova de adulteração é precisamente que as entradas não possam desaparecer discretamente. O produto não tem exportação de dados em autosserviço nem eliminação de organização em autosserviço; quando o utilizador nos pede para exportar ou apagar, fazemo-lo manualmente.",
+    "exceptions": "As exceções que podemos apontar no código:",
+    "items": [
+      "O correio de entrada em bruto das caixas de correio de agentes alojadas é eliminado do contentor de armazenamento após um período configurável, por defeito 30 dias, depois de a mensagem ter sido importada.",
+      "Uma concessão temporária de navegador privado expira após quinze minutos, no máximo.",
+      "As caches de identidade são mantidas apenas em memória e expiram em segundos ou minutos; nunca constituem um armazenamento duradouro.",
+      "A Firebase indica que o Crashlytics conserva os registos de falhas e os identificadores de instalação associados durante 90 dias antes de iniciar a sua remoção. A conservação de eventos do Sentry segue o plano configurado para a nossa organização na UE.",
+      "Desligar uma caixa de correio ligada não deixa correspondência copiada, porque nenhuma foi guardada."
+    ]
+  },
+  "protection": {
+    "heading": "8. Como os dados são protegidos",
+    "intro": "De forma concreta, e apenas o que existe no código:",
+    "items": [
+      "<strong>Os segredos nunca estão na base de dados em claro.</strong> Os segredos dos clientes vão para um cofre dedicado; se não houver nenhum cofre configurado, o Nessie recusa guardar um segredo em vez de recorrer a texto simples. As credenciais das subscrições pessoais de IA vão para um segundo cofre, separado, de modo a que uma identidade limitada a um não consiga ler o outro. As credenciais de renovação, os tokens de conectores e as chaves push são guardados como envelopes AES-256-GCM sob um conjunto de chaves versionado que pode ser rodado.",
+      "<strong>O material secreto é mantido longe dos modelos.</strong> Um agente pode saber que um segredo existe e ter autorização para o utilizar, mas o valor nunca deve entrar num prompt, num argumento de ferramenta, num resultado de ferramenta, na memória, em embeddings, em registos ou numa notificação. Nunca pode ser concedida a um agente a permissão de revelar um segredo.",
+      "<strong>Um verificador recusa mensagens que contenham credenciais</strong>, tanto no editor como novamente no servidor, e pode apagar retroativamente uma credencial já publicada — incluindo da memória do agente obtida a partir dessa mensagem.",
+      "<strong>O registo de auditoria é à prova de adulteração</strong>, encadeado por organização com SHA-256 e verificável a posteriori.",
+      "<strong>Os agentes veem apenas o que lhes foi dado</strong>, e o que um agente leu condiciona quem pode ler a sua resposta, de modo a que o material de uma fonte privada não possa ser branqueado numa sala pública.",
+      "<strong>Os pedidos de saída têm o IP fixado</strong> e são revalidados em cada redirecionamento, pelo que um endereço fornecido por um modelo ou por um utilizador não pode ser redirecionado para a infraestrutura interna.",
+      "<strong>Os metadados de localização são removidos das fotografias carregadas</strong> (EXIF e GPS) no ponto único em que os ficheiros são guardados, a menos que uma organização desative essa opção.",
+      "Tudo é cifrado em trânsito e o acesso é delimitado por função ao nível da organização, da equipa e do projeto."
+    ],
+    "report": "Nenhuma segurança é perfeita. Se encontrar um problema, comunique-nos através de <contact>{{email}}</contact>."
+  },
+  "cookies": {
+    "heading": "9. Cookies e este sítio Web",
+    "geolocation": "Para escolher o título da página inicial, o nosso servidor verifica o país do endereço IP da ligação do utilizador numa base de dados local. Nenhum endereço IP é enviado para um serviço externo de geolocalização. O resultado da consulta não é guardado no navegador do utilizador. Este produto inclui dados GeoLite2 criados pela MaxMind, disponíveis em <maxmind>MaxMind</maxmind>, ao abrigo da <licence>licença CC BY-SA 4.0</licence>.",
+    "wholeOfIt": "É tudo o que há:",
+    "items": [
+      "<strong>A escolha do utilizador quanto aos cookies</strong> é guardada num cookie próprio designado <code>nessie-cookie-consent</code>, definido por um ano em <code>nessie.works</code> e nos seus subdomínios, para que baste responder uma vez. Contém um único valor — se o utilizador permitiu a análise — e nenhum identificador. Uma cópia é também mantida no armazenamento local do navegador, caso os cookies estejam bloqueados. Nenhum servidor lê qualquer deles.",
+      "<strong>Um cookie de preferências</strong>, <code>nessie-device-colour</code>, memoriza a cor que o utilizador escolheu para o computador na página inicial. É próprio, dura um ano e contém o nome de uma cor.",
+      "<strong>A análise está desativada, a menos que o utilizador a ative.</strong> A barra oferece a escolha, nós memorizamos a resposta, e recusar não custa nada ao utilizador."
+    ],
+    "noAnalytics": "<strong>Neste momento, não existe nenhuma ferramenta de análise neste sítio Web</strong> — nenhum script de rastreio, nenhum pixel publicitário, nenhuma etiqueta de terceiros de qualquer tipo. O controlo de consentimento existe para que a resposta já fique registada caso um dia acrescentemos uma. O utilizador pode reabrir a barra e mudar de ideias através da ligação de cookies no rodapé.",
+    "signIn": "Iniciar sessão no produto define cookies e guarda tokens que são estritamente necessários para manter a sessão iniciada. Não são opcionais e não são utilizados para rastreio."
+  },
+  "rights": {
+    "heading": "10. Os seus direitos",
+    "intro": "Se o RGPD se aplicar ao utilizador, pode pedir-nos que:",
+    "items": [
+      "<strong>o informemos</strong> sobre os dados pessoais que detemos a seu respeito e lhe forneçamos uma cópia;",
+      "<strong>retifiquemos</strong> tudo o que esteja incorreto;",
+      "<strong>apaguemos</strong> os dados;",
+      "<strong>limitemos</strong> o modo como os utilizamos, ou que o utilizador <strong>se oponha</strong> a esse tratamento, incluindo ao que fazemos com base em interesses legítimos;",
+      "<strong>transmitamos</strong> os dados a outro serviço num formato de leitura automática;",
+      "<strong>retire o consentimento</strong> quando nos tenhamos baseado nele, o que, no nosso caso, significa os cookies de análise."
+    ],
+    "write": "Escreva para <contact>{{email}}</contact>. Responderemos no prazo de um mês.",
+    "caveats": "Duas ressalvas sinceras. Primeiro, se a organização do utilizador utiliza o Nessie Cloud, essa organização é a responsável pelo tratamento do que lá se encontra — pelo que, quanto às mensagens e ficheiros do utilizador, normalmente transmitiremos o pedido à organização e atuaremos segundo as suas instruções. Se lhe perguntar diretamente, obterá uma resposta mais rápida. Segundo, a conta do utilizador reside no UnlikeOtherAI SSO, pelo que um pedido relativo ao nome, endereço de correio eletrónico ou perfil é, na realidade, um pedido a esse serviço; indicar-lhe-emos para onde se dirigir.",
+    "automated": "O Nessie não toma decisões automatizadas com efeitos jurídicos ou igualmente significativos a respeito do utilizador. Os agentes produzem rascunhos, sugestões e ações; o que um agente pode fazer sem aprovação de uma pessoa é uma definição controlada pela organização do utilizador.",
+    "complaint": "O utilizador pode ainda apresentar reclamação a uma autoridade de controlo da proteção de dados — na República Checa, o Úřad pro ochranu osobních údajů (Gabinete de Proteção de Dados Pessoais), ou a autoridade do país da UE onde vive ou trabalha. Preferimos que se dirija primeiro a nós."
+  },
+  "children": {
+    "heading": "11. Crianças",
+    "body": "O Nessie é uma ferramenta para organizações e não se destina a crianças. Não tratamos conscientemente, através dele, dados pessoais de pessoas com menos de 16 anos, e não dirigimos nenhuma parte dele a crianças. Se considerar que os dados de uma criança foram parar ao Nessie Cloud, informe-nos e removê-los-emos."
+  },
+  "changes": {
+    "heading": "12. Alterações a esta política",
+    "body": "Atualizaremos esta página à medida que o produto evolui — e vai evoluir, porque várias secções acima dizem claramente que falta alguma coisa. Quando uma alteração afetar materialmente o utilizador, dizê-lo-emos em vez de editar discretamente a página, e a versão atualizada indicará a respetiva data."
+  },
+  "contact": {
+    "heading": "13. Contacto",
+    "body": "<contact>{{email}}</contact>, para questões de privacidade, pedidos relativos aos seus direitos e qualquer outro assunto desta página."
+  }
+}

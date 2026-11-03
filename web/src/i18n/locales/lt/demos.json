@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Kam: <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Dėl: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Laukia jūsų patvirtinimo",
+    "approve": "Patvirtinti",
+    "approved": "Patvirtinta",
+    "decline": "Atmesti"
+  },
+  "cost": {
+    "auditLog": "Veiksmų žurnalas"
+  }
+}

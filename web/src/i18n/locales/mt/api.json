@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "X'inhu l-API",
+    "oneApi": "Nessie għandu API HTTP wieħed. L-applikazzjoni web tal-amministrazzjoni, il-klijenti għal macOS u iOS, u d-daemon tal-executor remot huma kollha klijenti normali tiegħu, u ebda ħaġa li jistgħu jagħmlu ma tintlaħaq b'mod ieħor. Hija API JSON fuq server Fastify, mhijiex GraphQL, u m'għandhiex sett “pubbliku” separat: l-interfaċċa li jsejħu is-skripts tagħkom hija l-istess li jsejħu l-prodott.",
+    "versioning": "M'hemm l-ebda segment ta' verżjoni fil-mogħdija. Kull rotta tinsab taħt <code>/api</code>, ħlief l-endpoint MCP tad-dħul f'<code>POST /mcp</code> u ftit dokumenti ta' skoperta <code>/.well-known/</code>. Il-kompatibbiltà tinżamm billi jiżdiedu dejjem biss oqsma, għalhekk klijent li jinjora dak li ma jagħrafx ikompli jaħdem."
+  },
+  "baseUrl": {
+    "heading": "L-URL bażi",
+    "origin": "Nessie huwa self-hosted, għalhekk l-URL bażi hija l-oriġini li fuqha d-deployment tagħkom iservi l-API — l-operatur jistabbilixxiha bħala <code>NESSIE_API_PUBLIC_URL</code>, u l-istess valur huwa dak li l-API tuża meta jkollha bżonn toħloq URL assolut tagħha stess. Fuq l-istanza li nħaddmu aħna, dan huwa <code>https://api.nessie.works</code>; istanza ta' żvilupp imnedija b'<code>pnpm dev</code> twieġeb fuq <code>http://localhost:5454</code>.",
+    "cors": "L-applikazzjoni web tal-amministrazzjoni hija oriġini differenti mill-API, għalhekk il-klijenti tal-browser huma soġġetti għal lista ta' permessi CORS (<code>NESSIE_CORS_ORIGINS</code>). It-talbiet minn script jew minn server ma għandhom l-ebda oriġini biex jiġu ċċekkjati, u ma jiġux affettwati minn dan."
+  },
+  "auth": {
+    "heading": "L-awtentikazzjoni",
+    "intro": "Kull talba barra minn sett żgħir ta' rotti pubbliċi maħsuba apposta tgħaddi token tal-aċċess fl-intestatura standard:",
+    "token": "It-token huwa JWT iffirmat, maħruġ mill-API. Huwa ta' żmien qasir — tletin minuta b'mod awtomatiku (<code>NESSIE_AUTH_TOKEN_TTL</code>) — u huwa l-unika kredenzjali li kwalunkwe klijent ordinarju jippreżenta. <strong>Nessie m'għandux ċavetti API personali ta' żmien twil.</strong> Jekk tridu li script isejjaħ l-API, dan jidħol bl-istess mod li jidħol il-browser ta' persuna, u jiġġedded it-token hekk kif jaħdem.",
+    "getting": {
+      "heading": "Kif tikseb token",
+      "session": "<code>POST /api/auth/session</code> joħloq sessjoni. Iwieġeb bit-token tal-aċċess u bl-identità ta' min qed isejjaħ, u jpoġġi t-token tat-tiġdid bħala cookie separata HTTP-only.",
+      "modes": "Kif turi min int jiddependi minn kif tkun installata l-istanza. Istanza li taħdem fil-modalità <code>local</code> taċċetta email u password. Fuq istanza <code>hosted</code> jew <code>selfHosted</code>, id-dħul b'password jiġi rrifjutat direttament b'<code>403 PASSWORD_AUTH_DISABLED</code>, u l-unika triq biex tidħol hija l-fornitur tal-identità kkonfigurat — b'hekk il-kont qatt ma jkun jista' jikber triq ta' identità t-tieni, aktar dgħajfa, miegħu."
+    },
+    "sso": {
+      "heading": "Idħol permezz ta' fornitur tal-identità",
+      "intro": "Is-sign-in uniku (SSO) huwa skambju tal-kodiċi ta' awtorizzazzjoni OAuth b'PKCE, f'tliet passi. Il-fornitur tal-identità ta' Nessie stess huwa UnlikeOtherAI, li jmexxi wkoll l-istruttura tal-organizzazzjoni u tat-timijiet li istanza tirrifletti; l-iskambju hawn taħt huwa l-istess forma għal kwalunkwe fornitur ikkonfigurat.",
+      "providers": "<code>GET /api/auth/providers</code> jelenka dak li din l-istanza taċċetta, b'<code>providerId</code>, tikketta u indikazzjoni dwar jekk il-paġna tad-dħul għandhiex tirridireġi lejh awtomatikament.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, b'<code>codeChallenge</code>, <code>redirectUri</code> u <code>state</code> bħala parametri tal-query, iwieġeb b'<code>{{authorizeResponse}}</code>. Ibgħat lill-persuna hemm.",
+      "exchange": "Il-fornitur iġib lura lill-persuna għal <code>redirectUri</code> tagħkom b'kodiċi. Ibgħat dan lura bħala <code>POST /api/auth/session</code> b'<code>{{sessionBody}}</code> — l-erbgħa kollha huma meħtieġa flimkien, u sett mhux sħiħ huwa <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Tiġdid tas-sessjoni",
+      "cookie": "It-token tat-tiġdid qatt ma jidher fil-kontenut tar-risposta. Jiġi mpoġġi bħala cookie HTTP-only msemmija <code>nessie_refresh</code>, limitata għall-mogħdija <code>/api/auth</code>, b'żmien ta' tletin jum b'mod awtomatiku (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Is-sejħa ta' <code>POST /api/auth/refresh</code> bil-cookie dik tikkonsma t-token, toħroġ token tal-aċċess ġdid u tpoġġi cookie ġdid minflok dak il-qadim — it-tokens jiddawru, u b'hekk token misruq ikun validu biss sakemm il-klijent reali jiġġedded it-token li jmiss.",
+      "slots": "Browser imdaħħal f'diversi kontijiet iżomm cookie waħda għal kull sign-in, imsemmija <slotCookie/>, u jsemmi liema minnhom tikkonċerna t-talba, permezz tal-intestatura <code>x-nessie-account-slot</code>. Klijent li ma jibgħatx dik l-intestatura jitlob dwar <code>nessie_refresh</code>, u dik hija kollox li jeħtieġ klijent tal-linja tal-kmand.",
+      "cookieJar": "Klijent tal-linja tal-kmand għalhekk jeħtieġ kontenitur tal-cookies. B'<code>curl</code> dan huwa <code>--cookie-jar</code> fuq is-sejħa tas-sign-in u <code>--cookie</code> fuq it-tiġdid, kif fl-eżempju ta' hawn taħt."
+    },
+    "checked": {
+      "heading": "Dak li jiġi ċċekkjat f'kull talba",
+      "body": "L-awtentikazzjoni mhix biss kontroll tal-firma. Qabel ma jaħdem kwalunkwe handler, l-API tivverifika l-firma u l-iskadenza tat-token, tikkonferma li s-sessjoni ma ġietx irrevokata (kemm bil-verżjoni tat-token għall-utenti kollha, kemm bl-ID tas-sessjoni individwali), u tgħabbi l-membership tal-persuna fl-organizzazzjoni li t-token isemmi. Membership diżattivata tfisser <code>403</code>. Meta l-organizzazzjoni tkun marbuta ma' fornitur tal-identità estern, l-istatus attwali tal-persuna jiġi rivalutat ma' dak il-fornitur fuq it-talba stess, minflok ma jinqara mit-token; b'hekk aċċess li jitneħħa hemmhekk jieqaf immedjatament, mhux fl-iskadenza li jmiss."
+    },
+    "other": {
+      "heading": "Kredenzjali oħra li mhumiex token tas-sessjoni",
+      "body": "Jeżistu żewġ kredenzjali oħra tal-bearer, u ebda waħda minnhom m'hi ċavetta ta' użu ġenerali. Kredenzjali ta' apparat tal-vuċi tiġi aċċettata biss fuq ir-rotti tas-sejħiet vokali, u kredenzjali ta' aġent għall-aċċess tiġi aċċettata biss fuq l-endpoint MCP. Meta jiġi ppreżentat wieħed minnhom fi kwalunkwe post ieħor jiġi rrifjutat b'<code>403</code> li jsemmi l-kredenzjali, mhux ippruvat mill-ġdid bħala sessjoni aktar dgħajfa — ara <mcp>MCP u għodod konnessi</mcp> biex tara kif tinħareġ il-kredenzjali tal-aġent."
+    }
+  },
+  "envelope": {
+    "heading": "Il-kontenitur tar-risposta",
+    "success": "Kull risposta ta' suċċess hija oġġett b'ċavetta <code>data</code>. M'hemm l-ebda array mingħajr kontenitur, u l-ebda payload fil-għeruq, għalhekk klijent qatt m'għandu bżonn jiddistingwi skont il-forma:",
+    "lists": "Endpoints tal-listi jiżdiedu oġġett <code>meta</code> flimkien miegħu. Ebda ħaġa oħra ma tiżdied qatt fil-livell ta' fuq.",
+    "failures": "Il-falliment juża wkoll forma waħda, xi kawża jkun:",
+    "fields": "<code>code</code> huwa l-parti li tinqara mill-magni, li għandkom tibbażaw fuqha; <code>message</code> huwa għal persuna. <code>field</code> u <code>details</code> jidhru meta l-falliment ikun speċifiku biżżejjed biex jiġi lokalizzat. Errur mhux ittrattat tas-server huwa dejjem <code>500 INTERNAL_ERROR</code> b'messaġġ fiss — it-test tal-errur sottostanti jiġi llogat, qatt ma jintbagħat lura, għax seta' jkun ħa dejta tat-talba miegħu.",
+    "errors": {
+      "heading": "Il-kodiċijiet tal-errur li tiltaqgħu magħhom l-ewwel",
+      "columns": {
+        "status": "Stat",
+        "code": "Kodiċi",
+        "meaning": "Tifsira"
+      },
+      "meanings": {
+        "accountDeactivated": "Il-membership ta' din l-organizzazzjoni ġiet diżattivata.",
+        "authRequired": "Ma hemm ebda bearer token, jew l-intestatura kienet ħażina.",
+        "internalError": "Errur mhux ittrattat tas-server, intenzjonalment mhux spjegat.",
+        "notFound": "Ebda rotta bħal din, jew ebda rekord bħal dan li dan il-klijent jista' jara.",
+        "rateLimited": "Il-limitu huwa mimli. Aqra <code>Retry-After</code>.",
+        "tokenExpired": "It-token tal-aċċess għadda l-iskadenza tiegħu. Ġedded u erġa' pprova.",
+        "tokenRevoked": "Is-sessjoni ġiet magħluqa, jew kull sessjoni ġiet imneħħija b'mod sfurzat.",
+        "validationError": "Il-kontenut jew il-kwerya ma kkorrispondewx mal-iskema."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Paġinazzjoni",
+    "keyset": "L-endpoints tal-listi jinqsmu f'paġni b'cursor keyset opaku, mhux b'offset — ir-rekords jiżdiedu waqt li xi ħadd jaqra, u b'offset it-tieni paġna terġa' turi, mingħajr ma jinduna ħadd, rekord li l-ewwel paġna diġà wriet.",
+    "parameters": "Hemm tliet parametri tal-kwerya aċċettati: <code>cursor</code>, <code>limit</code> u <code>direction</code> (<code>forward</code> jew <code>backward</code>). Il-paġna standard hija ta' 25 u l-limitu massimu 100; valur akbar jiġi limitat għal dak il-massimu minflok ma jiġix miċħud. Endpoints li jordnaw jew jiffiltraw iżidu wkoll <code>sort</code>, <code>order</code> u <code>q</code> għat-tfittxija b'test liberu.",
+    "meta": "Il-<code>meta</code> tal-paġna tgħidilkom fejn tinsabu:",
+    "cursors": "<code>nextCursor</code> u <code>prevCursor</code> huma t-tnejn reali: Previous u Next huma t-tnejn kontrolli li persuna tistenna. Huma opaki — is-server jikodifika fihom iċ-ċavetta tal-ordni tiegħu stess, u klijent li janalizza jew jibni wieħed minnhom jinkiser malajr kif lista tibdel l-ordni tagħha. <code>total</code> jidher fuq ħafna mil-listi u jitħalla barra fejn l-għadd ma jkunx ta' tifsira, bħal f'riżultati ta' tfittxija ordnati skont ir-rilevanza."
+  },
+  "rateLimits": {
+    "heading": "Limiti tar-rata",
+    "window": "Il-limiti huma għal finestri fissi u jiġu infurzati qabel ma jinqara anke l-kontenut tat-talba. Talba miċħuda hija <code>429</code> bil-kodiċi <code>RATE_LIMITED</code> u b'intestatura <code>Retry-After</code> f'sekondi.",
+    "buckets": "Ħafna mill-bucket jinżammu skont l-indirizz IP tal-klijent; dawk sensittivi għall-kredenzjali — dħul, tiġdid, kontroll mill-ġdid tal-password u kitba ta' kredenzjali MCP — iżommu wkoll kontatur għal kull kont, u jirrifjutaw meta <em>jew</em> wieħed minnhom jaqbeż il-limitu. B'hekk indirizz wieħed li jibgħat talbiet lil ħafna kontijiet, kif ukoll kont wieħed attakkat minn ħafna indirizzi, jiltaqgħu mal-istess ħajt. Id-dħul b'default ikun 10 tentattivi għal kull IP u 5 għal kull indirizz tal-email f'għaxar minuti; l-għoti ta' messaġġ b'default huwa 60 fil-minuta; kitbiet taħt <code>/api/agents</code> 60 fil-minuta. Kull limitu jista' jiġi kkonfigurat għal kull deployment, għalhekk ħudu dawn bħala d-default li jintbagħtu, mhux bħala kuntratt. Il-kontrolli tas-saħħa u l-istrimijiet realtime huma eżenti."
+  },
+  "realtime": {
+    "heading": "F'ħin reali",
+    "intro": "Li tistaqsi lista f'intervalli regolari hija l-mod ħażin biex issegwi konverżazzjoni. Minflok hemm tliet endpoints tal-istrim:",
+    "events": "<code>GET /api/events/stream</code> — server-sent events għal kull ħaġa li l-persuna mdaħħla tista' tara.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events għal thread wieħed. Jirrispetta <code>Last-Event-ID</code>, għalhekk ir-rikonnessjoni tkompli minn fejn kienet, minflok tibda mill-ġdid.",
+    "activity": "<code>GET /api/activity</code> — WebSocket li jġib il-feed tal-attività.",
+    "token": "Il-browsers ma jistgħux isettjaw intestaturi fil-handshake tal-WebSocket, għalhekk ir-rotta tal-WebSocket taċċetta wkoll it-token tal-aċċess bħala parametru <code>?token=</code> fil-query. Dan huwa l-unika post fejn token jista' jidher f'URL; kull rotta oħra tieħu l-intestatura."
+  },
+  "families": {
+    "heading": "Il-familji tar-riżorsi",
+    "intro": "Hemm madwar 665 endpoint f'95 modulu tar-rotti, wisq biex jitniżżlu hawn. Jinqasmu f'familji, u ladarba tkun taf il-prefiss ta' familja, ir-rotti individwali jkunu prevedibbli — kollezzjoni fil-prefiss, rekord taħtha, u azzjonijiet bl-isem bħala sub-paths <code>POST</code>.",
+    "columns": {
+      "family": "Familja",
+      "prefix": "Prefiss",
+      "covers": "Dak li jkopri"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Definizzjonijiet tal-aġenti, il-konnessjonijiet tal-kanali tagħhom, il-konverżazzjonijiet, il-kompiti tagħhom u l-istatus.",
+        "family": "Aġenti"
+      },
+      "approvals": {
+        "covers": "Il-kju ta' azzjonijiet li aġent ma jistax jieħu waħdu, u s-sejħa waħda li tirrisolvi dawn.",
+        "family": "Approvazzjonijiet"
+      },
+      "audit": {
+        "covers": "It-traċċa tal-awditu tal-organizzazzjoni, b'katina ta' hash, b'endpoint tal-verifika. Għall-proprjetarju biss.",
+        "family": "Awditu"
+      },
+      "auth": {
+        "covers": "Dħul, tiġdid, ħruġ, l-identità attwali, u s-sessjonijiet ta' persuna stess.",
+        "family": "Awtentikazzjoni"
+      },
+      "calls": {
+        "covers": "Sejħiet fil-kanal, u s-sessjoni tal-assistent vokali, it-trankrizzjoni tagħha u t-tokens tal-apparat.",
+        "family": "Sejħiet u vuċi"
+      },
+      "channels": {
+        "covers": "Il-mudell tal-konverżazzjoni: kanali jżommu threads, threads iżommu messaġġi, u t-tweġibiet jitqiegħdu taħt messaġġ ewlieni.",
+        "family": "Kanali u threads"
+      },
+      "connectedTools": {
+        "covers": "Is-servers MCP li din l-istanza tisejjaħ. Ara <mcp>MCP u għodod konnessi</mcp>.",
+        "family": "Għodod konnessi"
+      },
+      "cost": {
+        "covers": "Kontabilità tat-token u tal-ispejjeż, il-baġits u l-ħinijiet tat-tħaddim; separatament, il-krediti u t-top-ups. Għall-proprjetarju biss.",
+        "family": "Spejjeż u użu"
+      },
+      "executors": {
+        "covers": "Il-magni fejn jaħdmu l-aġenti, l-ambjenti tagħhom, u l-kanal tal-ipparjar tad-daemon.",
+        "family": "Executors"
+      },
+      "health": {
+        "covers": "Il-ħajja u l-prontezza, it-tnejn pubbliċi. <code>/api/health/ready</code> jiċċekkja wkoll id-database.",
+        "family": "Saħħa"
+      },
+      "knowledge": {
+        "covers": "Spazji ta' paġni u fajls bil-verżjonijiet, bil-kummenti, bil-backlinks u bit-tfittxija.",
+        "family": "Għarfien"
+      },
+      "mail": {
+        "covers": "Kaxxi tal-posta konnessi, kaxxi tal-posta tal-aġenti, u abbozzi li aġent ikteb għal persuna biex tapprovahom.",
+        "family": "Posta"
+      },
+      "organisation": {
+        "covers": "Amministrazzjoni tat-tenant, tat-timijiet u tal-membership, inklużi l-inviti.",
+        "family": "Organizzazzjoni u timijiet"
+      },
+      "projects": {
+        "covers": "Traċċar tax-xogħol: bords u kolonni taħt proġett, tiketti fuqhom, u iterazzjonijiet fuq dawn.",
+        "family": "Proġetti u bords"
+      },
+      "runs": {
+        "covers": "Runs ta' aġenti li għaddejjin: ikkanċellar, tkomplija, erġa' tibda, u rbit ma' executor.",
+        "family": "Runs"
+      },
+      "search": {
+        "covers": "Tfittxija fil-messaġġi, fuq l-organizzazzjoni kollha jew limitata għal kanal wieħed.",
+        "family": "Tfittxija"
+      },
+      "secrets": {
+        "covers": "Ħażna tal-kredenzjali li tinkiteb biss, b'drittijiet espliċiti, u valuri tal-konfigurazzjoni f'saffi.",
+        "family": "Sigrieti u impostazzjonijiet"
+      },
+      "triggers": {
+        "covers": "Skedi u webhooks li jibdew xogħol ta' aġenti, bl-istorja tal-attivazzjonijiet tagħhom.",
+        "family": "Triggers"
+      },
+      "uploads": {
+        "covers": "Tgħabbi l-fajl l-ewwel, imbagħad għaqqad l-ID li jintbagħat lura ma' messaġġ.",
+        "family": "Tgħabbija"
+      }
+    },
+    "rights": "Id-drittijiet jiġu infurzati għal kull rotta, mhux għal kull familja. B'mod wiesa': l-awditu, il-ledger tal-ispejjeż, ir-regoli tal-politika u l-control plane tal-inferenza huma riżervati għall-proprjetarju tal-organizzazzjoni, filwaqt li l-konverżazzjonijiet, il-proġetti, il-għarfien u l-approvazzjonijiet huma miftuħa għal kull membru u mdaqqsa skont dak li dan il-membru verament jista' jara."
+  },
+  "examples": {
+    "heading": "Eżempji pprattikati",
+    "signIn": {
+      "heading": "Idħol u żomm il-cookie tat-tiġdid",
+      "intro": "Fuq istanza fil-modalità <code>local</code>, b'password. It-token tal-aċċess jiġi lura fil-kontenut; it-token tat-tiġdid jidħol fil-kontenitur tal-cookies.",
+      "refresh": "Meta t-token jiskadi, ibdlu l-cookie b'waħda ġdida:",
+      "refreshed": "Ir-risposta hija l-istess forma <code>{{shape}}</code>, u l-kontenitur tal-cookies issa fih it-token tat-tiġdid irrotat."
+    },
+    "channels": {
+      "heading": "Elenkaw il-kanali li tistgħu tarau",
+      "filters": "Żidu <code>?teamId=…</code> biex tillimitaw għal tim wieħed, jew <code>?includeArchived=true</code> biex tinkludu kanali arkivjati. Il-<code>defaultThreadId</code> huwa t-thread li fih tibgħat li jmiss."
+    },
+    "post": {
+      "heading": "Ibgħat messaġġ",
+      "intro": "Messaġġ irid ikollu xi <code>content</code> jew mill-anqas attachment imgħobbi wieħed. Ibgħatu <code>Idempotency-Key</code>, u talba mtennija tirriżolvi għall-messaġġ li l-ewwel tentattiv ħoloq, minflok ma tibgħat kopja t-tieni.",
+      "created": "Messaġġ ġdid huwa <code>201</code>:",
+      "replay": "Talba mtennija bl-istess idempotency key twieġeb b'<code>200</code> bil-messaġġ oriġinali u b'array <code>pendingAgentInvites</code> vojta, għax l-ewwel tentattiv diġà għamel l-avviżi u d-dispatch li dik l-array tiddeskrivi.",
+      "refusals": "Żewġ rifjuti f'din ir-rotta jistħoqqilhom attenzjoni espliċita. Kontenut li jaqbeż il-limitu tat-tul tal-chat jiġi <code>413 MESSAGE_TOO_LARGE</code>, u r-risposta t-tajba hija li tgħabbu t-test bħala fajl minflok. Kontenut li strutturalment jidher bħal kredenzjali jiġi <code>422 SECRET_INTERCEPTED</code> — is-server jirrifjuta qabel ma l-messaġġ jinħażen, jiġi mgħoddi lill-aġenti jew jiġi rreġistrat, u l-kredenzjali għandhom jinħażnu f'<code>/api/secrets</code>."
+    }
+  }
+}

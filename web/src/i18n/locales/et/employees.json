@@ -1,0 +1,36 @@
+{
+  "intro": "Enamik ettevõtteid töötab tarkvaraga, mis on vanem kui selle kasutajad: haldusliides, broneerimissüsteem, sisemine tööriist, mis teeb oma töö ja mida sel aastal välja ei vahetata. Digitöötaja on Nessie agent, kes elab selle tarkvara sees. Kleepige leheküljele üks koodilõik ja selle kõrvale avaneb vestlus – ChatGPT-laadne assistent, mida teie meeskond sellelt tööriistalt ootaks, ilma tööriista ümber ehitamata.",
+  "how": {
+    "title": "Kuidas see töötab",
+    "items": [
+      "<strong>Üks koodilõik.</strong> Nessie Adminis registreerite saidi aadressi ja kopeerite selle paigaldusskripti. Lisage see üks skript oma veebirakendusele või haldusliidesele ja vestlus on olemas igal lehel.",
+      "<strong>See näeb lehte, millel inimene on.</strong> Agent loeb, mis on ekraanil – vormi, tabelit, linke – ja töötab selle süsteemi inimese enda õigustega. Ta ei saa rohkem ligipääsu kui inimesel endal.",
+      "<strong>See teeb asju.</strong> Inimese loal täidab ta vormi, järgib linki, kasutab juhtelemente: kahekümne klõpsuga töö muutub üheks lauseks.",
+      "<strong>See jätab meelde, kuidas.</strong> Administraator saab vestluses õpetada talle korduvkasutatava toimingu – kuidas selles süsteemis tagasimakset töödeldakse, kuidas broneeringut teisaldatakse. Toimingut kontrollitakse enne säilitamist ja kõik inimese või kliendi kohta käiv eemaldatakse sellest.",
+      "<strong>Parandate seda ühe korra.</strong> Öelge, mis teile ei meeldinud, ja see ei juhtu enam."
+    ],
+    "demo": {
+      "channel": "Teie broneerimissüsteem · lehe assistent",
+      "members": "1 inimene · 1 agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "teisalda Tanaka perekonna Vaarao toa broneering pühapäevale kell 16:00",
+      "reply": "Valmis – teisaldatud pühapäevale kell 16:00 ja kinnituskiri ootab teie heakskiitu.",
+      "chip": "Kolm ekraani, üks lause"
+    }
+  },
+  "team": {
+    "title": "See töötab teie kogu meeskonnaga, mitte selle asemel",
+    "text": "Digitöötaja on sama Nessie tiimi liige kui teie inimesed ja teised agendid. Mida ta teie haldusliideses toimingu kohta õpib, on kättesaadav e-kirjale vastavale tugiagendile ja CRM-i uuendavale müügiagendile. Ta liitub kanalitega, teda saab lõimes küsida ning tööriista kasutav inimene jääb vastutama iga toimingu eest, mille ta tema nimel teeb."
+  },
+  "suite": {
+    "title": "Osa tervikust",
+    "text": "Digitöötajad on Nessie ülejäänud osa kõrval: <crm>CRM ja klienditeeninduskanalid</crm>, <sales>müügiosakond</sales> ning agendid, kellel on oma e-posti aadressid ja telefoninumbrid. Restorani agent kontrollib laosüsteemis varu ja küsib kolmapäeval, kas tellimus esitada; kliiniku oma broneerib talle antud ajaplaneerimissüsteemi. Vaadake lehti <restaurant>restoran</restaurant>, <clinic>kliinik</clinic> ja <estateAgents>kinnisvarabüroo</estateAgents>."
+  },
+  "start": {
+    "title": "Alustamine",
+    "text": "Inimesed logivad vestluses sisse UnlikeOtherAI-ga ja valivad tiimi, mis järeldamise eest maksab, selle tiimi kehtivate mudeli- ja krediidireeglite alusel. Tehniline seadistus – täpne päritolu, skript, sama integratsiooni kasutav Abi sahtel – on lehel <siteAgents>saidiagendi seadistus</siteAgents>.",
+    "setUp": "Seadistage digitöötaja",
+    "talk": "Rääkige enne meiega"
+  }
+}

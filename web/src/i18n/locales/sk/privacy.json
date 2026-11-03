@@ -1,0 +1,191 @@
+{
+  "draft": "<strong>Toto je návrh.</strong> Popisuje, čo softvér v skutočnosti robí dnes, ale neprešiel kontrolou právnika a Nessie ešte nebola spustená.",
+  "forms": {
+    "heading": "1. Vlastná prevádzka alebo Nessie Cloud — toto je dôležité ako prvé",
+    "intro": "Nessie existuje v dvoch podobách a z hľadiska ochrany súkromia sú úplne odlišné. Skôr než si prečítate čokoľvek ďalšie, zistite, o ktorej z nich čítate.",
+    "items": [
+      "<strong>Vlastná prevádzka.</strong> Nessie prevádzkujete na vlastnej infraštruktúre. Vaša organizácia je prevádzkovateľom všetkého, čo sa v nej nachádza. UnlikeOtherAI nemá k vašej inštancii žiadny prístup, nič z nej neprijíma a nespracúva vo vašom mene žiadne osobné údaje. Tieto zásady popisujú správanie softvéru, aby ste si mohli napísať vlastné; nerobia z nás vášho sprostredkovateľa.",
+      "<strong>Nessie Cloud.</strong> Prevádzkujeme ju my. Pri osobných údajoch, ktoré do nej vaša organizácia vloží, konáme ako <strong>sprostredkovateľ</strong> na základe vašich pokynov; prevádzkovateľom je vaša organizácia. Pri malom množstve údajov, ktoré spracúvame vo vlastnom mene — správa účtov, fakturácia, podporná korešpondencia, tento web — sme prevádzkovateľom my. Zvyšok týchto zásad sa týka služby Nessie Cloud."
+    ],
+    "caveat": "Jedna výhrada k vlastnej prevádzke. Nessie je softvér, ktorý komunikuje s inými službami, takže vaša inštancia sa spojí so všetkým, s čím ju nastavíte komunikovať: s poskytovateľom modelu, poskytovateľom pošty, vyhľadávacou službou alebo službou prehliadača. To sú vaše vzťahy a sú mimo našej kontroly aj mimo týchto zásad."
+  },
+  "who": {
+    "heading": "2. Kto sme",
+    "company": "<strong>UnlikeOtherAI s.r.o.</strong>, spoločnosť registrovaná v Českej republike. S čímkoľvek na tejto stránke nás kontaktujte na <contact>{{email}}</contact>."
+  },
+  "data": {
+    "heading": "3. Aké osobné údaje spracúvame a odkiaľ pochádzajú",
+    "identity": {
+      "heading": "Identita, ktorá pochádza z UnlikeOtherAI SSO",
+      "sso": "Nessie Cloud nemá heslá ani registračný formulár. Prihlasujete sa cez <strong>UnlikeOtherAI SSO</strong>, ktoré je autoritou o tom, kto ste, do ktorej organizácie patríte a v akých tímoch pôsobíte. Nessie nevytvára účty, nedovoľuje vám nastaviť heslo a odmietne žiadosť o zmenu vašej profilovej fotografie, pretože vaša fotografia žije v UnlikeOtherAI. Vaše meno, e-mailová adresa a profil sa menia tam.",
+      "mirror": "<strong>Nessie si kópiu časti týchto údajov uchováva a radšej to povieme, než by sme tvrdili opak.</strong> Jej databáza obsahuje váš stabilný identifikátor subjektu z UnlikeOtherAI a vedľa neho vyrovnávaciu kópiu vašej e-mailovej adresy, zobrazovaného mena a adresy URL fotografie, aby sa pri stovke riadkov chatu dalo zobraziť meno bez stovky vyhľadávaní. Táto kópia je výslovne neautoritatívna: nič do nej nevymýšľa hodnoty, nič do nej nezapisuje vaše zmeny a pri každom prihlásení, prepnutí tímu alebo obnovení relácie sa znovu synchronizuje z overených tvrdení poskytovateľa identity. Živý zoznam členov vašej organizácie sa číta z UnlikeOtherAI v čase, keď sa zobrazuje, cez krátkodobé vyrovnávacie pamäte, ktorým sa nikdy nedovolí rozhodovať o tom, kto čo smie vidieť. Úplné odstránenie zrkadlených stĺpcov je plánovaná práca, nie niečo, čo už je hotové.",
+      "durable": "Trvalo uchovávame aj: identifikátory vašej organizácie a tímov z UnlikeOtherAI, vaše členstvo a rolu v nich a šifrovaný obnovovací údaj UnlikeOtherAI spolu s lokálnymi záznamami relácií, aby ste mohli zostať prihlásení a aby odhlásenie mohlo naraz zrušiť všetky nevyužité tokeny."
+    },
+    "content": {
+      "heading": "Čo do Nessie vkladáte vy a vaši kolegovia",
+      "body": "Správy, vlákna a priame správy; súbory a prílohy; dokumenty znalostnej bázy; úlohy, projekty a kanály; mená, roly a pokyny agentov; váš stav a predvoľby. Čokoľvek z toho môže obsahovať osobné údaje o vás, vašich kolegoch alebo tretích stranách, napríklad vašich zákazníkoch — to závisí výlučne od toho, čo vaša organizácia napíše."
+    },
+    "encountered": {
+      "heading": "Údaje, s ktorými sa agenti stretnú pri práci",
+      "intro": "Táto časť si zaslúži najviac pozornosti, pretože agent siaha ďalej než aplikácia na chatovanie.",
+      "items": [
+        "<strong>Pripojené schránky.</strong> Ak niekto pripojí schránku — svoju vlastnú alebo zdieľanú adresu tímu — agent ju môže čítať a odpovedať v nej. Pošta z pripojeného účtu sa číta <em>naživo</em> od vášho poskytovateľa: Nessie drží prihlasovací údaj a auditný záznam, správy neimportuje a po odpojení nezostane žiadna skopírovaná korešpondencia. Kým však agent so správou pracuje, obsah tej správy je v Nessie a posiela sa modelu. Týka sa to každého, kto do tej schránky píše, a títo ľudia s tým nikdy nesúhlasili.",
+        "<strong>Hostované schránky agentov.</strong> Nasadenie môže agentovi namiesto toho prideliť vlastnú adresu. Pošta na túto adresu <em>je</em> uložená v Nessie: správa sa spracuje, jej prílohy sa uložia a nespracovaný originál sa po nastaviteľnom čase vymaže zo schránky prichádzajúcej pošty (30 dní, pokiaľ prevádzkovateľ nezmení).",
+        "<strong>Web a prehliadače.</strong> Agenti môžu sťahovať stránky, vyhľadávať a ovládať skutočnú reláciu prehliadača. Človek môže agentovi požičať súkromný prehliadač obmedzený na pomenované stránky najviac na pätnásť minút. Nessie si tiež uchováva malý snímok obrazovky každej karty, na ktorej agentov prehliadač zostal, aby ho produkt mohol zobraziť — čo znamená, že tieto obrázky môžu obsahovať obsah prihlásenej stránky.",
+        "<strong>Pripojené nástroje.</strong> Servery MCP, kalendáre a ďalšie integrácie, ktoré pripojíte, vracajú údaje do kontextu agenta a tieto údaje idú modelu spolu so všetkým ostatným."
+      ]
+    },
+    "records": {
+      "heading": "Záznamy, ktoré Nessie vedie o tom, čo sa stalo",
+      "items": [
+        "<strong>Auditná stopa.</strong> Každá akcia riadiacej roviny sa zaznamená s tým, kto ju vykonal (osoba, agent alebo služba), čo urobil, s čím, či uspel alebo bol odmietnutý a prečo, s identifikátorom požiadavky a — ak je k dispozícii — s adresou IP a user-agentom prehliadača. Je len na pripisovanie a prepojená do reťazca hashov pre každú organizáciu, takže sa dá zistiť manipulácia. Tajomstvá, prihlasovacie údaje a úplné telá požiadaviek sú z nej zámerne vylúčené.",
+        "<strong>Účtovná kniha nákladov na tokeny.</strong> Každé volanie modelu sa zaznamená s poskytovateľom, modelom, počtami tokenov a odhadovanými nákladmi, pripísanými organizácii, tímu, projektu, kanálu, agentovi a osobe.",
+        "<strong>Evidencia úložiska</strong>, aby bolo vždy známe využitie úložiska podľa organizácie a osoby.",
+        "<strong>Záznamy o reláciách a zariadeniach</strong>: hashované tokeny relácií a obnovenia, expirácia, typ klienta a user-agent a — ak používate mobilné alebo desktopové aplikácie — push token.",
+        "<strong>Diagnostika chýb.</strong> Hostovaná aplikácia hlási neodchytené chyby JavaScriptu so štandardnou triedou chyby a súradnicami v zostavených súboroch. Neposiela text chyby, obsah zásobníka, adresu URL stránky, obsah konverzácie ani identifikátory používateľa či organizácie v Nessie. Vydania pre iOS a Android používajú aj natívne hlásenie pádov, ktoré zbiera stopy pádov a metadáta o zariadení a inštalácii."
+      ]
+    },
+    "derived": {
+      "heading": "Údaje odvodené z vášho obsahu",
+      "body": "Aby si agenti mohli veci pamätať a aby fungovalo vyhľadávanie, Nessie mení text na číselné vektory (embeddingy) a ukladá ich do svojej databázy. Týka sa to pamäte agentov, obsahu znalostnej bázy a <em>samotných vašich vyhľadávacích dopytov</em>. Vytvorenie vektora znamená odoslanie textu poskytovateľovi embeddingov. Ak nie je nastavený žiadny poskytovateľ embeddingov, vyhľadávanie a pamäť sa vrátia k obyčajnému porovnávaniu kľúčových slov."
+    },
+    "website": {
+      "heading": "Tento web",
+      "body": "Preferenčné cookies a lokálne zisťovanie krajiny použité pre nadpis na domovskej stránke nájdete v oddiele 9. Na nessie.works sa dnes nenačítava žiadny analytický nástroj."
+    }
+  },
+  "basis": {
+    "heading": "4. Prečo ich spracúvame a na akom právnom základe",
+    "table": {
+      "columns": {
+        "why": "Prečo",
+        "basis": "Základ"
+      },
+      "rows": [
+        {
+          "why": "Prevádzka Nessie Cloud pre vašu organizáciu — ukladanie a doručovanie obsahu, beh agentov",
+          "basis": "Plnenie našej zmluvy s vašou organizáciou. Konáme na jej pokyn."
+        },
+        {
+          "why": "Prihlásenie a udržanie prihlásenia",
+          "basis": "Plnenie zmluvy."
+        },
+        {
+          "why": "Auditná stopa, schvaľovacie brány a izolácia tenantov",
+          "basis": "Náš oprávnený záujem a oprávnený záujem vašej organizácie na bezpečnej a zodpovednej službe."
+        },
+        {
+          "why": "Diagnostika chýb a pádov aplikácie",
+          "basis": "Náš oprávnený záujem na udržiavaní funkčnej a bezpečnej služby."
+        },
+        {
+          "why": "Knihy tokenov a úložiska a fakturácia",
+          "basis": "Plnenie zmluvy a naša zákonná povinnosť viesť účtovné záznamy."
+        },
+        {
+          "why": "Podpora, o ktorú nás požiadate",
+          "basis": "Plnenie zmluvy alebo náš oprávnený záujem odpovedať vám."
+        },
+        {
+          "why": "Analytické cookies na tomto webe",
+          "basis": "Váš súhlas, ktorý udeľujete alebo odmietate v cookie lište a môžete ho kedykoľvek zmeniť."
+        }
+      ]
+    },
+    "controller": "Tam, kde je prevádzkovateľom vaša organizácia, právny základ na vloženie údajov konkrétnej osoby do Nessie — napríklad e-mailu zákazníka — musí preukázať vaša organizácia, nie my.",
+    "noSale": "<strong>Osobné údaje nepredávame</strong> a váš obsah nepoužívame na to, aby sme vám robili reklamu."
+  },
+  "sharing": {
+    "heading": "5. Kto ďalší ich vidí",
+    "models": {
+      "heading": "Poskytovatelia modelov — to najdôležitejšie",
+      "leaves": "Keď agent beží, obsah konverzácie ide jazykovému modelu. To znamená, že správy, príslušné súbory, pošta, s ktorou pracuje, a výsledky nástrojov, ktoré zavolal, opúšťajú Nessie a dostanú sa k poskytovateľovi modelu, s ktorým je vaše nasadenie nastavené. Agenta nie je možné spustiť bez toho, aby sa to stalo.",
+      "which": "Ktorý poskytovateľ to je, závisí od konfigurácie. Nessie môže komunikovať s malou pevnou množinou poskytovateľov pomenovaných vo svojom kóde alebo s ľubovoľným koncovým bodom kompatibilným s OpenAI, ktorý uvedie prevádzkovateľ, a jednotliví ľudia môžu pripojiť svoje vlastné predplatné AI, aby ich agenti bežali na účte, ktorý už platia. V Nessie Cloud sa volania smerujú cez bránu prevádzkovanú UnlikeOtherAI, ktorá ich odovzdáva poskytovateľovi na druhej strane spolu s podpísanými informáciami identifikujúcimi organizáciu, tím, osobu, agenta a beh, z ktorého volanie pochádza. Cez rovnakú bránu idú aj webové vyhľadávanie a hĺbkový prieskum.",
+      "training": "<strong>Niektoré úrovne modelov sú lacnejšie preto, že poskytovateľ na druhej strane smie na prenose trénovať.</strong> Je to skutočný kompromis, ktorý robí výber modelu, a vzťahuje sa na obsah zákazníkov. Konfigurácia dodávaná v tomto repozitári dnes pre hostovaný produkt takú úroveň volí. Upozorňujeme na to, namiesto toho, aby sme to ukryli, pretože nikto by na to nemal prísť čítaním konfiguračného súboru."
+    },
+    "others": {
+      "heading": "Ďalší, na ktorých sa spoliehame",
+      "items": [
+        "<strong>Hosting</strong> — Hetzner, v Nemecku alebo vo Francúzsku. Pozri oddiel 6.",
+        "<strong>Identita</strong> — UnlikeOtherAI SSO, ktoré drží váš účet, profil a členstvo v organizácii.",
+        "<strong>Platby</strong> — vaše predplatné a výpis spravuje UnlikeOtherAI a platby kartou spracúva Stripe. Nessie samotná neukladá žiadne údaje o kartách, predplatné ani faktúry.",
+        "<strong>Služby, ktoré funkcia potrebuje.</strong> Hostované schránky agentov odosielajú a prijímajú poštu cez Amazon SES. Relácie cloudových prehliadačov bežia u poskytovateľa prehliadačov tretej strany. Hlasové hovory vášmu asistentovi otvárajú priame zvukové spojenie medzi vaším zariadením a Googlom. Odkazy na schôdze sa vytvárajú u poskytovateľa, ktorého si vaša organizácia vybrala — Google Meet, Jitsi alebo Microsoft Teams. Mobilné upozornenia idú cez push služby Apple a Google a nesú interný odkaz, nie obsah správy.",
+        "<strong>Hlásenie chýb.</strong> Očistené chyby JavaScriptu z hostovanej aplikácie idú do dátového regiónu EÚ služby Sentry. Natívne hlásenia pádov z iOS a Androidu idú do Google Firebase Crashlytics. Títo poskytovatelia môžu spracúvať sieťové metadáta a metadáta zariadenia potrebné na doručenie a zoskupenie hlásení. K týmto hláseniam zámerne nepripájame obsah konverzácií z Nessie.",
+        "<strong>Čokoľvek pripojíte sami</strong> — vášho poskytovateľa pošty, vaše servery MCP, vaše vlastné účty AI. To sú vaše vzťahy a platia zásady vašich poskytovateľov."
+      ],
+      "disclosure": "Osobné údaje poskytujeme aj tam, kde to vyžaduje zákon, a profesionálnym poradcom viazaným povinnosťou mlčanlivosti."
+    }
+  },
+  "location": {
+    "heading": "6. Kde sú vaše údaje a prenosy mimo EÚ",
+    "hosting": "Nessie Cloud beží na infraštruktúre <strong>Hetzner</strong> v <strong>Nemecku alebo vo Francúzsku</strong>. Obe krajiny sú v EÚ. Neskôr môžeme prejsť k inému poskytovateľovi v EÚ.",
+    "outside": "Váš obsah v tejto hranici nezostáva v jednom dôležitom prípade: keď agent beží, požiadavka ide poskytovateľovi modelu a ten ju môže spracovať mimo EÚ. To isté platí pre vyhľadávanie, relácie prehliadača, hlasové hovory a všetko, čo pripojíte sami. Vlastná prevádzka dáva úložisko pod vašu kontrolu, ale samo o sebe to nemení — volanie modelu stále opúšťa vašu budovu."
+  },
+  "retention": {
+    "heading": "7. Ako dlho ich uchovávame",
+    "honest": "Úprimne: <strong>Nessie nemá žiadny automatický plán uchovávania ani mazania.</strong> Obsah zostáva, kým ho niekto nevymaže. Auditná stopa je zámerne len na pripisovanie a dnes sa nemaže vôbec, pretože celý zmysel záznamu odolného voči manipulácii je v tom, že záznamy nemôžu potichu zmiznúť. V produkte neexistuje samoobslužný export údajov ani samoobslužné vymazanie organizácie; keď nás požiadate o export alebo vymazanie, urobíme to ručne.",
+    "exceptions": "Výnimky, na ktoré vieme poukázať v kóde:",
+    "items": [
+      "Nespracovaná prichádzajúca pošta hostovaných schránok agentov sa po nastaviteľnom čase, predvolene 30 dní, od importu správy vymaže z úložného priestoru.",
+      "Dočasné súkromné oprávnenie k prehliadaču vyprší najneskôr po pätnástich minútach.",
+      "Vyrovnávacie pamäte identity sa držia len v pamäti a vyprší im platnosť za sekundy alebo minúty; nikdy nie sú trvalým úložiskom.",
+      "Firebase uvádza, že Crashlytics uchováva stopy pádov a súvisiace identifikátory inštalácie 90 dní, kým začne odstraňovanie. Uchovávanie udalostí v Sentry sa riadi plánom nastaveným pre našu organizáciu v EÚ.",
+      "Odpojenie pripojenej schránky nezanechá žiadnu skopírovanú korešpondenciu, pretože sa žiadna neuchovávala."
+    ]
+  },
+  "protection": {
+    "heading": "8. Ako sú chránené",
+    "intro": "Konkrétne a len veci, ktoré existujú v kóde:",
+    "items": [
+      "<strong>Tajomstvá nikdy nie sú v databáze v čitateľnej podobe.</strong> Tajomstvá zákazníkov idú do vyhradeného trezoru; ak trezor nie je nastavený, Nessie odmietne tajomstvo uložiť, namiesto toho, aby sa vrátila k čistému textu. Prihlasovacie údaje osobných predplatných AI idú do druhého, samostatného trezoru, takže identita obmedzená na jeden nemôže čítať druhý. Obnovovacie údaje, tokeny konektorov a push kľúče sa ukladajú ako obálky AES-256-GCM pod verzovaným zväzkom kľúčov, ktorý sa dá rotovať.",
+      "<strong>Tajný materiál sa drží ďalej od modelov.</strong> Agent môže vedieť, že tajomstvo existuje, a smie ho použiť, ale hodnota nesmie nikdy vstúpiť do promptu, argumentu nástroja, výsledku nástroja, pamäte, embeddingov, logov ani upozornenia. Agentovi sa nikdy nedá udeliť oprávnenie tajomstvo odhaliť.",
+      "<strong>Skener odmieta správy obsahujúce prihlasovacie údaje</strong> v editore správ aj opäť na serveri a dokáže spätne vymazať už zverejnený prihlasovací údaj — vrátane pamäte agenta odvodenej z tej správy.",
+      "<strong>Auditná stopa je odolná voči manipulácii</strong>, reťazená pre každú organizáciu pomocou SHA-256 a dodatočne overiteľná.",
+      "<strong>Agenti vidia len to, čo dostali</strong>, a to, čo agent prečítal, obmedzuje, kto smie čítať jeho odpoveď, takže materiál zo súkromného zdroja sa nedá prepašovať do verejnej miestnosti.",
+      "<strong>Odchádzajúce požiadavky sú pripnuté na IP adresu</strong> a pri každom presmerovaní sa znovu overujú, takže adresu dodanú modelom alebo používateľom nemožno presmerovať na internú infraštruktúru.",
+      "<strong>Z nahraných fotografií sa odstraňujú metadáta o polohe</strong> (EXIF a GPS) v jedinom bode, kde sa súbory ukladajú, pokiaľ to organizácia nevypne.",
+      "Všetko je šifrované pri prenose a prístup je obmedzený podľa roly na úrovni organizácie, tímu a projektu."
+    ],
+    "report": "Žiadna bezpečnosť nie je dokonalá. Ak nájdete problém, dajte nám vedieť na <contact>{{email}}</contact>."
+  },
+  "cookies": {
+    "heading": "9. Cookies a tento web",
+    "geolocation": "Na výber nadpisu domovskej stránky náš server porovnáva krajinu IP adresy vášho pripojenia s lokálnou databázou. Žiadna IP adresa sa neodosiela externej geolokačnej službe. Výsledok vyhľadania sa neukladá vo vašom prehliadači. Tento produkt obsahuje údaje GeoLite2 vytvorené spoločnosťou MaxMind, dostupné od <maxmind>MaxMind</maxmind>, pod <licence>licenciou CC BY-SA 4.0</licence>.",
+    "wholeOfIt": "To je všetko:",
+    "items": [
+      "<strong>Vaša voľba cookies</strong> sa ukladá do cookie prvej strany s názvom <code>nessie-cookie-consent</code>, nastavenej na rok pre <code>nessie.works</code> a jeho subdomény, aby stačilo odpovedať raz. Obsahuje jedinú hodnotu — či ste povolili analytiku — a žiadny identifikátor. Kópia sa ukladá aj do lokálneho úložiska vášho prehliadača pre prípad, že sú cookies zablokované. Žiadny server nečíta ani jedno.",
+      "<strong>Preferenčné cookie</strong> <code>nessie-device-colour</code> si pamätá, akú farbu ste vybrali pre počítač na domovskej stránke. Je prvej strany, trvá rok a obsahuje názov farby.",
+      "<strong>Analytika je vypnutá, kým ju nezapnete.</strong> Lišta ponúka voľbu, vašu odpoveď si zapamätáme a odmietnutie vás nič nestojí."
+    ],
+    "noAnalytics": "<strong>Na tomto webe momentálne nie je žiadny analytický nástroj</strong> — žiadny sledovací skript, žiadny reklamný pixel, žiadna značka tretej strany akéhokoľvek druhu. Ovládací prvok súhlasu existuje preto, aby bola odpoveď už zaznamenaná, ak by sme nejaký niekedy pridali. Lištu môžete znovu otvoriť a zmeniť názor cez odkaz na cookies v pätičke.",
+    "signIn": "Prihlásenie do produktu nastavuje cookies a ukladá tokeny, ktoré sú nevyhnutne potrebné na to, aby ste zostali prihlásení. Nie sú voliteľné a nepoužívajú sa na sledovanie."
+  },
+  "rights": {
+    "heading": "10. Vaše práva",
+    "intro": "Ak sa na vás vzťahuje GDPR, môžete nás požiadať, aby sme:",
+    "items": [
+      "<strong>vám oznámili</strong>, aké osobné údaje o vás máme, a poskytli vám kópiu;",
+      "<strong>opravili</strong> všetko, čo je nesprávne;",
+      "<strong>vymazali</strong> ich;",
+      "<strong>obmedzili</strong> spôsob ich používania alebo <strong>vzniesli námietku</strong> proti nemu, vrátane všetkého, čo robíme na základe oprávnených záujmov;",
+      "<strong>preniesli</strong> ich k inej službe v strojovo čitateľnej podobe;",
+      "<strong>odvolali súhlas</strong>, kde sme sa naň spoliehali, čo sa u nás týka analytických cookies."
+    ],
+    "write": "Napíšte na <contact>{{email}}</contact>. Odpovieme do jedného mesiaca.",
+    "caveats": "Dve úprimné výhrady. Po prvé, ak vaša organizácia používa Nessie Cloud, prevádzkovateľom toho, čo je v nej, je vaša organizácia — takže pri vašich správach a súboroch vašu žiadosť spravidla odovzdáme jej a budeme konať podľa jej pokynu. Opýtajte sa jej priamo a odpoveď dostanete rýchlejšie. Po druhé, váš samotný účet žije v UnlikeOtherAI SSO, takže žiadosť o vaše meno, e-mailovú adresu alebo profil je v skutočnosti žiadosťou na túto službu; nasmerujeme vás tam.",
+    "automated": "Nessie o vás neprijíma automatizované rozhodnutia s právnymi alebo podobne významnými účinkami. Agenti vytvárajú návrhy, odporúčania a akcie; to, čo agent smie robiť bez schválenia človekom, je nastavenie, ktoré ovláda vaša organizácia.",
+    "complaint": "Sťažnosť môžete podať aj dozornému orgánu pre ochranu osobných údajov — v Českej republike Úradu pre ochranu osobných údajov alebo orgánu v krajine EÚ, kde žijete alebo pracujete. Radšej by sme však, keby ste sa najprv obrátili na nás."
+  },
+  "children": {
+    "heading": "11. Deti",
+    "body": "Nessie je nástroj pre organizácie a nie je určená deťom. Vedome cez ňu nespracúvame osobné údaje nikoho mladšieho ako 16 rokov a žiadnu jej časť nezameriavame na deti. Ak sa domnievate, že údaje dieťaťa skončili v Nessie Cloud, dajte nám vedieť a odstránime ich."
+  },
+  "changes": {
+    "heading": "12. Zmeny týchto zásad",
+    "body": "Túto stránku budeme aktualizovať, ako sa bude produkt meniť — a bude sa meniť, pretože viaceré oddiely vyššie jasne hovoria, že niečo chýba. Keď sa zmena podstatne dotkne vás, povieme to, namiesto toho, aby sme stránku potichu upravili, a aktualizovaná verzia ponesie svoj dátum."
+  },
+  "contact": {
+    "heading": "13. Kontakt",
+    "body": "<contact>{{email}}</contact>, pre otázky o ochrane súkromia, žiadosti o uplatnenie práv a čokoľvek iné na tejto stránke."
+  }
+}

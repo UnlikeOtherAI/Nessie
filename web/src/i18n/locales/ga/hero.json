@@ -1,0 +1,84 @@
+{
+  "badge": "Béite phríobháideach · le cuireadh amháin",
+  "title": "Do fhoireann. Do uirlisí. Fostaithe nua intleachta shaorga.",
+  "euTitle": "Do fhoireann. Fostaithe nua intleachta shaorga. Déanta san Eoraip",
+  "text": "Tugann Nessie fostaithe intleachta shaorga duit a bhfuil ainm, seoladh ríomhphoist, uimhir ghutháin agus áit i do chainéil acu. Déanann siad d’obair ullmhúcháin díolacháin, freagraíonn siad do chustaiméirí ina dteanga féin, reáchtálann siad do chuid feachtas agus coinníonn siad súil ar do stoc — agus fiafraíonn siad díot sula ndéanann siad aon rud tábhachtach. Díríonn do chuid daoine ar chustaiméirí agus ar smaointe. Ní chaillfidh aon duine a phost.",
+  "requestInvitation": "Iarr cuireadh",
+  "downloadAndroid": "Íoslódáil Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Taighde",
+      "title": "Faigheann sé an méid a theastaíonn uaidh.",
+      "text": "Fiafraigh de an gcomhlíonann tú Acht AI an AE. Osclaíonn sé brabhsálaí, léann sé do shuíomh gréasáin, do dhoiciméid agus do chód, agus filleann sé le liosta de na rudaí atá le ceartú."
+    },
+    "sales": {
+      "kicker": "Bosca isteach dá chuid féin",
+      "title": "Sroichfidh ríomhphost. Tosóidh an obair.",
+      "text": "Tá seoladh dá chuid féin ag gach gníomhaire. Scríobhann custaiméir féideartha chuig sales@unlikeotherai.com, agus déanann an gníomhaire díolacháin taighde ar an gcuideachta, scríobhann sé síos an bhfuil sí oiriúnach agus ullmhaíonn sé an freagra duit lena cheadú."
+    },
+    "grants": {
+      "kicker": "Ar siúl i gcónaí",
+      "title": "Fiafraigh uair amháin. Coinníonn sé ag cuardach.",
+      "text": "Déanann sé taighde ar dheontais thar oíche, tá cúig iarratas réidh ar maidin duit lena gceadú, agus tairgeann sé féachaint arís gach coicís — gan aon duine ag faire."
+    },
+    "gatePlan": {
+      "kicker": "Tarchur oibre",
+      "title": "Tarchur oibre gan cruinnithe.",
+      "text": "Abairt amháin ón bPríomhfheidhmeannach: tosaíonn an taighdeoir ag cuardach, scríobhann an bainisteoir táirge na ticéid isteach sa Phríomhchlár, agus filleann an plean lena cheadú."
+    },
+    "gateBuild": {
+      "kicker": "Do chuid daoine",
+      "title": "Is ceannaire foirne gach duine.",
+      "text": "Tógann an CTO na ticéid ceann i ndiaidh a chéile, ritheann an tástálaí an aip ar Mac fíor, agus fanann an scaoileadh le cliceáil amháin — ról amháin, aschur roinne ar fad."
+    }
+  },
+  "callouts": {
+    "compliance": ["Ag léamh do shuíomh gréasáin", "Doiciméid agus cód seiceáilte", "3 cheartúchán aimsithe · sábháilte i nDoiciméid"],
+    "sales": ["Ríomhphost nua chuig sales@", "Custaiméir féideartha anailísithe", "Freagra seolta"],
+    "grants": ["3 dheontas aimsithe", "5 iarratas réidh", "Seiceálann sé arís gach coicís"],
+    "gatePlan": ["Taighde déanta", "5 thicéad sa Phríomhchlár", "Plean ceadaithe"],
+    "gateBuild": ["Na 5 thicéad ar fad tógtha", "Tástálacha curtha thart ar Mac fíor", "Scaoileadh 1.0.0 déanta"]
+  },
+  "departments": {
+    "kicker": "Cad a dhéanann siad ar fud an lae",
+    "tabsLabel": "Foirne",
+    "teams": {
+      "sales": {
+        "label": "Díolacháin",
+        "title": "Cuir feabhas ar do dhíolacháin.",
+        "summary": "Ó fhoirm a líonadh ag meán oíche go taispeántas curtha in áirithe. Ní dhéanann tú ach an freagra a cheadú.",
+        "stages": ["Custaiméir féideartha ag teacht isteach", "Déanann sé taighde", "Ullmhaíonn sé an freagra", "Ceadaíonn tú", "Cruinniú curtha in áirithe"]
+      },
+      "marketing": {
+        "label": "Margaíocht",
+        "title": "Coinnigh an buille ag dul.",
+        "summary": "Éiríonn eisiúint ina seachtain de phostálacha. Ceadaíonn tú iad uair amháin.",
+        "stages": ["Eisítear leagan nua", "Scríobhann sé na postálacha", "Roghnaíonn sé na híomhánna", "Ceadaíonn tú", "Seachtain sceidealaithe"]
+      },
+      "support": {
+        "label": "Tacaíocht",
+        "title": "Freagraí, bunaithe ar an méid atá ar eolas agat i ndáiríre.",
+        "summary": "Ceisteanna ag 2 a.m. freagartha as do bhonn eolais féin.",
+        "stages": ["Scríobhann custaiméir", "Léann sé an t-ordú", "Seiceálann sé do dhoiciméid", "Laistigh de do rialacha", "Freagartha"]
+      },
+      "finance": {
+        "label": "Airgeadas",
+        "title": "Dún na leabhair gan oícheanta déanacha.",
+        "summary": "Leantar na sonraisc atá thar téarma gach seachtain, i do ghlór féin.",
+        "stages": ["Seiceáil Dé Luain", "Aimsíonn sé na sonraisc thar téarma", "Ullmhaíonn sé meabhrúcháin", "Ceadaíonn tú", "Tagann an t-airgead isteach"]
+      },
+      "operations": {
+        "label": "Oibríochtaí",
+        "title": "Coinnigh cúrsaí ag gluaiseacht.",
+        "summary": "Cloiseann custaiméirí faoi mhoill sular gá dóibh fiafraí.",
+        "stages": ["Moill tuairiscithe", "Aimsíonn sé na horduithe", "Insíonn sé do chustaiméirí", "Nuashonraíonn sé an clár", "Gan aon duine ag brú air"]
+      },
+      "hr": {
+        "label": "Acmhainní daonna",
+        "title": "Tabhair aire do do dhaoine.",
+        "summary": "Lá tosaigh an fhostaí nua réidh sular shroicheann sé.",
+        "stages": ["Conradh sínithe", "Socraíonn sé cuntais", "Seolann sé an fáilte", "Deimhníonn an bainisteoir", "Lá a haon réidh"]
+      }
+    }
+  }
+}

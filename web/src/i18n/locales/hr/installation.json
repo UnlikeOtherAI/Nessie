@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Što trebate imati prije početka",
+    "intro": "Nessie je pnpm monorepozitorij s Node servisima i dvama statičnim paketima. Bez obzira na način pokretanja, prvo moraju postojati ove četiri stvari.",
+    "items": [
+      "<strong>PostgreSQL s <code>pgvector</code>.</strong> Nije opcionalno i ne može se zamijeniti — migracije izvršavaju <code>CREATE EXTENSION vector</code> i kreiraju stupce <code>vector(1024)</code>. Produkcija koristi <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 i pnpm.</strong> Svaki Dockerfile u <code>infrastructure/docker/</code> gradi se na <code>node:22-slim</code>, a repozitorij u korijenskom <code>package.json</code> fiksira verziju upravitelja paketa (<code>pnpm@10.22.0</code>).",
+      "<strong>Krajnja točka modela kompatibilna s OpenAI-jem i ključ za nju.</strong> Agenti i embeddings prolaze kroz nju. Vidi „Konfiguriranje inferencije“ u nastavku.",
+      "<strong>Objektna pohrana kompatibilna sa S3</strong>, za svaku instalaciju koja nije lokalni razvojni primjerak. Učitavanje na lokalni disk odbija se izvan načina <code>local</code>, a to odbijanje je greška pri pokretanju, a ne degradirano pokretanje — vidi „Jedan stroj ili upravljani oblak“."
+    ],
+    "tooling": "Docker i reverse proxy potrebni su za put s kontejnerima opisan dalje u tekstu, a domena i TLS za sve što je dostupno s interneta.",
+    "sizingGap": "Dimenzioniranje hardvera — minimalni procesor, memorija i disk za određeni broj ljudi — nigdje nije navedeno u repozitoriju, pa ni ova stranica to ne navodi."
+  },
+  "components": {
+    "heading": "Komponente i način na koji su povezane",
+    "columns": {
+      "component": "Komponenta",
+      "whatItIs": "Što je",
+      "ingress": "Ingress"
+    },
+    "yes": "Da",
+    "no": "Ne",
+    "objectStorageName": "Objektna pohrana",
+    "rows": {
+      "admin": "Sučelje proizvoda — statički paket koji gradi Vite, a poslužuje nginx.",
+      "api": "HTTP/WebSocket API temeljen na Fastifyju. Svi klijenti komuniciraju samo s ovim.",
+      "gateway": "Neobavezni relej za push obavijesti preko APNs-a i FCM-a. Isključen je dok ga ne uključite namjerno.",
+      "objectStorage": "Privitci, avatari i datoteke baze znanja. Kompatibilno s S3; u produkciji MinIO.",
+      "postgres": "Baza podataka, red poslova i realtime sabirnica — sve tri.",
+      "web": "Javna web stranica. Statička, neobavezna i nepovezana s pokretanjem proizvoda.",
+      "worker": "Orkestracija agenata i pozadinska izvođenja. Provjerava red poslova; ne veže se ni na jedan port."
+    },
+    "oneImage": "API i worker su <strong>jedna slika</strong>. Dva paketa usko su povezana, pa <code>Dockerfile.app</code> jednom izgradi cijeli sustav, a kontejner workera prepisuje naredbu u <code>node worker/dist/index.js</code>. U načinu <code>local</code> uopće nema kontejnera workera: API pokreće worker ugrađen u vlastiti proces.",
+    "noRedis": "<strong>Nema Redisa.</strong> Red poslova i realtime transport temelje se na Postgresu, i to iz odluke, a ne iz propusta — stablo za Google Cloud iz istog razloga briše svoje Pub/Sub i Redis module.",
+    "ports": {
+      "heading": "Portovi",
+      "local": "U lokalnom razvoju API je na <code>5454</code>, a administracija na <code>5455</code>. Ta dva su fiksna i nisu predmet pregovora: ostali alati u repozitoriju, uključujući testne pakete za preglednik, na njih se oslanjaju, a pokretanje neke od usluga na drugom portu kako bi se izbjegao sukob ne rješava problem nego ga prebacuje na te alate.",
+      "production": "Produkcija je druga stvar i tim pravilom nije promijenjena. API kontejner sluša interno na <code>5554</code> (fiksirano s <code>NESSIE_API_PORT</code>), a push relej na <code>5556</code>, oboje iza reverse proxyja."
+    }
+  },
+  "development": {
+    "heading": "Pokretanje na jednom računalu, za razvoj",
+    "intro": "Repozitorij sadrži Compose datoteku samo s bazom podataka, a to je sve što lokalni tijek rada treba.",
+    "afterInstall": "Taj kontejner objavljuje Postgres na <code>55432</code>, a korisničko ime, lozinka i baza nose naziv <code>nessie</code>. Stavite connection string u <code>.env</code> u korijenu repozitorija — čita ga razvojna skripta API-ja — zatim primijenite migracije i jednom izgradite worker, jer u načinu local API učitava worker iz njegova izgrađenog <code>dist</code>:",
+    "afterEnv": "<code>pnpm dev</code> pokreće API i administraciju paralelno, s hot reloadom, na portovima 5454 i 5455. Provjerite odgovara li API na <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres i zahtjev za pgvector",
+    "extensions": "Tri proširenja stvaraju same migracije — <code>vector</code>, <code>pg_trgm</code> i <code>pgcrypto</code> — pa uloga koja ih pokreće mora smjeti stvarati proširenja. Na upravljanom Postgresu to je prva stvar koju treba provjeriti.",
+    "vectorWidth": "Širina vektora dio je sheme, a ne postavka. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> i <code>knowledge_page_chunks.embedding</code> su stupci <code>vector(N)</code>, a <code>N</code> je jednom naveden kao <code>EMBEDDING_DIMENSIONS</code> u <code>packages/schemas/src/embedding.ts</code> — trenutno 1024, širina koju model za embeddings koji koristi produkcija izvorno vraća. Svaki zahtjev za embeddings šalje tu širinu, pa davatelj koji bi odgovorio drugom širinom javlja glasnu grešku umjesto da upisuje vektore koje baza odbija. Prelazak na model za embeddings druge širine znači promijeniti tu konstantu, napisati migraciju koja ponovno tipizira tri stupca i ponovno izračunati embeddings: vektori različitih širina ne mogu se pretvoriti, pa migracija njihove vrijednosti postavlja na null umjesto da ih skraćuje.",
+    "sharedNetwork": "Ako Nessie pokrećete uz druge aplikacije na zajedničkoj Docker mreži, dajte njegovom kontejneru baze zasebno ime. Compose usluga projekta zove se <code>nessie-postgres</code>, a nikad <code>postgres</code>, jer naziv usluge postaje DNS alias na zajedničkoj mreži, a sukob uzrokuje da se <code>postgres:5432</code> izmjenjuje (round-robin) između dviju baza."
+  },
+  "configuration": {
+    "heading": "Konfiguracija",
+    "layers": "Konfiguracija za vrijeme izvođenja slojevita je: datoteka <code>nessie.config.json</code> montira se samo za čitanje u API i worker, a varijable okoline imaju prednost nad njom. Preslikavanje između njih je <code>ConfigEnvMap</code> u <code>packages/config</code>, a to je mjerodavni popis.",
+    "mode": "<code>NESSIE_MODE</code> određuje oblik instalacije: <code>local</code> (zadani način i put za razvojne programere), <code>hosted</code> ili <code>selfHosted</code>, što postavlja samostalno hostirana instalacija. Onemogućuje prijavu za razvoj i zahtijeva popis dopuštenih CORS izvora.",
+    "tableIntro": "To su postavke bez kojih se <code>selfHosted</code> instalacija neće pokrenuti ili neće raditi:",
+    "columns": {
+      "variable": "Varijabla",
+      "why": "Zašto"
+    },
+    "rows": {
+      "authSecret": "32 bajta u heksadecimalnom zapisu (<code>openssl rand -hex 32</code>). Potpisuje sesije i bootstrap tokene. Pokretanje ne uspijeva bez njega izvan načina <code>local</code>, a mora biti ista vrijednost na svakoj replici i kroz sva izdanja, inače se svaka sesija prekine pri svakoj objavi.",
+      "cors": "Izvor administracije. Administracija i API su zasebni izvori, a API mora na popis dopuštenih staviti onaj koji poslužuje.",
+      "database": "Connection string za Postgres.",
+      "keyRing": "JSON prsten ključeva i oznaka koja bira aktivni korijen, obavezni izvan načina <code>local</code>. Riječ je o <em>zasebnom</em> korijenu od potpisnog tajnog ključa — prsten šifrira svaku trajnu tajnu koju Nessie pohranjuje. Ne koristite jedan kao drugi.",
+      "model": "Kamo ide inferencija. Vidi u nastavku.",
+      "publicUrls": "Koriste se za izradu OAuth URI-ja za preusmjeravanje izvan HTTP zahtjeva. API baca grešku pri zahtjevu bez prvog.",
+      "storage": "Mora biti <code>s3</code>. <code>filesystem</code> je zadani i odbijen je u načinima <code>hosted</code> i <code>selfHosted</code>, pa instalacija koja ovdje ništa ne postavi neće se pokrenuti, umjesto da učitavanja piše na disk kojemu ne može pristupiti nijedan drugi kontejner."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> ima točan oblik svih njih, s neobaveznim blokovima — objektnom pohranom, sigurnosnim spremištem tajni, SSO-om, povezanom poštom — komentiranim na mjestu. Potpuni popis, uključujući svaku neobaveznu postavku, nalazi se u <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Postavljanje pomoću Docker Composea",
+    "intro": "Kopirajte <code>.env.prod.example</code> u <code>.env</code> pored <code>docker-compose.prod.yml</code> i ispunite ga, zatim podignite bazu, izgradite, migrirajte i pokrenite. Redoslijed je važan: migracije i početni podaci (seed) izvršavaju se nad bazom koja je već podignuta, prije nego što ijedna usluga počne posluživati.",
+    "lint": "Produkcijski Dockerfileovi pokreću lint svakog paketa prije njegove izgradnje, pa je neuspjeli lint ujedno i neuspjela izgradnja.",
+    "reconcile": {
+      "heading": "Korak reconcile nije neobavezan",
+      "body": "<code>reconcile</code> postavlja zadana pravila politike svake organizacije i naknadno dodjeljuje dozvole za zaštićene MCP alate i alate osobnog asistenta. API je to nekad radio pri pokretanju na svakoj replici; sada se samo poveže, počne slušati i ništa više ne radi, pa <strong>bez ovog koraka prva organizacija nema nijedno pravilo politike i svako vezanje agenta je odbijeno</strong>. Korak je idempotentan, pa je pokretanje na svakoj objavi besplatno — a nadogradnja primijenjena ručno također ga mora pokrenuti."
+    }
+  },
+  "firstOwner": {
+    "heading": "Prvi vlasnički račun",
+    "intro": "Nova <code>selfHosted</code> instalacija nema korisnike, pa API izrađuje jednokratni bootstrap token i bilježi URL za postavljanje. Token se nalazi u Postgresu, a ne u procesu, pa se sve replike slažu oko njega.",
+    "open": "Otvorite <bootstrapUrl/> i stvorite vlasnički račun. Token istječe nakon 15 minuta; ponovno pokrenite uslugu API da bi izradio novi.",
+    "sso": "<strong>Ako konfigurirate SSO, nema uopće koraka bootstrapa.</strong> Bootstrap način se gasi čim se omogući vanjski pružatelj autentikacije — inače bi preoteo prijavnu stranicu — a prva osoba koja se prijavi putem SSO-a pokreće zadani tim i postaje njegov vlasnik."
+  },
+  "inference": {
+    "heading": "Konfiguriranje inferencije",
+    "chat": "Chat je kompatibilan s OpenAI API-jem. <code>NESSIE_MODEL_BASE_URL</code> je krajnja točka, <code>NESSIE_MODEL_API_KEY</code> bearer token, a <code>NESSIE_MODEL_PROVIDER</code> imenuje adapter — Nessie ima ugrađene adaptere za <code>openai</code>, <code>kimi</code> i <code>deepseek</code>, a sve ostalo dohvaća preko općeg konektora kompatibilnog s OpenAI API-jem. <code>NESSIE_MODEL_NAME</code> postavlja zadani model instalacije, a odabir modela pojedinog agenta i dalje ga nadjačava.",
+    "embeddings": "<strong>Embeddings se usmjeravaju zasebno</strong>, jer davatelj chata možda uopće ne nudi embeddings — DeepSeek, primjerice, nema krajnju točku za embeddings. Svako nepostavljeno polje <code>NESSIE_EMBEDDING_*</code> nasljeđuje davatelja chata, pa instalacija koja ništa od toga ne postavi generira embeddings preko krajnje točke chata. Postavite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> i, na proxyju koji usmjerava prema usluzi, segment usluge, kad davatelj chata ne može generirati embeddings. Pogreška ovdje prolazi tiho, umjesto da bude glasna: pamćenje i pretraga baze znanja prelaze na leksički kanal i nastavljaju raditi, uz zapis <code>kb_search: query embedding failed</code>.",
+    "accounting": "Vlastiti obračun potrošnje Nessieja — evidencija tokena po organizaciji i ograničenje budžeta — nije pogođen krajnjom točkom na koju ga usmjeravate i radi jednako bez obzira je li konfiguriran potpisani zapis pozivatelja po pozivu."
+  },
+  "signIn": {
+    "heading": "Prijava",
+    "intro": "Nessie autentificira osobe preko UnlikeOtherAI, koji također upravlja strukturom organizacija i timova. Stranica za prijavu u administraciji prikazuje jedan gumb „Login / Register“.",
+    "flow": "Integracija je tok s konfiguracijskim JWT-om, a ne standardni OIDC: API na <code>GET /api/auth/sso/config</code> poslužuje potpisani RS256 konfiguracijski dokument, a odgovarajući JWKS na <code>GET /.well-known/jwks.json</code>, oboje na API hostu. Postavljanje je jednokratni slijed — generirajte RSA-2048 par ključeva i postavite <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> i <code>UOA_CONTACT_EMAIL</code>; kliknite gumb jednom, čime se podiže zahtjev za integraciju; odobrite ga, što šalje jednokratnu poveznicu na kontaktnu adresu s klijentskom tajnom; postavite <code>UOA_CLIENT_SECRET</code> i ponovno pokrenite API. <code>kid</code> mora biti jedinstven po domeni."
+  },
+  "domain": {
+    "heading": "Postavljanje iza domene, s TLS-om",
+    "origins": "Instalacija poslužuje tri naziva: javnu web stranicu, administraciju i API. <strong>Izvori administracije i API-ja nisu zamjenjivi.</strong> <code>Dockerfile.admin</code> ugrađuje <code>VITE_API_BASE_URL</code> u paket u vrijeme izgradnje, pa svaki izgrađeni artefakt administracije — uključujući desktop izgradnju koja ga ugrađuje — mora biti izgrađen za API izvor. Ako ga izgradite za vlastiti izvor administracije, <code>/api/auth/providers</code> razrješava se na HTML ljusku administracije, a prijava ostaje zaglavljena na „Loading providers...“.",
+    "proxy": "Produkcija završava TLS na Caddyju, koji dobiva certifikate po nazivu hosta putem HTTP-01 i za to ne treba dodatak za DNS pružatelja. Usmjerite proxy na administracijski i web kontejner na portu 80, a na API na njegov interni port.",
+    "hops": "Postavite <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> na broj proxyja ispred API-ja — 1 iza jednog reverse proxyja. Zadano je <code>0</code>, što u potpunosti ignorira <code>X-Forwarded-For</code>. Ova jedna odluka ima dvije posljedice: njome se ujedno određuju ograničenja brzine za autentifikaciju, pa je premala vrijednost čini da svi klijenti dijele isti spremnik proxyja, a prevelika omogućuje klijentu da krivotvori vlastitu adresu. Grešite prema manjoj vrijednosti i izmjerite je.",
+    "subdomains": "Posluživanje svake organizacije i tima na vlastitoj poddomeni moguće je, a prema zadanom je isključeno. Upravlja njime <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>: ako nije postavljen, organizacije se uopće ne usmjeravaju prema nazivu hosta, a vrata za izdavanje certifikata <code>NESSIE_TLS_CHECK_KEY</code> odbijaju sve dok nije postavljen — što je ispravan zadani izbor za instalaciju koja tu značajku ne koristi.",
+    "health": {
+      "heading": "Provjere stanja",
+      "columns": {
+        "endpoint": "Krajnja točka",
+        "question": "Pitanje na koje odgovara"
+      },
+      "rows": {
+        "alive": "Je li ovaj proces živ? Ne uspijeva tek kad počne postupno gašenje.",
+        "ops": "Kako ide instalaciji? Izvještaj za osobu — otkucaji workera, dubina reda, mrtvi poslovi — a ne sonda.",
+        "ready": "Smije li ova replika primati nove zahtjeve? Na nju treba usmjeriti load balancer."
+      },
+      "drain": "Na <code>SIGTERM</code> API se postupno gasi umjesto da odmah umre. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> ograničava to gašenje i zadano je na 25 sekundi; držite ga ispod razdoblja milosti koje vaš orkestrator daje kontejneru, inače runtime prvi ubije proces i gašenje ne donosi nikakvu korist."
+    }
+  },
+  "upgrading": {
+    "heading": "Nadogradnja",
+    "steps": "Nadogradnja je <code>prisma migrate deploy</code> nad postojećom bazom, zatim početni podaci (seed), pa <code>reconcile</code>. Iste su četiri naredbe kao pri prvoj instalaciji.",
+    "tested": "Put je testiran za rutu kojom samostalni korisnik zaista ide, a ne na svježoj bazi: CI vraća snimku uzetu dvadeset migracija unazad, migrira je na trenutni head, provjerava shemu i pokreće provjeru dima nad osnovnim tablicama. Svako izdanje unutar tog zadnjeg prozora dokazana je izvorna nadogradnja. Mape migracija nepromjenjive su nakon što su commitane, a korak lintanja ruši izgradnju ako se neka preimenuje, preoznači, obriše ili izmijeni, jer sve to kvari <code>migrate deploy</code> za bazu koja je već zabilježila stari redak.",
+    "parked": "<strong>Jedna neuspjela migracija zaustavlja svaku sljedeću instalaciju.</strong> <code>migrate deploy</code> staje na prvom neuspjehu i odbija svaku kasniju migraciju s <code>P3009</code>, pa instalacija ostaje na starom izdanju dok je netko ručno ne očisti. Vlastita produkcija projekta jedan je dan odbijala svaku instalaciju na ovaj način. Čišćenje znači potvrditi da je neuspjela migracija zaista poništena — nijedan objekt koji stvara ne smije postojati, a ono što mijenja mora biti u izvornom obliku — i tek tada je označiti kao poništenu. Migracija koja je djelomično primijenjena nije kandidat.",
+    "backupGap": "Sigurnosna kopija i vraćanje za samostalno hostiranu Docker Compose instalaciju nisu dokumentirani u repozitoriju, pa ova stranica ne opisuje postupak za to."
+  },
+  "scaling": {
+    "heading": "Jedan stroj ili upravljani oblak",
+    "proven": "Put s jednim Docker Compose hostom iznad je dokazan: to je ono što pokreće vlastita produkcija projekta, na jednom poslužitelju, s bazom, objektnom pohranom, API-jem, workerom, administracijom i web stranicom kao kontejnerima iza zajedničkog reverse proxyja.",
+    "enforced": "Skaliranje preko jednog stroja mijenja tri stvari, i sve su prisilne, a ne preporučene. Izvan načina <code>local</code> Nessie pokreće API i worker kao zasebne procese, i to kao nekoliko kopija svakog, pa je svaka mogućnost koja pretpostavlja da jedan proces posjeduje disk stroja odbijena: objektna pohrana na datotečnom sustavu (greška pri pokretanju), predlošci izvršnog okruženja s providerom <code>docker</code> (neaktivni, a provizija glasno pada) i ugrađeni alati <code>file_read</code>, <code>file_write</code> i <code>file_glob</code> (neuspjeli rezultat alata koji agent može pročitati). Svako odbijanje imenuje postavku, način i ono što treba koristiti umjesto toga.",
+    "cloud": "Za upravljani oblak repozitorij sadrži Terraform stablo u <code>infrastructure/terraform/</code> za Google Cloud: API kao Cloud Run servis s najmanje jednom instancom — drži trajni Postgres <code>LISTEN</code> klijent i pokreće održavanja, pa bi skaliranje na nulu zaustavilo realtime isporuku — worker kao Cloud Run worker pool, jer ne veže port pa bi servis nikad ne postao spreman, migrate job koji blokira svaki rollout, Cloud SQL za PostgreSQL 17 i GCS bucket dostupan preko backenda kompatibilnog s S3.",
+    "unwalked": "<strong>Taj put je napisan, ali nije isproban.</strong> Repozitorij to kaže otvoreno, i ova stranica također: za njega ne postoji projekt u Google Cloudu, ništa u stablu nije planirano ni primijenjeno nad stvarnim projektom, put višedijelnog učitavanja u GCS nije testiran na stvarnom bucketu, vrsta resursa worker poola nije provjerena, a broj hopova pouzdanog proxyja u njemu je privremena vrijednost koju treba izmjeriti, a ne izmjerena vrijednost. Administracija i javna web stranica tamo uopće nisu modelirane. Smatrajte to polazištem koje ćete sami provjeriti, a ne podržanom instalacijom.",
+    "dataPage": "Gdje se nalaze podaci instalacije, što softver drži i što namjerno ne drži, zaseban je stranica: <eu>Izrađeno u EU-u i gdje se nalaze vaši podaci</eu>."
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Palieliniet savu komandu ar MI darbiniekiem",
+    "homeDescription": "Nessie dod jūsu komandai MI darbiniekus ar savām e-pasta adresēm un tālruņa numuriem: pārdošanas nodaļu, kas veic sagatavošanas darbus, CRM ar visiem klientu kanāliem, kampaņas, atbalstu visās valodās un digitālos darbiniekus programmatūrā, ko jau lietojat. Eiropas Slack alternatīva, ko varat uzstādīt savā serverī.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Galvenā izvēlne",
+    "team": {
+      "label": "Jūsu komanda",
+      "items": {
+        "employees": {
+          "label": "MI darbinieki",
+          "summary": "Skatiet, kā viņi pēta, atbild un ziņo par rezultātiem."
+        },
+        "teamwork": {
+          "label": "Komandas darbs",
+          "summary": "Aģentu komanda, kas strādā kā īsta komanda."
+        },
+        "people": {
+          "label": "Jūsu cilvēki",
+          "summary": "Vairāk laika klientiem, koncentrācijai un radošam darbam."
+        },
+        "control": {
+          "label": "Kontrole",
+          "summary": "Lielāka komanda. Pilna kontrole."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Risinājumi",
+      "items": {
+        "sales": {
+          "label": "Pārdošanas nodaļa",
+          "summary": "Klientu sarakstus, pirmo kontaktu un turpmākos soļus veic aģenti; siltos potenciālos klientus nodod jūsu cilvēkiem."
+        },
+        "crm": {
+          "label": "CRM un klientu kanāli",
+          "summary": "Tālruņa numuri, WhatsApp, īsziņas, kopīgas e-pasta kastes, jaunumu vēstules, sociālie tīkli."
+        },
+        "employees": {
+          "label": "Digitālie darbinieki",
+          "summary": "Viens koda fragments ievieto aģentu programmatūrā, ko jau lietojat."
+        },
+        "industries": {
+          "label": "Nozares",
+          "summary": "Izbēgšanas istabas, restorāni, arhitekti, būvnieki, alus darītavas un citi."
+        }
+      }
+    },
+    "pricing": "Cenas",
+    "docs": "Dokumentācija",
+    "why": "Kāpēc Nessie"
+  },
+  "header": {
+    "search": "Meklēt",
+    "menu": "Izvēlne",
+    "signIn": "Pieteikties",
+    "account": "Jūsu konts"
+  },
+  "language": {
+    "button": "Valoda: {{language}}",
+    "search": "Meklēt valodas",
+    "list": "Valodas",
+    "noMatch": "Neviena valoda neatbilst šim meklējumam."
+  },
+  "cookie": {
+    "label": "Sīkdatņu piekrišana",
+    "text": "Šīs vietnes darbībai izmantojam būtiskās sīkdatnes. Ar jūsu atļauju izmantojam arī analītikas sīkdatnes, lai uzzinātu, kuras lapas cilvēkiem noder.",
+    "policy": "Sīkdatņu politika",
+    "essential": "<strong>Būtiskās</strong> Nepieciešamas pieteikšanās un drošības nodrošināšanai. Vienmēr ieslēgtas.",
+    "analytics": "<strong>Analītika</strong> Palīdz saprast, kuras lapas ir noderīgas.",
+    "save": "Saglabāt izvēli",
+    "preferences": "Iestatījumi",
+    "reject": "Noraidīt nebūtiskās",
+    "accept": "Pieņemt visas"
+  },
+  "footer": {
+    "product": {
+      "title": "Produkts",
+      "employees": "MI darbinieki",
+      "teamwork": "Komandas darbs",
+      "people": "Jūsu cilvēki",
+      "control": "Kontrole",
+      "pricing": "Cenas",
+      "android": "Android lietotne"
+    },
+    "solutions": {
+      "title": "Risinājumi",
+      "sales": "Pārdošanas nodaļa",
+      "crm": "CRM un klientu kanāli",
+      "employees": "Digitālie darbinieki",
+      "industries": "Nozares"
+    },
+    "documentation": {
+      "title": "Dokumentācija",
+      "installation": "Uzstādīšana",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Attālinātie izpildītāji"
+    },
+    "why": {
+      "title": "Kāpēc Nessie",
+      "eu": "Eiropā radīts un datu atrašanās vieta",
+      "contact": "Kontakti"
+    },
+    "privacy": "Privātums",
+    "terms": "Noteikumi",
+    "cookiePreferences": "Sīkdatņu iestatījumi",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentācija"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Pārdošanas nodaļa",
+      "title": "Jūsu pārdošanas nodaļa, kurā sagatavošanas darbus veic aģenti",
+      "summary": "Aģenti veic klientu sarakstus, pirmo kontaktu un katru turpmāko soli. Jūsu pārdevēji runā tikai ar siltajiem potenciālajiem klientiem."
+    },
+    "crm": {
+      "navLabel": "CRM un klientu kanāli",
+      "title": "CRM, tālruņa numuri un visi klientu kanāli",
+      "summary": "Viena CRM sistēma cilvēkiem un aģentiem ar tālruņa numuriem, WhatsApp, īsziņām, kopīgām e-pasta kastēm, jaunumu vēstulēm un sociālajiem tīkliem."
+    },
+    "employees": {
+      "navLabel": "Digitālie darbinieki",
+      "title": "Digitālie darbinieki jūsu pašu programmatūrā",
+      "summary": "Viens koda fragments ievieto Nessie aģentu tīmekļa lietotnē vai administrēšanas panelī, ko jūsu komanda jau izmanto."
+    },
+    "siteAgents": {
+      "navLabel": "Vietnes aģenta uzstādīšana",
+      "title": "Site Agent Toolbox",
+      "summary": "Kā tiek uzstādīts digitālais darbinieks: vietnes adrese, skripts, ko tas drīkst darīt, un kas maksā par tā MI izmantošanu."
+    },
+    "installation": {
+      "navLabel": "Uzstādīšana",
+      "title": "Nessie uzstādīšana",
+      "summary": "Palaidiet Nessie infrastruktūrā, ko izvēlaties, no viena datora līdz pārvaldītam mākonim."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API, kas darbina katru Nessie klientu, un kā tajā autentificēties."
+    },
+    "connect": {
+      "navLabel": "Savienot ChatGPT un Claude",
+      "title": "Savienojiet ChatGPT, Claude un citas MI lietotnes",
+      "summary": "Pievienojiet Nessie pie ChatGPT, Claude, Claude Code vai jebkura MCP klienta un izvēlieties, ko tas drīkst darīt jūsu vārdā."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP un savienotie rīki",
+      "summary": "Savienojiet Nessie ar MCP serveriem un savienojiet pārī ārēju aģentu, lai tas varētu strādāt Nessie jūsu vārdā."
+    },
+    "executors": {
+      "navLabel": "Attālinātie izpildītāji",
+      "title": "Attālinātie izpildītāji",
+      "summary": "Dodiet aģentam reālu datoru darbam — Linux, macOS vai Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Izpildītāja uzstādīšana",
+      "title": "Attālinātā izpildītāja iestatīšana",
+      "summary": "Uzstādiet, savienojiet pārī un pārvaldiet datoru, kas darbojas ar Nessie aģentiem."
+    },
+    "eu": {
+      "navLabel": "Eiropā radīts un datu atrašanās vieta",
+      "title": "Eiropā radīts, un tur atrodas jūsu dati",
+      "summary": "Kur tiek veidots Nessie, kur atrodas jūsu dati un ko jūs kontrolējat, ja to uzstādāt paši."
+    },
+    "contact": {
+      "navLabel": "Kontakti",
+      "title": "Sazinieties ar mums",
+      "summary": "Jautājiet mums jebko par Nessie — no pirmās iepazīšanās līdz tā ieviešanai visā jūsu uzņēmumā."
+    },
+    "terms": {
+      "navLabel": "Noteikumi",
+      "title": "Noteikumi un nosacījumi",
+      "summary": "Noteikumi, ko piekrītat, izmantojot Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privātums",
+      "title": "Privātuma politika",
+      "summary": "Kādus personas datus apstrādā Nessie, kāpēc un ko jūs varat no mums prasīt ar tiem darīt."
+    }
+  },
+  "legal": {
+    "translationNotice": "Šī lapa ir tulkojums, kas sniegts, lai to varētu lasīt jūsu valodā. Ja tā atšķiras no angļu versijas, spēkā ir angļu versija."
+  },
+  "notFound": {
+    "title": "Šī lapa nav atrodama.",
+    "lede": "Adrese varēja mainīties vai nekad nav pastāvējusi. Zemāk ir lapas, kas ir pieejamas.",
+    "home": "Sākumlapa"
+  }
+}

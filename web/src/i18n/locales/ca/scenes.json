@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agent",
+    "agentNames": {
+      "assistant": "Assistent",
+      "compliance": "Compliància",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Investigador",
+      "sales": "Vendes",
+      "tester": "Tester"
+    },
+    "handoff": "{{from}} ho ha passat a {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Canals",
+      "clients": "Clients",
+      "docs": "Documents",
+      "projects": "Projectes"
+    },
+    "search": "Cerca a UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Projectes",
+      "starred": "Destacats",
+      "threads": "Fils",
+      "unread": "Missatges no llegits"
+    },
+    "tabs": {
+      "agent": "Agent",
+      "board": "Tauler",
+      "docs": "Documents",
+      "files": "Fitxers",
+      "messages": "Missatges",
+      "triggers": "Disparadors"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "L’agent navega",
+    "approval": {
+      "approve": "Aprova",
+      "approved": "Aprovat per {{name}}",
+      "askForChanges": "Demana canvis",
+      "waiting": "Esperant {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Fet",
+        "progress": "En curs",
+        "testing": "Proves",
+        "todo": "Pendent"
+      },
+      "name": "Tauler principal",
+      "summary": "{{name}} · Tiquets: {{count}}",
+      "ticketPill": "Tauler principal · Pendent"
+    },
+    "draft": {
+      "approveAndSend": "Aprova i envia",
+      "approveAndSendAll": "Aprova i envia-ho tot",
+      "draft": "Esborrany",
+      "edit": "Edita",
+      "sent": "Enviat"
+    },
+    "mailTo": "Per a",
+    "research": {
+      "done": "Fet · Fonts: {{sources}}",
+      "reading": "Fonts llegides: {{sources}}",
+      "title": "Recerca de DeepWater"
+    },
+    "severity": {
+      "high": "Alta",
+      "low": "Baixa",
+      "medium": "Mitjana"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · a punt per revisar",
+    "composer": "Escriu al CTO",
+    "hint": "Demana el que vulguis: ho fa en segon pla i t’avisa quan acaba.",
+    "history": [
+      "Executa els tests nocturns al Mac de l’oficina",
+      "Revisa les PR de Smart Gate",
+      "Quins tiquets queden en aquest sprint?"
+    ],
+    "loadMore": "Carrega més",
+    "newConversation": "Nova conversa",
+    "newConversationWith": "Nova conversa amb el CTO",
+    "reply": "Fet. El refactor de dimarts arrodoniva l’IVA per línia en lloc de per comanda. L’he arreglat, he afegit un test de regressió i he obert la PR #128 perquè la revisis.",
+    "request": "Els tests del pagament fallen a main. Pots trobar-ne el motiu, arreglar-ho i obrir una PR?",
+    "status": "treballant",
+    "toast": "Fet: la PR #128 està a punt per revisar",
+    "toastTitle": "CTO · Avís",
+    "work": [
+      "Llegits els 12 darrers commits de main",
+      "Executada la suite de pagament: 3 tests fallen",
+      "Arreglat l’arrodoniment de l’IVA a cart/total.ts",
+      "Els 214 tests passen · PR #128 oberta"
+    ]
+  },
+  "compliance": {
+    "ask": "Complim la Llei europea d’IA? Revisa el web, els documents i el codi.",
+    "composer": "Escriu a Compliància",
+    "findings": [
+      "Indicar clarament quan un correu de client l’ha escrit un agent",
+      "Registrar quin model i quines dades fa servir cada agent",
+      "Afegir un avís d’IA al xat del web"
+    ],
+    "pageTitles": [
+      "Nessie — empleats d’IA per al teu equip",
+      "Privacitat i avís sobre IA",
+      "Reglament (UE) 2024/1689 — obligacions de transparència"
+    ],
+    "reading": [
+      "Llegides 23 pàgines de unlikeotherai.com",
+      "Llegides les normes de transparència de la Llei d’IA",
+      "Llegits 14 documents a Documents",
+      "Escanejats 1.284 fitxers del repositori de nessie"
+    ],
+    "saved": "Desat a Documents · revisió de la Llei d’IA",
+    "status": "revisant",
+    "sub": "Polítiques, contractes i normativa",
+    "summary": "Gairebé a punt. Tres coses per arreglar, per ordre d’importància:",
+    "toast": "Revisió de la Llei d’IA feta — 3 recomanacions",
+    "toastTitle": "Compliància · Avís"
+  },
+  "grants": {
+    "ack": "Cap problema, ho miro i t’ho explico.",
+    "applications": [
+      "Projecte de cooperació ZIM · sol·licitud",
+      "Esquema KMU-innovativ · Smart Gate",
+      "Sol·licitud curta per a l’EIC Accelerator",
+      "Carta d’intencions · soci d’investigació",
+      "Sol·licitud de confirmació de cofinançament"
+    ],
+    "ask": "Hi ha alguna subvenció a Alemanya a la qual puguem optar?",
+    "clock": "dt. 08:30",
+    "composer": "Escriu a Assistent",
+    "day": "Dimarts",
+    "found": [
+      "ZIM — Programa central d’innovació per a pimes",
+      "KMU-innovativ: tecnologies de la informació i la comunicació",
+      "EIC Accelerator — Horitzó Europa"
+    ],
+    "no": "Ara no",
+    "question": "Busco noves subvencions cada dues setmanes?",
+    "ready": "Cinc sol·licituds estan a punt, escrites a partir dels documents del projecte. Aprova-les i les envio.",
+    "researchQuestion": "Subvencions per a una empresa de programari d’IA a Alemanya, i com guanyar les millors opcions",
+    "researching": "investigant",
+    "sub": "El teu assistent personal",
+    "toast": "5 sol·licituds enviades — ho tornaré a mirar d’aquí a dues setmanes",
+    "toastTitle": "Assistent · Avís",
+    "trigger": "Disparador creat · cada dos dilluns, 08:00",
+    "writing": [
+      "Llegides les normes de finançament de les tres primeres",
+      "Extret el full de ruta i el pressupost de Documents",
+      "Escrivint cinc sol·licituds"
+    ],
+    "writingStatus": "escrivint sol·licituds",
+    "yes": "Sí, cada dues setmanes"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Els cinc tiquets són fets. Passo GATE-5 al Tester.",
+      "machine": "Mac de l’oficina · emulador d’Android",
+      "released": "Versió 1.0.0 publicada a la Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 ha passat tots els tests al Mac. La publico a la Play Store?",
+      "releaseTitle": "Publicació per aprovar",
+      "testLines": [
+        "Connectat al Mac de l’oficina · macOS 15",
+        "Emulador d’Android Automotive iniciat",
+        "Instal·lat Smart Gate 1.0.0 (build 42)",
+        "18 tests d’interfície executats · la porta s’ha obert en 1,4 s"
+      ],
+      "testing": "provant",
+      "toast": "Smart Gate 1.0.0 ja és en marxa",
+      "toastTitle": "CTO · Avís"
+    },
+    "composer": "Escriu a #general",
+    "plan": {
+      "approvalDetail": "Cinc tiquets, unes dues setmanes. El CTO construeix i el Tester ho comprova en un Mac real.",
+      "approvalTitle": "Pla per aprovar",
+      "ask": "@Investigador @PM necessitem que les nostres portes s’obrin soles des de la pantalla del cotxe quan hi arribem conduint.",
+      "findings": [
+        "Els controladors de Came, Nice i FAAC es poden manegar amb un mòdul Wi-Fi",
+        "Android Automotive permet una acció d’un toc quan el cotxe entra en una geocerca"
+      ],
+      "handoff": "escriure els tiquets",
+      "researchQuestion": "Quins sistemes de portes són més habituals, i com les pot obrir un cotxe?",
+      "researching": "investigant",
+      "toast": "Pla aprovat — 5 tiquets al Tauler principal",
+      "toastTitle": "PM · Avís",
+      "wroteOne": "Escrit {{count}} tiquet al Tauler principal.",
+      "wroteOther": "Escrits {{count}} tiquets al Tauler principal."
+    },
+    "sub": "Smart Gate · 3 membres · 4 agents",
+    "tickets": [
+      "Geocerca de l’accés del garatge",
+      "Pont del controlador de la porta",
+      "Pantalla de la porta al cotxe",
+      "Aparellar cotxe i porta",
+      "Prova de la unitat central"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Encaix",
+      "fitValue": "Alt",
+      "need": "Necessitat",
+      "needValue": "Correu de transportistes i planificació d’enviaments",
+      "next": "Pas següent",
+      "nextValue": "Trucada de demostració aquesta setmana",
+      "plan": "Pla",
+      "planValue": "Nessie Cloud · 40 places · 120 € al mes"
+    },
+    "composer": "Escriu a #vendes",
+    "draftSubject": "Re: Agents d’IA per al nostre equip de distribució? · dues franges per a una demostració",
+    "lookups": [
+      "S’ha consultat Nordlicht Logistics: 320 persones, tres dipòsits, Hamburg",
+      "S’ha llegit la seva pàgina de feina: contracten sis distribuïdors",
+      "S’ha revisat el CRM: cap contacte anterior"
+    ],
+    "mailSnippet": "Tenim 40 distribuïdors repartits en tres dipòsits i passem mig dia responent els mateixos correus de transportistes. Us podrien ajudar els vostres agents?",
+    "mailSubject": "Agents d’IA per al nostre equip de distribució?",
+    "morning": "Pipeline del matí: 12 operacions obertes, 2 esperant una resposta nostra.",
+    "replied": "Resposta enviada · client afegit al CRM",
+    "status": "analitzant",
+    "sub": "4 membres · 1 agent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: Agents d’IA per al nostre equip de distribució?",
+      "ping": "Nordlicht Logistics ha respost — s’han ofert franges per a una demostració",
+      "pingTitle": "Vendes · Avís"
+    },
+    "verdict": "Un lead molt bo. Aquí tens l’anàlisi i una resposta per aprovar."
+  }
+}

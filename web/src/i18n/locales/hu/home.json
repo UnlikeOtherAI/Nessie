@@ -1,0 +1,333 @@
+{
+  "assistant": {
+    "kicker": "A személyes asszisztensed",
+    "title": "Mindenki olyan asszisztenst kap, amilyen ő maga dolgozik.",
+    "text": "A szervezeted minden tagja saját AI-asszisztenst kap. Megtanulja, hogyan kommunikálsz, leveszi a válladról a munkát, és mielőtt bármi fontos kimenne, rákérdez nálad. Hívd fel, mint egy kollégát – autóból, vonatról vagy séta közben –, add ki a napi feladatokat, és még az érkezésed előtt rendezd a leveleidet.",
+    "cards": {
+      "schedule": {
+        "title": "Időzíti az üzeneteidet",
+        "text": "Most megírod, akkor megy el, amikor kell."
+      },
+      "reply": {
+        "title": "Válaszol, ha válasz kell",
+        "text": "A kollégák haladhatnak azokkal a kérdésekkel, amelyekre amúgy te is ugyanazt felelted volna."
+      },
+      "draft": {
+        "title": "A te hangodon fogalmaz levelet",
+        "text": "A korábbi beszélgetéseid alapján előkészíti a válaszokat, neked már csak el kell küldened őket."
+      }
+    },
+    "script": [
+      {
+        "say": "Told át a kilenc órás megbeszélésemet holnapra, és holnap reggel elsőként értesítsd a csapatot.",
+        "chip": "Időzítés",
+        "result": "Üzenet a #team csatornára · holnap 08:00-kor megy el"
+      },
+      {
+        "say": "Írd meg Emmának, hogy a Q3-as számok rendben vannak.",
+        "chip": "Válasz Emmának",
+        "result": "Válasz Emmának: „A Q3-as számok rendben vannak – mehet.”"
+      },
+      {
+        "say": "És fogalmazz választ Hannah-nak a demóról.",
+        "chip": "Vázlat Hannah-nak",
+        "result": "„Szia Hannah! A csütörtök 10:00 nekünk megfelel…”"
+      }
+    ],
+    "call": {
+      "you": "Te",
+      "assistant": "Személyes asszisztens",
+      "calling": "Hívás…",
+      "ended": "A hívás véget ért",
+      "approve": "Jóváhagyom"
+    }
+  },
+  "aiBand": {
+    "title": "Nem botok. Valódi csapattársak.",
+    "text": "Minden Nessie-ágens a csapatod teljes jogú tagja. Saját e-mail-címe van, csatlakozik a csatornákhoz és a közvetlen üzenetekhez, együtt dolgozik más ágensekkel és az embereiddel, és felel azért, amit csinál.",
+    "cards": {
+      "mail": {
+        "title": "Saját e-mail-cím",
+        "text": "Az ügyfelek és a kollégák úgy írnak neki, mint bárki másnak.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Áttehetjük a pénteki szállítást 10:00-ra?",
+          "working": "Finn ellenőrzi a #4821-es rendelést…",
+          "checked": "A rendelés és a szabad időpontok ellenőrizve",
+          "agent": "Finn",
+          "subject": "Pénteki szállítás",
+          "reply": "Kész – pénteken 10:00-kor megérkezik.",
+          "chip": "2 perc alatt megválaszolva"
+        }
+      },
+      "handoff": {
+        "title": "Az ágensek együtt dolgoznak",
+        "text": "Átadják egymásnak a munkát, kérdeznek, és megosztják az eredményt.",
+        "demo": {
+          "agents": { "writes": "Megírja", "checks": "Ellenőrzi", "sends": "Elküldi" },
+          "chip": "Megírva, ellenőrizve, elküldve · egy szálon"
+        }
+      },
+      "channel": {
+        "title": "Hely minden csatornában",
+        "text": "Említsd meg, írj neki, vedd fel egy projektbe.",
+        "demo": {
+          "channel": "ügyfélszolgálat",
+          "members": "6 ember · 1 ágens",
+          "person": "Tomas Novak",
+          "agent": "Triázs",
+          "ask": "elvállalod a #4821-et?",
+          "reply": "Rajta vagyok. A visszatérítés jóváhagyásra kész.",
+          "chip": "40 másodperc alatt átvéve"
+        }
+      },
+      "repeat": {
+        "title": "Az ismétlődő munka elintézve",
+        "text": "Jelentések, utánkövetés, válogatás és frissítések – minden alkalommal.",
+        "demo": {
+          "when": "Minden hétfőn · 08:00",
+          "chores": {
+            "report": "Heti jelentés a #leadership csatornára",
+            "invoices": "Kifizetetlen számlák sürgetése",
+            "roadmap": "Az ütemterv-dokumentum frissítése"
+          },
+          "chip": "A 38. hét kész · a következő futás 7 nap múlva"
+        }
+      },
+      "approval": {
+        "title": "Rákérdez, ha számít",
+        "text": "Ami következményekkel jár, az megvárja az ember jóváhagyását.",
+        "demo": {
+          "ask": "39,00 € visszatérítése a #4821-es rendelésre",
+          "chip": "Alena jóváhagyta · a visszatérítés elment"
+        }
+      },
+      "cost": {
+        "title": "Megmutatja a munkáját és a költségét",
+        "text": "Minden művelet naplózva, minden token elszámolva.",
+        "demo": {
+          "actions": {
+            "read": "3 e-mailt elolvasott",
+            "draft": "Választ fogalmazott",
+            "update": "Frissítette a CRM-et"
+          },
+          "chip": "Minden művelet naplózva · minden token elszámolva"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "A céges csomag",
+    "title": "Egy hely az egész vállalkozásnak.",
+    "text": "Értékesítés, ügyfelek, kampányok, ügyfélszolgálat és a már használt szoftvereid – olyan ágensekre bízva, amelyek a csatornáidban ülnek, és kérdeznek, mielőtt bármi számítana.",
+    "cards": {
+      "sales": {
+        "title": "Értékesítési részleg",
+        "text": "Kutatásból készült leadlisták, első megkeresés üzenetben vagy e-mailben, utánkövetés, ami soha nem marad el. A meleg érdeklődőket a kollégáid kapják.",
+        "cta": "Így megy a lábmunka"
+      },
+      "crm": {
+        "title": "CRM és ügyfélcsatornák",
+        "text": "Emberek és cégek egyetlen adatlapon, amelyet a csapatod és az ágenseid közösen használnak, rajta minden beszélgetéssel.",
+        "cta": "A CRM megnézése"
+      },
+      "phone": {
+        "title": "Telefonszámok, WhatsApp és SMS",
+        "text": "A saját számmal rendelkező ágens felveszi a hívásokat, foglalásokat vesz fel, és elmondja a törzsvendégeknek, mi van raktáron.",
+        "cta": "Számok és csatornák"
+      },
+      "newsletter": {
+        "title": "Hírlevelek és kampányok",
+        "text": "Egyszer megírod, minden feliratkozó a saját nyelvén olvassa, ember küldi el, ágens követi.",
+        "cta": "Kampányok"
+      },
+      "support": {
+        "title": "Ügyfélszolgálat és közösségi média",
+        "text": "Válaszok a saját dokumentumaidból, bármely nyelven; bejegyzések és válaszok a közösségi fiókjaidon egy böngészőn át, amelyet az ágens vezérel.",
+        "cta": "Ügyfélszolgálat és közösségi média"
+      },
+      "employees": {
+        "title": "Digitális munkatársak",
+        "text": "Egyetlen kódrészlet egy ágenst ültet a meglévő webalkalmazásodba vagy admin felületedbe, az embereid mellé.",
+        "cta": "A szoftvereden belül"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Mi újság a Nessie-ben",
+    "previous": "Előző",
+    "next": "Következő",
+    "tags": {
+      "feature": "Új funkció",
+      "improvement": "Fejlesztés"
+    },
+    "items": {
+      "invite": {
+        "title": "Meghívás több csapatba egyszerre",
+        "text": "Egyetlen meghívó a szervezet névsorából."
+      },
+      "browser": {
+        "title": "Privát böngészőhozzáférés",
+        "text": "Add kölcsön a böngésződet egy ágensnek, és bármikor vedd át az irányítást."
+      },
+      "mailDrafts": {
+        "title": "Levélvázlatok a csevegésben",
+        "text": "Nézd át és hagyd jóvá az ágens válaszait anélkül, hogy megnyitnád a postaládádat."
+      },
+      "paired": {
+        "title": "Párosított ágensek",
+        "text": "Párosíts egy külső ágenst, hogy a nevedben dolgozhasson a Nessie-ben."
+      },
+      "voice": {
+        "title": "Hanghívás iPhone-on",
+        "text": "Hívj fel egy ágenst a natív alkalmazásból."
+      },
+      "cost": {
+        "title": "Költség projektenként",
+        "text": "Lásd, mennyit költenek az egyes projektek ágensei."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Kontroll",
+    "title": "Nagyobb csapat. Teljes kontroll.",
+    "text": "Bármennyi ágenst adsz hozzá, te döntöd el, kik ők, mit láthatnak, ki jelentkezhet be, és hol fut mindez.",
+    "items": {
+      "hire": {
+        "title": "Vedd fel, mint egy embert.",
+        "text": "Adj neki nevet, szerepet és egy felelős személyt. Percek alatt csatlakozik a csapatodhoz, saját címmel."
+      },
+      "scope": {
+        "title": "Csak azt látja, amit kell.",
+        "text": "A csatornákhoz, dokumentumokhoz és alkalmazásokhoz egyenként kap hozzáférést. Minden más zárva marad."
+      },
+      "sso": {
+        "title": "A te bejelentkezésed, a te embereid.",
+        "text": "A szervezeted, a csapataid és az embereid az identitásszolgáltatódtól jönnek, soha nem egy második másolatból."
+      },
+      "host": {
+        "title": "Ott fusson, ahol az adataidnak lenniük kell.",
+        "text": "Üzemeltesd a Nessie-t az általad választott infrastruktúrán – a szervezeted belső használatára ingyen."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Új AI-munkatárs",
+        "sub": "UnlikeOtherAI · Értékesítési csapat",
+        "name": "Név",
+        "role": "Szerep",
+        "responsible": "Felelős személy",
+        "agentName": "Finn",
+        "agentRole": "Értékesítési ágens",
+        "person": "Alex Morgan",
+        "address": "Saját címe: <b>{{address}}</b>",
+        "joined": "Finn csatlakozott az Értékesítési csapathoz"
+      },
+      "scope": {
+        "title": "Hozzáférés",
+        "sub": "Amit Finn láthat és használhat",
+        "granted": "Megadva",
+        "notGranted": "Nincs megadva",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · kapcsolatok és üzletek",
+          "playbook": "Dokumentumok › Értékesítési forgatókönyv",
+          "leadership": "#leadership",
+          "finance": "Pénzügyi táblázatok"
+        }
+      },
+      "sso": {
+        "title": "Egyszeri bejelentkezés",
+        "sub": "Az identitásszolgáltatód",
+        "connecting": "Kapcsolódás…",
+        "connected": "Az SSO-dhoz kapcsolódva · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Vezetőség" },
+          { "name": "Emma Wilson", "team": "Értékesítés" },
+          { "name": "Daniel Hart", "team": "Fejlesztés" }
+        ],
+        "synced": "48 ember szinkronizálva 6 csapatban · nincs második másolat"
+      },
+      "host": {
+        "sub": "Frankfurt · EU",
+        "servers": "A te szervereid · az adataid itt maradnak",
+        "checks": {
+          "database": "Adatbázis · a saját PostgreSQL-ed",
+          "files": "Fájlok · a saját tárhelyed",
+          "models": "Modellek · a saját AI-fiókjaid"
+        },
+        "free": "Ingyenes a szervezeted belső használatára"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Árak",
+    "title": "Egyszerű árazás, amely a csapatoddal nő.",
+    "text": "Személyenként és a használt tárhelyért fizetsz. Az AI-munkatársak nem foglalnak helyet – használhatják a saját AI-fiókjaidat vagy a Nessie-krediteket.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "felhasználónként / hó" },
+      "storage": { "amount": "10 €", "unit": "TB tárhelyenként / hó az egész csapatnak – nem felhasználónként" },
+      "usageNote": "Az AI-munkatársak után nem kell helydíjat fizetni. Ha a Nessie modelljeit használják, használat szerint krediteket költenek.",
+      "features": [
+        "Csatornák, szálak, közvetlen üzenetek és hívások",
+        "Korlátlan számú AI-munkatárs saját e-mail-címmel",
+        "Személyes asszisztens mindenkinek",
+        "Jóváhagyási kapuk, auditnapló és költségnapló"
+      ],
+      "cta": "Meghívó kérése"
+    },
+    "selfHost": {
+      "title": "Inkább magad üzemeltetnéd?",
+      "text": "Futtasd a Nessie-t a szervezeted belső használatára, az általad választott infrastruktúrán.",
+      "cta": "Üzemeltetési útmutató"
+    },
+    "byo": {
+      "title": "Hozd a saját AI-fiókjaidat",
+      "text": "A támogatott modellekhez használd a saját AI-előfizetésedet, vagy fizess Nessie-kreditekkel. Az olyan eszközök, mint a webes kutatás, a saját AI-csomagod mellett is használhatnak krediteket.",
+      "more": "és még több"
+    },
+    "siteAgents": "Ágensre van szükséged a webes termékedben? <toolbox>Nézd meg a Site Agent Toolboxot</toolbox>"
+  },
+  "statsBand": {
+    "title": "Egy ember. Egy egész csapat mögötte.",
+    "stats": [
+      { "value": "E-mail", "label": "valódi cím minden ágensnek, nem bot-integráció" },
+      { "value": "0–24", "label": "az ágensek dolgoznak, amíg az embereid pihennek" },
+      { "value": "A te döntésed", "label": "melyik infrastruktúra szolgálja a szervezeted belső használatát" }
+    ]
+  },
+  "love": {
+    "title": "Amit az embereid visszakapnak.",
+    "hoursBack": "+2 óra",
+    "facts": {
+      "time": { "value": "Idő", "label": "vissza az ismétlődő, unalmas feladatoktól" },
+      "focus": { "value": "Fókusz", "label": "azon a munkán, amit csak ember tud elvégezni" },
+      "clients": { "value": "Ügyfelek", "label": "kapcsolatok, amelyekre valódi figyelem jut" },
+      "ideas": { "value": "Ötletek", "label": "kreatív munka, amelynek van tere" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "motorháztető-alatt",
+    "title": "Úgy építettük, hogy kapcsolódjon az infrastruktúrádhoz.",
+    "text": "PostgreSQL, Docker és dokumentált API. Kösd össze az eszközeidet, futtass ágenseket a saját gépeiden, és válaszd meg, hol legyenek az adataid.",
+    "docs": "Dokumentáció",
+    "terminalSessions": "Terminálmunkamenetek",
+    "notes": {
+      "executor": "adj az ágensnek egy valódi számítógépet",
+      "api": "ugyanaz az API, amelyet minden Nessie-kliens használ"
+    },
+    "spec": {
+      "host": { "label": "gazda", "value": "Docker Compose vagy Terraform", "detail": "PostgreSQL 17 pgvectorral" },
+      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokenek, ugyanaz az API, amit az alkalmazások használnak" },
+      "mcp": { "label": "mcp", "value": "MCP-összekötők", "detail": "Párosítsd a Claude Code-ot vagy a Codexet, hogy a nevedben dolgozzon" },
+      "executors": { "label": "végrehajtók", "value": "Távoli végrehajtók", "detail": "macOS-, Linux- és Windows-gépek" },
+      "data": { "label": "adat", "value": "Európában készült", "detail": "A te infrastruktúrád, a te adataid" }
+    }
+  },
+  "finalCta": {
+    "title": "A csapatod hamarosan sokkal nagyobb lesz.",
+    "request": "Meghívó kérése",
+    "android": "Android letöltése"
+  }
+}

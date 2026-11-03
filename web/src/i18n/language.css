@@ -258,3 +258,10 @@ html:is(:lang(ar), :lang(hi), :lang(ja), :lang(zh), :lang(ko)) body * {
   right: -5000px;
   left: auto !important;
 }
+
+/* On a phone the flag alone names the language; the code would crowd the logo. */
+@media (max-width: 600px) {
+  .n-lang-code {
+    display: none;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "label": "Suġġeriment tal-lingwa",
+  "question": "Tixtieq taqra dan is-sit fil-lingwa: {{language}}?",
+  "hint": "Tista' tibdel il-lingwa meta trid mill-menu fil-quċċata tal-paġna.",
+  "accept": "Iva, aqleb għall-lingwa: {{language}}",
+  "decline": "Le, ibqa' fil-lingwa: {{language}}"
+}

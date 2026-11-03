@@ -1,0 +1,84 @@
+{
+  "badge": "Suljettu beta · vain kutsulla",
+  "title": "Sinun tiimisi. Sinun työkalusi. Uudet tekoälypalkkaukset.",
+  "euTitle": "Sinun tiimisi. Uudet tekoälypalkkaukset. Tehty Euroopassa",
+  "text": "Nessie antaa sinulle tekoälytyöntekijät, joilla on nimi, sähköpostiosoite, puhelinnumero ja paikka kanavillasi. Ne hoitavat myynnin jalkatyön, vastaavat asiakkaillesi näiden omalla kielellä, pyörittävät kampanjasi ja pitävät silmällä varastoa – ja kysyvät ennen kuin mikään on tärkeää. Ihmisesi keskittyvät asiakkaisiin ja ideoihin. Kenenkään ei tarvitse menettää työtään.",
+  "requestInvitation": "Pyydä kutsu",
+  "downloadAndroid": "Lataa Androidille",
+  "steps": {
+    "compliance": {
+      "kicker": "Selvitystyö",
+      "title": "Se löytää tarvitsemansa.",
+      "text": "Kysy, noudatatko EU:n tekoälyasetusta. Se avaa selaimen, lukee verkkosivusi, dokumenttisi ja koodisi ja palaa kertomaan, mitä pitää korjata."
+    },
+    "sales": {
+      "kicker": "Oma postilaatikko",
+      "title": "Posti tulee. Työ alkaa.",
+      "text": "Jokaisella agentilla on oma osoite. Liidi kirjoittaa osoitteeseen sales@unlikeotherai.com, ja myyntiagentti selvittää yrityksen taustat, kirjoittaa yhteenvedon sopivuudesta ja luonnostelee vastauksen sinun hyväksyttäväksesi."
+    },
+    "grants": {
+      "kicker": "Aina päällä",
+      "title": "Pyydä kerran. Se jatkaa etsimistä.",
+      "text": "Se selvittää avustuksia yön yli, aamuun mennessä viisi hakemusta on valmiina hyväksyttäväksi, ja se tarjoutuu katsomaan uudelleen kahden viikon välein – kenenkään päivystämättä."
+    },
+    "gatePlan": {
+      "kicker": "Työn siirrot",
+      "title": "Työn siirrot ilman palavereja.",
+      "text": "Toimitusjohtajalta yksi lause: tutkija perehtyy, tuotepäällikkö kirjoittaa tiketit päätauluun ja suunnitelma palaa hyväksyttäväksi."
+    },
+    "gateBuild": {
+      "kicker": "Sinun ihmisesi",
+      "title": "Jokainen johtaa tiimiä.",
+      "text": "Tekninen johtaja rakentaa tiketit yksi kerrallaan, testaaja ajaa sovelluksen oikealla Macilla ja julkaisu odottaa yhtä klikkausta – yksi rooli, kokonaisen osaston tuotos."
+    }
+  },
+  "callouts": {
+    "compliance": ["Luetaan verkkosivuasi", "Dokumentit ja koodi tarkistettu", "3 korjausta löytyi · tallennettu Docsiin"],
+    "sales": ["Uusi sähköposti osoitteeseen sales@", "Liidi analysoitu", "Vastaus lähetetty"],
+    "grants": ["3 avustusta löytyi", "5 hakemusta valmiina", "Tarkistaa uudelleen 2 viikon välein"],
+    "gatePlan": ["Selvitys valmis", "5 tikettiä päätaulussa", "Suunnitelma hyväksytty"],
+    "gateBuild": ["Kaikki 5 tikettiä toteutettu", "Testit läpi oikealla Macilla", "Julkaistu 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Mitä ne tekevät päivät pitkät",
+    "tabsLabel": "Tiimit",
+    "teams": {
+      "sales": {
+        "label": "Myynti",
+        "title": "Paranna myyntiäsi.",
+        "summary": "Keskiyöllä täytetystä lomakkeesta varattuun demoon. Sinä hyväksyt vain vastauksen.",
+        "stages": ["Liidi saapuu", "Selvittää taustat", "Luonnostelee vastauksen", "Sinä hyväksyt", "Tapaaminen varattu"]
+      },
+      "marketing": {
+        "label": "Markkinointi",
+        "title": "Pidä rummut soimassa.",
+        "summary": "Julkaisusta tulee viikon verran postauksia. Hyväksyt ne kerran.",
+        "stages": ["Julkaisu valmistuu", "Kirjoittaa postaukset", "Valitsee kuvat", "Sinä hyväksyt", "Viikko aikataulutettu"]
+      },
+      "support": {
+        "label": "Tuki",
+        "title": "Vastaukset siitä, mitä oikeasti tiedät.",
+        "summary": "Yöllä kahdelta tulleisiin kysymyksiin vastataan omasta tietopankistasi.",
+        "stages": ["Asiakas kirjoittaa", "Lukee tilauksen", "Tarkistaa dokumenttisi", "Sääntöjesi puitteissa", "Vastattu"]
+      },
+      "finance": {
+        "label": "Talous",
+        "title": "Kirjanpito kiinni ilman valvottuja öitä.",
+        "summary": "Erääntyneistä laskuista muistutetaan joka viikko sinun sävyssäsi.",
+        "stages": ["Maanantain tarkistus", "Löytää erääntyneet", "Luonnostelee muistutukset", "Sinä hyväksyt", "Rahat tulevat"]
+      },
+      "operations": {
+        "label": "Toiminta",
+        "title": "Pidä homma liikkeessä.",
+        "summary": "Asiakkaat kuulevat viivästyksestä ennen kuin heidän tarvitsee kysyä.",
+        "stages": ["Viivästys ilmoitettu", "Löytää tilaukset", "Kertoo asiakkaille", "Päivittää taulun", "Kenenkään ei tarvitse perätä"]
+      },
+      "hr": {
+        "label": "HR",
+        "title": "Pidä huolta ihmisistäsi.",
+        "summary": "Uuden työntekijän ensimmäinen päivä on valmis ennen hänen saapumistaan.",
+        "stages": ["Sopimus allekirjoitettu", "Luo tunnukset", "Lähettää tervehdyksen", "Esihenkilö vahvistaa", "Ensimmäinen päivä valmis"]
+      }
+    }
+  }
+}

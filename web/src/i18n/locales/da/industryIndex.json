@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Brancher",
+    "title": "Hvilken branche er du i?",
+    "text": "Tryk på din branche for at se, hvad et team af agenter laver dér hele dagen, hvad de tager sig af næste gang uden at få besked, og hvor dine medarbejdere stadig har det sidste ord.",
+    "other": "Andre brancher"
+  },
+  "suite": {
+    "sales": "Salgsafdeling",
+    "research": "Research og overvågning af udbud",
+    "crm": "CRM",
+    "phone": "Telefonnumre, WhatsApp og sms",
+    "mailboxes": "Delte postkasser",
+    "newsletter": "Nyhedsbreve og kampagner",
+    "social": "Sociale medier",
+    "support": "Kundesupport fra dine dokumenter",
+    "translation": "Alle sprog",
+    "documents": "Dine dokumenter",
+    "employees": "Digitale medarbejdere i din egen software"
+  },
+  "items": {
+    "breweries": {
+      "label": "Bryggerier og drikkevareproducenter",
+      "subtitle": "Hver pub i landet bliver fundet, kontaktet og fulgt op.",
+      "title": "Et bryggeri, der når hver craft-ølpub i landet",
+      "summary": "Agenter, der bygger listen over hver pub, der er værd at levere til, starter samtalen pr. sms eller e-mail, følger op uden at glemme det og tilbyder kun den øl, du har på lager."
+    },
+    "escapeRooms": {
+      "label": "Escape rooms og attraktioner",
+      "subtitle": "Bookinger, spørgsmål og nyhedsbreve, på hver besøgendes sprog.",
+      "title": "En escape room, der svarer hver besøgende på deres sprog",
+      "summary": "Kontaktformular, bookingkalender og nyhedsbrevsliste, og det hele håndteres af agenter, der husker hver besøgende og skriver til dem på deres eget sprog."
+    },
+    "hotels": {
+      "label": "Hoteller og feriehuse",
+      "subtitle": "Gæster får svar dag og nat, på deres eget sprog.",
+      "title": "En reception, der aldrig lukker",
+      "summary": "Agenter, der svarer gæster på e-mail, WhatsApp og telefon, på gæstens sprog, ud fra det, du har fortalt dem om værelserne, området og reglerne."
+    },
+    "restaurants": {
+      "label": "Restauranter og caféer",
+      "subtitle": "Lager, bookinger, anmeldelser og onsdagsbestillingen.",
+      "title": "En restaurant, der bestiller, før hylden er tom",
+      "summary": "Agenter, der ser dit lagersystem, dine bookinger og dine anmeldelser, og som spørger om onsdagen, om bestillingen skal lægges, så du ikke løber tør i weekenden."
+    },
+    "accountants": {
+      "label": "Revisorer og rådgivere",
+      "subtitle": "Dokumenter rykket, frister overholdt, nye kunder på plads.",
+      "title": "Et kontor, hvor hver frist bliver fulgt op, før den er for sent",
+      "summary": "Agenter, der rykker kunder for de dokumenter, du venter på, holder styr på alle indberetningsfrister, klargør en ny kunde og svarer på de spørgsmål, kunderne stiller hvert kvartal."
+    },
+    "charities": {
+      "label": "Velgørende organisationer og ideelle foreninger",
+      "subtitle": "Fondsmidler fundet og udkast skrevet, donorer takket, frivillige koordineret.",
+      "title": "En velgørende organisation med fem fondsansøgninger klar om morgenen",
+      "summary": "Agenter, der finder hver fond, du kan søge, skriver ansøgningen ud fra dine egne dokumenter, takker hver donor og holder de frivillige informeret."
+    },
+    "clinics": {
+      "label": "Klinikker, saloner og studios",
+      "subtitle": "Kalenderen fuld, påmindelser sendt, udeblivelser genbesat.",
+      "title": "En kalender, der fylder sig selv og forbliver fuld",
+      "summary": "Agenter, der booker tider fra alle kanaler, sender påmindelserne, udfylder en aflyst tid fra ventelisten og svarer på de spørgsmål, du får hver dag."
+    },
+    "recruiters": {
+      "label": "Rekrutteringsbureauer",
+      "subtitle": "Kandidater fundet, screenet og booket til samtaler; kunder holdt varme.",
+      "title": "Et rekrutteringsteam, der finder kandidater, mens du formidler",
+      "summary": "Agenter, der finder kandidater, laver den første screening, booker samtalerne og holder hver kunde og kandidat fulgt op, så konsulenterne bruger dagen på at formidle."
+    },
+    "architects": {
+      "label": "Arkitektvirksomheder",
+      "subtitle": "Hver kommune og hver stor kunde overvåget for næste udbud.",
+      "title": "Et arkitektkontor med fire tilbud klar hver morgen",
+      "summary": "Agenter, der overvåger hver kommunes planportal og de 500 største virksomheder for arkitektopgaver, og som har tilbuddene skrevet, før du kommer på kontoret."
+    },
+    "builders": {
+      "label": "Bygmestre og håndværkere",
+      "subtitle": "Udbud fundet, tilbud udarbejdet, kunder holdt orienteret.",
+      "title": "Et byggefirma, der byder på hvert job, det skal byde på",
+      "summary": "Agenter, der overvåger offentlige udbud og private henvendelser, udarbejder tilbuddene ud fra din prisbog og holder hver kunde orienteret om, hvad der sker på byggepladsen."
+    },
+    "estateAgents": {
+      "label": "Ejendomsmæglere og udlejningsbureauer",
+      "subtitle": "Visninger booket, købere fulgt op, ejere holdt orienteret.",
+      "title": "Et mæglerhus, hvor ingen visning bliver glemt",
+      "summary": "Agenter, der besvarer hver henvendelse fra portalerne, booker visningerne, følger op på hver køber og holder udlejere og sælgere orienteret, uden at en mægler løfter telefonen."
+    },
+    "shops": {
+      "label": "Butikker og netbutikker",
+      "subtitle": "Lageropdateringer til faste kunder, support fra dine egne dokumenter, kampagner.",
+      "title": "En butik, hvor de faste kunder altid ved, hvad der er kommet ind",
+      "summary": "Agenter, der fortæller dine faste kunder, hvad der lige er kommet ind via WhatsApp eller sms, besvarer support ud fra dine egne dokumenter og kører de kampagner, dit team godkender."
+    }
+  }
+}

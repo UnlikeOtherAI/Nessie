@@ -1,0 +1,36 @@
+{
+  "intro": "A legtöbb cég olyan szoftverre épül, amely idősebb a használóinál: egy admin felület, egy foglalási rendszer, egy belső eszköz, amely elvégzi a dolgát, és az idén nem fogják lecserélni. A digitális munkatárs egy Nessie-ügynök, amely ebben a szoftverben él. Illessz be egy kódrészletet az oldalba, és mellette megnyílik egy csevegő — az a ChatGPT-szerű asszisztens, amelyet a csapatod szeretne látni abban az eszközben, anélkül hogy az eszközt újra kellene építeni.",
+  "how": {
+    "title": "Hogyan működik",
+    "items": [
+      "<strong>Egy kódrészlet.</strong> A Nessie Adminban regisztrálod a webhely címét, és kimásolod a telepítőszkriptjét. Add hozzá ezt az egy szkriptet a webalkalmazásodhoz vagy admin felületedhez, és a csevegő minden oldalon ott van.",
+      "<strong>Látja az oldalt, amelyen a személy éppen van.</strong> Az ügynök elolvassa, ami a képernyőn van — az űrlapot, a táblázatot, a linkeket —, és a személy saját jogosultságaival dolgozik abban a rendszerben. Nem kap több hozzáférést, mint amennyi a személynek van.",
+      "<strong>Csinál is dolgokat.</strong> A személy engedélyével kitölti az űrlapot, követi a linket, használja a vezérlőket: a húszkattintásos munkából egyetlen mondat lesz.",
+      "<strong>Megjegyzi, hogyan.</strong> Egy adminisztrátor megtaníthat neki egy újrafelhasználható eljárást a csevegőből — hogyan történik egy visszatérítés ebben a rendszerben, hogyan kell áthelyezni egy foglalást. Az eljárást megőrzés előtt felülvizsgálják, és minden, ami egy személyre vagy ügyfélre jellemző, kikerül belőle.",
+      "<strong>Egyszer javítod ki.</strong> Mondd meg, mi nem tetszett, és többé nem történik meg."
+    ],
+    "demo": {
+      "channel": "A foglalási rendszered · oldalasszisztens",
+      "members": "1 személy · 1 ügynök",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "told át a Tanaka család Fáraó-szobás foglalását vasárnap 16:00-ra",
+      "reply": "Kész — áthelyezve vasárnap 16:00-ra, a visszaigazoló e-mail pedig a jóváhagyásodra vár a sorban.",
+      "chip": "Három képernyő, egy mondat"
+    }
+  },
+  "team": {
+    "title": "Az egész csapatoddal dolgozik, nem helyette",
+    "text": "A digitális munkatárs ugyanannak a Nessie-csapatnak a tagja, mint az embereid és a többi ügynököd. Amit egy eljárásról megtanul az admin felületeden, az ott van az e-mailre válaszoló ügyfélszolgálati ügynöknek és a CRM-et frissítő értékesítési ügynöknek is. Csatornákhoz csatlakozik, szálban megkérdezhető, és az eszközt használó személy marad az irányító minden olyan műveletnél, amelyet a nevében végez."
+  },
+  "suite": {
+    "title": "Az egész része",
+    "text": "A digitális munkatársak a Nessie többi része mellett dolgoznak: ott van a <crm>CRM és az ügyfélcsatornák</crm>, az <sales>értékesítési részleg</sales>, és ott vannak a saját e-mail-címmel és telefonszámmal rendelkező ügynökök. Egy étterem ügynöke a készletrendszerben ellenőrzi a készletet, és szerdán megkérdezi, leadja-e a rendelést; egy rendelő ügynöke a foglalásait abba a naptárrendszerbe írja, amelyet kapott. Nézd meg az <restaurant>étterem</restaurant>, a <clinic>rendelő</clinic> és az <estateAgents>ingatlaniroda</estateAgents> oldalát."
+  },
+  "start": {
+    "title": "Első lépések",
+    "text": "A felhasználók a csevegőben UnlikeOtherAI-fiókkal jelentkeznek be, és kiválasztják a csapatot, amely a következtetést fizeti, a csapat meglévő modell- és kreditszabályai szerint. A műszaki beállítás — a pontos origin, a szkript, az ugyanezt az integrációt használó Súgó-panel — a <siteAgents>webhelyügynök beállítása</siteAgents> oldalon van.",
+    "setUp": "Digitális munkatárs beállítása",
+    "talk": "Beszélj velünk előbb"
+  }
+}

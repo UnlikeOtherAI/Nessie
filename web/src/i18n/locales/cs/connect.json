@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Adresa",
+    "intro": "Každá aplikace s AI se připojí k Nessie na jedné adrese:",
+    "summary": "Víc nikdo z nich nepotřebuje. Přihlášení, registrace aplikace a volba toho, co smí dělat, se odehrají v Nessie, na obrazovce, která pojmenuje aplikaci a řekne, kam vás pošle zpět. Nikdy nekopírujete klíč ani token.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> je tentýž server na své API adrese, tu, kterou Nessie zobrazuje v Nastavení › Zabezpečení. Funguje obojí. Provozujete Nessie sami? Použijte svou API adresu s <code>/mcp</code> na konci."
+  },
+  "chatgpt": {
+    "steps": [
+      "Otevřete <plugins>Pluginy ChatGPT</plugins>, zvolte tlačítko plus a pak <strong>Přidat vlastní server MCP</strong>.",
+      "Pojmenujte jej <strong>Nessie</strong> a v části <strong>Připojení</strong> zadejte <code>{{endpoint}}</code>.",
+      "Pro ověření zvolte OAuth. ChatGPT se u Nessie zaregistruje sám; nic dalšího doplňovat nemusíte.",
+      "Potvrďte upozornění o vlastních serverech a pak zvolte <strong>Vytvořit jako plugin</strong>.",
+      "ChatGPT otevře Nessie. Pokud se vás zeptá, přihlaste se, zvolte, co smí dělat, a stiskněte <strong>Povolit</strong>."
+    ],
+    "plans": "To, zda můžete přidat vlastní server, závisí na vašem tarifu ChatGPT a v pracovním prostoru firmy na tom, co povolí jeho správci. OpenAI tyto ovládací prvky čas od času přesouvá; pokud vypadají jinak, postupujte podle <openai>aktuálních kroků OpenAI</openai> s výše uvedenou adresou."
+  },
+  "claude": {
+    "intro": "V claude.ai, desktopové aplikaci nebo mobilní aplikaci:",
+    "steps": [
+      "Přejděte na <strong>Přizpůsobit › Konektory</strong> a zvolte <strong>Přidat vlastní konektor</strong>.",
+      "Jako URL serveru zadejte <code>{{endpoint}}</code>. Pole ID klienta OAuth a tajný klíč nechte prázdná.",
+      "Pokud se Claude zeptá, jak se má identifikovat, zvolte <strong>Registrovat automaticky</strong>.",
+      "Zvolte <strong>Připojit</strong>. Claude otevře Nessie, kde vyberete, co smí dělat, a stisknete <strong>Povolit</strong>."
+    ],
+    "teamPlans": "V tarifu Team nebo Enterprise přidá konektor jednou vlastník pod <strong>Nastavení organizace › Konektory</strong> a každý člověk se pak připojí svým vlastním účtem Nessie. Návod Anthropic: <anthropic>Přidání konektoru, který není v adresáři</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Pak v relaci spusťte <code>/mcp</code> a zvolte ověření; Claude Code otevře váš prohlížeč. Hlavičku <code>Authorization</code> nepřidávejte ručně."
+  },
+  "other": {
+    "heading": "Jakýkoli jiný klient MCP",
+    "body": "Nessie mluví streamovatelným HTTP a profilem autorizace MCP: OAuth 2.1 s PKCE (S256), dynamickou registrací klienta, obnovovacími tokeny a indikátory zdrojů (resource indicators). Klient, který podporuje vzdálené servery s OAuth, potřebuje jen adresu. Agent z příkazové řádky, který nedokáže otevřít prohlížeč, se místo toho páruje krátkým kódem; viz <mcp>MCP a připojené nástroje</mcp>."
+  },
+  "decide": {
+    "heading": "Co rozhodujete při připojení",
+    "intro": "Aplikace v Nessie pracuje jako vy a dosáhne jen na to, na co dosáhnete vy. Na obrazovce schválení vyberete:",
+    "items": [
+      "<strong>Co smí dělat.</strong> Číst a měnit nástěnky, číst dokumenty a zapisovat je jako koncepty, číst Klienty, pracovat v Klientech a psát zákazníkům. Zprávy zákazníkům jsou vypnuté, dokud je nezapnete. Zveřejnění dokumentu nikdy není oprávnění: aplikace se může jen zeptat a každé zveřejnění schválíte vy.",
+      "<strong>Které týmy.</strong> Tým, ve kterém jste, a každý další tým vaší organizace, který zaškrtnete. Aplikace pracuje vždy jen v jednom týmu a nikdy nic mezi nimi nepřesouvá."
+    ],
+    "lifetime": "Připojení platí 90 dní. Poté aplikaci připojte znovu."
+  },
+  "can": {
+    "heading": "Co umí",
+    "items": [
+      "<strong>Úkoly:</strong> najít projekty a nástěnky, vytvářet, upravovat a přesouvat úkoly, komentovat, připojovat soubory a spravovat štítky, typy úkolů a kontrolní seznamy.",
+      "<strong>Dokumenty:</strong> číst vaše znalostní prostory, psát a upravovat dokumenty a tabulky a požádat vás o zveřejnění jednoho z nich.",
+      "<strong>Klienti:</strong> číst a vyřizovat schránku zákazníků přes e-mail, SMS, Facebook, Instagram a chat na webu; vést kontakty a seznamy kontaktů; připravovat kampaně newsletterů, které vždy odešle člověk; a číst odeslané kontaktní formuláře."
+    ],
+    "start": "Začněte konverzaci například větou „vypiš moje projekty v Nessie“."
+  },
+  "manage": {
+    "heading": "Přehled a odpojení připojených aplikací",
+    "body": "Každá připojená aplikace je v Nessie vypsána pod <strong>Nastavení › Zabezpečení › Programy přihlášené jako vy</strong>, s tím, co smí dělat, jaké týmy dosahuje a kdy byla naposledy použita. Odvolat znamená ukončit okamžitě. Vlastník organizace vidí každé připojení v organizaci a může připojování úplně vypnout v <strong>Správa › Zabezpečení › Programy přihlášené jako lidé</strong>."
+  },
+  "trouble": {
+    "heading": "Když se něco pokazí",
+    "items": [
+      "<strong>„Připojte Nessie znovu.“</strong> Uplynulo 90 dní, připojení bylo odvoláno nebo jste se všude odhlásili. Odeberte Nessie z aplikace a přidejte ji znovu.",
+      "<strong>„Tento požadavek na připojení vypršel nebo už byl vyřízen.“</strong> Obrazovka schválení čeká deset minut. Začněte připojování znovu z aplikace.",
+      "<strong>Nástroj hlásí, že chybí oprávnění.</strong> Při povolování aplikace jste ho nezaškrtli. Odvolejte připojení a připojte znovu, tentokrát s tímto oprávněním zaškrtnutým.",
+      "<strong>„Toto připojení už nemá přístup do týmu…“</strong> Z toho týmu jste odešli. Ostatní týmy připojení dál fungují; připojte znovu, abyste ho přidali zpět."
+    ]
+  },
+  "discover": {
+    "heading": "Pro agenty a nástroje, které hledají servery",
+    "intro": "Nessie zveřejňuje standardní dokumenty, které agent hledá:",
+    "catalogs": "<code>{{catalog}}</code> a <code>{{apiCatalog}}</code> — katalog AI, který odkazuje na Server Card na <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> a <code>{{authorizationServer}}</code> — jak se přihlásit (RFC 9728 a RFC 8414). Neověřené volání koncového bodu MCP odkáže na první z nich.",
+    "registry": "<code>{{registryName}}</code> v oficiálním registru MCP.",
+    "llms": "<code>{{llms}}</code> — tato stránka a zbytek dokumentace, aby ji mohl přečíst jazykový model."
+  }
+}

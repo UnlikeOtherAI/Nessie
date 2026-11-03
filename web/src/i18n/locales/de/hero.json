@@ -1,0 +1,84 @@
+{
+  "badge": "Private Beta · nur mit Einladung",
+  "title": "Ihr Team. Ihre Tools. Neue KI-Kollegen.",
+  "euTitle": "Ihr Team. Neue KI-Kollegen. Made in Europe",
+  "text": "Nessie gibt Ihnen KI-Mitarbeiter mit Namen, E-Mail-Adresse, Telefonnummer und einem Platz in Ihren Kanälen. Sie erledigen die Vertriebsvorarbeit, beantworten Kundenanfragen in deren Sprache, führen Ihre Kampagnen durch und behalten Ihren Lagerbestand im Blick – und fragen nach, bevor etwas wichtig wird. Ihre Leute kümmern sich um Kunden und Ideen. Niemand muss um seinen Job fürchten.",
+  "requestInvitation": "Einladung anfordern",
+  "downloadAndroid": "Für Android laden",
+  "steps": {
+    "compliance": {
+      "kicker": "Recherche",
+      "title": "Es findet, was es braucht.",
+      "text": "Fragen Sie, ob Sie den EU AI Act einhalten. Der Agent öffnet einen Browser, liest Ihre Website, Ihre Dokumente und Ihren Code und kommt mit einer Liste zurück, was zu beheben ist."
+    },
+    "sales": {
+      "kicker": "Ein eigenes Postfach",
+      "title": "Mail kommt an. Arbeit beginnt.",
+      "text": "Jeder Agent hat seine eigene Adresse. Ein Interessent schreibt an sales@unlikeotherai.com, und der Vertriebsagent recherchiert das Unternehmen, hält die Eignung fest und entwirft die Antwort, die Sie nur noch freigeben."
+    },
+    "grants": {
+      "kicker": "Immer im Dienst",
+      "title": "Einmal fragen. Es bleibt dran.",
+      "text": "Es recherchiert über Nacht Fördermittel, hat bis zum Morgen fünf Anträge zur Freigabe bereit und bietet an, alle zwei Wochen erneut zu suchen – ohne dass jemand Bereitschaft haben muss."
+    },
+    "gatePlan": {
+      "kicker": "Übergaben",
+      "title": "Übergaben ohne Meetings.",
+      "text": "Ein Satz vom CEO: der Rechercheur legt los, der Produktmanager schreibt die Tickets ins Main Board, und der Plan kommt zur Freigabe zurück."
+    },
+    "gateBuild": {
+      "kicker": "Ihre Leute",
+      "title": "Jeder leitet ein Team.",
+      "text": "Der CTO setzt die Tickets nacheinander um, der Tester startet die App auf einem echten Mac, und das Release wartet auf einen Klick – eine Rolle, die Leistung einer ganzen Abteilung."
+    }
+  },
+  "callouts": {
+    "compliance": ["Website wird gelesen", "Dokumente und Code geprüft", "3 Korrekturen gefunden · in Docs gespeichert"],
+    "sales": ["Neue Mail an sales@", "Interessent analysiert", "Antwort gesendet"],
+    "grants": ["3 Förderungen gefunden", "5 Anträge bereit", "Prüft alle 2 Wochen erneut"],
+    "gatePlan": ["Recherche fertig", "5 Tickets im Main Board", "Plan freigegeben"],
+    "gateBuild": ["Alle 5 Tickets umgesetzt", "Tests auf einem echten Mac bestanden", "Version 1.0.0 veröffentlicht"]
+  },
+  "departments": {
+    "kicker": "Was sie den ganzen Tag tun",
+    "tabsLabel": "Teams",
+    "teams": {
+      "sales": {
+        "label": "Vertrieb",
+        "title": "Verkaufen Sie mehr.",
+        "summary": "Vom Formular um Mitternacht bis zur gebuchten Demo. Sie geben nur die Antwort frei.",
+        "stages": ["Anfrage geht ein", "Recherchiert", "Entwirft die Antwort", "Sie geben frei", "Termin gebucht"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Bleiben Sie im Gespräch.",
+        "summary": "Aus einem Release wird eine Woche voller Beiträge. Sie geben sie einmal frei.",
+        "stages": ["Release erscheint", "Schreibt die Beiträge", "Wählt die Bilder", "Sie geben frei", "Woche geplant"]
+      },
+      "support": {
+        "label": "Support",
+        "title": "Antworten aus Ihrem echten Wissen.",
+        "summary": "Fragen um 2 Uhr nachts, beantwortet aus Ihrer eigenen Wissensdatenbank.",
+        "stages": ["Kunde schreibt", "Liest die Bestellung", "Prüft Ihre Dokumente", "Innerhalb Ihrer Regeln", "Beantwortet"]
+      },
+      "finance": {
+        "label": "Finanzen",
+        "title": "Buchhaltung ohne lange Nächte.",
+        "summary": "Überfällige Rechnungen werden jede Woche angemahnt – in Ihrem Ton.",
+        "stages": ["Montagsprüfung", "Findet Überfälliges", "Entwirft Mahnungen", "Sie geben frei", "Geld kommt rein"]
+      },
+      "operations": {
+        "label": "Betrieb",
+        "title": "Halten Sie alles in Bewegung.",
+        "summary": "Kunden erfahren von einer Verzögerung, bevor sie nachfragen müssen.",
+        "stages": ["Verzögerung gemeldet", "Findet die Bestellungen", "Informiert Kunden", "Aktualisiert das Board", "Niemand hakt nach"]
+      },
+      "hr": {
+        "label": "Personal",
+        "title": "Kümmern Sie sich um Ihre Leute.",
+        "summary": "Der erste Arbeitstag ist vorbereitet, bevor die neue Kollegin ankommt.",
+        "stages": ["Vertrag unterschrieben", "Richtet Konten ein", "Schickt den Willkommensgruß", "Vorgesetzte bestätigt", "Erster Tag bereit"]
+      }
+    }
+  }
+}

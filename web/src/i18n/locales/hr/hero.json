@@ -1,0 +1,84 @@
+{
+  "badge": "Privatna beta · samo uz pozivnicu",
+  "title": "Vaš tim. Vaši alati. Novi AI zaposlenici.",
+  "euTitle": "Vaš tim. Novi AI zaposlenici. Izrađeno u Europi",
+  "text": "Nessie vam daje AI zaposlenike s imenom, adresom e-pošte, telefonskim brojem i mjestom u vašim kanalima. Obavljaju prodajni posao na terenu, odgovaraju vašim kupcima na njihovu jeziku, vode vaše kampanje i prate vaše zalihe – a pitaju prije nego što išta postane važno. Vaši se ljudi mogu posvetiti kupcima i idejama. Nitko ne mora izgubiti posao.",
+  "requestInvitation": "Zatražite pozivnicu",
+  "downloadAndroid": "Preuzmite za Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Istraživanje",
+      "title": "Pronađe što mu treba.",
+      "text": "Pitajte pridržavate li se EU-ova Zakona o umjetnoj inteligenciji. Otvara preglednik, čita vašu web-stranicu, dokumente i kod te se vraća s popisom što popraviti."
+    },
+    "sales": {
+      "kicker": "Vlastiti sandučić",
+      "title": "Stigne e-pošta. Posao počinje.",
+      "text": "Svaki agent ima vlastitu adresu. Potencijalni kupac piše na sales@unlikeotherai.com, a prodajni agent istražuje tvrtku, procjenjuje koliko se uklapa i priprema odgovor koji vi odobravate."
+    },
+    "grants": {
+      "kicker": "Uvijek aktivan",
+      "title": "Pitajte jednom. Traži dalje.",
+      "text": "Preko noći istražuje bespovratna sredstva, do jutra ima pet prijava spremnih za vaše odobrenje i nudi da ponovno pogleda svaka dva tjedna – bez ičijeg dežurstva."
+    },
+    "gatePlan": {
+      "kicker": "Primopredaje",
+      "title": "Primopredaje bez sastanaka.",
+      "text": "Jedna rečenica direktora: istraživač se zadubi u temu, voditelj proizvoda upiše tikete u Main Board, a plan se vraća na odobrenje."
+    },
+    "gateBuild": {
+      "kicker": "Vaši ljudi",
+      "title": "Svaka osoba vodi tim.",
+      "text": "Tehnički direktor izrađuje tikete jedan po jedan, tester pokreće aplikaciju na pravom Macu, a izdanje čeka jedan klik – jedna uloga, učinak cijelog odjela."
+    }
+  },
+  "callouts": {
+    "compliance": ["Čita vašu web-stranicu", "Dokumenti i kod provjereni", "Pronađena 3 popravka · spremljeno u Dokumente"],
+    "sales": ["Nova e-poruka na sales@", "Potencijalni kupac analiziran", "Odgovor poslan"],
+    "grants": ["Pronađeno 3 bespovratna sredstva", "5 prijava spremno", "Ponovna provjera svaka 2 tjedna"],
+    "gatePlan": ["Istraživanje gotovo", "5 tiketa u Main Boardu", "Plan odobren"],
+    "gateBuild": ["Svih 5 tiketa izrađeno", "Testovi prošli na pravom Macu", "Objavljeno 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Što rade cijeli dan",
+    "tabsLabel": "Timovi",
+    "teams": {
+      "sales": {
+        "label": "Prodaja",
+        "title": "Unaprijedite prodaju.",
+        "summary": "Od obrasca ispunjenog u ponoć do dogovorene demonstracije. Vi samo odobravate odgovor.",
+        "stages": ["Stiže upit", "Istražuje", "Piše odgovor", "Vi odobravate", "Sastanak dogovoren"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Neka bubanj ne prestaje.",
+        "summary": "Izdanje postaje tjedan objava. Odobravate ih jednom.",
+        "stages": ["Izlazi izdanje", "Piše objave", "Bira vizuale", "Vi odobravate", "Tjedan zakazan"]
+      },
+      "support": {
+        "label": "Podrška",
+        "title": "Odgovori iz onoga što stvarno znate.",
+        "summary": "Pitanja u 2 ujutro dobivaju odgovor iz vaše baze znanja.",
+        "stages": ["Kupac piše", "Čita narudžbu", "Provjerava vaše dokumente", "U okviru vaših pravila", "Odgovoreno"]
+      },
+      "finance": {
+        "label": "Financije",
+        "title": "Zatvorite knjige bez neprospavanih noći.",
+        "summary": "Podsjetnici za neplaćene račune šalju se svaki tjedan, vašim tonom.",
+        "stages": ["Provjera ponedjeljkom", "Pronalazi neplaćeno", "Piše podsjetnike", "Vi odobravate", "Novac stiže"]
+      },
+      "operations": {
+        "label": "Operacije",
+        "title": "Neka sve teče.",
+        "summary": "Kupci saznaju za kašnjenje prije nego što moraju pitati.",
+        "stages": ["Kašnjenje prijavljeno", "Pronalazi narudžbe", "Obavještava kupce", "Ažurira ploču", "Nitko ne urgira"]
+      },
+      "hr": {
+        "label": "Ljudski resursi",
+        "title": "Brinite o svojim ljudima.",
+        "summary": "Prvi dan novog zaposlenika spreman je prije nego što stigne.",
+        "stages": ["Ugovor potpisan", "Postavlja račune", "Šalje dobrodošlicu", "Voditelj potvrđuje", "Prvi dan spreman"]
+      }
+    }
+  }
+}

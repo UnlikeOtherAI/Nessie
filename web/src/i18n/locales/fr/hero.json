@@ -1,0 +1,84 @@
+{
+  "badge": "Bêta privée · sur invitation uniquement",
+  "title": "Votre équipe. Vos outils. De nouvelles recrues IA.",
+  "euTitle": "Votre équipe. De nouvelles recrues IA. Conçu en Europe",
+  "text": "Nessie vous donne des employés IA dotés d’un nom, d’une adresse e-mail, d’un numéro de téléphone et d’une place dans vos canaux. Ils font le gros de votre prospection, répondent à vos clients dans leur langue, mènent vos campagnes et surveillent vos stocks — et demandent avant que ça compte. Vos équipes se concentrent sur les clients et les idées. Personne n’a besoin de perdre son emploi.",
+  "requestInvitation": "Demander une invitation",
+  "downloadAndroid": "Télécharger pour Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Recherche",
+      "title": "Il trouve ce dont il a besoin.",
+      "text": "Demandez si vous êtes en conformité avec le règlement européen sur l’IA. Il ouvre un navigateur, lit votre site web, vos documents et votre code, puis revient avec ce qu’il faut corriger."
+    },
+    "sales": {
+      "kicker": "Une boîte de réception à lui",
+      "title": "Un e-mail arrive. Le travail commence.",
+      "text": "Chaque agent a sa propre adresse. Un prospect écrit à sales@unlikeotherai.com, et l’agent commercial se renseigne sur l’entreprise, évalue l’adéquation et prépare la réponse, que vous n’avez plus qu’à approuver."
+    },
+    "grants": {
+      "kicker": "Toujours actif",
+      "title": "Demandez une fois. Il continue de chercher.",
+      "text": "Il recherche des subventions pendant la nuit, a cinq dossiers prêts à approuver dès le matin, et propose de revérifier toutes les deux semaines — sans personne d’astreinte."
+    },
+    "gatePlan": {
+      "kicker": "Passages de relais",
+      "title": "Des relais sans réunions.",
+      "text": "Une phrase du PDG : le chercheur creuse le sujet, le chef de produit rédige les tickets dans le Main Board, et le plan revient pour approbation."
+    },
+    "gateBuild": {
+      "kicker": "Vos collaborateurs",
+      "title": "Chacun dirige une équipe.",
+      "text": "Le CTO réalise les tickets un à un, le testeur lance l’application sur un vrai Mac, et la mise en production attend un seul clic — un seul rôle, la production d’un service entier."
+    }
+  },
+  "callouts": {
+    "compliance": ["Lecture de votre site web", "Documents et code vérifiés", "3 correctifs trouvés · enregistrés dans Docs"],
+    "sales": ["Nouvel e-mail à sales@", "Prospect analysé", "Réponse envoyée"],
+    "grants": ["3 subventions trouvées", "5 dossiers prêts", "Nouvelle vérification toutes les 2 semaines"],
+    "gatePlan": ["Recherche terminée", "5 tickets dans le Main Board", "Plan approuvé"],
+    "gateBuild": ["Les 5 tickets réalisés", "Tests réussis sur un vrai Mac", "Version 1.0.0 publiée"]
+  },
+  "departments": {
+    "kicker": "Ce qu’ils font toute la journée",
+    "tabsLabel": "Équipes",
+    "teams": {
+      "sales": {
+        "label": "Ventes",
+        "title": "Améliorez vos ventes.",
+        "summary": "D’un formulaire rempli à minuit à une démo planifiée. Vous n’avez qu’à approuver la réponse.",
+        "stages": ["Un prospect arrive", "Il se renseigne", "Il rédige la réponse", "Vous approuvez", "Rendez-vous fixé"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Gardez le rythme.",
+        "summary": "Une nouvelle version devient une semaine de publications. Vous les approuvez une seule fois.",
+        "stages": ["Sortie de version", "Rédige les publications", "Choisit les visuels", "Vous approuvez", "Semaine programmée"]
+      },
+      "support": {
+        "label": "Support",
+        "title": "Des réponses fondées sur ce que vous savez vraiment.",
+        "summary": "Des questions à 2 h du matin, traitées à partir de votre propre base de connaissances.",
+        "stages": ["Le client écrit", "Lit la commande", "Consulte vos documents", "Dans vos règles", "Réponse envoyée"]
+      },
+      "finance": {
+        "label": "Finance",
+        "title": "Bouclez les comptes sans nuits blanches.",
+        "summary": "Les factures en retard relancées chaque semaine, sur votre ton.",
+        "stages": ["Contrôle du lundi", "Repère les retards", "Rédige les relances", "Vous approuvez", "L’argent rentre"]
+      },
+      "operations": {
+        "label": "Opérations",
+        "title": "Gardez le cap.",
+        "summary": "Vos clients apprennent un retard avant d’avoir à demander.",
+        "stages": ["Retard signalé", "Retrouve les commandes", "Prévient les clients", "Met à jour le tableau", "Plus personne à relancer"]
+      },
+      "hr": {
+        "label": "RH",
+        "title": "Prenez soin de vos équipes.",
+        "summary": "Le premier jour d’une nouvelle recrue est prêt avant son arrivée.",
+        "stages": ["Contrat signé", "Crée les comptes", "Envoie l’accueil", "Le manager confirme", "Premier jour prêt"]
+      }
+    }
+  }
+}

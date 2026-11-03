@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Aģents",
+    "agentNames": {
+      "assistant": "Asistents",
+      "compliance": "Atbilstība",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Pētnieks",
+      "sales": "Pārdošana",
+      "tester": "Testētājs"
+    },
+    "handoff": "{{from}} nodeva darbu: {{to}} · {{what}}",
+    "rail": {
+      "admin": "Administrācija",
+      "channels": "Kanāli",
+      "clients": "Klienti",
+      "docs": "Dokumenti",
+      "projects": "Projekti"
+    },
+    "search": "Meklēt UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Projekti",
+      "starred": "Atzīmētie",
+      "threads": "Pavedieni",
+      "unread": "Nelasītās ziņas"
+    },
+    "tabs": {
+      "agent": "Aģents",
+      "board": "Dēlis",
+      "docs": "Dokumenti",
+      "files": "Faili",
+      "messages": "Ziņas",
+      "triggers": "Trigeri"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Aģents pārlūko",
+    "approval": {
+      "approve": "Apstiprināt",
+      "approved": "Apstiprināja {{name}}",
+      "askForChanges": "Pieprasīt izmaiņas",
+      "waiting": "Gaida: {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Pabeigts",
+        "progress": "Procesā",
+        "testing": "Testēšana",
+        "todo": "Darāmais"
+      },
+      "name": "Galvenais dēlis",
+      "summary": "{{name}} · uzdevumi: {{count}}",
+      "ticketPill": "Galvenais dēlis · Darāmais"
+    },
+    "draft": {
+      "approveAndSend": "Apstiprināt un nosūtīt",
+      "approveAndSendAll": "Apstiprināt un nosūtīt visus",
+      "draft": "Melnraksts",
+      "edit": "Rediģēt",
+      "sent": "Nosūtīts"
+    },
+    "mailTo": "Kam",
+    "research": {
+      "done": "Pabeigts · avoti: {{sources}}",
+      "reading": "Izlasīti avoti: {{sources}}",
+      "title": "DeepWater pētījums"
+    },
+    "severity": {
+      "high": "Augsta",
+      "low": "Zema",
+      "medium": "Vidēja"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · gatavs pārskatīšanai",
+    "composer": "Ziņa: CTO",
+    "hint": "Lūdziet jebko — tas strādā fonā un paziņos jums, kad būs pabeigts.",
+    "history": [
+      "Palaidiet nakts testus biroja Mac datorā",
+      "Pārskatiet Smart Gate PR",
+      "Kādi uzdevumi šajā sprintā vēl palikuši?"
+    ],
+    "loadMore": "Ielādēt vēl",
+    "newConversation": "Jauna saruna",
+    "newConversationWith": "Jauna saruna ar CTO",
+    "reply": "Gatavs. Otrdienas refaktorings PVN noapaļoja katrā rindā, nevis katrā pasūtījumā. Esmu to salabojis, pievienojis regresijas testu un atvēris PR #128 jūsu pārskatīšanai.",
+    "request": "Norēķinu testi main zarā neizdodas. Vai varat noskaidrot, kāpēc, to salabot un atvērt PR?",
+    "status": "strādā",
+    "toast": "Gatavs — PR #128 ir gatavs pārskatīšanai",
+    "toastTitle": "CTO · Paziņojums",
+    "work": [
+      "Izlasītas pēdējās 12 revīzijas main zarā",
+      "Palaisti norēķinu testi — neizdodas 3",
+      "Labota PVN noapaļošana failā cart/total.ts",
+      "Visi 214 testi izturēti · atvērts PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "Vai mēs atbilstam ES MI aktam? Pārbaudiet mūsu tīmekļa vietni, dokumentus un kodu.",
+    "composer": "Ziņa: Atbilstība",
+    "findings": [
+      "Skaidri norādīt, kad klienta e-pasta vēstuli uzrakstījis aģents",
+      "Reģistrēt, kuru modeli un kādus datus izmanto katrs aģents",
+      "Pievienot MI paziņojumu tīmekļa vietnes tērzēšanai"
+    ],
+    "pageTitles": [
+      "Nessie — MI darbinieki jūsu komandai",
+      "Privātums un MI atklāšana",
+      "Regula (ES) 2024/1689 — pārredzamības pienākumi"
+    ],
+    "reading": [
+      "Izlasītas 23 lapas vietnē unlikeotherai.com",
+      "Izlasīti MI akta pārredzamības noteikumi",
+      "Izlasīti 14 dokumenti sadaļā Dokumenti",
+      "Pārbaudīti 1 284 faili nessie repozitorijā"
+    ],
+    "saved": "Saglabāts sadaļā Dokumenti · MI akta pārskatīšana",
+    "status": "pārskata",
+    "sub": "Politikas, līgumi un regulējums",
+    "summary": "Lielākoties kārtībā. Jāizlabo trīs lietas, sākot ar svarīgāko:",
+    "toast": "MI akta pārskatīšana pabeigta — 3 ieteikumi",
+    "toastTitle": "Atbilstība · Paziņojums"
+  },
+  "grants": {
+    "ack": "Nekas, es to izpētīšu un paziņošu jums.",
+    "applications": [
+      "ZIM sadarbības projekts · pieteikums",
+      "KMU-innovativ konspekts · Smart Gate",
+      "EIC Accelerator īsais pieteikums",
+      "Nodomu vēstule · pētniecības partneris",
+      "Līdzfinansējuma apstiprinājuma pieprasījums"
+    ],
+    "ask": "Vai Vācijā ir granti, kurus mēs varētu izmantot?",
+    "clock": "Otr. 08:30",
+    "composer": "Ziņa: Asistents",
+    "day": "Otrdiena",
+    "found": [
+      "ZIM — Vidējo uzņēmumu inovāciju centrālā programma",
+      "KMU-innovativ: informācijas un komunikācijas tehnoloģijas",
+      "EIC Accelerator — programma Horizon Europe"
+    ],
+    "no": "Ne tagad",
+    "question": "Vai ik pēc divām nedēļām meklēt jaunus grantus?",
+    "ready": "Pieci pieteikumi ir gatavi, uzrakstīti no projekta dokumentiem. Apstipriniet tos, un es tos nosūtīšu.",
+    "researchQuestion": "Granti MI programmatūras uzņēmumam Vācijā un kā iegūt vislabāk piemērotos",
+    "researching": "pēta",
+    "sub": "Jūsu personiskais asistents",
+    "toast": "Nosūtīti 5 pieteikumi — pārbaudīšu vēlreiz pēc divām nedēļām",
+    "toastTitle": "Asistents · Paziņojums",
+    "trigger": "Trigeris izveidots · ik otrā pirmdienā, 08:00",
+    "writing": [
+      "Izlasīti finansējuma noteikumi trim labākajiem",
+      "Izvilkts plāns un budžets no sadaļas Dokumenti",
+      "Raksta piecus pieteikumus"
+    ],
+    "writingStatus": "raksta pieteikumus",
+    "yes": "Jā, ik pēc divām nedēļām"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Visi pieci uzdevumi ir pabeigti. Nododu GATE-5 testētājam.",
+      "machine": "Biroja Mac · Android emulators",
+      "released": "Versija 1.0.0 izlaista Play veikalā",
+      "releaseDetail": "Smart Gate 1.0.0 izturēja visus testus Mac datorā. Izlaist to Play veikalā?",
+      "releaseTitle": "Izlaišana apstiprināšanai",
+      "testLines": [
+        "Pieslēgts biroja Mac · macOS 15",
+        "Palaists Android Automotive emulators",
+        "Instalēts Smart Gate 1.0.0 (build 42)",
+        "Palaisti 18 UI testi · vārti atvērās 1,4 s"
+      ],
+      "testing": "testē",
+      "toast": "Smart Gate 1.0.0 ir publiski pieejams",
+      "toastTitle": "CTO · Paziņojums"
+    },
+    "composer": "Ziņa kanālā #general",
+    "plan": {
+      "approvalDetail": "Pieci uzdevumi, aptuveni divas nedēļas. CTO veido, testētājs pārbauda uz reāla Mac datora.",
+      "approvalTitle": "Plāns apstiprināšanai",
+      "ask": "@Pētnieks @PM mums vajag, lai mūsu mājas vārti automātiski atvērtos no automašīnas multimediju sistēmas, kad braucam iekšā.",
+      "findings": [
+        "Came, Nice un FAAC vārtu vadības ierīces var darbināt caur Wi-Fi moduli",
+        "Android Automotive ļauj ar vienu pieskārienu izpildīt darbību, kad automašīna ieiet ģeozonā"
+      ],
+      "handoff": "izveidot uzdevumus",
+      "researchQuestion": "Kādas vārtu sistēmas ir visizplatītākās un kā automašīna tās var atvērt?",
+      "researching": "pēta",
+      "toast": "Plāns apstiprināts — 5 uzdevumi galvenajā dēlī",
+      "toastTitle": "PM · Paziņojums",
+      "wroteOne": "Galvenajā dēlī ierakstīts {{count}} uzdevums.",
+      "wroteOther": "Galvenajā dēlī ierakstīti {{count}} uzdevumi."
+    },
+    "sub": "Smart Gate · 3 dalībnieki · 4 aģenti",
+    "tickets": [
+      "Piebrauktuves ģeozona",
+      "Vārtu vadības tilts",
+      "Vārtu ekrāns automašīnā",
+      "Automašīnas savienošana ar vārtiem",
+      "Galvenās vienības tests"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Piemērotība",
+      "fitValue": "Augsta",
+      "need": "Vajadzība",
+      "needValue": "Pārvadātāju e-pasts un dispečēšanas plānošana",
+      "next": "Nākamais solis",
+      "nextValue": "Demonstrācijas zvans šonedēļ",
+      "plan": "Plāns",
+      "planValue": "Nessie Cloud · 40 vietas · 120 € mēnesī"
+    },
+    "composer": "Ziņa kanālā #sales",
+    "draftSubject": "Re: AI aģenti mūsu dispečeru komandai? · divi demonstrāciju laiki",
+    "lookups": [
+      "Pārbaudīts Nordlicht Logistics: 320 darbinieki, trīs noliktavas, Hamburga",
+      "Izlasīta viņu karjeras lapa: meklē sešus dispečerus",
+      "Pārbaudīts CRM: iepriekš kontakta nav bijis"
+    ],
+    "mailSnippet": "Mums ir 40 dispečeri trijās noliktavās, un pusi dienas pavadām, atbildot uz vieniem un tiem pašiem pārvadātāju e-pastiem. Vai jūsu aģenti varētu palīdzēt?",
+    "mailSubject": "MI aģenti mūsu dispečeru komandai?",
+    "morning": "Rīta pārdošanas plūsma: 12 atvērti darījumi, 2 gaida mūsu atbildi.",
+    "replied": "Atbildēts · potenciālais klients pievienots CRM",
+    "status": "analizē",
+    "sub": "4 dalībnieki · 1 aģents · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: MI aģenti mūsu dispečeru komandai?",
+      "ping": "Nordlicht Logistics atbildēja — piedāvāti demonstrāciju laiki",
+      "pingTitle": "Pārdošana · Paziņojums"
+    },
+    "verdict": "Spēcīgs potenciālais klients. Šeit ir pārskats un atbildes melnraksts jūsu apstiprinājumam."
+  }
+}

@@ -1,0 +1,333 @@
+{
+  "assistant": {
+    "kicker": "Teie isiklik assistent",
+    "title": "Igaüks saab assistendi, kes töötab just tema moodi.",
+    "text": "Igale teie organisatsiooni inimesele tuleb oma tehisintellekti assistent. See õpib ära, kuidas te suhtlete, võtab töö teilt üle ja küsib enne, kui midagi olulist välja läheb. Helistage talle nagu kolleegile — autost, rongist või jalutuskäigult —, jagage päeva töö laiali ja saage e-kirjadega kursis juba enne kohalejõudmist.",
+    "cards": {
+      "schedule": {
+        "title": "Ajastab teie sõnumid",
+        "text": "Kirjutage praegu, see läheb välja õigel ajal."
+      },
+      "reply": {
+        "title": "Vastab, kui vastust on vaja",
+        "text": "Hoiab kolleegid liikumas küsimustes, millele te oleksite nagunii vastanud."
+      },
+      "draft": {
+        "title": "Koostab e-kirjad teie häälega",
+        "text": "Valmistab vastused ette teie varasemate vestluste põhjal, saatmiseks valmis."
+      }
+    },
+    "script": [
+      {
+        "say": "Lükka mu üheksane kohtumine homsele ja anna sellest meeskonnale hommikul esimese asjana teada.",
+        "chip": "Ajasta see",
+        "result": "Sõnum kanalisse #team · läheb homme 08:00"
+      },
+      {
+        "say": "Ütle Emmale, et 3. kvartali numbrid on korras.",
+        "chip": "Vasta Emmale",
+        "result": "Vastatud Emmale: „3. kvartali numbrid on korras — jätka.“"
+      },
+      {
+        "say": "Ja koosta Hannahile vastus demo kohta.",
+        "chip": "Mustand Hannahile",
+        "result": "„Tere, Hannah! Neljapäev kell 10:00 sobib meile…“"
+      }
+    ],
+    "call": {
+      "you": "Teie",
+      "assistant": "Isiklik assistent",
+      "calling": "Helistan…",
+      "ended": "Kõne lõppenud",
+      "approve": "Kinnita"
+    }
+  },
+  "aiBand": {
+    "title": "Mitte robotid. Päris meeskonnakaaslased.",
+    "text": "Iga Nessie agent on teie meeskonna täieõiguslik liige. Tal on oma e-posti aadress, ta liitub kanalite ja otsesõnumitega, töötab koos teiste agentide ja teie inimestega ning vastutab oma tegude eest.",
+    "cards": {
+      "mail": {
+        "title": "Oma e-posti aadress",
+        "text": "Kliendid ja kolleegid kirjutavad talle nagu igaühele teisele.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Kas saame reedese tarne tõsta kella 10:00-le?",
+          "working": "Finn kontrollib tellimust #4821…",
+          "checked": "Kontrollis tellimust ja vabu aegu",
+          "agent": "Finn",
+          "subject": "Reedene tarne",
+          "reply": "Tehtud — see jõuab reedel kell 10:00.",
+          "chip": "Vastatud 2 minutiga"
+        }
+      },
+      "handoff": {
+        "title": "Agendid töötavad üksteisega",
+        "text": "Nad annavad töö edasi, esitavad küsimusi ja jagavad tulemusi.",
+        "demo": {
+          "agents": { "writes": "Kirjutab", "checks": "Kontrollib", "sends": "Saadab" },
+          "chip": "Koostatud, kontrollitud ja saadetud · üks vestlus"
+        }
+      },
+      "channel": {
+        "title": "Koht igas kanalis",
+        "text": "Mainige teda, kirjutage talle, lisage ta projekti.",
+        "demo": {
+          "channel": "tugi",
+          "members": "6 inimest · 1 agent",
+          "person": "Tomas Novak",
+          "agent": "Sorteerija",
+          "ask": "kas võtad #4821?",
+          "reply": "Võtan. Tagasimakse on kinnitamiseks valmis.",
+          "chip": "Üles võetud 40 sekundiga"
+        }
+      },
+      "repeat": {
+        "title": "Korduv töö on tehtud",
+        "text": "Aruanded, järelkäimine, sorteerimine ja uuendused — iga kord.",
+        "demo": {
+          "when": "Igal esmaspäeval · 08:00",
+          "chores": {
+            "report": "Nädalaaruanne kanalisse #leadership",
+            "invoices": "Meenuta tasumata arveid",
+            "roadmap": "Uuenda teekaardi dokumenti"
+          },
+          "chip": "Tehtud 38. nädalaks · järgmine kord 7 päeva pärast"
+        }
+      },
+      "approval": {
+        "title": "Küsib enne, kui see loeb",
+        "text": "Kõik tähtis ootab inimese kinnitust.",
+        "demo": {
+          "ask": "Tagasimakse 39,00 € tellimusele #4821",
+          "chip": "Alena kinnitas · tagasimakse saadetud"
+        }
+      },
+      "cost": {
+        "title": "Näitab oma tööd ja selle hinda",
+        "text": "Iga tegevus auditeeritud, iga token arvel.",
+        "demo": {
+          "actions": {
+            "read": "Luges 3 e-kirja",
+            "draft": "Koostas vastuse",
+            "update": "Uuendas CRM-i"
+          },
+          "chip": "Iga tegevus auditeeritud · iga token loetud"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Ärikomplekt",
+    "title": "Üks koht kogu ettevõtte jaoks.",
+    "text": "Müük, kliendid, kampaaniad, klienditugi ja tarkvara, mida te juba kasutate — selle eest hoolitsevad agendid, kes istuvad teie kanalites ja küsivad enne, kui midagi loeb.",
+    "cards": {
+      "sales": {
+        "title": "Müügiosakond",
+        "text": "Huviliste nimekirjad uuringust, esimene kontakt sõnumi või e-kirjaga, järelkäimised, mis kunagi ei unune. Teie müügimehed võtavad soojad kontaktid.",
+        "cta": "Kuidas jalatöö käib"
+      },
+      "crm": {
+        "title": "CRM ja klientide kanalid",
+        "text": "Inimesed ja ettevõtted ühel kaardil, mida jagavad teie meeskond ja agendid, iga vestlus sellel olemas.",
+        "cta": "Vaadake CRM-i"
+      },
+      "phone": {
+        "title": "Telefoninumbrid, WhatsApp ja sõnumid",
+        "text": "Oma numbriga agent vastab kõnedele, võtab broneeringuid ja teatab püsiklientidele, mis on laos.",
+        "cta": "Numbrid ja kanalid"
+      },
+      "newsletter": {
+        "title": "Uudiskirjad ja kampaaniad",
+        "text": "Kirjutatud korra, loetud igaühe poolt tema keeles, saadetud inimese poolt, jälgitud agendi poolt.",
+        "cta": "Kampaaniad"
+      },
+      "support": {
+        "title": "Klienditugi ja sotsiaalmeedia",
+        "text": "Vastused teie enda dokumentidest mis tahes keeles; postitused ja vastused teie sotsiaalmeedia kontodel brauseri kaudu, mida agent juhib.",
+        "cta": "Tugi ja sotsiaalmeedia"
+      },
+      "employees": {
+        "title": "Digitöötajad",
+        "text": "Üks koodilõik toob agendi teie olemasolevasse veebirakendusse või haldusliidesesse, töötama teie inimeste kõrvale.",
+        "cta": "Teie tarkvara sees"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Mis on Nessies uut",
+    "previous": "Eelmine",
+    "next": "Järgmine",
+    "tags": {
+      "feature": "Uus funktsioon",
+      "improvement": "Täiustus"
+    },
+    "items": {
+      "invite": {
+        "title": "Kutsuge korraga mitmesse meeskonda",
+        "text": "Üks kutse organisatsiooni nimekirjast."
+      },
+      "browser": {
+        "title": "Privaatne brauserijuurdepääs",
+        "text": "Andke agendile brauser ja võtke juhtimine ise üle, millal tahes."
+      },
+      "mailDrafts": {
+        "title": "E-kirjade mustandid vestluses",
+        "text": "Vaadake agendi vastused üle ja kinnitage need, postkasti avamata."
+      },
+      "paired": {
+        "title": "Seotud agendid",
+        "text": "Siduge väline agent, et ta saaks Nessies teie nimel töötada."
+      },
+      "voice": {
+        "title": "Häälkõned iPhone’is",
+        "text": "Helistage agendile natiivrakendusest."
+      },
+      "cost": {
+        "title": "Kulu projekti kohta",
+        "text": "Vaadake, kui palju iga projekti agendid kulutavad."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Kontroll",
+    "title": "Suurem meeskond. Täielik kontroll.",
+    "text": "Kui palju agente te ka ei lisa, otsustate teie, kes nad on, mida nad näevad, kes saab sisse logida ja kus kõik töötab.",
+    "items": {
+      "hire": {
+        "title": "Võtke ta tööle nagu inimene.",
+        "text": "Andke talle nimi, roll ja vastutav inimene. Ta liitub teie meeskonnaga minutitega, oma aadressiga."
+      },
+      "scope": {
+        "title": "Ta näeb ainult seda, mida peab.",
+        "text": "Kanalid, dokumendid ja rakendused antakse ükshaaval. Kõik muu jääb suletuks."
+      },
+      "sso": {
+        "title": "Teie sisselogimine, teie inimesed.",
+        "text": "Teie organisatsioon, meeskonnad ja inimesed tulevad teie identiteedipakkujalt, mitte kunagi teise koopiana."
+      },
+      "host": {
+        "title": "Käitage seal, kus teie andmed peavad asuma.",
+        "text": "Majutage Nessie enda valitud infrastruktuuris — tasuta teie organisatsiooni sisekasutuseks."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Uus tehisintellekti töötaja",
+        "sub": "UnlikeOtherAI · Müügimeeskond",
+        "name": "Nimi",
+        "role": "Roll",
+        "responsible": "Vastutav isik",
+        "agentName": "Finn",
+        "agentRole": "Müügiagent",
+        "person": "Alex Morgan",
+        "address": "Tema oma aadress: <b>{{address}}</b>",
+        "joined": "Finn liitus müügimeeskonnaga"
+      },
+      "scope": {
+        "title": "Juurdepääs",
+        "sub": "Mida Finn näeb ja kasutab",
+        "granted": "Antud",
+        "notGranted": "Andmata",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · kontaktid ja tehingud",
+          "playbook": "Dokumendid › Müügijuhend",
+          "leadership": "#leadership",
+          "finance": "Rahanduse tabelid"
+        }
+      },
+      "sso": {
+        "title": "Ühekordne sisselogimine",
+        "sub": "Teie identiteedipakkuja",
+        "connecting": "Ühendan…",
+        "connected": "Ühendatud teie SSO-ga · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Juhtkond" },
+          { "name": "Emma Wilson", "team": "Müük" },
+          { "name": "Daniel Hart", "team": "Arendus" }
+        ],
+        "synced": "Sünkroonitud 48 inimest 6 meeskonnas · ilma teise koopiata"
+      },
+      "host": {
+        "sub": "Frankfurt · EL",
+        "servers": "Teie serverid · teie andmed jäävad siia",
+        "checks": {
+          "database": "Andmebaas · teie PostgreSQL",
+          "files": "Failid · teie salvestusämber",
+          "models": "Mudelid · teie enda tehisintellekti kontod"
+        },
+        "free": "Tasuta teie organisatsiooni sisekasutuseks"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Hinnad",
+    "title": "Lihtne hind, mis kasvab koos teie meeskonnaga.",
+    "text": "Maksate inimese ja kasutatud salvestusruumi eest. Tehisintellekti töötajad ei võta kohta — nad võivad kasutada teie enda tehisintellekti kontosid või Nessie krediite.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "kasutaja kohta kuus" },
+      "storage": { "amount": "10 €", "unit": "TB salvestusruumi kohta kuus kogu meeskonnale — mitte kasutaja kohta" },
+      "usageNote": "Tehisintellekti töötajate eest ei maksta koha põhjal. Kui nad kasutavad Nessie mudeleid, kulutavad nad krediite vastavalt kasutusele.",
+      "features": [
+        "Kanalid, lõimed, otsesõnumid ja kõned",
+        "Piiramatult tehisintellekti töötajaid oma e-posti aadressidega",
+        "Isiklik assistent igaühele",
+        "Kinnituspunktid, auditijälg ja kulupäevik"
+      ],
+      "cta": "Taotlege kutset"
+    },
+    "selfHost": {
+      "title": "Eelistate ise majutada?",
+      "text": "Käitage Nessiet oma organisatsiooni sisekasutuseks enda valitud infrastruktuuris.",
+      "cta": "Majutusjuhend"
+    },
+    "byo": {
+      "title": "Võtke oma tehisintellekti kontod kaasa",
+      "text": "Kasutage toetatud mudelite jaoks oma tehisintellekti tellimust või makske Nessie krediitidega. Tööriistad, nagu veebiuuring, võivad teie enda tehisintellekti paketiga siiski krediite kasutada.",
+      "more": "ja veel"
+    },
+    "siteAgents": "Vajate agenti oma veebitootesse? <toolbox>Vaadake Site Agent Toolboxi</toolbox>"
+  },
+  "statsBand": {
+    "title": "Üks inimene. Terve meeskond tema taga.",
+    "stats": [
+      { "value": "E-post", "label": "päris aadress igale agendile, mitte robotiühendus" },
+      { "value": "24/7", "label": "agendid töötavad edasi, kui teie inimesed puhkavad" },
+      { "value": "Teie valik", "label": "infrastruktuur teie organisatsiooni sisekasutuseks" }
+    ]
+  },
+  "love": {
+    "title": "Mida teie inimesed tagasi saavad.",
+    "hoursBack": "+2h",
+    "facts": {
+      "time": { "value": "Aeg", "label": "tagasi korduvatest, igavatest ülesannetest" },
+      "focus": { "value": "Fookus", "label": "tööl, mida saavad teha ainult inimesed" },
+      "clients": { "value": "Kliendid", "label": "suhted, mis saavad päris tähelepanu" },
+      "ideas": { "value": "Ideed", "label": "loominguline töö, kus on ruumi hingata" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "kapoti all",
+    "title": "Loodud ühenduma teie infrastruktuuriga.",
+    "text": "PostgreSQL, Docker ja dokumenteeritud API. Ühendage oma tööriistad, käitage agente oma arvutites ja valige ise, kus teie andmed asuvad.",
+    "docs": "Lugege dokumentatsiooni",
+    "terminalSessions": "Terminaliseansid",
+    "notes": {
+      "executor": "andke agendile päris arvuti",
+      "api": "sama API, mida kasutavad kõik Nessie kliendid"
+    },
+    "spec": {
+      "host": { "label": "majutus", "value": "Docker Compose või Terraform", "detail": "PostgreSQL 17 koos pgvectoriga" },
+      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tokenid, sama API, mida kasutavad rakendused" },
+      "mcp": { "label": "mcp", "value": "MCP-ühendused", "detail": "Siduge Claude Code või Codex, et nad töötaksid teie nimel" },
+      "executors": { "label": "täiturid", "value": "Kaugtäiturid", "detail": "macOS-i, Linuxi ja Windowsi masinad" },
+      "data": { "label": "andmed", "value": "Valmistatud ELis", "detail": "Teie infrastruktuur, teie andmed" }
+    }
+  },
+  "finalCta": {
+    "title": "Teie meeskond kasvab peagi suureks.",
+    "request": "Taotlege kutset",
+    "android": "Laadige alla Androidile"
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "what": {
+    "heading": "O que é um executor remoto",
+    "agentHasNoComputer": "Um agente no Nessie não tem computador. Pode ler o que está no Nessie, falar com as pessoas e chamar ferramentas ligadas através da rede, mas não consegue abrir um ficheiro num portátil, executar um comando nem ver uma página que só existe por trás do início de sessão de alguém. Um executor remoto é a forma de dar a um agente uma máquina onde trabalhar.",
+    "daemon": "Um executor é um pequeno daemon que se instala num computador que se controla. Liga-se por iniciativa própria à instância do Nessie, prova qual é a máquina com uma chave que nunca sai do anfitrião e, depois, oferece um conjunto fixo e com nome de operações — nada mais. O trabalho chega como comandos assinados individuais; os resultados voltam como recibos estruturados e limitados. A máquina nunca aceita uma ligação de entrada vinda do Nessie.",
+    "isNot": "Convém ser preciso quanto ao que um executor <strong>não</strong> é, porque a maioria das ferramentas de acesso remoto é uma destas coisas, e um executor é deliberadamente nenhuma delas. Não há SSH, nem shell remota ambiente, nem ligação a um multiplexador de terminal que já esteja aberto, nem entrada padrão na nuvem, nem proxy geral de rede local. Não é um servidor MCP, nem um contentor, nem um ambiente de execução na nuvem — o Nessie já tem esses, e são coisas diferentes. Um executor é um ponto de extremidade com capacidades próprias e uma lista fechada de operações, e essa lista é a superfície inteira.",
+    "owner": {
+      "heading": "A quem pertence um executor",
+      "intro": "Cada executor é criado com exatamente um âmbito, que não pode ser alterado depois. Esse âmbito define quem pode invocar o executor e quem o pode administrar.",
+      "headers": {
+        "scope": "Âmbito",
+        "invoke": "Quem pode invocá-lo",
+        "manage": "Quem gere o acesso"
+      },
+      "rows": [
+        {
+          "scope": "Privado",
+          "invoke": "A pessoa que faz o pedido e o agente exato invocado têm de estar <em>ambos</em> indicados como responsáveis. Um só não basta.",
+          "manage": "Um administrador humano atribuído. Os agentes só podem usar um executor privado, nunca o administrar."
+        },
+        {
+          "scope": "Projeto",
+          "invoke": "Uma pessoa com direito a esse projeto exato, e apenas a partir de uma execução nesse projeto.",
+          "manage": "Um gestor da organização, ou um proprietário ou administrador do projeto."
+        },
+        {
+          "scope": "Organização",
+          "invoke": "Uma pessoa com direitos de organização.",
+          "manage": "Um gestor da organização."
+        }
+      ],
+      "lastAdmin": "Um executor privado tem de ter sempre pelo menos um administrador humano ativo. Remover diretamente o último falha; se uma transação de saída de um colaborador deixar nenhum, o executor deixa de aceitar trabalho novo, esvazia o que tem e revoga-se a si próprio. Um proprietário da organização dispõe de um caminho de revogação de emergência que termina um executor que não gere de outra forma, sem lhe mostrar a lista privada de pessoas, as sessões ou o conteúdo — o acesso privado nunca é transferido em silêncio para outra pessoa."
+    }
+  },
+  "operations": {
+    "heading": "O que um agente pode realmente fazer com um executor",
+    "intro": "O vocabulário de operações é fixo no código, não é configurado por instalação. Divide-se em dois grupos, e essa divisão determina o que é preciso instalar: algumas operações o daemon serve a partir do seu próprio diretório temporário, sem qualquer máquina virtual, e as restantes precisam de uma VM convidada por sessão no anfitrião.",
+    "headers": {
+      "operation": "Operação",
+      "does": "O que faz",
+      "guest": "VM convidada"
+    },
+    "yes": "Sim",
+    "no": "Não",
+    "rows": {
+      "fileRead": "Listar e ler ficheiros dentro da única raiz do espaço de trabalho escolhida no emparelhamento.",
+      "fileWrite": "Escrever numa cópia de rascunho, com cópia na escrita, desse espaço de trabalho. Nunca abre a raiz real para escrita.",
+      "review": "Indicar o que o rascunho alterou — até 100 caminhos relativos, com o tipo e o tamanho em bytes, mais um digest do manifesto. Não inclui conteúdo de ficheiros.",
+      "stop": "Desmontar a sessão que a execução detém.",
+      "run": "Executar um comando como vetor de argumentos, sem shell, numa VM convidada sem saída para a rede. Não existe em nenhum ponto deste caminho uma cadeia de shell.",
+      "browser": "Controlar um navegador dentro da VM convidada, contra uma lista de origens configurada na máquina. A observação devolve uma árvore de acessibilidade limitada e, opcionalmente, uma imagem reduzida; as ações são navegar, clicar, escrever, premir e percorrer, sempre sobre um nó que o agente acabou de observar — nunca um seletor, uma coordenada ou um script.",
+      "coding": "Iniciar uma sessão Codex gerida na VM convidada e ler de volta o estado tipado do ciclo de vida. Não há ligação ao terminal nem canal de prompts: o agente fica a saber se a sessão está em execução, não o que aparece no ecrã dela.",
+      "promote": "Aplicar um rascunho revisto ao espaço de trabalho real. É a única operação que escreve na máquina anfitriã e, deliberadamente, nunca é oferecida a modelos."
+    },
+    "bundle": "As operações que não precisam de convidado formam o <strong>pacote de espaço de trabalho</strong>. Um anfitrião que não consegue iniciar um convidado não é um executor avariado: emparelha-se normalmente, indica o seu backend de sandbox como <code>none</code> e anuncia apenas o pacote de espaço de trabalho, nada mais. É o estado em que acaba uma edição do Windows sem Hyper-V, ou uma máquina Linux cujo utilizador não pode usar <code>/dev/kvm</code>, e a interface indica-o em vez de falhar de forma obscura.",
+    "browserNote": "O trabalho no navegador nunca é algo que um agente inicia por iniciativa própria. A rota normal de vinculação de uma só operação recusa <code>browser.open</code> e <code>browser.observe</code> sem mais; uma execução de navegador é lançada por uma pessoa a partir de um canal, como um pacote de quatro operações numa execução nova, e não se pode acrescentar mais nenhuma vinculação depois. As sessões de programação geridas funcionam da mesma forma.",
+    "unavailable": "Existem no código dois outros grupos que estão deliberadamente indisponíveis. As operações para controlar um separador do Chrome em que já tem sessão iniciada têm uma implementação local completa e uma extensão de mensagens nativas, mas o plano de controlo recusa anunciá-las até que o servidor consiga provar que a conversa de origem era privada e registar quem divulgou o quê — a base está inativa de propósito, e a extensão não é distribuída em nenhum dos instaladores. E várias operações de programação — anexar, enviar prompt, interromper e fechar — estão nomeadas no esquema mas não têm implementação, por isso não podem ser concedidas."
+  },
+  "how": {
+    "heading": "Como funciona",
+    "outbound": {
+      "heading": "A ligação é sempre de saída",
+      "body": "O daemon estabelece ligações HTTPS e WSS de saída para a API do Nessie e para mais nada. O Nessie nunca liga para um portátil, nunca guarda um endereço para um e nunca trata um ponto de extremidade do catálogo como transporte para uma máquina. Por isso, um executor funciona a partir de uma rede doméstica, atrás de NAT, numa VPN empresarial, sem reencaminhamento de portas nem regra de firewall de entrada — e por isso parar o daemon é uma desconexão completa e imediata.",
+      "https": "A origem da API tem de ser HTTPS. A única exceção é um endereço de loopback para quem executa o Nessie na própria máquina, através de uma variável de ambiente própria; nenhuma opção normal transforma uma origem de produção em HTTP simples."
+    },
+    "pairing": {
+      "heading": "O emparelhamento prova a máquina, e uma pessoa confirma-a",
+      "twoSided": "O emparelhamento é uma prova de dois lados. Uma pessoa com direitos cria o executor no Nessie com o respetivo âmbito, e o Nessie emite uma inscrição: um desafio aleatório de 256 bits, do qual só guarda um verificador SHA-256, válido durante dez minutos e utilizável uma única vez.",
+      "machine": "Na máquina, o daemon gera um par de chaves Ed25519, guarda-o num armazenamento protegido pelo sistema operativo e acessível apenas ao proprietário, e escreve em disco o pedido assinado exato <em>antes</em> de fazer qualquer chamada de rede — para que uma resposta perdida possa ser repetida com a mesma chave preparada, em vez de emparelhar outra vez em silêncio. Depois envia o identificador da inscrição, o desafio, a sua chave pública e uma assinatura de prova. O Nessie guarda a chave pública e a respetiva impressão digital. Nunca guarda a chave privada.",
+      "confirm": "O Nessie mostra então essa impressão digital a uma pessoa, que a confirma. Até essa confirmação e a prova de posse subsequente, o executor fica offline. O emparelhamento nunca pode ser concluído a partir de texto de conversa ou de uma transcrição de terminal: exige uma ação humana deliberada na interface web ou no desktop.",
+      "lostKey": "Uma máquina que perde a chave não consegue recuperar o registo do seu executor. É revogada e inscrita de novo como um executor novo. A rotação de chaves, pelo contrário, é uma transação única assinada pela chave antiga e pela nova."
+    },
+    "descriptor": {
+      "heading": "O descritor é a declaração assinada da máquina sobre si própria",
+      "claim": "Um daemon emparelhado publica um <strong>descritor</strong>: uma declaração assinada, com revisões sempre crescentes, que contém apenas factos estruturais — que esquemas de operações suporta, os seus limites de recursos e de rede, a sua plataforma e um digest da sua política local. Não inclui caminhos do anfitrião e não cria autoridade na nuvem.",
+      "review": "Uma nova revisão nunca é ativada ao chegar. Fica guardada como pendente de revisão, e uma pessoa com direitos tem de a ver e confirmá-la antes de poder afetar o que está disponível. É isso que impede que uma atualização de capacidades conceda poder novo em silêncio: uma operação recém-anunciada começa negada.",
+      "signature": "Seja claro quanto ao que a assinatura prova. Um descritor assinado pela chave de um executor emparelhado prova que essa chave fez a declaração. Não prova que o anfitrião está incólume, e a interface tem de o dizer."
+    },
+    "dispatch": {
+      "heading": "Despacho: candidato, vinculação, comando, recibo",
+      "candidate": "Um agente nunca escolhe um executor. Antes de uma execução poder usar um, o Nessie resolve a operação lógica num <em>candidato de disponibilidade</em> opaco e de curta duração. A resposta não contém nenhum identificador de executor; a base de dados guarda apenas um digest do identificador, juntamente com quem e para que foi resolvido. Os modelos e os clientes recebem um identificador, não uma máquina selecionável.",
+      "resolver": "A disponibilidade é feita por um único resolvedor, usado de forma idêntica pela API, pelo worker, pela interface e pelo assistente:",
+      "binding": "Consumir o candidato cria uma <strong>vinculação</strong> sob um bloqueio da base de dados, que volta a verificar cada uma dessas barreiras e avança uma barreira monotónica. O despacho volta a verificá-las. Consequentemente, uma concessão retirada, uma política restringida ou um executor revogado entre dois passos interrompem o trabalho, em vez de serem notados depois — e uma nova tentativa nunca pode cair numa máquina diferente da que a execução ficou vinculada.",
+      "queue": "O próprio comando segue a fila normal de tarefas do Nessie e o ciclo de vida das chamadas de ferramentas, em vez de ter uma fila própria. O daemon consulta o trabalho pelo canal de controlo autenticado; nunca recebe dados por iniciativa do servidor. Um comando passa por quatro recibos e por mais nenhum:",
+      "frames": "Cada trama vincula o identificador do comando, a proveniência da execução, a barreira da vinculação, a revisão de capacidades, uma validade, uma chave de idempotência e os digests dos argumentos e da carga. O daemon recusa uma incompatibilidade, uma política desatualizada, uma repetição ou um segundo resultado para um comando que já concluiu. Os argumentos e os resultados finais são cifrados em repouso com AES-256-GCM; a base de dados guarda cifras limitadas e digests canónicos, não o conteúdo.",
+      "unknown": "Se uma confirmação se perder, o Nessie <em>não</em> assume sucesso. O comando fica registado como resultado desconhecido e a execução segue o caminho de recuperação normal; o daemon, que regista localmente cada comando entregue antes de começar a trabalhar, não repetirá o efeito secundário. Um recibo tardio ainda pode resolver a ambiguidade de forma honesta."
+    },
+    "trust": {
+      "heading": "Fronteira de confiança",
+      "headers": {
+        "principal": "Princípio",
+        "can": "Pode",
+        "cannot": "Não pode"
+      },
+      "rows": [
+        {
+          "principal": "Pessoa",
+          "can": "Emparelhar um executor, gerê-lo quando tiver direito, confirmar o acesso e as alterações de política.",
+          "cannot": "Alargar uma política que a própria máquina nega, ou agir sem direito atual."
+        },
+        {
+          "principal": "Agente, incluindo o assistente pessoal",
+          "can": "Invocar uma operação já disponível para si; preparar uma alteração de acesso para a pessoa que a pediu.",
+          "cannot": "Administrar acessos, aprovar-se a si próprio, escolher uma máquina, alterar a política local ou aplicar uma alteração que preparou."
+        },
+        {
+          "principal": "Plano de controlo do Nessie",
+          "can": "Resolver a disponibilidade, vincular uma execução, entregar comandos, manter factos de auditoria redigidos.",
+          "cannot": "Ligar à máquina, alargar a política local, aceder às credenciais do anfitrião, ou tratar texto de terminal como autorização ou resultado."
+        },
+        {
+          "principal": "Daemon do executor",
+          "can": "Fazer cumprir a política local, emparelhar de saída, executar a VM convidada e o gateway, confirmar comandos.",
+          "cannot": "Expandir o seu próprio âmbito, aceitar trabalho desatualizado ou repetido, expor o espaço de trabalho ou as credenciais do anfitrião diretamente, ou enviar dados locais em bruto para o registo de auditoria."
+        },
+        {
+          "principal": "VM convidada e as ferramentas dentro dela",
+          "can": "Trabalhar numa sandbox com cópia na escrita, alcançando a rede apenas através do gateway.",
+          "cannot": "Aceder a ficheiros do anfitrião, a credenciais do anfitrião, à rede direta ou ao DNS, nem promover uma alteração feita no anfitrião."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Instalar e emparelhar um executor",
+    "summary": "Instala-se o CLI para Mac com o Homebrew, as aplicações para Mac com os casks do Homebrew, o CLI para Linux através do APT ou do DNF, ou o executor para Windows através do WinGet. Cada equipa emparelhada tem permissões separadas, guardadas no computador. O Nessie controla o acesso dentro da equipa; não consegue alterar os recursos locais.",
+    "guide": "O <setup>guia de instalação e emparelhamento</setup> tem os comandos exatos, o fluxo de código de oito dígitos em dois lados, as definições locais, o arranque, as atualizações e a remoção.",
+    "proven": {
+      "heading": "Até onde foi comprovada cada plataforma",
+      "body": "O estado das três sandboxes de convidado difere, e a diferença é material. O macOS é o backend com um caminho de convidado funcional e testado. O backend Firecracker no Linux e o backend Hyper-V no Windows estão implementados e cobertos por testes do lado do anfitrião — a sequência de arranque, as imagens de disco, os transportes de controlo e de saída, o protocolo de rascunho —, mas nenhum convidado chegou ainda a arrancar em hardware real na integração contínua deste projeto, porque isso exige uma máquina com KVM ou Hyper-V, e as tarefas que o provariam nunca tiveram uma. O pacote de espaço de trabalho, que não precisa de convidado, é testado de ponta a ponta no Windows contra um ciclo de controlo real. Trate as operações com convidado no Linux e no Windows como não comprovadas até as ter validado no seu próprio hardware. O ecrã de emparelhamento do Nessie diz o mesmo, com as suas próprias palavras."
+    }
+  },
+  "security": {
+    "heading": "Segurança e contenção",
+    "root": {
+      "heading": "Uma única raiz do espaço de trabalho, cujo caminho fica na máquina",
+      "selection": "O emparelhamento seleciona exatamente uma raiz canónica do espaço de trabalho: um diretório, não um conjunto de pastas, e nunca o seu ancestral comum mais próximo. Ao Nessie é indicado o nome base da raiz, para que a pessoa reconheça a fronteira na interface; o caminho completo fica no estado da máquina, acessível apenas ao proprietário, e nunca é carregado. Alterar a raiz é possível, mas só depois de remover todos os rascunhos locais e sandboxes, e produz uma nova revisão do descritor que passa pela mesma revisão humana que qualquer outra alteração de política. Nunca pode alargar-se em silêncio para um diretório pai.",
+      "paths": "As operações sobre ficheiros aceitam apenas caminhos relativos. Rejeitam a travessia de diretórios e qualquer componente que seja uma ligação simbólica, voltam a verificar que a raiz configurada continua a ser um diretório comum, e devolvem resultados estruturados e limitados que não contêm nenhum caminho do anfitrião."
+    },
+    "writes": {
+      "heading": "As escritas vão para uma cópia, e só uma pessoa as promove",
+      "draft": "Um agente nunca escreve nos seus ficheiros. <code>file.write</code> cria uma árvore limitada, com cópia na escrita, no diretório de estado do próprio daemon, associada à execução; as leituras e listagens posteriores dessa execução veem o rascunho. O trabalho em convidados, incluindo as sessões de programação, usa o mesmo espaço temporário de cópia na escrita.",
+      "promote": "Aplicar um rascunho ao espaço de trabalho real é uma única operação — <code>workspace.promote</code> — e é a única escrita no anfitrião em todo o sistema. Não tem qualquer esquema voltado para modelos: nenhum agente, nenhum assistente e nenhum caminho fornecido pelo chamador pode transformar um rascunho numa escrita no anfitrião. Em vez disso, uma pessoa abre <strong>Os seus rascunhos revistos</strong>, carrega em <strong>Rever promoção</strong> e confirma com a sua palavra-passe atual. O servidor volta então a verificar o digest de revisão confirmado, o digest do manifesto, a execução, o utilizador e o agente de origem, a revisão de autorização, a concessão da operação e a política local ativa, antes de criar o comando. Na máquina, o daemon reconstrói ele próprio o manifesto e recusa um digest que tenha mudado — assim, uma edição feita depois da revisão não pode entrar com a aprovação dessa revisão.",
+      "apply": "A aplicação em si baseia-se em descritores e fica registada num diário. O auxiliar nativo recebe a raiz do espaço de trabalho e o rascunho já como descritores de diretório abertos, nunca como caminhos; valida cada componente com operações que não seguem ligações, recusa ligações simbólicas, ligações físicas, ficheiros especiais e atravessamentos de pontos de montagem, e mantém um diário de tudo-ou-recuperar, de modo que uma falha a meio conclua o manifesto validado ou restaure o original antes de executar qualquer outra coisa."
+    },
+    "guest": {
+      "heading": "O convidado não tem rede, e a saída é forçada",
+      "isolation": "Quando uma operação precisa mesmo de um convidado, este é uma micro-VM Linux por sessão, sem pasta pessoal do anfitrião, sem socket do Docker, sem agente SSH, sem ambiente herdado e sem montagem do anfitrião além da partilha do espaço de trabalho. A montagem do runtime executável é só de leitura; a montagem gravável do espaço de trabalho proíbe a execução, por isso tudo o que corre vem do payload de runtime verificado e não de algo que um agente tenha escrito. O convidado passa a uma identidade sem privilégios antes de abrir qualquer socket, e uma partilha pertencente ao root faz falhar o arranque, em vez de deixar uma carga com privilégios em execução.",
+      "noNetwork": "Mais importante, o convidado não tem interface de rede. No Linux, a sequência de arranque deliberadamente nunca a configura e não é criado nenhum dispositivo TAP; no Windows, o adaptador de rede virtual que o Hyper-V adiciona por predefinição é removido durante a instalação. A única rota do convidado para fora da máquina é um proxy de loopback dentro dele, encaminhado por um socket virtual até uma ponte no anfitrião, que entrega os bytes ao próprio gateway do daemon — um ouvinte de socket local, acessível apenas ao proprietário, sem ouvinte TCP e sem modo de reencaminhamento geral. É nesse gateway que se aplicam as políticas de HTTP, CONNECT, WebSocket, redirecionamento, origem, transferência e envio, usando a maquinaria de pinned-fetch já existente no Nessie, em vez de uma segunda implementação das mesmas regras. Não há ponte NAT nem resolvedor DNS direto: DNS alternativo, TCP em bruto, QUIC e contorno de proxy são todos negados.",
+      "origins": "A lista de origens que esse gateway aplica é configurada na máquina pelo seu proprietário, e é deliberadamente nunca carregada. A interface reconhece essa ausência em vez de fingir que o Nessie é um editor de políticas de origem: para saber o que um executor de navegador pode alcançar, é preciso perguntar à pessoa que é dona da máquina."
+    },
+    "credentials": {
+      "heading": "Credenciais",
+      "store": "Nenhum armazenamento de credenciais do anfitrião é alguma vez montado num convidado. Nem o chaveiro, nem <code>~/.codex</code> ou <code>~/.claude</code>, nem um token global de CLI, nem uma variável de ambiente com uma chave de API. O único início de sessão suportado para uma sessão de programação gerida é um ficheiro de autenticação privado do proprietário, cujo conteúdo só é lido pelo construtor de initrd controlado pelo proprietário — nunca pelo Nessie, nunca pelo descritor, nunca por um registo ou um argumento de comando — e movido uma única vez para uma pasta pessoal privada dentro do convidado, que é destruída com a VM. Esse convidado só consegue alcançar uma origem.",
+      "browser": "O executor de navegador é ainda mais restrito: cada sessão recebe um perfil de navegador privado e novo, e recusa um perfil preparado pelo espaço de trabalho, por isso começa sem cookies, sem extensões e sem sessões iniciadas herdadas do ambiente.",
+      "persisted": "Dados locais em bruto só podem chegar a um fornecedor de modelos dentro de uma execução explícita e limitada. O que o Nessie persiste são manifestos redigidos, digests de argumentos e de política, digests de resultados e estado estruturado. Conteúdos de ficheiros, saídas de terminal, DOM do navegador, credenciais e fatores de autenticação são proibidos nos registos da base de dados, na auditoria, nos registos de sistema, nos eventos em tempo real e nos relatórios de erro."
+    },
+    "grants": {
+      "heading": "O que um operador concede e como o retira",
+      "exact": "A permissão para usar um executor não é um único interruptor. Um agente só pode invocar uma operação quando tem uma concessão para esse <em>executor exato</em> e para essa <em>operação exata</em>, <em>e</em> a política lógica normal da ferramenta a permite, <em>e</em> o âmbito da execução corresponde, <em>e</em> a própria política local da máquina a permite. Conceder a um executor uma operação não autoriza, por isso, nada noutro, e uma atualização de capacidades não consegue alargar nada, porque as novas operações chegam negadas.",
+      "immediate": "O acesso dos agentes e a partilha produzem efeito imediato na própria página, sem continuação de aprovação, pedido de palavra-passe ou nova autenticação. No separador <strong>Agentes</strong> do executor, um gestor liga ou desliga diretamente o acesso de um agente à máquina; em <strong>Partilha</strong>, concede a uma pessoa Pode utilizar ou Administrador, ou estende o uso a um projeto ou a todos na equipa atual, da mesma forma. Apenas na conversa própria com o assistente — nunca num canal partilhado, numa tarefa agendada ou na execução de outro agente —, o assistente pode preparar uma alteração de acesso de agente ou de atribuição, que publica um cartão de confirmação nessa conversa; nada muda até se carregar em Permitir acesso nesse cartão, e o texto de conversa nunca é confirmação.",
+      "password": "Três alterações continuam a exigir que se volte a introduzir a palavra-passe atual no momento da confirmação: ativar uma revisão do descritor; uma atribuição preparada pelo assistente que dá a uma pessoa, e não a um agente, a máquina; e uma política permanente que permite aos colegas iniciar comandos nela como proprietário, a política de trabalho de tickets sem supervisão. Desligar ou eliminar uma máquina não pede deliberadamente nenhuma das duas, porque um interruptor de emergência nunca deve ser mais difícil de alcançar do que aquilo que trava. A promoção de um rascunho revisto exige sempre. O registo de auditoria regista separadamente a pessoa que atuou e a participação do assistente.",
+      "states": "Um executor passa por um conjunto pequeno e explícito de estados:",
+      "lifecycle": "O menu <strong>Computador</strong> do cabeçalho é onde um gestor prepara cada alteração do ciclo de vida: pausar, retomar depois de pausado, desligar ou eliminar. Pausar deixa o executor online, mas para de aceitar comandos. Desligar invalida os seus certificados de cliente e todos os identificadores de candidatos pendentes, e não pode ser desfeito — um executor desligado é emparelhado de novo como um executor novo. Eliminar faz o mesmo e também remove o executor da lista; ao contrário de desligar, é oferecido qualquer que seja o estado do executor, incluindo emparelhamentos pendentes e já desligados, porque é a única forma de sair da lista. Esvaziar — terminar o trabalho que já tem antes de deixar de aceitar mais — é um terceiro estado real no protocolo, e a interface pode mostrar um computador nesse estado, mas nada aqui o inicia: só uma chamada direta à API o faz. Cada alteração de acesso confirmada, revisão de descritor e transição de ciclo de vida, incluindo um esvaziamento, também avança a época de ligação do daemon; por isso, o seu próximo pedido de controlo — no máximo um segundo depois — falha de forma fechada e para cada convidado ativo antes de poder voltar a ligar-se. A revogação não é um pedido que a máquina possa ignorar."
+    }
+  },
+  "operating": {
+    "heading": "Operar um executor",
+    "health": {
+      "heading": "Verificar se está saudável",
+      "liveness": "A resposta do próprio Nessie é a vivacidade. Um daemon assina um heartbeat, e um executor cuja última atividade autenticada seja mais antiga do que sessenta segundos é marcado de forma durável como offline, antes de poder ser listado, selecionado ou receber despachos. Um executor que aparece como online provou-se a si próprio no último minuto.",
+      "noEndpoint": "Não existe um ponto de extremidade de verificação de estado na máquina — o daemon não escuta em nenhuma porta de operador, por desenho. No macOS e no Linux, pergunte diretamente ao CLI:",
+      "where": "No macOS, o estado indica o agente launchd de cada equipa. O comando systemctl é exclusivo do Linux. No Windows, o ícone na área de notificação é a resposta imediata, o seu menu indica o motivo, e o registo do serviço contém o detalhe. Em qualquer das plataformas, o separador <strong>Visão geral</strong> do executor no Nessie mostra os perfis aprovados, o limite de dados, a última vez que foi visto e qualquer proposta de política local pendente à espera de revisão."
+    },
+    "logs": {
+      "heading": "Registos",
+      "headers": {
+        "platform": "Plataforma",
+        "where": "Onde"
+      },
+      "linux": "<linuxLog/>; o daemon não mantém um ficheiro de registo próprio",
+      "windows": "<windowsLog/>, que o <strong>Abrir pasta de registos</strong> do ícone na área de notificação abre",
+      "refusals": "Todas as recusas que uma pessoa pode resolver ficam ali registadas: um runtime não assinado ou adulterado, um diretório de estado que não consegue ficar seguro, um executor que não arrancou com o sistema. O que nunca fica ali registado é um desafio de emparelhamento, uma chave ou a saída de um processo filho. Não há nenhuma definição de nível de registo para aumentar, porque não existe nada mais detalhado para ativar.",
+      "mac": "O CLI para Mac grava o registo de serviço de cada equipa em <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Atualizar",
+      "body": "Atualiza-se o CLI através do Homebrew, do APT ou do DNF, e depois reinicia-se o serviço de cada equipa com <code>disable</code> seguido de <code>enable</code>. O WinGet atualiza o executor do Windows. Os instaladores diretos do Nessie Desktop oferecem atualizações assinadas dentro da aplicação; as instalações MSI e Debian usam o respetivo gestor de pacotes. Os emparelhamentos e as permissões locais sobrevivem às atualizações."
+    },
+    "removing": {
+      "heading": "Parar e remover",
+      "stopping": "Parar é um caminho gracioso que o próprio daemon gere, não um kill. O daemon recebe um sinal de terminação, para todas as sessões de convidado, liberta a sua concessão e termina. No Linux, a unidade espera quinze segundos por um orçamento de desmontagem de dez segundos e nunca escala para um kill impossível de intercetar — porque um daemon morto a meio da desmontagem deixa uma micro-VM e uma sobreposição de espaço de trabalho sem nenhum processo que as limpe. Uma paragem que fica bloqueada é, por isso, visível em <code>systemctl --user status</code> em vez de silenciosa, e escalar é uma decisão humana explícita.",
+      "linux": "Para remover o pacote Linux:",
+      "windows": "No Windows, <code>msiexec /x</code> para e remove o serviço, as suas entradas de registo e a entrada de arranque do ícone na área de notificação. Em ambas as plataformas, o estado emparelhado é deliberadamente mantido — <linuxState/> no Linux e <windowsState/> no Windows. Um emparelhamento é uma chave da máquina e uma revisão de política assinada, e desinstalar um programa não é um pedido para as destruir; ao reinstalar, o emparelhamento é encontrado onde estava. Para esquecer um emparelhamento, elimina-se o diretório manualmente, e revoga-se o executor no Nessie para o terminar do outro lado.",
+      "forget": "A área de notificação do Windows e a aplicação auxiliar de desktop oferecem ambas <strong>Esquecer o emparelhamento neste computador</strong> como ação de primeira classe: para o daemon local, remove a chave da máquina e a seleção de pasta, e elimina de forma permanente as cópias locais dos rascunhos depois de uma confirmação nativa — deixando o executor do lado do servidor e o seu histórico de auditoria para que um proprietário os mantenha ou revogue."
+    },
+    "failures": {
+      "heading": "Falhas comuns",
+      "headers": {
+        "symptom": "Sintoma",
+        "meaning": "O que significa"
+      },
+      "rows": [
+        {
+          "symptom": "O executor emparelha, mas oferece apenas operações de ficheiros",
+          "meaning": "O anfitrião não indicou nenhum backend de sandbox utilizável. No Linux, verifique se consegue ler e escrever em <code>/dev/kvm</code> e se pertence ao grupo <code>kvm</code> — é preciso terminar a sessão e voltar a entrar depois de se acrescentar ao grupo. No Windows, a edição não tem Hyper-V; é uma questão de edição, não de definição."
+        },
+        {
+          "symptom": "Os controlos do executor desaparecem por completo",
+          "meaning": "A compilação não é verificavelmente do editor esperado. No Linux, o runtime tem de pertencer ao root e não ter permissão de escrita para o grupo nem para todos; no Windows e no macOS, a assinatura tem de corresponder ao editor ou à equipa fixados na compilação. Cada uma destas situações recusa com palavras e indica a solução, em vez de ocultar os controlos."
+        },
+        {
+          "symptom": "O serviço corre, mas não arranca nenhum daemon e recusa todos os comandos",
+          "meaning": "Algo na instalação foi substituído depois da empacotagem. Este é o comportamento previsto: uma instalação adulterada responde com o motivo em vez de desaparecer, porque um serviço parado faria a área de notificação indicar a solução errada."
+        },
+        {
+          "symptom": "Uma execução termina com um resultado desconhecido",
+          "meaning": "Uma confirmação terminal perdeu-se. O Nessie não comunica um resultado que não recebeu: o comando fica marcado como desconhecido, a execução segue o caminho de recuperação e o efeito secundário não se repete. Um recibo tardio do daemon ainda pode resolvê-lo."
+        },
+        {
+          "symptom": "Uma operação que funcionava ontem é recusada hoje",
+          "meaning": "Uma barreira mudou entre a vinculação e o despacho, e as verificações são repetidas em cada passo: uma concessão retirada, uma revisão de descritor à espera de análise, uma política local restringida, um âmbito que já não corresponde à execução ou uma revogação. A recusa indica qual delas."
+        },
+        {
+          "symptom": "Um agente pede um navegador e é-lhe dito que não pode",
+          "meaning": "O trabalho no navegador e em programação é lançado por uma pessoa a partir de um canal, como um pacote completo numa execução nova. A rota de vinculação normal recusa-os por desenho, e nenhuma operação de navegador pode ser acrescentada a uma execução que já esteja a fazer outra coisa."
+        }
+      ]
+    }
+  }
+}

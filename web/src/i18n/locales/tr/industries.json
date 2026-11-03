@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Sektör · {{label}}",
+    "cta": "Davet isteyin",
+    "intro": "Durum",
+    "day": "Bir günün işi",
+    "tabs": "Çalışma alanları",
+    "next": {
+      "kicker": "Kendiliğinden",
+      "title": "Sormadan, bir sonraki adımı kendisi atar.",
+      "text": "Her kart, bu çalışma alanında ajanların kimse istemeden yaptığı bir şeyi gösterir. Sözcükler sektöre ait; mekanizma ise her Nessie ekibinin kullandığı aynı mekanizma."
+    },
+    "together": {
+      "kicker": "Hâlâ bir iletişim platformu",
+      "text": "Nessie önce bir sohbet platformudur: kanallar, konu dizileri, doğrudan mesajlar ve aramalar. İnsanlarınız ve ajanlarınız aynı odalarda planlar, stratejiyi birlikte belirler ve birbirlerinin işini görür. Kimse dışarıda kalmaz."
+    },
+    "suite": {
+      "title": "Bu neye dayanır",
+      "text": "Bu sayfanın dayandığı Nessie parçaları; her biri kendi sayfasında ayrıntılı olarak anlatılır."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Bir bira fabrikasının satış sorunu bira değil, yoğun iş yükü. Binlerce pub var; her birine ilk mesaj, takip, numune ve bir telefon görüşmesi gerekiyor. Tadım etkinliklerinde bira sunması gereken insanlar ise kimsenin yanıtlamadığı e-postalar yazıyor.",
+        "Nessie’nin ajanları ülkedeki her el yapımı bira pub’ını inceler, hangilerinin uyduğunu belirler ve görüşmeyi satış ekibinizin seçtiği biçimde başlatır: önce kısa bir mesaj, pub yanıt verince teklifin bulunduğu bir e-posta. Her takip zamanında yapılır. Herhangi bir teklif gönderilmeden önce ajan stokunuzu kontrol eder; böylece artık olmayan bir fıçıyı vaat etmez."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Pub bulma",
+          "title": "Ülkedeki her pub, pazartesiye kadar bir listede.",
+          "summary": "Ajan dizinleri, haritaları ve pub’ların kendi sitelerini ve sosyal medya sayfalarını okur; her pub’ın zaten sunduğu biralarla birlikte listeyi oluşturur.",
+          "stages": [
+            "Bölgeyi siz belirtirsiniz",
+            "Pub’ları araştırır",
+            "Uygunluğu puanlar",
+            "CRM’e aktarır",
+            "Liste hazır"
+          ]
+        },
+        "outreach": {
+          "label": "İlk temas",
+          "title": "Önce mesaj, sonra teklif, sonra takip. Hiçbiri unutulmaz.",
+          "summary": "Satış sorumlunuz stratejiyi bir kez onaylar. Ajan ilk mesajı gönderir; pub sahibi “tamam, gönderin” diye yanıtlarsa teklifin bulunduğu e-posta ardından gelir.",
+          "stages": [
+            "Strateji onaylandı",
+            "Mesajı gönderir",
+            "Pub sahibi yanıtlar",
+            "Teklifi e-postayla gönderir",
+            "Takip planlandı"
+          ]
+        },
+        "stock": {
+          "label": "Stok",
+          "title": "Yalnızca soğuk depoda olanı teklif eder.",
+          "summary": "Her tekliften önce ajan stoğu okur. Geçen hafta tükenen IPA listede yer almaz; dün gelen yeni pale ale ise yer alır.",
+          "stages": [
+            "Teklif istendi",
+            "Stoğu okur",
+            "Teklifi hazırlar",
+            "Kurallarınız içinde",
+            "Gönderildi, doğru"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Siz demlerken listeyi hazırlar",
+          "text": "Belirttiğiniz bölge üzerinde her hafta bir izleme çalışır. Yeni pub’lar ve yeni sahipler, sundukları biralarla birlikte listeye eklenir.",
+          "demo": {
+            "source": "Pub’lar · Yorkshire",
+            "query": "el yapımı bira pub’ları",
+            "found": [
+              "The Grey Horse, Leeds · 8 el yapımı musluk",
+              "Brewdog alternatifi: Northern Monk Refectory",
+              "The Fox, Harrogate · yeni sahip"
+            ],
+            "chip": "Listede 142 pub · bu hafta 19 yeni"
+          }
+        },
+        {
+          "title": "Kararlaştırdığınız gibi kısa bir mesajla başlar",
+          "text": "İlk mesaj kısadır ve SMS ile gider. Satış sorumlunuz grubu #satış kanalında onaylar; yanıt konuşmayı teklifin bulunduğu e-postaya taşır.",
+          "demo": {
+            "channel": "satış",
+            "members": "2 kişi · 1 ajan",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "3. grup iyi görünüyor — mesajları gönderin.",
+            "reply": "40 mesaj gönderildi. 11 kişi evet dedi; teklifleri e-postayla gönderildi ve takipler planlandı.",
+            "chip": "11 sıcak potansiyel müşteri Priya’ya devredildi"
+          }
+        },
+        {
+          "title": "Vaat etmeden önce stoğu kontrol eder",
+          "text": "Pub’ın aldığı teklif soğuk depoyla eşleşir. Bir bira tükenmek üzereyse ajan onu elinizdeki bir biraya değiştirir.",
+          "demo": {
+            "system": "Stok · Soğuk depo",
+            "ask": "IPA 4 fıçıya düştü — bunun yerine pale ale teklif edeyim mi?",
+            "chip": "Pale ale ile teklif gönderildi · IPA ayrıldı",
+            "items": [
+              "Pale ale (fıçı)",
+              "IPA (varil)",
+              "Stout (fıçı)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Stratejiyi satış ekibiniz belirler; ajanlar işi yapar",
+        "text": "Strateji — önce mesaj, kimi arayacağı, neyi teklif edeceği — satış ekibinizle #satış kanalındaki ajanlar arasında kararlaştırılır; her grup yalnızca bir kişi onayladığında gönderilir. Bir pub evet dediğinde ajan, tüm geçmişiyle birlikte bunu satış sorumlunuza devreder. Ekibiniz gününü ilk mesajlar yerine sıcak potansiyel müşterilere ve tadım etkinliklerine harcar.",
+        "points": [
+          "Satış sorumlunuz her temas grubunu ve her teklifi onaylar.",
+          "Sıcak bir yanıt, tüm konuşmasıyla birlikte bir kişiye verilir.",
+          "Stok canlı okunur; ajan asla fazla vaatte bulunmaz."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Küçük bir mekân rezervasyonlarla yaşar. İletişim formu gece dolar, rezervasyon takviminde kimsenin doldurmaya vakti olmayan boşluklar kalır, bülten de birisi sonunda vakit bulunca gönderilir. Turistler Japonca, İspanyolca ve Almanca yazar; aldıkları yanıt ise geç gelir ya da yanlış dildedir.",
+        "Nessie ile mekânınızın ajanları her formu ve her e-postayı okur, odalarınız hakkında size anlattıklarınızdan yanıt verir, takvimi tutar ve bülteni her kişiye yazdığı dilde gönderir. Bir oda su bastığında ve cumartesi ertelenmek zorunda kaldığında ajan, o güne rezervasyonu olan herkesi bulur ve yola çıkmadan önce onlara haber verir."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Rezervasyonlar",
+          "title": "Her talep bir rezervasyona ya da net bir yanıta dönüşür.",
+          "summary": "Japon bir aile gece yarısı cumartesi için soruyor. Siz uyandığınızda rezervasyon yapılmış ve yol tarifi de hazır olur.",
+          "stages": [
+            "Gece yarısı form",
+            "Japonca okur",
+            "Takvimi kontrol eder",
+            "Kurallarınız içinde",
+            "Rezervasyon onaylandı"
+          ]
+        },
+        "incident": {
+          "label": "Bir aksilik",
+          "title": "Cumartesi ertelenmek zorunda kalırsa herkes evden çıkmadan haber alır.",
+          "summary": "Sizden tek bir mesaj: “Firavun odası bu hafta sonu kapalı.” Ajan her rezervasyonu bulur, yeniden planlama teklifini hazırlar ve siz onaylar onaylamaz gönderir.",
+          "stages": [
+            "Siz bildirirsiniz",
+            "Rezervasyonları bulur",
+            "Teklifleri hazırlar",
+            "Siz onaylarsınız",
+            "Herkese bildirildi"
+          ]
+        },
+        "newsletter": {
+          "label": "Bülten",
+          "title": "Bir kez yazılır, on iki dilde okunur.",
+          "summary": "Yeni oda hakkındaki haberi siz yazarsınız. Her abone, kayıt olduğu dilde alır; ajan e-postayı açan kişileri takip eder.",
+          "stages": [
+            "Haberi siz yazarsınız",
+            "Okuyucuya göre çevirir",
+            "Siz onaylarsınız",
+            "Listeye gönderir",
+            "Açanları takip eder"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Siz uyanmadan formu yanıtlar",
+          "text": "Her iletişim formu gönderimi okunur, odalarla ilgili kendi notlarınızdan yanıtlanır ve ziyaretçi bir saat isterse rezerve edilir.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Cmt 13:00",
+              "Cmt 14:30",
+              "Cmt 16:00",
+              "Cmt 17:30"
+            ],
+            "chip": "Cmt 16:00 rezerve edildi · Japonca olarak onaylandı"
+          }
+        },
+        {
+          "title": "Rezervasyonu olan ziyaretçilere değişikliği bildirir",
+          "text": "Bir aksilik, kapanış ya da geç açılış: ajan kimlerin etkilendiğini bulur ve her birine kendi dillerinde tek bir mesaj gönderir.",
+          "demo": {
+            "channel": "E-posta · bu cumartesi 14 rezervasyon",
+            "message": "Firavun odası cumartesi günü kapalıdır. İşte iki yeni saat ya da tam bir geri ödeme.",
+            "languages": [
+              "Japonca",
+              "İspanyolca",
+              "Almanca"
+            ],
+            "chip": "14 gönderildi · 9 yeniden planlandı · 2 geri ödeme"
+          }
+        },
+        {
+          "title": "Bülteni düzenli olarak sürdürür",
+          "text": "Liste, sitenizdeki kayıt formundan büyür. Ajan ayın e-postasını hazırlar; siz onaylarsınız; gönderilir ve ajan kimin açtığını raporlar.",
+          "demo": {
+            "when": "Her ayın ilk Pazartesi · 09:00",
+            "chores": [
+              "Bu ayın bültenini taslak olarak hazırla",
+              "12 dile çevir",
+              "Geçen ayı açanları raporla"
+            ],
+            "chip": "Taslak onayınızı bekliyor"
+          }
+        }
+      ],
+      "together": {
+        "title": "Hâlâ sizin mekânınız, hâlâ sizin sesiniz",
+        "text": "Ajanlar, personelinizle aynı kanallarda çalışır. Yirmi kişilik bir grupla ilgili soru #rezervasyonlar kanalına düşer ve vardiyadaki kişi yanıtlar; gerisini ajan yapar. Onaylamadığınız hiçbir mesaj ziyaretçilere gitmez; bir yanıtı bir kez düzelttiğinizde ise aynı hata geri gelmez.",
+        "points": [
+          "Rezervasyon değişikliğiyle ilgili her mesajı siz onaylarsınız.",
+          "Personel ve ajanlar hafta sonunu tek bir kanalda planlar.",
+          "Bir kişiyle konuşmak isteyen ziyaretçi bir kişiye bağlanır: ajan konuşmayı devreder."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Misafirler her saat aynı soruları sorar: erken giriş yapabilir miyiz, otopark var mı, istasyon ne kadar uzakta, faturayı gönderebilir misiniz? Resepsiyondaki kişi yanıtlayabildiklerini yanıtlar; kalanı sabaha kalır.",
+        "Nessie’nin ajanları mülk hakkında bildiğiniz her şeyi tutar ve misafirin kendi dilinde, misafirin kullandığı kanalda yanıt verir. Rezervasyon taleplerini alır, varış bilgilerini gönderir ve olağandışı her şeyi zaten çalıştığınız kanalda ekibinize iletir."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Talepler",
+          "title": "Sabah 2’de gelen bir talep, 2:05’te rezervasyona dönüşür.",
+          "summary": "Misafir Almanca yazar; ajan müsaitliği ve sizin fiyatlarınızı kontrol eder, rezervasyon bağlantısıyla birlikte Almanca yanıt verir.",
+          "stages": [
+            "Misafir yazar",
+            "Müsaitliği kontrol eder",
+            "Fiyatınızı teklif eder",
+            "Kurallarınız içinde",
+            "Rezerve edildi"
+          ]
+        },
+        "arrival": {
+          "label": "Varışlar",
+          "title": "Her misafir gelmeden önce ihtiyacı olan her şeye sahip olur.",
+          "summary": "Varıştan üç gün önce her misafir yol tarifini, kapı kodunu ve yerel önerileri kendi dilinde alır; ajan gelen yanıtlara cevap verir.",
+          "stages": [
+            "Varıştan üç gün önce",
+            "Karşılama mesajını hazırlar",
+            "Misafire göre çevirir",
+            "WhatsApp ile gönderir",
+            "Yanıtlara cevap verir"
+          ]
+        },
+        "phone": {
+          "label": "Telefon",
+          "title": "Resepsiyonda kimse yokken telefon yanıtlanır.",
+          "summary": "Ajan aramayı yanıtlar, notlarınızdan cevaplayabildiklerini cevaplar ve çözemediği her şey için sabah vardiyasına bir özet bırakır.",
+          "stages": [
+            "Telefon çalar",
+            "Ajan yanıtlar",
+            "Notlarınızı kontrol eder",
+            "Özet #resepsiyon kanalına",
+            "Sabah takibe alır"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Misafiri kendi dilinde yanıtlar",
+          "text": "Misafir Almanca yazar; ajan odalar ve ev kuralları hakkındaki kendi açıklamanızdan Almanca yanıt verir.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Cuma günkü çıkışlar kontrol ediliyor…",
+            "checked": "4 numaralı oda cuma günü 10:00’dan itibaren boş",
+            "agent": "Resepsiyon",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "2 dakikada Almanca yanıtlandı"
+          }
+        },
+        {
+          "title": "Varış bilgilerini herkese gönderir",
+          "text": "Sizin bir kez yazdığınız tek bir karşılama mesajı, her gelen misafire seyahatinden üç gün önce kendi dilinde ulaşır.",
+          "demo": {
+            "channel": "WhatsApp · bu cumaki varışlar",
+            "message": "Odanız 15:00’ten itibaren hazır. Kapı kodu ve yol tarifi aşağıda.",
+            "languages": [
+              "Almanca",
+              "Fransızca",
+              "İtalyanca"
+            ],
+            "chip": "11 gönderildi · 3 soru yanıtlandı"
+          }
+        },
+        {
+          "title": "Çözemediği konuyu bir kişiye iletir",
+          "text": "Dolu bir günde bir misafir geç çıkış istiyor. Ajan #resepsiyon kanalında sorar; vardiyadaki kişi tek dokunuşla karar verir.",
+          "demo": {
+            "channel": "resepsiyon",
+            "members": "3 kişi · 1 ajan",
+            "person": "Resepsiyon Ajanı",
+            "agent": "Sam",
+            "ask": "7 numaralı oda pazar günü 14:00 çıkış istiyor — oda 15:00’te hazırlanıyor. İzin verelim mi?",
+            "reply": "Evet, izin verin. 14:00’ün uygun olduğunu söyleyin.",
+            "chip": "Misafir 1 dakikada bilgilendirildi"
+          }
+        }
+      ],
+      "together": {
+        "title": "Kuralları ekibiniz koyar; ajanlar uygular",
+        "text": "Ev kuralları, fiyatlar ve istisnalar sizindir. Ajanlar bu sınırlar içinde çalışır ve bir şey kapsam dışına çıktığında sorar. Resepsiyon, kat hizmetleri ve ajanlar aynı kanalları paylaşır; geç gelen bir misafir ya da arızalı bir kazan, herkesin görebildiği tek bir konudur.",
+        "points": [
+          "Fiyatlar ve iadeler yalnızca bir kişinin onayıyla değişir.",
+          "Misafir şikâyeti her zaman bir kişiye ulaşır.",
+          "Kat hizmetleri, ajanın hazırladığı varış listesini aynı kanalda görür."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Bir restoran, servis sırasında kimsenin vakit bulamadığı bir düzine küçük kararla işler: tedarikçi siparişi, çift rezervasyon yapılmış masa, yanıt bekleyen yorum, Cuma günkü özeli duymaları gereken düzenli müşteriler.",
+        "Nessie’nin ajanları stok sisteminize, rezervasyon defterinize ve sosyal medya hesaplarınıza giriş yapar. Stoku izler ve burger köftelerinin, kabuklu deniz ürünlerinin ve bazı sebzelerin cumartesiden önce biteceğini fark eder. Çarşamba günü şunu sorar: “Hafta sonu eksik kalmamak için siparişi ben vereyim mi?” Siz evet dersiniz ve iş tamamlanır."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Stok",
+          "title": "Sipariş cumartesi sabahı değil, çarşamba günü verilir.",
+          "summary": "Ajan stok sistemini her gün okur. Hafta sonunun eksik kalacağını görünce tedarikçi siparişini hazırlar ve sizden bir kez onay ister.",
+          "stages": [
+            "Stoğu okur",
+            "Eksikliği görür",
+            "Siparişi hazırlar",
+            "Siz onaylarsınız",
+            "Cuma günü teslim"
+          ]
+        },
+        "reviews": {
+          "label": "Yorumlar",
+          "title": "Her yorum sizin üslubunuzla yanıtlanır.",
+          "summary": "Google ya da Instagram’da bir yorum çıkar. Ajan, ona öğrettiğiniz gibi yanıt verir; şikâyet ise bir kişinin yanıtını bekler.",
+          "stages": [
+            "Yorum yayımlandı",
+            "Rezervasyona bakar",
+            "Yanıtı hazırlar",
+            "Kurallarınız içinde",
+            "Yanıtlandı"
+          ]
+        },
+        "regulars": {
+          "label": "Düzenli müşteriler",
+          "title": "Düzenli müşterileriniz Cuma günkü özeli SMS ile öğrenir.",
+          "summary": "Şef özeli #mutfak kanalına yazar. Ajan bunu, duymak isteyen düzenli müşterilere WhatsApp ya da SMS’e çevirir ve gelen yanıtları rezervasyona işler.",
+          "stages": [
+            "Şef özeli paylaşır",
+            "Mesajı hazırlar",
+            "Siz onaylarsınız",
+            "Düzenli müşterilere gönderilir",
+            "Yanıtlar rezervasyona işlenir"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Stoğu sizin için izler",
+          "text": "Stok yönetim sisteminize giriş yapan ajan, neyin azaldığını ve hafta sonu rezervasyonlarının neye ihtiyaç duyacağını görür.",
+          "demo": {
+            "system": "Stok · Mutfak",
+            "ask": "Siparişi çarşamba günü vereyim mi, hafta sonu eksik kalmayalım diye?",
+            "chip": "Sipariş onaylandı · teslimat Cuma 07:00",
+            "items": [
+              "Burger köftesi",
+              "Kabuklu deniz ürünleri",
+              "Sebzeler"
+            ]
+          }
+        },
+        {
+          "title": "Yorumu sizin gibi yanıtlar",
+          "text": "Geçmiş yanıtlarınızı ve yorumun ilgili olduğu rezervasyonu okumuştur. Teşekkür içeren yorum doğrudan yayımlanır; şikâyet ise sizin için taslak olarak hazırlanır.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Cuma özeli: yabani mantarlı tagliatelle. Bağlantıdan masa ayırtın.",
+            "person": "Marta Ruiz",
+            "comment": "Vejetaryen mi? Cuma günü kız kardeşimle geliyoruz!",
+            "reply": "Evet, öyle — uygunsa 19:30’a iki kişilik bir masamız var. Ayırtayım mı?",
+            "chip": "3 dakikada yanıtlandı · masa ayrıldı"
+          }
+        },
+        {
+          "title": "Rezervasyonu bir mesajdan alır",
+          "text": "Düzenli bir müşteri restoranın numarasına yazar. Ajan defteri kontrol eder, boş masaları önerir ve seçilen masayı onaylar.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Cumartesi akşamı 6 kişilik bir masa?",
+            "slots": [
+              "Cmt 18:00",
+              "Cmt 18:30",
+              "Cmt 20:00",
+              "Cmt 21:00"
+            ],
+            "chip": "Cmt 20:00 rezerve edildi · SMS ile onaylandı"
+          }
+        }
+      ],
+      "together": {
+        "title": "Mutfak, salon ve ajanlar tek bir odada",
+        "text": "Şef, müdür ve ajanlar aynı kanalları paylaşır. Özel menüyü bir kişi #mutfak kanalına yazar; ajan bunu düzenli müşterilere gidecek mesaja çevirir. Tedarikçi siparişi işletme sahibinin onayını bekler. Ajan bir yanıtı bir kez yanlış verirse siz söylersiniz ve bir daha olmaz.",
+        "points": [
+          "İşletme sahibi her tedarikçi siparişini ve her iadeyi onaylar.",
+          "Bir şikâyete yalnızca ajan yanıt vermez.",
+          "Personel, ajanın kime ne gönderdiğini aynı konuşmada görür."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Bir muhasebe bürosunun zamanı takibe harcanır: gelmeyen banka ekstreleri, müşterinin sürekli unuttuğu fişler, dokuz gün içinde son günü olan ama hâlâ rakamı olmayan KDV beyannamesi. Danışmanlık yapması gereken ortak ise hatırlatma e-postaları yazıyor.",
+        "Nessie’nin ajanları her müşterinin son tarihlerini ve her biri için eksik olanları bilir. Nazikçe, sizin üslubunuzla ve müşterinin yanıt verdiği kanaldan takip eder; hâlâ geride kalan müşterileri size bildirir. Yeni bir müşteriyi ajan kurar: hizmet sözleşmesini, anketi ve muhasebe sistemine erişimi. Uzmanlık hizmetini ise sizin ekibiniz verir."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Takip",
+          "title": "Eksik belgeler her hafta sizin üslubunuzla takip edilir.",
+          "summary": "Ajan her müşterinin neyi eksik bıraktığını bilir ve ister. Belgeler geldiğinde dosyalanır ve listedeki kutu işaretlenir. Kimin geride kaldığını siz görürsünüz.",
+          "stages": [
+            "Pazartesi kontrolü",
+            "Eksikleri bulur",
+            "Her müşteriyi takip eder",
+            "Gelenleri dosyalar",
+            "Kimin geride kaldığını görürsünüz"
+          ]
+        },
+        "deadlines": {
+          "label": "Son tarihler",
+          "title": "Her beyanname, tarihiyle birlikte panoda durur.",
+          "summary": "KDV, yıl sonları, yıllık şirket beyanları: ajan bunları panoda tutar, iş yapıldıkça taşır ve iki hafta önceden sizi uyarır.",
+          "stages": [
+            "Son tarih belirlendi",
+            "İşi takip eder",
+            "İki hafta önce uyarır",
+            "Ortak inceler",
+            "Dosyalandı"
+          ]
+        },
+        "onboarding": {
+          "label": "Yeni müşteriler",
+          "title": "Yeni bir müşteri, ilk toplantıdan önce hazır olur.",
+          "summary": "Hizmet sözleşmesi gönderildi, anket yanıtlandı, muhasebe sistemine erişim istendi: kurulumu ajan yapar ve öğrendiklerini size anlatır.",
+          "stages": [
+            "Müşteri kaydolur",
+            "Sözleşmeyi gönderir",
+            "Yanıtları toplar",
+            "Ortak onaylar",
+            "Danışmanlığa hazır"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Eksik olanları takip eder",
+          "text": "Her pazartesi ajan, hâlâ belge borcu olan müşterilere sizin üslubunuzla yazar ve kimin geride kaldığını bildirir.",
+          "demo": {
+            "when": "Her pazartesi · 08:00",
+            "chores": [
+              "Ekstre için 9 müşteriyi takip et",
+              "Gelen 4 belgeyi dosyala",
+              "Kimin geride kaldığını raporla"
+            ],
+            "chip": "3 müşteri hâlâ geride · ortak bilgilendirildi"
+          }
+        },
+        {
+          "title": "Üç aylık soruları yanıtlar",
+          "text": "“Bunu düşebilir miyim?” “KDV ne zaman ödenir?” Ajan sizin rehberinizden yanıtlar; danışmanlık niteliğindeki her şey bir muhasebeciyi bekler.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "KDV beyannamemiz ne zaman ve benden başka neye ihtiyacınız var?",
+            "working": "Tom’un son tarihleri ve belge listesi kontrol ediliyor…",
+            "checked": "Son gün 7 Şubat · 2 banka ekstresi eksik",
+            "agent": "Ashdown",
+            "subject": "KDV beyannamesi",
+            "reply": "Son gün 7 Şubat. Hâlâ Ekim ve Kasım ekstrelerine ihtiyacımız var.",
+            "chip": "1 dakikada yanıtlandı · danışmanlık verilmedi"
+          }
+        },
+        {
+          "title": "Panoyu doğru tutar",
+          "text": "Her son tarih bir karttır. Ajan iş ilerledikçe kartı taşır ve dosyalamadan önce ortaktan inceleme ister.",
+          "demo": {
+            "ask": "Barker Ltd için KDV beyannamesini dosyala · 4.120 £ ödenecek",
+            "chip": "Priya tarafından incelendi ve dosyalandı"
+          }
+        }
+      ],
+      "together": {
+        "title": "Ajanlar takip eder; muhasebeciler danışır",
+        "text": "Büro ve ajanları müşteri başına bir kanalı paylaşır. Takip, dosyalama ve kurulum işini ajan yapar; her beyannameyi bir ortak inceler ve her danışmanlık tavsiyesini ortak verir. Ajan asla tavsiye vermez; emin değilse kanalda sorar.",
+        "points": [
+          "Ortak her beyannameyi göndermeden önce inceler.",
+          "Tavsiyeyi bir kişi verir; ajan yalnızca rehberinizdeki bilgilerle yanıt verir.",
+          "Müşteriler yalnızca ajana değil, her zaman kendi muhasebecilerine ulaşabilir."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Küçük bir hayır kurumunda bağış toplama, iletişim ve gönüllü nöbet çizelgesi genellikle tek bir kişinin işidir ve çoğu zaman aynı anda yürütülür. Hibeler, kimsenin görmediği için başvurulmadan kalır; bağışçılara geç teşekkür edilir; gönüllüler cumartesi günkü etkinliği cuma gecesi öğrenir.",
+        "Nessie’nin ajanları, uygun olduğunuz hibeleri gece boyunca araştırır ve başvuruları yıllık raporunuzdan, politikalarınızdan ve geçmiş başvurularınızdan hazırlar. Sabah onayınızı bekleyen beş taslak olur; ajan her iki haftada bir yeniden bakmayı önerir. Her bağış sizin sesinizle bir teşekkür mesajı alır; gönüllüler ise cumartesi etkinliğini pazartesi öğrenir."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Hibeler",
+          "title": "Uygun olduğunuz her hibe bulunur ve taslağı hazırlanır.",
+          "summary": "Vakıflar, yerel yönetimler, piyango fonları: ajan kriterleri yaptığınız işle karşılaştırır ve uyanları kendi belgelerinizden hazırlar.",
+          "stages": [
+            "Gece boyunca arar",
+            "Uygunluğu kontrol eder",
+            "Belgelerinizden taslak hazırlar",
+            "Siz onaylarsınız",
+            "Gönderildi"
+          ]
+        },
+        "donors": {
+          "label": "Bağışçılar",
+          "title": "Her bağışçıya aynı gün teşekkür edilir.",
+          "summary": "Bir bağış gelir; ajan teşekkür mesajını müdürünüzün yazacağı gibi yazar, bağışçıyı doğru listeye ekler ve neyi önemsediğini not eder.",
+          "stages": [
+            "Bağış gelir",
+            "Teşekkür mesajını hazırlar",
+            "Kurallarınız içinde",
+            "CRM’e ekler",
+            "Teşekkür edildi"
+          ]
+        },
+        "volunteers": {
+          "label": "Gönüllüler",
+          "title": "Cumartesi günkü etkinlik pazartesi organize edilir.",
+          "summary": "Ajan kimin gelebileceğini sorar, nöbet çizelgesini doldurur, ayrıntıları her gönüllünün dilinde WhatsApp ile gönderir ve koordinatöre kimin eksik olduğunu bildirir.",
+          "stages": [
+            "Etkinlik panoda",
+            "Kimin gelebileceğini sorar",
+            "Nöbet çizelgesini doldurur",
+            "Koordinatör kontrol eder",
+            "Herkes bilgilendirildi"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Hibeleri gece boyunca bulur",
+          "text": "Bir kez sorun. Ajan arar, kriterleri derneğinizle karşılaştırır ve kazanabileceğiniz hibelerle geri döner.",
+          "demo": {
+            "source": "Hibe kuruluşları · İngiltere",
+            "query": "gençlik sporu, 25 bin £’nin altında",
+            "found": [
+              "Sport England · küçük hibeler, 3 hafta",
+              "Community Fund · Awards for All",
+              "İlçe vakfı · gençlik programı"
+            ],
+            "chip": "Onay için 5 başvuru taslağı hazır"
+          }
+        },
+        {
+          "title": "Göndermek için onayınızı bekler",
+          "text": "Her başvuru sizin belgelerinizden hazırlanır ve sorumlu kişinin okuyup Onayla düğmesine basmasını bekler.",
+          "demo": {
+            "ask": "Sport England küçük hibe başvurusunu gönder · 9.800 £",
+            "chip": "Hana tarafından onaylandı · gönderildi"
+          }
+        },
+        {
+          "title": "Gönüllüleri bilgilendirir",
+          "text": "Cumartesiyle ilgili tek bir mesaj, nöbet çizelgesindeki her gönüllüye kendi dilinde WhatsApp ile ulaşır.",
+          "demo": {
+            "channel": "WhatsApp · cumartesinin 18 gönüllüsü",
+            "message": "Cumartesi: saat 09:00’da spor tesisinde buluşuyoruz. Yüksek görünürlüklü yelek ve eldiven sağlanacak; su getirin.",
+            "languages": [
+              "İngilizce",
+              "Urduca",
+              "Lehçe"
+            ],
+            "chip": "18 gönderildi · 16 onayladı · 2 kişi takip edildi"
+          }
+        }
+      ],
+      "together": {
+        "title": "Araştırmayı ajanlar yapar; neyin talep edileceğine insanlar karar verir",
+        "text": "Müdür, bağış sorumlusu ve ajanlar aynı kanalları paylaşır. Ajan hibeleri ve taslakları getirir; hangisinin gönderileceğine ve derneğin neyi taahhüt edeceğine insanlar karar verir. Bağışçı ilişkileri insanlarda kalır; ajan kimsenin unutulmamasını sağlar.",
+        "points": [
+          "Her başvuruyu ve her bağışçı mesajını bir kişi onaylar.",
+          "Ajan bir hibenin neden uyduğunu açıklar ve reddettiklerinizden öğrenir.",
+          "Gönüllüler ve bağışçılar her zaman bir kişiye ulaşabilir."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Randevuyla çalışan herkes sessiz bir telefonun maliyetini bilir: kimse açmadığı için karşı sokaktaki kuaföre giden rezervasyon, iptal sabah sekizde geldiği için boş kalan saat.",
+        "Nessie’nin ajanları telefonu, web sitesi sohbetini, WhatsApp’ı ve e-postayı yanıtlar. Randevuyu takvime işler, iki gün önce hatırlatma gönderir; biri iptal ettiğinde ise resepsiyonist mantosunu çıkarmadan saati bekleme listesine teklif eder. Her gün yirmi kez cevapladığınız sorular, sizin notlarınızdan yanıtlanır."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Randevular",
+          "title": "Hangi kanalı kullandılarsa, orada randevu alınır.",
+          "summary": "Bir SMS, bir telefon, Instagram’da bir mesaj: ajan takvimi okur, boş saatleri teklif eder ve seçilen saati onaylar.",
+          "stages": [
+            "Müşteri yazar ya da arar",
+            "Takvimi okur",
+            "Boş saatleri önerir",
+            "Kurallarınız içinde",
+            "Randevu alındı, hatırlatıldı"
+          ]
+        },
+        "cancellation": {
+          "label": "İptaller",
+          "title": "İptal edilen saat, sizi zarara uğratmadan doldurulur.",
+          "summary": "10:00’daki randevu 08:10’da iptal edildi. 08:20’ye gelindiğinde ajan bunu bekleyen üç kişiye teklif etmiş olur ve evet diyen ilk kişi saati alır.",
+          "stages": [
+            "08:10’da iptal",
+            "Bekleme listesini okur",
+            "Saati teklif eder",
+            "İlk evet kazanır",
+            "Takvim yeniden dolu"
+          ]
+        },
+        "questions": {
+          "label": "Sorular",
+          "title": "Her gün gelen yirmi soru, notlarınızdan yanıtlanır.",
+          "summary": "Otopark, fiyatlar, neler getirilmeli, ne kadar sürdüğü: ajan bir kez yazdığınız bilgilerden yanıt verir. Tıbbi ya da alışılmadık her şey bir kişiye gider.",
+          "stages": [
+            "Soru gelir",
+            "Notlarınızı kontrol eder",
+            "Açıkça yanıtlar",
+            "Alışılmadık → bir kişi",
+            "Yanıtlandı"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Mesajdan randevu alır",
+          "text": "Müşteri stüdyonun numarasına yazar. Ajan takvimi okur ve boş saatleri önerir; randevu ve hatırlatma tek seferde kurulur.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Perşembe öğleden sonra saç kesimi ve boya için yer var mı?",
+            "slots": [
+              "Per 13:00",
+              "Per 14:30",
+              "Per 16:00",
+              "Cum 10:00"
+            ],
+            "chip": "Per 16:00’da Leah ile rezerve edildi · hatırlatma Salı"
+          }
+        },
+        {
+          "title": "İptal olan saati doldurur",
+          "text": "Saat açılır açılmaz bekleme listesine teklif edilir; her kişiye kendi dilinde mesaj gider.",
+          "demo": {
+            "channel": "SMS · bekleme listesi, 3 kişi",
+            "message": "Bugün 10:00 saati yeni açıldı. İlk yanıtlayan alır.",
+            "languages": [
+              "İngilizce",
+              "Romence",
+              "İspanyolca"
+            ],
+            "chip": "6 dakikada dolduruldu"
+          }
+        },
+        {
+          "title": "Hatırlatmaları her gün gönderir",
+          "text": "İki gün önce her randevu bir hatırlatma alır. Değişiklik isteyen yanıtlar yeniden planlanır; kalanlar takvimde onaylanır.",
+          "demo": {
+            "when": "Her gün · 09:00",
+            "chores": [
+              "Perşembe’nin 14 müşterisini hatırlat",
+              "Yanıt veren 2 kişiyi yeniden planla",
+              "Kalanları takvimde onayla"
+            ],
+            "chip": "Tamam · 1 gelmeme riski işaretlendi"
+          }
+        }
+      ],
+      "together": {
+        "title": "Ön büronuz, angarya işleri üzerinden alınmış hâlde",
+        "text": "Resepsiyonist ve ajanlar aynı kanalda çalışır. Ajan randevu alır ve hatırlatır; resepsiyonist konuşmak isteyen müşteriyi karşılar ve bir şeyin farklı yapılması gerektiğinde ajana bir kez söyler. Tıbbi, kişisel ya da alışılmadık her şey bir kişiye aittir.",
+        "points": [
+          "Fiyatlar ve iptal ücretleri yalnızca siz söylediğinizde değişir.",
+          "Tıbbi ya da kişisel her konu, her seferinde bir kişiye devredilir.",
+          "Personel, ajanın yaptığı her randevuyu hem takvimde hem kanalda görür."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Bir danışmanın faturalanabilir saati, bir role uygun bir adayla ya da işe alım yapmak üzere olan bir müşteriyle geçirilen saattir. Günün geri kalanı aday aramak, ilk elemeler, takvim gidip gelmeleri ve yapılmayan takiplerle geçer.",
+        "Nessie’nin ajanları her pozisyon için iş ilanı sitelerini ve sizin kendi veritabanınızı tarar, ilk mesajı gönderir, danışmanınızın yazdığı eleme sorularını sorar ve mülakatı her iki takvime işler. Her aday ve müşteri takibini zamanında alır. Danışman bir yığın değil, kısa bir liste görür."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Aday arama",
+          "title": "Sabaha her pozisyon için kısa bir liste.",
+          "summary": "Ajan gece boyunca siteleri ve veritabanınızı tarar, her adayı iş tanımına göre puanlar; danışman on isimle güne başlar.",
+          "stages": [
+            "Pozisyon açıldı",
+            "Gece boyunca arar",
+            "Uygunluğu puanlar",
+            "Danışman seçer",
+            "10 kişilik liste"
+          ]
+        },
+        "screening": {
+          "label": "Eleme",
+          "title": "İlk eleme, sizin sorularınızla kendiliğinden yürür.",
+          "summary": "Ajan her adaya yazar, danışmanın sorularını sorar ve yanıtları adayın kaydına işler. Maaş, ihbar süresi, çalışma izni: görüşmeden önce tamamlanır.",
+          "stages": [
+            "Adaya yazar",
+            "Sorularınızı sorar",
+            "Yanıtları kaydeder",
+            "Kurallarınız içinde",
+            "Görüşmeye hazır"
+          ]
+        },
+        "interviews": {
+          "label": "Mülakatlar",
+          "title": "Mülakatlar, takvim pazarlığı olmadan ayarlanır.",
+          "summary": "Ajan müşteriye ve adaya uyan bir zaman bulur, davetleri ve hazırlık notlarını gönderir, sonrasında geri bildirimi takip eder.",
+          "stages": [
+            "Müşteri evet der",
+            "Uygun saati bulur",
+            "Davetleri gönderir",
+            "Geri bildirimi takip eder",
+            "Teklif aşaması"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Gece boyunca kaynak tarar",
+          "text": "İş ilanı siteleri ve sizin veritabanınız, her açık pozisyon için her gece okunur. Uyan adaylar puanlanır ve sabah hazır bekler.",
+          "demo": {
+            "source": "İlan siteleri + veritabanı · 6 açık pozisyon",
+            "query": "Kıdemli QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 yıl, ihbar 4 hafta",
+              "M. Lindqvist · kıdemli QS, sözleşmeli",
+              "A. Byrne · QS, Manchester’a taşınıyor"
+            ],
+            "chip": "Dan için kısa listede 10 aday"
+          }
+        },
+        {
+          "title": "İlk elemeyi yürütür",
+          "text": "Sizin sorularınız ajan tarafından sorulur ve danışman telefonu açmadan önce yanıtlar adayın kaydına işlenir.",
+          "demo": {
+            "agents": [
+              "Tarama",
+              "Eleme",
+              "Randevu"
+            ],
+            "chip": "Elendi ve randevu alındı · aday başına bir konuşma"
+          }
+        },
+        {
+          "title": "Mülakatı ayarlar",
+          "text": "Ajan iki tarafın da uygun olduğu saati bulur ve davetleri, adresi ve hazırlık notlarını gönderir.",
+          "demo": {
+            "from": "İşe alım yöneticisi, Fairbank",
+            "ask": "Bu hafta J. Okafor’u görebilir miyiz?",
+            "slots": [
+              "Sal 10:00",
+              "Çar 14:00",
+              "Per 11:00",
+              "Cum 09:30"
+            ],
+            "chip": "Per 11:00’e rezerve edildi · iki taraf da davet edildi"
+          }
+        }
+      ],
+      "together": {
+        "title": "Danışmanlar yerleştirir; ajanlar süreci ilerletir",
+        "text": "Masa ve ajanlar her pozisyon için bir kanalı paylaşır. Ajan kısa listeyi ve gerekçelerini getirir; danışman kimi arayacağına karar verir ve bir sonraki sefer neye bakılacağını ajana söyler. Teklifler, ücretler ve müşterinin itiraz edebileceği her şey insanlar tarafından yapılır.",
+        "points": [
+          "Danışman her kısa listeyi ve her müşteri mesajını onaylar.",
+          "Ajan masanın kurallarını bir kez öğrenir ve bunlara uyar.",
+          "Adaylar ve müşteriler yalnızca ajana değil, her zaman danışmanına ulaşabilir."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Bir mimarlık ofisinin ihtiyaç duyduğu iş her gün bir yerde yayımlanır: belediyenin ihale portalında, bir konut derneğinin ihale listesinde, büyük bir şirketin yeni bir arazi için yaptığı basın açıklamasında. Sekiz kişilik bir ofiste hepsini okuyacak zaman kimsede yoktur; bu yüzden ofis işi, rakip kazandığında öğrenir.",
+        "Nessie’nin ajanları ülkeyi belediyelerine ve idari bölgelerine ayırır ve her birini izler. Mimar gerektirebilecek işler için İngiltere’nin en büyük 500 şirketini de izler. Bir şey uyduğunda ajan kısa bilgiyi okur, portföyünüzle karşılaştırır ve ilgi bildirimini hazırlar. Siz dört teklifle karşılaşırsınız; okuyup teklif vermeye değenleri onaylarsınız."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "İhaleler",
+          "title": "Her gece her belediye portalı okunur.",
+          "summary": "Her biri kendi portalına sahip üç yüz on yedi belediye. Ajan hepsini her gece okur ve ofise uyanları tutar.",
+          "stages": [
+            "Her belediyeyi izler",
+            "Kısa bilgiyi okur",
+            "Uygunluğu kontrol eder",
+            "Teklifi hazırlar",
+            "Saat 8’de masanızda"
+          ]
+        },
+        "companies": {
+          "label": "Büyük müşteriler",
+          "title": "Büyük bir şirket bina planlarken ilk siz duyarsınız.",
+          "summary": "Yeni genel merkez, fabrika eki, mağaza zinciri: ajan duyuruları ve imar başvurularını okur ve ilk yaklaşımı hazırlar.",
+          "stages": [
+            "Şirket duyurur",
+            "Planları okur",
+            "Yaklaşımı hazırlar",
+            "Siz onaylarsınız",
+            "Toplantı ayarlandı"
+          ]
+        },
+        "bid": {
+          "label": "Teklif",
+          "title": "Teklif, kendi geçmiş işinizden hazırlanır.",
+          "summary": "Ajan portföyünüzden, ücret cetvellerinizden ve belgelerinizden yazar. Mimarlarınız tasarım düşüncesini düzenler; ajan formları, son tarihleri ve gönderimi yönetir.",
+          "stages": [
+            "Teklifi siz seçersiniz",
+            "Belgelerinizden hazırlar",
+            "Mimarlar düzenler",
+            "Ortak onaylar",
+            "Zamanında gönderildi"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Portalları gece boyunca okur",
+          "text": "Adını verdiğiniz bölgelerdeki her belediye, her gece. Bulunan her şey, siz görmeden önce portföyünüze göre puanlanır.",
+          "demo": {
+            "source": "Belediye portalları · 317 izleniyor",
+            "query": "mimari hizmetler",
+            "found": [
+              "Leeds Belediyesi · ilkokul ek binası",
+              "Bristol Belediyesi · kütüphane yenileme",
+              "Kent Belediyesi · 40 konutluk çerçeve anlaşma"
+            ],
+            "chip": "Saat 08:00 için 4 teklif taslağı"
+          }
+        },
+        {
+          "title": "Teklifler onayınızı bekler",
+          "text": "Her taslak bir ortağı bekler. Kahve içerken okur, onaylar, notlarla geri gönderir ya da bırakırsınız.",
+          "demo": {
+            "ask": "Teklifi gönder: Bristol kütüphane yenilemesi, 48 bin £ ücret",
+            "chip": "Marek tarafından onaylandı · 09:12’de gönderildi"
+          }
+        },
+        {
+          "title": "Son tarihi asla kaçırmaz",
+          "text": "Her açık teklif, son tarihiyle birlikte panodadır. Ajan, ekibinizden hâlâ gereken belgeleri kanalda takip eder.",
+          "demo": {
+            "when": "Her sabah · 07:30",
+            "chores": [
+              "Bristol: 6 gün kaldı, 2 belge eksik",
+              "Kent çerçevesi: sorular yanıtlandı",
+              "Leeds: gönderildi, sonuç bekleniyor"
+            ],
+            "chip": "Pano güncellendi · 2 kişiye bildirim"
+          }
+        }
+      ],
+      "together": {
+        "title": "Ajanlar işi bulur; mimarlar neyin takip edileceğine karar verir",
+        "text": "Hangi tekliflerin peşine düşüleceği, her sabah bir kanalda ortaklar ve ajanlar arasında yapılan bir konuşmadır. Ajan kısa listeyi ve gerekçelerini getirir; ortaklar seçer. Tasarım düşüncesi mimarlarda kalır; formlar, son tarihler ve takip ajanlara aittir.",
+        "points": [
+          "Ortak, her teklifi gönderilmeden önce onaylar.",
+          "Mimarlar teklifi, ajanın taslağını hazırladığı aynı konuşmada düzenler.",
+          "Ajan bir ihaleyi neden kısa listeye aldığını açıklar ve vazgeçtiklerinizden öğrenir."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Bir inşaat firması iki yerde iş kaybeder: hiç görmediği ihaleler ve keşifçisi şantiyedeyken bir hafta geç giden teklifler. Sonra da müşteri, sıvacının neden gelmediğini sormak için aramak zorunda kaldığında iyi niyetini kaybeder.",
+        "Nessie’nin ajanları çalıştığınız bölgelerdeki kamu ihale portallarını ve konut derneklerini izler, firmanın gelen kutusuna ulaşan her talebi okur ve teklifi sizin kendi fiyat listenizden hazırlar. İş sırasında şantiye şefinin kanaldaki mesajını, müşterinin SMS ile aldığı güncellemeye çevirir ve kamyon beklemeden malzemeleri sipariş eder."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "İhaleler",
+          "title": "Bölgenizdeki her kamu işi, ilan edildiği gün bulunur.",
+          "summary": "Belediyeler, konut dernekleri ve okullar işlerini yayımlar. Ajan hepsini okur ve firmanızın yapabileceği işleri tutar.",
+          "stages": [
+            "Portalları izler",
+            "İşi okur",
+            "Kapasiteyi kontrol eder",
+            "Teklifi hazırlar",
+            "Karar sizin"
+          ]
+        },
+        "quotes": {
+          "label": "Teklifler",
+          "title": "Teklif, aynı gün fiyat listenizden hazırlanır.",
+          "summary": "Bir ev sahibi bir ek bina için e-posta yazar. Ajan her zaman sorduğunuz soruları sorar, teklifi sizin fiyatlarınızdan hazırlar ve keşifçiniz kontrol eder.",
+          "stages": [
+            "Talep gelir",
+            "Sorularınızı sorar",
+            "Fiyat listesinden hazırlar",
+            "Keşifçi onaylar",
+            "Teklif gönderildi"
+          ]
+        },
+        "site": {
+          "label": "Şantiyede",
+          "title": "Müşteri sormadan haber alır.",
+          "summary": "Şantiye şefi iş kanalına “sıvacı perşembeye kaldı” yazar. Ajan müşteriye SMS ile bildirir ve teslimatı yeniden planlar.",
+          "stages": [
+            "Şantiye şefi yazar",
+            "Müşteriye bildirir",
+            "Teslimatı taşır",
+            "Kurallarınız içinde",
+            "Kimse takip etmek zorunda kalmaz"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Kazanabileceğiniz ihaleleri bulur",
+          "text": "Ajan bölgenizdeki her portalı okur ve yapamayacağınız işleri eler: çok uzak, çok büyük, yanlış iş kalemi.",
+          "demo": {
+            "source": "İhaleler · 64 km içinde",
+            "query": "bina işleri",
+            "found": [
+              "Konut derneği · 12 mutfak yenileme",
+              "Köy meclisi · salon çatısı",
+              "Okul vakfı · derslik bloğu"
+            ],
+            "chip": "3 uyuyor · patron için teklif taslakları"
+          }
+        },
+        {
+          "title": "Müşteriyi süreçte tutar",
+          "text": "Şantiye şefinden gelen tek bir satır, firmanın sesiyle, yeni tarihle birlikte müşteriye tek bir SMS olur.",
+          "demo": {
+            "channel": "is-17-oakfield",
+            "members": "4 kişi · 1 ajan",
+            "person": "Gary Holt",
+            "agent": "Ofis",
+            "ask": "Alçıpan artık salı değil perşembe — müşteriye haber vereyim mi?",
+            "reply": "Mrs Patel’a SMS ile bildirildi. Perşembeyi uygun buldu. Alçıpan teslimatı çarşambaya alındı.",
+            "chip": "Müşteriye bildirildi · teslimat taşındı"
+          }
+        },
+        {
+          "title": "Kamyon beklemeden sipariş verir",
+          "text": "Tedarikçi hesabınıza bağlı olan ajan, bir sonraki aşamanın neye ihtiyaç duyduğunu görür ve siparişi vermeden önce size sorar.",
+          "demo": {
+            "system": "Tedarikçi · Oakfield işi",
+            "ask": "Alçıpan perşembeden önce bitecek — çarşamba için 40 levha sipariş edeyim mi?",
+            "chip": "Gary tarafından onaylandı · çarşamba 07:00",
+            "items": [
+              "Alçıpan",
+              "Yalıtım",
+              "Bağlantı elemanları"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Şantiye işi yürütür; ajanlar evrağı yönetir",
+        "text": "Şantiye şefi, keşifçi ve ajanlar her iş için bir kanalı paylaşır. Teklif yalnızca keşifçi onayladığında, ihale yalnızca patron söylediğinde gider. Ajan fiyatlarınızı ve kurallarınızı bir kez öğrenir ve bunlara uyar.",
+        "points": [
+          "Keşifçi her teklifi, patron her ihaleyi onaylar.",
+          "Müşteri güncellemeleri, şantiye şefinin gerçekten yazdığı şeylerden gelir.",
+          "Malzemeler bir kişinin onayıyla, sizin kendi tedarikçi hesabınızdan sipariş edilir."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Bir emlak ofisinin günü taleplerden oluşur: portal kırk talep gönderir, telefon çalar, her talep bir ev gösterimi ister ve her gösterim bir takip ister. Satış yapması gereken emlak danışmanları öğleden sonrayı perşembe gününü yeniden planlayarak geçirir.",
+        "Nessie’nin ajanları her talebi ilandan ve sizin notlarınızdan yanıtlar, gösterimi takvime işler, hatırlatmayı gönderir ve sonrasında sormanız gereken soruyu sorarak takip eder. Satıcı, kimse yazmadan haftalık güncellemeyi alır. Danışmanlarınız hazır olan alıcılarla konuşur."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Talepler",
+          "title": "Ofis açılmadan önce kırk portal talebi yanıtlanır.",
+          "summary": "Her biri ilandan bir yanıt ve gösterim saatleri seçeneği alır. Rezerve edilenler dokuza kadar takvimdedir.",
+          "stages": [
+            "Portal talebi",
+            "İlanı okur",
+            "Gösterim saatleri önerir",
+            "Kurallarınız içinde",
+            "Gösterim rezerve edildi"
+          ]
+        },
+        "followup": {
+          "label": "Takip",
+          "title": "Her gösterimden sonra ertesi sabah takip yapılır.",
+          "summary": "Ajan ne düşündüklerini sorar, yanıtı alıcının kaydına işler ve hangi alıcıların sıcak olduğunu emlak danışmanına söyler.",
+          "stages": [
+            "Gösterim yapılır",
+            "Ertesi sabah sorar",
+            "Yanıtı kaydeder",
+            "Sıcakları size iletir",
+            "Teklif verildi"
+          ]
+        },
+        "vendors": {
+          "label": "Satıcılar",
+          "title": "Satıcının cuma güncellemesi kendiliğinden yazılır.",
+          "summary": "Gösterimler, geri bildirimler, portal görüntülenmeleri: ajan her satıcıya haftalık e-postayı olanlardan hazırlar. Emlak danışmanı tek dokunuşla onaylar.",
+          "stages": [
+            "Cuma 16:00",
+            "Haftayı toplar",
+            "Satıcıya göre hazırlar",
+            "Siz onaylarsınız",
+            "Satıcılar güncellendi"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Talepten gösterimi ayarlar",
+          "text": "Alıcı portal üzerinden 23:40’ta yazar. Ajan ilandan yanıt verir ve emlak danışmanlarınızın açık tuttuğu saatleri önerir.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "14 Elm Road hâlâ müsait mi? Bu hafta görebilir miyiz?",
+            "slots": [
+              "Çar 17:30",
+              "Per 12:00",
+              "Per 18:00",
+              "Cmt 10:30"
+            ],
+            "chip": "Per 18:00’e rezerve edildi · hatırlatma kuruldu"
+          }
+        },
+        {
+          "title": "Ertesi sabah takip eder",
+          "text": "Ertesi sabah ajansın sesiyle bir SMS. Yanıt alıcının kaydına düşer ve emlak danışmanı hangisinin sıcak olduğunu görür.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Çok beğendik. İstenen fiyatın 5 bin £ altını kabul eder mi?",
+            "working": "Geri bildirim kaydediliyor ve satıcının notları kontrol ediliyor…",
+            "checked": "Alıcı sıcak olarak işaretlendi · emlak danışmanına bildirildi",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Duyduğuma sevindim. Jo bugün teklif için sizi arayacak.",
+            "chip": "Tüm konuşmayla birlikte Jo’ya devredildi"
+          }
+        },
+        {
+          "title": "Satıcı güncellemesini yazar",
+          "text": "Her cuma, her satıcı neler olduğunu öğrenir: gösterimler, geri bildirimler ve portal ilgisi. Emlak danışmanının onaylaması için taslak olarak hazırlanır.",
+          "demo": {
+            "when": "Her cuma · 16:00",
+            "chores": [
+              "14 Elm Road: 3 gösterim, 1 sıcak",
+              "7 Mill Lane: fiyat incelemesi önerildi",
+              "Daire 2, The Maltings: teklif bekliyor"
+            ],
+            "chip": "Onaylanmak üzere 18 satıcı güncellemesi hazır"
+          }
+        }
+      ],
+      "together": {
+        "title": "Emlak danışmanları kapatır; ajanlar takvimi tutar",
+        "text": "Ekip ve ajanlar her mülk için bir kanalı paylaşır. Ajan rezerve eder, hatırlatır ve takip eder; alıcı hazır olduğunda kararı emlak danışmanı verir. Teklifler, fiyat değişiklikleri ve satıcının itiraz edebileceği her şey yalnızca bir kişi söylediğinde gider.",
+        "points": [
+          "Emlak danışmanı her satıcı güncellemesini ve her fiyat görüşmesini onaylar.",
+          "Sıcak bir alıcı, tüm geçmişiyle birlikte bir kişiye devredilir.",
+          "Ev sahipleri ve satıcılar istediklerinde her zaman bir kişiyle görüşebilir."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Bir mağazanın en iyi müşterileri zaten alışveriş yapanlardır. Yeni sezonun ne zaman geldiğini, bedenlerinin ne zaman yeniden stoğa girdiğini, sordukları ürünün ne zaman raflarda olduğunu bilmek isterler. Bunu onlara haber vermek bir insanın haftada bir gününü alır; bu yüzden yapılmaz.",
+        "Nessie’nin ajanları stok sisteminize ve CRM’inize bağlıdır. Teslimat geldiğinde, soranlara müşterinin dilinde WhatsApp, SMS ya da e-posta ile haber verirler. “Siparişim nerede” sorusunu sipariş sisteminden yanıtlar, ekibinizin onayladığı aylık kampanyayı yürütür ve sosyal medya gönderilerinizdeki yorumlara sizin üslubunuzla cevap verir."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Yeni stok",
+          "title": "Teslimat gelir ve doğru müşteriler haber alır.",
+          "summary": "Kırk kişi kış montunu sordu. Raflara geldiğinde kırk mesaj çıkar; her biri o müşterinin dilinde ve her biri önce sizin onayınızla.",
+          "stages": [
+            "Teslimat kaydedildi",
+            "Soranları bulur",
+            "Mesajı hazırlar",
+            "Siz onaylarsınız",
+            "Müşteriler bilgilendirildi"
+          ]
+        },
+        "support": {
+          "label": "Destek",
+          "title": "“Siparişim nerede?” sorusu siparişin kendisinden yanıtlanır.",
+          "summary": "Ajan siparişi, kargo takibini ve iade politikanızı okur ve yanıt verir. İade bir kişinin onayını bekler.",
+          "stages": [
+            "Müşteri yazar",
+            "Siparişi okur",
+            "Politikanızı kontrol eder",
+            "Kurallarınız içinde",
+            "Yanıtlandı"
+          ]
+        },
+        "campaign": {
+          "label": "Kampanyalar",
+          "title": "Aylık kampanya korkulmadan, taslak olarak hazır olur.",
+          "summary": "Ajan e-postayı ve gönderileri yeniliklere ve satanlara göre hazırlar. Ekibiniz düzenler ve onaylar; ajan gönderir ve sonuçları raporlar.",
+          "stages": [
+            "Ay başlar",
+            "E-posta ve gönderileri hazırlar",
+            "Ekip düzenler",
+            "Siz onaylarsınız",
+            "Gönderildi ve ölçüldü"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Düzenli müşterilere neyin geldiğini söyler",
+          "text": "Teslimatla ilgili tek bir mesaj, bunu isteyen müşterilere, her biri kendi dilinde ve tercih ettikleri kanaldan gider.",
+          "demo": {
+            "channel": "WhatsApp · haber isteyen 40 müşteri",
+            "message": "Yün mont tüm bedenlerde yeniden geldi. Sizin için bir tanesini ayıralım mı?",
+            "languages": [
+              "İngilizce",
+              "Lehçe",
+              "Portekizce"
+            ],
+            "chip": "40 gönderildi · 12 ayrıldı · 9 satıldı"
+          }
+        },
+        {
+          "title": "Desteği siparişten yanıtlar",
+          "text": "Siparişi ve kargo takibini okur ve müşteriye gördüklerini anlatır. İade bir taslak olarak hazırlanır ve sizin onayınızı bekler.",
+          "demo": {
+            "ask": "Sipariş #2210 için 64,00 € iade (iade edildi, teslim alındı)",
+            "chip": "Nina tarafından onaylandı · iade gönderildi"
+          }
+        },
+        {
+          "title": "Sosyal medya hesabını canlı tutar",
+          "text": "Sizin onayladığınız gönderileri yayımlar ve altındaki yorumlara, öğrettiğiniz gibi yanıt verir.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Yün montlar geri geldi. Tüm bedenler, mağazada ve internette.",
+            "person": "Ola Nowak",
+            "comment": "Yeşil renkte 12 bedeni var mı?",
+            "reply": "Var — yeşil, 12 beden, iki tane kaldı. Cumartesiye kadar sizin için bir tanesini ayırayım mı?",
+            "chip": "4 dakikada yanıtlandı · bir ürün ayrıldı"
+          }
+        }
+      ],
+      "together": {
+        "title": "Mağaza katı ve ajanlar tezgâhı paylaşır",
+        "text": "Personel ve ajanlar aynı kanallarda konuşur. Bir kişinin ilgilenmesi gereken müşteri sorusu bir kişiye gider; kırk müşteriye gidecek bir mesaj ise ekipten biri onaylayınca gönderilir. Fiyatlar, iadeler ve kampanyalar insanlarda kalır.",
+        "points": [
+          "Müşterilere giden her toplu mesajı bir kişi önce onaylar.",
+          "İadeler ve fiyat değişiklikleri sizin onayınızı bekler.",
+          "Bir müşteri bir kişiyle görüşmek isterse, konuşma geçmişiyle birlikte ona devredilir."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Kasvata tiimiäsi tekoälytyöntekijöillä",
+    "homeDescription": "Nessie antaa tiimillesi tekoälytyöntekijöitä, joilla on omat sähköpostiosoitteet ja puhelinnumerot: myyntiosasto, joka tekee alkutyön, CRM kaikille asiakaskanaville, kampanjat, asiakastuki jokaisella kielellä ja digitaalisia työntekijöitä ohjelmistoihin, joita jo käytät. Itse ylläpidettävä eurooppalainen Slack-vaihtoehto.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Päävalikko",
+    "team": {
+      "label": "Tiimisi",
+      "items": {
+        "employees": {
+          "label": "Tekoälytyöntekijät",
+          "summary": "Seuraa, kun ne etsivät tietoa, vastaavat ja raportoivat takaisin."
+        },
+        "teamwork": {
+          "label": "Tiimityö",
+          "summary": "Agenttitiimi, joka toimii kuin oikea tiimi."
+        },
+        "people": {
+          "label": "Tiimisi ihmiset",
+          "summary": "Enemmän aikaa asiakkaille, keskittymiseen ja luovaan työhön."
+        },
+        "control": {
+          "label": "Hallinta",
+          "summary": "Isompi tiimi. Täysi hallinta."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Ratkaisut",
+      "items": {
+        "sales": {
+          "label": "Myyntiosasto",
+          "summary": "Agentit hoitavat liidilistat, ensiyhteydenoton ja seurannan; lämpimät liidit menevät tiimillesi."
+        },
+        "crm": {
+          "label": "CRM ja asiakaskanavat",
+          "summary": "Puhelinnumerot, WhatsApp, tekstiviestit, jaetut postilaatikot, uutiskirjeet ja some."
+        },
+        "employees": {
+          "label": "Digitaaliset työntekijät",
+          "summary": "Yksi koodinpätkä tuo agentin ohjelmistoon, jota jo käytät."
+        },
+        "industries": {
+          "label": "Toimialat",
+          "summary": "Pakohuoneet, ravintolat, arkkitehdit, rakentajat, panimot ja muut."
+        }
+      }
+    },
+    "pricing": "Hinnat",
+    "docs": "Dokumentaatio",
+    "why": "Miksi Nessie"
+  },
+  "header": {
+    "search": "Hae",
+    "menu": "Valikko",
+    "signIn": "Kirjaudu sisään",
+    "account": "Oma tili"
+  },
+  "language": {
+    "button": "Kieli: {{language}}",
+    "search": "Hae kieliä",
+    "list": "Kielet",
+    "noMatch": "Haulla ei löytynyt kieltä."
+  },
+  "cookie": {
+    "label": "Evästeiden hyväksyntä",
+    "text": "Käytämme välttämättömiä evästeitä sivuston toimintaan. Luvallasi käytämme myös analytiikkaevästeitä, jotta näemme, mitkä sivut auttavat ihmisiä.",
+    "policy": "Evästekäytäntö",
+    "essential": "<strong>Välttämättömät</strong> Tarvitaan kirjautumiseen ja turvallisuuteen. Aina päällä.",
+    "analytics": "<strong>Analytiikka</strong> Auttaa meitä ymmärtämään, mitkä sivut ovat hyödyllisiä.",
+    "save": "Tallenna valinnat",
+    "preferences": "Asetukset",
+    "reject": "Hylkää muut kuin välttämättömät",
+    "accept": "Hyväksy kaikki"
+  },
+  "footer": {
+    "product": {
+      "title": "Tuote",
+      "employees": "Tekoälytyöntekijät",
+      "teamwork": "Tiimityö",
+      "people": "Tiimisi ihmiset",
+      "control": "Hallinta",
+      "pricing": "Hinnat",
+      "android": "Android-sovellus"
+    },
+    "solutions": {
+      "title": "Ratkaisut",
+      "sales": "Myyntiosasto",
+      "crm": "CRM ja asiakaskanavat",
+      "employees": "Digitaaliset työntekijät",
+      "industries": "Toimialat"
+    },
+    "documentation": {
+      "title": "Dokumentaatio",
+      "installation": "Asennus",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Etäsuorittimet"
+    },
+    "why": {
+      "title": "Miksi Nessie",
+      "eu": "Tehty EU:ssa ja datan sijainti",
+      "contact": "Yhteys"
+    },
+    "privacy": "Tietosuoja",
+    "terms": "Käyttöehdot",
+    "cookiePreferences": "Evästeasetukset",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentaatio"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Myyntiosasto",
+      "title": "Myyntiosastosi, jossa agentit tekevät alkutyön",
+      "summary": "Agentit tekevät liidilistat, ensiyhteydenoton ja jokaisen seurannan. Myyjäsi puhuvat lämpimille liideille."
+    },
+    "crm": {
+      "navLabel": "CRM ja asiakaskanavat",
+      "title": "CRM, puhelinnumerot ja kaikki asiakaskanavat",
+      "summary": "Yksi CRM ihmisille ja agenteille, jossa ovat puhelinnumerot, WhatsApp, tekstiviestit, jaetut postilaatikot, uutiskirjeet ja sosiaalinen media."
+    },
+    "employees": {
+      "navLabel": "Digitaaliset työntekijät",
+      "title": "Digitaaliset työntekijät omassa ohjelmistossasi",
+      "summary": "Yksi koodinpätkä tuo Nessie-agentin web-sovellukseen tai hallintapaneeliin, jota tiimisi jo käyttää."
+    },
+    "siteAgents": {
+      "navLabel": "Sivuston agentin asennus",
+      "title": "Site Agent Toolbox",
+      "summary": "Miten digitaalinen työntekijä asennetaan: sivuston osoite, skripti, mitä se saa tehdä ja kuka maksaa sen tekoälyn käytöstä."
+    },
+    "installation": {
+      "navLabel": "Asennus",
+      "title": "Nessien asentaminen",
+      "summary": "Aja Nessietä valitsemassasi infrastruktuurissa, yksittäisestä koneesta hallittuun pilveen."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP-rajapinta, jonka kautta jokainen Nessie-asiakas toimii, ja ohje sen käyttöön kirjautumiseen."
+    },
+    "connect": {
+      "navLabel": "Yhdistä ChatGPT ja Claude",
+      "title": "Yhdistä ChatGPT, Claude ja muut tekoälysovellukset",
+      "summary": "Lisää Nessie ChatGPT:hen, Claudeen, Claude Codeen tai mihin tahansa MCP-asiakkaaseen ja valitse, mitä se saa tehdä puolestasi."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP ja yhdistetyt työkalut",
+      "summary": "Yhdistä Nessie MCP-palvelimiin ja liitä ulkopuolinen agentti, jotta se voi työskennellä Nessiessä puolestasi."
+    },
+    "executors": {
+      "navLabel": "Etäsuorittimet",
+      "title": "Etäsuorittimet",
+      "summary": "Anna agentille oikea tietokone työskentelyyn: Linuxissa, macOS:ssä tai Windowsissa."
+    },
+    "executorSetup": {
+      "navLabel": "Asenna suoritin",
+      "title": "Ota etäsuoritin käyttöön",
+      "summary": "Asenna, liitä ja hallitse tietokone, joka toimii Nessie-agenttien kanssa."
+    },
+    "eu": {
+      "navLabel": "Tehty EU:ssa ja datan sijainti",
+      "title": "Tehty EU:ssa, ja missä datasi on",
+      "summary": "Missä Nessie on rakennettu, missä datasi sijaitsee ja mitä hallitset, kun ylläpidät sitä itse."
+    },
+    "contact": {
+      "navLabel": "Yhteys",
+      "title": "Ota yhteyttä",
+      "summary": "Kysy meiltä mitä tahansa Nessiestä, ensivilkaisusta koko yrityksesi käyttöön."
+    },
+    "terms": {
+      "navLabel": "Käyttöehdot",
+      "title": "Käyttöehdot",
+      "summary": "Ehdot, joihin sitoudut käyttäessäsi Nessie Cloudia."
+    },
+    "privacy": {
+      "navLabel": "Tietosuoja",
+      "title": "Tietosuojaseloste",
+      "summary": "Mitä henkilötietoja Nessie käsittelee, miksi, ja mitä voit pyytää meitä tekemään niille."
+    }
+  },
+  "legal": {
+    "translationNotice": "Tämä sivu on käännös, jotta voit lukea sen omalla kielelläsi. Jos se poikkeaa englanninkielisestä versiosta, englanninkielinen versio on voimassa."
+  },
+  "notFound": {
+    "title": "Tätä sivua ei ole täällä.",
+    "lede": "Osoite on ehkä muuttunut, tai sitä ei ole koskaan ollut. Nämä ovat sivut, jotka ovat olemassa.",
+    "home": "Etusivu"
+  }
+}

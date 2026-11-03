@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agent",
+    "agentNames": {
+      "assistant": "Assistent",
+      "compliance": "Vastavus",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Uurija",
+      "sales": "Müük",
+      "tester": "Testija"
+    },
+    "handoff": "{{from}} andis selle edasi: {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Kanalid",
+      "clients": "Kliendid",
+      "docs": "Dokumendid",
+      "projects": "Projektid"
+    },
+    "search": "Otsi UnlikeOtherAI-s",
+    "sidebar": {
+      "projects": "Projektid",
+      "starred": "Tähistatud",
+      "threads": "Lõimed",
+      "unread": "Lugemata sõnumid"
+    },
+    "tabs": {
+      "agent": "Agent",
+      "board": "Tahvel",
+      "docs": "Dokumendid",
+      "files": "Failid",
+      "messages": "Sõnumid",
+      "triggers": "Käivitajad"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agent sirvib veebi",
+    "approval": {
+      "approve": "Kinnita",
+      "approved": "Kinnitas {{name}}",
+      "askForChanges": "Palu muudatusi",
+      "waiting": "Ootel: {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Valmis",
+        "progress": "Töös",
+        "testing": "Testimisel",
+        "todo": "Teha"
+      },
+      "name": "Põhitahvel",
+      "summary": "{{name}} · piletid: {{count}}",
+      "ticketPill": "Põhitahvel · Teha"
+    },
+    "draft": {
+      "approveAndSend": "Kinnita ja saada",
+      "approveAndSendAll": "Kinnita ja saada kõik",
+      "draft": "Mustand",
+      "edit": "Muuda",
+      "sent": "Saadetud"
+    },
+    "mailTo": "Kellele",
+    "research": {
+      "done": "Valmis · allikaid: {{sources}}",
+      "reading": "Loetud allikaid: {{sources}}",
+      "title": "DeepWater uurimus"
+    },
+    "severity": {
+      "high": "Kõrge",
+      "low": "Madal",
+      "medium": "Keskmine"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · valmis ülevaatuseks",
+    "composer": "Kirjuta CTO-le",
+    "hint": "Küsige mida tahes — töö käib taustal ja annab teada, kui on valmis.",
+    "history": [
+      "Käivitage öised testid kontori Macil",
+      "Vaadake üle Smart Gate’i PR-id",
+      "Mitu piletit on selles sprindis veel alles?"
+    ],
+    "loadMore": "Lae rohkem",
+    "newConversation": "Uus vestlus",
+    "newConversationWith": "Uus vestlus CTO-ga",
+    "reply": "Valmis. Teisipäevane refaktor ümardas käibemaksu iga rea kaupa, mitte tellimuse kaupa. Parandasin selle, lisasin regressioonitesti ja avasin ülevaatuseks PR #128.",
+    "request": "Kassatestid ebaõnnestuvad harus main. Kas saate selle välja selgitada, parandada ja avada PR-i?",
+    "status": "töötab",
+    "toast": "Valmis — PR #128 on ülevaatuseks valmis",
+    "toastTitle": "CTO · Teade",
+    "work": [
+      "Loetud main-haru 12 viimast commit’i",
+      "Käivitatud kassatestid — 3 testi ebaõnnestub",
+      "Käibemaksu ümardus parandatud failis cart/total.ts",
+      "Kõik 214 testi läbivad · PR #128 avatud"
+    ]
+  },
+  "compliance": {
+    "ask": "Kas oleme vastavuses EL-i tehisintellekti määrusega? Vaadake üle meie veebisait, dokumendid ja kood.",
+    "composer": "Kirjuta vastavusele",
+    "findings": [
+      "Ütle selgelt, kui kliendikirja kirjutas agent",
+      "Märgi üles, millist mudelit ja andmeid iga agent kasutab",
+      "Lisa veebivestlusse AI-teatis"
+    ],
+    "pageTitles": [
+      "Nessie — AI-töötajad meeskonnale",
+      "Privaatsus ja teave AI kasutamise kohta",
+      "Määrus (EL) 2024/1689 — läbipaistvuskohustused"
+    ],
+    "reading": [
+      "Loetud 23 lehekülge saidil unlikeotherai.com",
+      "Loetud AI-määruse läbipaistvusreeglid",
+      "Loetud 14 dokumenti jaotisest Dokumendid",
+      "Skannitud 1 284 faili nessie-repositooriumis"
+    ],
+    "saved": "Salvestatud jaotisesse Dokumendid · AI-määruse ülevaade",
+    "status": "vaatab üle",
+    "sub": "Poliitikad, lepingud ja määrused",
+    "summary": "Suures osas korras. Kolm asja tuleb parandada, tähtsamast alustades:",
+    "toast": "AI-määruse ülevaade valmis — 3 soovitust",
+    "toastTitle": "Vastavus · Teade"
+  },
+  "grants": {
+    "ack": "Pole probleemi — uurin asja ja annan teada.",
+    "applications": [
+      "ZIM koostööprojekt · taotlus",
+      "KMU-innovativ kava · Smart Gate",
+      "EIC Accelerator lühitaotlus",
+      "Kavatsuskiri · uurimispartner",
+      "Kaasrahastuse kinnitamise palve"
+    ],
+    "ask": "Kas Saksamaalt on toetusi, mida saaksime kasutada?",
+    "clock": "T 08:30",
+    "composer": "Kirjuta assistendile",
+    "day": "Teisipäev",
+    "found": [
+      "ZIM — VKE-de innovatsiooniprogramm",
+      "KMU-innovativ: info- ja kommunikatsioonitehnoloogia",
+      "EIC Accelerator — Horisont Europa"
+    ],
+    "no": "Mitte praegu",
+    "question": "Kas otsin uusi toetusi iga kahe nädala tagant?",
+    "ready": "Viis taotlust on valmis, need on kirjutatud projektidokumentide põhjal. Kinnitage need, siis saadan need ära.",
+    "researchQuestion": "Toetused AI-tarkvaraettevõttele Saksamaal ja kuidas parimaid sobivaid võita",
+    "researching": "uurib",
+    "sub": "Isiklik assistent",
+    "toast": "Saadetud 5 taotlust — kontrollin uuesti kahe nädala pärast",
+    "toastTitle": "Assistent · Teade",
+    "trigger": "Käivitaja loodud · iga teine esmaspäev kell 08:00",
+    "writing": [
+      "Loetud kolme parima toetuse nõuded",
+      "Tegevuskava ja eelarve on tõmmatud jaotisest Dokumendid",
+      "Viie taotluse kirjutamine"
+    ],
+    "writingStatus": "kirjutab taotlusi",
+    "yes": "Jah, iga kahe nädala tagant"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Kõik viis piletit on valmis. Annan GATE-5 testijale.",
+      "machine": "Kontori Mac · Android-emulaator",
+      "released": "Versioon 1.0.0 avaldatud Play Store’is",
+      "releaseDetail": "Smart Gate 1.0.0 läbis Macil kõik testid. Kas avaldame selle Play Store’is?",
+      "releaseTitle": "Avaldamine kinnitamiseks",
+      "testLines": [
+        "Ühendatud kontori Maciga · macOS 15",
+        "Käivitatud Android Automotive’i emulaator",
+        "Paigaldatud Smart Gate 1.0.0 (build 42)",
+        "Käivitatud 18 kasutajaliidese testi · värav avanes 1,4 s"
+      ],
+      "testing": "testib",
+      "toast": "Smart Gate 1.0.0 on kasutusel",
+      "toastTitle": "CTO · Teade"
+    },
+    "composer": "Kirjuta kanalisse #general",
+    "plan": {
+      "approvalDetail": "Viis piletit, umbes kaks nädalat. CTO ehitab, testija kontrollib päris Macil.",
+      "approvalTitle": "Plaan kinnitamiseks",
+      "ask": "@Uurija @PM meil on vaja, et meie värav avaneks automaatselt auto infotainment-süsteemist, kui sõidame sisse.",
+      "findings": [
+        "Came, Nice ja FAAC juhtseadmeid saab juhtida Wi-Fi-mooduli kaudu",
+        "Android Automotive lubab ühe puudutusega tegevust, kui auto siseneb geoaeda"
+      ],
+      "handoff": "piletite kirjutamine",
+      "researchQuestion": "Millised väravasüsteemid on kõige levinumad ja kuidas saab auto neid avada?",
+      "researching": "uurib",
+      "toast": "Plaan kinnitatud — 5 piletit põhitahvlil",
+      "toastTitle": "PM · Teade",
+      "wroteOne": "Põhitahvlile lisati {{count}} pilet.",
+      "wroteOther": "Põhitahvlile lisati {{count}} piletit."
+    },
+    "sub": "Smart Gate · 3 liiget · 4 agenti",
+    "tickets": [
+      "Sissesõidutee geoaed",
+      "Värava juhtseadme sild",
+      "Värava ekraan autos",
+      "Auto ja värava sidumine",
+      "Peaseadme test"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Sobivus",
+      "fitValue": "Kõrge",
+      "need": "Vajadus",
+      "needValue": "Vedajate e-kirjad ja väljasõitude planeerimine",
+      "next": "Järgmine samm",
+      "nextValue": "Demokõne sel nädalal",
+      "plan": "Pakett",
+      "planValue": "Nessie Cloud · 40 kasutajakohta · 120 € kuus"
+    },
+    "composer": "Kirjuta kanalisse #sales",
+    "draftSubject": "Vs: Kas AI-agendid meie dispetšermeeskonnale? · kaks demoaega",
+    "lookups": [
+      "Vaatasin üles Nordlicht Logistics: 320 töötajat, kolm lattu, Hamburg",
+      "Loetud karjäärileht: otsitakse kuut dispetšerit",
+      "Kontrollisin CRM-i: varasemat kontakti pole"
+    ],
+    "mailSnippet": "Meil on kolmes laos 40 dispetšerit ja pool päeva kulub samade vedajate e-kirjadele vastamisele. Kas teie agendid saaksid aidata?",
+    "mailSubject": "Kas AI-agendid meie dispetšermeeskonnale?",
+    "morning": "Hommikune müügitoru: 12 avatud tehingut, 2 ootavad meie vastust.",
+    "replied": "Vastatud · müügivihje lisatud CRM-i",
+    "status": "analüüsib",
+    "sub": "4 liiget · 1 agent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: Kas AI-agendid meie dispetšermeeskonnale?",
+      "ping": "Nordlicht Logistics vastas — pakuti demoaegu",
+      "pingTitle": "Müük · Teade"
+    },
+    "verdict": "Tugev müügivihje. Siin on kokkuvõte ja vastuse mustand teie kinnitamiseks."
+  }
+}

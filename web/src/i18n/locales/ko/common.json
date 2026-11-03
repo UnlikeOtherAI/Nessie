@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — AI 직원과 함께 팀을 키우세요",
+    "homeDescription": "Nessie는 팀에 각자의 이메일 주소와 전화번호를 가진 AI 직원을 제공합니다. 궂은일을 맡는 영업 부서, 모든 고객 채널을 담은 CRM, 캠페인, 여러 언어로 응대하는 고객 지원, 이미 사용 중인 소프트웨어 안에서 일하는 디지털 직원까지 갖출 수 있습니다. 직접 호스팅할 수 있는 유럽형 Slack 대안입니다.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "주 메뉴",
+    "team": {
+      "label": "우리 팀",
+      "items": {
+        "employees": {
+          "label": "AI 직원",
+          "summary": "직원들이 조사하고, 답변하고, 보고하는 모습을 지켜보세요."
+        },
+        "teamwork": {
+          "label": "팀워크",
+          "summary": "팀처럼 움직이는 에이전트 팀입니다."
+        },
+        "people": {
+          "label": "팀원",
+          "summary": "고객, 집중이 필요한 업무, 창의적인 일에 더 많은 시간을 쓰세요."
+        },
+        "control": {
+          "label": "관리",
+          "summary": "더 큰 팀, 완전한 통제."
+        }
+      }
+    },
+    "solutions": {
+      "label": "솔루션",
+      "items": {
+        "sales": {
+          "label": "영업 부서",
+          "summary": "에이전트가 잠재 고객 목록, 첫 연락, 모든 후속 연락을 맡고, 관심이 높은 고객은 팀원에게 넘깁니다."
+        },
+        "crm": {
+          "label": "CRM과 고객 채널",
+          "summary": "전화번호, WhatsApp, 문자 메시지, 공유 메일함, 뉴스레터, 소셜 미디어."
+        },
+        "employees": {
+          "label": "디지털 직원",
+          "summary": "스니펫 하나로 이미 사용 중인 소프트웨어 안에 에이전트를 넣을 수 있습니다."
+        },
+        "industries": {
+          "label": "업종",
+          "summary": "방탈출, 음식점, 건축가, 건설사, 양조장 등."
+        }
+      }
+    },
+    "pricing": "요금제",
+    "docs": "문서",
+    "why": "Nessie를 선택하는 이유"
+  },
+  "header": {
+    "search": "검색",
+    "menu": "메뉴",
+    "signIn": "로그인",
+    "account": "내 계정"
+  },
+  "language": {
+    "button": "언어: {{language}}",
+    "search": "언어 검색",
+    "list": "언어",
+    "noMatch": "검색과 일치하는 언어가 없습니다."
+  },
+  "cookie": {
+    "label": "쿠키 동의",
+    "text": "이 사이트를 운영하기 위해 필수 쿠키를 사용합니다. 허락해 주시면 어떤 페이지가 도움이 되는지 알아보기 위해 분석 쿠키도 사용합니다.",
+    "policy": "쿠키 정책",
+    "essential": "<strong>필수</strong> 로그인과 보안에 필요합니다. 항상 켜져 있습니다.",
+    "analytics": "<strong>분석</strong> 어떤 페이지가 유용한지 파악하는 데 도움이 됩니다.",
+    "save": "선택 사항 저장",
+    "preferences": "설정",
+    "reject": "필수 외 거부",
+    "accept": "모두 수락"
+  },
+  "footer": {
+    "product": {
+      "title": "제품",
+      "employees": "AI 직원",
+      "teamwork": "팀워크",
+      "people": "팀원",
+      "control": "관리",
+      "pricing": "요금제",
+      "android": "Android 앱"
+    },
+    "solutions": {
+      "title": "솔루션",
+      "sales": "영업 부서",
+      "crm": "CRM과 고객 채널",
+      "employees": "디지털 직원",
+      "industries": "업종"
+    },
+    "documentation": {
+      "title": "문서",
+      "installation": "설치",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "원격 실행기"
+    },
+    "why": {
+      "title": "Nessie를 선택하는 이유",
+      "eu": "EU 제작 및 데이터 보관 위치",
+      "contact": "문의"
+    },
+    "privacy": "개인정보처리방침",
+    "terms": "이용약관",
+    "cookiePreferences": "쿠키 설정",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "문서"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "영업 부서",
+      "title": "에이전트가 실무를 맡는 여러분의 영업 부서",
+      "summary": "에이전트가 잠재 고객 목록 작성, 첫 연락, 모든 후속 연락을 맡습니다. 영업 담당자는 관심이 높은 고객과 대화합니다."
+    },
+    "crm": {
+      "navLabel": "CRM과 고객 채널",
+      "title": "CRM, 전화번호, 그리고 모든 고객 채널",
+      "summary": "사람과 에이전트가 함께 쓰는 하나의 CRM으로 전화번호, WhatsApp, 문자 메시지, 공유 메일함, 뉴스레터, 소셜 미디어를 관리하세요."
+    },
+    "employees": {
+      "navLabel": "디지털 직원",
+      "title": "여러분의 소프트웨어 안에서 일하는 디지털 직원",
+      "summary": "스니펫 하나로 팀이 이미 사용하는 웹 애플리케이션이나 관리자 패널 안에 Nessie 에이전트를 넣을 수 있습니다."
+    },
+    "siteAgents": {
+      "navLabel": "사이트 에이전트 설정",
+      "title": "Site Agent Toolbox",
+      "summary": "디지털 직원을 설치하는 방법을 설명합니다. 출처, 스크립트, 허용되는 작업 범위, 그리고 AI 사용 비용을 누가 부담하는지 다룹니다."
+    },
+    "installation": {
+      "navLabel": "설치",
+      "title": "Nessie 설치하기",
+      "summary": "단일 서버부터 관리형 클라우드까지, 원하는 인프라에서 Nessie를 실행하세요."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "모든 Nessie 클라이언트의 기반이 되는 HTTP API와 인증 방법을 설명합니다."
+    },
+    "connect": {
+      "navLabel": "ChatGPT와 Claude 연결",
+      "title": "ChatGPT, Claude 및 기타 AI 앱 연결하기",
+      "summary": "ChatGPT, Claude, Claude Code 또는 모든 MCP 클라이언트에 Nessie를 추가하고, 사용자를 대신해 무엇을 할 수 있을지 정하세요."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP와 연결된 도구",
+      "summary": "Nessie를 MCP 서버에 연결하고, 외부 에이전트를 페어링해 사용자를 대신해 Nessie에서 일하게 하세요."
+    },
+    "executors": {
+      "navLabel": "원격 실행기",
+      "title": "원격 실행기",
+      "summary": "에이전트에게 실제로 작업할 컴퓨터를 제공하세요. Linux, macOS, Windows를 지원합니다."
+    },
+    "executorSetup": {
+      "navLabel": "실행기 설치",
+      "title": "원격 실행기 설정하기",
+      "summary": "Nessie 에이전트와 함께 작동하는 컴퓨터를 설치하고, 페어링하고, 관리하세요."
+    },
+    "eu": {
+      "navLabel": "EU 제작 및 데이터 보관 위치",
+      "title": "EU에서 만들어졌고, 데이터가 머무는 곳",
+      "summary": "Nessie가 어디에서 만들어지는지, 데이터가 어디에 저장되는지, 직접 호스팅할 때 무엇을 직접 관리할 수 있는지 설명합니다."
+    },
+    "contact": {
+      "navLabel": "문의",
+      "title": "문의하기",
+      "summary": "Nessie에 대해 처음 살펴보는 단계부터 회사 전체에서 운영하는 단계까지 무엇이든 물어보세요."
+    },
+    "terms": {
+      "navLabel": "이용약관",
+      "title": "이용약관",
+      "summary": "Nessie 클라우드를 이용할 때 동의하게 되는 약관입니다."
+    },
+    "privacy": {
+      "navLabel": "개인정보처리방침",
+      "title": "개인정보처리방침",
+      "summary": "Nessie가 처리하는 개인정보의 종류, 처리 목적, 그리고 개인정보에 대해 요청할 수 있는 사항을 설명합니다."
+    }
+  },
+  "legal": {
+    "translationNotice": "이 페이지는 번역본으로, 한국어로 읽을 수 있도록 제공됩니다. 영어 버전과 내용이 다르면 영어 버전이 적용됩니다."
+  },
+  "notFound": {
+    "title": "찾으시는 페이지가 없습니다.",
+    "lede": "주소가 바뀌었거나 원래 없었을 수 있습니다. 아래에서 현재 존재하는 페이지를 확인하세요.",
+    "home": "홈페이지"
+  }
+}

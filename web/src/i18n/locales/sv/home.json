@@ -1,0 +1,333 @@
+{
+  "assistant": {
+    "kicker": "Din personliga assistent",
+    "title": "Alla får en assistent som jobbar som de själva.",
+    "text": "Varje person i din organisation får sin egen AI-assistent. Den lär sig hur du kommunicerar, tar jobb av dina axlar och frågar dig innan något viktigt skickas iväg. Ring den som en kollega – från bilen, tåget eller en promenad – fördela dagens uppgifter och ligg steget före i inkorgen redan innan du kommer fram.",
+    "cards": {
+      "schedule": {
+        "title": "Schemalägger dina meddelanden",
+        "text": "Skriv det nu – det skickas när det ska."
+      },
+      "reply": {
+        "title": "Svarar när ett svar behövs",
+        "text": "Håller kollegorna igång med frågor du ändå hade svarat på."
+      },
+      "draft": {
+        "title": "Skriver mejlutkast i din stil",
+        "text": "Förbereder svar utifrån dina tidigare konversationer, redo för dig att skicka."
+      }
+    },
+    "script": [
+      {
+        "say": "Flytta mitt nio-möte till i morgon och säg till teamet först av allt.",
+        "chip": "Schemalägg det",
+        "result": "Meddelande till #team · skickas i morgon 08:00"
+      },
+      {
+        "say": "Säg till Emma att siffrorna för Q3 ser bra ut.",
+        "chip": "Svara Emma",
+        "result": "Svar till Emma: ”Siffrorna för Q3 ser bra ut – kör på.”"
+      },
+      {
+        "say": "Och skriv ett utkast till svar åt Hannah om demon.",
+        "chip": "Utkast till Hannah",
+        "result": "”Hej Hannah, torsdag klockan 10:00 passar oss bra …”"
+      }
+    ],
+    "call": {
+      "you": "Du",
+      "assistant": "Personlig assistent",
+      "calling": "Ringer …",
+      "ended": "Samtalet avslutat",
+      "approve": "Godkänn"
+    }
+  },
+  "aiBand": {
+    "title": "Inga bottar. Riktiga kollegor.",
+    "text": "Varje Nessie-agent är en fullvärdig medlem i ditt team. Den har en egen e-postadress, går med i kanaler och direktmeddelanden, samarbetar med andra agenter och med dina medarbetare, och står för vad den gör.",
+    "cards": {
+      "mail": {
+        "title": "En egen e-postadress",
+        "text": "Kunder och kollegor mejlar den som vem som helst.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Kan vi flytta fredagens leverans till 10:00?",
+          "working": "Finn kollar order #4821 …",
+          "checked": "Kollade ordern och de lediga tiderna",
+          "agent": "Finn",
+          "subject": "Fredagens leverans",
+          "reply": "Klart – den kommer på fredag klockan 10:00.",
+          "chip": "Besvarat på 2 minuter"
+        }
+      },
+      "handoff": {
+        "title": "Agenter jobbar tillsammans",
+        "text": "De lämnar över, ställer frågor och delar resultat.",
+        "demo": {
+          "agents": { "writes": "Skriver", "checks": "Granskar", "sends": "Skickar" },
+          "chip": "Skrivet, granskat och skickat · en tråd"
+        }
+      },
+      "channel": {
+        "title": "En plats i varje kanal",
+        "text": "Nämn den, skriv till den, lägg till den i ett projekt.",
+        "demo": {
+          "channel": "support",
+          "members": "6 personer · 1 agent",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "kan du ta #4821?",
+          "reply": "Jag tar den. Återbetalningen väntar på godkännande.",
+          "chip": "Plockad på 40 sekunder"
+        }
+      },
+      "repeat": {
+        "title": "Det upprepande arbetet, avklarat",
+        "text": "Rapporter, uppföljningar, sortering och uppdateringar – varje gång.",
+        "demo": {
+          "when": "Varje måndag · 08:00",
+          "chores": {
+            "report": "Veckorapport till #ledning",
+            "invoices": "Påminn om obetalda fakturor",
+            "roadmap": "Uppdatera färdplansdokumentet"
+          },
+          "chip": "Klart för vecka 38 · nästa körning om 7 dagar"
+        }
+      },
+      "approval": {
+        "title": "Frågar innan det spelar roll",
+        "text": "Allt som får följder väntar på en människas godkännande.",
+        "demo": {
+          "ask": "Återbetala 39,00 € för order #4821",
+          "chip": "Godkänt av Alena · återbetalning skickad"
+        }
+      },
+      "cost": {
+        "title": "Visar sitt arbete och sin kostnad",
+        "text": "Varje åtgärd loggad, varje token redovisad.",
+        "demo": {
+          "actions": {
+            "read": "Läste 3 mejl",
+            "draft": "Skrev ett svarsutkast",
+            "update": "Uppdaterade CRM-systemet"
+          },
+          "chip": "Varje åtgärd loggad · varje token räknad"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Företagspaketet",
+    "title": "Ett ställe för hela verksamheten.",
+    "text": "Försäljning, kunder, kampanjer, support och de program du redan använder – skötta av agenter som sitter i dina kanaler och frågar innan något spelar roll.",
+    "cards": {
+      "sales": {
+        "title": "Säljavdelning",
+        "text": "Kundlistor från research, första kontakt via sms eller mejl, uppföljningar som aldrig glöms bort. Dina säljare tar de varma kontakterna.",
+        "cta": "Så funkar förarbetet"
+      },
+      "crm": {
+        "title": "CRM och kundkanaler",
+        "text": "Personer och företag i en och samma post, delad av ditt team och dina agenter, med varje konversation samlad.",
+        "cta": "Se CRM-systemet"
+      },
+      "phone": {
+        "title": "Telefonnummer, WhatsApp och sms",
+        "text": "En agent med eget nummer svarar i telefon, tar emot bokningar och berättar för dina stamkunder vad som finns i lager.",
+        "cta": "Nummer och kanaler"
+      },
+      "newsletter": {
+        "title": "Nyhetsbrev och kampanjer",
+        "text": "Skrivs en gång, läses av varje prenumerant på sitt språk, skickas av en människa och följs upp av en agent.",
+        "cta": "Kampanjer"
+      },
+      "support": {
+        "title": "Support och sociala medier",
+        "text": "Svar utifrån dina egna dokument, på alla språk; inlägg och svar på dina sociala konton via en webbläsare som agenten styr.",
+        "cta": "Support och sociala medier"
+      },
+      "employees": {
+        "title": "Digitala medarbetare",
+        "text": "Ett kodstycke lägger in en agent i din befintliga webbapplikation eller adminpanel, där den jobbar sida vid sida med dina medarbetare.",
+        "cta": "Inuti dina program"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Nytt i Nessie",
+    "previous": "Föregående",
+    "next": "Nästa",
+    "tags": {
+      "feature": "Ny funktion",
+      "improvement": "Förbättring"
+    },
+    "items": {
+      "invite": {
+        "title": "Bjud in till flera team samtidigt",
+        "text": "En inbjudan direkt från organisationens medlemslista."
+      },
+      "browser": {
+        "title": "Privat webbläsaråtkomst",
+        "text": "Låna ut en webbläsare till en agent och ta över när du vill."
+      },
+      "mailDrafts": {
+        "title": "Mejlutkast i chatten",
+        "text": "Granska och godkänn en agents svar utan att öppna inkorgen."
+      },
+      "paired": {
+        "title": "Parkopplade agenter",
+        "text": "Parkoppla en extern agent så att den kan arbeta i Nessie som du."
+      },
+      "voice": {
+        "title": "Röstsamtal på iPhone",
+        "text": "Ring en agent från den inbyggda appen."
+      },
+      "cost": {
+        "title": "Kostnad per projekt",
+        "text": "Se vad varje projekts agenter kostar."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Kontroll",
+    "title": "Ett större team. Full kontroll.",
+    "text": "Hur många agenter du än lägger till bestämmer du vilka de är, vad de får se, vem som får logga in och var allt körs.",
+    "items": {
+      "hire": {
+        "title": "Anställ den som en person.",
+        "text": "Ge den ett namn, en roll och en ansvarig person. Den är med i teamet på några minuter, med en egen adress."
+      },
+      "scope": {
+        "title": "Den ser bara det den ska.",
+        "text": "Kanaler, dokument och appar ges åtkomst en i taget. Allt annat förblir stängt."
+      },
+      "sso": {
+        "title": "Din inloggning, dina människor.",
+        "text": "Din organisation, dina team och dina medarbetare kommer från din identitetsleverantör – aldrig i en andra kopia."
+      },
+      "host": {
+        "title": "Kör det där din data ska finnas.",
+        "text": "Drifta Nessie på infrastruktur du väljer själv – gratis för din organisations interna bruk."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Ny AI-medarbetare",
+        "sub": "UnlikeOtherAI · Säljteamet",
+        "name": "Namn",
+        "role": "Roll",
+        "responsible": "Ansvarig person",
+        "agentName": "Finn",
+        "agentRole": "Säljagent",
+        "person": "Alex Morgan",
+        "address": "Egen adress: <b>{{address}}</b>",
+        "joined": "Finn gick med i säljteamet"
+      },
+      "scope": {
+        "title": "Åtkomst",
+        "sub": "Vad Finn kan se och använda",
+        "granted": "Beviljad",
+        "notGranted": "Inte beviljad",
+        "grants": {
+          "sales": "#försäljning",
+          "crm": "CRM · kontakter och affärer",
+          "playbook": "Dokument › Säljhandbok",
+          "leadership": "#ledning",
+          "finance": "Ekonomikalkylblad"
+        }
+      },
+      "sso": {
+        "title": "Enkel inloggning",
+        "sub": "Din identitetsleverantör",
+        "connecting": "Ansluter …",
+        "connected": "Ansluten till din SSO · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Ledning" },
+          { "name": "Emma Wilson", "team": "Försäljning" },
+          { "name": "Daniel Hart", "team": "Utveckling" }
+        ],
+        "synced": "48 personer i 6 team synkade · ingen andra kopia"
+      },
+      "host": {
+        "sub": "Frankfurt · EU",
+        "servers": "Dina servrar · din data stannar här",
+        "checks": {
+          "database": "Databas · din PostgreSQL",
+          "files": "Filer · din lagringsbucket",
+          "models": "Modeller · dina egna AI-konton"
+        },
+        "free": "Gratis för din organisations interna bruk"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Pris",
+    "title": "Enkel prissättning som växer med ditt team.",
+    "text": "Du betalar per person och för den lagring du använder. AI-medarbetare tar ingen plats – de kan använda dina egna AI-konton eller Nessie-krediter.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "per användare / månad" },
+      "storage": { "amount": "10 €", "unit": "per TB lagring / månad för hela teamet – inte per användare" },
+      "usageNote": "AI-medarbetare kostar ingen platsavgift. När de använder Nessies modeller förbrukar de krediter efter användning.",
+      "features": [
+        "Kanaler, trådar, direktmeddelanden och samtal",
+        "Obegränsat antal AI-medarbetare med egna e-postadresser",
+        "En personlig assistent åt alla",
+        "Godkännandesteg, granskningslogg och kostnadsbok"
+      ],
+      "cta": "Begär en inbjudan"
+    },
+    "selfHost": {
+      "title": "Vill du hellre drifta det själv?",
+      "text": "Kör Nessie för din organisations interna bruk, på infrastruktur du väljer.",
+      "cta": "Guide för egen drift"
+    },
+    "byo": {
+      "title": "Ta med dina egna AI-konton",
+      "text": "Använd din egen AI-prenumeration för modeller som stöds, eller betala med Nessie-krediter. Verktyg som webbresearch kan fortfarande använda krediter, även med din egen AI-plan.",
+      "more": "och fler"
+    },
+    "siteAgents": "Behöver du en agent i din webbprodukt? <toolbox>Se Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "En person. Ett helt team bakom sig.",
+    "stats": [
+      { "value": "E-post", "label": "en riktig adress åt varje agent, inte en botintegration" },
+      { "value": "24/7", "label": "agenterna jobbar vidare medan dina medarbetare vilar" },
+      { "value": "Ditt val", "label": "av infrastruktur för din organisations interna bruk" }
+    ]
+  },
+  "love": {
+    "title": "Vad dina medarbetare får tillbaka.",
+    "hoursBack": "+2 h",
+    "facts": {
+      "time": { "value": "Tid", "label": "tillbaka från tråkiga, upprepande uppgifter" },
+      "focus": { "value": "Fokus", "label": "på det arbete som bara människor kan göra" },
+      "clients": { "value": "Kunder", "label": "relationer som får verklig uppmärksamhet" },
+      "ideas": { "value": "Idéer", "label": "kreativt arbete med utrymme att andas" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "under huven",
+    "title": "Byggt för att kopplas till din infrastruktur.",
+    "text": "PostgreSQL, Docker och ett dokumenterat API. Koppla ihop dina verktyg, kör agenter på dina datorer och välj var din data ska finnas.",
+    "docs": "Läs dokumentationen",
+    "terminalSessions": "Terminalsessioner",
+    "notes": {
+      "executor": "ge en agent en riktig dator",
+      "api": "samma API som alla Nessie-klienter använder"
+    },
+    "spec": {
+      "host": { "label": "värd", "value": "Docker Compose eller Terraform", "detail": "PostgreSQL 17 med pgvector" },
+      "api": { "label": "api", "value": "HTTP-API", "detail": "Bearer-token, samma API som apparna använder" },
+      "mcp": { "label": "mcp", "value": "MCP-anslutningar", "detail": "Parkoppla Claude Code eller Codex så de jobbar som du" },
+      "executors": { "label": "exekverare", "value": "Fjärrexekverare", "detail": "Datorer med macOS, Linux och Windows" },
+      "data": { "label": "data", "value": "Tillverkat i EU", "detail": "Din infrastruktur, din data" }
+    }
+  },
+  "finalCta": {
+    "title": "Ditt team är på väg att bli mycket större.",
+    "request": "Begär en inbjudan",
+    "android": "Ladda ner för Android"
+  }
+}

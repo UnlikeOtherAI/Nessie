@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agent",
+    "agentNames": {
+      "assistant": "Assistent",
+      "compliance": "Compliance",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Researcher",
+      "sales": "Salg",
+      "tester": "Tester"
+    },
+    "handoff": "{{from}} overlot dette til {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Kanaler",
+      "clients": "Kunder",
+      "docs": "Dokumenter",
+      "projects": "Prosjekter"
+    },
+    "search": "Søk i UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Prosjekter",
+      "starred": "Stjernemerkede",
+      "threads": "Tråder",
+      "unread": "Uleste meldinger"
+    },
+    "tabs": {
+      "agent": "Agent",
+      "board": "Tavle",
+      "docs": "Dokumenter",
+      "files": "Filer",
+      "messages": "Meldinger",
+      "triggers": "Utløsere"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agent i nettleseren",
+    "approval": {
+      "approve": "Godkjenn",
+      "approved": "Godkjent av {{name}}",
+      "askForChanges": "Be om endringer",
+      "waiting": "Venter på {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Ferdig",
+        "progress": "Pågår",
+        "testing": "Testing",
+        "todo": "Å gjøre"
+      },
+      "name": "Hovedtavle",
+      "summary": "{{name}} · oppgaver: {{count}}",
+      "ticketPill": "Hovedtavle · Å gjøre"
+    },
+    "draft": {
+      "approveAndSend": "Godkjenn og send",
+      "approveAndSendAll": "Godkjenn og send alle",
+      "draft": "Utkast",
+      "edit": "Rediger",
+      "sent": "Sendt"
+    },
+    "mailTo": "Til",
+    "research": {
+      "done": "Ferdig · kilder: {{sources}}",
+      "reading": "Leser kilder · {{sources}}",
+      "title": "DeepWater-research"
+    },
+    "severity": {
+      "high": "Høy",
+      "low": "Lav",
+      "medium": "Middels"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · klar for gjennomgang",
+    "composer": "Skriv til CTO",
+    "hint": "Spør om hva som helst — det jobbes i bakgrunnen, og du får beskjed når det er ferdig.",
+    "history": [
+      "Kjør de nattlige testene på kontor-Macen",
+      "Gå gjennom PR-ene for Smart Gate",
+      "Hvilke oppgaver er igjen i denne sprinten?"
+    ],
+    "loadMore": "Last inn flere",
+    "newConversation": "Ny samtale",
+    "newConversationWith": "Ny samtale med CTO",
+    "reply": "Ferdig. Tirsdagens refaktorering rundet av MVA per linje i stedet for per ordre. Jeg rettet det, la til en regresjonstest og åpnet PR #128 for gjennomgang.",
+    "request": "Kassetestene feiler på main. Kan du finne ut hvorfor, fikse det og åpne en PR?",
+    "status": "jobber",
+    "toast": "Ferdig — PR #128 er klar for gjennomgang",
+    "toastTitle": "CTO · Varsel",
+    "work": [
+      "Leste de 12 siste commitene på main",
+      "Kjørte kassetestene — 3 tester feiler",
+      "Rettet MVA-avrunding i cart/total.ts",
+      "Alle 214 tester består · åpnet PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "Oppfyller vi EU AI Act? Sjekk nettsiden vår, dokumentene og koden.",
+    "composer": "Skriv til Compliance",
+    "findings": [
+      "Si tydelig fra når en e-post til kunde er skrevet av en agent",
+      "Før opp hvilken modell og hvilke data hver agent bruker",
+      "Legg til en KI-melding i nettsidechatten"
+    ],
+    "pageTitles": [
+      "Nessie — KI-ansatte til teamet ditt",
+      "Personvern og åpenhet om KI",
+      "Forordning (EU) 2024/1689 — krav til åpenhet"
+    ],
+    "reading": [
+      "Leste 23 sider på unlikeotherai.com",
+      "Leste reglene om åpenhet i KI-forordningen",
+      "Leste 14 dokumenter i Dokumenter",
+      "Skannet 1 284 filer i nessie-repositoriet"
+    ],
+    "saved": "Lagret i Dokumenter · gjennomgang av KI-forordningen",
+    "status": "gjennomgår",
+    "sub": "Retningslinjer, kontrakter og regelverk",
+    "summary": "Stort sett på plass. Tre ting å fikse, viktigst først:",
+    "toast": "Gjennomgang av KI-forordningen er ferdig — 3 anbefalinger",
+    "toastTitle": "Compliance · Varsel"
+  },
+  "grants": {
+    "ack": "Ingen fare — jeg ser på det og gir deg beskjed.",
+    "applications": [
+      "ZIM-samarbeidsprosjekt · søknad",
+      "KMU-innovativ-skisse · Smart Gate",
+      "EIC Accelerator — kort søknad",
+      "Intensjonsavtale · forskningspartner",
+      "Forespørsel om bekreftelse på medfinansiering"
+    ],
+    "ask": "Finnes det tilskudd i Tyskland vi kan søke på?",
+    "clock": "Tir 08:30",
+    "composer": "Skriv til Assistent",
+    "day": "Tirsdag",
+    "found": [
+      "ZIM — sentralt innovasjonsprogram for små og mellomstore bedrifter",
+      "KMU-innovativ: informasjons- og kommunikasjonsteknologi",
+      "EIC Accelerator — Horisont Europa"
+    ],
+    "no": "Ikke nå",
+    "question": "Skal jeg lete etter nye tilskudd annenhver uke?",
+    "ready": "Fem søknader er klare, skrevet ut fra prosjektdokumentene. Godkjenn dem, så sender jeg dem.",
+    "researchQuestion": "Tilskudd for et KI-programvareselskap i Tyskland, og hvordan man vinner de beste treffene",
+    "researching": "undersøker",
+    "sub": "Din personlige assistent",
+    "toast": "5 søknader sendt — jeg sjekker igjen om to uker",
+    "toastTitle": "Assistent · Varsel",
+    "trigger": "Utløser opprettet · annenhver mandag, kl. 08:00",
+    "writing": [
+      "Leste finansieringsreglene for de tre beste",
+      "Hentet veikart og budsjett fra Dokumenter",
+      "Skriver fem søknader"
+    ],
+    "writingStatus": "skriver søknader",
+    "yes": "Ja, annenhver uke"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Alle fem oppgavene er ferdige. Overleverer GATE-5 til Tester.",
+      "machine": "Kontor-Mac · Android-emulator",
+      "released": "Utgitt 1.0.0 i Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 besto alle tester på Macen. Skal vi publisere den i Play Store?",
+      "releaseTitle": "Utgivelse til godkjenning",
+      "testLines": [
+        "Koblet til kontor-Mac · macOS 15",
+        "Startet Android Automotive-emulatoren",
+        "Installerte Smart Gate 1.0.0 (build 42)",
+        "Kjørte 18 UI-tester · porten åpnet på 1,4 s"
+      ],
+      "testing": "tester",
+      "toast": "Smart Gate 1.0.0 er ute",
+      "toastTitle": "CTO · Varsel"
+    },
+    "composer": "Skriv i #general",
+    "plan": {
+      "approvalDetail": "Fem oppgaver, omtrent to uker. CTO bygger, Tester sjekker på en ekte Mac.",
+      "approvalTitle": "Plan til godkjenning",
+      "ask": "@Researcher @PM vi trenger at portene hjemme åpner seg automatisk fra bilens infotainment når vi kjører inn.",
+      "findings": [
+        "Came-, Nice- og FAAC-styringer kan alle styres over en Wi-Fi-modul",
+        "Android Automotive lar en handling med ett trykk utløses når bilen kommer inn i et geogjerde"
+      ],
+      "handoff": "skriv oppgavene",
+      "researchQuestion": "Hvilke portsystemer er vanligst, og hvordan kan en bil åpne dem?",
+      "researching": "undersøker",
+      "toast": "Plan godkjent — 5 oppgaver på hovedtavlen",
+      "toastTitle": "PM · Varsel",
+      "wroteOne": "Skrev {{count}} oppgave på hovedtavlen.",
+      "wroteOther": "Skrev {{count}} oppgaver på hovedtavlen."
+    },
+    "sub": "Smart Gate · 3 medlemmer · 4 agenter",
+    "tickets": [
+      "Geogjerde i innkjørselen",
+      "Bro til portstyringen",
+      "Portskjerm i bilen",
+      "Par bil og port",
+      "Test av hodeenhet"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Passform",
+      "fitValue": "Høy",
+      "need": "Behov",
+      "needValue": "E-post fra fraktførere og planlegging av utkjøringer",
+      "next": "Neste steg",
+      "nextValue": "Demosamtale denne uken",
+      "plan": "Plan",
+      "planValue": "Nessie Cloud · 40 brukere · 120 € i måneden"
+    },
+    "composer": "Skriv i #sales",
+    "draftSubject": "Sv: KI-agenter til utkjøringsteamet vårt? · to tidspunkter for demo",
+    "lookups": [
+      "Slo opp Nordlicht Logistics: 320 ansatte, tre distribusjonssentre, Hamburg",
+      "Leste karrieresiden deres: ansetter seks dispatchere",
+      "Sjekket CRM: ingen tidligere kontakt"
+    ],
+    "mailSnippet": "Vi har 40 dispatchere fordelt på tre distribusjonssentre og bruker halve dagen på å svare på de samme e-postene fra fraktførere. Kan agentene dine hjelpe?",
+    "mailSubject": "KI-agenter til utkjøringsteamet vårt?",
+    "morning": "Morgenpipeline: 12 åpne avtaler, 2 venter på svar fra oss.",
+    "replied": "Svart · kontakt lagt til i CRM",
+    "status": "analyserer",
+    "sub": "4 medlemmer · 1 agent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: KI-agenter til utkjøringsteamet vårt?",
+      "ping": "Nordlicht Logistics svarte — demo-tidspunkter tilbudt",
+      "pingTitle": "Salg · Varsel"
+    },
+    "verdict": "En sterk kontakt. Her er gjennomgangen og et svarutkast til godkjenning."
+  }
+}

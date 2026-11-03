@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agent",
+    "agentNames": {
+      "assistant": "Assistent",
+      "compliance": "Compliance",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Onderzoeker",
+      "sales": "Sales",
+      "tester": "Tester"
+    },
+    "handoff": "{{from}} heeft dit doorgegeven aan {{to}} · {{what}}",
+    "rail": {
+      "admin": "Beheer",
+      "channels": "Kanalen",
+      "clients": "Klanten",
+      "docs": "Docs",
+      "projects": "Projecten"
+    },
+    "search": "Zoek in UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Projecten",
+      "starred": "Met ster",
+      "threads": "Threads",
+      "unread": "Ongelezen berichten"
+    },
+    "tabs": {
+      "agent": "Agent",
+      "board": "Bord",
+      "docs": "Docs",
+      "files": "Bestanden",
+      "messages": "Berichten",
+      "triggers": "Triggers"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agent surft",
+    "approval": {
+      "approve": "Goedkeuren",
+      "approved": "Goedgekeurd door {{name}}",
+      "askForChanges": "Wijzigingen vragen",
+      "waiting": "Wacht op {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Klaar",
+        "progress": "Bezig",
+        "testing": "Testen",
+        "todo": "Te doen"
+      },
+      "name": "Hoofdbord",
+      "summary": "{{name}} · {{count}} tickets",
+      "ticketPill": "Hoofdbord · Te doen"
+    },
+    "draft": {
+      "approveAndSend": "Goedkeuren en versturen",
+      "approveAndSendAll": "Alles goedkeuren en versturen",
+      "draft": "Concept",
+      "edit": "Bewerken",
+      "sent": "Verzonden"
+    },
+    "mailTo": "Aan",
+    "research": {
+      "done": "Klaar · bronnen gelezen: {{sources}}",
+      "reading": "Bronnen gelezen: {{sources}}",
+      "title": "DeepWater-onderzoek"
+    },
+    "severity": {
+      "high": "Hoog",
+      "low": "Laag",
+      "medium": "Gemiddeld"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · klaar voor review",
+    "composer": "Bericht aan CTO",
+    "hint": "Vraag wat je wilt. Het werkt op de achtergrond en meldt zich zodra het klaar is.",
+    "history": [
+      "Draai de nachtelijke tests op de Mac op kantoor",
+      "Bekijk de pull requests van Smart Gate",
+      "Welke tickets staan nog open in deze sprint?"
+    ],
+    "loadMore": "Meer laden",
+    "newConversation": "Nieuw gesprek",
+    "newConversationWith": "Nieuw gesprek met CTO",
+    "reply": "Klaar. De refactor van dinsdag rondde btw per regel af in plaats van per bestelling. Ik heb dat gefixt, een regressietest toegevoegd en PR #128 geopend voor je review.",
+    "request": "De checkouttests falen op main. Kun je uitzoeken waarom, het oplossen en een PR openen?",
+    "status": "bezig",
+    "toast": "Klaar — PR #128 staat klaar voor review",
+    "toastTitle": "CTO · Melding",
+    "work": [
+      "Laatste 12 commits op main gelezen",
+      "Checkoutsuite gedraaid — 3 tests falen",
+      "btw-afronding in cart/total.ts gefixt",
+      "Alle 214 tests slagen · PR #128 geopend"
+    ]
+  },
+  "compliance": {
+    "ask": "Voldoen we aan de EU AI Act? Controleer onze website, de docs en de code.",
+    "composer": "Bericht aan Compliance",
+    "findings": [
+      "Zeg duidelijk wanneer een klantmail door een agent is geschreven",
+      "Leg vast welk model en welke gegevens elke agent gebruikt",
+      "Voeg een AI-melding toe aan de websitechat"
+    ],
+    "pageTitles": [
+      "Nessie — AI-medewerkers voor je team",
+      "Privacy en AI-verklaring",
+      "Verordening (EU) 2024/1689 — transparantieverplichtingen"
+    ],
+    "reading": [
+      "23 pagina’s op unlikeotherai.com gelezen",
+      "De transparantieregels van de AI Act gelezen",
+      "14 documenten in Docs gelezen",
+      "1.284 bestanden in de nessie-repository gescand"
+    ],
+    "saved": "Opgeslagen in Docs · AI Act-review",
+    "status": "controleert",
+    "sub": "Beleid, contracten en regelgeving",
+    "summary": "Grotendeels in orde. Drie dingen om te verbeteren, het belangrijkste eerst:",
+    "toast": "AI Act-review klaar — 3 aanbevelingen",
+    "toastTitle": "Compliance · Melding"
+  },
+  "grants": {
+    "ack": "Geen probleem — ik duik erin en laat het je weten.",
+    "applications": [
+      "ZIM-samenwerkingsproject · aanvraag",
+      "KMU-innovativ-schets · Smart Gate",
+      "EIC Accelerator, korte aanvraag",
+      "Intentieverklaring · onderzoekspartner",
+      "Verzoek om bevestiging medefinanciering"
+    ],
+    "ask": "Zijn er subsidies in Duitsland waar we gebruik van kunnen maken?",
+    "clock": "di 08:30",
+    "composer": "Bericht aan Assistent",
+    "day": "Dinsdag",
+    "found": [
+      "ZIM — Centraal Innovatieprogramma voor het mkb",
+      "KMU-innovativ: informatie- en communicatietechnologie",
+      "EIC Accelerator — Horizon Europa"
+    ],
+    "no": "Nu niet",
+    "question": "Zal ik elke twee weken naar nieuwe subsidies zoeken?",
+    "ready": "Vijf aanvragen staan klaar, geschreven op basis van de projectdocumenten. Keur ze goed en dan verstuur ik ze.",
+    "researchQuestion": "Subsidies voor een AI-softwarebedrijf in Duitsland, en hoe we de beste matches binnenhalen",
+    "researching": "onderzoekt",
+    "sub": "Je persoonlijke assistent",
+    "toast": "5 aanvragen verstuurd — ik kijk over twee weken weer",
+    "toastTitle": "Assistent · Melding",
+    "trigger": "Trigger aangemaakt · elke tweede maandag, 08:00",
+    "writing": [
+      "De subsidievoorwaarden voor de top drie gelezen",
+      "Roadmap en budget uit Docs gehaald",
+      "Vijf aanvragen aan het schrijven"
+    ],
+    "writingStatus": "aanvragen schrijven",
+    "yes": "Ja, elke twee weken"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Alle vijf tickets zijn klaar. GATE-5 gaat naar de Tester.",
+      "machine": "Mac op kantoor · Android-emulator",
+      "released": "Versie 1.0.0 uitgebracht naar de Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 is op de Mac door alle tests gekomen. Uitbrengen naar de Play Store?",
+      "releaseTitle": "Uitgave ter goedkeuring",
+      "testLines": [
+        "Verbonden met Mac op kantoor · macOS 15",
+        "Android Automotive-emulator gestart",
+        "Smart Gate 1.0.0 (build 42) geïnstalleerd",
+        "18 UI-tests gedraaid · de poort ging open in 1,4 s"
+      ],
+      "testing": "testen",
+      "toast": "Smart Gate 1.0.0 staat live",
+      "toastTitle": "CTO · Melding"
+    },
+    "composer": "Bericht aan #general",
+    "plan": {
+      "approvalDetail": "Vijf tickets, ongeveer twee weken. De CTO bouwt, de Tester controleert op een echte Mac.",
+      "approvalTitle": "Plan ter goedkeuring",
+      "ask": "@Researcher @PM we willen dat onze inrijpoort automatisch opengaat vanuit het infotainmentsysteem van de auto zodra we aankomen.",
+      "findings": [
+        "Came-, Nice- en FAAC-besturingen zijn allemaal via een wifi-module aan te sturen",
+        "Android Automotive kan met één tik een actie starten wanneer de auto een geofence binnenrijdt"
+      ],
+      "handoff": "de tickets schrijven",
+      "researchQuestion": "Welke poortsystemen komen het meest voor, en hoe kan een auto ze openen?",
+      "researching": "onderzoekt",
+      "toast": "Plan goedgekeurd — 5 tickets op het Hoofdbord",
+      "toastTitle": "PM · Melding",
+      "wroteOne": "{{count}} ticket geschreven op het Hoofdbord.",
+      "wroteOther": "{{count}} tickets geschreven op het Hoofdbord."
+    },
+    "sub": "Smart Gate · 3 leden · 4 agenten",
+    "tickets": [
+      "Geofence oprit",
+      "Brug naar poortbesturing",
+      "Poortscherm in de auto",
+      "Auto en poort koppelen",
+      "Test head unit"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Fit",
+      "fitValue": "Hoog",
+      "need": "Behoefte",
+      "needValue": "E-mail van vervoerders en ritplanning",
+      "next": "Volgende stap",
+      "nextValue": "Demogesprek deze week",
+      "plan": "Pakket",
+      "planValue": "Nessie Cloud · 40 gebruikers · €120 per maand"
+    },
+    "composer": "Bericht aan #sales",
+    "draftSubject": "Re: AI-agents voor ons dispatchteam? · twee demo-momenten",
+    "lookups": [
+      "Nordlicht Logistics opgezocht: 320 medewerkers, drie depots, Hamburg",
+      "Vacaturepagina gelezen: zes dispatchers gezocht",
+      "CRM gecontroleerd: geen eerder contact"
+    ],
+    "mailSnippet": "Wij hebben 40 dispatchers verspreid over drie depots, en de helft van de dag gaat op aan dezelfde e-mails van vervoerders. Kunnen jullie AI-agents ons helpen?",
+    "mailSubject": "AI-agents voor ons dispatchteam?",
+    "morning": "Ochtendoverzicht: 12 open deals, 2 wachten op een reactie van ons.",
+    "replied": "Beantwoord · lead toegevoegd aan het CRM",
+    "status": "analyseert",
+    "sub": "4 leden · 1 agent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: AI-agents voor ons dispatchteam?",
+      "ping": "Nordlicht Logistics heeft geantwoord — demo-momenten aangeboden",
+      "pingTitle": "Sales · Melding"
+    },
+    "verdict": "Een sterke lead. Hier is de uitwerking en een antwoord ter goedkeuring."
+  }
+}

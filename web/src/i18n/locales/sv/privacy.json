@@ -1,0 +1,191 @@
+{
+  "draft": "<strong>Det här är ett utkast.</strong> Det beskriver vad programvaran faktiskt gör i dag, men det har inte granskats av en jurist och Nessie har inte lanserats.",
+  "forms": {
+    "heading": "1. Egen drift eller Nessie Cloud – det här spelar störst roll",
+    "intro": "Nessie finns i två former, och de skiljer sig helt åt när det gäller integritet. Ta reda på vilken av dem du läser om innan du läser något annat.",
+    "items": [
+      "<strong>Egen drift.</strong> Du driver Nessie på din egen infrastruktur. Din organisation är personuppgiftsansvarig för allt som finns i den. UnlikeOtherAI har ingen åtkomst till din instans, tar inte emot något från den och behandlar inga personuppgifter för din räkning. Den här policyn beskriver programvarans beteende så att du kan skriva din egen; den gör oss inte till personuppgiftsbiträde åt dig.",
+      "<strong>Nessie Cloud.</strong> Vi driver den. För de personuppgifter som din organisation lägger in i den agerar vi som <strong>personuppgiftsbiträde</strong>, på dina instruktioner; din organisation är personuppgiftsansvarig. För den begränsade mängd data som vi hanterar i egen rätt – kontoadministration, fakturering, supportkorrespondens och den här webbplatsen – är vi personuppgiftsansvariga. Resten av den här policyn handlar om Nessie Cloud."
+    ],
+    "caveat": "En reservation för fallet med egen drift. Nessie är programvara som kommunicerar med andra tjänster, så din instans kommer att ta kontakt med det du konfigurerar den att nå: en modellleverantör, en e-postleverantör, en sök- eller webbläsartjänst. Det är dina relationer, och de ligger utanför vår kontroll och utanför den här policyn."
+  },
+  "who": {
+    "heading": "2. Vilka vi är",
+    "company": "<strong>UnlikeOtherAI s.r.o.</strong>, ett bolag registrerat i Tjeckien. Kontakta oss om något som rör den här sidan på <contact>{{email}}</contact>."
+  },
+  "data": {
+    "heading": "3. Vilka personuppgifter vi behandlar och varifrån de kommer",
+    "identity": {
+      "heading": "Identitet, som kommer från UnlikeOtherAI SSO",
+      "sso": "Nessie Cloud har inga lösenord och inget registreringsformulär. Du loggar in via <strong>UnlikeOtherAI SSO</strong>, som är den instans som avgör vem du är, vilken organisation du tillhör och vilka team du ingår i. Nessie skapar inte konton, låter dig inte ange ett lösenord och avvisar en begäran om att byta din profilbild, eftersom din bild finns i UnlikeOtherAI. Ditt namn, din e-postadress och din profil ändras där.",
+      "mirror": "<strong>Nessie sparar en kopia av en del av det, och vi säger hellre det än påstår något annat.</strong> Dess databas innehåller din stabila UnlikeOtherAI-identifierare (subject) och bredvid den en cachad spegling av din e-postadress, ditt visningsnamn och din bild-URL, så att hundra rader chatt kan visa ett namn utan hundra uppslag. Den speglingen är uttryckligen inte auktoritativ: ingenting hittar på ett värde, ingenting skriver tillbaka dina ändringar till den, och den synkas på nytt från identitetsleverantörens verifierade uppgifter varje gång du loggar in, byter team eller förnyar din session. Din organisations aktuella medlemslista läses från UnlikeOtherAI när den visas, via kortlivade cacher som aldrig får avgöra vem som får se vad. Att helt ta bort de speglade kolumnerna är planerat arbete, inte något som redan är gjort.",
+      "durable": "Vi sparar också varaktigt: identifierare i UnlikeOtherAI för din organisation och dina team, ditt medlemskap och din roll i dem, samt en krypterad förnyelseuppgift (refresh credential) från UnlikeOtherAI och lokala sessionsposter, så att du kan förbli inloggad och så att en utloggning kan återkalla alla utestående token på en gång."
+    },
+    "content": {
+      "heading": "Vad du och dina kollegor lägger in i Nessie",
+      "body": "Meddelanden, trådar och direktmeddelanden; filer och bilagor; dokument i kunskapsbasen; uppgifter, projekt och kanaler; agenters namn, roller och instruktioner; din status och dina inställningar. Allt detta kan innehålla personuppgifter om dig, dina kollegor eller tredje parter som dina kunder – det beror helt på vad din organisation skriver."
+    },
+    "encountered": {
+      "heading": "Data som dina agenter stöter på när de arbetar",
+      "intro": "Det här är den del som förtjänar mest uppmärksamhet, eftersom en agent når längre än en chattapp.",
+      "items": [
+        "<strong>Anslutna brevlådor.</strong> Om någon ansluter en brevlåda – sin egen eller ett teams delade adress – kan en agent läsa och svara i den. Post från ett anslutet konto läses <em>live</em> från din leverantör: Nessie har inloggningsuppgiften och en granskningspost, importerar inte meddelandena och lämnar ingen kopierad korrespondens kvar när du kopplar bort kontot. Men medan en agent arbetar med ett meddelande finns meddelandets innehåll i Nessie och skickas till en modell. Alla som skriver till den brevlådan berörs av detta, och de har aldrig samtyckt till det.",
+        "<strong>Brevlådor som hostas åt agenter.</strong> En driftsättning kan i stället ge en agent en egen adress. Post till den adressen <em>lagras</em> i Nessie: meddelandet tolkas, bilagorna lagras, och originalet i rått format raderas från inkorgens lagringsutrymme efter en konfigurerbar period (30 dagar om inte operatören ändrar det).",
+        "<strong>Webben och webbläsare.</strong> Agenter kan hämta sidor, köra sökningar och styra en riktig webbläsarsession. En person kan låna ut en privat webbläsare till en agent, begränsad till angivna webbplatser, i högst femton minuter. Nessie sparar också en liten skärmbild av varje flik som en agents webbläsare lämnades på, så att produkten kan visa den – vilket innebär att de bilderna kan innehålla innehållet från en inloggad sida.",
+        "<strong>Anslutna verktyg.</strong> MCP-servrar, kalendrar och andra integrationer som du ansluter returnerar data in i agentens kontext, och den datan går till modellen tillsammans med allt annat."
+      ]
+    },
+    "records": {
+      "heading": "Poster som Nessie för om vad som hänt",
+      "items": [
+        "<strong>En granskningslogg.</strong> Varje åtgärd i kontrollplanet registreras med vem som gjorde den (person, agent eller tjänst), vad som gjordes, på vad, om den lyckades eller nekades och varför, ett begärande-id och – när det finns – IP-adressen och webbläsarens user-agent. Loggen är endast tillägg (append-only) och länkad i en hashkedja per organisation, så att manipulation går att upptäcka. Hemligheter, inloggningsuppgifter och fullständiga begäranskroppar hålls medvetet utanför den.",
+        "<strong>En kostnadsbok för tokens.</strong> Varje modellanrop registreras med leverantör, modell, antal tokens och en uppskattad kostnad, hänförd till en organisation, ett team, ett projekt, en kanal, en agent och en person.",
+        "<strong>Lagringsredovisning</strong>, så att lagringsanvändningen per organisation och per person alltid är känd.",
+        "<strong>Sessions- och enhetsposter</strong>: hashade sessions- och förnyelsetoken, utgångstid, klienttyp och user-agent samt – om du använder mobil- eller skrivbordsapparna – en push-token.",
+        "<strong>Felsökningsdiagnostik.</strong> Den hostade appen rapporterar ohanterade JavaScript-fel med en standardfelklass och koordinater i byggfilen. Den skickar inte felmeddelandet, innehållet i stackspåret, sidans URL, konversationsinnehåll eller identifierare för Nessie-användare eller organisationer. iOS- och Android-versionerna använder dessutom inbyggd kraschrapportering, som samlar in kraschspår samt metadata om enhet och installation."
+      ]
+    },
+    "derived": {
+      "heading": "Data som härleds från ditt innehåll",
+      "body": "För att agenter ska kunna minnas saker och för att sökningen ska fungera omvandlar Nessie text till numeriska vektorer (inbäddningar, embeddings) och lagrar dem i sin databas. Det gäller agentminne, innehåll i kunskapsbasen och <em>dina sökfrågor i sig</em>. För att skapa en vektor skickas texten till en leverantör av inbäddningar. Om ingen sådan leverantör är konfigurerad faller återkallning och sökning tillbaka på vanlig sökordsmatchning."
+    },
+    "website": {
+      "heading": "Den här webbplatsen",
+      "body": "Se avsnitt 9 om inställningscookies och det lokala landsuppslaget som används för rubriken på startsidan. Inget analysverktyg är laddat på nessie.works i dag."
+    }
+  },
+  "basis": {
+    "heading": "4. Varför vi behandlar dem och på vilken rättslig grund",
+    "table": {
+      "columns": {
+        "why": "Varför",
+        "basis": "Grund"
+      },
+      "rows": [
+        {
+          "why": "Att driva Nessie Cloud åt din organisation – lagra och leverera innehåll, köra agenter",
+          "basis": "Fullgörande av vårt avtal med din organisation. Vi agerar på dess instruktioner."
+        },
+        {
+          "why": "Att logga in dig och hålla dig inloggad",
+          "basis": "Fullgörande av avtalet."
+        },
+        {
+          "why": "Granskningsloggen, godkännandespärrarna och isoleringen mellan tenants",
+          "basis": "Vårt och din organisations berättigade intresse av en säker och ansvarsskyldig tjänst."
+        },
+        {
+          "why": "Felsökning av appfel och krascher",
+          "basis": "Vårt berättigade intresse av att upprätthålla en fungerande och säker tjänst."
+        },
+        {
+          "why": "Kostnadsböckerna för tokens och lagring samt fakturering",
+          "basis": "Fullgörande av avtalet och vår rättsliga förpliktelse att föra räkenskaper."
+        },
+        {
+          "why": "Support som du ber oss om",
+          "basis": "Fullgörande av avtalet, eller vårt berättigade intresse av att svara dig."
+        },
+        {
+          "why": "Analyscookies på den här webbplatsen",
+          "basis": "Ditt samtycke, som du ger eller nekar i cookiefältet och kan ändra när som helst."
+        }
+      ]
+    },
+    "controller": "Där din organisation är personuppgiftsansvarig är det din organisation, inte vi, som ska fastställa den rättsliga grunden för att lägga in en viss persons uppgifter i Nessie – till exempel en kunds e-post.",
+    "noSale": "<strong>Vi säljer inte personuppgifter</strong>, och vi använder inte ditt innehåll för att rikta reklam till dig."
+  },
+  "sharing": {
+    "heading": "5. Vilka andra som ser dem",
+    "models": {
+      "heading": "Modellleverantörer – den viktiga",
+      "leaves": "När en agent körs går konversationens innehåll till en språkmodell. Det innebär att meddelandena, de relevanta filerna, den post agenten arbetar med och resultaten från de verktyg den anropade lämnar Nessie och når den modellleverantör som din driftsättning är konfigurerad med. Det går inte att köra en agent utan att detta sker.",
+      "which": "Vilken leverantör det är beror på konfigurationen. Nessie kan prata med en liten, fast uppsättning leverantörer som anges i dess kod, eller med vilken OpenAI-kompatibel slutpunkt som helst som en operatör anger, och enskilda personer kan ansluta sina egna AI-prenumerationer så att deras agenter körs på ett konto som de redan betalar för. I Nessie Cloud dirigeras anropen genom en gateway som drivs av UnlikeOtherAI, vilken skickar dem vidare till leverantören uppströms tillsammans med signerad information som identifierar organisationen, teamet, personen, agenten och körningen som anropet kom från. Webbsökning och djupgående research går genom samma gateway.",
+      "training": "<strong>Vissa modellnivåer är billigare eftersom leverantören uppströms får träna på trafiken.</strong> Det är en verklig avvägning som valet av modell innebär, och den gäller kundinnehåll. Den konfiguration som levereras i det här arkivet i dag väljer en sådan nivå för den hostade produkten. Vi påpekar det i stället för att gömma det, eftersom ingen ska behöva upptäcka det genom att läsa en konfigurationsfil."
+    },
+    "others": {
+      "heading": "Andra som vi förlitar oss på",
+      "items": [
+        "<strong>Hosting</strong> – Hetzner, i Tyskland eller Frankrike. Se avsnitt 6.",
+        "<strong>Identitet</strong> – UnlikeOtherAI SSO, som håller ditt konto, din profil och ditt organisationsmedlemskap.",
+        "<strong>Betalningar</strong> – din prenumeration och din kontoutskrift hanteras av UnlikeOtherAI, och kortbetalningar behandlas av Stripe. Nessie lagrar själv inga kortuppgifter, ingen prenumeration och ingen faktura.",
+        "<strong>De tjänster som en funktion behöver.</strong> Hostade agentbrevlådor skickar och tar emot via Amazon SES. Molnbaserade webbläsarsessioner körs hos en webbläsarleverantör från tredje part. Röstsamtal till din assistent öppnar en direkt ljudanslutning mellan din enhet och Google. Möteslänkar skapas hos den leverantör som din organisation har valt – Google Meet, Jitsi eller Microsoft Teams. Mobilnotiser går via Apples och Googles pushtjänster och bär en intern referens i stället för meddelandeinnehåll.",
+        "<strong>Felrapportering.</strong> Sanerade JavaScript-fel från den hostade appen går till Sentrys EU-region. Inbyggda kraschrapporter från iOS och Android går till Google Firebase Crashlytics. Dessa leverantörer kan behandla nätverks- och enhetsmetadata som behövs för att leverera och gruppera rapporter. Vi bifogar inte medvetet innehåll från Nessie-konversationer till de rapporterna.",
+        "<strong>Allt du själv ansluter</strong> – din e-postleverantör, dina MCP-servrar, dina egna AI-konton. Det är dina relationer, och dina leverantörers policyer gäller."
+      ],
+      "disclosure": "Vi lämnar också ut personuppgifter när lagen kräver det, och till professionella rådgivare som är bundna av tystnadsplikt."
+    }
+  },
+  "location": {
+    "heading": "6. Var dina data finns, och överföringar utanför EU",
+    "hosting": "Nessie Cloud körs på infrastruktur hos <strong>Hetzner</strong> i <strong>Tyskland eller Frankrike</strong>. Båda ligger i EU. Vi kan senare flytta till en annan leverantör inom EU.",
+    "outside": "Ditt innehåll stannar inte inom den gränsen i ett viktigt fall: när en agent körs går begäran till en modellleverantör, och den leverantören kan behandla den utanför EU. Detsamma gäller sökning, webbläsarsessioner, röstsamtal och allt du själv ansluter. Egen drift ger dig kontroll över lagringen men ändrar inte i sig detta – modellanropet lämnar ändå ditt hus."
+  },
+  "retention": {
+    "heading": "7. Hur länge vi sparar dem",
+    "honest": "Ärligt talat: <strong>Nessie har inget automatiskt schema för lagring eller radering.</strong> Innehåll finns kvar tills någon raderar det. Granskningsloggen är medvetet endast tillägg och raderas i dag inte alls, eftersom hela poängen med en manipulationssäker logg är att poster inte i tysthet kan försvinna. Det finns ingen dataexport och ingen radering av en hel organisation som du kan göra själv i produkten; när du ber oss exportera eller radera gör vi det för hand.",
+    "exceptions": "De undantag vi kan peka på i koden:",
+    "items": [
+      "Rå inkommande e-post för hostade agentbrevlådor raderas från lagringsutrymmet efter en konfigurerbar period, som standard 30 dagar, när meddelandet väl har importerats.",
+      "Ett tillfälligt tillstånd för privat webbläsare upphör efter högst femton minuter.",
+      "Identitetscacher hålls endast i minnet och upphör efter sekunder eller minuter; de är aldrig ett varaktigt lager.",
+      "Firebase uppger att Crashlytics sparar kraschspår och tillhörande installationsidentifierare i 90 dagar innan borttagningen påbörjas. Sentrys lagring av händelser följer den plan som är konfigurerad för vår EU-organisation.",
+      "Att koppla bort en ansluten brevlåda lämnar ingen kopierad korrespondens kvar, eftersom ingen har sparats."
+    ]
+  },
+  "protection": {
+    "heading": "8. Hur de skyddas",
+    "intro": "Konkret, och bara sådant som finns i koden:",
+    "items": [
+      "<strong>Hemligheter ligger aldrig i klartext i databasen.</strong> Kunders hemligheter går till ett dedikerat valv; om inget valv är konfigurerat vägrar Nessie att spara en hemlighet i stället för att falla tillbaka på klartext. Inloggningsuppgifter för personliga AI-prenumerationer går till ett andra, separat valv, så att en identitet som är begränsad till det ena inte kan läsa det andra. Förnyelseuppgifter, konnektortoken och pushnycklar lagras som AES-256-GCM-höljen under en versionshanterad nyckelring som kan roteras.",
+      "<strong>Hemligt material hålls borta från modeller.</strong> En agent får känna till att en hemlighet finns och få använda den, men värdet får aldrig hamna i en prompt, ett verktygsargument, ett verktygsresultat, minne, inbäddningar, loggar eller en notis. En agent kan aldrig beviljas rätt att avslöja en hemlighet.",
+      "<strong>En skanner nekar meddelanden som innehåller inloggningsuppgifter</strong> både i skrivfältet och på nytt på servern, och kan i efterhand rensa en inloggningsuppgift som redan postats – även från det agentminne som skapats utifrån det meddelandet.",
+      "<strong>Granskningsloggen är manipulationssäker</strong>, kedjad per organisation med SHA-256 och verifierbar i efterhand.",
+      "<strong>Agenter ser bara det de har fått</strong>, och det en agent har läst begränsar vem som får läsa dess svar, så att material från en privat källa inte kan tvättas in i ett offentligt rum.",
+      "<strong>Utgående begäranden är IP-låsta</strong> och valideras på nytt vid varje omdirigering, så att en adress som en modell eller användare anger inte kan omdirigeras mot intern infrastruktur.",
+      "<strong>Platsmetadata tas bort från uppladdade foton</strong> (EXIF och GPS) på den enda punkt där filer lagras, om inte en organisation stänger av det.",
+      "Allt krypteras under överföring, och åtkomsten styrs av roller på organisations-, team- och projektnivå."
+    ],
+    "report": "Ingen säkerhet är perfekt. Om du hittar ett problem, tala om det för oss på <contact>{{email}}</contact>."
+  },
+  "cookies": {
+    "heading": "9. Cookies och den här webbplatsen",
+    "geolocation": "För att välja rubrik på startsidan kontrollerar vår server landet för din anslutnings IP-adress mot en lokal databas. Ingen IP-adress skickas till någon extern geolokaliseringstjänst. Resultatet av uppslaget sparas inte i din webbläsare. Den här produkten innehåller GeoLite2-data skapade av MaxMind, tillgängliga från <maxmind>MaxMind</maxmind>, under <licence>licensen CC BY-SA 4.0</licence>.",
+    "wholeOfIt": "Det är allt som finns:",
+    "items": [
+      "<strong>Ditt cookieval</strong> lagras i en förstapartscookie som heter <code>nessie-cookie-consent</code>, satt i ett år på <code>nessie.works</code> och dess underdomäner så att det räcker att svara en gång. Den innehåller ett enda värde – om du tillät analys – och ingen identifierare. En kopia sparas även i webbläsarens lokala lagring, ifall cookies blockeras. Ingen server läser någon av dem.",
+      "<strong>En inställningscookie</strong>, <code>nessie-device-colour</code>, kommer ihåg vilken färg du valde för datorn på startsidan. Den är en förstapartscookie, gäller i ett år och innehåller ett färgnamn.",
+      "<strong>Analys är avstängd om du inte slår på den.</strong> Fältet erbjuder valet, vi kommer ihåg ditt svar, och det kostar dig ingenting att tacka nej."
+    ],
+    "noAnalytics": "<strong>Det finns för närvarande inget analysverktyg på den här webbplatsen</strong> – inget spårningsskript, ingen reklampixel, ingen tagg från tredje part av något slag. Samtyckesfunktionen finns så att svaret redan är registrerat om vi någon gång lägger till ett. Du kan öppna fältet igen och ändra dig via cookielänken i sidfoten.",
+    "signIn": "När du loggar in i produkten sätts cookies och lagras token som är strikt nödvändiga för att hålla dig inloggad. De är inte frivilliga och används inte för spårning."
+  },
+  "rights": {
+    "heading": "10. Dina rättigheter",
+    "intro": "Om GDPR gäller för dig kan du be oss att:",
+    "items": [
+      "<strong>upplysa dig</strong> om vilka personuppgifter vi har om dig och ge dig en kopia;",
+      "<strong>rätta</strong> allt som är felaktigt;",
+      "<strong>radera</strong> dem;",
+      "<strong>begränsa</strong> eller <strong>invända mot</strong> hur vi använder dem, inklusive allt vi gör på grundval av berättigade intressen;",
+      "<strong>flytta</strong> dem till en annan tjänst i ett maskinläsbart format;",
+      "<strong>återkalla samtycke</strong> där vi har förlitat oss på det, vilket för oss betyder analyscookies."
+    ],
+    "write": "Skriv till <contact>{{email}}</contact>. Vi svarar inom en månad.",
+    "caveats": "Två ärliga reservationer. För det första: om din organisation använder Nessie Cloud är din organisation personuppgiftsansvarig för det som finns i den – så för dina meddelanden och filer lämnar vi normalt över din begäran till dem och agerar på deras instruktion. Fråga dem direkt så får du svar snabbare. För det andra finns själva ditt konto i UnlikeOtherAI SSO, så en begäran om ditt namn, din e-postadress eller din profil är egentligen en begäran till den tjänsten; vi hänvisar dig dit.",
+    "automated": "Nessie fattar inga automatiserade beslut om dig som har rättsliga följder eller liknande betydande påverkan. Agenter producerar utkast, förslag och åtgärder; vad en agent får göra utan att en person godkänner det är en inställning som din organisation styr.",
+    "complaint": "Du kan också lämna in ett klagomål till en tillsynsmyndighet för dataskydd – i Tjeckien Úřad pro ochranu osobních údajů (myndigheten för skydd av personuppgifter), eller myndigheten i det EU-land där du bor eller arbetar. Vi ser helst att du kommer till oss först."
+  },
+  "children": {
+    "heading": "11. Barn",
+    "body": "Nessie är ett verktyg för organisationer och är inte avsett för barn. Vi behandlar inte medvetet personuppgifter om någon under 16 år genom det, och vi riktar ingen del av det mot barn. Om du tror att ett barns uppgifter har hamnat i Nessie Cloud, berätta det för oss så tar vi bort dem."
+  },
+  "changes": {
+    "heading": "12. Ändringar av den här policyn",
+    "body": "Vi uppdaterar den här sidan i takt med att produkten förändras – och den kommer att förändras, eftersom flera avsnitt ovan uttryckligen säger att något saknas. När en ändring väsentligt påverkar dig säger vi det i stället för att i tysthet ändra sidan, och den uppdaterade versionen anger sitt datum."
+  },
+  "contact": {
+    "heading": "13. Kontakt",
+    "body": "<contact>{{email}}</contact>, för integritetsfrågor, begäranden om rättigheter och allt annat som rör den här sidan."
+  }
+}

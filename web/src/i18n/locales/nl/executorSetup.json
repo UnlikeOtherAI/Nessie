@@ -1,0 +1,47 @@
+{
+  "intro": "De executor koppelt een computer die jij beheert aan Nessie. Installeer hem onder het besturingssysteemaccount wier bestanden en programma’s hij moet gebruiken. Je hebt geen Node.js of broncodecheckout nodig.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "De CLI vereist macOS 15 of later op Apple Silicon:",
+    "apps": "Voor de volledige Nessie-desktopapp, of de losse executor met zijn lokale rechtenvenster:",
+    "choose": "Kies de interface die je wilt gebruiken. Draai één supervisor per koppeling. In de executor-app bepaalt <strong>Instellingen → Nessie Executor openen wanneer ik inlog</strong> of hij automatisch start."
+  },
+  "debian": {
+    "heading": "Debian en Ubuntu",
+    "intro": "Gebruik de ondertekende APT-repository op x86_64 Debian 12+ of Ubuntu 22.04+:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux en AlmaLinux",
+    "intro": "Gebruik de ondertekende RPM-repository op x86_64 Fedora of Rocky Linux / AlmaLinux 9+:",
+    "services": "Linux-achtergrondservices vereisen systemd. De pakketten bevatten de runtime; APT of DNF installeert Git en tmux als afhankelijkheden."
+  },
+  "windows": {
+    "heading": "Windows-executor",
+    "intro": "Installeer de ondertekende losse executor met WinGet:",
+    "open": "Open <strong>Nessie Executor</strong> via het Startmenu of het systeemvak. Nieuwe teamverbindingen draaien als jouw aangemelde Windows-account. Het installatieprogramma levert ook de onafhankelijke service-accountsupervisor. Interactieve terminalprogramma’s draaien alleen in een verbinding binnen de gebruikerssessie, waar hun inloggegevens beschikbaar zijn."
+  },
+  "pair": {
+    "heading": "Een team koppelen",
+    "intro": "Voer de CLI uit met je gewone account, zonder sudo:",
+    "ownServer": "Voor je eigen Nessie-server vervang je <code>nessie</code> door de HTTPS-API-URL. Met <strong>Team toevoegen</strong> in de desktop-executor start je dezelfde stroom.",
+    "steps": [
+      "Kopieer de achtcijferige code die op de computer wordt getoond.",
+      "Open in Nessie <strong>Admin › Computers › Een computer toevoegen</strong>. Plak de code, selecteer de organisatie, het team en het toegangsbereik, en controleer de vingerafdruk.",
+      "Bevestig de opgegeven organisatie en het team op de computer.",
+      "Controleer of de executor online is, bekijk zijn mogelijkheden in Nessie en geef de bedoelde agents toegang."
+    ],
+    "another": "Codes verlopen na tien minuten en werken één keer. Herhaal <code>login</code> of <strong>Team toevoegen</strong> om nog een team te koppelen. Elke verbinding heeft zijn eigen machinesleutel, eigen mappen, eigen regels voor opdrachten en eigen opstartservice.",
+    "permissions": "Alle opdrachten zijn standaard toegestaan, onder voorbehoud van structurele veiligheidscontroles; de lokale blokkeerlijst wint van de toegestane lijst. Map- en opdrachtrechten worden alleen op deze computer opgeslagen en kunnen niet via Nessie worden gewijzigd. Nessie bepaalt welke personen en agents de verbinding binnen hun team mogen gebruiken. Stop de lokale daemon voordat je rechten wijzigt, en start hem daarna weer.",
+    "terminal": "Agents kunnen ook Codex, Gemini, Claude, een shell of elk ander geïnstalleerd programma starten in een interactieve terminal op deze computer, voor zover deze regels voor opdrachten dat toestaan; er is verder niets ingesteld. Zulke programma’s moeten al geïnstalleerd zijn en onder hetzelfde account zijn aangemeld, en macOS en Linux hebben tmux nodig. Een terminalprogramma heeft de toegang van het besturingssysteemaccount, en de map ervan is geen sandbox. In een sandbox draaiende <code>command.run</code> vereist apart de <executors>gastruntime</executors>."
+  },
+  "startup": {
+    "heading": "Opstarten, status en updates",
+    "autostart": "Interactieve <code>login</code> schakelt automatisch opstarten in zodra je de koppeling hebt bevestigd. Op macOS start een launchd-agent de verbinding met dat team wanneer je inlogt. Op Linux houden een systemd-gebruikersservice en lingering de verbinding in stand na uitloggen en herstarten.",
+    "foreground": "<code>disable</code> stopt de service zonder de koppeling of de rechten te verwijderen. Voor een sessie op de voorgrond schakel je eerst de service uit en gebruik je daarna <daemonCommand/>. Koppelingen die met een expliciete <code>--state-dir</code> zijn aangemaakt, gebruiken supervisie op de voorgrond.",
+    "logs": "De logs van de Mac-CLI staan in <macLog/>. Linux-logs zijn beschikbaar met <linuxLog/>.",
+    "upgrade": "Werk bij met je pakketbeheerder:",
+    "windowsUpgrade": "Gebruik op Windows <wingetUpgrade/>. Herstart elke CLI-service na het bijwerken met <code>disable</code> gevolgd door <code>enable</code>. CLI-koppelsleutels en lokale rechten staan in <stateDir/>. Desktopapps bewaren hun status in de map voor applicatiedata van het account. Beide staan buiten het geïnstalleerde pakket, dus een update behoudt ze.",
+    "remove": "Om de software te verwijderen, schakel je elke CLI-service uit of zet je de inlogoptie van de app uit en sluit je de app af, en verwijder je hem daarna via dezelfde pakketbeheerder. Verwijderen behoudt de koppelingsstatus. <strong>Ontkoppel</strong> of <strong>Verwijder</strong> de executor in Nessie om de toegang in te trekken; alleen lokale bestanden verwijderen trekt het serverrecord niet in.",
+    "details": "Zie <executors>lokale instellingen</executors> voor details over de lokale configuratie."
+  }
+}

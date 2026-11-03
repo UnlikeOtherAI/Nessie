@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Ajan",
+    "agentNames": {
+      "assistant": "Asistan",
+      "compliance": "Uyumluluk",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Araştırmacı",
+      "sales": "Satış",
+      "tester": "Test"
+    },
+    "handoff": "{{from}} bunu {{to}} ajanına devretti · {{what}}",
+    "rail": {
+      "admin": "Yönetim",
+      "channels": "Kanallar",
+      "clients": "Müşteriler",
+      "docs": "Belgeler",
+      "projects": "Projeler"
+    },
+    "search": "UnlikeOtherAI içinde ara",
+    "sidebar": {
+      "projects": "Projeler",
+      "starred": "Yıldızlılar",
+      "threads": "Konular",
+      "unread": "Okunmamış mesajlar"
+    },
+    "tabs": {
+      "agent": "Ajan",
+      "board": "Pano",
+      "docs": "Belgeler",
+      "files": "Dosyalar",
+      "messages": "Mesajlar",
+      "triggers": "Tetikleyiciler"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Ajan tarayıcıda geziniyor",
+    "approval": {
+      "approve": "Onayla",
+      "approved": "{{name}} onayladı",
+      "askForChanges": "Değişiklik isteyin",
+      "waiting": "{{name}} bekleniyor"
+    },
+    "board": {
+      "columns": {
+        "done": "Tamamlandı",
+        "progress": "Devam ediyor",
+        "testing": "Test",
+        "todo": "Yapılacak"
+      },
+      "name": "Ana Pano",
+      "summary": "{{name}} · {{count}} kart",
+      "ticketPill": "Ana Pano · Yapılacak"
+    },
+    "draft": {
+      "approveAndSend": "Onayla ve gönder",
+      "approveAndSendAll": "Hepsini onayla ve gönder",
+      "draft": "Taslak",
+      "edit": "Düzenle",
+      "sent": "Gönderildi"
+    },
+    "mailTo": "Alıcı",
+    "research": {
+      "done": "Tamamlandı · {{sources}} kaynak",
+      "reading": "{{sources}} kaynak okunuyor",
+      "title": "DeepWater araştırması"
+    },
+    "severity": {
+      "high": "Yüksek",
+      "low": "Düşük",
+      "medium": "Orta"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · incelemeye hazır",
+    "composer": "CTO’ya mesaj yazın",
+    "hint": "Her şeyi sorabilirsiniz — arka planda çalışır ve bittiğinde size haber verir.",
+    "history": [
+      "Gece testlerini ofisteki Mac’te çalıştırın",
+      "Smart Gate PR’larını inceleyin",
+      "Bu sprintte hangi kartlar kaldı?"
+    ],
+    "loadMore": "Daha fazla yükle",
+    "newConversation": "Yeni konuşma",
+    "newConversationWith": "CTO ile yeni konuşma",
+    "reply": "Tamam. Salı günkü yeniden düzenleme KDV’yi sipariş yerine satır başına yuvarlıyordu. Bunu düzelttim, bir regresyon testi ekledim ve incelemeniz için PR #128’i açtım.",
+    "request": "Ödeme testleri main dalında başarısız oluyor. Nedenini bulup düzeltir ve bir PR açabilir misiniz?",
+    "status": "çalışıyor",
+    "toast": "Tamamlandı — PR #128 incelemeye hazır",
+    "toastTitle": "CTO · Bildirim",
+    "work": [
+      "main dalındaki son 12 commit okundu",
+      "Ödeme testleri çalıştırıldı — 3 test başarısız",
+      "cart/total.ts içindeki KDV yuvarlaması düzeltildi",
+      "214 testin tamamı geçti · PR #128 açıldı"
+    ]
+  },
+  "compliance": {
+    "ask": "AB Yapay Zekâ Yasası’na uygun muyuz? Web sitemizi, belgeleri ve kodu kontrol edin.",
+    "composer": "Uyumluluğa mesaj yazın",
+    "findings": [
+      "Bir müşteri e-postasının ajan tarafından yazıldığını açıkça belirtin",
+      "Her ajanın hangi modeli ve hangi veriyi kullandığını kaydedin",
+      "Web sitesi sohbetine bir yapay zekâ bildirimi ekleyin"
+    ],
+    "pageTitles": [
+      "Nessie — ekibiniz için yapay zekâ çalışanları",
+      "Gizlilik ve yapay zekâ açıklaması",
+      "Yönetmelik (AB) 2024/1689 — şeffaflık yükümlülükleri"
+    ],
+    "reading": [
+      "unlikeotherai.com üzerinde 23 sayfa okundu",
+      "Yapay Zekâ Yasası’nın şeffaflık kuralları okundu",
+      "Belgeler içinde 14 belge okundu",
+      "nessie deposundaki 1.284 dosya tarandı"
+    ],
+    "saved": "Belgelere kaydedildi · AB Yapay Zekâ Yasası incelemesi",
+    "status": "inceliyor",
+    "sub": "Politikalar, sözleşmeler ve mevzuat",
+    "summary": "Büyük ölçüde hazır. En önemliden başlayarak düzeltilmesi gereken üç nokta:",
+    "toast": "AB Yapay Zekâ Yasası incelemesi bitti — 3 öneri",
+    "toastTitle": "Uyumluluk · Bildirim"
+  },
+  "grants": {
+    "ack": "Sorun değil — bakıp size haber vereceğim.",
+    "applications": [
+      "ZIM işbirliği projesi · başvuru",
+      "KMU-innovativ taslağı · Smart Gate",
+      "EIC Accelerator kısa başvurusu",
+      "Niyet mektubu · araştırma ortağı",
+      "Ortak finansman onayı talebi"
+    ],
+    "ask": "Almanya’da yararlanabileceğimiz hibeler var mı?",
+    "clock": "Sal 08:30",
+    "composer": "Asistana mesaj yazın",
+    "day": "Salı",
+    "found": [
+      "ZIM — KOBİ’ler için Merkezi İnovasyon Programı",
+      "KMU-innovativ: bilişim ve iletişim teknolojileri",
+      "EIC Hızlandırıcı — Horizon Europe"
+    ],
+    "no": "Şimdi değil",
+    "question": "Her iki haftada bir yeni hibe aramamı ister misiniz?",
+    "ready": "Proje belgelerinden yazılmış beş başvuru hazır. Onaylayın, ben göndereyim.",
+    "researchQuestion": "Almanya’daki bir yapay zekâ yazılım şirketi için hibeler ve en uygun hibelerin nasıl kazanılacağı",
+    "researching": "araştırılıyor",
+    "sub": "Kişisel asistanınız",
+    "toast": "5 başvuru gönderildi — iki haftada bir yeniden bakacağım",
+    "toastTitle": "Asistan · Bildirim",
+    "trigger": "Tetikleyici oluşturuldu · iki haftada bir Pazartesi, 08:00",
+    "writing": [
+      "İlk üç hibenin finansman kurallarını okudu",
+      "Yol haritasını ve bütçeyi Belgeler’den aldı",
+      "Beş başvuru yazılıyor"
+    ],
+    "writingStatus": "başvurular yazılıyor",
+    "yes": "Evet, iki haftada bir"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Beş kartın tamamı bitti. GATE-5, Test ajanına devrediliyor.",
+      "machine": "Ofis Mac’i · Android emülatörü",
+      "released": "1.0.0 sürümü Play Store’da yayınlandı",
+      "releaseDetail": "Smart Gate 1.0.0, Mac’te tüm testlerden geçti. Play Store’da yayınlansın mı?",
+      "releaseTitle": "Onay için yayın",
+      "testLines": [
+        "Ofis Mac’ine bağlanıldı · macOS 15",
+        "Android Automotive emülatörü başlatıldı",
+        "Smart Gate 1.0.0 (derleme 42) yüklendi",
+        "18 arayüz testi çalıştırıldı · kapı 1,4 sn’de açıldı"
+      ],
+      "testing": "test ediliyor",
+      "toast": "Smart Gate 1.0.0 yayında",
+      "toastTitle": "CTO · Bildirim"
+    },
+    "composer": "#general kanalına mesaj yazın",
+    "plan": {
+      "approvalDetail": "Beş kart, yaklaşık iki hafta. CTO geliştirir, Test gerçek bir Mac’te kontrol eder.",
+      "approvalTitle": "Onay için plan",
+      "ask": "@Researcher @PM evde kapılarımızın, biz eve girerken arabanın eğlence sisteminden otomatik açılmasına ihtiyacımız var.",
+      "findings": [
+        "Came, Nice ve FAAC kontrolörlerinin hepsi bir Wi-Fi modülü üzerinden yönetilebilir",
+        "Android Automotive, araç bir coğrafi çitin içine girdiğinde tek dokunuşla işlem yapılmasına izin verir"
+      ],
+      "handoff": "kartları yazın",
+      "researchQuestion": "En yaygın kapı sistemleri hangileri ve bir araba bunları nasıl açabilir?",
+      "researching": "araştırılıyor",
+      "toast": "Plan onaylandı — Ana Pano’da 5 kart",
+      "toastTitle": "PM · Bildirim",
+      "wroteOne": "Ana Pano’ya {{count}} kart yazıldı.",
+      "wroteOther": "Ana Pano’ya {{count}} kart yazıldı."
+    },
+    "sub": "Smart Gate · 3 üye · 4 ajan",
+    "tickets": [
+      "Garaj yolu coğrafi çiti",
+      "Kapı kontrolcü köprüsü",
+      "Araç içi kapı ekranı",
+      "Araba ve kapıyı eşleştirme",
+      "Baş ünite testi"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Uygunluk",
+      "fitValue": "Yüksek",
+      "need": "İhtiyaç",
+      "needValue": "Nakliyeci e-postaları ve sevkiyat planlaması",
+      "next": "Sonraki adım",
+      "nextValue": "Bu hafta demo görüşmesi",
+      "plan": "Paket",
+      "planValue": "Nessie Cloud · 40 koltuk · ayda 120 €"
+    },
+    "composer": "#sales kanalına mesaj yazın",
+    "draftSubject": "Yeniden: Sevkiyat ekibimiz için yapay zekâ ajanları? · iki demo zamanı",
+    "lookups": [
+      "Nordlicht Logistics incelendi: 320 çalışan, üç depo, Hamburg",
+      "Kariyer sayfası okundu: altı sevkiyat görevlisi alımı yapıyor",
+      "CRM kontrol edildi: daha önce temas yok"
+    ],
+    "mailSnippet": "Üç depoda 40 sevkiyat görevlimiz var ve günün yarısını aynı nakliyeci e-postalarını yanıtlayarak geçiriyoruz. Ajanlarınız yardımcı olabilir mi?",
+    "mailSubject": "Sevkiyat ekibimiz için yapay zekâ ajanları?",
+    "morning": "Sabah satış hattı: 12 açık fırsat, 2 tanesi bizden yanıt bekliyor.",
+    "replied": "Yanıtlandı · potansiyel müşteri CRM’e eklendi",
+    "status": "analiz ediliyor",
+    "sub": "4 üye · 1 ajan · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: Sevkiyat ekibimiz için yapay zekâ ajanları?",
+      "ping": "Nordlicht Logistics yanıt verdi — demo zamanları önerildi",
+      "pingTitle": "Satış · Bildirim"
+    },
+    "verdict": "Güçlü bir potansiyel müşteri. Değerlendirme ve onayınız için bir yanıt taslağı hazırladım."
+  }
+}

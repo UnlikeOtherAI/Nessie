@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Industry · {{label}}",
+    "cta": "Request an invitation",
+    "intro": "The situation",
+    "day": "A day’s work",
+    "tabs": "Lines of work",
+    "next": {
+      "kicker": "On its own",
+      "title": "What it does next, without being asked.",
+      "text": "Each card replays one thing the agents do unprompted in this line of work. The words are the trade’s; the mechanism is the same one every Nessie team gets."
+    },
+    "together": {
+      "kicker": "Still a communication platform",
+      "text": "Nessie is a chat platform first: channels, threads, direct messages and calls. Your people and your agents plan in the same rooms, decide strategy together, and see each other’s work. Nobody is outside the loop."
+    },
+    "suite": {
+      "title": "What this stands on",
+      "text": "The parts of Nessie this page relies on, each explained on its own page."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "A brewery’s sales problem is not the beer; it is the legwork. There are thousands of bars, each one needs a first message, a follow-up, a sample and a call, and the people who should be pouring at tastings are instead writing emails that nobody answers.",
+        "Nessie’s agents research every craft beer bar in the country, work out which ones fit, and open the conversation the way your salespeople choose — a text first, then an email with the offer when the bar replies. Every follow-up happens on time. Before any offer goes out, the agent checks your stock, so it never promises a cask you no longer have."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Finding bars",
+          "title": "Every bar in the country, on a list by Monday.",
+          "summary": "The agent reads directories, maps and the bars’ own sites and social pages, and builds the list with the beers each one already pours.",
+          "stages": [
+            "You name the region",
+            "Researches the bars",
+            "Scores the fit",
+            "Into the CRM",
+            "List ready"
+          ]
+        },
+        "outreach": {
+          "label": "Outreach",
+          "title": "A text first, then the offer, then the follow-up. Never forgotten.",
+          "summary": "Your salesperson approves the strategy once. The agent sends the first text, and when the owner replies “sure, send it”, the email with the offer follows.",
+          "stages": [
+            "Strategy approved",
+            "Sends the text",
+            "Owner replies",
+            "Emails the offer",
+            "Follow-up booked"
+          ]
+        },
+        "stock": {
+          "label": "Stock",
+          "title": "It only offers what is in cold storage.",
+          "summary": "Before every offer the agent reads the stock. The IPA that sold out last week is not on the list; the new pale ale that landed yesterday is.",
+          "stages": [
+            "Offer requested",
+            "Reads the stock",
+            "Builds the offer",
+            "Within your rules",
+            "Sent, accurate"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Builds the list while you brew",
+          "text": "A watch runs every week over the region you named. New bars and new owners appear on the list with what they pour.",
+          "demo": {
+            "source": "Bars · Yorkshire",
+            "query": "craft beer bars",
+            "found": [
+              "The Grey Horse, Leeds · 8 craft taps",
+              "Brewdog alt: Northern Monk Refectory",
+              "The Fox, Harrogate · new owner"
+            ],
+            "chip": "142 bars on the list · 19 new this week"
+          }
+        },
+        {
+          "title": "Opens with a text, as you agreed",
+          "text": "The first message is short and goes by text. Your salesperson approves the batch in #sales; a reply moves the conversation to email, where the offer lives.",
+          "demo": {
+            "channel": "sales",
+            "members": "2 people · 1 agent",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "batch 3 looks good — send the texts.",
+            "reply": "Sent 40 texts. 11 said yes; their offers are emailed and the follow-ups are booked.",
+            "chip": "11 warm leads handed to Priya"
+          }
+        },
+        {
+          "title": "Checks the stock before it promises",
+          "text": "The offer the bar receives matches what is in cold storage. If a beer is running out, the agent swaps it for one you have.",
+          "demo": {
+            "system": "Stock · Cold storage",
+            "ask": "IPA is down to 4 kegs — offer the pale ale instead?",
+            "chip": "Offer sent with pale ale · IPA held back",
+            "items": [
+              "Pale ale (cask)",
+              "IPA (keg)",
+              "Stout (cask)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Your salespeople decide the strategy; the agents do the legwork",
+        "text": "The strategy — text first, who to call, what to offer — is agreed between your salespeople and the agents in #sales, and every batch goes out only when a person approves it. When a bar says yes, the agent hands it to your salesperson with the whole history. Your team spends its day on warm leads and tastings, not on first messages.",
+        "points": [
+          "A salesperson approves each outreach batch and each offer.",
+          "A warm reply is handed to a person with the full thread.",
+          "Stock is read live; an agent never overpromises."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "A small venue lives on bookings. The contact form fills up at night, the booking calendar has gaps nobody has time to fill, and the newsletter goes out when somebody finally gets around to it. Tourists write in Japanese, Spanish and German, and the reply they get is late or in the wrong language.",
+        "With Nessie, the venue’s agents read every form and every email, answer from what you have told them about your rooms, keep the calendar, and send the newsletter to each person in the language they wrote in. When a room floods and Saturday has to move, the agent finds everyone booked in and tells them before they set off."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Bookings",
+          "title": "Every inquiry becomes a booking or a clear answer.",
+          "summary": "A Japanese family asks about Saturday at midnight. By the time you wake up, they are booked in and have the directions.",
+          "stages": [
+            "Form at midnight",
+            "Reads it in Japanese",
+            "Checks the calendar",
+            "Within your rules",
+            "Booked and confirmed"
+          ]
+        },
+        "incident": {
+          "label": "An incident",
+          "title": "When Saturday has to move, everyone hears before they leave home.",
+          "summary": "One message from you: “The Pharaoh room is closed this weekend.” The agent finds every booking, drafts the rebooking offer, and sends it once you say so.",
+          "stages": [
+            "You report it",
+            "Finds the bookings",
+            "Drafts the offers",
+            "You approve",
+            "Everyone told"
+          ]
+        },
+        "newsletter": {
+          "label": "Newsletter",
+          "title": "One newsletter, written once, read in twelve languages.",
+          "summary": "You write the news about the new room. Each subscriber gets it in the language they signed up in, and the agent follows up with the people who opened it.",
+          "stages": [
+            "You write the news",
+            "Translates per reader",
+            "You approve",
+            "Sends to the list",
+            "Follows up openers"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Answers the form before you are awake",
+          "text": "Every contact form submission is read, answered from your own notes about the rooms, and booked if the visitor asks for a slot.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Sat 13:00",
+              "Sat 14:30",
+              "Sat 16:00",
+              "Sat 17:30"
+            ],
+            "chip": "Booked Sat 16:00 · confirmed in Japanese"
+          }
+        },
+        {
+          "title": "Tells booked visitors about a change",
+          "text": "An incident, a closure or a late opening: the agent finds who is affected and sends each of them one message in their language.",
+          "demo": {
+            "channel": "Email · 14 bookings this Saturday",
+            "message": "The Pharaoh room is closed on Saturday. Here are two new slots, or a full refund.",
+            "languages": [
+              "Japanese",
+              "Spanish",
+              "German"
+            ],
+            "chip": "14 sent · 9 rebooked · 2 refunded"
+          }
+        },
+        {
+          "title": "Keeps the newsletter going",
+          "text": "The list grows from the sign-up form on your site. The agent prepares the month’s email; you approve it; it goes out and the agent reports who opened it.",
+          "demo": {
+            "when": "First Monday · 09:00",
+            "chores": [
+              "Draft this month’s newsletter",
+              "Translate for 12 languages",
+              "Report last month’s openers"
+            ],
+            "chip": "Draft ready for your approval"
+          }
+        }
+      ],
+      "together": {
+        "title": "Still your venue, still your voice",
+        "text": "The agents work in the same channels as your staff. A question about a group of twenty is raised in #bookings and the person on shift answers it; the agent does the rest. Nothing goes out to visitors that you have not approved, and when you correct an answer once, it does not come back.",
+        "points": [
+          "You approve every message about a change to a booking.",
+          "Staff and agents plan the weekend in one channel.",
+          "A visitor who prefers a person gets one: the agent hands the conversation over."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Guests ask the same questions at every hour: can we check in early, is there parking, how far is the train station, can you send the invoice. The person at the front desk answers the ones they can, and the rest wait for the morning.",
+        "Nessie’s agents hold everything you know about the property and answer from it, in the guest’s own language, on whichever channel the guest used. They take the booking inquiry, send the arrival details, and raise anything unusual with your team in the channel where you already work."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Inquiries",
+          "title": "An inquiry at 2 a.m. is a booking by 2:05.",
+          "summary": "The guest writes in German, the agent checks availability and your rates, and answers in German with the booking link.",
+          "stages": [
+            "Guest writes",
+            "Checks availability",
+            "Quotes your rate",
+            "Within your rules",
+            "Booked"
+          ]
+        },
+        "arrival": {
+          "label": "Arrivals",
+          "title": "Every guest has what they need before they arrive.",
+          "summary": "Three days out, each guest gets the directions, the door code and the local tips, in their language, and the agent answers the replies.",
+          "stages": [
+            "Three days out",
+            "Drafts the welcome",
+            "Translates per guest",
+            "Sends on WhatsApp",
+            "Answers the replies"
+          ]
+        },
+        "phone": {
+          "label": "The phone",
+          "title": "The phone is answered when nobody is at the front desk.",
+          "summary": "The agent takes the call, answers what it can from your notes, and leaves a summary for the morning shift with anything it could not settle.",
+          "stages": [
+            "Phone rings",
+            "Agent answers",
+            "Checks your notes",
+            "Summary to #front-desk",
+            "Morning follows up"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Answers the guest in their language",
+          "text": "The guest writes in German; the agent answers in German, from your own description of the rooms and the house rules.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Checking Friday’s departures…",
+            "checked": "Room 4 is free from 10:00 on Friday",
+            "agent": "Front desk",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Answered in German in 2 minutes"
+          }
+        },
+        {
+          "title": "Sends the arrival details to everyone",
+          "text": "One welcome message, written once by you, reaches each arriving guest in their own language three days before they travel.",
+          "demo": {
+            "channel": "WhatsApp · arrivals this Friday",
+            "message": "Your room is ready from 15:00. The door code and directions are below.",
+            "languages": [
+              "German",
+              "French",
+              "Italian"
+            ],
+            "chip": "11 sent · 3 questions answered"
+          }
+        },
+        {
+          "title": "Raises what it cannot settle",
+          "text": "A guest wants a late checkout on a full day. The agent asks in #front-desk, and the person on shift decides in one tap.",
+          "demo": {
+            "channel": "front-desk",
+            "members": "3 people · 1 agent",
+            "person": "Front Desk Agent",
+            "agent": "Sam",
+            "ask": "Room 7 asks for a 14:00 checkout on Sunday — the room turns over at 15:00. Allow it?",
+            "reply": "Yes, allow it. Tell them 14:00 is fine.",
+            "chip": "Guest told in 1 minute"
+          }
+        }
+      ],
+      "together": {
+        "title": "Your team sets the rules; the agents keep them",
+        "text": "The house rules, the rates and the exceptions are yours. The agents work inside them and ask when something falls outside. The front desk, housekeeping and the agents share the same channels, so a late arrival or a broken water heater is one thread everyone can see.",
+        "points": [
+          "Rates and refunds change only with a person’s approval.",
+          "A guest complaint always reaches a person.",
+          "Housekeeping sees the agent’s arrival list in the same channel."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "A restaurant runs on a dozen small decisions a day that nobody has time for during service: the supplier order, the table that double-booked, the review that needs an answer, the regulars who should hear about Friday’s special.",
+        "Nessie’s agents log into your stock system, your reservation book and your social accounts. They watch the stock and notice that burger patties, shellfish and some vegetables will run out before Saturday. On Wednesday they ask: “Would you like me to place the order, so we are not short on the weekend?” You say yes, and it is done."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Stock",
+          "title": "The order goes in on Wednesday, not Saturday morning.",
+          "summary": "The agent reads the stock system every day. When it sees the weekend will be short, it drafts the supplier order and asks you once.",
+          "stages": [
+            "Reads the stock",
+            "Sees the shortfall",
+            "Drafts the order",
+            "You approve",
+            "Delivered Friday"
+          ]
+        },
+        "reviews": {
+          "label": "Reviews",
+          "title": "Every review answered, in your tone.",
+          "summary": "A review lands on Google or Instagram. The agent replies the way you taught it; a complaint waits for a person.",
+          "stages": [
+            "Review posted",
+            "Reads the booking",
+            "Drafts the reply",
+            "Within your rules",
+            "Replied"
+          ]
+        },
+        "regulars": {
+          "label": "Regulars",
+          "title": "Your regulars hear about Friday’s special by text.",
+          "summary": "The chef writes the special in #kitchen. The agent turns it into a WhatsApp or text to the regulars who said they want to hear, and books the replies.",
+          "stages": [
+            "Chef posts the special",
+            "Drafts the message",
+            "You approve",
+            "Sent to regulars",
+            "Replies booked in"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Watches the stock for you",
+          "text": "Signed in to your stock management system, the agent sees what is running low and what the weekend’s bookings will need.",
+          "demo": {
+            "system": "Stock · Kitchen",
+            "ask": "Would you like me to place the order on Wednesday, so we’re not short on the weekend?",
+            "chip": "Order approved · delivery Friday 07:00",
+            "items": [
+              "Burger patties",
+              "Shellfish",
+              "Vegetables"
+            ]
+          }
+        },
+        {
+          "title": "Answers a review the way you would",
+          "text": "It has read your past replies and the booking the review is about. A thank-you goes straight out; a complaint is drafted for you.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Friday’s special: wild mushroom tagliatelle. Book a table in the link.",
+            "person": "Marta Ruiz",
+            "comment": "Is it vegetarian? Coming with my sister on Friday!",
+            "reply": "It is — and we have a table for two at 19:30 if that suits. Shall I hold it?",
+            "chip": "Replied in 3 minutes · table held"
+          }
+        },
+        {
+          "title": "Takes the booking from a text",
+          "text": "A regular texts the restaurant’s number. The agent checks the reservations, offers the free tables and confirms the one they pick.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Table for 6 on Saturday evening?",
+            "slots": [
+              "Sat 18:00",
+              "Sat 18:30",
+              "Sat 20:00",
+              "Sat 21:00"
+            ],
+            "chip": "Booked Sat 20:00 · confirmed by text"
+          }
+        }
+      ],
+      "together": {
+        "title": "The kitchen, the floor and the agents in one room",
+        "text": "The chef, the manager and the agents share the same channels. The special is posted in #kitchen by a person; the agent turns it into the text to regulars. A supplier order waits for the owner’s yes. If the agent gets a reply wrong once, you tell it, and it does not happen again.",
+        "points": [
+          "The owner approves every supplier order and every refund.",
+          "A complaint is never answered by an agent alone.",
+          "Staff see what the agent sent and to whom, in the same thread."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "A practice’s time disappears into chasing: the bank statements that have not come, the receipts a client keeps forgetting, the VAT return that is due in nine days and still has no numbers. The partner who should be advising is sending reminder emails.",
+        "Nessie’s agents know every client’s deadlines and what is missing for each. They chase politely, in your tone, on the channel the client answers, and tell you which clients are still behind. A new client is onboarded by the agent: the engagement letter, the questionnaire, the access to the accounting system. Your people do the advising."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Chasing",
+          "title": "The missing documents are chased every week, in your tone.",
+          "summary": "The agent knows what is missing for each client and asks for it. When it arrives, it files it and checks it off the list. You see who is still behind.",
+          "stages": [
+            "Monday check",
+            "Finds what is missing",
+            "Chases each client",
+            "Files what arrives",
+            "You see who is behind"
+          ]
+        },
+        "deadlines": {
+          "label": "Deadlines",
+          "title": "Every filing is on the board with its date.",
+          "summary": "VAT, year ends, confirmation statements: the agent keeps them on the board, moves them as work is done, and warns you two weeks out.",
+          "stages": [
+            "Deadline set",
+            "Tracks the work",
+            "Warns two weeks out",
+            "Partner reviews",
+            "Filed"
+          ]
+        },
+        "onboarding": {
+          "label": "New clients",
+          "title": "A new client is set up before the first meeting.",
+          "summary": "Engagement letter sent, questionnaire answered, access to the accounting system requested: the agent does the setup and tells you what it learned.",
+          "stages": [
+            "Client signs up",
+            "Sends the letter",
+            "Collects the answers",
+            "Partner confirms",
+            "Ready to advise"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Chases what is missing",
+          "text": "Each Monday the agent writes to the clients still owing documents, in your tone, and reports who is behind.",
+          "demo": {
+            "when": "Every Monday · 08:00",
+            "chores": [
+              "Chase 9 clients for statements",
+              "File 4 that arrived",
+              "Report who is still behind"
+            ],
+            "chip": "3 clients still behind · partner told"
+          }
+        },
+        {
+          "title": "Answers the quarterly questions",
+          "text": "“Can I claim this?” “When is VAT due?” The agent answers from your own guidance; anything that is advice waits for an accountant.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "When is our VAT return due and what do you still need from me?",
+            "working": "Checking Tom’s deadlines and the document list…",
+            "checked": "Due Feb 7 · 2 bank statements missing",
+            "agent": "Ashdown",
+            "subject": "VAT return",
+            "reply": "Due February 7. We still need October and November statements.",
+            "chip": "Answered in 1 minute · nothing advised"
+          }
+        },
+        {
+          "title": "Keeps the board true",
+          "text": "Every deadline is a ticket. The agent moves it as the work happens and asks the partner to review before filing.",
+          "demo": {
+            "ask": "File the VAT return for Barker Ltd · £4,120 due",
+            "chip": "Reviewed and filed by Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "The agents chase; the accountants advise",
+        "text": "The practice and its agents share a channel per client. The agent does the chasing, filing and setup; a partner reviews every filing and gives every piece of advice. The agent never advises, and when it is unsure it asks in the channel.",
+        "points": [
+          "A partner reviews every filing before it goes.",
+          "Advice comes from a person; the agent only answers facts from your guidance.",
+          "Clients can always reach their accountant, not just the agent."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "A small charity has one person doing fundraising, communications and the volunteer schedule, usually at the same time. Grants go unapplied for because nobody saw them; donors are thanked late; volunteers find out about Saturday on Friday night.",
+        "Nessie’s agents research the grants you are eligible for, overnight, and draft the applications from your own annual report, policies and past bids. Five are ready for your approval in the morning, and the agent offers to look again every two weeks. Every donation gets a thank-you in your voice, and the volunteers hear about Saturday on Monday."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Grants",
+          "title": "Every grant you qualify for, found and drafted.",
+          "summary": "Foundations, councils, lottery funds: the agent reads the criteria against what you do and drafts the ones that fit, from your own documents.",
+          "stages": [
+            "Searches overnight",
+            "Checks eligibility",
+            "Drafts from your docs",
+            "You approve",
+            "Submitted"
+          ]
+        },
+        "donors": {
+          "label": "Donors",
+          "title": "Every donor thanked the same day.",
+          "summary": "A donation lands; the agent writes the thank-you the way your director would, adds the donor to the right list and notes what they care about.",
+          "stages": [
+            "Donation arrives",
+            "Drafts the thank-you",
+            "Within your rules",
+            "Adds to the CRM",
+            "Thanked"
+          ]
+        },
+        "volunteers": {
+          "label": "Volunteers",
+          "title": "Saturday is organized on Monday.",
+          "summary": "The agent asks who can make it, fills the schedule, sends the details by WhatsApp in each volunteer’s language, and tells the coordinator who is short.",
+          "stages": [
+            "Event on the board",
+            "Asks who can come",
+            "Fills the schedule",
+            "Coordinator checks",
+            "Everyone briefed"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Finds the grants overnight",
+          "text": "Ask once. It searches, checks the criteria against your charity and comes back with the ones you can win.",
+          "demo": {
+            "source": "Grant funders · UK",
+            "query": "youth sport, under £25k",
+            "found": [
+              "Sport England · small grants, 3 weeks",
+              "Community Fund · awards for all",
+              "County foundation · youth program"
+            ],
+            "chip": "5 applications drafted for approval"
+          }
+        },
+        {
+          "title": "Waits for your approval to submit",
+          "text": "Each application is drafted from your own documents and waits for the person responsible to read it and press Approve.",
+          "demo": {
+            "ask": "Submit Sport England small grant · £9,800",
+            "chip": "Approved by Hana · submitted"
+          }
+        },
+        {
+          "title": "Briefs the volunteers",
+          "text": "One message about Saturday reaches every volunteer on the schedule, in their own language, on WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · Saturday’s 18 volunteers",
+            "message": "Saturday: meet at the pavilion at 09:00. High-visibility vests and gloves provided; bring water.",
+            "languages": [
+              "English",
+              "Urdu",
+              "Polish"
+            ],
+            "chip": "18 sent · 16 confirmed · 2 chased"
+          }
+        }
+      ],
+      "together": {
+        "title": "The agents do the searching; your people decide what to ask for",
+        "text": "The director, the fundraiser and the agents work in the same channels. The agent brings the grants and the drafts; the people decide which to submit and what the charity will promise. Donor relationships stay with people; the agent makes sure none is forgotten.",
+        "points": [
+          "A person approves every application and every donor message.",
+          "The agent explains why a grant fits, and learns from what you decline.",
+          "Volunteers and donors can always reach a person."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Anyone who runs on appointments knows the cost of a quiet phone: the booking that went to the salon down the road because nobody picked up, the slot that stayed empty because the cancellation came at eight in the morning.",
+        "Nessie’s agents answer the phone, the website chat, WhatsApp and email. They book into your calendar, send the reminder two days before, and when someone cancels they offer the slot to the waiting list before the receptionist has her coat off. The questions you answer twenty times a day are answered from your own notes."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Bookings",
+          "title": "Booked on whichever channel they used.",
+          "summary": "A text, a call, a message on Instagram: the agent reads the calendar, offers the slots and confirms the one they choose.",
+          "stages": [
+            "Client writes or calls",
+            "Reads the calendar",
+            "Offers free slots",
+            "Within your rules",
+            "Booked and reminded"
+          ]
+        },
+        "cancellation": {
+          "label": "Cancellations",
+          "title": "A canceled slot is refilled before it costs you.",
+          "summary": "The 10:00 cancels at 08:10. By 08:20 the agent has offered it to the three people waiting, and the first to say yes has it.",
+          "stages": [
+            "Cancellation at 08:10",
+            "Reads the waiting list",
+            "Offers the slot",
+            "First yes wins",
+            "Calendar full again"
+          ]
+        },
+        "questions": {
+          "label": "Questions",
+          "title": "The twenty daily questions, answered from your notes.",
+          "summary": "Parking, prices, what to bring, how long it takes: the agent answers from what you wrote once. Anything medical or unusual goes to a person.",
+          "stages": [
+            "Question arrives",
+            "Checks your notes",
+            "Answers plainly",
+            "Unusual → a person",
+            "Answered"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Books from a text",
+          "text": "The client texts the studio’s number. The agent reads the calendar and offers the free slots; the booking and the reminder are set in one go.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Any chance of a cut and color on Thursday afternoon?",
+            "slots": [
+              "Thu 13:00",
+              "Thu 14:30",
+              "Thu 16:00",
+              "Fri 10:00"
+            ],
+            "chip": "Booked Thu 16:00 with Leah · reminder Tue"
+          }
+        },
+        {
+          "title": "Refills a cancellation",
+          "text": "The slot is offered to the waiting list the minute it opens, each person messaged in their own language.",
+          "demo": {
+            "channel": "Text · waiting list, 3 people",
+            "message": "A 10:00 slot has just opened today. First to reply gets it.",
+            "languages": [
+              "English",
+              "Romanian",
+              "Spanish"
+            ],
+            "chip": "Filled in 6 minutes"
+          }
+        },
+        {
+          "title": "Sends the reminders every day",
+          "text": "Two days before, every appointment gets a reminder. Replies that need a change are rebooked; the rest are confirmed on the calendar.",
+          "demo": {
+            "when": "Every day · 09:00",
+            "chores": [
+              "Remind Thursday’s 14 clients",
+              "Rebook 2 who replied",
+              "Confirm the rest on the calendar"
+            ],
+            "chip": "Done · 1 no-show risk flagged"
+          }
+        }
+      ],
+      "together": {
+        "title": "Your front desk, with the busywork taken off it",
+        "text": "The receptionist and the agents work in the same channel. The agent books and reminds; the receptionist handles the client who wants to talk, and tells the agent once when something should be done differently. Anything medical, personal or unusual is for a person.",
+        "points": [
+          "Prices and cancellation fees change only when you say so.",
+          "Anything medical or personal is handed to a person, every time.",
+          "Staff see every booking the agent made, in the calendar and in the channel."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "A consultant’s billable hour is the one spent with a candidate who is right for a role, or with a client who is about to hire. The rest of the day is sourcing, first screens, calendar ping-pong and the follow-up that did not happen.",
+        "Nessie’s agents search the job boards and your own database for each role, send the first message, run the screening questions your consultant wrote, and book the interview into both calendars. Every candidate and client gets the follow-up on time. The consultant sees a shortlist, not a pile."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Sourcing",
+          "title": "A shortlist for every role by the morning.",
+          "summary": "The agent searches the boards and your database overnight, scores each candidate against the brief, and the consultant starts the day with ten names.",
+          "stages": [
+            "Role opened",
+            "Searches overnight",
+            "Scores the fit",
+            "Consultant picks",
+            "Shortlist of 10"
+          ]
+        },
+        "screening": {
+          "label": "Screening",
+          "title": "The first screen runs itself, with your questions.",
+          "summary": "The agent writes to each candidate, asks the consultant’s questions, and records the answers on the record. Salary, notice period, work authorization: done before the call.",
+          "stages": [
+            "Writes to candidate",
+            "Asks your questions",
+            "Records the answers",
+            "Within your rules",
+            "Ready for a call"
+          ]
+        },
+        "interviews": {
+          "label": "Interviews",
+          "title": "Interviews booked without the calendar ping-pong.",
+          "summary": "The agent finds a time that suits client and candidate, sends the invitations and the prep notes, and chases the feedback afterward.",
+          "stages": [
+            "Client says yes",
+            "Finds a slot",
+            "Sends invitations",
+            "Chases feedback",
+            "Offer stage"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Sources overnight",
+          "text": "The boards and your own database, read every night for every open role. What fits is scored and waiting in the morning.",
+          "demo": {
+            "source": "Boards + database · 6 open roles",
+            "query": "Senior QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 years, notice 4 weeks",
+              "M. Lindqvist · senior QS, contract",
+              "A. Byrne · QS, moving to Manchester"
+            ],
+            "chip": "10 on the shortlist for Dan"
+          }
+        },
+        {
+          "title": "Runs the first screen",
+          "text": "Your questions, asked by the agent, answered on the candidate’s record before the consultant picks up the phone.",
+          "demo": {
+            "agents": [
+              "Sources",
+              "Screens",
+              "Books"
+            ],
+            "chip": "Screened and booked · one thread per candidate"
+          }
+        },
+        {
+          "title": "Books the interview",
+          "text": "The agent finds the slot both sides can do and sends the invitations, the address and the prep notes.",
+          "demo": {
+            "from": "Hiring manager, Fairbank",
+            "ask": "Can we see J. Okafor this week?",
+            "slots": [
+              "Tue 10:00",
+              "Wed 14:00",
+              "Thu 11:00",
+              "Fri 09:30"
+            ],
+            "chip": "Booked Thu 11:00 · both sides invited"
+          }
+        }
+      ],
+      "together": {
+        "title": "Consultants place; the agents keep the pipeline moving",
+        "text": "The desk and the agents share a channel per role. The agent brings the shortlist and its reasons; the consultant picks who to call and tells the agent what to look for next time. Offers, rates and anything a client would mind are made by people.",
+        "points": [
+          "A consultant approves every shortlist and every client message.",
+          "The agent learns the desk’s rules once and keeps them.",
+          "Candidates and clients can always reach the consultant, not only the agent."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "The work an architecture studio wants is published somewhere every day: a council’s procurement portal, a housing association’s bid list, a large company’s press release about a new site. Nobody in a studio of eight has the hours to read them all, so the studio hears about the job when a competitor wins it.",
+        "Nessie’s agents split the country into its councils and administrative areas and watch each one. They watch the 500 biggest companies in the UK for anything that will need an architect. When something fits, the agent reads the brief, checks it against your portfolio and drafts the expression of interest. You come in to four proposals, read them, and approve the ones worth bidding for."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Bids",
+          "title": "Every council portal read, every night.",
+          "summary": "Three hundred and seventeen councils, each with its own portal. The agent reads them all, every night, and keeps the ones that fit the studio.",
+          "stages": [
+            "Watches each council",
+            "Reads the brief",
+            "Checks the fit",
+            "Drafts the bid",
+            "On your desk at 8"
+          ]
+        },
+        "companies": {
+          "label": "Big clients",
+          "title": "When a big company plans a building, you hear first.",
+          "summary": "A new headquarters, a factory extension, a chain of shops: the agent reads the announcements and planning applications and drafts the first approach.",
+          "stages": [
+            "Company announces",
+            "Reads the plans",
+            "Drafts the approach",
+            "You approve",
+            "Meeting booked"
+          ]
+        },
+        "bid": {
+          "label": "The bid",
+          "title": "The proposal is drafted from your own past work.",
+          "summary": "The agent writes from your portfolio, your fee scales and your documents. Your architects edit the design thinking; the agent handles the forms, the deadlines and the submission.",
+          "stages": [
+            "You pick the bid",
+            "Drafts from your docs",
+            "Architects edit",
+            "Partner approves",
+            "Submitted on time"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Reads the portals overnight",
+          "text": "Every council in the regions you named, every night. What it finds is scored against your portfolio before you see it.",
+          "demo": {
+            "source": "Council portals · 317 watched",
+            "query": "architectural services",
+            "found": [
+              "Leeds CC · primary school extension",
+              "Bristol CC · library refurbishment",
+              "Kent CC · 40-home framework"
+            ],
+            "chip": "4 proposals drafted for 08:00"
+          }
+        },
+        {
+          "title": "Has the bids ready for your yes",
+          "text": "Each draft waits for a partner. You read it over coffee and approve it, send it back with notes, or drop it.",
+          "demo": {
+            "ask": "Submit the bid: Bristol library refurbishment, £48k fee",
+            "chip": "Approved by Marek · submitted 09:12"
+          }
+        },
+        {
+          "title": "Never misses a deadline",
+          "text": "Every live bid is on the board with its deadline. The agent chases the documents it still needs from your team, in the channel.",
+          "demo": {
+            "when": "Every morning · 07:30",
+            "chores": [
+              "Bristol: 6 days left, 2 docs missing",
+              "Kent framework: questions answered",
+              "Leeds: submitted, awaiting result"
+            ],
+            "chip": "Board updated · 2 people pinged"
+          }
+        }
+      ],
+      "together": {
+        "title": "The agents find the work; the architects decide what to chase",
+        "text": "Which bids to go for is a conversation between the partners and the agents, in a channel, every morning. The agent brings the shortlist and its reasons; the partners pick. Design thinking stays with the architects; forms, deadlines and chasing go to the agents.",
+        "points": [
+          "A partner approves every bid before it is submitted.",
+          "Architects edit the proposal in the same thread the agent drafted it in.",
+          "The agent explains why it shortlisted a bid, and learns from what you drop."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "A building firm loses work in two places: the bids it never saw, and the quotes that went out a week late because the estimator was on site. Then it loses goodwill when the client has to call to ask why the plasterer did not come.",
+        "Nessie’s agents watch the public bid portals and the housing associations in the areas you work, read every inquiry that reaches the firm’s inbox, and draft the quote from your own price book. During the job they turn the site manager’s message in the channel into the update the client gets by text, and order the materials before the truck has to wait."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Bids",
+          "title": "Every public job in your area, found the day it is posted.",
+          "summary": "Councils, housing associations and schools publish their work. The agent reads it all and keeps the jobs your firm can do.",
+          "stages": [
+            "Watches the portals",
+            "Reads the job",
+            "Checks capacity",
+            "Drafts the bid",
+            "You decide"
+          ]
+        },
+        "quotes": {
+          "label": "Quotes",
+          "title": "The quote is drafted from your price book the same day.",
+          "summary": "A homeowner emails about an extension. The agent asks the questions you always ask, drafts the quote from your rates, and your estimator checks it.",
+          "stages": [
+            "Inquiry arrives",
+            "Asks your questions",
+            "Drafts from price book",
+            "Estimator approves",
+            "Quote sent"
+          ]
+        },
+        "site": {
+          "label": "On site",
+          "title": "The client hears before they have to ask.",
+          "summary": "The site manager posts “plasterer moved to Thursday” in the job channel. The agent tells the client by text and reorders the delivery.",
+          "stages": [
+            "Site manager posts",
+            "Tells the client",
+            "Moves the delivery",
+            "Within your rules",
+            "Nobody chases"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Finds the bids you can win",
+          "text": "The agent reads every portal in your area and drops what you cannot do: too far, too big, wrong trade.",
+          "demo": {
+            "source": "Bids · within 40 miles",
+            "query": "construction work",
+            "found": [
+              "Housing assoc. · 12 kitchen refits",
+              "Parish council · hall roof",
+              "Academy trust · classroom block"
+            ],
+            "chip": "3 fit · bids drafted for the boss"
+          }
+        },
+        {
+          "title": "Keeps the client in the loop",
+          "text": "One line from the site manager becomes one text to the client, in the firm’s voice, with the new date.",
+          "demo": {
+            "channel": "job-17-oakfield",
+            "members": "4 people · 1 agent",
+            "person": "Gary Holt",
+            "agent": "Office",
+            "ask": "plasterer is Thursday now, not Tuesday — tell the client?",
+            "reply": "Told Mrs. Patel by text. She’s fine with Thursday. Drywall delivery moved to Wednesday.",
+            "chip": "Client told · delivery moved"
+          }
+        },
+        {
+          "title": "Orders before the truck waits",
+          "text": "Signed in to your merchant account, it sees what the next stage needs and asks you before it places the order.",
+          "demo": {
+            "system": "Merchant · Oakfield job",
+            "ask": "Drywall will run out before Thursday — order 40 sheets for Wednesday?",
+            "chip": "Order approved by Gary · Wednesday 07:00",
+            "items": [
+              "Drywall",
+              "Insulation",
+              "Fasteners"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "The site runs the job; the agents run the paperwork",
+        "text": "The site manager, the estimator and the agents share one channel per job. A quote goes out only when the estimator approves it; a bid only when the boss says so. The agent learns your rates and your rules once and keeps them.",
+        "points": [
+          "The estimator approves every quote; the boss approves every bid.",
+          "Client updates come from what the site manager actually posted.",
+          "Materials are ordered with a person’s yes, from your own merchant account."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "A real estate agency’s day is inquiries: the portal sends forty, the phone rings, each one wants a showing, and every showing wants a follow-up. The brokers who should be closing sales spend the afternoon rearranging Thursday.",
+        "Nessie’s agents answer each inquiry from the listing and your notes, book the showing into the calendar, send the reminder, and follow up afterward with the question you would have asked. The seller gets the weekly update without anyone writing it. Your brokers talk to the buyers who are ready."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Inquiries",
+          "title": "Forty portal inquiries answered before the office opens.",
+          "summary": "Each one gets an answer from the listing and a choice of showing slots. The ones that book are in the calendar by nine.",
+          "stages": [
+            "Portal inquiry",
+            "Reads the listing",
+            "Offers showing slots",
+            "Within your rules",
+            "Showing booked"
+          ]
+        },
+        "followup": {
+          "label": "Follow-up",
+          "title": "Every showing gets a follow-up the next morning.",
+          "summary": "The agent asks what they thought, logs the answer on the buyer’s record, and tells the broker which buyers are warm.",
+          "stages": [
+            "Showing happens",
+            "Asks next morning",
+            "Logs the answer",
+            "Warm ones to you",
+            "Offer made"
+          ]
+        },
+        "vendors": {
+          "label": "Sellers",
+          "title": "The seller’s Friday update writes itself.",
+          "summary": "Showings, feedback, portal views: the agent drafts the weekly email to each seller from what happened. The broker approves it in one tap.",
+          "stages": [
+            "Friday 16:00",
+            "Gathers the week",
+            "Drafts per seller",
+            "You approve",
+            "Sellers updated"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Books the showing from the inquiry",
+          "text": "The buyer writes through the portal at 23:40. The agent answers from the listing and offers the slots your brokers keep open.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Is 14 Elm Road still available? Could we see it this week?",
+            "slots": [
+              "Wed 17:30",
+              "Thu 12:00",
+              "Thu 18:00",
+              "Sat 10:30"
+            ],
+            "chip": "Booked Thu 18:00 · reminder set"
+          }
+        },
+        {
+          "title": "Follows up the morning after",
+          "text": "A text the next morning, in the agency’s voice. The answer lands on the buyer’s record and the broker sees who is warm.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "We loved it. Would they take £5k under asking?",
+            "working": "Logging the feedback and checking the seller’s notes…",
+            "checked": "Buyer marked warm · broker pinged",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Great to hear. Jo will call you today about an offer.",
+            "chip": "Handed to Jo with the full thread"
+          }
+        },
+        {
+          "title": "Writes the seller update",
+          "text": "Every Friday, each seller hears what happened: showings, feedback and portal interest, drafted for the broker to approve.",
+          "demo": {
+            "when": "Every Friday · 16:00",
+            "chores": [
+              "14 Elm Road: 3 showings, 1 warm",
+              "7 Mill Lane: price review suggested",
+              "Apt 2, The Maltings: offer pending"
+            ],
+            "chip": "18 seller updates ready to approve"
+          }
+        }
+      ],
+      "together": {
+        "title": "Brokers close; the agents keep the calendar",
+        "text": "The team and the agents share one channel per property. The agent books, reminds and follows up; the broker makes the call when a buyer is ready. Offers, price changes and anything a seller would mind go out only when a person says so.",
+        "points": [
+          "A broker approves every seller update and every price conversation.",
+          "A warm buyer is handed to a person with the whole history.",
+          "Landlords and sellers can always ask for a person, and get one."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "A shop’s best customers are the ones who already buy. They want to know when the new season lands, when their size is back, when the thing they asked about is in. Telling them takes a person a day a week, so it does not happen.",
+        "Nessie’s agents are signed in to your stock system and your CRM. When the delivery lands, they tell the customers who asked, by WhatsApp, text or email, in the customer’s language. They answer “where is my order” from the order system, run the monthly campaign your team approves, and reply to comments on your social posts in your voice."
+      ],
+      "lines": {
+        "stock": {
+          "label": "New stock",
+          "title": "The delivery lands and the right customers hear.",
+          "summary": "Forty people asked about the winter coat. When it is on the shelf, forty messages go out, each in that customer’s language, each one approved by you first.",
+          "stages": [
+            "Delivery booked in",
+            "Finds who asked",
+            "Drafts the message",
+            "You approve",
+            "Customers told"
+          ]
+        },
+        "support": {
+          "label": "Support",
+          "title": "“Where is my order?” answered from the order itself.",
+          "summary": "The agent reads the order, the carrier’s tracking and your returns policy, and answers. A refund waits for a person.",
+          "stages": [
+            "Customer writes",
+            "Reads the order",
+            "Checks your policy",
+            "Within your rules",
+            "Answered"
+          ]
+        },
+        "campaign": {
+          "label": "Campaigns",
+          "title": "The monthly campaign is drafted, not dreaded.",
+          "summary": "The agent drafts the email and the posts from what is new and what sold. Your team edits and approves; it sends and reports.",
+          "stages": [
+            "Month starts",
+            "Drafts email and posts",
+            "Team edits",
+            "You approve",
+            "Sent and measured"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Tells regulars what is in",
+          "text": "One message about the delivery, sent to the customers who wanted it, each in their own language, on the channel they prefer.",
+          "demo": {
+            "channel": "WhatsApp · 40 customers who asked",
+            "message": "The wool coat is back in all sizes. Want us to hold one for you?",
+            "languages": [
+              "English",
+              "Polish",
+              "Portuguese"
+            ],
+            "chip": "40 sent · 12 held · 9 sold"
+          }
+        },
+        {
+          "title": "Answers support from the order",
+          "text": "It reads the order and the tracking and tells the customer what it sees. A refund is drafted and waits for your yes.",
+          "demo": {
+            "ask": "Refund €64.00 to order #2210 (returned, received)",
+            "chip": "Approved by Nina · refund sent"
+          }
+        },
+        {
+          "title": "Keeps the social account alive",
+          "text": "It posts what you approved and answers the comments underneath, the way you taught it.",
+          "demo": {
+            "network": "Facebook · Harbor Outfitters",
+            "post": "The wool coats are back. All sizes, in store and online.",
+            "person": "Ola Nowak",
+            "comment": "Do you have it in green in a 12?",
+            "reply": "We do — two left in green, size 12. Want me to hold one for you until Saturday?",
+            "chip": "Replied in 4 minutes · one held"
+          }
+        }
+      ],
+      "together": {
+        "title": "The shop floor and the agents share the counter",
+        "text": "Staff and agents talk in the same channels. A customer’s question that needs a person gets one; a message to forty customers goes out only after somebody on the team approves it. Prices, refunds and campaigns stay with people.",
+        "points": [
+          "Every broadcast to customers is approved by a person first.",
+          "Refunds and price changes wait for your yes.",
+          "A customer who asks for a person is handed over, with the thread."
+        ]
+      }
+    }
+  }
+}

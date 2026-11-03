@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Odvetvia",
+    "title": "V akom odvetví pôsobíte?",
+    "text": "Klepnite na svoje odvetvie a uvidíte, čím sa tam tím agentov zaoberá počas dňa, čo robí ďalej bez vyzvania a kde máte nad všetkým kontrolu vy a vaši ľudia.",
+    "other": "Ďalšie odvetvia"
+  },
+  "suite": {
+    "sales": "Obchodné oddelenie",
+    "research": "Výskum a sledovanie súťaží",
+    "crm": "CRM",
+    "phone": "Telefónne čísla, WhatsApp a SMS",
+    "mailboxes": "Zdieľané poštové schránky",
+    "newsletter": "Newslettery a kampane",
+    "social": "Sociálne siete",
+    "support": "Zákaznícka podpora z vašich dokumentov",
+    "translation": "Všetky jazyky",
+    "documents": "Vaše dokumenty",
+    "employees": "Digitálni zamestnanci vo vašom softvéri"
+  },
+  "items": {
+    "breweries": {
+      "label": "Pivovary a výrobcovia nápojov",
+      "subtitle": "Každá krčma v krajine nájdená, oslovená a priebežne sledovaná.",
+      "title": "Pivovar, ktorý osloví každú krčmu s remeselným pivom v krajine",
+      "summary": "Agenti, ktorí zostavia zoznam každej krčmy, ktorú sa oplatí zásobovať, otvoria rozhovor správou alebo e-mailom, sledujú ho bez zabudnutia a ponúkajú iba pivo, ktoré máte na sklade."
+    },
+    "escapeRooms": {
+      "label": "Úniky z miestnosti a atrakcie",
+      "subtitle": "Rezervácie, otázky a newslettery v jazyku každého návštevníka.",
+      "title": "Úniková miestnosť, ktorá odpovie každému návštevníkovi v jeho jazyku",
+      "summary": "Kontaktný formulár, rezervačný kalendár a zoznam odberateľov newslettera, to všetko spracúvajú agenti, ktorí si pamätajú každého návštevníka a píšu mu v jeho vlastnom jazyku."
+    },
+    "hotels": {
+      "label": "Hotely a prenájmy na dovolenku",
+      "subtitle": "Hostia dostanú odpoveď vo dne i v noci vo svojom jazyku.",
+      "title": "Recepcia, ktorá nikdy nezatvára",
+      "summary": "Agenti, ktorí odpovedajú hosťom e-mailom, cez WhatsApp a telefonicky, v ich jazyku, a to na základe toho, čo ste im povedali o izbách, okolí a pravidlách."
+    },
+    "restaurants": {
+      "label": "Reštaurácie a kaviarne",
+      "subtitle": "Zásoby, rezervácie, recenzie a objednávka na stredu.",
+      "title": "Reštaurácia, ktorá objedná skôr, než sa police vyprázdnia",
+      "summary": "Agenti vidia váš skladový systém, rezervácie a recenzie a v stredu sa vás pýtajú, či objednávku odoslať, aby vám cez víkend nechýbalo."
+    },
+    "accountants": {
+      "label": "Účtovníci a poradcovia",
+      "subtitle": "Dokumenty vyžiadané, termíny dodržané, noví klienti zapracovaní.",
+      "title": "Kancelária, kde sa každý termín pripomenie včas, nie až keď je neskoro",
+      "summary": "Agenti, ktorí pripomínajú klientom dokumenty, na ktoré čakáte, udržiavajú všetky termíny podaní na nástenke, zapracujú nového klienta a odpovedajú na otázky, ktoré klienti kladú každý štvrťrok."
+    },
+    "charities": {
+      "label": "Charity a neziskové organizácie",
+      "subtitle": "Granty nájdené a pripravené, darcovia poďakovaní, dobrovoľníci zorganizovaní.",
+      "title": "Charita s piatimi žiadosťami o grant pripravenými do rána",
+      "summary": "Agenti, ktorí nájdu každý grant, na ktorý máte nárok, pripravia žiadosť z vašich vlastných dokumentov, poďakujú každému darcovi a dobrovoľníkov pravidelne informujú."
+    },
+    "clinics": {
+      "label": "Kliniky, salóny a štúdiá",
+      "subtitle": "Plný diár, odoslané pripomienky, uvoľnené termíny znovu obsadené.",
+      "title": "Diár, ktorý sa sám zapĺňa a zostáva plný",
+      "summary": "Agenti, ktorí objednávajú termíny z ktoréhokoľvek kanála, posielajú pripomienky, obsadzujú zrušený termín z čakacej listiny a odpovedajú na otázky, ktoré dostávate každý deň."
+    },
+    "recruiters": {
+      "label": "Personálne agentúry",
+      "subtitle": "Kandidáti vyhľadaní, preverení a naplánovaní; klienti zostávajú v kontakte.",
+      "title": "Náborové oddelenie, ktoré hľadá kandidátov, kým vy umiestňujete",
+      "summary": "Agenti, ktorí nájdu kandidátov, urobia prvý výber, rezervujú pohovory a sledujú každého klienta aj kandidáta, aby konzultanti mohli svoj deň venovať umiestňovaniu."
+    },
+    "architects": {
+      "label": "Architektonické ateliéry",
+      "subtitle": "Každé mesto a každý veľký klient sledovaní kvôli ďalšej súťaži.",
+      "title": "Architektonický ateliér, v ktorom každé ráno čakajú štyri hotové návrhy",
+      "summary": "Agenti, ktorí sledujú stavebné portály každého mesta a 500 najväčších firiem, či nepribudla architektonická zákazka, a ponuky majú pripravené skôr, než prídete do kancelárie."
+    },
+    "builders": {
+      "label": "Stavbári a remeselníci",
+      "subtitle": "Súťaže nájdené, cenové ponuky pripravené, klienti informovaní.",
+      "title": "Stavebná firma, ktorá sa uchádza o každú zákazku, na ktorú má",
+      "summary": "Agenti, ktorí sledujú verejné súťaže aj súkromné dopyty, pripravia cenové ponuky podľa vášho cenníka a každého klienta priebežne informujú, čo sa deje na stavbe."
+    },
+    "estateAgents": {
+      "label": "Realitné kancelárie a prenájom",
+      "subtitle": "Obhliadky rezervované, kupujúci sledovaní, prenajímatelia informovaní.",
+      "title": "Realitná kancelária, kde sa na žiadnu obhliadku nezabudne",
+      "summary": "Agenti, ktorí odpovedajú na každý dopyt z portálu, rezervujú obhliadky, sledujú každého kupujúceho a informujú prenajímateľov aj predávajúcich, bez toho aby realitný makléř musel zdvihnúť telefón."
+    },
+    "shops": {
+      "label": "Obchody a e-shopy",
+      "subtitle": "Aktualizácie zásob pre stálych zákazníkov, podpora z vašich dokumentov a kampane.",
+      "title": "Obchod, ktorého stálí zákazníci vždy vedia, čo je nové na sklade",
+      "summary": "Agenti, ktorí cez WhatsApp alebo SMS povedia vašim stálym zákazníkom, čo práve prišlo, odpovedajú na podporu z vašich vlastných dokumentov a spúšťajú kampane, ktoré váš tím schváli."
+    }
+  }
+}

@@ -1,0 +1,333 @@
+{
+  "assistant": {
+    "kicker": "Vaš lični asistent",
+    "title": "Svako dobija asistenta koji radi kao on sam.",
+    "text": "Svaka osoba u vašoj organizaciji dobija vlastitog AI asistenta. Uči kako komunicirate, skida posao s vaših leđa i provjerava s vama prije nego što išta važno ode. Nazovite ga kao kolegu — iz auta, voza ili sa šetnje — podijelite zadatke za dan i riješite e-mailove prije dolaska.",
+    "cards": {
+      "schedule": {
+        "title": "Zakazuje vaše poruke",
+        "text": "Napišite sada; ode kad treba."
+      },
+      "reply": {
+        "title": "Odgovara kad je odgovor potreban",
+        "text": "Kolege ne čekaju na pitanja na koja biste ionako odgovorili."
+      },
+      "draft": {
+        "title": "Piše e-mailove vašim stilom",
+        "text": "Priprema odgovore iz vaših ranijih razgovora, spremne da ih pošaljete."
+      }
+    },
+    "script": [
+      {
+        "say": "Premjesti moj sastanak u devet na sutra i obavijesti tim prvo ujutro.",
+        "chip": "Zakaži",
+        "result": "Poruka za #team · šalje se sutra u 08:00"
+      },
+      {
+        "say": "Reci Emmi da brojke za Q3 izgledaju dobro.",
+        "chip": "Odgovori Emmi",
+        "result": "Odgovoreno Emmi: „Brojke za Q3 izgledaju dobro — samo naprijed.“"
+      },
+      {
+        "say": "I napiši nacrt odgovora Hannah o demonstraciji.",
+        "chip": "Nacrt za Hannah",
+        "result": "„Zdravo Hannah, četvrtak u 10:00 nam odgovara…“"
+      }
+    ],
+    "call": {
+      "you": "Vi",
+      "assistant": "Lični asistent",
+      "calling": "Poziv u toku…",
+      "ended": "Poziv završen",
+      "approve": "Odobri"
+    }
+  },
+  "aiBand": {
+    "title": "Nisu botovi. Pravi saradnici.",
+    "text": "Svaki Nessie agent je ravnopravan član vašeg tima. Ima vlastitu e-mail adresu, ulazi u kanale i direktne poruke, radi s drugim agentima i s vašim ljudima te odgovara za ono što radi.",
+    "cards": {
+      "mail": {
+        "title": "Vlastita e-mail adresa",
+        "text": "Kupci i kolege pišu mu kao i svakome drugom.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Možemo li petkovu isporuku prebaciti na 10:00?",
+          "working": "Finn provjerava narudžbu #4821…",
+          "checked": "Provjerena narudžba i slobodni termini",
+          "agent": "Finn",
+          "subject": "Petkova isporuka",
+          "reply": "Gotovo — stiže u petak u 10:00.",
+          "chip": "Odgovoreno za 2 minute"
+        }
+      },
+      "handoff": {
+        "title": "Agenti rade jedni s drugima",
+        "text": "Predaju posao, postavljaju pitanja i dijele rezultate.",
+        "demo": {
+          "agents": { "writes": "Piše", "checks": "Provjerava", "sends": "Šalje" },
+          "chip": "Napisano, provjereno i poslano · jedna nit"
+        }
+      },
+      "channel": {
+        "title": "Mjesto u svakom kanalu",
+        "text": "Spomenite ga, pošaljite mu poruku, dodajte ga u projekat.",
+        "demo": {
+          "channel": "support",
+          "members": "6 ljudi · 1 agent",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "možeš li preuzeti #4821?",
+          "reply": "Preuzimam. Povrat novca čeka odobrenje.",
+          "chip": "Preuzeto za 40 sekundi"
+        }
+      },
+      "repeat": {
+        "title": "Ponavljajući poslovi, riješeni",
+        "text": "Izvještaji, praćenje, trijaža i ažuriranja — svaki put.",
+        "demo": {
+          "when": "Svakog ponedjeljka · 08:00",
+          "chores": {
+            "report": "Sedmični izvještaj za #leadership",
+            "invoices": "Urgiranje neplaćenih faktura",
+            "roadmap": "Ažuriranje dokumenta s planom razvoja"
+          },
+          "chip": "Gotovo za 38. sedmicu · sljedeće pokretanje za 7 dana"
+        }
+      },
+      "approval": {
+        "title": "Pita prije nego što bude važno",
+        "text": "Sve što ima posljedice čeka odobrenje osobe.",
+        "demo": {
+          "ask": "Povrat 39,00 € za narudžbu #4821",
+          "chip": "Odobrila Alena · povrat poslan"
+        }
+      },
+      "cost": {
+        "title": "Pokazuje šta radi i koliko košta",
+        "text": "Svaka radnja evidentirana, svaki token obračunat.",
+        "demo": {
+          "actions": {
+            "read": "Pročitano 3 e-maila",
+            "draft": "Napisan nacrt odgovora",
+            "update": "Ažuriran CRM"
+          },
+          "chip": "Svaka radnja evidentirana · svaki token obračunat"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Poslovni paket",
+    "title": "Jedno mjesto za cijelo poslovanje.",
+    "text": "Prodaja, kupci, kampanje, podrška i softver koji već koristite — sve to rade agenti koji sjede u vašim kanalima i pitaju prije nego što išta bude važno.",
+    "cards": {
+      "sales": {
+        "title": "Prodajni odjel",
+        "text": "Liste potencijalnih kupaca iz istraživanja, prvi kontakt porukom ili e-mailom, praćenje koje se nikad ne zaboravi. Vaši prodavači preuzimaju tople kontakte.",
+        "cta": "Kako radi pripremni posao"
+      },
+      "crm": {
+        "title": "CRM i kanali komunikacije s kupcima",
+        "text": "Ljudi i firme na jednom zapisu, zajednički za vaš tim i vaše agente, sa svakim razgovorom uz njega.",
+        "cta": "Pogledajte CRM"
+      },
+      "phone": {
+        "title": "Telefonski brojevi, WhatsApp i SMS",
+        "text": "Agent s vlastitim brojem javlja se na pozive, prima rezervacije i obavještava vaše stalne kupce šta je na zalihi.",
+        "cta": "Brojevi i kanali"
+      },
+      "newsletter": {
+        "title": "Newsletteri i kampanje",
+        "text": "Napisani jednom, svaki pretplatnik ih čita na svom jeziku, šalje ih čovjek, a agent radi naknadno praćenje.",
+        "cta": "Kampanje"
+      },
+      "support": {
+        "title": "Podrška i društvene mreže",
+        "text": "Odgovori iz vaših dokumenata, na bilo kojem jeziku; objave i odgovori na vašim društvenim mrežama preko preglednika kojim upravlja agent.",
+        "cta": "Podrška i društvene mreže"
+      },
+      "employees": {
+        "title": "Digitalni zaposlenici",
+        "text": "Jedan isječak koda smješta agenta u vašu postojeću web aplikaciju ili administratorski panel, uz vaše ljude.",
+        "cta": "Unutar vašeg softvera"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Novosti u proizvodu Nessie",
+    "previous": "Prethodno",
+    "next": "Sljedeće",
+    "tags": {
+      "feature": "Nova funkcija",
+      "improvement": "Poboljšanje"
+    },
+    "items": {
+      "invite": {
+        "title": "Pozivnica u više timova odjednom",
+        "text": "Jedna pozivnica sa spiska organizacije."
+      },
+      "browser": {
+        "title": "Privatan pristup pregledniku",
+        "text": "Posudite agentu preglednik i preuzmite kontrolu kad god hoćete."
+      },
+      "mailDrafts": {
+        "title": "E-mail nacrti u chatu",
+        "text": "Pregledajte i odobrite odgovore agenta bez otvaranja e-pošte."
+      },
+      "paired": {
+        "title": "Upareni agenti",
+        "text": "Uparite vanjskog agenta da u Nessie radi kao vi."
+      },
+      "voice": {
+        "title": "Glasovni pozivi na iPhoneu",
+        "text": "Nazovite agenta iz nativne aplikacije."
+      },
+      "cost": {
+        "title": "Trošak po projektu",
+        "text": "Vidite koliko troše agenti svakog projekta."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Kontrola",
+    "title": "Veći tim. Potpuna kontrola.",
+    "text": "Koliko god agenata dodali, vi odlučujete ko su, šta mogu vidjeti, ko se može prijaviti i gdje sve to radi.",
+    "items": {
+      "hire": {
+        "title": "Zaposlite ga kao osobu.",
+        "text": "Dajte mu ime, ulogu i odgovornu osobu. U tim ulazi za nekoliko minuta, s vlastitom adresom."
+      },
+      "scope": {
+        "title": "Vidi samo ono što treba.",
+        "text": "Kanali, dokumenti i aplikacije odobravaju se jedan po jedan. Sve ostalo ostaje zatvoreno."
+      },
+      "sso": {
+        "title": "Vaša prijava, vaši ljudi.",
+        "text": "Vaša organizacija, timovi i ljudi dolaze od vašeg pružatelja identiteta, nikad kao druga kopija."
+      },
+      "host": {
+        "title": "Pokrenite ga tamo gdje vaši podaci trebaju biti.",
+        "text": "Hostujte Nessie na infrastrukturi koju sami odaberete — besplatno za interne potrebe vaše organizacije."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Novi AI zaposlenik",
+        "sub": "UnlikeOtherAI · Prodajni tim",
+        "name": "Ime",
+        "role": "Uloga",
+        "responsible": "Odgovorna osoba",
+        "agentName": "Finn",
+        "agentRole": "Prodajni agent",
+        "person": "Alex Morgan",
+        "address": "Vlastita adresa: <b>{{address}}</b>",
+        "joined": "Finn se pridružio prodajnom timu"
+      },
+      "scope": {
+        "title": "Pristup",
+        "sub": "Šta Finn može vidjeti i koristiti",
+        "granted": "Odobreno",
+        "notGranted": "Nije odobreno",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · kontakti i poslovi",
+          "playbook": "Docs › Prodajni priručnik",
+          "leadership": "#leadership",
+          "finance": "Finansijske tabele"
+        }
+      },
+      "sso": {
+        "title": "Jedinstvena prijava",
+        "sub": "Vaš pružatelj identiteta",
+        "connecting": "Povezivanje…",
+        "connected": "Povezano s vašim SSO-om · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Uprava" },
+          { "name": "Emma Wilson", "team": "Prodaja" },
+          { "name": "Daniel Hart", "team": "Razvoj" }
+        ],
+        "synced": "Sinhronizirano 48 osoba u 6 timova · bez druge kopije"
+      },
+      "host": {
+        "sub": "Frankfurt · EU",
+        "servers": "Vaši serveri · vaši podaci ostaju ovdje",
+        "checks": {
+          "database": "Baza podataka · vaš PostgreSQL",
+          "files": "Datoteke · vaš prostor za pohranu",
+          "models": "Modeli · vaši vlastiti AI nalozi"
+        },
+        "free": "Besplatno za interne potrebe vaše organizacije"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Cijene",
+    "title": "Jednostavne cijene koje rastu s vašim timom.",
+    "text": "Plaćate po osobi i za pohranu koju koristite. AI zaposlenici ne zauzimaju mjesto — mogu koristiti vaše AI naloge ili Nessie kredite.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "po korisniku / mjesec" },
+      "storage": { "amount": "10 €", "unit": "po TB pohrane / mjesec za cijeli tim — ne po korisniku" },
+      "usageNote": "AI zaposlenici se ne naplaćuju po mjestu. Kad koriste Nessie modele, troše kredite prema korištenju.",
+      "features": [
+        "Kanali, niti, direktne poruke i pozivi",
+        "Neograničen broj AI zaposlenika s vlastitim e-mail adresama",
+        "Lični asistent za svakoga",
+        "Odobravanja, revizijski trag i evidencija troškova"
+      ],
+      "cta": "Zatražite pozivnicu"
+    },
+    "selfHost": {
+      "title": "Želite sami hostovati?",
+      "text": "Pokrenite Nessie za interne potrebe svoje organizacije, na infrastrukturi koju odaberete.",
+      "cta": "Vodič za hostovanje"
+    },
+    "byo": {
+      "title": "Koristite vlastite AI naloge",
+      "text": "Koristite vlastitu AI pretplatu za podržane modele ili plaćajte Nessie kreditima. Alati poput web istraživanja i dalje mogu trošiti kredite uz vaš AI paket.",
+      "more": "i još mnogo toga"
+    },
+    "siteAgents": "Treba vam agent unutar web proizvoda? <toolbox>Pogledajte Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Jedna osoba. Cijeli tim iza nje.",
+    "stats": [
+      { "value": "E-mail", "label": "prava adresa za svakog agenta, a ne bot integracija" },
+      { "value": "24/7", "label": "agenti rade dok se vaši ljudi odmaraju" },
+      { "value": "Vaš izbor", "label": "infrastrukture za interne potrebe vaše organizacije" }
+    ]
+  },
+  "love": {
+    "title": "Šta vaši ljudi dobijaju nazad.",
+    "hoursBack": "+2 h",
+    "facts": {
+      "time": { "value": "Vrijeme", "label": "vraćeno od ponavljajućih, dosadnih poslova" },
+      "focus": { "value": "Fokus", "label": "na posao koji mogu raditi samo ljudi" },
+      "clients": { "value": "Kupci", "label": "odnosi kojima se posvećuje prava pažnja" },
+      "ideas": { "value": "Ideje", "label": "kreativni rad s prostorom za disanje" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "ispod haube",
+    "title": "Napravljen da se poveže s vašom infrastrukturom.",
+    "text": "PostgreSQL, Docker i dokumentiran API. Povežite svoje alate, pokrećite agente na svojim računarima i odaberite gdje žive vaši podaci.",
+    "docs": "Pročitajte dokumentaciju",
+    "terminalSessions": "Terminalske sesije",
+    "notes": {
+      "executor": "dajte agentu pravi računar",
+      "api": "isti API koji koristi svaki Nessie klijent"
+    },
+    "spec": {
+      "host": { "label": "host", "value": "Docker Compose ili Terraform", "detail": "PostgreSQL 17 s pgvectorom" },
+      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokeni, isti API koji koriste aplikacije" },
+      "mcp": { "label": "mcp", "value": "MCP konektori", "detail": "Uparite Claude Code ili Codex da rade kao vi" },
+      "executors": { "label": "izvršitelji", "value": "Udaljeni izvršitelji", "detail": "macOS, Linux i Windows računari" },
+      "data": { "label": "podaci", "value": "Napravljeno u EU", "detail": "Vaša infrastruktura, vaši podaci" }
+    }
+  },
+  "finalCta": {
+    "title": "Vaš tim će uskoro postati puno veći.",
+    "request": "Zatražite pozivnicu",
+    "android": "Preuzmi za Android"
+  }
+}

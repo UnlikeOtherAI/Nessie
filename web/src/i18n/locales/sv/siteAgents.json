@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Ge varje produkt sin egen sidagent",
+    "text": "Site Agent Toolbox kopplar en agent till en webbprodukt som ditt team använder. I Nessie Admin skapar du en installation för produkten, konfigurerar dess anslutning och kopierar dess eget kodstycke till webbplatsen. Du kan lägga till ytterligare en installation för en annan produkt utan att dela dess anslutning, installationsanteckningar eller webbplatsåtkomst."
+  },
+  "can": {
+    "title": "Vad agenten kan göra",
+    "inspect": "När en person är inloggad på den anslutna webbplatsen och har behörighet att agera kan agenten granska den aktuella sidan, följa en synlig länk, fylla i ett formulär och använda dess kontroller. Den ser sidan personen är på och använder webbplatsens befintliga behörigheter. Chatten stannar i den aktuella webbläsarsessionen. Nessie sparar ingen transkription eller körningshistorik för den här sidassistenten.",
+    "teach": "En installationsadministratör kan lära in en återanvändbar sidrutin från chatten. Jev granskar varje föreslaget minne. Information som är specifik för en person eller ett team tas bort och granskas på nytt innan en rutin kan sparas. Inlärningsposterna beskriver sidans kontroller och steg, inte kunder eller teamets innehåll."
+  },
+  "pays": {
+    "title": "Ditt inloggade team betalar för AI-användningen",
+    "signIn": "Användare loggar in med UnlikeOtherAI i Nessies chatt och väljer det team som betalar för inferensen. Användningen följer det teamets befintliga regler för modeller och krediter. En installation aktiverar ingen prenumeration eller provperiod; återkommande installationsavgifter och provperioder finns inte än.",
+    "frame": "Webbplatsen tar emot anslutningen för sidverktygen. Nessie-ramen håller inloggning, teamval och inferensförfrågningar på Nessies origin."
+  },
+  "start": {
+    "title": "Kom igång",
+    "text": "Öppna Sidagenter för det valda teamet i Nessie Admin, registrera webbplatsens exakta säkra origin och kopiera dess installationsskript. Lägg till det skriptet på webbplatsen för att visa chatten. Nessie använder samma integration i sin hjälppanel, där användare kan växla mellan sidhjälp och Chatt.",
+    "setUp": "Skapa en sidagent"
+  }
+}

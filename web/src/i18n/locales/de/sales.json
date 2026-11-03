@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Der größte Teil eines Verkaufstags ist kein Verkaufen. Es ist Listen aufbauen, die erste Nachricht schreiben, ans Nachfassen denken und herausfinden, was die Firma eigentlich macht, bevor das Gespräch beginnt. Diesen Teil übernehmen die Agenten von Nessie. Ihre Vertriebsleute behalten, was einen Menschen braucht: das Gespräch mit jemandem, der bereit ist.",
+    "Deshalb ist das nicht nur eine Ersparnis. Ein Team, das seine Fleißarbeit nicht mehr selbst erledigt, spricht an einem Tag mit mehr warmen Kontakten als früher in einer Woche, und ein warmer Kontakt, bei dem rechtzeitig nachgefasst wird, wird zum Kunden. Behalten Sie Ihr Vertriebsteam, geben Sie ihm Agenten und sehen Sie zu, wie die Zahl der Gespräche steigt."
+  ],
+  "legwork": {
+    "title": "Die Fleißarbeit erledigen Agenten",
+    "items": [
+      "<strong>Kontaktlisten aus Recherche.</strong> Nennen Sie einen Markt – jede Craft-Beer-Kneipe im Land, jedes Architekturbüro in einer Region – und die Agenten lesen Verzeichnisse, Websites und Social-Media-Seiten und bauen die Liste im CRM auf, samt dem, was der jeweilige Interessent schon einkauft.",
+      "<strong>Erstkontakt so, wie Sie ihn wählen.</strong> Zuerst eine SMS, eine E-Mail oder ein Anruf von der eigenen Nummer des Agenten. Die Strategie stimmen Sie mit Ihren Vertriebsleuten in <code>#sales</code> ab, und jede Charge geht erst raus, wenn eine Person sie freigibt.",
+      "<strong>Nachfassen, das nie untergeht.</strong> Jede Antwort wird beantwortet, und jedem Schweigen wird an dem Tag nachgegangen, den Sie festlegen. Aus „Dürfen wir Ihnen unser Angebot per E-Mail schicken?“ wird das Angebot, versendet, sobald der Interessent Ja sagt.",
+      "<strong>Angebote, die zu Ihrem Lager passen.</strong> Bevor ein Angebot rausgeht, liest der Agent Ihr Lagersystem und verspricht deshalb nie ein Produkt, das Sie nicht mehr haben.",
+      "<strong>Warme Kontakte gehen an Menschen.</strong> Sobald ein Interessent Interesse zeigt, übergibt der Agent das Gespräch mit dem gesamten Verlauf an eine Vertriebsperson und geht aus dem Weg."
+    ]
+  },
+  "research": {
+    "title": "Recherche und Ausschreibungsbeobachtung",
+    "text": "Manche Arbeit wird nicht verkauft, sondern gefunden. Die Agenten teilen das Land in seine Kommunen und Verwaltungsbezirke auf und beobachten die Portale jedes Einzelnen. Sie beobachten die größten Unternehmen auf Ankündigungen, die brauchen werden, was Sie anbieten. Wenn am Montag ein Bauunternehmen oder ein Architekturbüro ins Haus kommt, liegen die vier lohnenden Ausschreibungen als Entwurf bereit, und die zuständige Person gibt frei, welchen davon nachgegangen wird.",
+    "demo": {
+      "source": "Portale · 317 Kommunen",
+      "query": "Ihr Gewerk",
+      "found": [
+        "Stadt Leeds · Erweiterung einer Grundschule",
+        "Stadt Bristol · Sanierung einer Bibliothek",
+        "Grafschaft Kent · Rahmenvertrag über 40 Wohnungen"
+      ],
+      "chip": "4 Angebote für 08:00 Uhr vorbereitet"
+    }
+  },
+  "people": {
+    "title": "Ihre Vertriebsleute behalten das Steuer",
+    "text": "Nessie ist zuerst eine Kommunikationsplattform. Die Strategie ist ein Gespräch zwischen Ihren Vertriebsleuten und den Agenten in einem Kanal, keine Einstellung. Die Agenten schlagen eine Charge vor; eine Person gibt sie frei. Bei einer Antwort, über die der Agent unsicher ist, fragt er im Thread nach. Wenn jemand eine Antwort einmal korrigiert, macht der Agent diesen Fehler nicht wieder. Niemand steht außerhalb des Ablaufs, und niemand muss um seinen Job fürchten.",
+    "items": [
+      "Jede Kontaktcharge und jedes Angebot wird von einer Person freigegeben.",
+      "Jede Nachricht, die der Agent gesendet hat, steht im CRM-Datensatz und im Thread und kann von jedem im Team gelesen werden.",
+      "Ein Interessent, der nach einem Menschen fragt, bekommt einen, mit dem gesamten Verlauf."
+    ]
+  },
+  "see": {
+    "title": "Sehen Sie es in Ihrer Branche",
+    "text": "Die Seite für die <brewery>Brauerei</brewery> folgt einer Strategie, die mit SMS beginnt, bei jeder Kneipe im Land; die Seiten für das <architects>Architekturbüro</architects> und den <builders>Bauunternehmer</builders> beobachten Kommunen und Ausschreibungen; die Seite für <recruiters>Personalvermittlung</recruiters> sucht Kandidaten über Nacht. Dieselben Mechanismen laufen über <crm>CRM, Telefonnummern und gemeinsame Postfächer</crm>.",
+    "cta": "Einladung anfordern"
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "draft": "<strong>Ini adalah draf.</strong> Dokumen ini menjelaskan apa yang sebenarnya dilakukan perangkat lunak saat ini, tetapi belum ditinjau oleh pengacara dan Nessie belum diluncurkan.",
+  "forms": {
+    "heading": "1. Self-hosted atau Nessie Cloud — ini yang terpenting lebih dulu",
+    "intro": "Nessie hadir dalam dua bentuk, dan keduanya sama sekali berbeda dalam hal privasi. Pastikan dulu bentuk mana yang sedang Anda baca sebelum membaca hal lain.",
+    "items": [
+      "<strong>Self-hosted.</strong> Anda menjalankan Nessie di infrastruktur Anda sendiri. Organisasi Anda adalah pengendali atas semua yang ada di dalamnya. UnlikeOtherAI tidak memiliki akses ke instans Anda, tidak menerima apa pun darinya, dan tidak memproses data pribadi atas nama Anda. Kebijakan ini menjelaskan perilaku perangkat lunak agar Anda dapat menyusun kebijakan Anda sendiri; kebijakan ini tidak menjadikan kami pemroses bagi Anda.",
+      "<strong>Nessie Cloud.</strong> Kami yang menjalankannya. Untuk data pribadi yang dimasukkan organisasi Anda ke dalamnya, kami bertindak sebagai <strong>pemroses</strong> sesuai instruksi Anda; organisasi Anda adalah pengendalinya. Untuk sejumlah kecil data yang kami tangani atas nama kami sendiri — administrasi akun, penagihan, korespondensi dukungan, situs web ini — kami adalah pengendalinya. Selebihnya kebijakan ini membahas Nessie Cloud."
+    ],
+    "caveat": "Satu catatan untuk kasus self-hosted. Nessie adalah perangkat lunak yang berkomunikasi dengan layanan lain, sehingga instans Anda akan menghubungi apa pun yang Anda konfigurasikan: penyedia model, penyedia email, layanan pencarian atau peramban. Itu adalah hubungan Anda sendiri, di luar kendali kami dan di luar kebijakan ini."
+  },
+  "who": {
+    "heading": "2. Siapa kami",
+    "company": "<strong>UnlikeOtherAI s.r.o.</strong>, perusahaan yang terdaftar di Republik Ceko. Hubungi kami tentang hal apa pun di halaman ini melalui <contact>{{email}}</contact>."
+  },
+  "data": {
+    "heading": "3. Data pribadi apa yang kami proses, dan dari mana asalnya",
+    "identity": {
+      "heading": "Identitas, yang berasal dari UnlikeOtherAI SSO",
+      "sso": "Nessie Cloud tidak memiliki kata sandi dan formulir pendaftaran. Anda masuk melalui <strong>UnlikeOtherAI SSO</strong>, yang menjadi otoritas untuk menentukan siapa Anda, organisasi mana yang Anda ikuti, dan tim mana yang Anda masuki. Nessie tidak membuat akun, tidak memungkinkan Anda menetapkan kata sandi, dan menolak permintaan untuk mengubah foto profil Anda karena foto Anda berada di UnlikeOtherAI. Nama, alamat email, dan profil Anda diubah di sana.",
+      "mirror": "<strong>Nessie memang menyimpan salinan sebagian datanya, dan kami lebih suka mengatakannya daripada mengklaim sebaliknya.</strong> Basis datanya menyimpan pengenal subjek UnlikeOtherAI Anda yang stabil, dan di sampingnya cermin cache dari alamat email, nama tampilan, dan URL foto Anda, sehingga seratus baris obrolan dapat menampilkan nama tanpa seratus kali pencarian. Cermin itu secara tegas tidak otoritatif: tidak ada yang mengarang nilainya, tidak ada yang menulis perubahan Anda kembali ke sana, dan cermin itu disinkronkan ulang dari klaim terverifikasi penyedia identitas setiap kali Anda masuk, berganti tim, atau menyegarkan sesi. Daftar anggota organisasi Anda yang aktual dibaca dari UnlikeOtherAI pada saat ditampilkan, melalui cache berumur pendek yang tidak pernah boleh menentukan siapa yang boleh melihat apa. Menghapus kolom cermin itu sepenuhnya masih berupa pekerjaan yang direncanakan, bukan sesuatu yang sudah dilakukan.",
+      "durable": "Kami juga menyimpan secara tahan lama: pengenal UnlikeOtherAI untuk organisasi dan tim Anda, keanggotaan dan peran Anda di dalamnya, serta kredensial penyegaran UnlikeOtherAI terenkripsi beserta catatan sesi lokal, agar Anda tetap masuk dan agar proses keluar dapat mencabut semua token yang masih berlaku sekaligus."
+    },
+    "content": {
+      "heading": "Apa yang Anda dan rekan kerja Anda masukkan ke Nessie",
+      "body": "Pesan, utas, dan pesan langsung; berkas dan lampiran; dokumen basis pengetahuan; tugas, proyek, dan kanal; nama, peran, dan instruksi agen; status dan preferensi Anda. Semua ini dapat memuat data pribadi tentang Anda, rekan kerja Anda, atau pihak ketiga seperti pelanggan Anda — itu sepenuhnya bergantung pada apa yang ditulis organisasi Anda."
+    },
+    "encountered": {
+      "heading": "Data yang ditemui agen Anda saat bekerja",
+      "intro": "Bagian ini yang paling layak mendapat perhatian, karena agen menjangkau lebih jauh daripada aplikasi obrolan.",
+      "items": [
+        "<strong>Kotak surat yang terhubung.</strong> Jika seseorang menghubungkan kotak surat — miliknya sendiri, atau alamat bersama tim — agen dapat membaca dan membalasnya. Surat dari akun yang terhubung dibaca <em>langsung</em> dari penyedia Anda: Nessie menyimpan kredensial dan catatan audit, tidak mengimpor pesannya, dan tidak meninggalkan salinan korespondensi saat Anda memutuskan koneksi. Namun selama agen mengerjakan sebuah pesan, isi pesan itu ada di Nessie dan dikirim ke model. Semua orang yang menulis ke kotak surat itu terdampak oleh hal ini, dan mereka tidak pernah menyetujuinya.",
+        "<strong>Kotak surat agen yang di-host.</strong> Sebuah deployment dapat memberi agen alamatnya sendiri. Surat ke alamat itu <em>disimpan</em> di Nessie: pesan diurai, lampirannya disimpan, dan aslinya yang mentah dihapus dari bucket masuk setelah jangka waktu yang dapat dikonfigurasi (30 hari kecuali operator mengubahnya).",
+        "<strong>Web dan peramban.</strong> Agen dapat mengambil halaman, menjalankan pencarian, dan mengendalikan sesi peramban sungguhan. Seseorang dapat meminjamkan peramban pribadi kepada agen, dibatasi pada situs yang disebutkan, paling lama lima belas menit. Nessie juga menyimpan tangkapan layar kecil dari setiap tab yang terakhir dibuka peramban agen, agar produk dapat menampilkannya — artinya gambar itu dapat memuat isi halaman yang sedang masuk (signed-in).",
+        "<strong>Perangkat yang terhubung.</strong> Server MCP, kalender, dan integrasi lain yang Anda hubungkan mengembalikan data ke dalam konteks agen, dan data itu dikirim ke model bersama semua yang lain."
+      ]
+    },
+    "records": {
+      "heading": "Catatan yang disimpan Nessie tentang apa yang terjadi",
+      "items": [
+        "<strong>Jejak audit.</strong> Setiap tindakan bidang kendali dicatat bersama siapa yang melakukannya (orang, agen, atau layanan), apa yang dilakukan, terhadap apa, apakah berhasil atau ditolak beserta alasannya, ID permintaan, dan — bila tersedia — alamat IP serta user-agent peramban. Catatan ini hanya dapat ditambah (append-only) dan terhubung dalam rantai hash per organisasi, sehingga manipulasi dapat terdeteksi. Rahasia, kredensial, dan isi permintaan lengkap sengaja tidak dimasukkan.",
+        "<strong>Buku besar biaya token.</strong> Setiap panggilan model dicatat dengan penyedia, model, jumlah token, dan perkiraan biaya, yang dikaitkan dengan organisasi, tim, proyek, kanal, agen, dan orang.",
+        "<strong>Pencatatan penyimpanan</strong>, sehingga penggunaan penyimpanan per organisasi dan per orang selalu diketahui.",
+        "<strong>Catatan sesi dan perangkat</strong>: token sesi dan token penyegaran yang di-hash, masa berlaku, jenis klien dan user-agent, serta — jika Anda memakai aplikasi seluler atau desktop — token push.",
+        "<strong>Diagnostik kesalahan.</strong> Aplikasi yang di-host melaporkan kesalahan JavaScript yang tidak tertangani dengan kelas kesalahan standar dan koordinat berkas build. Aplikasi tidak mengirim pesan kesalahan, isi stack, URL halaman, isi percakapan, atau pengenal pengguna maupun organisasi Nessie. Rilis iOS dan Android juga memakai pelaporan crash native, yang mengumpulkan jejak crash serta metadata perangkat dan instalasi."
+      ]
+    },
+    "derived": {
+      "heading": "Data turunan dari konten Anda",
+      "body": "Agar agen dapat mengingat sesuatu dan agar pencarian berfungsi, Nessie mengubah teks menjadi vektor numerik (embedding) dan menyimpannya di basis datanya. Ini mencakup memori agen, isi basis pengetahuan, dan <em>kueri pencarian Anda sendiri</em>. Membuat vektor berarti mengirim teks ke penyedia embedding. Jika tidak ada penyedia embedding yang dikonfigurasi, pengingatan dan pencarian beralih ke pencocokan kata kunci biasa."
+    },
+    "website": {
+      "heading": "Situs web ini",
+      "body": "Lihat bagian 9 untuk cookie preferensi dan pencarian negara lokal yang dipakai untuk judul beranda. Saat ini tidak ada alat analitik yang dimuat di nessie.works."
+    }
+  },
+  "basis": {
+    "heading": "4. Mengapa kami memprosesnya, dan atas dasar hukum apa",
+    "table": {
+      "columns": {
+        "why": "Mengapa",
+        "basis": "Dasar"
+      },
+      "rows": [
+        {
+          "why": "Menjalankan Nessie Cloud untuk organisasi Anda — menyimpan dan mengirimkan konten, menjalankan agen",
+          "basis": "Pelaksanaan kontrak kami dengan organisasi Anda. Kami bertindak sesuai instruksinya."
+        },
+        {
+          "why": "Memasukkan Anda dan menjaga Anda tetap masuk",
+          "basis": "Pelaksanaan kontrak."
+        },
+        {
+          "why": "Jejak audit, gerbang persetujuan, dan isolasi tenant",
+          "basis": "Kepentingan sah kami, dan kepentingan sah organisasi Anda, atas layanan yang aman dan akuntabel."
+        },
+        {
+          "why": "Mendiagnosis kesalahan dan crash aplikasi",
+          "basis": "Kepentingan sah kami untuk menjaga layanan tetap berfungsi dan aman."
+        },
+        {
+          "why": "Buku besar token dan penyimpanan, serta penagihan",
+          "basis": "Pelaksanaan kontrak, dan kewajiban hukum kami untuk menyimpan catatan akuntansi."
+        },
+        {
+          "why": "Dukungan yang Anda minta dari kami",
+          "basis": "Pelaksanaan kontrak, atau kepentingan sah kami untuk menjawab Anda."
+        },
+        {
+          "why": "Cookie analitik di situs web ini",
+          "basis": "Persetujuan Anda, yang Anda berikan atau tolak di bilah cookie dan dapat diubah kapan saja."
+        }
+      ]
+    },
+    "controller": "Jika organisasi Anda adalah pengendali, dasar hukum untuk memasukkan data seseorang tertentu ke Nessie — misalnya email pelanggan — menjadi tugas organisasi Anda untuk menetapkannya, bukan kami.",
+    "noSale": "<strong>Kami tidak menjual data pribadi</strong>, dan kami tidak menggunakan konten Anda untuk mengiklankan sesuatu kepada Anda."
+  },
+  "sharing": {
+    "heading": "5. Siapa lagi yang melihatnya",
+    "models": {
+      "heading": "Penyedia model — yang terpenting",
+      "leaves": "Ketika agen berjalan, isi percakapan dikirim ke model bahasa. Artinya pesan, berkas yang relevan, surat yang sedang dikerjakan, dan hasil dari perangkat yang dipanggil meninggalkan Nessie dan sampai ke penyedia model yang dikonfigurasi pada deployment Anda. Tidak ada cara menjalankan agen tanpa hal ini terjadi.",
+      "which": "Penyedia mana yang dipakai bergantung pada konfigurasi. Nessie dapat berkomunikasi dengan sekumpulan kecil penyedia tetap yang disebutkan dalam kodenya, atau dengan endpoint kompatibel OpenAI mana pun yang ditentukan operator, dan setiap orang dapat menghubungkan langganan AI mereka sendiri sehingga agen mereka berjalan di akun yang sudah mereka bayar. Di Nessie Cloud, panggilan dialirkan melalui gateway yang dioperasikan UnlikeOtherAI, yang meneruskannya ke penyedia hulu bersama informasi bertanda tangan yang mengidentifikasi organisasi, tim, orang, agen, dan proses (run) asal panggilan. Pencarian web dan riset mendalam melewati gateway yang sama.",
+      "training": "<strong>Sebagian tingkatan model lebih murah karena penyedia hulu diizinkan melatih modelnya dengan lalu lintas tersebut.</strong> Ini adalah pertukaran nyata yang timbul dari pilihan model, dan berlaku untuk konten pelanggan. Konfigurasi yang saat ini disertakan dalam repositori ini memilih tingkatan seperti itu untuk produk yang di-host. Kami menyampaikannya secara terbuka, bukan menyembunyikannya, karena tidak seorang pun seharusnya mengetahuinya dengan membaca berkas konfigurasi."
+    },
+    "others": {
+      "heading": "Pihak lain yang kami andalkan",
+      "items": [
+        "<strong>Hosting</strong> — Hetzner, di Jerman atau Prancis. Lihat bagian 6.",
+        "<strong>Identitas</strong> — UnlikeOtherAI SSO, yang menyimpan akun, profil, dan keanggotaan organisasi Anda.",
+        "<strong>Pembayaran</strong> — langganan dan laporan tagihan Anda ditangani oleh UnlikeOtherAI, dan pembayaran kartu diproses oleh Stripe. Nessie sendiri tidak menyimpan data kartu, langganan, atau faktur.",
+        "<strong>Layanan yang dibutuhkan suatu fitur.</strong> Kotak surat agen yang di-host mengirim dan menerima melalui Amazon SES. Sesi peramban cloud berjalan di penyedia peramban pihak ketiga. Panggilan suara ke asisten Anda membuka sambungan audio langsung antara perangkat Anda dan Google. Tautan rapat dibuat dengan penyedia yang dipilih organisasi Anda — Google Meet, Jitsi, atau Microsoft Teams. Notifikasi seluler melewati layanan push Apple dan Google, dengan membawa referensi internal, bukan isi pesan.",
+        "<strong>Pelaporan kesalahan.</strong> Kesalahan JavaScript aplikasi yang di-host, setelah disanitasi, dikirim ke wilayah data UE milik Sentry. Laporan crash iOS dan Android native dikirim ke Google Firebase Crashlytics. Penyedia ini dapat memproses metadata jaringan dan perangkat yang diperlukan untuk mengirim dan mengelompokkan laporan. Kami tidak dengan sengaja melampirkan isi percakapan Nessie pada laporan tersebut.",
+        "<strong>Apa pun yang Anda hubungkan sendiri</strong> — penyedia email Anda, server MCP Anda, akun AI Anda sendiri. Itu adalah hubungan Anda dan kebijakan penyedia Anda yang berlaku."
+      ],
+      "disclosure": "Kami juga mengungkapkan data pribadi jika diwajibkan oleh hukum, dan kepada penasihat profesional yang terikat kewajiban kerahasiaan."
+    }
+  },
+  "location": {
+    "heading": "6. Di mana data Anda berada, dan transfer ke luar UE",
+    "hosting": "Nessie Cloud berjalan di infrastruktur <strong>Hetzner</strong> di <strong>Jerman atau Prancis</strong>. Keduanya berada di UE. Kami dapat pindah ke penyedia UE lain di kemudian hari.",
+    "outside": "Konten Anda tidak tetap berada di dalam batas itu dalam satu kasus penting: ketika agen berjalan, permintaan dikirim ke penyedia model, dan penyedia itu dapat memprosesnya di luar UE. Hal yang sama berlaku untuk pencarian, sesi peramban, panggilan suara, dan apa pun yang Anda hubungkan sendiri. Self-hosting menempatkan penyimpanan di bawah kendali Anda tetapi tidak dengan sendirinya mengubah hal ini — panggilan model tetap keluar dari gedung Anda."
+  },
+  "retention": {
+    "heading": "7. Berapa lama kami menyimpannya",
+    "honest": "Secara jujur: <strong>Nessie tidak memiliki jadwal retensi atau penghapusan otomatis.</strong> Konten tetap ada sampai seseorang menghapusnya. Jejak audit sengaja bersifat append-only dan saat ini tidak dihapus sama sekali, karena inti dari log yang tahan manipulasi adalah bahwa entri tidak dapat menghilang begitu saja. Tidak ada ekspor data mandiri dan tidak ada penghapusan organisasi mandiri di dalam produk; ketika Anda meminta kami mengekspor atau menghapus, kami melakukannya secara manual.",
+    "exceptions": "Pengecualian yang dapat kami tunjukkan dalam kode:",
+    "items": [
+      "Email masuk mentah untuk kotak surat agen yang di-host dihapus dari bucket penyimpanan setelah jangka waktu yang dapat dikonfigurasi, 30 hari secara bawaan, setelah pesan diimpor.",
+      "Izin peramban pribadi sementara berakhir setelah paling lama lima belas menit.",
+      "Cache identitas hanya disimpan di memori dan kedaluwarsa dalam hitungan detik atau menit; cache itu tidak pernah menjadi penyimpanan tahan lama.",
+      "Firebase menyatakan Crashlytics menyimpan jejak crash dan pengenal instalasi terkait selama 90 hari sebelum mulai menghapusnya. Retensi peristiwa Sentry mengikuti paket yang dikonfigurasi untuk organisasi UE kami.",
+      "Memutuskan koneksi kotak surat yang terhubung tidak meninggalkan salinan korespondensi, karena memang tidak ada yang disimpan."
+    ]
+  },
+  "protection": {
+    "heading": "8. Bagaimana data dilindungi",
+    "intro": "Secara konkret, dan hanya hal-hal yang ada di dalam kode:",
+    "items": [
+      "<strong>Rahasia tidak pernah tersimpan polos di basis data.</strong> Rahasia pelanggan masuk ke brankas khusus; tanpa brankas yang dikonfigurasi, Nessie menolak menyimpannya daripada beralih ke teks polos. Kredensial langganan AI pribadi masuk ke brankas kedua yang terpisah, sehingga identitas yang dibatasi untuk satu brankas tidak dapat membaca yang lain. Kredensial penyegaran, token konektor, dan kunci push disimpan sebagai amplop AES-256-GCM di bawah kumpulan kunci berversi yang dapat dirotasi.",
+      "<strong>Materi rahasia dijauhkan dari model.</strong> Agen boleh mengetahui bahwa sebuah rahasia ada dan diizinkan menggunakannya, tetapi nilainya tidak boleh masuk ke prompt, argumen perangkat, hasil perangkat, memori, embedding, log, atau notifikasi. Agen tidak pernah dapat diberi izin untuk mengungkapkannya.",
+      "<strong>Pemindai menolak pesan yang berisi kredensial</strong> baik di editor pesan maupun sekali lagi di server, dan dapat menghapus secara retroaktif kredensial yang sudah terkirim — termasuk dari memori agen yang diambil dari pesan tersebut.",
+      "<strong>Jejak audit tahan manipulasi</strong>, dirantai per organisasi dengan SHA-256 dan dapat diverifikasi setelah kejadian.",
+      "<strong>Agen hanya melihat apa yang diberikan kepadanya</strong>, dan apa yang dibaca agen membatasi siapa yang boleh membaca jawabannya, sehingga materi dari sumber pribadi tidak dapat disalurkan ke ruang publik.",
+      "<strong>Permintaan keluar dipatok ke IP</strong>, divalidasi ulang pada setiap pengalihan, sehingga alamat yang diberikan model atau pengguna tidak dapat dialihkan ke infrastruktur internal.",
+      "<strong>Metadata lokasi dihapus dari foto yang diunggah</strong> (EXIF dan GPS) di satu titik tempat berkas disimpan, kecuali organisasi mematikannya.",
+      "Semuanya dienkripsi saat transit, dan akses dibatasi menurut peran di tingkat organisasi, tim, dan proyek."
+    ],
+    "report": "Tidak ada keamanan yang sempurna. Jika Anda menemukan masalah, mohon beri tahu kami di <contact>{{email}}</contact>."
+  },
+  "cookies": {
+    "heading": "9. Cookie dan situs web ini",
+    "geolocation": "Untuk memilih judul beranda, server kami memeriksa negara dari alamat IP koneksi Anda terhadap basis data lokal. Tidak ada alamat IP yang dikirim ke layanan geolokasi eksternal. Hasil pencarian tidak disimpan di peramban Anda. Produk ini menyertakan data GeoLite2 yang dibuat oleh MaxMind, tersedia dari <maxmind>MaxMind</maxmind>, di bawah <licence>lisensi CC BY-SA 4.0</licence>.",
+    "wholeOfIt": "Berikut seluruhnya:",
+    "items": [
+      "<strong>Pilihan cookie Anda</strong> disimpan dalam cookie pihak pertama bernama <code>nessie-cookie-consent</code>, berlaku satu tahun di <code>nessie.works</code> dan subdomainnya sehingga cukup menjawab sekali. Cookie ini hanya berisi satu nilai — apakah Anda mengizinkan analitik — dan tidak ada pengenal. Salinannya juga disimpan di penyimpanan lokal peramban Anda, jika cookie diblokir. Tidak ada server yang membaca keduanya.",
+      "<strong>Cookie preferensi</strong>, <code>nessie-device-colour</code>, mengingat warna yang Anda pilih untuk komputer di beranda. Cookie ini pihak pertama, berlaku satu tahun, dan berisi nama warna.",
+      "<strong>Analitik mati kecuali Anda menyalakannya.</strong> Bilah menawarkan pilihan itu, kami mengingat jawaban Anda, dan menolak tidak merugikan Anda sama sekali."
+    ],
+    "noAnalytics": "<strong>Saat ini tidak ada alat analitik di situs web ini</strong> — tidak ada skrip pelacak, tidak ada piksel iklan, tidak ada tag pihak ketiga dalam bentuk apa pun. Kontrol persetujuan ada agar jawabannya sudah tercatat jika suatu hari kami menambahkannya. Anda dapat membuka kembali bilah itu dan mengubah pilihan dari tautan cookie di footer.",
+    "signIn": "Masuk ke produk menetapkan cookie dan menyimpan token yang mutlak diperlukan untuk menjaga Anda tetap masuk. Itu tidak opsional, dan tidak dipakai untuk pelacakan."
+  },
+  "rights": {
+    "heading": "10. Hak Anda",
+    "intro": "Jika GDPR berlaku bagi Anda, Anda dapat meminta kami untuk:",
+    "items": [
+      "<strong>memberi tahu Anda</strong> data pribadi apa yang kami simpan tentang Anda, dan memberikan salinannya;",
+      "<strong>memperbaiki</strong> apa pun yang keliru;",
+      "<strong>menghapusnya</strong>;",
+      "<strong>membatasi</strong> atau <strong>menolak</strong> cara kami menggunakannya, termasuk apa pun yang kami lakukan atas dasar kepentingan sah;",
+      "<strong>memindahkannya</strong> ke layanan lain dalam format yang dapat dibaca mesin;",
+      "<strong>menarik persetujuan</strong> jika kami mengandalkannya, yang bagi kami berarti cookie analitik."
+    ],
+    "write": "Tulis ke <contact>{{email}}</contact>. Kami akan menanggapi dalam waktu satu bulan.",
+    "caveats": "Dua catatan jujur. Pertama, jika organisasi Anda memakai Nessie Cloud, organisasi Anda adalah pengendali atas isi di dalamnya — jadi untuk pesan dan berkas Anda, kami pada umumnya akan meneruskan permintaan Anda kepada mereka dan bertindak sesuai instruksi mereka. Tanyakan langsung kepada mereka dan Anda akan mendapat jawaban lebih cepat. Kedua, akun Anda sendiri berada di UnlikeOtherAI SSO, sehingga permintaan tentang nama, alamat email, atau profil Anda sebenarnya adalah permintaan kepada layanan itu; kami akan mengarahkan Anda ke sana.",
+    "automated": "Nessie tidak membuat keputusan otomatis tentang Anda yang berdampak hukum atau berdampak signifikan serupa. Agen menghasilkan draf, saran, dan tindakan; apa yang boleh dilakukan agen tanpa persetujuan seseorang adalah pengaturan yang dikendalikan organisasi Anda.",
+    "complaint": "Anda juga dapat mengajukan pengaduan kepada otoritas pengawas perlindungan data — di Republik Ceko, Office for Personal Data Protection (Úřad pro ochranu osobních údajů), atau otoritas di negara UE tempat Anda tinggal atau bekerja. Kami lebih suka Anda menghubungi kami terlebih dahulu."
+  },
+  "children": {
+    "heading": "11. Anak-anak",
+    "body": "Nessie adalah alat untuk organisasi dan tidak ditujukan bagi anak-anak. Kami dengan sengaja tidak memproses data pribadi siapa pun yang berusia di bawah 16 tahun melaluinya, dan kami tidak mengarahkan bagian mana pun darinya kepada anak-anak. Jika Anda yakin data seorang anak telah masuk ke Nessie Cloud, beri tahu kami dan kami akan menghapusnya."
+  },
+  "changes": {
+    "heading": "12. Perubahan pada kebijakan ini",
+    "body": "Kami akan memperbarui halaman ini seiring perubahan produk — dan produk ini akan berubah, karena beberapa bagian di atas dengan jelas menyatakan bahwa ada sesuatu yang belum tersedia. Ketika suatu perubahan berdampak material pada Anda, kami akan menyatakannya, bukan mengubah halaman secara diam-diam, dan versi terbaru akan mencantumkan tanggalnya."
+  },
+  "contact": {
+    "heading": "13. Kontak",
+    "body": "<contact>{{email}}</contact>, untuk pertanyaan privasi, permintaan hak, dan hal apa pun di halaman ini."
+  }
+}

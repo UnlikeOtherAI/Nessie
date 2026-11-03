@@ -1,0 +1,47 @@
+{
+  "intro": "El executor conecta un ordenador que controlas con Nessie. Instálalo con la cuenta del sistema operativo cuyos archivos y programas debe usar. No necesitas Node.js ni una copia del código fuente.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "La CLI requiere macOS 15 o posterior en Apple Silicon:",
+    "apps": "Para la app de escritorio completa de Nessie, o para el executor independiente con su ventana de permisos local:",
+    "choose": "Elige la interfaz que quieras usar. Ejecuta un solo supervisor por cada vinculación. En la app del executor, <strong>Ajustes → Abrir Nessie Executor al iniciar sesión</strong> controla el inicio automático."
+  },
+  "debian": {
+    "heading": "Debian y Ubuntu",
+    "intro": "Usa el repositorio APT firmado en Debian 12 o posterior, o en Ubuntu 22.04 o posterior, sobre x86_64:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux y AlmaLinux",
+    "intro": "Usa el repositorio RPM firmado en Fedora, o en Rocky Linux / AlmaLinux 9 o posterior, sobre x86_64:",
+    "services": "Los servicios de segundo plano de Linux requieren systemd. Los paquetes incluyen el runtime; APT o DNF instalan Git y tmux como dependencias."
+  },
+  "windows": {
+    "heading": "Executor para Windows",
+    "intro": "Instala el executor independiente firmado con WinGet:",
+    "open": "Abre <strong>Nessie Executor</strong> desde el menú Inicio o desde la bandeja del sistema. Las nuevas conexiones con equipos se ejecutan con tu cuenta de Windows con la sesión iniciada. El instalador también incluye el supervisor independiente de cuenta de servicio. Los programas de terminal interactivos solo se ejecutan en una conexión de sesión de usuario, donde están disponibles sus credenciales de inicio de sesión."
+  },
+  "pair": {
+    "heading": "Vincular un equipo",
+    "intro": "Ejecuta la CLI con tu cuenta habitual, sin sudo:",
+    "ownServer": "Para tu propio servidor de Nessie, sustituye <code>nessie</code> por su URL HTTPS de API. El botón <strong>Añadir equipo</strong> del executor de escritorio inicia el mismo flujo.",
+    "steps": [
+      "Copia el código de ocho dígitos que aparece en el ordenador.",
+      "En Nessie, abre <strong>Administración › Ordenadores › Añadir un ordenador</strong>. Pega el código, selecciona la organización, el equipo y el ámbito de acceso, y revisa la huella digital.",
+      "Confirma en el ordenador la organización y el equipo que se indican.",
+      "Comprueba que el executor está en línea, revisa sus capacidades en Nessie y concede acceso a los agentes que quieras."
+    ],
+    "another": "Los códigos caducan a los diez minutos y sirven una sola vez. Repite <code>login</code> o <strong>Añadir equipo</strong> para vincular otro equipo. Cada conexión tiene su propia clave de máquina, sus carpetas, sus reglas de comandos y su servicio de inicio.",
+    "permissions": "Todos los comandos están permitidos por defecto, sujetos a comprobaciones estructurales de seguridad; la lista de denegación local prevalece sobre la lista de permitidos. Los permisos de carpetas y comandos se guardan solo en este ordenador y no pueden cambiarse desde Nessie. Nessie controla qué personas y agentes pueden usar la conexión dentro de su equipo. Detén el daemon local antes de cambiar los permisos y vuelve a iniciarlo después.",
+    "terminal": "Los agentes también pueden iniciar Codex, Gemini, Claude, un shell o cualquier otro programa instalado en una terminal interactiva de este ordenador, siempre que lo permitan estas reglas de comandos; no hay nada más configurado. Esos programas deben estar ya instalados y con la sesión iniciada en la misma cuenta, y macOS y Linux necesitan tmux. Un programa de terminal tiene el acceso de la cuenta del sistema operativo, y su carpeta no es un entorno aislado. El <code>command.run</code> con sandbox requiere además el <executors>runtime invitado</executors>."
+  },
+  "startup": {
+    "heading": "Inicio, estado y actualizaciones",
+    "autostart": "El <code>login</code> interactivo activa el inicio automático cuando confirmas la vinculación. En macOS, un agente de launchd arranca ese equipo cuando inicias sesión. En Linux, un servicio de usuario de systemd y la opción lingering lo mantienen conectado tras cerrar sesión y tras reiniciar.",
+    "foreground": "<code>disable</code> detiene el servicio sin borrar su vinculación ni sus permisos. Para una sesión en primer plano, desactiva antes su servicio y luego usa <daemonCommand/>. Las vinculaciones creadas con un <code>--state-dir</code> explícito usan supervisión en primer plano.",
+    "logs": "Los registros de la CLI de Mac están en <macLog/>. Los registros de Linux se consultan con <linuxLog/>.",
+    "upgrade": "Actualiza con tu gestor de paquetes:",
+    "windowsUpgrade": "En Windows, usa <wingetUpgrade/>. Reinicia cada servicio de la CLI con <code>disable</code> seguido de <code>enable</code> después de actualizar. Las claves de vinculación de la CLI y los permisos locales están en <stateDir/>. Las apps de escritorio guardan su estado en el directorio de datos de aplicaciones de la cuenta. Ambos están fuera del paquete instalado, así que las actualizaciones los conservan.",
+    "remove": "Para eliminar el software, desactiva todos los servicios de la CLI, o desactiva en la app el ajuste de inicio de sesión y ciérrala; después desinstala con el mismo gestor de paquetes. Desinstalar conserva el estado de vinculación. <strong>Desconecta</strong> o <strong>Elimina</strong> el executor en Nessie para revocar el acceso; borrar solo los archivos locales no revoca el registro del servidor.",
+    "details": "Para detalles de configuración local, consulta los <executors>controles locales</executors>."
+  }
+}

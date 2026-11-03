@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agent",
+    "agentNames": {
+      "assistant": "Asistent",
+      "compliance": "Usklađenost",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Istraživač",
+      "sales": "Prodaja",
+      "tester": "Tester"
+    },
+    "handoff": "{{from}} predaje zadatak: {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Kanali",
+      "clients": "Klijenti",
+      "docs": "Dokumenti",
+      "projects": "Projekti"
+    },
+    "search": "Pretraži UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Projekti",
+      "starred": "Označeno",
+      "threads": "Teme",
+      "unread": "Nepročitane poruke"
+    },
+    "tabs": {
+      "agent": "Agent",
+      "board": "Ploča",
+      "docs": "Dokumenti",
+      "files": "Datoteke",
+      "messages": "Poruke",
+      "triggers": "Okidači"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agent pregledava web",
+    "approval": {
+      "approve": "Odobri",
+      "approved": "Odobreno: {{name}}",
+      "askForChanges": "Zatraži izmjene",
+      "waiting": "Čeka se {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Gotovo",
+        "progress": "U tijeku",
+        "testing": "Testiranje",
+        "todo": "Za napraviti"
+      },
+      "name": "Glavna ploča",
+      "summary": "{{name}} · zadaci: {{count}}",
+      "ticketPill": "Glavna ploča · Za napraviti"
+    },
+    "draft": {
+      "approveAndSend": "Odobri i pošalji",
+      "approveAndSendAll": "Odobri i pošalji sve",
+      "draft": "Nacrt",
+      "edit": "Uredi",
+      "sent": "Poslano"
+    },
+    "mailTo": "Za",
+    "research": {
+      "done": "Gotovo · izvori: {{sources}}",
+      "reading": "Pročitano izvora: {{sources}}",
+      "title": "DeepWater istraživanje"
+    },
+    "severity": {
+      "high": "Visoka",
+      "low": "Niska",
+      "medium": "Srednja"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · spreman za pregled",
+    "composer": "Poruka za CTO",
+    "hint": "Pitajte što god želite — radi u pozadini i javit će vam se kad završi.",
+    "history": [
+      "Pokrenite noćne testove na uredskom Macu",
+      "Pregledajte pull requeste za Smart Gate",
+      "Koji su zadaci ostali u ovom sprintu?"
+    ],
+    "loadMore": "Učitaj još",
+    "newConversation": "Novi razgovor",
+    "newConversationWith": "Novi razgovor s CTO-om",
+    "reply": "Gotovo. Utorkov refaktor zaokruživao je PDV po stavci umjesto po narudžbi. Popravio sam to, dodao regresijski test i otvorio PR #128 na vaš pregled.",
+    "request": "Testovi blagajne padaju na main-u. Možete li otkriti zašto, popraviti to i otvoriti PR?",
+    "status": "radi",
+    "toast": "Gotovo — PR #128 je spreman za pregled",
+    "toastTitle": "CTO · Obavijest",
+    "work": [
+      "Pročitano zadnjih 12 commitova na main-u",
+      "Pokrenut paket testova za blagajnu — 3 testa padaju",
+      "Ispravljeno zaokruživanje PDV-a u cart/total.ts",
+      "Svih 214 testova prolazi · otvoren PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "Jesmo li usklađeni s Aktom o umjetnoj inteligenciji EU-a? Provjerite naš web, dokumentaciju i kod.",
+    "composer": "Poruka za Usklađenost",
+    "findings": [
+      "Jasno navedite kada je korisnički e-mail napisao agent",
+      "Zabilježite koji model i podatke koristi svaki agent",
+      "Dodajte obavijest o umjetnoj inteligenciji u chat na web-stranici"
+    ],
+    "pageTitles": [
+      "Nessie — AI zaposlenici za vaš tim",
+      "Politika privatnosti i obavijest o umjetnoj inteligenciji",
+      "Uredba (EU) 2024/1689 — obveze transparentnosti"
+    ],
+    "reading": [
+      "Pročitano 23 stranice na unlikeotherai.com",
+      "Pročitana su pravila o transparentnosti iz Akta o umjetnoj inteligenciji",
+      "Pročitano 14 dokumenata u Dokumentima",
+      "Pregledano 1.284 datoteka u repozitoriju nessie"
+    ],
+    "saved": "Spremljeno u Dokumente · pregled Akta o umjetnoj inteligenciji",
+    "status": "pregledava",
+    "sub": "Politike, ugovori i propisi",
+    "summary": "Uglavnom u redu. Tri stvari za popraviti, po važnosti:",
+    "toast": "Pregled Akta o umjetnoj inteligenciji gotov — 3 preporuke",
+    "toastTitle": "Usklađenost · Obavijest"
+  },
+  "grants": {
+    "ack": "Nema problema — pogledat ću i javit ću vam se.",
+    "applications": [
+      "Projekt suradnje ZIM · prijava",
+      "Nacrt KMU-innovativ · Smart Gate",
+      "Kratka prijava za EIC Accelerator",
+      "Pismo namjere · istraživački partner",
+      "Zahtjev za potvrdu sufinanciranja"
+    ],
+    "ask": "Ima li u Njemačkoj potpora u koje bismo se mogli uključiti?",
+    "clock": "Uto 08:30",
+    "composer": "Poruka za Asistenta",
+    "day": "Utorak",
+    "found": [
+      "ZIM — Središnji inovacijski program za MSP-ove",
+      "KMU-innovativ: informacijske i komunikacijske tehnologije",
+      "EIC Accelerator — Obzor Europa"
+    ],
+    "no": "Ne sada",
+    "question": "Da tražim nove potpore svaka dva tjedna?",
+    "ready": "Pet prijava je spremno, napisano prema projektnoj dokumentaciji. Odobrite ih i ja ću ih poslati.",
+    "researchQuestion": "Potpore za softversku tvrtku umjetne inteligencije u Njemačkoj i kako osvojiti najprikladnije",
+    "researching": "istražujem",
+    "sub": "Vaš osobni asistent",
+    "toast": "Poslano 5 prijava — provjerit ću ponovno za dva tjedna",
+    "toastTitle": "Asistent · Obavijest",
+    "trigger": "Okidač stvoren · svakog drugog ponedjeljka, 08:00",
+    "writing": [
+      "Pročitana pravila financiranja za prve tri",
+      "Preuzeti plan i proračun iz Dokumenata",
+      "Pisanje pet prijava"
+    ],
+    "writingStatus": "piše prijave",
+    "yes": "Da, svaka dva tjedna"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Svih pet zadataka je gotovo. Predajem GATE-5 Testeru.",
+      "machine": "Uredski Mac · Android emulator",
+      "released": "Verzija 1.0.0 objavljena u Play Storeu",
+      "releaseDetail": "Smart Gate 1.0.0 prošao je sve testove na Macu. Objaviti u Play Store?",
+      "releaseTitle": "Objava na odobrenje",
+      "testLines": [
+        "Povezano s uredskim Macom · macOS 15",
+        "Pokrenut Android Automotive emulator",
+        "Instalirana aplikacija Smart Gate 1.0.0 (build 42)",
+        "Pokrenuto 18 UI testova · vrata su se otvorila za 1,4 s"
+      ],
+      "testing": "testiranje",
+      "toast": "Smart Gate 1.0.0 je objavljen",
+      "toastTitle": "CTO · Obavijest"
+    },
+    "composer": "Poruka u #general",
+    "plan": {
+      "approvalDetail": "Pet zadataka, otprilike dva tjedna. CTO gradi, Tester provjerava na pravom Macu.",
+      "approvalTitle": "Plan na odobrenje",
+      "ask": "@Istraživač @PM treba nam da se kapije naše kuće otvaraju automatski iz infotainment sustava automobila dok ulazimo.",
+      "findings": [
+        "Kontrolerima Came, Nice i FAAC može se upravljati preko Wi-Fi modula",
+        "Android Automotive omogućuje radnju jednim dodirom kada automobil uđe u geografsku ogradu"
+      ],
+      "handoff": "izrada zadataka",
+      "researchQuestion": "Koji su sustavi kapija najrašireniji i kako automobil može otvoriti kapiju?",
+      "researching": "istražujem",
+      "toast": "Plan odobren — 5 zadataka na glavnoj ploči",
+      "toastTitle": "PM · Obavijest",
+      "wroteOne": "Upisan {{count}} zadatak na glavnu ploču.",
+      "wroteOther": "Na glavnu ploču upisano zadataka: {{count}}."
+    },
+    "sub": "Smart Gate · 3 člana · 4 agenta",
+    "tickets": [
+      "Geografska ograda na prilazu",
+      "Most do kontrolera kapije",
+      "Zaslon kapije u automobilu",
+      "Uparivanje automobila i kapije",
+      "Test infotainment jedinice"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Podudarnost",
+      "fitValue": "Visoka",
+      "need": "Potreba",
+      "needValue": "E-pošta prijevoznika i raspored otprema",
+      "next": "Sljedeći korak",
+      "nextValue": "Demo poziv ovaj tjedan",
+      "plan": "Paket",
+      "planValue": "Nessie Cloud · 40 mjesta · 120 € mjesečno"
+    },
+    "composer": "Poruka u #sales",
+    "draftSubject": "Re: AI agenti za naš tim za otpremu? · dva termina za demo",
+    "lookups": [
+      "Pregledano: Nordlicht Logistics — 320 ljudi, tri skladišta, Hamburg",
+      "Pročitana stranica o zapošljavanju: traže šest dispečera",
+      "Provjereno u CRM-u: nema ranijeg kontakta"
+    ],
+    "mailSnippet": "Imamo 40 dispečera u tri skladišta i pola dana odgovaramo na iste e-poruke prijevoznika. Mogu li nam agenti pomoći?",
+    "mailSubject": "AI agenti za naš tim za otpremu?",
+    "morning": "Jutarnji pregled: 12 otvorenih prilika, 2 čekaju naš odgovor.",
+    "replied": "Odgovoreno · kontakt dodan u CRM",
+    "status": "analizira",
+    "sub": "4 člana · 1 agent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: AI agenti za naš tim za otpremu?",
+      "ping": "Nordlicht Logistics je odgovorio — ponuđeni termini za demo",
+      "pingTitle": "Prodaja · Obavijest"
+    },
+    "verdict": "Dobar potencijalni kupac. Evo sažetka i nacrta odgovora za vaše odobrenje."
+  }
+}

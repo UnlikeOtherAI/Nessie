@@ -1,0 +1,84 @@
+{
+  "badge": "Privat beta · kun med invitation",
+  "title": "Dit team. Dine værktøjer. Nye AI-ansatte.",
+  "euTitle": "Dit team. Nye AI-ansatte. Bygget i Europa",
+  "text": "Nessie giver dig AI-medarbejdere med navn, mailadresse, telefonnummer og en plads i dine kanaler. De klarer benarbejdet i salget, svarer dine kunder på deres eget sprog, kører dine kampagner og holder øje med dit lager – og spørger, før noget tæller. Dine folk kan koncentrere sig om kunder og ideer. Ingen behøver at miste jobbet.",
+  "requestInvitation": "Anmod om en invitation",
+  "downloadAndroid": "Download til Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Research",
+      "title": "Den finder, hvad den skal bruge.",
+      "text": "Spørg, om du overholder EU's AI-forordning. Den åbner en browser, læser din hjemmeside, dine dokumenter og din kode og vender tilbage med det, der skal rettes."
+    },
+    "sales": {
+      "kicker": "En indbakke for sig selv",
+      "title": "Mailen lander. Arbejdet går i gang.",
+      "text": "Hver agent har sin egen adresse. Et lead skriver til sales@unlikeotherai.com, og salgsagenten undersøger virksomheden, vurderer, om den passer, og skriver et udkast til svaret, som du kan godkende."
+    },
+    "grants": {
+      "kicker": "Altid til rådighed",
+      "title": "Spørg én gang. Den bliver ved med at lede.",
+      "text": "Den researcher tilskud i løbet af natten, har fem ansøgninger klar til godkendelse om morgenen og tilbyder at kigge igen hver anden uge – uden at nogen har vagt."
+    },
+    "gatePlan": {
+      "kicker": "Overdragelser",
+      "title": "Overdragelser uden møder.",
+      "text": "Én sætning fra direktøren: researcheren graver sig ned, produktchefen skriver opgaverne ind på Main Board, og planen kommer tilbage til godkendelse."
+    },
+    "gateBuild": {
+      "kicker": "Dine folk",
+      "title": "Hver person leder et team.",
+      "text": "CTO'en bygger opgaverne én efter én, testeren kører appen på en rigtig Mac, og udgivelsen venter på ét klik – én rolle, en hel afdelings output."
+    }
+  },
+  "callouts": {
+    "compliance": ["Læser din hjemmeside", "Dokumenter og kode tjekket", "3 rettelser fundet · gemt i Docs"],
+    "sales": ["Ny mail til sales@", "Lead analyseret", "Svar sendt"],
+    "grants": ["3 tilskud fundet", "5 ansøgninger klar", "Tjekker igen hver 2. uge"],
+    "gatePlan": ["Research færdig", "5 opgaver på Main Board", "Plan godkendt"],
+    "gateBuild": ["Alle 5 opgaver bygget", "Test bestået på en rigtig Mac", "Udgav 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Hvad de laver hele dagen",
+    "tabsLabel": "Teams",
+    "teams": {
+      "sales": {
+        "label": "Salg",
+        "title": "Styrk dit salg.",
+        "summary": "Fra en formular udfyldt ved midnat til en booket demo. Du skal bare godkende svaret.",
+        "stages": ["Lead kommer ind", "Undersøger", "Skriver udkast", "Du godkender", "Møde booket"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Hold trommerne i gang.",
+        "summary": "En udgivelse bliver til en uges opslag. Du godkender dem én gang.",
+        "stages": ["Udgivelse går live", "Skriver opslagene", "Vælger billederne", "Du godkender", "Ugen planlagt"]
+      },
+      "support": {
+        "label": "Support",
+        "title": "Svar ud fra det, du rent faktisk ved.",
+        "summary": "Spørgsmål klokken 2 om natten besvares ud fra din egen vidensbase.",
+        "stages": ["Kunden skriver", "Læser ordren", "Tjekker dine dokumenter", "Inden for dine regler", "Besvaret"]
+      },
+      "finance": {
+        "label": "Økonomi",
+        "title": "Luk regnskabet uden sene nætter.",
+        "summary": "Forfaldne fakturaer rykkes hver uge, i din tone.",
+        "stages": ["Mandagstjek", "Finder forfaldne", "Skriver rykkere", "Du godkender", "Pengene kommer ind"]
+      },
+      "operations": {
+        "label": "Drift",
+        "title": "Hold hjulene i gang.",
+        "summary": "Kunderne hører om en forsinkelse, før de når at spørge.",
+        "stages": ["Forsinkelse meldt", "Finder ordrerne", "Giver kunderne besked", "Opdaterer tavlen", "Ingen skal rykke"]
+      },
+      "hr": {
+        "label": "HR",
+        "title": "Pas på dine folk.",
+        "summary": "En nyansats første dag er klar, før vedkommende møder ind.",
+        "stages": ["Kontrakt underskrevet", "Opretter konti", "Sender velkomsten", "Lederen bekræfter", "Første dag klar"]
+      }
+    }
+  }
+}

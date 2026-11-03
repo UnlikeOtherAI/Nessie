@@ -1,0 +1,231 @@
+{
+  "what": {
+    "heading": "Mis on kaug-executor",
+    "agentHasNoComputer": "Nessie agendil ei ole arvutit. Ta saab lugeda, mis Nessies on, suhelda inimestega ja kasutada ühendatud tööriistu võrgu kaudu, kuid ta ei saa avada faili sülearvutil, käivitada käsku ega vaadata lehte, mis on olemas ainult kellegi sisselogimise taga. Kaug-executor on viis, kuidas anda agendile masin, millega töötada.",
+    "daemon": "Executor on väike deemon, mis paigaldatakse arvutisse, mille üle on kontroll. Ta loob väljuva ühenduse oma Nessie-eksemplariga, tõestab, milline masin ta on, võtmega, mis ei lahku kunagi arvutist, ja pakub seejärel kindlat, nimetatud operatsioonide komplekti — mitte midagi muud. Töö saabub üksikute allkirjastatud käskudena; tulemused tagastatakse piiratud ja struktureeritud kinnitustena. Masin ei võta kunagi vastu sissetulevaid ühendusi Nessiest.",
+    "isNot": "Oluline on täpselt teada, mis executor <strong>ei ole</strong>, sest enamik kaugjuurdepääsu tööriistu on üks neist asjadest, executor aga tahtlikult ühtegi neist ei ole. Siin ei ole SSH-d, ei ole taustal töötavat kaugkesta, ei ole kinnitumist olemasolevale avatud terminali multiplekserile, ei ole pilvepoolset standardsisendit ega üldist kohtvõrgu puhverserverit. Executor ei ole MCP-server ega konteiner ega pilvepõhine täitmiskeskkond — Nessiel on need juba olemas ja need on hoopis teine asi. Executor on võimekust kandev lõpp-punkt, millel on suletud operatsioonide loend, ja see loend on kogu pind.",
+    "owner": {
+      "heading": "Kellele executor kuulub",
+      "intro": "Iga executor luuakse täpselt ühe ulatusega, mida hiljem muuta ei saa. Ulatus määrab, kes võib executorit käivitada ja kes seda hallata.",
+      "headers": {
+        "scope": "Ulatus",
+        "invoke": "Kes võib käivitada",
+        "manage": "Kes haldab juurdepääsu"
+      },
+      "rows": [
+        {
+          "scope": "Privaatne",
+          "invoke": "Taotlev isik ja käivitatav agent peavad <em>mõlemad</em> olema määratud. Ükski neist üksi ei piisa.",
+          "manage": "Määratud inimesest administraator. Agendid saavad privaatset executorit ainult kasutada, mitte seda hallata."
+        },
+        {
+          "scope": "Projekt",
+          "invoke": "Isik, kellel on õigus just sellele projektile, ja ainult selle projekti käitusest.",
+          "manage": "Organisatsiooni haldur või projekti omanik või administraator."
+        },
+        {
+          "scope": "Organisatsioon",
+          "invoke": "Isik, kellel on organisatsioonis õigus.",
+          "manage": "Organisatsiooni haldur."
+        }
+      ],
+      "lastAdmin": "Privaatsel executoril peab alati olema vähemalt üks aktiivne inimesest administraator. Viimase administraatori eemaldamine ebaõnnestub otse; kui lahkumise tehing jätaks ühegi järele, lakkab executor uute tööde vastuvõtmisest, lõpetab oma olemasoleva töö ja tühistab end ise. Organisatsiooni omanikul on ainult tühistamiseks mõeldud erakorraline tee, millega ta saab lõpetada executori, mida ta muidu ei halda, ilma et talle näidataks selle privaatset nimekirja, seansse või sisu. Privaatne juurdepääs ei lähe kunagi märkamatult kellelegi teisele üle."
+    }
+  },
+  "operations": {
+    "heading": "Mida agent selle abil tegelikult teha saab",
+    "intro": "Operatsioonide loend on fikseeritud koodis, mitte seadistatud iga paigalduse kaupa. See jaguneb kaheks ja just see jaotus määrab, mida tuleb paigaldada: osa operatsioone teenindab deemon oma ajutisest kataloogist ilma virtuaalmasinata, ülejäänud vajavad hostil seansipõhist külalis-VM-i.",
+    "headers": {
+      "operation": "Operatsioon",
+      "does": "Mida see teeb",
+      "guest": "Külalis-VM"
+    },
+    "yes": "Jah",
+    "no": "Ei",
+    "rows": {
+      "fileRead": "Loetleb ja loeb faile ainult sidumisel valitud ühe tööruumi juurkausta all.",
+      "fileWrite": "Kirjutab selle tööruumi kopeerimisel-kirjutavasse mustandisse. Päris juurkausta kirjutamiseks ei avata seda kunagi.",
+      "review": "Teatab, mida mustand muutis — kuni 100 suhtelist teed koos tüübi ja baitide arvuga ning manifesti räsiga. Sisu see ei sisalda.",
+      "stop": "Lammutab seansi, mis kuulub sellele käitusele.",
+      "run": "Käivitab ühe käsu argumendivektorina ilma kestata külalises, millel ei ole väljuvat liiklust. Selles teekonnas ei ole kusagil kestastringi.",
+      "browser": "Juhib külalises brauserit masinal seadistatud lähtepunktide loendi järgi. Vaatlus tagastab piiratud juurdepääsetavuspuu ja valikulise vähendatud pildi; toimingud on navigeerimine, klõpsamine, sisestamine, klahvivajutus ja kerimine agendi just vaadeldud sõlme suhtes — mitte kunagi selektori, koordinaadi ega skriptina.",
+      "coding": "Käivitab külalises hallatud Codex-seansi ja loeb tagasi tüübitud elutsükli oleku. Terminali ühendust ega sisestuskanalit ei ole: agent saab teada, kas seanss töötab, mitte seda, mis selle ekraanil on.",
+      "promote": "Rakendab läbivaadatud mustandi päris tööruumile. See on ainus operatsioon, mis kirjutab arvutisse, ja seda ei pakuta mudelitele üldse."
+    },
+    "bundle": "Operatsioonid, mis ei vaja külalist, moodustavad <strong>tööruumi komplekti</strong>. Arvuti, mis ei saa külalist käivitada, ei ole katkine executor: ta sidub end tavapäraselt, teatab liivakasti taustaks <code>none</code> ja pakub ainult tööruumi komplekti ning mitte midagi muud. Sinna jõuavad näiteks Windowsi väljaanne ilma Hyper-V-ta või Linuxi masin, mille kasutaja ei saa kasutada <code>/dev/kvm</code>’i. Liides nimetab sellise olukorra selgelt, mitte ei jää ebaselgelt tõrkesse.",
+    "browserNote": "Brauseritööd agent ei alusta kunagi omal algatusel. Tavaline ühe operatsiooni sidumise tee keeldub otse operatsioonidest <code>browser.open</code> ja <code>browser.observe</code>; brauseri käitust käivitab inimene kanalist ühe neljast operatsioonist koosneva komplektina uuel käitusel, ja sellele ei saa hiljem enam sidumisi lisada. Hallatud koodiseansid toimivad samamoodi.",
+    "unavailable": "Koodis on veel kaks operatsioonigruppi, mis on tahtlikult kättesaamatud. Operatsioonid, millega juhitakse Chrome’i vahekaarti, millesse olete juba sisse loginud, on täielikult kohalikult realiseeritud ja olemas on natiivse sõnumivahetuse laiendus, kuid juhtimistasand ei reklaami neid enne, kui server suudab tõestada, et algatav vestlus oli privaatne, ja salvestada, kes mida avaldas. Alus on seetõttu tahtlikult passiivne ja laiendust ei ole kummaski paigaldusprogrammis. Samuti on mitu koodioperatsiooni — attach, prompt, interrupt ja close — skeemis nimetatud, kuid neil ei ole realisatsiooni, seega neid ei saa anda."
+  },
+  "how": {
+    "heading": "Kuidas see töötab",
+    "outbound": {
+      "heading": "Ühendus on alati väljuv",
+      "body": "Deemon loob väljuvaid HTTPS- ja WSS-ühendusi ainult Nessie API-ga ja mitte millegi muuga. Nessie ei helista kunagi sülearvutile, ei hoia selle aadressi ega käsitle ühtegi kataloogi lõpp-punkti masina edastusteena. Seetõttu töötab executor koduvõrgust, NAT-i taga, ettevõtte VPN-is, ilma pordi edastuseta ja ilma sissetuleva tulemüürireeglita ning deemoni peatamine on täielik ja kohene ühenduse katkestamine.",
+      "https": "API päritolu peab olema HTTPS. Ainus erand on loopback-aadress neile, kes käitavad Nessiet oma masinas, selle oma keskkonnamuutuja taga; ükski tavaline lipp ei muuda tootmispäritolu lihtsaks HTTP-ks."
+    },
+    "pairing": {
+      "heading": "Sidumine tõestab masina ja inimene kinnitab selle",
+      "twoSided": "Sidumine on kahepoolne tõestus. Volitatud isik loob Nessies executori koos ulatusega ning Nessie väljastab registreerimise: 256-bitine juhuslik väljakutse, mille kohta Nessie salvestab ainult SHA-256 kontrollväärtuse. See kehtib 10 minutit ja on kasutatav üks kord.",
+      "machine": "Masinas genereerib deemon Ed25519 võtmepaari, salvestab selle omanikule ligipääsetavasse, OS-i kaitstud salvestusse ja kirjutab täpse allkirjastatud päringu kettale <em>enne</em>, kui teeb ühegi võrgukõne — nii saab kadunud vastust uuesti proovida sama ettevalmistatud võtmega, mitte vaikselt siduda kaks korda. Seejärel esitab deemon registreerimise ID, väljakutse, oma avaliku võtme ja allkirjatõendi. Nessie salvestab avaliku võtme ja selle sõrmejälje. Privaatset võtit ta kunagi ei salvesta.",
+      "confirm": "Nessie näitab seejärel seda sõrmejälge inimesele, kes selle kinnitab. Kuni selle kinnituseni ja järgneva valduse tõendamiseni jääb executor võrguvälja. Sidumist ei saa lõpule viia vestlusteksti ega terminali väljavõttega: see nõuab tahtlikku inimtegevust veebi- või töölaualiideses.",
+      "lostKey": "Masin, mis kaotab oma võtme, ei saa oma executori kirjet tagasi nõuda. See tühistatakse ja registreeritakse uuesti uue executorina. Võtme vahetus seevastu on üks tehing, mis on allkirjastatud nii vana kui ka uue võtmega."
+    },
+    "descriptor": {
+      "heading": "Kirjeldaja on masina allkirjastatud väide iseenda kohta",
+      "claim": "Sidutud deemon avaldab <strong>kirjeldaja</strong>: allkirjastatud, monotoonselt uuendatud väite ainult struktuursete faktide kohta — milliseid operatsioonide skeeme ta toetab, tema ressursi- ja võrgupiirangud, platvorm ning kohaliku reegli räsi. Kirjeldaja ei sisalda arvuti teid ega loo pilves ühtegi volitust.",
+      "review": "Uut versiooni ei aktiveerita kunagi selle saabumisel. See salvestatakse ootele ülevaatusega ning volitatud isik peab selle nägema ja kinnitama, enne kui see saab mõjutada, mis on saadaval. Sellega takistatakse, et võimekuse värskendus vaikselt uut võimu ei anna: äsja reklaamitud operatsioon algab keelatuna.",
+      "signature": "Tuleb täpselt teada, mida allkiri tõestab. Paarinud executori võtmega allkirjastatud kirjeldaja tõestab ainult seda, et see võti tegi väite. See ei tõesta, et arvuti on puutumatu, ja liides peab seda ütlema."
+    },
+    "dispatch": {
+      "heading": "Edastus: kandidaat, sidumine, käsk, kinnitus",
+      "candidate": "Agent ei nimeta kunagi executorit. Enne kui käitus saab seda kasutada, lahendab Nessie loogilise operatsiooni kinnise, lühiajalise <em>saadavuse kandidaadiks</em>. Vastus ei sisalda executori ID-d; andmebaas hoiab ainult käepideme räsi koos sellega, kes ja mille jaoks see lahendati. Mudelid ja kliendid saavad käepideme, mitte valitavat masinat.",
+      "resolver": "Saadavus on üks lahendaja, mida kasutavad identselt API, töötaja, kasutajaliides ja assistent:",
+      "binding": "Kandidaadi tarbimine loob andmebaasi lukus <strong>sidumise</strong>, mis kontrollib uuesti kõiki neid väravaid ja suurendab monotoonset tõkendit. Edastus kontrollib neid veel kord. Tagajärg on see, et kui õigus on kahe sammu vahel tagasi võetud, reegel kitsendatud või executor tühistatud, peatatakse töö ega märgata seda alles hiljem — ja uuesti proovimine ei saa maanduda teisel masinal kui see, millele käitus oli seotud.",
+      "queue": "Käsk ise kulgeb Nessie tavalise järjekorratöö ja tööriistakutse elutsükli kaudu, mitte oma eraldi järjekorra kaudu. Deemon küsitleb tööd oma autenticeeritud juhtkanalil; teda ei lükata kunagi. Käsk liigub läbi nelja kinnituse ja ühtegi muud:",
+      "frames": "Iga kaader seob käsu ID, käitusepäritolu, sidumise tõkendi, võimekuse revisjoni, aegumise, idempotentsusvõtme ning argumentide ja sisu räsid. Deemon lükkab tagasi vastuolu, aegunud reegli, kordusedastuse või teise tulemuse käsule, mille ta on juba lõpetanud. Argumendid ja lõplikud tulemused krüpteeritakse puhkeolekus AES-256-GCM-ga; andmebaas hoiab piiratud šifreeritud teksti ja kanoonilisi räsisid, mitte sisu.",
+      "unknown": "Kui kinnitus kaob, ei eelda Nessie <em>edu</em>. Käsk märgitakse tundmatu tulemusega ja käitus järgib tavalist taastamisteed; deemon, mis logib iga kohaletoimetatud käsu kohalikku päevikusse enne töö alustamist, ei kordu kõrvalmõju. Hiline kinnitus võib tundmatuse ausalt lahendada."
+    },
+    "trust": {
+      "heading": "Usalduspiir",
+      "headers": {
+        "principal": "Osaline",
+        "can": "Võib",
+        "cannot": "Ei või"
+      },
+      "rows": [
+        {
+          "principal": "Inimene",
+          "can": "Siduda executori, hallata seda, kui on õigus, kinnitada juurdepääsu ja reeglite muudatusi.",
+          "cannot": "Laiendada reeglit, mida masin ise keelab, ega tegutseda ilma kehtiva volituseta."
+        },
+        {
+          "principal": "Agent, sh isiklik assistent",
+          "can": "Kutsuda operatsiooni, mis on tema jaoks juba saadaval; valmistada ette juurdepääsumuudatuse ettepanek küsijale.",
+          "cannot": "Hallata juurdepääsu, kinnitada iseend, valida masinat, muuta kohalikku reeglit ega rakendada muudatust, mille ta ise valmistas."
+        },
+        {
+          "principal": "Nessie juhtimistasand",
+          "can": "Lahendada saadavust, siduda käitust, anda käske välja ja hoida redigeeritud auditifakte.",
+          "cannot": "Helistada masinale, laiendada kohalikku reeglit, jõuda arvuti mandaatideni või käsitleda terminali teksti volituse ega tulemusena."
+        },
+        {
+          "principal": "Executori deemon",
+          "can": "Jõustada kohalikku reeglit, siduda väljapoole, käivitada külaline ja lüüs ning kinnitada käske.",
+          "cannot": "Laiendada oma ulatust, aktsepteerida vananenud või kordusedastatud tööd, avada otse arvuti tööruumi või mandaate ega saata toorandmeid auditijälge."
+        },
+        {
+          "principal": "Külalis-VM ja selles olevad tööriistad",
+          "can": "Töötada kopeerimisel-kirjutavas liivakastis, jõudes võrku ainult lüüsi kaudu.",
+          "cannot": "Pääseda arvuti failidele, arvuti mandaatidele, otsesele võrgule või DNS-ile ega rakendada arvuti muudatust."
+        }
+      ]
+    }
+  },
+  "install": {
+    "heading": "Executori paigaldamine ja sidumine",
+    "summary": "Mac CLI paigaldatakse Homebrew’ga, Maci rakendused Homebrew casks’ina, Linuxi CLI APT või DNF kaudu ja Windowsi executor WinGet’iga. Igal sidutud tiimil on eraldi õigused, mis salvestatakse arvutile. Nessie kontrollib juurdepääsu tiimi piires; kohalikke ressursse ta muuta ei saa.",
+    "guide": "<setup>Paigaldamise ja sidumise juhend</setup> sisaldab täpseid käske, kahepoolset kaheksanumbrilist koodivoogu, kohalikke seadeid, käivitamist, uuendusi ja eemaldamist.",
+    "proven": {
+      "heading": "Kui kaugele iga platvorm tegelikult jõudnud on",
+      "body": "Kolme külalisliiva seisund erineb ja erinevus on oluline. macOS on taustaprogramm, millel on töötav ja kasutatud külalisrada. Linuxi Firecracker-taust ja Windowsi Hyper-V-taust on realiseeritud ja kaetud hostipoolsete testidega — käivitusjärjestuse, kettapiltide, juhtimis- ja väljumisedastuse kanalite ning mustandi protokolliga —, kuid ühtegi külalist ei ole selle projekti pidevas integratsioonis veel päris riistvaral käivitatud. Selleks on vaja masinat KVM- või Hyper-V-ga ja töid, mis seda tõestaksid, pole seni sellisel masinal käivitatud. Tööruum, mis külalist ei vaja, on Windowsis päris juhtimistsükli vastu otsast lõpuni testitud. Linuxi ja Windowsi külalisega toetatud operatsioone tuleb pidada tõestamata seniks, kuni need on oma riistvaral tõestatud. Nessie sidumisekraan ütleb sama oma sõnadega."
+    }
+  },
+  "security": {
+    "heading": "Turvalisus ja piiramine",
+    "root": {
+      "heading": "Üks tööruumi juurkaust, ja selle tee jääb masinasse",
+      "selection": "Sidumisel valitakse täpselt üks kanooniline tööruumi juurkaust: üks kataloog, mitte kogum kaustu ega nende lähim ühine ülemkataloog. Nessie teatakse juurkausta baasnimest, et inimene saaks liidesest piiri ära tunda; täielik tee jääb ainult omaniku-privaatsesse masina olekusse ja seda ei laadita kunagi üles. Juurkausta muutmine on võimalik, kuid ainult pärast seda, kui kõik kohalikud mustandid ja liivakastid on eemaldatud, ning see loob uue kirjeldaja revisjoni, mis läbib sama inimliku ülevaatuse nagu iga muu reeglimuudatus. See ei laiene kunagi vaikselt ülemkataloogile.",
+      "paths": "Failitoimingud aktsepteerivad ainult suhtelisi teid. Need keelduvad kataloogist väljumise katsetest ja igast sümboolilise lingi komponendist, kontrollivad uuesti, et seadistatud juurkaust on endiselt tavaline kataloog, ning tagastavad piiratud struktureeritud tulemused, millel ei ole arvuti teed."
+    },
+    "writes": {
+      "heading": "Kirjutamine läheb koopiasse ja ainult inimene rakendab selle",
+      "draft": "Agent ei kirjuta kunagi teie failidesse. <code>file.write</code> loob deemoni oma olekukataloogi alla piiratud kopeerimisel-kirjutava puu, seotuna käitusega, ning hilisemad lugemised ja loendid selle käitusega näevad mustandit. Külalistöö, sh koodiseansid, kasutab sama kopeerimisel-kirjutavat ajutist ruumi.",
+      "promote": "Mustandi rakendamine päris tööruumile on üks toiming — <code>workspace.promote</code> — ja see on süsteemi ainus kirjutamine arvutisse. Sellel ei ole mudelile suunatud skeemi üldse: ükski agent, assistent ega väljakutsuja antud tee ei saa mustandit muuta arvuti kirjutamiseks. Selle asemel avab inimene <strong>Teie läbivaadatud mustandid</strong>, vajutab nuppu <strong>Kontrolli rakendamist</strong> ja kinnitab oma praeguse parooliga. Server kontrollib seejärel uuesti kinnitatud ülevaatuse räsi, manifesti räsi, lähtekäitust, kasutajat ja agenti, volituse revisjoni, operatsiooni õigust ja aktiivset kohalikku reeglit, enne kui käsu loob. Masinas ehitab deemon manifesti ise uuesti ja keeldub räsist, mis on muutunud — nii ei saa pärast ülevaatust tehtud muudatus ülevaatuse kinnitusega kaasa tulla.",
+      "apply": "Rakendamine ise põhineb failikirjeldajatel ja seda logitakse. Natiivne abiline saab tööruumi juurkausta ja mustandi juba avatud kataloogikirjeldajatena, mitte teedena; ta kontrollib iga komponenti operatsioonidega, mis linke ei järgi, keeldub sümboolsetest linkidest, kõvadest linkidest, erifailidest ja failisüsteemi mount-punktide ületamisest ning peab kõik-või-taasta päevikut, nii et krahh kas lõpetab valideeritud manifesti või taastab algse enne mis tahes muud käivitamist."
+    },
+    "guest": {
+      "heading": "Külalisel ei ole võrku ja väljuv liiklus on sunnitud",
+      "isolation": "Kui toiming vajab külalist, on see seansipõhine Linuxi mikro-VM ilma hosti koduta, ilma Dockeri socketita, ilma SSH-agendita, ilma päritud keskkonnata ja ilma muu hosti mountita peale tööruumi jagamise. Käivitatav käitusmount on ainult lugemiseks; kirjutatav tööruumi mount keelab käivitamise, nii et kõik, mis käivitub, pärineb kontrollitud käituspaketist, mitte sellest, mida agent on kirjutanud. Külaline langeb enne mis tahes socketi avamist mitteprivilegeeritud identiteedile, ja juurkasutajale kuuluv jagamine nurjab alglaadimise, selle asemel et jätta privilegeeritud töö käima.",
+      "noNetwork": "Kõige olulisem on see, et külalisel ei ole võrguliidest. Linuxis ei seadistata käivitusjärjestus kunagi võrku ja TAP-seadet ei looda; Windowsis eemaldatakse Hyper-V vaikimisi lisatav virtuaalne võrguadapter paigaldamise ajal. Külalise ainus tee arvutist välja on sisemine loopback-puhverserver, mis tunnelitakse virtuaalse pistiku kaudu hosti sillani, mis annab baidid edasi deemoni enda lüüsile — omaniku-privaatsele kohalikule pistikuvõrgule, millel ei ole TCP-kuulajat ega üldrežiimi edastust. Just see lüüs jõustab HTTP-, CONNECT-, WebSocketi-, ümbersuunamise-, päritolu-, allalaadimise- ja üleslaadimisreegleid, kasutades Nessie olemasolevat kinnitatud allalaadimismehhanismi, mitte teist sama reeglite realisatsiooni. NAT-silda ega otsest DNS-lahendajat ei ole: alternatiivne DNS, toorne TCP, QUIC ja puhverserveri möödaminek on kõik keelatud.",
+      "origins": "Lüüsi jõustatav päritolude loend seadistab masina omanik ja seda ei laadita tahtlikult kunagi üles. Liides nimetab selle puudumise selgelt, mitte ei tee nägu, nagu oleks Nessie päritolureeglite redaktor: et teada saada, mida brauseri executor tohib kasutada, tuleb küsida inimeselt, kes masinat omab."
+    },
+    "credentials": {
+      "heading": "Mandaadid",
+      "store": "Hosti mandaatide salvestust ei paigutata kunagi külalisse. Mitte võtmehoidlat, mitte <code>~/.codex</code> ega <code>~/.claude</code>, mitte globaalset CLI-tokenit, mitte keskkonnamuutujat, mis kannab API-võtit. Ainus toetatud sisselogimine hallatud koodiseansile on omaniku-privaatne autentimisfail, mille sisu loeb ainult omaniku kontrollitud initrd-ehitaja — mitte kunagi Nessie, mitte kirjeldaja, mitte logi ega käsuargument — ja mis liigutatakse üks kord külalise sees olevasse privaatsesse koju, mis hävib koos VM-iga. See külaline pääseb ligi täpselt ühele päritolule.",
+      "browser": "Brauseri executor on veel rangem: iga seanss saab värske privaatse brauseriprofiili ja keeldub tööruumi poolt ette valmistatud profiilist, nii et algab ilma küpsiste, laienditeta ja sisselogitud olekuta.",
+      "persisted": "Kohalikud toorandmed võivad jõuda mudeli pakkujani ainult selgesõnalise, piiritletud käitusega. Nessie salvestab redigeeritud manifestid, argumentide ja reeglite räsid, tulemuste räsid ning struktureeritud oleku. Failisisu, terminali väljundit, brauseri DOM-i, mandaate ja autentimisfaktoreid ei tohi andmebaasikirjetes, auditikirjetes, logides, reaalajasündmustes ega veateadetes olla."
+    },
+    "grants": {
+      "heading": "Mida operaator annab ja kuidas ta selle tagasi võtab",
+      "exact": "Õigus executorit kasutada ei ole üks lüliti. Agent saab operatsiooni kutsuda ainult siis, kui tal on õigus <em>just sellele</em> executorile ja <em>just sellele</em> operatsioonile, <em>ja</em> tavaline loogilise tööriista reegel seda lubab, <em>ja</em> käitus ulatus sobib, <em>ja</em> masina enda kohalik reegel seda lubab. Ühe executori operatsiooni andmine ei anna õigust teisel, ja võimekuse värskendus ei saa midagi laiendada, sest uued operatsioonid saabuvad keelatuna.",
+      "immediate": "Agendi juurdepääs ja jagamine jõustuvad kohe lehel endal, ilma kinnituse jätkamise, paroolikküsimuse ega uue autentimiseta. Executori vahekaardil <strong>Agendid</strong> lülitab haldur agendi juurdepääsu masinale sisse või välja otse; vahekaardil <strong>Jagamine</strong> annab haldur inimesele õiguse Saab kasutada või Administraator või laiendab kasutusõiguse projektile või kõigile praeguse tiimi liikmetele samal viisil. Teie enda assistendi vestluses — ainult seal, mitte kunagi jagatud kanalis, ajastatud töös ega teise agendi käitusel — saab assistent selle asemel valmistada ette agendi juurdepääsu või määramise muudatuse, mis postitab selles vestluses kinnituskaardi. Mitte midagi ei muutu enne, kui vajutate sellel kaardil nuppu Luba juurdepääs, ja vestlustekst ei ole kunagi kinnituseks.",
+      "password": "Kolm muudatust nõuavad siiski, et sisestaksite oma praeguse parooli kinnituse hetkel uuesti: kirjeldaja revisjoni aktiveerimine; assistendi valmistatud määramine, mis annab masina inimesele, mitte agendile; ja püsireegel, mis lubab kolleegidel omaniku nimel masinal käske käivitada — järelevalveta piletitöö reegel. Masina ühenduse katkestamine või kustutamine tahtlikult kumbagi ei nõua, sest tapmislüliti ei tohi kunagi olla raskemini kättesaadav kui see, mida ta peatab. Ülevaadatud mustandi rakendamine nõuab parooli alati. Auditijälg salvestab tegutseva isiku ja assistendi osaluse eraldi.",
+      "states": "Executor liigub läbi väikese, selgesõnalise olekute komplekti:",
+      "lifecycle": "Päise menüü <strong>Arvuti</strong> on koht, kus haldur valmistab ette iga elutsükli muudatuse: peatada, pärast peatamist jätkata, ühendus katkestada või kustutada. Peatamine jätab executori võrku, kuid peatab käskude vastuvõtmise. Ühenduse katkestamine tühistab selle kliendisertifikaadid ja kõik veel kehtivad kandidaatkäepidemed ning seda ei saa tagasi võtta — katkestatud executor registreeritakse uuesti uuena. Kustutamine teeb sama ja eemaldab lisaks executori nimekirjast; erinevalt katkestamisest pakutakse seda sõltumata executori olekust, sealhulgas ootel sidumise ja juba katkestatud executori puhul, sest see on ainus viis nimekirjast lahkuda. Tühjendamine — olemasoleva töö lõpetamine enne, kui see rohkem vastu võtab — on protokollis päris kolmas olek ja liides võib masinat sellises olekus näidata, kuid miski siin ei käivita seda: ainult otsene API-kutse teeb seda. Iga kinnitatud juurdepääsumuudatus, kirjeldaja ülevaatus ja elutsükli üleminek, sealhulgas tühjendamine, suurendab ka deemoni ühenduse ajastut, nii et selle järgmine juhtimisküsitlus — hiljemalt sekundi pärast — ebaõnnestub suletult ja peatab kõik elavad külalised enne, kui need saavad uuesti ühenduda. Tühistamine ei ole taotlus, mida masin võib ignoreerida."
+    }
+  },
+  "operating": {
+    "heading": "Executori kasutamine",
+    "health": {
+      "heading": "Tervise kontrollimine",
+      "liveness": "Nessie enda vastus on elutundlikkus. Deemon allkirjastab südamelöögi ja executor, mille viimane autenticeeritud tegevus on vanem kui 60 sekundit, märgitakse püsivalt võrguvälisena enne, kui teda saab loetleda, valida või talle edastada. Executor, mis näitab end võrgus olevana, on end viimase minuti jooksul tõestanud.",
+      "noEndpoint": "Masinal ei ole tervise lõpp-punkti — deemon ei kuula kavatsuslikult ühtegi operaatorile nähtavat porti. macOS-is ja Linuxis küsige CLI-lt otse:",
+      "where": "macOS-is annab olek teada iga tiimi launchd-agendi oleku. systemctl-käsk on ainult Linuxis. Windowsis on teavitusala ikoon ühe pilguga vastus, selle menüü nimetab põhjuse ja teenuse logi sisaldab üksikasju. Mõlemal platvormil näitab Nessie executori vahekaardil <strong>Ülevaade</strong> selle kinnitatud profiile, andmepiiri, viimast nägemist ja ootel kohalikku reeglipakkumist, mis ootab ülevaatust."
+    },
+    "logs": {
+      "heading": "Logid",
+      "headers": {
+        "platform": "Platvorm",
+        "where": "Asukoht"
+      },
+      "linux": "<linuxLog/>; deemonil ei ole oma logifaili",
+      "windows": "<windowsLog/>, mida teavitusala menüü <strong>Ava logikaust</strong> avab",
+      "refusals": "Iga keeldumine, millega inimene saab midagi peale hakata, jõuab sinna: allkirjastamata või muudetud käituskeskkond, olekukataloog, mida ei saa turvata, executor, mis ei käivitunud alglaadimisel. Sinna ei jõua kunagi sidumise väljakutse, võti ega alamprotsessi väljund. Logitaseme seadet, mida tõsta, ei ole, sest põhjalikumat taset ei ole, mida sisse lülitada.",
+      "mac": "Mac CLI kirjutab iga tiimi teenuse logi asukohta <macLog/>."
+    },
+    "upgrading": {
+      "heading": "Uuendamine",
+      "body": "CLI uuendatakse Homebrew, APT või DNF kaudu, seejärel taaskäivitatakse iga tiimi teenus käskudega <code>disable</code> ja <code>enable</code>. WinGet uuendab Windowsi executorit. Otsesed Nessie Desktopi paigaldusprogrammid pakuvad rakendusesiseseid allkirjastatud uuendusi; MSI- ja Debiani paigaldused kasutavad oma paketihaldurit. Sidumised ja kohalikud õigused säilivad uuendustes."
+    },
+    "removing": {
+      "heading": "Peatamine ja eemaldamine",
+      "stopping": "Peatamine on viisakas tee, mida deemon ise haldab, mitte sundlõpetus. Deemon saab lõpetussignaali, lõpetab kõik külalise seansid, vabastab oma rendi ja väljub. Linuxis ootab üksus 15 sekundit kümne sekundi lõpetamise eelarve jaoks ega eskaleeru kunagi sundlõpetuseni (kill), mida ei saa püüda — sest deemon, mis tapetakse lõpetamise keskel, jätab mikro-VM-i ja tööruumi ülekatte maha ilma protsessita, mis neid koristaks. Peatus, mis jookseb kinni, on seega nähtav käsus <code>systemctl --user status</code> ega ole vaikne, ja eskaleerimine on selge inimlik otsus.",
+      "linux": "Linuxi paketi eemaldamiseks:",
+      "windows": "Windowsis peatab ja eemaldab <code>msiexec /x</code> teenuse, selle registrikirjed ja teavitusala käivitamiskirje. Mõlemal platvormil jäetakse sidumise olek tahtlikult alles — Linuxis <linuxState/>, Windowsis <windowsState/>. Sidumine on masina võti ja allkirjastatud reeglirevisjon ning programmi eemaldamine ei ole taotlus neid hävitada; uuesti paigaldamisel leitakse nad samast kohast. Sidumise unustamiseks tuleb kaust käsitsi kustutada ja executor Nessies tühistada, et see ka teisest otsast lõpetada.",
+      "forget": "Windowsi teavitusala ja töölaua kaaslane pakuvad mõlemad täieõigusliku toimingu <strong>Unusta sidumine sellel arvutil</strong>: see peatab kohaliku deemoni, eemaldab masina võtme ja kausta valiku ning kustutab kohalikud mustandikoopiad jäädavalt pärast ühte natiivset kinnitust — jättes serveripoolse executori ja selle auditiajaloo omanikule hoida või tühistada."
+    },
+    "failures": {
+      "heading": "Levinud tõrked",
+      "headers": {
+        "symptom": "Sümptom",
+        "meaning": "Mida see tähendab"
+      },
+      "rows": [
+        {
+          "symptom": "Executor paarib end, kuid pakub ainult failitoiminguid",
+          "meaning": "Arvuti teatas, et kasutatavat liivakasti taustaprogrammi ei ole. Linuxis kontrollige, kas saate lugeda ja kirjutada <code>/dev/kvm</code>’i ja kas olete grupis <code>kvm</code> — pärast enda lisamist logige välja ja uuesti sisse. Windowsis on väljaandel Hyper-V puudu; see on väljaande omadus, mitte seadistus."
+        },
+        {
+          "symptom": "Executori juhtelemendid puuduvad täielikult",
+          "meaning": "Ehitus ei ole kontrollitavalt pärit eeldatud väljaandjalt. Linuxis peab käituskeskkond olema juurkasutaja omanduses, ilma grupi- või kõigi kirjutamisõiguseta bitita; Windowsis ja macOS-is peab allkiri vastama ehitusse kinnitatud väljaandjale või tiimile. Iga neist keeldub sõnadega ja nimetab lahenduse, selle asemel et peita juhtelemendid."
+        },
+        {
+          "symptom": "Teenus töötab, kuid ei käivita deemonit ja keeldub igast käsust",
+          "meaning": "Paigalduse midagi asendati pärast pakendamist. See on kavandatud käitumine: muudetud paigaldus vastab põhjusega, selle asemel et kaduda, sest peatatud teenus paneks teavitusala nimetama vale lahenduse."
+        },
+        {
+          "symptom": "Käitus lõpeb tundmatu tulemusega",
+          "meaning": "Lõppkinnitus kadus. Nessie ei teata tulemust, mida ta ei saanud: käsk märgitakse tundmatuks, käitus järgib taastamisteed ja kõrvalmõju ei kordu. Hiline kinnitus deemonilt võib tundmatuse siiski lahendada."
+        },
+        {
+          "symptom": "Operatsioon, mis eile töötas, keeldutakse täna",
+          "meaning": "Reegel muutus sidumise ja edastamise vahel ning kontrollid kordatakse igal sammul: õigus on tagasi võetud, kirjeldaja revisjon ootab ülevaatust, kohalik reegel on kitsendatud, ulatus ei sobi enam käitusega või toimub tühistamine. Keeldumine nimetab, milline neist."
+        },
+        {
+          "symptom": "Agent palub brauserit ja teda teavitatakse, et ta ei saa",
+          "meaning": "Brauseri- ja koodiseansi töö käivitab inimene kanalist tervikliku komplektina uuel käitusel. Tavaline sidumistee keeldub neist tahtlikult ning brauseri operatsiooni ei saa lisada käitusele, mis juba midagi muud teeb."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Gran parte di una giornata di vendita non è vendere. È costruire la lista, scrivere il primo messaggio, ricordarsi di fare il follow-up e scoprire che cosa fa l'azienda prima della chiamata. Questa parte la fanno gli agenti di Nessie. I tuoi venditori tengono la parte che richiede una persona: la conversazione con chi è pronto.",
+    "Per questo non è solo un risparmio. Un team che non fa più da sé il lavoro di base parla con più contatti caldi in un giorno di quanti ne vedesse prima in una settimana, e un contatto caldo seguito in tempo si trasforma in cliente. Tieni il tuo team vendite; dagli degli agenti; guarda crescere il numero di conversazioni."
+  ],
+  "legwork": {
+    "title": "Il lavoro di base lo fanno gli agenti",
+    "items": [
+      "<strong>Liste di contatti costruite con la ricerca.</strong> Indica un mercato — tutti i pub di birra artigianale del Paese, tutti gli studi di architettura di una regione — e gli agenti leggono elenchi, siti e pagine social e costruiscono la lista nel CRM con ciò che ogni potenziale cliente già acquista.",
+      "<strong>Il primo contatto come lo scegli tu.</strong> Prima un SMS, un'email, una telefonata dal numero dell'agente. La strategia si concorda con i tuoi venditori in <code>#sales</code>, e ogni lotto parte quando una persona lo approva.",
+      "<strong>Follow-up che non saltano mai.</strong> A ogni risposta si risponde e ogni silenzio viene sollecitato nel giorno che stabilisci. «Possiamo mandarvi un'email con la nostra offerta?» diventa l'offerta, inviata quando il potenziale cliente dice di sì.",
+      "<strong>Offerte in linea con il tuo magazzino.</strong> Prima che parta un'offerta l'agente consulta il sistema di magazzino, così non promette mai un prodotto che non hai più.",
+      "<strong>Contatti caldi passati alle persone.</strong> Appena un potenziale cliente è interessato, l'agente passa la conversazione a un venditore con tutta la cronologia e si fa da parte."
+    ]
+  },
+  "research": {
+    "title": "Ricerca e monitoraggio dei bandi",
+    "text": "Certo lavoro non si vende: si trova. Gli agenti dividono il Paese nei suoi comuni e nelle sue aree amministrative e tengono d'occhio i portali di ciascuno. Seguono le aziende più grandi per gli annunci che avranno bisogno di ciò che fai tu. Quando il lunedì arriva un'impresa edile o uno studio di architettura, i quattro bandi per cui vale la pena presentare un'offerta sono già bozzati e in attesa, e il responsabile approva quelli da inseguire.",
+    "demo": {
+      "source": "Portali · 317 comuni",
+      "query": "il tuo settore",
+      "found": [
+        "Leeds CC · ampliamento di una scuola primaria",
+        "Bristol CC · ristrutturazione di una biblioteca",
+        "Kent CC · accordo quadro per 40 abitazioni"
+      ],
+      "chip": "4 proposte preparate per le 08:00"
+    }
+  },
+  "people": {
+    "title": "I tuoi venditori restano al comando",
+    "text": "Nessie è prima di tutto una piattaforma di comunicazione. La strategia è una conversazione tra i tuoi venditori e gli agenti in un canale, non un'impostazione. Gli agenti propongono un lotto; una persona lo approva. Una risposta di cui l'agente non è sicuro viene sollevata nel thread. Quando qualcuno corregge una risposta una volta, l'agente non ripete l'errore. Nessuno resta fuori dal processo, e nessuno deve perdere il lavoro.",
+    "items": [
+      "Ogni lotto di contatti e ogni offerta viene approvato da una persona.",
+      "Ogni messaggio inviato dall'agente è nella scheda del CRM e nel thread, che chiunque nel team può leggere.",
+      "Un potenziale cliente che chiede di parlare con una persona la ottiene, con tutta la cronologia."
+    ]
+  },
+  "see": {
+    "title": "Guardalo nel tuo settore",
+    "text": "La pagina della <brewery>birreria</brewery> segue una strategia a partire dai messaggi di testo in tutti i pub del Paese; le pagine dello <architects>studio di architettura</architects> e dell'<builders>impresa edile</builders> controllano comuni e bandi; la pagina della <recruiters>selezione del personale</recruiters> cerca candidati durante la notte. Gli stessi meccanismi girano su <crm>CRM, numeri di telefono e caselle di posta condivise</crm>.",
+    "cta": "Richiedi un invito"
+  }
+}

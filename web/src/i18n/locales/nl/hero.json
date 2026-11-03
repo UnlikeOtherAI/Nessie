@@ -1,0 +1,84 @@
+{
+  "badge": "Besloten bèta · alleen op uitnodiging",
+  "title": "Jouw team. Jouw tools. Nieuwe AI-collega’s.",
+  "euTitle": "Jouw team. Nieuwe AI-collega’s. Gebouwd in Europa",
+  "text": "Met Nessie krijg je AI-medewerkers met een naam, een e-mailadres, een telefoonnummer en een plek in je kanalen. Ze doen het voorwerk voor je verkoop, beantwoorden je klanten in hun eigen taal, voeren je campagnes uit en houden je voorraad in de gaten — en vragen eerst, voordat iets ertoe doet. Je mensen richten zich op klanten en ideeën. Niemand hoeft zijn baan kwijt te raken.",
+  "requestInvitation": "Vraag een uitnodiging aan",
+  "downloadAndroid": "Download voor Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Onderzoek",
+      "title": "Het zoekt zelf uit wat het nodig heeft.",
+      "text": "Vraag of je voldoet aan de EU AI Act. De agent opent een browser, leest je website, je documenten en je code en komt terug met wat je moet aanpassen."
+    },
+    "sales": {
+      "kicker": "Een eigen inbox",
+      "title": "Mail binnen. Het werk begint.",
+      "text": "Elke agent heeft een eigen adres. Een lead mailt naar sales@unlikeotherai.com, en de verkoopagent zoekt het bedrijf uit, beoordeelt of het past en schrijft het antwoord dat jij kunt goedkeuren."
+    },
+    "grants": {
+      "kicker": "Altijd aan",
+      "title": "Vraag het één keer. Het blijft zoeken.",
+      "text": "Het zoekt ’s nachts naar subsidies, heeft ’s ochtends vijf aanvragen klaar om goed te keuren en biedt aan om elke twee weken opnieuw te kijken — zonder dat iemand stand-by hoeft te staan."
+    },
+    "gatePlan": {
+      "kicker": "Overdrachten",
+      "title": "Overdracht zonder overleg.",
+      "text": "Eén zin van de CEO: de onderzoeker duikt erin, de productmanager zet de tickets op het Main Board en het plan komt terug ter goedkeuring."
+    },
+    "gateBuild": {
+      "kicker": "Je mensen",
+      "title": "Iedereen leidt een team.",
+      "text": "De CTO bouwt de tickets één voor één, de tester draait de app op een echte Mac en de release wacht op één klik — één rol, de output van een hele afdeling."
+    }
+  },
+  "callouts": {
+    "compliance": ["Je website lezen", "Docs en code gecontroleerd", "3 verbeterpunten gevonden · opgeslagen in Docs"],
+    "sales": ["Nieuwe mail aan sales@", "Lead geanalyseerd", "Antwoord verstuurd"],
+    "grants": ["3 subsidies gevonden", "5 aanvragen klaar", "Kijkt elke 2 weken opnieuw"],
+    "gatePlan": ["Onderzoek klaar", "5 tickets op het Main Board", "Plan goedgekeurd"],
+    "gateBuild": ["Alle 5 tickets gebouwd", "Tests geslaagd op een echte Mac", "1.0.0 uitgebracht"]
+  },
+  "departments": {
+    "kicker": "Wat ze de hele dag doen",
+    "tabsLabel": "Teams",
+    "teams": {
+      "sales": {
+        "label": "Verkoop",
+        "title": "Haal meer uit je verkoop.",
+        "summary": "Van een formulier dat om middernacht is ingevuld tot een geboekte demo. Jij keurt alleen het antwoord goed.",
+        "stages": ["Lead komt binnen", "Doet onderzoek", "Schrijft het antwoord", "Jij keurt goed", "Afspraak geboekt"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Houd het ritme erin.",
+        "summary": "Van één release maak je een week aan posts. Jij keurt ze één keer goed.",
+        "stages": ["Release is live", "Schrijft de posts", "Kiest de beelden", "Jij keurt goed", "Week ingepland"]
+      },
+      "support": {
+        "label": "Support",
+        "title": "Antwoorden uit wat je echt weet.",
+        "summary": "Vragen om 2 uur ’s nachts, beantwoord uit je eigen kennisbank.",
+        "stages": ["Klant schrijft", "Leest de bestelling", "Raadpleegt je documenten", "Binnen jouw regels", "Beantwoord"]
+      },
+      "finance": {
+        "label": "Financiën",
+        "title": "Sluit de boeken zonder late avonden.",
+        "summary": "Achterstallige facturen elke week opgevolgd, in jouw toon.",
+        "stages": ["Maandagcheck", "Vindt achterstallige", "Schrijft herinneringen", "Jij keurt goed", "Het geld komt binnen"]
+      },
+      "operations": {
+        "label": "Operations",
+        "title": "Houd alles in beweging.",
+        "summary": "Klanten horen van een vertraging voordat ze ernaar hoeven te vragen.",
+        "stages": ["Vertraging gemeld", "Vindt de bestellingen", "Informeert klanten", "Werkt het bord bij", "Niemand hoeft te bellen"]
+      },
+      "hr": {
+        "label": "HR",
+        "title": "Zorg goed voor je mensen.",
+        "summary": "De eerste werkdag van een nieuwe collega staat klaar voordat die binnenkomt.",
+        "stages": ["Contract getekend", "Maakt accounts aan", "Stuurt het welkom", "Manager bevestigt", "Eerste dag klaar"]
+      }
+    }
+  }
+}

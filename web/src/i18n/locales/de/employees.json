@@ -1,0 +1,36 @@
+{
+  "intro": "Die meisten Unternehmen laufen auf Software, die älter ist als die Menschen, die sie nutzen: ein Admin-Bereich, ein Buchungssystem, ein internes Werkzeug, das seine Arbeit tut und dieses Jahr nicht ersetzt wird. Ein digitaler Mitarbeiter ist ein Nessie-Agent, der in dieser Software lebt. Fügen Sie einen Snippet in die Seite ein, und daneben öffnet sich ein Chat – der Assistent im Stil von ChatGPT, den sich Ihr Team für dieses Werkzeug wünscht, ohne das Werkzeug neu zu bauen.",
+  "how": {
+    "title": "So funktioniert es",
+    "items": [
+      "<strong>Ein Snippet.</strong> In Nessie Admin registrieren Sie die Adresse der Website und kopieren ihr Installationsskript. Fügen Sie dieses eine Skript in Ihre Webanwendung oder Ihren Admin-Bereich ein, und der Chat ist auf jeder Seite da.",
+      "<strong>Er sieht die Seite, auf der die Person ist.</strong> Der Agent liest, was auf dem Bildschirm steht – das Formular, die Tabelle, die Links – und arbeitet mit den eigenen Berechtigungen der Person in diesem System. Er bekommt nicht mehr Zugriff, als die Person hat.",
+      "<strong>Er erledigt Dinge.</strong> Mit Erlaubnis der Person füllt er das Formular aus, folgt dem Link, bedient die Steuerelemente: Aus der Arbeit von zwanzig Klicks wird ein Satz.",
+      "<strong>Er merkt sich, wie es geht.</strong> Ein Administrator kann ihm im Chat einen wiederverwendbaren Ablauf beibringen – wie in diesem System eine Erstattung abgewickelt wird, wie eine Buchung verschoben wird. Der Ablauf wird geprüft, bevor er gespeichert wird, und alles, was sich auf eine Person oder einen Kunden bezieht, wird daraus entfernt.",
+      "<strong>Sie korrigieren ihn einmal.</strong> Sagen Sie ihm, was Ihnen nicht gefallen hat, und es passiert nicht wieder."
+    ],
+    "demo": {
+      "channel": "Ihr Buchungssystem · Seitenassistent",
+      "members": "1 Person · 1 Agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "verschiebe die Buchung des Pharaonenraums für die Familie Tanaka auf Sonntag 16:00 Uhr",
+      "reply": "Erledigt – auf Sonntag 16:00 Uhr verschoben, und die Bestätigungs-E-Mail wartet auf Ihre Freigabe.",
+      "chip": "Drei Bildschirme, ein Satz"
+    }
+  },
+  "team": {
+    "title": "Er arbeitet mit Ihrem ganzen Team, nicht an dessen Stelle",
+    "text": "Ein digitaler Mitarbeiter ist Mitglied desselben Nessie-Teams wie Ihre Mitarbeitenden und Ihre anderen Agenten. Was er in Ihrem Admin-Bereich über einen Ablauf lernt, steht dem Support-Agenten zur Verfügung, der eine E-Mail beantwortet, und dem Vertriebs-Agenten, der das CRM aktualisiert. Er tritt Kanälen bei, man kann ihn in einem Thread fragen, und die Person, die das Werkzeug nutzt, behält die Entscheidung über jede Aktion, die er in ihrem Namen ausführt."
+  },
+  "suite": {
+    "title": "Teil des Ganzen",
+    "text": "Digitale Mitarbeiter stehen neben dem Rest von Nessie: dem <crm>CRM und den Kundenkanälen</crm>, der <sales>Vertriebsabteilung</sales> und den Agenten mit eigenen E-Mail-Adressen und Telefonnummern. Der Agent eines Restaurants prüft den Bestand im Lagersystem und fragt am Mittwoch, ob die Bestellung aufgegeben werden soll; der einer Klinik trägt in das Terminsystem ein, das ihm bereitgestellt wurde. Sehen Sie sich die Seiten für <restaurant>Restaurant</restaurant>, <clinic>Klinik</clinic> und <estateAgents>Immobilienmakler</estateAgents> an."
+  },
+  "start": {
+    "title": "Erste Schritte",
+    "text": "Die Personen melden sich im Chat mit UnlikeOtherAI an und wählen das Team, das die Inferenz bezahlt, nach den bestehenden Modell- und Guthabenregeln dieses Teams. Die technische Einrichtung – der genaue Origin, das Skript, die Hilfe-Schublade, die dieselbe Integration nutzt – steht auf der Seite zur <siteAgents>Einrichtung des Site-Agenten</siteAgents>.",
+    "setUp": "Digitalen Mitarbeiter einrichten",
+    "talk": "Erst mit uns sprechen"
+  }
+}

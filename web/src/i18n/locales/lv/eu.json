@@ -1,0 +1,69 @@
+{
+  "builder": {
+    "title": "Kas to veido un saskaņā ar kādiem tiesību aktiem",
+    "company": "Nessie veido <strong>UnlikeOtherAI s.r.o.</strong> — uzņēmums, kas reģistrēts <strong>Čehijā</strong> un darbojas saskaņā ar Čehijas tiesību aktiem.",
+    "notCompliance": "Šī lapa apraksta, kā programmatūra ir uzbūvēta un kur tā darbojas. Tas nav atbilstības apliecinājums: Nessie nav nevienas drošības sertifikācijas, un nekas šeit rakstītais nav jāuztver kā tāda. Kādi personas dati tiek apstrādāti un uz kāda pamata, ir aprakstīts <privacy>privātuma politikā</privacy>, kas ir atsevišķa lapa."
+  },
+  "hosted": {
+    "title": "Kur darbojas mitinātais produkts",
+    "text": "Nessie Cloud darbojas uz <strong>Hetzner</strong> infrastruktūras Eiropas Savienībā — reģions ir Vācija vai Francija. Vēlāk mitinātais produkts var pārcelties pie kāda Francijas pakalpojumu sniedzēja.",
+    "gap": "Nekas precīzāks par to — konkrēta vieta, pilsēta vai datu centrs — šeit apzināti netiek minēts, jo šī informācija novecotu, un neviens to nepamanītu."
+  },
+  "selfHosting": {
+    "title": "Pašmitināšana izvēli atstāj jūsu rokās",
+    "setting": "<strong>Tas, kur darbojas pašmitināta instance, ir izvietošanas iestatījums, nevis produkta iestatījums.</strong> Vienas ierīces variants ir Docker Compose komplekts, ko novietojat jūsu izvēlētā ierīcē. Terraform konfigurācijā pārvaldītam mākonim reģions ir ievades parametrs bez jebkādas noklusējuma vērtības: neko tur nevar uzminēt, tāpēc tur nekam nav noklusējuma, un datubāze, objektu krātuves tvertne un pakalpojumi visi seko jūsu norādītajam reģionam.",
+    "structure": "Šim pašam jautājumam svarīgas vēl divas strukturālas detaļas. Rinda un reāllaika transports abi ir PostgreSQL — ceļā nav ne Redis, ne ziņojumu brokera, tātad nav trešās sistēmas, kas jānovieto. Un objektu krātuve ir saderīga ar S3, nevis piesaistīta vienam piegādātājam; atsauces izvietojumā MinIO darbojas konteinerā privātā tīklā bez savas ienākošās piekļuves. Daļas, kurām kaut kur jāatrodas, ir datubāze, objektu krātuve un divi Node pakalpojumi, un visas tās atrodas tur, kur jūs tās novietojat. Kā to uzstādīt, ir aprakstīts <installation>uzstādīšanas lapā</installation>."
+  },
+  "holds": {
+    "title": "Ko Nessie glabā — un ko apzināti neglabā",
+    "identity": {
+      "title": "Identitāte netiek kopēta",
+      "provider": "Izmantojot UnlikeOtherAI pieteikšanos, <strong>identitātes pakalpojumu sniedzējs pārvalda un glabā cilvēku identitāti</strong> — autentifikācijas faktorus, profilus, organizācijas un komandu dalību un uzaicinājumus. Nessie ir uzticamā puse (relying party), nevis otra identitātes sistēma. Tas ir tikpat daudz datu jautājums, cik arhitektūras lēmums: identitāti, ko Nessie nekad neglabā, tas nevar nopludināt, pazaudēt vai neizdzēst.",
+      "users": "Tabulā <code>users</code> faktiski tiek glabāts pakalpojumu sniedzēja stabilais lietotāja identifikators — atslēga, caur kuru tiek atrisināts viss pārējais —, e-pasta adrese, <em>neautoritatīvs</em> rādāmā vārda un avatāra spogulis un produkta lokālie lauki (preferences, vēlamie vietniekvārdi, tokena versija sesiju atsaukšanai). Spogulis pastāv tikai tāpēc, lai vārdu un attēlu varētu parādīt, nepieprasot katrai rindai atsevišķu pieprasījumu, un tas tiek atkārtoti sinhronizēts no pakalpojumu sniedzēja verificētajiem apgalvojumiem pieteikšanās brīdī, komandas maiņas brīdī un sesijas atsvaidzināšanas brīdī. Nekas neizdomā vērtību: cilvēkam, kuru pakalpojumu sniedzējs nav nosaucis vārdā, tiek rādīta e-pasta adrese, kamēr tas nav noticis. Paroles jaucējkods pastāv tikai sākotnējam īpašniekam instalācijā, kurā identitātes pakalpojumu sniedzēja nav vispār.",
+      "structure": "Tas pats attiecas uz struktūru. Viena pakalpojumu sniedzēja organizācija ir viena Nessie organizācija, kas saistīta ar pakalpojumu sniedzēja organizācijas identifikatoru; komanda bez augšupējās saites atbild ar <code>404 TEAM_NOT_LINKED</code>, nevis atkāpjas uz vietēju minējumu, un dzīvs saraksta nolasījums tiek veikts pie identitātes pakalpojumu sniedzēja un neko nesaglabā.",
+      "mirrors": "<strong>Divi spoguļi vēl nav likvidēti, un būtu negodīgi to noklusēt.</strong> Organizāciju un komandu <em>nosaukumi</em> joprojām tiek glabāti lokāli līdzās saistīšanas identifikatoriem, un vietējās dalības rindas starp sinhronizācijām joprojām pilnvaro parastos pieprasījumus. Abu noņemšana ir repozitorijā izsekots, vēl neizpildīts darbs, nevis kaut kas jau paveikts."
+    },
+    "commercial": {
+      "title": "Nekā komerciāla",
+      "text": "Maksājumus pārvalda centrālais norēķinu pakalpojums. Nessie neglabā ne maksājumu pakalpojumu sniedzēja klientu, abonementu, rēķinu, cenu, kredīta atlikumu, papildināšanas politiku, maksājuma piekrišanu, izrakstu, ne atcelšanas stāvokli, un tas neaprēķina tarifus. Tas nolasa attēlošanai gatavas vērtības un parāda tās."
+    },
+    "secrets": {
+      "title": "Noslēpumi",
+      "vault": "<strong>Lai noslēpumu vispār varētu glabāt, ir nepieciešams konfigurēts seifs.</strong> Apzināti nav ne datubāzes rezerves varianta, ne atklāta teksta ceļa: bez seifa noslēpuma saglabāšana, rotēšana un atsaukšana atgriež kļūdu, nevis pāriet uz kaut ko mazāk drošu. Nessie paša ieraksti par noslēpumu nesatur ne vērtību, ne šifrtekstu, ne atslēgu, ne seifa tokenu — tikai necaurskatāmu atsauci un tās metadatus —, un seifa ceļi tiek veidoti tikai no strukturāliem identifikatoriem, nekad no organizācijas, komandas, projekta vai personas nosaukuma.",
+      "sealed": "Akreditācijas dati, kas Nessie pašam jāglabā, lai darbotos kā OAuth klients — savienotāju un pastkastu akreditācijas dati, webhook noslēpumi, sesiju atsvaidzināšanas materiāls, izpildītāju datu paketes —, ir noslēgti mērķim piesaistītās AES-256-GCM aploksnēs ar versionētu atslēgu kopu, kas ir atsevišķa sakne no sesiju parakstīšanas noslēpuma, ar dokumentētu rotācijas procedūru.",
+      "models": "Ir arī noteikums par modeļiem: noslēpumu var zināt kā esošu un var pilnvarot to izmantot, bet noslēpuma materiāls nedrīkst nonākt modeļa kontekstā, uzvednēs, rīku argumentos, rīku rezultātos, atmiņā, iegultnēs, meklēšanā, žurnālos vai ziņojumos. Aģentam var piešķirt iespēju noslēpumu <em>izmantot</em>. Tam nekad nevar piešķirt iespēju to atklāt.",
+      "gap": "Tas, vai pamatā esošie diski ir šifrēti, ir īpašība ierīcei, kurā izvietojums darbojas. Repozitorijs nenosaka datubāzes un objektu krātuves sējumu šifrēšanu sējuma līmenī, tāpēc šī lapa to nepiesaka."
+    }
+  },
+  "isolation": {
+    "title": "Nomnieku izolācija",
+    "design": "Nessie pēc dizaina ir daudznomnieku sistēma: viena datubāze, kurā katra rinda pieder tieši vienai organizācijai un katrai pakārtotajai tabulai ir <code>organization_id</code>. Izolācija tiek nodrošināta divās vietās — ar darbības jomas klauzulu, ko nes katrs vaicājums, un ar īstām ārējām atslēgām uz šo kolonnu, kas pievienotas četrdesmit divos ierobežojumos pēc tam, kad iekšējā revīzija atklāja, ka desmitiem tabulu šī kolonna ir, bet nav ierobežota.",
+    "suite": "Atbilstības testu komplekts šo invariantu notur HTTP robežā. Tas izveido <em>maksimāli privileģētu</em> uzbrucēju — savas organizācijas pilntiesīgu īpašnieku — un pārbauda, ka katrs kanoniskais citas organizācijas resursu lasījums atbild ar 403, 404 vai tukšu rezultātu, un katra kanoniskā izmaiņa tiek noraidīta, atstājot citas organizācijas rindu neskartu. Tas aptver kanālus, apstiprinājumus, audita žurnālu, trigerus, aģentus un to piesaistes, izpildes, projektus, uzdevumus, pavedienus, savienojumus, darbplūsmu instalācijas, MCP instances, zināšanu bāzi un brīdinājumus.",
+    "mechanism": "Precīzi par mehānismu: <strong>tā ir lietojumprogrammas līmeņa ieviešana plus ārējās atslēgas, nevis PostgreSQL rindu līmeņa drošība (RLS).</strong> Nav nevienas RLS politikas un nav datubāzes puses rezerves aizsardzības, un atbilstības testu komplekts darbojas pret uzticamu atmiņas krātuvi, nevis dzīvu datubāzi, tāpēc tas pierāda klauzulas, ko raksta kods, nevis SQL, ko izpilda serveris. Repozitorijs to norāda paša komplekta dokumentācijā, un to norāda arī šī lapa."
+  },
+  "audit": {
+    "title": "Audita pēdas",
+    "recorded": "Tiek reģistrēta katra nozīmīga darbība: kas rīkojās un kādā statusā — cilvēks, aģents, pakalpojums —, ko tas darīja, ar kuru resursu, kurā organizācijā, projektā, komandā vai kanālā, vai tas izdevās vai tika atteikts, kāpēc, un ar kādu pieprasījuma ID, adresi un lietotāja aģentu tas tika saņemts.",
+    "chained": "Žurnāls pēc dizaina ir tikai papildināms, un tajā nevar rakstīt no ārpuses: <code>POST /api/audit-log</code> nepastāv, un tas ir apzināti. Ieraksti ir saistīti ķēdē — katrs satur sava kanoniskā lauku kopuma SHA-256 jaucējkodu plus tās pašas organizācijas iepriekšējā ieraksta jaucējkodu —, tāpēc mainīta vai noņemta rinda pārtrauc ķēdi un tiek atklāta. Organizācijas īpašnieks pēc pieprasījuma var šo ķēdi izstaigāt un uzzināt, kur tā pirmoreiz pārtrūkusi, ja tā ir pārtrūkusi.",
+    "qualifications": "Divas godīgas atrunas. Ķēde padara žurnālu <em>manipulāciju atklājošu</em>, nevis pret manipulācijām imūnu: aiz tā nav ne datubāzes līmeņa rakstīšanas tiesību atsaukšanas, ne vienreiz rakstāmas krātuves, tāpēc garantija ir atklāšana, nevis novēršana. Un ieraksti pēc noklusējuma tiek glabāti neierobežoti ilgi — konfigurējama glabāšana ar eksportu pirms dzēšanas ir izprojektēta, bet nav uzbūvēta. Ierakstiem arī aizliegts saturēt noslēpumus vai pilnus pieprasījumu pamattekstus, un fiksēts jutīgu metadatu lauku nosaukumu kopums tiek aizklāts, tiem ienākot."
+  },
+  "ledger": {
+    "title": "Izmaksu virsgrāmata",
+    "recorded": "Katrs modeļa izsaukums tiek reģistrēts pret organizāciju un pret lietotāju, komandu, projektu, kanālu, aģentu un izpildi, no kuras tas cēlies, ar patērētajiem tokeniem, blakus glabājot gan pakalpojumu sniedzēja ziņoto izmaksu, gan Nessie paša aplēsi. Rādītājs, ko pakalpojumu sniedzējs nezino, tiek glabāts kā null, nevis uzminēts. Pārskatus var nolasīt organizācijas īpašnieks.",
+    "telemetry": "Šī virsgrāmata ir operatīvā telemetrija — ko organizācija iztērējusi un kā vārdā. Tas nav rēķins un nav norēķinu autoritāte."
+  },
+  "thirdParties": {
+    "title": "Trešās puses, ja izmantojat mitināto produktu",
+    "fixed": "Mitinātais izvietojums sazinās ar nelielu, fiksētu pakalpojumu kopu. Modeļu datplūsma un tīmekļa meklēšana nenonāk tieši pie pakalpojumu sniedzējiem: abas iziet cauri vienai vārtejai, ko darbina UnlikeOtherAI, un tur atrodas augšupējie modeļu un meklēšanas pakalpojumu sniedzēji. Pieteikšanās un norēķini notiek caur UnlikeOtherAI autentifikatoru. Noslēpumu seifs tiek pašmitināts līdzās lietojumprogrammai. Servera izveidotās videozvanu saites pēc noklusējuma izmanto publisko Jitsi pakalpojumu.",
+    "off": "Gandrīz viss pārējais ir izslēgts, līdz operators to konfigurē, un par to paziņo, nevis klusi neizdodas: pievienotie Google, Microsoft un Slack konti; aģentu e-pasts, izmantojot Amazon SES, ko izvietojums darbina savā kontā bez starpnieka; mobilie un pārlūka push paziņojumi; pētniecības un dēļu avotu savienotāji; mākoņpārlūki. Divas detaļas ir vērts minēt, jo tās maina, kur dati nonāk:",
+    "mailboxes": "<strong>Pievienotās pastkastes paliek pie jūsu pakalpojumu sniedzēja.</strong> Pasts tiek lasīts caur jūsu pašu IMAP vai SMTP serveri; Nessie glabā paroli, noslēgtu, un neko citu par kontu.",
+    "voice": "<strong>Balss zvani neiet cauri Nessie.</strong> API izsniedz akreditācijas datus, un klients pats atver audio savienojumu, tāpēc audio nekad nenonāk Nessie serverī.",
+    "headers": "Viena secināšanas detaļa seko tam pašam principam: parakstītas zvanītāja identitātes galvenes tiek sūtītas tikai konfigurētajam tērzēšanas resursdatoram, tāpēc iegultņu novirzīšana uz citu galapunktu šim galapunktam nekad nenodod deleģēšanas apgalvojumu par personu, kuras teksts tiek iegults.",
+    "gap": "Uz kura modeļa mitinātais produkts darbojas pēc noklusējuma un ko šī modeļa pakalpojumu sniedzējs dara ar saņemto datplūsmu — tostarp, vai to drīkst izmantot apmācībai —, šajā lapā netiek norādīts, kamēr to nevar norādīt precīzi un uzturēt precīzu. Tas ir izvietojuma iestatījums, un pašmitināta instance to izvēlas pati."
+  },
+  "yourself": {
+    "title": "Ja to darbināt paši, viss šis mainās",
+    "choices": "Katra iepriekš minētā trešā puse pašmitinātā instancē ir konfigurācijas izvēle. Secināšanu var novirzīt uz jebkuru ar OpenAI saderīgu galapunktu, arī uz tādu, kas darbojas jūsu pašu aparatūrā. Savienotāji ir izslēgti, kamēr tos neieslēdzat. UnlikeOtherAI pieteikšanās ir atbalstītais ceļš, un izvietojums bez identitātes pakalpojumu sniedzēja vispār darbojas kā viena nesaistīta organizācija ar sākotnējo īpašnieku.",
+    "point": "Tā ir visas šīs kārtības jēga: programmatūra ir tā pati, bet lēmumi par to, kur tā darbojas un ko tā drīkst sasniegt, pieder tam, kas to darbina. Kā to izdarīt, ir aprakstīts <installation>uzstādīšanas lapā</installation>."
+  }
+}

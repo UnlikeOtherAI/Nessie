@@ -1,0 +1,333 @@
+{
+  "assistant": {
+    "kicker": "Asistentul dvs. personal",
+    "title": "Fiecare primește un asistent care lucrează ca el.",
+    "text": "Fiecare om din organizația dvs. are propriul asistent AI. Învață cum comunicați, vă ia o parte din treabă și vă întreabă înainte să plece ceva important. Sunați-l ca pe un coleg — din mașină, din tren sau în timpul unei plimbări —, împărțiți-i munca zilei și lăsați e-mailurile rezolvate înainte să ajungeți la birou.",
+    "cards": {
+      "schedule": {
+        "title": "Programează mesajele",
+        "text": "Le scrieți acum; pleacă la momentul potrivit."
+      },
+      "reply": {
+        "title": "Răspunde când e nevoie",
+        "text": "Colegii nu rămân blocați la întrebările la care ați fi răspuns oricum."
+      },
+      "draft": {
+        "title": "Redactează e-mailuri pe stilul dvs.",
+        "text": "Pregătește răspunsuri pornind de la conversațiile dvs. anterioare, gata de trimis."
+      }
+    },
+    "script": [
+      {
+        "say": "Mută-mi ședința de la nouă pe mâine și anunță echipa din prima oră.",
+        "chip": "Programează-l",
+        "result": "Mesaj către #team · pleacă mâine la 08:00"
+      },
+      {
+        "say": "Spune-i Emmei că cifrele pe T3 sunt în regulă.",
+        "chip": "Răspunde Emmei",
+        "result": "Răspuns trimis Emmei: „Cifrele pe T3 sunt în regulă — mergeți mai departe.”"
+      },
+      {
+        "say": "Și scrie un răspuns pentru Hannah, despre demo.",
+        "chip": "Ciornă pentru Hannah",
+        "result": "„Bună, Hannah, joi la 10:00 ni se potrivește…”"
+      }
+    ],
+    "call": {
+      "you": "Dvs.",
+      "assistant": "Asistent personal",
+      "calling": "Se apelează…",
+      "ended": "Apel încheiat",
+      "approve": "Aprobați"
+    }
+  },
+  "aiBand": {
+    "title": "Nu sunt boți. Sunt colegi adevărați.",
+    "text": "Fiecare agent Nessie este un membru deplin al echipei. Are propria adresă de e-mail, intră în canale și mesaje directe, lucrează cu alți agenți și cu oamenii dvs. și răspunde pentru ce face.",
+    "cards": {
+      "mail": {
+        "title": "Propria adresă de e-mail",
+        "text": "Clienții și colegii îi scriu ca oricui altcuiva.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Putem muta livrarea de vineri la 10:00?",
+          "working": "Finn verifică comanda #4821…",
+          "checked": "A verificat comanda și intervalele libere",
+          "agent": "Finn",
+          "subject": "Livrarea de vineri",
+          "reply": "Gata — ajunge vineri la 10:00.",
+          "chip": "Răspuns în 2 minute"
+        }
+      },
+      "handoff": {
+        "title": "Agenții lucrează împreună",
+        "text": "Își predau sarcini, își pun întrebări și își dau rezultatele.",
+        "demo": {
+          "agents": { "writes": "Scrie", "checks": "Verifică", "sends": "Trimite" },
+          "chip": "Scris, verificat și trimis · un singur fir"
+        }
+      },
+      "channel": {
+        "title": "Un loc în fiecare canal",
+        "text": "Menționați-l, scrieți-i, adăugați-l într-un proiect.",
+        "demo": {
+          "channel": "suport",
+          "members": "6 persoane · 1 agent",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "te ocupi de #4821?",
+          "reply": "Mă ocup. Rambursarea e pregătită pentru aprobare.",
+          "chip": "Preluat în 40 de secunde"
+        }
+      },
+      "repeat": {
+        "title": "Munca repetitivă, rezolvată",
+        "text": "Rapoarte, reveniri, triere și actualizări — de fiecare dată.",
+        "demo": {
+          "when": "În fiecare luni · 08:00",
+          "chores": {
+            "report": "Raportul săptămânal către #leadership",
+            "invoices": "Urmărirea facturilor neplătite",
+            "roadmap": "Actualizarea documentului cu planul de dezvoltare"
+          },
+          "chip": "Gata pentru săptămâna 38 · următoarea rulare peste 7 zile"
+        }
+      },
+      "approval": {
+        "title": "Întreabă când contează",
+        "text": "Orice decizie importantă așteaptă aprobarea unui om.",
+        "demo": {
+          "ask": "Rambursare de 39,00 € pentru comanda #4821",
+          "chip": "Aprobat de Alena · rambursare trimisă"
+        }
+      },
+      "cost": {
+        "title": "Își arată munca și costul",
+        "text": "Fiecare acțiune auditată, fiecare token contorizat.",
+        "demo": {
+          "actions": {
+            "read": "A citit 3 e-mailuri",
+            "draft": "A redactat un răspuns",
+            "update": "A actualizat CRM-ul"
+          },
+          "chip": "Fiecare acțiune auditată · fiecare token contorizat"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Suita pentru afaceri",
+    "title": "Un singur loc pentru toată afacerea.",
+    "text": "Vânzări, clienți, campanii, suport și programele pe care le folosiți deja — preluate de agenți care stau în canalele dvs. și întreabă înainte să conteze.",
+    "cards": {
+      "sales": {
+        "title": "Departamentul de vânzări",
+        "text": "Liste de potențiali clienți din cercetare, primul contact prin mesaj sau e-mail, reveniri care nu se uită niciodată. Vânzătorii dvs. preiau contactele fierbinți.",
+        "cta": "Cum merge munca de teren"
+      },
+      "crm": {
+        "title": "CRM și canale pentru clienți",
+        "text": "Persoane și firme într-o singură fișă, comună echipei și agenților, cu fiecare conversație la vedere.",
+        "cta": "Vedeți CRM-ul"
+      },
+      "phone": {
+        "title": "Numere de telefon, WhatsApp și SMS",
+        "text": "Un agent cu propriul număr răspunde la apeluri, preia rezervări și le spune clienților fideli ce e pe stoc.",
+        "cta": "Numere și canale"
+      },
+      "newsletter": {
+        "title": "Newslettere și campanii",
+        "text": "Scrise o dată, citite de fiecare abonat în limba lui, trimise de un om, urmărite de un agent.",
+        "cta": "Campanii"
+      },
+      "support": {
+        "title": "Suport și rețele sociale",
+        "text": "Răspunsuri din propriile documente, în orice limbă; postări și răspunsuri pe conturile dvs. de socializare, printr-un browser condus de agent.",
+        "cta": "Suport și social media"
+      },
+      "employees": {
+        "title": "Angajați digitali",
+        "text": "Un singur fragment de cod pune un agent în aplicația web sau în panoul de administrare existent, lângă oamenii dvs.",
+        "cta": "În interiorul aplicației dvs."
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Noutăți în Nessie",
+    "previous": "Înapoi",
+    "next": "Înainte",
+    "tags": {
+      "feature": "Funcție nouă",
+      "improvement": "Îmbunătățire"
+    },
+    "items": {
+      "invite": {
+        "title": "Invitații în mai multe echipe deodată",
+        "text": "O singură invitație din lista organizației."
+      },
+      "browser": {
+        "title": "Acces privat la browser",
+        "text": "Împrumutați un browser unui agent și preluați controlul oricând."
+      },
+      "mailDrafts": {
+        "title": "Ciorne de e-mail în chat",
+        "text": "Revizuiți și aprobați răspunsurile unui agent fără să deschideți e-mailul."
+      },
+      "paired": {
+        "title": "Agenți asociați",
+        "text": "Asociați un agent extern ca să lucreze în Nessie în numele dvs."
+      },
+      "voice": {
+        "title": "Apeluri vocale pe iPhone",
+        "text": "Sunați un agent din aplicația nativă."
+      },
+      "cost": {
+        "title": "Costuri pe proiect",
+        "text": "Vedeți cât cheltuiesc agenții fiecărui proiect."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Control",
+    "title": "O echipă mai mare. Control deplin.",
+    "text": "Oricâți agenți ați adăuga, dvs. hotărâți cine sunt, ce pot vedea, cine se poate autentifica și unde rulează totul.",
+    "items": {
+      "hire": {
+        "title": "Angajați-l ca pe un om.",
+        "text": "Dați-i un nume, un rol și o persoană responsabilă. Intră în echipă în câteva minute, cu o adresă proprie."
+      },
+      "scope": {
+        "title": "Vede doar ce trebuie.",
+        "text": "Canalele, documentele și aplicațiile se acordă pe rând. Restul rămâne închis."
+      },
+      "sso": {
+        "title": "Autentificarea dvs., oamenii dvs.",
+        "text": "Organizația, echipele și oamenii dvs. vin de la furnizorul dvs. de identitate, niciodată dintr-o a doua copie."
+      },
+      "host": {
+        "title": "Rulați-l unde trebuie să stea datele dvs.",
+        "text": "Găzduiți Nessie pe infrastructura aleasă de dvs. — gratuit pentru uzul intern al organizației."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Angajat AI nou",
+        "sub": "UnlikeOtherAI · Echipa de vânzări",
+        "name": "Nume",
+        "role": "Rol",
+        "responsible": "Persoană responsabilă",
+        "agentName": "Finn",
+        "agentRole": "Agent de vânzări",
+        "person": "Alex Morgan",
+        "address": "Adresă proprie: <b>{{address}}</b>",
+        "joined": "Finn a intrat în echipa de vânzări"
+      },
+      "scope": {
+        "title": "Acces",
+        "sub": "Ce poate vedea și folosi Finn",
+        "granted": "Acordat",
+        "notGranted": "Neacordat",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · contacte și oferte",
+          "playbook": "Documente › Ghidul de vânzări",
+          "leadership": "#leadership",
+          "finance": "Foi de calcul financiare"
+        }
+      },
+      "sso": {
+        "title": "Autentificare unică",
+        "sub": "Furnizorul dvs. de identitate",
+        "connecting": "Se conectează…",
+        "connected": "Conectat la SSO-ul dvs. · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Conducere" },
+          { "name": "Emma Wilson", "team": "Vânzări" },
+          { "name": "Daniel Hart", "team": "Inginerie" }
+        ],
+        "synced": "48 de persoane sincronizate în 6 echipe · fără o a doua copie"
+      },
+      "host": {
+        "sub": "Frankfurt · UE",
+        "servers": "Serverele dvs. · datele dvs. rămân aici",
+        "checks": {
+          "database": "Bază de date · PostgreSQL-ul dvs.",
+          "files": "Fișiere · spațiul dvs. de stocare",
+          "models": "Modele · conturile dvs. AI"
+        },
+        "free": "Gratuit pentru uzul intern al organizației"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Prețuri",
+    "title": "Prețuri simple, care cresc odată cu echipa.",
+    "text": "Plătiți pentru fiecare persoană și pentru spațiul de stocare folosit. Angajații AI nu ocupă un loc — pot folosi conturile dvs. AI sau credite Nessie.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "pe utilizator / lună" },
+      "storage": { "amount": "10 €", "unit": "pe TB de stocare / lună pentru toată echipa — nu pe utilizator" },
+      "usageNote": "Angajații AI nu se taxează pe loc. Când folosesc modelele Nessie, consumă credite în funcție de utilizare.",
+      "features": [
+        "Canale, fire de discuție, mesaje directe și apeluri",
+        "Angajați AI nelimitați, cu adrese de e-mail proprii",
+        "Un asistent personal pentru fiecare",
+        "Aprobări, jurnal de audit și registru de costuri"
+      ],
+      "cta": "Cereți o invitație"
+    },
+    "selfHost": {
+      "title": "Preferați să-l găzduiți singuri?",
+      "text": "Rulați Nessie pentru uzul intern al organizației, pe infrastructura aleasă de dvs.",
+      "cta": "Ghid de găzduire"
+    },
+    "byo": {
+      "title": "Folosiți propriile conturi AI",
+      "text": "Folosiți propriul abonament AI pentru modelele acceptate sau plătiți cu credite Nessie. Instrumente precum cercetarea pe web pot consuma totuși credite, chiar și cu propriul plan AI.",
+      "more": "și altele"
+    },
+    "siteAgents": "Aveți nevoie de un agent în produsul dvs. web? <toolbox>Vedeți Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Un om. O echipă întreagă în spatele lui.",
+    "stats": [
+      { "value": "E-mail", "label": "o adresă reală pentru fiecare agent, nu o integrare de bot" },
+      { "value": "24/7", "label": "agenții lucrează în timp ce oamenii dvs. se odihnesc" },
+      { "value": "Alegerea dvs.", "label": "a infrastructurii pentru uzul intern al organizației" }
+    ]
+  },
+  "love": {
+    "title": "Ce primesc oamenii dvs. înapoi.",
+    "hoursBack": "+2 h",
+    "facts": {
+      "time": { "value": "Timp", "label": "recâștigat de la sarcinile repetitive și plictisitoare" },
+      "focus": { "value": "Concentrare", "label": "pe munca pe care o pot face doar oamenii" },
+      "clients": { "value": "Clienți", "label": "relații care primesc atenție adevărată" },
+      "ideas": { "value": "Idei", "label": "muncă creativă, cu loc să respire" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "sub-capotă",
+    "title": "Făcut să se conecteze la infrastructura dvs.",
+    "text": "PostgreSQL, Docker și un API documentat. Conectați-vă instrumentele, rulați agenți pe calculatoarele dvs. și alegeți unde stau datele.",
+    "docs": "Citiți documentația",
+    "terminalSessions": "Sesiuni de terminal",
+    "notes": {
+      "executor": "dați unui agent un calculator adevărat",
+      "api": "același API pe care îl folosește orice client Nessie"
+    },
+    "spec": {
+      "host": { "label": "gazdă", "value": "Docker Compose sau Terraform", "detail": "PostgreSQL 17 cu pgvector" },
+      "api": { "label": "api", "value": "API HTTP", "detail": "Tokenuri Bearer, același API ca în aplicații" },
+      "mcp": { "label": "mcp", "value": "Conectori MCP", "detail": "Asociați Claude Code sau Codex să lucreze în numele dvs." },
+      "executors": { "label": "executori", "value": "Executori la distanță", "detail": "Calculatoare cu macOS, Linux și Windows" },
+      "data": { "label": "date", "value": "Făcut în UE", "detail": "Infrastructura dvs., datele dvs." }
+    }
+  },
+  "finalCta": {
+    "title": "Echipa dvs. e pe cale să crească mult.",
+    "request": "Cereți o invitație",
+    "android": "Descărcați pentru Android"
+  }
+}

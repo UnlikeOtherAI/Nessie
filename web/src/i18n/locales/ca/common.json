@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Fes créixer el teu equip amb empleats d'IA",
+    "homeDescription": "Nessie dona al teu equip empleats d'IA amb les seves pròpies adreces de correu electrònic i números de telèfon: un departament de vendes que fa la feina prèvia, un CRM amb tots els canals de clients, campanyes, atenció en qualsevol idioma i empleats digitals dins del programari que ja fas servir. Una alternativa europea a Slack que pots allotjar tu mateix.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Principal",
+    "team": {
+      "label": "El teu equip",
+      "items": {
+        "employees": {
+          "label": "Empleats d'IA",
+          "summary": "Mira'ls investigar, respondre i informar."
+        },
+        "teamwork": {
+          "label": "Treball en equip",
+          "summary": "Un equip d'agents que treballa com un equip."
+        },
+        "people": {
+          "label": "Les teves persones",
+          "summary": "Més temps per als clients, per a la concentració i per a la feina creativa."
+        },
+        "control": {
+          "label": "Control",
+          "summary": "Un equip més gran. Control total."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Solucions",
+      "items": {
+        "sales": {
+          "label": "Departament de vendes",
+          "summary": "Llistes de clients potencials, primer contacte i seguiments fets pels agents; els contactes més interessants, per a les teves persones."
+        },
+        "crm": {
+          "label": "CRM i canals de clients",
+          "summary": "Números de telèfon, WhatsApp, SMS, bústies compartides, butlletins i xarxes socials."
+        },
+        "employees": {
+          "label": "Empleats digitals",
+          "summary": "Un fragment de codi posa un agent dins del programari que ja fas servir."
+        },
+        "industries": {
+          "label": "Sectors",
+          "summary": "Escape rooms, restaurants, arquitectes, constructors, cerveseries i molts més."
+        }
+      }
+    },
+    "pricing": "Preus",
+    "docs": "Documentació",
+    "why": "Per què Nessie"
+  },
+  "header": {
+    "search": "Cerca",
+    "menu": "Menú",
+    "signIn": "Inicia la sessió",
+    "account": "El teu compte"
+  },
+  "language": {
+    "button": "Idioma: {{language}}",
+    "search": "Cerca idiomes",
+    "list": "Idiomes",
+    "noMatch": "Cap idioma coincideix amb la cerca."
+  },
+  "cookie": {
+    "label": "Consentiment de galetes",
+    "text": "Fem servir galetes essencials per fer funcionar aquest lloc. Amb el teu permís, també fem servir galetes d'analítica per saber quines pàgines ajuden la gent.",
+    "policy": "Política de galetes",
+    "essential": "<strong>Essencials</strong> Necessàries per iniciar la sessió i per a la seguretat. Sempre activades.",
+    "analytics": "<strong>Analítica</strong> Ens ajuda a entendre quines pàgines són útils.",
+    "save": "Desa les opcions",
+    "preferences": "Preferències",
+    "reject": "Rebutja les no essencials",
+    "accept": "Accepta-ho tot"
+  },
+  "footer": {
+    "product": {
+      "title": "Producte",
+      "employees": "Empleats d'IA",
+      "teamwork": "Treball en equip",
+      "people": "Les teves persones",
+      "control": "Control",
+      "pricing": "Preus",
+      "android": "Aplicació per a Android"
+    },
+    "solutions": {
+      "title": "Solucions",
+      "sales": "Departament de vendes",
+      "crm": "CRM i canals de clients",
+      "employees": "Empleats digitals",
+      "industries": "Sectors"
+    },
+    "documentation": {
+      "title": "Documentació",
+      "installation": "Instal·lació",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Executors remots"
+    },
+    "why": {
+      "title": "Per què Nessie",
+      "eu": "Fet a la UE i residència de les dades",
+      "contact": "Contacte"
+    },
+    "privacy": "Privadesa",
+    "terms": "Condicions",
+    "cookiePreferences": "Preferències de galetes",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Documentació"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Departament de vendes",
+      "title": "El teu departament de vendes, amb agents que fan la feina prèvia",
+      "summary": "Els agents preparen les llistes de clients potencials, el primer contacte i cada seguiment. La teva gent de vendes parla amb els més interessats."
+    },
+    "crm": {
+      "navLabel": "CRM i canals de clients",
+      "title": "CRM, números de telèfon i tots els canals de clients",
+      "summary": "Un sol CRM per a persones i agents, amb números de telèfon, WhatsApp, SMS, bústies compartides, butlletins i xarxes socials."
+    },
+    "employees": {
+      "navLabel": "Empleats digitals",
+      "title": "Empleats digitals, dins del teu propi programari",
+      "summary": "Un fragment de codi posa un agent de Nessie dins de l'aplicació web o del panell d'administració que el teu equip ja fa servir."
+    },
+    "siteAgents": {
+      "navLabel": "Configuració de l'agent del lloc",
+      "title": "Caixa d'eines de l'agent del lloc",
+      "summary": "Com s'instal·la un empleat digital: l'origen, el script, què pot fer i qui paga l'ús que fa de la IA."
+    },
+    "installation": {
+      "navLabel": "Instal·lació",
+      "title": "Instal·lar Nessie",
+      "summary": "Executa Nessie en la infraestructura que tu triïs, des d'una sola màquina fins a un núvol gestionat."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "L'API HTTP que hi ha darrere de cada client de Nessie i com t'hi autentiques."
+    },
+    "connect": {
+      "navLabel": "Connecta ChatGPT i Claude",
+      "title": "Connecta ChatGPT, Claude i altres aplicacions d'IA",
+      "summary": "Afegeix Nessie a ChatGPT, Claude, Claude Code o qualsevol client MCP, i tria què pot fer en nom teu."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP i eines connectades",
+      "summary": "Connecta Nessie a servidors MCP i aparella un agent extern perquè pugui treballar a Nessie en nom teu."
+    },
+    "executors": {
+      "navLabel": "Executors remots",
+      "title": "Executors remots",
+      "summary": "Dona a un agent un ordinador de veritat on treballar, en Linux, macOS o Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Instal·la un executor",
+      "title": "Configura un executor remot",
+      "summary": "Instal·la, aparella i gestiona un ordinador que funciona amb els agents de Nessie."
+    },
+    "eu": {
+      "navLabel": "Fet a la UE i residència de les dades",
+      "title": "Fet a la UE, i on són les teves dades",
+      "summary": "On es fa Nessie, on són les teves dades i què controles quan l'allotges tu mateix."
+    },
+    "contact": {
+      "navLabel": "Contacte",
+      "title": "Contacta'ns",
+      "summary": "Pregunta'ns el que vulguis sobre Nessie, des d'una primera ullada fins a fer-lo funcionar per a tota la teva empresa."
+    },
+    "terms": {
+      "navLabel": "Condicions",
+      "title": "Termes i condicions",
+      "summary": "Les condicions que acceptes quan uses Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Privadesa",
+      "title": "Política de privadesa",
+      "summary": "Quines dades personals tracta Nessie, per què, i què pots demanar-nos que en fem."
+    }
+  },
+  "legal": {
+    "translationNotice": "Aquesta pàgina és una traducció, perquè la puguis llegir en la teva llengua. Si difereix de la versió anglesa, s'aplicarà la versió anglesa."
+  },
+  "notFound": {
+    "title": "Aquesta pàgina no hi és.",
+    "lede": "L'adreça pot haver canviat, o potser no ha existit mai. Aquestes són les pàgines que sí que hi són.",
+    "home": "La pàgina d'inici"
+  }
+}

@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Tegevusala · {{label}}",
+    "cta": "Taotlege kutse",
+    "intro": "Olukord",
+    "day": "Päeva töö",
+    "tabs": "Töösuunad",
+    "next": {
+      "kicker": "Iseseisvalt",
+      "title": "Mida see järgmiseks teeb, ilma et keegi seda palub.",
+      "text": "Iga kaart kordab ühte asja, mida agendid selles valdkonnas teevad ilma palveta. Sõnad on selle ala omad; toimimisloogika on sama, mida saab iga Nessie tiim."
+    },
+    "together": {
+      "kicker": "Endiselt suhtluskeskkond",
+      "text": "Nessie on eelkõige vestlusplatvorm: kanalid, lõimed, otsesõnumid ja kõned. Teie inimesed ja agendid planeerivad samades ruumides, otsustavad strateegia koos ning näevad üksteise tööd. Keegi ei jää kõrvale."
+    },
+    "suite": {
+      "title": "Millele see toetub",
+      "text": "Nessie osad, millele see leht toetub. Igaüks neist on selgitatud omal lehel."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Õllepruulikoja müügiprobleem ei ole õlu, vaid eeltöö. Kogu riigis on tuhandeid pube. Igaühele tuleb saata esimene sõnum, järelpäring, proov ja kõne, samal ajal kui inimesed, kes peaksid degusteerimistel õlut valama, kirjutavad e-kirju, millele keegi ei vasta.",
+        "Nessie agendid uurivad iga käsitööõllega pubi riigis, hindavad, kes sobib, ja alustavad vestlust nii, nagu teie müügiinimesed valivad: esmalt sõnumiga, ja kui pubi vastab, siis e-kirjaga, milles on pakkumine. Iga järelkontakt toimub õigel ajal. Enne mis tahes pakkumise saatmist kontrollib agent laoseisu, nii et ta ei lubaks vaadi, mida teil enam pole."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Pubide leidmine",
+          "title": "Iga pubi kogu riigis nimekirjas esmaspäevaks.",
+          "summary": "Agent loeb kataloogid, kaardid ning pubide enda lehti ja sotsiaalmeedia kontosid ning koostab nimekirja iga pubi käsitööõllede loeteluga.",
+          "stages": [
+            "Nimetate piirkonna",
+            "Uurib pube",
+            "Hindab sobivust",
+            "Lisatud CRM-i",
+            "Nimekiri valmis"
+          ]
+        },
+        "outreach": {
+          "label": "Kontakt",
+          "title": "Esmalt sõnum, siis pakkumine, siis järelkontakt. Midagi ei unune.",
+          "summary": "Teie müügiinimene kinnitab strateegia ühe korra. Agent saadab esimese sõnumi ja kui pubiomanik vastab „Hea küll, saatke“, järgneb pakkumisega e-kiri.",
+          "stages": [
+            "Strateegia kinnitatud",
+            "Saadab sõnumi",
+            "Pubiomanik vastab",
+            "Saadab pakkumise e-kirjaga",
+            "Järelkontakt planeeritud"
+          ]
+        },
+        "stock": {
+          "label": "Laoseis",
+          "title": "Pakub ainult seda, mis on külmladus.",
+          "summary": "Enne iga pakkumist loeb agent laoseisu. Eelmisel nädalal välja müüdud IPA ei ole nimekirjas; eile saabunud uus pale ale on.",
+          "stages": [
+            "Pakkumine küsitud",
+            "Loeb laoseisu",
+            "Koostab pakkumise",
+            "Teie reeglite piires",
+            "Saadetud, täpne"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Koostab nimekirja, kui teete õlut",
+          "text": "Teie nimetatud piirkonnas käib iga nädal kontroll. Uued pubid ja uued omanikud ilmuvad nimekirja koos sellega, mida nad valavad.",
+          "demo": {
+            "source": "Pubid · Yorkshire",
+            "query": "käsitööõllepubid",
+            "found": [
+              "The Grey Horse, Leeds · 8 käsitööõllekraani",
+              "Brewdog alternatiiv: Northern Monk Refectory",
+              "The Fox, Harrogate · uus omanik"
+            ],
+            "chip": "142 pubi nimekirjas · 19 uut sel nädalal"
+          }
+        },
+        {
+          "title": "Alustab sõnumiga, nagu kokku lepiti",
+          "text": "Esimene sõnum on lühike ja saadetakse SMS-iga. Teie müügiinimene kinnitab partii kanalis #müük; vastus viib vestluse e-kirjale, kus on pakkumine.",
+          "demo": {
+            "channel": "müük",
+            "members": "2 inimest · 1 agent",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "Partii 3 näeb hea välja, saatke sõnumid.",
+            "reply": "Saadetud 40 sõnumit. 11 vastas jaatavalt; nende pakkumised saadetakse e-kirjaga ja järelkontaktid on broneeritud.",
+            "chip": "11 soojat liidet üle antud Priyale"
+          }
+        },
+        {
+          "title": "Kontrollib laoseisu enne, kui lubab",
+          "text": "Pubile saadetav pakkumine vastab külmlaole. Kui õlu saab otsa, vahetab agent selle teil oleva vastu.",
+          "demo": {
+            "system": "Laoseis · külmladu",
+            "ask": "IPA on alles 4 kegi. Kas pakun selle asemel pale ale’i?",
+            "chip": "Pakkumine saadetud pale aleega · IPA hoitud tagasi",
+            "items": [
+              "Pale ale (vaat)",
+              "IPA (kegg)",
+              "Stout (vaat)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Müügiinimesed otsustavad strateegia; agendid teevad eeltöö",
+        "text": "Strateegia (esmalt sõnum, kellele helistada, mida pakkuda) lepivad teie müügiinimesed ja agendid kokku kanalis #müük, ning iga partii läheb välja alles siis, kui inimene selle kinnitab. Kui pubi ütleb jah, annab agent selle koos kogu ajalooga üle müügiinimesele. Teie meeskond veedab päeva soojade liidete ja degusteerimistega, mitte esmaste sõnumitega.",
+        "points": [
+          "Müügiinimene kinnitab iga kontaktipartii ja iga pakkumise.",
+          "Soe vastus antakse inimesele koos kogu lõimega.",
+          "Laoseis loetakse reaalajas; agent ei luba üle."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Väike ettevõte elab broneeringutest. Kontaktvorm täitub öösel, broneerimiskalendris on augud, mida keegi ei jõua täita, ja uudiskiri saadetakse siis, kui keegi lõpuks selle kallale asub. Turistid kirjutavad jaapani, hispaania ja saksa keeles ning vastus, mille nad saavad, on hiline või vales keeles.",
+        "Nessie abil loevad ettevõtte agendid iga vormi ja e-kirja, vastavad teie antud teabe põhjal toatele, peavad kalendrit ja saadavad uudiskirja igale inimesele keeles, milles ta kirjutas. Kui toa ujutab üle ja laupäev tuleb ümber planeerida, leiab agent kõik sel päeval broneerinud ja teatab neile, enne kui nad teele asuvad."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Broneeringud",
+          "title": "Iga päring muutub broneeringuks või selgeks vastuseks.",
+          "summary": "Jaapani perekond küsib laupäeva kohta keskööl. Kui te ärkate, on nad juba broneeritud ja neil on juhised olemas.",
+          "stages": [
+            "Vorm keskööl",
+            "Loeb jaapani keeles",
+            "Kontrollib kalendrit",
+            "Teie reeglite piires",
+            "Broneeritud ja kinnitatud"
+          ]
+        },
+        "incident": {
+          "label": "Intsident",
+          "title": "Kui laupäev tuleb ümber planeerida, kuulevad kõik enne, kui kodust lahkuvad.",
+          "summary": "Teie üks sõnum: „Vaarao tuba on sel nädalavahetusel suletud.“ Agent leiab kõik broneeringud, koostab ümberbroneerimise pakkumise ja saadab selle, kui te selleks loa annate.",
+          "stages": [
+            "Teate sellest",
+            "Leiab broneeringud",
+            "Koostab pakkumised",
+            "Kinnitate",
+            "Kõik on teavitatud"
+          ]
+        },
+        "newsletter": {
+          "label": "Uudiskiri",
+          "title": "Üks uudiskiri, kirjutatud üks kord, loetud kaheteistkümnes keeles.",
+          "summary": "Kirjutate uudised uue toa kohta. Iga tellija saab need keeles, milles ta end tellis, ja agent järgib kirja avanud inimestega.",
+          "stages": [
+            "Kirjutate uudised",
+            "Tõlgib lugeja järgi",
+            "Kinnitate",
+            "Saadab nimekirjale",
+            "Järgib avajaid"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Vastab vormile enne, kui te ärkate",
+          "text": "Iga kontaktivormi saadetist loetakse, sellele vastatakse teie märkmete põhjal toate kohta ning see broneeritakse, kui külastaja soovib aega.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "lau 13:00",
+              "lau 14:30",
+              "lau 16:00",
+              "lau 17:30"
+            ],
+            "chip": "Broneeritud lau 16:00 · kinnitatud jaapani keeles"
+          }
+        },
+        {
+          "title": "Teavitab broneeritud külastajaid muudatusest",
+          "text": "Intsident, sulgemine või hilisem avamine: agent leiab, keda see puudutab, ja saadab igaühele ühe sõnumi tema keeles.",
+          "demo": {
+            "channel": "E-kiri · 14 broneeringut sel laupäeval",
+            "message": "Vaarao tuba on laupäeval suletud. Siin on kaks uut aega või täielik tagasimakse.",
+            "languages": [
+              "jaapani",
+              "hispaania",
+              "saksa"
+            ],
+            "chip": "Saadetud 14 · ümber broneeritud 9 · tagasi makstud 2"
+          }
+        },
+        {
+          "title": "Hoiab uudiskirja käimas",
+          "text": "Nimekiri kasvab teie kodulehe registreerimisvormist. Agent koostab kuu e-kirja, teie kinnitate selle, see saadetakse ja agent teatab, kes seda avas.",
+          "demo": {
+            "when": "Esimene esmaspäev · 09:00",
+            "chores": [
+              "Koosta kuu uudiskiri",
+              "Tõlgi 12 keelde",
+              "Teata eelmise kuu avajad"
+            ],
+            "chip": "Mustand kinnitamiseks valmis"
+          }
+        }
+      ],
+      "together": {
+        "title": "Ikka teie paik, ikka teie hääl",
+        "text": "Agendid töötavad samades kanalites nagu teie personal. Küsimus kahekümne inimese grupi kohta tõstatatakse kanalis #broneeringud ja vahetuses olev inimene vastab sellele; ülejäänu teeb agent. Külastajatele ei lähe välja midagi, mida te pole kinnitanud, ja kui te vastust kord parandate, ei naase see enam.",
+        "points": [
+          "Iga sõnumi broneeringu muutmise kohta kinnitate teie.",
+          "Personal ja agendid planeerivad nädalavahetuse ühes kanalis.",
+          "Külastaja, kes eelistab inimest, saab inimese: agent annab vestluse üle."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Külalised küsivad samu küsimusi igal kellaajal: kas saab varem sisse registreeruda, kas on parkimiskohti, kui kaugel on jaam, kas saab saata arve. Vastuvõtu töötaja vastab neile, millele saab, ja ülejäänud ootavad hommikuni.",
+        "Nessie agendid valdavad kõike, mida teate kinnisvara kohta, ja vastavad sellest külalise enda keeles, kanalis, mida külaline kasutas. Nad võtavad vastu broneerimispäringud, saadavad saabumisjuhised ning tõstatavad ebatavalise asja teie meeskonnale kanalis, kus te juba töötate."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Päringud",
+          "title": "Kell 2 öösel tehtud päring on kell 2:05 broneering.",
+          "summary": "Külaline kirjutab saksa keeles, agent kontrollib vabu kohti ja teie hindu ning vastab saksa keeles broneerimislingiga.",
+          "stages": [
+            "Külaline kirjutab",
+            "Kontrollib vabu kohti",
+            "Pakub teie hinda",
+            "Teie reeglite piires",
+            "Broneeritud"
+          ]
+        },
+        "arrival": {
+          "label": "Saabumised",
+          "title": "Iga külaline on saabumiseks kõik vajaliku kätte saanud.",
+          "summary": "Kolm päeva enne saabumist saab iga külaline juhised, uksekoodi ja kohalikud soovitused oma keeles ning agent vastab vastustele.",
+          "stages": [
+            "Kolm päeva ette",
+            "Koostab tervituse",
+            "Tõlgib iga külalise järgi",
+            "Saadab WhatsAppiga",
+            "Vastab vastustele"
+          ]
+        },
+        "phone": {
+          "label": "Telefon",
+          "title": "Telefonile vastatakse siis, kui lauas kedagi pole.",
+          "summary": "Agent võtab kõne vastu, vastab sellele, mida saab teie märkmete põhjal, ja jätab hommikuvahetusele kokkuvõtte kõigest, mida ei saanud lahendada.",
+          "stages": [
+            "Telefon heliseb",
+            "Agent vastab",
+            "Kontrollib märkmeid",
+            "Kokkuvõte kanalisse #vastuvõtt",
+            "Hommikul jätkatakse"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Vastab külalisele tema keeles",
+          "text": "Külaline kirjutab saksa keeles; agent vastab saksa keeles teie toakirjelduse ja majareeglite põhjal.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Kontrollin reedeseid lahkumisi…",
+            "checked": "Tuba 4 on reedel alates 10:00 vaba",
+            "agent": "Vastuvõtt",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Vastatud saksa keeles 2 minutiga"
+          }
+        },
+        {
+          "title": "Saadab saabumisjuhised kõigile",
+          "text": "Üks tervitussõnum, mille kirjutate üks kord, jõuab igale saabuvale külalisele tema enda keeles kolm päeva enne reisi.",
+          "demo": {
+            "channel": "WhatsApp · reedel saabuvad",
+            "message": "Teie tuba on valmis alates kell 15:00. Uksekood ja juhised on allpool.",
+            "languages": [
+              "saksa",
+              "prantsuse",
+              "itaalia"
+            ],
+            "chip": "Saadetud 11 · vastatud 3 küsimusele"
+          }
+        },
+        {
+          "title": "Tõstatab asjad, mida ei saa ise lahendada",
+          "text": "Külaline soovib täis päeval hilist väljaregistreerimist. Agent küsib kanalis #vastuvõtt ja vahetuses olev inimene otsustab ühe klõpsuga.",
+          "demo": {
+            "channel": "vastuvõtt",
+            "members": "3 inimest · 1 agent",
+            "person": "Vastuvõtt",
+            "agent": "Sam",
+            "ask": "Tuba 7 palub pühapäeval väljaregistreerimist kell 14:00. Tuba vabaneb kell 15:00. Kas lubame?",
+            "reply": "Jah, lubame. Ütelge neile, et kell 14:00 sobib.",
+            "chip": "Külaline teavitatud 1 minutiga"
+          }
+        }
+      ],
+      "together": {
+        "title": "Teie meeskond seab reeglid; agendid peavad neist kinni",
+        "text": "Majareeglid, hinnad ja erandid on teie. Agendid töötavad nende piires ja küsivad, kui midagi jääb välja. Vastuvõtt, majapidamine ja agendid jagavad samu kanaleid, nii et hiline saabumine või katkenud katel on üks lõim, mida kõik näevad.",
+        "points": [
+          "Hindu ja tagasimakseid muudab ainult inimese kinnitus.",
+          "Külalise kaebus jõuab alati inimeseni.",
+          "Majapidamine näeb agendi saabumisnimekirja samas kanalis."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Restoran toimib tosina väikese otsuse varal päevas, millele teenindusajal kellelgi aega pole: tarnijatellimus, laud, mis broneeriti topelt, arvustus, millele tuleb vastata, püsikliendid, kes peaksid teadma reedesest eripakkumisest.",
+        "Nessie agendid logivad sisse teie laosüsteemi, broneeringuraamatusse ja sotsiaalmeediakontodele. Nad jälgivad laoseisu ja märkavad, et burgripihvid, karploomad ja mõned köögiviljad lähevad enne laupäeva otsa. Kolmapäeval küsivad nad: „Kas soovite, et tellin tarne, et nädalavahetusel midagi puudu ei jääks?“ Teie vastate jah ja see on tehtud."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Laoseis",
+          "title": "Tellimus läheb välja kolmapäeval, mitte laupäeva hommikul.",
+          "summary": "Agent loeb laoseisu süsteemi iga päev. Kui ta näeb, et nädalavahetusel jääb puudu, koostab ta tarnijatellimuse ja küsib teilt ühe korra.",
+          "stages": [
+            "Loeb laoseisu",
+            "Märkab puudujäägi",
+            "Koostab tellimuse",
+            "Teie kinnitate",
+            "Tarne reedel"
+          ]
+        },
+        "reviews": {
+          "label": "Arvustused",
+          "title": "Iga arvustus saab vastuse teie toonis.",
+          "summary": "Arvustus ilmub Google’i või Instagrami. Agent vastab nii, nagu te teda õpetasite; kaebus ootab inimest.",
+          "stages": [
+            "Arvustus avaldatud",
+            "Loeb broneeringut",
+            "Koostab vastuse",
+            "Teie reeglite piires",
+            "Vastatud"
+          ]
+        },
+        "regulars": {
+          "label": "Püsikliendid",
+          "title": "Teie püsikliendid kuulevad reedesest eripakkumisest SMS-iga.",
+          "summary": "Kokk kirjutab eripakkumise kanalisse #köök. Agent teeb sellest WhatsAppi või SMS-i neile püsiklientidele, kes ütlesid, et soovivad teada, ja broneerib vastused.",
+          "stages": [
+            "Kokk postitab eripakkumise",
+            "Koostab sõnumi",
+            "Teie kinnitate",
+            "Saadetud püsikliendile",
+            "Vastused broneeritud"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Jälgib teie eest laoseisu",
+          "text": "Ühendatud teie laoseisu haldussüsteemiga näeb agent, mis on otsa lõppemas ja mida nädalavahetuse broneeringud vajavad.",
+          "demo": {
+            "system": "Laoseis · köök",
+            "ask": "Kas soovite, et tellin kolmapäeval tarne, et nädalavahetusel midagi puudu ei jääks?",
+            "chip": "Tellimus kinnitatud · tarne reedel kell 07:00",
+            "items": [
+              "Burgripihvid",
+              "Karploomad",
+              "Köögiviljad"
+            ]
+          }
+        },
+        {
+          "title": "Vastab arvustusele nii, nagu teie vastaksite",
+          "text": "Agent on lugenud teie varasemaid vastuseid ja broneeringut, millest arvustus räägib. Tänusõnum läheb kohe välja; kaebuse koostab agent teie jaoks.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Reedene eripakkumine: metsseente tagliatelle. Broneerige laud lingi kaudu.",
+            "person": "Marta Ruiz",
+            "comment": "Kas see on taimetoitlane? Tulen reedel õega!",
+            "reply": "On küll, ja meil on kahele laud kell 19:30, kui see sobib. Kas hoian selle kinni?",
+            "chip": "Vastatud 3 minutiga · laud hoitud"
+          }
+        },
+        {
+          "title": "Võtab broneeringu SMS-ist",
+          "text": "Püsiklient kirjutab restorani numbrile. Agent kontrollib broneeringuraamatut, pakub vabu laudu ja kinnitab selle, mille klient valib.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Laud kuuele laupäeva õhtul?",
+            "slots": [
+              "lau 18:00",
+              "lau 18:30",
+              "lau 20:00",
+              "lau 21:00"
+            ],
+            "chip": "Broneeritud lau 20:00 · kinnitatud SMS-iga"
+          }
+        }
+      ],
+      "together": {
+        "title": "Köök, saal ja agendid ühes ruumis",
+        "text": "Kokk, juhataja ja agendid jagavad samu kanaleid. Eripakkumise postitab kanalisse #köök inimene; agent teeb sellest sõnumi püsikliendidele. Tarnijatellimus ootab omaniku jaatust. Kui agent vastab kord valesti, ütlete talle ja see ei kordu.",
+        "points": [
+          "Omanik kinnitab iga tarnijatellimuse ja iga tagasimakse.",
+          "Kaebusele ei vasta kunagi ainult agent.",
+          "Personal näeb samas lõimes, mida agent ja kellele saatis."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Praktika aeg kulub järelepärimisele: pangaväljavõtted, mis pole saabunud, kliendid, kes unustavad kviitungid, käibedeklaratsioon, mille tähtajani on üheksa päeva ja andmeid veel pole. Partner, kes peaks nõu andma, saadab meeldetuletuskirju.",
+        "Nessie agendid teavad iga kliendi tähtaegu ja seda, mis igalt puudu on. Nad nõuavad viisakalt, teie tooniga, kanalis, mida klient kasutab, ja ütlevad teile, millised kliendid on veel maas. Uue kliendi seadistab agent: teenuslepingu, küsimustiku ja juurdepääsu raamatupidamissüsteemile. Teie inimesed annavad nõu."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Järelepärimine",
+          "title": "Puuduvaid dokumente nõutakse iga nädal teie toonis.",
+          "summary": "Agent teab, mis iga kliendi puudu on, ja küsib seda. Kui see saabub, salvestab ta selle ja märgib loendis ära. Teie näete, kes on veel maas.",
+          "stages": [
+            "Esmaspäevane kontroll",
+            "Leiab puuduva",
+            "Nõuab igalt kliendilt",
+            "Salvestab saabunu",
+            "Näete, kes on maas"
+          ]
+        },
+        "deadlines": {
+          "label": "Tähtajad",
+          "title": "Iga esitamine on tahvlil koos kuupäevaga.",
+          "summary": "Käibemaks, aastalõpud, ettevõtte kinnitusavaldused: agent hoiab need tahvlil, liigutab neid töö käigus ja hoiatab teid kaks nädalat ette.",
+          "stages": [
+            "Tähtaeg määratud",
+            "Jälgib tööd",
+            "Hoiatab kaks nädalat ette",
+            "Partner vaatab üle",
+            "Esitatud"
+          ]
+        },
+        "onboarding": {
+          "label": "Uued kliendid",
+          "title": "Uus klient on seadistatud enne esimest kohtumist.",
+          "summary": "Teenusleping saadetud, küsimustik täidetud, juurdepääs raamatupidamissüsteemile küsitud: agent teeb seadistuse ja ütleb teile, mida ta sai teada.",
+          "stages": [
+            "Klient registreerub",
+            "Saadab kirja",
+            "Kogub vastused",
+            "Partner kinnitab",
+            "Valmis nõustamiseks"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Nõuab puuduvat",
+          "text": "Iga esmaspäev kirjutab agent klientidele, kes on veel dokumente võlgu, teie toonis, ja teatab, kes on maas.",
+          "demo": {
+            "when": "Igal esmaspäeval · 08:00",
+            "chores": [
+              "Nõua 9 kliendilt väljavõtteid",
+              "Esita 4, mis saabusid",
+              "Teata, kes on veel maas"
+            ],
+            "chip": "3 klienti veel maas · partner teavitatud"
+          }
+        },
+        {
+          "title": "Vastab kvartaliküsimustele",
+          "text": "„Kas ma saan seda maha arvata?“ „Millal on käibemaks tasuda?“ Agent vastab teie juhiste põhjal; kõik, mis on nõuanne, ootab raamatupidajat.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Millal on meie käibedeklaratsiooni tähtaeg ja mida te veel minult vajate?",
+            "working": "Kontrollin Tomi tähtaegu ja dokumendiloendit…",
+            "checked": "Tähtaeg 7. veebruar · puudub 2 pangaväljavõtet",
+            "agent": "Ashdown",
+            "subject": "Käibedeklaratsioon",
+            "reply": "Tähtaeg 7. veebruar. Vajame veel oktoobri ja novembri väljavõtteid.",
+            "chip": "Vastatud 1 minutiga · nõuandeid ei antud"
+          }
+        },
+        {
+          "title": "Hoiab tahvli tõena",
+          "text": "Iga tähtaeg on pilet. Agent liigutab seda töö käigus ja palub partneril enne esitamist üle vaadata.",
+          "demo": {
+            "ask": "Esita Barker Ltd käibedeklaratsioon · tasumisele 4 120 £",
+            "chip": "Üle vaadanud ja esitanud Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agendid nõuavad; raamatupidajad annavad nõu",
+        "text": "Praktika ja tema agendid jagavad kanalit iga kliendi kohta. Agent teeb nõudmise, esitamise ja seadistuse; partner vaatab üle iga esituse ja annab iga nõu. Agent ei anna kunagi nõuandeid ja kui ta pole kindel, küsib ta kanalis.",
+        "points": [
+          "Partner vaatab iga esituse enne väljasaatmist üle.",
+          "Nõu annab inimene; agent vastab ainult faktidele teie juhendi põhjal.",
+          "Kliendid saavad alati pöörduda oma raamatupidaja poole, mitte ainult agendi."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Väikesel heategevusorganisatsioonil on üks inimene, kes tegeleb fondi kogumise, suhtlusega ja vabatahtlike graafikuga, tavaliselt korraga. Toetustaotlused jäävad esitamata, sest keegi neid ei märganud; annetajatele tänatakse hilinenult; vabatahtlikud saavad teada laupäevast reede õhtul.",
+        "Nessie agendid otsivad öösel üles toetused, millele te vastate, ja koostavad taotlused teie aastaaruande, poliitikate ja varasemate taotluste põhjal. Viis on hommikul kinnitamiseks valmis ning agent pakub, et vaatab iga kahe nädala tagant uuesti. Iga annetus saab teie häälega tänukirja ja vabatahtlikud kuulevad laupäevast esmaspäeval."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Toetused",
+          "title": "Iga toetus, millele vastate, leitud ja koostatud.",
+          "summary": "Sihtasutused, omavalitsused, loteriirahastud: agent loeb kriteeriume teie tegevuse vastu ja koostab sobivad taotlused teie enda dokumentidest.",
+          "stages": [
+            "Otsib öö läbi",
+            "Kontrollib tingimusi",
+            "Koostab teie dokumentidest",
+            "Kinnitate",
+            "Esitatud"
+          ]
+        },
+        "donors": {
+          "label": "Annetajad",
+          "title": "Iga annetaja on samal päeval tänatud.",
+          "summary": "Annetus laekub; agent kirjutab tänukirja nii, nagu teie juht seda kirjutaks, lisab annetaja õigesse nimekirja ja märgib, mis neile korda läheb.",
+          "stages": [
+            "Annetus laekub",
+            "Koostab tänukirja",
+            "Teie reeglite piires",
+            "Lisatud CRM-i",
+            "Tänatud"
+          ]
+        },
+        "volunteers": {
+          "label": "Vabatahtlikud",
+          "title": "Laupäev korraldatakse esmaspäeval.",
+          "summary": "Agent küsib, kes saab tulla, täidab graafiku, saadab üksikasjad WhatsAppiga igale vabatahtlikule tema keeles ja teatab koordinaatorile, kellest puudu tuleb.",
+          "stages": [
+            "Üritus tahvlil",
+            "Küsib, kes saab tulla",
+            "Täidab graafiku",
+            "Koordinaator kontrollib",
+            "Kõik on briifitud"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Leiab toetused öö läbi",
+          "text": "Küsige üks kord. Agent otsib, kontrollib tingimusi teie heategevusorganisatsiooni vastu ja tuleb tagasi nende toetustega, mida saate võita.",
+          "demo": {
+            "source": "Toetuste andjad · Suurbritannia",
+            "query": "noorte spordiala, alla 25 000 £",
+            "found": [
+              "Sport England · väikesed toetused, 3 nädalat",
+              "Community Fund · Awards for All",
+              "Maakonna sihtasutus · noorteprogramm"
+            ],
+            "chip": "5 taotlust koostatud kinnitamiseks"
+          }
+        },
+        {
+          "title": "Ootab teie kinnitust enne esitamist",
+          "text": "Iga taotlus koostatakse teie enda dokumentidest ja ootab, kuni vastutav inimene selle läbi loeb ja vajutab „Kinnita“.",
+          "demo": {
+            "ask": "Esita Sport England väike toetus · 9 800 £",
+            "chip": "Kinnitas Hana · esitatud"
+          }
+        },
+        {
+          "title": "Annab vabatahtlikele briifingu",
+          "text": "Üks sõnum laupäevast jõuab igale graafikus olevale vabatahtlikule tema enda keeles WhatsAppis.",
+          "demo": {
+            "channel": "WhatsApp · laupäeva 18 vabatahtlikku",
+            "message": "Laupäev: kogunemine paviljoni juures kell 09:00. Kõrgnähtav vest ja kindad on olemas; võtke kaasa vett.",
+            "languages": [
+              "inglise",
+              "urdu",
+              "poola"
+            ],
+            "chip": "Saadetud 18 · kinnitanud 16 · meelde tuletatud 2"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agendid otsivad; teie inimesed otsustavad, mida küsida",
+        "text": "Juht, fondi kogumise spetsialist ja agendid töötavad samades kanalites. Agent toob toetused ja mustandid; inimesed otsustavad, mida esitada ja mida heategevusorganisatsioon lubab. Annetajasuhted jäävad inimestele; agent hoolitseb selle eest, et keegi ununeks.",
+        "points": [
+          "Inimene kinnitab iga taotluse ja iga annetajale saadetava sõnumi.",
+          "Agent selgitab, miks toetus sobib, ja õpib sellest, mida te tagasi lükkate.",
+          "Vabatahtlikud ja annetajad saavad alati pöörduda inimese poole."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Igaüks, kes töötab aegade järgi, teab vaikse telefoni hinda: broneering, mis läks naabruses asuvasse salongi, sest keegi ei võtnud kõnet vastu, või vaba aeg, mis jäi tühjaks, sest tühistamine tuli kell kaheksa hommikul.",
+        "Nessie agendid vastavad telefonile, veebivestlusele, WhatsAppile ja e-kirjadele. Nad broneerivad teie kalendrisse, saadavad meeldetuletuse kaks päeva enne ja kui keegi tühistab, pakuvad nad vaba aega ooteloendile, enne kui registripidaja on mantli seljast võtnud. Küsimused, millele vastate päevas kakskümmend korda, saavad vastuse teie märkmete põhjal."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Broneeringud",
+          "title": "Broneeritud sel kanalil, mida nad kasutasid.",
+          "summary": "SMS, kõne, sõnum Instagramis: agent loeb kalendrit, pakub vabu aegu ja kinnitab selle, mille klient valib.",
+          "stages": [
+            "Klient kirjutab või helistab",
+            "Loeb kalendrit",
+            "Pakub vabu aegu",
+            "Teie reeglite piires",
+            "Broneeritud ja meeldetuletus saadetud"
+          ]
+        },
+        "cancellation": {
+          "label": "Tühistamised",
+          "title": "Tühistatud aeg täidetakse enne, kui see teile maksma läheb.",
+          "summary": "Kell 10:00 aeg tühistatakse kell 08:10. Kell 08:20 on agent selle pakkunud kolmele ootajale ja esimene jaa saab aja.",
+          "stages": [
+            "Tühistamine kell 08:10",
+            "Loeb ooteloendit",
+            "Pakub aega",
+            "Esimene jaa võidab",
+            "Kalender jälle täis"
+          ]
+        },
+        "questions": {
+          "label": "Küsimused",
+          "title": "Kakskümmend igapäevast küsimust, vastatud teie märkmete põhjal.",
+          "summary": "Parkimine, hinnad, mida kaasa võtta, kui kaua see kestab: agent vastab sellele, mille te kord kirja panite. Kõik meditsiiniline või ebatavaline läheb inimesele.",
+          "stages": [
+            "Küsimus saabub",
+            "Kontrollib märkmeid",
+            "Vastab selgelt",
+            "Ebatavaline → inimene",
+            "Vastatud"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Broneerib SMS-ist",
+          "text": "Klient kirjutab stuudio numbrile. Agent loeb kalendrit ja pakub vabu aegu; broneering ja meeldetuletus seatakse korraga.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Kas neljapäeva pärastlõunal oleks võimalik juukseid lõigata ja värvida?",
+            "slots": [
+              "neljap 13:00",
+              "neljap 14:30",
+              "neljap 16:00",
+              "reede 10:00"
+            ],
+            "chip": "Broneeritud neljap 16:00, Leah juures · meeldetuletus teisipäeval"
+          }
+        },
+        {
+          "title": "Täidab tühistatud aja",
+          "text": "Vaba aeg pakutakse ooteloendile minutiga, kui see avaneb; igale inimesele kirjutatakse tema keeles.",
+          "demo": {
+            "channel": "SMS · ooteloend, 3 inimest",
+            "message": "Täna avanes just kell 10:00 vaba aeg. Esimene, kes vastab, saab selle.",
+            "languages": [
+              "inglise",
+              "rumeenia",
+              "hispaania"
+            ],
+            "chip": "Täidetud 6 minutiga"
+          }
+        },
+        {
+          "title": "Saadab meeldetuletused iga päev",
+          "text": "Kaks päeva ette saab iga kohtumine meeldetuletuse. Muudatust vajavad vastused broneeritakse ümber; ülejäänud kinnitatakse kalendris.",
+          "demo": {
+            "when": "Igal päeval · 09:00",
+            "chores": [
+              "Meenuta neljapäeva 14 kliendile",
+              "Broneeri ümber 2, kes vastasid",
+              "Kinnita ülejäänud kalendris"
+            ],
+            "chip": "Tehtud · märgitud 1 kohale ilmumata jäämise oht"
+          }
+        }
+      ],
+      "together": {
+        "title": "Teie vastuvõtt, ilma tüütu tööta",
+        "text": "Registripidaja ja agendid töötavad samas kanalis. Agent broneerib ja meenutab; registripidaja tegeleb kliendiga, kes soovib rääkida, ja ütleb agendile korra, kui midagi tuleks teisiti teha. Kõik meditsiiniline, isiklik või ebatavaline kuulub inimesele.",
+        "points": [
+          "Hinnad ja tühistustasud muutuvad ainult teie ütlusel.",
+          "Kõik meditsiiniline või isiklik antakse igal juhul inimesele.",
+          "Personal näeb iga agendi tehtud broneeringut kalendris ja kanalis."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Konsultandi tasustatav tund on see, mis kulub kandidaadiga, kes sobib ametikohale, või kliendiga, kes on tööle võtmas. Ülejäänud päev kulub kandidaatide otsimisele, esimestele vestlustele, kalendrite sobitamisele ja järelkontaktile, mis jäi tegemata.",
+        "Nessie agendid otsivad iga ametikoha jaoks tööportaalidest ja teie enda andmebaasist, saadavad esimese sõnumi, esitavad konsultandi kirjutatud sõeluuringu küsimused ning broneerivad intervjuu mõlemasse kalendrisse. Iga kandidaat ja klient saab järelkontakti õigel ajal. Konsultant näeb lühinimekirja, mitte virna."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Kandidaatide otsing",
+          "title": "Iga ametikoha lühinimekiri on hommikuks valmis.",
+          "summary": "Agent otsib öö läbi portaalidest ja teie andmebaasist, hindab iga kandidaadi vastavust kirjeldusele ning konsultant alustab päeva kümne nimega.",
+          "stages": [
+            "Ametikoht avatud",
+            "Otsib öö läbi",
+            "Hindab sobivust",
+            "Konsultant valib",
+            "Lühinimekiri 10"
+          ]
+        },
+        "screening": {
+          "label": "Sõeluuring",
+          "title": "Esimene vestlus toimub iseseisvalt teie küsimustega.",
+          "summary": "Agent kirjutab igale kandidaadile, esitab konsultandi küsimused ja salvestab vastused kandidaadi kirjele. Palk, etteteatamisaeg, töötamisõigus: kõik enne kõnet.",
+          "stages": [
+            "Kirjutab kandidaadile",
+            "Esitab teie küsimused",
+            "Salvestab vastused",
+            "Teie reeglite piires",
+            "Valmis kõneks"
+          ]
+        },
+        "interviews": {
+          "label": "Intervjuud",
+          "title": "Intervjuud broneeritud ilma kalendrite sobitamata.",
+          "summary": "Agent leiab aja, mis sobib kliendile ja kandidaadile, saadab kutsed ja ettevalmistusmärkmed ning küsib pärast tagasisidet.",
+          "stages": [
+            "Klient ütleb jah",
+            "Leiab aja",
+            "Saadab kutsed",
+            "Küsib tagasisidet",
+            "Pakkumise etapp"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Otsib öö läbi",
+          "text": "Tööportaale ja teie enda andmebaasi loetakse iga öö läbi iga avatud ametikoha jaoks. Sobiv hinnatakse ja ootab hommikul.",
+          "demo": {
+            "source": "Portaalid + andmebaas · 6 avatud ametikohta",
+            "query": "vanem QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 aastat, etteteatamine 4 nädalat",
+              "M. Lindqvist · vanem QS, lepinguline töö",
+              "A. Byrne · QS, kolib Manchesterisse"
+            ],
+            "chip": "Dani lühinimekirjas 10"
+          }
+        },
+        {
+          "title": "Teeb esimese sõeluuringu",
+          "text": "Teie küsimused, mille agent esitab ja mille vastused kantakse kandidaadi kirjele enne, kui konsultant telefoni võtab.",
+          "demo": {
+            "agents": [
+              "Otsing",
+              "Sõeluuring",
+              "Broneerimine"
+            ],
+            "chip": "Sõeluuritud ja broneeritud · üks lõim kandidaadi kohta"
+          }
+        },
+        {
+          "title": "Broneerib intervjuu",
+          "text": "Agent leiab aja, mis sobib mõlemale poolele, ja saadab kutsed, aadressi ning ettevalmistusmärkmed.",
+          "demo": {
+            "from": "Värbaja, Fairbank",
+            "ask": "Kas saaksime sel nädalal J. Okaforiga kohtuda?",
+            "slots": [
+              "teisip 10:00",
+              "kolmap 14:00",
+              "neljap 11:00",
+              "reede 09:30"
+            ],
+            "chip": "Broneeritud neljap 11:00 · mõlemad pooled kutsutud"
+          }
+        }
+      ],
+      "together": {
+        "title": "Konsultandid paigutavad; agendid hoiavad protsessi liikumas",
+        "text": "Laud ja agendid jagavad kanalit iga ametikoha kohta. Agent toob lühinimekirja ja selle põhjendused; konsultant valib, kellele helistada, ja ütleb agendile, mida järgmisena otsida. Pakkumised, tasud ja kõik, mis kliendile ebameeldiv võiks olla, teevad inimesed.",
+        "points": [
+          "Konsultant kinnitab iga lühinimekirja ja iga kliendisõnumi.",
+          "Agent õpib laua reeglid ühe korra ja järgib neid.",
+          "Kandidaadid ja kliendid saavad alati pöörduda konsultandi poole, mitte ainult agendi."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Töö, mida arhitektuuribüroo soovib, avaldatakse iga päev kuskil: omavalitsuse hankeportaalis, eluasemeühingu hankenimekirjas, suure ettevõtte pressiteates uue ala kohta. Kaheksaliikmelises büroos pole keegi, kellel oleks tunde kõik läbi lugeda, nii et büroo kuuleb tööst siis, kui konkurent selle võidab.",
+        "Nessie agendid jagavad riigi omavalitsusteks ja haldusüksusteks ning jälgivad iga üksust. Nad jälgivad riigi 500 suurimat ettevõtet, et märgata kõike, mis vajab arhitekti. Kui miski sobib, loeb agent tingimused, võrdleb need teie portfelliga ja koostab huvi avalduse. Teie tulete sisse nelja ettepanekuga, loete need läbi ja kinnitate need, millele tasub pakkuda."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Hanked",
+          "title": "Iga öö loetakse läbi iga omavalitsuse portaal.",
+          "summary": "Kolmsada seitseteist omavalitsust, igaühel oma portaal. Agent loeb need kõik iga öö läbi ja jätab alles need, mis sobivad büroole.",
+          "stages": [
+            "Jälgib iga omavalitsust",
+            "Loeb tingimusi",
+            "Kontrollib sobivust",
+            "Koostab pakkumise",
+            "Teie laual kell 8"
+          ]
+        },
+        "companies": {
+          "label": "Suured kliendid",
+          "title": "Kui suur ettevõte kavandab hoone, kuulete esimesena.",
+          "summary": "Uus peakontor, tootmishoone laiendus, poodide ahel: agent loeb teadaanded ja ehitusloa taotlused ning koostab esimese pöördumise.",
+          "stages": [
+            "Ettevõte teatab",
+            "Loeb plaane",
+            "Koostab pöördumise",
+            "Kinnitate",
+            "Kohtumine broneeritud"
+          ]
+        },
+        "bid": {
+          "label": "Pakkumine",
+          "title": "Ettepanek koostatakse teie varasema töö põhjal.",
+          "summary": "Agent kirjutab teie portfelli, tasumäärade ja dokumentide põhjal. Teie arhitektid redigeerivad disainimõtte; agent tegeleb vormide, tähtaegade ja esitamisega.",
+          "stages": [
+            "Valite pakkumise",
+            "Koostab teie dokumentidest",
+            "Arhitektid redigeerivad",
+            "Partner kinnitab",
+            "Esitatud tähtajaks"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Loeb portaale öö läbi",
+          "text": "Iga omavalitsus teie piirkondades, iga öö. Mida see leiab, võrreldakse teie portfelliga enne, kui te seda näete.",
+          "demo": {
+            "source": "Omavalitsuste portaalid · 317 jälgitud",
+            "query": "arhitektuuriteenused",
+            "found": [
+              "Leeds CC · algkooli laiendus",
+              "Bristol CC · raamatukogu renoveerimine",
+              "Kent CC · 40 kodu raamleping"
+            ],
+            "chip": "4 ettepanekut koostatud kell 08:00-ks"
+          }
+        },
+        {
+          "title": "Pakkumised on valmis teie jaatuseks",
+          "text": "Iga mustand ootab partnerit. Loete selle üle hommikukohvi juures ja kinnitate, saadate tagasi märkmetega või loobute.",
+          "demo": {
+            "ask": "Esita pakkumine: Bristoli raamatukogu renoveerimine, tasu 48 000 £",
+            "chip": "Kinnitas Marek · esitatud kell 09:12"
+          }
+        },
+        {
+          "title": "Ei jää tähtaega magama",
+          "text": "Iga kehtiv pakkumine on tahvlil koos tähtajaga. Agent nõuab kanalis dokumente, mida meeskonnalt veel vaja on.",
+          "demo": {
+            "when": "Igal hommikul · 07:30",
+            "chores": [
+              "Bristol: 6 päeva jäänud, 2 dokumenti puudu",
+              "Kent raamleping: küsimustele vastatud",
+              "Leeds: esitatud, ootab tulemust"
+            ],
+            "chip": "Tahvel uuendatud · 2 inimest teavitatud"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agendid leiavad töö; arhitektid otsustavad, mida järgida",
+        "text": "Millist pakkumist minna, on arutelu partnerite ja agentide vahel kanalis iga hommik. Agent toob lühinimekirja ja põhjendused; partnerid valivad. Disainimõtte jääb arhitektidele; vormid, tähtajad ja nõudmine lähevad agentidele.",
+        "points": [
+          "Partner kinnitab iga pakkumise enne esitamist.",
+          "Arhitektid redigeerivad ettepanekut samas lõimes, kus agent selle koostas.",
+          "Agent selgitab, miks ta hanke lühinimekirja võttis, ja õpib sellest, mida te loobute."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Ehitusfirma kaotab tööd kahes kohas: hangetes, mida ta ei näinud, ja pakkumistes, mis läksid nädal hiljem, sest kalkulant oli objektil. Siis kaotab ta headuse, kui klient peab helistama, et küsida, miks krohvija ei tulnud.",
+        "Nessie agendid jälgivad avalikke hankeportaale ja eluasemeühinguid piirkondades, kus te töötate, loevad iga päringu, mis firma postkasti jõuab, ja koostavad pakkumise teie enda hinnakirja järgi. Töö ajal muudavad nad objekti juhi kanalis oleva sõnumi kliendile SMS-iga saadetavaks uuenduseks ning tellivad materjali enne, kui veoauto peab ootama."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Hanked",
+          "title": "Iga avalik töö teie piirkonnas leitakse samal päeval, kui see avaldatakse.",
+          "summary": "Omavalitsused, eluasemeühingud ja koolid avaldavad oma tööd. Agent loeb need kõik ja jätab alles need tööd, mida teie firma saab teha.",
+          "stages": [
+            "Jälgib portaale",
+            "Loeb töö kirjeldust",
+            "Kontrollib võimekust",
+            "Koostab pakkumise",
+            "Otsustate teie"
+          ]
+        },
+        "quotes": {
+          "label": "Hinnapakkumised",
+          "title": "Hinnapakkumine koostatakse teie hinnakirja järgi samal päeval.",
+          "summary": "Kodumaja omanik kirjutab pikendusest. Agent küsib küsimusi, mida te alati küsite, koostab hinnapakkumise teie tasumäärade järgi ning kalkulant kontrollib selle.",
+          "stages": [
+            "Päring saabub",
+            "Küsib teie küsimusi",
+            "Koostab hinnakirja järgi",
+            "Kalkulant kinnitab",
+            "Hinnapakkumine saadetud"
+          ]
+        },
+        "site": {
+          "label": "Objektil",
+          "title": "Klient kuuleb enne, kui peab küsima.",
+          "summary": "Objektijuht postitab töö kanalisse „krohvija on nüüd neljapäeval“. Agent teatab sellest kliendile SMS-iga ja muudab tarne aega.",
+          "stages": [
+            "Objektijuht postitab",
+            "Teatab kliendile",
+            "Muudab tarnet",
+            "Teie reeglite piires",
+            "Keegi ei pea järele küsima"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Leiab hanked, mida võite võita",
+          "text": "Agent loeb iga portaali teie piirkonnas ja jätab kõrvale, mida te ei suuda teha: liiga kaugel, liiga suur, vale eriala.",
+          "demo": {
+            "source": "Hanked · 40 miili raadiuses",
+            "query": "ehitustööd",
+            "found": [
+              "Eluasemeühing · 12 köögi renoveerimist",
+              "Vallavalitsus · saali katus",
+              "Koolide haldusorganisatsioon · klassiplokk"
+            ],
+            "chip": "3 sobivat · pakkumised koostatud juhile"
+          }
+        },
+        {
+          "title": "Hoiab kliendi kursis",
+          "text": "Objektijuhi üks rida saab kliendile ühe SMS-i ettevõtte häälega, uue kuupäevaga.",
+          "demo": {
+            "channel": "job-17-oakfield",
+            "members": "4 inimest · 1 agent",
+            "person": "Gary Holt",
+            "agent": "Kontor",
+            "ask": "Krohvija on nüüd neljapäeval, mitte teisipäeval. Kas teatame kliendile?",
+            "reply": "Teatasin proua Patelile SMS-iga. Ta on neljapäevaga nõus. Kipsplaatide tarne on viidud kolmapäevale.",
+            "chip": "Klient teavitatud · tarne nihkus"
+          }
+        },
+        {
+          "title": "Tellib enne, kui veoauto ootab",
+          "text": "Ühendatud teie kaubandusettevõtte kontoga näeb agent, mida järgmine etapp vajab, ja küsib teilt enne tellimuse tegemist.",
+          "demo": {
+            "system": "Tarnija · Oakfieldi töö",
+            "ask": "Kipsplaat saab enne neljapäeva otsa. Kas tellin kolmapäevaks 40 plaati?",
+            "chip": "Kinnitas Gary · kolmapäev 07:00",
+            "items": [
+              "Kipsplaat",
+              "Soojustus",
+              "Kinnitusvahendid"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Objekt juhib tööd; agendid ajavad paberitööd",
+        "text": "Objektijuht, kalkulant ja agendid jagavad iga töö kohta ühte kanalit. Hinnapakkumine läheb välja ainult siis, kui kalkulant selle kinnitab; pakkumine ainult siis, kui juht ütleb. Agent õpib teie hinnad ja reeglid ühe korra ja järgib neid.",
+        "points": [
+          "Kalkulant kinnitab iga hinnapakkumise; juht kinnitab iga pakkumise.",
+          "Kliendi uuendused tulevad sellest, mida objektijuht tegelikult postitas.",
+          "Materjal tellitakse inimese jaatusega teie enda tarnijakontolt."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Kinnisvarabüroo päev koosneb päringutest: portaal saadab nelikümmend, telefon heliseb, igaüks soovib vaatamist ja igale vaatamisele on vaja järelkontakti. Maaklerid, kes peaksid tehinguid sulgema, veedavad pärastlõuna ümber planeerides.",
+        "Nessie agendid vastavad igale päringule kuulutuse ja teie märkmete põhjal, broneerivad vaatamise kalendrisse, saadavad meeldetuletuse ja järgivad hiljem üles küsimusega, mille teie oleksite esitanud. Müüja saab nädalaülevaate, ilma et keegi seda kirjutaks. Teie maakler räägib ostjatega, kes on valmis."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Päringud",
+          "title": "Nelikümmend portaalipäringut vastatud enne büroo avamist.",
+          "summary": "Igaüks saab vastuse kuulutuse ja vaatamisaegade valiku põhjal. Need, mis broneeritakse, on kalendris kella üheksaks.",
+          "stages": [
+            "Portaali päring",
+            "Loeb kuulutust",
+            "Pakub vaatamisaegu",
+            "Teie reeglite piires",
+            "Vaatamine broneeritud"
+          ]
+        },
+        "followup": {
+          "label": "Järelkontakt",
+          "title": "Iga vaatamise järel küsitakse hommikul tagasisidet.",
+          "summary": "Agent küsib, mida ostjale meeldis, salvestab vastuse ostja kirjele ja ütleb maaklerile, kes ostjad on huvitatud.",
+          "stages": [
+            "Vaatamine toimub",
+            "Küsib järgmisel hommikul",
+            "Salvestab vastuse",
+            "Huvitatud teile",
+            "Pakkumine tehtud"
+          ]
+        },
+        "vendors": {
+          "label": "Müüjad",
+          "title": "Müüja reedene ülevaade kirjutab end ise.",
+          "summary": "Vaatamised, tagasiside, portaali vaatamised: agent koostab iga müüjale nädalase e-kirja sellest, mis juhtus. Maakler kinnitab selle ühe klõpsuga.",
+          "stages": [
+            "Reede 16:00",
+            "Kogub nädala",
+            "Koostab iga müüja järgi",
+            "Kinnitate",
+            "Müüjad teavitatud"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Broneerib vaatamise päringust",
+          "text": "Ostja kirjutab portaali kaudu kell 23:40. Agent vastab kuulutuse põhjal ja pakub aegu, mille teie maaklerid on vabaks jätnud.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Kas 14 Elm Road on veel saadaval? Kas saaksime sel nädalal vaadata?",
+            "slots": [
+              "kolmap 17:30",
+              "neljap 12:00",
+              "neljap 18:00",
+              "lau 10:30"
+            ],
+            "chip": "Broneeritud neljap 18:00 · meeldetuletus seatud"
+          }
+        },
+        {
+          "title": "Järgib hommikul pärast vaatamist",
+          "text": "Järgmisel hommikul saabub sõnum büroo häälega. Vastus jõuab ostja kirjele ja maakler näeb, kes on huvitatud.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Meile väga meeldis. Kas müüja nõustuks 5000 £ allahindlusega?",
+            "working": "Salvestan tagasiside ja kontrollin müüja märkmeid…",
+            "checked": "Ostja märgitud huvitatuks · maakler teavitatud",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Tore kuulda. Jo helistab teile täna pakkumise asjus.",
+            "chip": "Edastatud Jole koos kogu vestlusega"
+          }
+        },
+        {
+          "title": "Kirjutab müüjale ülevaate",
+          "text": "Igal reedel saab iga müüja teada, mis juhtus: vaatamised, tagasiside ja portaali huvi. Maakler kinnitab mustandi.",
+          "demo": {
+            "when": "Igal reede · 16:00",
+            "chores": [
+              "14 Elm Road: 3 vaatamist, 1 huvitatud",
+              "7 Mill Lane: soovitatakse hinnaülevaatust",
+              "Korter 2, The Maltings: pakkumine ootel"
+            ],
+            "chip": "18 müüja ülevaadet kinnitamiseks valmis"
+          }
+        }
+      ],
+      "together": {
+        "title": "Maakler sulgeb tehingud; agendid peavad kalendrit",
+        "text": "Meeskond ja agendid jagavad iga kinnisvara kohta ühte kanalit. Agent broneerib, meeldetuletab ja järgib; maakler teeb kõne, kui ostja on valmis. Pakkumised, hinnamuudatused ja kõik, mis võiks müüjat häirida, lähevad välja ainult siis, kui inimene ütleb.",
+        "points": [
+          "Maakler kinnitab iga müüja ülevaate ja iga hinnavestluse.",
+          "Huvitatud ostja antakse inimesele koos kogu ajaloo ja vestlusega.",
+          "Üürileandjad ja müüjad saavad alati paluda inimest ja nad saavad inimese."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Poe parimad kliendid on need, kes juba ostavad. Nad tahavad teada, millal uus hooaeg saabub, millal nende suurus taas saadaval on, millal see, mida küsisid, on kohal. Neile ütlemine võtab inimeselt päeva nädalas, nii et seda ei juhtugi.",
+        "Nessie agendid on sisse logitud teie laoseisu süsteemi ja CRM-i. Kui tarne saabub, teatavad nad küsinud klientidele WhatsAppi, SMS-i või e-kirjaga, kliendi keeles. Nad vastavad küsimusele „Kus on mu tellimus?“ tellimussüsteemi põhjal, viivad läbi teie meeskonna kinnitatud igakuise kampaania ja vastavad teie sotsiaalmeedia postituste kommentaaridele teie häälega."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Uus laoseis",
+          "title": "Tarne saabub ja õiged kliendid saavad teada.",
+          "summary": "Nelikümmend inimest küsis talvemantli kohta. Kui see riiulile jõuab, saadetakse nelikümmend sõnumit, igaüks kliendi keeles, ja teie kinnitate iga ühe enne väljasaatmist.",
+          "stages": [
+            "Tarne on broneeritud",
+            "Leiab, kes küsis",
+            "Koostab sõnumi",
+            "Kinnitate",
+            "Kliendid teavitatud"
+          ]
+        },
+        "support": {
+          "label": "Tugi",
+          "title": "„Kus on mu tellimus?“ Vastus tuleb tellimusest endast.",
+          "summary": "Agent loeb tellimuse, kulleri jälgimise ja teie tagastuspoliitika ning vastab. Tagasimakse ootab inimest.",
+          "stages": [
+            "Klient kirjutab",
+            "Loeb tellimust",
+            "Kontrollib poliitikat",
+            "Teie reeglite piires",
+            "Vastatud"
+          ]
+        },
+        "campaign": {
+          "label": "Kampaaniad",
+          "title": "Igakuine kampaania on koostatud, mitte kardetud.",
+          "summary": "Agent koostab e-kirja ja postitused sellest, mis on uus ja mis müüs. Teie meeskond redigeerib ja kinnitab; agent saadab ja koostab aruande.",
+          "stages": [
+            "Kuu algab",
+            "Koostab e-kirja ja postitused",
+            "Meeskond redigeerib",
+            "Kinnitate",
+            "Saadetud ja analüüsitud"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Ütleb püsiklientidele, mis on kohal",
+          "text": "Üks sõnum tarnest, saadetud klientidele, kes seda soovisid, igaühele tema keeles, eelistatud kanalil.",
+          "demo": {
+            "channel": "WhatsApp · 40 klienti, kes küsisid",
+            "message": "Villane mantel on taas kõigis suurustes. Kas hoiame teile ühe alles?",
+            "languages": [
+              "inglise",
+              "poola",
+              "portugali"
+            ],
+            "chip": "Saadetud 40 · hoitud 12 · müüdud 9"
+          }
+        },
+        {
+          "title": "Vastab tugi tellimuse järgi",
+          "text": "Agent loeb tellimuse ja jälgimise ning ütleb kliendile, mida näeb. Tagasimakse koostatakse ja ootab teie jaatust.",
+          "demo": {
+            "ask": "Tagasimakse 64,00 € tellimusele nr 2210 (tagastatud, kätte saadud)",
+            "chip": "Kinnitas Nina · tagasimakse saadetud"
+          }
+        },
+        {
+          "title": "Hoiab sotsiaalmeedia konto elus",
+          "text": "Agent postitab, mida kinnitasite, ja vastab kommentaaridele, nii nagu te teda õpetasite.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Villamantlid on tagasi. Kõik suurused, poes ja veebis.",
+            "person": "Ola Nowak",
+            "comment": "Kas teil on seda rohelisena suurusega 12?",
+            "reply": "On küll. Rohelisi on kaks jäänud, suurus 12. Kas hoian teile ühe kuni laupäevani?",
+            "chip": "Vastatud 4 minutiga · üks hoitud"
+          }
+        }
+      ],
+      "together": {
+        "title": "Poepõrand ja agendid jagavad leti",
+        "text": "Personal ja agendid räägivad samades kanalites. Kliendi küsimus, mis vajab inimest, saab inimese; sõnum neljakümnele kliendile läheb välja alles pärast seda, kui keegi meeskonnast kinnitab. Hinnad, tagasimaksed ja kampaaniad jäävad inimestele.",
+        "points": [
+          "Iga üldine sõnum klientidele kinnitab enne inimene.",
+          "Tagasimaksed ja hinnamuudatused ootavad teie jaatust.",
+          "Klient, kes palub inimest, saab selle ja vestlus antakse üle koos ajalooga."
+        ]
+      }
+    }
+  }
+}

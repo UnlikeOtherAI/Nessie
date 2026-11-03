@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Večina prodajnega dne ni prodaja. To je sestavljanje seznama, pisanje prvega sporočila, spomniti se na nadaljnji stik in ugotavljanje, kaj podjetje počne, še preden pride do klica. Ta del opravijo Nessiejevi agenti. Vaši prodajalci obdržijo del, ki potrebuje človeka: pogovor z nekom, ki je pripravljen.",
+    "Zato to ni zgolj prihranek. Ekipa, ki ne opravlja več lastnega rutinskega dela, na dan govori z več toplimi potencialnimi kupci, kot jih je prej v tednu, topel potencialni kupec, ki ga pravočasno pokličemo nazaj, pa se spremeni v kupca. Obdržite prodajno ekipo; dajte ji agente; opazujte, kako se število pogovorov povečuje."
+  ],
+  "legwork": {
+    "title": "Rutinsko delo opravijo agenti",
+    "items": [
+      "<strong>Seznami potencialnih kupcev iz raziskav.</strong> Navedite trg – vsak pub s craft pivom v državi, vsak arhitekturni studio v regiji – in agenti preberejo imenike, spletna mesta in družbena omrežja ter v CRM sestavijo seznam s tem, kar posamezen potencialni kupec že kupuje.",
+      "<strong>Prvi stik na način, ki ga izberete.</strong> Najprej sporočilo SMS, e-pošta, klic z agentove lastne številke. Strategijo z vašimi prodajalci dogovorite v kanalu <code>#sales</code>, vsaka serija pa gre ven, ko jo odobri človek.",
+      "<strong>Nadaljnji stiki, ki se ne izgubijo.</strong> Na vsak odgovor je odgovorjeno, vsaka tišina je zasledovana na dan, ki ga določite. Vprašanje „Vam lahko po e-pošti pošljemo našo ponudbo?“ postane ponudba, poslana, ko potencialni kupec reče da.",
+      "<strong>Ponudbe, ki ustrezajo vaši zalogi.</strong> Preden ponudba odide, agent prebere vaš skladiščni sistem, zato nikoli ne obljubi izdelka, ki ga nimate več.",
+      "<strong>Topli potencialni kupci, predani ljudem.</strong> Takoj ko je potencialni kupec zainteresiran, agent pogovor preda prodajalcu s celotno zgodovino in se umakne."
+    ]
+  },
+  "research": {
+    "title": "Raziskovanje in spremljanje razpisov",
+    "text": "Nekaj dela se ne prodaja; najde se. Agenti državo razdelijo na občine in upravna območja ter spremljajo portale vsake od njih. Spremljajo največja podjetja zaradi objav, ki bodo potrebovale to, kar počnete vi. Ko v ponedeljek pridete v gradbeno podjetje ali arhitekturni studio, so štirje razpisi, za katere se splača ponuditi, že osnutki in čakajo, odgovorna oseba pa odobri tiste, za katere se bo potegovala.",
+    "demo": {
+      "source": "Portali · 317 občin",
+      "query": "vaša dejavnost",
+      "found": [
+        "Svet Leeds · razširitev osnovne šole",
+        "Svet Bristol · prenova knjižnice",
+        "Svet Kent · okvirni sporazum za 40 domov"
+      ],
+      "chip": "4 ponudbe pripravljene za 08:00"
+    }
+  },
+  "people": {
+    "title": "Vaši prodajalci ostajajo glavni",
+    "text": "Nessie je najprej komunikacijska platforma. Strategija je pogovor med vašimi prodajalci in agenti v kanalu, ne nastavitev. Agenti predlagajo serijo; človek jo odobri. Odgovor, glede katerega agent ni prepričan, se izpostavi v niti. Ko nekdo enkrat popravi odgovor, agent iste napake ne ponovi. Nihče ni izven kroga in nihče ne izgubi službe.",
+    "items": [
+      "Vsako serijo sporočil in vsako ponudbo odobri človek.",
+      "Vsako sporočilo, ki ga je poslal agent, je v zapisu v CRM in v niti, da ga lahko prebere vsakdo v ekipi.",
+      "Potencialni kupec, ki zahteva človeka, ga dobi, s celotno zgodovino."
+    ]
+  },
+  "see": {
+    "title": "Oglejte si to v svoji dejavnosti",
+    "text": "Stran za <brewery>pivovarno</brewery> sledi strategiji, ki začne s SMS-om, v vseh pubih po državi; strani za <architects>arhitekturni studio</architects> in <builders>gradbeno podjetje</builders> spremljata občine in razpise; stran za <recruiters>kadrovanje</recruiters> čez noč išče kandidate. Isti mehanizmi tečejo na <crm>CRM, telefonskih številkah in skupnih poštnih predalih</crm>.",
+    "cta": "Zahtevajte povabilo"
+  }
+}

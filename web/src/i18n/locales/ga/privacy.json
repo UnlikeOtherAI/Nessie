@@ -1,0 +1,191 @@
+{
+  "draft": "<strong>Is dréacht é seo.</strong> Déanann sé cur síos ar an méid a dhéanann na bogearraí i ndáiríre sa lá atá inniu ann, ach níor athbhreithnigh dlíodóir é agus níor seoladh Nessie go fóill.",
+  "forms": {
+    "heading": "1. Féinóstáilte nó Nessie Cloud — tá sé seo tábhachtach ar dtús",
+    "intro": "Tá dhá fhoirm ag Nessie, agus tá siad go hiomlán difriúil ó thaobh na príobháideachta de. Oibrigh amach cé acu ceann atá á léamh agat sula léann tú aon rud eile.",
+    "items": [
+      "<strong>Féinóstáilte.</strong> Reáchtálann tú Nessie ar do bhonneagar féin. Is í d’eagraíocht an rialaitheoir ar gach rud ann. Níl aon rochtain ag UnlikeOtherAI ar do shampla, ní fhaigheann sé aon rud uaidh, agus ní phróiseálann sé aon sonraí pearsanta ar do shon. Déanann an beartas seo cur síos ar iompar na mbogearraí ionas gur féidir leat do bheartas féin a scríobh; ní dhéanann sé próiseálaí dínn duit.",
+      "<strong>Nessie Cloud.</strong> Reáchtálaimid é. Maidir leis na sonraí pearsanta a chuireann d’eagraíocht isteach ann, feidhmímid mar <strong>phróiseálaí</strong>, ar threoir d’eagraíochta; is í d’eagraíocht an rialaitheoir. Maidir leis an méid beag sonraí a láimhseálaimid inár gceart féin — riar cuntas, billeáil, comhfhreagras tacaíochta, an suíomh gréasáin seo — is sinne an rialaitheoir. Baineann an chuid eile den bheartas seo le Nessie Cloud."
+    ],
+    "caveat": "Rabhadh amháin maidir leis an gcás féinóstáilte. Is bogearraí iad Nessie a labhraíonn le seirbhísí eile, agus mar sin rachaidh do shampla i dteagmháil le haon rud a chumraíonn tú dó: soláthraí múnla, soláthraí poist, seirbhís chuardaigh nó brabhsálaí. Is caidrimh de do chuid féin iad sin, agus tá siad lasmuigh dár smacht agus lasmuigh den bheartas seo."
+  },
+  "who": {
+    "heading": "2. Cé muid",
+    "company": "<strong>UnlikeOtherAI s.r.o.</strong>, cuideachta atá cláraithe i bPoblacht na Seice. Déan teagmháil linn faoi aon rud ar an leathanach seo ag <contact>{{email}}</contact>."
+  },
+  "data": {
+    "heading": "3. Na sonraí pearsanta a phróiseálaimid, agus cárb as a dtagann siad",
+    "identity": {
+      "heading": "Féiniúlacht, a thagann ó UnlikeOtherAI SSO",
+      "sso": "Níl pasfhocail ná foirm chláraithe ag Nessie Cloud. Síníonn tú isteach trí <strong>UnlikeOtherAI SSO</strong>, an t-údarás a chinneann cé thú, cén eagraíocht a bhfuil tú i do bhall di agus cé na foirne a bhfuil tú iontu. Ní chruthaíonn Nessie cuntais, ní ligeann sé duit pasfhocal a shocrú, agus diúltaíonn sé d’iarraidh do phictiúr próifíle a athrú toisc go bhfuil do phictiúr in UnlikeOtherAI. Athraítear d’ainm, do sheoladh ríomhphoist agus do phróifíl ansin.",
+      "mirror": "<strong>Coinníonn Nessie cóip de chuid de, agus b’fhearr linn é a rá ná a mhalairt a lua.</strong> Coinníonn a bhunachar sonraí d’aitheantóir ábhair cobhsaí UnlikeOtherAI, agus lena thaobh scáthchóip i dtaisce de do sheoladh ríomhphoist, d’ainm taispeána agus de URL do phictiúir, ionas gur féidir céad líne comhrá ainm a thaispeáint gan céad cuardach. Tá an scáthchóip sin neamh-údarásach go sainráite: ní chumann aon rud luach, ní scríobhann aon rud d’athruithe ar ais chuici, agus athsioncronaítear í ó éilimh fhíoraithe an tsoláthraí féiniúlachta gach uair a shíníonn tú isteach, a athraíonn tú foireann nó a athnuaitheann tú do sheisiún. Léitear liosta beo bhallraíocht d’eagraíochta ó UnlikeOtherAI tráth a thaispeántar é, trí thaisce gearrshaolacha nach gceadaítear riamh dóibh cinneadh a dhéanamh faoi cé a fheiceann cad. Is obair phleanáilte é na colúin scáthchóipeáilte a bhaint ar fad, ní rud atá déanta cheana.",
+      "durable": "Coinnímid go marthanach freisin: aitheantóirí UnlikeOtherAI d’eagraíochta agus d’fhoirne, do bhallraíocht agus do ról iontu, agus dintiúr athnuachana UnlikeOtherAI criptithe móide taifid seisiúin áitiúla, ionas gur féidir leat fanacht sínithe isteach agus ionas gur féidir le síniú amach gach comhartha atá fós bailí a chúlghairm in éineacht."
+    },
+    "content": {
+      "heading": "An méid a chuireann tú féin agus do chomhghleacaithe isteach i Nessie",
+      "body": "Teachtaireachtaí, snáitheanna agus teachtaireachtaí díreacha; comhaid agus iatáin; doiciméid bhonn eolais; tascanna, tionscadail agus cainéil; ainmneacha, róil agus treoracha gníomhairí; do stádas agus do roghanna. Féadfaidh sonraí pearsanta a bheith in aon cheann díobh seo fút, faoi do chomhghleacaithe, nó faoi thríú páirtithe ar nós do chustaiméirí — braitheann sin go hiomlán ar an méid a scríobhann d’eagraíocht."
+    },
+    "encountered": {
+      "heading": "Sonraí a gcasann do ghníomhairí orthu agus iad ag obair",
+      "intro": "Is é seo an chuid is fiú an aird is mó a thabhairt air, mar sroicheann gníomhaire níos faide ná aip chomhrá.",
+      "items": [
+        "<strong>Boscaí poist ceangailte.</strong> Má cheanglaíonn duine bosca poist — a bhosca féin, nó seoladh comhroinnte foirne — is féidir le gníomhaire é a léamh agus freagra a thabhairt air. Léitear ríomhphost ó chuntas ceangailte <em>beo</em> ó do sholáthraí: coinníonn Nessie an dintiúr agus taifead iniúchta, ní allmhairíonn sé na teachtaireachtaí, agus ní fhágann sé comhfhreagras cóipeáilte ina dhiaidh nuair a dhícheanglaíonn tú. Ach cé go bhfuil gníomhaire ag obair ar theachtaireacht, bíonn ábhar na teachtaireachta sin i Nessie agus seoltar chuig múnla é. Bíonn tionchar aige seo ar gach duine a scríobhann chuig an mbosca poist sin, agus níor aontaigh siad leis riamh.",
+        "<strong>Boscaí poist gníomhairí óstáilte.</strong> Is féidir le himlonnú seoladh dá chuid féin a thabhairt do ghníomhaire ina ionad. <em>Stóráiltear</em> ríomhphost chuig an seoladh sin i Nessie: parsálaítear an teachtaireacht, stóráiltear a hiatáin, agus scriostar an bunleagan amh as an mbuicéad isteach tar éis tréimhse inchumraithe (30 lá mura n-athraíonn an t-oibreoir é).",
+        "<strong>An gréasán, agus brabhsálaithe.</strong> Is féidir le gníomhairí leathanaigh a fháil, cuardaigh a rith agus seisiún brabhsálaí fíor a thiomáint. Is féidir le duine brabhsálaí príobháideach atá teoranta do shuíomhanna ainmnithe a thabhairt ar iasacht do ghníomhaire ar feadh cúig nóiméad déag ar a mhéad. Coinníonn Nessie pictiúrscáileán beag freisin de gach cluaisín ar fhág brabhsálaí gníomhaire é, ionas gur féidir leis an táirge é a thaispeáint — rud a chiallaíonn go bhféadfadh ábhar leathanaigh shínithe isteach a bheith sna híomhánna sin.",
+        "<strong>Uirlisí ceangailte.</strong> Cuireann freastalaithe MCP, féilirí agus comhtháthuithe eile a cheanglaíonn tú sonraí ar ais i gcomhthéacs an ghníomhaire, agus téann na sonraí sin chuig an múnla le gach rud eile."
+      ]
+    },
+    "records": {
+      "heading": "Taifid a choinníonn Nessie faoin méid a tharla",
+      "items": [
+        "<strong>Cosán iniúchta.</strong> Taifeadtar gach gníomh den phlána rialaithe agus an té a rinne é (duine, gníomhaire nó seirbhís), cad a rinne siad, ar cad, ar éirigh leis nó ar diúltaíodh dó agus cén fáth, aitheantóir iarrata, agus — nuair atá siad ar fáil — an seoladh IP agus úsáideoir-ghníomhaire an bhrabhsálaí. Ní féidir ach iontrálacha nua a chur leis, agus tá sé nasctha i slabhra haiseála in aghaidh na heagraíochta, ionas gur féidir cur isteach air a bhrath. Coinnítear rúin, dintiúir agus comhlachtaí iarrata iomlána amach as d’aon turas.",
+        "<strong>Leabhar costais comharthaí.</strong> Taifeadtar gach glao ar mhúnla agus an soláthraí, an múnla, líon na gcomharthaí agus costas measta leis, a chuirtear i leith eagraíochta, foirne, tionscadail, cainéil, gníomhaire agus duine.",
+        "<strong>Cuntasaíocht stórais</strong>, ionas go mbíonn úsáid stórais in aghaidh na heagraíochta agus in aghaidh an duine ar eolas i gcónaí.",
+        "<strong>Taifid seisiúin agus feistí</strong>: comharthaí seisiúin agus athnuachana haiseáilte, dul in éag, cineál cliaint agus úsáideoir-ghníomhaire, agus — má úsáideann tú na haipeanna soghluaiste nó deisce — comhartha brú.",
+        "<strong>Diagnóisic lochtanna.</strong> Tuairiscíonn an aip óstáilte lochtanna JavaScript gan láimhseáil le haicme earráide chaighdeánach agus comhordanáidí comhaid tógála. Ní sheolann sí teachtaireacht na hearráide, ábhar an chruach-rianta, URL an leathanaigh, ábhar comhrá, ná aitheantóirí úsáideora ná eagraíochta Nessie. Úsáideann eisiúintí iOS agus Android tuairisciú tuairteanna dúchasach freisin, a bhailíonn rianta tuairte agus meiteashonraí feiste agus suiteála."
+      ]
+    },
+    "derived": {
+      "heading": "Sonraí díorthaithe as d’ábhar",
+      "body": "Chun ligean do ghníomhairí rudaí a mheabhrú agus chun cuardach a chur ag obair, aistríonn Nessie téacs ina veicteoirí uimhriúla (leabuithe) agus stórálann sé iad ina bhunachar sonraí. Clúdaíonn sé seo cuimhne gníomhairí, ábhar an bhonn eolais agus <em>do cheisteanna cuardaigh féin</em>. Chun veicteoir a tháirgeadh, ní mór an téacs a sheoladh chuig soláthraí leabuithe. Mura bhfuil aon soláthraí leabuithe cumraithe, filleann meabhrú agus cuardach ar mheaitseáil shimplí eochairfhocal."
+    },
+    "website": {
+      "heading": "An suíomh gréasáin seo",
+      "body": "Féach ar alt 9 maidir le fianáin roghanna agus an cuardach tíre áitiúil a úsáidtear do cheannteideal na leathanaigh baile. Níl aon uirlis anailísíochta luchtaithe ar nessie.works faoi láthair."
+    }
+  },
+  "basis": {
+    "heading": "4. Cén fáth a bpróiseálaimid é, agus ar cén bunús dlíthiúil",
+    "table": {
+      "columns": {
+        "why": "Cén fáth",
+        "basis": "Bunús"
+      },
+      "rows": [
+        {
+          "why": "Nessie Cloud a reáchtáil do d’eagraíocht — ábhar a stóráil agus a sheachadadh, gníomhairí a rith",
+          "basis": "Comhlíonadh ár gconartha le d’eagraíocht. Gníomhaímid ar a treoir."
+        },
+        {
+          "why": "Tú a shíniú isteach agus tú a choinneáil sínithe isteach",
+          "basis": "Comhlíonadh an chonartha."
+        },
+        {
+          "why": "An cosán iniúchta, na geataí formheasa agus leithlisiú tionóntaí",
+          "basis": "Ár leas dlisteanach, agus leas dlisteanach d’eagraíochta, i seirbhís shlán fhreagrach."
+        },
+        {
+          "why": "Lochtanna agus tuairteanna aipe a dhiagnóisiú",
+          "basis": "Ár leas dlisteanach i seirbhís a choinneáil ag obair agus slán."
+        },
+        {
+          "why": "Na leabhair chomharthaí agus stórais, agus billeáil",
+          "basis": "Comhlíonadh an chonartha, agus ár ndualgas dlíthiúil taifid chuntasaíochta a choinneáil."
+        },
+        {
+          "why": "Tacaíocht a iarrann tú orainn",
+          "basis": "Comhlíonadh an chonartha, nó ár leas dlisteanach i bhfreagra a thabhairt duit."
+        },
+        {
+          "why": "Fianáin anailísíochta ar an suíomh gréasáin seo",
+          "basis": "Do thoiliú, a thugann tú nó a dhiúltaíonn tú sa bharra fianán agus is féidir leat a athrú am ar bith."
+        }
+      ]
+    },
+    "controller": "Nuair is é d’eagraíocht an rialaitheoir, is ar d’eagraíocht atá sé, ní orainne, an bunús dlíthiúil a bhunú le sonraí duine ar leith a chur isteach i Nessie — ríomhphost custaiméara, mar shampla.",
+    "noSale": "<strong>Ní dhíolaimid sonraí pearsanta</strong>, agus ní úsáidimid d’ábhar chun fógraíocht a dhéanamh ort."
+  },
+  "sharing": {
+    "heading": "5. Cé eile a fheiceann é",
+    "models": {
+      "heading": "Soláthraithe múnlaí — an ceann tábhachtach",
+      "leaves": "Nuair a ritheann gníomhaire, téann ábhar an chomhrá chuig múnla teanga. Ciallaíonn sé sin go bhfágann na teachtaireachtaí, na comhaid ábhartha, an post a bhfuil sé ag obair air agus torthaí na n-uirlisí a ghlaoigh sé Nessie agus go sroicheann siad an soláthraí múnla a bhfuil do imlonnú cumraithe leis. Níl aon bhealach gníomhaire a rith gan é seo a tharlú.",
+      "which": "Braitheann an soláthraí sin ar an gcumraíocht. Is féidir le Nessie labhairt le tacar beag seasta soláthraithe a ainmnítear ina chód, nó le haon chríochphointe atá comhoiriúnach le OpenAI a ainmníonn oibreoir, agus is féidir le daoine aonair a síntiúis AI féin a cheangal ionas go rithfidh a ngníomhairí ar chuntas a íocann siad astu cheana. I Nessie Cloud, seoltar glaonna trí gheata a oibríonn UnlikeOtherAI, a chuireann ar aghaidh chuig an soláthraí suas sruth iad mar aon le faisnéis shínithe a aithníonn an eagraíocht, an fhoireann, an duine, an gníomhaire agus an rith as ar tháinig an glao. Téann cuardach gréasáin agus taighde domhain tríd an ngeata céanna.",
+      "training": "<strong>Tá roinnt sraitheanna múnla níos saoire toisc go gceadaítear don soláthraí suas sruth traenáil ar an trácht.</strong> Is malartú fíor é seo a dhéanann rogha an mhúnla, agus baineann sé le hábhar custaiméirí. Roghnaíonn an chumraíocht a sheoltar sa stór seo faoi láthair a leithéid de shraith don táirge óstáilte. Táimid á lua seachas é a cheilt, mar níor cheart d’aon duine teacht air trí chomhad cumraíochta a léamh."
+    },
+    "others": {
+      "heading": "Daoine eile a mbraithimid orthu",
+      "items": [
+        "<strong>Óstáil</strong> — Hetzner, sa Ghearmáin nó sa Fhrainc. Féach alt 6.",
+        "<strong>Féiniúlacht</strong> — UnlikeOtherAI SSO, a choinníonn do chuntas, do phróifíl agus do bhallraíocht eagraíochta.",
+        "<strong>Íocaíochtaí</strong> — láimhseálann UnlikeOtherAI do shíntiús agus do ráiteas, agus próiseálann Stripe íocaíochtaí cárta. Ní stórálann Nessie féin aon sonraí cárta, síntiús ná sonrasc.",
+        "<strong>Na seirbhísí a theastaíonn ó ghné.</strong> Seolann agus faigheann boscaí poist gníomhairí óstáilte trí Amazon SES. Ritheann seisiúin brabhsálaí scamall ar sholáthraí brabhsálaí tríú páirtí. Osclaíonn glaonna gutha chuig do chúntóir nasc fuaime díreach idir do ghléas agus Google. Cruthaítear naisc chruinnithe leis an soláthraí a roghnaigh d’eagraíocht — Google Meet, Jitsi nó Microsoft Teams. Téann fógraí soghluaiste trí sheirbhísí brú Apple agus Google, agus tagairt inmheánach iontu seachas ábhar teachtaireachta.",
+        "<strong>Tuairisciú lochtanna.</strong> Téann earráidí JavaScript na haipe óstáilte, tar éis iad a ghlanadh, chuig réigiún sonraí AE de chuid Sentry. Téann tuarascálacha tuairte dúchasacha iOS agus Android chuig Google Firebase Crashlytics. D’fhéadfadh na soláthraithe seo meiteashonraí líonra agus feiste a phróiseáil atá riachtanach chun tuarascálacha a sheachadadh agus a ghrúpáil. Ní cheangailimid d’aon turas ábhar comhrá Nessie leis na tuarascálacha sin.",
+        "<strong>Aon rud a cheanglaíonn tú féin</strong> — do sholáthraí poist, do fhreastalaithe MCP, do chuntais AI féin. Is caidrimh de do chuid féin iad sin agus baineann beartais do chuid soláthraithe leo."
+      ],
+      "disclosure": "Nochtaimid sonraí pearsanta freisin nuair a éilíonn an dlí é, agus do chomhairleoirí gairmiúla faoi dhualgas rúndachta."
+    }
+  },
+  "location": {
+    "heading": "6. Cá bhfuil do shonraí, agus aistrithe lasmuigh den AE",
+    "hosting": "Ritheann Nessie Cloud ar bhonneagar <strong>Hetzner</strong> sa <strong>Ghearmáin nó sa Fhrainc</strong>. Tá an dá cheann san AE. D’fhéadfaimis bogadh chuig soláthraí eile san AE níos déanaí.",
+    "outside": "Ní fhanann d’ábhar laistigh den teorainn sin i gcás tábhachtach amháin: nuair a ritheann gníomhaire, téann an iarraidh chuig soláthraí múnla, agus d’fhéadfadh an soláthraí sin í a phróiseáil lasmuigh den AE. Is amhlaidh atá maidir le cuardach, le seisiúin bhrabhsálaí, le glaonna gutha, agus le haon rud a cheanglaíonn tú féin. Cuireann féinóstáil an stóras faoi do smacht ach ní athraíonn sé seo as féin — fágann an glao ar mhúnla d’fhoirgneamh fós."
+  },
+  "retention": {
+    "heading": "7. An fhad a choinnímid é",
+    "honest": "Go hionraic: <strong>níl aon sceideal coinneála ná scriosta uathoibríoch ag Nessie.</strong> Fanann ábhar go scriosann duine éigin é. Tá an cosán iniúchta d’aon turas ina iarcheangal amháin agus ní scriostar é ar chor ar bith faoi láthair, mar is é cuspóir iomlán loga a nochtann fiodrú ná nach féidir le hiontrálacha imeacht go ciúin. Níl aon easpórtáil sonraí féinseirbhíse ná scriosadh eagraíochta féinseirbhíse sa táirge; nuair a iarrann tú orainn easpórtáil nó léirscriosadh, déanaimid de láimh é.",
+    "exceptions": "Na heisceachtaí is féidir linn a léiriú sa chód:",
+    "items": [
+      "Scriostar ríomhphost isteach amh do bhoscaí poist gníomhairí óstáilte as an mbuicéad stórais tar éis tréimhse inchumraithe, 30 lá de réir réamhshocraithe, tar éis don teachtaireacht a bheith allmhairithe.",
+      "Téann deonú sealadach brabhsálaí príobháidigh in éag tar éis cúig nóiméad déag ar a mhéad.",
+      "Coinnítear taisce féiniúlachta sa chuimhne amháin agus téann siad in éag i gceann soicindí nó nóiméad; ní stór marthanach iad riamh.",
+      "Deir Firebase go gcoinníonn Crashlytics rianta tuairte agus aitheantóirí suiteála gaolmhara ar feadh 90 lá sular tosaíonn sé á mbaint. Leanann coinneáil teagmhas Sentry an plean atá cumraithe dár n-eagraíocht AE.",
+      "Nuair a dhícheanglaítear bosca poist ceangailte, ní fhágtar aon chomhfhreagras cóipeáilte ina dhiaidh, mar níor coinníodh aon chóip."
+    ]
+  },
+  "protection": {
+    "heading": "8. Conas a chosnaítear é",
+    "intro": "Go sonrach, agus rudaí atá sa chód amháin:",
+    "items": [
+      "<strong>Ní bhíonn rúin sa bhunachar sonraí go soiléir riamh.</strong> Téann rúin chustaiméirí chuig taisceadán tiomnaithe; mura bhfuil taisceadán cumraithe, diúltaíonn Nessie ceann a shábháil seachas filleadh ar théacs simplí. Téann dintiúir síntiús pearsanta AI chuig dara taisceadán, ar leith, ionas nach féidir le féiniúlacht atá scóipeáilte do cheann acu an ceann eile a léamh. Stóráiltear dintiúir athnuachana, comharthaí nascóra agus eochracha brú mar chlúdaigh AES-256-GCM faoi fháinne eochracha leagan-aitheanta ar féidir a rothlú.",
+      "<strong>Coinnítear ábhar rúnda amach ó mhúnlaí.</strong> Féadfaidh gníomhaire fios a bheith aige go bhfuil rún ann agus cead a bheith aige é a úsáid, ach ní chóir go dtéann an luach isteach i leid, in argóint uirlise, i dtoradh uirlise, i gcuimhne, i leabuithe, i logaí ná i bhfógra go deo. Ní féidir cead a thabhairt do ghníomhaire rún a nochtadh riamh.",
+      "<strong>Diúltaíonn scanóir do theachtaireachtaí ina bhfuil dintiúir</strong> sa chumadóir agus arís ag an bhfreastalaí, agus is féidir leis dintiúr a postáladh cheana a ghlanadh siar — lena n-áirítear as cuimhne an ghníomhaire a tógadh ón teachtaireacht sin.",
+      "<strong>Nochtann an cosán iniúchta fiodrú</strong>, nasctha in aghaidh na heagraíochta le SHA-256 agus infhíoraithe ina dhiaidh sin.",
+      "<strong>Ní fheiceann gníomhairí ach an méid a tugadh dóibh</strong>, agus cuireann an méid a léigh gníomhaire srian ar cé a fhéadann a fhreagra a léamh, ionas nach féidir ábhar ó fhoinse phríobháideach a sheoladh isteach i seomra poiblí ar bhealach indíreach.",
+      "<strong>Greamaítear iarratais amach d’IP</strong> agus athdheimhnítear iad ar gach atreorú, ionas nach féidir seoladh a sholáthraíonn múnla nó úsáideoir a atreorú chuig bonneagar inmheánach.",
+      "<strong>Baintear meiteashonraí suímh de ghrianghraif uaslódáilte</strong> (EXIF agus GPS) ag an aon phointe amháin ina stóráiltear comhaid, mura mbaineann eagraíocht an socrú sin de.",
+      "Tá gach rud criptithe agus é ag taisteal, agus tá rochtain scóipeáilte de réir róil ag leibhéal na heagraíochta, na foirne agus an tionscadail."
+    ],
+    "report": "Níl aon slándáil foirfe. Má aimsíonn tú fadhb, inis dúinn ag <contact>{{email}}</contact>."
+  },
+  "cookies": {
+    "heading": "9. Fianáin agus an suíomh gréasáin seo",
+    "geolocation": "Chun ceannteideal na leathanaigh baile a roghnú, seiceálann ár bhfreastalaí tír sheoladh IP do cheangail i gcomparáid le bunachar sonraí áitiúil. Ní sheoltar aon seoladh IP chuig seirbhís gheolonrúcháin sheachtrach. Ní stóráiltear toradh an chuardaigh i do bhrabhsálaí. Áirítear sa táirge seo sonraí GeoLite2 a chruthaigh MaxMind, atá ar fáil ó <maxmind>MaxMind</maxmind>, faoin <licence>gceadúnas CC BY-SA 4.0</licence>.",
+    "wholeOfIt": "Seo é an scéal ar fad:",
+    "items": [
+      "<strong>Do rogha fianán</strong> stóráiltear í i bhfianán céadpháirtí darb ainm <code>nessie-cookie-consent</code>, socraithe ar feadh bliana ar <code>nessie.works</code> agus a fhofhearainn ionas gur leor freagra a thabhairt uair amháin. Tá luach amháin ann — ar cheadaigh tú anailísíocht — agus gan aon aitheantóir. Coinnítear cóip i stóras áitiúil do bhrabhsálaí freisin, ar eagla go mbeadh fianáin blocáilte. Ní léann aon fhreastalaí ceachtar acu.",
+      "<strong>Fianán roghanna</strong>, <code>nessie-device-colour</code>, cuimhníonn sé cén dath a roghnaigh tú don ríomhaire ar an leathanach baile. Is céadpháirtí é, maireann sé bliain, agus tá ainm datha ann.",
+      "<strong>Tá anailísíocht as mura gcuireann tú ar siúl í.</strong> Tairgeann an barra an rogha, cuimhnímid ar do fhreagra, agus ní chosnaíonn diúltú aon rud ort."
+    ],
+    "noAnalytics": "<strong>Níl aon uirlis anailísíochta ar an suíomh gréasáin seo faoi láthair</strong> — aon script rianaithe, aon phicteilín fógraíochta, aon chlib tríú páirtí de chineál ar bith. Tá an rialú toilithe ann ionas go mbeidh an freagra taifeadta cheana má chuirimid ceann leis riamh. Is féidir leat an barra a athoscailt agus d’intinn a athrú ón nasc fianán sa bhuntásc.",
+    "signIn": "Socraíonn síniú isteach sa táirge fianáin agus stórálann sé comharthaí atá fíor-riachtanach chun tú a choinneáil sínithe isteach. Níl siad roghnach, agus ní úsáidtear iad chun rianú."
+  },
+  "rights": {
+    "heading": "10. Do chearta",
+    "intro": "Má bhaineann an GDPR leat, féadfaidh tú a iarraidh orainn:",
+    "items": [
+      "<strong>a rá leat</strong> cad iad na sonraí pearsanta atá againn fút, agus cóip a thabhairt duit;",
+      "aon rud atá mícheart a <strong>cheartú</strong>;",
+      "iad a <strong>scriosadh</strong>;",
+      "<strong>srian</strong> a chur le conas a úsáidimid iad nó <strong>agóid</strong> a dhéanamh ina choinne, lena n-áirítear aon rud a dhéanaimid ar bhonn leasanna dlisteanacha;",
+      "iad a <strong>iompar</strong> chuig seirbhís eile i bhfoirm atá inléite ag meaisín;",
+      "do <strong>thoiliú a tharraingt siar</strong> nuair a bhíomar ag brath air, rud a chiallaíonn fianáin anailísíochta dúinne."
+    ],
+    "write": "Scríobh chuig <contact>{{email}}</contact>. Freagróimid laistigh de mhí amháin.",
+    "caveats": "Dhá rabhadh macánta. Ar an gcéad dul síos, má úsáideann d’eagraíocht Nessie Cloud, is í d’eagraíocht an rialaitheoir ar an méid atá istigh ann — mar sin maidir le do theachtaireachtaí agus do chomhaid, de ghnáth cuirfimid d’iarraidh ar aghaidh chucu agus gníomhóimid ar a dtreoir. Fiafraigh díobh go díreach agus gheobhaidh tú freagra níos tapúla. Ar an dara dul síos, tá do chuntas féin in UnlikeOtherAI SSO, mar sin is iarraidh ar an tseirbhís sin atá in iarraidh faoi d’ainm, do sheoladh ríomhphoist nó do phróifíl; treoróimid ansin tú.",
+    "automated": "Ní dhéanann Nessie cinntí uathoibrithe a bhfuil éifeachtaí dlíthiúla nó éifeachtaí suntasacha den chineál céanna acu fút. Táirgeann gníomhairí dréachtaí, moltaí agus gníomhartha; is socrú é an méid a fhéadann gníomhaire a dhéanamh gan duine á fhormheas a rialaíonn d’eagraíocht.",
+    "complaint": "Is féidir leat gearán a dhéanamh freisin le húdarás maoirseachta cosanta sonraí — i bPoblacht na Seice, an Oifig um Chosaint Sonraí Pearsanta, nó an t-údarás sa tír AE ina gcónaíonn tú nó ina n-oibríonn tú. B’fhearr linn go dtiocfá chugainn ar dtús."
+  },
+  "children": {
+    "heading": "11. Leanaí",
+    "body": "Is uirlis d’eagraíochtaí é Nessie agus níl sé beartaithe do leanaí. Ní phróiseálaimid d’aon ghnó sonraí pearsanta aon duine faoi bhun 16 bliana d’aois tríd, agus ní dhírímid aon chuid de ar leanaí. Má chreideann tú gur chuir sonraí linbh isteach i Nessie Cloud, inis dúinn agus bainfimid iad."
+  },
+  "changes": {
+    "heading": "12. Athruithe ar an mbeartas seo",
+    "body": "Nuashonróimid an leathanach seo de réir mar a athraíonn an táirge — agus athrófar é, mar deir roinnt ailt thuas go soiléir go bhfuil rud éigin ar iarraidh. Nuair a théann athrú i bhfeidhm go suntasach ort, déarfaimid é seachas an leathanach a chur in eagar go ciúin, agus beidh dáta ar an leagan nuashonraithe."
+  },
+  "contact": {
+    "heading": "13. Teagmháil",
+    "body": "<contact>{{email}}</contact>, le haghaidh ceisteanna príobháideachta, iarrataí ar chearta agus aon rud eile ar an leathanach seo."
+  }
+}

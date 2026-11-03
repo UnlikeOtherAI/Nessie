@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Ní díol atá i bhformhór lae díolacháin. Is é atá ann ná an liosta a thógáil, an chéad teachtaireacht a scríobh, cuimhneamh ar leanúint suas, agus a fháil amach cad a dhéanann an chuideachta roimh an nglao. Déanann gníomhairí Nessie an chuid sin. Coinníonn do dhíoltóirí an chuid a theastaíonn duine uaithi: an comhrá le duine atá réidh.",
+    "Sin é an fáth nach coigilteas amháin é seo. Labhraíonn foireann nach ndéanann a hobair choise féin le níos mó treoracha te i lá ná mar a bhíodh i seachtain, agus déanann treoir the a leantar suas in am tiontú. Coinnigh d’fhoireann dhíolacháin; tabhair gníomhairí di; féach an líon comhráite ag dul in airde."
+  ],
+  "legwork": {
+    "title": "An obair choise, déanta ag gníomhairí",
+    "items": [
+      "<strong>Liostaí treoracha tógtha ó thaighde.</strong> Ainmnigh margadh — gach teach tábhairne beorach ceardaíochta sa tír, gach stiúideo ailtireachta i réigiún — agus léann na gníomhairí eolairí, suíomhanna gréasáin agus leathanaigh shóisialta agus tógann siad an liosta sa CRM leis an méid a cheannaíonn gach ionchas cheana féin.",
+      "<strong>An chéad teagmháil ar an gcaoi a roghnaíonn tú.</strong> Téacs ar dtús, ríomhphost, glao ó uimhir an ghníomhaire féin. Aontaítear an straitéis le do dhíoltóirí in <code>#sales</code>, agus téann gach baisc amach nuair a fhormheasann duine í.",
+      "<strong>Leanúint suas nach sleamhnaíonn choíche.</strong> Freagraítear gach freagra agus leantar gach tost suas ar an lá a shocraíonn tú. Bíonn “An féidir linn ríomhphost a sheoladh chugat lenár dtairiscint?” ina thairiscint, seolta nuair a deir an t-ionchas tá.",
+      "<strong>Tairiscintí a oireann do do stoc.</strong> Sula n-imíonn tairiscint amach, léann an gníomhaire do chóras stoic, mar sin ní gheallann sé riamh táirge nach bhfuil agat a thuilleadh.",
+      "<strong>Treoracha te á dtabhairt do dhaoine.</strong> An nóiméad a bhfuil spéis ag ionchas, tugann an gníomhaire an comhrá do dhíoltóir leis an stair iomlán, agus bogann sé as an mbealach."
+    ]
+  },
+  "research": {
+    "title": "Taighde agus faire ar thairiscintí conartha",
+    "text": "Ní dhíoltar roinnt oibre; faightear í. Roinneann na gníomhairí an tír ina comhairlí agus ina limistéir riaracháin agus déanann siad faire ar thairseacha gach ceann acu. Féachann siad ar na cuideachtaí is mó le haghaidh fógraí a mbeidh na seirbhísí a sholáthraíonn tú de dhíth orthu. Nuair a thagann cuideachta tógála nó stiúideo ailtireachta isteach Dé Luain, tá na ceithre thairiscint chonartha is fiú tairiscint orthu dréachtaithe agus ag fanacht, agus formheasann an duine atá i gceannas na cinn le leanúint.",
+    "demo": {
+      "source": "Tairseacha · 317 comhairle",
+      "query": "do cheird",
+      "found": [
+        "Comhairle Cathrach Leeds · síneadh bunscoile",
+        "Comhairle Cathrach Bristol · athchóiriú leabharlainne",
+        "Comhairle Contae Kent · creat 40 teach"
+      ],
+      "chip": "4 thairiscint dréachtaithe don 08:00"
+    }
+  },
+  "people": {
+    "title": "Fanann do dhíoltóirí i gceannas",
+    "text": "Is ardán cumarsáide é Nessie ar dtús. Comhrá idir do dhíoltóirí agus na gníomhairí i gcainéal is ea an straitéis, ní socrú. Molann na gníomhairí baisc; formheasann duine í. Ardaítear freagra a bhfuil an gníomhaire éiginnte faoi sa snáithe. Nuair a cheartaíonn duine freagra uair amháin, ní dhéanann an gníomhaire an botún sin arís. Níl aon duine lasmuigh den lúb, agus ní gá d’aon duine a phost a chailleadh.",
+    "items": [
+      "Formheasann duine gach baisc teagmhála agus gach tairiscint.",
+      "Tá gach teachtaireacht a sheol an gníomhaire i dtaifead an CRM agus sa snáithe, le léamh ag aon duine ar an bhfoireann.",
+      "Faigheann ionchas a iarrann duine ceann, leis an stair iomlán."
+    ]
+  },
+  "see": {
+    "title": "Féach air i do cheird",
+    "text": "Leanann leathanach na <brewery>grúdlainne</brewery> straitéis téacs-ar-dtús ar fud gach tábhairne sa tír; déanann leathanaigh an <architects>stiúideo ailtireachta</architects> agus an <builders>tógálaí</builders> faire ar chomhairlí agus ar thairiscintí conartha; tugann leathanach na <recruiters>hearcaíochta</recruiters> foinsiú thar oíche. Ritheann na sásraí céanna ar an <crm>CRM, uimhreacha teileafóin agus boscaí poist roinnte</crm>.",
+    "cta": "Iarr cuireadh"
+  }
+}

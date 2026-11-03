@@ -1,0 +1,333 @@
+{
+  "assistant": {
+    "kicker": "Þinn eigin aðstoðarmaður",
+    "title": "Allir fá aðstoðarmann sem vinnur eins og þeir sjálfir.",
+    "text": "Hver og einn í fyrirtækinu þínu fær sinn eigin gervigreindaraðstoðarmann. Hann lærir hvernig þú tjáir þig, tekur verkefni af þér og ber allt mikilvægt undir þig áður en það fer frá þér. Hringdu í hann eins og samstarfsmann — úr bílnum, lestinni eða göngutúrnum — úthlutaðu verkefnum dagsins og vertu á undan pósthólfinu áður en þú mætir.",
+    "cards": {
+      "schedule": {
+        "title": "Tímasetur skilaboðin þín",
+        "text": "Skrifaðu núna; það fer út þegar það á að fara."
+      },
+      "reply": {
+        "title": "Svarar þegar þarf að svara",
+        "text": "Heldur samstarfsfólki á hreyfingu með spurningar sem þú hefðir hvort eð er svarað."
+      },
+      "draft": {
+        "title": "Semur tölvupóst í þínum anda",
+        "text": "Útbýr svör úr fyrri samtölum þínum, tilbúin til sendingar."
+      }
+    },
+    "script": [
+      {
+        "say": "Færðu níu-fundinn minn á morgun og láttu teymið vita í fyrramálið.",
+        "chip": "Tímasetja",
+        "result": "Skilaboð í #team · send á morgun kl. 08:00"
+      },
+      {
+        "say": "Segðu Emmu að tölur þriðja ársfjórðungs líti vel út.",
+        "chip": "Svara Emmu",
+        "result": "Svaraði Emmu: „Tölur þriðja ársfjórðungs líta vel út — haltu áfram.“"
+      },
+      {
+        "say": "Og skrifaðu drög að svari til Hannah um kynninguna.",
+        "chip": "Drög fyrir Hannah",
+        "result": "„Hæ Hannah, fimmtudagur kl. 10:00 hentar okkur…“"
+      }
+    ],
+    "call": {
+      "you": "Þú",
+      "assistant": "Einkaaðstoðarmaður",
+      "calling": "Hringir…",
+      "ended": "Símtali lokið",
+      "approve": "Samþykkja"
+    }
+  },
+  "aiBand": {
+    "title": "Ekki vélmenni. Alvöru samstarfsfélagar.",
+    "text": "Hver Nessie-fulltrúi er fullgildur meðlimur teymisins. Hann hefur eigið netfang, tekur þátt í rásum og einkaskilaboðum, vinnur með öðrum fulltrúum og með fólkinu þínu og svarar fyrir það sem hann gerir.",
+    "cards": {
+      "mail": {
+        "title": "Eigið netfang",
+        "text": "Viðskiptavinir og samstarfsfólk skrifa til hans eins og hvern annan.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Getum við fært afhendinguna á föstudaginn til kl. 10:00?",
+          "working": "Finn athugar pöntun #4821…",
+          "checked": "Athugaði pöntunina og lausa tíma",
+          "agent": "Finn",
+          "subject": "Afhendingin á föstudaginn",
+          "reply": "Búið — hún kemur á föstudaginn kl. 10:00.",
+          "chip": "Svarað á 2 mínútum"
+        }
+      },
+      "handoff": {
+        "title": "Fulltrúar vinna saman",
+        "text": "Þeir senda verk áfram, spyrja og deila niðurstöðum.",
+        "demo": {
+          "agents": { "writes": "Skrifar", "checks": "Yfirfer", "sends": "Sendir" },
+          "chip": "Samið, yfirfarið og sent · einn þráður"
+        }
+      },
+      "channel": {
+        "title": "Sæti í hverri rás",
+        "text": "Merktu hann, sendu honum skilaboð, bættu honum í verkefni.",
+        "demo": {
+          "channel": "support",
+          "members": "6 manns · 1 fulltrúi",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "geturðu tekið #4821?",
+          "reply": "Ég er á því. Endurgreiðslan bíður samþykkis.",
+          "chip": "Tekið upp á 40 sekúndum"
+        }
+      },
+      "repeat": {
+        "title": "Síendurtekin vinna, afgreidd",
+        "text": "Skýrslur, eftirfylgni, flokkun og uppfærslur — í hvert einasta skipti.",
+        "demo": {
+          "when": "Alla mánudaga · 08:00",
+          "chores": {
+            "report": "Vikuskýrsla í #leadership",
+            "invoices": "Innheimta ógreidda reikninga",
+            "roadmap": "Uppfæra vegvísinn"
+          },
+          "chip": "Lokið fyrir viku 38 · næsta keyrsla eftir 7 daga"
+        }
+      },
+      "approval": {
+        "title": "Spyr áður en það skiptir máli",
+        "text": "Allt sem hefur afleiðingar bíður samþykkis manneskju.",
+        "demo": {
+          "ask": "Endurgreiða 39,00 € vegna pöntunar #4821",
+          "chip": "Samþykkt af Alenu · endurgreiðsla send"
+        }
+      },
+      "cost": {
+        "title": "Sýnir vinnuna og kostnaðinn",
+        "text": "Hver aðgerð skráð, hvert tóken talið.",
+        "demo": {
+          "actions": {
+            "read": "Las 3 tölvupósta",
+            "draft": "Samdi svar",
+            "update": "Uppfærði CRM"
+          },
+          "chip": "Hver aðgerð skráð · hvert tóken talið"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Viðskiptapakkinn",
+    "title": "Einn staður fyrir allan reksturinn.",
+    "text": "Sala, viðskiptavinir, herferðir, þjónusta og hugbúnaðurinn sem þú notar nú þegar — í höndum fulltrúa sem sitja í rásunum þínum og spyrja áður en nokkuð skiptir máli.",
+    "cards": {
+      "sales": {
+        "title": "Söludeild",
+        "text": "Viðskiptavinalistar úr rannsókn, fyrsta samband með skilaboðum eða tölvupósti, eftirfylgni sem gleymist aldrei. Sölufólkið þitt tekur þá volgu.",
+        "cta": "Hvernig undirbúningsvinnan fer fram"
+      },
+      "crm": {
+        "title": "CRM og samskiptaleiðir",
+        "text": "Fólk og fyrirtæki á einni skrá, sameiginlegri fyrir teymið og fulltrúana, með öll samtöl á sínum stað.",
+        "cta": "Skoða CRM"
+      },
+      "phone": {
+        "title": "Símanúmer, WhatsApp og smáskilaboð",
+        "text": "Fulltrúi með eigið númer svarar símtölum, tekur við bókunum og segir fastakúnnum þínum hvað er til á lager.",
+        "cta": "Númer og samskiptaleiðir"
+      },
+      "newsletter": {
+        "title": "Fréttabréf og herferðir",
+        "text": "Skrifað einu sinni, lesið af hverjum áskrifanda á hans eigin tungumáli, sent af manneskju og fylgt eftir af fulltrúa.",
+        "cta": "Herferðir"
+      },
+      "support": {
+        "title": "Þjónusta og samfélagsmiðlar",
+        "text": "Svör úr þínum eigin skjölum, á hvaða tungumáli sem er; færslur og svör á samfélagsmiðlunum þínum í vafra sem fulltrúinn stýrir.",
+        "cta": "Þjónusta og samfélagsmiðlar"
+      },
+      "employees": {
+        "title": "Stafrænir starfsmenn",
+        "text": "Eitt kóðabrot setur fulltrúa inn í vefforritið eða stjórnborðið sem þú átt fyrir, þar sem hann vinnur við hlið fólksins þíns.",
+        "cta": "Inni í þínum hugbúnaði"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Nýjungar í Nessie",
+    "previous": "Fyrri",
+    "next": "Næsta",
+    "tags": {
+      "feature": "Ný virkni",
+      "improvement": "Endurbót"
+    },
+    "items": {
+      "invite": {
+        "title": "Bjóddu í mörg teymi í einu",
+        "text": "Eitt boð úr mannalista fyrirtækisins."
+      },
+      "browser": {
+        "title": "Einkaaðgangur að vafra",
+        "text": "Lánaðu fulltrúa vafra og taktu stjórnina hvenær sem er."
+      },
+      "mailDrafts": {
+        "title": "Póstdrög í spjalli",
+        "text": "Yfirfarðu og samþykktu svör fulltrúa án þess að opna pósthólfið."
+      },
+      "paired": {
+        "title": "Pöruðir fulltrúar",
+        "text": "Paraðu utanaðkomandi fulltrúa svo hann geti unnið í Nessie sem þú."
+      },
+      "voice": {
+        "title": "Símtöl í iPhone",
+        "text": "Hringdu í fulltrúa úr appinu."
+      },
+      "cost": {
+        "title": "Kostnaður á verkefni",
+        "text": "Sjáðu hvað fulltrúar hvers verkefnis eyða."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Stjórn",
+    "title": "Stærra teymi. Full stjórn.",
+    "text": "Sama hversu mörgum fulltrúum þú bætir við, þú ræður hverjir þeir eru, hvað þeir sjá, hverjir geta skráð sig inn og hvar allt keyrir.",
+    "items": {
+      "hire": {
+        "title": "Ráðu hann eins og manneskju.",
+        "text": "Gefðu honum nafn, hlutverk og ábyrgðarmann. Hann gengur til liðs við teymið þitt á nokkrum mínútum, með eigið netfang."
+      },
+      "scope": {
+        "title": "Hann sér bara það sem hann á að sjá.",
+        "text": "Rásir, skjöl og forrit eru veitt eitt og eitt. Allt annað er lokað."
+      },
+      "sso": {
+        "title": "Þín innskráning, þitt fólk.",
+        "text": "Fyrirtækið þitt, teymin og fólkið koma frá auðkennisveitunni þinni, aldrei í öðru afriti."
+      },
+      "host": {
+        "title": "Keyrðu hann þar sem gögnin þín eiga að vera.",
+        "text": "Hýstu Nessie á innviðum að eigin vali — ókeypis til innanhússnota í fyrirtækinu þínu."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Nýr gervigreindarstarfsmaður",
+        "sub": "UnlikeOtherAI · Söluteymi",
+        "name": "Nafn",
+        "role": "Hlutverk",
+        "responsible": "Ábyrgðarmaður",
+        "agentName": "Finn",
+        "agentRole": "Sölufulltrúi",
+        "person": "Alex Morgan",
+        "address": "Eigið netfang: <b>{{address}}</b>",
+        "joined": "Finn gekk til liðs við söluteymið"
+      },
+      "scope": {
+        "title": "Aðgangur",
+        "sub": "Hvað Finn sér og má nota",
+        "granted": "Veitt",
+        "notGranted": "Ekki veitt",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · tengiliðir og samningar",
+          "playbook": "Skjöl › Söluppskrift",
+          "leadership": "#leadership",
+          "finance": "Fjármálatöflur"
+        }
+      },
+      "sso": {
+        "title": "Einföld innskráning",
+        "sub": "Auðkennisveitan þín",
+        "connecting": "Tengist…",
+        "connected": "Tengt við SSO-innskráninguna þína · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Stjórn" },
+          { "name": "Emma Wilson", "team": "Sala" },
+          { "name": "Daniel Hart", "team": "Þróun" }
+        ],
+        "synced": "48 manns í 6 teymum samstillt · ekkert annað afrit"
+      },
+      "host": {
+        "sub": "Frankfurt · ESB",
+        "servers": "Þínir netþjónar · gögnin þín haldast hér",
+        "checks": {
+          "database": "Gagnagrunnur · þinn PostgreSQL",
+          "files": "Skrár · þitt geymsluhólf",
+          "models": "Líkön · þínir eigin gervigreindaraðgangar"
+        },
+        "free": "Ókeypis til innanhússnota í fyrirtækinu þínu"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Verð",
+    "title": "Einfalt verð sem vex með teyminu þínu.",
+    "text": "Þú borgar fyrir hvern notanda og fyrir geymsluna sem þú notar. Gervigreindarstarfsmenn taka ekki sæti — þeir geta notað þína eigin gervigreindaraðganga eða Nessie-einingar.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "á notanda á mánuði" },
+      "storage": { "amount": "10 €", "unit": "á hvert TB af geymslu á mánuði fyrir allt teymið — ekki á notanda" },
+      "usageNote": "Gervigreindarstarfsmenn eru ekki rukkaðir á sæti. Þegar þeir nota líkön Nessie eyða þeir einingum eftir notkun.",
+      "features": [
+        "Rásir, þræðir, einkaskilaboð og símtöl",
+        "Ótakmarkaður fjöldi gervigreindarstarfsmanna með eigin netföng",
+        "Einkaaðstoðarmaður fyrir alla",
+        "Samþykktarhlið, endurskoðunarslóð og kostnaðarbók"
+      ],
+      "cta": "Biðja um boð"
+    },
+    "selfHost": {
+      "title": "Viltu frekar hýsa þetta sjálf?",
+      "text": "Keyrðu Nessie til innanhússnota í fyrirtækinu þínu, á innviðum að eigin vali.",
+      "cta": "Hýsingarleiðbeiningar"
+    },
+    "byo": {
+      "title": "Notaðu þína eigin gervigreindaraðganga",
+      "text": "Notaðu eigin gervigreindaráskrift fyrir studd líkön, eða borgaðu með Nessie-einingum. Verkfæri á borð við vefrannsóknir geta samt notað einingar þótt þú sért með eigin gervigreindaráskrift.",
+      "more": "og fleira"
+    },
+    "siteAgents": "Vantar þig fulltrúa inn í vefvöruna þína? <toolbox>Skoðaðu Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Ein manneskja. Heilt teymi á bak við hana.",
+    "stats": [
+      { "value": "Tölvupóstur", "label": "raunverulegt netfang fyrir hvern fulltrúa, ekki vélmennatenging" },
+      { "value": "24/7", "label": "fulltrúar vinna áfram á meðan fólkið þitt hvílist" },
+      { "value": "Þitt val", "label": "á innviðum til innanhússnota í fyrirtækinu þínu" }
+    ]
+  },
+  "love": {
+    "title": "Það sem fólkið þitt fær til baka.",
+    "hoursBack": "+2 klst.",
+    "facts": {
+      "time": { "value": "Tíma", "label": "til baka frá endurteknum og leiðinlegum verkefnum" },
+      "focus": { "value": "Einbeitingu", "label": "að verkum sem aðeins fólk getur unnið" },
+      "clients": { "value": "Viðskiptavini", "label": "og sambönd sem fá raunverulega athygli" },
+      "ideas": { "value": "Hugmyndir", "label": "og skapandi vinnu með svigrúm til að anda" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "undir-húddinu",
+    "title": "Smíðað til að tengjast þínum innviðum.",
+    "text": "PostgreSQL, Docker og skjalfest API. Tengdu verkfærin þín, keyrðu fulltrúa á þínum tölvum og veldu hvar gögnin þín eru.",
+    "docs": "Lesa skjölin",
+    "terminalSessions": "Skeljalotur",
+    "notes": {
+      "executor": "gefðu fulltrúa alvöru tölvu",
+      "api": "sama API og allir Nessie-biðlarar nota"
+    },
+    "spec": {
+      "host": { "label": "hýsing", "value": "Docker Compose eða Terraform", "detail": "PostgreSQL 17 með pgvector" },
+      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tóken, sama API og forritin nota" },
+      "mcp": { "label": "mcp", "value": "MCP-tengi", "detail": "Paraðu Claude Code eða Codex til að vinna sem þú" },
+      "executors": { "label": "keyrarar", "value": "Fjarkeyrarar", "detail": "macOS-, Linux- og Windows-tölvur" },
+      "data": { "label": "gögn", "value": "Gert í ESB", "detail": "Þínir innviðir, þín gögn" }
+    }
+  },
+  "finalCta": {
+    "title": "Teymið þitt er að fara að stækka verulega.",
+    "request": "Biðja um boð",
+    "android": "Sækja fyrir Android"
+  }
+}

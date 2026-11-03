@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Giv hvert produkt sin egen websideagent",
+    "text": "Site Agent Toolbox forbinder en agent med et webprodukt, som dit team bruger. I Nessie Admin opretter du en installation til produktet, konfigurerer dets forbindelse og kopierer dets eget uddrag ind på webstedet. Du kan tilføje endnu en installation til et andet produkt uden at dele forbindelse, opsætningsnoter eller adgang til webstedet."
+  },
+  "can": {
+    "title": "Hvad agenten kan",
+    "inspect": "Når en person er logget ind på det forbundne websted og har tilladelse til at handle, kan agenten undersøge den aktuelle side, følge et synligt link, udfylde en formular og bruge dens kontroller. Den ser den side, personen er på, og bruger webstedets eksisterende rettigheder. Chatten forbliver i den aktuelle browsersession. Nessie gemmer ikke en transskription eller kørselshistorik for denne sideassistent.",
+    "teach": "En installationsadministrator kan lære agenten en genbrugelig sideprocedure fra chatten. Jev gennemgår hvert foreslået minde. Oplysninger, der er specifikke for en person eller et team, fjernes og gennemgås igen, før en procedure kan gemmes. Læringsoptegnelserne beskriver sidens kontroller og trin, ikke kunder eller teamindhold."
+  },
+  "pays": {
+    "title": "Dit team, der er logget ind, betaler for AI-forbruget",
+    "signIn": "Folk logger ind med UnlikeOtherAI i Nessies chat og vælger det team, der betaler for inferens. Forbruget følger det teams eksisterende regler for modeller og kreditter. En installation aktiverer ikke et abonnement eller en prøveperiode; tilbagevendende gebyrer for installationer og prøveperioder er ikke tilgængelige endnu.",
+    "frame": "Webstedet modtager forbindelsen til sideværktøjerne. Nessie-framen holder login, valg af team og inferensforespørgsler på Nessies origin."
+  },
+  "start": {
+    "title": "Kom i gang",
+    "text": "Åbn Websideagenter for det valgte team i Nessie Admin, registrer webstedets præcise sikre origin og kopier dets installationsscript. Føj det ene script til webstedet for at vise chatten. Nessie bruger den samme integration i sin Hjælp-skuffe, hvor folk kan skifte mellem sidehjælp og Chat.",
+    "setUp": "Opsæt en websideagent"
+  }
+}

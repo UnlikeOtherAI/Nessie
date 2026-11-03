@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agentti",
+    "agentNames": {
+      "assistant": "Assistentti",
+      "compliance": "Compliance",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Tutkija",
+      "sales": "Myynti",
+      "tester": "Testaaja"
+    },
+    "handoff": "Tehtävä siirtyi: {{from}} → {{to}} · {{what}}",
+    "rail": {
+      "admin": "Ylläpito",
+      "channels": "Kanavat",
+      "clients": "Asiakkaat",
+      "docs": "Dokumentit",
+      "projects": "Projektit"
+    },
+    "search": "Hae UnlikeOtherAI:sta",
+    "sidebar": {
+      "projects": "Projektit",
+      "starred": "Tähdellä merkityt",
+      "threads": "Ketjut",
+      "unread": "Lukemattomat viestit"
+    },
+    "tabs": {
+      "agent": "Agentti",
+      "board": "Taulu",
+      "docs": "Dokumentit",
+      "files": "Tiedostot",
+      "messages": "Viestit",
+      "triggers": "Triggerit"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agentti selaa",
+    "approval": {
+      "approve": "Hyväksy",
+      "approved": "Hyväksyi {{name}}",
+      "askForChanges": "Pyydä muutoksia",
+      "waiting": "Odotetaan: {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Valmis",
+        "progress": "Työn alla",
+        "testing": "Testauksessa",
+        "todo": "Tehtävät"
+      },
+      "name": "Päätaulu",
+      "summary": "{{name}} · Tikettejä: {{count}}",
+      "ticketPill": "Päätaulu · Tehtävät"
+    },
+    "draft": {
+      "approveAndSend": "Hyväksy ja lähetä",
+      "approveAndSendAll": "Hyväksy ja lähetä kaikki",
+      "draft": "Luonnos",
+      "edit": "Muokkaa",
+      "sent": "Lähetetty"
+    },
+    "mailTo": "Vastaanottaja",
+    "research": {
+      "done": "Valmis · lähteet: {{sources}}",
+      "reading": "Luettu lähteitä: {{sources}}",
+      "title": "DeepWater-tutkimus"
+    },
+    "severity": {
+      "high": "Korkea",
+      "low": "Matala",
+      "medium": "Keskitaso"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · valmis tarkistettavaksi",
+    "composer": "Viesti: CTO",
+    "hint": "Pyydä mitä tahansa. Työ tehdään taustalla, ja sinulle ilmoitetaan, kun se on valmis.",
+    "history": [
+      "Aja yöllä testit toimiston Macilla",
+      "Käy läpi Smart Gate -pull requestit",
+      "Mitkä tiketit jäävät tältä sprintiltä?"
+    ],
+    "loadMore": "Lataa lisää",
+    "newConversation": "Uusi keskustelu",
+    "newConversationWith": "Uusi keskustelu: CTO",
+    "reply": "Valmis. Tiistain refaktorointi pyöristi ALV:n rivikohtaisesti tilauskohtaisen sijaan. Korjasin sen, lisäsin regressiotestin ja avasin PR #128:n tarkistettavaksi.",
+    "request": "Kassatestit kaatuvat main-haarassa. Voitko selvittää syyn, korjata sen ja avata PR:n?",
+    "status": "työn alla",
+    "toast": "Valmis – PR #128 on tarkistettavaksi",
+    "toastTitle": "CTO · Ilmoitus",
+    "work": [
+      "Luin main-haaran 12 viimeisintä committia",
+      "Ajoin kassan testit – 3 testiä epäonnistui",
+      "Korjasin ALV-pyöristyksen tiedostossa cart/total.ts",
+      "Kaikki 214 testiä menevät läpi · avasin PR #128:n"
+    ]
+  },
+  "compliance": {
+    "ask": "Täytämmekö EU:n tekoälysäädöksen (AI Act) vaatimukset? Tarkista verkkosivut, dokumentit ja koodi.",
+    "composer": "Viesti: Compliance",
+    "findings": [
+      "Kerro selvästi, kun agentti on kirjoittanut asiakassähköpostin",
+      "Kirjaa, mitä mallia ja dataa kukin agentti käyttää",
+      "Lisää verkkosivujen chatiin tekoälyilmoitus"
+    ],
+    "pageTitles": [
+      "Nessie – tekoälytyöntekijät tiimillesi",
+      "Tietosuoja ja tekoälyn käyttöilmoitus",
+      "Asetus (EU) 2024/1689 – läpinäkyvyysvelvoitteet"
+    ],
+    "reading": [
+      "Luin 23 sivua osoitteesta unlikeotherai.com",
+      "Luin AI Actin läpinäkyvyyssäännöt",
+      "Luin 14 dokumenttia Dokumenteista",
+      "Skannasin 1 284 tiedostoa nessie-repositoriosta"
+    ],
+    "saved": "Tallennettu Dokumentteihin · AI Act -arvio",
+    "status": "tarkistaa",
+    "sub": "Käytännöt, sopimukset ja sääntely",
+    "summary": "Pääosin kunnossa. Kolme korjattavaa, tärkein ensin:",
+    "toast": "AI Act -tarkistus valmis – 3 suositusta",
+    "toastTitle": "Compliance · Ilmoitus"
+  },
+  "grants": {
+    "ack": "Ei hätää. Selvitän asian ja kerron sinulle.",
+    "applications": [
+      "ZIM-yhteistyöhanke · hakemus",
+      "KMU-innovativ-runko · Smart Gate",
+      "EIC Accelerator, lyhyt hakemus",
+      "Aikomuskirje · tutkimuskumppani",
+      "Yhteisrahoituksen vahvistuspyyntö"
+    ],
+    "ask": "Onko Saksassa avustuksia, joita voisimme hyödyntää?",
+    "clock": "ti 08:30",
+    "composer": "Viesti: Assistentti",
+    "day": "Tiistai",
+    "found": [
+      "ZIM – keskitetty innovaatio-ohjelma pk-yrityksille",
+      "KMU-innovativ: tieto- ja viestintäteknologia",
+      "EIC Accelerator – Horizon Europe"
+    ],
+    "no": "Ei nyt",
+    "question": "Etsinkö uusia avustuksia parin viikon välein?",
+    "ready": "Viisi hakemusta on valmiina, kirjoitettu projektidokumenteista. Hyväksy ne, niin lähetän ne.",
+    "researchQuestion": "Avustukset tekoäly-ohjelmistoyritykselle Saksassa ja keinot voittaa parhaiten sopivat",
+    "researching": "tutkii",
+    "sub": "Henkilökohtainen avustajasi",
+    "toast": "5 hakemusta lähetetty – tarkistan uudelleen kahden viikon päästä",
+    "toastTitle": "Assistentti · Ilmoitus",
+    "trigger": "Triggeri luotu · joka toinen maanantai, 08:00",
+    "writing": [
+      "Luin kolmen parhaan avustuksen säännöt",
+      "Hain roadmapin ja budjetin Dokumenteista",
+      "Kirjoitan viittä hakemusta"
+    ],
+    "writingStatus": "kirjoittaa hakemuksia",
+    "yes": "Kyllä, joka toinen viikko"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Kaikki viisi tikettiä on tehty. Siirrän GATE-5:n testaajalle.",
+      "machine": "Toimiston Mac · Android-emulaattori",
+      "released": "Julkaistu 1.0.0 Play Kauppaan",
+      "releaseDetail": "Smart Gate 1.0.0 läpäisi kaikki testit Macilla. Julkaistaanko se Play Kauppaan?",
+      "releaseTitle": "Julkaisu hyväksyttäväksi",
+      "testLines": [
+        "Yhdistetty toimiston Maciin · macOS 15",
+        "Käynnistin Android Automotive -emulaattorin",
+        "Asensin Smart Gate 1.0.0:n (build 42)",
+        "Ajoin 18 UI-testiä · portti aukesi 1,4 sekunnissa"
+      ],
+      "testing": "testaa",
+      "toast": "Smart Gate 1.0.0 on nyt käytössä",
+      "toastTitle": "CTO · Ilmoitus"
+    },
+    "composer": "Viesti kanavalle #yleinen",
+    "plan": {
+      "approvalDetail": "Viisi tikettiä, noin kaksi viikkoa. CTO rakentaa, testaaja tarkistaa oikealla Macilla.",
+      "approvalTitle": "Suunnitelma hyväksyttäväksi",
+      "ask": "@Tutkija @PM tarvitsemme, että talon portit aukeavat automaattisesti auton infotainment-järjestelmästä, kun ajamme sisään.",
+      "findings": [
+        "Came-, Nice- ja FAAC-ohjaimia voi kaikkia ohjata Wi-Fi-moduulilla",
+        "Android Automotive mahdollistaa yhden napautuksen toiminnon, kun auto saapuu geoaitaan"
+      ],
+      "handoff": "kirjoita tiketit",
+      "researchQuestion": "Mitkä porttijärjestelmät ovat yleisimpiä, ja miten auto voi avata ne?",
+      "researching": "tutkii",
+      "toast": "Suunnitelma hyväksytty – 5 tikettiä päätaulussa",
+      "toastTitle": "PM · Ilmoitus",
+      "wroteOne": "Kirjoitin {{count}} tiketin päätauluun.",
+      "wroteOther": "Kirjoitin {{count}} tikettiä päätauluun."
+    },
+    "sub": "Smart Gate · 3 jäsentä · 4 agenttia",
+    "tickets": [
+      "Ajotien geoaita",
+      "Porttiohjaimen silta",
+      "Portin näyttö autossa",
+      "Auton ja portin yhdistäminen",
+      "Infotainment-yksikön testi"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Sopivuus",
+      "fitValue": "Korkea",
+      "need": "Tarve",
+      "needValue": "Rahtikuljettajien sähköpostit ja lähetysten aikataulutus",
+      "next": "Seuraava askel",
+      "nextValue": "Esittelypuhelu tällä viikolla",
+      "plan": "Paketti",
+      "planValue": "Nessie Cloud · 40 paikkaa · 120 €/kk"
+    },
+    "composer": "Viesti kanavalle #myynti",
+    "draftSubject": "Vs: Tekoälyagentit lähetystiimillemme? · kaksi esittelyaikaa",
+    "lookups": [
+      "Etsin Nordlicht Logisticsin tiedot: 320 työntekijää, kolme varikkoa, Hampuri",
+      "Luin heidän työpaikkasivunsa: rekrytoivat kuusi lähetyksenhoitajaa",
+      "Tarkistin CRM:stä: aiempaa yhteydenottoa ei ole"
+    ],
+    "mailSnippet": "Meillä on 40 lähetyksenhoitajaa kolmessa varikossa, ja kulutamme puolet päivästä samoihin rahtikuljettajien viesteihin vastaamiseen. Voisivatko agenttinne auttaa?",
+    "mailSubject": "Tekoälyagentit lähetystiimillemme?",
+    "morning": "Aamun myyntiputki: 12 avointa kauppaa, 2 odottaa vastaustamme.",
+    "replied": "Vastattu · liidi lisätty CRM:ään",
+    "status": "analysoi",
+    "sub": "4 jäsentä · 1 agentti · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: Tekoälyagentit lähetystiimillemme?",
+      "ping": "Nordlicht Logistics vastasi – esittelyaikoja tarjottu",
+      "pingTitle": "Myynti · Ilmoitus"
+    },
+    "verdict": "Vahva liidi. Tässä on yhteenveto ja vastausluonnos hyväksyttäväksi."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "builder": {
+    "title": "Quem a desenvolve e ao abrigo de que lei",
+    "company": "O Nessie é desenvolvido pela <strong>UnlikeOtherAI s.r.o.</strong>, uma empresa registada na <strong>República Checa</strong> e que opera ao abrigo da lei checa.",
+    "notCompliance": "Esta página descreve como o software é construído e onde funciona. Não é uma declaração de conformidade: o Nessie não possui qualquer certificação de segurança, e nada aqui deve ser lido como tal. Que dados pessoais são tratados e com que fundamento é matéria da <privacy>política de privacidade</privacy>, que é uma página à parte."
+  },
+  "hosted": {
+    "title": "Onde funciona o produto alojado",
+    "text": "O Nessie Cloud funciona na <strong>Hetzner</strong>, dentro da UE — a região é a Alemanha ou a França. O produto alojado poderá mudar mais tarde para um fornecedor francês.",
+    "gap": "Qualquer indicação mais precisa do que esta — um local, uma cidade ou um centro de dados em concreto — não é deliberadamente indicada aqui, porque ficaria desatualizada sem que ninguém reparasse."
+  },
+  "selfHosting": {
+    "title": "Com o alojamento próprio, a escolha é sua",
+    "setting": "<strong>O local onde uma instância de alojamento próprio funciona é uma definição de implementação, não uma definição do produto.</strong> O caminho de uma única máquina é uma stack Docker Compose que coloca numa máquina à sua escolha. Na árvore Terraform para uma cloud gerida, a região é um parâmetro sem qualquer valor predefinido: nada ali pode ser adivinhado, por isso nada ali tem um valor predefinido, e a base de dados, o bucket de armazenamento de objetos e os serviços seguem todos a região que indicar.",
+    "structure": "Há dois pormenores estruturais que importam para a mesma questão. A fila e o transporte em tempo real são ambos PostgreSQL — não há Redis nem broker de mensagens no caminho, pelo que não há um terceiro sistema para colocar. E o armazenamento de objetos é compatível com S3, em vez de estar preso a um único fornecedor; a implementação de referência executa o MinIO num contentor, numa rede privada e sem entrada própria. As partes que têm de estar algures são a base de dados, o armazenamento de objetos e os dois serviços Node, e todas elas ficam onde as colocar. Como montar tudo isto está na <installation>página de instalação</installation>."
+  },
+  "holds": {
+    "title": "O que o Nessie guarda — e o que deliberadamente não guarda",
+    "identity": {
+      "title": "A identidade não é copiada",
+      "provider": "Com o início de sessão UnlikeOtherAI, <strong>o fornecedor de identidade gere e armazena a identidade das pessoas</strong> — fatores de autenticação, perfis, pertença a organizações e equipas, e convites. O Nessie é uma parte dependente (relying party), não um segundo sistema de identidade. É uma decisão sobre dados tanto como sobre arquitetura: uma identidade que o Nessie nunca armazena é uma identidade que não pode divulgar, perder nem deixar de eliminar.",
+      "users": "O que a tabela <code>users</code> realmente guarda é o identificador estável do utilizador atribuído pelo fornecedor — a chave através da qual tudo o resto é resolvido —, o endereço de email, um espelho <em>não autoritativo</em> do nome de apresentação e do avatar, e campos locais do produto (preferências, pronomes, uma versão de token usada para revogar sessões). O espelho existe apenas para que um nome e uma imagem possam ser apresentados sem um pedido por linha, e é ressincronizado a partir das declarações verificadas do fornecedor no início de sessão, na mudança de equipa e na renovação da sessão. Nada fabrica um valor: uma pessoa a quem o fornecedor não atribuiu nome fica com o seu endereço de email até que o atribua. Só existe um hash de palavra-passe para o proprietário inicial de uma instalação sem qualquer fornecedor de identidade.",
+      "structure": "O mesmo vale para a estrutura. Uma organização do fornecedor é uma organização do Nessie, ligada pelo identificador de organização do fornecedor; uma equipa sem ligação a montante responde <code>404 TEAM_NOT_LINKED</code> em vez de recorrer a um palpite local, e uma leitura em direto da lista de membros vai ao fornecedor de identidade e não persiste nada.",
+      "mirrors": "<strong>Ainda faltam eliminar dois espelhos, e seria desonesto insinuar o contrário.</strong> Os <em>nomes</em> das organizações e das equipas continuam armazenados localmente junto dos identificadores de ligação, e as linhas locais de pertença continuam a autorizar os pedidos comuns entre sincronizações. Eliminar ambos é trabalho em aberto, registado no repositório, e não algo já concluído."
+    },
+    "commercial": {
+      "title": "Nada comercial",
+      "text": "O serviço central de faturação gere os pagamentos. O Nessie não armazena clientes, subscrições, faturas, preços, saldos de crédito, políticas de carregamento, consentimentos de pagamento, extratos nem estados de cancelamento de um fornecedor de pagamentos, e não calcula tarifas. Lê valores prontos a apresentar e mostra-os."
+    },
+    "secrets": {
+      "title": "Segredos",
+      "vault": "<strong>É necessário um cofre configurado para armazenar um segredo, seja ele qual for.</strong> Deliberadamente, não há recurso à base de dados nem caminho em texto simples: sem cofre, guardar, rodar e revogar um segredo devolvem um erro em vez de recuarem para algo menos seguro. Os registos do próprio Nessie sobre um segredo não contêm valor, texto cifrado, chave nem token do cofre — apenas uma referência opaca e os seus metadados — e os caminhos do cofre são construídos apenas com identificadores estruturais, nunca com o nome de uma organização, equipa, projeto ou pessoa.",
+      "sealed": "As credenciais que o Nessie tem de guardar para atuar como cliente OAuth — credenciais de conectores e de caixas de correio, segredos de webhooks, material de renovação de sessão, cargas do executor — são seladas em envelopes AES-256-GCM com finalidade específica, sob um conjunto de chaves com versões que é uma raiz distinta do segredo de assinatura das sessões, com um procedimento de rotação documentado.",
+      "models": "Há ainda uma regra sobre os modelos: pode saber-se que um segredo existe e pode autorizar-se a sua utilização, mas o material secreto não pode entrar no contexto do modelo, nos prompts, nos argumentos ou resultados de ferramentas, na memória, nos embeddings, na pesquisa, nos registos nem nas mensagens. Um agente pode receber a capacidade de <em>usar</em> um segredo. Nunca pode receber a capacidade de o revelar.",
+      "gap": "Saber se os discos subjacentes estão cifrados é uma propriedade da máquina onde a implementação corre. O repositório não estabelece cifragem ao nível do volume para os volumes da base de dados e do armazenamento de objetos, pelo que esta página não a afirma."
+    }
+  },
+  "isolation": {
+    "title": "Isolamento entre inquilinos",
+    "design": "O Nessie é multi-inquilino por conceção: uma única base de dados, em que cada linha pertence a exatamente uma organização e cada tabela subordinada tem um campo <code>organization_id</code>. O isolamento é imposto em dois pontos — a cláusula de âmbito que cada consulta inclui, e chaves estrangeiras reais nessa coluna, acrescentadas em quarenta e duas restrições depois de uma auditoria interna ter verificado que a coluna existia, mas sem restrições, em dezenas de tabelas.",
+    "suite": "Uma bateria de conformidade mantém esse invariante na fronteira HTTP. Cria um atacante com <em>privilégios máximos</em> — proprietário pleno da sua própria organização — e verifica que cada leitura canónica de recursos de outra organização responde 403, 404 ou vazio, e que cada mutação canónica é rejeitada, com a linha da outra organização intacta. Abrange canais, aprovações, o registo de auditoria, acionadores, agentes e as suas associações, execuções, projetos, tarefas, conversas, ligações, instalações de fluxos de trabalho, instâncias MCP, a base de conhecimento e alertas.",
+    "mechanism": "Sendo precisos quanto ao mecanismo: <strong>isto é imposição ao nível da aplicação mais chaves estrangeiras, não segurança ao nível da linha do PostgreSQL (row-level security).</strong> Não existe qualquer política RLS nem salvaguarda do lado da base de dados, e a bateria de conformidade corre contra um armazém fiel em memória e não contra uma base de dados real, pelo que demonstra as cláusulas de âmbito que o código escreve, e não o SQL que um servidor executa. O repositório di-lo na própria documentação da bateria, e esta página também."
+  },
+  "audit": {
+    "title": "O registo de auditoria",
+    "recorded": "Cada ação com consequências fica registada: quem agiu e na qualidade de quê — uma pessoa, um agente, um serviço —, o que fez, a que recurso, em que organização, projeto, equipa ou canal, se teve êxito ou foi recusada, porquê, e o identificador do pedido, o endereço e o user agent com que chegou.",
+    "chained": "O registo é só de acréscimo por conceção e não há forma de lhe escrever a partir do exterior: <code>POST /api/audit-log</code> não existe, e isso é deliberado. As entradas estão encadeadas — cada uma contém um resumo SHA-256 dos seus próprios campos canónicos e o resumo da entrada anterior dessa organização —, pelo que uma linha alterada ou removida quebra a cadeia e é detetável. O proprietário de uma organização pode percorrer essa cadeia quando quiser e é-lhe indicado onde se quebrou pela primeira vez, se tal tiver acontecido.",
+    "qualifications": "Duas ressalvas honestas. A cadeia torna o registo <em>evidente em caso de adulteração</em>, não imune a ela: não há por trás revogação de escrita ao nível da base de dados nem armazenamento de escrita única, pelo que a garantia é a deteção e não a prevenção. E, por predefinição, as entradas são conservadas indefinidamente — a retenção configurável com exportação antes de eliminar está concebida, não construída. As entradas também estão impedidas de conter segredos ou corpos completos de pedidos, e um conjunto fixo de nomes de campos de metadados sensíveis é ocultado à entrada."
+  },
+  "ledger": {
+    "title": "O registo de custos",
+    "recorded": "Cada invocação de um modelo é registada na organização, e no utilizador, equipa, projeto, canal, agente e execução de que veio, com os tokens consumidos e, lado a lado, o custo comunicado pelo fornecedor e a estimativa do próprio Nessie. Uma métrica que o fornecedor não comunica é guardada como nula e não adivinhada. Os relatórios podem ser lidos pelo proprietário da organização.",
+    "telemetry": "Este registo é telemetria operacional — o que uma organização gastou e em nome de quem. Não é uma fatura nem uma autoridade de faturação."
+  },
+  "thirdParties": {
+    "title": "Terceiros, quando usa o produto alojado",
+    "fixed": "Uma implementação alojada comunica com um conjunto pequeno e fixo de serviços. O tráfego dos modelos e a pesquisa na web não vão diretamente para os fornecedores: ambos saem por um único gateway operado pela UnlikeOtherAI, onde se encontram os fornecedores de modelos e de pesquisa a montante. O início de sessão e a faturação vão para o autenticador da UnlikeOtherAI. O cofre de segredos é alojado por nós, junto da aplicação. As ligações de videochamada geradas pelo servidor usam por predefinição o serviço público Jitsi.",
+    "off": "Quase tudo o resto está desativado até um operador o configurar, e di-lo em vez de falhar em silêncio: contas Google, Microsoft e Slack ligadas; email de agentes através do Amazon SES, que cada implementação executa na sua própria conta, sem intermediários; notificações push móveis e de navegador; conectores de investigação e de fontes de quadros; navegadores na cloud. Dois pormenores merecem ser referidos, porque mudam o destino dos dados:",
+    "mailboxes": "<strong>As caixas de correio ligadas ficam junto do seu fornecedor.</strong> O correio é lido através do seu próprio servidor IMAP ou SMTP; o Nessie guarda a palavra-passe, selada, e mais nada sobre a conta.",
+    "voice": "<strong>As chamadas de voz não passam pelo Nessie.</strong> A API intermedeia uma credencial e o cliente abre ele próprio a ligação de áudio, pelo que o áudio nunca chega a um servidor do Nessie.",
+    "headers": "Um pormenor de inferência segue o mesmo princípio: os cabeçalhos assinados de identidade do autor do pedido só são enviados para o anfitrião de chat configurado, pelo que apontar os embeddings para outro endpoint nunca entrega a esse endpoint uma declaração de delegação sobre a pessoa cujo texto está a ser convertido em embeddings.",
+    "gap": "O modelo em que o produto alojado corre por predefinição, e o que o fornecedor desse modelo faz com o tráfego que recebe — incluindo se pode ser usado para treino — não é indicado nesta página enquanto não puder ser indicado com rigor e mantido rigoroso. É uma definição de implementação, e uma instância de alojamento próprio escolhe-a por si."
+  },
+  "yourself": {
+    "title": "Se o executar por si, tudo isto muda",
+    "choices": "Cada terceiro acima referido é uma escolha de configuração numa instância de alojamento próprio. A inferência pode ser apontada a qualquer endpoint compatível com OpenAI, incluindo um no seu próprio hardware. Os conectores estão desativados, a menos que os ative. O início de sessão UnlikeOtherAI é o caminho suportado, e uma implementação sem qualquer fornecedor de identidade funciona como uma única organização sem ligação, com um proprietário inicial.",
+    "point": "É esse o ponto central da solução: o software é o mesmo, e as decisões sobre onde corre e a que pode aceder pertencem a quem o executa. A <installation>página de instalação</installation> explica como."
+  }
+}

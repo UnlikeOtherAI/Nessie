@@ -1,0 +1,61 @@
+{
+  "intro": "Kull ma jgħid klijent lin-negozju tiegħek, u kull ma jgħid in-negozju tiegħek lura, f’post wieħed li jaqsmu n-nies u l-aġenti tiegħek. Klijent huwa rekord wieħed kemm jekk kiteb email, kemm jekk bagħat WhatsApp, kemm jekk ċempel in-numru jew imla l-formola fuq is-sit tiegħek, u aġent li jwieġbu jara l-istess storja li tara persuna.",
+  "crm": {
+    "title": "Is-CRM",
+    "text": "Persuni u negozji, bil-kampijiet tagħhom, l-indirizzi u n-numri tagħhom, u kull konversazzjoni fir-rekord. L-aġenti jaqrawh bħala l-persuna li jaħdmu għaliha u jiktbu fih bl-istess mod, għalhekk lead misjub permezz tar-riċerka, ibbukkjar li sar bit-test u ilment li ġie mwieġeb bl-email kollha jispiċċaw fl-istess rekord. It-timijiet li diġà jużaw HubSpot jew DeepCRM iżommu d-dejta tagħhom fejn hi; Nessie taħdem fuqha."
+  },
+  "phone": {
+    "title": "Numri tat-telefon, WhatsApp u messaġġi tat-test",
+    "text": "Aġent jista’ jkollu numru tat-telefon tiegħu stess. Iwieġeb it-telefonati, jieħu l-ibbukkjar u l-mistoqsijiet, u jħalli sommarju fil-kanal għal dawk li jkunu fuq ix-xift. L-istess numru jibgħat u jirċievi messaġġi tat-test. WhatsApp, Facebook Messenger u Instagram huma kanali fl-istess inbox, bl-istess aġenti jwieġbu u bl-istess nies kapaċi jieħdu f’idejhom.",
+    "demo": {
+      "channel": "WhatsApp · 40 klijent regolari",
+      "message": "L-istaġun il-ġdid wasal. Tridu nżommulek id-daqs tiegħek?",
+      "languages": ["Ingliż", "Pollakk", "Portugiż"],
+      "chip": "40 mibgħuta · 12 miżmuma · 9 mibjugħa"
+    }
+  },
+  "mailboxes": {
+    "title": "Kaxxi tal-posta kondiviżi",
+    "text": "Qabbad il-kaxxi tal-posta li n-negozju tiegħek diġà għandu — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — u semmi l-aġent responsabbli għal kull waħda. Jaqra dak li jasal, iwieġeb dak li jista’, u jgħaddi l-bqija lil persuna. Kull aġent għandu wkoll indirizz tiegħu, biex klijent ikun jista’ jiktbilu direttament, bħal kollega."
+  },
+  "support": {
+    "title": "Appoġġ tal-klijenti mid-dokumenti tiegħek",
+    "text": "Poġġi f’Dokumenti dak li taf dwar il-kumpanija tiegħek: il-kmamar, it-tariffi, il-politika tar-rritorn, il-ħinijiet tal-ftuħ, it-tweġibiet għall-għoxrin mistoqsija li tirċievi kuljum. L-aġent tal-appoġġ iwieġeb minn dan, u biss minn dan. Rifużjoni, lment jew kull ħaġa mhux tas-soltu tistenna persuna. Meta persuna tikkoreġi tweġiba darba, il-korrezzjoni tibqa’.",
+    "demo": {
+      "from": "Ola Nowak",
+      "ask": "Gdzie jest moje zamówienie #2210?",
+      "working": "Qed naqra l-ordni u t-traċċar tal-korrier…",
+      "checked": "L-ordni #2210 hija fit-triq lejk illum",
+      "agent": "Appoġġ",
+      "subject": "Zamówienie #2210",
+      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+      "chip": "Imwieġeb bil-Pollakk f’2 minuti"
+    }
+  },
+  "translation": {
+    "title": "Kull lingwa",
+    "text": "Klijent jikteb bil-Ġappuniż; it-tim tiegħek jaqrah bl-Ingliż u jwieġeb bl-Ingliż; il-klijent jirċievi bil-Ġappuniż. L-istess għal newsletter: miktuba darba, moqrija minn kull abbonat fil-lingwa li bih irreġistra. Liema lingwi titkellem persuna u kif klijent jippreferi li jiġi ttrattat huma issettjar li jikkontrollaw in-nies, mhux ħaġa li jbassar il-mudell."
+  },
+  "newsletter": {
+    "title": "Newsletters u kampanji",
+    "text": "Newsletter hija email waħda mibgħuta darba lil lista waħda ta’ kuntatti, permezz tal-kaxxa tal-posta tiegħek stess, b’builder li t-tim tiegħek jeditja u rekord ta’ min fetaħha u min telaq. L-aġent jipprepara l-kampanja u jgħidlek x’se jibgħat; persuna tibgħatha. Aġent tas-segwiment jisma’ x’għamlu r-riċevituri u jista’ jikteb lil dawk li fetħu. Il-listi jinbnew mis-CRM tiegħek u mill-formola tas-sign-up fuq is-sit tiegħek."
+  },
+  "social": {
+    "title": "Social media, permezz ta’ browser",
+    "text": "L-aġenti għandhom browsers — fil-cloud, jew fuq kompjuter tiegħek. Illoġġi wieħed lill-aġent tal-marketing u jidħol fil-kont tiegħek ta’ Facebook, Instagram jew TikTok u jaħdem hemm kif tagħmel int: jippubblika l-posts li approvajt, iwieġeb il-kummenti u l-messaġġi bil-vuċi tiegħek, u jirrapporta lura. Għallmu darba. Jekk ma togħġbokx xi ħaġa, għidha, u ma terġax isseħħ.",
+    "demo": {
+      "network": "Instagram · @thecornerbistro",
+      "post": "L-ispeċjalità tal-Ġimgħa: tagliatelle bil-faqqiegħ selvaġġ. Ibbukkja mejda fil-link.",
+      "person": "Marta Ruiz",
+      "comment": "Hija vegetarjana? Ġejja ma’ oħti nhar il-Ġimgħa!",
+      "reply": "Iva — u għandna mejda għal tnejn fid-19:30 jekk jaqbel. Nżommuhielek?",
+      "chip": "Imwieġeb f’3 minuti · mejda miżmuma"
+    }
+  },
+  "people": {
+    "title": "In-nies u l-aġenti fl-istess inbox",
+    "text": "Nessie hija l-ewwel nett pjattaforma ta’ komunikazzjoni. L-inbox huwa kondiviż: persuna tista’ tieħu f’idejha kull konversazzjoni, tara x’qal l-aġent u għaliex, u terġa’ tgħaddiha lura. L-aġenti jistaqsu fil-kanal meta ma jkunux ċerti, u t-tim tiegħek u l-aġenti tiegħek jiddeċiedu flimkien kif jittrattaw tip ta’ klijent. Ħadd mhu barra mill-ħarsa.",
+    "see": "Ara kif dan jaħdem għal <restaurant>ristorant</restaurant>, <shop>ħanut</shop>, <hotel>lukanda</hotel> jew <escapeRoom>escape room</escapeRoom>, jew aqra kif id-<sales>dipartiment tal-bejgħ</sales> jaħdem fuq l-istess kanali.",
+    "cta": "Itlob stedina"
+  }
+}

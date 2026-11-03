@@ -1,0 +1,136 @@
+{
+  "whatIs": {
+    "heading": "Mi az MCP",
+    "body": "A Model Context Protocol egy kicsi, nyílt konvenció arra, hogy eszközöket írjunk le egy nyelvi modellnek, és meghívjuk őket. A szerver megmondja, mit tud: nevesített eszközök listáját adja meg, mindegyikhez JSON-sémával az argumentumokhoz. A kliens felfedezi ezt a listát, és a modell nevében hívja meg az eszközöket. Szándékosan unalmas: az érték az, hogy egyszer megírt integráció működik minden modellel és minden olyan termékkel, amely ezt a nyelvet beszéli."
+  },
+  "bothSides": {
+    "heading": "A Nessie mindkét oldalon ott van",
+    "intro": "Ezt érdemes pontosan kezelni, mert a két fél könnyen összekeverhető, és szándékosan különböző útvonalakon élnek.",
+    "items": [
+      "<strong>Kimenő irány.</strong> A Nessie MCP-<em>kliens</em>. Olyan szervereket csatlakoztat, amelyeket valaki más üzemeltet, és az általuk kínált eszközök azok lesznek, amelyeket az ügynökei használhatnak. A kezelőfelület a <code>/api/mcp/*</code> alatt van.",
+      "<strong>Bejövő irány.</strong> A Nessie MCP-<em>szerver</em> is. Egy máshol futó ügynök, például a Claude Code vagy a Codex egy fejlesztő gépén, el tudja érni a táblákat és dokumentumokat. Ez a végpont a <code>POST /mcp</code>, szándékosan az <code>/api</code>-n kívül, hogy a két ellentétes jelentésű út ne essen egy szegmensnyire egymástól."
+    ]
+  },
+  "outbound": {
+    "heading": "MCP-szerver csatlakoztatása a Nessie-hez",
+    "objects": {
+      "heading": "Katalógusbejegyzések és példányok",
+      "intro": "Két objektum van, és a különbség számít:",
+      "items": [
+        "A <strong>katalógusbejegyzés</strong> a szerver definíciója: a neve, az átviteli módja és az, hogyan hitelesít. Egyszer íródik meg, és megosztható.",
+        "A <strong>példány</strong> az a bejegyzés, amely egy adott hatókörben van telepítve, a hozzá tartozó hitelesítő adatokkal. Ugyanazon bejegyzés telepítése két különböző csapatnak két példányt eredményez."
+      ],
+      "appStore": "A legtöbben egyiket sem érintik közvetlenül. Az admin bejárata a <code>/admin/apps</code> alkalmazásbolt: ugyanazt a katalógust böngészi, a kapcsolati részleteket elrejtve, és egy bejegyzésnél a <code>Connect</code> gomb példányt hoz létre. Az üzemeltetők, akik a nyers objektumokat akarják, a <code>/api/mcp/catalog</code> és a <code>/api/mcp/instances</code> útvonalakat használják.",
+      "discovery": "Ha egy szerver még nincs a katalógusban, a <code>POST /api/mcp/discover</code> egy URL-t vesz át, és visszaadja, mit mond magáról a szerver. A <code>POST /api/mcp/library/import</code> pedig egy bejegyzést húz be a nyilvános szerverkönyvtárból. Az első kapcsolat közvetlenül is létrehozható URL-ből a <code>POST /api/apps/custom</code> segítségével."
+    },
+    "transports": {
+      "heading": "Átviteli módok",
+      "http": "A Nessie HTTP-n csatlakozik a távoli szerverekhez. Két átvitel működik: a streamable HTTP, a jelenlegi MCP-átvitel, és a régebbi HTTP+SSE. Válassza a <code>http</code>-t, hacsak a szerver csak <code>sse</code>-t nem kínál.",
+      "stdio": "<strong>A <code>stdio</code> átvitel az Ön által írt összekötőkre nem engedélyezett.</strong> A stdio azt jelenti, hogy az MCP-szerver egy helyi folyamat, amelyet a gazdagép indít. Tetszőleges programok futtatását a Nessie-szerveren belül egy üzemeltető nem tudja értelmesen átvizsgálni. Ugyanezért kerülnek ki a könyvtári importokból azok a szerverek, amelyeket csak helyi futtatásra szolgáló csomagként adnak ki. A protokoll-mezőben létezik egy <code>ws</code> érték, de nincs megvalósítva: az ezt használó kapcsolat nem nyílik meg, amikor a Nessie megpróbálja megnyitni."
+    },
+    "authentication": {
+      "heading": "Hogyan hitelesít a Nessie a szerver felé",
+      "methods": "A katalógusbejegyzés öt módszer egyikét deklarálja: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> vagy <code>oauth2</code>.",
+      "apiKey": "Az <code>api_key</code> fejléc-injektálás: a bejegyzés megmondja, melyik fejlécet és milyen előtagot használjon. Így az <code>Authorization: Bearer …</code>, az <code>X-API-Key: …</code> és az <code>X-Auth-Token: Token …</code> ugyanaz a módszer, csak máshogy beállítva. A kulcsot egyszer a <code>POST /api/mcp/instances/:instanceId/secret</code>-tel adja meg, és azt soha többé nem lehet visszaolvasni. A példány-útvonalak egyik válasza sem tartalmaz hitelesítő-hivatkozást.",
+      "oauth": "Az <code>oauth2</code> két formában jön. Fix végpontokkal rendelkező szervernél a végpontok a katalógusbejegyzésben vannak. Olyan szervernél, amely szabványos metaadatot tesz közzé, semmit sem kell beállítani: a Nessie beolvassa a védett erőforrás- és az engedélyező-szerver dokumentumait, és dinamikus kliensregisztrációval, vagy a saját well-known útvonalán közzétett kliensazonosító-metaadat-dokumentummal maga hoz létre egy klienst. Mindkét esetben a kézfogás a <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, majd a szolgáltató átirányítása a <code>GET /api/mcp/oauth/callback</code> címre. Az állapottoken egyszer használható, az adatbázisban él, és tíz percig érvényes. A PKCE minden esetben használatban van.",
+      "personal": "Egy szabály sok embert meglep: még egy szervezeti tulajdonos sem csatolhat személyes vagy OAuth-tokent valaki másnak. Megosztott hitelesítő csak olyan API-kulcs-bejegyzéshez lehetséges, amelyet érvényesként igazoltak. Minden más el van utasítva. Az a hitelesítő, amely egy személyhez tartozik, egy személyhez tartozó marad."
+    },
+    "credentials": {
+      "heading": "Hol tárolódnak a hitelesítő adatok",
+      "body": "Az összekötők titkai és az OAuth-tokencsomagok a saját Postgres-adatbázisukban tárolódnak, célhoz kötött AES-256-GCM borítékokban, a telepítés külön verziózott titkosítási kulcsgyűrűje alatt. Csak átlátszatlan <code>secret_*</code> hivatkozásokon keresztül érhetők el. Szándékosan <em>nincsenek</em> a külső titokkezelőben, amely a Nessie többi titkát tartja. Az éles környezet, amely nem konfigurálta a titkosított tárat, nem indul el, ahelyett hogy olyan OAuth-kézfogást fejezne be, amelyet utána elveszítene."
+    },
+    "reach": {
+      "heading": "Hová ér el egy kapcsolat",
+      "scopes": "Egy példány hat hatókör egyikén van telepítve: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> vagy <code>user</code>. A hatókör kemény plafon arra nézve, mely futások használhatják, a jogosultságok pedig csak tovább szűkíthetik, soha nem bővíthetik. Így az Ön saját fiókjával telepített összekötő nem válhat csendben szervezetszintűvé.",
+      "who": "Ki hova telepíthet, ugyanolyan alakú: a tulajdonos minden hatókörben kezel telepítéseket, az admin a megosztott hatóköröket és a sajátját, mindenki más pedig a saját <code>user</code> hatókörében telepít összekötőket. Látja azokat a megosztott telepítéseket is, amelyek eléréséhez joga van."
+    },
+    "tools": {
+      "heading": "Eszköz adása egy ügynöknek",
+      "projection": "Egy szerver csatlakoztatása nem adja át az eszközeit senkinek. Amikor egy példányt telepítenek, a Nessie megvizsgálja, és minden hirdetett eszközt levetít az eszközregiszterbe. Ezt látja az admin a <code>/admin/advanced/tools</code> oldalon: beépített eszközök, MCP-eszközök, csomageszközök és végrehajtói eszközök egy listában, mindegyik a forrásával és állapotával.",
+      "status": "A levetített eszköz három állapot egyikében van: <code>active</code>, <code>pending_review</code> vagy <code>disabled</code>. A megosztott hatókörű telepítés eszközei <code>pending_review</code> állapotba kerülnek, és az oldalon jóvá kell hagyni őket, mielőtt bármely ügynök látná. A saját <code>user</code> hatókörű telepítés eszközei azonnal aktívak, mert csak Ön van kitéve. Az átvizsgálás nem egyszeri formalitás, hanem ismétlődő. Ha egy későbbi vizsgálat azt találja, hogy egy eszköz leírása vagy sémája eltért, az eszköz visszakerül <code>pending_review</code> állapotba, és addig nem kínálják, amíg valaki meg nem nézi a változást.",
+      "whoMayCall": "Azt, hogy mely ügynökök hívhatnak egy aktív eszközt, kétféleképpen döntik el:",
+      "callItems": [
+        "Az alkalmazásboltban létrehozott kapcsolat <strong>kifejezett jogosultságot igényel</strong>. Az ügynök csak akkor kapja meg az eszközt, ha egy jogosultság név szerint megnevezi. A jogosultságot az eszköz aktuális ujjlenyomatához ellenőrzik, így egy megváltozott eszközhöz új döntés kell.",
+        "Egyébként az eszköz alapértelmezetten be van kapcsolva a hatókörének elérésében lévő ügynökök számára. Az egyes ügynököket az eszköz részletes panelján lehet kikapcsolni."
+      ],
+      "grants": "Egy jogosultság pontosan egy főszereplőt nevez meg, egy szerepet vagy egy ügynököt, sosem mindkettőt, és a tiltás felülírja az engedélyt. Egy <code>user</code> hatókörű kapcsolatnál a kérdés fel sem merül: bármelyik ügynök, amellyel az illető beszél, használhatja. Csak egy kifejezett kikapcsolás vonja vissza.",
+      "wrongPlace": "Egy dolgot könnyű rossz helyen keresni: az admin <code>/settings/accounts</code> oldala a <em>csatlakoztatott fiókok</em>. Ezek a Slack, a levelezési fiókok, a modell-előfizetések, valamint azok az OAuth-kapcsolatok a Linearhez, a Jirához, a GitHubhoz és a Trellóhoz, amelyek a külső táblákat szolgálják ki. Az MCP-összekötők az <code>/admin/apps</code> alatt vannak, az általuk létrehozott eszközök pedig a <code>/admin/advanced/tools</code> alatt."
+    },
+    "approvals": {
+      "heading": "Jóváhagyási kapuk az eszközhívásokon",
+      "body": "Néhány eszközhívás megáll, és egy személyre vár. Ilyenkor a futás nem hibázik: a hívás befagyasztódik, az eszköz neve, az argumentumai hash-értéke és elég állapot marad a folytatáshoz, és egy jóváhagyási kérelem jelenik meg a <code>/api/approvals</code> alatt, hogy valaki válaszoljon rá. A döntő személy egy korlátos összefoglalót lát arról, amit kérnek. A pontos argumentumok és az eredeti futás a szerveroldalon maradnak. A folytatás idempotens, így egy duplikált jóváhagyás nem futtathatja kétszer a hívást.",
+      "intro": "Két különálló kapu van, és eltérően vannak beállítva.",
+      "items": [
+        "<strong>Szerkezeti kapuk</strong> bizonyos beépített eszközök tulajdonságai, és nem állíthatók be. Az ügynök saját levelezőládájából vagy egy csatlakoztatottból való küldés, a Gmail-vázlat elküldése, egy levelezési fiók leválasztása, naptáresemény létrehozása, módosítása vagy lemondása, valamint az a böngészőművelet, amely olyan oldalra írna, ahová a böngésző nincs bejelentkezve: mind így van kapuzva. Ezekre 24 órás ablak áll rendelkezésre a válaszadásra, a szokásos 30 perc helyett.",
+        "<strong>Szabályzati kapuk</strong> a <code>tool</code>/<code>invoke</code> párra vonatkozó szabályzati szabályokból jönnek. Az a szabály, amely egy hívást engedélyez, hordozhatja a <code>requiresApproval</code> jelzést. Érvényes jóváhagyás nélkül a kiértékelés <code>APPROVAL_REQUIRED</code> értéket ad vissza, ahelyett hogy futna. A szabályokat tiltás-először módon, hatókör szerint rendezve értékeljük ki."
+      ],
+      "gap": "Hogy melyik admin-képernyő írja a <code>requiresApproval</code> szabályzati szabályt egy eszközre, azt nem tudtuk megerősíteni. Az adatmodell és a kényszerítés is a helyén van, de a képernyőt nem sikerült azonosítani, amely ezt a szabályt írja."
+    }
+  },
+  "inbound": {
+    "heading": "Külső ügynök csatlakoztatása a Nessie-hez",
+    "intro": "A másik irány. A Nessie a <code>POST /mcp</code> címen saját MCP-szervert futtat, streamable HTTP-n keresztül, és állapotmentes: minden hívás hordozza a saját hitelesítő adatait, és maga oldja fel a saját szereplőjét. Így nincs munkamenet, amelyhez egy kliens egy replikához köthető lenne. A ChatGPT, a Claude, a Claude Code, a Codex vagy egy ügynök valakinek a laptopján dolgozhat a táblákon, dokumentumokon és ügyfeleken belül, abból az eszközből, amelyet az illető már használ. Az alkalmazásonkénti lépéseket itt találja: <connect>Csatlakoztatás a ChatGPT-hez, a Claude-hoz és más AI-alkalmazásokhoz</connect>.",
+    "credential": {
+      "heading": "Mi valójában a párosított hitelesítő",
+      "intro": "Ezt kell helyesen érteni, mert az a kézenfekvő mentális modell, amely szerint ez egy API-kulcs, amelyhez jogosultságok vannak csatolva, a rossz.",
+      "notIdentity": "<strong>A párosított hitelesítő sosem identitás.</strong> Egy személyt nevez meg, és minden eszközhívás annak a személynek a nevében fut, ugyanazokkal a szolgáltatásfüggvényekkel, amelyeket a HTTP-útvonalak hívnak. Egy ügynök ezért nem érhet el semmit, amit az a személy, aki kölcsönadta, kattintással nem érne el. A hatókörök csak szűkíthetik ezt az elérést. Nincs olyan hatókör, amely bővítené.",
+      "liveness": "Az érvényesség minden egyes hívásnál újraolvasódik, nem a tokenből bízunk benne: a visszavonás, a lejárat, a felhasználó tokenverziója, a szervezeti tagsága és az aktuális szerepe. Egy lefokozás, egy deaktiválás vagy a „kijelentkezés mindenhonnan” az ügynök következő hívásán érvényesül, nem a hitelesítő lejáratakor.",
+      "token": "A token átlátszatlan, <code>nag1_</code> előtaggal, csak SHA-256 hash-ként tárolódik, és 90 napig él. Az MCP-végponton kívül bármely útvonalon egy meghatározott <code>403</code>-mal utasítják el. Másik helyen bemutatva nem olyan részleges siker, amelyet újra kellene próbálni. Ez tartja fenn, hogy az „kikölcsönöztem az ügynöknek a tábláimat” ne jelentse azt, hogy „kikölcsönöztem neki a fiókomat”."
+    },
+    "connect": {
+      "heading": "Két csatlakozási mód",
+      "browser": "Az olyan alkalmazás, amely meg tud nyitni böngészőt, mint a ChatGPT, a Claude, a Claude Code vagy a Codex, az MCP-engedélyezési profilt használja: OAuth 2.1, PKCE (S256), dinamikus kliensregisztráció a <code>POST /mcp/oauth/register</code> címen, frissítő tokenek és erőforrásjelzők. Az alkalmazás elküldi a személyt a <code>/settings/security</code> oldalra. Ott kiválasztják, mit tehet az alkalmazás, és mely csapataikat éri el. A böngésző kóddal tér vissza az alkalmazáshoz. A hozzáférési token egy óráig él, és frissíthető. A kapcsolat 90 napig él.",
+      "device": "Egy parancssori ügynök nem irányít böngészőt, és nem tud visszahívási URL-t fogadni, ezért az eszközengedélyezési folyamatot (RFC 8628) használja.",
+      "steps": [
+        "Az ügynök a <code>clientName</code>-mel és a kért <code>scopes</code>-szal meghívja a <code>POST /mcp/auth/device</code> végpontot. Visszakap egy <code>device_code</code>-ot, egy rövid <code>user_code</code>-ot, egy <code>verification_uri</code>-t, és egy <code>verification_uri_complete</code>-et, amelynek lekérdezésében már benne van a kód. Kap még a lekérdezés <code>interval</code>-ját és egy <code>expires_in</code>-t. Kiírja az URI-t.",
+        "Egy bejelentkezett személy megnyitja ezt az URI-t a <code>/settings/security</code> oldalon. Látják, melyik ügynök kéri, kinek a fiókjában dolgozna, meddig, és pontosan mit tehetne. Ezután kiválasztják az <strong>Engedélyezés</strong> vagy a <strong>Nem engedélyezem</strong> lehetőséget.",
+        "Az ügynök a <code>deviceCode</code>-dal lekérdezi a <code>POST /mcp/auth/token</code> végpontot, figyelembe véve az <code>authorization_pending</code>, a <code>slow_down</code>, az <code>expired_token</code> és az <code>access_denied</code> válaszokat. Sikeresen egy <code>{ access_token, token_type, scope, expires_at }</code> objektumot kap."
+      ],
+      "humanStep": "Mindkét esetben van emberi lépés, mert a hitelesítő a személy jogosultságait örökli, így valakinek döntenie kell a kölcsönadásról. Itt semmi sem hoz létre hozzáférést a semmiből. A csatlakozás egész szervezetre is kikapcsolható a <code>/admin/security?tab=programs</code> oldalon. Ezt a választ akkor ellenőrzik, amikor valaki engedélyez egy kapcsolatot, nem akkor, amikor egy ügynök elindít egyet."
+    },
+    "discovery": {
+      "heading": "Felfedezés",
+      "chain": "Egy hitelesítés nélküli <code>POST /mcp</code> <code>401</code>-et ad vissza egy <code>WWW-Authenticate</code> fejléccel, amely a <code>/.well-known/oauth-protected-resource</code> útvonalra mutat (RFC 9728). Ez nevezi meg ezt az originöt engedélyező szerverként. A <code>/.well-known/oauth-authorization-server</code> metaadatai (RFC 8414) megnevezik a regisztrációs, az engedélyezési, a token- és a visszavonási végpontot. Ez a lánc mindent megad, amire egy kliensnek szüksége van, miután megkapta a címet. Ahhoz, hogy egy ügynök egy domainből megtalálja a címet, a <code>/.well-known/ai-catalog.json</code> fájlt olvassa. Ez megnevezi a Server Card-ot a <code>/mcp/server-card</code> címen (MCP Server Cards, SEP-2127). Az eszközengedélyezési végpontok a védett erőforrás-dokumentumban, az <code>x-nessie-device-authorization</code> alatt szerepelnek.",
+      "alias": "Egy telepítés egy második, rövidebb címen is válaszolhat. A Nessie Cloud <code>https://nessie.works/mcp</code> címe az API-hoz van proxyn keresztül kötve, és az ezen az úton érkező kliens erőforrásként ezt a címet kapja vissza, miközben a bejelentkezés az API-n marad. Átirányítás nem lenne elég, mert a kliens nem fogad el olyan metaadatot, amely a kapott címtől eltérő címet nevez meg. Az üzemeltető ezeket az originöket a <code>NESSIE_MCP_ALIAS_ORIGINS</code>-ban sorolja fel."
+    },
+    "scopes": {
+      "heading": "Hatókörök és eszközök",
+      "intro": "A hatókörök szándékosan durvák. Egy hatókört, amelyet senki nem tud megmagyarázni, senki nem állít helyesen. Az a kapcsolat, amely egynél több csapatot ér el, a <code>nessie_team_list</code>-tel listázza őket, és minden más eszköz a <code>teamId</code>-val nevezi meg a csapatot.",
+      "scopeHeader": "Hatókör",
+      "reachesHeader": "Elér",
+      "rows": {
+        "boardsRead": "Projektek, táblák és feladatok, a hozzájuk tartozó kommentekkel, fájlokkal, címkékkel, típusokkal és ellenőrzőlistákkal",
+        "boardsWrite": "Feladatok létrehozása, szerkesztése és áthelyezése, és minden, ami rajtuk van",
+        "documentsRead": "Tudástér, dokumentumok és táblázatok",
+        "documentsWrite": "Vázlatok szerkesztése, és kérés egy dokumentum közzétételére",
+        "clientsRead": "Az ügyfél-postaláda, a kapcsolatok, a kapcsolatlisták, a hírlevelek és a kapcsolatfelvételi űrlapok",
+        "clientsWrite": "Jegyzetek, átvétel, hozzárendelés és beszélgetések lezárása, kapcsolatlisták, valamint hírlevelek előkészítése",
+        "clientsSend": "Bármi, amit egy ügyfél megkap: válasz, első e-mail vagy SMS. Soha nincs bejelölve, hacsak a személy nem jelöli be."
+      },
+      "missingScope": "Ha egy hívás nem rendelkezik a szükséges hatókörrel, az eszközeredményként érkezik, amely megnevezi, melyik hatókört kell kérni. Nem átviteli hibaként érkezik, így a modell hasznos dolgot tud jelenteni, nem próbálkozik újra egy falnak ütközve.",
+      "trackers": "Külső követőrendszerekhez nincs külön eszközcsalád. A tábla attól tábla, hogy a feladatai a Nessie-ben keletkeztek-e, vagy a Linearból, a Jirából, a GitHubból vagy a Trellóból tükrözik őket. Így egyetlen eszközkészlet mindkettőt lefedi, és minden feladat megmondja, melyikből származik. Az írásban van a különbség: egy csak olvasható forrásból tükrözött tábla szavakkal visszautasít minden írást. Megmondja az ügynöknek, hogy a jegyet a másik rendszer birtokolja, és az újrapróbálkozás nem segít."
+    },
+    "publishing": {
+      "heading": "Dokumentum közzététele jóváhagyás, nem jogosultság",
+      "rule": "Az ügynökök vázlatot írnak, egy személy teszi közzé. Ezt a Nessie saját ügynökeire úgy érvényesíti, hogy az ügynök-szereplőt egyszerűen elutasítja. A párosított hitelesítő viszont <em>személyként</em> oldódik fel, így ez az elutasítás nem fogja meg. A kapunak máshol kell lennie.",
+      "approval": "Így a <code>nessie_doc_publish</code> nem tesz közzé. Egy <code>knowledge.page.publish</code> jóváhagyást nyit, ugyanazt, amelyet egy Nessie-ügynök nyit, és visszaad egy <code>{ status: \"awaiting_approval\", approvalId }</code> objektumot. A lekérdezés ugyanazt a kérést adja vissza, nem nyit másodikat. A döntést ugyanúgy hozza meg egy személy, mint a Nessie minden más közzétételi döntését: arról a dokumentumról, abban a pillanatban, amikor az létezik.",
+      "noScope": "<strong>Szándékosan nincs közzétételi hatókör.</strong> Volt egy, egy jelölőnégyzet a párosításkor, amely azt mondta: ez az ügynök közzétehet. Visszavonták. Egyszer és kilencven napra döntött egy kérdésben, amelyet a termék máshol mindenhol dokumentumonként kérdez. A dokumentum létezése előtt döntött, így az a személy, aki bejelölte, nem tudhatta, mit egyezik bele a közzétételbe. A <code>nessie_doc_publish</code>-nek a <code>documents_write</code> kell, mert a kérdezés nem ingyen van: elolvassa az oldalt, és döntést tesz egy személy elé. Ez a hatókör viszont semmit nem ad a közzétételről.",
+      "identities": "A kérésen két identitást rögzítünk, és a különbség kulcsfontosságú. A <strong>kérelmező a hitelesítő</strong>, sosem az ember, akinek nevében eljár. A <strong>szükséges jóváhagyó az az ember</strong>, és csak ő válaszolhat. Ha a kérés az embert nevezné meg kérelmezőként, az a szabály, amely megakadályozza, hogy valaki a saját kérését hagyja jóvá, kizárná az egyetlen embert, aki jogosult dönteni."
+    },
+    "revoking": {
+      "heading": "A párosítottak látása és visszavonása",
+      "list": "Egy személy saját párosított ügynökeit a <code>/settings/security</code> oldalon látja, mindegyikhez címkével és visszavonási vezérlővel. Egy tulajdonos vagy szervezeti admin a <code>/admin/security?tab=programs</code> oldalon látja a szervezet összes hitelesítőjét: hogy mi a neve, mit tehet, él-e még, és kinek a fiókját kölcsönzi. Bármelyiket visszavonhatja. A személyes lista csak a sajátját mutatja, mert az élő hitelesítők listája megkapaszkodási pontok listája, nem általános olvasmány.",
+      "audit": "A hitelesítőn keresztül írt módosításokat a kölcsönadó emberhez rendeljük, és az audit-metaadatokban megjelenik a hitelesítő azonosítója. Így a napló meg tudja különböztetni egy személy saját szerkesztését attól, amelyet az ügynöke végzett el helyette."
+    },
+    "gaps": {
+      "heading": "Ami még nem érhető el",
+      "intro": "Kifejezetten kimondjuk, mert a protokoll képességei és egy adott szerver képességei közötti rés az, ahol a dokumentáció általában hazudik:",
+      "items": [
+        "A csevegés, a csatornák, a futások és az ügynökkezelés nincsenek kitéve MCP-n keresztül.",
+        "Egy program előkészít egy hírlevelet, és egy személy küldi el. Semmi sem küld, ütemez vagy töröl kampányt, maga az e-mail pedig a szerkesztőben készül.",
+        "A kapcsolatok összekapcsolása és egyesítése, a CRM-séma-módosítások, az importálások és a csatornabeállítás a böngészőben, egy személynél maradnak.",
+        "A csatlakoztatási kapcsoló egy szervezeti szintű beállítás. Csapat- és személyes felülírásokat egy csapat vagy egy személy ma nem állíthat be."
+      ]
+    }
+  }
+}

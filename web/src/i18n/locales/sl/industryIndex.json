@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Panoge",
+    "title": "V kateri panogi delate?",
+    "text": "Izberite svojo, da vidite, kaj ekipa agentov tam počne ves dan, kaj naredi naslednje, ne da bi jo kdo prosil, in kje ostanejo vaši ljudje v nadzoru.",
+    "other": "Druge panoge"
+  },
+  "suite": {
+    "sales": "Prodajni oddelek",
+    "research": "Raziskave in spremljanje razpisov",
+    "crm": "CRM",
+    "phone": "Telefonske številke, WhatsApp in SMS",
+    "mailboxes": "Skupni poštni predali",
+    "newsletter": "E-novičniki in kampanje",
+    "social": "Družbena omrežja",
+    "support": "Podpora strankam iz vaših dokumentov",
+    "translation": "Vsi jeziki",
+    "documents": "Vaši dokumenti",
+    "employees": "Digitalni sodelavci v vaši lastni programski opremi"
+  },
+  "items": {
+    "breweries": {
+      "label": "Pivovarne in proizvajalci pijač",
+      "subtitle": "Vsaka krčma v državi je najdena, kontaktirana in ustrezno spremljana.",
+      "title": "Pivovarna, ki doseže vsako pivnico z obrtnim pivom v državi",
+      "summary": "Agenti sestavijo seznam vseh lokalov, kjer je smiselno dobavljati, pogovor začnejo prek SMS-a ali e-pošte, ga nadaljujejo, ne da bi kaj pozabili, in ponudijo samo pivo, ki je na zalogi."
+    },
+    "escapeRooms": {
+      "label": "Sobe za pobeg in atrakcije",
+      "subtitle": "Rezervacije, vprašanja in novičniki v jeziku vsakega obiskovalca.",
+      "title": "Soba za pobeg, ki vsakemu obiskovalcu odgovori v njegovem jeziku",
+      "summary": "Kontaktni obrazec, koledar rezervacij in seznam za novičnike – vse urejajo agenti, ki si zapomnijo vsakega obiskovalca in mu pišejo v njegovem jeziku."
+    },
+    "hotels": {
+      "label": "Hoteli in počitniška nastanitev",
+      "subtitle": "Gostje dobijo odgovor podnevi in ponoči, v svojem jeziku.",
+      "title": "Recepcija, ki nikoli ne zapre",
+      "summary": "Agenti odgovarjajo gostom po e-pošti, na WhatsApp in po telefonu, v njihovem jeziku, na podlagi tega, kar ste jim povedali o sobah, okolici in pravilih hiše."
+    },
+    "restaurants": {
+      "label": "Restavracije in kavarne",
+      "subtitle": "Zaloge, rezervacije, ocene in naročila ob sredah.",
+      "title": "Restavracija, ki naroči, preden je polica prazna",
+      "summary": "Agenti vidijo vaš sistem zalog, rezervacije in ocene ter vas v sredo vprašajo, ali naj oddajo naročilo, da ob koncu tedna ne zmanjka."
+    },
+    "accountants": {
+      "label": "Računovodje in svetovalci",
+      "subtitle": "Dokumenti pridobljeni, roki spoštovani, stranke vključene.",
+      "title": "Pisarna, ki vsakemu roku sledi, še preden zamudi",
+      "summary": "Agenti strankam pošiljajo opomnike za dokumente, ki jih čakate, vodijo vse roke za oddajo na tabli, vključujejo nove stranke in odgovarjajo na vprašanja, ki jih stranke zastavljajo vsako četrtletje."
+    },
+    "charities": {
+      "label": "Dobrodelne in neprofitne organizacije",
+      "subtitle": "Nepovratna sredstva najdena in pripravljena, donatorji zahvaljeni, prostovoljci organizirani.",
+      "title": "Dobrodelna organizacija, ki ima zjutraj pripravljenih pet vlog za sredstva",
+      "summary": "Agenti poiščejo vsa nepovratna sredstva, za katera izpolnjujete pogoje, pripravijo vlogo iz vaših dokumentov, zahvalijo se vsakemu donatorju in prostovoljce sproti obveščajo."
+    },
+    "clinics": {
+      "label": "Klinike, saloni in studii",
+      "subtitle": "Koledar poln, opomniki poslani, prazni termini ponovno zasedeni.",
+      "title": "Koledar, ki se sam napolni in ostane poln",
+      "summary": "Agenti rezervirajo termine iz poljubnega kanala, pošiljajo opomnike, odpovedani termin ponovno zasedejo s čakalnega seznama in odgovarjajo na vprašanja, ki jih dobite vsak dan."
+    },
+    "recruiters": {
+      "label": "Kadrovske agencije",
+      "subtitle": "Kandidati poiskani, pregledani in razporejeni na razgovore; stranke ostajajo v stiku.",
+      "title": "Kadrovska pisarna, ki išče kandidate, medtem ko vi jih zaposlujete",
+      "summary": "Agenti poiščejo kandidate, opravijo prvi pregled, rezervirajo razgovore in vsako stranko ter kandidata ohranjajo v stiku, tako da svetovalci ves dan namenijo zaposlovanju."
+    },
+    "architects": {
+      "label": "Arhitekturni biroji",
+      "subtitle": "Vsaka občina in vsak velik naročnik spremljana za naslednji razpis.",
+      "title": "Arhitekturni biro, pri katerem vsako jutro čaka štiri pripravljene ponudbe",
+      "summary": "Agenti spremljajo portale za prostorsko načrtovanje vseh občin in 500 največjih podjetij za arhitekturna naročila ter poskrbijo, da so ponudbe pripravljene, preden pridete na delo."
+    },
+    "builders": {
+      "label": "Gradbeniki in obrtniki",
+      "subtitle": "Razpisi najdeni, ponudbe pripravljene, stranke sproti obveščene.",
+      "title": "Gradbeno podjetje, ki kandidira za vsako delo, za katero bi moralo",
+      "summary": "Agenti spremljajo javne razpise in zasebna povpraševanja, pripravijo predračune iz vašega cenika in vsako stranko sproti obveščajo, kaj se dogaja na gradbišču."
+    },
+    "estateAgents": {
+      "label": "Nepremičninske in najemniške agencije",
+      "subtitle": "Ogledi rezervirani, kupci spremljani, lastniki obveščeni.",
+      "title": "Nepremičninska agencija, kjer noben ogled ni pozabljen",
+      "summary": "Agenti odgovarjajo na vsako poizvedbo z oglasnega portala, rezervirajo oglede, spremljajo vsakega kupca in obveščajo lastnike ter prodajalce, ne da bi moral posrednik dvigniti telefon."
+    },
+    "shops": {
+      "label": "Trgovine in spletne trgovine",
+      "subtitle": "Stalne stranke sproti obveščene o zalogi, podpora iz vaših dokumentov, kampanje.",
+      "title": "Trgovina, v kateri stalne stranke vedno vedo, kaj je pravkar prispelo",
+      "summary": "Agenti stalnim strankam po WhatsAppu ali SMS-u sporočijo, kaj je pravkar prispelo, odgovarjajo na podporna vprašanja iz vaših dokumentov in izvajajo kampanje, ki jih odobri vaša ekipa."
+    }
+  }
+}

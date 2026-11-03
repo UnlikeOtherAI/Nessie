@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Sector · {{label}}",
+    "cta": "Demana una invitació",
+    "intro": "La situació",
+    "day": "La feina d’un dia",
+    "tabs": "Àrees de feina",
+    "next": {
+      "kicker": "Pel seu compte",
+      "title": "Què fa després, sense que ningú li ho demani.",
+      "text": "Cada targeta reprodueix una cosa que els agents fan sense que ningú els ho demani en aquest sector. Les paraules són del sector; el mecanisme és el mateix que fan servir tots els equips de Nessie."
+    },
+    "together": {
+      "kicker": "Continua sent una plataforma de comunicació",
+      "text": "Nessie és, abans que res, una plataforma de xat: canals, fils, missatges directes i trucades. La teva gent i els teus agents planifiquen als mateixos espais, decideixen l’estratègia junts i veuen la feina de cadascú. Ningú no es queda fora."
+    },
+    "suite": {
+      "title": "En què es basa",
+      "text": "Les parts de Nessie en què es basa aquesta pàgina, cadascuna explicada en una pàgina pròpia."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "El problema comercial d’una cerveseria no és la cervesa, sinó la feina de fons. Hi ha milers de pubs, cadascun necessita un primer missatge, un seguiment, una mostra i una trucada, i les persones que haurien de servir als tastos acaben escrivint correus que ningú contesta.",
+        "Els agents de Nessie estudien cada pub de cervesa artesana del país, decideixen quins encaixen i obren la conversa com ho farien els teus comercials: primer un SMS, i quan el pub respon, un correu amb l’oferta. Cada seguiment es fa a temps. Abans d’enviar cap oferta, l’agent revisa el teu estoc, de manera que mai no promet un barril que ja no tens."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Cerca de pubs",
+          "title": "Tots els pubs del país, en una llista abans de dilluns.",
+          "summary": "L’agent llegeix directoris, mapes i les pàgines web i xarxes socials dels pubs, i construeix la llista amb les cerveses que ja serveix cadascun.",
+          "stages": [
+            "Indiques la regió",
+            "Investiga els pubs",
+            "Puntua l’encaix",
+            "Al CRM",
+            "Llista preparada"
+          ]
+        },
+        "outreach": {
+          "label": "Contacte",
+          "title": "Primer un SMS, després l’oferta, després el seguiment. Mai no s’oblida res.",
+          "summary": "El teu comercial aprova l’estratègia una sola vegada. L’agent envia el primer SMS i, quan el gerent respon «perfecte, envia-la», segueix el correu amb l’oferta.",
+          "stages": [
+            "Estratègia aprovada",
+            "Envia el SMS",
+            "El gerent respon",
+            "Envia l’oferta per correu",
+            "Seguiment programat"
+          ]
+        },
+        "stock": {
+          "label": "Estoc",
+          "title": "Només ofereix el que hi ha a la cambra freda.",
+          "summary": "Abans de cada oferta, l’agent llegeix l’estoc. La IPA que es va esgotar la setmana passada no surt a la llista; la nova pale ale que va arribar ahir, sí.",
+          "stages": [
+            "Es demana una oferta",
+            "Llegeix l’estoc",
+            "Prepara l’oferta",
+            "Dins de les teves normes",
+            "Enviada, amb dades exactes"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Prepara la llista mentre tu fabriques la cervesa.",
+          "text": "Cada setmana hi ha un seguiment de la regió que has indicat. Els pubs nous i els propietaris nous apareixen a la llista amb el que serveixen.",
+          "demo": {
+            "source": "Pubs · Yorkshire",
+            "query": "pubs de cervesa artesana",
+            "found": [
+              "The Grey Horse, Leeds · 8 aixetes d’artesania",
+              "Alternativa a Brewdog: Northern Monk Refectory",
+              "The Fox, Harrogate · propietari nou"
+            ],
+            "chip": "142 pubs a la llista · 19 de nous aquesta setmana"
+          }
+        },
+        {
+          "title": "Obre amb un SMS, tal com heu acordat.",
+          "text": "El primer missatge és curt i va per SMS. El teu comercial aprova el lot a #vendes; una resposta porta la conversa al correu, on hi ha l’oferta.",
+          "demo": {
+            "channel": "vendes",
+            "members": "2 persones · 1 agent",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "El lot 3 té bona pinta: envia els SMS.",
+            "reply": "Enviats 40 SMS. 11 han dit que sí; les seves ofertes s’han enviat per correu i els seguiments estan programats.",
+            "chip": "11 contactes calents passats a Priya"
+          }
+        },
+        {
+          "title": "Revisa l’estoc abans de prometre res.",
+          "text": "L’oferta que rep el pub coincideix amb la cambra freda. Si una cervesa s’està acabant, l’agent la canvia per una que tinguis.",
+          "demo": {
+            "system": "Estoc · Cambra freda",
+            "ask": "Queden 4 barrils d’IPA: ofereixo la pale ale en lloc seu?",
+            "chip": "Oferta enviada amb pale ale · IPA reservada",
+            "items": [
+              "Pale ale (bóta)",
+              "IPA (barril)",
+              "Stout (bóta)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Els comercials decideixen l’estratègia; els agents fan la feina de fons",
+        "text": "L’estratègia —primer un SMS, a qui trucar, què oferir— la decideixen els teus comercials i els agents a #vendes, i cada lot surt només quan una persona l’aprova. Quan un pub diu que sí, l’agent el passa al comercial amb tot l’historial. El teu equip dedica el dia als contactes calents i als tastos, no als primers missatges.",
+        "points": [
+          "Un comercial aprova cada lot de contactes i cada oferta.",
+          "Una resposta calenta es passa a una persona amb el fil complet.",
+          "L’estoc es llegeix en directe; un agent mai no promet de més."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Un local petit viu de les reserves. El formulari de contacte s’omple de nit, el calendari de reserves té buits que ningú té temps d’omplir, i el butlletí surt quan algú per fi s’hi posa. Els turistes escriuen en japonès, castellà i alemany, i la resposta que reben arriba tard o en un altre idioma.",
+        "Amb Nessie, els agents del local llegeixen cada formulari i cada correu, responen amb el que els has explicat sobre les sales, porten el calendari i envien el butlletí a cada persona en l’idioma en què ha escrit. Quan una sala s’inunda i el dissabte s’ha de canviar, l’agent troba tothom que té reserva i els avisa abans que surtin de casa."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Reserves",
+          "title": "Cada consulta acaba en una reserva o en una resposta clara.",
+          "summary": "Una família japonesa pregunta pel dissabte a mitjanit. Quan et despertes, ja té reserva i tot el que necessita per arribar-hi.",
+          "stages": [
+            "Formulari a mitjanit",
+            "El llegeix en japonès",
+            "Revisa el calendari",
+            "Dins de les teves normes",
+            "Reservat i confirmat"
+          ]
+        },
+        "incident": {
+          "label": "Incidència",
+          "title": "Quan el dissabte s’ha de canviar, tothom ho sap abans de sortir de casa.",
+          "summary": "Un missatge teu: «La sala del Faraó queda tancada aquest cap de setmana.» L’agent troba totes les reserves, redacta les ofertes de canvi i les envia quan tu ho diguis.",
+          "stages": [
+            "Ho comuniques",
+            "Troba les reserves",
+            "Redacta les ofertes",
+            "Ho aproves",
+            "Tothom avisat"
+          ]
+        },
+        "newsletter": {
+          "label": "Butlletí",
+          "title": "Un butlletí, escrit una vegada i llegit en dotze idiomes.",
+          "summary": "Tu escrius la notícia sobre la sala nova. Cada subscriptor la rep en l’idioma en què es va inscriure, i l’agent fa seguiment amb les persones que l’han obert.",
+          "stages": [
+            "Escrius la notícia",
+            "Tradueix per lector",
+            "Ho aproves",
+            "S’envia a la llista",
+            "Seguiment de qui l’obre"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Respon el formulari abans que et despertis.",
+          "text": "Cada formulari de contacte es llegeix, es respon amb les teves notes sobre les sales i es reserva si el visitant demana hora.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Ds 13:00",
+              "Ds 14:30",
+              "Ds 16:00",
+              "Ds 17:30"
+            ],
+            "chip": "Reservat dissabte 16:00 · confirmat en japonès"
+          }
+        },
+        {
+          "title": "Avisa els visitants amb reserva d’un canvi.",
+          "text": "Una incidència, un tancament o una obertura tard: l’agent troba qui queda afectat i envia a cadascun un sol missatge en el seu idioma.",
+          "demo": {
+            "channel": "Correu · 14 reserves aquest dissabte",
+            "message": "La sala del Faraó queda tancada el dissabte. Aquí tens dues hores noves o un reemborsament total.",
+            "languages": [
+              "japonès",
+              "castellà",
+              "alemany"
+            ],
+            "chip": "14 enviats · 9 reprogramats · 2 reemborsats"
+          }
+        },
+        {
+          "title": "Manté el butlletí en marxa.",
+          "text": "La llista creix amb el formulari d’inscripció de la teva web. L’agent prepara el correu del mes; tu l’aproves, surt i l’agent informa de qui l’ha obert.",
+          "demo": {
+            "when": "Primer dilluns · 09:00",
+            "chores": [
+              "Redactar el butlletí del mes",
+              "Traduir per a 12 idiomes",
+              "Informar de qui va obrir el de l’últim mes"
+            ],
+            "chip": "Esborrany a punt per a la teva aprovació"
+          }
+        }
+      ],
+      "together": {
+        "title": "Continua sent el teu local, amb la teva veu",
+        "text": "Els agents treballen als mateixos canals que el teu personal. Una consulta sobre un grup de vint persones es planteja a #reserves i la persona de torn la respon; l’agent fa la resta. No surt res cap als visitants que tu no hagis aprovat, i quan corregeixes una resposta una vegada, no torna a passar.",
+        "points": [
+          "Aproves tots els missatges sobre un canvi en una reserva.",
+          "El personal i els agents planifiquen el cap de setmana en un mateix canal.",
+          "Un visitant que prefereix una persona en té una: l’agent li passa la conversa."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Els hostes fan les mateixes preguntes a totes les hores: pot fer l’entrada abans d’hora, hi ha aparcament, a quina distància és l’estació, em pot enviar la factura. La persona de recepció contesta les que pot, i la resta espera fins al matí.",
+        "Els agents de Nessie tenen tot el que saps de l’establiment i responen a partir d’això, en l’idioma de l’hoste i pel canal que hagi fet servir. Atenen la sol·licitud de reserva, envien les instruccions d’arribada i porten qualsevol cosa estranya al teu equip, al canal on ja treballes."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Consultes",
+          "title": "Una consulta a les 2 de la matinada és una reserva a les 2:05.",
+          "summary": "L’hoste escriu en alemany, l’agent comprova la disponibilitat i les teves tarifes, i respon en alemany amb l’enllaç de reserva.",
+          "stages": [
+            "L’hoste escriu",
+            "Comprova la disponibilitat",
+            "Ofereix la teva tarifa",
+            "Dins de les teves normes",
+            "Reservat"
+          ]
+        },
+        "arrival": {
+          "label": "Arribades",
+          "title": "Cada hoste té el que necessita abans d’arribar.",
+          "summary": "Tres dies abans, cada hoste rep les indicacions, el codi de la porta i els consells de la zona, en el seu idioma, i l’agent respon les contestacions.",
+          "stages": [
+            "Tres dies abans",
+            "Redacta la benvinguda",
+            "Tradueix per hoste",
+            "Envia per WhatsApp",
+            "Respon les contestacions"
+          ]
+        },
+        "phone": {
+          "label": "Telèfon",
+          "title": "El telèfon es contesta quan ningú és al taulell.",
+          "summary": "L’agent atén la trucada, respon el que pot amb les teves notes i deixa un resum per al torn de matí amb tot el que no ha pogut resoldre.",
+          "stages": [
+            "Sona el telèfon",
+            "L’agent contesta",
+            "Revisa les teves notes",
+            "Resum a #recepcio",
+            "El matí fa el seguiment"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Respon l’hoste en el seu idioma.",
+          "text": "L’hoste escriu en alemany; l’agent respon en alemany, a partir de la teva descripció de les habitacions i de les normes de la casa.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Revisant les sortides de divendres…",
+            "checked": "L’habitació 4 està lliure des de les 10:00 de divendres",
+            "agent": "Recepció",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Respost en alemany en 2 minuts"
+          }
+        },
+        {
+          "title": "Envia les instruccions d’arribada a tothom.",
+          "text": "Un missatge de benvinguda, escrit una vegada per tu, arriba a cada hoste que arriba en el seu idioma tres dies abans de viatjar.",
+          "demo": {
+            "channel": "WhatsApp · arribades d’aquest divendres",
+            "message": "La teva habitació està a punt a partir de les 15:00. Més avall tens el codi de la porta i les indicacions.",
+            "languages": [
+              "alemany",
+              "francès",
+              "italià"
+            ],
+            "chip": "11 enviats · 3 preguntes respostes"
+          }
+        },
+        {
+          "title": "Porta el que no pot resoldre.",
+          "text": "Un hoste vol una sortida tardana en un dia ple. L’agent ho pregunta a #recepcio, i la persona de torn ho decideix d’un sol toc.",
+          "demo": {
+            "channel": "recepcio",
+            "members": "3 persones · 1 agent",
+            "person": "Agent de recepció",
+            "agent": "Sam",
+            "ask": "L’habitació 7 demana sortir a les 14:00 el diumenge; l’habitació es neteja a les 15:00. La permetem?",
+            "reply": "Sí, la permetem. Digues-li que les 14:00 estan bé.",
+            "chip": "Hoste avisat en 1 minut"
+          }
+        }
+      ],
+      "together": {
+        "title": "El teu equip fixa les normes; els agents les compleixen",
+        "text": "Les normes de la casa, les tarifes i les excepcions són teves. Els agents hi treballen dins i pregunten quan alguna cosa en queda fora. Recepció, neteja i els agents comparteixen els mateixos canals, de manera que una arribada tardana o una caldera espatllada és un sol fil que tothom pot veure.",
+        "points": [
+          "Les tarifes i els reemborsaments canvien només amb l’aprovació d’una persona.",
+          "Una queixa de l’hoste sempre arriba a una persona.",
+          "Neteja veu la llista d’arribades de l’agent al mateix canal."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Un restaurant funciona amb una dotzena de decisions petites al dia que ningú té temps de prendre durant el servei: la comanda al proveïdor, la taula reservada dues vegades, la ressenya que demana resposta, els clients habituals que haurien de saber què hi ha el divendres.",
+        "Els agents de Nessie entren al teu sistema d’estoc, al teu llibre de reserves i als teus comptes de xarxes socials. Vigilen l’estoc i veuen que les hamburgueses, el marisc i algunes verdures s’acabaran abans de dissabte. Dimecres et pregunten: «Vols que faci la comanda perquè no ens quedem curts el cap de setmana?» Tu dius que sí, i ja està feta."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Estoc",
+          "title": "La comanda es fa dimecres, no el dissabte al matí.",
+          "summary": "L’agent llegeix el sistema d’estoc cada dia. Quan veu que el cap de setmana es quedarà curt, prepara la comanda al proveïdor i et pregunta una sola vegada.",
+          "stages": [
+            "Llegeix l’estoc",
+            "Detecta la falta",
+            "Prepara la comanda",
+            "Ho aproves",
+            "Entregat divendres"
+          ]
+        },
+        "reviews": {
+          "label": "Ressenyes",
+          "title": "Cada ressenya contestada, amb el teu to.",
+          "summary": "Una ressenya apareix a Google o a Instagram. L’agent respon com li has ensenyat; una queixa espera una persona.",
+          "stages": [
+            "Ressenya publicada",
+            "Llegeix la reserva",
+            "Redacta la resposta",
+            "Dins de les teves normes",
+            "Contestada"
+          ]
+        },
+        "regulars": {
+          "label": "Habituals",
+          "title": "Els teus habituals saben l’especial del divendres per SMS.",
+          "summary": "El xef escriu l’especial a #cuina. L’agent el converteix en un WhatsApp o un SMS per als habituals que han dit que volen rebre’l, i reserva les respostes.",
+          "stages": [
+            "El xef publica l’especial",
+            "Redacta el missatge",
+            "Ho aproves",
+            "S’envia als habituals",
+            "Respostes reservades"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Vigila l’estoc per tu.",
+          "text": "Connectat al teu sistema de gestió d’estoc, l’agent veu què s’està acabant i què necessitaran les reserves del cap de setmana.",
+          "demo": {
+            "system": "Estoc · Cuina",
+            "ask": "Vols que faci la comanda dimecres, perquè no ens quedem curts el cap de setmana?",
+            "chip": "Comanda aprovada · entrega divendres a les 07:00",
+            "items": [
+              "Hamburgueses",
+              "Marisc",
+              "Verdures"
+            ]
+          }
+        },
+        {
+          "title": "Contesta una ressenya com ho faries tu.",
+          "text": "Ha llegit les teves respostes anteriors i la reserva a què fa referència la ressenya. Un agraïment surt de seguida; una queixa queda redactada per a tu.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "L’especial del divendres: tagliatelle amb bolets silvestres. Reserva taula a l’enllaç.",
+            "person": "Marta Ruiz",
+            "comment": "És vegetarià? Vinc amb la meva germana divendres!",
+            "reply": "Sí que ho és, i tenim una taula per a dues a les 19:30 si us va bé. Us la reservo?",
+            "chip": "Contestat en 3 minuts · taula retinguda"
+          }
+        },
+        {
+          "title": "Agafa la reserva d’un SMS.",
+          "text": "Un habitual envia un SMS al número del restaurant. L’agent mira el llibre, ofereix les taules lliures i confirma la que triï.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Taula per a 6 el dissabte al vespre?",
+            "slots": [
+              "Ds 18:00",
+              "Ds 18:30",
+              "Ds 20:00",
+              "Ds 21:00"
+            ],
+            "chip": "Reservat dissabte 20:00 · confirmat per SMS"
+          }
+        }
+      ],
+      "together": {
+        "title": "La cuina, la sala i els agents, a un mateix espai",
+        "text": "El xef, el gerent i els agents comparteixen els mateixos canals. L’especial el publica una persona a #cuina; l’agent el converteix en el SMS per als habituals. Una comanda al proveïdor espera el sí del propietari. Si l’agent contesta malament una vegada, tu li dius, i no torna a passar.",
+        "points": [
+          "El propietari aprova cada comanda al proveïdor i cada reemborsament.",
+          "Una queixa mai no la contesta només un agent.",
+          "El personal veu què ha enviat l’agent i a qui, en el mateix fil."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "El temps d’un despatx s’esvaeix perseguint: els extractes bancaris que no han arribat, els rebuts que un client oblida sempre, la declaració de l’IVA que venç d’aquí a nou dies i encara no té xifres. El soci que hauria d’aconsellar envia recordatoris per correu.",
+        "Els agents de Nessie coneixen els terminis de cada client i què els falta a cadascun. Els reclamen amb educació, amb el teu to i pel canal que el client fa servir, i t’indiquen quins clients encara van endarrerits. Un client nou el dona d’alta l’agent: la carta d’encàrrec, el qüestionari, l’accés al sistema de comptabilitat. La teva gent es dedica a assessorar."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Reclamacions",
+          "title": "La documentació que falta es reclama cada setmana, amb el teu to.",
+          "summary": "L’agent sap què falta a cada client i ho demana. Quan arriba, ho arxiva i marca la llista. Tu veus qui encara va endarrerit.",
+          "stages": [
+            "Revisió del dilluns",
+            "Troba què falta",
+            "Reclama a cada client",
+            "Arxiva el que arriba",
+            "Veus qui va endarrerit"
+          ]
+        },
+        "deadlines": {
+          "label": "Terminis",
+          "title": "Cada presentació és al tauler amb la seva data.",
+          "summary": "IVA, tancaments d’exercici, declaracions de confirmació: l’agent els manté al tauler, els mou a mesura que la feina avança i t’avisa dues setmanes abans.",
+          "stages": [
+            "Termini fixat",
+            "Segueix la feina",
+            "Avís dues setmanes abans",
+            "El soci revisa",
+            "Presentat"
+          ]
+        },
+        "onboarding": {
+          "label": "Clients nous",
+          "title": "Un client nou queda preparat abans de la primera reunió.",
+          "summary": "Carta d’encàrrec enviada, qüestionari respost, accés al sistema de comptabilitat sol·licitat: l’agent fa la configuració i t’explica què ha après.",
+          "stages": [
+            "El client es dona d’alta",
+            "Envia la carta",
+            "Recull les respostes",
+            "El soci confirma",
+            "Llest per assessorar"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Reclama el que falta.",
+          "text": "Cada dilluns l’agent escriu als clients que encara deuen documents, amb el teu to, i informa de qui va endarrerit.",
+          "demo": {
+            "when": "Cada dilluns · 08:00",
+            "chores": [
+              "Reclamar 9 clients els extractes",
+              "Arxivar 4 que han arribat",
+              "Informar de qui encara va endarrerit"
+            ],
+            "chip": "3 clients encara endarrerits · soci informat"
+          }
+        },
+        {
+          "title": "Respon les preguntes trimestrals.",
+          "text": "«Puc desgravar això?» «Quan venç l’IVA?» L’agent respon a partir de la teva pròpia guia; tot el que sigui assessorament espera un comptable.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Quan venç la nostra declaració d’IVA i què més necessiteu de mi?",
+            "working": "Revisant els terminis de Tom i la llista de documents…",
+            "checked": "Venç el 7 de febrer · falten 2 extractes bancaris",
+            "agent": "Ashdown",
+            "subject": "Declaració d’IVA",
+            "reply": "Venç el 7 de febrer. Encara ens falten els extractes d’octubre i de novembre.",
+            "chip": "Respost en 1 minut · cap assessorament"
+          }
+        },
+        {
+          "title": "Manté el tauler al dia.",
+          "text": "Cada termini és un ticket. L’agent el mou mentre avança la feina i demana al soci que revisi abans de presentar.",
+          "demo": {
+            "ask": "Presentar la declaració d’IVA de Barker Ltd · 4.120 £ pendents",
+            "chip": "Revisada i presentada per Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "Els agents reclamen; els comptables aconsellen",
+        "text": "El despatx i els seus agents comparteixen un canal per client. L’agent fa la reclamació, la presentació i la configuració; un soci revisa cada presentació i fa cada recomanació. L’agent mai no aconsella i, quan no n’està segur, pregunta al canal.",
+        "points": [
+          "Un soci revisa cada presentació abans que surti.",
+          "L’assessorament el dona una persona; l’agent només respon fets segons la teva guia.",
+          "Els clients sempre poden parlar amb el seu comptable, no només amb l’agent."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Una entitat petita té una sola persona que s’ocupa de la captació de fons, la comunicació i els torns de voluntariat, gairebé sempre alhora. Les subvencions no es demanen perquè ningú les va veure; els donants reben les gràcies tard; els voluntaris s’assabenten del dissabte la nit del divendres.",
+        "Els agents de Nessie cerquen durant la nit les subvencions a les quals pots optar i redacten les sol·licituds a partir del teu informe anual, les teves polítiques i les sol·licituds anteriors. Cinc estan a punt per a la teva aprovació al matí, i l’agent es compromet a tornar a mirar cada dues setmanes. Cada donació rep una resposta d’agraïment amb la teva veu, i els voluntaris saben del dissabte el dilluns."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Subvencions",
+          "title": "Cada subvenció per a la qual reuneixes condicions, trobada i redactada.",
+          "summary": "Fundacions, ajuntaments, fons de loteria: l’agent compara els criteris amb el que feu i redacta les que encaixen, a partir dels teus propis documents.",
+          "stages": [
+            "Cerca durant la nit",
+            "Revisa l’elegibilitat",
+            "Redacta amb els teus documents",
+            "Ho aproves",
+            "Presentada"
+          ]
+        },
+        "donors": {
+          "label": "Donants",
+          "title": "Cada donant rep les gràcies el mateix dia.",
+          "summary": "Arriba una donació; l’agent redacta l’agraïment com ho faria la direcció, afegeix el donant a la llista adequada i anota què li interessa.",
+          "stages": [
+            "Arriba una donació",
+            "Redacta l’agraïment",
+            "Dins de les teves normes",
+            "Afegeix al CRM",
+            "Agraït"
+          ]
+        },
+        "volunteers": {
+          "label": "Voluntaris",
+          "title": "El dissabte s’organitza el dilluns.",
+          "summary": "L’agent pregunta qui pot venir, omple el torn, envia els detalls per WhatsApp en l’idioma de cada voluntari i diu al coordinador qui hi falta.",
+          "stages": [
+            "Acte al tauler",
+            "Pregunta qui pot venir",
+            "Omple el torn",
+            "El coordinador revisa",
+            "Tothom informat"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Troba les subvencions durant la nit.",
+          "text": "Demana-ho una vegada. Cerca, compara els criteris amb la teva entitat i torna amb les que pots guanyar.",
+          "demo": {
+            "source": "Finançadors de subvencions · Regne Unit",
+            "query": "esport juvenil, menys de 25.000 £",
+            "found": [
+              "Sport England · subvencions petites, 3 setmanes",
+              "Community Fund · Awards for All",
+              "Fundació del comtat · programa juvenil"
+            ],
+            "chip": "5 sol·licituds redactades per aprovar"
+          }
+        },
+        {
+          "title": "Espera la teva aprovació per enviar.",
+          "text": "Cada sol·licitud es redacta a partir dels teus propis documents i espera que la persona responsable la llegeixi i premi Aprovar.",
+          "demo": {
+            "ask": "Enviar la subvenció petita de Sport England · 9.800 £",
+            "chip": "Aprovada per Hana · enviada"
+          }
+        },
+        {
+          "title": "Informa els voluntaris.",
+          "text": "Un sol missatge sobre el dissabte arriba a cada voluntari del torn, en el seu idioma, per WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · 18 voluntaris del dissabte",
+            "message": "Dissabte: trobada al pavelló a les 09:00. Hi haurà armilla d’alta visibilitat i guants; porteu aigua.",
+            "languages": [
+              "anglès",
+              "urdú",
+              "polonès"
+            ],
+            "chip": "18 enviats · 16 confirmats · 2 reclamats"
+          }
+        }
+      ],
+      "together": {
+        "title": "Els agents cerquen; la teva gent decideix què demanar",
+        "text": "La direcció, la persona de captació de fons i els agents treballen als mateixos canals. L’agent porta les subvencions i els esborranys; les persones decideixen quines es presenten i què promet l’entitat. Les relacions amb els donants les porten les persones; l’agent s’assegura que cap no quedi oblidat.",
+        "points": [
+          "Una persona aprova cada sol·licitud i cada missatge a un donant.",
+          "L’agent explica per què una subvenció encaixa, i aprèn del que descartes.",
+          "Els voluntaris i els donants sempre poden parlar amb una persona."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Qui treballa amb cita sap el cost d’un telèfon que no sona: la reserva que va a la perruqueria del carrer del costat perquè ningú va agafar el telèfon, la franja que es va quedar buida perquè la cancel·lació va arribar a les vuit del matí.",
+        "Els agents de Nessie contesten el telèfon, el xat de la web, WhatsApp i el correu. Reserven a l’agenda, envien el recordatori dos dies abans i, quan algú cancel·la, ofereixen la franja a la llista d’espera abans que la recepcionista hagi deixat l’abric. Les preguntes que contestes vint vegades al dia les respon l’agent a partir de les teves notes."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Reserves",
+          "title": "Reservat pel canal que hagin fet servir.",
+          "summary": "Un SMS, una trucada, un missatge a Instagram: l’agent consulta l’agenda, ofereix les franges i confirma la que triï el client.",
+          "stages": [
+            "El client escriu o truca",
+            "Llegeix l’agenda",
+            "Ofereix franges lliures",
+            "Dins de les teves normes",
+            "Reservat i recordat"
+          ]
+        },
+        "cancellation": {
+          "label": "Cancel·lacions",
+          "title": "Una franja cancel·lada es torna a omplir abans que et costi diners.",
+          "summary": "La de les 10:00 es cancel·la a les 08:10. A les 08:20 l’agent ja l’ha ofert a les tres persones que esperen, i la primera que diu que sí se la queda.",
+          "stages": [
+            "Cancel·lació a les 08:10",
+            "Llegeix la llista d’espera",
+            "Ofereix la franja",
+            "El primer sí guanya",
+            "Agenda plena de nou"
+          ]
+        },
+        "questions": {
+          "label": "Preguntes",
+          "title": "Les vint preguntes diàries, contestades amb les teves notes.",
+          "summary": "Aparcament, preus, què cal portar, quant triga: l’agent respon a partir del que vas escriure una vegada. Tot el que sigui mèdic o inusual va a una persona.",
+          "stages": [
+            "Arriba la pregunta",
+            "Revisa les teves notes",
+            "Respon amb claredat",
+            "Inusual → una persona",
+            "Respost"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Reserva des d’un SMS.",
+          "text": "El client envia un SMS al número del centre. L’agent consulta l’agenda i ofereix les franges lliures; la reserva i el recordatori es configuren de cop.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Hi ha alguna possibilitat d’un tall i color dijous a la tarda?",
+            "slots": [
+              "Dj 13:00",
+              "Dj 14:30",
+              "Dj 16:00",
+              "Dv 10:00"
+            ],
+            "chip": "Reservat dijous 16:00 amb la Leah · recordatori dimarts"
+          }
+        },
+        {
+          "title": "Omple una cancel·lació.",
+          "text": "La franja s’ofereix a la llista d’espera en el moment que queda lliure, i cada persona rep el missatge en el seu idioma.",
+          "demo": {
+            "channel": "SMS · llista d’espera, 3 persones",
+            "message": "S’acaba d’alliberar una franja de les 10:00 avui. Qui respongui primer se la queda.",
+            "languages": [
+              "anglès",
+              "romanès",
+              "castellà"
+            ],
+            "chip": "Omplerta en 6 minuts"
+          }
+        },
+        {
+          "title": "Envia els recordatoris cada dia.",
+          "text": "Dos dies abans, cada cita rep un recordatori. Les respostes que demanen un canvi es reprogramen; la resta es confirma a l’agenda.",
+          "demo": {
+            "when": "Cada dia · 09:00",
+            "chores": [
+              "Recordar les 14 cites de dijous",
+              "Reprogramar 2 que han respost",
+              "Confirmar la resta a l’agenda"
+            ],
+            "chip": "Fet · 1 risc d’absència marcat"
+          }
+        }
+      ],
+      "together": {
+        "title": "La teva recepció, amb la feina pesada treta de sobre",
+        "text": "La recepcionista i els agents treballen al mateix canal. L’agent reserva i recorda; la recepcionista atén el client que vol parlar i li diu a l’agent una vegada quan alguna cosa s’ha de fer d’una altra manera. Tot el que sigui mèdic, personal o inusual és per a una persona.",
+        "points": [
+          "Els preus i les penalitzacions per cancel·lació només canvien quan tu ho diguis.",
+          "Tot el que sigui mèdic o personal es passa a una persona, sempre.",
+          "El personal veu cada reserva que ha fet l’agent, a l’agenda i al canal."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Les hores facturables d’una consultora són les que passa amb un candidat adequat per a un lloc, o amb un client que està a punt de contractar. La resta del dia són cerques, primeres entrevistes, malabarismes d’agenda i el seguiment que no es va fer.",
+        "Els agents de Nessie busquen als portals de feina i a la teva pròpia base de dades per a cada lloc, envien el primer missatge, fan les preguntes de cribatge que ha redactat la consultora i reserven l’entrevista a les dues agendes. Cada candidat i cada client rep el seguiment a temps. La consultora veu una llista curta, no un munt."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Cerca",
+          "title": "Una llista curta per a cada lloc, al matí.",
+          "summary": "L’agent cerca als portals i a la teva base de dades durant la nit, puntua cada candidat segons el perfil, i la consultora comença el dia amb deu noms.",
+          "stages": [
+            "S’obre el lloc",
+            "Cerca durant la nit",
+            "Puntua l’encaix",
+            "La consultora tria",
+            "Llista curta de 10"
+          ]
+        },
+        "screening": {
+          "label": "Cribatge",
+          "title": "El primer cribatge es fa sol, amb les teves preguntes.",
+          "summary": "L’agent escriu a cada candidat, fa les preguntes de la consultora i registra les respostes al seu expedient. Salari, període de preavís, permís de treball: tot fet abans de la trucada.",
+          "stages": [
+            "Escriu al candidat",
+            "Fa les teves preguntes",
+            "Registra les respostes",
+            "Dins de les teves normes",
+            "Llest per trucar"
+          ]
+        },
+        "interviews": {
+          "label": "Entrevistes",
+          "title": "Entrevistes reservades sense malabarismes d’agenda.",
+          "summary": "L’agent troba una hora que convé al client i al candidat, envia les invitacions i les notes de preparació, i després reclama el feedback.",
+          "stages": [
+            "El client diu que sí",
+            "Troba una franja",
+            "Envia les invitacions",
+            "Reclama el feedback",
+            "Fase d’oferta"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Cerca durant la nit.",
+          "text": "Els portals i la teva base de dades es llegeixen cada nit per a cada lloc obert. El que encaixa es puntua i espera al matí.",
+          "demo": {
+            "source": "Portals + base de dades · 6 llocs oberts",
+            "query": "QS sènior, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 anys, preavís de 4 setmanes",
+              "M. Lindqvist · QS sènior, contracte",
+              "A. Byrne · QS, es trasllada a Manchester"
+            ],
+            "chip": "10 a la llista curta per a Dan"
+          }
+        },
+        {
+          "title": "Fa el primer cribatge.",
+          "text": "Les teves preguntes, fetes per l’agent, contestades al registre del candidat abans que la consultora agafi el telèfon.",
+          "demo": {
+            "agents": [
+              "Cerca",
+              "Cribatge",
+              "Reserva"
+            ],
+            "chip": "Cribat i reservat · un fil per candidat"
+          }
+        },
+        {
+          "title": "Reserva l’entrevista.",
+          "text": "L’agent troba la franja que els dos bàndols poden fer i envia les invitacions, l’adreça i les notes de preparació.",
+          "demo": {
+            "from": "Responsable de contractació, Fairbank",
+            "ask": "Podem veure J. Okafor aquesta setmana?",
+            "slots": [
+              "Dt 10:00",
+              "Dc 14:00",
+              "Dj 11:00",
+              "Dv 09:30"
+            ],
+            "chip": "Reservat dijous 11:00 · les dues parts convidades"
+          }
+        }
+      ],
+      "together": {
+        "title": "Les consultores col·loquen; els agents fan avançar els processos",
+        "text": "La consultoria i els agents comparteixen un canal per lloc. L’agent porta la llista curta i els motius; la consultora tria a qui truca i li diu a l’agent què buscar la pròxima vegada. Les ofertes, les tarifes i tot el que a un client li pogués importar els fan les persones.",
+        "points": [
+          "Una consultora aprova cada llista curta i cada missatge a un client.",
+          "L’agent aprèn les normes de la consultoria una vegada i les segueix.",
+          "Els candidats i els clients sempre poden parlar amb la consultora, no només amb l’agent."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "La feina que busca un estudi d’arquitectura es publica cada dia en algun lloc: el portal de contractació d’un ajuntament, la llista de concursos d’una associació d’habitatge, un comunicat de premsa d’una gran empresa sobre un solar nou. Ningú en un estudi de vuit persones té hores per llegir-ho tot, de manera que l’estudi s’assabenta de la feina quan un competidor la guanya.",
+        "Els agents de Nessie reparteixen el país en els seus ajuntaments i àrees administratives i vigilen cadascun. Vigilen les 500 empreses més grans del Regne Unit per si cal alguna cosa que necessiti un arquitecte. Quan encaixa alguna cosa, l’agent llegeix l’enunciat, el compara amb el teu portafoli i redacta l’expressió d’interès. Tu arribes i trobes quatre propostes, les llegeixes i aproves les que valen la pena."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Concursos",
+          "title": "Cada portal d’ajuntament, llegit cada nit.",
+          "summary": "Tres-cents disset ajuntaments, cadascun amb el seu portal. L’agent els llegeix tots cada nit i guarda els que encaixen amb l’estudi.",
+          "stages": [
+            "Vigila cada ajuntament",
+            "Llegeix l’enunciat",
+            "Comprova l’encaix",
+            "Redacta l’oferta",
+            "Sobre la teva taula a les 8"
+          ]
+        },
+        "companies": {
+          "label": "Grans clients",
+          "title": "Quan una gran empresa planeja un edifici, t’assabentes primer.",
+          "summary": "Una seu nova, una ampliació de fàbrica, una cadena de botigues: l’agent llegeix els anuncis i les sol·licituds de planejament i redacta la primera aproximació.",
+          "stages": [
+            "L’empresa ho anuncia",
+            "Llegeix els plànols",
+            "Redacta l’aproximació",
+            "Ho aproves",
+            "Reunió reservada"
+          ]
+        },
+        "bid": {
+          "label": "La proposta",
+          "title": "La proposta es redacta a partir de la teva feina anterior.",
+          "summary": "L’agent escriu a partir del teu portafoli, les teves escales d’honoraris i els teus documents. Els teus arquitectes editen el plantejament de disseny; l’agent s’ocupa dels formularis, els terminis i la presentació.",
+          "stages": [
+            "Tries el concurs",
+            "Redacta amb els teus documents",
+            "Els arquitectes editen",
+            "El soci aprova",
+            "Presentada a temps"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Llegeix els portals durant la nit.",
+          "text": "Cada ajuntament de les regions que has indicat, cada nit. El que troba es puntua contra el teu portafoli abans que ho vegis.",
+          "demo": {
+            "source": "Portals d’ajuntaments · 317 vigilats",
+            "query": "serveis d’arquitectura",
+            "found": [
+              "Ajuntament de Leeds · ampliació d’escola primària",
+              "Ajuntament de Bristol · reforma de la biblioteca",
+              "Consell de Kent · marc de 40 habitatges"
+            ],
+            "chip": "4 propostes redactades per a les 08:00"
+          }
+        },
+        {
+          "title": "Té les propostes a punt per al teu sí.",
+          "text": "Cada esborrany espera un soci. Les llegeixes mentre prens el cafè i les aproves, les tornes amb notes o les descartes.",
+          "demo": {
+            "ask": "Presentar la proposta: reforma de la biblioteca de Bristol, honoraris de 48.000 £",
+            "chip": "Aprovada per Marek · presentada a les 09:12"
+          }
+        },
+        {
+          "title": "Mai no perd un termini.",
+          "text": "Cada proposta viva és al tauler amb el seu termini. L’agent reclama als teus equips els documents que encara falten, al canal.",
+          "demo": {
+            "when": "Cada matí · 07:30",
+            "chores": [
+              "Bristol: 6 dies de marge, falten 2 documents",
+              "Marc de Kent: preguntes contestades",
+              "Leeds: presentada, pendent de resultat"
+            ],
+            "chip": "Tauler actualitzat · 2 persones avisades"
+          }
+        }
+      ],
+      "together": {
+        "title": "Els agents troben la feina; els arquitectes decideixen a quins concursos es presenten",
+        "text": "Quins concursos cal aconseguir és una conversa entre els socis i els agents, en un canal, cada matí. L’agent porta la llista curta i els motius; els socis trien. El plantejament de disseny és dels arquitectes; els formularis, els terminis i les reclamacions, dels agents.",
+        "points": [
+          "Un soci aprova cada proposta abans que es presenti.",
+          "Els arquitectes editen la proposta al mateix fil on l’agent la va redactar.",
+          "L’agent explica per què ha preseleccionat un concurs i aprèn del que descartes."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Una empresa de construcció perd feina en dos llocs: els concursos que mai no va veure, i els pressupostos que van sortir una setmana tard perquè el pressupostador era a l’obra. Després perd la confiança del client quan aquest ha de trucar per preguntar per què el guixaire no ha vingut.",
+        "Els agents de Nessie vigilen els portals de contractació pública i les associacions d’habitatge de les zones on treballeu, llegeixen cada consulta que arriba a la bústia de l’empresa i redacten el pressupost a partir del teu propi llibre de preus. Durant l’obra, converteixen el missatge del cap d’obra al canal en l’actualització que el client rep per SMS, i demanen els materials abans que el camió hagi d’esperar."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Concursos",
+          "title": "Cada obra pública de la teva zona, trobada el dia que es publica.",
+          "summary": "Ajuntaments, associacions d’habitatge i escoles publiquen les seves obres. L’agent les llegeix totes i guarda les que la teva empresa pot fer.",
+          "stages": [
+            "Vigila els portals",
+            "Llegeix l’obra",
+            "Comprova la capacitat",
+            "Redacta la proposta",
+            "Tu decideixes"
+          ]
+        },
+        "quotes": {
+          "label": "Pressupostos",
+          "title": "El pressupost es redacta amb el teu llibre de preus el mateix dia.",
+          "summary": "Un propietari escriu per una ampliació. L’agent fa les preguntes que sempre fas, redacta el pressupost amb les teves tarifes, i el teu pressupostador el revisa.",
+          "stages": [
+            "Arriba una consulta",
+            "Fa les teves preguntes",
+            "Redacta amb el llibre de preus",
+            "El pressupostador aprova",
+            "Pressupost enviat"
+          ]
+        },
+        "site": {
+          "label": "A l’obra",
+          "title": "El client ho sap abans que hagi de preguntar.",
+          "summary": "El cap d’obra escriu «el guixaire passa a dijous» al canal de l’obra. L’agent ho diu al client per SMS i canvia el lliurament.",
+          "stages": [
+            "El cap d’obra escriu",
+            "Ho diu al client",
+            "Mou el lliurament",
+            "Dins de les teves normes",
+            "Ningú no ha de reclamar"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Troba els concursos que pots guanyar.",
+          "text": "L’agent llegeix cada portal de la teva zona i descarta el que no pots fer: massa lluny, massa gran, un ofici que no fas.",
+          "demo": {
+            "source": "Concursos · a menys de 40 milles",
+            "query": "obres de construcció",
+            "found": [
+              "Associació d’habitatge · 12 reformes de cuina",
+              "Consell parroquial · teulada de la sala",
+              "Fundació escolar · bloc d’aules"
+            ],
+            "chip": "3 encaixen · propostes redactades per al cap"
+          }
+        },
+        {
+          "title": "Manté el client informat.",
+          "text": "Una línia del cap d’obra es converteix en un SMS al client, amb el to de l’empresa i la nova data.",
+          "demo": {
+            "channel": "obra-17-oakfield",
+            "members": "4 persones · 1 agent",
+            "person": "Gary Holt",
+            "agent": "Oficina",
+            "ask": "El guixaire és dijous ara, no dimarts. Ho comuniquem al client?",
+            "reply": "Ho he dit a la senyora Patel per SMS. Li està bé el dijous. El lliurament de les plaques s’ha mogut a dimecres.",
+            "chip": "Client avisat · lliurament mogut"
+          }
+        },
+        {
+          "title": "Encarrega abans que el camió hagi d’esperar.",
+          "text": "Connectat al teu compte amb el proveïdor de materials, veu què necessita la fase següent i et pregunta abans de fer la comanda.",
+          "demo": {
+            "system": "Proveïdor · obra d’Oakfield",
+            "ask": "Les plaques de guix laminat s’acabaran abans de dijous. Demano 40 plaques per a dimecres?",
+            "chip": "Comanda aprovada per Gary · dimecres 07:00",
+            "items": [
+              "Plaques de guix laminat",
+              "Aïllament",
+              "Fixacions"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "El cap d’obra porta l’obra; els agents porten el paperam",
+        "text": "El cap d’obra, el pressupostador i els agents comparteixen un canal per obra. Un pressupost només surt quan el pressupostador l’aprova; un concurs només quan el cap ho diu. L’agent aprèn les teves tarifes i les teves normes una vegada i les segueix.",
+        "points": [
+          "El pressupostador aprova cada pressupost; el cap aprova cada concurs.",
+          "Les actualitzacions als clients surten del que el cap d’obra ha escrit de debò.",
+          "Els materials es demanen amb el sí d’una persona, des del teu compte amb el proveïdor."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "El dia d’una agència immobiliària són les consultes: el portal en envia quaranta, el telèfon sona, cada una vol una visita, i cada visita demana un seguiment. Els negociadors que haurien de tancar vendes passen la tarda reorganitzant el dijous.",
+        "Els agents de Nessie responen cada consulta a partir de l’anunci i de les teves notes, reserven la visita a l’agenda, envien el recordatori i fan el seguiment després amb la pregunta que tu hauries fet. El venedor rep l’actualització setmanal sense que ningú l’hagi d’escriure. Els teus negociadors parlen amb els compradors que estan a punt."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Consultes",
+          "title": "Quaranta consultes del portal contestades abans que obri l’oficina.",
+          "summary": "Cada una rep una resposta a partir de l’anunci i una tria de franges de visita. Les que es reserven són a l’agenda abans de les nou.",
+          "stages": [
+            "Consulta del portal",
+            "Llegeix l’anunci",
+            "Ofereix franges de visita",
+            "Dins de les teves normes",
+            "Visita reservada"
+          ]
+        },
+        "followup": {
+          "label": "Seguiment",
+          "title": "Cada visita té un seguiment l’endemà al matí.",
+          "summary": "L’agent pregunta què els ha semblat, anota la resposta a la fitxa del comprador i diu al negociador quins compradors estan interessats.",
+          "stages": [
+            "La visita es fa",
+            "Pregunta l’endemà",
+            "Anota la resposta",
+            "Els interessats, per a tu",
+            "Oferta feta"
+          ]
+        },
+        "vendors": {
+          "label": "Venedors",
+          "title": "L’actualització del divendres d’un venedor s’escriu sola.",
+          "summary": "Visites, comentaris, visites al portal: l’agent redacta el correu setmanal a cada venedor a partir del que ha passat. El negociador l’aprova d’un toc.",
+          "stages": [
+            "Divendres a les 16:00",
+            "Recull la setmana",
+            "Redacta per venedor",
+            "Ho aproves",
+            "Venedors actualitzats"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Reserva la visita des de la consulta.",
+          "text": "El comprador escriu pel portal a les 23:40. L’agent respon a partir de l’anunci i ofereix les franges que els teus negociadors tenen lliures.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "El 14 de Elm Road encara està disponible? Podríem veure’l aquesta setmana?",
+            "slots": [
+              "Dc 17:30",
+              "Dj 12:00",
+              "Dj 18:00",
+              "Ds 10:30"
+            ],
+            "chip": "Reservat dijous 18:00 · recordatori programat"
+          }
+        },
+        {
+          "title": "Fa el seguiment l’endemà al matí.",
+          "text": "Un SMS l’endemà al matí, amb la veu de l’agència. La resposta queda a la fitxa del comprador i el negociador veu qui està interessat.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Ens ha encantat. Acceptarien 5.000 £ per sota del preu demanat?",
+            "working": "Registrant el comentari i revisant les notes del venedor…",
+            "checked": "Comprador marcat com a interessat · negociador avisat",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Ens alegra sentir-ho. Jo et trucarà avui per parlar d’una oferta.",
+            "chip": "Passada a Jo amb tot el fil"
+          }
+        },
+        {
+          "title": "Escriu l’actualització al venedor.",
+          "text": "Cada divendres, cada venedor rep el que ha passat: visites, comentaris i interès al portal, redactat perquè el negociador ho aprovi.",
+          "demo": {
+            "when": "Cada divendres · 16:00",
+            "chores": [
+              "14 Elm Road: 3 visites, 1 d’interessat",
+              "7 Mill Lane: revisió de preu suggerida",
+              "Pis 2, The Maltings: oferta pendent"
+            ],
+            "chip": "18 actualitzacions de venedors a punt per aprovar"
+          }
+        }
+      ],
+      "together": {
+        "title": "Els negociadors tanquen; els agents porten l’agenda",
+        "text": "L’equip i els agents comparteixen un canal per immoble. L’agent reserva, recorda i fa el seguiment; el negociador fa la trucada quan un comprador està a punt. Les ofertes, els canvis de preu i tot el que un venedor pogués no veure bé només surten quan una persona ho diu.",
+        "points": [
+          "Un negociador aprova cada actualització al venedor i cada conversa sobre preus.",
+          "Un comprador interessat passa a una persona amb tot l’historial.",
+          "Els propietaris i els venedors sempre poden demanar una persona, i la tindran."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Els millors clients d’una botiga són els que ja compren. Volen saber quan arriba la temporada nova, quan torna la talla que volien, quan ha entrat allò que van preguntar. Dir-los-ho costa un dia de feina a la setmana, i per això no es fa.",
+        "Els agents de Nessie tenen accés al teu sistema d’estoc i al teu CRM. Quan arriba l’entrega, avisen els clients que ho han demanat, per WhatsApp, SMS o correu, en l’idioma del client. Responen «on és la meva comanda» des del sistema de comandes, executen la campanya mensual que aprova el teu equip i contesten els comentaris de les teves publicacions a les xarxes, amb la teva veu."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Estoc nou",
+          "title": "Arriba l’entrega i els clients adequats ho saben.",
+          "summary": "Quaranta persones han preguntat per l’abric d’hivern. Quan és a la prestatgeria, surten quaranta missatges, cadascun en l’idioma del client i cadascun aprovat abans per tu.",
+          "stages": [
+            "Entrega registrada",
+            "Troba qui ho ha demanat",
+            "Redacta el missatge",
+            "Ho aproves",
+            "Clients avisats"
+          ]
+        },
+        "support": {
+          "label": "Atenció",
+          "title": "«On és la meva comanda?», contestat des de la mateixa comanda.",
+          "summary": "L’agent llegeix la comanda, el seguiment de la missatgeria i la teva política de devolucions, i respon. Un reemborsament espera una persona.",
+          "stages": [
+            "El client escriu",
+            "Llegeix la comanda",
+            "Revisa la teva política",
+            "Dins de les teves normes",
+            "Respost"
+          ]
+        },
+        "campaign": {
+          "label": "Campanyes",
+          "title": "La campanya mensual és un esborrany, no un maldecap.",
+          "summary": "L’agent redacta el correu i les publicacions a partir del que és nou i del que s’ha venut. El teu equip edita i aprova; l’agent envia i informa.",
+          "stages": [
+            "Comença el mes",
+            "Redacta correu i publicacions",
+            "L’equip edita",
+            "Ho aproves",
+            "Enviada i mesurada"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Diu als habituals què ha arribat.",
+          "text": "Un sol missatge sobre l’entrega, enviat als clients que la volien, cadascú en el seu idioma i pel canal que prefereix.",
+          "demo": {
+            "channel": "WhatsApp · 40 clients que ho han demanat",
+            "message": "L’abric de llana ha tornat en totes les talles. Vols que te’n reservem un?",
+            "languages": [
+              "anglès",
+              "polonès",
+              "portuguès"
+            ],
+            "chip": "40 enviats · 12 reservats · 9 venuts"
+          }
+        },
+        {
+          "title": "Atén l’atenció al client des de la comanda.",
+          "text": "Llegeix la comanda i el seguiment i explica al client el que veu. Un reemborsament es redacta i espera el teu sí.",
+          "demo": {
+            "ask": "Reemborsar 64,00 € de la comanda #2210 (retornada i rebuda)",
+            "chip": "Aprovat per Nina · reemborsament enviat"
+          }
+        },
+        {
+          "title": "Manté viu el compte de les xarxes.",
+          "text": "Publica el que has aprovat i contesta els comentaris de sota, com li has ensenyat.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Els abrics de llana han tornat. Totes les talles, a la botiga i en línia.",
+            "person": "Ola Nowak",
+            "comment": "En teniu de verd en talla 12?",
+            "reply": "Sí: en queden dos de verd, talla 12. Te’n reservo un fins dissabte?",
+            "chip": "Contestat en 4 minuts · un reservat"
+          }
+        }
+      ],
+      "together": {
+        "title": "El taulell i els agents comparteixen el mostrador",
+        "text": "El personal i els agents parlen pels mateixos canals. La pregunta d’un client que necessita una persona en té una; un missatge a quaranta clients només surt després que algú de l’equip l’aprovi. Els preus, els reemborsaments i les campanyes continuen en mans de les persones.",
+        "points": [
+          "Cada missatge massiu als clients l’aprova primer una persona.",
+          "Els reemborsaments i els canvis de preu esperen el teu sí.",
+          "Un client que demana una persona és atès per una, amb el fil."
+        ]
+      }
+    }
+  }
+}

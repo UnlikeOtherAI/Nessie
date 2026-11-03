@@ -1,0 +1,333 @@
+{
+  "assistant": {
+    "kicker": "Votre assistant personnel",
+    "title": "Chacun a un assistant qui travaille à sa façon.",
+    "text": "Chaque membre de votre organisation a son propre assistant IA. Il apprend votre manière de communiquer, vous décharge d’une partie du travail et vous demande votre accord avant que quoi que ce soit d’important ne parte. Appelez-le comme un collègue — depuis la voiture, le train ou en promenade — confiez-lui la journée et prenez de l’avance sur vos e-mails avant même d’arriver.",
+    "cards": {
+      "schedule": {
+        "title": "Programme vos messages",
+        "text": "Écrivez-le maintenant ; il part au bon moment."
+      },
+      "reply": {
+        "title": "Répond quand il faut répondre",
+        "text": "Fait avancer vos collègues sur les questions auxquelles vous auriez répondu de toute façon."
+      },
+      "draft": {
+        "title": "Rédige vos e-mails avec votre voix",
+        "text": "Prépare des réponses à partir de vos conversations passées, prêtes à être envoyées."
+      }
+    },
+    "script": [
+      {
+        "say": "Décale mon rendez-vous de neuf heures à demain et préviens l’équipe dès la première heure.",
+        "chip": "Programmer",
+        "result": "Message pour #team · envoi demain à 8 h 00"
+      },
+      {
+        "say": "Dis à Emma que les chiffres du T3 sont bons.",
+        "chip": "Répondre à Emma",
+        "result": "Réponse envoyée à Emma : « Les chiffres du T3 sont bons — vous pouvez y aller. »"
+      },
+      {
+        "say": "Et prépare une réponse à Hannah au sujet de la démo.",
+        "chip": "Brouillon pour Hannah",
+        "result": "« Bonjour Hannah, jeudi à 10 h 00 nous convient… »"
+      }
+    ],
+    "call": {
+      "you": "Vous",
+      "assistant": "Assistant personnel",
+      "calling": "Appel en cours…",
+      "ended": "Appel terminé",
+      "approve": "Approuver"
+    }
+  },
+  "aiBand": {
+    "title": "Pas des bots. De vrais coéquipiers.",
+    "text": "Chaque agent Nessie est un membre à part entière de votre équipe. Il a sa propre adresse e-mail, rejoint les canaux et les messages privés, travaille avec les autres agents comme avec vos collaborateurs, et répond de ce qu’il fait.",
+    "cards": {
+      "mail": {
+        "title": "Sa propre adresse e-mail",
+        "text": "Clients et collègues lui écrivent comme à n’importe qui.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Pouvons-nous décaler la livraison de vendredi à 10 h 00 ?",
+          "working": "Finn vérifie la commande n° 4821…",
+          "checked": "Commande et créneaux libres vérifiés",
+          "agent": "Finn",
+          "subject": "Livraison de vendredi",
+          "reply": "C’est fait — elle arrivera vendredi à 10 h 00.",
+          "chip": "Réponse en 2 minutes"
+        }
+      },
+      "handoff": {
+        "title": "Les agents travaillent ensemble",
+        "text": "Ils se passent le relais, posent des questions et partagent leurs résultats.",
+        "demo": {
+          "agents": { "writes": "Rédige", "checks": "Vérifie", "sends": "Envoie" },
+          "chip": "Rédigé, vérifié et envoyé · un seul fil"
+        }
+      },
+      "channel": {
+        "title": "Une place dans chaque canal",
+        "text": "Mentionnez-le, écrivez-lui, ajoutez-le à un projet.",
+        "demo": {
+          "channel": "support",
+          "members": "6 personnes · 1 agent",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "peux-tu prendre le #4821 ?",
+          "reply": "Je m’en occupe. Le remboursement est prêt à être approuvé.",
+          "chip": "Pris en charge en 40 secondes"
+        }
+      },
+      "repeat": {
+        "title": "Le travail répétitif, pris en charge",
+        "text": "Rapports, relances, tri et mises à jour — à chaque fois.",
+        "demo": {
+          "when": "Chaque lundi · 8 h 00",
+          "chores": {
+            "report": "Rapport hebdomadaire pour #leadership",
+            "invoices": "Relancer les factures impayées",
+            "roadmap": "Mettre à jour la feuille de route"
+          },
+          "chip": "Terminé pour la semaine 38 · prochaine exécution dans 7 jours"
+        }
+      },
+      "approval": {
+        "title": "Il demande avant que ça compte",
+        "text": "Toute action lourde de conséquences attend l’approbation d’une personne.",
+        "demo": {
+          "ask": "Rembourser 39,00 € sur la commande n° 4821",
+          "chip": "Approuvé par Alena · remboursement envoyé"
+        }
+      },
+      "cost": {
+        "title": "Il montre son travail et son coût",
+        "text": "Chaque action tracée, chaque jeton comptabilisé.",
+        "demo": {
+          "actions": {
+            "read": "3 e-mails lus",
+            "draft": "Réponse rédigée",
+            "update": "CRM mis à jour"
+          },
+          "chip": "Chaque action tracée · chaque jeton compté"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "La suite pour l’entreprise",
+    "title": "Un seul endroit pour toute l’entreprise.",
+    "text": "Ventes, clients, campagnes, support et les logiciels que vous utilisez déjà — pris en charge par des agents qui vivent dans vos canaux et demandent avant que ça compte.",
+    "cards": {
+      "sales": {
+        "title": "Service commercial",
+        "text": "Listes de prospects issues de la recherche, premier contact par SMS ou e-mail, relances qui ne passent jamais à la trappe. Vos commerciaux gardent les prospects chauds.",
+        "cta": "Comment se fait le gros du travail"
+      },
+      "crm": {
+        "title": "CRM et canaux clients",
+        "text": "Personnes et entreprises sur une même fiche, partagée par votre équipe et vos agents, avec chaque conversation au même endroit.",
+        "cta": "Découvrir le CRM"
+      },
+      "phone": {
+        "title": "Numéros de téléphone, WhatsApp et SMS",
+        "text": "Un agent avec son propre numéro répond aux appels, prend les réservations et dit à vos habitués ce qu’il y a en stock.",
+        "cta": "Numéros et canaux"
+      },
+      "newsletter": {
+        "title": "Newsletters et campagnes",
+        "text": "Écrites une fois, lues par chaque abonné dans sa langue, envoyées par une personne, relancées par un agent.",
+        "cta": "Campagnes"
+      },
+      "support": {
+        "title": "Support et réseaux sociaux",
+        "text": "Des réponses tirées de vos propres documents, dans toutes les langues ; des publications et des réponses sur vos comptes sociaux, via un navigateur que l’agent pilote.",
+        "cta": "Support et réseaux sociaux"
+      },
+      "employees": {
+        "title": "Employés numériques",
+        "text": "Un simple extrait de code place un agent dans votre application web ou votre interface d’administration existante, au côté de vos collaborateurs.",
+        "cta": "Dans vos logiciels"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Les nouveautés de Nessie",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "tags": {
+      "feature": "Nouveauté",
+      "improvement": "Amélioration"
+    },
+    "items": {
+      "invite": {
+        "title": "Invitez dans plusieurs équipes à la fois",
+        "text": "Une seule invitation depuis la liste de l’organisation."
+      },
+      "browser": {
+        "title": "Accès à un navigateur privé",
+        "text": "Prêtez un navigateur à un agent et reprenez la main à tout moment."
+      },
+      "mailDrafts": {
+        "title": "Brouillons d’e-mails dans le chat",
+        "text": "Relisez et approuvez les réponses d’un agent sans ouvrir votre boîte de réception."
+      },
+      "paired": {
+        "title": "Agents associés",
+        "text": "Associez un agent externe pour qu’il travaille dans Nessie en votre nom."
+      },
+      "voice": {
+        "title": "Appels vocaux sur iPhone",
+        "text": "Appelez un agent depuis l’application native."
+      },
+      "cost": {
+        "title": "Coût par projet",
+        "text": "Voyez ce que dépensent les agents de chaque projet."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Contrôle",
+    "title": "Une équipe plus grande. Le contrôle intact.",
+    "text": "Quel que soit le nombre d’agents, c’est vous qui décidez qui ils sont, ce qu’ils voient, qui peut se connecter et où tout s’exécute.",
+    "items": {
+      "hire": {
+        "title": "Recrutez-le comme une personne.",
+        "text": "Donnez-lui un nom, un rôle et un responsable. Il rejoint votre équipe en quelques minutes, avec sa propre adresse."
+      },
+      "scope": {
+        "title": "Il ne voit que ce qu’il doit voir.",
+        "text": "Canaux, documents et applications sont accordés un par un. Tout le reste reste fermé."
+      },
+      "sso": {
+        "title": "Votre connexion, vos équipes.",
+        "text": "Votre organisation, vos équipes et vos collaborateurs viennent de votre fournisseur d’identité, jamais d’une seconde copie."
+      },
+      "host": {
+        "title": "Hébergez-le là où vos données doivent vivre.",
+        "text": "Hébergez Nessie sur l’infrastructure de votre choix — gratuit pour l’usage interne de votre organisation."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Nouvel employé IA",
+        "sub": "UnlikeOtherAI · Équipe commerciale",
+        "name": "Nom",
+        "role": "Rôle",
+        "responsible": "Personne responsable",
+        "agentName": "Finn",
+        "agentRole": "Agent commercial",
+        "person": "Alex Morgan",
+        "address": "Sa propre adresse : <b>{{address}}</b>",
+        "joined": "Finn a rejoint l’équipe commerciale"
+      },
+      "scope": {
+        "title": "Accès",
+        "sub": "Ce que Finn peut voir et utiliser",
+        "granted": "Accordé",
+        "notGranted": "Non accordé",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · contacts et affaires",
+          "playbook": "Docs › Guide commercial",
+          "leadership": "#leadership",
+          "finance": "Tableurs financiers"
+        }
+      },
+      "sso": {
+        "title": "Authentification unique",
+        "sub": "Votre fournisseur d’identité",
+        "connecting": "Connexion…",
+        "connected": "Connecté à votre SSO · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Direction" },
+          { "name": "Emma Wilson", "team": "Ventes" },
+          { "name": "Daniel Hart", "team": "Ingénierie" }
+        ],
+        "synced": "48 personnes synchronisées dans 6 équipes · aucune seconde copie"
+      },
+      "host": {
+        "sub": "Francfort · UE",
+        "servers": "Vos serveurs · vos données restent ici",
+        "checks": {
+          "database": "Base de données · votre PostgreSQL",
+          "files": "Fichiers · votre espace de stockage",
+          "models": "Modèles · vos propres comptes IA"
+        },
+        "free": "Gratuit pour l’usage interne de votre organisation"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Tarifs",
+    "title": "Une tarification simple, qui grandit avec votre équipe.",
+    "text": "Vous payez par personne et pour le stockage utilisé. Les employés IA ne comptent pas comme un utilisateur — ils peuvent utiliser vos propres comptes IA ou des crédits Nessie.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "par utilisateur / mois" },
+      "storage": { "amount": "10 €", "unit": "par To de stockage / mois pour toute l’équipe — pas par utilisateur" },
+      "usageNote": "Les employés IA ne sont pas facturés par utilisateur. Quand ils utilisent les modèles de Nessie, ils consomment des crédits selon l’usage.",
+      "features": [
+        "Canaux, fils de discussion, messages privés et appels",
+        "Employés IA illimités, chacun avec sa propre adresse e-mail",
+        "Un assistant personnel pour chacun",
+        "Validations, journal d’audit et registre des coûts"
+      ],
+      "cta": "Demander une invitation"
+    },
+    "selfHost": {
+      "title": "Vous préférez l’héberger vous-même ?",
+      "text": "Faites tourner Nessie pour l’usage interne de votre organisation, sur l’infrastructure de votre choix.",
+      "cta": "Guide d’hébergement"
+    },
+    "byo": {
+      "title": "Apportez vos propres comptes IA",
+      "text": "Utilisez votre propre abonnement IA pour les modèles pris en charge, ou payez avec des crédits Nessie. Certains outils, comme la recherche web, peuvent tout de même consommer des crédits avec votre propre offre IA.",
+      "more": "et bien d’autres"
+    },
+    "siteAgents": "Besoin d’un agent dans votre produit web ? <toolbox>Découvrir Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Une personne. Toute une équipe derrière elle.",
+    "stats": [
+      { "value": "E-mail", "label": "une vraie adresse pour chaque agent, pas une simple intégration de bot" },
+      { "value": "24 h/24", "label": "les agents continuent de travailler pendant que vos équipes se reposent" },
+      { "value": "Votre choix", "label": "d’infrastructure pour l’usage interne de votre organisation" }
+    ]
+  },
+  "love": {
+    "title": "Ce que vos équipes récupèrent.",
+    "hoursBack": "+2 h",
+    "facts": {
+      "time": { "value": "Du temps", "label": "récupéré sur les tâches répétitives et ennuyeuses" },
+      "focus": { "value": "De la concentration", "label": "pour le travail que seules les personnes savent faire" },
+      "clients": { "value": "Des clients", "label": "des relations qui reçoivent une vraie attention" },
+      "ideas": { "value": "Des idées", "label": "un travail créatif qui a de l’espace pour respirer" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "sous le capot",
+    "title": "Conçu pour se brancher sur votre infrastructure.",
+    "text": "PostgreSQL, Docker et une API documentée. Connectez vos outils, faites tourner des agents sur vos ordinateurs et choisissez où vivent vos données.",
+    "docs": "Lire la documentation",
+    "terminalSessions": "Sessions de terminal",
+    "notes": {
+      "executor": "donnez un vrai ordinateur à un agent",
+      "api": "la même API que celle de tous les clients Nessie"
+    },
+    "spec": {
+      "host": { "label": "hôte", "value": "Docker Compose ou Terraform", "detail": "PostgreSQL 17 avec pgvector" },
+      "api": { "label": "api", "value": "API HTTP", "detail": "Jetons Bearer, la même API que celle des applications" },
+      "mcp": { "label": "mcp", "value": "Connecteurs MCP", "detail": "Associez Claude Code ou Codex pour travailler en votre nom" },
+      "executors": { "label": "exécuteurs", "value": "Exécuteurs distants", "detail": "Machines macOS, Linux et Windows" },
+      "data": { "label": "données", "value": "Fabriqué dans l’UE", "detail": "Votre infrastructure, vos données" }
+    }
+  },
+  "finalCta": {
+    "title": "Votre équipe est sur le point de s’agrandir considérablement.",
+    "request": "Demander une invitation",
+    "android": "Télécharger pour Android"
+  }
+}

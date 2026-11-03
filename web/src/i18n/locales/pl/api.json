@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Czym jest API",
+    "oneApi": "Nessie ma jedno API HTTP. Aplikacja webowa administratora, aplikacje dla macOS i iOS oraz zdalny demon executora są zwykłymi aplikacjami klienckimi tego API, a nic z tego, co mogą zrobić, nie jest dostępne w inny sposób. To API JSON działające na serwerze Fastify. Nie jest to GraphQL i nie ma osobnego podzbioru „publicznego”: powierzchnia, którą wywołują twoje skrypty, jest tą samą, którą wywołuje produkt.",
+    "versioning": "Ścieżka nie zawiera segmentu wersji. Każda trasa znajduje się pod <code>/api</code>, z wyjątkiem przychodzącego punktu MCP <code>POST /mcp</code> i kilku dokumentów wykrywania w <code>/.well-known/</code>. Zgodność zapewnia się, dodając wyłącznie nowe pola, dzięki czemu klient, który ignoruje nierozpoznane dane, nadal działa."
+  },
+  "baseUrl": {
+    "heading": "Adres bazowy",
+    "origin": "Nessie działa na własnym serwerze, więc adresem bazowym jest ten origin, pod którym twoje wdrożenie udostępnia API. Operator ustawia go jako <code>NESSIE_API_PUBLIC_URL</code>, a ta sama wartość służy API, gdy musi samo zbudować bezwzględny adres URL. Na instancji, którą prowadzimy, jest to <code>https://api.nessie.works</code>; instancja deweloperska uruchomiona poleceniem <code>pnpm dev</code> odpowiada pod adresem <code>http://localhost:5454</code>.",
+    "cors": "Panel administracyjny to inny origin niż API, więc aplikacje działające w przeglądarce podlegają liście dozwolonych źródeł CORS (<code>NESSIE_CORS_ORIGINS</code>). Żądania ze skryptu lub serwera nie mają origin do sprawdzenia i nie są tym objęte."
+  },
+  "auth": {
+    "heading": "Uwierzytelnianie",
+    "intro": "Każde żądanie poza małym zestawem celowo publicznych tras zawiera token dostępu w standardowym nagłówku:",
+    "token": "Token jest podpisanym JWT wystawianym przez API. Jest krótkotrwały — domyślnie trzydzieści minut (<code>NESSIE_AUTH_TOKEN_TTL</code>) — i jest jedynym poświadczeniem, jakie zwykły wywołujący kiedykolwiek przedstawia. <strong>Nessie nie ma długotrwałych osobistych kluczy API.</strong> Jeśli chcesz, aby skrypt wywoływał API, loguje się tak samo jak przeglądarka danej osoby i odnawia token w miarę potrzeby.",
+    "getting": {
+      "heading": "Uzyskiwanie tokenu",
+      "session": "<code>POST /api/auth/session</code> tworzy sesję. Odpowiada tokenem dostępu i tożsamością wywołującego oraz ustawia token odnowienia jako osobny plik cookie HTTP-only.",
+      "modes": "To, jak udowodnisz swoją tożsamość, zależy od sposobu wdrożenia instancji. Instancja działająca w trybie <code>local</code> przyjmuje e-mail i hasło. Na instancji <code>hosted</code> lub <code>selfHosted</code> logowanie hasłem jest całkowicie odrzucane z kodem <code>403 PASSWORD_AUTH_DISABLED</code>, a jedynym wejściem jest skonfigurowany dostawca tożsamości — dzięki temu konto nigdy nie zyska drugiej, słabszej ścieżki tożsamości obok niego."
+    },
+    "sso": {
+      "heading": "Logowanie przez dostawcę tożsamości",
+      "intro": "Logowanie jednokrotne (SSO) to wymiana kodu autoryzacji OAuth z PKCE, w trzech krokach. Dostawcą tożsamości Nessie jest UnlikeOtherAI, który jest też właścicielem struktury organizacji i zespołów, jaką odzwierciedla instancja; poniższa wymiana ma ten sam kształt dla każdego skonfigurowanego dostawcy.",
+      "providers": "<code>GET /api/auth/providers</code> wylicza dostawców akceptowanych przez tę instancję, każdego z <code>providerId</code>, etykietą i informacją, czy strona logowania ma automatycznie przekierowywać do niego.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code> z parametrami zapytania <code>codeChallenge</code>, <code>redirectUri</code> i <code>state</code> odpowiada <code>{{authorizeResponse}}</code>. Wyślij tam osobę.",
+      "exchange": "Dostawca odsyła ją do twojego <code>redirectUri</code> z kodem. Wyślij go z powrotem jako <code>POST /api/auth/session</code> z <code>{{sessionBody}}</code> — wszystkie cztery pola są wymagane razem, a niekompletny zestaw daje <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Odnawianie sesji",
+      "cookie": "Token odnowienia nigdy nie znajduje się w treści odpowiedzi. Jest ustawiany jako plik cookie HTTP-only o nazwie <code>nessie_refresh</code>, ograniczony do ścieżki <code>/api/auth</code>, z domyślnym czasem życia trzydziestu dni (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Wywołanie <code>POST /api/auth/refresh</code> z tym plikiem cookie zużywa go, wydaje nowy token dostępu i ustawia w jego miejsce nowy plik cookie — tokeny się rotują, więc skradziony działa tylko do chwili, gdy prawdziwy klient się odświeży.",
+      "slots": "Przeglądarka zalogowana na kilka kont przechowuje po jednym takim pliku cookie na każde logowanie, o nazwie <slotCookie/>, i wskazuje ten, którego dotyczy żądanie, nagłówkiem <code>x-nessie-account-slot</code>. Klient, który nie wysyła tego nagłówka, dotyczy <code>nessie_refresh</code>, czyli wystarcza klientowi wiersza poleceń.",
+      "cookieJar": "Klient wiersza poleceń potrzebuje więc zbiornika plików cookie. W przypadku <code>curl</code> jest to <code>--cookie-jar</code> przy wywołaniu logowania i <code>--cookie</code> przy odświeżaniu, jak w poniższym przykładzie."
+    },
+    "checked": {
+      "heading": "Co jest sprawdzane przy każdym żądaniu",
+      "body": "Uwierzytelnianie to nie tylko sprawdzenie podpisu. Zanim uruchomi się procedura obsługi, API weryfikuje podpis i termin ważności tokenu, potwierdza, że sesja nie została unieważniona (zarówno przez wersję tokenu dla całego użytkownika, jak i przez identyfikator poszczególnej sesji), i wczytuje członkostwo wywołującego w organizacji nazwanej w tokenie. Dezaktywowane członkostwo daje <code>403</code>. Gdy organizacja jest oparta na zewnętrznym dostawcy tożsamości, aktualny status wywołującego jest ponownie sprawdzany u tego dostawcy przy żądaniu, a nie odczytywany z tokenu, więc dostęp odebrany u źródła przestaje działać natychmiast, a nie dopiero przy następnym wygaśnięciu."
+    },
+    "other": {
+      "heading": "Poświadczenia, które nie są tokenami sesji",
+      "body": "Istnieją dwa inne poświadczenia typu bearer i żadne z nich nie jest kluczem ogólnego przeznaczenia. Poświadczenie urządzenia głosowego jest przyjmowane tylko na trasach połączeń głosowych, a poświadczenie dostępu agenta — tylko na punkcie MCP. Przedstawienie któregokolwiek z nich gdziekolwiek indziej jest odrzucane kodem <code>403</code> z nazwą poświadczenia, a nie ponawiane jako słabsza sesja — zobacz <mcp>MCP i połączone narzędzia</mcp>, jak wydaje się poświadczenie agenta."
+    }
+  },
+  "envelope": {
+    "heading": "Format odpowiedzi",
+    "success": "Każda udana odpowiedź jest obiektem z kluczem <code>data</code>. Nie ma gołej tablicy ani ładunku na najwyższym poziomie, więc klient nigdy nie musi rozpoznawać kształtu odpowiedzi:",
+    "lists": "Odpowiedzi z listami dodają obok niego obiekt <code>meta</code>. Na najwyższym poziomie nie dodaje się niczego innego.",
+    "failures": "Błędy mają jeden kształt, niezależnie od tego, co je spowodowało:",
+    "fields": "<code>code</code> to część czytelna dla maszyn i według niej należy rozgałęziać kod; <code>message</code> jest dla człowieka. <code>field</code> i <code>details</code> są obecne, gdy błąd jest na tyle konkretny, by go zlokalizować. Nieobsłużony błąd serwera to zawsze <code>500 INTERNAL_ERROR</code> ze stałym komunikatem — treść błędu trafia do logów, nigdy do odpowiedzi, ponieważ mogła po drodze zebrać dane żądania.",
+    "errors": {
+      "heading": "Kody błędów, które spotkasz najpierw",
+      "columns": {
+        "status": "Status",
+        "code": "Kod",
+        "meaning": "Znaczenie"
+      },
+      "meanings": {
+        "accountDeactivated": "Członkostwo w tej organizacji zostało dezaktywowane.",
+        "authRequired": "Brak tokenu typu bearer lub nagłówek jest błędny.",
+        "internalError": "Nieobsłużony błąd serwera, celowo nieczytelny.",
+        "notFound": "Nie ma takiej trasy lub nie ma rekordu widocznego dla tego wywołującego.",
+        "rateLimited": "Pula jest pełna. Odczytaj <code>Retry-After</code>.",
+        "tokenExpired": "Token dostępu wygasł. Odśwież go i ponów żądanie.",
+        "tokenRevoked": "Sesja została wylogowana albo wszystkie sesje zostały wymuszone na wylogowanie.",
+        "validationError": "Treść lub zapytanie nie zgodziły się ze schematem."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Stronicowanie",
+    "keyset": "Listy stronicują się za pomocą nieprzejrzystego kursora klucza, a nie przesunięcia — wiersze są wstawiane, gdy ktoś czyta, a przy przesunięciu druga strona po cichu powtarza rekord, który pokazała pierwsza.",
+    "parameters": "Akceptowane są trzy parametry zapytania: <code>cursor</code>, <code>limit</code> i <code>direction</code> (<code>forward</code> lub <code>backward</code>). Domyślna strona ma 25 pozycji, a maksimum to 100; większa wartość jest obcinana, a nie odrzucana. Punkty końcowe, które również sortują lub filtrują, dodają <code>sort</code>, <code>order</code> i wolnotekstowe <code>q</code>.",
+    "meta": "<code>meta</code> strony mówi, gdzie jesteś:",
+    "cursors": "<code>nextCursor</code> i <code>prevCursor</code> są oba prawdziwe: Wstecz i Dalej to dwa elementy sterujące, których człowiek się spodziewa. Są nieprzejrzyste — serwer koduje w nich własny klucz sortowania, a klient, który je parsuje lub konstruuje, przestanie działać, gdy lista zmieni kolejność. <code>total</code> jest obecne na większości list i pomijane tam, gdzie liczenie nie ma sensu, na przykład w rankingowych wynikach wyszukiwania."
+  },
+  "rateLimits": {
+    "heading": "Limity żądań",
+    "window": "Limity działają w stałych oknach i są egzekwowane, zanim w ogóle odczytane zostanie ciało żądania. Odrzucone żądanie to <code>429</code> z kodem <code>RATE_LIMITED</code> i nagłówkiem <code>Retry-After</code> podanym w sekundach.",
+    "buckets": "Większość pul opiera się na adresie IP klienta; te wrażliwe na poświadczenia — logowanie, odświeżanie, ponowne potwierdzenie hasła, zapisy poświadczeń MCP — dodatkowo prowadzą licznik na konto i odrzucają, gdy zadziała <em>którykolwiek</em>, dzięki czemu zarówno jeden adres rozsyłający próby na wiele kont, jak i jedno konto atakowane z wielu adresów trafiają na mur. Logowanie domyślnie dopuszcza 10 prób na IP i 5 na adres e-mail w ciągu dziesięciu minut; wysłanie wiadomości domyślnie 60 na minutę; zapisy pod <code>/api/agents</code> — 60 na minutę. Każdy próg jest konfigurowalny w danym wdrożeniu, więc traktuj te wartości jako domyślne wartości fabryczne, a nie zobowiązanie. Kontrole stanu i strumienie w czasie rzeczywistym są wyłączone z limitów."
+  },
+  "realtime": {
+    "heading": "Czas rzeczywisty",
+    "intro": "Odpytywanie listy to zły sposób na śledzenie rozmowy. Zamiast tego istnieją trzy punkty strumieniowe:",
+    "events": "<code>GET /api/events/stream</code> — zdarzenia wysyłane przez serwer (SSE) dla wszystkiego, co zalogowana osoba może zobaczyć.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — SSE dla jednego wątku. Respektuje <code>Last-Event-ID</code>, więc ponowne połączenie wznawia strumień, a nie zaczyna od nowa.",
+    "activity": "<code>GET /api/activity</code> — WebSocket przenoszący kanał aktywności.",
+    "token": "Przeglądarki nie mogą ustawiać nagłówków przy uzgadnianiu WebSocket, więc trasa WebSocket akceptuje też token dostępu jako parametr zapytania <code>?token=</code>. To jedyne miejsce, w którym token należy do adresu URL; każda inna trasa przyjmuje go w nagłówku."
+  },
+  "families": {
+    "heading": "Rodziny zasobów",
+    "intro": "Jest około 665 punktów końcowych w 95 modułach tras, co jest zbyt wiele, by je wymienić. Grupują się w rodziny, a gdy znasz prefiks rodziny, poszczególne trasy są przewidywalne — kolekcja pod prefiksem, rekord pod nią i nazwane akcje jako podścieżki <code>POST</code>.",
+    "columns": {
+      "family": "Rodzina",
+      "prefix": "Prefiks",
+      "covers": "Co obejmuje"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Definicje agentów, ich powiązania z kanałami, rozmowy, listy zadań i status.",
+        "family": "Agenci"
+      },
+      "approvals": {
+        "covers": "Kolejka działań, których agent nie może podjąć samodzielnie, i jedno wywołanie, które je rozstrzyga.",
+        "family": "Zatwierdzenia"
+      },
+      "audit": {
+        "covers": "Łańcuchowo haszowany dziennik audytu organizacji z punktem weryfikacji. Tylko właściciel.",
+        "family": "Audyt"
+      },
+      "auth": {
+        "covers": "Logowanie, odnawianie, wylogowanie, bieżąca tożsamość i własne sesje osoby.",
+        "family": "Uwierzytelnianie"
+      },
+      "calls": {
+        "covers": "Połączenia w kanale oraz sesja asystenta głosowego, transkrypt i tokeny urządzeń.",
+        "family": "Połączenia i głos"
+      },
+      "channels": {
+        "covers": "Model rozmów: kanały zawierają wątki, wątki zawierają wiadomości, a odpowiedzi zagnieżdżają się pod wiadomością nadrzędną.",
+        "family": "Kanały i wątki"
+      },
+      "connectedTools": {
+        "covers": "Serwery MCP, do których ta instancja się łączy. Zobacz <mcp>MCP i połączone narzędzia</mcp>.",
+        "family": "Połączone narzędzia"
+      },
+      "cost": {
+        "covers": "Rozliczanie tokenów i kosztów, budżety i czasy przebiegów; osobno kredyty i doładowania. Tylko właściciel.",
+        "family": "Koszty i zużycie"
+      },
+      "executors": {
+        "covers": "Maszyny, na których pracują agenci, ich środowiska i kanał parowania demona.",
+        "family": "Executory"
+      },
+      "health": {
+        "covers": "Żywotność i gotowość, obie publiczne. <code>/api/health/ready</code> sprawdza też bazę danych.",
+        "family": "Kontrola stanu"
+      },
+      "knowledge": {
+        "covers": "Przestrzenie wersjonowanych stron i plików, z komentarzami, linkami zwrotnymi i wyszukiwaniem.",
+        "family": "Wiedza"
+      },
+      "mail": {
+        "covers": "Podłączone skrzynki pocztowe, skrzynki agentów i szkice napisane przez agenta do zatwierdzenia przez osobę.",
+        "family": "Poczta"
+      },
+      "organisation": {
+        "covers": "Administracja najemcą, zespołami i członkostwem, w tym zaproszeniami.",
+        "family": "Organizacja i zespoły"
+      },
+      "projects": {
+        "covers": "Śledzenie pracy: tablice i kolumny w projekcie, zadania na nich, iteracje nad nimi.",
+        "family": "Projekty i tablice"
+      },
+      "runs": {
+        "covers": "Trwające przebiegi agentów: anulowanie, kontynuacja, ponowne uruchomienie, powiązanie z executorem.",
+        "family": "Przebiegi"
+      },
+      "search": {
+        "covers": "Wyszukiwanie wiadomości w całej organizacji lub ograniczone do jednego kanału.",
+        "family": "Wyszukiwanie"
+      },
+      "secrets": {
+        "covers": "Magazyn poświadczeń tylko do zapisu z jawnymi uprawnieniami oraz warstwowe wartości konfiguracji.",
+        "family": "Sekrety i ustawienia"
+      },
+      "triggers": {
+        "covers": "Harmonogramy i webhooki uruchamiające pracę agentów, wraz z historią ich uruchomień.",
+        "family": "Wyzwalacze"
+      },
+      "uploads": {
+        "covers": "Najpierw prześlij plik, potem połącz zwrócony identyfikator z wiadomością.",
+        "family": "Przesyłanie plików"
+      }
+    },
+    "rights": "Uprawnienia egzekwowane są na poziomie trasy, a nie rodziny. Ogólnie: dziennik audytu, rejestr kosztów, reguły polityk i płaszczyzna sterowania wnioskowaniem są zasobami dostępnymi dla właściciela organizacji, a rozmowy, projekty, wiedza i zatwierdzenia są otwarte dla każdego członka i zawężane do tego, co ten członek faktycznie widzi."
+  },
+  "examples": {
+    "heading": "Przykłady krok po kroku",
+    "signIn": {
+      "heading": "Zaloguj się i zachowaj plik cookie odnowienia",
+      "intro": "Na instancji w trybie <code>local</code>, z hasłem. Token dostępu wraca w treści; token odnowienia trafia do zbiornika plików cookie.",
+      "refresh": "Gdy token wygaśnie, wymień plik cookie na nowy:",
+      "refreshed": "Odpowiedź ma ten sam kształt <code>{{shape}}</code>, a zbiornik plików cookie zawiera już obrócony token odnowienia."
+    },
+    "channels": {
+      "heading": "Wypisz kanały, które widzisz",
+      "filters": "Dodaj <code>?teamId=…</code>, aby zawęzić wynik do jednego zespołu, albo <code>?includeArchived=true</code>, aby uwzględnić zarchiwizowane kanały. <code>defaultThreadId</code> to wątek, do którego trafi następna wysłana wiadomość."
+    },
+    "post": {
+      "heading": "Wyślij wiadomość",
+      "intro": "Wiadomość potrzebuje albo treści <code>content</code>, albo przynajmniej jednego przesłanego załącznika. Wyślij nagłówek <code>Idempotency-Key</code>, a ponowione żądanie zwróci wiadomość utworzoną przez pierwszą próbę, zamiast wysyłać drugą kopię.",
+      "created": "Nowa wiadomość to <code>201</code>:",
+      "replay": "Powtórzenie z tym samym kluczem idempotentności daje <code>200</code> z oryginalną wiadomością i pustą tablicą <code>pendingAgentInvites</code>, ponieważ pierwsza próba już wykonała powiadomienia i wysyłkę, które ta tablica opisuje.",
+      "refusals": "Dwie odmowy na tej trasie warto obsłużyć jawnie. Treść przekraczająca limit długości czatu daje <code>413 MESSAGE_TOO_LARGE</code> i właściwą odpowiedzią jest przesłanie tekstu jako pliku. Treść strukturalnie przypominająca poświadczenie daje <code>422 SECRET_INTERCEPTED</code> — serwer odrzuca ją przed zapisaniem, wysłaniem lub zalogowaniem wiadomości, a poświadczenie należy umieścić w <code>/api/secrets</code>."
+    }
+  }
+}

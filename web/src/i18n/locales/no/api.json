@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Hva API-et er",
+    "oneApi": "Nessie har ett HTTP-API. Admin-webappen, macOS- og iOS-klientene og den eksterne executor-demonen er alle vanlige klienter av det, og det de kan gjøre, kan ikke nås på noen annen måte. Det er et JSON-API over en Fastify-server. Det er ikke GraphQL, og det finnes ingen egen «offentlig» delmengde: flaten egne skript kaller, er den produktet kaller.",
+    "versioning": "Stien har ikke noe versjonssegment. Alle ruter ligger under <code>/api</code>, bortsett fra det innkommende MCP-endepunktet <code>POST /mcp</code> og en håndfull <code>/.well-known/</code>-dokumenter for oppdagelse. Kompatibilitet ivaretas ved bare å legge til felt, slik at en klient som ignorerer det den ikke gjenkjenner, fortsetter å fungere."
+  },
+  "baseUrl": {
+    "heading": "Basis-URL",
+    "origin": "Nessie kjøres på egen infrastruktur, så basis-URL-en er den opprinnelsen driftsmiljøet ditt serverer API-et fra. Driftsansvarlig setter den som <code>NESSIE_API_PUBLIC_URL</code>, og den samme verdien er det API-et bruker når det må lage en egen absolutt URL. På instansen vi kjører, er det <code>https://api.nessie.works</code>. En utviklingsinstans startet med <code>pnpm dev</code> svarer på <code>http://localhost:5454</code>.",
+    "cors": "Admin-webappen har en annen opprinnelse enn API-et, så nettleserklienter er underlagt en CORS-tillatelsesliste (<code>NESSIE_CORS_ORIGINS</code>). Forespørsler fra et skript eller en server har ingen opprinnelse å sjekke, og påvirkes ikke."
+  },
+  "auth": {
+    "heading": "Autentisering",
+    "intro": "Alle forespørsler utenfor et lite sett med bevisst offentlige ruter bærer et tilgangstoken i standard HTTP-header:",
+    "token": "Tokenet er en signert JWT utstedt av API-et. Det er kortlevd: tretti minutter som standard (<code>NESSIE_AUTH_TOKEN_TTL</code>). Det er den eneste påloggingsopplysningen en vanlig kaller noen gang presenterer. <strong>Nessie har ingen langlivede personlige API-nøkler.</strong> Hvis du vil at et skript skal kalle API-et, logger det inn på samme måte som nettleseren til en person og fornyer tokenet underveis.",
+    "getting": {
+      "heading": "Få et token",
+      "session": "<code>POST /api/auth/session</code> oppretter en økt. Svaret inneholder tilgangstokenet og identiteten til kalleren, og fornyelsestokenet settes som en egen HTTP-only-informasjonskapsel.",
+      "modes": "Hvordan du beviser hvem du er, avhenger av hvordan installasjonen er satt opp. En installasjon som kjører i <code>local</code>-modus, godtar e-post og passord. På en <code>hosted</code>- eller <code>selfHosted</code>-installasjon blir innlogging med passord avvist rett ut med <code>403 PASSWORD_AUTH_DISABLED</code>, og eneste vei inn er den konfigurerte identitetsleverandøren. Da kan kontoen aldri få en andre, svakere identitetsvei ved siden av den."
+    },
+    "sso": {
+      "heading": "Logge inn via en identitetsleverandør",
+      "intro": "Single sign-on er en OAuth-utveksling med autorisasjonskode og PKCE, i tre steg. Nessies egen identitetsleverandør er UnlikeOtherAI, som også eier organisasjons- og teamstrukturen en installasjon speiler. Utvekslingen under har samme form for alle konfigurerte leverandører.",
+      "providers": "<code>GET /api/auth/providers</code> lister hva denne installasjonen godtar, med en <code>providerId</code>, en etikett og om innloggingssiden skal sende brukeren dit automatisk.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code> med <code>codeChallenge</code>, <code>redirectUri</code> og <code>state</code> som query-parametere, svarer med <code>{{authorizeResponse}}</code>. Send personen dit.",
+      "exchange": "Leverandøren sender personen tilbake til <code>redirectUri</code> med en kode. Send den tilbake som <code>POST /api/auth/session</code> med <code>{{sessionBody}}</code>. Alle fire feltene må være med samtidig, og et ufullstendig sett gir <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Fornye en økt",
+      "cookie": "Fornyelsestokenet står aldri i et svar. Det settes som en HTTP-only-informasjonskapsel med navnet <code>nessie_refresh</code>, begrenset til stien <code>/api/auth</code>, med en levetid på tretti dager som standard (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Et kall til <code>POST /api/auth/refresh</code> med den informasjonskapselen bruker den opp, utsteder et nytt tilgangstoken og setter en ny informasjonskapsel i stedet. Tokenene roteres, så et stjålet token gjelder bare til den ekte klienten fornyer neste gang.",
+      "slots": "En nettleser som er logget inn på flere kontoer, har én slik informasjonskapsel per innlogging, med navnet <slotCookie/>, og oppgir hvilken en forespørsel gjelder, med headeren <code>x-nessie-account-slot</code>. En klient som ikke sender en slik header, gjelder <code>nessie_refresh</code>, og det er alt en kommandolinjeklient trenger.",
+      "cookieJar": "En kommandolinjeklient trenger derfor en informasjonskapselfil (cookie jar). Med <code>curl</code> er det <code>--cookie-jar</code> på innloggingskallet og <code>--cookie</code> ved fornyelsen, som i eksemplet nedenfor."
+    },
+    "checked": {
+      "heading": "Hva som kontrolleres på hver forespørsel",
+      "body": "Autentisering er ikke bare en signatursjekk. Før en behandler kjører, verifiserer API-et tokenets signatur og utløpstid, bekrefter at økten ikke er tilbakekalt (både etter tokenversjonen for hele brukeren og etter den enkelte økt-ID-en), og laster kallerens medlemskap i organisasjonen tokenet oppgir. Et deaktivert medlemskap gir en <code>403</code>. Når organisasjonen har en ekstern identitetsleverandør, sjekkes kallerens nåværende status hos den leverandøren på forespørselen, i stedet for å leses fra tokenet. Tilgang som er fjernet hos leverandøren, slutter dermed å virke med en gang, ikke først ved neste utløp."
+    },
+    "other": {
+      "heading": "Påloggingsopplysninger som ikke er øktokener",
+      "body": "Det finnes to andre bearer-påloggingsopplysninger, og ingen av dem er en nøkkel til generell bruk. En stemmeenhets-påloggingsopplysning godtas bare på stemmesamtalerutene. En agenttilgangs-påloggingsopplysning godtas bare på MCP-endepunktet. Å presentere en av dem andre steder avvises med en <code>403</code> som nevner påloggingsopplysningen, og den prøves ikke på nytt som en svakere økt. Se <mcp>MCP og tilkoblede verktøy</mcp> for hvordan agentpåloggingsopplysningen utstedes."
+    }
+  },
+  "envelope": {
+    "heading": "Svarformatet",
+    "success": "Hvert vellykket svar er et objekt med en <code>data</code>-nøkkel. Det finnes ingen ren liste og ingen nyttelast på øverste nivå, så en klient aldri trenger å skille på form:",
+    "lists": "Listeendepunkter legger til et <code>meta</code>-objekt ved siden av. Ingen andre felt legges til på øverste nivå.",
+    "failures": "Feil bruker også ett format, uansett hva som forårsaket dem:",
+    "fields": "<code>code</code> er den maskinlesbare delen, og det er den du skal forgrene på. <code>message</code> er for et menneske. <code>field</code> og <code>details</code> er med når feilen er konkret nok til å peke ut. En ubehandlet serverfeil er alltid <code>500 INTERNAL_ERROR</code> med en fast melding. Den underliggende feilteksten logges, men returneres aldri, fordi den kan ha fanget opp forespørselsdata på vei ut.",
+    "errors": {
+      "heading": "Feilkoder du møter først",
+      "columns": {
+        "status": "Status",
+        "code": "Kode",
+        "meaning": "Betydning"
+      },
+      "meanings": {
+        "accountDeactivated": "Medlemskapet i denne organisasjonen er deaktivert.",
+        "authRequired": "Mangler bearer-token, eller headeren er feilformatert.",
+        "internalError": "En ubehandlet serverfeil, bevisst uten detaljer.",
+        "notFound": "Ingen slik rute, eller ingen slik post som er synlig for kalleren.",
+        "rateLimited": "Grensen er nådd. Les <code>Retry-After</code>.",
+        "tokenExpired": "Tilgangstokenet har utløpt. Forny det og prøv på nytt.",
+        "tokenRevoked": "Økten ble logget ut, eller alle økter ble tvunget ut.",
+        "validationError": "Innholdet eller spørringen samsvarte ikke med skjemaet."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Paginering",
+    "keyset": "Listeendepunkter pagineres med en ugjennomsiktig markør (cursor) basert på nøkkel, ikke med en forskyvning (offset). Rader settes inn mens noen leser, og med en forskyvning gjentar andre side stille en post som første side allerede viste.",
+    "parameters": "Tre query-parametere godtas: <code>cursor</code>, <code>limit</code> og <code>direction</code> (<code>forward</code> eller <code>backward</code>). Standardsiden har 25 poster, og taket er 100. En større verdi begrenses i stedet for å avvises. Endepunkter som også sorterer eller filtrerer, legger til <code>sort</code>, <code>order</code> og et fritekstfelt <code>q</code>.",
+    "meta": "<code>meta</code> på siden forteller deg hvor du er:",
+    "cursors": "<code>nextCursor</code> og <code>prevCursor</code> er begge ekte: Forrige og Neste er to kontroller en person forventer. De er ugjennomsiktige. Serveren koder sin egen sorteringsnøkkel inn i dem, og en klient som tolker eller bygger en av dem, går i stykker i det øyeblikket en liste endrer rekkefølge. <code>total</code> finnes på de fleste lister, og utelates der telling ikke gir mening, for eksempel i rangerte søkeresultater."
+  },
+  "rateLimits": {
+    "heading": "Hastighetsbegrensninger",
+    "window": "Grensene gjelder per fast tidsvindu og håndheves før forespørselens innhold i det hele tatt leses. En avvist forespørsel er <code>429</code> med koden <code>RATE_LIMITED</code> og en <code>Retry-After</code>-header i sekunder.",
+    "buckets": "De fleste tellegrensene er knyttet til klientens IP-adresse. De som er følsomme for påloggingsopplysninger, nemlig innlogging, fornyelse, ny bekreftelse av passord og skriving av MCP-påloggingsopplysninger, har i tillegg en teller per konto, og avviser når <em>begge</em> utløses. Dermed møter både én adresse som sprer forsøk over mange kontoer, og én konto som angripes fra mange adresser, en vegg. Innlogging har som standard 10 forsøk per IP og 5 per e-postadresse per ti minutter. Å sende en melding har som standard 60 per minutt, og skriving under <code>/api/agents</code> har 60 per minutt. Alle terskler kan konfigureres per driftsmiljø, så regn disse som leveringsstandardene, ikke som en avtale. Helsesjekker og sanntidsstrømmene er unntatt."
+  },
+  "realtime": {
+    "heading": "Sanntid",
+    "intro": "Å spørre en liste om og om igjen er feil måte å følge en samtale på. Det finnes tre strømmeendepunkter i stedet:",
+    "events": "<code>GET /api/events/stream</code> — server-sendte hendelser for alt den innloggede personen kan se.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sendte hendelser for én tråd. Den respekterer <code>Last-Event-ID</code>, så en ny tilkobling fortsetter i stedet for å starte på nytt.",
+    "activity": "<code>GET /api/activity</code> — en WebSocket som bærer aktivitetsstrømmen.",
+    "token": "Nettlesere kan ikke sette headere i et WebSocket-håndtrykk, så WebSocket-ruten godtar også tilgangstokenet som en <code>?token=</code>-query-parameter. Det er det eneste stedet et token hører hjemme i en URL. Alle andre ruter tar det i headeren."
+  },
+  "families": {
+    "heading": "Ressursfamiliene",
+    "intro": "Det finnes rundt 665 endepunkter fordelt på 95 rutemoduler, altfor mange til å liste opp. De er gruppert i familier, og når du kjenner en familie sitt prefiks, er de enkelte rutene forutsigbare: en samling under prefikset, en post under den, og navngitte handlinger som <code>POST</code>-understier.",
+    "columns": {
+      "family": "Familie",
+      "prefix": "Prefiks",
+      "covers": "Hva den dekker"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Agentdefinisjoner, kanalkoblingene deres, samtaler, gjøremål og status.",
+        "family": "Agenter"
+      },
+      "approvals": {
+        "covers": "Køen av handlinger en agent ikke kan utføre på egen hånd, og det ene kallet som avgjør dem.",
+        "family": "Godkjenninger"
+      },
+      "audit": {
+        "covers": "Organisasjonens hash-kjedede revisjonslogg, med et endepunkt for verifisering. Bare for eier.",
+        "family": "Revisjon"
+      },
+      "auth": {
+        "covers": "Innlogging, fornyelse, utlogging, gjeldende identitet og en persons egne økter.",
+        "family": "Innlogging"
+      },
+      "calls": {
+        "covers": "Samtaler i kanalen, og stemmeassistentens økt, transkripsjon og enhetstokener.",
+        "family": "Samtaler og stemme"
+      },
+      "channels": {
+        "covers": "Samtalemodellen: kanaler har tråder, tråder har meldinger, og svar ligger under en rotmelding.",
+        "family": "Kanaler og tråder"
+      },
+      "connectedTools": {
+        "covers": "MCP-servere denne installasjonen kaller ut til. Se <mcp>MCP og tilkoblede verktøy</mcp>.",
+        "family": "Tilkoblede verktøy"
+      },
+      "cost": {
+        "covers": "Regnskap for tokens og kostnader, budsjetter og kjøretider; i tillegg kreditt og påfyll. Bare for eier.",
+        "family": "Kostnad og bruk"
+      },
+      "executors": {
+        "covers": "Maskinene agentene arbeider på, deres miljøer, og paringskanalen for demonen.",
+        "family": "Executorer"
+      },
+      "health": {
+        "covers": "Aktivitets- og klarsjekk, begge offentlige. <code>/api/health/ready</code> sjekker også databasen.",
+        "family": "Helsesjekk"
+      },
+      "knowledge": {
+        "covers": "Områder med versjonerte sider og filer, med kommentarer, tilbakelenker og søk.",
+        "family": "Kunnskap"
+      },
+      "mail": {
+        "covers": "Tilkoblede postkasser, agentpostkasser og utkast en agent har skrevet for at en person skal godkjenne.",
+        "family": "E-post"
+      },
+      "organisation": {
+        "covers": "Administrasjon av leietaker, team og medlemskap, inkludert invitasjoner.",
+        "family": "Organisasjon og team"
+      },
+      "projects": {
+        "covers": "Oppgavesporing: tavler og kolonner under et prosjekt, oppgaver på dem, og iterasjoner over disse.",
+        "family": "Prosjekter og tavler"
+      },
+      "runs": {
+        "covers": "Aktive agentkjøringer: avbryt, fortsett, start på nytt, knytt til en executor.",
+        "family": "Kjøringer"
+      },
+      "search": {
+        "covers": "Søk i meldinger, for hele organisasjonen eller avgrenset til én kanal.",
+        "family": "Søk"
+      },
+      "secrets": {
+        "covers": "Lagring av påloggingsopplysninger som bare kan skrives til, med eksplisitte tilganger, og lagdelte konfigurasjonsverdier.",
+        "family": "Hemmeligheter og innstillinger"
+      },
+      "triggers": {
+        "covers": "Tidsplaner og webhooks som starter agentarbeid, med historikken over utløsningene.",
+        "family": "Utløsere"
+      },
+      "uploads": {
+        "covers": "Last opp en fil først, og knytt deretter den returnerte ID-en til en melding.",
+        "family": "Opplastinger"
+      }
+    },
+    "rights": "Rettigheter håndheves per rute, ikke per familie. I hovedtrekk: revisjonsloggen, kostnadsregnskapet, regelsettene og kontrollplanet for inferens er flater for organisasjonseieren, mens samtaler, prosjekter, kunnskap og godkjenninger er åpne for alle medlemmer og begrenses av det det enkelte medlemmet faktisk kan se."
+  },
+  "examples": {
+    "heading": "Eksempler",
+    "signIn": {
+      "heading": "Logg inn og behold fornyelsesinformasjonskapselen",
+      "intro": "På en installasjon i <code>local</code>-modus, med passord. Tilgangstokenet kommer tilbake i svaret, og fornyelsestokenet havner i informasjonskapselfilen.",
+      "refresh": "Når tokenet utløper, bytter du informasjonskapselen mot et nytt:",
+      "refreshed": "Svaret har samme <code>{{shape}}</code>-form, og informasjonskapselfilen inneholder nå det roterte fornyelsestokenet."
+    },
+    "channels": {
+      "heading": "List kanalene du kan se",
+      "filters": "Legg til <code>?teamId=…</code> for å avgrense til ett team, eller <code>?includeArchived=true</code> for å ta med arkiverte kanaler. <code>defaultThreadId</code> er tråden du poster til neste gang."
+    },
+    "post": {
+      "heading": "Send en melding",
+      "intro": "En melding trenger enten noe <code>content</code> eller minst ett opplastet vedlegg. Send en <code>Idempotency-Key</code>, så løser et nytt forsøk seg til meldingen det første forsøket opprettet, i stedet for å legge inn en ny kopi.",
+      "created": "En ny melding er <code>201</code>:",
+      "replay": "Et nytt forsøk med samme Idempotency-Key svarer med <code>200</code>, den opprinnelige meldingen og en tom <code>pendingAgentInvites</code>, fordi første forsøk allerede sto for varslingen og utsendelsen som matrisen beskriver.",
+      "refusals": "To avvisninger på denne ruten er verdt å håndtere eksplisitt. Innhold som overskrider lengdegrensen i chatten, gir <code>413 MESSAGE_TOO_LARGE</code>, og riktig svar er å laste opp teksten som en fil i stedet. Innhold som strukturelt ser ut som en påloggingsopplysning, gir <code>422 SECRET_INTERCEPTED</code>. Serveren avviser meldingen før den lagres, sendes eller logges, og påloggingsopplysningen hører hjemme i <code>/api/secrets</code>."
+    }
+  }
+}

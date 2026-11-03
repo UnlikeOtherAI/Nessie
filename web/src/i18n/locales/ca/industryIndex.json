@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Sectors",
+    "title": "A quin sector et dediques?",
+    "text": "Toca el teu per veure què fa un equip d'agents allà tot el dia, què fa després sense que ningú no li ho demani i on la teva gent continua al comandament.",
+    "other": "Altres sectors"
+  },
+  "suite": {
+    "sales": "Departament de vendes",
+    "research": "Recerca i seguiment de licitacions",
+    "crm": "CRM",
+    "phone": "Números de telèfon, WhatsApp i SMS",
+    "mailboxes": "Bústies compartides",
+    "newsletter": "Butlletins i campanyes",
+    "social": "Xarxes socials",
+    "support": "Atenció al client a partir dels teus documents",
+    "translation": "Totes les llengües",
+    "documents": "Els teus documents",
+    "employees": "Empleats digitals al teu propi programari"
+  },
+  "items": {
+    "breweries": {
+      "label": "Cerveseries i productors de begudes",
+      "subtitle": "Tots els bars del país, localitzats, contactats i amb seguiment.",
+      "title": "Una cerveseria que arriba a cada bar de cervesa artesana del país",
+      "summary": "Agents que construeixen la llista de cada bar on val la pena subministrar, obren la conversa per SMS o correu electrònic, fan el seguiment sense oblidar-se de ningú i només ofereixen la cervesa que tens en estoc."
+    },
+    "escapeRooms": {
+      "label": "Escape rooms i atraccions",
+      "subtitle": "Reserves, consultes i butlletins, en la llengua de cada visitant.",
+      "title": "Un escape room que respon a cada visitant, en la seva llengua",
+      "summary": "Formulari de contacte, calendari de reserves i llista de butlletins, tot gestionat per agents que recorden cada visitant i li escriuen en la seva llengua."
+    },
+    "hotels": {
+      "label": "Hotels i allotjaments de vacances",
+      "subtitle": "Els hostes, atesos de dia i de nit en la seva llengua.",
+      "title": "Una recepció que mai no tanca",
+      "summary": "Agents que responen els hostes per correu electrònic, WhatsApp i telèfon, en la seva llengua, segons el que els has explicat sobre les habitacions, la zona i les normes."
+    },
+    "restaurants": {
+      "label": "Restaurants i cafès",
+      "subtitle": "Estoc, reserves, ressenyes i la comanda del dimecres.",
+      "title": "Un restaurant que fa la comanda abans que el prestatge quedi buit",
+      "summary": "Agents que veuen el teu sistema d'estoc, les reserves i les ressenyes, i que el dimecres et pregunten si cal fer la comanda perquè no et quedis sense res el cap de setmana."
+    },
+    "accountants": {
+      "label": "Gestories i assessors",
+      "subtitle": "Documentació reclamada, terminis complerts, clients donats d'alta.",
+      "title": "Una gestoria on cada termini es reclama abans que venci",
+      "summary": "Agents que reclamen als clients la documentació que estàs esperant, mantenen tots els terminis de presentació al tauler, donen d'alta un client nou i responen les preguntes que els clients fan cada trimestre."
+    },
+    "charities": {
+      "label": "Entitats benèfiques i sense ànim de lucre",
+      "subtitle": "Ajuts trobats i redactats, donants agraïts, voluntaris organitzats.",
+      "title": "Una entitat amb cinc sol·licituds d'ajut llestes al matí",
+      "summary": "Agents que troben tots els ajuts als quals pots optar, redacten la sol·licitud a partir dels teus propis documents, agraeixen cada donació i mantenen informats els voluntaris."
+    },
+    "clinics": {
+      "label": "Clíniques, salons i estudis",
+      "subtitle": "L'agenda plena, recordatoris enviats i les absències substituïdes.",
+      "title": "Una agenda que s'omple sola i es manté plena",
+      "summary": "Agents que reserven cites per qualsevol canal, envien els recordatoris, omplen una cita cancel·lada des de la llista d'espera i responen les preguntes que reps cada dia."
+    },
+    "recruiters": {
+      "label": "Agències de selecció de personal",
+      "subtitle": "Candidats captats, preseleccionats i citats; clients als quals es fa seguiment.",
+      "title": "Un despatx que busca candidats mentre tu els col·loques",
+      "summary": "Agents que troben candidats, fan la primera preselecció, reserven les entrevistes i fan el seguiment de cada client i candidat, perquè les consultores passin el dia col·locant persones."
+    },
+    "architects": {
+      "label": "Estudis d'arquitectura",
+      "subtitle": "Cada ajuntament i cada gran client vigilats per al proper concurs.",
+      "title": "Un estudi d'arquitectura amb quatre propostes preparades cada matí",
+      "summary": "Agents que vigilen el portal de planificació de cada ajuntament i les 500 empreses més grans per trobar obres d'arquitectura, i que tenen les ofertes redactades abans que arribis."
+    },
+    "builders": {
+      "label": "Constructors i oficis",
+      "subtitle": "Concursos trobats, pressupostos redactats, clients informats.",
+      "title": "Una constructora que presenta oferta a totes les obres que li convenen",
+      "summary": "Agents que vigilen els concursos públics i les consultes privades, redacten els pressupostos a partir de la teva llista de preus i mantenen cada client informat del que passa a l'obra."
+    },
+    "estateAgents": {
+      "label": "Immobiliàries i agències de lloguer",
+      "subtitle": "Visites reservades, compradors amb seguiment, propietaris informats.",
+      "title": "Una immobiliària on cap visita no s'oblida",
+      "summary": "Agents que responen cada consulta del portal, reserven les visites, fan el seguiment de cada comprador i mantenen informats els propietaris i els venedors sense que cap comercial hagi d'aixecar el telèfon."
+    },
+    "shops": {
+      "label": "Botigues i botigues en línia",
+      "subtitle": "Actualitzacions d'estoc per als clients habituals, suport amb la teva pròpia documentació, campanyes.",
+      "title": "Una botiga on els clients habituals sempre saben què ha arribat",
+      "summary": "Agents que expliquen als clients habituals què acaba d'arribar per WhatsApp o SMS, responen el suport a partir de la teva pròpia documentació i fan les campanyes que aprova el teu equip."
+    }
+  }
+}

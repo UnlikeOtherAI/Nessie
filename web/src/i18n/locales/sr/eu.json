@@ -1,0 +1,69 @@
+{
+  "builder": {
+    "title": "Ko ga pravi i po kom pravu",
+    "company": "Nessie pravi <strong>UnlikeOtherAI s.r.o.</strong>, kompanija registrovana u <strong>Češkoj Republici</strong> koja posluje po češkom pravu.",
+    "notCompliance": "Ova stranica opisuje kako je softver napravljen i gde radi. Ona nije izjava o usklađenosti: Nessie nema nijedan sertifikat bezbednosti i ništa ovde ne treba čitati kao da ga ima. Koji se lični podaci obrađuju i na kom osnovu, tema je <privacy>politike privatnosti</privacy>, koja je posebna stranica."
+  },
+  "hosted": {
+    "title": "Gde radi hostovani proizvod",
+    "text": "Nessie Cloud radi na <strong>Hetzner</strong> infrastrukturi unutar EU — region je Nemačka ili Francuska. Hostovani proizvod se kasnije može preseliti kod francuskog provajdera.",
+    "gap": "Sve preciznije od toga — konkretna lokacija, grad ili data centar — ovde namerno nije navedeno, jer bi zastarelo a da niko to ne primeti."
+  },
+  "selfHosting": {
+    "title": "Samostalnim hostovanjem izbor je u vašim rukama",
+    "setting": "<strong>Gde radi samostalno hostovana instanca jeste podešavanje instalacije, a ne podešavanje proizvoda.</strong> Put za jednu mašinu je Docker Compose stek koji postavljate na mašinu koju sami izaberete. U Terraform strukturi za upravljani oblak region je ulazni parametar bez ikakve podrazumevane vrednosti: ništa se tu ne može pogađati, pa ništa tu nema podrazumevanu vrednost, a baza podataka, bucket za skladištenje objekata i servisi prate region koji navedete.",
+    "structure": "Za isto pitanje važna su još dva strukturna detalja. Red čekanja i transport u realnom vremenu su oba PostgreSQL — na putu nema ni Redisa ni brokera poruka, pa nema trećeg sistema koji treba negde smestiti. A skladište objekata je kompatibilno sa S3, a nije vezano za jednog proizvođača; referentna instalacija pokreće MinIO u kontejneru na privatnoj mreži, bez sopstvenog ulaza spolja. Delovi koji moraju negde da žive su baza podataka, skladište objekata i dva Node servisa, i svi oni žive tamo gde ih vi postavite. Kako se to postavlja, pročitajte na <installation>stranici o instalaciji</installation>."
+  },
+  "holds": {
+    "title": "Šta Nessie čuva — a šta namerno ne čuva",
+    "identity": {
+      "title": "Identitet se ne kopira",
+      "provider": "Uz prijavu preko UnlikeOtherAI, <strong>provajder identiteta upravlja identitetom ljudi i čuva ga</strong> — faktore autentifikacije, profile, članstvo u organizaciji i timu i pozivnice. Nessie je strana koja se na provajdera oslanja (relying party), a ne drugi sistem identiteta. To je podjednako odluka o podacima i o arhitekturi: identitet koji Nessie nikad ne čuva jeste identitet koji ne može da procuri, da se izgubi ili da ostane neobrisan.",
+      "users": "Tabela <code>users</code> zapravo čuva stabilni identifikator korisnika kod provajdera — ključ preko kog se razrešava sve ostalo — adresu e-pošte, <em>neautoritativnu</em> kopiju prikazanog imena i avatara, te polja lokalna za proizvod (podešavanja, zamenice, verziju tokena koja služi za opozivanje sesija). Kopija postoji samo zato da se ime i slika mogu prikazati bez zahteva za svaki red, a ponovo se usklađuje sa proverenim tvrdnjama provajdera pri prijavi, pri promeni tima i pri osvežavanju sesije. Ništa se ne izmišlja: osoba koju provajder nije imenovao nosi svoju adresu e-pošte dok to ne učini. Heš lozinke postoji samo za početnog vlasnika instalacije koja uopšte nema provajdera identiteta.",
+      "structure": "Isto važi i za strukturu. Jedna organizacija kod provajdera je jedna organizacija u Nessie, povezana ID-jem organizacije kod provajdera; tim bez veze sa provajderom odgovara <code>404 TEAM_NOT_LINKED</code> umesto da se vrati na lokalno nagađanje, a čitanje spiska članova uživo ide provajderu identiteta i ništa ne čuva.",
+      "mirrors": "<strong>Dve kopije još nisu uklonjene i bilo bi nepošteno nagoveštavati suprotno.</strong> <em>Nazivi</em> organizacije i tima i dalje se čuvaju lokalno pored ID-jeva veze, a lokalni zapisi o članstvu i dalje autorizuju obične zahteve između sinhronizacija. Uklanjanje oba je otvoren, evidentiran posao u repozitorijumu, a ne nešto što je već završeno."
+    },
+    "commercial": {
+      "title": "Ništa komercijalno",
+      "text": "Plaćanjima upravlja centralni servis za naplatu. Nessie ne čuva kupca kod pružaoca plaćanja, pretplatu, fakturu, cenu, stanje kredita, pravilo dopune, saglasnost za plaćanje, izvod ili stanje otkazivanja, i ne obračunava tarife. Čita vrednosti spremne za prikaz i prikazuje ih."
+    },
+    "secrets": {
+      "title": "Tajne",
+      "vault": "<strong>Za čuvanje bilo koje tajne obavezan je podešen trezor.</strong> Namerno nema rezervne varijante u bazi podataka niti putanje sa golim tekstom: bez trezora čuvanje, rotiranje i opoziv tajne vraćaju grešku umesto da se pretvore u nešto manje bezbedno. Nessie-jevi sopstveni zapisi o tajni ne sadrže vrednost, šifrat, ključ ni token trezora — samo neprozirnu referencu i njene metapodatke — a putanje u trezoru grade se isključivo od strukturnih identifikatora, nikad od naziva organizacije, tima, projekta ili imena osobe.",
+      "sealed": "Pristupne podatke koje Nessie mora sam da drži da bi delovao kao OAuth klijent — podatke za konektore i poštanska sanduča, tajne webhook-ova, materijal za osvežavanje sesija, sadržaj izvršilaca — zapečaćuje u AES-256-GCM omotnicama vezanim za namenu, pod verzionisanim prstenom ključeva koji je poseban koren u odnosu na tajnu za potpisivanje sesija, uz dokumentovan postupak rotacije.",
+      "models": "Postoji i pravilo o modelima: može se znati da tajna postoji i može se odobriti njena upotreba, ali sadržaj tajne ne sme da uđe u kontekst modela, upite, argumente alata, rezultate alata, memoriju, embeddinge, pretragu, logove ni poruke. Agentu se može dodeliti mogućnost da tajnu <em>koristi</em>. Nikad mu se ne može dodeliti mogućnost da je otkrije.",
+      "gap": "Da li su diskovi ispod šifrovani, svojstvo je mašine na kojoj instalacija radi. Repozitorijum ne utvrđuje šifrovanje na nivou volumena za volumene baze podataka i skladišta objekata, pa ova stranica to ne tvrdi."
+    }
+  },
+  "isolation": {
+    "title": "Izolacija zakupaca",
+    "design": "Nessie je po dizajnu višezakupački: jedna baza podataka, u kojoj svaki red pripada tačno jednoj organizaciji i svaka zavisna tabela nosi kolonu <code>organization_id</code>. Izolacija se sprovodi na dva mesta — klauzulom opsega koju nosi svaki upit i pravim stranim ključevima na toj koloni, koji su dodati kroz četrdeset dva ograničenja nakon što je interna revizija utvrdila da kolona postoji ali nije ograničena na desetinama tabela.",
+    "suite": "Paket testova usaglašenosti drži taj invarijant na mestu na HTTP granici. On postavlja <em>maksimalno privilegovanog</em> napadača — punog vlasnika sopstvene organizacije — i proverava da svako kanonsko čitanje resursa druge organizacije vraća 403, 404 ili prazan odgovor, a da se svaka kanonska izmena odbija bez dodirivanja reda druge organizacije. Pokriva kanale, odobrenja, evidenciju revizije, okidače, agente i njihove veze, izvršavanja, projekte, zadatke, niti, veze, instalacije tokova rada, MCP instance, bazu znanja i upozorenja.",
+    "mechanism": "Da budemo precizni oko mehanizma: <strong>ovo je sprovođenje na nivou aplikacije plus strani ključevi, a ne PostgreSQL zaštita na nivou reda (row-level security).</strong> Nema RLS politike ni zaštite sa strane baze podataka, a paket testova usaglašenosti radi nad vernom memorijskom pohranom, a ne nad živom bazom, pa dokazuje klauzule opsega koje kod piše, a ne SQL koji server izvršava. Repozitorijum to kaže u dokumentaciji samog paketa testova, a kaže i ova stranica."
+  },
+  "audit": {
+    "title": "Evidencija revizije",
+    "recorded": "Beleži se svaka bitna radnja: ko je delovao i u kojoj ulozi — osoba, agent, servis — šta je uradio, nad kojim resursom, u kojoj organizaciji, projektu, timu ili kanalu, da li je uspelo ili je odbijeno, zašto, te ID zahteva, adresa i korisnički agent sa kojima je stigao.",
+    "chained": "Dnevnik je po dizajnu samo za dopisivanje i ne postoji način da se u njega piše spolja: <code>POST /api/audit-log</code> ne postoji i to je namerno. Zapisi su ulančani — svaki nosi SHA-256 digest sopstvenih kanonskih polja plus digest prethodnog zapisa te organizacije — pa izmenjen ili uklonjen red prekida lanac i to se može otkriti. Vlasnik organizacije može da prođe kroz taj lanac kad god želi i dobija podatak gde se prvi put prekinuo, ako jeste.",
+    "qualifications": "Dve poštene napomene. Lanac čini dnevnik <em>vidljivim u slučaju neovlašćene izmene</em>, a ne otpornim na nju: iza njega nema opoziva prava pisanja na nivou baze podataka ni skladišta u koje se piše samo jednom, pa je garancija otkrivanje, a ne sprečavanje. A zapisi se podrazumevano čuvaju neograničeno — podesivo čuvanje sa izvozom pre brisanja je osmišljeno, ali nije napravljeno. Zapisima je takođe zabranjeno da nose tajne ili celo telo zahteva, a fiksni skup naziva osetljivih polja metapodataka briše se pri upisu."
+  },
+  "ledger": {
+    "title": "Knjiga troškova",
+    "recorded": "Svaki poziv modela beleži se na teret organizacije, a i na korisnika, tim, projekat, kanal, agenta i izvršavanje iz kojih potiče, uz potrošene tokene i uz trošak koji prijavljuje provajder i Nessie-jevu sopstvenu procenu, držane jedno pored drugog. Metrika koju provajder ne prijavljuje čuva se kao null, a ne kao pogođena vrednost. Izveštaje može da čita vlasnik organizacije.",
+    "telemetry": "Ova knjiga je operativna telemetrija — šta je organizacija potrošila i u čije ime. Nije faktura niti autoritet za naplatu."
+  },
+  "thirdParties": {
+    "title": "Treće strane, kada koristite hostovani proizvod",
+    "fixed": "Hostovana instalacija komunicira sa malim, fiksnim skupom servisa. Saobraćaj modela i veb pretraga ne idu direktno provajderima: oba izlaze kroz jedan gejtvej kojim upravlja UnlikeOtherAI, a iza njega su provajderi modela i pretrage. Prijava i naplata idu autentifikatoru kompanije UnlikeOtherAI. Trezor tajni je samostalno hostovan uz aplikaciju. Linkovi za video pozive koje generiše server podrazumevano vode na javni Jitsi servis.",
+    "off": "Gotovo sve ostalo je isključeno dok ga operator ne podesi, i to jasno kaže umesto da tiho ne uspe: povezani Google, Microsoft i Slack nalozi; e-pošta agenata preko Amazon SES, koji instalacija pokreće u sopstvenom nalogu, bez posrednika; mobilni i pregledački push; konektori za istraživanje i izvore tabli; cloud pregledači. Dva detalja vredi navesti jer menjaju gde podaci idu:",
+    "mailboxes": "<strong>Povezana poštanska sanduča ostaju kod vašeg provajdera.</strong> Pošta se čita preko vašeg IMAP ili SMTP servera; Nessie čuva lozinku, zapečaćenu, i ništa drugo o nalogu.",
+    "voice": "<strong>Glasovni pozivi ne prolaze kroz Nessie.</strong> API posreduje pristupni podatak, a klijent sam otvara audio vezu, pa zvuk nikad ne stiže do Nessie servera.",
+    "headers": "Jedan detalj o inferenciji sledi isti princip: potpisana zaglavlja sa identitetom pozivaoca šalju se samo podešenom hostu za čet, pa usmeravanje embeddinga na drugi endpoint tom endpointu nikad ne predaje tvrdnju o delegiranju za osobu čiji se tekst ugrađuje.",
+    "gap": "Na kom modelu hostovani proizvod radi podrazumevano i šta provajder tog modela radi sa saobraćajem koji prima — uključujući i to sme li se koristiti za treniranje — ne navodi se na ovoj stranici dok se ne može navesti tačno i održavati tačnim. To je podešavanje instalacije, a samostalno hostovana instanca ga bira za sebe."
+  },
+  "yourself": {
+    "title": "Ako ga sami pokrećete, sve ovo se menja",
+    "choices": "Svaka treća strana gore navedena je izbor konfiguracije na samostalno hostovanoj instanci. Inferencija se može usmeriti na bilo koji endpoint kompatibilan sa OpenAI-jem, uključujući onaj na vašem hardveru. Konektori su isključeni dok ih ne uključite. Prijava preko UnlikeOtherAI je podržani put, a instalacija bez ijednog provajdera identiteta radi kao jedna nepovezana organizacija sa početnim vlasnikom.",
+    "point": "U tome je suština ovog dogovora: softver je isti, a odluke o tome gde radi i do čega sme da dopre pripadaju onome ko ga pokreće. Kako, objašnjava <installation>stranica o instalaciji</installation>."
+  }
+}

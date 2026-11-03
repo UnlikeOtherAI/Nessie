@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "주소",
+    "intro": "모든 AI 앱은 하나의 주소로 Nessie에 연결합니다:",
+    "summary": "앱에는 이것만 있으면 됩니다. 로그인, 앱 등록, 앱이 할 수 있는 일 선택은 모두 Nessie에서 이루어지며, 앱 이름과 돌아갈 위치를 알려 주는 화면에서 진행됩니다. 키나 토큰을 복사할 필요는 전혀 없습니다.",
+    "apiAddress": "<code>{{apiEndpoint}}</code>는 API 주소로 된 같은 서버이며, Nessie가 설정 › 보안에 표시하는 주소입니다. 어느 쪽을 써도 됩니다. Nessie를 직접 운영하시나요? 여러분의 API 주소 끝에 <code>/mcp</code>를 붙여 사용하세요."
+  },
+  "chatgpt": {
+    "steps": [
+      "<plugins>ChatGPT 플러그인</plugins>을 열고 더하기 버튼을 누른 다음, <strong>사용자 지정 MCP 서버 추가</strong>를 선택하세요.",
+      "이름을 <strong>Nessie</strong>로 정하고, <strong>연결</strong> 항목에 <code>{{endpoint}}</code>를 입력하세요.",
+      "인증 방식으로 OAuth를 선택하세요. ChatGPT가 Nessie에 직접 등록하므로, 더 입력할 항목은 없습니다.",
+      "사용자 지정 서버에 대한 경고를 확인한 다음, <strong>플러그인으로 만들기</strong>를 누르세요.",
+      "ChatGPT가 Nessie를 엽니다. 로그인하라는 메시지가 나오면 로그인하고, 허용할 작업을 고른 다음 <strong>허용</strong>을 누르세요."
+    ],
+    "plans": "사용자 지정 서버를 추가할 수 있는지는 ChatGPT 요금제에 따라 다르며, 회사 워크스페이스에서는 관리자가 허용하는 범위에 따라서도 달라집니다. OpenAI는 이 설정을 때때로 옮기므로, 화면이 다르게 보인다면 <openai>OpenAI의 최신 단계</openai>를 따르고 위 주소를 입력하세요."
+  },
+  "claude": {
+    "intro": "claude.ai, 데스크톱 앱, 모바일 앱에서 다음 순서로 진행하세요:",
+    "steps": [
+      "<strong>맞춤 설정 › 커넥터</strong>로 이동해 <strong>사용자 지정 커넥터 추가</strong>를 선택하세요.",
+      "서버 URL로 <code>{{endpoint}}</code>를 입력하세요. OAuth 클라이언트 ID와 시크릿은 비워 두세요.",
+      "Claude가 자신을 어떻게 식별할지 묻는 경우 <strong>자동으로 등록</strong>을 선택하세요.",
+      "<strong>연결</strong>을 선택하세요. Claude가 Nessie를 열면, 그곳에서 허용할 작업을 고르고 <strong>허용</strong>을 누르세요."
+    ],
+    "teamPlans": "Team 또는 Enterprise 요금제에서는 소유자가 <strong>조직 설정 › 커넥터</strong>에서 커넥터를 한 번 추가하고, 이후 각 구성원이 자신의 Nessie 계정으로 연결합니다. Anthropic 안내: <anthropic>디렉터리에 없는 커넥터 추가하기</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "그다음 세션에서 <code>/mcp</code>를 실행하고 인증을 선택하세요. Claude Code가 브라우저를 엽니다. <code>Authorization</code> 헤더를 직접 추가하지 마세요."
+  },
+  "other": {
+    "heading": "그 밖의 MCP 클라이언트",
+    "body": "Nessie는 스트리머블 HTTP와 MCP 인증 프로필을 지원합니다. 여기에는 PKCE(S256)를 사용하는 OAuth 2.1, 동적 클라이언트 등록, 갱신 토큰, 리소스 표시자(resource indicators)가 포함됩니다. OAuth를 지원하는 원격 서버용 클라이언트라면 주소만 있으면 됩니다. 브라우저를 열 수 없는 명령줄 에이전트는 대신 짧은 코드로 페어링합니다. <mcp>MCP와 연결된 도구</mcp>를 참조하세요."
+  },
+  "decide": {
+    "heading": "연결할 때 정하는 것",
+    "intro": "앱은 여러분의 이름으로 Nessie에서 작동하며, 여러분이 접근할 수 있는 것에만 닿습니다. 승인 화면에서 다음을 선택합니다:",
+    "items": [
+      "<strong>앱이 할 수 있는 작업.</strong> 보드를 읽고 변경하고, 문서를 읽고 초안으로 작성하고, 고객 채널을 읽고 그 안에서 작업하며, 고객에게 메시지를 보냅니다. 고객에게 메시지를 보내는 기능은 켜기 전까지 꺼져 있습니다. 문서 게시는 권한에 포함되지 않습니다. 앱은 요청만 할 수 있고, 게시할 때마다 여러분이 승인합니다.",
+      "<strong>어느 팀인지.</strong> 여러분이 속한 팀과, 체크한 조직 내 다른 팀입니다. 앱은 한 번에 한 팀에서 작업하며, 팀 사이에서 아무것도 옮기지 않습니다."
+    ],
+    "lifetime": "연결은 90일 동안 유지됩니다. 그 뒤에는 앱을 다시 연결하세요."
+  },
+  "can": {
+    "heading": "할 수 있는 일",
+    "items": [
+      "<strong>티켓:</strong> 프로젝트와 보드를 찾고, 티켓을 만들고 편집하고 옮기고, 댓글을 달고, 파일을 첨부하고, 라벨, 티켓 유형, 체크리스트를 관리합니다.",
+      "<strong>문서:</strong> 지식 공간을 읽고, 문서와 스프레드시트를 초안으로 작성하고 편집하며, 문서 하나를 게시할지 여러분에게 묻습니다.",
+      "<strong>고객 채널:</strong> 이메일, 문자, Facebook, Instagram, 웹사이트 채팅에 걸친 고객 받은편지함을 읽고 처리하고, 연락처와 연락처 목록을 관리하며, 뉴스레터 캠페인을 준비하고(발송은 항상 사람이 합니다), 문의 양식 제출 내용을 읽습니다."
+    ],
+    "start": "“내 Nessie 프로젝트 목록을 보여 주세요”처럼 말을 걸어 대화를 시작하세요."
+  },
+  "manage": {
+    "heading": "연결한 앱 확인과 연결 해제",
+    "body": "연결된 모든 앱은 Nessie의 <strong>설정 › 보안 › 내 계정으로 로그인한 프로그램</strong>에 표시되며, 앱이 할 수 있는 작업, 접근하는 팀, 마지막 사용 시각도 함께 나옵니다. 해지하면 즉시 연결이 끝납니다. 조직 소유자는 조직 안의 모든 연결을 볼 수 있고, <strong>관리자 › 보안 › 사람으로 로그인한 프로그램</strong>에서 연결 기능 자체를 완전히 끌 수 있습니다."
+  },
+  "trouble": {
+    "heading": "문제가 생기면",
+    "items": [
+      "<strong>“Nessie를 다시 연결하세요.”</strong> 90일이 지났거나, 연결이 해지되었거나, 모든 곳에서 로그아웃했습니다. 앱에서 Nessie를 삭제한 뒤 다시 추가하세요.",
+      "<strong>“이 연결 요청은 만료되었거나 이미 응답되었습니다.”</strong> 승인 화면은 10분 동안 유지됩니다. 앱에서 다시 연결을 시작하세요.",
+      "<strong>도구가 권한이 없다고 말하는 경우.</strong> 앱을 허용할 때 그 권한을 체크하지 않았습니다. 연결을 해지한 뒤, 권한을 체크하고 다시 연결하세요.",
+      "<strong>“이 연결은 더 이상 해당 팀에 접근할 수 없습니다…”</strong> 그 팀을 떠났습니다. 연결의 다른 팀들은 계속 작동합니다. 다시 추가하려면 다시 연결하세요."
+    ]
+  },
+  "discover": {
+    "heading": "서버를 찾는 에이전트와 도구를 위한 안내",
+    "intro": "Nessie는 에이전트가 찾는 표준 문서를 게시합니다:",
+    "catalogs": "<code>{{catalog}}</code>와 <code>{{apiCatalog}}</code> — AI 카탈로그이며, <code>{{serverCard}}</code>에 있는 서버 카드의 위치를 알려 줍니다(MCP 서버 카드, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code>와 <code>{{authorizationServer}}</code> — 로그인 방법을 알려 주는 문서입니다(RFC 9728 및 RFC 8414). 인증되지 않은 MCP 엔드포인트 호출은 첫 번째 문서를 가리킵니다.",
+    "registry": "공식 MCP 레지스트리의 <code>{{registryName}}</code>입니다.",
+    "llms": "<code>{{llms}}</code> — 이 페이지와 나머지 문서를 언어 모델이 읽을 수 있도록 정리한 것입니다."
+  }
+}

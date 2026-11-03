@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Cosa ti serve prima di iniziare",
+    "intro": "Nessie è un monorepo pnpm di servizi Node più due bundle statici. Qualunque modo tu scelga per eseguirlo, prima devono esistere le stesse quattro cose.",
+    "items": [
+      "<strong>PostgreSQL con <code>pgvector</code>.</strong> Non è facoltativo e non è sostituibile: le migrazioni eseguono <code>CREATE EXTENSION vector</code> e creano colonne <code>vector(1024)</code>. La produzione usa <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 e pnpm.</strong> Ogni Dockerfile in <code>infrastructure/docker/</code> si basa su <code>node:22-slim</code>, e il repository fissa il package manager nel <code>package.json</code> radice (<code>pnpm@10.22.0</code>).",
+      "<strong>Un endpoint di modello compatibile con OpenAI e una chiave per usarlo.</strong> Agenti ed embedding passano entrambi da lì. Vedi «Configurare l’inferenza» più sotto.",
+      "<strong>Object storage compatibile con S3</strong>, per qualunque deployment che non sia quello di sviluppo locale. Gli upload su disco locale sono rifiutati fuori dalla modalità <code>local</code>, e quel rifiuto è un errore di avvio e non un avvio in stato degradato: vedi «Una macchina, o un cloud gestito»."
+    ],
+    "tooling": "Docker e un reverse proxy servono per il percorso con container descritto più avanti, e un dominio con TLS serve per tutto ciò che è raggiungibile da internet.",
+    "sizingGap": "Il dimensionamento hardware (CPU, memoria e disco minimi per un dato numero di persone) non è indicato da nessuna parte nel repository, quindi nemmeno questa pagina lo indica."
+  },
+  "components": {
+    "heading": "I componenti e come si incastrano",
+    "columns": {
+      "component": "Componente",
+      "whatItIs": "Cos’è",
+      "ingress": "Ingress"
+    },
+    "yes": "Sì",
+    "no": "No",
+    "objectStorageName": "Object storage",
+    "rows": {
+      "admin": "L’interfaccia del prodotto: un bundle statico compilato con Vite e servito da nginx.",
+      "api": "L’API HTTP/WebSocket basata su Fastify. Ogni client parla con questa e con nessun’altra.",
+      "gateway": "Un relay push opzionale per APNs e FCM. È disattivato, a meno che tu non lo abiliti deliberatamente.",
+      "objectStorage": "Allegati, avatar e file della knowledge base. Compatibile con S3; in produzione si usa MinIO.",
+      "postgres": "Il database, la coda dei job e il bus in tempo reale: tutti e tre in un unico servizio.",
+      "web": "Il sito pubblico. È statico, facoltativo e non è legato al funzionamento del prodotto.",
+      "worker": "Orchestrazione degli agenti ed esecuzioni in background. Interroga la coda dei job e non apre alcuna porta."
+    },
+    "oneImage": "L’API e il worker sono <strong>una sola immagine</strong>. I due pacchetti sono strettamente collegati, quindi <code>Dockerfile.app</code> compila l’intero team una volta sola, e il container del worker sostituisce il comando con <code>node worker/dist/index.js</code>. In modalità <code>local</code> non esiste alcun container worker: l’API esegue il worker incorporato nel proprio processo.",
+    "noRedis": "<strong>Non c’è Redis.</strong> La coda dei job e il trasporto in tempo reale sono entrambi basati su Postgres, per una scelta deliberata e non per dimenticanza: anche l’infrastruttura Google Cloud elimina i propri moduli Pub/Sub e Redis per lo stesso motivo.",
+    "ports": {
+      "heading": "Porte",
+      "local": "In sviluppo locale l’API è sulla porta <code>5454</code> e l’admin sulla <code>5455</code>. Queste due sono fisse e non negoziabili: gli altri strumenti del repository, compresi i test del browser, le presuppongono, e avviare uno dei due servizi altrove per evitare un conflitto rompe quegli strumenti invece di aggirare il problema.",
+      "production": "La produzione è un’altra cosa e non è cambiata da quella regola. Il container dell’API ascolta internamente sulla <code>5554</code> (fissata con <code>NESSIE_API_PORT</code>) e il relay push sulla <code>5556</code>, entrambi dietro il reverse proxy."
+    }
+  },
+  "development": {
+    "heading": "Eseguirlo su una macchina, per lo sviluppo",
+    "intro": "Il repository include un file Compose con dentro solo un database, ed è tutto ciò che serve al ciclo di sviluppo locale.",
+    "afterInstall": "Quel container pubblica Postgres sulla <code>55432</code>, con utente, password e database tutti chiamati <code>nessie</code>. Inserisci la stringa di connessione in un file <code>.env</code> nella radice del repository (lo legge lo script di sviluppo dell’API), poi applica le migrazioni e compila il worker una volta, perché in modalità local l’API carica il worker dal suo <code>dist</code> compilato:",
+    "afterEnv": "<code>pnpm dev</code> avvia in parallelo l’API e l’admin con hot reload, sulle porte 5454 e 5455. Verifica che l’API risponda con <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres e il requisito pgvector",
+    "extensions": "Le migrazioni stesse creano tre estensioni (<code>vector</code>, <code>pg_trgm</code> e <code>pgcrypto</code>), quindi il ruolo che le esegue deve poter creare estensioni. Su un Postgres gestito è la prima cosa da controllare.",
+    "vectorWidth": "La dimensione dei vettori fa parte dello schema, non è un’impostazione. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> e <code>knowledge_page_chunks.embedding</code> sono colonne <code>vector(N)</code>, e <code>N</code> è dichiarato una sola volta come <code>EMBEDDING_DIMENSIONS</code> in <code>packages/schemas/src/embedding.ts</code>: oggi vale 1024, la dimensione nativa del modello di embedding usato in produzione. Ogni richiesta di embedding invia quella dimensione, quindi un provider che risponda con un’altra fallisce subito, invece di scrivere vettori che il database rifiuta. Passare a un modello di embedding con una dimensione diversa significa modificare quella costante, scrivere una migrazione che ridefinisce il tipo delle tre colonne e ricalcolare gli embedding: vettori di dimensioni diverse non sono convertibili, quindi la migrazione li azzera invece di troncarli.",
+    "sharedNetwork": "Se esegui Nessie accanto ad altre applicazioni su una rete Docker condivisa, dai al suo container del database un nome distinto. Il servizio Compose del progetto si chiama <code>nessie-postgres</code> e mai <code>postgres</code>, perché il nome del servizio diventa un alias DNS sulla rete condivisa, e una collisione fa sì che <code>postgres:5432</code> alterni tra due database."
+  },
+  "configuration": {
+    "heading": "Configurazione",
+    "layers": "La configurazione runtime è a strati: un file <code>nessie.config.json</code> montato in sola lettura nell’API e nel worker, con le variabili d’ambiente sopra di esso. La corrispondenza tra i due è <code>ConfigEnvMap</code> in <code>packages/config</code>, che è l’elenco autorevole.",
+    "mode": "<code>NESSIE_MODE</code> sceglie la forma del deployment: <code>local</code> (il valore predefinito e il percorso dello sviluppatore), <code>hosted</code> oppure <code>selfHosted</code>, che è ciò che imposta un’installazione self-hosted. Disattiva il login di sviluppo e richiede un elenco di origini CORS consentite.",
+    "tableIntro": "Sono le impostazioni senza le quali un deployment <code>selfHosted</code> non si avvia, o non funziona:",
+    "columns": {
+      "variable": "Variabile",
+      "why": "Perché"
+    },
+    "rows": {
+      "authSecret": "32 byte in esadecimale (<code>openssl rand -hex 32</code>). Firma le sessioni e i token di bootstrap. Fuori dalla modalità <code>local</code> l’avvio va in errore senza questo valore, che deve essere lo stesso su ogni replica e tra un deploy e l’altro: altrimenti ogni sessione muore a ogni rilascio.",
+      "cors": "L’origine dell’admin. Admin e API sono origini separate, e l’API deve inserire nell’elenco delle origini consentite quella che serve.",
+      "database": "La stringa di connessione a Postgres.",
+      "keyRing": "Un key ring JSON e l’etichetta che seleziona la radice attiva, obbligatori fuori dalla modalità <code>local</code>. È una radice <em>separata</em> dal segreto di firma: il key ring cifra ogni segreto durevole che Nessie memorizza. Non riusare l’una come l’altra.",
+      "model": "Dove va l’inferenza. Vedi sotto.",
+      "publicUrls": "Serve a generare gli URI di redirect OAuth fuori da una richiesta HTTP. Senza questo valore l’API va in errore al momento della richiesta.",
+      "storage": "Deve essere <code>s3</code>. <code>filesystem</code> è il valore predefinito ed è rifiutato nelle modalità <code>hosted</code> e <code>selfHosted</code>, quindi un deployment che non imposta nulla qui non si avvia, invece di scrivere i file caricati su un disco a cui nessun altro container può accedere."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> ha la forma esatta di tutte, con i blocchi opzionali (object storage, vault dei segreti, SSO, posta collegata) commentati al loro posto. Il catalogo completo, con ogni impostazione opzionale, è in <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Deploy con Docker Compose",
+    "intro": "Copia <code>.env.prod.example</code> in <code>.env</code> accanto a <code>docker-compose.prod.yml</code> e compilalo, poi avvia il database, compila, applica le migrazioni e avvia i servizi. L’ordine conta: migrazioni e seed vengono eseguiti su un database già attivo, prima che un servizio risponda.",
+    "lint": "I Dockerfile di produzione eseguono il lint di ogni pacchetto prima di compilarlo, quindi un errore di lint è un errore di build.",
+    "reconcile": {
+      "heading": "Il passaggio di reconcile non è facoltativo",
+      "body": "<code>reconcile</code> inserisce le regole di policy predefinite di ogni organizzazione e completa le autorizzazioni mancanti agli strumenti MCP protetti e a quelli dell’assistente personale. L’API lo faceva all’avvio su ogni replica; ora si connette, si mette in ascolto e basta, quindi <strong>senza questo passaggio la prima organizzazione non ha regole di policy e ogni collegamento di un agente viene negato</strong>. È idempotente, quindi eseguirlo a ogni deploy non costa nulla, e un aggiornamento applicato a mano deve eseguirlo anch’esso."
+    }
+  },
+  "firstOwner": {
+    "heading": "Il primo account proprietario",
+    "intro": "Un’installazione <code>selfHosted</code> appena fatta non ha utenti, quindi l’API genera un token di bootstrap monouso e registra un URL di configurazione. Il token vive in Postgres e non in un processo, così tutte le repliche concordano su di esso.",
+    "open": "Apri <bootstrapUrl/> e crea l’account proprietario. Il token scade dopo 15 minuti: riavvia il servizio API per generarne uno nuovo.",
+    "sso": "<strong>Se configuri l’SSO, non c’è affatto un passaggio di bootstrap.</strong> La modalità bootstrap viene soppressa nel momento in cui è attivo un provider di autenticazione esterno, altrimenti dirotterebbe la schermata di login, e la prima persona che accede tramite SSO crea il team predefinito e ne diventa proprietaria."
+  },
+  "inference": {
+    "heading": "Configurare l’inferenza",
+    "chat": "La chat è compatibile con OpenAI. <code>NESSIE_MODEL_BASE_URL</code> è l’endpoint, <code>NESSIE_MODEL_API_KEY</code> il bearer token e <code>NESSIE_MODEL_PROVIDER</code> indica l’adattatore: Nessie include adattatori per <code>openai</code>, <code>kimi</code> e <code>deepseek</code>, e raggiunge qualunque altro provider tramite il connettore generico compatibile con OpenAI. <code>NESSIE_MODEL_NAME</code> imposta il modello predefinito del deployment, che però può essere sovrascritto dalla scelta del modello del singolo agente.",
+    "embeddings": "<strong>Gli embedding sono instradati separatamente</strong>, perché il provider di chat potrebbe non offrirli affatto: DeepSeek, per esempio, non ha un endpoint di embedding. Ogni campo <code>NESSIE_EMBEDDING_*</code> non impostato eredita il provider di chat, quindi un deployment che non ne imposta nessuno calcola gli embedding tramite l’endpoint di chat. Imposta <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> e, su un proxy che instrada per servizio, il segmento del servizio, quando il provider di chat non sa generare embedding. Sbagliare questa parte fallisce in silenzio invece che in modo evidente: il richiamo della memoria e la ricerca nella knowledge base ripiegano su un canale lessicale e vanno avanti, registrando <code>kb_search: query embedding failed</code> nel frattempo.",
+    "accounting": "La contabilità di spesa di Nessie (il registro dei token per organizzazione e il controllo del budget) non dipende dall’endpoint a cui punti, e funziona allo stesso modo sia che sia configurata o no l’attribuzione firmata per ogni chiamata."
+  },
+  "signIn": {
+    "heading": "Accesso",
+    "intro": "Nessie autentica le persone tramite UnlikeOtherAI, che gestisce anche la struttura di organizzazioni e team. La pagina di login dell’admin mostra un solo pulsante «Accedi / Registrati».",
+    "flow": "L’integrazione è un flusso config-JWT e non OIDC standard: l’API serve un documento di configurazione firmato RS256 su <code>GET /api/auth/sso/config</code> e il JWKS corrispondente su <code>GET /.well-known/jwks.json</code>, entrambi sull’host dell’API. Configurarla è una sequenza da fare una volta sola: genera una coppia di chiavi RSA-2048 e imposta <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> e <code>UOA_CONTACT_EMAIL</code>; clicca una volta il pulsante, che apre una richiesta di integrazione; fai approvare la richiesta, il che invia a un indirizzo di contatto un link monouso con il client secret; imposta <code>UOA_CLIENT_SECRET</code> e riavvia l’API. Il <code>kid</code> deve essere unico per dominio."
+  },
+  "domain": {
+    "heading": "Mettere tutto dietro un dominio, con TLS",
+    "origins": "Un deployment serve tre nomi: il sito pubblico, l’admin e l’API. <strong>Le origini dell’admin e dell’API non sono intercambiabili.</strong> <code>Dockerfile.admin</code> incorpora <code>VITE_API_BASE_URL</code> nel bundle al momento della build, quindi ogni artefatto admin compilato, incluso un build desktop che lo incorpora, deve essere compilato contro l’origine dell’API. Se lo compili contro l’origine dell’admin, <code>/api/auth/providers</code> risolve nella pagina HTML dell’admin e il login resta bloccato su «Caricamento dei provider...».",
+    "proxy": "In produzione TLS termina su Caddy, che ottiene certificati per ogni hostname tramite HTTP-01 e a questo scopo non richiede alcun plugin per il provider DNS. Punta il proxy ai container admin e web sulla porta 80, e all’API sulla sua porta interna.",
+    "hops": "Imposta <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> al numero di proxy davanti all’API: 1 dietro un singolo reverse proxy. Il valore predefinito è <code>0</code>, che ignora del tutto <code>X-Forwarded-For</code>. È una sola decisione con due conseguenze: determina anche la chiave dei limiti di frequenza dell’autenticazione. Se il valore è troppo basso, tutti i client condividono il contatore del proxy; se è troppo alto, un client può falsificare il proprio indirizzo. Meglio impostarlo basso e misurare.",
+    "subdomains": "Servire ogni organizzazione e ogni team al proprio sottodominio è possibile e disattivato di default. È governato da <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>: se non è impostato, i tenant non vengono instradati affatto per hostname, e il gate di emissione dei certificati <code>NESSIE_TLS_CHECK_KEY</code> rifiuta tutto finché non è impostato. È il valore giusto per un deployment che non usa questa funzione.",
+    "health": {
+      "heading": "Health check",
+      "columns": {
+        "endpoint": "Endpoint",
+        "question": "Domanda a cui risponde"
+      },
+      "rows": {
+        "alive": "Questo processo è vivo? Fallisce solo dopo l’inizio del drenaggio.",
+        "ops": "Come sta il deployment? È un report per una persona (heartbeat dei worker, profondità della coda, job morti), non una sonda.",
+        "ready": "Questa replica può accettare nuove richieste? È questo il valore a cui puntare il load balancer."
+      },
+      "drain": "Alla ricezione di <code>SIGTERM</code> l’API svuota le richieste in corso invece di terminare sul posto. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> limita quel drenaggio e il valore predefinito è 25 secondi: tienilo al di sotto del periodo di grazia che il tuo orchestratore concede al container, altrimenti il runtime termina il processo prima che il drenaggio serva a qualcosa."
+    }
+  },
+  "upgrading": {
+    "heading": "Aggiornamento",
+    "steps": "Un aggiornamento è <code>prisma migrate deploy</code> sul database esistente, poi i seed, poi <code>reconcile</code>: gli stessi quattro comandi del primo deploy.",
+    "tested": "Il percorso è testato sulla strada che chi lo installa da sé percorre davvero, non su un database nuovo: la CI ripristina uno snapshot preso venti migrazioni indietro, lo migra alla head corrente, ne convalida lo schema ed esegue un controllo di funzionamento sulle tabelle principali. Ogni release compresa in questa finestra precedente è un punto di partenza per l’aggiornamento verificato. Le cartelle di migrazione sono immutabili una volta committate, e uno step di lint fa fallire la build se una di esse viene rinominata, rinumerata, eliminata o modificata, perché tutti questi casi rompono <code>migrate deploy</code> per un database che ha già registrato la vecchia riga.",
+    "parked": "<strong>Una migrazione fallita blocca ogni deploy successivo.</strong> <code>migrate deploy</code> si ferma alla prima migrazione fallita e rifiuta tutte quelle successive con <code>P3009</code>, quindi l’installazione resta sulla release precedente finché qualcuno non lo sblocca a mano. La produzione del progetto stesso ha passato una giornata a rifiutare ogni deploy in questo modo. Sbloccarlo significa confermare che la migrazione fallita è davvero stata annullata (nessuno degli oggetti che crea dovrebbe esistere, e ciò che modifica dovrebbe avere ancora la forma originale) e solo allora segnarla come annullata. Una migrazione applicata a metà non è un candidato.",
+    "backupGap": "Backup e ripristino per il deployment self-hosted con Compose non sono documentati nel repository, quindi questa pagina non descrive una procedura per farlo."
+  },
+  "scaling": {
+    "heading": "Una macchina, o un cloud gestito",
+    "proven": "Il percorso con Docker Compose su singolo host descritto sopra è quello collaudato: è ciò che gira in produzione per il progetto, su un singolo server, con database, object storage, API, worker, admin e sito come container dietro un reverse proxy condiviso.",
+    "enforced": "Scalare oltre una macchina cambia tre cose, tutte imposte e non solo consigliate. Fuori dalla modalità <code>local</code> Nessie esegue API e worker come processi separati, in più copie di ciascuno, quindi ogni funzione che presuppone che un processo possieda il disco della macchina viene rifiutata: l’object storage su filesystem (un errore di avvio), i template degli ambienti di esecuzione con il provider <code>docker</code> (inerti, e il provisioning fallisce in modo evidente) e gli strumenti integrati <code>file_read</code>, <code>file_write</code> e <code>file_glob</code> (un risultato di strumento fallito che l’agente può leggere). Ogni rifiuto indica l’impostazione, la modalità e cosa usare al suo posto.",
+    "cloud": "Per un cloud gestito il repository contiene un albero Terraform in <code>infrastructure/terraform/</code> che punta a Google Cloud: l’API come servizio Cloud Run con un minimo di un’istanza (mantiene un client <code>LISTEN</code> persistente su Postgres ed esegue le operazioni periodiche di manutenzione, quindi scalarla a zero interrompe la consegna in tempo reale); il worker come worker pool di Cloud Run, perché non apre alcuna porta e un Service non diventerebbe mai pronto; un job di migrazione che precede ogni rilascio; Cloud SQL per PostgreSQL 17 e un bucket GCS raggiunto tramite il backend compatibile con S3.",
+    "unwalked": "<strong>Quel percorso è scritto, non ancora percorso.</strong> Il repository lo dice chiaramente, e così questa pagina: non esiste ancora un progetto Google Cloud per esso, nulla nell’albero è stato pianificato o applicato su un progetto reale, il percorso di upload multipart verso GCS non è testato su un bucket reale, il tipo di risorsa worker pool non è stato validato, e il numero di hop del proxy fidato è un segnaposto da misurare, non una misura. Admin e sito pubblico non sono modellati affatto. Va considerato un punto di partenza da verificare, non un deployment supportato.",
+    "dataPage": "Dove vivono i dati di un deployment, cosa conserva il software e cosa non conserva deliberatamente, è trattato in una pagina a parte: <eu>Realizzato nell’UE, e dove vivono i tuoi dati</eu>."
+  }
+}

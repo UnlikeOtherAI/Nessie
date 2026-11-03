@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "The address",
+    "intro": "Every AI app connects to Nessie at one address:",
+    "summary": "That is all any of them needs. Signing in, registering the app and choosing what it may do all happen in Nessie, on a screen that names the app and where it will send you back to. You never copy a key or a token.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> is the same server at its API address, the one Nessie shows under Settings › Security; either works. Running Nessie yourself? Use your own API address with <code>/mcp</code> on the end."
+  },
+  "chatgpt": {
+    "steps": [
+      "Open <plugins>ChatGPT Plugins</plugins>, select the plus button, then <strong>Add custom MCP server</strong>.",
+      "Name it <strong>Nessie</strong>, and under <strong>Connection</strong> enter <code>{{endpoint}}</code>.",
+      "Choose OAuth for authentication. ChatGPT registers itself with Nessie; there is nothing else to fill in.",
+      "Confirm the warning about custom servers, then <strong>Create as a plugin</strong>.",
+      "ChatGPT opens Nessie. Sign in if you are asked, choose what it may do, and press <strong>Allow</strong>."
+    ],
+    "plans": "Whether you can add a custom server depends on your ChatGPT plan and, in a company workspace, on what its admins allow. OpenAI moves these controls from time to time; if yours look different, follow <openai>OpenAI’s current steps</openai> with the address above."
+  },
+  "claude": {
+    "intro": "In claude.ai, the desktop app or the mobile app:",
+    "steps": [
+      "Go to <strong>Customize › Connectors</strong> and select <strong>Add custom connector</strong>.",
+      "Enter <code>{{endpoint}}</code> as the server URL. Leave the OAuth client ID and secret empty.",
+      "If Claude asks how it should identify itself, choose <strong>Register automatically</strong>.",
+      "Select <strong>Connect</strong>. Claude opens Nessie, where you choose what it may do and press <strong>Allow</strong>."
+    ],
+    "teamPlans": "On a Team or Enterprise plan an Owner adds the connector once, under <strong>Organization settings › Connectors</strong>, and each person then connects it with their own Nessie account. Anthropic’s guide: <anthropic>Add a connector that isn’t in the directory</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Then run <code>/mcp</code> in a session and choose to authenticate; Claude Code opens your browser. Do not add an <code>Authorization</code> header yourself."
+  },
+  "other": {
+    "heading": "Any other MCP client",
+    "body": "Nessie speaks streamable HTTP and the MCP authorization profile: OAuth 2.1 with PKCE (S256), dynamic client registration, refresh tokens and resource indicators. A client that supports remote servers with OAuth needs only the address. A command-line agent that cannot open a browser pairs with a short code instead; see <mcp>MCP and connected tools</mcp>."
+  },
+  "decide": {
+    "heading": "What you decide when you connect",
+    "intro": "The app works in Nessie as you, and reaches only what you can reach. On the approval screen you choose:",
+    "items": [
+      "<strong>What it may do.</strong> Read and change boards, read documents and write them as drafts, read Clients, work in Clients, and message customers. Messaging customers is off unless you turn it on. Publishing a document is never a permission: the app can only ask, and you approve each one.",
+      "<strong>Which teams.</strong> The team you are in, and any other team of your organization you tick. The app works in one team at a time and never moves anything between them."
+    ],
+    "lifetime": "A connection lasts 90 days. After that, connect the app again."
+  },
+  "can": {
+    "heading": "What it can do",
+    "items": [
+      "<strong>Tickets:</strong> find projects and boards, create, edit and move tickets, comment, attach files, and manage labels, ticket types and checklists.",
+      "<strong>Documents:</strong> read your knowledge spaces, draft and edit documents and spreadsheets, and ask you to publish one.",
+      "<strong>Clients:</strong> read and work the customer inbox across email, SMS, Facebook, Instagram and website chat; keep contacts and contact lists; prepare newsletter campaigns, which a person always sends; and read contact form submissions."
+    ],
+    "start": "Start a conversation with something like “list my Nessie projects”."
+  },
+  "manage": {
+    "heading": "Seeing and disconnecting what you connected",
+    "body": "Every connected app is listed in Nessie under <strong>Settings › Security › Programs signed in as you</strong>, with what it may do, which teams it reaches and when it was last used. Revoke ends it at once. An organization owner sees every connection in the organization, and can turn connecting off entirely, under <strong>Admin › Security › Programs signed in as people</strong>."
+  },
+  "trouble": {
+    "heading": "If something goes wrong",
+    "items": [
+      "<strong>“Connect Nessie again.”</strong> The 90 days are up, the connection was revoked, or you signed out everywhere. Remove Nessie from the app and add it again.",
+      "<strong>“This connection request has expired or was already answered.”</strong> The approval screen waits ten minutes. Start connecting again from the app.",
+      "<strong>A tool says a permission is missing.</strong> You did not tick it when you allowed the app. Revoke the connection and connect again, ticking it.",
+      "<strong>“This connection can no longer reach the team…”</strong> You left that team. The connection’s other teams keep working; connect again to add it back."
+    ]
+  },
+  "discover": {
+    "heading": "For agents and tools that discover servers",
+    "intro": "Nessie publishes the standard documents an agent looks for:",
+    "catalogs": "<code>{{catalog}}</code> and <code>{{apiCatalog}}</code> — the AI Catalog, naming the Server Card at <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> and <code>{{authorizationServer}}</code> — how to sign in (RFC 9728 and RFC 8414). An unauthenticated call to the MCP endpoint points at the first.",
+    "registry": "<code>{{registryName}}</code> in the official MCP Registry.",
+    "llms": "<code>{{llms}}</code> — this page and the rest of the documentation, for a language model to read."
+  }
+}

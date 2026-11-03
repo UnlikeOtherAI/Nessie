@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Toimiala · {{label}}",
+    "cta": "Pyydä kutsu",
+    "intro": "Tilanne",
+    "day": "Päivän työt",
+    "tabs": "Työn osa-alueet",
+    "next": {
+      "kicker": "Omatoimisesti",
+      "title": "Mitä se tekee seuraavaksi ilman pyyntöä.",
+      "text": "Jokainen kortti näyttää yhden asian, jonka agentit tekevät ilman pyyntöä tällä alalla. Sanat ovat alan omia, mutta toimintatapa on sama, jonka jokainen Nessie-tiimi saa."
+    },
+    "together": {
+      "kicker": "Edelleen viestintäalusta",
+      "text": "Nessie on ennen kaikkea keskustelualusta: kanavat, ketjut, suorat viestit ja puhelut. Sinun ihmisesi ja agenttisi suunnittelevat samoissa kanavissa, päättävät strategiasta yhdessä ja näkevät toistensa työn. Kukaan ei jää ulkopuolelle."
+    },
+    "suite": {
+      "title": "Mihin tämä perustuu",
+      "text": "Tämä sivu nojaa Nessien osiin. Jokainen niistä on selitetty omalla sivullaan."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Panimon myyntiongelma ei ole oluessa vaan jalkatyössä. Pubeja on tuhansia, jokaiseen tarvitaan ensimmäinen viesti, seuranta, näyte ja puhelu, ja ihmiset, joiden pitäisi kaataa oluita maistajaisissa, kirjoittavat sen sijaan sähköposteja, joihin kukaan ei vastaa.",
+        "Nessien agentit selvittävät jokaisen käsityöoluen tarjoavan pubin maassa, päättelevät, mitkä sopivat, ja aloittavat keskustelun niin kuin myyjäsi valitsevat: ensin tekstiviesti, sitten sähköposti tarjouksella, kun pubi vastaa. Jokainen seuranta tehdään ajallaan. Ennen kuin tarjous lähtee, agentti tarkistaa varastosi, joten se ei luvata tynnyriä, jota sinulla ei enää ole."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Pubien etsintä",
+          "title": "Jokainen pubi maassa listalla maanantaihin mennessä.",
+          "summary": "Agentti lukee hakemistoja, karttoja sekä pubien omia sivuja ja some-tilejä ja kokoaa listan niistä oluista, joita kukin pubi jo myy.",
+          "stages": [
+            "Nimeät alueen",
+            "Tutkii pubit",
+            "Arvioi sopivuuden",
+            "CRM:ään",
+            "Lista valmis"
+          ]
+        },
+        "outreach": {
+          "label": "Yhteydenotto",
+          "title": "Ensin teksti, sitten tarjous, sitten seuranta. Ei unohdu koskaan.",
+          "summary": "Myyjäsi hyväksyy strategian kerran. Agentti lähettää ensimmäisen tekstiviestin, ja kun ravintoloitsija vastaa ”sopii, lähetä”, tarjous sähköpostitse seuraa.",
+          "stages": [
+            "Strategia hyväksytty",
+            "Lähettää tekstin",
+            "Ravintoloitsija vastaa",
+            "Lähettää tarjouksen",
+            "Seuranta ajastettu"
+          ]
+        },
+        "stock": {
+          "label": "Varasto",
+          "title": "Tarjoaa vain sitä, mikä on kylmävarastossa.",
+          "summary": "Ennen jokaista tarjousta agentti lukee varaston. Viime viikolla loppuunmyyty IPA ei ole listalla; eilen saapunut uusi pale ale on.",
+          "stages": [
+            "Tarjous pyydetty",
+            "Lukee varaston",
+            "Rakentaa tarjouksen",
+            "Sääntöjesi mukainen",
+            "Lähetetty, oikein"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Rakentaa listan, kun sinä panet olutta",
+          "text": "Joka viikko agentti käy läpi nimeämäsi alueen. Uudet pubit ja uudet omistajat ilmestyvät listalle sen mukaan, mitä he myyvät.",
+          "demo": {
+            "source": "Pubit · Yorkshire",
+            "query": "käsityöolutpubit",
+            "found": [
+              "The Grey Horse, Leeds · 8 käsityöoluthanaa",
+              "Brewdog-vaihtoehto: Northern Monk Refectory",
+              "The Fox, Harrogate · uusi omistaja"
+            ],
+            "chip": "142 pubia listalla · 19 uutta tällä viikolla"
+          }
+        },
+        {
+          "title": "Aloittaa tekstiviestillä, kuten sovitte",
+          "text": "Ensimmäinen viesti on lyhyt ja lähtee tekstiviestinä. Myyjäsi hyväksyy erän kanavassa #myynti; vastaus siirtää keskustelun sähköpostiin, jossa tarjous on.",
+          "demo": {
+            "channel": "myynti",
+            "members": "2 ihmistä · 1 agentti",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "erä 3 näyttää hyvältä, lähetä tekstit.",
+            "reply": "Lähetetty 40 tekstiä. 11 vastasi kyllä; heidän tarjouksensa lähetetään sähköpostitse ja seuranta ajastetaan.",
+            "chip": "11 lämmintä liidiä siirretty Priyalle"
+          }
+        },
+        {
+          "title": "Tarkistaa varaston ennen lupausta",
+          "text": "Pubille menevä tarjous vastaa kylmävarastoa. Jos olut loppuu, agentti vaihtaa sen sinulla olevaan.",
+          "demo": {
+            "system": "Varasto · Kylmävarasto",
+            "ask": "IPA:ta on jäljellä 4 kegiä, tarjotaanko sen sijaan pale alea?",
+            "chip": "Tarjous lähetetty pale alella · IPA pidätetty",
+            "items": [
+              "Pale ale (tynnyri)",
+              "IPA (kegi)",
+              "Stout (tynnyri)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Myyjäsi päättävät strategiasta, agentit tekevät jalkatyön",
+        "text": "Strategian (ensin teksti, keneen soitetaan, mitä tarjotaan) sopivat myyjäsi ja agentit kanavassa #myynti, ja jokainen erä lähtee vasta, kun ihminen hyväksyy sen. Kun pubi sanoo kyllä, agentti antaa sen myyjällesi koko historian kanssa. Tiimisi käyttää päivänsä lämpimiin liideihin ja maistajaisiin, ei ensimmäisiin viesteihin.",
+        "points": [
+          "Myyjä hyväksyy jokaisen yhteydenottoerän ja jokaisen tarjouksen.",
+          "Lämmin vastaus siirretään ihmiselle koko ketjun kanssa.",
+          "Varasto luetaan reaaliajassa; agentti ei koskaan lupaa liikaa."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Pieni huonepeliyritys elää varauksista. Yhteydenottolomake täyttyy yöllä, varauskalenterissa on aukkoja, joita kukaan ei ehdi täyttää, ja uutiskirje lähtee, kun joku viimein ehtii siihen. Turistit kirjoittavat japaniksi, espanjaksi ja saksaksi, ja vastaus tulee myöhässä tai väärällä kielellä.",
+        "Nessien avulla paikan agentit lukevat jokaisen lomakkeen ja sähköpostin, vastaavat siitä, mitä olet kertonut huoneistasi, pitävät kalenterin ja lähettävät uutiskirjeen jokaiselle sillä kielellä, jolla hän kirjoitti. Kun huone tulvii ja lauantai on siirrettävä, agentti löytää kaikki sille varatut ja kertoo heille ennen kuin he lähtevät kotoa."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Varaukset",
+          "title": "Jokainen tiedustelu muuttuu varaukseksi tai selväksi vastaukseksi.",
+          "summary": "Japanilainen perhe kysyy lauantaista keskiyöllä. Kun heräät, he ovat varanneet ajan ja saaneet ajo-ohjeet.",
+          "stages": [
+            "Lomake keskiyöllä",
+            "Lukee japaniksi",
+            "Tarkistaa kalenterin",
+            "Sääntöjesi mukainen",
+            "Varattu ja vahvistettu"
+          ]
+        },
+        "incident": {
+          "label": "Poikkeustilanne",
+          "title": "Kun lauantai on siirrettävä, kaikki kuulevat ennen kuin lähtevät kotoa.",
+          "summary": "Yksi viesti sinulta: ”Faaraon huone on suljettu tällä viikonlopulla.” Agentti löytää kaikki varaukset, laatii uudelleenvarausehdotukset ja lähettää ne, kun sanot niin.",
+          "stages": [
+            "Ilmoitat siitä",
+            "Löytää varaukset",
+            "Laatii ehdotukset",
+            "Hyväksyt",
+            "Kaikki kerrottu"
+          ]
+        },
+        "newsletter": {
+          "label": "Uutiskirje",
+          "title": "Yksi uutiskirje, kirjoitettu kerran, luettu kahdellatoista kielellä.",
+          "summary": "Kirjoitat uutiset uudesta huoneesta. Jokainen tilaaja saa sen kielellä, jolla hän tilasi, ja agentti seuraa niitä, jotka avasivat viestin.",
+          "stages": [
+            "Kirjoitat uutiset",
+            "Kääntää lukijakohtaisesti",
+            "Hyväksyt",
+            "Lähettää listalle",
+            "Seuraa avaajia"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Vastaa lomakkeeseen ennen kuin heräät",
+          "text": "Jokainen yhteydenottolomake luetaan, siihen vastataan omien huonemuistiinpanojesi pohjalta, ja jos kävijä pyytää aikaa, se varataan.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "la 13.00",
+              "la 14.30",
+              "la 16.00",
+              "la 17.30"
+            ],
+            "chip": "Varattu la 16.00 · vahvistettu japaniksi"
+          }
+        },
+        {
+          "title": "Kertoo varatuille kävijöille muutoksesta",
+          "text": "Häiriö, sulkeminen tai myöhäinen avaus: agentti selvittää, keitä asia koskee, ja lähettää jokaiselle yhden viestin hänen omalla kielellään.",
+          "demo": {
+            "channel": "Sähköposti · 14 varausta tänä lauantaina",
+            "message": "Faaraon huone on suljettu lauantaina. Tässä kaksi uutta aikaa tai täysi hyvitys.",
+            "languages": [
+              "japani",
+              "espanja",
+              "saksa"
+            ],
+            "chip": "14 lähetetty · 9 uudelleenvarattu · 2 hyvitetty"
+          }
+        },
+        {
+          "title": "Pitää uutiskirjeen käynnissä",
+          "text": "Lista kasvaa sivustosi tilauslomakkeesta. Agentti valmistelee kuukauden sähköpostin, sinä hyväksyt sen, se lähtee ja agentti raportoi, kuka avasi sen.",
+          "demo": {
+            "when": "Ensimmäinen maanantai · klo 9.00",
+            "chores": [
+              "Laadi tämän kuukauden uutiskirje",
+              "Käännä 12 kielelle",
+              "Raportoi viime kuukauden avaajat"
+            ],
+            "chip": "Luonnos valmis hyväksyttäväksi"
+          }
+        }
+      ],
+      "together": {
+        "title": "Edelleen sinun paikkasi, edelleen sinun äänesi",
+        "text": "Agentit työskentelevät samoissa kanavissa kuin henkilökuntasi. Kysymys kahdenkymmenen hengen ryhmästä nousee kanavaan #varaukset, ja vuorossa oleva henkilö vastaa siihen; agentti hoitaa loput. Kävijöille ei lähde mitään, mitä et ole hyväksynyt, ja kun korjaat vastauksen kerran, se ei toistu.",
+        "points": [
+          "Hyväksyt jokaisen viestin, joka koskee varauksen muutosta.",
+          "Henkilökunta ja agentit suunnittelevat viikonlopun yhdessä kanavassa.",
+          "Kävijä, joka haluaa puhua ihmiselle, saa ihmisen: agentti luovuttaa keskustelun."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Vieraat kysyvät samoja asioita joka tunti: voiko aikaisin sisään, onko pysäköintipaikkaa, kuinka pitkä matka on asemalle, voiko laskun lähettää. Vastaanoton henkilö vastaa niihin, joihin pystyy, ja loput odottavat aamuun.",
+        "Nessien agentit tuntevat kaiken, mitä tiedät kohteesta, ja vastaavat siitä vieraan omalla kielellä sillä kanavalla, jota vieras käytti. Ne ottavat varauspyynnöt vastaan, lähettävät saapumisohjeet ja tuovat poikkeukselliset asiat tiimisi tietoon kanavassa, jossa te jo työskentelette."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Tiedustelut",
+          "title": "Kello 2 yöllä tullut tiedustelu on varaus kello 2.05.",
+          "summary": "Vieras kirjoittaa saksaksi, agentti tarkistaa saatavuuden ja hintasi ja vastaa saksaksi varauslinkin kanssa.",
+          "stages": [
+            "Vieras kirjoittaa",
+            "Tarkistaa saatavuuden",
+            "Tarjoaa hintasi",
+            "Sääntöjesi mukainen",
+            "Varattu"
+          ]
+        },
+        "arrival": {
+          "label": "Saapumiset",
+          "title": "Jokaisella vieraalla on kaikki tarvittava ennen saapumista.",
+          "summary": "Kolme päivää ennen saapumista jokainen vieras saa ajo-ohjeet, ovikoodin ja paikalliset vinkit omalla kielellään, ja agentti vastaa vastauksiin.",
+          "stages": [
+            "Kolme päivää ennen",
+            "Laatii tervetulotoivotuksen",
+            "Kääntää vieraskohtaisesti",
+            "Lähettää WhatsAppilla",
+            "Vastaa vastauksiin"
+          ]
+        },
+        "phone": {
+          "label": "Puhelin",
+          "title": "Puhelimeen vastataan, vaikka vastaanotolla ei ole ketään.",
+          "summary": "Agentti vastaa puheluun, vastaa siihen, mihin pystyy muistiinpanojesi perusteella, ja jättää aamuvuorolle yhteenvedon kaikesta, mitä se ei voinut ratkaista.",
+          "stages": [
+            "Puhelin soi",
+            "Agentti vastaa",
+            "Tarkistaa muistiinpanot",
+            "Yhteenveto #vastaanottoon",
+            "Aamulla jatkuu"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Vastaa vieraalle tämän omalla kielellä",
+          "text": "Vieras kirjoittaa saksaksi; agentti vastaa saksaksi sen mukaan, mitä olet kertonut huoneista ja talon säännöistä.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Tarkistetaan perjantain lähtijät…",
+            "checked": "Huone 4 on vapaa perjantaina klo 10.00 alkaen",
+            "agent": "Vastaanotto",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Vastattu saksaksi 2 minuutissa"
+          }
+        },
+        {
+          "title": "Lähettää saapumistiedot kaikille",
+          "text": "Yksi tervetulotoivotus, jonka kirjoitat kerran, saapuu jokaiselle saapuvalle vieraalle hänen omalla kielellään kolme päivää ennen matkaa.",
+          "demo": {
+            "channel": "WhatsApp · perjantain saapujat",
+            "message": "Huoneesi on valmis klo 15.00 alkaen. Ovikoodi ja ajo-ohjeet ovat alla.",
+            "languages": [
+              "saksa",
+              "ranska",
+              "italia"
+            ],
+            "chip": "11 lähetetty · 3 kysymykseen vastattu"
+          }
+        },
+        {
+          "title": "Nostaa esiin asiat, joita se ei ratkaise",
+          "text": "Vieras haluaa myöhäisen uloskirjautumisen täydelle päivälle. Agentti kysyy kanavassa #vastaanotto, ja vuorossa oleva henkilö päättää yhdellä napautuksella.",
+          "demo": {
+            "channel": "vastaanotto",
+            "members": "3 ihmistä · 1 agentti",
+            "person": "Vastaanottoagentti",
+            "agent": "Sam",
+            "ask": "Huone 7 pyytää uloskirjautumista sunnuntaina klo 14.00, huone vaihtuu klo 15.00. Sallitaanko?",
+            "reply": "Kyllä, sallitaan. Kerro heille, että klo 14.00 sopii.",
+            "chip": "Vieras kerrottu 1 minuutissa"
+          }
+        }
+      ],
+      "together": {
+        "title": "Tiimisi asettaa säännöt, agentit noudattavat niitä",
+        "text": "Talon säännöt, hinnat ja poikkeukset ovat sinun. Agentit toimivat niiden sisällä ja kysyvät, kun jokin menee niiden ulkopuolelle. Vastaanotto, siivous ja agentit jakavat samat kanavat, joten myöhässä saapuva vieras tai rikki mennyt lämmityskattila on yksi ketju, jonka kaikki näkevät.",
+        "points": [
+          "Hinnat ja hyvitykset muuttuvat vain ihmisen hyväksynnällä.",
+          "Vieraan valitus päätyy aina ihmiselle.",
+          "Siivous näkee agentin saapumislistan samassa kanavassa."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Ravintola elää kymmenistä pienistä päätöksistä päivässä, joihin palvelun aikana ei ole aikaa: toimittajatilaus, pöytä, joka on varattu kahdesti, arvostelu, johon pitää vastata, ja vakiasiakkaat, joiden pitäisi kuulla perjantain erikoisesta.",
+        "Nessien agentit kirjautuvat varastojärjestelmääsi, pöytäkirjaasi ja sometileillesi. Ne seuraavat varastoa ja huomaavat, että hampurilaispihvit, äyriäiset ja osa vihanneksista loppuvat ennen lauantaita. Keskiviikkona ne kysyvät: ”Haluatko, että teen tilauksen, jotta viikonloppuna ei ole pulaa?” Sanot kyllä, ja se on tehty."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Varasto",
+          "title": "Tilaus lähtee keskiviikkona, ei lauantai-aamuna.",
+          "summary": "Agentti lukee varastojärjestelmän joka päivä. Kun se näkee, että viikonloppu on vajaa, se laatii toimittajatilauksen ja kysyy sinulta kerran.",
+          "stages": [
+            "Lukee varaston",
+            "Näkee vajauksen",
+            "Laatii tilauksen",
+            "Hyväksyt",
+            "Toimitus perjantaina"
+          ]
+        },
+        "reviews": {
+          "label": "Arvostelut",
+          "title": "Jokaiseen arvosteluun vastataan sinun äänelläsi.",
+          "summary": "Arvostelu ilmestyy Googleen tai Instagramiin. Agentti vastaa niin kuin opetit; valitus odottaa ihmistä.",
+          "stages": [
+            "Arvostelu julkaistu",
+            "Lukee varauksen",
+            "Laatii vastauksen",
+            "Sääntöjesi mukainen",
+            "Vastattu"
+          ]
+        },
+        "regulars": {
+          "label": "Vakiasiakkaat",
+          "title": "Vakiasiakkaat kuulevat perjantain erikoisesta tekstiviestillä.",
+          "summary": "Kokki kirjoittaa erikoisen kanavaan #keittiö. Agentti muuttaa sen WhatsApp- tai tekstiviestiksi niille vakiasiakkaille, jotka halusivat kuulla siitä, ja kirjaa vastaukset varauksiin.",
+          "stages": [
+            "Kokki julkaisee erikoisen",
+            "Laatii viestin",
+            "Hyväksyt",
+            "Lähetetty vakiasiakkaille",
+            "Vastaukset kirjattu"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Seuraa varastoa puolestasi",
+          "text": "Kun agentti on kirjautunut varastonhallintajärjestelmääsi, se näkee, mikä on loppumassa ja mitä viikonlopun varaukset tarvitsevat.",
+          "demo": {
+            "system": "Varasto · Keittiö",
+            "ask": "Haluatko, että teen tilauksen keskiviikkona, jotta viikonloppuna ei ole pulaa?",
+            "chip": "Tilaus hyväksytty · toimitus perjantaina klo 7.00",
+            "items": [
+              "Hampurilaispihvit",
+              "Äyriäiset",
+              "Vihannekset"
+            ]
+          }
+        },
+        {
+          "title": "Vastaa arvosteluun niin kuin sinä vastaisit",
+          "text": "Agentti on lukenut aiemmat vastauksesi ja varauksen, johon arvostelu liittyy. Kiitos lähtee suoraan; valitus laaditaan sinulle valmiiksi.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Perjantain erikoinen: metsäsienitagliatelle. Varaa pöytä linkistä.",
+            "person": "Marta Ruiz",
+            "comment": "Onko tämä kasvisruokaa? Tulen sisareni kanssa perjantaina!",
+            "reply": "On, ja meillä on pöytä kahdelle klo 19.30, jos se sopii. Pidetäänkö se?",
+            "chip": "Vastattu 3 minuutissa · pöytä varattu"
+          }
+        },
+        {
+          "title": "Ottaa varauksen tekstiviestistä",
+          "text": "Vakiasiakas lähettää tekstiviestin ravintolan numeroon. Agentti tarkistaa varauskirjan, tarjoaa vapaat pöydät ja vahvistaa valitun.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Pöytä kuudelle lauantai-iltana?",
+            "slots": [
+              "la 18.00",
+              "la 18.30",
+              "la 20.00",
+              "la 21.00"
+            ],
+            "chip": "Varattu la 20.00 · vahvistettu tekstiviestillä"
+          }
+        }
+      ],
+      "together": {
+        "title": "Keittiö, sali ja agentit samassa huoneessa",
+        "text": "Kokki, päällikkö ja agentit jakavat samat kanavat. Erikoisen julkaisee ihminen kanavassa #keittiö; agentti muuttaa sen vakiasiakkaiden tekstiviestiksi. Toimittajatilaus odottaa omistajan kyllää. Jos agentti vastaa väärin kerran, kerrot sen, eikä se toistu.",
+        "points": [
+          "Omistaja hyväksyy jokaisen toimittajatilauksen ja jokaisen hyvityksen.",
+          "Agentti ei yksin vastaa valitukseen koskaan.",
+          "Henkilökunta näkee, mitä agentti lähetti ja kenelle, samassa ketjussa."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Toimiston aika kuluu muistuttelemiseen: pankkitiedot, jotka eivät ole tulleet, kuitit, joita asiakas unohtaa jatkuvasti, ALV-ilmoitus, joka erääntyy yhdeksän päivän päästä eikä siinä ole vielä lukuja. Osakas, jonka pitäisi neuvoa, lähettää muistutussähköposteja.",
+        "Nessien agentit tuntevat jokaisen asiakkaan määräajat ja sen, mitä kustakin puuttuu. Ne muistuttavat kohteliaasti omalla äänelläsi siinä kanavassa, jossa asiakas vastaa, ja kertovat sinulle, ketkä asiakkaat ovat jäljessä. Uuden asiakkaan asettaa agentti: toimeksiantokirje, kysely ja pääsy kirjanpitojärjestelmään. Sinun ihmisesi antavat neuvot."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Muistutukset",
+          "title": "Puuttuvat asiakirjat pyydetään joka viikko, sinun äänelläsi.",
+          "summary": "Agentti tietää, mitä kustakin asiakkaasta puuttuu, ja pyytää sitä. Kun se saapuu, agentti arkistoi sen ja merkitsee listan. Näet, ketkä ovat jäljessä.",
+          "stages": [
+            "Maanantain tarkistus",
+            "Löytää puuttuvat",
+            "Muistuttaa jokaista asiakasta",
+            "Arkistoi saapuneet",
+            "Näet, ketkä ovat jäljessä"
+          ]
+        },
+        "deadlines": {
+          "label": "Määräajat",
+          "title": "Jokainen ilmoitus on taulussa päivämääriensä kanssa.",
+          "summary": "ALV-ilmoitukset, tilikaudet ja vuosi-ilmoitukset: agentti pitää ne taulussa, siirtää niitä työn edetessä ja varoittaa kaksi viikkoa etukäteen.",
+          "stages": [
+            "Määräaika asetettu",
+            "Seuraa työtä",
+            "Varoittaa kaksi viikkoa ennen",
+            "Osakas tarkistaa",
+            "Ilmoitettu"
+          ]
+        },
+        "onboarding": {
+          "label": "Uudet asiakkaat",
+          "title": "Uusi asiakas on valmis ennen ensimmäistä tapaamista.",
+          "summary": "Toimeksiantokirje lähetetty, kysely vastattu, pääsy kirjanpitojärjestelmään pyydetty: agentti hoitaa perustamisen ja kertoo, mitä se sai selville.",
+          "stages": [
+            "Asiakas liittyy",
+            "Lähettää kirjeen",
+            "Kerää vastaukset",
+            "Osakas vahvistaa",
+            "Valmis neuvomaan"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Muistuttaa puuttuvista",
+          "text": "Joka maanantai agentti kirjoittaa asiakkaille, jotka ovat velkaa asiakirjoja, sinun äänelläsi, ja raportoi, ketkä ovat jäljessä.",
+          "demo": {
+            "when": "Joka maanantai · klo 8.00",
+            "chores": [
+              "Muistuta 9 asiakasta tiliotteista",
+              "Arkistoi 4 saapunutta",
+              "Raportoi, ketkä ovat jäljessä"
+            ],
+            "chip": "3 asiakasta jäljessä · osakas tiedotettu"
+          }
+        },
+        {
+          "title": "Vastaa kysymyksiin",
+          "text": "”Voinko vähentää tämän?” ”Milloin ALV on maksettava?” Agentti vastaa sinun omien ohjeidesi pohjalta; kaikki neuvonta odottaa tilitoimiston asiantuntijaa.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Milloin ALV-ilmoituksemme on määräajassa ja mitä tarvitsette vielä minulta?",
+            "working": "Tarkistetaan Tomin määräajat ja asiakirjalista…",
+            "checked": "Määräaika 7. helmikuuta · 2 tiliotetta puuttuu",
+            "agent": "Ashdown",
+            "subject": "ALV-ilmoitus",
+            "reply": "Määräaika on 7. helmikuuta. Tarvitsemme vielä lokakuun ja marraskuun tiliotteet.",
+            "chip": "Vastattu 1 minuutissa · ei neuvoja"
+          }
+        },
+        {
+          "title": "Pitää taulun ajan tasalla",
+          "text": "Jokainen määräaika on tiketti. Agentti siirtää sitä työn edetessä ja pyytää osakasta tarkistamaan ennen ilmoittamista.",
+          "demo": {
+            "ask": "Tee Barker Ltd:n ALV-ilmoitus · maksettavaa 4 120 £",
+            "chip": "Priya tarkisti ja ilmoitti"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agentit muistuttavat; tilitoimiston asiantuntijat neuvovat",
+        "text": "Toimisto ja sen agentit jakavat kanavan per asiakas. Agentti hoitaa muistutukset, arkistoinnin ja perustamisen; osakas tarkistaa jokaisen ilmoituksen ja antaa jokaisen neuvon. Agentti ei neuvo koskaan, ja kun se on epävarma, se kysyy kanavassa.",
+        "points": [
+          "Osakas tarkistaa jokaisen ilmoituksen ennen lähettämistä.",
+          "Neuvon antaa ihminen; agentti vastaa vain tosiasioihin sinun ohjeidesi pohjalta.",
+          "Asiakkaat tavoittavat aina oman asiantuntijansa, eivät vain agenttia."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Pienellä hyväntekeväisyysjärjestöllä on yksi ihminen hoitamassa varainhankintaa, viestintää ja vapaaehtoisvuoroja, yleensä samaan aikaan. Avustuksia jää hakematta, koska kukaan ei huomannut niitä; lahjoittajille kiitetään myöhään; vapaaehtoiset kuulevat lauantain tapahtumasta vasta perjantai-iltana.",
+        "Nessien agentit etsivät yön aikana avustukset, joihin olette oikeutettuja, ja laativat hakemukset vuosikertomuksestanne, ohjeistanne ja aiemmista hakemuksistanne. Viisi on aamulla hyväksyttävänäsi, ja agentti ehdottaa tarkistavansa listan uudelleen joka toinen viikko. Jokaiseen lahjoitukseen vastataan kiitoksella sinun äänelläsi, ja vapaaehtoiset kuulevat lauantaista maanantaina."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Avustukset",
+          "title": "Jokainen avustus, johon olet oikeutettu, löydetty ja laadittu.",
+          "summary": "Säätiöt, kunnat ja arpajaisrahastot: agentti vertaa kriteerejä siihen, mitä teette, ja laatii sopivat hakemukset omista asiakirjoistasi.",
+          "stages": [
+            "Etsii yön aikana",
+            "Tarkistaa ehdot",
+            "Laatii omista asiakirjoista",
+            "Hyväksyt",
+            "Lähetetty"
+          ]
+        },
+        "donors": {
+          "label": "Lahjoittajat",
+          "title": "Jokainen lahjoittaja kiitetään samana päivänä.",
+          "summary": "Lahjoitus saapuu; agentti kirjoittaa kiitoksen niin kuin johtajanne kirjoittaisi, lisää lahjoittajan oikealle listalle ja merkitsee, mistä hän välittää.",
+          "stages": [
+            "Lahjoitus saapuu",
+            "Laatii kiitoksen",
+            "Sääntöjesi mukainen",
+            "Lisätään CRM:ään",
+            "Kiitetty"
+          ]
+        },
+        "volunteers": {
+          "label": "Vapaaehtoiset",
+          "title": "Lauantai järjestetään maanantaina.",
+          "summary": "Agentti kysyy, kuka pääsee, täyttää vuorolistan, lähettää tiedot WhatsAppilla kunkin vapaaehtoisen kielellä ja kertoo koordinaattorille, keitä puuttuu.",
+          "stages": [
+            "Tapahtuma taulussa",
+            "Kysyy, kuka pääsee",
+            "Täyttää vuorolistan",
+            "Koordinaattori tarkistaa",
+            "Kaikki perehdytetty"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Löytää avustukset yön aikana",
+          "text": "Pyydä kerran. Agentti etsii, vertaa ehdot hyväntekeväisyysjärjestöösi ja palaa niiden kanssa, jotka voitte saada.",
+          "demo": {
+            "source": "Avustusrahoittajat · Iso-Britannia",
+            "query": "nuorten urheilu, alle 25 000 £",
+            "found": [
+              "Sport England · pienet avustukset, 3 vk",
+              "Community Fund · Awards for All",
+              "Maakuntasäätiö · nuorisoohjelma"
+            ],
+            "chip": "5 hakemusta laadittu hyväksyttäväksi"
+          }
+        },
+        {
+          "title": "Odottaa hyväksyntääsi ennen lähettämistä",
+          "text": "Jokainen hakemus laaditaan omista asiakirjoistasi, ja se odottaa vastuuhenkilöä, joka lukee sen ja painaa Hyväksy.",
+          "demo": {
+            "ask": "Lähetä Sport England -pieni avustus · 9 800 £",
+            "chip": "Hana hyväksyi · lähetetty"
+          }
+        },
+        {
+          "title": "Tiedottaa vapaaehtoisia",
+          "text": "Yksi viesti lauantaista tavoittaa jokaisen vuorolistan vapaaehtoisen omalla kielellään WhatsAppissa.",
+          "demo": {
+            "channel": "WhatsApp · lauantain 18 vapaaehtoista",
+            "message": "Lauantai: tavataan paviljongilla klo 9.00. Heijastinliivit ja käsineet annetaan; tuo mukanasi vettä.",
+            "languages": [
+              "englanti",
+              "urdu",
+              "puola"
+            ],
+            "chip": "18 lähetetty · 16 vahvisti · 2 muistutettu"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agentit etsivät; ihmiset päättävät, mitä pyydetään",
+        "text": "Johtaja, varainhankkija ja agentit työskentelevät samoissa kanavissa. Agentti tuo avustukset ja luonnokset; ihmiset päättävät, mitkä lähetetään ja mitä järjestö lupaa. Lahjoittajasuhteet pysyvät ihmisillä; agentti huolehtii siitä, ettei yhtäkään unohdeta.",
+        "points": [
+          "Ihminen hyväksyy jokaisen hakemuksen ja jokaisen lahjoittajaviestin.",
+          "Agentti selittää, miksi avustus sopii, ja oppii siitä, mitä hylkäät.",
+          "Vapaaehtoiset ja lahjoittajat tavoittavat aina ihmisen."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Kuka tahansa ajanvarauksiin perustuva liike tuntee hiljaisen puhelimen hinnan: varaus, joka meni naapurin kampaamoon, koska kukaan ei vastannut, tai aika, joka jäi tyhjäksi, koska peruutus tuli aamukahdeksalta.",
+        "Nessien agentit vastaavat puhelimeen, verkkosivujen chattiin, WhatsAppiin ja sähköpostiin. Ne varaavat ajan kalenteriisi, lähettävät muistutuksen kaksi päivää ennen, ja kun joku peruuttaa, ne tarjoavat paikan odotuslistalle ennen kuin vastaanottaja on ehtinyt riisua takkinsa. Kysymykset, joihin vastaat kahdenkymmenen kertaa päivässä, saavat vastauksen omista muistiinpanoistasi."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Varaukset",
+          "title": "Varattu sitä kanavaa käyttäen, jota asiakas käytti.",
+          "summary": "Tekstiviesti, puhelu, viesti Instagramissa: agentti lukee kalenterin, tarjoaa vapaat ajat ja vahvistaa asiakkaan valitseman.",
+          "stages": [
+            "Asiakas kirjoittaa tai soittaa",
+            "Lukee kalenterin",
+            "Tarjoaa vapaat ajat",
+            "Sääntöjesi mukainen",
+            "Varattu ja muistutettu"
+          ]
+        },
+        "cancellation": {
+          "label": "Peruutukset",
+          "title": "Peruttu aika täytetään ennen kuin se maksaa sinulle.",
+          "summary": "Klo 10.00 aika peruutetaan kello 8.10. Kello 8.20 agentti on tarjonnut sitä kolmelle odottajalle, ja ensimmäinen, joka sanoo kyllä, saa sen.",
+          "stages": [
+            "Peruutus klo 8.10",
+            "Lukee odotuslistan",
+            "Tarjoaa ajan",
+            "Ensimmäinen kyllä voittaa",
+            "Kalenteri taas täynnä"
+          ]
+        },
+        "questions": {
+          "label": "Kysymykset",
+          "title": "Kahdenkymmenen päivittäistä kysymystä, vastattuina muistiinpanoistasi.",
+          "summary": "Pysäköinti, hinnat, mitä tuoda, kuinka kauan kestää: agentti vastaa siihen, mitä kirjoitit kerran. Kaikki lääketieteellinen tai epätavallinen menee ihmiselle.",
+          "stages": [
+            "Kysymys saapuu",
+            "Tarkistaa muistiinpanot",
+            "Vastaa suoraan",
+            "Epätavallinen → ihmiselle",
+            "Vastattu"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Varaa tekstiviestistä",
+          "text": "Asiakas lähettää tekstiviestin studion numeroon. Agentti lukee kalenterin ja tarjoaa vapaat ajat; varaus ja muistutus asetetaan yhdellä kertaa.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Onko torstai-iltapäivälle mahdollisuutta leikkaukseen ja väritykseen?",
+            "slots": [
+              "to 13.00",
+              "to 14.30",
+              "to 16.00",
+              "pe 10.00"
+            ],
+            "chip": "Varattu to 16.00, Leah · muistutus ti"
+          }
+        },
+        {
+          "title": "Täyttää peruutuksen",
+          "text": "Aika tarjotaan odotuslistalle heti, kun se vapautuu, ja jokaista ihmistä viestitään hänen omalla kielellään.",
+          "demo": {
+            "channel": "Teksti · odotuslista, 3 ihmistä",
+            "message": "10.00 aika vapautui juuri tänään. Ensimmäinen, joka vastaa, saa sen.",
+            "languages": [
+              "englanti",
+              "romania",
+              "espanja"
+            ],
+            "chip": "Täytetty 6 minuutissa"
+          }
+        },
+        {
+          "title": "Lähettää muistutukset joka päivä",
+          "text": "Kaksi päivää ennen jokaiselle ajalle lähtee muistutus. Muutosta tarvitsevat vastaukset varataan uudelleen; loput vahvistetaan kalenteriin.",
+          "demo": {
+            "when": "Joka päivä · klo 9.00",
+            "chores": [
+              "Muistuta torstain 14 asiakasta",
+              "Varaa uudelleen 2, jotka vastasivat",
+              "Vahvista loput kalenteriin"
+            ],
+            "chip": "Valmis · 1 poisjäämisriski merkitty"
+          }
+        }
+      ],
+      "together": {
+        "title": "Vastaanotto ilman turhaa rutiinityötä",
+        "text": "Vastaanottaja ja agentit työskentelevät samassa kanavassa. Agentti varaa ja muistuttaa; vastaanottaja hoitaa asiakkaan, joka haluaa puhua, ja kertoo agentille kerran, kun jotain pitää tehdä toisin. Lääketieteellinen, henkilökohtainen tai epätavallinen asia kuuluu ihmiselle.",
+        "points": [
+          "Hinnat ja peruutusmaksut muuttuvat vain, kun sanot niin.",
+          "Lääketieteellinen tai henkilökohtainen asia siirretään aina ihmiselle.",
+          "Henkilökunta näkee jokaisen agentin tekemän varauksen kalenterissa ja kanavassa."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Konsultin laskutettava tunti on se, joka kuluu ehdokkaan kanssa, joka sopii tehtävään, tai asiakkaan kanssa, joka on palkkaamassa. Loppu päivästä kuluu ehdokkaiden etsintään, ensihaastatteluihin, aikataulujen edestakaiseen sovitteluun ja seurantaan, joka jäi tekemättä.",
+        "Nessien agentit etsivät jokaiselle tehtävälle työpaikkasivustoilta ja omasta tietokannastasi, lähettävät ensimmäisen viestin, esittävät konsultin laatimat seulontakysymykset ja varaavat haastattelun molempien kalenteriin. Jokainen ehdokas ja asiakas saa seurannan ajallaan. Konsultti näkee lyhytlistan, ei kasaa."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Hankinta",
+          "title": "Lyhytlista jokaiseen tehtävään aamuksi.",
+          "summary": "Agentti etsii sivustoilta ja tietokannastasi yön aikana, pisteyttää jokaisen ehdokkaan toimeksiannon mukaan, ja konsultti aloittaa päivän kymmenellä nimellä.",
+          "stages": [
+            "Tehtävä avattu",
+            "Etsii yön aikana",
+            "Pisteyttää sopivuuden",
+            "Konsultti valitsee",
+            "Lyhytlista, 10 nimeä"
+          ]
+        },
+        "screening": {
+          "label": "Seulonta",
+          "title": "Ensimmäinen seulonta hoituu itsestään omilla kysymyksilläsi.",
+          "summary": "Agentti kirjoittaa jokaiselle ehdokkaalle, esittää konsultin kysymykset ja kirjaa vastaukset ehdokkaan tietoihin. Palkkatoive, irtisanomisaika ja työlupa: hoidettu ennen puhelua.",
+          "stages": [
+            "Kirjoittaa ehdokkaalle",
+            "Esittää kysymyksesi",
+            "Kirjaa vastaukset",
+            "Sääntöjesi mukainen",
+            "Valmis puheluun"
+          ]
+        },
+        "interviews": {
+          "label": "Haastattelut",
+          "title": "Haastattelut varattu ilman aikataulujen edestakaista pallottelua.",
+          "summary": "Agentti löytää ajan, joka sopii asiakkaalle ja ehdokkaalle, lähettää kutsut ja valmisteluohjeet ja muistuttaa palautteesta jälkikäteen.",
+          "stages": [
+            "Asiakas sanoo kyllä",
+            "Löytää ajan",
+            "Lähettää kutsut",
+            "Muistuttaa palautteesta",
+            "Tarjousvaihe"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Hankkii yön aikana",
+          "text": "Työpaikkasivustot ja oma tietokantasi luetaan joka yö jokaiselle avoimelle tehtävälle. Sopiva ehdokas pisteytetään ja odottaa aamulla.",
+          "demo": {
+            "source": "Sivustot + tietokanta · 6 avointa tehtävää",
+            "query": "Senior QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 v kokemus, irtisanomisaika 4 vk",
+              "M. Lindqvist · senior QS, sopimussuhde",
+              "A. Byrne · QS, muuttamassa Manchesteriin"
+            ],
+            "chip": "10 lyhytlistalla Danille"
+          }
+        },
+        {
+          "title": "Tekee ensimmäisen seulonnan",
+          "text": "Omat kysymyksesi agentti esittää, ja vastaukset kirjautuvat ehdokkaan tietoihin ennen kuin konsultti tarttuu puhelimeen.",
+          "demo": {
+            "agents": [
+              "Hankinta",
+              "Seulonta",
+              "Varaus"
+            ],
+            "chip": "Seulottu ja varattu · yksi ketju per ehdokas"
+          }
+        },
+        {
+          "title": "Varaa haastattelun",
+          "text": "Agentti löytää ajan, joka sopii molemmille osapuolille, ja lähettää kutsut, osoitteen ja valmisteluohjeet.",
+          "demo": {
+            "from": "Rekrytoiva esimies, Fairbank",
+            "ask": "Voimmeko tavata J. Okaforin tällä viikolla?",
+            "slots": [
+              "ti 10.00",
+              "ke 14.00",
+              "to 11.00",
+              "pe 9.30"
+            ],
+            "chip": "Varattu to 11.00 · molemmat osapuolet kutsuttu"
+          }
+        }
+      ],
+      "together": {
+        "title": "Konsultit sijoittavat, agentit pitävät prosessin liikkeessä",
+        "text": "Toimisto ja agentit jakavat kanavan per tehtävä. Agentti tuo lyhytlistan ja sen perustelut; konsultti valitsee, keneen soitetaan, ja kertoo agentille, mitä seuraavalla kerralla etsiä. Tarjoukset, hinnat ja kaikki, mistä asiakas välittäisi, tekevät ihmiset.",
+        "points": [
+          "Konsultti hyväksyy jokaisen lyhytlistan ja jokaisen asiakasviestin.",
+          "Agentti oppii toimiston säännöt kerran ja noudattaa niitä.",
+          "Ehdokkaat ja asiakkaat tavoittavat aina konsultin, ei pelkästään agenttia."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Työ, jota arkkitehtitoimisto haluaa, julkaistaan joka päivä jonnekin: kunnan hankintaportaaliin, asumisyhtiön tarjouslistalle, suuren yhtiön lehdistötiedotteeseen uudesta tontista. Kahdeksan hengen toimistossa kukaan ei ehdi lukea niitä kaikkia, joten toimisto kuulee työstä vasta, kun kilpailija voittaa sen.",
+        "Nessien agentit jakavat maan kuntiin ja hallinnollisiin alueisiin ja seuraavat jokaista. Ne seuraavat 500 suurinta Ison-Britannian yritystä kaikesta, mikä vaatii arkkitehdin. Kun jokin sopii, agentti lukee tarjouspyynnön, vertaa sitä portfolioosi ja laatii kiinnostuksen ilmaisun. Neljä ehdotusta odottaa sinua; luet ne ja hyväksyt ne, joihin kannattaa tarjota."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Tarjouspyynnöt",
+          "title": "Jokainen kunnan portaali luettu joka yö.",
+          "summary": "317 kuntaa, joilla kullakin on oma portaali. Agentti lukee ne kaikki joka yö ja säilyttää ne, jotka sopivat toimistolle.",
+          "stages": [
+            "Seuraa jokaista kuntaa",
+            "Lukee tarjouspyynnön",
+            "Tarkistaa sopivuuden",
+            "Laatii tarjouksen",
+            "Pöydälläsi klo 8"
+          ]
+        },
+        "companies": {
+          "label": "Suuret asiakkaat",
+          "title": "Kun suuri yritys suunnittelee rakennusta, kuulet ensimmäisenä.",
+          "summary": "Uusi pääkonttori, tehtaan laajennus, myymäläketju: agentti lukee ilmoitukset ja rakennuslupahakemukset ja laatii ensimmäisen lähestymisen.",
+          "stages": [
+            "Yritys ilmoittaa",
+            "Lukee suunnitelmat",
+            "Laatii lähestymisen",
+            "Hyväksyt",
+            "Tapaaminen varattu"
+          ]
+        },
+        "bid": {
+          "label": "Tarjous",
+          "title": "Ehdotus laaditaan aiemmasta työstäsi.",
+          "summary": "Agentti kirjoittaa portfoliostasi, palkkioasteistasi ja asiakirjoistasi. Arkkitehdit muokkaavat suunnitteluperustelut; agentti hoitaa lomakkeet, määräajat ja lähetyksen.",
+          "stages": [
+            "Valitset tarjouksen",
+            "Laatii asiakirjoistasi",
+            "Arkkitehdit muokkaavat",
+            "Osakas hyväksyy",
+            "Lähetetty ajoissa"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Lukee portaalit yön aikana",
+          "text": "Jokainen kunta valitsemillasi alueilla, joka yö. Löydetty pisteytetään portfoliotasi vasten, ennen kuin näet sen.",
+          "demo": {
+            "source": "Kuntien portaalit · 317 seurattavaa",
+            "query": "arkkitehtipalvelut",
+            "found": [
+              "Leedsin kaupunki · koulun laajennus",
+              "Bristolin kaupunki · kirjaston saneeraus",
+              "Kentin kaupunki · 40 asunnon puitesopimus"
+            ],
+            "chip": "4 ehdotusta valmiina klo 8.00"
+          }
+        },
+        {
+          "title": "Tarjoukset valmiina hyväksyttäväksesi",
+          "text": "Jokainen luonnos odottaa osakasta. Luet sen kahvin ääressä ja hyväksyt, palautat muistiinpanojen kanssa tai hylkäät.",
+          "demo": {
+            "ask": "Lähetä tarjous: Bristolin kirjaston saneeraus, palkkio 48 000 £",
+            "chip": "Marek hyväksyi · lähetetty klo 9.12"
+          }
+        },
+        {
+          "title": "Ei koskaan myöhästy määräajasta",
+          "text": "Jokainen avoin tarjous on taulussa määräaikoineen. Agentti muistuttaa kanavassa tiimiäsi asiakirjoista, joita se vielä tarvitsee.",
+          "demo": {
+            "when": "Joka aamu · klo 7.30",
+            "chores": [
+              "Bristol: 6 päivää jäljellä, 2 asiakirjaa puuttuu",
+              "Kentin puitesopimus: kysymykset vastattu",
+              "Leeds: lähetetty, odottaa tulosta"
+            ],
+            "chip": "Taulu päivitetty · 2 ihmistä muistutettu"
+          }
+        }
+      ],
+      "together": {
+        "title": "Agentit löytävät työn, arkkitehdit päättävät, mitä tavoitellaan",
+        "text": "Se, mihin tarjouksiin mennään, on keskustelu osakkaiden ja agenttien välillä kanavassa joka aamu. Agentti tuo lyhytlistan ja sen perustelut; osakkaat valitsevat. Suunnitteluperustelut pysyvät arkkitehdeillä; lomakkeet, määräajat ja muistuttelu menevät agenteille.",
+        "points": [
+          "Osakas hyväksyy jokaisen tarjouksen ennen lähettämistä.",
+          "Arkkitehdit muokkaavat ehdotusta samassa ketjussa, jossa agentti sen laati.",
+          "Agentti perustelee, miksi se nosti tarjouspyynnön esiin, ja oppii siitä, mitä hylkäät."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Rakennusliike menettää työtä kahdessa paikassa: tarjouskilpailut, joita se ei nähnyt, ja tarjoukset, jotka lähtivät viikkoa myöhässä, koska arvioija oli työmaalla. Sitten se menettää hyvän tahdon, kun asiakkaan täytyy soittaa kysyäkseen, miksi rappari ei tullut.",
+        "Nessien agentit seuraavat julkisia tarjouspalveluja ja asumisyhtiöitä alueilla, joilla toimitte, lukevat kaikki toimiston postiin tulevat tiedustelut ja laativat tarjouksen omasta hintakirjastasi. Työn aikana ne muuttavat työnjohtajan kanavaan kirjoittaman viestin asiakkaalle tekstiviestinä menevään päivitykseen ja tilaavat materiaalit ennen kuin kuorma-auto joutuu odottamaan."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Tarjouskilpailut",
+          "title": "Jokainen julkinen työ alueellasi löytyy sinä päivänä, kun se julkaistaan.",
+          "summary": "Kunnat, asumisyhtiöt ja koulut julkaisevat työnsä. Agentti lukee ne kaikki ja säilyttää työt, jotka yrityksenne pystyy tekemään.",
+          "stages": [
+            "Seuraa portaaleja",
+            "Lukee työn",
+            "Tarkistaa kapasiteetin",
+            "Laatii tarjouksen",
+            "Päätät sinä"
+          ]
+        },
+        "quotes": {
+          "label": "Tarjoukset",
+          "title": "Tarjous laaditaan hintakirjastasi samana päivänä.",
+          "summary": "Asiakas lähettää sähköpostia laajennuksesta. Agentti kysyy kysymykset, jotka aina kysyt, laatii tarjouksen hinnoistasi, ja arvioijasi tarkistaa sen.",
+          "stages": [
+            "Tiedustelu saapuu",
+            "Kysyy kysymyksesi",
+            "Laatii hintakirjan pohjalta",
+            "Arvioija hyväksyy",
+            "Tarjous lähetetty"
+          ]
+        },
+        "site": {
+          "label": "Työmaa",
+          "title": "Asiakas kuulee ennen kuin joutuu kysymään.",
+          "summary": "Työnjohtaja kirjoittaa työkanavaan ”rappari siirtyi torstaiksi”. Agentti kertoo asiakkaalle tekstiviestillä ja siirtää toimituksen.",
+          "stages": [
+            "Työnjohtaja kirjoittaa",
+            "Kertoo asiakkaalle",
+            "Siirtää toimituksen",
+            "Sääntöjesi mukainen",
+            "Kukaan ei joudu kyselemään"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Löytää tarjouskilpailut, jotka voitat",
+          "text": "Agentti lukee jokaisen portaalin alueellasi ja pudottaa pois sen, mitä et pysty tekemään: liian kaukana, liian suuri, väärä ala.",
+          "demo": {
+            "source": "Tarjouskilpailut · 64 km:n säteellä",
+            "query": "rakennustyöt",
+            "found": [
+              "Asumisyhtiö · 12 keittiön uusimista",
+              "Paikallishallinto · salin katto",
+              "Kouluyhtymä · luokkarakennus"
+            ],
+            "chip": "3 sopii · tarjoukset laadittu esimiehelle"
+          }
+        },
+        {
+          "title": "Pitää asiakkaan ajan tasalla",
+          "text": "Yksi rivi työnjohtajalta muuttuu yhdeksi tekstiviestiksi asiakkaalle yrityksen äänellä, uudella päivämäärällä.",
+          "demo": {
+            "channel": "job-17-oakfield",
+            "members": "4 ihmistä · 1 agentti",
+            "person": "Gary Holt",
+            "agent": "Toimisto",
+            "ask": "rappari on nyt torstaina, ei tiistaina. Kerrotaanko asiakkaalle?",
+            "reply": "Kerrottiin rouva Patelille tekstiviestillä. Hän sopii torstain kanssa. Kipsilevyjen toimitus siirtyi keskiviikoksi.",
+            "chip": "Asiakas kerrottu · toimitus siirretty"
+          }
+        },
+        {
+          "title": "Tilaa ennen kuin kuorma-auto odottaa",
+          "text": "Kirjautuneena kauppatilillesi agentti näkee, mitä seuraava vaihe tarvitsee, ja kysyy sinulta ennen tilauksen tekemistä.",
+          "demo": {
+            "system": "Kauppa · Oakfieldin työ",
+            "ask": "Kipsilevyt loppuvat ennen torstaita. Tilataanko 40 levyä keskiviikoksi?",
+            "chip": "Gary hyväksyi tilauksen · keskiviikko klo 7.00",
+            "items": [
+              "Kipsilevy",
+              "Eristys",
+              "Kiinnikkeet"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Työmaa johtaa työtä, agentit hoitavat paperityön",
+        "text": "Työnjohtaja, arvioija ja agentit jakavat yhden kanavan per työ. Tarjous lähtee vain, kun arvioija hyväksyy sen, ja tarjouskilpailuun osallistutaan vain, kun esimies sanoo niin. Agentti oppii hintasi ja sääntösi kerran ja noudattaa niitä.",
+        "points": [
+          "Arvioija hyväksyy jokaisen tarjouksen, esimies jokaisen tarjouskilpailun.",
+          "Asiakaspäivitykset tulevat siitä, mitä työnjohtaja todella kirjoitti.",
+          "Materiaalit tilataan ihmisen kyllällä omalta kauppatililtäsi."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Kiinteistönvälitystoimiston päivä koostuu tiedusteluista: portaali lähettää neljäkymmentä, puhelin soi, jokainen haluaa näyttöä, ja jokainen näyttö haluaa jatkoseurantaa. Välittäjät, joiden pitäisi viedä kaupat maaliin, viettävät iltapäivän siirrellen torstain aikatauluja.",
+        "Nessien agentit vastaavat jokaiseen tiedusteluun kohteen ilmoituksen ja muistiinpanojesi pohjalta, varaavat näytön kalenteriin, lähettävät muistutuksen ja seuraavat jälkikäteen kysymyksellä, jonka olisit itse kysynyt. Myyjä saa viikkoraportin ilman, että kukaan kirjoittaa sitä. Välittäjäsi puhuvat niille ostajille, jotka ovat valmiita."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Tiedustelut",
+          "title": "Neljäkymmentä portaalitiedustelua vastattu ennen toimiston aukeamista.",
+          "summary": "Jokainen saa vastauksen ilmoituksesta ja valinnan näyttöajoista. Ne, jotka varataan, ovat kalenterissa yhdeksään mennessä.",
+          "stages": [
+            "Portaalitiedustelu",
+            "Lukee ilmoituksen",
+            "Tarjoaa näyttöajat",
+            "Sääntöjesi mukainen",
+            "Näyttö varattu"
+          ]
+        },
+        "followup": {
+          "label": "Seuranta",
+          "title": "Jokaiselle näytölle seuranta seuraavana aamuna.",
+          "summary": "Agentti kysyy, mitä ostaja ajatteli, kirjaa vastauksen ostajan tietoihin ja kertoo välittäjälle, mitkä ostajat ovat kiinnostuneita.",
+          "stages": [
+            "Näyttö tapahtuu",
+            "Kysyy seuraavana aamuna",
+            "Kirjaa vastauksen",
+            "Lämpimät välittäjälle",
+            "Tarjous tehty"
+          ]
+        },
+        "vendors": {
+          "label": "Myyjät",
+          "title": "Myyjän perjantain päivitys kirjoittaa itse itsensä.",
+          "summary": "Näytöt, palaute, portaalin katselukerrat: agentti laatii jokaiselle myyjälle viikkosähköpostin tapahtuneesta. Välittäjä hyväksyy sen yhdellä napautuksella.",
+          "stages": [
+            "Perjantai klo 16.00",
+            "Kerää viikon",
+            "Laatii myyjäkohtaisesti",
+            "Hyväksyt",
+            "Myyjät päivitetty"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Varaa näytön tiedustelusta",
+          "text": "Ostaja kirjoittaa portaaliin kello 23.40. Agentti vastaa ilmoituksen perusteella ja tarjoaa ajat, jotka välittäjäsi ovat pitäneet vapaina.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Onko Elm Road 14 vielä vapaana? Voisimmeko katsoa sitä tällä viikolla?",
+            "slots": [
+              "ke 17.30",
+              "to 12.00",
+              "to 18.00",
+              "la 10.30"
+            ],
+            "chip": "Varattu to 18.00 · muistutus asetettu"
+          }
+        },
+        {
+          "title": "Seuraa aamulla",
+          "text": "Tekstiviesti seuraavana aamuna toimiston äänellä. Vastaus kirjautuu ostajan tietoihin, ja välittäjä näkee, ketkä ovat lämpimiä.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Pidimme siitä paljon. Ottaisivatko he 5 000 £ pyyntihintaa alemmalla?",
+            "working": "Kirjataan palaute ja tarkistetaan myyjän muistiinpanot…",
+            "checked": "Ostaja merkitty lämpimäksi · välittäjälle ilmoitettu",
+            "agent": "Hartley",
+            "subject": "Elm Road 14",
+            "reply": "Hienoa kuulla. Jo soittaa sinulle tänään tarjouksesta.",
+            "chip": "Luovutettu Jolle koko ketjun kanssa"
+          }
+        },
+        {
+          "title": "Kirjoittaa myyjäpäivityksen",
+          "text": "Joka perjantai jokainen myyjä kuulee, mitä tapahtui: näytöt, palaute ja portaalin kiinnostus, luonnosteltuna välittäjän hyväksyttäväksi.",
+          "demo": {
+            "when": "Joka perjantai · klo 16.00",
+            "chores": [
+              "Elm Road 14: 3 näyttöä, 1 lämmin",
+              "Mill Lane 7: hintatarkistus ehdotettu",
+              "Flat 2, The Maltings: tarjous odottaa"
+            ],
+            "chip": "18 myyjäpäivitystä valmiina hyväksyttäväksi"
+          }
+        }
+      ],
+      "together": {
+        "title": "Välittäjät sulkevat kaupat, agentit pitävät kalenterin",
+        "text": "Tiimi ja agentit jakavat yhden kanavan per kohde. Agentti varaa, muistuttaa ja seuraa; välittäjä soittaa, kun ostaja on valmis. Tarjoukset, hintamuutokset ja kaikki, mistä myyjä olisi huolissaan, lähtevät vain, kun ihminen sanoo niin.",
+        "points": [
+          "Välittäjä hyväksyy jokaisen myyjäpäivityksen ja jokaisen hintakeskustelun.",
+          "Lämmin ostaja luovutetaan ihmiselle koko historian kanssa.",
+          "Vuokranantajat ja myyjät voivat aina pyytää ihmistä ja saavat hänet."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Kaupan parhaat asiakkaat ovat niitä, jotka jo ostavat. He haluavat tietää, milloin uusi kausi tulee, milloin heidän kokonsa on taas kaupassa, milloin se, mistä he kysyivät, on tullut. Niiden kertominen vie ihmiseltä päivän viikossa, joten sitä ei tapahdu.",
+        "Nessien agentit ovat kirjautuneet varastojärjestelmääsi ja CRM:ään. Kun toimitus saapuu, ne kertovat asiakkaille, jotka kysyivät, WhatsAppilla, tekstiviestillä tai sähköpostilla, asiakkaan omalla kielellä. Ne vastaavat kysymykseen ”missä tilaukseni on” tilausjärjestelmästä, ajavat tiimisi hyväksymää kuukausikampanjaa ja vastaavat somepostiesi kommentteihin äänelläsi."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Uusi tavara",
+          "title": "Toimitus saapuu, ja oikeat asiakkaat kuulevat siitä.",
+          "summary": "Neljäkymmentä ihmistä kysyi talvitakista. Kun se on hyllyssä, lähtee neljäkymmentä viestiä, kukin asiakkaan omalla kielellä, ja sinä hyväksyt jokaisen ensin.",
+          "stages": [
+            "Toimitus kirjattu",
+            "Etsii kysyjät",
+            "Laatii viestin",
+            "Hyväksyt",
+            "Asiakkaille kerrottu"
+          ]
+        },
+        "support": {
+          "label": "Asiakastuki",
+          "title": "”Missä tilaukseni on?” vastattu itse tilauksesta.",
+          "summary": "Agentti lukee tilauksen, kuljetusyhtiön seurannan ja palautuskäytännön ja vastaa. Hyvitys odottaa ihmistä.",
+          "stages": [
+            "Asiakas kirjoittaa",
+            "Lukee tilauksen",
+            "Tarkistaa käytännön",
+            "Sääntöjesi mukainen",
+            "Vastattu"
+          ]
+        },
+        "campaign": {
+          "label": "Kampanjat",
+          "title": "Kuukausikampanja laaditaan, ei pelätä.",
+          "summary": "Agentti laatii sähköpostin ja julkaisut siitä, mikä on uutta ja mikä myi. Tiimisi muokkaa ja hyväksyy; agentti lähettää ja raportoi.",
+          "stages": [
+            "Kuukausi alkaa",
+            "Laatii sähköpostin ja julkaisut",
+            "Tiimi muokkaa",
+            "Hyväksyt",
+            "Lähetetty ja mitattu"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Kertoo vakioasiakkaille, mitä on tullut",
+          "text": "Yksi viesti toimituksesta, lähetetty niille asiakkaille, jotka sitä halusivat, kukin omalla kielellään ja heidän valitsemallaan kanavalla.",
+          "demo": {
+            "channel": "WhatsApp · 40 asiakasta, jotka kysyivät",
+            "message": "Villakangastakki on taas saatavilla kaikissa kokoissa. Haluatko, että varaamme sinulle yhden?",
+            "languages": [
+              "englanti",
+              "puola",
+              "portugali"
+            ],
+            "chip": "40 lähetetty · 12 varattu · 9 myyty"
+          }
+        },
+        {
+          "title": "Vastaa tukeen tilauksesta",
+          "text": "Agentti lukee tilauksen ja seurannan ja kertoo asiakkaalle, mitä näkee. Hyvitys laaditaan ja odottaa sinun kylläsi.",
+          "demo": {
+            "ask": "Hyvitä 64,00 € tilaukselle #2210 (palautettu, vastaanotettu)",
+            "chip": "Nina hyväksyi · hyvitys lähetetty"
+          }
+        },
+        {
+          "title": "Pitää sometilin elossa",
+          "text": "Se julkaisee sen, minkä hyväksyt, ja vastaa kommentteihin sen alla niin kuin opetit.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Villatakit ovat taas saatavilla. Kaikki koot, myymälässä ja verkossa.",
+            "person": "Ola Nowak",
+            "comment": "Onko tätä vihreänä koossa 12?",
+            "reply": "On. Meillä on kaksi jäljellä vihreänä koossa 12. Varataanko yksi lauantaihin asti?",
+            "chip": "Vastattu 4 minuutissa · yksi varattu"
+          }
+        }
+      ],
+      "together": {
+        "title": "Myymälä ja agentit jakavat kassan",
+        "text": "Henkilökunta ja agentit keskustelevat samoissa kanavissa. Asiakkaan kysymys, joka vaatii ihmisen, saa ihmisen; viesti neljällekymmenelle asiakkaalle lähtee vasta, kun joku tiimistä hyväksyy sen. Hinnat, hyvitykset ja kampanjat pysyvät ihmisillä.",
+        "points": [
+          "Jokaisen asiakkaille lähtevän viestin hyväksyy ihminen ensin.",
+          "Hyvitykset ja hintamuutokset odottavat sinun kylläsi.",
+          "Asiakas, joka pyytää ihmistä, siirretään hänelle koko ketjun kanssa."
+        ]
+      }
+    }
+  }
+}

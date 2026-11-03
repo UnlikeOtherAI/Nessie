@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Kas nepieciešams, pirms sākat",
+    "intro": "Nessie ir pnpm monorepo ar Node pakalpojumiem un divām statiskām paketēm. Neatkarīgi no tā, kā to palaižat, vispirms ir jābūt šīm četrām lietām.",
+    "items": [
+      "<strong>PostgreSQL ar <code>pgvector</code>.</strong> Tas nav izvēles, un to nevar aizstāt ar citu — migrācijas izpilda <code>CREATE EXTENSION vector</code> un izveido <code>vector(1024)</code> kolonnas. Ražošanā tiek izmantots <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 un pnpm.</strong> Katrs Dockerfile mapē <code>infrastructure/docker/</code> tiek veidots uz <code>node:22-slim</code>, un repozitorijs savu pakotņu pārvaldnieku fiksē saknes <code>package.json</code> failā (<code>pnpm@10.22.0</code>).",
+      "<strong>Ar OpenAI saderīgs modeļa galapunkts un tam atbilstoša atslēga.</strong> Gan aģenti, gan iegulšana (embeddings) iet caur to. Skatiet tālāk sadaļu „Inferences konfigurēšana”.",
+      "<strong>S3 saderīga objektu krātuve</strong> jebkurai izvietošanai, kas nav vietējā izstrādes vide. Augšupielādes lokālajā diskā netiek pieņemtas ārpus <code>local</code> režīma, un šis noraidījums ir palaišanas kļūda, nevis pazemināta palaišana — skatiet „Viena mašīna vai pārvaldīts mākonis”."
+    ],
+    "tooling": "Docker un reversais starpniekserveris (reverse proxy) ir vajadzīgi konteineru ceļam, kas aprakstīts tālāk, un domēns ar TLS ir vajadzīgs visam, kas sasniedzams no interneta.",
+    "sizingGap": "Aparatūras izmēri — minimālais procesors, atmiņa un diska apjoms konkrētam cilvēku skaitam — repozitorijā nekur nav norādīti, tāpēc arī šī lapa tos nenorāda."
+  },
+  "components": {
+    "heading": "Komponentes un to savienojums",
+    "columns": {
+      "component": "Komponente",
+      "whatItIs": "Kas tā ir",
+      "ingress": "Piekļuve no tīmekļa"
+    },
+    "yes": "Jā",
+    "no": "Nē",
+    "objectStorageName": "Objektu krātuve",
+    "rows": {
+      "admin": "Produkta saskarne — statiska pakotne, ko veido Vite un pasniedz nginx.",
+      "api": "Fastify HTTP/WebSocket API. Katrs klients runā tikai ar to.",
+      "gateway": "Pēc izvēles push starpniekserveris APNs un FCM. Izslēgts, kamēr to tieši neieslēdzat.",
+      "objectStorage": "Pielikumi, avatāri un zināšanu bāzes faili. S3 saderīga; ražošanā MinIO.",
+      "postgres": "Datubāze, darbu rinda un reāllaika kopne — visas trīs.",
+      "web": "Publiskā vietne. Statiska, pēc izvēles un nav saistīta ar produkta darbināšanu.",
+      "worker": "Aģentu orķestrācija un fona izpilde. Pārbauda darbu rindu; nesaista nevienu portu."
+    },
+    "oneImage": "API un worker ir <strong>viens attēls</strong>. Abas pakotnes ir cieši saistītas, tāpēc <code>Dockerfile.app</code> veido visu komandu vienreiz, un worker konteiners komandu pārraksta uz <code>node worker/dist/index.js</code>. <code>local</code> režīmā worker konteinera nav vispār: API palaiž worker iebūvētu savā procesā.",
+    "noRedis": "<strong>Redis nav.</strong> Darbu rinda un reāllaika transports abi balstās uz Postgres — apzināts lēmums, nevis izlaidums. Google Cloud koks dzēš savus Pub/Sub un Redis moduļus tā paša iemesla dēļ.",
+    "ports": {
+      "heading": "Porti",
+      "local": "Vietējā izstrādē API ir uz <code>5454</code>, bet admin uz <code>5455</code>. Šie divi ir fiksēti un nav apspriežami: pārējie rīki repozitorijā, tostarp pārlūka testu komplekti, uz tiem paļaujas, un abu pakalpojumu palaišana citur, lai izvairītos no konflikta, sabojā šos rīkus, nevis apiet problēmu.",
+      "production": "Ražošana ir cits jautājums, un iepriekšējais noteikums uz to neattiecas. API konteiners iekšēji klausās uz <code>5554</code> (fiksēts ar <code>NESSIE_API_PORT</code>), bet push starpniekserveris — uz <code>5556</code>; abi atrodas aiz reversā starpniekservera."
+    }
+  },
+  "development": {
+    "heading": "Darbināšana vienā mašīnā izstrādei",
+    "intro": "Repozitorijs piegādā Compose failu, kurā ir tikai datubāze, un tas ir viss, kas vajadzīgs vietējai izstrādes darba plūsmai.",
+    "afterInstall": "Šis konteiners publicē Postgres uz <code>55432</code>, un lietotājs, parole un datubāze visi ir nosaukti <code>nessie</code>. Ievietojiet savienojuma virkni <code>.env</code> failā repozitorija saknē — API izstrādes skripts to nolasa — un pēc tam vienreiz izpildiet migrācijas un izveidojiet worker, jo lokālajā režīmā API ielādē worker no tā būvētā <code>dist</code>:",
+    "afterEnv": "<code>pnpm dev</code> palaiž API un admin paralēli ar karsto pārlādi, uz 5454 un 5455. Pārbaudiet, vai API atbildēja uz <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres un pgvector prasība",
+    "extensions": "Trīs paplašinājumus izveido pašas migrācijas — <code>vector</code>, <code>pg_trgm</code> un <code>pgcrypto</code>, tāpēc lomai, kas tās izpilda, jābūt atļautai paplašinājumu izveidei. Pārvaldītā Postgres gadījumā tieši to vispirms vajag pārbaudīt.",
+    "vectorWidth": "Vektora platums ir daļa no shēmas, nevis iestatījums. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> un <code>knowledge_page_chunks.embedding</code> ir <code>vector(N)</code> kolonnas, un <code>N</code> ir norādīts vienreiz kā <code>EMBEDDING_DIMENSIONS</code> failā <code>packages/schemas/src/embedding.ts</code> — pašlaik 1024, dabiskais platums iegulšanas modelim, ko izmanto ražošana. Katrs iegulšanas pieprasījums nosūta šo platumu, tāpēc nodrošinātājs, kas atbildētu ar citu, neizdodas skaļi, nevis ieraksta vektorus, ko datubāze noraida. Pāreja uz iegulšanas modeli citā platumā nozīmē šīs konstantes maiņu, migrācijas rakstīšanu, kas pārtipizē trīs kolonnas, un atkārtotu iegulšanu: dažādu platumu vektorus nevar pārvērst, tāpēc migrācija tos nullē, nevis saīsina.",
+    "sharedNetwork": "Ja Nessie darbināt blakus citām lietojumprogrammām kopīgā Docker tīklā, dodiet tā datubāzes konteineram atšķirīgu nosaukumu. Projekta paša Compose servisa nosaukums ir <code>nessie-postgres</code>, nekad <code>postgres</code>, jo servisa nosaukums kļūst par DNS aizstājvārdu kopīgajā tīklā, un sadursme liek <code>postgres:5432</code> cikliski pārslēgties starp divām datubāzēm."
+  },
+  "configuration": {
+    "heading": "Konfigurācija",
+    "layers": "Izpildlaika konfigurācija ir slāņota: fails <code>nessie.config.json</code> tiek montēts API un worker tikai lasīšanai, un virs tā ir vides mainīgie. Atbilstību starp abiem nosaka <code>ConfigEnvMap</code> pakotnē <code>packages/config</code>, kas ir autoritatīvais saraksts.",
+    "mode": "<code>NESSIE_MODE</code> izvēlas izvietošanas veidu: <code>local</code> (noklusējums un izstrādātāju ceļš), <code>hosted</code> vai <code>selfHosted</code> — to iestata pašizvietota instalācija. Tas atspējo izstrādes pieteikšanos un prasa CORS atļauto izcelsmju sarakstu.",
+    "tableIntro": "Šie ir iestatījumi, bez kuriem <code>selfHosted</code> izvietojums neizsāksies vai nedarbosies:",
+    "columns": {
+      "variable": "Mainīgais",
+      "why": "Kāpēc"
+    },
+    "rows": {
+      "authSecret": "32 baiti heksadecimālā formātā (<code>openssl rand -hex 32</code>). Paraksta sesijas un sākotnējās iestatīšanas pilnvaras. Startēšana bez tā neizdodas ārpus <code>local</code> režīma, un tai jābūt vienādai katrā replikā un visos izlaidumos, citādi katra sesija beidzas pie katra izlaiduma.",
+      "cors": "Admin izcelsme. Admin un API ir atsevišķas izcelsmes, un API jāieraksta savā atļauto izcelsmju sarakstā to, kuru tas apkalpo.",
+      "database": "Postgres savienojuma virkne.",
+      "keyRing": "JSON atslēgu gredzens un etiķete, kas izvēlas aktīvo sakni; nepieciešams ārpus <code>local</code> režīma. Tā ir <em>atsevišķa</em> sakne no paraksta noslēpuma — gredzens šifrē katru noturīgo noslēpumu, ko Nessie glabā. Neizmantojiet vienu kā otru.",
+      "model": "Kur iet inference. Skatiet zemāk.",
+      "publicUrls": "Izmanto, lai veidotu OAuth pāradresācijas URI ārpus HTTP pieprasījuma. API pieprasījuma laikā met kļūdu, ja nav pirmā.",
+      "storage": "Jābūt <code>s3</code>. <code>filesystem</code> ir noklusējums, un to noraida režīmos <code>hosted</code> un <code>selfHosted</code>, tāpēc izvietojums, kas šeit neko neiestata, neizsāksies, nevis rakstīs augšupielādes diskā, kuram neviens cits konteiners nepiekļūst."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> satur precīzu visu iestatījumu formātu, ar pēc izvēles blokiem — objektu krātuve, noslēpumu glabātuve, SSO, saistītais pasts — komentētiem savās vietās. Pilnais katalogs, ieskaitot katru pēc izvēles iestatījumu, ir <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Izvietošana ar Docker Compose",
+    "intro": "Nokopējiet <code>.env.prod.example</code> uz <code>.env</code> blakus <code>docker-compose.prod.yml</code> un aizpildiet to, pēc tam palaidiet datubāzi, veidojiet, migrējiet un startējiet. Secība ir svarīga: migrācijas un sēklas (seeds) tiek izpildītas pret jau darbojošos datubāzi, pirms kāds serviss apkalpo.",
+    "lint": "Ražošanas Dockerfile pirms katras pakotnes veidošanas izpilda tās lint, tāpēc lint kļūda ir veidošanas kļūda.",
+    "reconcile": {
+      "heading": "Saskaņošanas solis nav izvēles",
+      "body": "<code>reconcile</code> sēj katras organizācijas noklusējuma politikas noteikumus un atjauno aizsargāto MCP un Personal Assistant rīku piešķīrumus. API to agrāk darīja startējot katrā replikā; tagad tas tikai pieslēdzas, klausās un neko citu nedara, tātad <strong>bez šā soļa pirmajai organizācijai nav politikas noteikumu, un katrs aģenta piesaistes mēģinājums tiek noraidīts</strong>. Tas ir idempotents, tāpēc izpildīt to katrā izvietošanā nemaksā neko — un atjauninājums, kas uzstādīts ar roku, arī to jāizpilda."
+    }
+  },
+  "firstOwner": {
+    "heading": "Pirmais īpašnieka konts",
+    "intro": "Jaunai <code>selfHosted</code> instalācijai nav lietotāju, tāpēc API izveido vienreizēju sākotnējās iestatīšanas pilnvaru un ieraksta iestatīšanas URL žurnālā. Pilnvara glabājas Postgres, nevis procesā, tāpēc katrs replika par to vienojas.",
+    "open": "Atveriet <bootstrapUrl/> un izveidojiet īpašnieka kontu. Pilnvara beidzas pēc 15 minūtēm; lai izveidotu jaunu, restartējiet API pakalpojumu.",
+    "sso": "<strong>Ja konfigurējat SSO, sākotnējās iestatīšanas solis nav vispār.</strong> Sākotnējās iestatīšanas režīms tiek apslāpēts brīdī, kad ir ieslēgts ārējais autentifikācijas nodrošinātājs — citādi tas nolaupītu pieteikšanās ekrānu —, un pirmā persona, kas pieslēdzas caur SSO, izveido noklusējuma komandu un kļūst par tās īpašnieku."
+  },
+  "inference": {
+    "heading": "Inferences konfigurēšana",
+    "chat": "Tērzēšana ir saderīga ar OpenAI. <code>NESSIE_MODEL_BASE_URL</code> ir galapunkts, <code>NESSIE_MODEL_API_KEY</code> ir bearer atslēga, un <code>NESSIE_MODEL_PROVIDER</code> nosauc adapteri — Nessie kompilē adapterus <code>openai</code>, <code>kimi</code> un <code>deepseek</code>, un visu pārējo sasniedz caur vispārīgo ar OpenAI saderīgo savienotāju. <code>NESSIE_MODEL_NAME</code> nosaka izvietojuma noklusējuma modeli, kuru pārspēj katra aģenta pašas modeļa izvēle.",
+    "embeddings": "<strong>Iegulšana (embeddings) tiek maršrutēta atsevišķi</strong>, jo tērzēšanas nodrošinātājs to var nesniegt vispār — piemēram, DeepSeek nav iegulšanas galapunkta. Katrs neiestatīts lauks <code>NESSIE_EMBEDDING_*</code> manto tērzēšanas nodrošinātāju, tāpēc izvietojums, kas neiestata nevienu, iegulst caur tērzēšanas galapunktu. Iestatiet <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> un, uz starpniekservera, kas maršrutē pēc servisa, servisa segmentu, ja tērzēšanas nodrošinātājs nevar iegult. Ja to izdarīt nepareizi, neizdodas klusi, nevis skaļi: atmiņas atsaukšana un zināšanu bāzes meklēšana pāriet uz leksisko kanālu un turpina darbu, žurnālā reģistrējot <code>kb_search: query embedding failed</code>.",
+    "accounting": "Nessie pašas izdevumu uzskaite — katras organizācijas marķieru virsgrāmata un budžeta vārti — nav atkarīga no tā, uz kuru galapunktu jūs to norādāt, un darbojas vienādi neatkarīgi no tā, vai ir konfigurēta parakstīta katra izsaukuma atribūcija."
+  },
+  "signIn": {
+    "heading": "Pieteikšanās",
+    "intro": "Nessie autentificē cilvēkus caur UnlikeOtherAI, kas pārvalda arī organizācijas un komandu struktūru. Admin pieteikšanās lapā ir viena poga „Pieteikties / Reģistrēties”.",
+    "flow": "Integrācija ir config-JWT plūsma, nevis standarta OIDC: API pasniedz parakstītu RS256 konfigurācijas dokumentu adresē <code>GET /api/auth/sso/config</code> un atbilstošo JWKS adresē <code>GET /.well-known/jwks.json</code>, abas API saimniekā. Tās uzstādīšana ir vienreizēja secība — ģenerējiet RSA-2048 atslēgu pāri un iestatiet <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> un <code>UOA_CONTACT_EMAIL</code>; vienreiz noklikšķiniet pogu, kas izveido integrācijas pieprasījumu; pieprasījumu apstipriniet, kas uz kontaktadresi nosūta vienreizēju saiti ar klienta noslēpumu; iestatiet <code>UOA_CLIENT_SECRET</code> un restartējiet API. <code>kid</code> katram domēnam jābūt unikālam."
+  },
+  "domain": {
+    "heading": "Novietošana aiz domēna ar TLS",
+    "origins": "Izvietojums apkalpo trīs vārdus: publisko vietni, admin un API. <strong>Admin un API izcelsmes nav savstarpēji aizstājamas.</strong> <code>Dockerfile.admin</code> paketē iebūvē <code>VITE_API_BASE_URL</code> būvēšanas laikā, tāpēc katrs būvētais admin artefakts — ieskaitot darbvirsmas būvējumu, kas to ietver — jāveido pret API izcelsmi. Ja to veidojat pret admin pašas izcelsmi, <code>/api/auth/providers</code> atrisinās uz admin HTML čaulu, un pieteikšanās paliks iestrēgusi pie „Notiek nodrošinātāju ielāde...”.",
+    "proxy": "Ražošanā TLS beidzas pie Caddy, kas iegūst sertifikātus katram saimniekvārdam caur HTTP-01 un tam nav vajadzīgs DNS nodrošinātāja spraudnis. Norādiet starpniekserveri uz admin un vietnes konteineriem portā 80 un uz API tā iekšējā portā.",
+    "hops": "Iestatiet <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> uz starpniekserveru skaitu API priekšā — 1 aiz viena reversā starpniekservera. Noklusējums ir <code>0</code>, kas pilnībā ignorē <code>X-Forwarded-For</code>. Šis ir viens lēmums ar divām sekām: tas arī nosaka autentifikācijas ātruma ierobežojumu atslēgu, tāpēc, ja tas ir par zemu, katrs klients dalās ar starpniekservera kopu, un, ja par augstu, klients var viltot savu adresi. Kļūdieties uz zemāku pusi un izmēriet to.",
+    "subdomains": "Katras organizācijas un komandas apkalpošana savā apakšdomēnā ir iespējama un pēc noklusējuma izslēgta. To regulē <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>: ja tas nav iestatīts, nomnieki netiek maršrutēti pēc saimniekvārda vispār, un sertifikātu izsniegšanas vārti <code>NESSIE_TLS_CHECK_KEY</code> noraida visu, kamēr tas nav iestatīts — kas ir pareizs noklusējums izvietojumam, kas šo funkciju neizmanto.",
+    "health": {
+      "heading": "Veselības pārbaudes",
+      "columns": {
+        "endpoint": "Galapunkts",
+        "question": "Jautājums, uz kuru tas atbild"
+      },
+      "rows": {
+        "alive": "Vai šis process ir dzīvs? Neizdodas tikai tad, kad tas ir sācis iztukšošanu (drain).",
+        "ops": "Kā klājas izvietojumam? Pārskats cilvēkam — worker pulsa signāli, rindas dziļums, nederīgie darbi — nevis zonde.",
+        "ready": "Vai šī replika var pieņemt jaunus pieprasījumus? Šo vajag norādīt slodzes sadalītājam."
+      },
+      "drain": "Uz <code>SIGTERM</code> API veic iztukšošanu, nevis nomirst uz vietas. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> ierobežo šo iztukšošanu, un noklusējums ir 25 sekundes; turiet to zem gracijas perioda, ko jūsu orķestrators dod konteinerim, citādi izpildlaiks procesu nogalina pirms tam, un iztukšošana neko nedod."
+    }
+  },
+  "upgrading": {
+    "heading": "Jaunināšana",
+    "steps": "Jaunināšana ir <code>prisma migrate deploy</code> pret esošo datubāzi, pēc tam sēklas, pēc tam <code>reconcile</code>. Tās pašas četras komandas, kas pirmajā izvietošanā.",
+    "tested": "Ceļš ir pārbaudīts tam maršrutam, ko patiesi izvēlas pašizvietotājs, nevis pret jaunu datubāzi: CI atjauno momentuzņēmumu, kas uzņemts divdesmit migrācijas aiz, migrē to līdz pašreizējai galvai, validē shēmu un izpilda pārbaudi pār galvenajām tabulām. Jebkurš izlaidums šajā pēdējā logā ir pierādīts jaunināšanas avots. Migrāciju mapes pēc iesniegšanas ir nemainīgas, un lint solis neizdodas būvēšanā, ja kāda tiek pārdēvēta, pārnumurēta, dzēsta vai mainīta, jo visas četras darbības sabojā <code>migrate deploy</code> datubāzei, kas jau ierakstījusi veco rindu.",
+    "parked": "<strong>Viena neizdevusies migrācija aptur katru izvietošanu pēc tās.</strong> <code>migrate deploy</code> apstājas pie pirmās kļūmes un noraida katru vēlāku migrāciju ar <code>P3009</code>, tāpēc instalācija paliek uz vecā izlaiduma, līdz kāds to notīra ar roku. Pašas projekta ražošana vienu dienu noraidīja katru izvietošanu šādā veidā. To notīrīt nozīmē apstiprināt, ka neizdevusies migrācija patiesi tika atcelta — nevienam tās izveidotajam objektam nevajadzētu eksistēt, un viss, ko tā mainīja, joprojām būtu sākotnējā formā — un tikai tad atzīmēt to kā atceltu. Migrācija, kas daļēji pielietota, nav kandidāts.",
+    "backupGap": "Dublēšana un atjaunošana pašizvietotajai Compose izvietošanai repozitorijā nav dokumentēta, tāpēc šī lapa nesniedz procedūru tai."
+  },
+  "scaling": {
+    "heading": "Viena mašīna vai pārvaldīts mākonis",
+    "proven": "Vienas servera Docker Compose ceļš, kas aprakstīts augstāk, ir tas, kas ir pierādīts: tas ir tas, ko projekta pati ražošana darbina vienā serverī, ar datubāzi, objektu krātuvi, API, worker, admin un vietni kā konteineriem aiz kopīga reversā starpniekservera.",
+    "enforced": "Mērogošana pāri vienai mašīnai maina trīs lietas, un visas tās ir ieviestas, nevis tikai ieteiktas. Ārpus <code>local</code> režīma Nessie darbina API un worker kā atsevišķus procesus un kā vairākas katra kopijas, tāpēc jebkura spēja, kas pieņem, ka viens process pieder mašīnas diskam, tiek noraidīta: failu sistēmas objektu krātuve (palaišanas kļūda), izpildvides veidnes ar <code>docker</code> nodrošinātāju (neefektīvas, un nodrošināšana skaļi neizdodas) un iebūvētie rīki <code>file_read</code>, <code>file_write</code> un <code>file_glob</code> (neveiksmīgs rīka rezultāts, ko aģents var nolasīt). Katrs noraidījums nosauc iestatījumu, režīmu un to, ko lietot tā vietā.",
+    "cloud": "Pārvaldītam mākonim repozitorijs satur Terraform koku <code>infrastructure/terraform/</code>, kas mērķē uz Google Cloud: API kā Cloud Run serviss ar minimumu viens instance (tam ir pastāvīgs Postgres <code>LISTEN</code> klients un tas veic uzturēšanas pārbaudes, tāpēc mērogošana līdz nullei aptur reāllaika piegādi), worker kā Cloud Run worker pool, jo tas nesaista portu un Service nekad nekļūtu gatavs, migrācijas darbs, kas nosaka katru izvietošanu, Cloud SQL for PostgreSQL 17 un GCS grozs, kam piekļūst caur S3 saderīgo aizmuguri.",
+    "unwalked": "<strong>Šis ceļš ir uzrakstīts, bet nav izmēģināts.</strong> Repozitorijs to saka skaidri, un tā arī šī lapa: Google Cloud projekts tam neeksistē, nekas kokā nav ieplānots vai pielietots pret reālu projektu, daudzdaļu augšupielādes ceļš uz GCS nav pārbaudīts pret reālu grozu, worker-pool resursa tips nav validēts, un tajā esošais uzticamā starpniekservera lēcienu skaits ir vietturis, nevis izmērīta vērtība. Admin un publiskā vietne tur nav modelēti vispār. Uztveriet to kā sākumpunktu, ko jūs pārbaudāt, nevis kā atbalstītu izvietojumu.",
+    "dataPage": "Kur atrodas izvietojuma dati, ko programmatūra glabā un ko tā apzināti neglabā, ir atsevišķa lapa: <eu>ražots ES, un kur atrodas jūsu dati</eu>."
+  }
+}

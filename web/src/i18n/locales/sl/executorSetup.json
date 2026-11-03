@@ -1,0 +1,47 @@
+{
+  "intro": "Izvajalnik poveže računalnik, ki ga nadzirate, z Nessiejem. Namestite ga pod uporabniškim računom operacijskega sistema, katerega datoteke in programe naj uporablja. Node.js ali izvorna koda nista potrebna.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI zahteva macOS 15 ali novejši na Apple Silicon:",
+    "apps": "Za celotno namizno aplikacijo Nessie ali samostojni izvajalnik z lokalnim oknom dovoljenj:",
+    "choose": "Izberite vmesnik, ki ga želite uporabljati. Za vsako povezavo zaženite en nadzornik. V aplikaciji izvajalnika <strong>Nastavitve → Odpri Nessie Executor, ko se prijavim</strong> upravlja samodejni zagon."
+  },
+  "debian": {
+    "heading": "Debian in Ubuntu",
+    "intro": "Uporabite podpisani repozitorij APT na x86_64 Debian 12+ ali Ubuntu 22.04+:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux in AlmaLinux",
+    "intro": "Uporabite podpisani repozitorij RPM na x86_64 Fedora ali Rocky Linux / AlmaLinux 9+:",
+    "services": "Storitve v ozadju za Linux zahtevajo systemd. Paketi vsebujejo izvajalno okolje; APT ali DNF kot odvisnosti namestita Git in tmux."
+  },
+  "windows": {
+    "heading": "Izvajalnik za Windows",
+    "intro": "Podpisani samostojni izvajalnik namestite prek WinGet:",
+    "open": "Odprite <strong>Nessie Executor</strong> iz menija Start ali iz sistemske vrstice. Nove povezave ekip tečejo pod vašim prijavljenim računom Windows. Namestitveni program prav tako zagotovi neodvisen nadzornik storitvenega računa. Interaktivni terminalski programi tečejo samo v povezavi uporabniške seje, kjer so na voljo njihove prijavne poverilnice."
+  },
+  "pair": {
+    "heading": "Povežite ekipo",
+    "intro": "CLI zaženite z navadnim računom, brez sudo:",
+    "ownServer": "Za svoj strežnik Nessie zamenjajte <code>nessie</code> z njegovim naslovom API HTTPS. Gumb <strong>Dodaj ekipo</strong> v namiznem izvajalniku začne isti postopek.",
+    "steps": [
+      "Skopirajte osemmestno kodo, prikazano na računalniku.",
+      "V Nessieju odprite <strong>Skrbnik › Računalniki › Dodaj računalnik</strong>. Prilepite kodo, izberite organizacijo, ekipo in obseg dostopa ter preglejte prstni odtis.",
+      "Na računalniku potrdite navedeno organizacijo in ekipo.",
+      "Preverite, ali je izvajalnik na spletu, pregledajte njegove zmožnosti v Nessieju in dodelite dostop predvidenim agentom."
+    ],
+    "another": "Kode potečejo po desetih minutah in veljajo enkrat. Za povezavo druge ekipe ponovite <code>login</code> ali <strong>Dodaj ekipo</strong>. Vsaka povezava ima svoj ključ naprave, svoje mape, pravila ukazov in svojo storitev zagona.",
+    "permissions": "Vsi ukazi so privzeto dovoljeni, ob upoštevanju strukturnih varnostnih preverjanj; lokalni seznam prepovedi ima prednost pred seznamom dovoljenih. Dovoljenja za mape in ukaze se hranijo samo na tem računalniku in jih ni mogoče spremeniti prek Nessieja. Nessie nadzoruje, katere osebe in agenti smejo uporabljati povezavo znotraj svoje ekipe. Pred spremembo dovoljenj ustavite lokalni demon, nato pa ga znova zaženite.",
+    "terminal": "Agenti lahko na tem računalniku v interaktivnem terminalu zaženejo tudi Codex, Gemini, Claude, lupino ali katerikoli drug nameščen program, kolikor to dovolijo ta pravila ukazov; nič drugega ni nastavljeno. Takšni programi morajo biti že nameščeni in prijavljeni pod istim računom, macOS in Linux pa potrebujeta tmux. Program v terminalu ima dostop računa operacijskega sistema, njegova mapa pa ni peskovnik. Peskovniški <code>command.run</code> posebej zahteva <executors>gostujoče izvajalno okolje</executors>."
+  },
+  "startup": {
+    "heading": "Zagon, stanje in posodobitve",
+    "autostart": "Interaktivni <code>login</code> po potrditvi povezave omogoči samodejni zagon. Na macOS launchd agent ob prijavi zažene to ekipo. Na Linuxu uporabniška storitev systemd in lingering poskrbita, da ostane povezava vzpostavljena tudi po odjavi in ponovnem zagonu.",
+    "foreground": "<code>disable</code> ustavi storitev, ne da bi izbrisal njeno povezavo ali dovoljenja. Za sejo v ospredju najprej onemogočite njeno storitev, nato uporabite <daemonCommand/>. Povezave, ustvarjene z izrecnim <code>--state-dir</code>, se nadzirajo v ospredju.",
+    "logs": "Dnevniki CLI na macOS so v <macLog/>. Dnevnike na Linuxu dobite z <linuxLog/>.",
+    "upgrade": "Nadgradite z upraviteljem paketov:",
+    "windowsUpgrade": "Na Windows uporabite <wingetUpgrade/>. Po nadgradnji vsako storitev CLI znova zaženite tako, da zaženete <code>disable</code>, nato <code>enable</code>. Ključi povezav CLI in lokalna dovoljenja so v <stateDir/>. Namizne aplikacije svoje stanje hranijo v mapi podatkov aplikacij računa. Obe mapi sta zunaj nameščenega paketa, zato ju nadgradnje ohranijo.",
+    "remove": "Programsko opremo odstranite tako, da onemogočite vsako storitev CLI ali izklopite nastavitev prijave v aplikaciji in jo zaprete, nato pa jo odstranite z istim upraviteljem paketov. Odstranitev ohrani stanje povezav. Za preklic dostopa v Nessieju <strong>Prekinite povezavo</strong> ali <strong>Izbrišite</strong> izvajalnik; samo brisanje lokalnih datotek ne prekliče strežniškega zapisa.",
+    "details": "Podrobnosti o lokalni konfiguraciji najdete v <executors>lokalnih nastavitvah</executors>."
+  }
+}

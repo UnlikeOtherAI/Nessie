@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Atvinnugrein · {{label}}",
+    "cta": "Biddu um boð",
+    "intro": "Staðan",
+    "day": "Dagurinn",
+    "tabs": "Verkþættir",
+    "next": {
+      "kicker": "Af sjálfu sér",
+      "title": "Það sem gerist næst, án þess að vera beðið um það.",
+      "text": "Hvert spjald sýnir eitt sem fulltrúarnir gera af sjálfsdáðum í þessari grein. Orðin eru úr faginu sjálfu; aðferðin er sú sama og hvert Nessie-teymi fær."
+    },
+    "together": {
+      "kicker": "Enn samskiptavettvangur",
+      "text": "Nessie er fyrst og fremst spjallvettvangur: rásir, þræðir, bein skilaboð og símtöl. Starfsfólkið þitt og fulltrúarnir skipuleggja saman í sömu rásum, ákveða stefnuna saman og sjá vinnu hvers annars. Enginn er utan við."
+    },
+    "suite": {
+      "title": "Á hverju þetta byggist",
+      "text": "Þeir hlutar Nessie sem þessi síða byggir á, hver útskýrður á sinni síðu."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Söluvandamál brugghúss er ekki bjórinn; það er fyrirhöfnin. Það eru þúsundir kráa, og hver þeirra þarf fyrstu skilaboð, eftirfylgni, sýnishorn og símtal, á meðan fólkið sem ætti að vera að skenkja á smökkunarkvöldum skrifar tölvupósta sem enginn svarar.",
+        "Fulltrúar Nessie leita uppi hverja handverksbjórkrá í landinu, meta hvaða krár passa og hefja samtalið eins og sölufólkið þitt velur: fyrst skilaboð, síðan tölvupóstur með tilboðinu þegar krá svarar. Öll eftirfylgni fer fram á réttum tíma. Áður en tilboð fer út athugar fulltrúinn birgðirnar þínar, svo hann lofar aldrei fati sem er ekki lengur til."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Leit að krám",
+          "title": "Hver krá í landinu, á lista fyrir mánudag.",
+          "summary": "Fulltrúinn les skrár, kort og síður krámanna sjálfra og samfélagsmiðla þeirra og byggir listann upp með þeim bjór sem hver kráin skenkir nú þegar.",
+          "stages": [
+            "Þú nefnir svæðið",
+            "Rannsakar krárnar",
+            "Metur hvað passar",
+            "Í CRM",
+            "Listinn tilbúinn"
+          ]
+        },
+        "outreach": {
+          "label": "Útsending",
+          "title": "Fyrst skilaboð, síðan tilboðið, síðan eftirfylgnin. Aldrei gleymt.",
+          "summary": "Sölufólkið þitt samþykkir stefnuna einu sinni. Fulltrúinn sendir fyrstu skilaboðin og þegar kráareigandinn svarar „endilega, sendu“ fer tölvupósturinn með tilboðinu af stað.",
+          "stages": [
+            "Stefna samþykkt",
+            "Sendir skilaboðin",
+            "Kráareigandi svarar",
+            "Sendir tilboðið í tölvupósti",
+            "Eftirfylgni bókuð"
+          ]
+        },
+        "stock": {
+          "label": "Birgðir",
+          "title": "Hann býður aðeins það sem er í kæligeymslunni.",
+          "summary": "Fyrir hvert tilboð les fulltrúinn birgðirnar. IPA-bjórinn sem seldist upp í síðustu viku er ekki á listanum; nýi fölbjórinn sem kom í gær er það.",
+          "stages": [
+            "Tilboð óskað",
+            "Les birgðirnar",
+            "Smíðar tilboðið",
+            "Innan reglna þinna",
+            "Sent og rétt"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Byggir listann á meðan þú bruggar",
+          "text": "Eftirlit keyrir í hverri viku á því svæði sem þú nefndir. Nýjar krár og nýir eigendur birtast á listanum ásamt því sem þeir skenkja.",
+          "demo": {
+            "source": "Krár · Yorkshire",
+            "query": "handverksbjórkrár",
+            "found": [
+              "The Grey Horse, Leeds · 8 handverkskranar",
+              "Brewdog-valkostur: Northern Monk Refectory",
+              "The Fox, Harrogate · nýr eigandi"
+            ],
+            "chip": "142 krár á listanum · 19 nýjar í þessari viku"
+          }
+        },
+        {
+          "title": "Opnar með skilaboðum, eins og samið var um",
+          "text": "Fyrstu skilaboðin eru stutt og fara með textaskilaboðum. Sölufólkið þitt samþykkir hópinn í #sala; svar færir samtalið yfir í tölvupóst, þar sem tilboðið er.",
+          "demo": {
+            "channel": "sala",
+            "members": "2 manneskjur · 1 fulltrúi",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "hópur 3 lítur vel út — sendu skilaboðin.",
+            "reply": "40 skilaboð send. 11 sögðu já; tilboðin þeirra eru send í tölvupósti og eftirfylgnin bókuð.",
+            "chip": "11 heitar ábendingar afhentar Priya"
+          }
+        },
+        {
+          "title": "Athugar birgðir áður en lofað er",
+          "text": "Tilboðið sem krá fær passar við kæligeymsluna. Ef bjór er að klárast skiptir fulltrúinn honum út fyrir annan sem þú átt.",
+          "demo": {
+            "system": "Birgðir · Kæligeymsla",
+            "ask": "IPA er niður í 4 kúta — bjóða fölbjórinn í staðinn?",
+            "chip": "Tilboð sent með fölbjór · IPA haldið eftir",
+            "items": [
+              "Fölbjór (fat)",
+              "IPA (kútur)",
+              "Stout (fat)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Sölufólkið þitt ákveður stefnuna; fulltrúarnir sjá um fyrirhöfnina",
+        "text": "Stefnan (fyrst skilaboð, hverjum á að hringja í og hvað á að bjóða) er samþykkt af sölufólkinu þínu og fulltrúunum í #sala, og hver hópur fer aðeins út þegar manneskja samþykkir hann. Þegar krá segir já afhendir fulltrúinn hana sölufólkinu þínu með allri sögunni. Teymið þitt eyðir deginum í heitar ábendingar og smakk, ekki í fyrstu skilaboð.",
+        "points": [
+          "Sölufólk samþykkir hvern útsendingarhóp og hvert tilboð.",
+          "Heitu svari er afhent manneskju með allan þráðinn.",
+          "Birgðir eru lesnar í rauntíma; fulltrúi lofar aldrei of miklu."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Lítill staður lifir á bókunum. Snertieyðublaðið fyllist á nóttunni, bókunardagatalið hefur eyður sem enginn hefur tíma til að fylla og fréttabréfið fer út þegar einhver loksins kemur því í verk. Ferðamenn skrifa á japönsku, spænsku og þýsku, og svarið sem þeir fá kemur seint eða á röngu tungumáli.",
+        "Með Nessie lesa fulltrúar staðarins hvert eyðublað og hvern tölvupóst, svara út frá því sem þú hefur sagt þeim um herbergin, halda dagatalinu og senda fréttabréfið til hvers og eins á því tungumáli sem hann skrifaði á. Þegar herbergi flæðir og laugardagurinn þarf að færast, finnur fulltrúinn alla sem eru bókaðir og lætur þá vita áður en þeir leggja af stað."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Bókanir",
+          "title": "Hver fyrirspurn verður að bókun eða skýru svari.",
+          "summary": "Japönsk fjölskylda spyr um laugardaginn á miðnætti. Þegar þú vaknar er hún bókuð og komin með leiðbeiningarnar.",
+          "stages": [
+            "Eyðublað á miðnætti",
+            "Les það á japönsku",
+            "Athugar dagatalið",
+            "Innan reglna þinna",
+            "Bókað og staðfest"
+          ]
+        },
+        "incident": {
+          "label": "Atvik",
+          "title": "Þegar laugardagurinn þarf að færast, heyra allir af því áður en þeir fara að heiman.",
+          "summary": "Ein skilaboð frá þér: „Pharaoh-herbergið er lokað um helgina.“ Fulltrúinn finnur allar bókanir, semur tilboð um nýja tímasetningu og sendir það þegar þú segir til.",
+          "stages": [
+            "Þú tilkynnir það",
+            "Finnur bókanirnar",
+            "Semur tilboðin",
+            "Þú samþykkir",
+            "Öllum sagt frá"
+          ]
+        },
+        "newsletter": {
+          "label": "Fréttabréf",
+          "title": "Eitt fréttabréf, skrifað einu sinni, lesið á tólf tungumálum.",
+          "summary": "Þú skrifar fréttirnar af nýja herberginu. Hver áskrifandi fær það á því tungumáli sem hann skráði sig á, og fulltrúinn fylgir eftir þeim sem opnuðu það.",
+          "stages": [
+            "Þú skrifar fréttirnar",
+            "Þýðir fyrir hvern lesanda",
+            "Þú samþykkir",
+            "Sent á listann",
+            "Fylgir eftir þeim sem opnuðu"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Svarar eyðublaðinu áður en þú ert vaknaður",
+          "text": "Hver innsending á snertieyðublaði er lesin, svarað út frá þínum eigin minnispunktum um herbergin og bókuð ef gesturinn biður um tíma.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Lau 13:00",
+              "Lau 14:30",
+              "Lau 16:00",
+              "Lau 17:30"
+            ],
+            "chip": "Bókað lau 16:00 · staðfest á japönsku"
+          }
+        },
+        {
+          "title": "Lætur bókaða gesti vita af breytingu",
+          "text": "Atvik, lokun eða seinni opnun: fulltrúinn finnur hverjir verða fyrir áhrifum og sendir hverjum þeirra ein skilaboð á þeirra tungumáli.",
+          "demo": {
+            "channel": "Tölvupóstur · 14 bókanir á laugardaginn",
+            "message": "Pharaoh-herbergið er lokað á laugardaginn. Hér eru tveir nýir tímar, eða full endurgreiðsla.",
+            "languages": [
+              "Japanska",
+              "Spænska",
+              "Þýska"
+            ],
+            "chip": "14 send · 9 endurbókaðir · 2 endurgreiddir"
+          }
+        },
+        {
+          "title": "Heldur fréttabréfinu gangandi",
+          "text": "Listinn stækkar út frá skráningareyðublaðinu á vefsíðunni þinni. Fulltrúinn undirbýr fréttabréf mánaðarins; þú samþykkir það, það fer út og fulltrúinn segir þér hverjir opnuðu það.",
+          "demo": {
+            "when": "Fyrsti mánudagur · 09:00",
+            "chores": [
+              "Semja fréttabréf mánaðarins",
+              "Þýða á 12 tungumál",
+              "Segja frá hverjir opnuðu síðasta fréttabréf"
+            ],
+            "chip": "Uppkast tilbúið til samþykktar"
+          }
+        }
+      ],
+      "together": {
+        "title": "Enn staðurinn þinn, enn röddin þín",
+        "text": "Fulltrúarnir vinna í sömu rásum og starfsfólkið þitt. Spurning um hóp tuttugu manna fer í #bókanir og manneskjan á vaktinni svarar henni; fulltrúinn sér um restina. Ekkert fer til gesta sem þú hefur ekki samþykkt, og þegar þú leiðréttir svar einu sinni kemur það ekki aftur.",
+        "points": [
+          "Þú samþykkir hver skilaboð um breytingu á bókun.",
+          "Starfsfólk og fulltrúar skipuleggja helgina í einni rás.",
+          "Gestur sem vill frekar tala við manneskju fær slíkt: fulltrúinn afhendir samtalið."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Gestir spyrja sömu spurninganna á öllum tímum: getum við innritað okkur snemma, er bílastæði, hversu langt er á lestarstöðina, geturðu sent reikninginn. Starfsfólkið í móttökunni svarar því sem það getur og hitt bíður til morguns.",
+        "Fulltrúar Nessie hafa allt sem þú veist um gististaðinn og svara út frá því, á móðurmáli gestsins, á þeirri rás sem gesturinn notaði. Þeir taka við bókunarfyrirspurnum, senda komuupplýsingar og koma öllu óvenjulegu til teymisins þíns í rásinni þar sem þú ert nú þegar."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Fyrirspurnir",
+          "title": "Fyrirspurn klukkan tvö um nóttina er orðin bókun fyrir 02:05.",
+          "summary": "Gesturinn skrifar á þýsku, fulltrúinn athugar laus herbergi og verðin þín og svarar á þýsku með bókunarslóðinni.",
+          "stages": [
+            "Gestur skrifar",
+            "Athugar laus herbergi",
+            "Gefur upp verðið þitt",
+            "Innan reglna þinna",
+            "Bókað"
+          ]
+        },
+        "arrival": {
+          "label": "Komur",
+          "title": "Hver gestur hefur allt sem hann þarf áður en hann kemur.",
+          "summary": "Þremur dögum fyrir komu fær hver gestur leiðbeiningar, dyrakóða og ábendingar um nágrennið á sínu tungumáli, og fulltrúinn svarar svörunum.",
+          "stages": [
+            "Þremur dögum fyrir komu",
+            "Semur kveðjuna",
+            "Þýðir fyrir hvern gest",
+            "Sendir á WhatsApp",
+            "Svarar svörunum"
+          ]
+        },
+        "phone": {
+          "label": "Síminn",
+          "title": "Síminn er svaraður þegar enginn er við borðið.",
+          "summary": "Fulltrúinn svarar símtalinu, svarar því sem hann getur út frá minnispunktum þínum og skilur eftir samantekt fyrir morgunvaktina um það sem hann náði ekki að leysa.",
+          "stages": [
+            "Síminn hringir",
+            "Fulltrúinn svarar",
+            "Athugar minnispunktana þína",
+            "Samantekt í #móttöku",
+            "Morguninn fylgir eftir"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Svarar gestinum á hans tungumáli",
+          "text": "Gesturinn skrifar á þýsku; fulltrúinn svarar á þýsku út frá þinni eigin lýsingu á herbergjunum og húsreglunum.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Athugar brottfarir föstudagsins…",
+            "checked": "Herbergi 4 er laust frá 10:00 á föstudag",
+            "agent": "Móttaka",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Svarað á þýsku á 2 mínútum"
+          }
+        },
+        {
+          "title": "Sendir komuupplýsingarnar til allra",
+          "text": "Ein kveðjuskilaboð, skrifuð einu sinni af þér, berast hverjum komandi gesti á hans eigin tungumáli þremur dögum áður en hann ferðast.",
+          "demo": {
+            "channel": "WhatsApp · komur á föstudaginn",
+            "message": "Herbergið þitt er tilbúið frá 15:00. Dyrakóðinn og leiðbeiningarnar eru hér fyrir neðan.",
+            "languages": [
+              "Þýska",
+              "Franska",
+              "Ítalska"
+            ],
+            "chip": "11 send · 3 spurningum svarað"
+          }
+        },
+        {
+          "title": "Vísar frá því sem það getur ekki leyst",
+          "text": "Gestur vill seinni útskráningu á fullum degi. Fulltrúinn spyr í #móttöku og manneskjan á vaktinni ákveður með einum smelli.",
+          "demo": {
+            "channel": "móttaka",
+            "members": "3 manneskjur · 1 fulltrúi",
+            "person": "Móttökufulltrúi",
+            "agent": "Sam",
+            "ask": "Herbergi 7 biður um útskráningu kl. 14:00 á sunnudag, en herbergið er tekið í notkun aftur kl. 15:00. Leyfa það?",
+            "reply": "Já, leyfðu það. Segðu þeim að 14:00 sé í lagi.",
+            "chip": "Gesturinn fékk svar á 1 mínútu"
+          }
+        }
+      ],
+      "together": {
+        "title": "Teymið þitt setur reglurnar; fulltrúarnir fylgja þeim",
+        "text": "Húsreglurnar, verðin og undantekningarnar eru þínar. Fulltrúarnir vinna innan þeirra og spyrja þegar eitthvað fellur utan þeirra. Móttakan, þrifin og fulltrúarnir deila sömu rásum, svo seint komin gestur eða bilaður hitakútur er einn þráður sem allir sjá.",
+        "points": [
+          "Verð og endurgreiðslur breytast aðeins með samþykki manneskju.",
+          "Kvörtun frá gesti nær alltaf til manneskju.",
+          "Þrifin sjá lista fulltrúans yfir komur í sömu rás."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Veitingastaður gengur fyrir tugum lítilla ákvarðana á dag sem enginn hefur tíma til í annatímanum: birgðapöntunin, borðið sem var tvöbókað, umsögnin sem þarf svar, fastagestirnir sem ættu að heyra af sérrétti föstudagsins.",
+        "Fulltrúar Nessie skrá sig inn í birgðakerfið þitt, bókunarbókina þína og samfélagsmiðlareikningana þína. Þeir fylgjast með birgðunum og taka eftir að hamborgarakjöt, skelfiskur og sumt grænmeti klárast áður en helgin kemur. Á miðvikudegi spyrja þeir: „Viltu að ég panti, svo við séum ekki uppiskroppa um helgina?“ Þú segir já, og það er gert."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Birgðir",
+          "title": "Pöntunin fer inn á miðvikudegi, ekki á laugardagsmorgni.",
+          "summary": "Fulltrúinn les birgðakerfið á hverjum degi. Þegar hann sér að helgin verður birgðalítil semur hann birgjapöntunina og spyr þig einu sinni.",
+          "stages": [
+            "Les birgðirnar",
+            "Sér skortinn",
+            "Semur pöntunina",
+            "Þú samþykkir",
+            "Afhent á föstudag"
+          ]
+        },
+        "reviews": {
+          "label": "Umsagnir",
+          "title": "Hver umsögn svarað, í þínum tón.",
+          "summary": "Umsögn birtist á Google eða Instagram. Fulltrúinn svarar eins og þú hefur kennt honum; kvörtun bíður eftir manneskju.",
+          "stages": [
+            "Umsögn birt",
+            "Les bókunina",
+            "Semur svarið",
+            "Innan reglna þinna",
+            "Svarað"
+          ]
+        },
+        "regulars": {
+          "label": "Fastagestir",
+          "title": "Fastagestirnir heyra um sérrétt föstudagsins í skilaboðum.",
+          "summary": "Kokkurinn skrifar sérréttinn í #eldhús. Fulltrúinn breytir honum í WhatsApp- eða textaskilaboð til fastagesta sem vildu heyra af honum, og skráir svörin í bókanir.",
+          "stages": [
+            "Kokkurinn birtir sérréttinn",
+            "Semur skilaboðin",
+            "Þú samþykkir",
+            "Sent til fastagesta",
+            "Svörin skráð"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Vaktar birgðirnar fyrir þig",
+          "text": "Innskráður í birgðastjórnunarkerfið þitt sér fulltrúinn hvað er að klárast og hvað bókanir helgarinnar þurfa.",
+          "demo": {
+            "system": "Birgðir · Eldhús",
+            "ask": "Viltu að ég panti á miðvikudag, svo við séum ekki uppiskroppa um helgina?",
+            "chip": "Pöntun samþykkt · afhending föstudag kl. 07:00",
+            "items": [
+              "Hamborgarakjöt",
+              "Skelfiskur",
+              "Grænmeti"
+            ]
+          }
+        },
+        {
+          "title": "Svarar umsögn eins og þú myndir gera",
+          "text": "Hann hefur lesið fyrri svör þín og bókunina sem umsögnin snýst um. Þakkir fara beint út; kvörtun er samin fyrir þig.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Sérréttur föstudagsins: villisveppatagliatelle. Bókaðu borð með hlekknum.",
+            "person": "Marta Ruiz",
+            "comment": "Er þetta grænmetisréttur? Ég kem með systur minni á föstudag!",
+            "reply": "Já, og við eigum borð fyrir tvo klukkan 19:30 ef það hentar. Á ég að halda því fyrir ykkur?",
+            "chip": "Svarað á 3 mínútum · borð haldið"
+          }
+        },
+        {
+          "title": "Tekur bókun úr textaskilaboðum",
+          "text": "Fastagestur sendir skilaboð á símanúmer veitingastaðarins. Fulltrúinn athugar bókabókina, býður lausu borðin og staðfestir borðið sem viðkomandi velur.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Borð fyrir 6 á laugardagskvöld?",
+            "slots": [
+              "Lau 18:00",
+              "Lau 18:30",
+              "Lau 20:00",
+              "Lau 21:00"
+            ],
+            "chip": "Bókað lau 20:00 · staðfest með skilaboðum"
+          }
+        }
+      ],
+      "together": {
+        "title": "Eldhúsið, salurinn og fulltrúarnir í einu herbergi",
+        "text": "Kokkurinn, veitingastjórinn og fulltrúarnir deila sömu rásum. Sérrétturinn er birtur í #eldhús af manneskju; fulltrúinn breytir honum í skilaboð til fastagesta. Pöntun frá birgja bíður eftir já eigandans. Ef fulltrúinn svarar einhverju vitlaust einu sinni segirðu honum það, og það gerist ekki aftur.",
+        "points": [
+          "Eigandinn samþykkir hverja birgjapöntun og hverja endurgreiðslu.",
+          "Kvörtun er aldrei svarað af fulltrúa einum.",
+          "Starfsfólk sér hvað fulltrúinn sendi og hverjum, í sama þræði."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Tími stofu fer í eftirrekstur: bankayfirlitin sem hafa ekki borist, kvittanirnar sem viðskiptavinur gleymir alltaf, VSK-skýrslan sem á að skila eftir níu daga og hefur enn engar tölur. Meðeigandinn sem ætti að vera að ráðleggja er að senda áminningarpósta.",
+        "Fulltrúar Nessie þekkja skilafresti hvers viðskiptavinar og hvað vantar fyrir hvern þeirra. Þeir elta gögnin kurteislega, í þínum tón, á þeirri rás sem viðskiptavinurinn svarar, og segja þér hvaða viðskiptavinir eru enn á eftir. Nýr viðskiptavinur er settur upp af fulltrúanum: þjónustusamningurinn, spurningalistinn og aðgangurinn að bókhaldskerfinu. Starfsfólkið þitt sinnir ráðgjöfinni."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Eftirrekstur",
+          "title": "Gögnin sem vantar eru elt í hverri viku, í þínum tón.",
+          "summary": "Fulltrúinn veit hvað vantar hjá hverjum viðskiptavini og biður um það. Þegar það berst skráir hann það og hakar við listann. Þú sérð hverjir eru enn á eftir.",
+          "stages": [
+            "Mánudagseftirlit",
+            "Finnur það sem vantar",
+            "Eltir hvern viðskiptavin",
+            "Skráir það sem berst",
+            "Þú sérð hverjir eru á eftir"
+          ]
+        },
+        "deadlines": {
+          "label": "Skilafrestir",
+          "title": "Hvert skil er á tímalínunni með dagsetningu.",
+          "summary": "VSK, ársreikningar, árlegar tilkynningar til hlutafélagaskrár: fulltrúinn heldur þeim á tímalínunni, færir þau til eftir því sem verkinu miðar og varar þig við tveimur vikum fyrir.",
+          "stages": [
+            "Frestur settur",
+            "Fylgist með vinnunni",
+            "Varar við tveimur vikum fyrir",
+            "Meðeigandi yfirfer",
+            "Skilað"
+          ]
+        },
+        "onboarding": {
+          "label": "Nýir viðskiptavinir",
+          "title": "Nýr viðskiptavinur er settur upp fyrir fyrsta fund.",
+          "summary": "Þjónustusamningur sendur, spurningalisti svaraður, aðgangur að bókhaldskerfinu beðinn um: fulltrúinn sér um uppsetninguna og segir þér hvað hann lærði.",
+          "stages": [
+            "Viðskiptavinur skráir sig",
+            "Sendir samninginn",
+            "Safnar svörunum",
+            "Meðeigandi staðfestir",
+            "Tilbúið til ráðgjafar"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Eltir það sem vantar",
+          "text": "Á hverjum mánudegi skrifar fulltrúinn viðskiptavinum sem skulda enn gögn, í þínum tón, og segir hverjir eru á eftir.",
+          "demo": {
+            "when": "Alla mánudaga · 08:00",
+            "chores": [
+              "Elta 9 viðskiptavini vegna yfirlita",
+              "Skrá 4 sem bárust",
+              "Segja hverjir eru enn á eftir"
+            ],
+            "chip": "3 viðskiptavinir enn á eftir · meðeigandi látinn vita"
+          }
+        },
+        {
+          "title": "Svarar spurningunum sem koma upp á ársfjórðungi",
+          "text": "„Má ég draga þetta frá?“ „Hvenær er VSK-skil?“ Fulltrúinn svarar út frá þinni eigin leiðsögn; allt sem er ráðgjöf bíður eftir endurskoðanda.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Hvenær á VSK-skýrslan okkar að skilast og hvað vantar ennþá frá mér?",
+            "working": "Athugar skilafresti Toms og gagnalistann…",
+            "checked": "Skil 7. febrúar · 2 bankayfirlit vantar",
+            "agent": "Ashdown",
+            "subject": "VSK-skýrsla",
+            "reply": "Skil 7. febrúar. Við þurfum ennþá yfirlitin fyrir október og nóvember.",
+            "chip": "Svarað á 1 mínútu · engin ráðgjöf veitt"
+          }
+        },
+        {
+          "title": "Heldur tímalínunni réttri",
+          "text": "Hver skilafrestur er verkefni. Fulltrúinn færir það til eftir því sem vinnan gengur og biður meðeigandann að yfirfara áður en skilað er.",
+          "demo": {
+            "ask": "Skila VSK-skýrslu fyrir Barker Ltd · 4.120 £ til greiðslu",
+            "chip": "Yfirfarið og skilað af Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "Fulltrúarnir elta; endurskoðendurnir ráðleggja",
+        "text": "Stofan og fulltrúarnir deila rás fyrir hvern viðskiptavin. Fulltrúinn sér um eftirreksturinn, skilin og uppsetninguna; meðeigandi yfirfer hvert skil og gefur allar ráðleggingar. Fulltrúinn ráðleggur aldrei, og þegar hann er óviss spyr hann í rásinni.",
+        "points": [
+          "Meðeigandi yfirfer hvert skil áður en það fer.",
+          "Ráðgjöf kemur frá manneskju; fulltrúinn svarar aðeins staðreyndum úr leiðsögn þinni.",
+          "Viðskiptavinir geta alltaf náð í endurskoðandann sinn, ekki bara fulltrúann."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Lítil góðgerðarsamtök hafa eina manneskju í fjáröflun, samskiptum og sjálfboðaliðavaktaplaninu, yfirleitt allt í einu. Styrkir eru ekki sóttir um því enginn sá þá; gefendum er þakkað seint; sjálfboðaliðar frétta af laugardeginum á föstudagskvöldi.",
+        "Fulltrúar Nessie leita yfir nótt að styrkjum sem þú átt rétt á og semja umsóknirnar út frá eigin ársskýrslu þinni, stefnum og fyrri umsóknum. Fimm eru tilbúnar til samþykktar á morgnana, og fulltrúinn býðst til að líta aftur á tveggja vikna fresti. Hverri gjöf er þakkað í þinni rödd, og sjálfboðaliðarnir frétta af laugardeginum á mánudag."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Styrkir",
+          "title": "Hver styrkur sem þú átt rétt á, fundinn og saminn.",
+          "summary": "Sjóðir, sveitarfélög, happdrættissjóðir: fulltrúinn ber skilyrðin saman við starfsemina þína og semur þær umsóknir sem passa, út frá þínum eigin skjölum.",
+          "stages": [
+            "Leitar yfir nótt",
+            "Athugar hæfi",
+            "Semur út frá gögnunum þínum",
+            "Þú samþykkir",
+            "Sent inn"
+          ]
+        },
+        "donors": {
+          "label": "Gefendur",
+          "title": "Hverjum gefanda þakkað sama dag.",
+          "summary": "Gjöf berst; fulltrúinn skrifar þakkarbréfið eins og framkvæmdastjórinn þinn myndi gera, bætir gefandanum á réttan lista og skráir það sem hann hefur áhuga á.",
+          "stages": [
+            "Gjöf berst",
+            "Semur þakkarbréfið",
+            "Innan reglna þinna",
+            "Bætir í CRM",
+            "Þakkað"
+          ]
+        },
+        "volunteers": {
+          "label": "Sjálfboðaliðar",
+          "title": "Laugardagurinn er skipulagður á mánudegi.",
+          "summary": "Fulltrúinn spyr hver geti mætt, fyllir vaktaplanið, sendir upplýsingarnar á WhatsApp á tungumáli hvers sjálfboðaliða og segir umsjónarmanninum hverjir vantar.",
+          "stages": [
+            "Viðburður á tímalínunni",
+            "Spyr hver geti komið",
+            "Fyllir vaktaplanið",
+            "Umsjónarmaður athugar",
+            "Allir upplýstir"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Finnur styrkina yfir nótt",
+          "text": "Biddu einu sinni. Fulltrúinn leitar, ber skilyrðin saman við góðgerðarsamtökin þín og kemur til baka með þá styrki sem þú getur hreppt.",
+          "demo": {
+            "source": "Styrkveitendur · Bretland",
+            "query": "ungmennaíþróttir, undir 25 þús. £",
+            "found": [
+              "Sport England · smástyrkir, 3 vikur",
+              "Community Fund · Awards for All",
+              "Sýslusjóður · ungmennaverkefni"
+            ],
+            "chip": "5 umsóknir samdar til samþykktar"
+          }
+        },
+        {
+          "title": "Bíður eftir samþykki þínu áður en sent er",
+          "text": "Hver umsókn er samin út frá þínum eigin skjölum og bíður þess að ábyrga manneskjan lesi hana og ýti á Samþykkja.",
+          "demo": {
+            "ask": "Senda inn Sport England smástyrk · 9.800 £",
+            "chip": "Samþykkt af Hana · send inn"
+          }
+        },
+        {
+          "title": "Upplýsir sjálfboðaliðana",
+          "text": "Ein skilaboð um laugardaginn ná til hvers sjálfboðaliða á vaktaplaninu, á þeirra eigin tungumáli, á WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · 18 sjálfboðaliðar á laugardag",
+            "message": "Laugardagur: hittumst við skálann kl. 09:00. Endurskinsvesti og hanskar eru á staðnum; takið með ykkur vatn.",
+            "languages": [
+              "Enska",
+              "Úrdú",
+              "Pólska"
+            ],
+            "chip": "18 send · 16 staðfestu · 2 minnt"
+          }
+        }
+      ],
+      "together": {
+        "title": "Fulltrúarnir leita; fólkið þitt ákveður hvað skal biðja um",
+        "text": "Framkvæmdastjórinn, fjáröflunarstjórinn og fulltrúarnir vinna í sömu rásum. Fulltrúinn kemur með styrkina og drögin; fólkið ákveður hvaða umsóknir á að senda og hvað samtökin lofa. Samskiptin við gefendur eru hjá fólki; fulltrúinn sér til þess að enginn gleymist.",
+        "points": [
+          "Manneskja samþykkir hverja umsókn og hver skilaboð til gefanda.",
+          "Fulltrúinn útskýrir af hverju styrkur passar og lærir af því sem þú hafnar.",
+          "Sjálfboðaliðar og gefendur geta alltaf náð í manneskju."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Hver sem vinnur á tímapöntunum þekkir kostnaðinn af hljóðlausum síma: bókunina sem fór á stofuna hinum megin við götuna því enginn svaraði, tímann sem stóð auður því afbókunin kom klukkan átta að morgni.",
+        "Fulltrúar Nessie svara símanum, spjallglugganum á vefsíðunni, WhatsApp og tölvupósti. Þeir bóka inn í dagbókina þína, senda áminningu tveimur dögum áður og þegar einhver afbókar bjóða þeir tímann á biðlistann áður en móttökuritarinn er búinn að fara úr kápunni. Spurningarnar sem þú svarar tuttugu sinnum á dag eru svaraðar út frá þínum eigin minnispunktum."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Bókanir",
+          "title": "Bókað á þeirri rás sem var notuð.",
+          "summary": "Skilaboð, símtal, skilaboð á Instagram: fulltrúinn les dagbókina, býður tímana og staðfestir þann sem er valinn.",
+          "stages": [
+            "Viðskiptavinur skrifar eða hringir",
+            "Les dagbókina",
+            "Býður laus tímabil",
+            "Innan reglna þinna",
+            "Bókað og minnt"
+          ]
+        },
+        "cancellation": {
+          "label": "Afbókanir",
+          "title": "Afbókaður tími er fylltur áður en hann kostar þig.",
+          "summary": "Tíminn klukkan 10:00 er afbókaður klukkan 08:10. Klukkan 08:20 hefur fulltrúinn boðið hann þeim þremur sem bíða, og sá fyrsti sem segir já fær hann.",
+          "stages": [
+            "Afbókun klukkan 08:10",
+            "Les biðlistann",
+            "Býður tímann",
+            "Fyrsta já vinnur",
+            "Dagbókin full aftur"
+          ]
+        },
+        "questions": {
+          "label": "Spurningar",
+          "title": "Tuttugu spurningar á dag, svaraðar út frá minnispunktunum þínum.",
+          "summary": "Bílastæði, verð, hvað á að taka með, hversu langan tíma þetta tekur: fulltrúinn svarar út frá því sem þú skrifaðir einu sinni. Allt sem snýr að læknisfræði eða er óvenjulegt fer til manneskju.",
+          "stages": [
+            "Spurning berst",
+            "Athugar minnispunktana þína",
+            "Svarar einfaldlega",
+            "Óvenjulegt → manneskja",
+            "Svarað"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Bókar út frá skilaboðum",
+          "text": "Viðskiptavinurinn sendir skilaboð á símanúmer stofunnar. Fulltrúinn les dagbókina og býður lausu tímana; bókunin og áminningin eru settar í einu lagi.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Er möguleiki á klippingu og lit á fimmtudagseftirmiðdegi?",
+            "slots": [
+              "Fim 13:00",
+              "Fim 14:30",
+              "Fim 16:00",
+              "Fös 10:00"
+            ],
+            "chip": "Bókað fim 16:00 með Leah · áminning þri"
+          }
+        },
+        {
+          "title": "Fyllir upp í afbókun",
+          "text": "Tímanum er boðið á biðlistann um leið og hann losnar, og hver einstaklingur fær skilaboð á sínu tungumáli.",
+          "demo": {
+            "channel": "Skilaboð · biðlisti, 3 manns",
+            "message": "Tími klukkan 10:00 losnaði rétt í þessu í dag. Sá fyrsti sem svarar fær hann.",
+            "languages": [
+              "Enska",
+              "Rúmenska",
+              "Spænska"
+            ],
+            "chip": "Fyllt á 6 mínútum"
+          }
+        },
+        {
+          "title": "Sendir áminningar á hverjum degi",
+          "text": "Tveimur dögum fyrir tíma fær hver bókun áminningu. Svör sem þurfa breytingu eru endurbókuð; hinum er staðfest í dagbókinni.",
+          "demo": {
+            "when": "Alla daga · 09:00",
+            "chores": [
+              "Minna 14 viðskiptavini fimmtudagsins á",
+              "Endurbóka 2 sem svöruðu",
+              "Staðfesta hina í dagbókinni"
+            ],
+            "chip": "Lokið · 1 hætta á að mæta ekki merkt"
+          }
+        }
+      ],
+      "together": {
+        "title": "Móttakan þín, með leiðindastörfin tekin af henni",
+        "text": "Móttökuritarinn og fulltrúarnir vinna í sömu rás. Fulltrúinn bókar og minnir; móttökuritarinn sinnir viðskiptavininum sem vill tala og segir fulltrúanum einu sinni þegar eitthvað ætti að gera öðruvísi. Allt sem snýr að læknisfræði, einkamálum eða er óvenjulegt er fyrir manneskju.",
+        "points": [
+          "Verð og afbókunargjöld breytast aðeins þegar þú segir til.",
+          "Allt sem snýr að læknisfræði eða einkamálum fer alltaf til manneskju.",
+          "Starfsfólk sér hverja bókun sem fulltrúinn gerði, í dagbókinni og í rásinni."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Reikningsfærð klukkustund ráðgjafa er sú sem fer í frambjóðanda sem hentar starfi, eða í viðskiptavin sem er að fara að ráða. Restin af deginum fer í leit, fyrstu viðtöl, tímasetningarþras og eftirfylgnina sem varð aldrei til.",
+        "Fulltrúar Nessie leita á atvinnuvefjum og í þínum eigin gagnagrunni fyrir hvert starf, senda fyrstu skilaboðin, leggja fyrir spurningarnar í skimuninni sem ráðgjafinn samdi og bóka viðtalið í dagbækur beggja. Hver frambjóðandi og viðskiptavinur fær eftirfylgni á réttum tíma. Ráðgjafinn sér stuttlista, ekki hrúgu."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Leit",
+          "title": "Stuttlisti fyrir hvert starf um morguninn.",
+          "summary": "Fulltrúinn leitar á vefjunum og í gagnagrunninum þínum yfir nótt, metur hvern frambjóðanda út frá starfslýsingunni, og ráðgjafinn byrjar daginn með tíu nöfn.",
+          "stages": [
+            "Starf opnað",
+            "Leitar yfir nótt",
+            "Metur hæfnina",
+            "Ráðgjafinn velur",
+            "Stuttlisti með 10"
+          ]
+        },
+        "screening": {
+          "label": "Skimun",
+          "title": "Fyrsta skimunin fer fram sjálf, með þínum spurningum.",
+          "summary": "Fulltrúinn skrifar hverjum frambjóðanda, spyr spurninga ráðgjafans og skráir svörin á skrána. Laun, uppsagnarfrestur og atvinnuréttindi: þetta er klárað áður en símtalið fer fram.",
+          "stages": [
+            "Skrifar frambjóðanda",
+            "Spyr spurninganna þinna",
+            "Skráir svörin",
+            "Innan reglna þinna",
+            "Tilbúið í símtal"
+          ]
+        },
+        "interviews": {
+          "label": "Viðtöl",
+          "title": "Viðtöl bókuð án tímasetningarþrass.",
+          "summary": "Fulltrúinn finnur tíma sem hentar bæði viðskiptavini og frambjóðanda, sendir boðin og undirbúningsglósurnar og eltir endurgjöfina á eftir.",
+          "stages": [
+            "Viðskiptavinur segir já",
+            "Finnur tíma",
+            "Sendir boðin",
+            "Eltir endurgjöf",
+            "Tilboðsstig"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Leitar yfir nótt",
+          "text": "Atvinnuvefirnir og þinn eigin gagnagrunnur eru lesin á hverju kvöldi fyrir hvert opið starf. Það sem passar er metið og bíður um morguninn.",
+          "demo": {
+            "source": "Vefir og gagnagrunnur · 6 opin störf",
+            "query": "Senior QS, Manchester",
+            "found": [
+              "J. Okafor · QS, 7 ár, uppsagnarfrestur 4 vikur",
+              "M. Lindqvist · senior QS, í verktöku",
+              "A. Byrne · QS, flytur til Manchester"
+            ],
+            "chip": "10 á stuttlistanum fyrir Dan"
+          }
+        },
+        {
+          "title": "Keyrir fyrstu skimunina",
+          "text": "Spurningarnar þínar, lagðar fram af fulltrúanum og svaraðar á skrá frambjóðandans áður en ráðgjafinn tekur upp símann.",
+          "demo": {
+            "agents": [
+              "Leit",
+              "Skimun",
+              "Bókun"
+            ],
+            "chip": "Skimað og bókað · einn þráður fyrir hvern frambjóðanda"
+          }
+        },
+        {
+          "title": "Bókar viðtalið",
+          "text": "Fulltrúinn finnur tímann sem báðir aðilar geta og sendir boðin, staðsetninguna og undirbúningsglósurnar.",
+          "demo": {
+            "from": "Ráðningarstjóri, Fairbank",
+            "ask": "Getum við hitt J. Okafor í þessari viku?",
+            "slots": [
+              "Þri 10:00",
+              "Mið 14:00",
+              "Fim 11:00",
+              "Fös 09:30"
+            ],
+            "chip": "Bókað fim 11:00 · báðir aðilar boðnir"
+          }
+        }
+      ],
+      "together": {
+        "title": "Ráðgjafar staðsetja; fulltrúarnir halda ferlinu gangandi",
+        "text": "Skrifstofan og fulltrúarnir deila rás fyrir hvert starf. Fulltrúinn kemur með stuttlistann og rökin fyrir honum; ráðgjafinn velur hvern á að hringja í og segir fulltrúanum hvað hann eigi að leita að næst. Tilboð, taxtar og allt sem viðskiptavinur myndi kippa sér upp við er gert af fólki.",
+        "points": [
+          "Ráðgjafi samþykkir hvern stuttlista og hver skilaboð til viðskiptavinar.",
+          "Fulltrúinn lærir reglur skrifstofunnar einu sinni og heldur þeim.",
+          "Frambjóðendur og viðskiptavinir geta alltaf náð í ráðgjafann, ekki bara fulltrúann."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Verkið sem arkitektastofa vill birtist einhvers staðar á hverjum degi: innkaupagátt sveitarfélags, útboðslisti húsnæðisfélags, fréttatilkynning stórs fyrirtækis um nýja lóð. Enginn á átta manna stofu hefur tíma til að lesa þær allar, svo stofan heyrir af verkinu þegar keppinautur vinnur það.",
+        "Fulltrúar Nessie skipta landinu í sveitarfélög og stjórnsýslusvæði og fylgjast með hverju þeirra. Þeir vakta 500 stærstu fyrirtækin í Bretlandi fyrir öllu sem mun þurfa arkitekt. Þegar eitthvað passar les fulltrúinn verklýsinguna, ber hana saman við verkasafnið þitt og semur áhugayfirlýsinguna. Þú færð fjórar tillögur í hendurnar, lest þær og samþykkir þær sem vert er að bjóða í."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Útboð",
+          "title": "Hver gátt sveitarfélags lesin, á hverju kvöldi.",
+          "summary": "Þrjú hundruð og sautján sveitarfélög, hvert með sína gátt. Fulltrúinn les þær allar á hverju kvöldi og heldur þeim sem henta stofunni.",
+          "stages": [
+            "Vaktar hvert sveitarfélag",
+            "Les verklýsinguna",
+            "Athugar hvort það passar",
+            "Semur tilboðið",
+            "Á borðinu þínu klukkan 8"
+          ]
+        },
+        "companies": {
+          "label": "Stórir viðskiptavinir",
+          "title": "Þegar stórt fyrirtæki skipuleggur byggingu, heyrirðu fyrst af því.",
+          "summary": "Ný höfuðstöðvar, viðbygging verksmiðju, keðja verslana: fulltrúinn les tilkynningarnar og skipulagsumsóknirnar og semur fyrstu nálgun.",
+          "stages": [
+            "Fyrirtækið tilkynnir",
+            "Les teikningarnar",
+            "Semur nálgunina",
+            "Þú samþykkir",
+            "Fundur bókaður"
+          ]
+        },
+        "bid": {
+          "label": "Tilboðið",
+          "title": "Tillagan er samin út frá fyrri verkum þínum.",
+          "summary": "Fulltrúinn skrifar út frá verkasafninu þínu, gjaldskrám og skjölum. Arkitektarnir þínir breyta hugmyndafræði hönnunarinnar; fulltrúinn sér um eyðublöðin, fresti og skilin.",
+          "stages": [
+            "Þú velur útboðið",
+            "Semur út frá gögnunum þínum",
+            "Arkitektar breyta",
+            "Meðeigandi samþykkir",
+            "Send í tæka tíð"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Les gáttirnar yfir nótt",
+          "text": "Hvert sveitarfélag á þeim svæðum sem þú nefndir, á hverju kvöldi. Það sem finnst er metið gegn verkasafninu þínu áður en þú sérð það.",
+          "demo": {
+            "source": "Gáttir sveitarfélaga · 317 vaktaðar",
+            "query": "arkitektaþjónusta",
+            "found": [
+              "Leeds CC · viðbygging grunnskóla",
+              "Bristol CC · endurbætur á bókasafni",
+              "Kent CC · 40 íbúða rammasamningur"
+            ],
+            "chip": "4 tillögur samdar fyrir klukkan 08:00"
+          }
+        },
+        {
+          "title": "Hefur tilboðin tilbúin fyrir þitt já",
+          "text": "Hvert drag bíður eftir meðeiganda. Þú lest það yfir kaffinu og samþykkir það, sendir það til baka með athugasemdum eða hendir því.",
+          "demo": {
+            "ask": "Skila tilboðinu: endurbætur á bókasafni í Bristol, 48 þús. £ þóknun",
+            "chip": "Samþykkt af Marek · skilað kl. 09:12"
+          }
+        },
+        {
+          "title": "Missir aldrei af fresti",
+          "text": "Hvert virkt tilboð er á tímalínunni með skilafrestinum. Fulltrúinn eltir gögnin sem hann þarf enn frá teyminu þínu, í rásinni.",
+          "demo": {
+            "when": "Alla morgna · 07:30",
+            "chores": [
+              "Bristol: 6 dagar eftir, 2 gögn vantar",
+              "Kent-rammasamningur: spurningum svarað",
+              "Leeds: skilað, beðið eftir niðurstöðu"
+            ],
+            "chip": "Tímalína uppfærð · 2 látnir vita"
+          }
+        }
+      ],
+      "together": {
+        "title": "Fulltrúarnir finna verkin; arkitektarnir ákveða hverju skal elt",
+        "text": "Hvaða tilboð á að bjóða í er samtal milli meðeigendanna og fulltrúanna, í rás, á hverjum morgni. Fulltrúinn kemur með stuttlistann og rökin; meðeigendurnir velja. Hönnunarhugmyndin er hjá arkitektunum; eyðublöð, fresti og eftirreksturinn fara til fulltrúanna.",
+        "points": [
+          "Meðeigandi samþykkir hvert tilboð áður en það er sent.",
+          "Arkitektar breyta tillögunni í sama þræði og fulltrúinn samdi hana í.",
+          "Fulltrúinn útskýrir af hverju hann setti útboð á stuttlistann og lærir af því sem þú sleppir."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Byggingafyrirtæki tapar verkum á tveimur stöðum: útboðunum sem það sá aldrei, og tilboðunum sem fóru út viku of seint því kostnaðaráætlunarmaðurinn var á staðnum. Svo tapar það velvild þegar viðskiptavinurinn þarf að hringja til að spyrja af hverju múrarinn kom ekki.",
+        "Fulltrúar Nessie vakta opinberar útboðsgáttir og húsnæðisfélögin á þeim svæðum sem þú vinnur á, lesa hverja fyrirspurn sem berst í pósthólf fyrirtækisins og semja tilboðið út frá þinni eigin verðskrá. Á meðan verkinu stendur breyta þeir skilaboðum verkstjórans í rásinni í uppfærsluna sem viðskiptavinurinn fær í textaskilaboðum, og panta efnið áður en flutningabíllinn þarf að bíða."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Útboð",
+          "title": "Hvert opinbert verk á þínu svæði, fundið sama dag og það er auglýst.",
+          "summary": "Sveitarfélög, húsnæðisfélög og skólar birta verkin sín. Fulltrúinn les þau öll og heldur þeim verkum sem fyrirtækið þitt getur unnið.",
+          "stages": [
+            "Vaktar gáttirnar",
+            "Les verkið",
+            "Athugar afkastagetu",
+            "Semur tilboðið",
+            "Þú ákveður"
+          ]
+        },
+        "quotes": {
+          "label": "Tilboð",
+          "title": "Tilboðið er samið úr verðskránni þinni sama dag.",
+          "summary": "Húseigandi sendir tölvupóst um viðbyggingu. Fulltrúinn spyr spurninganna sem þú spyrð alltaf, semur tilboðið út frá gjöldunum þínum og kostnaðaráætlunarmaðurinn yfirfer það.",
+          "stages": [
+            "Fyrirspurn berst",
+            "Spyr spurninganna þinna",
+            "Semur úr verðskrá",
+            "Kostnaðaráætlunarmaður samþykkir",
+            "Tilboð sent"
+          ]
+        },
+        "site": {
+          "label": "Á staðnum",
+          "title": "Viðskiptavinurinn heyrir af því áður en hann þarf að spyrja.",
+          "summary": "Verkstjórinn skrifar „múrarinn færðist yfir á fimmtudag“ í verkrásina. Fulltrúinn lætur viðskiptavininn vita með textaskilaboðum og endurpantar afhendinguna.",
+          "stages": [
+            "Verkstjóri skrifar",
+            "Lætur viðskiptavininn vita",
+            "Færir afhendinguna",
+            "Innan reglna þinna",
+            "Enginn þarf að elta"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Finnur útboðin sem þú getur unnið",
+          "text": "Fulltrúinn les hverja gátt á þínu svæði og sleppir því sem þú getur ekki gert: of langt í burtu, of stórt, rangt fag.",
+          "demo": {
+            "source": "Útboð · innan 65 km",
+            "query": "byggingarvinna",
+            "found": [
+              "Húsnæðisfélag · 12 eldhúsendurbætur",
+              "Sveitarstjórn · þak á samkomusal",
+              "Skólasamtök · kennslustofublokk"
+            ],
+            "chip": "3 passa · tilboð samin fyrir yfirmanninn"
+          }
+        },
+        {
+          "title": "Heldur viðskiptavininum upplýstum",
+          "text": "Ein lína frá verkstjóranum verður að einum textaskilaboðum til viðskiptavinarins, í rödd fyrirtækisins, með nýju dagsetningunni.",
+          "demo": {
+            "channel": "verk-17-oakfield",
+            "members": "4 manneskjur · 1 fulltrúi",
+            "person": "Gary Holt",
+            "agent": "Skrifstofa",
+            "ask": "múrarinn er á fimmtudag núna, ekki þriðjudag. Á ég að segja viðskiptavininum það?",
+            "reply": "Sagði frú Patel með textaskilaboðum. Henni hentar fimmtudagurinn. Afhending gipsplatna var færð yfir á miðvikudag.",
+            "chip": "Viðskiptavinur upplýstur · afhending færð"
+          }
+        },
+        {
+          "title": "Pantar áður en flutningabíllinn bíður",
+          "text": "Innskráður í reikninginn þinn hjá birgjanum sér hann hvað næsta stig þarf og spyr þig áður en hann pantar.",
+          "demo": {
+            "system": "Birgir · Oakfield-verk",
+            "ask": "Gipsplöturnar klárast fyrir fimmtudag. Panta 40 plötur fyrir miðvikudag?",
+            "chip": "Pöntun samþykkt af Gary · miðvikudag kl. 07:00",
+            "items": [
+              "Gipsplötur",
+              "Einangrun",
+              "Festingar"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Verkstaðurinn stjórnar verkinu; fulltrúarnir sjá um pappírsvinnuna",
+        "text": "Verkstjórinn, kostnaðaráætlunarmaðurinn og fulltrúarnir deila einni rás fyrir hvert verk. Tilboð fer aðeins út þegar kostnaðaráætlunarmaðurinn samþykkir það og tilboð í útboð aðeins þegar eigandinn segir já. Fulltrúinn lærir verðin þín og reglurnar einu sinni og heldur þeim.",
+        "points": [
+          "Kostnaðaráætlunarmaðurinn samþykkir hvert tilboð; eigandinn samþykkir hvert útboð.",
+          "Uppfærslur til viðskiptavina koma úr því sem verkstjórinn skrifaði í raun.",
+          "Efni er pantað með já frá manneskju, af þínum eigin reikningi hjá birgjanum."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Dagur fasteignasölu snýst um fyrirspurnir: gáttin sendir fjörutíu, síminn hringir, hver og ein vill skoðun og hver skoðun kallar á eftirfylgni. Sölumennirnir sem ættu að vera að loka sölum eyða síðdeginu í að raða fimmtudeginum aftur.",
+        "Fulltrúar Nessie svara hverri fyrirspurn út frá auglýsingunni og minnispunktunum þínum, bóka skoðunina í dagatalið, senda áminninguna og fylgja á eftir með spurningunni sem þú hefðir spurt. Seljandinn fær vikulega uppfærslu án þess að nokkur þurfi að skrifa hana. Sölumennirnir þínir tala við kaupendurna sem eru tilbúnir."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Fyrirspurnir",
+          "title": "Fjörutíu fyrirspurnir af gátt svaraðar áður en skrifstofan opnar.",
+          "summary": "Hver fær svar út frá auglýsingunni og val um skoðunartíma. Þær sem bókast eru komnar í dagatalið fyrir klukkan níu.",
+          "stages": [
+            "Fyrirspurn af gátt",
+            "Les auglýsinguna",
+            "Býður skoðunartíma",
+            "Innan reglna þinna",
+            "Skoðun bókuð"
+          ]
+        },
+        "followup": {
+          "label": "Eftirfylgni",
+          "title": "Hver skoðun fær eftirfylgni næsta morgun.",
+          "summary": "Fulltrúinn spyr hvað þeim fannst, skráir svarið á skrá kaupandans og segir sölumanninum hvaða kaupendur eru áhugasamir.",
+          "stages": [
+            "Skoðun fer fram",
+            "Spyr næsta morgun",
+            "Skráir svarið",
+            "Áhugasamir til þín",
+            "Tilboð gert"
+          ]
+        },
+        "vendors": {
+          "label": "Seljendur",
+          "title": "Föstudagsuppfærsla til seljandans skrifar sig sjálf.",
+          "summary": "Skoðanir, endurgjöf, áhugi á gáttinni: fulltrúinn semur vikupóstinn til hvers seljanda út frá því sem gerðist. Sölumaðurinn samþykkir hann með einum smelli.",
+          "stages": [
+            "Föstudagur 16:00",
+            "Safnar vikunni",
+            "Semur fyrir hvern seljanda",
+            "Þú samþykkir",
+            "Seljendur uppfærðir"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Bókar skoðun út frá fyrirspurninni",
+          "text": "Kaupandinn skrifar í gegnum gáttina klukkan 23:40. Fulltrúinn svarar út frá auglýsingunni og býður tímana sem sölumennirnir þínir hafa opna.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Er 14 Elm Road enn laus? Gætum við skoðað í þessari viku?",
+            "slots": [
+              "Mið 17:30",
+              "Fim 12:00",
+              "Fim 18:00",
+              "Lau 10:30"
+            ],
+            "chip": "Bókað fim 18:00 · áminning sett"
+          }
+        },
+        {
+          "title": "Fylgir eftir næsta morgun",
+          "text": "Textaskilaboð næsta morgun, í rödd fasteignasölunnar. Svarið lendir á skrá kaupandans og sölumaðurinn sér hverjir eru áhugasamir.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Okkur fannst þetta æðislegt. Myndu þau taka 5 þús. £ undir ásettu verði?",
+            "working": "Skrái endurgjöfina og athuga minnispunkta seljandans…",
+            "checked": "Kaupandi merktur áhugasamur · sölumaður látinn vita",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Frábært að heyra. Jo hringir í þig í dag um tilboð.",
+            "chip": "Afhent Jo með allri sögunni"
+          }
+        },
+        {
+          "title": "Skrifar uppfærslu til seljanda",
+          "text": "Hvern föstudag fær hver seljandi að vita hvað gerðist: skoðanir, endurgjöf og áhuga á gáttinni, samið fyrir sölumanninn til samþykktar.",
+          "demo": {
+            "when": "Alla föstudaga · 16:00",
+            "chores": [
+              "14 Elm Road: 3 skoðanir, 1 áhugasamur",
+              "7 Mill Lane: mælt með endurskoðun á verði",
+              "Íbúð 2, The Maltings: tilboð í bið"
+            ],
+            "chip": "18 uppfærslur til seljenda tilbúnar til samþykktar"
+          }
+        }
+      ],
+      "together": {
+        "title": "Sölumennirnir loka; fulltrúarnir halda dagatalinu",
+        "text": "Teymið og fulltrúarnir deila einni rás fyrir hverja eign. Fulltrúinn bókar, minnir og fylgir eftir; sölumaðurinn tekur símtalið þegar kaupandi er tilbúinn. Tilboð, verðbreytingar og allt sem seljandi myndi kippa sér upp við fara aðeins út þegar manneskja segir til.",
+        "points": [
+          "Sölumaður samþykkir hverja uppfærslu til seljanda og hvert verðsamtal.",
+          "Áhugasamur kaupandi er afhentur manneskju með allri sögunni.",
+          "Leigusalar og seljendur geta alltaf beðið um manneskju og fengið hana."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Bestu viðskiptavinir verslunar eru þeir sem kaupa nú þegar. Þeir vilja vita hvenær nýja árstíðin kemur, hvenær stærðin þeirra er komin aftur, hvenær það sem þeir spurðu um er komið í hús. Að segja þeim það tekur manneskju heilan dag í viku, svo það gerist ekki.",
+        "Fulltrúar Nessie eru innskráðir í birgðakerfið þitt og CRM-kerfið. Þegar sendingin berst segja þeir viðskiptavinunum sem spurðu frá því á WhatsApp, með textaskilaboðum eða tölvupósti, á tungumáli viðskiptavinarins. Þeir svara „hvar er pöntunin mín“ út frá pöntunarkerfinu, keyra mánaðarlega herferð sem teymið þitt samþykkir og svara athugasemdum við færslurnar þínar á samfélagsmiðlum í þinni rödd."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Nýjar vörur",
+          "title": "Sendingin kemur og réttu viðskiptavinirnir heyra af því.",
+          "summary": "Fjörutíu manns spurðu um vetrarúlpuna. Þegar hún er komin í hillu fara fjörutíu skilaboð út, hvert á tungumáli viðskiptavinarins og hvert samþykkt af þér fyrst.",
+          "stages": [
+            "Sending bókuð inn",
+            "Finnur hverjir spurðu",
+            "Semur skilaboðin",
+            "Þú samþykkir",
+            "Viðskiptavinir látnir vita"
+          ]
+        },
+        "support": {
+          "label": "Þjónusta",
+          "title": "„Hvar er pöntunin mín?“ svarað út frá pöntuninni sjálfri.",
+          "summary": "Fulltrúinn les pöntunina, rakningu sendingarfyrirtækisins og skilareglurnar þínar og svarar. Endurgreiðsla bíður eftir manneskju.",
+          "stages": [
+            "Viðskiptavinur skrifar",
+            "Les pöntunina",
+            "Athugar reglurnar þínar",
+            "Innan reglna þinna",
+            "Svarað"
+          ]
+        },
+        "campaign": {
+          "label": "Herferðir",
+          "title": "Mánaðarherferðin er samin, ekki óttast.",
+          "summary": "Fulltrúinn semur tölvupóstinn og færslurnar út frá því sem er nýtt og því sem seldist. Teymið þitt breytir og samþykkir; fulltrúinn sendir og mælir árangurinn.",
+          "stages": [
+            "Mánuðurinn hefst",
+            "Semur tölvupóst og færslur",
+            "Teymið breytir",
+            "Þú samþykkir",
+            "Sent og mælt"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Segir föstum viðskiptavinum hvað er komið",
+          "text": "Ein skilaboð um sendinguna, send þeim viðskiptavinum sem vildu hana, hvert á sínu tungumáli, á þeirri rás sem þeir kjósa.",
+          "demo": {
+            "channel": "WhatsApp · 40 viðskiptavinir sem spurðu",
+            "message": "Ullarúlpan er komin aftur í allar stærðir. Viltu að við höldum einni fyrir þig?",
+            "languages": [
+              "Enska",
+              "Pólska",
+              "Portúgalska"
+            ],
+            "chip": "40 send · 12 haldið · 9 seld"
+          }
+        },
+        {
+          "title": "Svarar þjónustu út frá pöntuninni",
+          "text": "Hann les pöntunina og rakninguna og segir viðskiptavininum hvað hann sér. Endurgreiðsla er samin og bíður eftir já frá þér.",
+          "demo": {
+            "ask": "Endurgreiða 64,00 € vegna pöntunar #2210 (skilað, móttekið)",
+            "chip": "Samþykkt af Nina · endurgreiðsla send"
+          }
+        },
+        {
+          "title": "Heldur samfélagsmiðlareikningnum lifandi",
+          "text": "Hann birtir það sem þú samþykktir og svarar athugasemdunum undir því, eins og þú hefur kennt honum.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Ullarúlpurnar eru komnar aftur. Allar stærðir, í verslun og á netinu.",
+            "person": "Ola Nowak",
+            "comment": "Áttu hana í grænu í stærð 12?",
+            "reply": "Já, tvær eftir í grænu, stærð 12. Viltu að ég haldi einni fyrir þig til laugardags?",
+            "chip": "Svarað á 4 mínútum · ein haldið"
+          }
+        }
+      ],
+      "together": {
+        "title": "Verslunargólfið og fulltrúarnir deila afgreiðsluborðinu",
+        "text": "Starfsfólk og fulltrúar tala saman í sömu rásum. Spurning viðskiptavinar sem þarfnast manneskju fær hana; skilaboð til fjörutíu viðskiptavina fara aðeins út eftir að einhver í teyminu hefur samþykkt þau. Verð, endurgreiðslur og herferðir eru hjá fólki.",
+        "points": [
+          "Sérhver fjöldaskilaboð til viðskiptavina er samþykkt af manneskju fyrst.",
+          "Endurgreiðslur og verðbreytingar bíða eftir þínu já.",
+          "Viðskiptavinur sem biður um manneskju er afhentur henni, með þræðinum."
+        ]
+      }
+    }
+  }
+}

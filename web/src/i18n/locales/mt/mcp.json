@@ -1,0 +1,136 @@
+{
+  "whatIs": {
+    "heading": "X'inhu l-MCP",
+    "body": "Il-Model Context Protocol hija konvenzjoni żgħira u miftuħa biex jiġu deskritti għodod lil mudell tal-lingwa u biex jissejħu. Server jiddikjara dak li jista' jagħmel — lista ta' għodod imsemmija, kull waħda b'schema JSON għall-argumenti tagħha — u klijent isib dik il-lista u jsejjaħ l-għodod f'isem il-mudell. Hija intenzjonalment sempliċi: il-valur huwa li integrazzjoni waħda, miktuba darba, taħdem ma' kull mudell u kull prodott li jitkellem bih."
+  },
+  "bothSides": {
+    "heading": "Nessie jinsab fuq it-tnejn",
+    "intro": "Dan jeħtieġ preċiżjoni, għax iż-żewġ naħat faċli biex wieħed iħawwadhom, u jinsabu f'triqat differenti apposta.",
+    "items": [
+      "<strong>Outbound.</strong> Nessie huwa <em>klijent</em> tal-MCP. Tgħaqqad servers li xi ħadd ieħor iħaddem, u l-għodod li joffru jsiru għodod li l-aġenti tiegħek jistgħu jużaw. Il-parti tal-ġestjoni hija <code>/api/mcp/*</code>.",
+      "<strong>Inbound.</strong> Nessie huwa wkoll <em>server</em> tal-MCP. Aġent li jaħdem f'post ieħor — Claude Code jew Codex fuq il-magna ta' żviluppatur — jista' jsejjaħ il-boards u d-dokumenti tiegħek. Dak l-endpoint huwa <code>POST /mcp</code>, barra <code>/api</code> apposta, sabiex iż-żewġ tifsiriet opposti ma jkunux segment ta' triq wieħed 'l bogħod minn xulxin."
+    ]
+  },
+  "outbound": {
+    "heading": "Tgħaqqad server tal-MCP ma' Nessie",
+    "objects": {
+      "heading": "Entries tal-katalogu u istanzi",
+      "intro": "Hemm żewġ oġġetti, u d-distinzjoni hija importanti:",
+      "items": [
+        "<strong>Entry tal-katalogu</strong> hija d-definizzjoni ta' server — l-isem tiegħu, it-transport tiegħu, kif jawtentika. Tinkiteb darba u tista' tinqasam.",
+        "<strong>Istanza</strong> hija dik l-entry installata f'ambitu wieħed, bil-kredenzjali li bihom jilħqu s-server. Installazzjoni tal-istess entry għal żewġ timijiet differenti tipproduċi żewġ istanzi."
+      ],
+      "appStore": "Ħafna nies qatt ma jmissu wieħed minnhom direttament. Il-bieb fl-admin huwa l-app store f'<code>/admin/apps</code>: juri l-istess katalogu bid-dettalji tal-konnessjoni moħbija, u <code>Connect</code> fuq kull lista joħloq istanza. L-operaturi li jridu l-oġġetti grezzi jużaw <code>/api/mcp/catalog</code> u <code>/api/mcp/instances</code>.",
+      "discovery": "Jekk server għadu m'huwiex fil-katalogu, <code>POST /api/mcp/discover</code> jieħu URL u jirritorna dak li s-server jgħid dwar nnifsu, u <code>POST /api/mcp/library/import</code> iġib entry mil-librerija pubblika tas-servers. Konnessjoni tal-ewwel tħaddim tista' wkoll tinħoloq direttament minn URL b'<code>POST /api/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transports",
+      "http": "Nessie jgħaqqad lis-servers remoti permezz ta' HTTP. Żewġ transports jaħdmu: streamable HTTP (it-transport attwali tal-MCP) u t-transport HTTP+SSE il-qadim. Agħżel <code>http</code> sakemm is-server joffri biss <code>sse</code>.",
+      "stdio": "<strong>It-transport <code>stdio</code> huwa rrifjutat għall-konnetturi li tfassal inti.</strong> stdio ifisser li s-server tal-MCP huwa proċess lokali li l-host jibda, u li jaħdmu programmi arbitrarji ġewwa s-server ta' Nessie mhuwiex xi ħaġa li operatur jista' jirrevedi b'mod sinifikanti. Servers li jiġu ppubblikati biss bħala pakkett biex jitħaddmu lokalment jitneħħew mill-importazzjonijiet tal-librerija għall-istess raġuni. Valur <code>ws</code> jeżisti fil-field tal-protokoll u m'huwiex implimentat — konnessjoni li tużah tfalli meta Nessie jipprova jiftaħha."
+    },
+    "authentication": {
+      "heading": "Kif Nessie jawtentika mas-server",
+      "methods": "Entry tal-katalogu tiddikjara wieħed minn ħames metodi: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> jew <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> huwa injection ta' header, u l-entry tgħid liema header u liema prefiss — allura <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> u <code>X-Auth-Token: Token …</code> huma kollha l-istess metodu kkonfigurat b'mod differenti. Iċ-ċavetta nnifisha tiddaħħal darba b'<code>POST /api/mcp/instances/:instanceId/secret</code> u qatt ma terġa' tinqara; l-ebda risposta mir-routes tal-istanzi ma tiġorr referenza għall-kredenzjal.",
+      "oauth": "<code>oauth2</code> jiġi f'żewġ forom. Server b'endpoints fissi għandu dawk fl-entry tal-katalogu tiegħu. Server li jippubblika metadata standard ma jeħtieġ xejn konfigurat: Nessie jaqra d-dokumenti tar-riżorsa protetta u tal-awtorizzazzjoni, u joħloq għalih innifsu klijent permezz ta' dynamic client registration jew permezz tad-dokument tal-metadata tal-client-ID li jippubblika fil-path well-known tiegħu. Fit-tnejn il-każijiet, il-handshake huwa <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, segwit mir-redirect tal-provider lura għal <code>GET /api/mcp/oauth/callback</code>. It-token tal-istat jintuża darba biss, jinħażen fid-database u jibqa' validu għal 10 minuti, u PKCE dejjem jintuża.",
+      "personal": "Regola waħda tistagħġeb lin-nies: anke sid ta' organizzazzjoni ma jistax jgħaddi token personali jew OAuth lil ħaddieħor. Kredenzjal kondiviża hija possibbli biss għal entry ta' API-key li tkun ġiet ivvalidata bħala waħda; kull ħaġa oħra tiġi rrifjutata. Kredenzjal li tappartjeni lil persuna tibqa' kredenzjal ta' dik il-persuna."
+    },
+    "credentials": {
+      "heading": "Fejn jinsabu l-kredenzjali",
+      "body": "Is-sigrieti tal-konnettur u l-bundles tat-token OAuth jinħażnu fid-database Postgres tiegħek stess, f'envelopes AES-256-GCM marbuta ma' skop, taħt il-key ring tal-kriptaġġ tad-deployment li għandu verżjoni indipendenti, u jiġu indirizzati biss permezz ta' referenzi opaki <code>secret_*</code>. Huma intenzjonalment <em>mhux</em> fil-vault esterna tas-sigrieti li żżomm sigrieti oħra ta' Nessie. Deployment tal-produzzjoni li ma jkunx ikkonfigura l-ħażna kriptata jirrifjuta li jibda, minflok ma jlesti handshake tal-OAuth li mbagħad kien jitlef."
+    },
+    "reach": {
+      "heading": "Fejn tasal konnessjoni",
+      "scopes": "Istanza tiġi installata f'wieħed minn sitt ambitu: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> jew <code>user</code>. Dak l-ambitu huwa limitu rigidu fuq liema eżekuzzjonijiet jistgħu jużawha, u l-permessi jistgħu biss jillimitawha aktar, qatt iwessgħuha — allura konnettur li installajt bil-kont tiegħek innifsek ma jistax isir bil-moħbi ta' organizzazzjoni kollha.",
+      "who": "Min jista' jinstalla fejn isegwi l-istess forma: sid jimmaniġġa installazzjonijiet f'kull ambitu; admin jimmaniġġa l-ambitu kondiviżi u tiegħu; kulħadd ieħor jinstalla konnetturi fl-ambitu <code>user</code> tiegħu, u jista' jara installazzjonijiet kondiviżi li għandu d-dritt li jilħaq."
+    },
+    "tools": {
+      "heading": "Kif tagħti għodda lil aġent",
+      "projection": "Il-konnessjoni ta' server ma tagħtix l-għodod tiegħu lil ħadd. Meta tiġi installata istanza, Nessie jagħmel probe fuqha u jipproġetta kull għodda li tiddikjara fir-registru tal-għodod, dak li l-admin juri f'<code>/admin/advanced/tools</code> — għodod tal-builtin, għodod tal-MCP, għodod tal-bundles u għodod tal-executor f'lista waħda, kull wieħed bis-sors u l-istatus tiegħu.",
+      "status": "Għodda proġettata għandha wieħed minn tliet statusi: <code>active</code>, <code>pending_review</code> jew <code>disabled</code>. L-għodod minn installazzjoni ta' ambitu kondiviż jaslu bħala <code>pending_review</code> u jridu jiġu approvati f'dik il-paġna qabel ma l-aġent jarahom; l-għodod mill-installazzjoni tiegħek stess fl-ambitu <code>user</code> ikunu attivi minnufih, għax l-unika persuna esposta int. Ir-reviżjoni hija rikorrenti, mhux ċerimonja waħda: jekk probe sussegwenti jsib li d-deskrizzjoni jew l-iskema ta' għodda inbidlu, dik tmur lura għal <code>pending_review</code> u ma tibqax tiġi offruta sakemm xi ħadd ma jħares lejn il-bidla.",
+      "whoMayCall": "Liema aġenti jistgħu jsejħu għodda attiva jiġi deċiż b'wieħed minn żewġ modi:",
+      "callItems": [
+        "Konnessjoni maħluqa permezz tal-app store <strong>teħtieġ permess espliċitu</strong>. Aġent jaqbeż għall-għodda biss meta permess jismha, u l-permess jiġi kkontrollat kontra l-fingerprint attwali tal-għodda, għalhekk għodda mibdula teħtieġ deċiżjoni ġdida.",
+        "Altrimenti l-għodda tkun mixgħula b'default għall-aġenti fil-portata tal-ambitu tagħha, u aġenti individwali jiġu mitfija fuq il-panew tad-dettall tal-għodda."
+      ],
+      "grants": "Permess jismi eżattament prinċipal wieħed — rwol jew aġent, qatt it-tnejn — u ċ-ċaħda tegħleb l-approvazzjoni. Għal konnessjoni fl-ambitu <code>user</code> il-mistoqsija ma tinqalax: kull aġent li titkellem miegħu dik il-persuna jista' jużaha, u t-tifi espliċitu huwa l-unika ħaġa li żżommha lura.",
+      "wrongPlace": "Ħaġa waħda li faċli tfittxha fil-post ħażin: <code>/settings/accounts</code> fl-admin huwa <em>kontijiet konnessi</em> — Slack, kaxex tal-posta, abbonamenti tal-mudelli u l-links tal-OAuth għal Linear, Jira, GitHub u Trello li jappoġġjaw boards esterni. Il-konnettturi tal-MCP jinsabu f'<code>/admin/apps</code>, u l-għodod li jipproduċu f'<code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Bibien tal-approvazzjoni fuq is-sejħiet tal-għodda",
+      "body": "Xi sejħiet ta' għodda jieqfu u jistennew persuna. Meta waħda tagħmel dan, l-eżekuzzjoni ma tfallix: is-sejħa tiġi ffrizzata — l-isem tal-għodda, hash tal-argumenti tagħha, u biżżejjed stat biex it-tkomplija tibda — u talba ta' approvazzjoni tidher f'<code>/api/approvals</code> biex xi ħadd iwieġeb. Il-persuna li tiddeċiedi tara sommarju limitat ta' dak li qed jintalab; l-argumenti eżatti u l-eżekuzzjoni li ħarġu minnha jibqgħu fuq is-server. It-tkomplija hija idempotenti, għalhekk approvazzjoni duplikata ma tistax tħaddem is-sejħa darbtejn.",
+      "intro": "Hemm żewġ bibien distinti, u jiġu kkonfigurati b'mod differenti.",
+      "items": [
+        "<strong>Bibien strutturali</strong> huma karatteristika ta' ċerti għodod tal-builtin u mhux configurabbli. Jibgħat posta mill-kaxxa tal-posta tal-aġent stess jew minn waħda konnessa, jibgħat abbozz ta' Gmail, jiskonnettja kont tal-posta, joħloq, ibiddel jew ikanċella avveniment tal-kalendarju, u azzjoni tal-browser li tikteb fuq sit li l-browser m'huwiex iffirmat għalih, kollha huma taħt gate b'dan il-mod. Għandhom perjodu ta' 24 siegħa biex jiġu wieġbu, minflok it-30 minuta tas-soltu.",
+        "<strong>Bibien ta' politika</strong> ġejjin minn regoli tal-politika fuq il-par <code>tool</code>/<code>invoke</code>. Regola li tawtorizza invokazzjoni tista' tgħaddi <code>requiresApproval</code>, u mingħajr approvazzjoni verifikata l-evalwazzjoni tirritorna <code>APPROVAL_REQUIRED</code> minflok ma taħdem. Ir-regoli jiġu evalwati billi jiġi l-ewwel il-ċaħda, u huma ordnati skont l-ambitu."
+      ],
+      "gap": "Liema skrin fl-admin jikteb regola tal-politika <code>requiresApproval</code> għal għodda — il-mudell tad-dejta u l-infurzar it-tnejn jinsabu fis-seħħ, imma ma stajniex nikkonfermaw liema skrin jikteb regola bħal din."
+    }
+  },
+  "inbound": {
+    "heading": "Kif tgħaqqad aġent ta' barra ma' Nessie",
+    "intro": "Id-direzzjoni l-oħra. Nessie jħaddem server tal-MCP tiegħu stess fuq <code>POST /mcp</code>, fuq streamable HTTP, u dan huwa stateless: kull sejħa ġġib il-kredenzjal tagħha stess u tirrisolvi l-attur tagħha stess, għalhekk m'hemm l-ebda sessjoni li tista' tiġi marbuta ma' replika waħda. ChatGPT, Claude, Claude Code, Codex jew aġent fuq il-laptop ta' xi ħadd jistgħu jaħdmu fuq il-boards, id-dokumenti u l-klijenti tiegħek minn ġewwa kull għodda li dik il-persuna diġà tuża. Il-pass b'pass għal kull app huwa <connect>Ikkonnettja ChatGPT, Claude u apps oħra tal-AI</connect>.",
+    "credential": {
+      "heading": "X'inhu verament kredenzjal imqabbel",
+      "intro": "Din hija l-parti li trid tifhem sew, għax il-mudell mentali ovvju — API key b'permessi mwaħħla miegħu — huwa l-ħażin.",
+      "notIdentity": "<strong>Kredenzjal imqabbel qatt ma huwa identità.</strong> Jisma' persuna, u kull sejħa ta' għodda taħdem bħal dik il-persuna, kontra l-istess service functions li jsejħu r-routes tal-HTTP. Għalhekk aġent ma jistax jilħaq xi ħaġa li l-persuna li tahulu ma tistax tilħaq billi tikklikkja. L-ambitu dejjem jillimita dik il-portata; m'hemm l-ebda ambitu li jwessagħha.",
+      "liveness": "Il-ħajja tal-kredenzjal tiġi rikontrollata f'kull sejħa waħda, qatt mhux fdata mit-token: revoka, skadenza, il-verżjoni tat-token tal-utent, is-sħubija tiegħu fl-organizzazzjoni u r-rwol attwali tiegħu. It-tnaqqis tar-rwol, id-deattivazzjoni jew “sign me out everywhere” jilħqu s-sejħa sussegwenti tal-aġent, mhux fl-iskadenza tal-kredenzjal.",
+      "token": "It-token huwa opaku, bil-prefiss <code>nag1_</code>, jinħażen biss bħala hash SHA-256, u jdum 90 jum. Jiġi rrifjutat b'<code>403</code> speċifiku fuq kull route ħlief l-endpoint tal-MCP — li tippreżentah f'post ieħor mhijiex suċċess parzjali li għandek terġa' tipprova, u dan huwa li jżomm “tajt lil aġent il-boards tiegħi” milli jfisser “tajt lill-aġent il-kont tiegħi”."
+    },
+    "connect": {
+      "heading": "Żewġ modi biex tikkonnettja",
+      "browser": "App li tista' tiftaħ browser — ChatGPT, Claude, Claude Code, Codex — tuża l-profil tal-awtorizzazzjoni MCP: OAuth 2.1 b'PKCE (S256), dynamic client registration fuq <code>POST /mcp/oauth/register</code>, refresh tokens u resource indicators. L-app tibgħat lill-persuna fuq <code>/settings/security</code>, huma jagħżlu x'tista' tagħmel u liema timijiet tagħhom tilħaq, u l-browser jirritorna għall-app bil-kodiċi. It-token tal-aċċess tagħha jdum siegħa u tiġi rrifreskata; il-konnessjoni tibqa' 90 jum.",
+      "device": "Aġent tal-linja tal-kmand ma jikkontrollax browser u ma jistax iżomm URL ta' callback, għalhekk jaqbel permezz tal-device authorization grant (RFC 8628) minflok.",
+      "steps": [
+        "L-aġent isejjaħ <code>POST /mcp/auth/device</code> b'<code>clientName</code> u l-<code>scopes</code> li jixtieq. Jirċievi <code>device_code</code>, <code>user_code</code> qasir, <code>verification_uri</code> u <code>verification_uri_complete</code> bil-kodiċi diġà fil-query, flimkien mal-<code>interval</code> tal-polling u <code>expires_in</code>. Jiprinta l-URI.",
+        "Persuna tiftaħ dak l-URI waqt li tkun iffirmata, fuq <code>/settings/security</code>. Tara liema aġent qed jitlob, f'liema kont jaħdem, sa meta, u eżattament x jista' jagħmel — u tagħżel <strong>Allow</strong> jew <strong>Don’t allow</strong>.",
+        "L-aġent jagħmel polling fuq <code>POST /mcp/auth/token</code> bil-<code>deviceCode</code>, u jirrispetta <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> u <code>access_denied</code>. Meta jirnexxi, jirċievi <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "Fi kwalunkwe mod hemm pass uman, għax il-kredenzjal jiret id-drittijiet tal-persuna, għalhekk persuna trid tagħżel li tagħtih. Xejn hawn ma joħloq aċċess minn xejn. Il-konnessjoni tista' wkoll titfi għal organizzazzjoni kollha fuq <code>/admin/security?tab=programs</code>, u dik it-tweġiba tiġi kkontrollata meta xi ħadd jawtorizza konnessjoni, mhux meta aġent jibda waħda."
+    },
+    "discovery": {
+      "heading": "Skoperta",
+      "chain": "<code>POST /mcp</code> mingħajr awtentikazzjoni jwieġeb b'<code>401</code> b'header <code>WWW-Authenticate</code> li jindika lejn <code>/.well-known/oauth-protected-resource</code> (RFC 9728), li jsemmi dan l-origin bħala s-server tal-awtorizzazzjoni; il-metadata tiegħu f'<code>/.well-known/oauth-authorization-server</code> (RFC 8414) jsemmi l-endpoints tar-reġistrazzjoni, tal-awtorizzazzjoni, tat-token u tar-revoka. Dik il-katina hija kollox li klijent jeħtieġ ladarba jkollu l-indirizz. Biex aġent isib l-indirizz minn dominju, jaqra <code>/.well-known/ai-catalog.json</code>, li jsemmi l-Server Card fuq <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). L-endpoints tal-grant tal-apparat jinsabu fid-dokument tar-riżorsa protetta taħt <code>x-nessie-device-authorization</code>.",
+      "alias": "Deployment jista' wkoll iwieġeb f'indirizz ieħor, iqsar: <code>https://nessie.works/mcp</code> ta' Nessie Cloud jgħaddi permezz ta' proxy għall-API, u klijent li ġie minn hemm jingħata dak l-indirizz lura bħala r-resource, filwaqt li d-dħul jibqa' fl-API. Redirect ma jkunx biżżejjed, għax klijent jirrifjuta metadata li ssemmi xi indirizz ħlief dak li ngħatalu. L-operatur jilista dawn l-origins f'<code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Ambitu u għodod",
+      "intro": "L-ambitu huwa wiesa' apposta — ambitu li ebda ħadd ma jista' jispjega ma jiġix issettjat sew. Konnessjoni li tilħaq aktar minn tim wieħed telenkahom permezz ta' <code>nessie_team_list</code>, u kull għodda oħra mbagħad tisma' l-<code>teamId</code> tagħha.",
+      "scopeHeader": "Ambitu",
+      "reachesHeader": "Jilħaq",
+      "rows": {
+        "boardsRead": "Proġetti, boards u tickets, bil-kummenti, il-fajls, it-tikketti, it-tipi u l-checklists tagħhom",
+        "boardsWrite": "Joħloq, jeditja u jmexxi tickets, u kull ħaġa fuqhom",
+        "documentsRead": "Knowledge spaces, dokumenti u spreadsheets",
+        "documentsWrite": "Ifassal u jeditja, u jitlob li jiġi ppubblikat dokument",
+        "clientsRead": "L-inbox tal-klijenti, il-kuntatti, il-listi tal-kuntatti, in-newsletters u l-formoli tal-kuntatt",
+        "clientsWrite": "Noti, teħid, tassenja u tagħlaq konversazzjonijiet, listi ta' kuntatti u tħejjija ta' newsletters",
+        "clientsSend": "Kull ħaġa li jirċievi klijent: tweġiba, l-ewwel email jew messaġġ SMS. Qatt ma tiġi mmarkata jekk il-persuna ma timmarkahiex stess"
+      },
+      "missingScope": "Sejħa mingħajr l-ambitu li teħtieġ tirritorna bħala riżultat tal-għodda li jsemmi l-ambitu li għandu jintalab, mhux bħala żball tat-transport, biex il-mudell ikun jista' jirrapporta xi ħaġa utli minflok ma jerġa' jipprova f'ħajt.",
+      "trackers": "M'hemm l-ebda familja separata ta' għodod għal trackers esterni. Board huwa board sew jekk it-tasks tiegħu joriġinaw f'Nessie jew jiġu rriflessi minn Linear, Jira, GitHub jew Trello, għalhekk sett wieħed ta' għodod jkopri t-tnejn, u kull task jgħid minn fejn ġie. Dak li jvarja huwa l-kitba: board riflessa minn sors li jinqara biss tirrifjuta kitba bil-kliem, u tgħid lill-aġent li s-sistema l-oħra hija s-sid tat-ticket u li l-irtir ma jgħin xejn."
+    },
+    "publishing": {
+      "heading": "Il-pubblikazzjoni ta' dokument hija approvazzjoni, qatt mhux ambitu",
+      "rule": "L-aġenti jfasslu abbozzi; persuna tippubblika. Dik ir-regola tiġi infurzata għall-aġenti ta' Nessie billi jiġu rrifjutati b'mod espliċitu bħala attur-aġent — imma kredenzjal imqabbel jirrisolvi bħala <em>persuna</em>, għalhekk dak ir-rifjut ma jistax jaqbadu. Il-gate irid ikun f'post ieħor.",
+      "approval": "Għalhekk <code>nessie_doc_publish</code> ma jippubblikax. Jiftaħ approvazzjoni <code>knowledge.page.publish</code> — l-istess waħda li tiftaħ aġent ta' Nessie — u jirritorna <code>{ status: \"awaiting_approval\", approvalId }</code>. Il-polling jirritorna l-istess talba minflok ma jiftaħ waħda oħra. Id-deċiżjoni ssir bl-istess mod li bih issir kull deċiżjoni ta' pubblikazzjoni f'Nessie: minn persuna, dwar dak id-dokument, fil-mument li jeżisti.",
+      "noScope": "<strong>M'hemm l-ebda ambitu tal-pubblikazzjoni.</strong> Kien hemm wieħed — kaxxa tal-ikkjekkjar fil-ħin tal-paring li tgħid li dan l-aġent jista' jippubblika — u ġie rtirat. Kien jiddeċiedi, darba u għal disgħin jum, mistoqsija li l-prodott jistaqsi per dokument kullimkien, u kien jiddeċiedi qabel ma jeżisti d-dokument, għalhekk il-persuna li timmarkaha ma setgħetx tkun taf x kienet qed taqbel li tippubblika. <code>nessie_doc_publish</code> jeħtieġ <code>documents_write</code>, għax it-talba mhix bla kost — taqra l-paġna u tpoġġi deċiżjoni quddiem xi ħadd — imma dak l-ambitu ma jagħti xejn dwar il-pubblikazzjoni.",
+      "identities": "Żewġ identitajiet jiġu rrekordjati fuq it-talba, u d-distinzjoni hija essenzjali. <strong>Ir-rikjedent huwa l-kredenzjal</strong>, qatt mhux il-persuna li taġixxi bħalha. <strong>L-approvatur meħtieġ huwa dik il-persuna</strong>, u hi biss tista' twieġeb. Jekk it-talba ssemmi lill-persuna bħala r-rikjedent, ir-regola li tipprevjeni lil xi ħadd milli japprova t-talba tiegħu stess tiskwalifika lill-uniku persuna intitolata li tiddeċiedi."
+    },
+    "revoking": {
+      "heading": "Ara u irrevoka dak li huwa mqabbel",
+      "list": "Il-kredenzjali mqabbla tal-persuna stess jinsabu fuq <code>/settings/security</code>, b'tikketta u kontroll ta' revoka għal kull wieħed. Sid jew admin tal-organizzazzjoni jara kull kredenzjal fl-organizzazzjoni fuq <code>/admin/security?tab=programs</code> — x'jismu, x'jista' jagħmel, jekk huwiex ħaj, u liema kont jissellef — u jista' jirrevoka kwalunkwe waħda minnhom. Il-lista personali tibqa' self-only: lista ta' kredenzjali ħajjin hija lista ta' postijiet fejn wieħed jista' jidħol, mhux qari ġenerali.",
+      "audit": "Kitbiet magħmulin permezz ta' kredenzjal jiġu attribwiti lill-persuna li tissellef u jġorru l-ID tal-kredenzjal fil-metadata tal-audit, allura l-log jista' jgħid il-modifika ta' persuna mill-modifika li l-aġent tagħha għamel għaliha."
+    },
+    "gaps": {
+      "heading": "X'mhux disponibbli għadu",
+      "intro": "Espliċitament, għax il-bogħod bejn il-kapaċitajiet ta' protokoll u dawk ta' server partikolari huwa fejn tipikament tinżel id-dokumentazzjoni:",
+      "items": [
+        "Chat, channels, eżekuzzjonijiet u ġestjoni tal-aġenti ma jiġux esposti permezz tal-MCP.",
+        "Aġent iħejji newsletter u persuna tibgħatha: xejn ma jibgħat, jiskedula jew iħassar kampanja, u l-email innifsu tinkiteb fid-designer.",
+        "Il-link u l-għaqda tal-kuntatti, bidliet fl-iskema tal-CRM, l-importazzjonijiet u s-settaġġ tal-kanali jibqgħu ma' persuna fil-browser.",
+        "Is-swiċċ tal-konnessjoni huwa settaġġ fuq livell ta' organizzazzjoni. Settaġġi fuq livell ta' tim jew personali ma jistgħux jiġu ssettjati minn tim jew persuna llum."
+      ]
+    }
+  }
+}

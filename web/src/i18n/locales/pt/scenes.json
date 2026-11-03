@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agente",
+    "agentNames": {
+      "assistant": "Assistente",
+      "compliance": "Conformidade",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Investigador",
+      "sales": "Vendas",
+      "tester": "Testador"
+    },
+    "handoff": "{{from}} entregou isto a {{to}} · {{what}}",
+    "rail": {
+      "admin": "Administração",
+      "channels": "Canais",
+      "clients": "Clientes",
+      "docs": "Documentos",
+      "projects": "Projetos"
+    },
+    "search": "Pesquisar na UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Projetos",
+      "starred": "Favoritos",
+      "threads": "Conversas",
+      "unread": "Mensagens não lidas"
+    },
+    "tabs": {
+      "agent": "Agente",
+      "board": "Quadro",
+      "docs": "Documentos",
+      "files": "Ficheiros",
+      "messages": "Mensagens",
+      "triggers": "Gatilhos"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agente a navegar",
+    "approval": {
+      "approve": "Aprovar",
+      "approved": "Aprovado por {{name}}",
+      "askForChanges": "Pedir alterações",
+      "waiting": "À espera de {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Concluído",
+        "progress": "Em curso",
+        "testing": "Testes",
+        "todo": "Por fazer"
+      },
+      "name": "Quadro principal",
+      "summary": "{{name}} · Tarefas: {{count}}",
+      "ticketPill": "Quadro principal · Por fazer"
+    },
+    "draft": {
+      "approveAndSend": "Aprovar e enviar",
+      "approveAndSendAll": "Aprovar e enviar todos",
+      "draft": "Rascunho",
+      "edit": "Editar",
+      "sent": "Enviado"
+    },
+    "mailTo": "Para",
+    "research": {
+      "done": "Concluído · Fontes: {{sources}}",
+      "reading": "Fontes lidas: {{sources}}",
+      "title": "Investigação DeepWater"
+    },
+    "severity": {
+      "high": "Alta",
+      "low": "Baixa",
+      "medium": "Média"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · pronto para revisão",
+    "composer": "Escrever ao CTO",
+    "hint": "Peça o que precisar — trabalha em segundo plano e avisa-o quando terminar.",
+    "history": [
+      "Executar os testes noturnos no Mac do escritório",
+      "Rever os PR do Smart Gate",
+      "Que tarefas faltam neste sprint?"
+    ],
+    "loadMore": "Carregar mais",
+    "newConversation": "Nova conversa",
+    "newConversationWith": "Nova conversa com o CTO",
+    "reply": "Feito. A refatorização de terça-feira arredondava o IVA por linha em vez de por encomenda. Corrigi-o, acrescentei um teste de regressão e abri o PR #128 para a sua revisão.",
+    "request": "Os testes do checkout estão a falhar no main. Pode descobrir a causa, corrigi-la e abrir um PR?",
+    "status": "a trabalhar",
+    "toast": "Feito — o PR #128 está pronto para revisão",
+    "toastTitle": "CTO · Aviso",
+    "work": [
+      "Leu os últimos 12 commits no main",
+      "Executou a suíte do checkout — 3 testes a falhar",
+      "Corrigiu o arredondamento do IVA em cart/total.ts",
+      "Passam os 214 testes · abriu o PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "Estamos em conformidade com o Regulamento da IA da UE? Verifique o nosso site, os documentos e o código.",
+    "composer": "Escrever à Conformidade",
+    "findings": [
+      "Dizer claramente quando um e-mail de cliente foi escrito por um agente",
+      "Registar qual o modelo e os dados que cada agente usa",
+      "Acrescentar um aviso de IA ao chat do site"
+    ],
+    "pageTitles": [
+      "Nessie — Funcionários de IA para a sua equipa",
+      "Privacidade e divulgação de IA",
+      "Regulamento (UE) 2024/1689 — obrigações de transparência"
+    ],
+    "reading": [
+      "Leu 23 páginas em unlikeotherai.com",
+      "Leu as regras de transparência do Regulamento da IA",
+      "Leu 14 documentos em Documentos",
+      "Analisou 1 284 ficheiros no repositório nessie"
+    ],
+    "saved": "Guardado em Documentos · Análise do Regulamento da IA",
+    "status": "a analisar",
+    "sub": "Políticas, contratos e regulamentação",
+    "summary": "Quase tudo em ordem. Três pontos a corrigir, por ordem de importância:",
+    "toast": "Análise do Regulamento da IA concluída — 3 recomendações",
+    "toastTitle": "Conformidade · Aviso"
+  },
+  "grants": {
+    "ack": "Sem problema — vou tratar disso e digo-lhe qualquer coisa.",
+    "applications": [
+      "Projeto de cooperação ZIM · candidatura",
+      "Esboço KMU-innovativ · Smart Gate",
+      "Candidatura curta ao EIC Accelerator",
+      "Carta de intenções · parceiro de investigação",
+      "Pedido de confirmação de cofinanciamento"
+    ],
+    "ask": "Há subsídios na Alemanha que possamos aproveitar?",
+    "clock": "Ter 08:30",
+    "composer": "Escrever ao Assistente",
+    "day": "Terça-feira",
+    "found": [
+      "ZIM — Programa Central de Inovação para PME",
+      "KMU-innovativ: tecnologias de informação e comunicação",
+      "EIC Accelerator — Horizonte Europa"
+    ],
+    "no": "Agora não",
+    "question": "Devo procurar novos subsídios de duas em duas semanas?",
+    "ready": "Cinco candidaturas estão prontas, escritas a partir dos documentos do projeto. Aprove-as e eu envio-as.",
+    "researchQuestion": "Subsídios para uma empresa de software de IA na Alemanha e como ganhar os melhores",
+    "researching": "a pesquisar",
+    "sub": "O seu assistente pessoal",
+    "toast": "5 candidaturas enviadas — volto a verificar daqui a duas semanas",
+    "toastTitle": "Assistente · Aviso",
+    "trigger": "Gatilho criado · de duas em duas segundas-feiras, 08:00",
+    "writing": [
+      "Leu as regras de financiamento dos três primeiros",
+      "Foi buscar o roteiro e o orçamento a Documentos",
+      "A escrever cinco candidaturas"
+    ],
+    "writingStatus": "a escrever candidaturas",
+    "yes": "Sim, de duas em duas semanas"
+  },
+  "gate": {
+    "build": {
+      "handoff": "As cinco tarefas estão concluídas. Entrego o GATE-5 ao Testador.",
+      "machine": "Mac do escritório · emulador Android",
+      "released": "Publicada a versão 1.0.0 na Play Store",
+      "releaseDetail": "O Smart Gate 1.0.0 passou todos os testes no Mac. Publicamos na Play Store?",
+      "releaseTitle": "Lançamento para aprovação",
+      "testLines": [
+        "Ligado ao Mac do escritório · macOS 15",
+        "Iniciou o emulador Android Automotive",
+        "Instalou o Smart Gate 1.0.0 (build 42)",
+        "Executou 18 testes de interface · a porta abriu em 1,4 s"
+      ],
+      "testing": "a testar",
+      "toast": "O Smart Gate 1.0.0 já está disponível",
+      "toastTitle": "CTO · Aviso"
+    },
+    "composer": "Escrever em #geral",
+    "plan": {
+      "approvalDetail": "Cinco tarefas, cerca de duas semanas. O CTO constrói, o Testador verifica num Mac real.",
+      "approvalTitle": "Plano para aprovação",
+      "ask": "@Investigador @PM precisamos que os nossos portões abram automaticamente a partir do sistema de infoentretenimento do carro, à medida que chegamos.",
+      "findings": [
+        "Os controladores Came, Nice e FAAC podem ser todos comandados por um módulo Wi-Fi",
+        "O Android Automotive permite uma ação com um toque quando o carro entra numa zona definida"
+      ],
+      "handoff": "escrever as tarefas",
+      "researchQuestion": "Que sistemas de portão são mais comuns e como pode um carro abri-los?",
+      "researching": "a pesquisar",
+      "toast": "Plano aprovado — 5 tarefas no Quadro principal",
+      "toastTitle": "PM · Aviso",
+      "wroteOne": "Escreveu {{count}} tarefa no Quadro principal.",
+      "wroteOther": "Escreveu {{count}} tarefas no Quadro principal."
+    },
+    "sub": "Smart Gate · 3 membros · 4 agentes",
+    "tickets": [
+      "Zona da entrada",
+      "Ponte para o controlador do portão",
+      "Ecrã do portão no carro",
+      "Emparelhar carro e portão",
+      "Teste da unidade central"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Encaixe",
+      "fitValue": "Alto",
+      "need": "Necessidade",
+      "needValue": "E-mails das transportadoras e agendamento de expedições",
+      "next": "Próximo passo",
+      "nextValue": "Chamada de demonstração esta semana",
+      "plan": "Plano",
+      "planValue": "Nessie Cloud · 40 utilizadores · 120 € por mês"
+    },
+    "composer": "Escrever em #vendas",
+    "draftSubject": "Re: Agentes de IA para a nossa equipa de expedição? · duas datas para demonstração",
+    "lookups": [
+      "Pesquisou a Nordlicht Logistics: 320 pessoas, três centros de distribuição, Hamburgo",
+      "Leu a página de carreiras: a contratar seis operadores de expedição",
+      "Verificou o CRM: sem contactos anteriores"
+    ],
+    "mailSnippet": "Temos 40 expedidores em três centros de distribuição e passamos metade do dia a responder aos mesmos e-mails das transportadoras. Os vossos agentes podiam ajudar?",
+    "mailSubject": "Agentes de IA para a nossa equipa de expedição?",
+    "morning": "Pipeline da manhã: 12 negócios em aberto, 2 à espera de uma resposta nossa.",
+    "replied": "Respondido · contacto acrescentado ao CRM",
+    "status": "a analisar",
+    "sub": "4 membros · 1 agente · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: Agentes de IA para a nossa equipa de expedição?",
+      "ping": "A Nordlicht Logistics respondeu — propusemos duas datas para demonstração",
+      "pingTitle": "Vendas · Aviso"
+    },
+    "verdict": "Excelente potencial de negócio. Segue o resumo e uma resposta para a sua aprovação."
+  }
+}

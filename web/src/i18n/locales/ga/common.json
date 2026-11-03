@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Fás do fhoireann le fostaithe intleachta shaorga",
+    "homeDescription": "Tugann Nessie do fhoireann fostaithe intleachta shaorga dá gcuid féin, le seoltaí ríomhphoist agus uimhreacha guthán: roinn díolacháin a dhéanann an obair ullmhúcháin, CRM le gach cainéal custaiméara, feachtais, tacaíocht i ngach teanga agus fostaithe digiteacha laistigh den bhogearraí a úsáideann tú cheana. Malairt Eorpach ar Slack, ar féidir leat a óstáil ort féin.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Príomh",
+    "team": {
+      "label": "Do fhoireann",
+      "items": {
+        "employees": {
+          "label": "Fostaithe intleachta shaorga",
+          "summary": "Féach orthu ag déanamh taighde, ag freagairt agus ag tuairisciú ar ais."
+        },
+        "teamwork": {
+          "label": "Obair fhoirne",
+          "summary": "Gníomhairí i bhfoireann a oibríonn mar fhoireann."
+        },
+        "people": {
+          "label": "Do chuid daoine",
+          "summary": "Níos mó ama do chustaiméirí, díriú agus obair chruthaitheach."
+        },
+        "control": {
+          "label": "Rialú",
+          "summary": "Foireann níos mó. Rialú iomlán."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Réitigh",
+      "items": {
+        "sales": {
+          "label": "Roinn díolacháin",
+          "summary": "Liostaí de chustaiméirí féideartha, an chéad teagmháil agus gach leanúint ar aghaidh ag gníomhairí; custaiméirí féideartha te chuig do dhaoine."
+        },
+        "crm": {
+          "label": "CRM agus cainéil custaiméirí",
+          "summary": "Uimhreacha guthán, WhatsApp, téacs, boscaí ríomhphoist roinnte, nuachtlitreacha, meáin shóisialta."
+        },
+        "employees": {
+          "label": "Fostaithe digiteacha",
+          "summary": "Cuireann píosa cóid amháin gníomhaire isteach sa bhogearraí a úsáideann tú cheana."
+        },
+        "industries": {
+          "label": "Tionscail",
+          "summary": "Seomraí éalaithe, bialanna, ailtirí, tógálaithe, grúdlanna agus go leor eile."
+        }
+      }
+    },
+    "pricing": "Praghsanna",
+    "docs": "Doiciméid",
+    "why": "Cén fáth Nessie"
+  },
+  "header": {
+    "search": "Cuardach",
+    "menu": "Roghchlár",
+    "signIn": "Logáil isteach",
+    "account": "Do chuntas"
+  },
+  "language": {
+    "button": "Teanga: {{language}}",
+    "search": "Cuardaigh teangacha",
+    "list": "Teangacha",
+    "noMatch": "Níl aon teanga a mheaitseálann leis an gcuardach sin."
+  },
+  "cookie": {
+    "label": "Toiliú fianán",
+    "text": "Úsáidimid fianáin riachtanacha chun an suíomh seo a reáchtáil. Le do chead úsáidimid fianáin anailíse freisin, chun a fhoghlaim cé na leathanaigh atá úsáideach do dhaoine.",
+    "policy": "Polasaí fianán",
+    "essential": "<strong>Riachtanach</strong> Ag teastáil le haghaidh sínithe isteach agus slándála. Ar siúl i gcónaí.",
+    "analytics": "<strong>Anailís</strong> Cabhraíonn sé linn a thuiscint cé na leathanaigh atá úsáideach.",
+    "save": "Sábháil do roghanna",
+    "preferences": "Roghanna",
+    "reject": "Diúltaigh do na neamhriachtanacha",
+    "accept": "Glac leo go léir"
+  },
+  "footer": {
+    "product": {
+      "title": "Táirge",
+      "employees": "Fostaithe intleachta shaorga",
+      "teamwork": "Obair fhoirne",
+      "people": "Do chuid daoine",
+      "control": "Rialú",
+      "pricing": "Praghsanna",
+      "android": "Aip Android"
+    },
+    "solutions": {
+      "title": "Réitigh",
+      "sales": "Roinn díolacháin",
+      "crm": "CRM agus cainéil custaiméirí",
+      "employees": "Fostaithe digiteacha",
+      "industries": "Tionscail"
+    },
+    "documentation": {
+      "title": "Doiciméadú",
+      "installation": "Suiteáil",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Feidhmitheoirí cianda"
+    },
+    "why": {
+      "title": "Cén fáth Nessie",
+      "eu": "Déanta san AE agus áit chónaithe sonraí",
+      "contact": "Teagmháil"
+    },
+    "privacy": "Príobháideachas",
+    "terms": "Téarmaí",
+    "cookiePreferences": "Roghanna fianán",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Doiciméadú"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Roinn díolacháin",
+      "title": "Do roinn díolacháin, le gníomhairí ag déanamh na hobair ullmhúcháin",
+      "summary": "Déanann gníomhairí na liostaí de chustaiméirí féideartha, an chéad teagmháil agus gach leanúint ar aghaidh. Labhraíonn do dhíoltóirí leo siúd is teo."
+    },
+    "crm": {
+      "navLabel": "CRM agus cainéil custaiméirí",
+      "title": "CRM, uimhreacha guthán agus gach cainéal custaiméara",
+      "summary": "CRM amháin do dhaoine agus do ghníomhairí, le huimhreacha guthán, WhatsApp, téacs, boscaí ríomhphoist roinnte, nuachtlitreacha agus meáin shóisialta."
+    },
+    "employees": {
+      "navLabel": "Fostaithe digiteacha",
+      "title": "Fostaithe digiteacha, laistigh de do bhogearraí féin",
+      "summary": "Cuireann píosa cóid amháin gníomhaire Nessie isteach san aip ghréasáin nó sa phainéal riaracháin a úsáideann do fhoireann cheana."
+    },
+    "siteAgents": {
+      "navLabel": "Socrú gníomhaire suímh",
+      "title": "Site Agent Toolbox",
+      "summary": "Conas a shuiteáiltear fostaí digiteach: an bunadh, an script, cad is féidir leis a dhéanamh agus cé a íocann as a úsáid intleachta shaorga."
+    },
+    "installation": {
+      "navLabel": "Suiteáil",
+      "title": "Nessie a shuiteáil",
+      "summary": "Reáchtáil Nessie ar an mbonneagar a roghnaíonn tú, ó mheaisín amháin go scamall bainistithe."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "An API HTTP taobh thiar de gach cliant Nessie, agus conas fíordheimhniú a dhéanamh air."
+    },
+    "connect": {
+      "navLabel": "Ceangail ChatGPT agus Claude",
+      "title": "Ceangail ChatGPT, Claude agus aipeanna intleachta shaorga eile",
+      "summary": "Cuir Nessie le ChatGPT, Claude, Claude Code nó aon chliant MCP, agus roghnaigh cad is féidir leis a dhéanamh mar thusa."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP agus uirlisí ceangailte",
+      "summary": "Ceangail Nessie le freastalaithe MCP, agus péireáil gníomhaire seachtrach ionas go bhféadfaidh sé oibriú i Nessie mar thusa."
+    },
+    "executors": {
+      "navLabel": "Feidhmitheoirí cianda",
+      "title": "Feidhmitheoirí cianda",
+      "summary": "Tabhair ríomhaire iarbhír do ghníomhaire le hoibriú air, ar Linux, macOS nó Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Suiteáil feidhmitheoir",
+      "title": "Socraigh feidhmitheoir cianda",
+      "summary": "Suiteáil, péireáil agus bainistigh ríomhaire a oibríonn le gníomhairí Nessie."
+    },
+    "eu": {
+      "navLabel": "Déanta san AE agus áit chónaithe sonraí",
+      "title": "Déanta san AE, agus cá bhfuil do shonraí",
+      "summary": "Cá dtógtar Nessie, cá bhfuil do shonraí, agus cad a rialaíonn tú nuair a óstálann tú féin é."
+    },
+    "contact": {
+      "navLabel": "Teagmháil",
+      "title": "Déan teagmháil linn",
+      "summary": "Fiafraigh dínn faoi Nessie, ó chéad amharc go dtí é a reáchtáil don chuideachta ar fad."
+    },
+    "terms": {
+      "navLabel": "Téarmaí",
+      "title": "Téarmaí agus coinníollacha",
+      "summary": "Na téarmaí a aontaíonn tú leo nuair a úsáideann tú Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Príobháideachas",
+      "title": "Beartas príobháideachais",
+      "summary": "Cé na sonraí pearsanta a phróiseálann Nessie, cén fáth, agus cad is féidir leat a iarraidh orainn a dhéanamh leo."
+    }
+  },
+  "legal": {
+    "translationNotice": "Is aistriúchán é an leathanach seo, a cuireadh ar fáil ionas gur féidir leat é a léamh i do theanga. Má tá sé difriúil ón leagan Béarla, is é an leagan Béarla a bhíonn i bhfeidhm."
+  },
+  "notFound": {
+    "title": "Níl an leathanach sin anseo.",
+    "lede": "B'fhéidir gur athraíodh an seoladh, nó b'fhéidir nach raibh riamh ann. Seo iad na leathanaigh atá ann.",
+    "home": "Príomhleathanach"
+  }
+}

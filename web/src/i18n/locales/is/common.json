@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Stækkaðu teymið með gervigreindarstarfsfólki",
+    "homeDescription": "Nessie gefur teyminu þínu gervigreindarstarfsfólk með eigin netföngum og símanúmerum: söludeild sem sér um grunnvinnuna, CRM með öllum samskiptarásum viðskiptavina, herferðir, þjónustu á öllum tungumálum og stafrænt starfsfólk inni í hugbúnaðinum sem þú notar nú þegar. Evrópskur valkostur við Slack, sem hægt er að hýsa sjálfur.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Aðalvalmynd",
+    "team": {
+      "label": "Teymið þitt",
+      "items": {
+        "employees": {
+          "label": "Gervigreindarstarfsfólk",
+          "summary": "Fylgstu með þeim leita upplýsinga, svara og skila niðurstöðum."
+        },
+        "teamwork": {
+          "label": "Teymisvinna",
+          "summary": "Teymi fulltrúa sem vinnur eins og alvöru teymi."
+        },
+        "people": {
+          "label": "Starfsfólkið þitt",
+          "summary": "Meiri tími fyrir viðskiptavini, einbeitingu og skapandi vinnu."
+        },
+        "control": {
+          "label": "Stjórn",
+          "summary": "Stærra teymi. Full stjórn."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Lausnir",
+      "items": {
+        "sales": {
+          "label": "Söludeild",
+          "summary": "Listar yfir mögulega viðskiptavini, fyrsta samband og eftirfylgni með fulltrúum; þeir heitustu fara til starfsfólksins þíns."
+        },
+        "crm": {
+          "label": "CRM og samskiptarásir viðskiptavina",
+          "summary": "Símanúmer, WhatsApp, textaskilaboð, sameiginleg pósthólf, fréttabréf, samfélagsmiðlar."
+        },
+        "employees": {
+          "label": "Stafrænt starfsfólk",
+          "summary": "Eitt kóðabrot setur fulltrúa inn í hugbúnaðinn sem þú notar nú þegar."
+        },
+        "industries": {
+          "label": "Atvinnugreinar",
+          "summary": "Flóttaherbergi, veitingastaðir, arkitektar, byggingaverktakar, brugghús og fleira."
+        }
+      }
+    },
+    "pricing": "Verð",
+    "docs": "Skjöl",
+    "why": "Af hverju Nessie"
+  },
+  "header": {
+    "search": "Leita",
+    "menu": "Valmynd",
+    "signIn": "Skrá inn",
+    "account": "Aðgangurinn þinn"
+  },
+  "language": {
+    "button": "Tungumál: {{language}}",
+    "search": "Leita að tungumálum",
+    "list": "Tungumál",
+    "noMatch": "Ekkert tungumál passar við þá leit."
+  },
+  "cookie": {
+    "label": "Samþykki fyrir vafrakökum",
+    "text": "Við notum nauðsynlegar vafrakökur til að reka þessa síðu. Með þínu leyfi notum við líka greiningarvafrakökur til að sjá hvaða síður nýtast fólki.",
+    "policy": "Vafrakökustefna",
+    "essential": "<strong>Nauðsynlegar</strong> Þarf fyrir innskráningu og öryggi. Alltaf virkar.",
+    "analytics": "<strong>Greining</strong> Hjálpar okkur að skilja hvaða síður eru gagnlegar.",
+    "save": "Vista val",
+    "preferences": "Stillingar",
+    "reject": "Hafna öllu nema nauðsynlegu",
+    "accept": "Samþykkja allt"
+  },
+  "footer": {
+    "product": {
+      "title": "Vara",
+      "employees": "Gervigreindarstarfsfólk",
+      "teamwork": "Teymisvinna",
+      "people": "Starfsfólkið þitt",
+      "control": "Stjórn",
+      "pricing": "Verð",
+      "android": "Android-forrit"
+    },
+    "solutions": {
+      "title": "Lausnir",
+      "sales": "Söludeild",
+      "crm": "CRM og samskiptarásir viðskiptavina",
+      "employees": "Stafrænt starfsfólk",
+      "industries": "Atvinnugreinar"
+    },
+    "documentation": {
+      "title": "Skjöl",
+      "installation": "Uppsetning",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Fjarkeyrsluaðilar"
+    },
+    "why": {
+      "title": "Af hverju Nessie",
+      "eu": "Smíðað í ESB og gagnastaðsetning",
+      "contact": "Hafa samband"
+    },
+    "privacy": "Persónuvernd",
+    "terms": "Skilmálar",
+    "cookiePreferences": "Vafrakökustillingar",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Skjöl"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Söludeild",
+      "title": "Söludeildin þín, með fulltrúum sem sjá um grunnvinnuna",
+      "summary": "Fulltrúar sjá um listana yfir mögulega viðskiptavini, fyrsta samband og hverja eftirfylgni. Sölufólkið þitt ræðir við þá heitustu."
+    },
+    "crm": {
+      "navLabel": "CRM og samskiptarásir viðskiptavina",
+      "title": "CRM, símanúmer og allar samskiptarásir viðskiptavina",
+      "summary": "Eitt CRM fyrir fólk og fulltrúa, með símanúmerum, WhatsApp, textaskilaboðum, sameiginlegum pósthólfum, fréttabréfum og samfélagsmiðlum."
+    },
+    "employees": {
+      "navLabel": "Stafrænt starfsfólk",
+      "title": "Stafrænt starfsfólk, inni í þínum eigin hugbúnaði",
+      "summary": "Eitt kóðabrot setur Nessie-fulltrúa inn í vefforritið eða stjórnborðið sem teymið þitt notar nú þegar."
+    },
+    "siteAgents": {
+      "navLabel": "Uppsetning vefsíðufulltrúa",
+      "title": "Verkfærakista vefsíðufulltrúa",
+      "summary": "Hvernig stafrænt starfsfólk er sett upp: upprunann, handritið, hvað það má gera og hver borgar fyrir gervigreindarnotkun þess."
+    },
+    "installation": {
+      "navLabel": "Uppsetning",
+      "title": "Uppsetning Nessie",
+      "summary": "Keyrðu Nessie á innviðum sem þú velur, frá einni vél upp í stýrt skýjaumhverfi."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP-forritaskil (API) á bak við alla Nessie-viðskiptavini og hvernig þú auðkennir þig gagnvart því."
+    },
+    "connect": {
+      "navLabel": "Tengdu ChatGPT og Claude",
+      "title": "Tengdu ChatGPT, Claude og önnur gervigreindarforrit",
+      "summary": "Bættu Nessie við ChatGPT, Claude, Claude Code eða hvaða MCP-viðskiptavin sem er og veldu hvað það má gera fyrir þína hönd."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP og tengd verkfæri",
+      "summary": "Tengdu Nessie við MCP-þjóna og paraðu utanaðkomandi fulltrúa svo hann geti unnið í Nessie fyrir þína hönd."
+    },
+    "executors": {
+      "navLabel": "Fjarkeyrsluaðilar",
+      "title": "Fjarkeyrsluaðilar",
+      "summary": "Gefðu fulltrúa alvöru tölvu til að vinna á — á Linux, macOS eða Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Settu upp keyrsluaðila",
+      "title": "Settu upp fjarkeyrsluaðila",
+      "summary": "Settu upp, paraðu og stýrðu tölvu sem vinnur með Nessie-fulltrúum."
+    },
+    "eu": {
+      "navLabel": "Smíðað í ESB og gagnastaðsetning",
+      "title": "Smíðað í ESB, og hvar gögnin þín eru geymd",
+      "summary": "Hvar Nessie er smíðað, hvar gögnin þín eru geymd og hvað þú stjórnar þegar þú hýsir það sjálf(ur)."
+    },
+    "contact": {
+      "navLabel": "Hafa samband",
+      "title": "Hafðu samband",
+      "summary": "Spurðu okkur um hvað sem er varðandi Nessie, frá fyrstu sýn til reksturs fyrir allt fyrirtækið þitt."
+    },
+    "terms": {
+      "navLabel": "Skilmálar",
+      "title": "Skilmálar og skilyrði",
+      "summary": "Skilmálarnir sem þú samþykkir þegar þú notar Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Persónuvernd",
+      "title": "Persónuverndarstefna",
+      "summary": "Hvaða persónuupplýsingar Nessie vinnur úr, af hvaða ástæðu og hvað þú getur beðið okkur um að gera við þær."
+    }
+  },
+  "legal": {
+    "translationNotice": "Þessi síða er þýðing, birt svo þú getir lesið hana á þínu tungumáli. Ef hún víkur frá ensku útgáfunni gildir enska útgáfan."
+  },
+  "notFound": {
+    "title": "Þessi síða er ekki hér.",
+    "lede": "Slóðin kann að hafa breyst, eða hún hafi aldrei verið til. Þetta eru síðurnar sem eru til.",
+    "home": "Forsíðan"
+  }
+}

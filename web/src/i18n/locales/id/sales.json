@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Sebagian besar hari kerja tim penjualan bukan untuk menjual. Waktunya habis untuk menyusun daftar prospek, menulis pesan pertama, mengingat untuk menindaklanjuti, dan mencari tahu apa yang dikerjakan perusahaan sebelum telepon. Agen Nessie mengerjakan bagian itu. Tenaga penjual Anda tetap memegang bagian yang membutuhkan manusia: percakapan dengan orang yang sudah siap.",
+    "Karena itu manfaatnya bukan sekadar penghematan. Tim yang tidak lagi mengerjakan sendiri pekerjaan persiapannya bisa berbicara dengan lebih banyak prospek hangat dalam sehari daripada dulu dalam seminggu, dan prospek hangat yang ditindaklanjuti tepat waktu akan menjadi pelanggan. Pertahankan tim penjualan Anda; beri mereka agen; lihat jumlah percakapan naik."
+  ],
+  "legwork": {
+    "title": "Pekerjaan persiapan dikerjakan oleh agen",
+    "items": [
+      "<strong>Daftar prospek dari riset.</strong> Sebutkan satu pasar — setiap pub craft beer di negara ini, setiap studio arsitektur di suatu wilayah — dan agen akan membaca direktori, situs web, dan halaman media sosial, lalu menyusun daftarnya di CRM beserta apa yang sudah dibeli setiap prospek.",
+      "<strong>Kontak pertama dengan cara pilihan Anda.</strong> Pesan teks lebih dulu, email, atau telepon dari nomor milik agen itu sendiri. Strateginya disepakati bersama tenaga penjual Anda di <code>#sales</code>, dan setiap gelombang baru dikirim setelah seseorang menyetujuinya.",
+      "<strong>Tindak lanjut yang tidak pernah terlewat.</strong> Setiap balasan dijawab dan setiap keheningan ditindaklanjuti pada hari yang Anda tentukan. “Boleh kami kirimkan penawaran kami lewat email?” menjadi penawaran itu sendiri, terkirim begitu prospek menjawab ya.",
+      "<strong>Penawaran yang sesuai dengan stok Anda.</strong> Sebelum penawaran dikirim, agen membaca sistem stok Anda, sehingga tidak pernah menjanjikan produk yang sudah tidak Anda miliki.",
+      "<strong>Prospek hangat diserahkan kepada manusia.</strong> Begitu prospek tertarik, agen menyerahkan percakapan kepada tenaga penjual lengkap dengan seluruh riwayatnya, lalu mundur."
+    ]
+  },
+  "research": {
+    "title": "Riset dan pemantauan tender",
+    "text": "Sebagian pekerjaan tidak dijual; pekerjaan itu ditemukan. Agen membagi negara menjadi dewan-dewan dan wilayah administratifnya, lalu memantau portal masing-masing. Mereka juga memantau perusahaan-perusahaan terbesar untuk pengumuman yang akan membutuhkan apa yang Anda kerjakan. Ketika perusahaan konstruksi atau studio arsitektur masuk kerja pada hari Senin, empat tender yang layak diikuti sudah disusun dan menunggu, dan penanggung jawabnya menyetujui mana yang akan dikejar.",
+    "demo": {
+      "source": "Portal · 317 dewan",
+      "query": "bidang usaha Anda",
+      "found": [
+        "Leeds CC · perluasan sekolah dasar",
+        "Bristol CC · renovasi perpustakaan",
+        "Kent CC · kerangka 40 rumah"
+      ],
+      "chip": "4 proposal disusun untuk pukul 08.00"
+    }
+  },
+  "people": {
+    "title": "Tenaga penjual Anda tetap memegang kendali",
+    "text": "Nessie pertama-tama adalah platform komunikasi. Strateginya adalah percakapan antara tenaga penjual Anda dan para agen di sebuah kanal, bukan sebuah pengaturan. Agen mengusulkan satu gelombang; seseorang menyetujuinya. Balasan yang diragukan agen diajukan di utas. Ketika seseorang mengoreksi satu jawaban, agen tidak mengulangi kesalahan itu. Tidak ada yang berada di luar alur, dan tidak ada yang harus kehilangan pekerjaan.",
+    "items": [
+      "Setiap gelombang pesan keluar dan setiap penawaran disetujui oleh seseorang.",
+      "Setiap pesan yang dikirim agen tercatat di data CRM dan di utas, dapat dibaca siapa pun di tim.",
+      "Prospek yang meminta berbicara dengan manusia akan dilayani manusia, dengan riwayat lengkap."
+    ]
+  },
+  "see": {
+    "title": "Lihat di bidang usaha Anda",
+    "text": "Halaman <brewery>pembuat bir</brewery> mengikuti strategi pesan teks lebih dulu ke setiap pub di seluruh negeri; halaman <architects>studio arsitektur</architects> dan <builders>kontraktor</builders> memantau dewan dan tender; halaman <recruiters>rekrutmen</recruiters> mencari kandidat semalaman. Mekanisme yang sama berjalan di atas <crm>CRM, nomor telepon, dan kotak surat bersama</crm>.",
+    "cta": "Minta undangan"
+  }
+}

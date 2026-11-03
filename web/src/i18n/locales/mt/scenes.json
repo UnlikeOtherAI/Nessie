@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Aġent",
+    "agentNames": {
+      "assistant": "Assistent",
+      "compliance": "Konformità",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Riċerkatur",
+      "sales": "Bejgħ",
+      "tester": "Ittestjatur"
+    },
+    "handoff": "{{from}} għadda dan lil {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Kanali",
+      "clients": "Klijenti",
+      "docs": "Dokumenti",
+      "projects": "Proġetti"
+    },
+    "search": "Fittex f’UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Proġetti",
+      "starred": "Immarkati",
+      "threads": "Ħjut",
+      "unread": "Messaġġi mhux maqrija"
+    },
+    "tabs": {
+      "agent": "Aġent",
+      "board": "Bord",
+      "docs": "Dokumenti",
+      "files": "Fajls",
+      "messages": "Messaġġi",
+      "triggers": "Trigger"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "L-aġent qed juża l-browser",
+    "approval": {
+      "approve": "Approva",
+      "approved": "Approvat minn {{name}}",
+      "askForChanges": "Itlob bidliet",
+      "waiting": "Qed jistenna lil {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Lest",
+        "progress": "Għaddej",
+        "testing": "Ittestjar",
+        "todo": "Għandu jsir"
+      },
+      "name": "Bord Ewlieni",
+      "summary": "{{name}} · {{count}} tiketti",
+      "ticketPill": "Bord Ewlieni · Għandu jsir"
+    },
+    "draft": {
+      "approveAndSend": "Approva u ibgħat",
+      "approveAndSendAll": "Approva u ibgħat kollox",
+      "draft": "Abbozz",
+      "edit": "Immodifika",
+      "sent": "Mibgħut"
+    },
+    "mailTo": "Lil",
+    "research": {
+      "done": "Lest · {{sources}} sorsi",
+      "reading": "{{sources}} sorsi maqrija",
+      "title": "Riċerka DeepWater"
+    },
+    "severity": {
+      "high": "Għoli",
+      "low": "Baxx",
+      "medium": "Medju"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · lest għar-reviżjoni",
+    "composer": "Ibgħat messaġġ lis-CTO",
+    "hint": "Staqsi xi ħaġa — taħdem fl-isfond u tgħarrfek meta tispiċċa.",
+    "history": [
+      "Mexxi t-testijiet ta’ kull lejl fuq il-Mac tal-uffiċċju",
+      "Irrevedi l-pull requests tal-Smart Gate",
+      "Liema tiketti għadhom f’dan l-isprint?"
+    ],
+    "loadMore": "Ara aktar",
+    "newConversation": "Konverżazzjoni ġdida",
+    "newConversationWith": "Konverżazzjoni ġdida mas-CTO",
+    "reply": "Lest. Ir-refactor ta’ nhar it-Tlieta ħejja l-VAT għal kull linja minflok għal kull ordni. Ikkoreġejtu, żidt test ta’ regressjoni u fetaħt PR #128 għar-reviżjoni tiegħek.",
+    "request": "It-testijiet tal-checkout qed jonqsu fuq main. Tista’ tfittex x’qed jiġri, tikkoreġih u tiftaħ PR?",
+    "status": "qed jaħdem",
+    "toast": "Lest — PR #128 lest għar-reviżjoni",
+    "toastTitle": "CTO · Ping",
+    "work": [
+      "Qrajt l-aħħar 12-il commit fuq main",
+      "Mexxejt is-suite tal-checkout — 3 testijiet qed jonqsu",
+      "Ikkoreġejt l-arrotondament tal-VAT f’cart/total.ts",
+      "Il-214 test kollha għaddew · fetaħt PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "Aħna konformi mal-Att dwar l-AI tal-UE? Iċċekkja l-websajt tagħna, id-dokumenti u l-kodiċi.",
+    "composer": "Ibgħat messaġġ lil Konformità",
+    "findings": [
+      "Għid b’mod ċar meta email ta’ klijent tkun inkitbet minn aġent",
+      "Irreġistra liema mudell u liema dejta juża kull aġent",
+      "Żid avviż dwar l-AI fuq il-chat tal-websajt"
+    ],
+    "pageTitles": [
+      "Nessie — impjegati tal-AI għat-tim tiegħek",
+      "Privatezza u avviż dwar l-AI",
+      "Regolament (UE) 2024/1689 — obbligi ta’ trasparenza"
+    ],
+    "reading": [
+      "Qrajt 23 paġna fuq unlikeotherai.com",
+      "Qrajt ir-regoli ta’ trasparenza tal-Att dwar l-AI",
+      "Qrajt 14-il dokument fid-Dokumenti",
+      "Skennjajt 1,284 fajl fir-repożitorju tan-nessie"
+    ],
+    "saved": "Salvat fid-Dokumenti · Reviżjoni tal-Att dwar l-AI",
+    "status": "qed jirrevedi",
+    "sub": "Politiki, kuntratti u regolamenti",
+    "summary": "Fil-biċċa l-kbira diġà hemm. Tlieta affarijiet biex jiġu kkoreġuti, l-aktar importanti l-ewwel:",
+    "toast": "Reviżjoni tal-Att dwar l-AI lesta — 3 rakkomandazzjonijiet",
+    "toastTitle": "Konformità · Ping"
+  },
+  "grants": {
+    "ack": "Tajjeb — se nagħmel ħarsa u ngħarrfek.",
+    "applications": [
+      "Proġett ta’ kooperazzjoni ZIM · applikazzjoni",
+      "Abbozz KMU-innovativ · Smart Gate",
+      "Applikazzjoni qasira għall-EIC Accelerator",
+      "Ittra ta’ intenzjoni · sieħeb tar-riċerka",
+      "Talba għal konferma ta’ kofinanzjament"
+    ],
+    "ask": "Hemm xi għotjiet fil-Ġermanja li nistgħu nużaw?",
+    "clock": "It-Tlieta 08:30",
+    "composer": "Ibgħat messaġġ lill-Assistent",
+    "day": "It-Tlieta",
+    "found": [
+      "ZIM — Programm Ċentrali ta’ Innovazzjoni għall-SMEs",
+      "KMU-innovativ: teknoloġiji tal-informazzjoni u tal-komunikazzjoni",
+      "EIC Accelerator — Orizzont Ewropa"
+    ],
+    "no": "Mhux issa",
+    "question": "Għandi nfittex għotjiet ġodda kull ġimagħtejn?",
+    "ready": "Ħames applikazzjonijiet lesti, miktubin mid-dokumenti tal-proġett. Approvahom u jien nibgħathom.",
+    "researchQuestion": "Għotjiet għal kumpanija tas-software tal-AI fil-Ġermanja, u kif tirbaħ l-aħjar opportunitajiet",
+    "researching": "qed jirriċerka",
+    "sub": "L-assistent personali tiegħek",
+    "toast": "5 applikazzjonijiet mibgħuta — nerġa’ niċċekkja f’ġimagħtejn",
+    "toastTitle": "Assistent · Ping",
+    "trigger": "Trigger maħluq · kull It-Tnejn ieħor, 08:00",
+    "writing": [
+      "Qrajt ir-regoli tal-finanzjament għat-tliet l-aqwa",
+      "Ħadt il-pjan u l-baġit mid-Dokumenti",
+      "Qed nikteb ħames applikazzjonijiet"
+    ],
+    "writingStatus": "qed jikteb applikazzjonijiet",
+    "yes": "Iva, kull ġimagħtejn"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Il-ħames tiketti kollha lesti. Qed ngħaddi GATE-5 lill-Ittestjatur.",
+      "machine": "Mac tal-uffiċċju · emulatur tal-Android",
+      "released": "Ħareġ 1.0.0 fil-Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 għadda t-testijiet kollha fuq il-Mac. Nippubblikawh fil-Play Store?",
+      "releaseTitle": "Ħruġ għall-approvazzjoni",
+      "testLines": [
+        "Konness mal-Mac tal-Uffiċċju · macOS 15",
+        "Beda l-emulatur tal-Android Automotive",
+        "Installat Smart Gate 1.0.0 (build 42)",
+        "Mexxa 18-il test tal-UI · il-bieb infetaħ f’1.4 s"
+      ],
+      "testing": "qed jittestja",
+      "toast": "Smart Gate 1.0.0 hu disponibbli",
+      "toastTitle": "CTO · Ping"
+    },
+    "composer": "Ibgħat messaġġ lil #general",
+    "plan": {
+      "approvalDetail": "Ħames tiketti, madwar ġimagħtejn. Is-CTO jibni, l-Ittestjatur jivverifika fuq Mac reali.",
+      "approvalTitle": "Pjan għall-approvazzjoni",
+      "ask": "@Researcher @PM irridu l-bibien tad-dar tagħna jinfetħu awtomatikament mill-infotainment tal-karozza hekk kif nidħlu.",
+      "findings": [
+        "Il-kontrollers ta’ Came, Nice u FAAC kollha jistgħu jiġu mmexxija permezz ta’ modulu Wi-Fi",
+        "Android Automotive jippermetti azzjoni b’lemsa waħda meta l-karozza tidħol f’geofence"
+      ],
+      "handoff": "ikteb it-tiketti",
+      "researchQuestion": "Liema sistemi tal-bibien huma l-iktar komuni, u kif tista’ karozza tiftaħhom?",
+      "researching": "qed jirriċerka",
+      "toast": "Pjan approvat — 5 tiketti fil-Bord Ewlieni",
+      "toastTitle": "PM · Ping",
+      "wroteOne": "Ktibt {{count}} tiketta fil-Bord Ewlieni.",
+      "wroteOther": "Ktibt {{count}} tiketti fil-Bord Ewlieni."
+    },
+    "sub": "Smart Gate · 3 membri · 4 aġenti",
+    "tickets": [
+      "Geofence tal-bitħa",
+      "Ponte tal-kontroller tal-bieb",
+      "Skrin tal-bieb fil-karozza",
+      "Qabbel il-karozza mal-bieb",
+      "Test tal-head unit"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Adattament",
+      "fitValue": "Għoli",
+      "need": "Bżonn",
+      "needValue": "Email tal-kurrieri u skedulazzjoni tad-dispatch",
+      "next": "Pass li jmiss",
+      "nextValue": "Sejħa demo din il-ġimgħa",
+      "plan": "Pjan",
+      "planValue": "Nessie Cloud · 40 utent · €120 fix-xahar"
+    },
+    "composer": "Ibgħat messaġġ lil #sales",
+    "draftSubject": "Re: aġenti tal-AI għat-tim tad-dispatch tagħna? · żewġ ħinijiet għal demo",
+    "lookups": [
+      "Fittixt Nordlicht Logistics: 320 persuna, tliet ċentri, Hamburg",
+      "Qrajt il-paġna tal-karrieri tagħhom: qed iħaddmu sitt dispatchers",
+      "Iċċekkjajt is-CRM: l-ebda kuntatt preċedenti"
+    ],
+    "mailSnippet": "Aħna nmexxu 40 dispatcher fuq tliet ċentri u nqattgħu nofs ta’ ġurnata nwieġbu l-istess emails mill-kumpaniji tat-trasport. L-aġenti tagħkom jistgħu jgħinu?",
+    "mailSubject": "Aġenti tal-AI għat-tim tad-dispatch tagħna?",
+    "morning": "Pipeline ta’ filgħodu: 12-il negozju miftuħ, 2 qed jistennew tweġiba minna.",
+    "replied": "Wieġeb · il-lead ġie miżjud fis-CRM",
+    "status": "qed janalizza",
+    "sub": "4 membri · 1 aġent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: Aġenti tal-AI għat-tim tad-dispatch tagħna?",
+      "ping": "Nordlicht Logistics wieġeb — ġew offruti żewġ ħinijiet għal demo",
+      "pingTitle": "Bejgħ · Ping"
+    },
+    "verdict": "Lead tajjeb ħafna. Hawn ir-rapport u t-tweġiba għall-approvazzjoni tiegħek."
+  }
+}

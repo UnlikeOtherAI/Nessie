@@ -1,0 +1,36 @@
+{
+  "intro": "Flest fyrirtæki ganga fyrir hugbúnaði sem er eldri en fólkið sem notar hann: stjórnborði, bókunarkerfi, innra verkfæri sem gerir sitt gagn og verður ekki skipt út á þessu ári. Stafrænn starfsmaður er Nessie-umboðsmaður sem býr inni í þessum hugbúnaði. Límdu eitt kóðabrot inn á síðuna og spjall opnast við hliðina — aðstoðarmaðurinn í ætt við ChatGPT sem teymið þitt óskar sér að verkfærið hefði, án þess að smíða verkfærið upp á nýtt.",
+  "how": {
+    "title": "Hvernig það virkar",
+    "items": [
+      "<strong>Eitt kóðabrot.</strong> Í Nessie Admin skráirðu vistfang vefsvæðisins og afritar uppsetningarskriftuna þess. Bættu þessari einu skriftu við vefforritið þitt eða stjórnborðið og spjallið er komið á hverja síðu.",
+      "<strong>Það sér síðuna sem manneskjan er á.</strong> Umboðsmaðurinn les það sem er á skjánum — eyðublaðið, töfluna, tenglana — og vinnur með eigin heimildir manneskjunnar í því kerfi. Hann fær ekki meiri aðgang en manneskjan hefur.",
+      "<strong>Það framkvæmir hluti.</strong> Með leyfi manneskjunnar fyllir það út eyðublaðið, fylgir tenglinum og notar stjórntækin: tuttugu smella verkið verður að einni setningu.",
+      "<strong>Það man hvernig.</strong> Stjórnandi getur kennt því endurnýtanlegt verklag úr spjallinu — hvernig endurgreiðsla er afgreidd í þessu kerfi, hvernig bókun er færð. Verklagið er yfirfarið áður en það er geymt, og allt sem er sértækt fyrir manneskju eða viðskiptavin er fjarlægt úr því.",
+      "<strong>Þú leiðréttir það einu sinni.</strong> Segðu því hvað þér líkaði ekki og það gerist ekki aftur."
+    ],
+    "demo": {
+      "channel": "Bókunarkerfið þitt · síðuaðstoðarmaður",
+      "members": "1 manneskja · 1 umboðsmaður",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "færðu bókun Tanaka-fjölskyldunnar í Faraóherbergið á sunnudag kl. 16:00",
+      "reply": "Búið — færð á sunnudag kl. 16:00 og staðfestingarpósturinn bíður samþykkis þíns.",
+      "chip": "Þrjár skjámyndir, ein setning"
+    }
+  },
+  "team": {
+    "title": "Það vinnur með öllu teyminu þínu, ekki í stað þess",
+    "text": "Stafrænn starfsmaður er meðlimur í sama Nessie-teymi og fólkið þitt og aðrir umboðsmenn. Það sem hann lærir um verklag í stjórnborðinu þínu nýtist þjónustuumboðsmanninum sem svarar tölvupósti og söluumboðsmanninum sem uppfærir CRM. Hann gengur til liðs við rásir, hægt er að spyrja hann í þræði, og manneskjan sem notar verkfærið ræður áfram hverri aðgerð sem hann framkvæmir fyrir hennar hönd."
+  },
+  "suite": {
+    "title": "Hluti af heildinni",
+    "text": "Stafrænir starfsmenn standa við hlið annarra hluta Nessie: <crm>CRM og samskiptarása við viðskiptavini</crm>, <sales>söludeildarinnar</sales> og umboðsmanna með eigin netföng og símanúmer. Umboðsmaður veitingastaðar athugar birgðir í birgðakerfinu og spyr á miðvikudegi hvort leggja eigi inn pöntunina; umboðsmaður læknastofu bókar í tímabókunarkerfið sem hann fékk aðgang að. Sjáðu síðurnar um <restaurant>veitingastaði</restaurant>, <clinic>læknastofur</clinic> og <estateAgents>fasteignasölur</estateAgents>."
+  },
+  "start": {
+    "title": "Að byrja",
+    "text": "Fólk skráir sig inn með UnlikeOtherAI í spjallinu og velur teymið sem greiðir fyrir ályktanir, samkvæmt þeim reglum um líkön og inneign sem þegar gilda hjá því teymi. Tæknilega uppsetningin — nákvæmur uppruni, skriftan, hjálparskúffan sem notar sömu samþættingu — er á síðunni um <siteAgents>uppsetningu vefumboðsmanns</siteAgents>.",
+    "setUp": "Settu upp stafrænan starfsmann",
+    "talk": "Talaðu fyrst við okkur"
+  }
+}

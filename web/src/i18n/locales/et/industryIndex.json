@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Tegevusalad",
+    "title": "Millises valdkonnas te tegutsete?",
+    "text": "Valige oma valdkond, et näha, mida agentide meeskond seal terve päeva teeb, mida ta teeb ka ilma palumata ja kus teie inimesed otsustavad.",
+    "other": "Muud valdkonnad"
+  },
+  "suite": {
+    "sales": "Müügiosakond",
+    "research": "Uuringud ja hangete jälgimine",
+    "crm": "CRM",
+    "phone": "Telefoninumbrid, WhatsApp ja SMS",
+    "mailboxes": "Jagatud postkastid",
+    "newsletter": "Uudiskirjad ja kampaaniad",
+    "social": "Sotsiaalmeedia",
+    "support": "Klienditugi teie dokumentide põhjal",
+    "translation": "Kõik keeled",
+    "documents": "Teie dokumendid",
+    "employees": "Digitaalsed töötajad teie enda tarkvaras"
+  },
+  "items": {
+    "breweries": {
+      "label": "Pruulikojad ja joogitootjad",
+      "subtitle": "Iga pubi kogu riigis leitakse, võetakse ühendust ja järgitakse.",
+      "title": "Pruulikoda, mis jõuab igasse käsitööõllepubisse kogu riigis",
+      "summary": "Agendid koostavad nimekirja kõigist pubidest, kuhu tasub tarnida, alustavad vestlust SMS-i või e-kirjaga, järgivad ilma unustamata ja pakuvad ainult õlut, mida laos on."
+    },
+    "escapeRooms": {
+      "label": "Põgenemistoad ja atraktsioonid",
+      "subtitle": "Broneeringud, küsimused ja uudiskirjad iga külastaja keeles.",
+      "title": "Põgenemistuba, mis vastab igale külastajale tema keeles",
+      "summary": "Kontaktvorm, broneerimiskalender ja uudiskirja nimekiri, mida haldavad agendid. Need mäletavad iga külastajat ja kirjutavad talle tema keeles."
+    },
+    "hotels": {
+      "label": "Hotellid ja puhkusemajad",
+      "subtitle": "Külalistele vastatakse ööpäevaringselt, nende keeles.",
+      "title": "Vastuvõtt, mis ei sulge kunagi",
+      "summary": "Agendid vastavad külalistele e-posti, WhatsAppi ja telefoni teel nende keeles, lähtudes teabest tubade, piirkonna ja reeglite kohta, mille olete neile andnud."
+    },
+    "restaurants": {
+      "label": "Restoranid ja kohvikud",
+      "subtitle": "Laoseis, broneeringud, arvustused ja kolmapäevane tellimus.",
+      "title": "Restoran, mis tellib enne, kui riiul tühjaks jääb",
+      "summary": "Agendid vaatavad üle laosüsteemi, broneeringud ja arvustused ning küsivad kolmapäeval, kas tellimus esitada, et nädalavahetusel kaupa ei jääks."
+    },
+    "accountants": {
+      "label": "Raamatupidajad ja nõustajad",
+      "subtitle": "Dokumendid taga nõutud, tähtajad kinni peetud, uued kliendid sisse võetud.",
+      "title": "Büroo, kus iga tähtaeg on kontrolli all enne, kui on hilja",
+      "summary": "Agendid küsivad klientidelt taga dokumendid, mida ootate, hoiavad iga aruande tähtaja nähtaval, võtavad vastu uue kliendi ja vastavad küsimustele, mida kliendid igal kvartalil esitavad."
+    },
+    "charities": {
+      "label": "Heategevusorganisatsioonid ja mittetulundusühingud",
+      "subtitle": "Toetused leitud ja taotlused koostatud, annetajad tänatud, vabatahtlikud kursis.",
+      "title": "Heategevusorganisatsioon, kellel on viis toetustaotlust hommikuks valmis",
+      "summary": "Agendid leiavad iga toetuse, mille saamiseks võite kvalifitseeruda, koostavad taotluse teie enda dokumentide põhjal, tänavad iga annetajat ja hoiavad vabatahtlikud kursis."
+    },
+    "clinics": {
+      "label": "Kliinikud, salongid ja stuudiod",
+      "subtitle": "Kalender täis, meeldetuletused saadetud, tühjad ajad täidetud.",
+      "title": "Kalender, mis täitub ise ja jääb täis",
+      "summary": "Agendid broneerivad aegu igalt kanalilt, saadavad meeldetuletused, täidavad tühistatud aja ootenimekirjast ja vastavad küsimustele, mis teile iga päev laekuvad."
+    },
+    "recruiters": {
+      "label": "Personalivärbamise agentuurid",
+      "subtitle": "Kandidaadid leitud, esmalt sõelutud ja intervjuud ajastatud; kliendisuhted elus.",
+      "title": "Värbamisbüroo, mis otsib kandidaate samal ajal, kui teie neid paigutate",
+      "summary": "Agendid leiavad kandidaate, teevad esmase sõelumise, broneerivad intervjuud ja hoiavad iga kliendi ning kandidaadiga järjepidevalt ühenduses, et konsultandid saaksid päeva veeta paigutamisel."
+    },
+    "architects": {
+      "label": "Arhitektuuribürood",
+      "subtitle": "Iga omavalitsust ja iga suurt klienti jälgitakse järgmise hanke suhtes.",
+      "title": "Arhitektuuribüroo, kus igal hommikul on neli pakkumist valmis",
+      "summary": "Agendid jälgivad iga omavalitsuse planeerimisportaali ja 500 suurima ettevõtte arhitektuuritöid ning koostavad pakkumised valmis enne, kui jõuate kohale."
+    },
+    "builders": {
+      "label": "Ehitajad ja käsitöölised",
+      "subtitle": "Hanked leitud, hinnapakkumised koostatud, kliendid kursis.",
+      "title": "Ehitusfirma, mis esitab pakkumise igale tööle, millele see peaks",
+      "summary": "Agendid jälgivad avalikke hankeid ja eraviisilisi päringuid, koostavad hinnapakkumised teie hinnakirja järgi ning hoiavad iga kliendi kursis, mis objektil toimub."
+    },
+    "estateAgents": {
+      "label": "Kinnisvaramaaklerid ja üürivahendajad",
+      "subtitle": "Vaatlused broneeritud, ostjad järgitud, omanikud kursis.",
+      "title": "Kinnisvarabüroo, kus ükski vaatlus ei unune",
+      "summary": "Agendid vastavad iga portaali päringule, broneerivad vaatlused, järgivad iga ostjat ning hoiavad üürileandjad ja müüjad kursis, ilma et maakler peaks telefoni võtma."
+    },
+    "shops": {
+      "label": "Poed ja veebipoed",
+      "subtitle": "Laoseisu teated püsikliendidele, tugi teie dokumentidest, kampaaniad.",
+      "title": "Pood, mille püsikliendid teavad alati, mis just saabus",
+      "summary": "Agendid teatavad püsiklientidele WhatsAppi või SMS-i teel, mis just saabus, vastavad toe päringutele teie enda dokumentide põhjal ja käivitavad kampaaniad, mille teie meeskond heaks kiidab."
+    }
+  }
+}

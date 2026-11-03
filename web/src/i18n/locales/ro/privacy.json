@@ -1,0 +1,191 @@
+{
+  "draft": "<strong>Acesta este un proiect.</strong> Descrie ce face efectiv software-ul în prezent, dar nu a fost verificat de un jurist, iar Nessie nu a fost lansat.",
+  "forms": {
+    "heading": "1. Autogăzduit sau Nessie Cloud: aceasta contează în primul rând",
+    "intro": "Nessie există în două forme, iar din punctul de vedere al confidențialității ele sunt complet diferite. Stabiliți mai întâi despre care dintre ele citiți, înainte de a citi orice altceva.",
+    "items": [
+      "<strong>Autogăzduit.</strong> Rulați Nessie pe propria infrastructură. Organizația dumneavoastră este operatorul tuturor datelor din el. UnlikeOtherAI nu are acces la instalarea dumneavoastră, nu primește nimic de la aceasta și nu prelucrează date cu caracter personal în numele dumneavoastră. Această politică descrie comportamentul software-ului pentru ca dumneavoastră să o puteți redacta pe a dumneavoastră; nu ne face persoană împuternicită de dumneavoastră.",
+      "<strong>Nessie Cloud.</strong> Îl administrăm noi. Pentru datele cu caracter personal pe care organizația dumneavoastră le introduce în el, acționăm ca <strong>persoană împuternicită de operator</strong>, conform instrucțiunilor dumneavoastră; organizația dumneavoastră este operatorul. Pentru cantitatea mică de date pe care le prelucrăm în nume propriu (administrarea conturilor, facturarea, corespondența de asistență, acest site) suntem operator. Restul acestei politici se referă la Nessie Cloud."
+    ],
+    "caveat": "O rezervă în cazul autogăzduirii. Nessie este un software care comunică cu alte servicii, așa că instalarea dumneavoastră va contacta tot ce o configurați să contacteze: un furnizor de modele, un furnizor de e-mail, un serviciu de căutare sau de browser. Acestea sunt relațiile dumneavoastră și se află în afara controlului nostru și în afara acestei politici."
+  },
+  "who": {
+    "heading": "2. Cine suntem",
+    "company": "<strong>UnlikeOtherAI s.r.o.</strong>, o societate înregistrată în Republica Cehă. Ne puteți contacta în legătură cu orice se află pe această pagină la <contact>{{email}}</contact>."
+  },
+  "data": {
+    "heading": "3. Ce date cu caracter personal prelucrăm și de unde provin",
+    "identity": {
+      "heading": "Identitatea, care provine din UnlikeOtherAI SSO",
+      "sso": "Nessie Cloud nu are parole și nici formular de înregistrare. Vă autentificați prin <strong>UnlikeOtherAI SSO</strong>, care este sursa de autoritate pentru identitatea dumneavoastră, pentru organizația din care faceți parte și pentru echipele în care vă aflați. Nessie nu creează conturi, nu vă lasă să setați o parolă și refuză o cerere de schimbare a pozei de profil, deoarece poza dumneavoastră se află în UnlikeOtherAI. Numele, adresa de e-mail și profilul dumneavoastră se modifică acolo.",
+      "mirror": "<strong>Nessie păstrează o copie a unei părți din ele și preferăm să spunem acest lucru decât să pretindem contrariul.</strong> Baza sa de date conține identificatorul dumneavoastră stabil de subiect UnlikeOtherAI și, alături de el, o oglindă din memoria cache a adresei dumneavoastră de e-mail, a numelui afișat și a URL-ului pozei, astfel încât o sută de rânduri de conversație să poată afișa un nume fără o sută de interogări. Această oglindă este în mod explicit neautoritară: nimic nu inventează o valoare, nimic nu scrie înapoi modificările dumneavoastră și ea este resincronizată din declarațiile verificate ale furnizorului de identitate la fiecare autentificare, schimbare de echipă sau reîmprospătare a sesiunii. Lista actuală a membrilor organizației dumneavoastră este citită din UnlikeOtherAI în momentul afișării, prin memorii cache de scurtă durată, care nu au voie niciodată să decidă cine poate vedea ce. Eliminarea completă a coloanelor oglindite este o lucrare planificată, nu ceva deja făcut.",
+      "durable": "Păstrăm, de asemenea, pe termen lung: identificatorii UnlikeOtherAI ai organizației și ai echipelor dumneavoastră, apartenența și rolul dumneavoastră în cadrul lor, precum și o credențială de reîmprospătare UnlikeOtherAI criptată și înregistrări locale ale sesiunilor, pentru a putea rămâne autentificat și pentru ca o deconectare să poată revoca simultan toți tokenii în vigoare."
+    },
+    "content": {
+      "heading": "Ce introduceți dumneavoastră și colegii dumneavoastră în Nessie",
+      "body": "Mesaje, fire de discuție și mesaje directe; fișiere și atașamente; documente din baza de cunoștințe; sarcini, proiecte și canale; numele, rolurile și instrucțiunile agenților; starea și preferințele dumneavoastră. Oricare dintre acestea poate conține date cu caracter personal despre dumneavoastră, despre colegii dumneavoastră sau despre terți, cum sunt clienții dumneavoastră. Depinde în întregime de ce scrie organizația dumneavoastră."
+    },
+    "encountered": {
+      "heading": "Datele pe care agenții dumneavoastră le întâlnesc în timpul lucrului",
+      "intro": "Aceasta este partea care merită cea mai mare atenție, pentru că un agent ajunge mai departe decât o aplicație de chat.",
+      "items": [
+        "<strong>Căsuțe de e-mail conectate.</strong> Dacă cineva conectează o căsuță de e-mail, a sa sau adresa comună a unei echipe, un agent o poate citi și poate răspunde în ea. Poșta dintr-un cont conectat este citită <em>direct</em> de la furnizorul dumneavoastră: Nessie păstrează credențiala și o înregistrare de audit, nu importă mesajele și nu lasă în urmă corespondență copiată când vă deconectați. Dar cât timp un agent lucrează la un mesaj, conținutul acelui mesaj se află în Nessie și este trimis unui model. Toți cei care scriu în acea căsuță sunt afectați de acest lucru și nu și-au dat niciodată acordul.",
+        "<strong>Căsuțe de e-mail găzduite ale agenților.</strong> O instalare poate, în schimb, să îi dea unui agent propria adresă. Poșta trimisă la acea adresă <em>este</em> stocată în Nessie: mesajul este analizat, atașamentele sunt stocate, iar originalul brut este șters din bucket-ul de intrare după o perioadă configurabilă (30 de zile, dacă operatorul nu o schimbă).",
+        "<strong>Web-ul și browserele.</strong> Agenții pot prelua pagini, pot face căutări și pot controla o sesiune reală de browser. O persoană poate împrumuta unui agent un browser privat limitat la site-uri numite, pentru cel mult cincisprezece minute. Nessie păstrează, de asemenea, o captură de ecran mică a fiecărei file pe care browserul unui agent a rămas, pentru ca produsul să o poată afișa, ceea ce înseamnă că aceste imagini pot conține conținutul unei pagini în care v-ați autentificat.",
+        "<strong>Instrumente conectate.</strong> Serverele MCP, calendarele și alte integrări pe care le conectați returnează date în contextul agentului, iar aceste date ajung la model împreună cu tot restul."
+      ]
+    },
+    "records": {
+      "heading": "Înregistrările pe care Nessie le păstrează despre ce s-a întâmplat",
+      "items": [
+        "<strong>Un jurnal de audit.</strong> Fiecare acțiune din planul de control este înregistrată cu cine a făcut-o (persoană, agent sau serviciu), ce a făcut, asupra a ce, dacă a reușit sau a fost refuzată și de ce, un identificator al cererii și, când sunt disponibile, adresa IP și agentul utilizator al browserului. Este doar în adăugare și legat într-un lanț de hash-uri pentru fiecare organizație, astfel încât manipularea să poată fi detectată. Secretele, credențialele și corpurile complete ale cererilor sunt excluse în mod deliberat din el.",
+        "<strong>Un registru al costurilor de tokeni.</strong> Fiecare apel către un model este înregistrat cu furnizorul, modelul, numărul de tokeni și un cost estimat, atribuite unei organizații, unei echipe, unui proiect, unui canal, unui agent și unei persoane.",
+        "<strong>Evidența stocării</strong>, astfel încât consumul de stocare pe organizație și pe persoană să fie întotdeauna cunoscut.",
+        "<strong>Înregistrări de sesiune și de dispozitiv</strong>: tokeni de sesiune și de reîmprospătare în formă de hash, expirarea, tipul de client și agentul utilizator și, dacă folosiți aplicațiile mobile sau desktop, un token de notificări push.",
+        "<strong>Diagnosticarea defecțiunilor.</strong> Aplicația găzduită raportează defecțiunile JavaScript neinterceptate cu o clasă de eroare standard și coordonate de fișier de build. Nu trimite mesajul de eroare, conținutul stivei, URL-ul paginii, conținutul conversațiilor și nici identificatorii de utilizator sau de organizație din Nessie. Versiunile pentru iOS și Android folosesc, de asemenea, raportarea nativă a erorilor fatale, care colectează urme ale erorilor și metadate despre dispozitiv și instalare."
+      ]
+    },
+    "derived": {
+      "heading": "Date derivate din conținutul dumneavoastră",
+      "body": "Pentru ca agenții să își poată aminti lucruri și pentru ca și căutarea să funcționeze, Nessie transformă textul în vectori numerici (embeddings) și îi stochează în baza sa de date. Aceasta acoperă memoria agenților, conținutul bazei de cunoștințe și <em>chiar interogările dumneavoastră de căutare</em>. Producerea unui vector presupune trimiterea textului către un furnizor de embeddings. Dacă nu este configurat niciun furnizor de embeddings, reamintirea și căutarea revin la o simplă potrivire pe cuvinte-cheie."
+    },
+    "website": {
+      "heading": "Acest site",
+      "body": "Pentru cookie-urile de preferințe și pentru căutarea locală a țării, folosită la titlul paginii de pornire, consultați secțiunea 9. Pe nessie.works nu este încărcat în prezent niciun instrument de analiză."
+    }
+  },
+  "basis": {
+    "heading": "4. De ce îl prelucrăm și pe ce temei juridic",
+    "table": {
+      "columns": {
+        "why": "De ce",
+        "basis": "Temei"
+      },
+      "rows": [
+        {
+          "why": "Furnizarea Nessie Cloud pentru organizația dumneavoastră: stocarea și livrarea conținutului, rularea agenților",
+          "basis": "Executarea contractului nostru cu organizația dumneavoastră. Acționăm conform instrucțiunilor acesteia."
+        },
+        {
+          "why": "Autentificarea dumneavoastră și menținerea autentificării",
+          "basis": "Executarea contractului."
+        },
+        {
+          "why": "Jurnalul de audit, porțile de aprobare și izolarea tenanților",
+          "basis": "Interesul nostru legitim și al organizației dumneavoastră de a avea un serviciu sigur și responsabil."
+        },
+        {
+          "why": "Diagnosticarea defecțiunilor și a erorilor fatale ale aplicației",
+          "basis": "Interesul nostru legitim de a menține un serviciu funcțional și sigur."
+        },
+        {
+          "why": "Registrele de tokeni și de stocare, precum și facturarea",
+          "basis": "Executarea contractului și obligația noastră legală de a ține evidențe contabile."
+        },
+        {
+          "why": "Asistența pe care ne-o solicitați",
+          "basis": "Executarea contractului sau interesul nostru legitim de a vă răspunde."
+        },
+        {
+          "why": "Cookie-uri de analiză pe acest site",
+          "basis": "Consimțământul dumneavoastră, pe care îl dați sau îl refuzați în bara de cookie-uri și îl puteți schimba oricând."
+        }
+      ]
+    },
+    "controller": "Acolo unde organizația dumneavoastră este operatorul, temeiul juridic pentru introducerea în Nessie a datelor unei anumite persoane, de exemplu e-mailul unui client, trebuie stabilit de organizația dumneavoastră, nu de noi.",
+    "noSale": "<strong>Nu vindem date cu caracter personal</strong> și nu folosim conținutul dumneavoastră pentru a vă face reclamă."
+  },
+  "sharing": {
+    "heading": "5. Cine altcineva le vede",
+    "models": {
+      "heading": "Furnizorii de modele: cel mai important caz",
+      "leaves": "Când rulează un agent, conținutul conversației ajunge la un model lingvistic. Aceasta înseamnă că mesajele, fișierele relevante, poșta la care lucrează și rezultatele instrumentelor pe care le-a apelat ies din Nessie și ajung la furnizorul de modele cu care este configurată instalarea dumneavoastră. Nu există nicio modalitate de a rula un agent fără ca acest lucru să se întâmple.",
+      "which": "Care este acel furnizor depinde de configurare. Nessie poate comunica cu un set mic și fix de furnizori numiți în codul său sau cu orice punct final compatibil OpenAI indicat de un operator, iar fiecare persoană își poate conecta propriile abonamente AI, astfel încât agenții ei să ruleze pe un cont pe care îl plătește deja. În Nessie Cloud, apelurile sunt dirijate printr-un gateway administrat de UnlikeOtherAI, care le transmite furnizorului din amonte împreună cu informații semnate ce identifică organizația, echipa, persoana, agentul și rularea din care provine apelul. Căutarea web și cercetarea aprofundată trec prin același gateway.",
+      "training": "<strong>Unele niveluri de modele sunt mai ieftine pentru că furnizorului din amonte i se permite să se antreneze pe trafic.</strong> Este un compromis real, făcut prin alegerea modelului, și se aplică conținutului clienților. Configurația livrată astăzi în acest depozit selectează un astfel de nivel pentru produsul găzduit. Vă semnalăm acest lucru în loc să îl ascundem, pentru că nimeni nu ar trebui să afle despre el citind un fișier de configurare."
+    },
+    "others": {
+      "heading": "Alți parteneri pe care ne bazăm",
+      "items": [
+        "<strong>Găzduire</strong> — Hetzner, în Germania sau în Franța. Consultați secțiunea 6.",
+        "<strong>Identitate</strong> — UnlikeOtherAI SSO, care păstrează contul, profilul și apartenența dumneavoastră la organizație.",
+        "<strong>Plăți</strong> — abonamentul și extrasul dumneavoastră sunt gestionate de UnlikeOtherAI, iar plățile cu cardul sunt procesate de Stripe. Nessie în sine nu stochează date de card, abonamente sau facturi.",
+        "<strong>Serviciile de care are nevoie o funcție.</strong> Căsuțele de e-mail găzduite ale agenților trimit și primesc prin Amazon SES. Sesiunile de browser în cloud rulează la un furnizor terț de browsere. Apelurile vocale către asistentul dumneavoastră deschid o conexiune audio directă între dispozitivul dumneavoastră și Google. Linkurile de întâlnire sunt generate cu furnizorul ales de organizația dumneavoastră: Google Meet, Jitsi sau Microsoft Teams. Notificările mobile trec prin serviciile push Apple și Google și conțin o referință internă, nu conținutul mesajelor.",
+        "<strong>Raportarea defecțiunilor.</strong> Erorile JavaScript igienizate ale aplicației găzduite ajung în regiunea de date UE a Sentry. Rapoartele native de erori fatale pentru iOS și Android ajung la Google Firebase Crashlytics. Acești furnizori pot prelucra metadatele de rețea și de dispozitiv necesare pentru livrarea și gruparea rapoartelor. Nu atașăm în mod deliberat conținutul conversațiilor din Nessie la aceste rapoarte.",
+        "<strong>Tot ce conectați dumneavoastră înșivă</strong> — furnizorul dumneavoastră de e-mail, serverele dumneavoastră MCP, conturile dumneavoastră AI. Acestea sunt relațiile dumneavoastră și se aplică politicile furnizorilor dumneavoastră."
+      ],
+      "disclosure": "Divulgăm date cu caracter personal și atunci când legea o impune, precum și consilierilor profesioniști care au o obligație de confidențialitate."
+    }
+  },
+  "location": {
+    "heading": "6. Unde se află datele dumneavoastră și transferurile în afara UE",
+    "hosting": "Nessie Cloud rulează pe infrastructura <strong>Hetzner</strong> din <strong>Germania sau Franța</strong>. Ambele țări fac parte din UE. Este posibil să trecem ulterior la un alt furnizor din UE.",
+    "outside": "Conținutul dumneavoastră nu rămâne în interiorul acestei granițe într-un caz important: când rulează un agent, cererea ajunge la un furnizor de modele, iar acesta o poate prelucra în afara UE. Același lucru este valabil pentru căutare, pentru sesiunile de browser, pentru apelurile vocale și pentru tot ce conectați dumneavoastră înșivă. Autogăzduirea pune stocarea sub controlul dumneavoastră, dar nu schimbă, prin ea însăși, acest lucru: apelul către model tot părăsește sediul dumneavoastră."
+  },
+  "retention": {
+    "heading": "7. Cât timp îl păstrăm",
+    "honest": "Sincer: <strong>Nessie nu are un program automat de păstrare sau de ștergere.</strong> Conținutul rămâne până când cineva îl șterge. Jurnalul de audit este în mod deliberat doar în adăugare și nu este șters deloc în prezent, pentru că rostul unui jurnal care evidențiază manipularea este tocmai ca intrările să nu poată dispărea pe tăcute. Produsul nu are export de date în regim self-service și nici ștergere a organizației în regim self-service; atunci când ne cereți să exportăm sau să ștergem, o facem manual.",
+    "exceptions": "Excepțiile pe care le putem indica în cod:",
+    "items": [
+      "Poșta electronică brută primită pentru căsuțele de e-mail găzduite ale agenților este ștearsă din bucket-ul de stocare după o perioadă configurabilă, implicit 30 de zile, odată ce mesajul a fost importat.",
+      "O permisiune temporară de browser privat expiră după cel mult cincisprezece minute.",
+      "Memoriile cache de identitate sunt păstrate numai în memorie și expiră în secunde sau minute; nu sunt niciodată o stocare durabilă.",
+      "Firebase afirmă că Crashlytics păstrează urmele erorilor fatale și identificatorii de instalare asociați timp de 90 de zile, înainte de a începe ștergerea. Retenția evenimentelor în Sentry urmează planul configurat pentru organizația noastră din UE.",
+      "Deconectarea unei căsuțe de e-mail conectate nu lasă în urmă corespondență copiată, pentru că nu s-a păstrat nimic."
+    ]
+  },
+  "protection": {
+    "heading": "8. Cum este protejat",
+    "intro": "Concret, și doar lucruri care există în cod:",
+    "items": [
+      "<strong>Secretele nu stau niciodată în clar în baza de date.</strong> Secretele clienților merg într-un seif dedicat; fără un seif configurat, Nessie refuză să salveze unul, în loc să revină la text simplu. Credențialele abonamentelor AI personale merg într-un al doilea seif, separat, astfel încât o identitate limitată la unul să nu poată citi din celălalt. Credențialele de reîmprospătare, tokenii conectorilor și cheile push sunt stocate ca plicuri AES-256-GCM sub un inel de chei cu versiuni, care poate fi rotit.",
+      "<strong>Materialul secret este ținut departe de modele.</strong> Un agent poate ști că există un secret și poate avea voie să îl folosească, dar valoarea nu trebuie să ajungă niciodată într-un prompt, într-un argument al unui instrument, într-un rezultat al unui instrument, în memorie, în embeddings, în jurnale sau într-o notificare. Unui agent nu i se poate acorda niciodată permisiunea de a dezvălui un secret.",
+      "<strong>Un scaner refuză mesajele care conțin credențiale</strong>, atât în editor, cât și din nou pe server, și poate șterge retroactiv o credențială deja postată, inclusiv din memoria agentului preluată din acel mesaj.",
+      "<strong>Jurnalul de audit evidențiază manipularea</strong>, fiind înlănțuit pe organizație cu SHA-256 și verificabil ulterior.",
+      "<strong>Agenții văd doar ce li s-a dat</strong>, iar ceea ce a citit un agent restrânge cine poate citi răspunsul lui, astfel încât materialul dintr-o sursă privată să nu poată fi spălat într-o cameră publică.",
+      "<strong>Cererile de ieșire sunt fixate pe IP</strong> și revalidate la fiecare redirecționare, astfel încât o adresă furnizată de un model sau de un utilizator să nu poată fi redirecționată către infrastructura internă.",
+      "<strong>Metadatele de locație sunt eliminate din fotografiile încărcate</strong> (EXIF și GPS) în punctul unic în care sunt stocate fișierele, cu excepția cazului în care o organizație dezactivează acest lucru.",
+      "Totul este criptat în tranzit, iar accesul este limitat în funcție de rol la nivel de organizație, echipă și proiect."
+    ],
+    "report": "Nicio securitate nu este perfectă. Dacă descoperiți o problemă, vă rugăm să ne anunțați la <contact>{{email}}</contact>."
+  },
+  "cookies": {
+    "heading": "9. Cookie-uri și acest site",
+    "geolocation": "Pentru a alege titlul paginii de pornire, serverul nostru verifică țara adresei IP a conexiunii dumneavoastră într-o bază de date locală. Nicio adresă IP nu este trimisă unui serviciu extern de geolocalizare. Rezultatul căutării nu este stocat în browserul dumneavoastră. Acest produs include date GeoLite2 create de MaxMind, disponibile de la <maxmind>MaxMind</maxmind>, sub <licence>licența CC BY-SA 4.0</licence>.",
+    "wholeOfIt": "Aceasta este totalitatea:",
+    "items": [
+      "<strong>Alegerea dumneavoastră privind cookie-urile</strong> este stocată într-un cookie propriu numit <code>nessie-cookie-consent</code>, setat pentru un an pe <code>nessie.works</code> și subdomeniile sale, astfel încât să fie suficient să răspundeți o singură dată. Conține o singură valoare, anume dacă ați permis analiza, și niciun identificator. O copie este păstrată și în stocarea locală a browserului dumneavoastră, în cazul în care cookie-urile sunt blocate. Niciun server nu le citește pe niciuna dintre ele.",
+      "<strong>Un cookie de preferințe</strong>, <code>nessie-device-colour</code>, reține ce culoare ați ales pentru computerul de pe pagina de pornire. Este propriu, durează un an și conține numele unei culori.",
+      "<strong>Analiza este dezactivată dacă nu o activați dumneavoastră.</strong> Bara oferă alegerea, noi vă reținem răspunsul, iar refuzul nu vă costă nimic."
+    ],
+    "noAnalytics": "<strong>În prezent nu există niciun instrument de analiză pe acest site</strong>: niciun script de urmărire, niciun pixel publicitar, nicio etichetă terță de niciun fel. Controlul consimțământului există pentru ca răspunsul să fie deja înregistrat dacă vom adăuga vreodată unul. Puteți redeschide bara și vă puteți schimba decizia din linkul către cookie-uri din subsol.",
+    "signIn": "Autentificarea în produs setează cookie-uri și stochează tokeni strict necesari pentru a vă menține autentificat. Acestea nu sunt opționale și nu sunt folosite pentru urmărire."
+  },
+  "rights": {
+    "heading": "10. Drepturile dumneavoastră",
+    "intro": "Dacă vi se aplică GDPR, ne puteți cere:",
+    "items": [
+      "<strong>să vă informăm</strong> ce date cu caracter personal deținem despre dumneavoastră și să vă oferim o copie;",
+      "<strong>să rectificăm</strong> orice este incorect;",
+      "<strong>să le ștergem</strong>;",
+      "<strong>să restricționăm</strong> modul în care le folosim sau <strong>să vă opuneți</strong> acestuia, inclusiv pentru orice facem pe baza intereselor legitime;",
+      "<strong>să le transferăm</strong> către un alt serviciu într-o formă care poate fi citită automat;",
+      "<strong>să vă retragem consimțământul</strong> acolo unde ne-am bazat pe el, ceea ce pentru noi înseamnă cookie-urile de analiză."
+    ],
+    "write": "Scrieți-ne la <contact>{{email}}</contact>. Vă vom răspunde în termen de o lună.",
+    "caveats": "Două rezerve sincere. În primul rând, dacă organizația dumneavoastră folosește Nessie Cloud, organizația dumneavoastră este operatorul datelor din interiorul lui; așadar, pentru mesajele și fișierele dumneavoastră vom transmite, de regulă, cererea dumneavoastră acesteia și vom acționa conform instrucțiunilor ei. Dacă îi cereți direct, veți primi un răspuns mai repede. În al doilea rând, contul dumneavoastră în sine se află în UnlikeOtherAI SSO, deci o cerere privind numele, adresa de e-mail sau profilul dumneavoastră este, de fapt, o cerere adresată acelui serviciu; vă vom îndruma către el.",
+    "automated": "Nessie nu ia decizii automatizate cu efecte juridice sau cu efecte semnificative similare cu privire la dumneavoastră. Agenții produc ciorne, sugestii și acțiuni; ce poate face un agent fără aprobarea unei persoane este o setare controlată de organizația dumneavoastră.",
+    "complaint": "Puteți depune, de asemenea, o plângere la o autoritate de supraveghere a protecției datelor: în Republica Cehă, Oficiul pentru Protecția Datelor cu Caracter Personal, sau autoritatea din țara UE în care locuiți sau lucrați. Am prefera să vă adresați mai întâi nouă."
+  },
+  "children": {
+    "heading": "11. Copiii",
+    "body": "Nessie este un instrument pentru organizații și nu este destinat copiilor. Nu prelucrăm cu bună știință, prin intermediul lui, datele cu caracter personal ale nimănui sub 16 ani și nu orientăm nicio parte a lui către copii. Dacă credeți că datele unui copil au ajuns în Nessie Cloud, spuneți-ne și le vom șterge."
+  },
+  "changes": {
+    "heading": "12. Modificări ale acestei politici",
+    "body": "Vom actualiza această pagină pe măsură ce produsul se schimbă, iar el se va schimba, deoarece mai multe secțiuni de mai sus spun clar că ceva lipsește. Când o modificare vă afectează în mod semnificativ, vă vom spune acest lucru, în loc să modificăm discret pagina, iar versiunea actualizată va purta data ei."
+  },
+  "contact": {
+    "heading": "13. Contact",
+    "body": "<contact>{{email}}</contact>, pentru întrebări privind confidențialitatea, cereri privind drepturile dumneavoastră și orice altceva de pe această pagină."
+  }
+}

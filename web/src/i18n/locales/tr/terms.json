@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Bu metin bir taslaktır.</strong> Nessie’nin bugün gerçekte nasıl çalıştığını anlatır; ancak bir avukat tarafından incelenmemiştir ve Nessie henüz kullanıma açılmamıştır. Bunu tamamlanmış bir sözleşme olarak değil, bir niyet beyanı olarak değerlendirin.",
+  "parties": {
+    "heading": "1. Kiminle anlaşma yaptığınız",
+    "company": "Nessie, Çek Cumhuriyeti’nde kayıtlı bir şirket olan <strong>UnlikeOtherAI s.r.o.</strong> tarafından geliştirilmektedir. Bu şartlarda “biz” ve “bize” bu şirketi, “siz” ise Nessie’yi kullanan kişiyi veya kuruluşu ifade eder."
+  },
+  "cloud": {
+    "heading": "2. Nessie Cloud’u kullanmak",
+    "scope": "Bu şartlar Nessie Cloud’u kapsar: Nessie’yi sizin için biz işletiriz, siz de bize aylık bir ücret ödersiniz."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: hesaplar ve oturum açma",
+    "sso": "Nessie Cloud’un kendine ait parolaları yoktur. <strong>UnlikeOtherAI SSO</strong> üzerinden oturum açarsınız; kim olduğunuzun, hangi kuruluşa ait olduğunuzun ve hangi ekiplerde yer aldığınızın yetkili kaynağı budur. Hesabınız, profiliniz ve kuruluşunuzdaki üyeliğiniz Nessie’de değil, orada oluşturulur ve değiştirilir.",
+    "consequences": "Bunun üç pratik sonucu vardır. UnlikeOtherAI’daki yöneticileriniz, Nessie kiracınıza kimlerin erişebileceğini belirler. Birini orada kaldırmak, onun buradaki erişimini de kaldırır. UnlikeOtherAI hesabınızı kapatırsanız, Nessie Cloud erişiminizi de kaybedersiniz.",
+    "responsibility": "Kuruluşunuzun hesaplarında gerçekleşen her şeyden siz sorumlusunuz. Bir hesabın kötüye kullanıldığını düşünüyorsanız bunu <contact>{{email}}</contact> adresinden bize bildirin."
+  },
+  "use": {
+    "heading": "4. Kabul edilebilir kullanım",
+    "intro": "Nessie’yi nasıl kullanırsanız kullanın, şunları yapmayın:",
+    "items": [
+      "onunla yasaları ihlal etmek veya başkasının yasaları ihlal etmesine yardım etmek;",
+      "onu insanları taciz etmek, dolandırmak, kimliğine bürünmek veya onlara zarar vermek için kullanmak; buna, bir ajanın olmadığı biri gibi davranan e-postalar göndermesini sağlamak da dahildir;",
+      "başka bir müşterinin verilerine ulaşmaya, kiracınızın sınırlarını aşmaya veya kuruluşlar arasındaki yalıtıma müdahale etmeye çalışmak;",
+      "bağlamaya yetkili olmadığınız bir posta kutusunu, takvimi, MCP sunucusunu veya başka herhangi bir hesabı bağlamak;",
+      "bir ajanın araçlarını, kontrolünüzde olmayan bir altyapıya saldırmak veya onu aşırı yüklemek amacıyla yöneltmek;",
+      "Nessie Cloud’u yeniden satmak, markasını değiştirmek ya da rakip bir ürünün arka ucu olarak kullanmak."
+    ],
+    "credentials": "Nessie, kimlik bilgilerini konuşmaların dışında tutmaya çalışır: bir tarama aracı, gizli bilgi içerdiği izlenimini veren mesajları reddeder ve değeri bunun yerine bir kasada saklamayı önerir. Bu bir güvenlik ağıdır, garanti değildir. Kimlik bilgilerini sohbetin dışında tutmak yine de sizin sorumluluğunuzdadır."
+  },
+  "fees": {
+    "heading": "5. Ücretler, faturalama ve vergi",
+    "intro": "Nessie Cloud aylık olarak faturalandırılır. Yayımlanan fiyatlar şunlardır:",
+    "table": {
+      "columns": {
+        "what": "Kalem",
+        "price": "Fiyat",
+        "counted": "Nasıl hesaplanır"
+      },
+      "rows": [
+        {
+          "what": "Kişiler",
+          "price": "Kullanıcı başına ayda 3 €",
+          "counted": "Kuruluşunuzdaki her insan kullanıcı için."
+        },
+        {
+          "what": "Depolama",
+          "price": "TB başına ayda 10 €",
+          "counted": "Tüm ekip için tek bir fatura. Kullanıcı sayısıyla asla çarpılmaz."
+        },
+        {
+          "what": "Yapay zekâ çalışanları",
+          "price": "Koltuk ücreti yok",
+          "counted": "Ajanlar, kaç tane oluşturursanız oluşturun koltuk tutmaz."
+        },
+        {
+          "what": "Çıkarım",
+          "price": "Token başına",
+          "counted": "Yalnızca bir ajan bizim sağladığımız modellerle çalıştığında ücretlendirilir."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Kendi yapay zekâ hesaplarınızı getirebilirsiniz.</strong> Zaten ödemekte olduğunuz yapay zekâ hesaplarını (abonelikler dahil) bağlarsanız, ajanlarınız onlar üzerinde çalışır ve bu çıkarım için ek bir ücret almayız. Sağlayıcınıza, onun şartlarıyla doğrudan ödeme yaparsınız. Bunun yerine bizim sağladığımız modelleri kullanırsanız, token başına faturalandırırız.",
+    "ledger": "Nessie her model çağrısını bir token maliyet defterine kaydeder: sağlayıcıyı, modeli, token sayılarını ve tahmini maliyeti; kuruluş, ekip, proje, kanal, ajan ve kişi bazında döküm halinde. Kullanım ücretleri bu defteri esas alır ve siz de bu defteri görebilirsiniz.",
+    "billing": "Faturalamanın kendisi Nessie’nin içinde değil, UnlikeOtherAI’da yer alır. Hesap özetiniz, aboneliğiniz ve ödeme bilgileriniz orada tutulur; kart ödemeleri Stripe tarafından işlenir. Nessie’de kart bilgisi, abonelik ya da kendine ait bir fatura bulunmaz."
+  },
+  "data": {
+    "heading": "6. Verileriniz ve bunların sahibi",
+    "ownership": "<strong>İçeriğiniz sizin olarak kalır.</strong> Mesajlar, dosyalar, belgeler, görevler, ajan yapılandırması ve Nessie’ye koyduğunuz diğer her şey size aittir. Bunların mülkiyetini iddia etmeyiz ve satmayız.",
+    "processing": "Bunları hizmeti çalıştırmak için işleriz: saklamak ve iletmek, bir ajan çalıştığında dağıtımınızın yapılandırıldığı model sağlayıcısına göndermek, ajanların ve aramanın bulabilmesi için dizinlemek, ayrıca ürünün üzerine kurulu olduğu denetim izini ve maliyet defterini tutmak için. Kişisel verilere ne olduğu ve bunlara başka kimlerin eriştiği <privacy>gizlilik politikasında</privacy> açıklanmıştır.",
+    "selfHosted": "Kendi sunucunuzda barındırıyorsanız, bunların hiçbiri bizde bulunmaz. Her şey sizin altyapınızdadır ve biz asla görmeyiz."
+  },
+  "agents": {
+    "heading": "7. Yapay zekâ çalışanları ve sizin sorumluluğunuzda olanlar",
+    "software": "Nessie’nin ajanları yazılımdır. İnsan değildir, çalışan değildir ve profesyonel danışman değildir. Çıktılarını bir dil modeline sorarak üretirler; bu da çıktının yanlış, eksik veya uydurma olabileceği anlamına gelir. Üstelik kendinden emin görünen biçimde yanlış olabilir.",
+    "responsibility": "<strong>Ajanlarınızın yaptıklarından siz sorumlusunuz.</strong> Hangi ajanların var olacağına, nelere erişebileceğine, hangi araçlara sahip olacağına, hangi posta kutularını kullanabileceğine ve bir kişi önce bakmadan neyin çalışacağına siz karar verirsiniz. Nessie size şunları sunar: sonuç doğuran eylemleri biri onaylayana kadar bekleten onay kapıları, her ajanın ne yaptığının ve nelerin reddedildiğinin denetim izi ve bir ajanın yalnızca kendisine verdiğiniz kanalları, projeleri ve belgeleri görmesini sağlayan ajan bazında kapsam belirleme. Bu korumaları açıp açmamanız ve sınırı nereye çekmeniz sizin kararınızdır.",
+    "actions": "Ajanlar gerçek bir adresten e-posta gönderebilir, bağladığınız bir posta kutusunda yanıt verebilir, harici araçları çağırabilir ve diğer sistemlerde işlem yapabilir. Bunu yaptıklarında, hareket eden sizin kuruluşunuzdur. Ajan çıktısını, nitelikli bir kişi kontrol etmeden hukuki, tıbbi, mali veya güvenlik açısından kritik hiçbir konuda kullanmayın."
+  },
+  "availability": {
+    "heading": "8. Erişilebilirlik ve destek",
+    "intro": "Nessie Cloud’un güvenilir olmasını isteriz; tutamayacağımız bir söz vermektense, neyi taahhüt etmediğimizi size söylemeyi tercih ederiz.",
+    "items": [
+      "<strong>Çalışma süresi taahhüdü yoktur.</strong> Bir SLA yayımlamayız ve hizmet kredisi borçlanmayız.",
+      "Nessie Cloud’da değişiklikleri sürekli olarak devreye alırız. Özellikleri değiştirebilir, ekleyebilir veya kaldırabiliriz; güvendiğiniz bir şey bir güncellemeden sonra farklı çalışabilir.",
+      "Nessie’nin bazı kısımları bizim işletmediğimiz hizmetlere bağlıdır: model sağlayıcıları, posta sağlayıcıları, tarayıcı ve arama sağlayıcıları, kimlik hizmeti. Bunlardan biri çalışmadığında veya bir isteği reddettiğinde, Nessie’nin o kısmı çalışmaz ve bunu sizin için düzeltemeyiz.",
+      "Destek, <contact>{{email}}</contact> adresine e-posta yoluyla verilir."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Garantiler",
+    "disclaimer": "Nessie Cloud için hizmeti makul bir beceri ve özenle sunarız. Bunun ötesinde ve yasaların izin verdiği ölçüde hiçbir garanti vermeyiz: hizmetin kesintisiz veya hatasız olacağına, gereksinimlerinizi karşılayacağına ya da bir yapay zekâ modelinin onun aracılığıyla ürettiği herhangi bir şeyin doğru olacağına dair garanti vermeyiz."
+  },
+  "liability": {
+    "heading": "10. Sorumluluk",
+    "mandatory": "Burada yazılanların hiçbiri, yasayla sınırlandırılamayan sorumluluğu sınırlandırmaz; ihmalin yol açtığı ölüm veya bedensel zarardan doğan sorumluluk ile hile nedeniyle doğan sorumluluk da buna dahildir.",
+    "exclusions": "Bu saklı kalmak üzere ve yasaların izin verdiği ölçüde; dolaylı, özel, arızi veya sonuç olarak doğan zararlardan, kâr kaybından, gelir kaybından veya iş kaybından, ayrıca verilerin kaybından veya bozulmasından, böyle bir zararın mümkün olduğu bize bildirilmiş olsa bile sorumlu değiliz."
+  },
+  "termination": {
+    "heading": "11. Sona erdirme",
+    "ending": "Aboneliğinizi iptal ederek Nessie Cloud’u istediğiniz zaman kullanmayı bırakabilirsiniz. Bu şartları ihlal ederseniz, ücretler ödenmezse veya yasa gerektirirse erişiminizi askıya alabilir ya da sona erdirebiliriz. Makul olduğu durumlarda, önce size haber verir ve durumu düzeltmeniz için bir fırsat tanırız.",
+    "discontinuation": "Nessie Cloud’u tamamen sunmayı bırakırsak, size bildirimde bulunur ve verilerinizi almanız için bir süre tanırız."
+  },
+  "changes": {
+    "heading": "12. Bu şartlardaki değişiklikler",
+    "update": "Bu şartları güncelleyebiliriz. Bir değişiklik Nessie Cloud müşterilerini önemli ölçüde etkilediğinde, yürürlüğe girmeden önce size haber veririz; güncellenmiş sürüm, tarihiyle birlikte bu sayfada yayımlanır. Bir değişikliği kabul etmezseniz, başvurabileceğiniz çare Nessie Cloud’u kullanmayı bırakmak ve aboneliği iptal etmektir."
+  },
+  "law": {
+    "heading": "13. Uygulanacak hukuk ve yetki",
+    "governing": "Bu şartlara <strong>Çek Cumhuriyeti</strong> hukuku uygulanır; bu şartlardan veya Nessie’yi kullanımınızdan doğan her uyuşmazlıkta Çek Cumhuriyeti mahkemeleri münhasır yetkilidir. Tüketiciyseniz, bu durum yaşadığınız ülkenin emredici hukuku kapsamında sahip olduğunuz hiçbir korumayı ortadan kaldırmaz.",
+    "severability": "Bu şartların herhangi bir kısmı uygulanamaz bulunursa, geri kalanı yürürlükte kalır."
+  },
+  "contact": {
+    "heading": "14. İletişim",
+    "write": "Bu sayfadaki herhangi bir konuda <contact>{{email}}</contact> adresine yazın."
+  }
+}

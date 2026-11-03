@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "До <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Чака вашето одобрение",
+    "approve": "Одобри",
+    "approved": "Одобрено",
+    "decline": "Откажи"
+  },
+  "cost": {
+    "auditLog": "Одитен дневник"
+  }
+}

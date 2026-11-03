@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Dona a cada producte el seu propi agent de lloc",
+    "text": "Site Agent Toolbox connecta un agent amb un producte web que fa servir el teu equip. A Nessie Admin crees una instal·lació per a aquest producte, en configures la connexió i copies el seu fragment propi al lloc. Pots afegir una altra instal·lació per a un altre producte sense compartir-ne la connexió, les notes de configuració ni l’accés al lloc."
+  },
+  "can": {
+    "title": "Què pot fer l’agent",
+    "inspect": "Amb una persona que ha iniciat sessió al lloc connectat i té permís per actuar, l’agent pot inspeccionar la pàgina actual, seguir un enllaç visible, omplir un formulari i fer servir-ne els controls. Veu la pàgina on és la persona i fa servir els permisos que el lloc ja té. El xat es queda a la sessió actual del navegador. Nessie no guarda cap transcripció ni historial d’execucions d’aquest assistent de pàgina.",
+    "teach": "L’administrador d’una instal·lació pot ensenyar un procediment reutilitzable de la pàgina des del xat. Jev revisa cada record proposat. La informació específica d’una persona o d’un equip s’elimina i es torna a revisar abans que es pugui desar un procediment. Els registres d’ensenyament descriuen controls i passos de la pàgina, no pas clients ni contingut de l’equip."
+  },
+  "pays": {
+    "title": "El teu equip connectat paga l’ús de la IA",
+    "signIn": "Les persones inicien sessió amb UnlikeOtherAI al xat de Nessie i trien l’equip que paga la inferència. L’ús segueix les regles de models i de crèdit que aquest equip ja té. Una instal·lació no activa cap subscripció ni període de prova; les quotes recurrents d’instal·lació i els períodes de prova encara no estan disponibles.",
+    "frame": "El lloc web rep la connexió amb les eines de la pàgina. El marc de Nessie manté l’inici de sessió, la selecció d’equip i les peticions d’inferència a l’origen de Nessie."
+  },
+  "start": {
+    "title": "Per començar",
+    "text": "A Nessie Admin, obre Agents de lloc per a l’equip seleccionat, registra l’origen segur exacte del lloc i copia el seu script d’instal·lació. Afegeix aquest únic script al lloc per mostrar-hi el xat. Nessie fa servir la mateixa integració al seu calaix d’ajuda, on les persones poden canviar entre l’ajuda de la pàgina i el Xat.",
+    "setUp": "Configura un agent de lloc"
+  }
+}

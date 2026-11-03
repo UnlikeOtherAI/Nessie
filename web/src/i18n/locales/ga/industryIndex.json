@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Tionscail",
+    "title": "Cén tionscal ina bhfuil tú?",
+    "text": "Tapáil do thionscal chun a fheiceáil cad a dhéanann foireann gníomhairí ann ar feadh an lae, cad a dhéanann sí ansin gan iarraidh, agus cá bhfanann do dhaoine i gceannas.",
+    "other": "Tionscail eile"
+  },
+  "suite": {
+    "sales": "Roinn díolacháin",
+    "research": "Taighde agus faireachán tairiscintí",
+    "crm": "CRM",
+    "phone": "Uimhreacha gutháin, WhatsApp agus téacs",
+    "mailboxes": "Boscaí ríomhphoist roinnte",
+    "newsletter": "Nuachtlitreacha agus feachtais",
+    "social": "Meáin shóisialta",
+    "support": "Tacaíocht do chustaiméirí ó do cháipéisí",
+    "translation": "Gach teanga",
+    "documents": "Do cháipéisí",
+    "employees": "Fostaithe digiteacha i do bhogearraí féin"
+  },
+  "items": {
+    "breweries": {
+      "label": "Grúdlanna agus táirgeoirí deochanna",
+      "subtitle": "Gach teach tábhairne sa tír, aimsithe, teagmhálta agus leanta suas.",
+      "title": "Grúdlann a shroicheann gach teach tábhairne beorach ceirde sa tír",
+      "summary": "Gníomhairí a thógann liosta de gach teach tábhairne is fiú beoir a sholáthar dó, a osclaíonn comhrá trí théacs nó ríomhphost, a leanann suas gan dearmad, agus nach dtairgeann ach an beoir atá ar stoc agat."
+    },
+    "escapeRooms": {
+      "label": "Seomraí éalaithe agus tarraingtí",
+      "subtitle": "Áirithintí, ceisteanna agus nuachtlitreacha, i dteanga gach cuairteora.",
+      "title": "Seomra éalaithe a fhreagraíonn gach cuairteoir, ina dteanga féin",
+      "summary": "Foirm theagmhála, féilire áirithintí agus liosta nuachtlitreach, uile á láimhseáil ag gníomhairí a chuimhníonn ar gach cuairteoir agus a scríobhann chucu ina dteanga féin."
+    },
+    "hotels": {
+      "label": "Óstáin agus tithe saoire ar cíos",
+      "subtitle": "Aíonna á bhfreagairt lá agus oíche, ina dteanga féin.",
+      "title": "Fáiltiú nach ndúnann riamh",
+      "summary": "Gníomhairí a fhreagraíonn aíonna ar ríomhphost, ar WhatsApp agus ar an bhfón, ina dteanga, ag úsáid an méid a dúirt tú leo faoi na seomraí, faoin gceantar agus faoi na rialacha."
+    },
+    "restaurants": {
+      "label": "Bialanna agus caifí",
+      "subtitle": "Stoc, áirithintí, athbhreithnithe agus ordú an Chéadaoin.",
+      "title": "Bialann a ordaíonn sula mbíonn an seilf folamh",
+      "summary": "Gníomhairí a fheiceann do chóras stoic, do chuid áirithintí agus do athbhreithnithe, agus a fhiafraíonn ar an gCéadaoin an bhfuil an t-ordú le cur, ionas nach mbeidh easpa ort ag an deireadh seachtaine."
+    },
+    "accountants": {
+      "label": "Cuntasóirí agus comhairleoirí",
+      "subtitle": "Doiciméid á lorg, spriocdhátaí á gcomhlíonadh, cliaint nua á dtabhairt isteach.",
+      "title": "Cleachtas ina leantar gach spriocdháta sula mbíonn sé thar am",
+      "summary": "Gníomhairí a leanann cliaint ar son na ndoiciméad a bhfuil tú ag fanacht orthu, a choinníonn gach spriocdháta comhdaithe ar an gclár, a thugann cliant nua isteach, agus a fhreagraíonn na ceisteanna a chuireann cliaint gach ráithe."
+    },
+    "charities": {
+      "label": "Carthanachtaí agus eagraíochtaí neamhbhrabúsacha",
+      "subtitle": "Deontais aimsithe agus dréachtaithe, buíochas á ghabháil le deontóirí, deonaigh eagraithe.",
+      "title": "Carthanacht a bhfuil cúig iarratas deontais réidh aici faoin maidin",
+      "summary": "Gníomhairí a aimsíonn gach deontas a bhfuil tú incháilithe dó, a dhréachtaíonn an t-iarratas ó do cháipéisí féin, a ghabhann buíochas le gach deontóir agus a choinníonn deonaigh ar an eolas."
+    },
+    "clinics": {
+      "label": "Clínicí, salúin agus stiúideonna",
+      "subtitle": "An dialann lán, meabhrúcháin seolta, agus folúntais líonta arís.",
+      "title": "Dialann a líonann í féin agus a fhanann lán",
+      "summary": "Gníomhairí a chuireann coinní in áirithe ó aon chainéal, a sheolann na meabhrúcháin, a líonann arís sealán a cealaíodh ón liosta feithimh, agus a fhreagraíonn na ceisteanna a gheobhaidh tú gach lá."
+    },
+    "recruiters": {
+      "label": "Gníomhaireachtaí earcaíochta",
+      "subtitle": "Iarrthóirí aimsithe, scagtha agus sceidealaithe, agus cliaint i dteagmháil leo.",
+      "title": "Deasc earcaíochta a aimsíonn iarrthóirí agus tú ag socrú poist",
+      "summary": "Gníomhairí a aimsíonn iarrthóirí, a dhéanann an chéad scagadh, a áirithíonn na agallaimh, agus a choinníonn gach cliant agus iarrthóir faoi leanúint, ionas go gcaitheann comhairleoirí a lá ag socrú poist."
+    },
+    "architects": {
+      "label": "Stiúideonna ailtireachta",
+      "subtitle": "Gach comhairle agus gach cliant mór faoi fhaire don chéad tairiscint eile.",
+      "title": "Stiúideo ailtireachta a bhfuil ceithre mholadh ag fanacht leis gach maidin",
+      "summary": "Gníomhairí a fhaireann ar thairseach phleanála gach comhairle agus ar na 500 gnólacht is mó le haghaidh oibre ailtireachta, agus a bhfuil na tairiscintí dréachtaithe acu sula dtagann tú isteach."
+    },
+    "builders": {
+      "label": "Tógálaithe agus ceirde",
+      "subtitle": "Tairiscintí aimsithe, luacháin dréachtaithe, cliaint ar an eolas.",
+      "title": "Gnólacht tógála a thugann tairiscint ar gach post ar cheart dó",
+      "summary": "Gníomhairí a fhaireann ar thairiscintí poiblí agus ar fhiosrúcháin phríobháideacha, a dhréachtaíonn na luachain ó do leabhar praghsanna, agus a choinníonn gach cliant ar an eolas faoin méid atá ag tarlú ar an suíomh."
+    },
+    "estateAgents": {
+      "label": "Gníomhaireachtaí eastáit agus cíosa",
+      "subtitle": "Turais áirithithe, ceannaitheoirí faoi leanúint, úinéirí agus díoltóirí ar an eolas.",
+      "title": "Gníomhaireacht eastáit nach ndéanann dearmad ar aon turas",
+      "summary": "Gníomhairí a fhreagraíonn gach fiosrúchán ón ardán, a áirithíonn na turais, a leanann gach ceannaitheoir suas, agus a choinníonn úinéirí agus díoltóirí ar an eolas gan gníomhaire ar bith an fón a thógáil."
+    },
+    "shops": {
+      "label": "Siopaí agus siopaí ar líne",
+      "subtitle": "Nuashonruithe stoic do chustaiméirí rialta, tacaíocht ó do dhoiciméid féin, feachtais.",
+      "title": "Siopa a bhfuil a chustaiméirí rialta ar an eolas i gcónaí faoin méid atá ar stoc",
+      "summary": "Gníomhairí a insíonn do chustaiméirí rialta cad a tháinig isteach le déanaí ar WhatsApp nó ar théacs, a fhreagraíonn tacaíocht ó do dhoiciméid féin, agus a reáchtálann na feachtais a fhaomhaíonn d’fhoireann."
+    }
+  }
+}

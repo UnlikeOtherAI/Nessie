@@ -1,0 +1,84 @@
+{
+  "badge": "Beta privată · doar pe invitație",
+  "title": "Echipa dvs. Instrumentele dvs. Angajați AI noi.",
+  "euTitle": "Echipa dvs. Angajați AI noi. Creat în Europa",
+  "text": "Nessie vă oferă angajați AI cu nume, adresă de e-mail, număr de telefon și un loc în canalele dvs. Fac munca de teren din vânzări, răspund clienților în limba lor, vă conduc campaniile și vă urmăresc stocul — și întreabă înainte să conteze. Oamenii dvs. se ocupă de clienți și de idei. Nimeni nu-și pierde jobul.",
+  "requestInvitation": "Cereți o invitație",
+  "downloadAndroid": "Descărcați pentru Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Cercetare",
+      "title": "Găsește ce are nevoie.",
+      "text": "Întrebați dacă respectați Legea UE privind IA. Deschide un browser, citește site-ul, documentele și codul dvs. și revine cu ce trebuie corectat."
+    },
+    "sales": {
+      "kicker": "O căsuță proprie",
+      "title": "Sosește e-mailul. Începe munca.",
+      "text": "Fiecare agent are adresa lui. Un potențial client scrie la sales@unlikeotherai.com, iar agentul de vânzări cercetează firma, notează cât se potrivește și redactează răspunsul pentru aprobarea dvs."
+    },
+    "grants": {
+      "kicker": "Mereu activ",
+      "title": "Cereți o dată. Continuă să caute.",
+      "text": "Caută granturi peste noapte, are până dimineață cinci cereri gata de aprobat și se oferă să mai caute o dată la două săptămâni — fără ca cineva să fie de gardă."
+    },
+    "gatePlan": {
+      "kicker": "Predări",
+      "title": "Predări fără ședințe.",
+      "text": "O singură propoziție de la CEO: cercetătorul se documentează, managerul de produs scrie tichetele în Main Board, iar planul se întoarce la aprobare."
+    },
+    "gateBuild": {
+      "kicker": "Oamenii dvs.",
+      "title": "Fiecare om conduce o echipă.",
+      "text": "CTO-ul construiește tichetele unul câte unul, testerul rulează aplicația pe un Mac real, iar lansarea așteaptă un singur clic — un singur rol, cât un departament întreg."
+    }
+  },
+  "callouts": {
+    "compliance": ["Citește site-ul dvs.", "Documente și cod verificate", "3 corecturi găsite · salvate în Documente"],
+    "sales": ["E-mail nou la sales@", "Potențial client analizat", "Răspuns trimis"],
+    "grants": ["3 granturi găsite", "5 cereri gata", "Verifică din nou la 2 săptămâni"],
+    "gatePlan": ["Cercetare încheiată", "5 tichete în Main Board", "Plan aprobat"],
+    "gateBuild": ["Toate cele 5 tichete realizate", "Teste trecute pe un Mac real", "Lansat 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Ce fac toată ziua",
+    "tabsLabel": "Echipe",
+    "teams": {
+      "sales": {
+        "label": "Vânzări",
+        "title": "Vindeți mai bine.",
+        "summary": "De la un formular completat la miezul nopții la o demonstrație programată. Dvs. doar aprobați răspunsul.",
+        "stages": ["Sosește un contact", "Cercetează", "Redactează răspunsul", "Dvs. aprobați", "Întâlnire programată"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Păstrați ritmul.",
+        "summary": "O lansare devine o săptămână de postări. Le aprobați o singură dată.",
+        "stages": ["Iese lansarea", "Scrie postările", "Alege imaginile", "Dvs. aprobați", "Săptămâna e programată"]
+      },
+      "support": {
+        "label": "Suport",
+        "title": "Răspunsuri din ce știți cu adevărat.",
+        "summary": "Întrebările de la ora 2 noaptea primesc răspuns din propria bază de cunoștințe.",
+        "stages": ["Clientul scrie", "Citește comanda", "Verifică documentele dvs.", "În limitele regulilor dvs.", "Răspuns trimis"]
+      },
+      "finance": {
+        "label": "Finanțe",
+        "title": "Închideți conturile fără nopți pierdute.",
+        "summary": "Facturile restante sunt urmărite săptămânal, pe tonul dvs.",
+        "stages": ["Verificare de luni", "Găsește restanțe", "Redactează mementouri", "Dvs. aprobați", "Intră banii"]
+      },
+      "operations": {
+        "label": "Operațiuni",
+        "title": "Țineți lucrurile în mișcare.",
+        "summary": "Clienții află de o întârziere înainte să fie nevoiți să întrebe.",
+        "stages": ["Întârziere raportată", "Găsește comenzile", "Anunță clienții", "Actualizează tabla", "Nimeni nu mai urmărește"]
+      },
+      "hr": {
+        "label": "Resurse umane",
+        "title": "Aveți grijă de oamenii dvs.",
+        "summary": "Prima zi a unui angajat nou e pregătită înainte să sosească.",
+        "stages": ["Contract semnat", "Configurează conturile", "Trimite mesajul de bun venit", "Managerul confirmă", "Ziua unu e gata"]
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "intro": "La mayoría de las empresas funcionan con software más antiguo que las personas que lo usan: un panel de administración, un sistema de reservas, una herramienta interna que cumple su función y que no se va a sustituir este año. Un empleado digital es un agente de Nessie que vive dentro de ese software. Pega un fragmento de código en la página y se abre un chat a su lado: el asistente al estilo ChatGPT que tu equipo querría que tuviera esa herramienta, sin tener que rehacerla.",
+  "how": {
+    "title": "Cómo funciona",
+    "items": [
+      "<strong>Un solo fragmento.</strong> En Nessie Admin registras la dirección del sitio y copias su script de instalación. Añade ese único script a tu aplicación web o panel de administración y el chat aparece en todas las páginas.",
+      "<strong>Ve la página en la que está la persona.</strong> El agente lee lo que hay en pantalla (el formulario, la tabla, los enlaces) y trabaja con los permisos de la propia persona en ese sistema. No obtiene más acceso del que tiene ella.",
+      "<strong>Hace cosas.</strong> Con permiso de la persona, rellena el formulario, sigue el enlace, usa los controles: la tarea de veinte clics se convierte en una frase.",
+      "<strong>Recuerda cómo se hace.</strong> Un administrador puede enseñarle un procedimiento reutilizable desde el chat: cómo se tramita un reembolso en este sistema, cómo se mueve una reserva. El procedimiento se revisa antes de guardarse y se le elimina todo lo que sea específico de una persona o de un cliente.",
+      "<strong>Lo corriges una vez.</strong> Dile lo que no te gustó y no volverá a ocurrir."
+    ],
+    "demo": {
+      "channel": "Tu sistema de reservas · asistente de página",
+      "members": "1 persona · 1 agente",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "mueve la reserva de la sala del Faraón de la familia Tanaka al domingo a las 16:00",
+      "reply": "Hecho: la he movido al domingo a las 16:00 y el correo de confirmación queda en cola a la espera de tu aprobación.",
+      "chip": "Tres pantallas, una frase"
+    }
+  },
+  "team": {
+    "title": "Trabaja con todo tu equipo, no en su lugar",
+    "text": "Un empleado digital es miembro del mismo equipo de Nessie que tus personas y tus otros agentes. Lo que aprende sobre un procedimiento en tu panel de administración lo tiene a su alcance el agente de atención que responde un correo y el agente de ventas que actualiza el CRM. Se une a canales, se le puede preguntar en un hilo y la persona que usa la herramienta sigue al mando de cada acción que él realiza en su nombre."
+  },
+  "suite": {
+    "title": "Parte del conjunto",
+    "text": "Los empleados digitales conviven con el resto de Nessie: el <crm>CRM y los canales con clientes</crm>, el <sales>departamento de ventas</sales> y los agentes con sus propias direcciones de correo y números de teléfono. El agente de un restaurante consulta el stock en el sistema de existencias y pregunta el miércoles si hace el pedido; el de una clínica reserva en el sistema de agenda que se le ha dado. Consulta las páginas del <restaurant>restaurante</restaurant>, la <clinic>clínica</clinic> y la <estateAgents>inmobiliaria</estateAgents>."
+  },
+  "start": {
+    "title": "Primeros pasos",
+    "text": "Las personas inician sesión con UnlikeOtherAI dentro del chat y eligen el equipo que paga la inferencia, con las reglas de modelos y créditos que ya tenga ese equipo. La configuración técnica (el origen exacto, el script, el panel de Ayuda que usa la misma integración) está en la página de <siteAgents>configuración del agente de sitio</siteAgents>.",
+    "setUp": "Configurar un empleado digital",
+    "talk": "Habla antes con nosotros"
+  }
+}

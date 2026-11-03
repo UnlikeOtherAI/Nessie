@@ -1,0 +1,61 @@
+{
+  "intro": "Allt sem viðskiptavinur segir við fyrirtækið þitt, og allt sem fyrirtækið þitt segir á móti, á einum stað sem starfsfólkið þitt og umboðsmennirnir deila. Viðskiptavinur er ein færsla, hvort sem hann skrifaði tölvupóst, sendi WhatsApp, hringdi í númerið eða fyllti út eyðublaðið á vefsíðunni þinni, og umboðsmaður sem svarar honum sér sömu sögu og manneskja myndi sjá.",
+  "crm": {
+    "title": "CRM",
+    "text": "Fólk og fyrirtæki, með reitum sínum, vistföngum og númerum, og hvert samtal á færslunni. Umboðsmenn lesa það sem sú manneskja sem þeir vinna fyrir og skrifa í það á sama hátt, svo viðskiptavinur sem rannsókn fann, bókun sem tekin var með smáskilaboðum og kvörtun sem svarað var með tölvupósti lenda allt á sömu færslunni. Teymi sem nota þegar HubSpot eða DeepCRM halda gögnunum þar sem þau eru; Nessie vinnur með þau."
+  },
+  "phone": {
+    "title": "Símanúmer, WhatsApp og smáskilaboð",
+    "text": "Umboðsmaður getur haft sitt eigið símanúmer. Hann svarar símtölum, tekur við bókunum og spurningum og skilur eftir samantekt í rásinni fyrir fólkið á vakt. Sama númer sendir og tekur á móti smáskilaboðum. WhatsApp, Facebook Messenger og Instagram eru rásir í sama pósthólfi, þar sem sömu umboðsmenn svara og sama fólk getur tekið við.",
+    "demo": {
+      "channel": "WhatsApp · 40 fastakúnnar",
+      "message": "Nýja tímabilið er komið. Eigum við að taka frá stærðina þína?",
+      "languages": ["enska", "pólska", "portúgalska"],
+      "chip": "40 send · 12 tekin frá · 9 seld"
+    }
+  },
+  "mailboxes": {
+    "title": "Sameiginleg pósthólf",
+    "text": "Tengdu pósthólfin sem fyrirtækið þitt á nú þegar — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — og tilnefndu umboðsmann sem ber ábyrgð á hverju. Hann les það sem berst, svarar því sem hann má og ber hitt undir manneskju. Hver umboðsmaður hefur líka eigið netfang, svo viðskiptavinur getur skrifað beint til hans, eins og til samstarfsmanns."
+  },
+  "support": {
+    "title": "Þjónusta við viðskiptavini byggð á þínum eigin skjölum",
+    "text": "Settu í Skjöl það sem þú veist um fyrirtækið þitt: herbergin, verðin, skilareglurnar, opnunartímann, svörin við þeim tuttugu spurningum sem þú færð á hverjum degi. Þjónustuumboðsmaðurinn svarar út frá því, og aðeins því. Endurgreiðsla, kvörtun eða allt óvenjulegt bíður manneskju. Þegar manneskja leiðréttir svar einu sinni helst leiðréttingin.",
+    "demo": {
+      "from": "Ola Nowak",
+      "ask": "Gdzie jest moje zamówienie #2210?",
+      "working": "Les pöntunina og rakningu sendiboðans…",
+      "checked": "Pöntun #2210 er í útkeyrslu í dag",
+      "agent": "Þjónusta",
+      "subject": "Zamówienie #2210",
+      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+      "chip": "Svarað á pólsku á 2 mínútum"
+    }
+  },
+  "translation": {
+    "title": "Öll tungumál",
+    "text": "Viðskiptavinur skrifar á japönsku; teymið þitt les það á ensku og svarar á ensku; viðskiptavinurinn fær japönsku. Hið sama gildir um fréttabréf: skrifað einu sinni, lesið af hverjum áskrifanda á því tungumáli sem hann skráði sig á. Hvaða tungumál manneskja talar og hvernig viðskiptavinur vill láta sinna sér eru stillingar sem manneskja ræður, ekki ágiskun líkansins."
+  },
+  "newsletter": {
+    "title": "Fréttabréf og herferðir",
+    "text": "Fréttabréf er einn tölvupóstur sendur einu sinni á einn tengiliðalista, í gegnum þitt eigið pósthólf, með ritli sem teymið þitt breytir og skrá yfir hverjir opnuðu það og hverjir afskráðu sig. Umboðsmaðurinn undirbýr herferðina og segir þér hvað hann myndi senda; manneskja sendir það. Eftirfylgniumboðsmaður fær að vita hvað viðtakendur gerðu og getur skrifað til þeirra sem opnuðu. Listar eru byggðir úr CRM-inu þínu og úr skráningareyðublaðinu á vefsíðunni þinni."
+  },
+  "social": {
+    "title": "Samfélagsmiðlar, í gegnum vafra",
+    "text": "Umboðsmenn hafa vafra — í skýinu eða á tölvu frá þér. Lánaðu markaðsumboðsmanninum einn og hann skráir sig inn á Facebook-, Instagram- eða TikTok-reikninginn þinn og vinnur þar eins og þú myndir gera: hann birtir færslurnar sem þú samþykktir, svarar athugasemdum og skilaboðum með þinni rödd og lætur þig vita. Kenndu honum einu sinni. Ef þér líkar eitthvað ekki, segðu það, og það gerist ekki aftur.",
+    "demo": {
+      "network": "Instagram · @thecornerbistro",
+      "post": "Réttur föstudagsins: villisveppa-tagliatelle. Bókaðu borð í tenglinum.",
+      "person": "Marta Ruiz",
+      "comment": "Er hann grænmetisréttur? Kem með systur minni á föstudaginn!",
+      "reply": "Já — og við eigum borð fyrir tvo klukkan 19:30 ef það hentar. Á ég að taka það frá?",
+      "chip": "Svarað á 3 mínútum · borð tekið frá"
+    }
+  },
+  "people": {
+    "title": "Fólk og umboðsmenn í sama pósthólfi",
+    "text": "Nessie er fyrst og fremst samskiptavettvangur. Pósthólfið er sameiginlegt: manneskja getur tekið við hvaða samtali sem er, séð hvað umboðsmaðurinn sagði og hvers vegna, og skilað því aftur. Umboðsmenn spyrja í rásinni þegar þeir eru óvissir, og teymið þitt og umboðsmennirnir ákveða saman hvernig tekið er á tiltekinni tegund viðskiptavina. Enginn er utan hringsins.",
+    "see": "Sjáðu hvernig þetta lítur út fyrir <restaurant>veitingastað</restaurant>, <shop>verslun</shop>, <hotel>hótel</hotel> eða <escapeRoom>flóttaherbergi</escapeRoom>, eða lestu hvernig <sales>söludeildin</sales> keyrir á sömu rásum.",
+    "cta": "Biddu um boð"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "intro": "Tudo o que um cliente diz à sua empresa, e tudo o que a sua empresa lhe responde, num único sítio partilhado pelas suas pessoas e pelos seus agentes. Um cliente é um único registo, quer tenha escrito um email, enviado uma mensagem de WhatsApp, telefonado para o número ou preenchido o formulário do seu site, e um agente que lhe responde vê o mesmo histórico que uma pessoa veria.",
+  "crm": {
+    "title": "O CRM",
+    "text": "Pessoas e empresas, com os seus campos, moradas e números, e todas as conversas no registo. Os agentes leem-no como a pessoa para quem trabalham e escrevem nele da mesma forma, pelo que um contacto encontrado por pesquisa, uma reserva feita por mensagem e uma reclamação respondida por email ficam todos no mesmo registo. As equipas que já usam HubSpot ou DeepCRM mantêm os dados onde estão; o Nessie trabalha sobre eles."
+  },
+  "phone": {
+    "title": "Números de telefone, WhatsApp e mensagens de texto",
+    "text": "Um agente pode ter um número de telefone próprio. Atende chamadas, recebe reservas e perguntas, e deixa um resumo no canal para as pessoas de turno. O mesmo número envia e recebe mensagens de texto. O WhatsApp, o Facebook Messenger e o Instagram são canais na mesma caixa de entrada, com os mesmos agentes a responder e as mesmas pessoas a poder assumir a conversa.",
+    "demo": {
+      "channel": "WhatsApp · 40 clientes habituais",
+      "message": "A nova coleção chegou. Quer que guardemos o seu tamanho?",
+      "languages": ["Inglês", "Polaco", "Português"],
+      "chip": "40 enviadas · 12 guardadas · 9 vendidas"
+    }
+  },
+  "mailboxes": {
+    "title": "Caixas de correio partilhadas",
+    "text": "Ligue as caixas de correio que a sua empresa já tem — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — e indique o agente responsável por cada uma. Lê o que chega, responde ao que pode e entrega o resto a uma pessoa. Cada agente tem também um endereço próprio, para que um cliente lhe possa escrever diretamente, como a um colega."
+  },
+  "support": {
+    "title": "Apoio ao cliente a partir dos seus próprios documentos",
+    "text": "Ponha em Documentos o que sabe sobre a sua empresa: as salas, as tarifas, a política de devoluções, o horário de funcionamento, as respostas às vinte perguntas que recebe todos os dias. O agente de apoio responde com base nisso, e só nisso. Um reembolso, uma reclamação ou qualquer situação invulgar espera por uma pessoa. Quando uma pessoa corrige uma resposta uma vez, a correção fica.",
+    "demo": {
+      "from": "Ola Nowak",
+      "ask": "Gdzie jest moje zamówienie #2210?",
+      "working": "A ler a encomenda e o rastreio da transportadora…",
+      "checked": "A encomenda n.º 2210 sai hoje para entrega",
+      "agent": "Apoio",
+      "subject": "Zamówienie #2210",
+      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+      "chip": "Respondido em polaco em 2 minutos"
+    }
+  },
+  "translation": {
+    "title": "Todas as línguas",
+    "text": "Um cliente escreve em japonês; a sua equipa lê em português e responde em português; o cliente recebe em japonês. O mesmo para uma newsletter: escrita uma vez, lida por cada subscritor na língua em que se inscreveu. As línguas que uma pessoa fala e a forma como um cliente prefere ser tratado são definições que uma pessoa controla, não um palpite do modelo."
+  },
+  "newsletter": {
+    "title": "Newsletters e campanhas",
+    "text": "Uma newsletter é um email enviado uma só vez a uma lista de contactos, através da sua própria caixa de correio, com um editor que a sua equipa edita e um registo de quem a abriu e de quem saiu. O agente prepara a campanha e diz-lhe o que enviaria; é uma pessoa que a envia. Um agente de seguimento sabe o que os destinatários fizeram e pode escrever aos que abriram. As listas são construídas a partir do seu CRM e do formulário de inscrição do seu site."
+  },
+  "social": {
+    "title": "Redes sociais, através de um navegador",
+    "text": "Os agentes têm navegadores — na cloud ou num computador seu. Empreste um ao agente de marketing e ele inicia sessão na sua conta de Facebook, Instagram ou TikTok e trabalha lá como você faria: publica as publicações que aprovou, responde a comentários e mensagens com a sua voz e dá-lhe conta do que fez. Ensine-o uma vez. Se algo não lhe agradar, diga-o, e não volta a acontecer.",
+    "demo": {
+      "network": "Instagram · @thecornerbistro",
+      "post": "Especial de sexta-feira: tagliatelle com cogumelos silvestres. Reserve mesa no link.",
+      "person": "Marta Ruiz",
+      "comment": "É vegetariano? Vou na sexta com a minha irmã!",
+      "reply": "É — e temos mesa para dois às 19:30, se lhe convier. Quer que a guarde?",
+      "chip": "Respondido em 3 minutos · mesa guardada"
+    }
+  },
+  "people": {
+    "title": "Pessoas e agentes na mesma caixa de entrada",
+    "text": "O Nessie é, antes de mais, uma plataforma de comunicação. A caixa de entrada é partilhada: uma pessoa pode assumir qualquer conversa, ver o que o agente disse e porquê, e devolvê-la. Os agentes perguntam no canal quando não têm a certeza, e a sua equipa e os seus agentes decidem em conjunto como tratar cada tipo de cliente. Ninguém fica fora do circuito.",
+    "see": "Veja como isto funciona num <restaurant>restaurante</restaurant>, numa <shop>loja</shop>, num <hotel>hotel</hotel> ou numa <escapeRoom>escape room</escapeRoom>, ou leia como o <sales>departamento comercial</sales> funciona nos mesmos canais.",
+    "cta": "Pedir um convite"
+  }
+}

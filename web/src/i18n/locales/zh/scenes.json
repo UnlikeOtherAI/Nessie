@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "智能体",
+    "agentNames": {
+      "assistant": "助理",
+      "compliance": "合规",
+      "cto": "CTO",
+      "pm": "项目经理",
+      "researcher": "研究员",
+      "sales": "销售",
+      "tester": "测试员"
+    },
+    "handoff": "{{from}} 把这项工作交给了 {{to}} · {{what}}",
+    "rail": {
+      "admin": "管理",
+      "channels": "频道",
+      "clients": "客户",
+      "docs": "文档",
+      "projects": "项目"
+    },
+    "search": "搜索 UnlikeOtherAI",
+    "sidebar": {
+      "projects": "项目",
+      "starred": "星标",
+      "threads": "话题",
+      "unread": "未读消息"
+    },
+    "tabs": {
+      "agent": "智能体",
+      "board": "看板",
+      "docs": "文档",
+      "files": "文件",
+      "messages": "消息",
+      "triggers": "触发器"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "智能体正在浏览",
+    "approval": {
+      "approve": "批准",
+      "approved": "{{name}} 已批准",
+      "askForChanges": "要求修改",
+      "waiting": "等待 {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "已完成",
+        "progress": "进行中",
+        "testing": "测试中",
+        "todo": "待办"
+      },
+      "name": "主看板",
+      "summary": "{{name}} · {{count}} 个工单",
+      "ticketPill": "主看板 · 待办"
+    },
+    "draft": {
+      "approveAndSend": "批准并发送",
+      "approveAndSendAll": "全部批准并发送",
+      "draft": "草稿",
+      "edit": "编辑",
+      "sent": "已发送"
+    },
+    "mailTo": "收件人",
+    "research": {
+      "done": "已完成 · {{sources}} 个来源",
+      "reading": "已读取 {{sources}} 个来源",
+      "title": "DeepWater 研究"
+    },
+    "severity": {
+      "high": "高",
+      "low": "低",
+      "medium": "中"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · 待审查",
+    "composer": "给 CTO 发消息",
+    "hint": "随便提需求，它会在后台处理，完成后通知你。",
+    "history": [
+      "在办公室的 Mac 上运行每晚测试",
+      "审查 Smart Gate 的 PR",
+      "这个迭代还剩哪些工单？"
+    ],
+    "loadMore": "加载更多",
+    "newConversation": "新对话",
+    "newConversationWith": "与 CTO 新对话",
+    "reply": "完成了。周二的重构把增值税改为按行取整，而不是按订单。我已修复，补充了回归测试，并开了 PR #128 供你审查。",
+    "request": "结账测试在 main 上失败。你能查一下原因、修好并开个 PR 吗？",
+    "status": "进行中",
+    "toast": "完成了 — PR #128 可以审查了",
+    "toastTitle": "CTO · 提醒",
+    "work": [
+      "读取了 main 上最近 12 次提交",
+      "运行了结账测试套件 — 3 个测试失败",
+      "修复了 cart/total.ts 中的增值税取整",
+      "214 个测试全部通过 · 已开 PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "我们符合欧盟《人工智能法案》吗？请检查我们的网站、文档和代码。",
+    "composer": "给合规发消息",
+    "findings": [
+      "要明确说明客户邮件是由智能体撰写的",
+      "记录每个智能体使用的模型和数据",
+      "在网站聊天中添加 AI 告知"
+    ],
+    "pageTitles": [
+      "Nessie — 为团队配备 AI 员工",
+      "隐私与 AI 披露",
+      "欧盟条例 (EU) 2024/1689 — 透明度义务"
+    ],
+    "reading": [
+      "阅读了 unlikeotherai.com 上的 23 个页面",
+      "阅读了《人工智能法案》的透明度规则",
+      "阅读了文档中的 14 份文件",
+      "扫描了 nessie 代码仓库中的 1,284 个文件"
+    ],
+    "saved": "已保存到文档 · AI 法案审查",
+    "status": "审查中",
+    "sub": "政策、合同与法规",
+    "summary": "基本符合。有三项需要修正，按重要性排列：",
+    "toast": "AI 法案审查完成 — 3 条建议",
+    "toastTitle": "合规 · 提醒"
+  },
+  "grants": {
+    "ack": "没问题，我来查一下，有结果告诉你。",
+    "applications": [
+      "ZIM 合作项目 · 申请书",
+      "KMU-innovativ 大纲 · Smart Gate",
+      "EIC Accelerator 简要申请",
+      "意向书 · 研究合作伙伴",
+      "共同融资确认请求"
+    ],
+    "ask": "德国有哪些补助金是我们可以申请的？",
+    "clock": "周二 08:30",
+    "composer": "给助理发消息",
+    "day": "周二",
+    "found": [
+      "ZIM — 中小企业中央创新计划",
+      "KMU-innovativ：信息与通信技术",
+      "EIC Accelerator — 地平线欧洲计划"
+    ],
+    "no": "暂时不要",
+    "question": "要每两周查找一次新的补助金吗？",
+    "ready": "五份申请已根据项目文档写好。批准后我就发出。",
+    "researchQuestion": "为德国一家 AI 软件公司找补助金，并说明如何争取最合适的项目",
+    "researching": "研究中",
+    "sub": "你的个人助理",
+    "toast": "已发出 5 份申请 — 两周后我再检查",
+    "toastTitle": "助理 · 提醒",
+    "trigger": "已创建触发器 · 每两周的周一 08:00",
+    "writing": [
+      "阅读了前三项的资助规则",
+      "从文档中调取了路线图和预算",
+      "正在撰写五份申请"
+    ],
+    "writingStatus": "撰写申请中",
+    "yes": "好，每两周一次"
+  },
+  "gate": {
+    "build": {
+      "handoff": "五个工单全部完成。把 GATE-5 交给测试员。",
+      "machine": "办公室 Mac · Android 模拟器",
+      "released": "已将 1.0.0 发布到 Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 在 Mac 上通过了所有测试。要发布到 Play Store 吗？",
+      "releaseTitle": "待批准发布",
+      "testLines": [
+        "已连接到办公室 Mac · macOS 15",
+        "已启动 Android Automotive 模拟器",
+        "已安装 Smart Gate 1.0.0（构建 42）",
+        "运行了 18 个 UI 测试 · 闸门在 1.4 秒内打开"
+      ],
+      "testing": "测试中",
+      "toast": "Smart Gate 1.0.0 已上线",
+      "toastTitle": "CTO · 提醒"
+    },
+    "composer": "给 #general 发消息",
+    "plan": {
+      "approvalDetail": "五个工单，约两周。CTO 负责开发，测试员在真实 Mac 上检查。",
+      "approvalTitle": "待批准的计划",
+      "ask": "@研究员 @项目经理 我们需要车内信息娱乐系统在开车进入时自动打开家里的大门。",
+      "findings": [
+        "Came、Nice 和 FAAC 的控制器都可以通过 Wi-Fi 模块驱动",
+        "Android Automotive 支持在车辆进入地理围栏时单击一次触发操作"
+      ],
+      "handoff": "编写工单",
+      "researchQuestion": "最常见的门禁系统是哪些？汽车如何打开它们？",
+      "researching": "研究中",
+      "toast": "计划已批准 — 主看板中有 5 个工单",
+      "toastTitle": "项目经理 · 提醒",
+      "wroteOne": "已在主看板中写入 {{count}} 个工单。",
+      "wroteOther": "已在主看板中写入 {{count}} 个工单。"
+    },
+    "sub": "Smart Gate · 3 名成员 · 4 个智能体",
+    "tickets": [
+      "车道地理围栏",
+      "门禁控制器桥接",
+      "车内门禁屏幕",
+      "配对汽车与门禁",
+      "车机测试"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "匹配度",
+      "fitValue": "高",
+      "need": "需求",
+      "needValue": "承运商邮件与调度排程",
+      "next": "下一步",
+      "nextValue": "本周安排演示电话",
+      "plan": "方案",
+      "planValue": "Nessie Cloud · 40 个席位 · €120/月"
+    },
+    "composer": "给 #sales 发消息",
+    "draftSubject": "回复：要为我们的调度团队配备 AI 智能体吗？· 两个演示时段",
+    "lookups": [
+      "查到 Nordlicht Logistics：320 人，三个仓库，位于汉堡",
+      "查看了他们的招聘页面：正在招聘六名调度员",
+      "查看了 CRM：之前没有联系记录"
+    ],
+    "mailSnippet": "我们有 40 名调度员分布在三个仓库，每天半天时间都在回复同样的承运商邮件。你们的智能体能帮忙吗？",
+    "mailSubject": "要为我们的调度团队配备 AI 智能体吗？",
+    "morning": "今早销售管道：12 个进行中的商机，其中 2 个在等我们回复。",
+    "replied": "已回复 · 线索已添加到 CRM",
+    "status": "分析中",
+    "sub": "4 名成员 · 1 个智能体 · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker：要为我们的调度团队配备 AI 智能体吗？",
+      "ping": "Nordlicht Logistics 已回复 — 已提供演示时段",
+      "pingTitle": "销售 · 提醒"
+    },
+    "verdict": "很好的线索。分析报告和回复草稿已准备好，请你审批。"
+  }
+}

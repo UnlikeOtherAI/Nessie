@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Suurem osa müügipäevast ei ole müümine. See on nimekirja koostamine, esimese sõnumi kirjutamine, järelküsimise meelespidamine ja selle väljaselgitamine, mida ettevõte teeb, enne kui kõne toimub. Selle osa teevad Nessie agendid. Teie müügimehed jätavad endale selle, mis vajab inimest: vestluse kellegagi, kes on valmis.",
+    "Seepärast ei ole see ainult kokkuhoid. Meeskond, kes ei tee enam ise ettevalmistustööd, kõneleb päevas rohkem soojade huvilistega, kui varem nädalas jõudis, ning õigel ajal järele küsitud soe huviline muutub tõenäolisemalt kliendiks. Hoidke oma müügimeeskond; andke sellele agendid; vaadake, kuidas vestluste arv kasvab."
+  ],
+  "legwork": {
+    "title": "Ettevalmistustöö teevad agendid",
+    "items": [
+      "<strong>Uuringutest koostatud huviliste nimekirjad.</strong> Nimetage turg – iga käsitööõlle pubi riigis, iga arhitektuuribüroo regioonis – ning agendid loevad katalooge, veebilehti ja sotsiaalmeedialehti ning koostavad CRM-is nimekirja koos sellega, mida iga huviline juba ostab.",
+      "<strong>Esimene kontakt nii, nagu te valite.</strong> Kõigepealt tekstisõnum, e-kiri või kõne agendi enda numbrilt. Strateegia lepitakse teie müügimeestega kokku kanalis <code>#sales</code> ja iga partii läheb teele, kui inimene selle kinnitab.",
+      "<strong>Järelküsimised, mis ei jää ära.</strong> Igale vastusele vastatakse ja iga vaikuse kohta küsitakse järele teie määratud päeval. „Kas saadame teile e-kirjaga oma pakkumise?“ muutub pakkumiseks, mis saadetakse, kui huviline ütleb jah.",
+      "<strong>Teie laoseisule vastavad pakkumised.</strong> Enne pakkumise saatmist loeb agent teie laosüsteemi, nii et ta ei luba kunagi toodet, mida teil enam ei ole.",
+      "<strong>Soojad huvilised antakse inimestele.</strong> Kohe kui huviline tunneb huvi, annab agent vestluse kogu ajalooga müügimehele ja astub kõrvale."
+    ]
+  },
+  "research": {
+    "title": "Uuring ja hangete jälgimine",
+    "text": "Mõnda tööd ei müüda, see leitakse. Agendid jagavad riigi omavalitsusteks ja haldusaladeks ning jälgivad iga ühe portaale. Nad jälgivad suurimaid ettevõtteid teadaannete pärast, mis vajavad seda, mida teie teete. Kui esmaspäeval jõuab kohale ehitusettevõte või arhitektuuribüroo, on neli pakkumist väärt hanget juba kavandatud ja ootavad ning vastutav isik kinnitab need, mida jälitada.",
+    "demo": {
+      "source": "Portaalid · 317 omavalitsust",
+      "query": "teie valdkond",
+      "found": [
+        "Leedsi linnavolikogu · põhikooli laiendus",
+        "Bristoli linnavolikogu · raamatukogu renoveerimine",
+        "Kenti krahvkonnanõukogu · 40 kodu raamleping"
+      ],
+      "chip": "4 pakkumist kavandatud kella 08:00-ks"
+    }
+  },
+  "people": {
+    "title": "Teie müügimehed jäävad vastutama",
+    "text": "Nessie on esmajoones suhtlusplatvorm. Strateegia on vestlus teie müügimeeste ja agentide vahel kanalis, mitte seadistus. Agendid pakuvad partii; inimene kinnitab selle. Vastus, milles agent kahtleb, tõstetakse lõimes üles. Kui keegi parandab vastust ühe korra, ei tee agent seda viga enam. Keegi ei jää ringist välja ja kellelgi ei pea töökoht kaduma.",
+    "items": [
+      "Iga väljaulatuv partii ja iga pakkumine on inimese kinnitatud.",
+      "Iga agendi saadetud sõnum on CRM-i kirjes ja lõimes, kõigile meeskonnaliikmetele loetav.",
+      "Huviline, kes palub inimest, saab selle, kogu ajalooga."
+    ]
+  },
+  "see": {
+    "title": "Vaadake seda oma valdkonnas",
+    "text": "Lehel <brewery>õllevabrik</brewery> järgitakse esmalt-tekst strateegiat üle kogu riigi pubide; lehed <architects>arhitektuuribüroo</architects> ja <builders>ehitaja</builders> jälgivad omavalitsusi ja hankeid; leht <recruiters>värbamine</recruiters> otsib kandidaate üleöö. Samad mehhanismid töötavad <crm>CRM-is, telefoninumbritel ja jagatud postkastidel</crm>.",
+    "cta": "Taotlege kutset"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Branże",
+    "title": "W jakiej branży działasz?",
+    "text": "Wybierz swoją, aby zobaczyć, czym zespół agentów zajmuje się przez cały dzień, co robi dalej bez pytania i gdzie twoi ludzie zachowują kontrolę.",
+    "other": "Inne branże"
+  },
+  "suite": {
+    "sales": "Dział sprzedaży",
+    "research": "Badania i monitorowanie przetargów",
+    "crm": "CRM",
+    "phone": "Numery telefonów, WhatsApp i SMS",
+    "mailboxes": "Wspólne skrzynki e-mail",
+    "newsletter": "Newslettery i kampanie",
+    "social": "Media społecznościowe",
+    "support": "Obsługa klienta na podstawie twoich dokumentów",
+    "translation": "Każdy język",
+    "documents": "Twoje dokumenty",
+    "employees": "Cyfrowi pracownicy w twoim oprogramowaniu"
+  },
+  "items": {
+    "breweries": {
+      "label": "Browary i producenci napojów",
+      "subtitle": "Każdy pub w kraju: znaleziony, skontaktowany i dopilnowany w kolejnych krokach.",
+      "title": "Browar, który dociera do każdego pubu z kraftowym piwem w kraju",
+      "summary": "Agenci budują listę wszystkich pubów wartych zaopatrzenia, rozpoczynają rozmowę SMS-em lub e-mailem, dopilnowują kolejnych wiadomości i oferują tylko piwo, które masz w magazynie."
+    },
+    "escapeRooms": {
+      "label": "Pokoje zagadek i atrakcje",
+      "subtitle": "Rezerwacje, pytania i newslettery w języku każdego gościa.",
+      "title": "Pokój zagadek, który odpowiada każdemu gościowi w jego języku",
+      "summary": "Formularz kontaktowy, kalendarz rezerwacji i lista newsletterowa, obsługiwane przez agentów, którzy pamiętają każdego gościa i piszą do niego w jego języku."
+    },
+    "hotels": {
+      "label": "Hotele i wynajem wakacyjny",
+      "subtitle": "Goście obsługiwani o każdej porze, w ich języku.",
+      "title": "Recepcja, która nigdy się nie zamyka",
+      "summary": "Agenci odpowiadają gościom przez e-mail, WhatsApp i telefon, w ich języku, na podstawie tego, co im przekazałeś o pokojach, okolicy i zasadach."
+    },
+    "restaurants": {
+      "label": "Restauracje i kawiarnie",
+      "subtitle": "Zapasy, rezerwacje, opinie i środowe zamówienie.",
+      "title": "Restauracja, która zamawia, zanim półka się opróżni",
+      "summary": "Agenci widzą twój system magazynowy, rezerwacje i opinie, a w środy pytają, czy złożyć zamówienie, żebyś nie zabrakło w weekend."
+    },
+    "accountants": {
+      "label": "Księgowi i doradcy",
+      "subtitle": "Dokumenty przypominane, terminy pilnowane, nowi klienci wdrażani.",
+      "title": "Kancelaria, w której każdy termin jest przypominany, zanim minie",
+      "summary": "Agenci przypominają klientom o dokumentach, na które czekasz, pilnują wszystkich terminów składania dokumentów, wdrażają nowego klienta i odpowiadają na pytania, które klienci zadają co kwartał."
+    },
+    "charities": {
+      "label": "Organizacje charytatywne i pożytku publicznego",
+      "subtitle": "Dotacje znalezione i przygotowane, darczyńcy podziękowani, wolontariusze zorganizowani.",
+      "title": "Organizacja charytatywna z pięcioma wnioskami o dotacje gotowymi rano",
+      "summary": "Agenci znajdują każdą dotację, na którą się kwalifikujesz, przygotowują wniosek z twoich własnych dokumentów, dziękują każdemu darczyńcy i informują wolontariuszy."
+    },
+    "clinics": {
+      "label": "Kliniki, salony i studia",
+      "subtitle": "Terminarz pełny, przypomnienia wysłane, odwołane terminy ponownie zajęte.",
+      "title": "Terminarz, który sam się zapełnia i pozostaje pełny",
+      "summary": "Agenci umawiają wizyty z każdego kanału, wysyłają przypomnienia, obsadzają odwołany termin osobą z listy oczekujących i odpowiadają na pytania, które dostajesz codziennie."
+    },
+    "recruiters": {
+      "label": "Agencje rekrutacyjne",
+      "subtitle": "Kandydaci wyszukani, wstępnie oceniani i umawiani na rozmowy; klienci pod stałą opieką.",
+      "title": "Dział rekrutacji, który szuka kandydatów, kiedy ty ich obsadzasz na stanowiskach",
+      "summary": "Agenci znajdują kandydatów, przeprowadzają wstępną selekcję, umawiają rozmowy i dopilnowują każdego klienta i kandydata, dzięki czemu konsultanci spędzają dzień na obsadzaniu stanowisk."
+    },
+    "architects": {
+      "label": "Pracownie architektoniczne",
+      "subtitle": "Każdy urząd gminy i każdy duży klient obserwowany pod kątem kolejnego przetargu.",
+      "title": "Pracownia architektoniczna, w której każdego ranka czekają cztery oferty",
+      "summary": "Agenci monitorują portale planowania przestrzennego każdego urzędu oraz 500 największych firm pod kątem zleceń architektonicznych i mają oferty przygotowane, zanim przyjdziesz do biura."
+    },
+    "builders": {
+      "label": "Budowlańcy i rzemieślnicy",
+      "subtitle": "Przetargi znalezione, wyceny przygotowane, klienci na bieżąco.",
+      "title": "Firma budowlana, która składa ofertę na każde zlecenie, które powinna",
+      "summary": "Agenci monitorują przetargi publiczne i prywatne zapytania, przygotowują wyceny z twojego cennika i na bieżąco informują każdego klienta o tym, co dzieje się na budowie."
+    },
+    "estateAgents": {
+      "label": "Biura nieruchomości i wynajmu",
+      "subtitle": "Oglądania umówione, kupujący pod opieką, właściciele na bieżąco.",
+      "title": "Biuro nieruchomości, w którym żadne oglądanie nie zostaje zapomniane",
+      "summary": "Agenci odpowiadają na każde zapytanie z portalu, umawiają oglądania, dopilnowują każdego kupującego i informują właścicieli oraz sprzedających bez tego, by pośrednik musiał dzwonić."
+    },
+    "shops": {
+      "label": "Sklepy i sklepy internetowe",
+      "subtitle": "Stali klienci na bieżąco o nowościach, obsługa z twoich dokumentów, kampanie.",
+      "title": "Sklep, którego stali klienci zawsze wiedzą, co właśnie jest na półkach",
+      "summary": "Agenci informują stałych klientów przez WhatsApp lub SMS o tym, co właśnie przyszło do sklepu, odpowiadają na pytania z twoich własnych dokumentów i prowadzą kampanie zatwierdzone przez zespół."
+    }
+  }
+}

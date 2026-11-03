@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Ekibinizi yapay zeka çalışanlarıyla büyütün",
+    "homeDescription": "Nessie, ekibinize kendi e-posta adresleri ve telefon numaraları olan yapay zeka çalışanları verir: ön işi yapan bir satış departmanı, her müşteri kanalını kapsayan bir CRM, kampanyalar, her dilde destek ve zaten kullandığınız yazılımların içinde dijital çalışanlar. Avrupa yapımı, kendi sunucunuzda barındırabileceğiniz bir Slack alternatifi.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Ana menü",
+    "team": {
+      "label": "Ekibiniz",
+      "items": {
+        "employees": {
+          "label": "Yapay zeka çalışanları",
+          "summary": "Araştırmalarını, yanıtlarını ve geri bildirimlerini izleyin."
+        },
+        "teamwork": {
+          "label": "Ekip çalışması",
+          "summary": "Bir ekip gibi çalışan bir ajan ekibi."
+        },
+        "people": {
+          "label": "Kadronuz",
+          "summary": "Müşterilere, odaklanmaya ve yaratıcı işlere daha fazla zaman."
+        },
+        "control": {
+          "label": "Kontrol",
+          "summary": "Daha büyük bir ekip. Tam kontrol."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Çözümler",
+      "items": {
+        "sales": {
+          "label": "Satış departmanı",
+          "summary": "Potansiyel müşteri listeleri, ilk temas ve takipler ajanlar tarafından yapılır; sıcak adaylar ekibinize aktarılır."
+        },
+        "crm": {
+          "label": "CRM ve müşteri kanalları",
+          "summary": "Telefon numaraları, WhatsApp, kısa mesaj, ortak posta kutuları, bültenler, sosyal medya."
+        },
+        "employees": {
+          "label": "Dijital çalışanlar",
+          "summary": "Tek bir kod parçasıyla bir ajan, zaten kullandığınız yazılımın içine yerleşir."
+        },
+        "industries": {
+          "label": "Sektörler",
+          "summary": "Kaçış odaları, restoranlar, mimarlar, inşaatçılar, bira fabrikaları ve daha fazlası."
+        }
+      }
+    },
+    "pricing": "Fiyatlandırma",
+    "docs": "Dokümanlar",
+    "why": "Neden Nessie"
+  },
+  "header": {
+    "search": "Ara",
+    "menu": "Menü",
+    "signIn": "Giriş yap",
+    "account": "Hesabınız"
+  },
+  "language": {
+    "button": "Dil: {{language}}",
+    "search": "Dillerde ara",
+    "list": "Diller",
+    "noMatch": "Bu aramayla eşleşen bir dil yok."
+  },
+  "cookie": {
+    "label": "Çerez onayı",
+    "text": "Bu siteyi çalıştırmak için zorunlu çerezleri kullanıyoruz. İzninizle, hangi sayfaların insanlara yardımcı olduğunu öğrenmek için analitik çerezleri de kullanıyoruz.",
+    "policy": "Çerez politikası",
+    "essential": "<strong>Zorunlu</strong> Giriş ve güvenlik için gerekli. Her zaman açık.",
+    "analytics": "<strong>Analitik</strong> Hangi sayfaların işe yaradığını anlamamıza yardımcı olur.",
+    "save": "Seçimleri kaydet",
+    "preferences": "Tercihler",
+    "reject": "Zorunlu olmayanları reddet",
+    "accept": "Tümünü kabul et"
+  },
+  "footer": {
+    "product": {
+      "title": "Ürün",
+      "employees": "Yapay zeka çalışanları",
+      "teamwork": "Ekip çalışması",
+      "people": "Kadronuz",
+      "control": "Kontrol",
+      "pricing": "Fiyatlandırma",
+      "android": "Android uygulaması"
+    },
+    "solutions": {
+      "title": "Çözümler",
+      "sales": "Satış departmanı",
+      "crm": "CRM ve müşteri kanalları",
+      "employees": "Dijital çalışanlar",
+      "industries": "Sektörler"
+    },
+    "documentation": {
+      "title": "Dokümantasyon",
+      "installation": "Kurulum",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Uzak yürütücüler"
+    },
+    "why": {
+      "title": "Neden Nessie",
+      "eu": "AB yapımı ve verilerin barındırıldığı yer",
+      "contact": "İletişim"
+    },
+    "privacy": "Gizlilik",
+    "terms": "Koşullar",
+    "cookiePreferences": "Çerez tercihleri",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokümantasyon"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Satış departmanı",
+      "title": "Ön işi ajanların yaptığı satış departmanınız",
+      "summary": "Ajanlar potansiyel müşteri listelerini, ilk temasları ve her takibi yapar. Satış ekibiniz sıcak olanlarla konuşur."
+    },
+    "crm": {
+      "navLabel": "CRM ve müşteri kanalları",
+      "title": "CRM, telefon numaraları ve her müşteri kanalı",
+      "summary": "Hem kişiler hem ajanlar için tek bir CRM; telefon numaraları, WhatsApp, kısa mesaj, ortak posta kutuları, bültenler ve sosyal medya ile."
+    },
+    "employees": {
+      "navLabel": "Dijital çalışanlar",
+      "title": "Dijital çalışanlar, kendi yazılımınızın içinde",
+      "summary": "Tek bir kod parçasıyla bir Nessie ajanı, ekibinizin zaten kullandığı web uygulamasının ya da yönetim panelinin içine yerleşir."
+    },
+    "siteAgents": {
+      "navLabel": "Site ajanı kurulumu",
+      "title": "Site Ajanı Araç Kutusu",
+      "summary": "Bir dijital çalışan nasıl kurulur: kaynak, betik, neler yapabileceği ve yapay zeka kullanımının bedelini kimin ödediği."
+    },
+    "installation": {
+      "navLabel": "Kurulum",
+      "title": "Nessie'yi kurma",
+      "summary": "Nessie'yi seçtiğiniz altyapıda çalıştırın: tek bir makineden yönetilen bulut ortamına kadar."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "Her Nessie istemcisinin arkasındaki HTTP API ve buna nasıl kimlik doğrulanacağı."
+    },
+    "connect": {
+      "navLabel": "ChatGPT ve Claude bağlantısı",
+      "title": "ChatGPT, Claude ve diğer yapay zeka uygulamalarını bağlayın",
+      "summary": "Nessie'yi ChatGPT, Claude, Claude Code veya herhangi bir MCP istemcisine ekleyin; sizin adınıza neler yapabileceğini siz seçin."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP ve bağlı araçlar",
+      "summary": "Nessie'yi MCP sunucularına bağlayın ve dış bir ajanı eşleştirerek sizin adınıza Nessie içinde çalışmasını sağlayın."
+    },
+    "executors": {
+      "navLabel": "Uzak yürütücüler",
+      "title": "Uzak yürütücüler",
+      "summary": "Bir ajana üzerinde çalışacağı gerçek bir bilgisayar verin: Linux, macOS veya Windows üzerinde."
+    },
+    "executorSetup": {
+      "navLabel": "Yürütücü kurun",
+      "title": "Uzak bir yürütücü kurun",
+      "summary": "Nessie ajanlarıyla çalışan bir bilgisayarı kurun, eşleştirin ve yönetin."
+    },
+    "eu": {
+      "navLabel": "AB yapımı ve veri konumu",
+      "title": "AB yapımı; verilerinizin bulunduğu yer",
+      "summary": "Nessie'nin nerede geliştirildiği, verilerinizin nerede bulunduğu ve Nessie'yi kendi sunucunuzda barındırdığınızda neyi kontrol ettiğiniz."
+    },
+    "contact": {
+      "navLabel": "İletişim",
+      "title": "Bize ulaşın",
+      "summary": "İlk bakıştan tüm şirketiniz için işletmeye kadar Nessie hakkında her şeyi sorun."
+    },
+    "terms": {
+      "navLabel": "Koşullar",
+      "title": "Kullanım koşulları",
+      "summary": "Nessie Cloud'u kullandığınızda kabul ettiğiniz koşullar."
+    },
+    "privacy": {
+      "navLabel": "Gizlilik",
+      "title": "Gizlilik politikası",
+      "summary": "Nessie'nin hangi kişisel verileri, neden işlediği ve bu verilerle bizden neler yapmamızı isteyebileceğiniz."
+    }
+  },
+  "legal": {
+    "translationNotice": "Bu sayfa bir çeviridir ve dilinizde okuyabilmeniz için sunulmuştur. İngilizce sürümden farklı olması halinde İngilizce sürüm geçerlidir."
+  },
+  "notFound": {
+    "title": "Aradığınız sayfa burada değil.",
+    "lede": "Adres değişmiş olabilir ya da hiç var olmamış olabilir. Aşağıda var olan sayfalar yer alıyor.",
+    "home": "Ana sayfa"
+  }
+}

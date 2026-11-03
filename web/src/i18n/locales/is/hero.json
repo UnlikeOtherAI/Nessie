@@ -1,0 +1,84 @@
+{
+  "badge": "Lokuð beta · aðeins með boði",
+  "title": "Þitt teymi. Þín verkfæri. Nýir gervigreindarstarfsmenn.",
+  "euTitle": "Þitt teymi. Nýir gervigreindarstarfsmenn. Smíðað í Evrópu",
+  "text": "Nessie gefur þér gervigreindarstarfsmenn með nafn, netfang, símanúmer og sæti í rásunum þínum. Þeir sjá um undirbúningsvinnuna í sölunni, svara viðskiptavinum á þeirra tungumáli, keyra herferðirnar og fylgjast með lagernum — og spyrja áður en nokkuð skiptir máli. Fólkið þitt einbeitir sér að viðskiptavinum og hugmyndum. Enginn þarf að missa vinnuna.",
+  "requestInvitation": "Biðja um boð",
+  "downloadAndroid": "Sækja fyrir Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Rannsókn",
+      "title": "Hann finnur það sem hann þarf.",
+      "text": "Spurðu hvort þú uppfyllir kröfur reglugerðar ESB um gervigreind. Hann opnar vafra, les vefinn þinn, skjölin og kóðann og kemur til baka með það sem þarf að laga."
+    },
+    "sales": {
+      "kicker": "Eigið pósthólf",
+      "title": "Tölvupóstur berst. Vinnan hefst.",
+      "text": "Hver fulltrúi hefur sitt eigið netfang. Viðskiptavinaefni skrifar á sales@unlikeotherai.com og sölufulltrúinn kannar fyrirtækið, skrifar upp hvernig það passar og semur svarið sem þú samþykkir."
+    },
+    "grants": {
+      "kicker": "Alltaf á vaktinni",
+      "title": "Biddu einu sinni. Hann heldur áfram að leita.",
+      "text": "Hann leitar að styrkjum yfir nóttina, hefur fimm umsóknir tilbúnar að morgni til að samþykkja og býðst til að leita aftur á tveggja vikna fresti — án þess að nokkur sé á bakvakt."
+    },
+    "gatePlan": {
+      "kicker": "Verkflutningur",
+      "title": "Verkflutningur án funda.",
+      "text": "Ein setning frá forstjóranum: rannsakandinn kafar í málið, vörustjórinn skrifar verkefnin inn á Main Board og áætlunin kemur til baka til samþykktar."
+    },
+    "gateBuild": {
+      "kicker": "Þitt fólk",
+      "title": "Hver manneskja stýrir teymi.",
+      "text": "Tæknistjórinn smíðar verkefnin eitt af öðru, prófarinn keyrir forritið á alvöru Mac og útgáfan bíður eftir einum smelli — eitt hlutverk, afköst heillar deildar."
+    }
+  },
+  "callouts": {
+    "compliance": ["Les vefinn þinn", "Skjöl og kóði yfirfarin", "3 lagfæringar fundnar · vistaðar í Skjölum"],
+    "sales": ["Nýr tölvupóstur á sales@", "Viðskiptavinaefni greint", "Svar sent"],
+    "grants": ["3 styrkir fundnir", "5 umsóknir tilbúnar", "Leitar aftur á 2 vikna fresti"],
+    "gatePlan": ["Rannsókn lokið", "5 verkefni á Main Board", "Áætlun samþykkt"],
+    "gateBuild": ["Öll 5 verkefnin smíðuð", "Prófanir stóðust á alvöru Mac", "Gefin út 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Hvað þeir gera allan daginn",
+    "tabsLabel": "Teymi",
+    "teams": {
+      "sales": {
+        "label": "Sala",
+        "title": "Seldu meira.",
+        "summary": "Frá eyðublaði sem fyllt er út á miðnætti að bókaðri kynningu. Þú samþykkir bara svarið.",
+        "stages": ["Fyrirspurn berst", "Kannar málið", "Semur svarið", "Þú samþykkir", "Fundur bókaður"]
+      },
+      "marketing": {
+        "label": "Markaðsmál",
+        "title": "Haltu taktinum.",
+        "summary": "Ný útgáfa verður að heilli viku af færslum. Þú samþykkir þær einu sinni.",
+        "stages": ["Útgáfa kemur út", "Skrifar færslurnar", "Velur myndefni", "Þú samþykkir", "Vikan tímasett"]
+      },
+      "support": {
+        "label": "Þjónusta",
+        "title": "Svör úr því sem þú veist í raun.",
+        "summary": "Spurningar kl. 2 að nóttu svarað úr þínum eigin þekkingargrunni.",
+        "stages": ["Viðskiptavinur skrifar", "Les pöntunina", "Athugar skjölin þín", "Innan þinna reglna", "Svarað"]
+      },
+      "finance": {
+        "label": "Fjármál",
+        "title": "Loka bókhaldinu án andvökunótta.",
+        "summary": "Vanskilareikningar innheimtir í hverri viku, í þínum tón.",
+        "stages": ["Athugun á mánudegi", "Finnur vanskil", "Semur áminningar", "Þú samþykkir", "Féð skilar sér"]
+      },
+      "operations": {
+        "label": "Rekstur",
+        "title": "Haltu hlutunum gangandi.",
+        "summary": "Viðskiptavinir fá að vita af töfinni áður en þeir þurfa að spyrja.",
+        "stages": ["Töf tilkynnt", "Finnur pantanirnar", "Lætur viðskiptavini vita", "Uppfærir borðið", "Enginn þarf að ganga á eftir"]
+      },
+      "hr": {
+        "label": "Mannauður",
+        "title": "Hugsaðu vel um fólkið þitt.",
+        "summary": "Fyrsti dagur nýs starfsmanns tilbúinn áður en hann mætir.",
+        "stages": ["Samningur undirritaður", "Stofnar aðganga", "Sendir velkomin", "Yfirmaður staðfestir", "Fyrsti dagur tilbúinn"]
+      }
+    }
+  }
+}

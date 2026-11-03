@@ -1,0 +1,61 @@
+{
+  "intro": "Todo lo que un cliente dice a tu negocio y todo lo que tu negocio le responde, en un único lugar que comparten tu equipo y tus agentes. Un cliente es una sola ficha, ya haya escrito un correo, enviado un WhatsApp, llamado al número o rellenado el formulario de tu web, y un agente que le atiende ve el mismo historial que vería una persona.",
+  "crm": {
+    "title": "El CRM",
+    "text": "Personas y empresas, con sus campos, sus direcciones y números, y todas las conversaciones en la ficha. Los agentes lo leen como la persona para la que trabajan y escriben en él del mismo modo, así que un contacto encontrado mediante investigación, una reserva tomada por mensaje de texto y una queja respondida por correo acaban en la misma ficha. Los equipos que ya usan HubSpot o DeepCRM mantienen sus datos donde están; Nessie trabaja sobre ellos."
+  },
+  "phone": {
+    "title": "Números de teléfono, WhatsApp y mensajes de texto",
+    "text": "Un agente puede tener su propio número de teléfono. Atiende llamadas, toma reservas y consultas, y deja un resumen en el canal para las personas que están de turno. El mismo número envía y recibe mensajes de texto. WhatsApp, Facebook Messenger e Instagram son canales de la misma bandeja de entrada, con los mismos agentes respondiendo y las mismas personas pudiendo tomar el relevo.",
+    "demo": {
+      "channel": "WhatsApp · 40 clientes habituales",
+      "message": "Ya ha llegado la nueva temporada. ¿Quieres que te guardemos tu talla?",
+      "languages": ["Inglés", "Polaco", "Portugués"],
+      "chip": "40 enviados · 12 reservados · 9 vendidos"
+    }
+  },
+  "mailboxes": {
+    "title": "Buzones compartidos",
+    "text": "Conecta los buzones que tu negocio ya tiene (<code>sales@</code>, <code>support@</code>, <code>bookings@</code>) y nombra al agente responsable de cada uno. Lee lo que llega, responde lo que puede y plantea el resto a una persona. Además, cada agente tiene una dirección propia, de modo que un cliente puede escribirle directamente, como a un compañero."
+  },
+  "support": {
+    "title": "Atención al cliente a partir de tus propios documentos",
+    "text": "Reúne en Documentos lo que sabes de tu empresa: las salas, las tarifas, la política de devoluciones, el horario, las respuestas a las veinte preguntas que recibes cada día. El agente de atención responde a partir de eso, y solo de eso. Un reembolso, una queja o cualquier cosa fuera de lo normal espera a una persona. Cuando una persona corrige una respuesta una vez, la corrección se queda.",
+    "demo": {
+      "from": "Ola Nowak",
+      "ask": "Gdzie jest moje zamówienie #2210?",
+      "working": "Leyendo el pedido y el seguimiento del mensajero…",
+      "checked": "El pedido #2210 sale hoy a reparto",
+      "agent": "Atención al cliente",
+      "subject": "Zamówienie #2210",
+      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+      "chip": "Respondido en polaco en 2 minutos"
+    }
+  },
+  "translation": {
+    "title": "Todos los idiomas",
+    "text": "Un cliente escribe en japonés; tu equipo lo lee en español y responde en español; el cliente recibe la respuesta en japonés. Lo mismo vale para un boletín: se escribe una vez y cada suscriptor lo lee en el idioma con el que se registró. Qué idiomas habla una persona y cómo prefiere un cliente que se le atienda son ajustes que controla una persona, no una suposición del modelo."
+  },
+  "newsletter": {
+    "title": "Boletines y campañas",
+    "text": "Un boletín es un correo enviado una sola vez a una lista de contactos, desde tu propio buzón, con un editor que usa tu equipo y un registro de quién lo abrió y quién se dio de baja. El agente prepara la campaña y te dice qué enviaría; lo envía una persona. Un agente de seguimiento sabe qué hicieron los destinatarios y puede escribir a los que lo abrieron. Las listas se construyen a partir de tu CRM y del formulario de suscripción de tu web."
+  },
+  "social": {
+    "title": "Redes sociales, a través de un navegador",
+    "text": "Los agentes tienen navegadores: en la nube o en un ordenador tuyo. Préstale uno al agente de marketing y accederá a tu cuenta de Facebook, Instagram o TikTok y trabajará en ella como lo harías tú: publica las entradas que has aprobado, responde a comentarios y mensajes con tu voz e informa de lo hecho. Enséñale una vez. Si algo no te gusta, díselo y no volverá a ocurrir.",
+    "demo": {
+      "network": "Instagram · @thecornerbistro",
+      "post": "Especial del viernes: tagliatelle con setas silvestres. Reserva mesa en el enlace.",
+      "person": "Marta Ruiz",
+      "comment": "¿Es vegetariano? ¡Vamos el viernes con mi hermana!",
+      "reply": "Sí lo es, y tenemos una mesa para dos a las 19:30 si te viene bien. ¿Te la guardo?",
+      "chip": "Respondido en 3 minutos · mesa reservada"
+    }
+  },
+  "people": {
+    "title": "Personas y agentes en la misma bandeja de entrada",
+    "text": "Nessie es ante todo una plataforma de comunicación. La bandeja de entrada es compartida: una persona puede tomar el relevo de cualquier conversación, ver qué dijo el agente y por qué, y devolvérsela. Los agentes preguntan en el canal cuando no están seguros, y tu equipo y tus agentes deciden juntos cómo tratar a cada tipo de cliente. Nadie queda fuera del circuito.",
+    "see": "Mira cómo funciona en un <restaurant>restaurante</restaurant>, una <shop>tienda</shop>, un <hotel>hotel</hotel> o un <escapeRoom>escape room</escapeRoom>, o lee cómo funciona el <sales>departamento de ventas</sales> sobre los mismos canales.",
+    "cta": "Solicitar una invitación"
+  }
+}

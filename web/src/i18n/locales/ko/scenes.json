@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "에이전트",
+    "agentNames": {
+      "assistant": "어시스턴트",
+      "compliance": "컴플라이언스",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "리서처",
+      "sales": "세일즈",
+      "tester": "테스터"
+    },
+    "handoff": "{{from}}에서 {{to}}에게 넘김 · {{what}}",
+    "rail": {
+      "admin": "관리자",
+      "channels": "채널",
+      "clients": "고객",
+      "docs": "문서",
+      "projects": "프로젝트"
+    },
+    "search": "UnlikeOtherAI 검색",
+    "sidebar": {
+      "projects": "프로젝트",
+      "starred": "즐겨찾기",
+      "threads": "스레드",
+      "unread": "읽지 않은 메시지"
+    },
+    "tabs": {
+      "agent": "에이전트",
+      "board": "보드",
+      "docs": "문서",
+      "files": "파일",
+      "messages": "메시지",
+      "triggers": "트리거"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "에이전트가 웹을 살펴보는 중",
+    "approval": {
+      "approve": "승인",
+      "approved": "{{name}} 승인 완료",
+      "askForChanges": "수정 요청",
+      "waiting": "{{name}} 응답 대기 중"
+    },
+    "board": {
+      "columns": {
+        "done": "완료",
+        "progress": "진행 중",
+        "testing": "테스트",
+        "todo": "할 일"
+      },
+      "name": "메인 보드",
+      "summary": "{{name}} · 티켓 {{count}}개",
+      "ticketPill": "메인 보드 · 할 일"
+    },
+    "draft": {
+      "approveAndSend": "승인하고 보내기",
+      "approveAndSendAll": "모두 승인하고 보내기",
+      "draft": "초안",
+      "edit": "편집",
+      "sent": "보냄"
+    },
+    "mailTo": "받는 사람",
+    "research": {
+      "done": "완료 · 출처 {{sources}}개",
+      "reading": "출처 {{sources}}개 읽는 중",
+      "title": "DeepWater 리서치"
+    },
+    "severity": {
+      "high": "높음",
+      "low": "낮음",
+      "medium": "중간"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · 검토 준비 완료",
+    "composer": "CTO에게 메시지",
+    "hint": "무엇이든 요청하세요. 백그라운드에서 작업하고 끝나면 알려 드려요.",
+    "history": [
+      "사무실 Mac에서 야간 테스트 실행",
+      "Smart Gate 풀 리퀘스트 검토",
+      "이번 스프린트에 남은 티켓이 뭐예요?"
+    ],
+    "loadMore": "더 보기",
+    "newConversation": "새 대화",
+    "newConversationWith": "CTO와 새 대화",
+    "reply": "완료했어요. 화요일 리팩터링에서 부가세를 주문 단위가 아니라 항목 단위로 반올림하고 있었어요. 이를 고치고 회귀 테스트를 추가한 뒤, 검토를 위해 PR #128을 열어 두었어요.",
+    "request": "main 브랜치에서 결제 테스트가 실패하고 있어요. 원인을 찾아 고치고 PR을 열어 줄 수 있어요?",
+    "status": "작업 중",
+    "toast": "완료 — PR #128 검토 준비됨",
+    "toastTitle": "CTO · 알림",
+    "work": [
+      "main의 최근 커밋 12개를 읽었어요",
+      "결제 테스트를 실행했어요 — 3개 실패",
+      "cart/total.ts의 부가세 반올림을 고쳤어요",
+      "테스트 214개 모두 통과 · PR #128 생성"
+    ]
+  },
+  "compliance": {
+    "ask": "우리는 EU AI Act를 준수하고 있나요? 웹사이트, 문서, 코드를 확인해 주세요.",
+    "composer": "컴플라이언스에게 메시지",
+    "findings": [
+      "고객 이메일을 에이전트가 썼을 때 그 사실을 분명히 밝히기",
+      "에이전트마다 사용하는 모델과 데이터 기록하기",
+      "웹사이트 채팅에 AI 안내 문구 추가하기"
+    ],
+    "pageTitles": [
+      "Nessie — 팀을 위한 AI 직원",
+      "개인정보 및 AI 고지",
+      "규정 (EU) 2024/1689 — 투명성 의무"
+    ],
+    "reading": [
+      "unlikeotherai.com 페이지 23장 읽음",
+      "AI Act의 투명성 규정 읽음",
+      "문서 14개 읽음",
+      "nessie 저장소의 파일 1,284개 검토함"
+    ],
+    "saved": "문서에 저장됨 · AI Act 검토",
+    "status": "검토 중",
+    "sub": "정책, 계약, 규정",
+    "summary": "대체로 갖춰져 있어요. 고쳐야 할 세 가지를 중요한 순서대로 정리했어요:",
+    "toast": "AI Act 검토 완료 — 권장 사항 3개",
+    "toastTitle": "컴플라이언스 · 알림"
+  },
+  "grants": {
+    "ack": "알겠어요. 확인해 보고 알려 드릴게요.",
+    "applications": [
+      "ZIM 협력 프로젝트 · 신청서",
+      "KMU-innovativ 개요 · Smart Gate",
+      "EIC Accelerator 간략 신청서",
+      "의향서 · 연구 파트너",
+      "공동 자금 조달 확인 요청"
+    ],
+    "ask": "독일에서 우리가 신청할 수 있는 보조금이 있나요?",
+    "clock": "화 08:30",
+    "composer": "어시스턴트에게 메시지",
+    "day": "화요일",
+    "found": [
+      "ZIM — 중소기업 중앙혁신 프로그램",
+      "KMU-innovativ: 정보통신기술",
+      "EIC 액셀러레이터 — 호라이즌 유럽"
+    ],
+    "no": "나중에",
+    "question": "2주마다 새 보조금을 찾아볼까요?",
+    "ready": "신청서 5건이 준비됐어요. 프로젝트 문서를 바탕으로 작성했어요. 승인해 주시면 제가 보낼게요.",
+    "researchQuestion": "독일의 AI 소프트웨어 기업을 위한 보조금, 그리고 가장 잘 맞는 보조금을 따내는 방법",
+    "researching": "조사 중",
+    "sub": "개인 비서",
+    "toast": "신청서 5건 발송 — 2주 후에 다시 확인할게요",
+    "toastTitle": "어시스턴트 · 알림",
+    "trigger": "트리거 생성됨 · 격주 월요일 08:00",
+    "writing": [
+      "상위 세 곳의 지원 규정을 읽었어요",
+      "문서에서 로드맵과 예산을 가져왔어요",
+      "신청서 5건을 작성하는 중"
+    ],
+    "writingStatus": "신청서 작성 중",
+    "yes": "네, 2주마다요"
+  },
+  "gate": {
+    "build": {
+      "handoff": "티켓 5개를 모두 마쳤어요. GATE-5를 테스터에게 넘길게요.",
+      "machine": "사무실 Mac · Android 에뮬레이터",
+      "released": "Play 스토어에 1.0.0 출시됨",
+      "releaseDetail": "Smart Gate 1.0.0이 Mac에서 모든 테스트를 통과했어요. Play 스토어에 출시할까요?",
+      "releaseTitle": "출시 승인 요청",
+      "testLines": [
+        "사무실 Mac · macOS 15에 연결됨",
+        "Android Automotive 에뮬레이터 시작",
+        "Smart Gate 1.0.0 (빌드 42) 설치 완료",
+        "UI 테스트 18개 실행 · 게이트가 1.4초 만에 열렸어요"
+      ],
+      "testing": "테스트 중",
+      "toast": "Smart Gate 1.0.0 출시 완료",
+      "toastTitle": "CTO · 알림"
+    },
+    "composer": "#general에 메시지",
+    "plan": {
+      "approvalDetail": "티켓 5개, 약 2주 작업이에요. CTO가 만들고 테스터가 실제 Mac에서 확인해요.",
+      "approvalTitle": "승인할 계획",
+      "ask": "@Researcher @PM 차를 몰고 들어갈 때 차량 인포테인먼트에서 집 게이트가 자동으로 열려야 해요.",
+      "findings": [
+        "Came, Nice, FAAC 컨트롤러는 모두 Wi-Fi 모듈로 제어할 수 있어요",
+        "Android Automotive는 차량이 지오펜스에 들어가면 한 번의 탭으로 실행할 수 있어요"
+      ],
+      "handoff": "티켓 작성",
+      "researchQuestion": "가장 흔한 게이트 시스템은 무엇이고, 차가 이를 어떻게 열 수 있을까요?",
+      "researching": "조사 중",
+      "toast": "계획 승인됨 — 메인 보드에 티켓 5개",
+      "toastTitle": "PM · 알림",
+      "wroteOne": "메인 보드에 티켓 {{count}}개를 작성했어요.",
+      "wroteOther": "메인 보드에 티켓 {{count}}개를 작성했어요."
+    },
+    "sub": "Smart Gate · 멤버 3명 · 에이전트 4명",
+    "tickets": [
+      "진입로 지오펜스",
+      "게이트 컨트롤러 브리지",
+      "차량 내 게이트 화면",
+      "차량과 게이트 연결",
+      "헤드 유닛 테스트"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "적합도",
+      "fitValue": "높음",
+      "need": "필요",
+      "needValue": "운송사 이메일과 배차 일정 관리",
+      "next": "다음 단계",
+      "nextValue": "이번 주 데모 통화",
+      "plan": "요금제",
+      "planValue": "Nessie Cloud · 좌석 40개 · 월 €120"
+    },
+    "composer": "#sales에 메시지",
+    "draftSubject": "Re: 배차 팀을 위한 AI 에이전트? · 데모 시간 2개",
+    "lookups": [
+      "Nordlicht Logistics 조회: 직원 320명, 거점 3곳, 함부르크",
+      "채용 페이지 확인: 배차 담당자 6명 채용 중",
+      "CRM 확인: 이전 연락 기록 없음"
+    ],
+    "mailSnippet": "저희는 거점 3곳에 배차 담당자 40명이 있고, 하루 절반을 같은 운송사 이메일에 답하는 데 써요. 에이전트가 도와줄 수 있을까요?",
+    "mailSubject": "배차 팀을 위한 AI 에이전트?",
+    "morning": "오전 파이프라인: 진행 중인 거래 12건, 우리 답변을 기다리는 거래 2건.",
+    "replied": "답장함 · 리드를 CRM에 추가함",
+    "status": "분석 중",
+    "sub": "멤버 4명 · 에이전트 1명 · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: 배차 팀을 위한 AI 에이전트?",
+      "ping": "Nordlicht Logistics가 답장했어요 — 데모 시간을 제안했어요",
+      "pingTitle": "세일즈 · 알림"
+    },
+    "verdict": "유망한 리드예요. 요약과 승인하실 답장을 준비했어요."
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "whatIs": {
+    "heading": "Apa itu MCP",
+    "body": "Model Context Protocol adalah konvensi terbuka yang kecil untuk mendeskripsikan alat kepada model bahasa dan memanggilnya. Sebuah server mendeklarasikan apa yang bisa dilakukannya — daftar alat yang diberi nama, masing-masing dengan skema JSON untuk argumennya — dan klien menemukan daftar itu lalu memanggil alat tersebut atas nama model. Protokol ini sengaja dibuat sederhana: nilainya ada pada satu integrasi yang ditulis sekali dan bisa dipakai oleh setiap model dan setiap produk yang memahaminya."
+  },
+  "bothSides": {
+    "heading": "Nessie berada di kedua sisinya",
+    "intro": "Ini perlu dijelaskan dengan tepat, karena kedua bagiannya mudah tertukar dan keduanya berada di jalur yang memang berbeda.",
+    "items": [
+      "<strong>Keluar.</strong> Nessie adalah <em>klien</em> MCP. Anda menghubungkan server yang dijalankan orang lain, dan alat yang mereka sediakan menjadi alat yang bisa dipakai agen Anda. Permukaan manajemennya ada di <code>/api/mcp/*</code>.",
+      "<strong>Masuk.</strong> Nessie juga adalah <em>server</em> MCP. Agen yang berjalan di tempat lain — Claude Code atau Codex di komputer pengembang — dapat memanggil papan dan dokumen Anda. Endpoint itu adalah <code>POST /mcp</code>, sengaja diletakkan di luar <code>/api</code>, sehingga kedua makna yang berlawanan itu tidak hanya berbeda satu segmen path."
+    ]
+  },
+  "outbound": {
+    "heading": "Menghubungkan server MCP ke Nessie",
+    "objects": {
+      "heading": "Entri katalog dan instans",
+      "intro": "Ada dua objek, dan perbedaannya penting:",
+      "items": [
+        "<strong>Entri katalog</strong> adalah definisi sebuah server — namanya, transport-nya, dan cara autentikasinya. Ia ditulis sekali dan dapat dibagikan.",
+        "<strong>Instans</strong> adalah entri itu yang dipasang di satu cakupan, dengan kredensial yang menjangkaunya. Memasang entri yang sama untuk dua tim berbeda menghasilkan dua instans."
+      ],
+      "appStore": "Kebanyakan orang tidak pernah menyentuh keduanya secara langsung. Pintu masuk di admin adalah app store di <code>/admin/apps</code>: ia menampilkan katalog yang sama dengan detail koneksi yang disembunyikan, dan <code>Connect</code> pada sebuah daftar membuat instans. Operator yang menginginkan objek mentah menggunakan <code>/api/mcp/catalog</code> dan <code>/api/mcp/instances</code>.",
+      "discovery": "Jika sebuah server belum ada di katalog, <code>POST /api/mcp/discover</code> menerima URL dan membacakan apa yang dikatakan server itu tentang dirinya sendiri, dan <code>POST /api/mcp/library/import</code> menarik entri dari library server publik. Koneksi pertama juga dapat dibuat langsung dari sebuah URL dengan <code>POST /api/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transport",
+      "http": "Nessie terhubung ke server jarak jauh melalui HTTP. Dua transport didukung: streamable HTTP (transport MCP saat ini) dan transport HTTP+SSE yang lebih lama. Pilih <code>http</code> kecuali server hanya menawarkan <code>sse</code>.",
+      "stdio": "<strong>Transport <code>stdio</code> ditolak untuk konektor yang Anda tulis sendiri.</strong> stdio berarti server MCP adalah proses lokal yang dijalankan host, dan menjalankan program sembarang di dalam server Nessie bukan sesuatu yang bisa ditinjau secara berarti oleh operator. Server yang hanya dipublikasikan sebagai paket untuk dijalankan secara lokal dihapus dari impor library dengan alasan yang sama. Nilai <code>ws</code> ada di field protokol tetapi belum diimplementasikan — koneksi yang memakainya gagal ketika Nessie mencoba membukanya."
+    },
+    "authentication": {
+      "heading": "Cara Nessie mengautentikasi ke server",
+      "methods": "Entri katalog menyatakan salah satu dari lima metode: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code>, atau <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> adalah injeksi header, dan entri itu menyebutkan header mana dan prefiks apa — jadi <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code>, dan <code>X-Auth-Token: Token …</code> semuanya adalah metode yang sama yang dikonfigurasi secara berbeda. Kuncinya sendiri ditempel sekali dengan <code>POST /api/mcp/instances/:instanceId/secret</code> dan tidak pernah bisa dibaca lagi; tidak ada respons dari rute instans yang memuat referensi kredensial.",
+      "oauth": "<code>oauth2</code> hadir dalam dua bentuk. Server dengan endpoint tetap menyimpannya di entri katalognya. Server yang menerbitkan metadata standar tidak membutuhkan konfigurasi apa pun: Nessie membaca dokumen protected-resource dan authorization-server, lalu membuat klien untuk dirinya sendiri melalui dynamic client registration atau melalui dokumen metadata client-ID yang ia terbitkan di path well-known miliknya sendiri. Dalam kedua kasus, jabat tangannya adalah <code>POST /api/mcp/instances/:instanceId/oauth/start</code> diikuti pengalihan penyedia kembali ke <code>GET /api/mcp/oauth/callback</code>. Token state hanya dapat dipakai sekali, disimpan di basis data, dan berlaku selama sepuluh menit, dan PKCE selalu digunakan.",
+      "personal": "Satu aturan yang sering mengejutkan: bahkan pemilik organisasi tidak dapat melampirkan token pribadi atau OAuth milik seseorang ke orang lain. Kredensial bersama hanya mungkin untuk entri kunci API yang telah divalidasi sebagai kunci bersama; selain itu ditolak. Kredensial yang milik seseorang tetap menjadi kredensial milik orang itu."
+    },
+    "credentials": {
+      "heading": "Tempat kredensial disimpan",
+      "body": "Secret konektor dan bundel token OAuth disimpan di basis data Postgres Anda sendiri, dalam amplop AES-256-GCM yang terikat tujuan di bawah key ring enkripsi deployment yang versinya dikelola secara independen, dan hanya dialamatkan melalui referensi <code>secret_*</code> yang opak. Secara sengaja, kredensial ini <em>tidak</em> berada di secret vault eksternal yang menyimpan secret Nessie lainnya. Deployment produksi yang belum mengonfigurasi penyimpanan terenkripsi menolak untuk start, alih-alih menyelesaikan handshake OAuth yang kemudian akan terbuang percuma."
+    },
+    "reach": {
+      "heading": "Sejauh mana sebuah koneksi menjangkau",
+      "scopes": "Sebuah instans dipasang di salah satu dari enam cakupan: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code>, atau <code>user</code>. Cakupan itu adalah batas keras atas run mana yang dapat memakainya, dan grant hanya bisa mempersempitnya lebih jauh, tidak pernah memperluasnya — jadi konektor yang Anda pasang dengan akun Anda sendiri tidak bisa diam-diam menjadi konektor untuk seluruh organisasi.",
+      "who": "Siapa yang boleh memasang di mana mengikuti bentuk yang sama: pemilik mengelola instalasi di cakupan mana pun; admin mengelola cakupan bersama dan miliknya sendiri; semua orang lain memasang konektor di cakupan <code>user</code> mereka sendiri, dan dapat melihat instalasi bersama yang berhak mereka jangkau."
+    },
+    "tools": {
+      "heading": "Memberi agen sebuah alat",
+      "projection": "Menghubungkan server tidak memberikan alatnya kepada siapa pun. Saat sebuah instans dipasang, Nessie memeriksanya dan memproyeksikan setiap alat yang diiklankannya ke dalam registri alat, yang ditampilkan admin di <code>/admin/advanced/tools</code> — alat builtin, alat MCP, alat bundel, dan alat eksekutor dalam satu daftar, masing-masing dengan sumber dan statusnya.",
+      "status": "Alat yang diproyeksikan memiliki salah satu dari tiga status: <code>active</code>, <code>pending_review</code>, atau <code>disabled</code>. Alat dari instalasi cakupan bersama masuk sebagai <code>pending_review</code> dan harus disetujui di halaman itu sebelum agen melihatnya; alat dari instalasi cakupan <code>user</code> milik Anda langsung aktif, karena satu-satunya orang yang terpapar adalah Anda. Peninjauan bersifat berulang, bukan seremoni sekali saja: jika probe berikutnya menemukan bahwa deskripsi atau skema sebuah alat telah bergeser, alat itu kembali ke <code>pending_review</code> dan tidak lagi ditawarkan sampai ada yang memeriksa perubahannya.",
+      "whoMayCall": "Agen mana yang kemudian boleh memanggil alat aktif ditentukan dengan salah satu dari dua cara:",
+      "callItems": [
+        "Koneksi yang dibuat melalui app store <strong>membutuhkan grant eksplisit</strong>. Agen hanya mendapat alat itu ketika sebuah grant menyebutkannya, dan grant itu diperiksa terhadap fingerprint alat saat ini, sehingga alat yang berubah membutuhkan keputusan baru.",
+        "Selain itu, alat tersebut aktif secara default untuk agen yang berada dalam jangkauan cakupannya, dan agen tertentu dimatikan melalui panel detail alat."
+      ],
+      "grants": "Sebuah grant menyebutkan tepat satu prinsipal — sebuah peran atau sebuah agen, tidak keduanya — dan penolakan mengalahkan izin. Untuk koneksi cakupan <code>user</code> pertanyaan ini tidak muncul: agen mana pun yang diajak bicara orang itu dapat memakainya, dan satu-satunya yang menahannya adalah pematian eksplisit.",
+      "wrongPlace": "Satu hal yang mudah dicari di tempat yang keliru: <code>/settings/accounts</code> di admin adalah <em>akun terhubung</em> — Slack, kotak email, langganan model, dan tautan OAuth ke Linear, Jira, GitHub, dan Trello yang mendukung papan eksternal. Konektor MCP ada di <code>/admin/apps</code>, dan alat yang dihasilkannya ada di <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Gerbang persetujuan pada pemanggilan alat",
+      "body": "Beberapa pemanggilan alat berhenti dan menunggu seseorang. Ketika itu terjadi, run tidak gagal: pemanggilan dibekukan — nama alat, hash argumennya, dan cukup status untuk melanjutkan — dan permintaan persetujuan muncul di <code>/api/approvals</code> untuk dijawab oleh seseorang. Orang yang memutuskan melihat ringkasan terbatas tentang apa yang diminta; argumen yang tepat dan run asalnya tetap berada di sisi server. Melanjutkan bersifat idempoten, sehingga persetujuan yang terduplikasi tidak dapat menjalankan pemanggilan dua kali.",
+      "intro": "Ada dua gerbang yang berbeda, dan keduanya dikonfigurasi dengan cara yang berbeda.",
+      "items": [
+        "<strong>Gerbang struktural</strong> adalah sifat dari alat builtin tertentu dan tidak dapat dikonfigurasi. Mengirim email dari kotak email agen atau dari kotak yang terhubung, mengirim draf Gmail, memutus akun email, membuat, mengubah, atau membatalkan acara kalender, dan tindakan browser yang akan menulis ke situs yang belum Anda masuki — semuanya digerbang dengan cara ini. Gerbang ini mendapat jendela 24 jam untuk dijawab, bukan 30 menit biasa.",
+        "<strong>Gerbang kebijakan</strong> berasal dari aturan kebijakan pada pasangan <code>tool</code>/<code>invoke</code>. Aturan yang mengizinkan sebuah pemanggilan dapat membawa <code>requiresApproval</code>, dan tanpa persetujuan yang terverifikasi, evaluasi mengembalikan <code>APPROVAL_REQUIRED</code> alih-alih menjalankan. Aturan dievaluasi dengan penolakan didahulukan dan diurutkan menurut cakupan."
+      ],
+      "gap": "Layar admin mana yang menulis aturan kebijakan <code>requiresApproval</code> untuk sebuah alat — model data dan penegakannya sama-sama sudah ada, tetapi kami belum dapat memastikan layar yang menuliskan aturan seperti itu."
+    }
+  },
+  "inbound": {
+    "heading": "Menghubungkan agen dari luar ke Nessie",
+    "intro": "Arah sebaliknya. Nessie menjalankan server MCP sendiri di <code>POST /mcp</code>, melalui streamable HTTP, dan bersifat stateless: setiap panggilan membawa kredensialnya sendiri dan menentukan aktornya sendiri, sehingga tidak ada sesi yang harus dipasangkan ke satu replika. ChatGPT, Claude, Claude Code, Codex, atau agen di laptop seseorang dapat bekerja pada papan, dokumen, dan pelanggan Anda dari dalam alat apa pun yang sudah dipakai orang itu. Langkah demi langkah untuk setiap aplikasi ada di <connect>Hubungkan ChatGPT, Claude, dan aplikasi AI lainnya</connect>.",
+    "credential": {
+      "heading": "Apa sebenarnya kredensial yang dipasangkan",
+      "intro": "Ini bagian yang harus dipahami dengan benar, karena model mental yang paling jelas — kunci API dengan izin yang melekat padanya — adalah model yang keliru.",
+      "notIdentity": "<strong>Kredensial yang dipasangkan tidak pernah menjadi identitas.</strong> Ia menyebutkan seorang manusia, dan setiap pemanggilan alat berjalan sebagai manusia tersebut, terhadap fungsi layanan yang sama yang dipanggil rute HTTP. Karena itu agen tidak dapat menjangkau apa pun yang tidak bisa dijangkau oleh orang yang meminjamkannya dengan mengklik. Cakupan hanya pernah mempersempit jangkauan itu; tidak ada cakupan yang memperluasnya.",
+      "liveness": "Status aktif dibaca ulang pada setiap pemanggilan, tidak pernah dipercaya dari token: pencabutan, masa berlaku, versi token pengguna, keanggotaan organisasi, dan peran saat ini. Penurunan jabatan, penonaktifan, atau “keluarkan saya dari semua perangkat” berlaku pada pemanggilan berikutnya dari agen, bukan saat masa berlaku kredensial habis.",
+      "token": "Token bersifat opak, diawali <code>nag1_</code>, disimpan hanya sebagai hash SHA-256, dan berlaku 90 hari. Token ini ditolak dengan <code>403</code> yang spesifik pada rute mana pun selain endpoint MCP — mengirimkannya ke tempat lain bukan keberhasilan parsial untuk dicoba ulang, dan itulah yang menjaga agar “saya meminjamkan papan saya kepada agen” tidak berarti “saya meminjamkan akun saya”."
+    },
+    "connect": {
+      "heading": "Dua cara untuk terhubung",
+      "browser": "Aplikasi yang bisa membuka browser — ChatGPT, Claude, Claude Code, Codex — menggunakan profil otorisasi MCP: OAuth 2.1 dengan PKCE (S256), pendaftaran klien dinamis di <code>POST /mcp/oauth/register</code>, refresh token, dan resource indicator. Aplikasi mengarahkan orang ke <code>/settings/security</code>; mereka memilih apa yang boleh dilakukan aplikasi itu dan tim mana dari mereka yang dijangkaunya, lalu browser kembali ke aplikasi dengan sebuah kode. Access token-nya berlaku satu jam dan diperbarui dengan refresh; koneksinya berlaku 90 hari.",
+      "device": "Agen baris perintah tidak mengontrol browser dan tidak dapat menjadi host callback URL, sehingga ia memasangkan diri dengan device authorization grant (RFC 8628) sebagai gantinya.",
+      "steps": [
+        "Agen memanggil <code>POST /mcp/auth/device</code> dengan <code>clientName</code> dan <code>scopes</code> yang diinginkannya. Ia mendapat kembali <code>device_code</code>, <code>user_code</code> yang pendek, <code>verification_uri</code>, dan <code>verification_uri_complete</code> dengan kode yang sudah ada di query, plus <code>interval</code> polling dan <code>expires_in</code>. Ia mencetak URI itu.",
+        "Seseorang membuka URI itu saat sudah masuk, di <code>/settings/security</code>. Mereka melihat agen mana yang meminta, atas nama akun siapa ia akan bekerja, sampai kapan, dan persis apa yang bisa dilakukannya — lalu memilih <strong>Izinkan</strong> atau <strong>Jangan izinkan</strong>.",
+        "Agen melakukan polling ke <code>POST /mcp/auth/token</code> dengan <code>deviceCode</code>, dengan menghormati <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code>, dan <code>access_denied</code>. Saat berhasil, ia menerima <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "Dalam kedua cara, ada langkah manusia, karena kredensial mewarisi hak seseorang, sehingga seseorang harus memilih untuk meminjamkannya. Tidak ada yang di sini menciptakan akses dari ketiadaan. Koneksi juga dapat dimatikan untuk seluruh organisasi di <code>/admin/security?tab=programs</code>, dan jawaban itu diperiksa saat seseorang mengizinkan koneksi, bukan saat agen memulainya."
+    },
+    "discovery": {
+      "heading": "Penemuan",
+      "chain": "<code>POST /mcp</code> yang tidak terautentikasi menjawab <code>401</code> dengan header <code>WWW-Authenticate</code> yang mengarah ke <code>/.well-known/oauth-protected-resource</code> (RFC 9728), yang menyebutkan origin ini sebagai authorization server; metadatanya di <code>/.well-known/oauth-authorization-server</code> (RFC 8414) menyebutkan endpoint registrasi, otorisasi, token, dan pencabutan. Rantai itu adalah semua yang dibutuhkan klien setelah memiliki alamatnya. Untuk menemukan alamat dari sebuah domain, agen membaca <code>/.well-known/ai-catalog.json</code>, yang menunjuk ke Server Card di <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Endpoint device grant tercantum di dokumen protected-resource di bawah <code>x-nessie-device-authorization</code>.",
+      "alias": "Sebuah deployment juga dapat menjawab di alamat kedua yang lebih pendek: <code>https://nessie.works/mcp</code> milik Nessie Cloud diteruskan ke API, dan klien yang datang melalui jalur itu diberi alamat tersebut kembali sebagai resource, sementara proses masuk tetap di API. Pengalihan (redirect) tidak akan cukup, karena klien menolak metadata yang menyebutkan alamat selain yang diberikan kepadanya. Operator mencantumkan origin-origin ini di <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Cakupan dan alat",
+      "intro": "Cakupan sengaja dibuat kasar — cakupan yang tidak bisa dijelaskan oleh siapa pun jarang diatur dengan benar. Koneksi yang menjangkau lebih dari satu tim mencantumkannya dengan <code>nessie_team_list</code>, dan setiap alat lain kemudian menyebutkan <code>teamId</code>-nya.",
+      "scopeHeader": "Cakupan",
+      "reachesHeader": "Menjangkau",
+      "rows": {
+        "boardsRead": "Proyek, papan, dan tiket, beserta komentar, file, label, tipe, dan checklist-nya",
+        "boardsWrite": "Membuat, mengubah, dan memindahkan tiket, serta semua yang ada di dalamnya",
+        "documentsRead": "Ruang pengetahuan, dokumen, dan spreadsheet",
+        "documentsWrite": "Menyusun dan mengubahnya, serta meminta untuk menerbitkan satu dokumen",
+        "clientsRead": "Kotak masuk pelanggan, kontak, daftar kontak, newsletter, dan formulir kontak",
+        "clientsWrite": "Catatan, mengambil alih, menugaskan, dan menutup percakapan, daftar kontak, serta menyiapkan newsletter",
+        "clientsSend": "Apa pun yang diterima pelanggan: balasan, email pertama, atau pesan teks. Tidak pernah dicentang kecuali orang itu sendiri yang mencentangnya"
+      },
+      "missingScope": "Panggilan tanpa cakupan yang dibutuhkannya dikembalikan sebagai hasil alat yang menyebutkan cakupan yang harus diminta, bukan sebagai error transport, sehingga model dapat melaporkan sesuatu yang berguna alih-alih mengulang panggilan yang buntu.",
+      "trackers": "Tidak ada keluarga alat terpisah untuk pelacak eksternal. Papan adalah papan, baik tugasnya berasal dari Nessie maupun dicerminkan dari Linear, Jira, GitHub, atau Trello, sehingga satu kumpulan alat mencakup keduanya, dan setiap tugas menyatakan asalnya. Yang berbeda adalah penulisan: papan yang dicerminkan dari sumber hanya-baca menolak penulisan dengan kata-kata, memberi tahu agen bahwa sistem lain yang memiliki tiketnya dan bahwa mencoba lagi tidak akan membantu."
+    },
+    "publishing": {
+      "heading": "Menerbitkan dokumen adalah persetujuan, bukan cakupan",
+      "rule": "Agen menyusun draf; seseorang menerbitkannya. Aturan itu ditegakkan untuk agen Nessie sendiri dengan menolak aktor agen secara langsung — tetapi kredensial yang dipasangkan diselesaikan sebagai <em>orang</em>, sehingga penolakan itu tidak dapat menangkapnya. Gerbangnya harus ditempatkan di tempat lain.",
+      "approval": "Jadi <code>nessie_doc_publish</code> tidak langsung menerbitkan. Ia membuka persetujuan <code>knowledge.page.publish</code> — persetujuan yang sama dengan yang dibuka agen Nessie — dan mengembalikan <code>{ status: \"awaiting_approval\", approvalId }</code>. Polling mengembalikan permintaan yang sama alih-alih membuka yang kedua. Keputusannya dibuat dengan cara yang sama seperti setiap keputusan penerbitan lain di Nessie: oleh seseorang, tentang dokumen itu, pada saat dokumen itu ada.",
+      "noScope": "<strong>Memang tidak ada cakupan untuk menerbitkan.</strong> Pernah ada — sebuah centang saat pemasangan yang menyatakan agen ini boleh menerbitkan — dan itu dihapus. Centang itu memutuskan, sekali dan untuk sembilan puluh hari, pertanyaan yang di tempat lain selalu diajukan per dokumen, dan memutuskannya sebelum dokumen itu ada, sehingga orang yang mencentangnya tidak bisa tahu apa yang mereka setujui untuk diterbitkan. <code>nessie_doc_publish</code> membutuhkan <code>documents_write</code>, karena meminta tidak gratis — ia membaca halaman dan menaruh keputusan di depan seseorang — tetapi cakupan itu tidak memberi apa pun tentang penerbitan.",
+      "identities": "Dua identitas dicatat pada permintaan, dan perbedaannya bersifat krusial. <strong>Pemohon adalah kredensialnya</strong>, bukan manusia yang bertindak atas namanya. <strong>Penyetuju yang diperlukan adalah manusia itu</strong>, dan hanya mereka yang boleh menjawab. Jika permintaan menamai orang itu sebagai pemohonnya, aturan yang mencegah siapa pun menyetujui permintaannya sendiri akan menggugurkan satu-satunya orang yang berhak memutuskan."
+    },
+    "revoking": {
+      "heading": "Melihat dan mencabut apa yang dipasangkan",
+      "list": "Agen yang dipasangkan milik seseorang tercantum di <code>/settings/security</code>, dengan label dan kontrol cabut untuk masing-masing. Pemilik atau admin organisasi melihat setiap kredensial di organisasi di <code>/admin/security?tab=programs</code> — apa namanya, apa yang boleh dilakukannya, apakah masih aktif, dan akun siapa yang dipinjamnya — dan dapat mencabut salah satunya. Daftar pribadi tetap hanya untuk diri sendiri: daftar kredensial yang masih aktif adalah daftar pijakan, bukan bacaan umum.",
+      "audit": "Tulisan yang dibuat melalui kredensial dikaitkan dengan manusia yang meminjamkannya dan membawa id kredensial dalam metadata audit, sehingga log dapat membedakan suntingan pribadi seseorang dari suntingan yang dibuat agennya atas namanya."
+    },
+    "gaps": {
+      "heading": "Yang belum tersedia",
+      "intro": "Ditegaskan secara eksplisit, karena celah antara kemampuan sebuah protokol dan kemampuan server tertentu adalah tempat dokumentasi biasanya meleset:",
+      "items": [
+        "Chat, kanal, run, dan manajemen agen belum tersedia melalui MCP.",
+        "Sebuah program menyiapkan newsletter dan seseorang yang mengirimkannya: tidak ada yang mengirim, menjadwalkan, atau menghapus kampanye, dan email itu sendiri ditulis di desainer.",
+        "Menautkan dan menggabungkan kontak, perubahan skema CRM, impor, dan penyiapan kanal tetap ditangani seseorang di browser.",
+        "Sakelar penghubungan adalah pengaturan tingkat organisasi. Pengaturan tingkat tim dan pengecualian pribadi belum dapat diatur oleh tim atau seseorang saat ini."
+      ]
+    }
+  }
+}

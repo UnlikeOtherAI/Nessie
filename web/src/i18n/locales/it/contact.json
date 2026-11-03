@@ -1,0 +1,25 @@
+{
+  "formLabel": "Modulo di contatto",
+  "writeTo": "Scrivi a <mail>{{email}}</mail> e ti risponderemo entro un giorno lavorativo.",
+  "next": {
+    "title": "Che cosa succede dopo",
+    "text": "Una persona del team Nessie legge ogni messaggio e risponde via email. Se chiedi di ricevere novità, prima ti arriva un'email per confermare l'indirizzo, e nient'altro finché non lo fai.",
+    "direct": "Puoi anche scrivere direttamente a <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Contattaci",
+    "description": "Dicci come possiamo aiutarti. Ti risponderemo via email.",
+    "required": "indica un campo obbligatorio",
+    "email": "Indirizzo email",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "message": "Messaggio",
+    "marketing": "Inviami novità e offerte via email. Posso annullare l'iscrizione in qualsiasi momento.",
+    "send": "Invia messaggio",
+    "success": "Grazie! Il tuo messaggio è stato inviato.",
+    "invalidEmail": "Inserisci un indirizzo email valido.",
+    "failed": "Non è stato possibile inviare il messaggio. Riprova tra un attimo.",
+    "requiredField": "Questo campo è obbligatorio.",
+    "tooLong": "Il testo è troppo lungo."
+  }
+}

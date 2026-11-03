@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Développez votre équipe avec des employés IA",
+    "homeDescription": "Nessie offre à votre équipe des employés IA dotés de leurs propres adresses e-mail et numéros de téléphone : un service commercial qui fait le travail préparatoire, un CRM relié à tous les canaux clients, des campagnes, un service client dans toutes les langues et des employés numériques intégrés aux logiciels que vous utilisez déjà. Une alternative européenne à Slack que vous pouvez héberger vous-même.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Principal",
+    "team": {
+      "label": "Votre équipe",
+      "items": {
+        "employees": {
+          "label": "Employés IA",
+          "summary": "Regardez-les rechercher, répondre et rendre compte."
+        },
+        "teamwork": {
+          "label": "Travail d'équipe",
+          "summary": "Une équipe d'agents qui fonctionne comme une vraie équipe."
+        },
+        "people": {
+          "label": "Vos collaborateurs",
+          "summary": "Plus de temps pour les clients, la concentration et le travail créatif."
+        },
+        "control": {
+          "label": "Contrôle",
+          "summary": "Une équipe plus grande. Un contrôle total."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Solutions",
+      "items": {
+        "sales": {
+          "label": "Service commercial",
+          "summary": "Listes de prospects, premier contact et relances assurés par des agents ; les prospects chauds sont confiés à vos commerciaux."
+        },
+        "crm": {
+          "label": "CRM et canaux clients",
+          "summary": "Numéros de téléphone, WhatsApp, SMS, boîtes e-mail partagées, lettres d'information, réseaux sociaux."
+        },
+        "employees": {
+          "label": "Employés numériques",
+          "summary": "Un extrait de code place un agent dans le logiciel que vous utilisez déjà."
+        },
+        "industries": {
+          "label": "Secteurs",
+          "summary": "Salles d'évasion, restaurants, architectes, entrepreneurs du bâtiment, brasseries et bien d'autres."
+        }
+      }
+    },
+    "pricing": "Tarifs",
+    "docs": "Documentation",
+    "why": "Pourquoi Nessie"
+  },
+  "header": {
+    "search": "Rechercher",
+    "menu": "Menu",
+    "signIn": "Se connecter",
+    "account": "Votre compte"
+  },
+  "language": {
+    "button": "Langue : {{language}}",
+    "search": "Rechercher une langue",
+    "list": "Langues",
+    "noMatch": "Aucune langue ne correspond à cette recherche."
+  },
+  "cookie": {
+    "label": "Consentement aux cookies",
+    "text": "Nous utilisons des cookies essentiels pour faire fonctionner ce site. Avec votre accord, nous utilisons aussi des cookies de mesure d'audience pour savoir quelles pages sont les plus utiles.",
+    "policy": "Politique relative aux cookies",
+    "essential": "<strong>Essentiels</strong> Nécessaires à la connexion et à la sécurité. Toujours activés.",
+    "analytics": "<strong>Mesure d'audience</strong> Nous aide à comprendre quelles pages sont utiles.",
+    "save": "Enregistrer mes choix",
+    "preferences": "Préférences",
+    "reject": "Refuser les cookies non essentiels",
+    "accept": "Tout accepter"
+  },
+  "footer": {
+    "product": {
+      "title": "Produit",
+      "employees": "Employés IA",
+      "teamwork": "Travail d'équipe",
+      "people": "Vos collaborateurs",
+      "control": "Contrôle",
+      "pricing": "Tarifs",
+      "android": "Application Android"
+    },
+    "solutions": {
+      "title": "Solutions",
+      "sales": "Service commercial",
+      "crm": "CRM et canaux clients",
+      "employees": "Employés numériques",
+      "industries": "Secteurs"
+    },
+    "documentation": {
+      "title": "Documentation",
+      "installation": "Installation",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Exécuteurs à distance"
+    },
+    "why": {
+      "title": "Pourquoi Nessie",
+      "eu": "Fabriqué dans l'UE et résidence des données",
+      "contact": "Contact"
+    },
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "cookiePreferences": "Préférences en matière de cookies",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Documentation"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Service commercial",
+      "title": "Votre service commercial, avec des agents qui font le travail préparatoire",
+      "summary": "Les agents établissent les listes de prospects, le premier contact et chaque relance. Vos commerciaux échangent avec les prospects chauds."
+    },
+    "crm": {
+      "navLabel": "CRM et canaux clients",
+      "title": "CRM, numéros de téléphone et tous les canaux clients",
+      "summary": "Un seul CRM pour les personnes et les agents, avec numéros de téléphone, WhatsApp, SMS, boîtes e-mail partagées, lettres d'information et réseaux sociaux."
+    },
+    "employees": {
+      "navLabel": "Employés numériques",
+      "title": "Des employés numériques, au cœur de vos propres logiciels",
+      "summary": "Un extrait de code place un agent Nessie dans l'application web ou le panneau d'administration que votre équipe utilise déjà."
+    },
+    "siteAgents": {
+      "navLabel": "Configuration de l'agent de site",
+      "title": "Site Agent Toolbox",
+      "summary": "Comment installer un employé numérique : l'origine, le script, ce qu'il peut faire et qui paie son usage de l'IA."
+    },
+    "installation": {
+      "navLabel": "Installation",
+      "title": "Installer Nessie",
+      "summary": "Faites fonctionner Nessie sur l'infrastructure de votre choix, d'une seule machine à un cloud géré."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "L'API HTTP qui se trouve derrière chaque client Nessie, et comment vous authentifier auprès d'elle."
+    },
+    "connect": {
+      "navLabel": "Connecter ChatGPT et Claude",
+      "title": "Connecter ChatGPT, Claude et d'autres applications d'IA",
+      "summary": "Ajoutez Nessie à ChatGPT, Claude, Claude Code ou à tout client MCP, et choisissez ce qu'il peut faire en votre nom."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP et outils connectés",
+      "summary": "Connectez Nessie à des serveurs MCP, et appairez un agent externe pour qu'il puisse travailler dans Nessie en votre nom."
+    },
+    "executors": {
+      "navLabel": "Exécuteurs à distance",
+      "title": "Exécuteurs à distance",
+      "summary": "Donnez à un agent un vrai ordinateur sur lequel travailler, sous Linux, macOS ou Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Installer un exécuteur",
+      "title": "Configurer un exécuteur à distance",
+      "summary": "Installez, appairez et gérez un ordinateur qui fonctionne avec les agents Nessie."
+    },
+    "eu": {
+      "navLabel": "Fabriqué dans l'UE et résidence des données",
+      "title": "Fabriqué dans l'UE, et là où vivent vos données",
+      "summary": "Où Nessie est conçu, où vivent vos données et ce que vous contrôlez lorsque vous l'hébergez vous-même."
+    },
+    "contact": {
+      "navLabel": "Contact",
+      "title": "Contactez-nous",
+      "summary": "Posez-nous toutes vos questions sur Nessie, de la première découverte jusqu'à son déploiement pour toute votre entreprise."
+    },
+    "terms": {
+      "navLabel": "Conditions",
+      "title": "Conditions générales d'utilisation",
+      "summary": "Les conditions que vous acceptez lorsque vous utilisez Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Confidentialité",
+      "title": "Politique de confidentialité",
+      "summary": "Les données personnelles que Nessie traite, pourquoi, et ce que vous pouvez nous demander d'en faire."
+    }
+  },
+  "legal": {
+    "translationNotice": "Cette page est une traduction, fournie pour que vous puissiez la lire dans votre langue. En cas de différence avec la version anglaise, la version anglaise fait foi."
+  },
+  "notFound": {
+    "title": "Cette page n'existe pas.",
+    "lede": "L'adresse a peut-être changé, ou elle n'a peut-être jamais existé. Voici les pages qui existent.",
+    "home": "La page d'accueil"
+  }
+}

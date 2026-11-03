@@ -1,0 +1,136 @@
+{
+  "whatIs": {
+    "heading": "Qué es MCP",
+    "body": "El Model Context Protocol es una convención pequeña y abierta para describir herramientas a un modelo de lenguaje y para invocarlas. Un servidor declara lo que puede hacer (una lista de herramientas con nombre, cada una con un esquema JSON para sus argumentos), y un cliente descubre esa lista e invoca las herramientas en nombre del modelo. Es deliberadamente sobrio: el valor está en que una integración escrita una sola vez funcione con todos los modelos y todos los productos que hablen este protocolo."
+  },
+  "bothSides": {
+    "heading": "Nessie está en los dos lados",
+    "intro": "Conviene ser precisos con esto, porque las dos mitades se confunden con facilidad y viven en rutas deliberadamente distintas.",
+    "items": [
+      "<strong>Saliente.</strong> Nessie es un <em>cliente</em> MCP. Conectas servidores que gestiona otra persona, y las herramientas que exponen pasan a ser herramientas que tus agentes pueden usar. La superficie de gestión está en <code>/api/mcp/*</code>.",
+      "<strong>Entrante.</strong> Nessie también es un <em>servidor</em> MCP. Un agente que se ejecuta en otro sitio (Claude Code o Codex en el equipo de un desarrollador) puede llamar a tus tableros y documentos. Ese endpoint es <code>POST /mcp</code>, fuera de <code>/api</code> a propósito, para que los dos significados opuestos no compartan un segmento de ruta."
+    ]
+  },
+  "outbound": {
+    "heading": "Conectar un servidor MCP a Nessie",
+    "objects": {
+      "heading": "Entradas del catálogo e instancias",
+      "intro": "Hay dos objetos, y la distinción importa:",
+      "items": [
+        "Una <strong>entrada del catálogo</strong> es la definición de un servidor: su nombre, su transporte y cómo se autentica. Se escribe una vez y puede compartirse.",
+        "Una <strong>instancia</strong> es esa entrada instalada en un ámbito concreto, con las credenciales que llegan a ella. Instalar la misma entrada para dos equipos distintos produce dos instancias."
+      ],
+      "appStore": "A la mayoría de las personas no les toca ninguno de los dos directamente. La puerta de entrada en el admin es la tienda de aplicaciones en <code>/admin/apps</code>: explora el mismo catálogo con los datos de conexión ocultos, y <code>Connect</code> en una ficha crea una instancia. Los operadores que quieran los objetos en bruto usan <code>/api/mcp/catalog</code> y <code>/api/mcp/instances</code>.",
+      "discovery": "Si un servidor todavía no está en el catálogo, <code>POST /api/mcp/discover</code> recibe una URL y devuelve lo que el servidor dice de sí mismo, y <code>POST /api/mcp/library/import</code> trae una entrada de la biblioteca pública de servidores. Una primera conexión también puede crearse directamente desde una URL con <code>POST /api/apps/custom</code>."
+    },
+    "transports": {
+      "heading": "Transportes",
+      "http": "Nessie se conecta a servidores remotos por HTTP. Funcionan dos transportes: HTTP en streaming (el transporte MCP actual) y el transporte HTTP+SSE, más antiguo. Elige <code>http</code> salvo que el servidor solo ofrezca <code>sse</code>.",
+      "stdio": "<strong>El transporte <code>stdio</code> se rechaza para los conectores que tú escribes.</strong> stdio significa que el servidor MCP es un proceso local que arranca el host, y ejecutar programas arbitrarios dentro del servidor de Nessie no es algo que un operador pueda revisar de forma significativa. Los servidores que se publican solo como paquete para ejecutar en local se descartan de las importaciones de la biblioteca por el mismo motivo. Existe un valor <code>ws</code> en el campo de protocolo y no está implementado: una conexión que lo use falla cuando Nessie intenta abrirla."
+    },
+    "authentication": {
+      "heading": "Cómo se autentica Nessie ante el servidor",
+      "methods": "Una entrada del catálogo declara uno de cinco métodos: <code>none</code>, <code>api_key</code>, <code>bearer</code>, <code>basic</code> u <code>oauth2</code>.",
+      "apiKey": "<code>api_key</code> es una inyección de cabecera, y la entrada indica cuál y con qué prefijo; así, <code>Authorization: Bearer …</code>, <code>X-API-Key: …</code> y <code>X-Auth-Token: Token …</code> son el mismo método configurado de forma distinta. La clave se pega una sola vez con <code>POST /api/mcp/instances/:instanceId/secret</code> y no vuelve a ser legible nunca; ninguna respuesta de las rutas de instancias incluye una referencia a la credencial.",
+      "oauth": "<code>oauth2</code> tiene dos formas. Un servidor con endpoints fijos los tiene en su entrada del catálogo. Un servidor que publica metadatos estándar no necesita configurar nada: Nessie lee los documentos de recurso protegido y de servidor de autorización, y se crea a sí mismo un cliente mediante registro dinámico de clientes o mediante el documento de metadatos de ID de cliente que publica en su propia ruta well-known. En cualquier caso, el protocolo es <code>POST /api/mcp/instances/:instanceId/oauth/start</code>, seguido de la redirección del proveedor de vuelta a <code>GET /api/mcp/oauth/callback</code>. El token de estado es de un solo uso, se guarda en la base de datos y es válido durante diez minutos, y PKCE se usa siempre.",
+      "personal": "Hay una regla que sorprende a la gente: ni siquiera un propietario de la organización puede asociar un token personal u OAuth a otra persona. Una credencial compartida solo es posible para una entrada de clave de API que se haya validado como tal; cualquier otra cosa se rechaza. Una credencial que pertenece a una persona sigue perteneciendo a esa persona."
+    },
+    "credentials": {
+      "heading": "Dónde viven las credenciales",
+      "body": "Los secretos de los conectores y los paquetes de tokens OAuth se guardan en tu propia base de datos Postgres, en sobres AES-256-GCM con un propósito concreto, bajo el anillo de claves de cifrado del despliegue, que se versiona de forma independiente, y se direccionan solo mediante referencias opacas <code>secret_*</code>. Deliberadamente <em>no</em> están en la bóveda de secretos externa que guarda los demás secretos de Nessie. Un despliegue de producción que no haya configurado el almacén cifrado no arranca, en lugar de completar un flujo OAuth que luego perdería por el camino."
+    },
+    "reach": {
+      "heading": "Hasta dónde llega una conexión",
+      "scopes": "Una instancia se instala en uno de seis ámbitos: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> o <code>user</code>. Ese ámbito es un techo firme sobre qué ejecuciones pueden usarla, y las concesiones solo pueden reducirlo, nunca ampliarlo; así, un conector que instalaste con tu propia cuenta no puede convertirse en silencio en uno de toda la organización.",
+      "who": "Quién puede instalar en cada sitio sigue la misma forma: un propietario gestiona las instalaciones en cualquier ámbito; un administrador gestiona los ámbitos compartidos y los suyos propios; el resto instala conectores en su propio ámbito <code>user</code> y puede ver las instalaciones compartidas a las que tiene acceso."
+    },
+    "tools": {
+      "heading": "Dar una herramienta a un agente",
+      "projection": "Conectar un servidor no entrega sus herramientas a nadie. Cuando se instala una instancia, Nessie la sondea y proyecta cada herramienta que anuncia en el registro de herramientas, que es lo que el admin muestra en <code>/admin/advanced/tools</code>: herramientas integradas, herramientas MCP, herramientas de paquete y herramientas del ejecutor, todas en una sola lista, cada una con su origen y su estado.",
+      "status": "Una herramienta proyectada tiene uno de tres estados: <code>active</code>, <code>pending_review</code> o <code>disabled</code>. Las herramientas de una instalación de ámbito compartido llegan como <code>pending_review</code> y hay que aprobarlas en esa página antes de que un agente las vea; las herramientas de tu propia instalación de ámbito <code>user</code> están activas desde el primer momento, porque la única persona expuesta eres tú. La revisión es recurrente, no una ceremonia única: si un sondeo posterior detecta que la descripción o el esquema de una herramienta ha cambiado, vuelve a <code>pending_review</code> y deja de ofrecerse hasta que alguien revise el cambio.",
+      "whoMayCall": "Qué agentes pueden llamar después a una herramienta activa se decide de dos formas:",
+      "callItems": [
+        "Una conexión creada desde la tienda de aplicaciones <strong>exige una concesión explícita</strong>. Un agente solo obtiene la herramienta cuando una concesión la nombra, y la concesión se comprueba contra la huella actual de la herramienta, así que una herramienta modificada necesita una decisión nueva.",
+        "En los demás casos, la herramienta está activada por defecto para los agentes que alcanza su ámbito, y los agentes concretos se desactivan en el panel de detalle de la herramienta."
+      ],
+      "grants": "Una concesión nombra exactamente un principal (un rol o un agente, nunca ambos), y una denegación gana a una concesión. Para una conexión de ámbito <code>user</code> la pregunta no se plantea: cualquier agente con el que hable esa persona puede usarla, y lo único que la retiene es un interruptor de desactivación explícito.",
+      "wrongPlace": "Hay algo fácil de buscar en el lugar equivocado: <code>/settings/accounts</code> en el admin son las <em>cuentas conectadas</em>: Slack, buzones de correo, suscripciones de modelos y los enlaces OAuth a Linear, Jira, GitHub y Trello que respaldan los tableros externos. Los conectores MCP están en <code>/admin/apps</code>, y las herramientas que producen están en <code>/admin/advanced/tools</code>."
+    },
+    "approvals": {
+      "heading": "Puertas de aprobación en las llamadas a herramientas",
+      "body": "Algunas llamadas a herramientas se detienen y esperan a una persona. Cuando eso ocurre, la ejecución no falla: la invocación se congela (el nombre de la herramienta, un hash de sus argumentos y el estado suficiente para reanudarla) y aparece una solicitud de aprobación en <code>/api/approvals</code> para que alguien la responda. Reanudar es idempotente, así que una aprobación duplicada no puede ejecutar la llamada dos veces. La persona que decide ve un resumen acotado de lo que se pide; los argumentos exactos y la ejecución de origen se quedan en el servidor.",
+      "intro": "Hay dos puertas distintas, y se configuran de forma diferente.",
+      "items": [
+        "<strong>Las puertas estructurales</strong> son una propiedad de ciertas herramientas integradas y no se pueden configurar. Enviar correo desde el buzón propio de un agente o desde uno conectado, enviar un borrador de Gmail, desconectar una cuenta de correo, crear, modificar o cancelar un evento de calendario, y una acción de navegador que escribiría en un sitio en el que el navegador no tiene sesión iniciada están todas protegidas así. Tienen una ventana de 24 horas para responder, en lugar de los 30 minutos habituales.",
+        "<strong>Las puertas de política</strong> vienen de reglas de política sobre el par <code>tool</code>/<code>invoke</code>. Una regla que permite una invocación puede llevar <code>requiresApproval</code>, y sin una aprobación verificada la evaluación devuelve <code>APPROVAL_REQUIRED</code> en lugar de ejecutar. Las reglas se evalúan primero las denegaciones y se ordenan por ámbito."
+      ],
+      "gap": "No hemos podido confirmar qué pantalla del admin crea una regla de política <code>requiresApproval</code> para una herramienta: el modelo de datos y la aplicación están implementados, pero no la pantalla que escribe esa regla."
+    }
+  },
+  "inbound": {
+    "heading": "Conectar un agente externo a Nessie",
+    "intro": "En la otra dirección. Nessie ejecuta un servidor MCP propio en <code>POST /mcp</code>, sobre HTTP en streaming, y no tiene estado: cada llamada lleva su propia credencial y resuelve a su propio actor, así que no hay ninguna sesión a la que fijar un cliente en una réplica concreta. ChatGPT, Claude, Claude Code, Codex o un agente en el portátil de alguien pueden trabajar sobre tus tableros, documentos y clientes desde dentro de la herramienta que esa persona ya usa. La guía paso a paso para cada app está en <connect>Conecta ChatGPT, Claude y otras apps de IA</connect>.",
+    "credential": {
+      "heading": "Qué es realmente una credencial vinculada",
+      "intro": "Esta es la parte que hay que entender bien, porque el modelo mental obvio (una clave de API con permisos adjuntos) es el equivocado.",
+      "notIdentity": "<strong>Una credencial vinculada nunca es una identidad.</strong> Nombra a una persona, y cada llamada a una herramienta se ejecuta como esa persona, contra las mismas funciones de servicio a las que llaman las rutas HTTP. Por tanto, un agente no puede llegar a nada que la persona que se lo prestó no pudiera alcanzar haciendo clic. Los ámbitos solo reducen ese alcance; no existe ningún ámbito que lo amplíe.",
+      "liveness": "La vigencia se vuelve a leer en cada llamada, nunca se da por buena desde el token: la revocación, la caducidad, la versión del token del usuario, su pertenencia a la organización y su rol actual. Una degradación, una desactivación o un «cierra sesión en todas partes» afectan a la siguiente llamada del agente, y no esperan a que la credencial caduque.",
+      "token": "El token es opaco, lleva el prefijo <code>nag1_</code>, se guarda solo como hash SHA-256 y dura 90 días. Se rechaza con un <code>403</code> específico en cualquier ruta que no sea el endpoint de MCP: presentarlo en otro sitio no es un éxito parcial que haya que reintentar, y eso es lo que impide que «presté mis tableros a un agente» signifique «le presté mi cuenta»."
+    },
+    "connect": {
+      "heading": "Dos formas de conectar",
+      "browser": "Una app que puede abrir un navegador (ChatGPT, Claude, Claude Code, Codex) usa el perfil de autorización MCP: OAuth 2.1 con PKCE (S256), registro dinámico de clientes en <code>POST /mcp/oauth/register</code>, tokens de refresco e indicadores de recurso. La app envía a la persona a <code>/settings/security</code>, esta elige lo que la app puede hacer y a cuáles de sus equipos llega, y el navegador vuelve a la app con un código. Su token de acceso dura una hora y se renueva; la conexión dura 90 días.",
+      "device": "Un agente de línea de comandos no controla ningún navegador ni puede alojar una URL de callback, así que se empareja con la concesión de autorización de dispositivo (RFC 8628).",
+      "steps": [
+        "El agente llama a <code>POST /mcp/auth/device</code> con un <code>clientName</code> y los <code>scopes</code> que quiere. Recibe un <code>device_code</code>, un <code>user_code</code> corto, un <code>verification_uri</code> y un <code>verification_uri_complete</code> con el código ya en la query, además del <code>interval</code> de sondeo y un <code>expires_in</code>. Imprime la URI.",
+        "Una persona abre esa URI con la sesión iniciada, en <code>/settings/security</code>. Ve qué agente lo pide, en nombre de qué cuenta trabajaría, hasta cuándo y exactamente lo que podría hacer, y elige <strong>Allow</strong> o <strong>Don’t allow</strong>.",
+        "El agente sondea <code>POST /mcp/auth/token</code> con el <code>deviceCode</code>, respetando <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> y <code>access_denied</code>. Si tiene éxito, recibe <code>{ access_token, token_type, scope, expires_at }</code>."
+      ],
+      "humanStep": "En cualquier caso hay un paso humano, porque la credencial hereda los permisos de una persona, así que una persona tiene que decidir prestarlos. Aquí nada genera acceso de la nada. Conectar también se puede desactivar para toda una organización en <code>/admin/security?tab=programs</code>, y esa respuesta se comprueba cuando alguien permite una conexión, no cuando un agente inicia una."
+    },
+    "discovery": {
+      "heading": "Descubrimiento",
+      "chain": "Un <code>POST /mcp</code> sin autenticar responde <code>401</code> con una cabecera <code>WWW-Authenticate</code> que apunta a <code>/.well-known/oauth-protected-resource</code> (RFC 9728), que nombra este origen como servidor de autorización; sus metadatos en <code>/.well-known/oauth-authorization-server</code> (RFC 8414) nombran los endpoints de registro, autorización, token y revocación. Esa cadena es todo lo que necesita un cliente una vez tiene la dirección. Para encontrar la dirección a partir de un dominio, un agente lee <code>/.well-known/ai-catalog.json</code>, que nombra la Server Card en <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). Los endpoints de la concesión de dispositivo aparecen en el documento de recurso protegido bajo <code>x-nessie-device-authorization</code>.",
+      "alias": "Un despliegue también puede responder en una segunda dirección más corta: <code>https://nessie.works/mcp</code> de Nessie Cloud se reenvía a la API, y un cliente que llegó por esa vía recibe esa dirección como recurso, mientras que el inicio de sesión sigue en la API. Una redirección no serviría, porque un cliente rechaza metadatos que nombren una dirección distinta de la que se le dio. El operador enumera estos orígenes en <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
+    },
+    "scopes": {
+      "heading": "Ámbitos y herramientas",
+      "intro": "Los ámbitos son deliberadamente gruesos: un ámbito que nadie sabe explicar es un ámbito que nadie configura bien. Una conexión que llega a más de un equipo los enumera con <code>nessie_team_list</code>, y cada una de las demás herramientas indica entonces su <code>teamId</code>.",
+      "scopeHeader": "Ámbito",
+      "reachesHeader": "Alcanza",
+      "rows": {
+        "boardsRead": "Proyectos, tableros y tickets, con sus comentarios, archivos, etiquetas, tipos y listas de verificación",
+        "boardsWrite": "Crear, editar y mover tickets, y todo lo que contienen",
+        "documentsRead": "Espacios de conocimiento, documentos y hojas de cálculo",
+        "documentsWrite": "Redactarlos y editarlos, y pedir publicar uno",
+        "clientsRead": "La bandeja de entrada de clientes, los contactos, las listas de contactos, los boletines y los formularios de contacto",
+        "clientsWrite": "Notas, tomar, asignar y cerrar conversaciones, listas de contactos y preparación de boletines",
+        "clientsSend": "Todo lo que recibe un cliente: una respuesta, un primer correo o un SMS. Nunca se marca salvo que la persona lo marque"
+      },
+      "missingScope": "Una llamada sin el ámbito que necesita vuelve como resultado de herramienta que nombra el ámbito que hay que pedir, no como error de transporte, para que el modelo pueda informar de algo útil en lugar de reintentar contra un muro.",
+      "trackers": "No hay una familia de herramientas aparte para los gestores de tareas externos. Un tablero es un tablero, tanto si sus tareas se originan en Nessie como si se replican desde Linear, Jira, GitHub o Trello, así que un único conjunto de herramientas cubre ambos, y cada tarea indica de dónde viene. Lo que cambia es la escritura: un tablero replicado desde una fuente de solo lectura rechaza una escritura con palabras, indicando al agente que el ticket lo tiene el otro sistema y que reintentar no servirá de nada."
+    },
+    "publishing": {
+      "heading": "Publicar un documento es una aprobación, nunca un ámbito",
+      "rule": "Los agentes redactan; una persona publica. Esa regla se aplica a los agentes propios de Nessie rechazando sin más a un actor agente, pero una credencial vinculada se resuelve como una <em>persona</em>, así que ese rechazo no puede detectarla. La puerta tiene que estar en otro sitio.",
+      "approval": "Por eso <code>nessie_doc_publish</code> no publica. Abre una aprobación <code>knowledge.page.publish</code>, la misma que abre un agente de Nessie, y devuelve <code>{ status: \"awaiting_approval\", approvalId }</code>. Si se consulta de nuevo, devuelve la misma solicitud en lugar de abrir una segunda. La decisión se toma como se toma cualquier decisión de publicación en Nessie: una persona, sobre ese documento, en el momento en que existe.",
+      "noScope": "<strong>Deliberadamente no hay ningún ámbito de publicación.</strong> Hubo uno (una casilla marcada al emparejar que decía que este agente podía publicar), y se retiró. Decidía, una vez y durante noventa días, una pregunta que el producto plantea por documento en todas partes, y lo decidía antes de que el documento existiera, de modo que la persona que marcaba la casilla no podía saber qué estaba aceptando publicar. <code>nessie_doc_publish</code> necesita <code>documents_write</code>, porque pedir no es gratis: lee la página y pone una decisión delante de alguien, pero ese ámbito no concede nada sobre la publicación.",
+      "identities": "En la solicitud se registran dos identidades, y la distinción es determinante. El <strong>solicitante es la credencial</strong>, nunca la persona en cuyo nombre actúa. El <strong>aprobador requerido es esa persona</strong>, y solo ella puede responder. Si la solicitud nombrara a la persona como solicitante, la regla que impide aprobar la propia solicitud descalificaría a la única persona con derecho a decidir."
+    },
+    "revoking": {
+      "heading": "Ver y revocar lo que está emparejado",
+      "list": "Los agentes emparejados de cada persona aparecen en <code>/settings/security</code>, con una etiqueta y un control de revocación para cada uno. Un propietario o administrador de la organización ve todas las credenciales de la organización en <code>/admin/security?tab=programs</code> (cómo se llama cada una, qué puede hacer, si sigue vigente y en nombre de qué cuenta trabaja) y puede revocar cualquiera. La lista personal es solo para uno mismo: una lista de credenciales vigentes es una lista de puntos de apoyo, no una lectura general.",
+      "audit": "Las escrituras hechas con una credencial se atribuyen a la persona que la presta y llevan el id de la credencial en los metadatos de auditoría, así que el registro puede distinguir una edición propia de una que hizo su agente por ella."
+    },
+    "gaps": {
+      "heading": "Lo que todavía no está disponible",
+      "intro": "Lo decimos de forma explícita, porque la distancia entre las capacidades de un protocolo y las de un servidor concreto es donde suele fallar la documentación:",
+      "items": [
+        "El chat, los canales, las ejecuciones y la gestión de agentes no se exponen por MCP.",
+        "Un programa prepara un boletín y una persona lo envía: nada envía, programa ni borra una campaña, y el propio correo se escribe en el diseñador.",
+        "Vincular y fusionar contactos, los cambios de esquema del CRM, las importaciones y la configuración de canales siguen en manos de una persona en el navegador.",
+        "El interruptor de conexión es un ajuste a nivel de organización. Los ajustes a nivel de equipo y las excepciones personales no se pueden definir hoy desde un equipo ni por una persona."
+      ]
+    }
+  }
+}

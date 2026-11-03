@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Branchen",
+    "title": "In welcher Branche sind Sie tätig?",
+    "text": "Tippen Sie auf Ihre Branche, um zu sehen, was ein Team aus Agenten dort den ganzen Tag erledigt, was es ohne Aufforderung als Nächstes tut und wo Ihre Mitarbeitenden die Kontrolle behalten.",
+    "other": "Weitere Branchen"
+  },
+  "suite": {
+    "sales": "Vertriebsabteilung",
+    "research": "Recherche und Beobachtung von Ausschreibungen",
+    "crm": "CRM",
+    "phone": "Telefonnummern, WhatsApp und SMS",
+    "mailboxes": "Geteilte Postfächer",
+    "newsletter": "Newsletter und Kampagnen",
+    "social": "Social Media",
+    "support": "Kundensupport aus Ihren Dokumenten",
+    "translation": "Jede Sprache",
+    "documents": "Ihre Dokumente",
+    "employees": "Digitale Mitarbeitende in Ihrer eigenen Software"
+  },
+  "items": {
+    "breweries": {
+      "label": "Brauereien und Getränkehersteller",
+      "subtitle": "Jede Kneipe im Land gefunden, angesprochen und nachgefasst.",
+      "title": "Eine Brauerei, die jede Craft-Beer-Kneipe im Land erreicht",
+      "summary": "Agenten, die die Liste jeder Kneipe erstellen, die sich zu beliefern lohnt, das Gespräch per SMS oder E-Mail eröffnen, lückenlos nachfassen und nur die Biersorten anbieten, die Sie vorrätig haben."
+    },
+    "escapeRooms": {
+      "label": "Escape Rooms und Attraktionen",
+      "subtitle": "Buchungen, Fragen und Newsletter, in der Sprache jedes Besuchers.",
+      "title": "Ein Escape Room, der jeden Besucher in seiner Sprache beantwortet",
+      "summary": "Kontaktformular, Buchungskalender und Newsletter-Liste – alles wird von Agenten betreut, die sich jeden Besucher merken und ihm in seiner eigenen Sprache schreiben."
+    },
+    "hotels": {
+      "label": "Hotels und Ferienwohnungen",
+      "subtitle": "Gäste erhalten rund um die Uhr Antwort, in ihrer eigenen Sprache.",
+      "title": "Eine Rezeption, die nie schließt",
+      "summary": "Agenten, die Gästen per E-Mail, WhatsApp und Telefon in deren Sprache antworten, auf Basis dessen, was Sie ihnen über die Zimmer, die Umgebung und die Hausregeln gesagt haben."
+    },
+    "restaurants": {
+      "label": "Restaurants und Cafés",
+      "subtitle": "Lager, Reservierungen, Bewertungen und die Bestellung am Mittwoch.",
+      "title": "Ein Restaurant, das bestellt, bevor das Regal leer ist",
+      "summary": "Agenten, die Ihr Warenwirtschaftssystem, Ihre Reservierungen und Ihre Bewertungen im Blick haben und am Mittwoch nachfragen, ob bestellt werden soll, damit am Wochenende nichts fehlt."
+    },
+    "accountants": {
+      "label": "Steuerberater und Berater",
+      "subtitle": "Unterlagen nachgefordert, Fristen eingehalten, Mandanten eingearbeitet.",
+      "title": "Eine Kanzlei, in der jede Frist eingehalten wird, bevor sie knapp wird",
+      "summary": "Agenten, die Mandanten an fehlende Unterlagen erinnern, jede Abgabefrist im Blick behalten, einen neuen Mandanten aufnehmen und die Fragen beantworten, die Mandanten jedes Quartal stellen."
+    },
+    "charities": {
+      "label": "Gemeinnützige Organisationen und Vereine",
+      "subtitle": "Fördermittel gefunden, Anträge vorbereitet, Spender bedankt, Ehrenamtliche koordiniert.",
+      "title": "Eine gemeinnützige Organisation, die bis zum Morgen fünf Förderanträge fertig hat",
+      "summary": "Agenten, die jede Förderung finden, für die Sie infrage kommen, den Antrag aus Ihren eigenen Dokumenten vorbereiten, jedem Spender danken und Ehrenamtliche auf dem Laufenden halten."
+    },
+    "clinics": {
+      "label": "Praxen, Salons und Studios",
+      "subtitle": "Terminkalender voll, Erinnerungen verschickt, Ausfälle neu besetzt.",
+      "title": "Ein Terminkalender, der sich selbst füllt und voll bleibt",
+      "summary": "Agenten, die Termine über jeden Kanal buchen, Erinnerungen versenden, einen freigewordenen Termin von der Warteliste neu besetzen und die Fragen beantworten, die täglich bei Ihnen eingehen."
+    },
+    "recruiters": {
+      "label": "Personalvermittlungen",
+      "subtitle": "Kandidaten gefunden, vorgeprüft und terminiert; Kunden bleiben im Kontakt.",
+      "title": "Eine Personalvermittlung, die Kandidaten sucht, während Sie vermitteln",
+      "summary": "Agenten, die Kandidaten finden, das erste Screening übernehmen, Gespräche terminieren und jeden Kunden und jeden Kandidaten im Blick behalten, damit Ihre Berater ihren Tag mit Vermitteln verbringen."
+    },
+    "architects": {
+      "label": "Architekturbüros",
+      "subtitle": "Jede Kommune und jeder große Auftraggeber wird für die nächste Ausschreibung beobachtet.",
+      "title": "Ein Architekturbüro mit vier Angeboten, die jeden Morgen bereitliegen",
+      "summary": "Agenten, die die Planungsportale jeder Kommune und die 500 größten Unternehmen auf Architekturaufträge beobachten und die Angebote vorformulieren, bevor Sie ins Büro kommen."
+    },
+    "builders": {
+      "label": "Bauunternehmen und Handwerk",
+      "subtitle": "Ausschreibungen gefunden, Angebote erstellt, Kunden auf dem Laufenden gehalten.",
+      "title": "Ein Bauunternehmen, das auf jeden passenden Auftrag ein Angebot abgibt",
+      "summary": "Agenten, die öffentliche Ausschreibungen und private Anfragen beobachten, Angebote auf Basis Ihrer Preisliste erstellen und jeden Kunden über den Stand auf der Baustelle informiert halten."
+    },
+    "estateAgents": {
+      "label": "Immobilienmakler und Vermietungsbüros",
+      "subtitle": "Besichtigungen gebucht, Kaufinteressenten nachgefasst, Vermieter auf dem Laufenden.",
+      "title": "Ein Immobilienbüro, bei dem keine Besichtigung vergessen wird",
+      "summary": "Agenten, die jede Portalanfrage beantworten, Besichtigungen buchen, jeden Interessenten nachfassen und Vermieter und Verkäufer informiert halten, ohne dass ein Makler zum Telefon greifen muss."
+    },
+    "shops": {
+      "label": "Läden und Onlineshops",
+      "subtitle": "Neuheiten für Stammkunden, Support aus Ihren Dokumenten, Kampagnen.",
+      "title": "Ein Laden, dessen Stammkunden immer wissen, was neu da ist",
+      "summary": "Agenten, die Ihren Stammkunden per WhatsApp oder SMS mitteilen, was gerade eingetroffen ist, Support aus Ihren eigenen Dokumenten beantworten und die Kampagnen fahren, die Ihr Team freigibt."
+    }
+  }
+}

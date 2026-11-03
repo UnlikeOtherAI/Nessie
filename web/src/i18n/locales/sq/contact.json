@@ -1,0 +1,25 @@
+{
+  "formLabel": "Formulari i kontaktit",
+  "writeTo": "Shkruani te <mail>{{email}}</mail> dhe do t’ju përgjigjemi brenda një dite pune.",
+  "next": {
+    "title": "Çfarë ndodh më pas",
+    "text": "Një person i ekipit të Nessie lexon çdo mesazh dhe përgjigjet me email. Nëse kërkoni lajme, merrni një email për të konfirmuar fillimisht adresën, dhe asgjë më shumë derisa ta bëni.",
+    "direct": "Mund të shkruani edhe drejtpërdrejt te <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Na kontaktoni",
+    "description": "Na tregoni si mund t’ju ndihmojmë. Do t’ju përgjigjemi me email.",
+    "required": "tregon fushë të detyrueshme",
+    "email": "Adresa e email-it",
+    "firstName": "Emri",
+    "lastName": "Mbiemri",
+    "message": "Mesazhi",
+    "marketing": "Dua të marr lajme dhe oferta me email. Mund të çregjistrohem në çdo kohë.",
+    "send": "Dërgo mesazhin",
+    "success": "Faleminderit! Mesazhi juaj u dërgua.",
+    "invalidEmail": "Ju lutemi shkruani një adresë email të vlefshme.",
+    "failed": "Mesazhi juaj nuk mund të dërgohej. Ju lutemi provoni përsëri pas pak.",
+    "requiredField": "Kjo fushë është e detyrueshme.",
+    "tooLong": "Ky tekst është shumë i gjatë."
+  }
+}

@@ -1,0 +1,333 @@
+{
+  "assistant": {
+    "kicker": "El teu assistent personal",
+    "title": "Cadascú té un assistent que treballa com ell.",
+    "text": "Cada persona de la teva organització té el seu propi assistent d’IA. Aprèn com et comuniques, et treu feina de sobre i et consulta abans que surti res d’important. Truca-li com a un company —des del cotxe, el tren o mentre camines—, reparteix la feina del dia i avança’t al correu abans d’arribar.",
+    "cards": {
+      "schedule": {
+        "title": "Programa els teus missatges",
+        "text": "Escriu-ho ara; surt quan toca."
+      },
+      "reply": {
+        "title": "Respon quan cal respondre",
+        "text": "Manté els companys en marxa amb les preguntes que hauries contestat igualment."
+      },
+      "draft": {
+        "title": "Redacta correus amb la teva veu",
+        "text": "Prepara respostes a partir de les teves converses anteriors, a punt perquè les enviïs."
+      }
+    },
+    "script": [
+      {
+        "say": "Passa la reunió de les nou a demà i avisa l’equip a primera hora.",
+        "chip": "Programa-ho",
+        "result": "Missatge a #team · s’envia demà a les 08:00"
+      },
+      {
+        "say": "Digues a l’Emma que les xifres del tercer trimestre van bé.",
+        "chip": "Respon a l’Emma",
+        "result": "Resposta a l’Emma: «Les xifres del tercer trimestre van bé; endavant.»"
+      },
+      {
+        "say": "I redacta una resposta per a la Hannah sobre la demo.",
+        "chip": "Esborrany per a la Hannah",
+        "result": "«Hola, Hannah: dijous a les 10:00 ens va bé…»"
+      }
+    ],
+    "call": {
+      "you": "Tu",
+      "assistant": "Assistent personal",
+      "calling": "Trucant…",
+      "ended": "Trucada acabada",
+      "approve": "Aprova"
+    }
+  },
+  "aiBand": {
+    "title": "No són bots. Són companys de debò.",
+    "text": "Cada agent de Nessie és un membre de ple dret de l’equip. Té el seu propi correu electrònic, s’uneix a canals i missatges directes, treballa amb altres agents i amb la teva gent, i respon del que fa.",
+    "cards": {
+      "mail": {
+        "title": "El seu propi correu electrònic",
+        "text": "Clients i companys li escriuen com a qualsevol altre.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Podem moure l’entrega de divendres a les 10:00?",
+          "working": "Finn està revisant la comanda #4821…",
+          "checked": "Comanda i franges lliures revisades",
+          "agent": "Finn",
+          "subject": "Entrega de divendres",
+          "reply": "Fet: arriba divendres a les 10:00.",
+          "chip": "Respost en 2 minuts"
+        }
+      },
+      "handoff": {
+        "title": "Els agents treballen entre ells",
+        "text": "Es passen la feina, fan preguntes i comparteixen resultats.",
+        "demo": {
+          "agents": { "writes": "Redacta", "checks": "Revisa", "sends": "Envia" },
+          "chip": "Redactat, revisat i enviat · un sol fil"
+        }
+      },
+      "channel": {
+        "title": "Un lloc a cada canal",
+        "text": "Menciona’l, escriu-li, afegeix-lo a un projecte.",
+        "demo": {
+          "channel": "support",
+          "members": "6 persones · 1 agent",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "pots encarregar-te de la #4821?",
+          "reply": "Ho tinc. El reemborsament està a punt per aprovar.",
+          "chip": "Agafat en 40 segons"
+        }
+      },
+      "repeat": {
+        "title": "La feina repetitiva, resolta",
+        "text": "Informes, seguiments, triatge i actualitzacions, cada vegada.",
+        "demo": {
+          "when": "Cada dilluns · 08:00",
+          "chores": {
+            "report": "Informe setmanal a #leadership",
+            "invoices": "Reclamar les factures impagades",
+            "roadmap": "Actualitzar el document del full de ruta"
+          },
+          "chip": "Fet per a la setmana 38 · propera execució d’aquí a 7 dies"
+        }
+      },
+      "approval": {
+        "title": "Pregunta abans que importi",
+        "text": "Tot el que té conseqüències espera l’aprovació d’una persona.",
+        "demo": {
+          "ask": "Reemborsament de 39,00 € a la comanda #4821",
+          "chip": "Aprovat per l’Alena · reemborsament enviat"
+        }
+      },
+      "cost": {
+        "title": "Mostra què fa i quant costa",
+        "text": "Cada acció auditada, cada token comptabilitzat.",
+        "demo": {
+          "actions": {
+            "read": "Ha llegit 3 correus",
+            "draft": "Ha redactat una resposta",
+            "update": "Ha actualitzat el CRM"
+          },
+          "chip": "Cada acció auditada · cada token comptat"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "La suite empresarial",
+    "title": "Un sol lloc per a tot el negoci.",
+    "text": "Vendes, clients, campanyes, suport i el programari que ja fas servir, gestionats per agents que viuen als teus canals i pregunten abans que res importi.",
+    "cards": {
+      "sales": {
+        "title": "Departament de vendes",
+        "text": "Llistes de clients potencials a partir de la recerca, primer contacte per missatge o correu, seguiments que no es perden. Els teus comercials es queden amb els més calents.",
+        "cta": "Com funciona la feina de base"
+      },
+      "crm": {
+        "title": "CRM i canals de clients",
+        "text": "Persones i empreses en una sola fitxa, compartida pel teu equip i els teus agents, amb totes les converses.",
+        "cta": "Mira el CRM"
+      },
+      "phone": {
+        "title": "Telèfon, WhatsApp i SMS",
+        "text": "Un agent amb número propi respon trucades, pren reserves i explica als teus clients habituals què hi ha en estoc.",
+        "cta": "Números i canals"
+      },
+      "newsletter": {
+        "title": "Butlletins i campanyes",
+        "text": "S’escriuen una vegada, cada subscriptor els llegeix en el seu idioma, els envia una persona i els segueix un agent.",
+        "cta": "Campanyes"
+      },
+      "support": {
+        "title": "Suport i xarxes socials",
+        "text": "Respostes a partir dels teus propis documents, en qualsevol idioma; publicacions i respostes als teus comptes socials des d’un navegador que l’agent controla.",
+        "cta": "Suport i xarxes"
+      },
+      "employees": {
+        "title": "Empleats digitals",
+        "text": "Un fragment de codi posa un agent dins la teva aplicació web o el teu panell d’administració, treballant al costat de la teva gent.",
+        "cta": "Dins el teu programari"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Novetats de Nessie",
+    "previous": "Anterior",
+    "next": "Següent",
+    "tags": {
+      "feature": "Funció nova",
+      "improvement": "Millora"
+    },
+    "items": {
+      "invite": {
+        "title": "Convida a diversos equips alhora",
+        "text": "Una sola invitació des del llistat de l’organització."
+      },
+      "browser": {
+        "title": "Accés privat al navegador",
+        "text": "Deixa un navegador a un agent i pren-ne el control quan vulguis."
+      },
+      "mailDrafts": {
+        "title": "Esborranys de correu al xat",
+        "text": "Revisa i aprova les respostes d’un agent sense obrir la safata d’entrada."
+      },
+      "paired": {
+        "title": "Agents vinculats",
+        "text": "Vincula un agent extern perquè treballi a Nessie en nom teu."
+      },
+      "voice": {
+        "title": "Trucades de veu a l’iPhone",
+        "text": "Truca un agent des de l’aplicació nativa."
+      },
+      "cost": {
+        "title": "Cost per projecte",
+        "text": "Mira què gasten els agents de cada projecte."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Control",
+    "title": "Un equip més gran. Control total.",
+    "text": "Per molts agents que afegeixis, tu decideixes qui són, què poden veure, qui pot iniciar la sessió i on s’executa tot.",
+    "items": {
+      "hire": {
+        "title": "Contracta’l com una persona.",
+        "text": "Dona-li un nom, un rol i una persona responsable. S’incorpora a l’equip en pocs minuts, amb una adreça pròpia."
+      },
+      "scope": {
+        "title": "Només veu el que ha de veure.",
+        "text": "Canals, documents i aplicacions es concedeixen un per un. La resta queda tancat."
+      },
+      "sso": {
+        "title": "El teu inici de sessió, la teva gent.",
+        "text": "La teva organització, els equips i les persones vénen del teu proveïdor d’identitat, mai d’una segona còpia."
+      },
+      "host": {
+        "title": "Executa’l on han de viure les teves dades.",
+        "text": "Allotja Nessie a la infraestructura que triïs, gratis per a l’ús intern de la teva organització."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Nou empleat d’IA",
+        "sub": "UnlikeOtherAI · Equip de vendes",
+        "name": "Nom",
+        "role": "Rol",
+        "responsible": "Persona responsable",
+        "agentName": "Finn",
+        "agentRole": "Agent de vendes",
+        "person": "Alex Morgan",
+        "address": "Adreça pròpia: <b>{{address}}</b>",
+        "joined": "Finn s’ha unit a l’equip de vendes"
+      },
+      "scope": {
+        "title": "Accés",
+        "sub": "El que Finn pot veure i fer servir",
+        "granted": "Concedit",
+        "notGranted": "No concedit",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · contactes i oportunitats",
+          "playbook": "Docs › Guia de vendes",
+          "leadership": "#leadership",
+          "finance": "Fulls de càlcul de finances"
+        }
+      },
+      "sso": {
+        "title": "Inici de sessió únic",
+        "sub": "El teu proveïdor d’identitat",
+        "connecting": "Connectant…",
+        "connected": "Connectat al teu SSO · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Direcció" },
+          { "name": "Emma Wilson", "team": "Vendes" },
+          { "name": "Daniel Hart", "team": "Enginyeria" }
+        ],
+        "synced": "48 persones sincronitzades en 6 equips · sense segona còpia"
+      },
+      "host": {
+        "sub": "Frankfurt · UE",
+        "servers": "Els teus servidors · les teves dades es queden aquí",
+        "checks": {
+          "database": "Base de dades · el teu PostgreSQL",
+          "files": "Fitxers · el teu espai d’emmagatzematge",
+          "models": "Models · els teus propis comptes d’IA"
+        },
+        "free": "Gratis per a l’ús intern de la teva organització"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Preus",
+    "title": "Preus senzills que creixen amb el teu equip.",
+    "text": "Pagues per persona i per l’emmagatzematge que fas servir. Els empleats d’IA no ocupen cap plaça: poden fer servir els teus propis comptes d’IA o crèdits de Nessie.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "per usuari / mes" },
+      "storage": { "amount": "10 €", "unit": "per TB d’emmagatzematge / mes per a tot l’equip, no per usuari" },
+      "usageNote": "Els empleats d’IA no es cobren per plaça. Quan fan servir els models de Nessie, gasten crèdits segons l’ús.",
+      "features": [
+        "Canals, fils, missatges directes i trucades",
+        "Empleats d’IA il·limitats amb adreça de correu pròpia",
+        "Un assistent personal per a tothom",
+        "Portes d’aprovació, registre d’auditoria i llibre de costos"
+      ],
+      "cta": "Sol·licita una invitació"
+    },
+    "selfHost": {
+      "title": "Prefereixes allotjar-lo tu?",
+      "text": "Executa Nessie per a l’ús intern de la teva organització, a la infraestructura que triïs.",
+      "cta": "Guia d’allotjament"
+    },
+    "byo": {
+      "title": "Porta els teus propis comptes d’IA",
+      "text": "Fes servir la teva subscripció d’IA per als models compatibles, o paga amb crèdits de Nessie. Eines com la recerca web poden seguir gastant crèdits amb el teu pla d’IA.",
+      "more": "i més"
+    },
+    "siteAgents": "Necessites un agent dins el teu producte web? <toolbox>Mira el Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Una persona. Un equip sencer al darrere.",
+    "stats": [
+      { "value": "Correu", "label": "una adreça real per a cada agent, no una integració de bot" },
+      { "value": "24/7", "label": "els agents segueixen treballant mentre la teva gent descansa" },
+      { "value": "Tria tu", "label": "la infraestructura per a l’ús intern de la teva organització" }
+    ]
+  },
+  "love": {
+    "title": "Què recupera la teva gent.",
+    "hoursBack": "+2 h",
+    "facts": {
+      "time": { "value": "Temps", "label": "que es recupera de les tasques repetitives i avorrides" },
+      "focus": { "value": "Concentració", "label": "en la feina que només poden fer les persones" },
+      "clients": { "value": "Clients", "label": "relacions que reben atenció de veritat" },
+      "ideas": { "value": "Idees", "label": "feina creativa amb espai per respirar" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "sota el capó",
+    "title": "Pensat per connectar-se a la teva infraestructura.",
+    "text": "PostgreSQL, Docker i una API documentada. Connecta les teves eines, executa agents als teus ordinadors i tria on viuen les teves dades.",
+    "docs": "Llegeix la documentació",
+    "terminalSessions": "Sessions de terminal",
+    "notes": {
+      "executor": "dona un ordinador de debò a un agent",
+      "api": "la mateixa API que fa servir cada client de Nessie"
+    },
+    "spec": {
+      "host": { "label": "allotjament", "value": "Docker Compose o Terraform", "detail": "PostgreSQL 17 amb pgvector" },
+      "api": { "label": "api", "value": "API HTTP", "detail": "Tokens Bearer, la mateixa API que fan servir les aplicacions" },
+      "mcp": { "label": "mcp", "value": "Connectors MCP", "detail": "Vincula Claude Code o Codex perquè treballin en nom teu" },
+      "executors": { "label": "executors", "value": "Executors remots", "detail": "Màquines macOS, Linux i Windows" },
+      "data": { "label": "dades", "value": "Fet a la UE", "detail": "La teva infraestructura, les teves dades" }
+    }
+  },
+  "finalCta": {
+    "title": "El teu equip està a punt de fer-se molt més gran.",
+    "request": "Sol·licita una invitació",
+    "android": "Descarrega per a Android"
+  }
+}

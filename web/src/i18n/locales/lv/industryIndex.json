@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Nozares",
+    "title": "Kurā nozarē jūs strādājat?",
+    "text": "Noklikšķiniet uz savas nozares, lai redzētu, ko aģentu komanda tajā dara visu dienu, ko dara nākamo, neprasot, un kur jūsu darbinieki paliek vadībā.",
+    "other": "Citas nozares"
+  },
+  "suite": {
+    "sales": "Pārdošanas nodaļa",
+    "research": "Izpēte un iepirkumu novērošana",
+    "crm": "CRM",
+    "phone": "Tālruņu numuri, WhatsApp un īsziņas",
+    "mailboxes": "Kopīgās e-pasta kastes",
+    "newsletter": "Jaunumu vēstkari un kampaņas",
+    "social": "Sociālie tīkli",
+    "support": "Klientu atbalsts no jūsu dokumentiem",
+    "translation": "Visas valodas",
+    "documents": "Jūsu dokumenti",
+    "employees": "Digitāli darbinieki jūsu pašu programmatūrā"
+  },
+  "items": {
+    "breweries": {
+      "label": "Alus darītavas un dzērienu ražotāji",
+      "subtitle": "Katrs krogs valstī ir atrasts, sazināts un ar to saziņa turpinās.",
+      "title": "Alus darītava, kas sasniedz katru amatniecības alus krogu valstī",
+      "summary": "Aģenti, kas veido sarakstu ar katru krogu, kuram vērts piegādāt, sāk sarunu ar īsziņu vai e-pastu, neaizmirst atgādināt par sevi un piedāvā tikai alu, kas jums ir noliktavā."
+    },
+    "escapeRooms": {
+      "label": "Bēgšanas istabas un apskates objekti",
+      "subtitle": "Rezervācijas, jautājumi un jaunumu vēstkari katra apmeklētāja valodā.",
+      "title": "Bēgšanas istaba, kas atbild katram apmeklētājam viņa valodā",
+      "summary": "Kontaktforma, rezervāciju kalendārs un jaunumu vēstkaru saraksts — visu apstrādā aģenti, kas atceras katru apmeklētāju un raksta viņam viņa paša valodā."
+    },
+    "hotels": {
+      "label": "Viesnīcas un atvaļinājumu īres mājokļi",
+      "subtitle": "Viesiem atbild dienu un nakti viņu valodā.",
+      "title": "Reģistratūra, kas nekad neslēdzas",
+      "summary": "Aģenti, kas atbild viesiem e-pastā, WhatsApp un pa tālruni viņu valodā, balstoties uz informāciju par numuriem, apkārtni un noteikumiem, ko sniedzat."
+    },
+    "restaurants": {
+      "label": "Restorāni un kafejnīcas",
+      "subtitle": "Krājumi, rezervācijas, atsauksmes un trešdienas pasūtījums.",
+      "title": "Restorāns, kas pasūta, pirms plaukts ir tukšs",
+      "summary": "Aģenti, kas redz jūsu krājumu sistēmu, rezervācijas un atsauksmes un trešdienās jautā, vai veikt pasūtījumu, lai nedēļas nogalē nepietrūktu."
+    },
+    "accountants": {
+      "label": "Grāmatveži un konsultanti",
+      "subtitle": "Dokumenti tiek pieprasīti, termiņi ievēroti, klienti iesaistīti.",
+      "title": "Prakse, kurā katram termiņam seko laikus",
+      "summary": "Aģenti, kas atgādina klientiem par dokumentiem, kurus jūs gaidāt, tāfelē uztur katru iesniegšanas termiņu, iesaista jaunu klientu un atbild uz jautājumiem, ko klienti uzdod katru ceturksni."
+    },
+    "charities": {
+      "label": "Labdarības organizācijas un bezpeļņas organizācijas",
+      "subtitle": "Granti atrasti un izstrādāti, ziedotāji saņem pateicību, brīvprātīgie organizēti.",
+      "title": "Labdarības organizācija ar pieciem granta pieteikumiem, kas līdz rītam gatavi",
+      "summary": "Aģenti, kas atrod katru granta programmu, kurai jūs atbilstat, sagatavo pieteikumu no jūsu pašu dokumentiem, pateicas katram ziedotājam un informē brīvprātīgos."
+    },
+    "clinics": {
+      "label": "Klīnikas, saloni un studijas",
+      "subtitle": "Pilns grafiks, nosūtīti atgādinājumi, neierašanās aizvietotas.",
+      "title": "Grafiks, kas pats sevi aizpilda un paliek pilns",
+      "summary": "Aģenti, kas pieraksta vizītes no jebkura kanāla, nosūta atgādinājumus, aizpilda atcelto laiku no gaidītāju saraksta un atbild uz jautājumiem, ko saņemat katru dienu."
+    },
+    "recruiters": {
+      "label": "Personāla atlases aģentūras",
+      "subtitle": "Kandidāti atrasti, izvērtēti un ieplānoti; saikne ar klientiem uzturēta.",
+      "title": "Atlases birojs, kas meklē kandidātus, kamēr jūs tos izvietojat darbā",
+      "summary": "Aģenti, kas atrod kandidātus, veic pirmo atlasi, pieraksta intervijas un uztur saikni ar katru klientu un kandidātu, lai konsultanti dienu pavada izvietojot."
+    },
+    "architects": {
+      "label": "Arhitektūras biroji",
+      "subtitle": "Katra pašvaldība un katrs lielais klients novērots nākamajam iepirkumam.",
+      "title": "Arhitektūras birojs, kur katru rītu gaida četri piedāvājumi",
+      "summary": "Aģenti, kas novēro katras pašvaldības plānošanas portālu un 500 lielākos uzņēmumus, meklējot arhitektūras darbus, un sagatavo piedāvājumus, pirms jūs ierodaties."
+    },
+    "builders": {
+      "label": "Būvnieki un amatnieki",
+      "subtitle": "Iepirkumi atrasti, cenu piedāvājumi sagatavoti, klienti informēti.",
+      "title": "Būvfirma, kas piedalās katrā darbā, kurā tai vajadzētu piedalīties",
+      "summary": "Aģenti, kas novēro publiskos iepirkumus un privātus pieprasījumus, sagatavo cenu piedāvājumus no jūsu cenrāža un informē katru klientu par notikumiem objektā."
+    },
+    "estateAgents": {
+      "label": "Nekustamā īpašuma un īres aģentūras",
+      "subtitle": "Apskates pierakstītas, ar pircējiem turpināta saziņa, īpašnieki informēti.",
+      "title": "Nekustamā īpašuma aģentūra, kur neviena apskate netiek aizmirsta",
+      "summary": "Aģenti, kas atbild uz katru portāla pieprasījumu, pieraksta apskates, turpina saziņu ar katru pircēju un informē īpašniekus un pārdevējus, bez tā, ka mākleris pats zvana."
+    },
+    "shops": {
+      "label": "Veikali un tiešsaistes veikali",
+      "subtitle": "Krājumu ziņas pastāvīgajiem klientiem, atbalsts no jūsu pašu dokumentiem, kampaņas.",
+      "title": "Veikals, kura pastāvīgie klienti vienmēr zina, kas ir pieejams",
+      "summary": "Aģenti, kas pastāvīgajiem klientiem pa WhatsApp vai īsziņu stāsta, kas tikko ieradās, atbild uz atbalsta jautājumiem no jūsu pašu dokumentiem un vada kampaņas, kuras apstiprina jūsu komanda."
+    }
+  }
+}

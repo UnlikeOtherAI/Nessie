@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Sectoren",
+    "title": "In welke sector zit je?",
+    "text": "Tik op jouw sector om te zien wat een team van agents er de hele dag doet, wat het zonder dat erom wordt gevraagd daarna doet, en waar jouw mensen de leiding houden.",
+    "other": "Andere sectoren"
+  },
+  "suite": {
+    "sales": "Verkoopafdeling",
+    "research": "Onderzoek en het volgen van aanbestedingen",
+    "crm": "CRM",
+    "phone": "Telefoonnummers, WhatsApp en sms",
+    "mailboxes": "Gedeelde mailboxen",
+    "newsletter": "Nieuwsbrieven en campagnes",
+    "social": "Social media",
+    "support": "Klantenservice op basis van je documenten",
+    "translation": "Elke taal",
+    "documents": "Je documenten",
+    "employees": "Digitale medewerkers in je eigen software"
+  },
+  "items": {
+    "breweries": {
+      "label": "Brouwerijen en drankproducenten",
+      "subtitle": "Elke kroeg in het land gevonden, benaderd en opgevolgd.",
+      "title": "Een brouwerij die elke ambachtelijke bierkroeg in het land bereikt",
+      "summary": "Agents die de lijst opstellen van elke kroeg die het waard is om te bevoorraden, het gesprek openen per sms of e-mail, zonder iets te vergeten opvolgen, en alleen het bier aanbieden dat je op voorraad hebt."
+    },
+    "escapeRooms": {
+      "label": "Escape rooms en attracties",
+      "subtitle": "Boekingen, vragen en nieuwsbrieven, in de taal van elke bezoeker.",
+      "title": "Een escape room die elke bezoeker antwoordt, in hun eigen taal",
+      "summary": "Contactformulier, boekingsagenda en nieuwsbrieflijst, allemaal afgehandeld door agents die elke bezoeker onthouden en hen in hun eigen taal aanschrijven."
+    },
+    "hotels": {
+      "label": "Hotels en vakantiewoningen",
+      "subtitle": "Gasten dag en nacht beantwoord, in hun eigen taal.",
+      "title": "Een receptie die nooit dichtgaat",
+      "summary": "Agents die gasten antwoorden per e-mail, WhatsApp en telefoon, in hun taal, op basis van wat jij hen hebt verteld over de kamers, de omgeving en de regels."
+    },
+    "restaurants": {
+      "label": "Restaurants en cafés",
+      "subtitle": "Voorraad, reserveringen, reviews en de bestelling van woensdag.",
+      "title": "Een restaurant dat bestelt voordat het schap leeg is",
+      "summary": "Agents die jouw voorraadsysteem, je reserveringen en je reviews bekijken, en op woensdag vragen of de bestelling geplaatst moet worden, zodat je in het weekend niets tekortkomt."
+    },
+    "accountants": {
+      "label": "Accountants en adviseurs",
+      "subtitle": "Documenten opgevraagd, deadlines gehaald, nieuwe cliënten ingewerkt.",
+      "title": "Een kantoor waar elke deadline wordt opgevolgd voordat het te laat is",
+      "summary": "Agents die cliënten herinneren aan de documenten waar jij op wacht, elke indieningsdeadline op het overzicht houden, nieuwe cliënten onboarden en de vragen beantwoorden die cliënten elk kwartaal stellen."
+    },
+    "charities": {
+      "label": "Goede doelen en non-profits",
+      "subtitle": "Subsidies gevonden en aanvragen opgesteld, donateurs bedankt, vrijwilligers georganiseerd.",
+      "title": "Een goed doel met vijf subsidieaanvragen klaar voor de ochtend",
+      "summary": "Agents die elke subsidie vinden waarvoor je in aanmerking komt, de aanvraag opstellen op basis van je eigen documenten, elke donateur bedanken en vrijwilligers op de hoogte houden."
+    },
+    "clinics": {
+      "label": "Klinieken, salons en studio’s",
+      "subtitle": "Agenda vol, herinneringen verstuurd, lege plekken weer gevuld.",
+      "title": "Een agenda die zichzelf vult en vol blijft",
+      "summary": "Agents die afspraken boeken via elk kanaal, de herinneringen versturen, een geannuleerd tijdslot opvullen vanaf de wachtlijst en de vragen beantwoorden die je elke dag krijgt."
+    },
+    "recruiters": {
+      "label": "Wervingsbureaus",
+      "subtitle": "Kandidaten gevonden, gescreend en ingepland; klanten warm gehouden.",
+      "title": "Een wervingsdesk die zoekt terwijl jij plaatst",
+      "summary": "Agents die kandidaten vinden, de eerste screening doen, de gesprekken inplannen en elke klant en kandidaat blijven opvolgen, zodat consultants hun dag besteden aan plaatsen."
+    },
+    "architects": {
+      "label": "Architectenbureaus",
+      "subtitle": "Elke gemeente en elke grote opdrachtgever wordt gevolgd voor de volgende aanbesteding.",
+      "title": "Een architectenbureau met elke ochtend vier voorstellen klaar",
+      "summary": "Agents die het omgevingsportaal van elke gemeente en de 500 grootste bedrijven volgen op architectuuropdrachten, en de inschrijvingen klaarzetten voordat je op kantoor bent."
+    },
+    "builders": {
+      "label": "Bouwers en vakmensen",
+      "subtitle": "Aanbestedingen gevonden, offertes opgesteld, klanten op de hoogte gehouden.",
+      "title": "Een bouwbedrijf dat inschrijft op elke klus die bij je past",
+      "summary": "Agents die openbare aanbestedingen en particuliere aanvragen volgen, de offertes opstellen op basis van je prijsboek, en elke klant op de hoogte houden van wat er op de bouwplaats gebeurt."
+    },
+    "estateAgents": {
+      "label": "Makelaars en verhuurkantoren",
+      "subtitle": "Bezichtigingen geboekt, kopers opgevolgd, verhuurders op de hoogte gehouden.",
+      "title": "Een makelaarskantoor waar geen bezichtiging wordt vergeten",
+      "summary": "Agents die elke portaalaanvraag beantwoorden, de bezichtigingen boeken, elke koper opvolgen en verhuurders en verkopers op de hoogte houden, zonder dat een makelaar de telefoon hoeft op te nemen."
+    },
+    "shops": {
+      "label": "Winkels en webshops",
+      "subtitle": "Voorraadupdates voor vaste klanten, support op basis van je eigen documenten, campagnes.",
+      "title": "Een winkel waarvan de vaste klanten altijd weten wat er nieuw binnen is",
+      "summary": "Agents die je vaste klanten per WhatsApp of sms laten weten wat er net is binnengekomen, support beantwoorden op basis van je eigen documenten, en de campagnes draaien die je team goedkeurt."
+    }
+  }
+}

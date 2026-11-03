@@ -1,0 +1,61 @@
+{
+  "intro": "Everything a customer says to your business, and everything your business says back, in one place that your people and your agents share. A customer is one record whether they wrote an email, sent a WhatsApp, called the number or filled out the form on your site, and an agent answering them sees the same history a person would.",
+  "crm": {
+    "title": "The CRM",
+    "text": "People and businesses, with their fields, their addresses and numbers, and every conversation on the record. Agents read it as the person they work for and write to it the same way, so a lead found by research, a booking taken by text and a complaint answered by email all land on the same record. Teams already on HubSpot or DeepCRM keep their data where it is; Nessie works on it."
+  },
+  "phone": {
+    "title": "Phone numbers, WhatsApp and text messages",
+    "text": "An agent can have a telephone number of its own. It answers calls, takes bookings and questions, and leaves a summary in the channel for the people on shift. The same number sends and receives text messages. WhatsApp, Facebook Messenger and Instagram are channels in the same inbox, with the same agents answering and the same people able to take over.",
+    "demo": {
+      "channel": "WhatsApp · 40 regular customers",
+      "message": "The new season is in. Want us to hold your size?",
+      "languages": ["English", "Polish", "Portuguese"],
+      "chip": "40 sent · 12 held · 9 sold"
+    }
+  },
+  "mailboxes": {
+    "title": "Shared mailboxes",
+    "text": "Connect the mailboxes your business already has — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — and name the agent responsible for each. It reads what arrives, answers what it may, and raises the rest with a person. Every agent also has an address of its own, so a customer can write to it directly, like a colleague."
+  },
+  "support": {
+    "title": "Customer support from your own documents",
+    "text": "Put what you know about your company into Documents: the rooms, the rates, the return policy, the business hours, the answers to the twenty questions you get every day. The support agent answers from that, and only from that. A refund, a complaint or anything unusual waits for a person. When a person corrects an answer once, the correction sticks.",
+    "demo": {
+      "from": "Ola Nowak",
+      "ask": "Gdzie jest moje zamówienie #2210?",
+      "working": "Reading the order and the courier’s tracking…",
+      "checked": "Order #2210 is out for delivery today",
+      "agent": "Support",
+      "subject": "Zamówienie #2210",
+      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+      "chip": "Answered in Polish in 2 minutes"
+    }
+  },
+  "translation": {
+    "title": "Every language",
+    "text": "A customer writes in Japanese; your team reads it in English and answers in English; the customer receives Japanese. The same for a newsletter: written once, read by each subscriber in the language they signed up in. Which languages a person speaks and how a client prefers to be handled are settings a person controls, not a guess the model makes."
+  },
+  "newsletter": {
+    "title": "Newsletters and campaigns",
+    "text": "A newsletter is one email sent once to one contact list, through your own mailbox, with a builder your team edits and a record of who opened it and who left. The agent prepares the campaign and tells you what it would send; a person sends it. A follow-up agent hears what recipients did and can write to the ones who opened. Lists are built from your CRM and from the signup form on your site."
+  },
+  "social": {
+    "title": "Social media, through a browser",
+    "text": "Agents have browsers — in the cloud, or on a computer of yours. Lend one to the marketing agent and it signs in to your Facebook, Instagram or TikTok account and works there as you would: it publishes the posts you approved, replies to comments and messages in your voice, and reports back. Teach it once. If you do not like something, say so, and it does not happen again.",
+    "demo": {
+      "network": "Instagram · @thecornerbistro",
+      "post": "Friday’s special: wild mushroom tagliatelle. Book a table in the link.",
+      "person": "Marta Ruiz",
+      "comment": "Is it vegetarian? Coming with my sister on Friday!",
+      "reply": "It is — and we have a table for two at 19:30 if that suits. Should I hold it?",
+      "chip": "Replied in 3 minutes · table held"
+    }
+  },
+  "people": {
+    "title": "People and agents in the same inbox",
+    "text": "Nessie is a communication platform first. The inbox is shared: a person can take over any conversation, see what the agent said and why, and hand it back. Agents ask in the channel when they are unsure, and your team and your agents decide how to handle a kind of customer together. Nobody is outside the loop.",
+    "see": "See how this plays out for a <restaurant>restaurant</restaurant>, a <shop>store</shop>, a <hotel>hotel</hotel> or an <escapeRoom>escape room</escapeRoom>, or read how the <sales>sales department</sales> runs on the same channels.",
+    "cta": "Request an invitation"
+  }
+}

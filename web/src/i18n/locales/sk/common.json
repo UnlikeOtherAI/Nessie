@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Rozšírte svoj tím s AI zamestnancami",
+    "homeDescription": "Nessie dáva vášmu tímu AI zamestnancov s vlastnými e-mailovými adresami a telefónnymi číslami: obchodné oddelenie, ktoré odvedie prípravnú prácu, CRM so všetkými zákazníckymi kanálmi, kampane, podporu vo všetkých jazykoch a digitálnych zamestnancov priamo v softvéri, ktorý už používate. Európska alternatíva k Slacku, ktorú môžete prevádzkovať vo vlastnej infraštruktúre.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Hlavná navigácia",
+    "team": {
+      "label": "Váš tím",
+      "items": {
+        "employees": {
+          "label": "AI zamestnanci",
+          "summary": "Sledujte, ako hľadajú informácie, odpovedajú a podávajú správy."
+        },
+        "teamwork": {
+          "label": "Tímová spolupráca",
+          "summary": "Tím agentov, ktorý funguje ako skutočný tím."
+        },
+        "people": {
+          "label": "Vaši ľudia",
+          "summary": "Viac času pre zákazníkov, sústredenie a tvorivú prácu."
+        },
+        "control": {
+          "label": "Kontrola",
+          "summary": "Väčší tím. Plná kontrola."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Riešenia",
+      "items": {
+        "sales": {
+          "label": "Obchodné oddelenie",
+          "summary": "Zoznamy potenciálnych zákazníkov, prvý kontakt a nadväzujúce správy riešia agenti; teplé kontakty odovzdajú vašim ľuďom."
+        },
+        "crm": {
+          "label": "CRM a zákaznícke kanály",
+          "summary": "Telefónne čísla, WhatsApp, SMS, zdieľané schránky, newslettre, sociálne siete."
+        },
+        "employees": {
+          "label": "Digitálni zamestnanci",
+          "summary": "Jeden fragment kódu umiestni agenta do softvéru, ktorý už používate."
+        },
+        "industries": {
+          "label": "Odvetvia",
+          "summary": "Únikové miestnosti, reštaurácie, architekti, stavbári, pivovary a ďalšie."
+        }
+      }
+    },
+    "pricing": "Cenník",
+    "docs": "Dokumentácia",
+    "why": "Prečo Nessie"
+  },
+  "header": {
+    "search": "Hľadať",
+    "menu": "Menu",
+    "signIn": "Prihlásiť sa",
+    "account": "Váš účet"
+  },
+  "language": {
+    "button": "Jazyk: {{language}}",
+    "search": "Hľadať jazyky",
+    "list": "Jazyky",
+    "noMatch": "Žiadny jazyk nezodpovedá hľadaniu."
+  },
+  "cookie": {
+    "label": "Súhlas s cookies",
+    "text": "Na prevádzku tejto stránky používame nevyhnutné cookies. S vaším súhlasom používame aj analytické cookies, aby sme zistili, ktoré stránky ľuďom pomáhajú.",
+    "policy": "Zásady používania cookies",
+    "essential": "<strong>Nevyhnutné</strong> Potrebné na prihlásenie a bezpečnosť. Vždy zapnuté.",
+    "analytics": "<strong>Analytické</strong> Pomáha nám pochopiť, ktoré stránky sú užitočné.",
+    "save": "Uložiť voľby",
+    "preferences": "Nastavenia",
+    "reject": "Odmietnuť nepotrebné",
+    "accept": "Prijať všetko"
+  },
+  "footer": {
+    "product": {
+      "title": "Produkt",
+      "employees": "AI zamestnanci",
+      "teamwork": "Tímová spolupráca",
+      "people": "Vaši ľudia",
+      "control": "Kontrola",
+      "pricing": "Cenník",
+      "android": "Aplikácia pre Android"
+    },
+    "solutions": {
+      "title": "Riešenia",
+      "sales": "Obchodné oddelenie",
+      "crm": "CRM a zákaznícke kanály",
+      "employees": "Digitálni zamestnanci",
+      "industries": "Odvetvia"
+    },
+    "documentation": {
+      "title": "Dokumentácia",
+      "installation": "Inštalácia",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Vzdialení vykonávatelia"
+    },
+    "why": {
+      "title": "Prečo Nessie",
+      "eu": "Vyrobené v EÚ a miesto uloženia údajov",
+      "contact": "Kontakt"
+    },
+    "privacy": "Ochrana súkromia",
+    "terms": "Podmienky",
+    "cookiePreferences": "Nastavenia cookies",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentácia"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Obchodné oddelenie",
+      "title": "Vaše obchodné oddelenie, kde prácu robia agenti",
+      "summary": "Agenti pripravujú zoznamy potenciálnych zákazníkov, prvý kontakt a každé nadväzujúce oslovenie. Vaši obchodníci sa venujú teplým kontaktom."
+    },
+    "crm": {
+      "navLabel": "CRM a zákaznícke kanály",
+      "title": "CRM, telefónne čísla a všetky zákaznícke kanály",
+      "summary": "Jedno CRM pre ľudí aj agentov, s telefónnymi číslami, službou WhatsApp, SMS, zdieľanými schránkami, newslettrami a sociálnymi sieťami."
+    },
+    "employees": {
+      "navLabel": "Digitálni zamestnanci",
+      "title": "Digitálni zamestnanci priamo vo vašom softvéri",
+      "summary": "Jeden fragment kódu umiestni agenta Nessie do webovej aplikácie alebo administrácie, ktorú váš tím už používa."
+    },
+    "siteAgents": {
+      "navLabel": "Nastavenie webového agenta",
+      "title": "Site Agent Toolbox",
+      "summary": "Ako sa inštaluje digitálny zamestnanec: povolená doména, skript, čo smie robiť a kto platí za jeho používanie AI."
+    },
+    "installation": {
+      "navLabel": "Inštalácia",
+      "title": "Inštalácia Nessie",
+      "summary": "Spustite Nessie na infraštruktúre, ktorú si vyberiete, od jedného počítača až po spravovanú cloudovú službu."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API, na ktorom stojí každý klient Nessie, a ako sa pri ňom autentizovať."
+    },
+    "connect": {
+      "navLabel": "Pripojenie ChatGPT a Claude",
+      "title": "Pripojte ChatGPT, Claude a ďalšie AI aplikácie",
+      "summary": "Pridajte Nessie do ChatGPT, Claude, Claude Code alebo ľubovoľného klienta MCP a vyberte si, čo môže robiť vaším menom."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP a pripojené nástroje",
+      "summary": "Pripojte Nessie k serverom MCP a sparujte externého agenta, aby mohol v Nessie pracovať ako vy."
+    },
+    "executors": {
+      "navLabel": "Vzdialení vykonávatelia",
+      "title": "Vzdialení vykonávatelia",
+      "summary": "Dajte agentovi skutočný počítač, na ktorom bude pracovať, či už na Linuxe, macOS alebo Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Inštalácia vykonávateľa",
+      "title": "Nastavenie vzdialeného vykonávateľa",
+      "summary": "Nainštalujte, sparujte a spravujte počítač, ktorý spolupracuje s agentmi Nessie."
+    },
+    "eu": {
+      "navLabel": "Vyrobené v EÚ a miesto uloženia údajov",
+      "title": "Vyrobené v EÚ a miesto, kde sú vaše údaje",
+      "summary": "Kde sa Nessie vyvíja, kde sú uložené vaše údaje a čo kontrolujete, keď ju prevádzkujete sami."
+    },
+    "contact": {
+      "navLabel": "Kontakt",
+      "title": "Kontaktujte nás",
+      "summary": "Opýtajte sa na čokoľvek o Nessie, od prvého pohľadu až po prevádzku pre celú vašu firmu."
+    },
+    "terms": {
+      "navLabel": "Podmienky",
+      "title": "Všeobecné podmienky",
+      "summary": "Podmienky, ktoré súhlasíte pri používaní Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Ochrana súkromia",
+      "title": "Zásady ochrany osobných údajov",
+      "summary": "Aké osobné údaje Nessie spracúva, prečo, a čo môžete od nás požadovať, aby sme s nimi urobili."
+    }
+  },
+  "legal": {
+    "translationNotice": "Táto stránka je preklad, ktorý vám umožňuje čítať ju vo vašom jazyku. Ak sa líši od anglickej verzie, rozhodujúca je anglická verzia."
+  },
+  "notFound": {
+    "title": "Táto stránka tu nie je.",
+    "lede": "Adresa sa mohla zmeniť, alebo nikdy neexistovala. Tu sú stránky, ktoré existujú.",
+    "home": "Domovská stránka"
+  }
+}

@@ -1,0 +1,333 @@
+{
+  "assistant": {
+    "kicker": "你的个人助理",
+    "title": "每个人都有一位和自己合拍的助理。",
+    "text": "组织里的每个人都拥有自己的 AI 助理。它会学习你的沟通方式，替你分担工作，并在重要内容发出之前先征求你的意见。像对同事一样打电话给它——在车上、地铁里或散步时——把一天的工作交代清楚，到公司之前，邮件就已经处理在前面了。",
+    "cards": {
+      "schedule": {
+        "title": "定时发送你的消息",
+        "text": "现在写好，到点自动发出。"
+      },
+      "reply": {
+        "title": "该回复时就回复",
+        "text": "那些你本来也会回答的问题，让同事不必等你。"
+      },
+      "draft": {
+        "title": "用你的口吻起草邮件",
+        "text": "根据你过往的对话准备好回复，等你一键发送。"
+      }
+    },
+    "script": [
+      {
+        "say": "把我九点的会议改到明天，并一早通知团队。",
+        "chip": "定时发送",
+        "result": "发给 #team 的消息 · 明天 08:00 发送"
+      },
+      {
+        "say": "告诉 Emma，第三季度的数据没问题。",
+        "chip": "回复 Emma",
+        "result": "已回复 Emma：“第三季度的数据没问题，继续吧。”"
+      },
+      {
+        "say": "再帮我起草一封回复 Hannah 的邮件，关于演示的事。",
+        "chip": "为 Hannah 起草",
+        "result": "“Hannah 你好，周四 10:00 我们可以……”"
+      }
+    ],
+    "call": {
+      "you": "你",
+      "assistant": "个人助理",
+      "calling": "正在呼叫……",
+      "ended": "通话已结束",
+      "approve": "批准"
+    }
+  },
+  "aiBand": {
+    "title": "不是机器人，是真正的队友。",
+    "text": "每个 Nessie 智能体都是团队的正式成员。它有自己的电子邮箱，加入频道和私信，与其他智能体和你的同事协作，并对自己所做的事负责。",
+    "cards": {
+      "mail": {
+        "title": "拥有自己的电子邮箱",
+        "text": "客户和同事给它写信，就像给任何人写信一样。",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "周五的送货可以改到 10:00 吗？",
+          "working": "Finn 正在查看订单 #4821……",
+          "checked": "已查看订单和空闲时段",
+          "agent": "Finn",
+          "subject": "周五的送货",
+          "reply": "已改好——周五 10:00 送达。",
+          "chip": "2 分钟内已回复"
+        }
+      },
+      "handoff": {
+        "title": "智能体之间相互协作",
+        "text": "它们会交接工作、互相提问、共享成果。",
+        "demo": {
+          "agents": { "writes": "撰写", "checks": "审核", "sends": "发送" },
+          "chip": "起草、审核、发送 · 同一条线程"
+        }
+      },
+      "channel": {
+        "title": "每个频道都有它的位置",
+        "text": "@ 它、给它发消息、把它加进项目。",
+        "demo": {
+          "channel": "support",
+          "members": "6 人 · 1 个智能体",
+          "person": "Tomas Novak",
+          "agent": "分诊",
+          "ask": "你能接手 #4821 吗？",
+          "reply": "收到。退款已准备好，等待批准。",
+          "chip": "40 秒内已接手"
+        }
+      },
+      "repeat": {
+        "title": "重复的工作，交给它",
+        "text": "报告、跟进、分诊和更新——每次都不落下。",
+        "demo": {
+          "when": "每周一 · 08:00",
+          "chores": {
+            "report": "向 #leadership 发送周报",
+            "invoices": "催收未付发票",
+            "roadmap": "更新路线图文档"
+          },
+          "chip": "第 38 周已完成 · 7 天后再次运行"
+        }
+      },
+      "approval": {
+        "title": "要紧的事，先问你",
+        "text": "任何有后果的操作，都要等人批准。",
+        "demo": {
+          "ask": "向订单 #4821 退款 €39.00",
+          "chip": "Alena 已批准 · 退款已发出"
+        }
+      },
+      "cost": {
+        "title": "做了什么、花了多少，一目了然",
+        "text": "每个操作都有审计，每个 token 都有记录。",
+        "demo": {
+          "actions": {
+            "read": "阅读了 3 封邮件",
+            "draft": "起草了一份回复",
+            "update": "更新了 CRM"
+          },
+          "chip": "每个操作都有审计 · 每个 token 都有记录"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "企业套件",
+    "title": "整个业务，一个地方搞定。",
+    "text": "销售、客户、营销活动、客服，以及你已在使用的软件——由坐在你的频道里的智能体处理，要紧的事先问你。",
+    "cards": {
+      "sales": {
+        "title": "销售部门",
+        "text": "调研生成潜在客户名单，通过短信或邮件首次联系，跟进从不遗漏。热线索留给你的销售人员。",
+        "cta": "跑腿工作如何完成"
+      },
+      "crm": {
+        "title": "CRM 与客户渠道",
+        "text": "个人和企业汇集在同一条记录上，由团队和智能体共享，每一次对话都在其中。",
+        "cta": "了解 CRM"
+      },
+      "phone": {
+        "title": "电话号码、WhatsApp 与短信",
+        "text": "拥有专属号码的智能体接听来电、受理预订，并告诉老顾客哪些商品有货。",
+        "cta": "号码与渠道"
+      },
+      "newsletter": {
+        "title": "电子报与营销活动",
+        "text": "写一次，每位订阅者都用自己的语言阅读；由人发送，由智能体跟进。",
+        "cta": "营销活动"
+      },
+      "support": {
+        "title": "客服与社交媒体",
+        "text": "依据你自己的文档，用任何语言作答；智能体通过浏览器，在你的社交账号上发帖和回复。",
+        "cta": "客服与社交媒体"
+      },
+      "employees": {
+        "title": "数字员工",
+        "text": "一段代码，就能让智能体进入你现有的网页应用或管理后台，与你的同事并肩工作。",
+        "cta": "嵌入你的软件"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Nessie 的最新动态",
+    "previous": "上一条",
+    "next": "下一条",
+    "tags": {
+      "feature": "新功能",
+      "improvement": "改进"
+    },
+    "items": {
+      "invite": {
+        "title": "一次邀请进入多个团队",
+        "text": "在组织成员名册中发出一份邀请即可。"
+      },
+      "browser": {
+        "title": "私有浏览器访问",
+        "text": "借给智能体一个浏览器，随时可以接管。"
+      },
+      "mailDrafts": {
+        "title": "聊天中的邮件草稿",
+        "text": "无需打开收件箱，就能审阅并批准智能体的回复。"
+      },
+      "paired": {
+        "title": "配对智能体",
+        "text": "配对一个外部智能体，让它以你的身份在 Nessie 中工作。"
+      },
+      "voice": {
+        "title": "iPhone 语音通话",
+        "text": "在原生应用中直接呼叫智能体。"
+      },
+      "cost": {
+        "title": "按项目查看成本",
+        "text": "看清每个项目的智能体花了多少。"
+      }
+    }
+  },
+  "control": {
+    "kicker": "掌控",
+    "title": "团队更大，全程可控。",
+    "text": "无论你添加多少智能体，它们是谁、能看到什么、谁能登录、在哪里运行，都由你决定。",
+    "items": {
+      "hire": {
+        "title": "像招聘员工一样招聘它。",
+        "text": "给它起个名字，定好角色，指定一位负责人。几分钟内它就加入团队，并拥有自己的邮箱地址。"
+      },
+      "scope": {
+        "title": "只看该看的。",
+        "text": "频道、文档和应用逐项授权，其余一律不开放。"
+      },
+      "sso": {
+        "title": "你的登录，你的人。",
+        "text": "你的组织、团队和成员都来自你的身份提供商，绝不再保存第二份副本。"
+      },
+      "host": {
+        "title": "运行在你的数据该在的地方。",
+        "text": "把 Nessie 部署在你选择的基础设施上——供贵组织内部使用，免费。"
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "新 AI 员工",
+        "sub": "UnlikeOtherAI · 销售团队",
+        "name": "姓名",
+        "role": "角色",
+        "responsible": "负责人",
+        "agentName": "Finn",
+        "agentRole": "销售智能体",
+        "person": "Alex Morgan",
+        "address": "专属地址：<b>{{address}}</b>",
+        "joined": "Finn 已加入销售团队"
+      },
+      "scope": {
+        "title": "访问权限",
+        "sub": "Finn 能看到和使用的内容",
+        "granted": "已授权",
+        "notGranted": "未授权",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · 联系人和商机",
+          "playbook": "文档 › 销售手册",
+          "leadership": "#leadership",
+          "finance": "财务电子表格"
+        }
+      },
+      "sso": {
+        "title": "单点登录",
+        "sub": "你的身份提供商",
+        "connecting": "正在连接……",
+        "connected": "已连接你的 SSO · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "管理层" },
+          { "name": "Emma Wilson", "team": "销售" },
+          { "name": "Daniel Hart", "team": "工程" }
+        ],
+        "synced": "已同步 6 个团队的 48 人 · 无第二份副本"
+      },
+      "host": {
+        "sub": "法兰克福 · 欧盟",
+        "servers": "你的服务器 · 数据留在这里",
+        "checks": {
+          "database": "数据库 · 你自己的 PostgreSQL",
+          "files": "文件 · 你自己的存储桶",
+          "models": "模型 · 你自己的 AI 账户"
+        },
+        "free": "供贵组织内部使用，免费"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "定价",
+    "title": "简单的定价，随团队一起成长。",
+    "text": "按人数和实际使用的存储空间付费。AI 员工不占用席位——它们可以使用你自己的 AI 账户或 Nessie 额度。",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "€3", "unit": "每用户 / 每月" },
+      "storage": { "amount": "€10", "unit": "每 TB 存储 / 每月，整个团队合计——不按用户计" },
+      "usageNote": "AI 员工不按席位收费。使用 Nessie 的模型时，会按用量消耗额度。",
+      "features": [
+        "频道、线程、私信和通话",
+        "不限数量的 AI 员工，各有自己的邮箱地址",
+        "每个人都有个人助理",
+        "审批关卡、审计记录和成本账本"
+      ],
+      "cta": "申请邀请"
+    },
+    "selfHost": {
+      "title": "想自己托管？",
+      "text": "在你选择的基础设施上运行 Nessie，供贵组织内部使用。",
+      "cta": "托管指南"
+    },
+    "byo": {
+      "title": "使用你自己的 AI 账户",
+      "text": "受支持的模型可使用你自己的 AI 订阅，也可以用 Nessie 额度支付。网络调研等工具在搭配你自己的 AI 套餐时，仍可能消耗额度。",
+      "more": "等等"
+    },
+    "siteAgents": "需要在你的网页产品里放一个智能体？<toolbox>查看网站智能体工具箱</toolbox>"
+  },
+  "statsBand": {
+    "title": "一个人，背后是一整支团队。",
+    "stats": [
+      { "value": "电子邮件", "label": "每个智能体都有真实地址，而不是机器人集成" },
+      { "value": "全天候", "label": "你的同事休息时，智能体仍在工作" },
+      { "value": "自主选择", "label": "供你的组织内部使用的基础设施" }
+    ]
+  },
+  "love": {
+    "title": "把这些还给你的同事。",
+    "hoursBack": "+2 小时",
+    "facts": {
+      "time": { "value": "时间", "label": "从重复枯燥的任务中找回来" },
+      "focus": { "value": "专注", "label": "留给只有人才能做的工作" },
+      "clients": { "value": "客户", "label": "关系得到真正的关注" },
+      "ideas": { "value": "创意", "label": "创造性工作有了喘息的空间" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "底层架构",
+    "title": "为接入你的基础设施而生。",
+    "text": "PostgreSQL、Docker 和文档齐全的 API。连接你的工具，在你的电脑上运行智能体，自己选择数据存放在哪里。",
+    "docs": "阅读文档",
+    "terminalSessions": "终端会话",
+    "notes": {
+      "executor": "给智能体一台真正的电脑",
+      "api": "与所有 Nessie 客户端使用的是同一套 API"
+    },
+    "spec": {
+      "host": { "label": "主机", "value": "Docker Compose 或 Terraform", "detail": "带 pgvector 的 PostgreSQL 17" },
+      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer 令牌，与各应用使用的是同一套 API" },
+      "mcp": { "label": "mcp", "value": "MCP 连接器", "detail": "配对 Claude Code 或 Codex，以你的身份工作" },
+      "executors": { "label": "执行器", "value": "远程执行器", "detail": "macOS、Linux 和 Windows 电脑" },
+      "data": { "label": "数据", "value": "欧盟制造", "detail": "你的基础设施，你的数据" }
+    }
+  },
+  "finalCta": {
+    "title": "你的团队，即将壮大许多。",
+    "request": "申请邀请",
+    "android": "下载 Android 版"
+  }
+}

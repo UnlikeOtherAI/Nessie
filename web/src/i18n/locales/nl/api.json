@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Wat de API is",
+    "oneApi": "Nessie heeft één HTTP-API. De admin-webapp, de macOS- en iOS-clients en de externe executor-daemon zijn allemaal gewone clients daarvan, en niets wat zij kunnen doen is op een andere manier bereikbaar. Het is een JSON-API op een Fastify-server, geen GraphQL, en er bestaat geen aparte „publieke” subset: wat jouw eigen scripts aanroepen, is precies wat het product aanroept.",
+    "versioning": "Er zit geen versiesegment in het pad. Elke route staat onder <code>/api</code>, behalve het inkomende MCP-endpoint <code>POST /mcp</code> en een handvol <code>/.well-known/</code>-discoverydocumenten. Compatibiliteit wordt beheerd door alleen velden toe te voegen, zodat een client die niet-herkende velden negeert gewoon blijft werken."
+  },
+  "baseUrl": {
+    "heading": "Basis-URL",
+    "origin": "Nessie wordt zelf gehost, dus de basis-URL is de oorsprong waarop jouw installatie de API serveert. De beheerder stelt die in als <code>NESSIE_API_PUBLIC_URL</code>, en dezelfde waarde gebruikt de API wanneer zij zelf een absolute URL moet samenstellen. Op de instantie die wij draaien is dat <code>https://api.nessie.works</code>; een ontwikkelinstantie die je met <code>pnpm dev</code> start, antwoordt op <code>http://localhost:5454</code>.",
+    "cors": "De admin-webapp draait op een andere oorsprong dan de API, dus browserclients vallen onder een CORS-toegangslijst (<code>NESSIE_CORS_ORIGINS</code>). Verzoeken van een script of een server hebben geen oorsprong om te controleren en worden er niet door geraakt."
+  },
+  "auth": {
+    "heading": "Authenticeren",
+    "intro": "Elk verzoek buiten een kleine set bewust openbare routes draagt een toegangstoken in de standaardheader:",
+    "token": "Het token is een ondertekende JWT die de API uitgeeft. Het is kortlevend — standaard dertig minuten (<code>NESSIE_AUTH_TOKEN_TTL</code>) — en het is het enige credential dat een gewone aanroeper ooit aanbiedt. <strong>Nessie heeft geen langlevende persoonlijke API-sleutels.</strong> Als je wilt dat een script de API aanroept, meldt het zich aan zoals de browser van een persoon dat doet, en vernieuwt het zijn token onderweg.",
+    "getting": {
+      "heading": "Een token ophalen",
+      "session": "<code>POST /api/auth/session</code> maakt een sessie aan. Het antwoord bevat het toegangstoken en de identiteit van de aanroeper, en zet het vernieuwingstoken in een afzonderlijke HTTP-only cookie.",
+      "modes": "Hoe je je identiteit bewijst, hangt af van hoe de instantie is uitgerold. Een instantie die in de <code>local</code>-modus draait, accepteert een e-mailadres en wachtwoord. Op een <code>hosted</code>- of <code>selfHosted</code>-instantie wordt aanmelden met wachtwoord zonder meer geweigerd met <code>403 PASSWORD_AUTH_DISABLED</code>, en de enige toegang is de geconfigureerde identiteitsprovider. Zo kan het account nooit naast die provider een tweede, zwakkere identiteitsroute krijgen."
+    },
+    "sso": {
+      "heading": "Aanmelden via een identiteitsprovider",
+      "intro": "Single sign-on is een OAuth-uitwisseling van de autorisatiecode met PKCE, in drie stappen. De eigen identiteitsprovider van Nessie is UnlikeOtherAI, die ook de organisatie- en teamstructuur beheert die een instantie spiegelt; de uitwisseling hieronder heeft dezelfde vorm voor elke geconfigureerde provider.",
+      "providers": "<code>GET /api/auth/providers</code> geeft een lijst van wat deze instantie accepteert, elk met een <code>providerId</code>, een label en de vraag of de inlogpagina automatisch naar die provider moet doorverwijzen.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, met <code>codeChallenge</code>, <code>redirectUri</code> en <code>state</code> als queryparameters, antwoordt met <code>{{authorizeResponse}}</code>. Stuur de persoon daarheen.",
+      "exchange": "De provider stuurt de persoon terug naar jouw <code>redirectUri</code> met een code. Stuur die terug als <code>POST /api/auth/session</code> met <code>{{sessionBody}}</code> — alle vier zijn samen verplicht, en een onvolledige set levert een <code>400 EXTERNAL_AUTH_INCOMPLETE</code> op."
+    },
+    "renewing": {
+      "heading": "Een sessie vernieuwen",
+      "cookie": "Het vernieuwingstoken staat nooit in een responsebody. Het wordt ingesteld als HTTP-only cookie met de naam <code>nessie_refresh</code>, beperkt tot het pad <code>/api/auth</code>, met standaard een levensduur van dertig dagen (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Een <code>POST /api/auth/refresh</code> met die cookie verbruikt het token, geeft een nieuw toegangstoken uit en zet een nieuwe cookie in de plaats — de tokens roteren, dus een gestolen token is alleen geldig tot de echte client de volgende keer vernieuwt.",
+      "slots": "Een browser die op meerdere accounts is ingelogd, houdt per aanmelding zo’n cookie bij, genaamd <slotCookie/>, en geeft met de header <code>x-nessie-account-slot</code> aan op welke een verzoek betrekking heeft. Een client die geen zo’n header stuurt, bedoelt <code>nessie_refresh</code>, wat voor een commandoregelclient ruimschoots genoeg is.",
+      "cookieJar": "Een commandoregelclient heeft dus een cookiejar nodig. Met <code>curl</code> is dat <code>--cookie-jar</code> bij de aanmeldingsaanroep en <code>--cookie</code> bij de vernieuwing, zoals in het uitgewerkte voorbeeld hieronder."
+    },
+    "checked": {
+      "heading": "Wat bij elk verzoek wordt gecontroleerd",
+      "body": "Authenticatie is niet alleen een handtekeningcontrole. Voordat een handler draait, controleert de API de handtekening en vervaldatum van het token, bevestigt zij dat de sessie niet is ingetrokken (zowel via de gebruikersbrede tokenversie als via het id van de afzonderlijke sessie), en laadt zij het lidmaatschap van de aanroeper van de organisatie die het token noemt. Een gedeactiveerd lidmaatschap levert een <code>403</code> op. Wanneer de organisatie wordt ondersteund door een externe identiteitsprovider, wordt de huidige status van de aanroeper bij die provider opnieuw gecontroleerd bij het verzoek, en niet uit het token gelezen. Toegang die bij de provider is ingetrokken, stopt daardoor meteen, in plaats van pas bij de volgende vervaldatum."
+    },
+    "other": {
+      "heading": "Credentials die geen sessietoken zijn",
+      "body": "Er bestaan twee andere bearer-credentials, en geen van beide is een sleutel voor algemeen gebruik. Een credential van het spraakapparaat wordt alleen geaccepteerd op de routes voor spraakoproepen; een agenttoegangscredential alleen op het MCP-endpoint. Als je er een ergens anders aanbiedt, wordt dat geweigerd met een <code>403</code> die het credential noemt, en niet als zwakkere sessie opnieuw geprobeerd. Zie <mcp>MCP en verbonden tools</mcp> voor hoe het agentcredential wordt uitgegeven."
+    }
+  },
+  "envelope": {
+    "heading": "De responsestructuur",
+    "success": "Elk geslaagd antwoord is een object met een <code>data</code>-sleutel. Er is geen kale array en geen payload op het hoogste niveau, zodat een client nooit op de vorm hoeft te onderscheiden:",
+    "lists": "Lijstendpoints voegen een <code>meta</code>-object naast die data toe. Verder wordt nooit iets op het hoogste niveau toegevoegd.",
+    "failures": "Fouten gebruiken ook één vorm, ongeacht wat ze veroorzaakt:",
+    "fields": "<code>code</code> is het machineleesbare deel en waarop je moet vertakken; <code>message</code> is bedoeld voor een mens. <code>field</code> en <code>details</code> zijn aanwezig wanneer de fout specifiek genoeg is om te lokaliseren. Een onverwachte serverfout is altijd <code>500 INTERNAL_ERROR</code> met een vaste melding — de onderliggende foutmelding wordt gelogd, nooit teruggestuurd, omdat die onderweg verzoekgegevens kan hebben opgepikt.",
+    "errors": {
+      "heading": "Foutcodes die je als eerste tegenkomt",
+      "columns": {
+        "status": "Status",
+        "code": "Code",
+        "meaning": "Betekenis"
+      },
+      "meanings": {
+        "accountDeactivated": "Het lidmaatschap van deze organisatie is gedeactiveerd.",
+        "authRequired": "Geen bearer-token, of de header was ongeldig.",
+        "internalError": "Een onverwachte serverfout, bewust vaag gehouden.",
+        "notFound": "Geen zodanige route, of geen zodanig record zichtbaar voor deze aanroeper.",
+        "rateLimited": "Een bucket is vol. Lees <code>Retry-After</code>.",
+        "tokenExpired": "Het toegangstoken is over de vervaldatum heen. Vernieuw het en probeer het opnieuw.",
+        "tokenRevoked": "De sessie is afgemeld, of alle sessies zijn geforceerd beëindigd.",
+        "validationError": "De body of query voldeed niet aan het schema."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Paginering",
+    "keyset": "Lijstendpoints pagineren met een ondoorzichtige keyset-cursor, niet met een offset — er worden rijen ingevoegd terwijl iemand leest, en met een offset herhaalt de tweede pagina stilletjes een record dat de eerste pagina al liet zien.",
+    "parameters": "Er worden drie queryparameters geaccepteerd: <code>cursor</code>, <code>limit</code> en <code>direction</code> (<code>forward</code> of <code>backward</code>). De standaardpagina bevat 25 items en het maximum is 100; een grotere waarde wordt afgekapt in plaats van geweigerd. Endpoints die ook sorteren of filteren, voegen <code>sort</code>, <code>order</code> en een vrije zoekterm <code>q</code> toe.",
+    "meta": "De <code>meta</code> van de pagina laat zien waar je staat:",
+    "cursors": "<code>nextCursor</code> en <code>prevCursor</code> zijn beide echt: Vorige en Volgende zijn bedieningselementen die een persoon verwacht. Ze zijn ondoorzichtig — de server codeert er zijn eigen sorteersleutel in, en een client die er een parseert of samenstelt, breekt zodra een lijst zijn volgorde wijzigt. <code>total</code> staat op de meeste lijsten en wordt weggelaten waar tellen niet zinvol is, zoals bij gerangschikte zoekresultaten."
+  },
+  "rateLimits": {
+    "heading": "Snelheidslimieten",
+    "window": "Limieten gelden per vast tijdvenster en worden afgedwongen voordat de body van het verzoek zelfs is gelezen. Een afgewezen verzoek is <code>429</code> met de code <code>RATE_LIMITED</code> en een <code>Retry-After</code>-header in seconden.",
+    "buckets": "De meeste buckets zijn gekoppeld aan het client-IP. De gevoelige — inloggen, vernieuwen, het wachtwoord opnieuw bewijzen en schrijfacties op MCP-credentials — houden daarnaast een teller per account bij, en wijzen af wanneer <em>een van beide</em> aanslaat. Zo lopen zowel één adres dat veel accounts probeert als één account dat vanaf veel adressen wordt aangevallen tegen een muur aan. Inloggen staat standaard op 10 pogingen per IP en 5 per e-mailadres per tien minuten; een bericht plaatsen op 60 per minuut; schrijfacties onder <code>/api/agents</code> op 60 per minuut. Elke drempel is per installatie instelbaar, dus beschouw deze waarden als de standaardwaarden die worden meegeleverd, niet als een contract. Health checks en de realtime-streams zijn uitgezonderd."
+  },
+  "realtime": {
+    "heading": "Realtime",
+    "intro": "Een lijst blijven pollen is de verkeerde manier om een gesprek te volgen. Er bestaan daarom drie streamingendpoints:",
+    "events": "<code>GET /api/events/stream</code> — server-sent events voor alles wat de aangemelde persoon kan zien.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events voor één thread. Het honoreert <code>Last-Event-ID</code>, dus een herverbinding hervat de stream in plaats van opnieuw te beginnen.",
+    "activity": "<code>GET /api/activity</code> — een WebSocket met de activiteitenfeed.",
+    "token": "Browsers kunnen geen headers instellen bij een WebSocket-handshake, dus de WebSocket-route accepteert het toegangstoken ook als queryparameter <code>?token=</code>. Dat is de enige plek waar een token in een URL hoort; elke andere route neemt de header."
+  },
+  "families": {
+    "heading": "De resourcegroepen",
+    "intro": "Er zijn ongeveer 665 endpoints verdeeld over 95 routemodules, veel te veel om op te sommen. Ze zijn in groepen ingedeeld, en zodra je het voorvoegsel van een groep kent, zijn de afzonderlijke routes voorspelbaar — een verzameling op het voorvoegsel, een record eronder, en benoemde acties als <code>POST</code>-subpaden.",
+    "columns": {
+      "family": "Groep",
+      "prefix": "Voorvoegsel",
+      "covers": "Wat het omvat"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Agentdefinities, hun kanaalkoppelingen, gesprekken, to-do’s en status.",
+        "family": "Agents"
+      },
+      "approvals": {
+        "covers": "De wachtrij met acties die een agent niet zelfstandig mag uitvoeren, en de ene aanroep die ze afhandelt.",
+        "family": "Goedkeuringen"
+      },
+      "audit": {
+        "covers": "Het hashketen-auditspoor van de organisatie, met een verificatie-endpoint. Alleen voor de eigenaar.",
+        "family": "Audit"
+      },
+      "auth": {
+        "covers": "Aanmelden, vernieuwen, afmelden, de huidige identiteit en de eigen sessies van een persoon.",
+        "family": "Auth"
+      },
+      "calls": {
+        "covers": "Bellen binnen een kanaal, en de sessie, het transcript en de apparaattokens van de spraakassistent.",
+        "family": "Bellen en spraak"
+      },
+      "channels": {
+        "covers": "Het gespreksmodel: kanalen bevatten threads, threads bevatten berichten, en antwoorden hangen onder een hoofdbericht.",
+        "family": "Kanalen en threads"
+      },
+      "connectedTools": {
+        "covers": "MCP-servers waarmee deze instantie zelf verbinding maakt. Zie <mcp>MCP en verbonden tools</mcp>.",
+        "family": "Verbonden tools"
+      },
+      "cost": {
+        "covers": "Token- en kostenadministratie, budgetten en uitvoeringstijden; daarnaast tegoed en opwaarderingen. Alleen voor de eigenaar.",
+        "family": "Kosten en gebruik"
+      },
+      "executors": {
+        "covers": "De machines waarop agents werken, hun omgevingen en het koppelkanaal van de daemon.",
+        "family": "Executors"
+      },
+      "health": {
+        "covers": "Liveness en readiness, beide openbaar. <code>/api/health/ready</code> controleert ook de database.",
+        "family": "Gezondheid"
+      },
+      "knowledge": {
+        "covers": "Ruimtes met versiebeheerde pagina’s en bestanden, met opmerkingen, backlinks en zoeken.",
+        "family": "Kennis"
+      },
+      "mail": {
+        "covers": "Gekoppelde mailboxen, mailboxen van agents, en concepten die een agent voor een persoon heeft geschreven om goed te keuren.",
+        "family": "Mail"
+      },
+      "organisation": {
+        "covers": "Beheer van tenant, teams en lidmaatschappen, inclusief uitnodigingen.",
+        "family": "Organisatie en teams"
+      },
+      "projects": {
+        "covers": "Werktracking: boards en kolommen onder een project, taken daarop en iteraties daarover.",
+        "family": "Projecten en boards"
+      },
+      "runs": {
+        "covers": "Lopende agent-runs: annuleren, voortzetten, opnieuw starten, koppelen aan een executor.",
+        "family": "Runs"
+      },
+      "search": {
+        "covers": "Berichten zoeken, voor de hele organisatie of beperkt tot één kanaal.",
+        "family": "Zoeken"
+      },
+      "secrets": {
+        "covers": "Alleen-schrijven-opslag voor credentials met expliciete toekenningen, en gelaagde configuratiewaarden.",
+        "family": "Geheimen en instellingen"
+      },
+      "triggers": {
+        "covers": "Planningen en webhooks die agentwerk starten, met hun activeringsgeschiedenis.",
+        "family": "Triggers"
+      },
+      "uploads": {
+        "covers": "Upload eerst een bestand en koppel daarna het teruggegeven id aan een bericht.",
+        "family": "Uploads"
+      }
+    },
+    "rights": "Rechten worden per route afgedwongen, niet per groep. In grote lijnen zijn het auditlog, het kostenregister, de beleidsregels en de inferentiebesturing oppervlakken die alleen voor de eigenaar van de organisatie zijn, terwijl gesprekken, projecten, kennis en goedkeuringen openstaan voor elk lid en worden beperkt tot wat dat lid werkelijk kan zien."
+  },
+  "examples": {
+    "heading": "Uitgewerkte voorbeelden",
+    "signIn": {
+      "heading": "Aanmelden en de vernieuwingscookie bewaren",
+      "intro": "Op een instantie in de <code>local</code>-modus, met een wachtwoord. Het toegangstoken komt terug in de body; het vernieuwingstoken belandt in de cookiejar.",
+      "refresh": "Wanneer het token verloopt, wissel je de cookie in voor een nieuwe:",
+      "refreshed": "Het antwoord heeft dezelfde <code>{{shape}}</code>-vorm, en de cookiejar bevat nu het geroteerde vernieuwingstoken."
+    },
+    "channels": {
+      "heading": "De kanalen weergeven die je kunt zien",
+      "filters": "Voeg <code>?teamId=…</code> toe om te beperken tot één team, of <code>?includeArchived=true</code> om gearchiveerde kanalen mee te nemen. De <code>defaultThreadId</code> is waar je het volgende bericht naartoe plaatst."
+    },
+    "post": {
+      "heading": "Een bericht plaatsen",
+      "intro": "Een bericht heeft ofwel wat <code>content</code> nodig, ofwel ten minste één geüploade bijlage. Stuur een <code>Idempotency-Key</code> mee, dan levert een opnieuw verzonden aanvraag het bericht op dat de eerste poging heeft aangemaakt, in plaats van een tweede exemplaar te plaatsen.",
+      "created": "Een nieuw bericht is <code>201</code>:",
+      "replay": "Een herhaling met dezelfde idempotentiesleutel antwoordt met <code>200</code>, het oorspronkelijke bericht en een lege <code>pendingAgentInvites</code>, omdat de eerste poging de meldingen en verzending al heeft gedaan die die array beschrijft.",
+      "refusals": "Twee weigeringen op deze route verdienen aparte afhandeling. Inhoud die boven de chatlengtegrens uitkomt, is <code>413 MESSAGE_TOO_LARGE</code>, en de juiste reactie is de tekst als bestand te uploaden. Inhoud die structureel op een credential lijkt, is <code>422 SECRET_INTERCEPTED</code> — de server weigert het vóór het bericht wordt opgeslagen, verzonden of gelogd, en het credential hoort thuis in <code>/api/secrets</code>."
+    }
+  }
+}

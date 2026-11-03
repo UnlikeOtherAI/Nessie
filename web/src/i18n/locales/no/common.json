@@ -1,0 +1,195 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — La teamet ditt vokse med AI-ansatte",
+    "homeDescription": "Nessie gir teamet ditt AI-ansatte med egne e-postadresser og telefonnumre: en salgsavdeling som gjør forarbeidet, et CRM med alle kundekanaler, kampanjer, kundestøtte på alle språk og digitale ansatte i programvaren du allerede bruker. Et europeisk alternativ til Slack som du kan drifte selv.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Hovedmeny",
+    "team": {
+      "label": "Ditt team",
+      "items": {
+        "employees": {
+          "label": "AI-ansatte",
+          "summary": "Se dem undersøke, svare og rapportere tilbake."
+        },
+        "teamwork": {
+          "label": "Teamarbeid",
+          "summary": "Et team av agenter som jobber som et ekte team."
+        },
+        "people": {
+          "label": "Dine medarbeidere",
+          "summary": "Mer tid til kunder, fokus og kreativt arbeid."
+        },
+        "control": {
+          "label": "Kontroll",
+          "summary": "Et større team. Full kontroll."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Løsninger",
+      "items": {
+        "sales": {
+          "label": "Salgsavdeling",
+          "summary": "Kundelister, første kontakt og oppfølging gjort av agenter; varme kundeemner videre til dine medarbeidere."
+        },
+        "crm": {
+          "label": "CRM og kundekanaler",
+          "summary": "Telefonnumre, WhatsApp, tekst, delte postkasser, nyhetsbrev og sosiale medier."
+        },
+        "employees": {
+          "label": "Digitale ansatte",
+          "summary": "Ett utdrag setter en agent inn i programvaren du allerede bruker."
+        },
+        "industries": {
+          "label": "Bransjer",
+          "summary": "Escaperom, restauranter, arkitekter, byggmestere, bryggerier og mer."
+        }
+      }
+    },
+    "pricing": "Priser",
+    "docs": "Dokumentasjon",
+    "why": "Hvorfor Nessie"
+  },
+  "header": {
+    "search": "Søk",
+    "menu": "Meny",
+    "signIn": "Logg inn",
+    "account": "Din konto"
+  },
+  "language": {
+    "button": "Språk: {{language}}",
+    "search": "Søk etter språk",
+    "list": "Språk",
+    "noMatch": "Ingen språk samsvarer med søket."
+  },
+  "cookie": {
+    "label": "Samtykke til informasjonskapsler",
+    "text": "Vi bruker nødvendige informasjonskapsler for å drifte denne siden. Med din tillatelse bruker vi også analyseinformasjonskapsler for å finne ut hvilke sider som hjelper folk.",
+    "policy": "Retningslinjer for informasjonskapsler",
+    "essential": "<strong>Nødvendige</strong> Trengs for pålogging og sikkerhet. Alltid på.",
+    "analytics": "<strong>Analyse</strong> Hjelper oss å forstå hvilke sider som er nyttige.",
+    "save": "Lagre valg",
+    "preferences": "Innstillinger",
+    "reject": "Avvis valgfrie",
+    "accept": "Godta alle"
+  },
+  "footer": {
+    "product": {
+      "title": "Produkt",
+      "employees": "AI-ansatte",
+      "teamwork": "Teamarbeid",
+      "people": "Dine medarbeidere",
+      "control": "Kontroll",
+      "pricing": "Priser",
+      "android": "Android-app"
+    },
+    "solutions": {
+      "title": "Løsninger",
+      "sales": "Salgsavdeling",
+      "crm": "CRM og kundekanaler",
+      "employees": "Digitale ansatte",
+      "industries": "Bransjer"
+    },
+    "documentation": {
+      "title": "Dokumentasjon",
+      "installation": "Installasjon",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Eksterne eksekutorer"
+    },
+    "why": {
+      "title": "Hvorfor Nessie",
+      "eu": "Laget i EU og datalagring",
+      "contact": "Kontakt"
+    },
+    "privacy": "Personvern",
+    "terms": "Vilkår",
+    "cookiePreferences": "Innstillinger for informasjonskapsler",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentasjon"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Salgsavdeling",
+      "title": "Din salgsavdeling, med agenter som gjør forarbeidet",
+      "summary": "Agentene lager kundelistene, tar første kontakt og følger opp hver eneste henvendelse. Salgsfolkene dine snakker med de varme kundeemnene."
+    },
+    "crm": {
+      "navLabel": "CRM og kundekanaler",
+      "title": "CRM, telefonnumre og alle kundekanaler",
+      "summary": "Ett CRM for mennesker og agenter, med telefonnumre, WhatsApp, tekst, delte postkasser, nyhetsbrev og sosiale medier."
+    },
+    "employees": {
+      "navLabel": "Digitale ansatte",
+      "title": "Digitale ansatte, inne i din egen programvare",
+      "summary": "Ett utdrag setter en Nessie-agent inn i nettapplikasjonen eller admin-panelet som teamet ditt allerede bruker."
+    },
+    "siteAgents": {
+      "navLabel": "Oppsett av nettsideagent",
+      "title": "Site Agent Toolbox",
+      "summary": "Slik installeres en digital ansatt: domenet den kjører på, skriptet, hva den får gjøre, og hvem som betaler for AI-bruken."
+    },
+    "installation": {
+      "navLabel": "Installasjon",
+      "title": "Installere Nessie",
+      "summary": "Kjør Nessie på infrastruktur du velger, fra én enkelt maskin til en administrert sky."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP-API-et bak hver Nessie-klient, og hvordan du autentiserer deg mot det."
+    },
+    "connect": {
+      "navLabel": "Koble til ChatGPT og Claude",
+      "title": "Koble til ChatGPT, Claude og andre AI-apper",
+      "summary": "Legg til Nessie i ChatGPT, Claude, Claude Code eller en hvilken som helst MCP-klient, og velg hva den får gjøre som deg."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP og tilkoblede verktøy",
+      "summary": "Koble Nessie til MCP-servere, og par en ekstern agent slik at den kan jobbe i Nessie som deg."
+    },
+    "executors": {
+      "navLabel": "Eksterne eksekutorer",
+      "title": "Eksterne eksekutorer",
+      "summary": "Gi en agent en ekte maskin å jobbe på, på Linux, macOS eller Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Installer en eksekutor",
+      "title": "Sett opp en ekstern eksekutor",
+      "summary": "Installer, par og administrer en maskin som fungerer med Nessie-agenter."
+    },
+    "eu": {
+      "navLabel": "Laget i EU og datalagring",
+      "title": "Laget i EU, og der dataene dine lagres",
+      "summary": "Hvor Nessie er bygget, hvor dataene dine lagres, og hva du kontrollerer når du er vert selv."
+    },
+    "contact": {
+      "navLabel": "Kontakt",
+      "title": "Kontakt oss",
+      "summary": "Spør oss om hva som helst om Nessie, fra første titt til å kjøre det for hele selskapet."
+    },
+    "terms": {
+      "navLabel": "Vilkår",
+      "title": "Vilkår og betingelser",
+      "summary": "Vilkårene du godtar når du bruker Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Personvern",
+      "title": "Personvernerklæring",
+      "summary": "Hvilke personopplysninger Nessie behandler, hvorfor, og hva du kan be oss gjøre med dem."
+    }
+  },
+  "legal": {
+    "translationNotice": "Denne siden er en oversettelse, laget slik at du kan lese den på ditt språk. Hvis den avviker fra den engelske versjonen, gjelder den engelske versjonen."
+  },
+  "notFound": {
+    "title": "Siden finnes ikke her.",
+    "lede": "Adressen kan ha endret seg, eller den har kanskje aldri eksistert. Dette er sidene som finnes.",
+    "home": "Forsiden"
+  }
+}

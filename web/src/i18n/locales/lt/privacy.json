@@ -1,0 +1,191 @@
+{
+  "draft": "<strong>Tai projektas.</strong> Jame aprašyta, ką programinė įranga iš tikrųjų daro šiandien, tačiau jo neperžiūrėjo teisininkas, o „Nessie“ dar nepaleista.",
+  "forms": {
+    "heading": "1. Savarankiškai talpinama „Nessie“ ar „Nessie Cloud“ – tai svarbiausia",
+    "intro": "„Nessie“ yra dviejų formų, ir privatumo požiūriu jos visiškai skirtingos. Prieš skaitydami toliau išsiaiškinkite, apie kurią iš jų skaitote.",
+    "items": [
+      "<strong>Savarankiškai talpinama.</strong> „Nessie“ paleidžiate savo infrastruktūroje. Jūsų organizacija yra visko, kas joje yra, duomenų valdytoja. „UnlikeOtherAI“ neturi prieigos prie jūsų egzemplioriaus, iš jo nieko negauna ir jūsų vardu netvarko jokių asmens duomenų. Ši politika aprašo programinės įrangos elgseną, kad galėtumėte parengti savo politiką; ji nepadaro mūsų jūsų duomenų tvarkytoju.",
+      "<strong>„Nessie Cloud“.</strong> Ją paleidžiame mes. Asmens duomenis, kuriuos į ją įkelia jūsų organizacija, tvarkome kaip <strong>duomenų tvarkytojas</strong>, laikydamiesi jūsų nurodymų; duomenų valdytoja yra jūsų organizacija. Nedidelį duomenų kiekį, kurį tvarkome savo pačių vardu, – paskyrų administravimą, atsiskaitymą, susirašinėjimą dėl pagalbos, šią svetainę – tvarkome kaip duomenų valdytojas. Likusi šios politikos dalis skirta „Nessie Cloud“."
+    ],
+    "caveat": "Viena išlyga dėl savarankiško talpinimo. „Nessie“ yra programinė įranga, kuri bendrauja su kitomis paslaugomis, todėl jūsų egzempliorius kreipsis į viską, ką jam sukonfigūruosite: modelio teikėją, pašto teikėją, paieškos ar naršyklės paslaugą. Tai jūsų santykiai, ir jie nepriklauso nuo mūsų bei nepatenka į šią politiką."
+  },
+  "who": {
+    "heading": "2. Kas mes esame",
+    "company": "<strong>UnlikeOtherAI s.r.o.</strong>, Čekijos Respublikoje įregistruota bendrovė. Dėl bet ko, kas parašyta šiame puslapyje, rašykite adresu <contact>{{email}}</contact>."
+  },
+  "data": {
+    "heading": "3. Kokius asmens duomenis tvarkome ir iš kur jie gaunami",
+    "identity": {
+      "heading": "Tapatybė, gaunama iš „UnlikeOtherAI SSO“",
+      "sso": "„Nessie Cloud“ neturi slaptažodžių ir registracijos formos. Prisijungiate per <strong>UnlikeOtherAI SSO</strong> – ji nustato, kas jūs esate, kuriai organizacijai priklausote ir kuriose komandose dalyvaujate. „Nessie“ nekuria paskyrų, neleidžia nustatyti slaptažodžio ir atmeta prašymą pakeisti jūsų profilio nuotrauką, nes jūsų nuotrauka laikoma „UnlikeOtherAI“. Jūsų vardas, el. pašto adresas ir profilis keičiami ten.",
+      "mirror": "<strong>„Nessie“ dalį šių duomenų išsaugo kopijoje, ir verčiau tai pasakysime, nei tvirtinsime kitaip.</strong> Jos duomenų bazėje laikomas jūsų pastovus „UnlikeOtherAI“ subjekto identifikatorius ir šalia jo talpykloje saugomas jūsų el. pašto adreso, rodomo vardo ir nuotraukos URL atspindys, kad šimtas pokalbio eilučių galėtų parodyti vardą be šimto užklausų. Šis atspindys aiškiai nėra autoritetingas šaltinis: niekas neišgalvoja reikšmės, niekas jūsų pakeitimų neįrašo atgal, o jis iš naujo sinchronizuojamas pagal tapatybės teikėjo patikrintus teiginius kaskart, kai prisijungiate, perjungiate komandą ar atnaujinate sesiją. Jūsų organizacijos gyvas narių sąrašas rodymo metu skaitomas iš „UnlikeOtherAI“ per trumpalaikes talpyklas, kurioms niekada neleidžiama spręsti, kas ką gali matyti. Atspindimų stulpelių pašalinimas visiškai yra planuojamas darbas, o ne jau atliktas.",
+      "durable": "Taip pat ilgalaikiai saugome: jūsų organizacijos ir komandų „UnlikeOtherAI“ identifikatorius, jūsų narystę ir vaidmenį jose, užšifruotą „UnlikeOtherAI“ atnaujinimo kredencialą ir vietinius sesijų įrašus, kad galėtumėte likti prisijungę ir kad atsijungimas galėtų iš karto panaikinti visus galiojančius žetonus."
+    },
+    "content": {
+      "heading": "Ką jūs ir jūsų kolegos įkeliate į „Nessie“",
+      "body": "Žinutės, gijos ir tiesioginės žinutės; failai ir priedai; žinių bazės dokumentai; užduotys, projektai ir kanalai; agentų vardai, vaidmenys ir nurodymai; jūsų būsena ir nuostatos. Bet kuriame iš jų gali būti asmens duomenų apie jus, jūsų kolegas ar trečiuosius asmenis, pavyzdžiui, jūsų klientus, – tai visiškai priklauso nuo to, ką rašo jūsų organizacija."
+    },
+    "encountered": {
+      "heading": "Duomenys, su kuriais agentai susiduria dirbdami",
+      "intro": "Tai dalis, kuriai reikia daugiausia dėmesio, nes agentas pasiekia toliau nei pokalbių programa.",
+      "items": [
+        "<strong>Prijungtos pašto dėžutės.</strong> Jei kas nors prijungia pašto dėžutę – savo arba bendrą komandos adresą – agentas gali ją skaityti ir atsakyti. Prijungtos paskyros paštas skaitomas <em>tiesiogiai</em> iš jūsų teikėjo: „Nessie“ saugo kredencialą ir audito įrašą, žinučių neimportuoja ir atjungus nepalieka nukopijuoto susirašinėjimo. Tačiau kol agentas dirba su žinute, jos turinys yra „Nessie“ ir siunčiamas modeliui. Tai paliečia visus, kas rašo į tą pašto dėžutę, o jie tam niekada nesutiko.",
+        "<strong>Talpinamos agentų pašto dėžutės.</strong> Diegimas vietoj to gali suteikti agentui savo adresą. Laiškai į tą adresą <em>yra</em> saugomi „Nessie“: žinutė išanalizuojama, jos priedai išsaugomi, o neapdorotas originalas iš gaunamųjų saugyklos pašalinamas po konfigūruojamo laikotarpio (30 dienų, nebent operatorius jį pakeistų).",
+        "<strong>Žiniatinklis ir naršyklės.</strong> Agentai gali gauti puslapius, vykdyti paieškas ir valdyti tikrą naršyklės sesiją. Žmogus gali agentui paskolinti privačią naršyklę, apribotą nurodytomis svetainėmis, daugiausia penkiolikai minučių. „Nessie“ taip pat saugo nedidelę kiekvieno skirtuko, kuriame agento naršyklė buvo palikta, ekrano nuotrauką, kad produktas galėtų ją parodyti, – vadinasi, tuose vaizduose gali būti prisijungus matomo puslapio turinio.",
+        "<strong>Prijungti įrankiai.</strong> MCP serveriai, kalendoriai ir kitos jūsų prijungtos integracijos grąžina duomenis į agento kontekstą, o tie duomenys kartu su visu kitu keliauja modeliui."
+      ]
+    },
+    "records": {
+      "heading": "Įrašai, kuriuos „Nessie“ saugo apie tai, kas įvyko",
+      "items": [
+        "<strong>Audito pėdsakas.</strong> Kiekvienas valdymo plokštumos veiksmas įrašomas nurodant, kas jį atliko (asmuo, agentas ar paslauga), ką padarė, su kuo, ar pavyko, ar buvo atmesta ir kodėl, užklausos identifikatorių ir, kai prieinama, IP adresą bei naršyklės vartotojo agentą. Jis tik papildomas ir susietas į kiekvienai organizacijai skirtą maišos grandinę, todėl klastojimas aptinkamas. Paslaptys, kredencialai ir pilni užklausų turiniai į jį sąmoningai nepatenka.",
+        "<strong>Žetonų sąnaudų žurnalas.</strong> Kiekvienas modelio iškvietimas įrašomas nurodant teikėją, modelį, žetonų skaičių ir apskaičiuotas sąnaudas, priskirtas organizacijai, komandai, projektui, kanalui, agentui ir asmeniui.",
+        "<strong>Saugyklos apskaita</strong>, kad visada būtų žinoma, kiek saugyklos naudoja organizacija ir kiekvienas asmuo.",
+        "<strong>Sesijų ir įrenginių įrašai</strong>: sesijų ir atnaujinimo žetonų maišos, galiojimo pabaiga, kliento tipas ir vartotojo agentas, o jei naudojate mobiliąją ar darbalaukio programas – ir pranešimų žetonas.",
+        "<strong>Gedimų diagnostika.</strong> Talpinama programa praneša apie neapdorotas JavaScript klaidas, nurodydama standartinę klaidos klasę ir kompiliuoto failo koordinates. Ji nesiunčia klaidos pranešimo, steko turinio, puslapio URL, pokalbio turinio ar „Nessie“ naudotojo ar organizacijos identifikatorių. „iOS“ ir „Android“ leidimai taip pat naudoja vietinį strigčių pranešimą, kuris renka strigčių pėdsakus ir įrenginio bei diegimo metaduomenis."
+      ]
+    },
+    "derived": {
+      "heading": "Iš jūsų turinio išvesti duomenys",
+      "body": "Kad agentai galėtų prisiminti dalykus ir veiktų paieška, „Nessie“ paverčia tekstą skaitiniais vektoriais (įterpiniais) ir saugo juos savo duomenų bazėje. Tai apima agento atmintį, žinių bazės turinį ir <em>pačias jūsų paieškos užklausas</em>. Vektoriui sukurti tekstas siunčiamas įterpinių teikėjui. Jei įterpinių teikėjas nesukonfigūruotas, prisiminimas ir paieška grįžta prie paprasto raktažodžių atitikimo."
+    },
+    "website": {
+      "heading": "Ši svetainė",
+      "body": "Dėl nuostatų slapukų ir vietinės šalies paieškos, naudojamos pradžios puslapio antraštei, žr. 9 skirsnį. Šiuo metu nessie.works nėra įkelta jokia analizės priemonė."
+    }
+  },
+  "basis": {
+    "heading": "4. Kodėl juos tvarkome ir kokiu teisiniu pagrindu",
+    "table": {
+      "columns": {
+        "why": "Kodėl",
+        "basis": "Pagrindas"
+      },
+      "rows": [
+        {
+          "why": "„Nessie Cloud“ paleidimas jūsų organizacijai – turinio saugojimas ir pateikimas, agentų vykdymas",
+          "basis": "Sutarties su jūsų organizacija vykdymas. Veikiame pagal jos nurodymus."
+        },
+        {
+          "why": "Jūsų prijungimas ir prisijungimo išlaikymas",
+          "basis": "Sutarties vykdymas."
+        },
+        {
+          "why": "Audito pėdsakas, patvirtinimo vartai ir nuomotojų atskyrimas",
+          "basis": "Mūsų ir jūsų organizacijos teisėtas interesas turėti saugią ir atskaitingą paslaugą."
+        },
+        {
+          "why": "Programos gedimų ir strigčių diagnostika",
+          "basis": "Mūsų teisėtas interesas išlaikyti veikiančią ir saugią paslaugą."
+        },
+        {
+          "why": "Žetonų ir saugyklos žurnalai bei atsiskaitymas",
+          "basis": "Sutarties vykdymas ir mūsų teisinė prievolė saugoti apskaitos įrašus."
+        },
+        {
+          "why": "Pagalba, kurios paprašote",
+          "basis": "Sutarties vykdymas arba mūsų teisėtas interesas jums atsakyti."
+        },
+        {
+          "why": "Analizės slapukai šioje svetainėje",
+          "basis": "Jūsų sutikimas, kurį duodate arba atsisakote slapukų juostoje ir galite bet kada pakeisti."
+        }
+      ]
+    },
+    "controller": "Kai duomenų valdytoja yra jūsų organizacija, teisinį pagrindą konkretaus asmens duomenims, pavyzdžiui, kliento el. paštui, įkelti į „Nessie“ turi nustatyti jūsų organizacija, o ne mes.",
+    "noSale": "<strong>Asmens duomenų neparduodame</strong> ir nenaudojame jūsų turinio jums reklamuoti."
+  },
+  "sharing": {
+    "heading": "5. Kas dar juos mato",
+    "models": {
+      "heading": "Modelių teikėjai – svarbiausia",
+      "leaves": "Kai veikia agentas, pokalbio turinys keliauja kalbos modeliui. Tai reiškia, kad žinutės, aktualūs failai, paštas, su kuriuo jis dirba, ir iškviestų įrankių rezultatai palieka „Nessie“ ir pasiekia jūsų diegimui sukonfigūruotą modelio teikėją. Paleisti agentą be to neįmanoma.",
+      "which": "Koks tai teikėjas, priklauso nuo konfigūracijos. „Nessie“ gali bendrauti su nedideliu, fiksuotu jos kode nurodytų teikėjų rinkiniu arba su bet kuria su OpenAI suderinama galine prieiga, kurią nurodo operatorius, o atskiri žmonės gali prijungti savo DI prenumeratas, kad jų agentai veiktų paskyroje, kurią jie jau apmoka. „Nessie Cloud“ iškvietimai nukreipiami per „UnlikeOtherAI“ valdomą šliuzą, kuris perduoda juos aukščiau esančiam teikėjui kartu su pasirašyta informacija, nurodančia organizaciją, komandą, asmenį, agentą ir vykdymą, iš kurio iškvietimas atėjo. Žiniatinklio paieška ir gilieji tyrimai eina per tą patį šliuzą.",
+      "training": "<strong>Kai kurie modelių lygiai pigesni, nes aukščiau esančiam teikėjui leidžiama mokytis iš srauto.</strong> Tai tikra kompromisinė sąlyga, kurią lemia modelio pasirinkimas, ir ji taikoma kliento turiniui. Šiame saugyklos kode šiandien esanti konfigūracija talpinamam produktui parenka būtent tokį lygį. Tai nurodome, o ne slepiame, nes niekas neturėtų to atrasti skaitydamas konfigūracijos failą."
+    },
+    "others": {
+      "heading": "Kiti, kuriais pasikliaujame",
+      "items": [
+        "<strong>Talpinimas</strong> – „Hetzner“, Vokietijoje arba Prancūzijoje. Žr. 6 skirsnį.",
+        "<strong>Tapatybė</strong> – „UnlikeOtherAI SSO“, kurioje laikoma jūsų paskyra, profilis ir narystė organizacijoje.",
+        "<strong>Mokėjimai</strong> – jūsų prenumeratą ir ataskaitą tvarko „UnlikeOtherAI“, o kortelių mokėjimus apdoroja „Stripe“. Pati „Nessie“ nesaugo kortelės duomenų, prenumeratos ar sąskaitų faktūrų.",
+        "<strong>Paslaugos, kurių reikia funkcijai.</strong> Talpinamos agentų pašto dėžutės siunčia ir gauna per „Amazon SES“. Debesies naršyklės sesijos veikia trečiosios šalies naršyklės teikėjo sistemoje. Balso skambučiai jūsų asistentui atveria tiesioginį garso ryšį tarp jūsų įrenginio ir „Google“. Susitikimų nuorodos kuriamos jūsų organizacijos pasirinktame teikėjuje – „Google Meet“, „Jitsi“ ar „Microsoft Teams“. Mobilieji pranešimai eina per „Apple“ ir „Google“ pranešimų paslaugas ir perduoda vidinę nuorodą, o ne žinutės turinį.",
+        "<strong>Gedimų pranešimai.</strong> Išvalytos talpinamos programos JavaScript klaidos siunčiamos į „Sentry“ ES duomenų regioną. Vietiniai „iOS“ ir „Android“ strigčių pranešimai siunčiami į „Google Firebase Crashlytics“. Šie teikėjai gali tvarkyti tinklo ir įrenginio metaduomenis, reikalingus pranešimams pristatyti ir grupuoti. Prie tų pranešimų sąmoningai neprisegame „Nessie“ pokalbių turinio.",
+        "<strong>Viskas, ką prijungiate patys</strong> – jūsų pašto teikėjas, jūsų MCP serveriai, jūsų pačių DI paskyros. Tai jūsų santykiai, ir taikoma jūsų teikėjų politika."
+      ],
+      "disclosure": "Asmens duomenis taip pat atskleidžiame, kai to reikalauja įstatymai, ir profesionaliems patarėjams, kuriems taikoma konfidencialumo pareiga."
+    }
+  },
+  "location": {
+    "heading": "6. Kur yra jūsų duomenys ir perdavimas už ES ribų",
+    "hosting": "„Nessie Cloud“ veikia <strong>„Hetzner“</strong> infrastruktūroje <strong>Vokietijoje arba Prancūzijoje</strong>. Abi šalys yra ES. Vėliau galime persikelti pas kitą ES teikėją.",
+    "outside": "Vienu svarbiu atveju jūsų turinys nelieka tose ribose: kai veikia agentas, užklausa keliauja modelio teikėjui, o jis gali ją tvarkyti už ES ribų. Tas pats pasakytina apie paiešką, naršyklės sesijas, balso skambučius ir viską, ką prijungiate patys. Savarankiškas talpinimas saugyklą palieka jūsų kontrolėje, bet pats savaime to nekeičia – modelio iškvietimas vis tiek palieka jūsų patalpas."
+  },
+  "retention": {
+    "heading": "7. Kiek laiko saugome",
+    "honest": "Sąžiningai: <strong>„Nessie“ neturi automatinio saugojimo ar ištrynimo grafiko.</strong> Turinys lieka tol, kol kas nors jį ištrina. Audito pėdsakas sąmoningai tik papildomas ir šiandien visai netrinamas, nes visa klastojimą atskleidžiančio žurnalo esmė ta, kad įrašai negali tyliai išnykti. Produkte nėra savitarnos duomenų eksporto ir savitarnos organizacijos ištrynimo; kai paprašote eksportuoti ar ištrinti, tai darome rankiniu būdu.",
+    "exceptions": "Išimtys, kurias galime nurodyti kode:",
+    "items": [
+      "Neapdorotas gaunamasis laiškas talpinamoms agentų pašto dėžutėms iš saugyklos pašalinamas po konfigūruojamo laikotarpio, pagal numatytuosius nustatymus – po 30 dienų, kai tik žinutė importuojama.",
+      "Laikina privačios naršyklės teisė baigia galioti daugiausia po penkiolikos minučių.",
+      "Tapatybės talpyklos laikomos tik atmintyje ir baigia galioti per sekundes ar minutes; jos niekada nėra ilgalaikė saugykla.",
+      "„Firebase“ nurodo, kad „Crashlytics“ strigčių pėdsakus ir susijusius diegimo identifikatorius saugo 90 dienų, prieš pradėdama šalinti. „Sentry“ įvykių saugojimas atitinka mūsų ES organizacijai sukonfigūruotą planą.",
+      "Atjungus prijungtą pašto dėžutę, nukopijuoto susirašinėjimo nelieka, nes jis nebuvo saugomas."
+    ]
+  },
+  "protection": {
+    "heading": "8. Kaip jie saugomi",
+    "intro": "Konkrečiai ir tik tai, kas egzistuoja kode:",
+    "items": [
+      "<strong>Paslaptys niekada nesaugomos duomenų bazėje atviru tekstu.</strong> Klientų paslaptys keliauja į specialią saugyklą; jei saugykla nesukonfigūruota, „Nessie“ atsisako išsaugoti paslaptį, užuot grįžusi prie atviro teksto. Asmeninių DI prenumeratų kredencialai keliauja į antrą, atskirą saugyklą, todėl tapatybė, apribota viena iš jų, kitos perskaityti negali. Atnaujinimo kredencialai, jungčių žetonai ir pranešimų raktai saugomi kaip AES-256-GCM vokai pagal versijuojamą raktų žiedą, kurį galima rotuoti.",
+      "<strong>Slapta medžiaga laikoma atokiau nuo modelių.</strong> Agentas gali žinoti, kad paslaptis egzistuoja, ir jam gali būti leista ją naudoti, tačiau reikšmė niekada neturi patekti į užklausą, įrankio argumentą, įrankio rezultatą, atmintį, įterpinius, žurnalus ar pranešimą. Agentui niekada negalima suteikti teisės paslapties atskleisti.",
+      "<strong>Skaitytuvas atmeta žinutes su kredencialais</strong> tiek rašymo lauke, tiek dar kartą serveryje, ir gali atgaline data išvalyti jau paskelbtą kredencialą, įskaitant iš tos žinutės paimtą agento atmintį.",
+      "<strong>Audito pėdsakas atskleidžia klastojimą</strong>: jis kiekvienai organizacijai grandinamas SHA-256 ir yra patikrinamas po fakto.",
+      "<strong>Agentai mato tik tai, ką jiems davėte</strong>, o tai, ką agentas perskaitė, ribojama, kas gali skaityti jo atsakymą, todėl medžiaga iš privataus šaltinio negali būti „išplauta“ į viešą kambarį.",
+      "<strong>Išeinančios užklausos pririšamos prie IP</strong> ir iš naujo tikrinamos kiekvieno peradresavimo metu, todėl modelio ar naudotojo pateikto adreso negalima nukreipti į vidinę infrastruktūrą.",
+      "<strong>Vietos metaduomenys pašalinami iš įkeltų nuotraukų</strong> (EXIF ir GPS) vienintelėje vietoje, kur saugomi failai, nebent organizacija tai išjungia.",
+      "Viskas šifruojama perduodant, o prieiga ribojama pagal vaidmenį organizacijos, komandos ir projekto lygiu."
+    ],
+    "report": "Jokia sauga nėra tobula. Jei rasite problemą, praneškite mums adresu <contact>{{email}}</contact>."
+  },
+  "cookies": {
+    "heading": "9. Slapukai ir ši svetainė",
+    "geolocation": "Kad pasirinktume pradžios puslapio antraštę, mūsų serveris patikrina jūsų ryšio IP adreso šalį pagal vietinę duomenų bazę. Joks IP adresas nesiunčiamas išorinei geolokacijos paslaugai. Paieškos rezultatas jūsų naršyklėje nesaugomas. Į šį produktą įtraukti „MaxMind“ sukurti „GeoLite2“ duomenys, prieinami adresu <maxmind>MaxMind</maxmind>, pagal <licence>CC BY-SA 4.0 licenciją</licence>.",
+    "wholeOfIt": "Tai viskas:",
+    "items": [
+      "<strong>Jūsų slapukų pasirinkimas</strong> saugomas pirmosios šalies slapuke pavadinimu <code>nessie-cookie-consent</code>, nustatytame vieneriems metams domenui <code>nessie.works</code> ir jo subdomenams, kad pakaktų atsakyti vieną kartą. Jame yra viena reikšmė – ar leidote analizę – ir jokio identifikatoriaus. Kopija taip pat saugoma jūsų naršyklės vietinėje saugykloje, jei slapukai užblokuoti. Nė vieno iš jų serveris neskaito.",
+      "<strong>Nuostatų slapukas</strong> <code>nessie-device-colour</code> prisimena, kokią spalvą pasirinkote kompiuteriui pradžios puslapyje. Jis yra pirmosios šalies, galioja vienerius metus ir turi spalvos pavadinimą.",
+      "<strong>Analizė išjungta, nebent ją įjungsite.</strong> Juosta siūlo pasirinkimą, mes prisimename jūsų atsakymą, o atsisakymas jums nieko nekainuoja."
+    ],
+    "noAnalytics": "<strong>Šioje svetainėje šiuo metu nėra jokios analizės priemonės</strong> – nei sekimo scenarijaus, nei reklamos pikselio, nei jokios trečiosios šalies žymos. Sutikimo valdiklis egzistuoja tam, kad atsakymas jau būtų užfiksuotas, jei kada nors tokią pridėtume. Juostą galite atidaryti iš naujo ir apsigalvoti naudodami slapukų nuorodą apačioje.",
+    "signIn": "Prisijungiant prie produkto nustatomi slapukai ir saugomi žetonai, kurie yra griežtai būtini, kad liktumėte prisijungę. Jie nėra neprivalomi ir nenaudojami sekimui."
+  },
+  "rights": {
+    "heading": "10. Jūsų teisės",
+    "intro": "Jei jums taikomas BDAR, galite paprašyti mūsų:",
+    "items": [
+      "<strong>pranešti</strong>, kokius asmens duomenis apie jus turime, ir pateikti jų kopiją;",
+      "<strong>ištaisyti</strong> viską, kas neteisinga;",
+      "<strong>ištrinti</strong> juos;",
+      "<strong>apriboti</strong> arba <strong>nesutikti su tuo</strong>, kaip juos naudojame, įskaitant viską, ką darome teisėtų interesų pagrindu;",
+      "<strong>perkelti</strong> juos į kitą paslaugą mašininio skaitymo formatu;",
+      "<strong>atšaukti sutikimą</strong>, kur juo rėmėmės, o mums tai reiškia analizės slapukus."
+    ],
+    "write": "Rašykite adresu <contact>{{email}}</contact>. Atsakysime per vieną mėnesį.",
+    "caveats": "Dvi sąžiningos išlygos. Pirma, jei jūsų organizacija naudoja „Nessie Cloud“, to, kas joje yra, duomenų valdytoja yra jūsų organizacija, todėl dėl jūsų žinučių ir failų paprastai jūsų prašymą perduosime jai ir veiksime pagal jos nurodymą. Paklauskite jos tiesiogiai ir atsakymą gausite greičiau. Antra, pati jūsų paskyra yra „UnlikeOtherAI SSO“, todėl prašymas dėl jūsų vardo, el. pašto adreso ar profilio iš tikrųjų yra prašymas tai paslaugai; nukreipsime jus ten.",
+    "automated": "„Nessie“ nepriima automatizuotų sprendimų, turinčių teisinių ar panašiai reikšmingų pasekmių jums. Agentai kuria juodraščius, pasiūlymus ir veiksmus; ką agentas gali daryti be žmogaus patvirtinimo, yra nustatymas, kurį valdo jūsų organizacija.",
+    "complaint": "Taip pat galite pateikti skundą duomenų apsaugos priežiūros institucijai – Čekijos Respublikoje tai Asmens duomenų apsaugos tarnyba (Úřad pro ochranu osobních údajů), arba ES šalies, kurioje gyvenate ar dirbate, institucijai. Mieliau matytume, kad pirmiausia kreiptumėtės į mus."
+  },
+  "children": {
+    "heading": "11. Vaikai",
+    "body": "„Nessie“ yra įrankis organizacijoms ir nėra skirta vaikams. Per ją sąmoningai netvarkome jaunesnių nei 16 metų asmenų duomenų ir jokios jos dalies nenukreipiame į vaikus. Jei manote, kad vaiko duomenys pateko į „Nessie Cloud“, pasakykite mums, ir mes juos pašalinsime."
+  },
+  "changes": {
+    "heading": "12. Šios politikos pakeitimai",
+    "body": "Šį puslapį atnaujinsime keičiantis produktui, o jis keisis, nes keliuose aukščiau esančiuose skirsniuose aiškiai pasakyta, kad kažko trūksta. Kai pakeitimas iš esmės jus paliečia, apie tai pasakysime, o ne tyliai redaguosime puslapį, o atnaujintoje versijoje bus nurodyta data."
+  },
+  "contact": {
+    "heading": "13. Kontaktai",
+    "body": "<contact>{{email}}</contact> – privatumo klausimais, teisių įgyvendinimo prašymams ir bet kam kitam, kas parašyta šiame puslapyje."
+  }
+}

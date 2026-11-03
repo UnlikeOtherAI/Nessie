@@ -1,0 +1,95 @@
+{
+  "home": {
+    "kicker": "Settori",
+    "title": "In quale settore operi?",
+    "text": "Tocca il tuo per vedere cosa fa tutto il giorno un team di agenti in quel settore, cosa fa dopo senza che tu glielo chieda e dove le tue persone restano al comando.",
+    "other": "Altri settori"
+  },
+  "suite": {
+    "sales": "Reparto vendite",
+    "research": "Ricerca e monitoraggio dei bandi",
+    "crm": "CRM",
+    "phone": "Numeri di telefono, WhatsApp e SMS",
+    "mailboxes": "Caselle di posta condivise",
+    "newsletter": "Newsletter e campagne",
+    "social": "Social media",
+    "support": "Assistenza clienti dai tuoi documenti",
+    "translation": "Ogni lingua",
+    "documents": "I tuoi documenti",
+    "employees": "Dipendenti digitali nel tuo software"
+  },
+  "items": {
+    "breweries": {
+      "label": "Birrifici e produttori di bevande",
+      "subtitle": "Ogni pub del Paese trovato, contattato e seguito.",
+      "title": "Un birrificio che raggiunge ogni pub di birra artigianale del Paese",
+      "summary": "Agenti che costruiscono l’elenco di ogni pub a cui vale la pena fornire la birra, aprono la conversazione via SMS o email, seguono senza dimenticare nessuno e propongono solo le birre che hai in magazzino."
+    },
+    "escapeRooms": {
+      "label": "Escape room e attrazioni",
+      "subtitle": "Prenotazioni, domande e newsletter, nella lingua di ogni visitatore.",
+      "title": "Un escape room che risponde a ogni visitatore, nella sua lingua",
+      "summary": "Modulo di contatto, calendario delle prenotazioni e lista della newsletter, gestiti tutti da agenti che ricordano ogni visitatore e gli scrivono nella sua lingua."
+    },
+    "hotels": {
+      "label": "Hotel e case vacanza",
+      "subtitle": "Ospiti risposti giorno e notte, nella loro lingua.",
+      "title": "Una reception che non chiude mai",
+      "summary": "Agenti che rispondono agli ospiti via email, WhatsApp e telefono, nella loro lingua, in base a quanto hai spiegato su camere, zona e regole."
+    },
+    "restaurants": {
+      "label": "Ristoranti e caffè",
+      "subtitle": "Scorte, prenotazioni, recensioni e l’ordine del mercoledì.",
+      "title": "Un ristorante che ordina prima che lo scaffale si svuoti",
+      "summary": "Agenti che leggono il tuo sistema di magazzino, le prenotazioni e le recensioni, e il mercoledì ti chiedono se fare l’ordine, così nel weekend non ti manca nulla."
+    },
+    "accountants": {
+      "label": "Commercialisti e consulenti",
+      "subtitle": "Documenti richiesti, scadenze rispettate, clienti avviati.",
+      "title": "Uno studio dove ogni scadenza viene seguita prima che sia troppo tardi",
+      "summary": "Agenti che sollecitano i clienti per i documenti che stai aspettando, tengono in evidenza ogni scadenza degli adempimenti, avviano un nuovo cliente e rispondono alle domande che i clienti fanno ogni trimestre."
+    },
+    "charities": {
+      "label": "Associazioni e no profit",
+      "subtitle": "Bandi trovati e domande in bozza, donatori ringraziati, volontari organizzati.",
+      "title": "Un’associazione con cinque domande di finanziamento pronte al mattino",
+      "summary": "Agenti che trovano ogni bando per cui sei idoneo, preparano la domanda dai tuoi documenti, ringraziano ogni donatore e tengono informati i volontari."
+    },
+    "clinics": {
+      "label": "Cliniche, saloni e studi",
+      "subtitle": "Agenda piena, promemoria inviati, assenze recuperate.",
+      "title": "Un’agenda che si riempie da sola e resta piena",
+      "summary": "Agenti che prenotano appuntamenti da qualsiasi canale, inviano i promemoria, riempiono un orario liberato con la lista d’attesa e rispondono alle domande che ricevi ogni giorno."
+    },
+    "recruiters": {
+      "label": "Agenzie di recruiting",
+      "subtitle": "Candidati trovati, selezionati e messi in calendario; clienti sempre seguiti.",
+      "title": "Un ufficio di recruiting che cerca candidati mentre tu li collochi",
+      "summary": "Agenti che trovano candidati, fanno la prima selezione, fissano i colloqui e tengono seguiti tutti i clienti e i candidati, così i consulenti passano la giornata a collocare persone."
+    },
+    "architects": {
+      "label": "Studi di architettura",
+      "subtitle": "Ogni comune e ogni grande cliente sotto controllo per il prossimo bando.",
+      "title": "Uno studio di architettura con quattro proposte pronte ogni mattina",
+      "summary": "Agenti che monitorano i portali urbanistici di ogni comune e le 500 aziende più grandi in cerca di lavori di architettura, e preparano le offerte prima del tuo arrivo."
+    },
+    "builders": {
+      "label": "Imprese edili e artigiani",
+      "subtitle": "Gare trovate, preventivi preparati, clienti sempre aggiornati.",
+      "title": "Un’impresa edile che presenta un’offerta per ogni lavoro giusto",
+      "summary": "Agenti che monitorano gare pubbliche e richieste private, preparano i preventivi dal tuo listino e tengono ogni cliente informato su ciò che succede in cantiere."
+    },
+    "estateAgents": {
+      "label": "Agenzie immobiliari e di locazione",
+      "subtitle": "Visite fissate, acquirenti seguiti, proprietari sempre aggiornati.",
+      "title": "Un’agenzia immobiliare in cui nessuna visita viene dimenticata",
+      "summary": "Agenti che rispondono a ogni richiesta dai portali, fissano le visite, seguono ogni acquirente e tengono informati proprietari e venditori senza che un consulente debba alzare il telefono."
+    },
+    "shops": {
+      "label": "Negozi e negozi online",
+      "subtitle": "Aggiornamenti sulle novità ai clienti abituali, assistenza dai tuoi documenti, campagne.",
+      "title": "Un negozio in cui i clienti abituali sanno sempre cosa è appena arrivato",
+      "summary": "Agenti che avvisano i tuoi clienti abituali su WhatsApp o SMS di ciò che è appena arrivato, rispondono all’assistenza dai tuoi documenti e avviano le campagne che il tuo team approva."
+    }
+  }
+}

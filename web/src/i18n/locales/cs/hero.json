@@ -1,0 +1,84 @@
+{
+  "badge": "Soukromá beta · pouze na pozvání",
+  "title": "Váš tým. Vaše nástroje. Noví AI kolegové.",
+  "euTitle": "Váš tým. Noví AI kolegové. Vyrobeno v Evropě",
+  "text": "Nessie vám dá AI zaměstnance se jménem, e-mailovou adresou, telefonním číslem a místem ve vašich kanálech. Odvedou předpráci v prodeji, odpoví zákazníkům v jejich jazyce, povedou vaše kampaně a ohlídají sklad – a zeptají se, než na něčem záleží. Vaši lidé se věnují zákazníkům a nápadům. Nikdo kvůli tomu nemusí přijít o práci.",
+  "requestInvitation": "Požádat o pozvánku",
+  "downloadAndroid": "Stáhnout pro Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Průzkum",
+      "title": "Najde, co potřebuje.",
+      "text": "Zeptejte se, zda splňujete nařízení EU o AI. Otevře prohlížeč, přečte váš web, dokumenty i kód a vrátí se s tím, co opravit."
+    },
+    "sales": {
+      "kicker": "Vlastní schránka",
+      "title": "Přijde e-mail. Začne práce.",
+      "text": "Každý agent má vlastní adresu. Zájemce napíše na sales@unlikeotherai.com, obchodní agent prověří firmu, sepíše, jak se k vám hodí, a připraví odpověď ke schválení."
+    },
+    "grants": {
+      "kicker": "Pořád v provozu",
+      "title": "Zeptejte se jednou. Hledá dál.",
+      "text": "Přes noc vyhledá dotace, ráno má připravených pět žádostí ke schválení a nabídne, že se po dvou týdnech podívá znovu – bez pohotovosti kohokoli z vás."
+    },
+    "gatePlan": {
+      "kicker": "Předávání práce",
+      "title": "Předávání bez porad.",
+      "text": "Jedna věta od ředitele: výzkumník se do toho ponoří, produktový manažer zapíše úkoly do hlavní tabule a plán se vrátí ke schválení."
+    },
+    "gateBuild": {
+      "kicker": "Vaši lidé",
+      "title": "Každý člověk vede tým.",
+      "text": "Technický ředitel postupně zpracuje úkoly, tester spustí aplikaci na skutečném Macu a vydání čeká na jedno kliknutí – jedna role, výkon celého oddělení."
+    }
+  },
+  "callouts": {
+    "compliance": ["Čte váš web", "Dokumenty a kód zkontrolovány", "Nalezeny 3 opravy · uloženo do Dokumentů"],
+    "sales": ["Nový e-mail na sales@", "Zájemce vyhodnocen", "Odpověď odeslána"],
+    "grants": ["Nalezeny 3 dotace", "5 žádostí připraveno", "Znovu zkontroluje za 2 týdny"],
+    "gatePlan": ["Průzkum hotov", "5 úkolů v hlavní tabuli", "Plán schválen"],
+    "gateBuild": ["Všech 5 úkolů hotovo", "Testy prošly na skutečném Macu", "Vydáno 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Čím se zabývají celý den",
+    "tabsLabel": "Týmy",
+    "teams": {
+      "sales": {
+        "label": "Prodej",
+        "title": "Prodávejte víc.",
+        "summary": "Od formuláře vyplněného o půlnoci po domluvenou ukázku. Vy jen schválíte odpověď.",
+        "stages": ["Přijde zájemce", "Zjistí informace", "Připraví odpověď", "Vy schválíte", "Schůzka domluvena"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Udržte tempo.",
+        "summary": "Z jednoho vydání vznikne týden příspěvků. Schválíte je jednou.",
+        "stages": ["Vyjde novinka", "Napíše příspěvky", "Vybere obrázky", "Vy schválíte", "Týden naplánován"]
+      },
+      "support": {
+        "label": "Podpora",
+        "title": "Odpovědi z toho, co skutečně víte.",
+        "summary": "Dotazy ve dvě ráno zodpovězené z vaší vlastní znalostní báze.",
+        "stages": ["Zákazník napíše", "Přečte objednávku", "Projde vaše dokumenty", "V mezích vašich pravidel", "Zodpovězeno"]
+      },
+      "finance": {
+        "label": "Finance",
+        "title": "Uzávěrka bez bdění do noci.",
+        "summary": "Faktury po splatnosti se každý týden urgují vaším tónem.",
+        "stages": ["Pondělní kontrola", "Najde faktury po splatnosti", "Připraví upomínky", "Vy schválíte", "Peníze přijdou"]
+      },
+      "operations": {
+        "label": "Provoz",
+        "title": "Udržte věci v pohybu.",
+        "summary": "Zákazníci se o zpoždění dozvědí dřív, než se musí zeptat.",
+        "stages": ["Nahlášeno zpoždění", "Najde objednávky", "Informuje zákazníky", "Aktualizuje tabuli", "Nikdo nemusí urgovat"]
+      },
+      "hr": {
+        "label": "Personalistika",
+        "title": "Starejte se o své lidi.",
+        "summary": "První den nového kolegy připravený, ještě než dorazí.",
+        "stages": ["Smlouva podepsána", "Založí účty", "Pošle uvítání", "Vedoucí potvrdí", "První den připraven"]
+      }
+    }
+  }
+}

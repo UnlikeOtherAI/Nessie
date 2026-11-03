@@ -1,0 +1,84 @@
+{
+  "badge": "Zamknięta beta · tylko na zaproszenie",
+  "title": "Twój zespół. Twoje narzędzia. Nowi pracownicy AI.",
+  "euTitle": "Twój zespół. Nowi pracownicy AI. Zbudowane w Europie",
+  "text": "Nessie daje Ci pracowników AI z imieniem, adresem e-mail, numerem telefonu i miejscem w Twoich kanałach. Odwalają żmudną robotę przy sprzedaży, odpowiadają klientom w ich języku, prowadzą kampanie i pilnują stanów magazynowych — a przed każdą ważną decyzją pytają o zgodę. Twoi ludzie mogą skupić się na klientach i pomysłach. Nikt nie musi tracić pracy.",
+  "requestInvitation": "Poproś o zaproszenie",
+  "downloadAndroid": "Pobierz na Androida",
+  "steps": {
+    "compliance": {
+      "kicker": "Research",
+      "title": "Sam znajdzie, czego potrzebuje.",
+      "text": "Zapytaj, czy spełniasz wymogi unijnego AI Act. Otworzy przeglądarkę, przeczyta Twoją stronę, dokumenty i kod, a potem wróci z listą rzeczy do poprawy."
+    },
+    "sales": {
+      "kicker": "Własna skrzynka",
+      "title": "Przychodzi mail. Zaczyna się praca.",
+      "text": "Każdy agent ma własny adres. Lead pisze na sales@unlikeotherai.com, a agent sprzedaży sprawdza firmę, opisuje dopasowanie i przygotowuje odpowiedź do Twojej akceptacji."
+    },
+    "grants": {
+      "kicker": "Zawsze w akcji",
+      "title": "Poproś raz. Szuka dalej.",
+      "text": "Przez noc szuka dotacji, rano ma gotowych pięć wniosków do zatwierdzenia i sam proponuje, że sprawdzi ponownie za dwa tygodnie — bez niczyjego dyżuru."
+    },
+    "gatePlan": {
+      "kicker": "Przekazywanie zadań",
+      "title": "Przekazywanie zadań bez spotkań.",
+      "text": "Jedno zdanie od CEO: badacz wchodzi w temat, product manager wpisuje zadania na Główną Tablicę, a plan wraca do zatwierdzenia."
+    },
+    "gateBuild": {
+      "kicker": "Twoi ludzie",
+      "title": "Każdy prowadzi własny zespół.",
+      "text": "CTO buduje zadania jedno po drugim, tester uruchamia aplikację na prawdziwym Macu, a wydanie czeka na jedno kliknięcie — jedna rola, efekt pracy całego działu."
+    }
+  },
+  "callouts": {
+    "compliance": ["Czyta Twoją stronę", "Dokumenty i kod sprawdzone", "Znaleziono 3 poprawki · zapisane w Dokumentach"],
+    "sales": ["Nowy mail na sales@", "Lead przeanalizowany", "Odpowiedź wysłana"],
+    "grants": ["Znaleziono 3 dotacje", "5 wniosków gotowych", "Sprawdza ponownie co 2 tygodnie"],
+    "gatePlan": ["Research gotowy", "5 zadań na Głównej Tablicy", "Plan zatwierdzony"],
+    "gateBuild": ["Wszystkie 5 zadań zbudowanych", "Testy zaliczone na prawdziwym Macu", "Wydano 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Co robią przez cały dzień",
+    "tabsLabel": "Zespoły",
+    "teams": {
+      "sales": {
+        "label": "Sprzedaż",
+        "title": "Sprzedawaj lepiej.",
+        "summary": "Od formularza wypełnionego o północy do umówionego dema. Ty zatwierdzasz tylko odpowiedź.",
+        "stages": ["Wpada lead", "Sprawdza firmę", "Pisze odpowiedź", "Ty zatwierdzasz", "Spotkanie umówione"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Niech bębny nie milkną.",
+        "summary": "Z jednego wydania robi się tydzień postów. Zatwierdzasz je raz.",
+        "stages": ["Wychodzi wydanie", "Pisze posty", "Dobiera grafiki", "Ty zatwierdzasz", "Tydzień zaplanowany"]
+      },
+      "support": {
+        "label": "Wsparcie",
+        "title": "Odpowiedzi z tego, co naprawdę wiesz.",
+        "summary": "Pytania o drugiej w nocy obsłużone z Twojej własnej bazy wiedzy.",
+        "stages": ["Klient pisze", "Czyta zamówienie", "Sprawdza Twoje dokumenty", "W ramach Twoich zasad", "Odpowiedziane"]
+      },
+      "finance": {
+        "label": "Finanse",
+        "title": "Zamknij księgi bez nocnych zmian.",
+        "summary": "Zaległe faktury co tydzień przypominane w Twoim tonie.",
+        "stages": ["Poniedziałkowa kontrola", "Znajduje zaległe", "Pisze przypomnienia", "Ty zatwierdzasz", "Pieniądze wpływają"]
+      },
+      "operations": {
+        "label": "Operacje",
+        "title": "Niech wszystko jedzie.",
+        "summary": "Klienci dowiadują się o opóźnieniu, zanim zdążą zapytać.",
+        "stages": ["Zgłoszone opóźnienie", "Znajduje zamówienia", "Informuje klientów", "Aktualizuje tablicę", "Nikt nie goni"]
+      },
+      "hr": {
+        "label": "HR",
+        "title": "Zadbaj o swoich ludzi.",
+        "summary": "Pierwszy dzień nowej osoby gotowy, zanim ta się pojawi.",
+        "stages": ["Umowa podpisana", "Zakłada konta", "Wysyła powitanie", "Przełożony potwierdza", "Pierwszy dzień gotowy"]
+      }
+    }
+  }
+}

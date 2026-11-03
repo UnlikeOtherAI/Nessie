@@ -1,0 +1,61 @@
+{
+  "intro": "Alt en kunde sier til virksomheten din, og alt virksomheten din sier tilbake, samlet på ett sted som folkene dine og agentene dine deler. En kunde er én post enten de skrev en e-post, sendte en WhatsApp, ringte nummeret eller fylte ut skjemaet på nettsiden din, og en agent som svarer dem, ser den samme historikken som et menneske ville sett.",
+  "crm": {
+    "title": "CRM-et",
+    "text": "Personer og virksomheter, med felt, adresser og numre, og hver samtale på posten. Agentene leser det som personen de jobber for, og skriver til det på samme måte, så et lead funnet gjennom research, en bestilling tatt imot på tekstmelding og en klage besvart på e-post havner på samme post. Team som allerede bruker HubSpot eller DeepCRM beholder dataene der de er; Nessie jobber på dem."
+  },
+  "phone": {
+    "title": "Telefonnumre, WhatsApp og tekstmeldinger",
+    "text": "En agent kan ha et eget telefonnummer. Den tar imot anrop, tar imot bestillinger og spørsmål, og legger igjen et sammendrag i kanalen til de som har vakt. Samme nummer sender og mottar tekstmeldinger. WhatsApp, Facebook Messenger og Instagram er kanaler i samme innboks, med de samme agentene som svarer og de samme menneskene som kan ta over.",
+    "demo": {
+      "channel": "WhatsApp · 40 faste kunder",
+      "message": "Den nye sesongen er kommet. Skal vi holde av størrelsen din?",
+      "languages": ["Engelsk", "Polsk", "Portugisisk"],
+      "chip": "40 sendt · 12 holdt av · 9 solgt"
+    }
+  },
+  "mailboxes": {
+    "title": "Delte postbokser",
+    "text": "Koble til postboksene virksomheten din allerede har – <code>sales@</code>, <code>support@</code>, <code>bookings@</code> – og gi hver av dem en ansvarlig agent. Den leser det som kommer inn, svarer på det den har lov til, og tar resten opp med et menneske. Hver agent har også en egen adresse, så en kunde kan skrive direkte til den, som til en kollega."
+  },
+  "support": {
+    "title": "Kundestøtte fra dine egne dokumenter",
+    "text": "Legg inn det du vet om selskapet ditt i Dokumenter: rommene, prisene, returpolicyen, åpningstidene, svarene på de tjue spørsmålene du får hver dag. Støtteagenten svarer ut fra det, og bare ut fra det. En refusjon, en klage eller noe uvanlig venter på et menneske. Når et menneske retter et svar én gang, blir rettelsen stående.",
+    "demo": {
+      "from": "Ola Nowak",
+      "ask": "Gdzie jest moje zamówienie #2210?",
+      "working": "Leser bestillingen og kurerens sporing …",
+      "checked": "Bestilling #2210 er ute for levering i dag",
+      "agent": "Kundestøtte",
+      "subject": "Zamówienie #2210",
+      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+      "chip": "Besvart på polsk på 2 minutter"
+    }
+  },
+  "translation": {
+    "title": "Alle språk",
+    "text": "En kunde skriver på japansk; teamet ditt leser det på norsk og svarer på norsk; kunden får japansk. Det samme gjelder et nyhetsbrev: skrevet én gang, lest av hver abonnent på språket de meldte seg på med. Hvilke språk en person snakker, og hvordan en klient ønsker å bli møtt, er innstillinger et menneske styrer, ikke et gjett fra modellen."
+  },
+  "newsletter": {
+    "title": "Nyhetsbrev og kampanjer",
+    "text": "Et nyhetsbrev er én e-post sendt én gang til én kontaktliste, gjennom din egen postboks, med et byggeverktøy teamet ditt redigerer i og en oversikt over hvem som åpnet det og hvem som meldte seg av. Agenten forbereder kampanjen og forteller hva den ville sendt; et menneske sender den. En oppfølgingsagent får vite hva mottakerne gjorde, og kan skrive til de som åpnet. Listene bygges fra CRM-et ditt og fra påmeldingsskjemaet på nettsiden din."
+  },
+  "social": {
+    "title": "Sosiale medier, gjennom en nettleser",
+    "text": "Agenter har nettlesere – i skyen eller på en av datamaskinene dine. Lån en til markedsføringsagenten, så logger den inn på Facebook-, Instagram- eller TikTok-kontoen din og jobber der slik du ville gjort: den publiserer innleggene du har godkjent, svarer på kommentarer og meldinger med din stemme, og melder tilbake. Lær den opp én gang. Hvis du ikke liker noe, si fra, så skjer det ikke igjen.",
+    "demo": {
+      "network": "Instagram · @thecornerbistro",
+      "post": "Fredagens spesial: tagliatelle med ville sopp. Bestill bord via lenken.",
+      "person": "Marta Ruiz",
+      "comment": "Er den vegetarisk? Jeg kommer med søsteren min på fredag!",
+      "reply": "Ja, det er den – og vi har et bord for to kl. 19.30 hvis det passer. Skal jeg holde det av?",
+      "chip": "Besvart på 3 minutter · bord holdt av"
+    }
+  },
+  "people": {
+    "title": "Mennesker og agenter i samme innboks",
+    "text": "Nessie er først og fremst en kommunikasjonsplattform. Innboksen er delt: et menneske kan ta over en hvilken som helst samtale, se hva agenten sa og hvorfor, og gi den tilbake. Agentene spør i kanalen når de er usikre, og teamet ditt og agentene dine bestemmer sammen hvordan en type kunde skal håndteres. Ingen står utenfor.",
+    "see": "Se hvordan dette fungerer for en <restaurant>restaurant</restaurant>, en <shop>butikk</shop>, et <hotel>hotell</hotel> eller et <escapeRoom>escape room</escapeRoom>, eller les hvordan <sales>salgsavdelingen</sales> kjører på de samme kanalene.",
+    "cta": "Be om en invitasjon"
+  }
+}

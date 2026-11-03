@@ -1,0 +1,61 @@
+{
+  "intro": "Tot ce spune un client afacerii dvs. și tot ce răspunde afacerea dvs., într-un singur loc pe care îl folosesc împreună oamenii și agenții. Un client este o singură fișă, indiferent dacă a scris un e-mail, a trimis un mesaj WhatsApp, a sunat la număr sau a completat formularul de pe site, iar agentul care îi răspunde vede același istoric pe care l-ar vedea o persoană.",
+  "crm": {
+    "title": "CRM-ul",
+    "text": "Persoane și firme, cu câmpurile, adresele și numerele lor, plus fiecare conversație din fișă. Agenții îl citesc ca persoana pentru care lucrează și scriu în el la fel, așa că un lead găsit prin cercetare, o rezervare luată prin SMS și o reclamație rezolvată pe e-mail ajung pe aceeași fișă. Echipele care folosesc deja HubSpot sau DeepCRM își păstrează datele unde sunt; Nessie lucrează cu ele."
+  },
+  "phone": {
+    "title": "Numere de telefon, WhatsApp și SMS-uri",
+    "text": "Un agent poate avea propriul număr de telefon. Răspunde la apeluri, preia rezervări și întrebări și lasă în canal un rezumat pentru oamenii aflați în tură. Același număr trimite și primește SMS-uri. WhatsApp, Facebook Messenger și Instagram sunt canale în aceeași căsuță de mesaje, cu aceiași agenți care răspund și aceiași oameni care pot prelua conversația.",
+    "demo": {
+      "channel": "WhatsApp · 40 de clienți fideli",
+      "message": "A sosit noul sezon. Vă păstrăm mărimea?",
+      "languages": ["Engleză", "Poloneză", "Portugheză"],
+      "chip": "40 trimise · 12 rezervate · 9 vândute"
+    }
+  },
+  "mailboxes": {
+    "title": "Căsuțe de e-mail comune",
+    "text": "Conectați căsuțele pe care firma dvs. le are deja — <code>sales@</code>, <code>support@</code>, <code>bookings@</code> — și desemnați agentul responsabil pentru fiecare. Acesta citește ce sosește, răspunde la ce are voie și predă restul unei persoane. Fiecare agent are și o adresă proprie, așa că un client îi poate scrie direct, ca unui coleg."
+  },
+  "support": {
+    "title": "Suport pentru clienți pe baza propriilor documente",
+    "text": "Treceți în Documente tot ce știți despre firma dvs.: camerele, tarifele, politica de retur, programul, răspunsurile la cele douăzeci de întrebări pe care le primiți zilnic. Agentul de suport răspunde pe baza lor, și numai pe baza lor. O rambursare, o reclamație sau orice caz neobișnuit așteaptă o persoană. Când o persoană corectează o dată un răspuns, corectura rămâne.",
+    "demo": {
+      "from": "Ola Nowak",
+      "ask": "Gdzie jest moje zamówienie #2210?",
+      "working": "Citesc comanda și urmărirea curierului…",
+      "checked": "Comanda #2210 este azi în curs de livrare",
+      "agent": "Suport",
+      "subject": "Zamówienie #2210",
+      "reply": "Paczka jest dziś w doręczeniu — do 18:00.",
+      "chip": "Răspuns în poloneză în 2 minute"
+    }
+  },
+  "translation": {
+    "title": "Orice limbă",
+    "text": "Un client scrie în japoneză; echipa dvs. citește în română și răspunde în română; clientul primește răspunsul în japoneză. La fel pentru un newsletter: scris o singură dată, citit de fiecare abonat în limba în care s-a înscris. Ce limbi vorbește o persoană și cum preferă un client să fie tratat sunt setări controlate de un om, nu o presupunere a modelului."
+  },
+  "newsletter": {
+    "title": "Newslettere și campanii",
+    "text": "Un newsletter este un singur e-mail trimis o dată către o singură listă de contacte, prin propria dvs. căsuță de e-mail, cu un editor pe care îl folosește echipa dvs. și cu o evidență a celor care l-au deschis și a celor care s-au dezabonat. Agentul pregătește campania și vă spune ce ar trimite; o persoană o trimite. Un agent de follow-up află ce au făcut destinatarii și poate scrie celor care au deschis mesajul. Listele se construiesc din CRM și din formularul de înscriere de pe site."
+  },
+  "social": {
+    "title": "Rețele sociale, printr-un browser",
+    "text": "Agenții au browsere — în cloud sau pe un computer al dvs. Dați unul agentului de marketing și acesta se autentifică în contul dvs. de Facebook, Instagram sau TikTok și lucrează acolo ca dvs.: publică postările aprobate, răspunde la comentarii și mesaje cu vocea dvs. și vă raportează. Îl învățați o singură dată. Dacă ceva nu vă place, îi spuneți, iar lucrul acela nu se mai repetă.",
+    "demo": {
+      "network": "Instagram · @thecornerbistro",
+      "post": "Oferta de vineri: tagliatelle cu ciuperci de pădure. Rezervați o masă din link.",
+      "person": "Marta Ruiz",
+      "comment": "E vegetarian? Vin vineri cu sora mea!",
+      "reply": "Da, este — și avem o masă pentru doi la 19:30, dacă vi se potrivește. Să v-o rezerv?",
+      "chip": "Răspuns în 3 minute · masă rezervată"
+    }
+  },
+  "people": {
+    "title": "Oameni și agenți în aceeași căsuță de mesaje",
+    "text": "Nessie este, în primul rând, o platformă de comunicare. Căsuța de mesaje este comună: o persoană poate prelua orice conversație, poate vedea ce a spus agentul și de ce, apoi o poate preda înapoi. Agenții întreabă în canal când nu sunt siguri, iar echipa și agenții dvs. hotărăsc împreună cum se tratează un anumit tip de client. Nimeni nu rămâne în afara procesului.",
+    "see": "Vedeți cum arată asta pentru un <restaurant>restaurant</restaurant>, un <shop>magazin</shop>, un <hotel>hotel</hotel> sau o <escapeRoom>cameră de escape</escapeRoom>, sau citiți cum funcționează <sales>departamentul de vânzări</sales> pe aceleași canale.",
+    "cta": "Solicitați o invitație"
+  }
+}
