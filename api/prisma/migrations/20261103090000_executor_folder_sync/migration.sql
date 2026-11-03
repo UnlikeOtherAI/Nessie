@@ -1,6 +1,14 @@
--- Folder sync (docs/standards/folder-sync.md): the Documents change journal
--- and the three executor tables. Additive only; nothing is backfilled — the
--- journal starts empty and a client's first snapshot is its baseline.
+-- Folder sync (docs/standards/folder-sync.md): the Documents change journal,
+-- the archive-operation marker on pages, and the executor sync tables.
+-- Additive only; nothing is backfilled — the journal starts empty and a
+-- client's first snapshot is its baseline.
+
+-- Which archive took a page: one archivePage call stamps one operation id on
+-- every page of its subtree, so a restore brings back exactly those.
+ALTER TABLE "knowledge_pages" ADD COLUMN "archive_operation_id" UUID,
+ADD COLUMN "archived_at" TIMESTAMP(3);
+
+CREATE INDEX "knowledge_pages_archive_operation_id_idx" ON "knowledge_pages"("archive_operation_id");
 
 -- The change journal. One row per canonical Documents write, inserted in the
 -- writer's own transaction under the space's journal advisory lock, so within
@@ -119,6 +127,7 @@ CREATE TABLE "executor_folder_sync_conflicts" (
     "rel_path" TEXT NOT NULL,
     "page_id" UUID,
     "copy" JSONB,
+    "detail" JSONB NOT NULL DEFAULT '{}',
     "occurred_at" TIMESTAMP(3) NOT NULL,
     "resolution" TEXT,
     "resolved_by_user_id" UUID,
@@ -173,8 +182,7 @@ CREATE TABLE "executor_folder_sync_uploads" (
     "storage_key" TEXT,
     "expires_at" TIMESTAMP(3) NOT NULL,
     "completed_at" TIMESTAMP(3),
-    "result_page_id" UUID,
-    "result_version_id" UUID,
+    "result" JSONB,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -183,9 +191,7 @@ CREATE TABLE "executor_folder_sync_uploads" (
       "byte_length" >= 0 AND "part_size" > 0 AND "part_count" >= 1
     ),
     CONSTRAINT "executor_folder_sync_uploads_digest_check" CHECK ("digest" ~ '^sha256:[0-9a-f]{64}$'),
-    CONSTRAINT "executor_folder_sync_uploads_result_check" CHECK (
-      "completed_at" IS NOT NULL OR ("result_page_id" IS NULL AND "result_version_id" IS NULL)
-    )
+    CONSTRAINT "executor_folder_sync_uploads_result_check" CHECK (("completed_at" IS NULL) = ("result" IS NULL))
 );
 
 CREATE UNIQUE INDEX "executor_folder_sync_uploads_executor_id_session_key_key" ON "executor_folder_sync_uploads"("executor_id", "session_key");
@@ -193,3 +199,20 @@ CREATE INDEX "executor_folder_sync_uploads_executor_id_expires_at_idx" ON "execu
 CREATE INDEX "executor_folder_sync_uploads_expires_at_idx" ON "executor_folder_sync_uploads"("expires_at");
 
 ALTER TABLE "executor_folder_sync_uploads" ADD CONSTRAINT "executor_folder_sync_uploads_executor_id_fkey" FOREIGN KEY ("executor_id") REFERENCES "executors"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Receipts for sync writes, so a retried request after a lost response gets
+-- the original answer instead of a conflict against its own write. 7 days.
+CREATE TABLE "executor_folder_sync_operations" (
+    "executor_id" UUID NOT NULL,
+    "operation_key" UUID NOT NULL,
+    "request_digest" TEXT NOT NULL,
+    "result" JSONB NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "executor_folder_sync_operations_pkey" PRIMARY KEY ("executor_id","operation_key"),
+    CONSTRAINT "executor_folder_sync_operations_digest_check" CHECK ("request_digest" ~ '^sha256:[0-9a-f]{64}$')
+);
+
+CREATE INDEX "executor_folder_sync_operations_created_at_idx" ON "executor_folder_sync_operations"("created_at");
+
+ALTER TABLE "executor_folder_sync_operations" ADD CONSTRAINT "executor_folder_sync_operations_executor_id_fkey" FOREIGN KEY ("executor_id") REFERENCES "executors"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -7553,6 +7553,7 @@ model Executor {
   folderSync             ExecutorFolderSync?
   folderSyncConflicts    ExecutorFolderSyncConflict[]
   folderSyncUploads      ExecutorFolderSyncUpload[]
+  folderSyncOperations   ExecutorFolderSyncOperation[]
 
   @@unique([organizationId, id])
   @@index([organizationId, scopeKind, status])
@@ -7680,6 +7681,9 @@ model ExecutorFolderSyncConflict {
   pageId           String?   @map("page_id") @db.Uuid
   /// `FolderSyncConflictCopy`: the second copy a conflicted copy or quarantine made.
   copy             Json?
+  /// The rest of the report the resolution guards check: `headVersionId`,
+  /// `copyContentHash`, `reportedAt`.
+  detail           Json      @default("{}")
   occurredAt       DateTime  @map("occurred_at")
   /// `keep_mine` | `keep_nessie` | `dismiss`; set while resolving and once resolved.
   resolution       String?
@@ -7717,10 +7721,10 @@ model ExecutorFolderSyncUpload {
   storageUploadId String?   @map("storage_upload_id")
   storageKey      String?   @map("storage_key")
   expiresAt       DateTime  @map("expires_at")
-  /// Set by complete, so a retried complete answers with the same page.
+  /// Set by complete; a completed session is kept 7 days so a retried
+  /// complete answers `result` (the page response) even after its parts are freed.
   completedAt     DateTime? @map("completed_at")
-  resultPageId    String?   @map("result_page_id") @db.Uuid
-  resultVersionId String?   @map("result_version_id") @db.Uuid
+  result          Json?
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
   executor        Executor  @relation(fields: [executorId], references: [id], onDelete: Cascade)
@@ -7729,6 +7733,25 @@ model ExecutorFolderSyncUpload {
   @@index([executorId, expiresAt])
   @@index([expiresAt])
   @@map("executor_folder_sync_uploads")
+}
+
+/// A receipt for one sync write (`write_document`, a `new_version` upload,
+/// `move`, `archive`), written in the write's own transaction. A retry with the
+/// same `operationKey` and `requestDigest` answers `result` again; the same key
+/// with another digest is refused. Pruned after 7 days.
+model ExecutorFolderSyncOperation {
+  executorId    String   @map("executor_id") @db.Uuid
+  operationKey  String   @map("operation_key") @db.Uuid
+  /// `sha256:<hex>` of the request's canonical body.
+  requestDigest String   @map("request_digest")
+  /// The answer the write gave.
+  result        Json
+  createdAt     DateTime @default(now()) @map("created_at")
+  executor      Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  @@id([executorId, operationKey])
+  @@index([createdAt])
+  @@map("executor_folder_sync_operations")
 }
 
 model ExecutorPairingCode {
@@ -8865,6 +8888,12 @@ model KnowledgePage {
   taskId          String?           @map("task_id") @db.Uuid
   createdBy       String            @map("created_by")
   deletedAt       DateTime?         @map("deleted_at")
+  // Which archive took this page, and when: one `archivePage` call stamps one
+  // operation id on every page of its subtree, so `restoreArchivedPage` brings
+  // back exactly those and never a child archived on its own earlier. Null
+  // while live, and on pages archived before the columns existed.
+  archivedAt         DateTime?         @map("archived_at")
+  archiveOperationId String?           @map("archive_operation_id") @db.Uuid
   createdAt       DateTime          @default(now()) @map("created_at")
   updatedAt       DateTime          @updatedAt @map("updated_at")
 
@@ -8898,6 +8927,7 @@ model KnowledgePage {
   @@index([publishedVersionId], map: "knowledge_pages_published_version_id_idx")
   @@index([privateToAgentId], map: "knowledge_pages_private_to_agent_id_idx")
   @@index([spaceId, documentRole], map: "knowledge_pages_space_role_idx")
+  @@index([archiveOperationId])
   // Trigram GIN indexes back the ILIKE '%q%' search (native-search.ts) so it
   // doesn't sequentially scan every page per query. Requires the pg_trgm
   // extension, created in the same migration.
