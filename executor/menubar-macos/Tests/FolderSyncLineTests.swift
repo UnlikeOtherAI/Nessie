@@ -38,7 +38,7 @@ final class FolderSyncLineTests: XCTestCase {
         let expected: [(String, FolderSyncLine)] = [
             ("paused", .paused), ("starting", .starting), ("offline", .offline),
             ("waiting_for_confirmation", .allowInNessie), ("needs_reauthorization", .allowAgainInNessie),
-            ("root_missing", .folderMissing), ("disk_full", .diskFull),
+            ("root_missing", .folderMissing), ("disk_full", .diskFull)
         ]
         for (state, line) in expected {
             XCTAssertEqual(try self.line(state, counts: ["pendingDownloads": 40]), line, state)
