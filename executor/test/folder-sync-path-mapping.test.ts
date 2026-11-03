@@ -91,6 +91,31 @@ test('a leading dot becomes _. so the file is not hidden', () => {
   assert.equal(isIgnoredName('_.env'), false)
 })
 
+test('a page is never mapped to a name the scanner ignores', () => {
+  // A file written under an ignored name is never hashed again, so its edits
+  // would never reach Nessie and its page would wait forever.
+  const pages = [
+    page({ title: 'Q3 numbers.tmp', kind: 'file', head: { extension: 'tmp' } }),
+    page({ title: 'setup.part', kind: 'file', head: { extension: 'part' } }),
+    page({ title: 'Builds.temp', kind: 'folder', head: null }),
+    page({ title: '~$template', kind: 'document' }),
+    page({ title: '#scratch#', kind: 'folder', head: null }),
+    page({ title: 'Thumbs.db', kind: 'file', head: { extension: 'db' } }),
+    page({ title: 'desktop.ini', kind: 'file', head: { extension: 'ini' } }),
+    page({ title: 'Plain', kind: 'document' }),
+  ]
+  const spaces: MappingSpace[] = [{ id: '10000000-0000-4000-8000-0000000000aa', name: 'Logs.tmp', personal: false }]
+  const tree = mapTree([SPACE, ...spaces], pages)
+  for (const target of pages) {
+    const path = tree.paths.get(target.id)
+    assert.ok(path, target.title)
+    assert.equal(isIgnoredPath(path), false, path)
+  }
+  assert.equal(tree.paths.get(pages.at(-1)!.id), 'Projects/Plain.md', 'ordinary names are untouched')
+  assert.equal(isIgnoredName(tree.spaceDirs.get(spaces[0]!.id)!), false)
+  assert.equal(isIgnoredName(teamFolderName('Drafts.part', '30000000-0000-4000-8000-000000000001', [])), false)
+})
+
 test('NFD titles map to NFC names and collide with their NFC twin', () => {
   const nfc = page({ title: 'Café' })
   const nfd = page({ title: 'Café' })
