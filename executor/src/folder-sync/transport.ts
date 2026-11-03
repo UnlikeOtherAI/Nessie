@@ -102,12 +102,15 @@ export const conflictDetails = (error: unknown): FolderSyncConflictErrorDetails 
 
 /**
  * True when the failure says nothing about this request — the network, a
- * timeout, a 5xx, a retryable code: back off and try the pass again.
+ * timeout, a 5xx, a retryable code, any 429: back off and try the pass again.
+ * A 429 counts whatever its code: the API's per-IP limiter answers the generic
+ * `RATE_LIMITED` before the sync routes run, and treating that as an action
+ * failure re-planned at once and hammered the limiter for its whole window.
  */
 export const isTransientSyncError = (error: unknown): boolean => {
   if (!(error instanceof ExecutorApiError)) return error instanceof TypeError
   const retryable = EXECUTOR_FOLDER_SYNC_RETRYABLE_ERROR_CODES as readonly string[]
-  if (error.code !== undefined && retryable.includes(error.code)) {
+  if ((error.code !== undefined && retryable.includes(error.code)) || error.status === 429) {
     return true
   }
   if (error.code === 'EXECUTOR_API_TIMEOUT' || error.code === 'EXECUTOR_API_CANCELLED') return true
