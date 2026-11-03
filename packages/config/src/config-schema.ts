@@ -213,9 +213,13 @@ export const NessieConfigSchema = z.object({
     }),
     autoRedirectToSso: z.boolean().default(false),
     secret: z.string().min(1).optional(),
-    // Access JWT is short-lived (30 min); the long-lived refresh token (30 days)
-    // in an httpOnly cookie silently renews it. See docs/deployment-modes-and-auth-spec.md.
-    tokenTtlSeconds: z.number().int().positive().default(30 * 60),
+    // Access JWT lives 12 hours; the long-lived refresh token (30 days) in an
+    // httpOnly cookie silently renews it. A short JWT bought nothing: every
+    // request already checks local revocation (token version, revoked
+    // session, a live refresh row for its `sid`) and UOA authority on its
+    // bounded recheck window, so 30 minutes only cost a renewal round trip on
+    // every return. See docs/deployment-modes-and-auth-spec/authentication.md.
+    tokenTtlSeconds: z.number().int().positive().default(12 * 60 * 60),
     refreshTokenTtlSeconds: z.number().int().positive().default(30 * 24 * 60 * 60),
   }),
   encryption: EncryptionConfigSchema.default({ keys: {} }),
