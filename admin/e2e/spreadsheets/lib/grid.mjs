@@ -56,7 +56,7 @@ export const openSpreadsheet = async (page, { pageId, spaceId }) => {
   await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?pageId=${pageId}`, {
     waitUntil: 'domcontentloaded',
   })
-  await page.getByTestId('spreadsheet-action-bar').waitFor({ timeout: 90_000 })
+  await page.getByTestId('knowledge-detail-action-bar').waitFor({ timeout: 90_000 })
   await page.locator('.ic-worksheet-sheet-canvas').waitFor({ timeout: 90_000 })
   await page.locator('.ic-formula-bar-address').first().waitFor({ timeout: 90_000 })
 }
