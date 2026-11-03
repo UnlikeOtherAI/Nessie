@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { Prisma } from '@prisma/client'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import {
   INTERNAL_EVENT_DELIVERY_SOURCE,
   INTERNAL_EVENT_PAYLOAD_MAX_BYTES,
@@ -239,6 +240,8 @@ const wake = async (
     select: { id: true },
   })
   // As the agent, and never as a person: not the source's, not the installer.
+  // The room's owning team, never `Channel.teamId`: a shared room's is the
+  // channel root's hidden system team, which run admission refuses.
   const actorContext = withActionContext(buildAgentActorContext({
     agentId: row.agentId,
     channelId: place.channel.id,
@@ -246,7 +249,7 @@ const wake = async (
     organizationId: row.organizationId,
     projectId: place.channel.projectId,
     source: fire.entry.purpose,
-    teamId: place.channel.teamId,
+    teamId: await resolveChannelOwningTeamId(tx, { channelId: place.channel.id, organizationId: row.organizationId }),
     threadId: place.threadId,
   }), { internalEventDeliveryId: deliveryId })
   const claim = await claimThreadRunOrPend(tx, {
