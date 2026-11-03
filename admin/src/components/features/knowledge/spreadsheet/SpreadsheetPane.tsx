@@ -31,7 +31,7 @@ import { FilterChipsBar } from './FilterChipsBar'
 import { FilterHeaderButtons } from './FilterHeaderButtons'
 import { FilterPopover } from './FilterPopover'
 import { FindReplacePopover } from './FindReplacePopover'
-import { PresenceStrip, type SpreadsheetPeer } from './PresenceStrip'
+import { PresenceStrip, hasPresenceToShow, type PresenceStripProps } from '../../../shared/presence/PresenceStrip'
 import { SpreadsheetActionBar, type SpreadsheetActionId } from './SpreadsheetActionBar'
 import { SpreadsheetExportDialog } from './SpreadsheetExportDialog'
 import { SpreadsheetHistoryPanel } from './SpreadsheetHistoryPanel'
@@ -66,8 +66,8 @@ type SpreadsheetPaneProps = {
   hideNavigation?: boolean
   onBack?: () => void
   page: KnowledgePageRecord
-  /** Fed by Phase 3b's live lane; empty until then. */
-  peers?: SpreadsheetPeer[]
+  /** The shared presence layer, from the live lane; absent in the static pane. */
+  presence?: PresenceStripProps['presence']
   /** Phase 3b's submit door. Absent in 3a: local edits stay in the browser. */
   onFlush?: (flush: BridgeFlush) => void
   onPresence?: (frame: PresenceFrame) => void
@@ -96,8 +96,8 @@ export const SpreadsheetPane = ({
   onPresence,
   onSession,
   page,
+  presence,
   screen = false,
-  peers = [],
   versionNotice = null,
 }: SpreadsheetPaneProps) => {
   const { t } = useTranslation('spreadsheet')
@@ -327,8 +327,13 @@ export const SpreadsheetPane = ({
     />
   )
 
+  // The strip is presence's home in the screen header; fullscreen has no
+  // header, so there it sits at the top of the pane instead of vanishing.
+  const strip = presence && hasPresenceToShow(presence) ? <PresenceStrip presence={presence} /> : null
+
   const body = (
     <div className="spreadsheet-pane relative flex h-full min-h-0 flex-col pb-20" data-testid="spreadsheet-pane">
+      {fullscreen && strip ? <div className="flex px-3 py-1">{strip}</div> : null}
       {actionBar}
 
       {filterModel ? (
@@ -350,8 +355,6 @@ export const SpreadsheetPane = ({
           pending={filterMutations.reapply.isPending || filterMutations.set.isPending}
         />
       ) : null}
-
-      <PresenceStrip peers={peers} />
 
       {engineMigrating ? (
         <Notice className="mx-3 mt-2" size="sm" tone="warning">
@@ -616,7 +619,7 @@ export const SpreadsheetPane = ({
 
   return (
     <KnowledgePane actions={headerActions} hideNavigation={hideNavigation} onBack={onBack}
-      screen={screen} title={page.title}>
+      screen={screen} title={page.title} titleAside={strip ?? undefined}>
       {body}
     </KnowledgePane>
   )

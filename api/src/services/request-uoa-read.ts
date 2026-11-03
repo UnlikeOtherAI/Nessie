@@ -1,5 +1,5 @@
 import {
-  createUoaOrgMeRequestScope, retireUoaOrgMeRequestScope,
+  retireUoaOrgMeRequestScope,
   UoaOrgMeRequestScopeError, type UoaOrgMeRequestScope,
 } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -14,13 +14,16 @@ const bindingOf = (actor: AuthorizedActionContext): string => JSON.stringify([
   actor.actionContext.uoaIdentity ?? null,
 ])
 
-/** Only GET/HEAD admission creates a scope; this value never enters a DTO or job. */
-export const beginRequestUoaRead = (actor: AuthorizedActionContext): UoaOrgMeRequestScope => {
+/**
+ * Selected-team GET/HEAD admission hands the actor it admitted the scope its own
+ * live read used, so the handler's `/org/me` reads share one answer. A handler
+ * that outlives its response window — a stream or socket — must not read
+ * through it. This value never enters a DTO or job.
+ */
+export const attachRequestUoaRead = (actor: AuthorizedActionContext, scope: UoaOrgMeRequestScope): void => {
   if (!actor.tenant.teamId) throw new UoaOrgMeRequestScopeError('UOA_REQUEST_SELECTED_TEAM_REQUIRED')
   retireRequestUoaRead(actor)
-  const scope = createUoaOrgMeRequestScope()
   requestReads.set(actor, { binding: bindingOf(actor), scope })
-  return scope
 }
 
 export const requestUoaReadOf = (actor: AuthorizedActionContext): UoaOrgMeRequestScope | undefined => {

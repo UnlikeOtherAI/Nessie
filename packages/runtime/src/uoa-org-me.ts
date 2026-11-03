@@ -59,8 +59,10 @@ const readsFor = (deps: Omit<UoaOrgRequestDeps, 'subjectAssertion'>): InFlightRe
  * credential epoch that start while one is already in flight share that read:
  * its answer (or refusal, or outage) is what each of them would have received.
  * Without an explicit request scope nothing outlives the read. An authenticated
- * GET may retain that exact answer until its HTTP response ends; all subsequent
- * requests still recheck UOA. A caller that joins a read
+ * GET may retain that exact answer until its HTTP response ends; a later read
+ * asks UOA again. (Whether a GET is admitted at all may rest on a decision held
+ * until UOA's `recheck_by` — `uoa-human-admission.ts` — not on this answer.)
+ * A caller that joins a read
  * already in flight receives the answer UOA gave when that read began, which
  * can be up to one UOA round trip older than its own arrival (bounded by the
  * request timeout in `uoa-org-request.ts`): revocation freshness degrades by

@@ -50,7 +50,7 @@ export const executeClaimedRun = async (
   const { funding: { localLane, subscriptionBinding, budgetGate, organizationPays }, handoffLocator,
     deepWaterHandoffGuard,
     prompt, planContext, claimToken, resumeState, recoverDurableView, signal, invocations, streamStarted, onLoopResult,
-    documentStream, executionDeps, thinkingRecorder, onSetupDone, steeringRequesterUserId } = input
+    documentStream, executionDeps, presence, thinkingRecorder, onSetupDone, steeringRequesterUserId } = input
   const setup = await prepareRunExecution(deps, payload, context, {
     deepWaterHandoffGuard,
     isHandoffTurn: handoffLocator !== null,
@@ -199,6 +199,8 @@ export const executeClaimedRun = async (
   // after the stream terminator (clients treat the run as live again).
   await thinkingRecorder.close()
   await documentStream.close()
+  // The run is done with every page it was on: off them now, not in 30 s.
+  await presence.leaveAll()
   deepWaterHandoffGuard.assertCompletion()
 
   return handleRunLoopOutcome(deps, payload, context, {

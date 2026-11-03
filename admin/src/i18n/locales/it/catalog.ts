@@ -20,6 +20,7 @@ import search from './search.json'
 import knowledgeFinder from './knowledgeFinder.json'
 import knowledgeContent from './knowledgeContent.json'
 import spreadsheet from './spreadsheet.json'
+import presence from './presence.json'
 import channels from './channels.json'
 import agentConversations from './agentConversations.json'
 import agents from './agents.json'
@@ -72,6 +73,7 @@ export default {
   knowledgeFinder,
   knowledgeContent,
   spreadsheet,
+  presence,
   channels,
   agentConversations,
   agents,

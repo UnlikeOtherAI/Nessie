@@ -72,11 +72,11 @@ test('a document event reaches its own page and nobody else', async () => {
   lane.documentConnections.add(theirs)
 
   await lane.deliverDocumentNotification(
-    documentNotification('page-a', 'sheet.presence.request', { pageId: 'page-a' }),
+    documentNotification('page-a', 'collab.presence.request', { resourceId: 'page-a', fromClientId: 'pane-1' }),
   )
 
   assert.equal(mine.written.length, 1)
-  assert.match(mine.written[0] as string, /^event: sheet\.presence\.request\ndata: /)
+  assert.match(mine.written[0] as string, /^event: collab\.presence\.request\ndata: /)
   assert.equal(theirs.written.length, 0)
 })
 
@@ -93,7 +93,7 @@ test('a reader who lost the page stops receiving within the entitlement window',
 
   const send = () =>
     lane.deliverDocumentNotification(
-      documentNotification('page-a', 'sheet.presence.request', { pageId: 'page-a' }),
+      documentNotification('page-a', 'collab.presence.request', { resourceId: 'page-a', fromClientId: 'pane-1' }),
     )
 
   await send()
@@ -130,7 +130,7 @@ test('document delivery retains the original proof and retries authority after r
   const connection = recorder({ pageId: 'page-a' })
   connection.uoaIdentity = identity
   lane.documentConnections.add(connection)
-  const send = () => lane.deliverDocumentNotification(documentNotification('page-a', 'sheet.presence.request', {}))
+  const send = () => lane.deliverDocumentNotification(documentNotification('page-a', 'collab.presence.request', {}))
   await send()
   assert.equal(connection.written.length, 1)
   allowed = false; clock += 5_001
@@ -169,10 +169,26 @@ test('a page grant cannot deliver without organization authority or a selected t
     const connection = recorder({ pageId: 'page-a' })
     if (missing === 'team') delete connection.teamId
     lane.documentConnections.add(connection)
-    await lane.deliverDocumentNotification(documentNotification('page-a', 'sheet.presence.request', {}))
+    await lane.deliverDocumentNotification(documentNotification('page-a', 'collab.presence.request', {}))
     assert.equal(connection.written.length, 0)
     assert.equal(pageReads, 0)
   }
+})
+
+test('a collector hears its own page before the socket loop, and stops when it unsubscribes', async () => {
+  // The presence snapshot's bounded listen: a server-side listener behind a
+  // route that already authorized its caller, so it needs no socket and no
+  // entitlement answer of its own — and one that throws stops nobody else.
+  const lane = createDocumentLane({})
+  const heard: string[] = []
+  const unsubscribe = lane.subscribeDocumentEvents('page-a', (document) => { heard.push(document.event) })
+  const broken = lane.subscribeDocumentEvents('page-a', () => { throw new Error('collector bug') })
+  await lane.deliverDocumentNotification(documentNotification('page-a', 'collab.presence', { clientId: 'c1' }))
+  await lane.deliverDocumentNotification(documentNotification('page-b', 'collab.presence', { clientId: 'c2' }))
+  unsubscribe()
+  broken()
+  await lane.deliverDocumentNotification(documentNotification('page-a', 'collab.presence.leave', { clientId: 'c1' }))
+  assert.deepEqual(heard, ['collab.presence'])
 })
 
 test('a hub with no entitlement predicate delivers nothing at all', async () => {
@@ -182,7 +198,7 @@ test('a hub with no entitlement predicate delivers nothing at all', async () => 
   const connection = recorder({ pageId: 'page-a' })
   lane.documentConnections.add(connection)
   await lane.deliverDocumentNotification(
-    documentNotification('page-a', 'sheet.presence.request', { pageId: 'page-a' }),
+    documentNotification('page-a', 'collab.presence.request', { resourceId: 'page-a', fromClientId: 'pane-1' }),
   )
   assert.equal(connection.written.length, 0)
 })
@@ -195,7 +211,7 @@ test('a saturated socket drops rather than queues', async () => {
   connection.saturated = true
   lane.documentConnections.add(connection)
   await lane.deliverDocumentNotification(
-    documentNotification('page-a', 'sheet.presence.request', { pageId: 'page-a' }),
+    documentNotification('page-a', 'collab.presence.request', { resourceId: 'page-a', fromClientId: 'pane-1' }),
   )
   assert.equal(
     connection.written.length,
@@ -254,7 +270,7 @@ test('every document envelope carries the previous-build compatibility shim', ()
   const envelope = buildDocumentEnvelope({
     pageId: randomUUID(),
     organizationId: randomUUID(),
-    event: 'sheet.presence',
+    event: 'collab.presence',
     data: {},
   })
   // Everything the lane carries lives under `document`, a key the previous
@@ -296,7 +312,7 @@ test('a replica on the previous build reads the document envelope and stays up',
     buildDocumentEnvelope({
       pageId: randomUUID(),
       organizationId: randomUUID(),
-      event: 'sheet.presence',
+      event: 'collab.presence',
       data: { clientId: 'c1' },
     }),
     buildSheetOpsEvent({
@@ -320,7 +336,7 @@ test('this build`s own fan-out answers the document branch before the message gu
   delivery.documentConnections.add(connection as never)
 
   await delivery.deliverNotification(
-    documentNotification('page-a', 'sheet.presence.request', { pageId: 'page-a' }) as never,
+    documentNotification('page-a', 'collab.presence.request', { resourceId: 'page-a', fromClientId: 'pane-1' }) as never,
   )
   assert.equal(
     connection.written.length,

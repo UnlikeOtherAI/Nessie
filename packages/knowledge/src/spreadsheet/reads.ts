@@ -13,7 +13,7 @@ import { parseFilters, type SpreadsheetFilters } from './filter-model.js'
 import { findInWorkbook, type FindOptions, type FindResult } from '@nessie/spreadsheet'
 import {
   toAppliedBatch,
-  toSpreadsheetActor,
+  toCollabParticipant,
   type SpreadsheetBatchRow,
   type SpreadsheetServiceDeps,
   type SpreadsheetWriteActor,
@@ -99,7 +99,7 @@ export const bootstrapSpreadsheet = async (
     })),
     viewer: {
       canWrite: input.viewer.canWrite,
-      actor: toSpreadsheetActor(input.viewer.actor),
+      actor: toCollabParticipant(input.viewer.actor),
     },
     filters: parseFilters(head.filters),
   }
