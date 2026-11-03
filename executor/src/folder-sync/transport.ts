@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { open } from 'node:fs/promises'
+import { open, stat } from 'node:fs/promises'
 
 import {
   EXECUTOR_FOLDER_SYNC_ENVELOPE_HEADER,
@@ -198,16 +198,24 @@ export const createFolderSyncTransport = (
       'changes', '/changes', { cursors, wait }, { signal, ...(wait ? { timeoutMs: LONG_POLL_TIMEOUT_MS } : {}) },
     )),
     download: async (pageId, versionId, partPath, byteLength) => {
-      const handle = await open(fsPath(partPath), 'a+', 0o600)
+      const found = await stat(fsPath(partPath)).catch(() => null)
+      // A part that already holds every byte (an install refused after the
+      // fetch, A8) is not asked for again: `bytes=<length>-` is a 416, which
+      // failed every later pass. The caller's hash check decides. A part longer
+      // than the version is not this version's and starts over.
+      if (found !== null && found.size === byteLength) return
+      const resumeAt = found !== null && found.size < byteLength ? found.size : 0
+      const { live, headers: envelopeHeaders } = headers('download', { pageId, versionId })
+      const answer = await api.syncGetBytes(live.apiBaseUrl, `${SYNC}/pages/${pageId}/versions/${versionId}/bytes`, {
+        ...envelopeHeaders, ...(resumeAt > 0 ? { range: `bytes=${resumeAt}-` } : {}),
+      }, { timeoutMs: transferTimeoutMs(byteLength) })
+      // A server that ignored the range answered the whole file: start over.
+      // Opened `w` to start over rather than truncated: Windows refuses to
+      // truncate a handle opened for appending (EPERM).
+      const offset = answer.status === 206 ? resumeAt : 0
+      const handle = await open(fsPath(partPath), offset > 0 ? 'r+' : 'w', 0o600)
       try {
-        const offset = (await handle.stat()).size
-        const { live, headers: envelopeHeaders } = headers('download', { pageId, versionId })
-        const answer = await api.syncGetBytes(live.apiBaseUrl, `${SYNC}/pages/${pageId}/versions/${versionId}/bytes`, {
-          ...envelopeHeaders, ...(offset > 0 ? { range: `bytes=${offset}-` } : {}),
-        }, { timeoutMs: transferTimeoutMs(byteLength) })
-        // A server that ignored the range answered the whole file: start over.
-        if (offset > 0 && answer.status !== 206) await handle.truncate(0)
-        let position = answer.status === 206 ? offset : 0
+        let position = offset
         if (answer.body) {
           for await (const chunk of answer.body as unknown as AsyncIterable<Uint8Array>) {
             await handle.write(chunk, 0, chunk.length, position)
