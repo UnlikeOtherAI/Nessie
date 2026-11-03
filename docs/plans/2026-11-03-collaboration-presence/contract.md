@@ -350,3 +350,54 @@ kind (not only spreadsheet) crosses.
 | New lane opened for a document page on an old replica | 404 (kind check) → the retry ladder lands it on a new replica. |
 
 Nothing durable changes, so there is no migration and no rollback step.
+
+## 11. As built — corrections to this contract
+
+Where the build found a fact above wrong, the build follows the code and this
+list records it. The standard is [collaboration presence](../../standards/collaboration-presence.md).
+
+- **§1 SpreadsheetActorSchema stays.** It is also the writer of every
+  journal batch (SpreadsheetAppliedBatchSchema.actor, sheet.ops), so only
+  the presence schemas are retired, and those one release later (the
+  spreadsheetFrameToCollab adapter needs SpreadsheetPresenceEvent). The
+  bootstrap's iewer.actor is a CollabParticipant now.
+- **§1 module layout.** collaboration-presence.ts imports the selection
+  schema, and spreadsheet.ts imports CollabParticipantSchema for the
+  bootstrap, so the A1 helpers moved to spreadsheet-address.ts (re-exported
+  from spreadsheet.ts) to keep the two modules acyclic. spreadsheet.ts
+  re-exports the palette.
+- **§3, §4 surfaces include markdown file nodes.** kb_document_edit edits
+  only .md file nodes (page.kind === 'file'), and the admin renders those
+  as documents, so "any kind but ile" would have left the agent's edits with
+  no surface. collabSurfaceForPage (@nessie/knowledge): spreadsheet →
+  spreadsheet; a file node with a canonical markdown projection or a markdown
+  filename, or any non-file page → document; any other file node → none
+  (404). The UI must mount the strip on a markdown file node's viewer too.
+- **§4 openPage lived in knowledge-spreadsheets.ts**, as a closure, not in
+  the context module. It is now createPageOpener(access, { accepts,
+  notFoundMessage }) in knowledge-spreadsheets-context.ts, used by both route
+  families. collabParticipantFor(deps, actorContext) lives beside it.
+- **§3 the lane refuses a clientId over 64 characters** (400
+  CLIENT_ID_REQUIRED), so the request and the leave it publishes in the
+  pane's name always parse.
+- **§5 the door also takes surface** — the page's real surface — and refuses
+  a frame whose location.surface differs, besides the esourceId check. The
+  surface rule map also refuses a cells anchor on a document and a section
+  anchor on a spreadsheet.
+- **§5 the budget left the spreadsheet service.** `createSpreadsheetService`
+  no longer carries a `presenceBudget`; `createKnowledgePresenceService` owns
+  it, built once per registration (once per process) by
+  `createKnowledgePresenceRouteContext` in the API and per publisher in the
+  worker.
+- **§6 worker adapter.** Document envelopes are always inline, so the worker
+  parses the kind: 'document' envelope itself rather than through
+  esolveRealtimeNotification; the channel is the transport's own,
+  PgRealtimeTransport.notificationChannel (new getter).
+- **§7 kb_draft_write announces only on an existing page**; a page it is
+  creating has nobody in it. heartbeatWhile and settle wrap the save in a
+  shared writingInPage(context, page, anchor, work).
+- **§8 output quoting.** collabLocationSentence renders a section as
+  diting “Pricing” (curly quotes, as the journey asserts), a repeated
+  heading as … (occurrence 2), cells as eading Sheet1 B2:D40, the whole
+  resource as the bare mode. Who an agent acts for is resolved by the tool
+  through the run's person reader, not carried by the renderer.

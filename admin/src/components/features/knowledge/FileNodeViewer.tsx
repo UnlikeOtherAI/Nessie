@@ -4,9 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../lib/uploads'
 import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
+import { useCollaborationPresence } from '../../../hooks/useCollaborationPresence'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { EmptyState } from '../../shared/EmptyState'
+import { PresenceStrip, hasPresenceToShow } from '../../shared/presence/PresenceStrip'
+import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
+import { useDocumentAnchor } from './presence/useDocumentAnchor'
 import { RetryableTextFilePreview } from '../../shared/TextFilePreview'
 import { PdfPreview } from '../../shared/PdfPreview'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
@@ -82,6 +86,17 @@ export const FileNodeViewer = ({
   const markdownPreview = previewKind === 'text'
     && (Boolean(version?.sourceContentHash) || isMarkdownFilename(page.title))
   const htmlPreview = /\.html?$/i.test(page.title) && !version?.sourceContentHash
+  // A markdown file node is a document surface for presence too: it is the
+  // page `kb_document_edit` writes into, so the agent's section and the
+  // people reading it show here as on any document (collaboration-presence.md).
+  const [markdownBody, setMarkdownBody] = useState<HTMLDivElement | null>(null)
+  const presence = useCollaborationPresence({
+    canWrite,
+    lane: 'own',
+    location: useDocumentAnchor({ container: markdownBody, mode: 'viewing' }),
+    resourceId: markdownPreview ? page.id : undefined,
+    surface: 'document',
+  })
   const [htmlPreviewOpen, setHtmlPreviewOpen] = useState(false)
   const [markdownEditorOpen, setMarkdownEditorOpen] = useState(false)
   const [archiveOpen, setArchiveOpen] = useState(() => isArchiveFilename(page.title))
@@ -222,6 +237,7 @@ export const FileNodeViewer = ({
       onBack={onBack}
       screen={screen}
       title={page.title}
+      titleAside={hasPresenceToShow(presence) ? <PresenceStrip presence={presence} /> : undefined}
     >
       <>
         {/* A PDF is read, not glanced at: it takes the whole pane rather than
@@ -281,9 +297,16 @@ export const FileNodeViewer = ({
                   className="max-h-[70vh] overflow-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--sb)] p-4"
                   data-testid="markdown-file-preview"
                 >
-                  <MessageMarkdown allowRemoteImages={false} renderInlineText={(inline) => inline}>
-                    {text}
-                  </MessageMarkdown>
+                  <div className="relative" ref={setMarkdownBody}>
+                    <MessageMarkdown allowRemoteImages={false} renderInlineText={(inline) => inline}>
+                      {text}
+                    </MessageMarkdown>
+                    <DocumentPresenceMarks
+                      container={markdownBody}
+                      participants={presence.participants}
+                      registerScrollTo={presence.registerScrollTo}
+                    />
+                  </div>
                   {truncated ? (
                     <p className="mt-3 text-xs text-[color:var(--tx3)]">
                       {t('previewTruncated')}
