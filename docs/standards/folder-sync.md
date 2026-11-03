@@ -14,12 +14,9 @@ and its reasoning are in [the plan](../plans/2026-11-03-nessie-folder-sync.md)
 and [its amendments](../plans/2026-11-03-nessie-folder-sync-amendments.md);
 where they and this file disagree, this file states what was built.
 
-Status: the server service, the daemon routes, the change journal, the engine,
-the CLI and the native consoles' Sync tab are built. The session-authenticated
-person routes have their service (`folder-sync-person.ts`) but no HTTP route
-yet, and the admin's Sync tab and its doorways are not built; both arrive with
-the admin Sync tab change. Until then a sync cannot be confirmed from Nessie's
-UI.
+Status: built end to end — the change journal, the server service, the daemon
+and person routes, the engine, the CLI, the native consoles' Sync tab, and the
+admin's Sync tab with its doorways and bell arm.
 
 ## Where the code lives
 
@@ -30,6 +27,8 @@ UI.
 | Document ⇄ Markdown | `packages/knowledge/src/sync-projection/` |
 | Server service | `packages/executor-manage/src/folder-sync-*.ts` |
 | Daemon routes | `api/src/routes/executor-daemon-sync-routes.ts` |
+| Person routes | `api/src/routes/executor-folder-sync.ts` over `packages/executor-manage/src/folder-sync-person.ts`; realtime in `executor-status-realtime.ts` (`publishFolderSyncStatus`) |
+| Admin | `admin/src/components/features/executors/home/ComputerSyncTab.tsx` and `computer-sync-state.ts`, `admin/src/facades/executors/folder-sync.ts`, `admin/src/components/features/knowledge/finder/FolderSyncChip.tsx`; the bell arm in `packages/db/src/user-alerts.ts` |
 | Multipart bytes | `packages/runtime/src/files/multipart-store.ts` (part of `FileService`) |
 | Retention sweeps | `packages/executor-manage/src/folder-sync-sweeps.ts`, ticked by `worker/src/control/folder-sync-sweeps.ts` |
 | Engine | `executor/src/folder-sync/` — `reconciler.ts` and `reconcile-*.ts` are pure; `engine*.ts`, `local-fs.ts`, `transport.ts` do the I/O |
@@ -603,6 +602,65 @@ The heartbeat carries the small `FolderSyncHeartbeatSummary` while the switch
 is on, stored as `heartbeatSummary` on an existing row only, so Nessie's
 status is live between reports.
 
+**The bell.** `executor_folder_sync` rows surface to the computer's pairing
+owner only (`packages/db/src/user-alerts.ts`), and only while the computer is
+private, not removed, still theirs and its sync not `disabled`, in the team
+the sync belongs to. A health row surfaces while the row still has a
+`healthReason`; a conflict row while the computer has any open conflict
+(Prisma cannot join the row's `conflictId` from metadata, so it is "any",
+not "this one"). Reauthorizing or deciding stops the row surfacing with
+nothing to delete; removing the computer cascades it away. The bell line
+(`ExecutorFolderSyncAlertSummary`: `{ type: health, reason }` or
+`{ type: conflict }`) names neither the computer nor a file, because it can
+reach a lock screen; it opens `/admin/computers/<executorId>?tab=sync`.
+
+## Person routes and Nessie's surfaces
+
+`api/src/routes/executor-folder-sync.ts`, session-authenticated, each a thin
+wrapper over `folder-sync-person.ts`, which decides who may do what:
+
+| Route | Who | Does |
+|---|---|---|
+| `GET /api/executors/:executorId/folder-sync` | owner; org owner or admin | `FolderSyncStatusResponse`; file names (conflicts, held deletes) for the owner only; `?conflictsCursor=` pages open and resolving rows, 50 at a time |
+| `POST …/confirm` `{ includeSensitive }` | owner, with the computer's team selected | `requested` → `live`, capturing the owner's `AuthorizedActionContext` |
+| `POST …/pause`, `…/resume` | owner | `live` ⇄ `paused` |
+| `POST …/disable` | owner; org owner or admin | any but `disabled` → `disabled`; authority dropped, health cleared |
+| `POST …/reauthorize` | owner, team selected | re-captures authority; clears `needs_reauthorization` |
+| `POST …/held-deletes/confirm`, `…/held-deletes/restore` `{ batchId }` | owner | records the decision for that batch; `HELD_DELETES_CHANGED` when the batch moved on |
+| `POST …/conflicts/:conflictId/resolve` `{ resolution, expectedOccurredAt }` | owner | `dismiss` closes the row; `keep_mine`/`keep_nessie` mark it `resolving` for the daemon |
+| `GET /api/executors/folder-sync` | anyone | the caller's own computers with a sync in the selected team: name, status, open conflicts |
+
+Anyone else, or a computer outside the selected team, gets `NOT_FOUND`; a
+non-owner who may see the computer gets `OWNER_ONLY` for owner actions; a
+stale screen gets `STATE_INVALID` and reads again. Confirm, pause, resume,
+disable and reauthorize are audited as the person
+(`executor.folder_sync.confirmed|paused|resumed|disabled|reauthorized`).
+
+**Realtime.** Every person change, and every daemon handshake and report,
+publishes `executor.folder_sync` (`FolderSyncRealtimeUpdate`: `executorId`,
+`status`, `openConflicts` — no file, no folder) to the owner's sockets in the
+sync's team, so their Sync tab and the Documents chip read again without
+polling. Announcing never fails the call. An organisation administrator who
+is not the owner gets no frame and sees changes on their next read.
+
+**The Sync tab** (Computers › computer › Sync, `ComputerSyncTab.tsx`) is the
+home. It is hidden on a shared computer, and from an administrator who is not
+the owner until the computer has asked. The owner sees the state pill, the
+folder's name, counts, the allow step with its disclosure (documents stored
+unencrypted on that computer's disk), Pause/Resume, Reauthorize, held
+deletions (Put the files back, Delete in Nessie too), the conflicts list with Open document, Keep mine, Keep Nessie's
+and Dismiss, and Turn off. An administrator sees the state and Turn off,
+never a file name. The state is `computerSyncState`, derived from the report's
+counts as under Honest status; the tab's badge counts open conflicts.
+
+**Doorways.** The computer's Overview leads with a notice, to the owner,
+while a request waits, linking to the Sync tab. The Documents strip
+(`FinderStatusBar`) carries `FolderSyncChip`, the reader's own computers in
+this team in priority order: a request waiting (Allow), then a sync that needs
+them (reauthorization, error, open conflicts), then "Synced to …", then
+paused. The Computers list marks a live-syncing computer with the `refresh`
+icon. The bell row is the fourth doorway.
+
 ## Local state
 
 Everything lives in `<stateDir>/folder-sync/`, owner-only, never inside the
@@ -664,9 +722,10 @@ fallback poll.
 - Accounting: every byte uploaded or served is the owner's
   (`systemComponent: executor.folder_sync`); see
   [file storage](file-storage.md#folder-sync-multipart-uploads).
-- Audit: `executor.folder_sync.requested` at the handshake, and every sync
-  write under the existing `kb.page.created|updated|moved|archived` actions
-  with `metadata: { via: 'folder_sync', executorId }`.
+- Audit: `executor.folder_sync.requested` at the handshake, the person's
+  transitions as above, and every sync write under the existing
+  `kb.page.created|updated|moved|archived` actions with
+  `metadata: { via: 'folder_sync', executorId }`.
 - Rate limits: per IP `executorSyncIp` (300/min) and `executorSyncBytesIp`
   (120/min) before parsing; per executor 600 calls/min and 60 parts/min after
   the signature.
@@ -705,6 +764,22 @@ once and is unchanged.
   it: a page with an undisclosable version is absent unless its published body
   is released.
 
+## Known limitations
+
+- **The archived-bytes purge can miss a page.** The purge finds sync archives
+  through their `page_archived` journal rows, and the journal prune in the
+  same sweep deletes rows older than 30 days. A page whose purge fails or is
+  skipped in that one tick keeps its bytes forever: a storage leak, not data
+  loss.
+- Held-delete decisions and conflict resolutions made in Nessie are not
+  audited (the confirmed archives carry `heldDeleteBatchId`, which is).
+- A non-owner administrator's view of a computer's sync refreshes only on
+  their next read; realtime frames go to the owner alone.
+- A local move into another space's folder is refused as read-only with
+  reason `no_write_access` shown, which does not say why.
+- Not journaled: the hard-delete rollbacks and agent ownership changes listed
+  under the change journal.
+
 ## Limits
 
 | Constant | Value |
@@ -724,8 +799,10 @@ once and is unchanged.
 ## Verification
 
 The focused gate is `test:folder-sync` in `@nessie/executor` (engine, matrix,
-simulator), `@nessie/knowledge` (journal) and `@nessie/executor-manage`
-(service against Postgres); see
+simulator), `@nessie/knowledge` (journal, document projection),
+`@nessie/executor-manage` (service), `@nessie/runtime` (multipart store) and
+`@nessie/api` (daemon and person routes, bell), the last four against
+Postgres, plus the headless admin `test:e2e:folder-sync` journey; see
 [focused gates](../testing/focused-gates.md#folder-sync) for the command,
 the simulator's replay switches and what each package covers. The real-data
 acceptance is [the verification runbook](../testing/folder-sync-verification.md):
