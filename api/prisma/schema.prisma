@@ -7550,6 +7550,10 @@ model Executor {
   codingSessionSources   ExecutorCodingSessionSource[]
   sessionViews           ExecutorHostSession[]
   browserCookieImports   BrowserCookieImport[]
+  folderSync             ExecutorFolderSync?
+  folderSyncConflicts    ExecutorFolderSyncConflict[]
+  folderSyncUploads      ExecutorFolderSyncUpload[]
+  folderSyncOperations   ExecutorFolderSyncOperation[]
 
   @@unique([organizationId, id])
   @@index([organizationId, scopeKind, status])
@@ -7611,6 +7615,143 @@ model ExecutorHostSessionShare {
   @@id([executorId, sessionId, userId])
   @@index([userId])
   @@map("executor_host_session_shares")
+}
+
+/// Folder sync on one private computer, for its pairing owner
+/// (docs/standards/folder-sync.md). The only create path is the daemon's
+/// handshake (`requested`); the owner's confirmation captures
+/// `humanAuthority`, which every sync request re-prepares live. Status,
+/// health reason and the held-deletes decision are closed sets the migration
+/// CHECKs (`FOLDER_SYNC_RECORD_STATUSES`, `FOLDER_SYNC_HEALTH_REASONS`).
+model ExecutorFolderSync {
+  executorId                 String    @id @map("executor_id") @db.Uuid
+  organizationId             String    @map("organization_id") @db.Uuid
+  /// The local `Team.id` the executor's `pairingTeamId` resolves to.
+  teamId                     String    @map("team_id") @db.Uuid
+  /// The executor's pairing owner when the row was made; sync acts only for them.
+  ownerUserId                String    @map("owner_user_id") @db.Uuid
+  status                     String    @default("requested")
+  /// The owner's `AuthorizedActionContext`, captured at confirmation; null
+  /// until confirmed and after `disable`.
+  humanAuthority             Json?     @map("human_authority")
+  /// `basename(root)` only; a host path never leaves the machine.
+  rootLabel                  String?   @map("root_label")
+  includeSensitive           Boolean   @default(true) @map("include_sensitive")
+  /// The last `FolderSyncReport`, held deletes included.
+  lastReport                 Json?     @map("last_report")
+  lastReportAt               DateTime? @map("last_report_at")
+  /// The last heartbeat's `FolderSyncHeartbeatSummary`.
+  heartbeatSummary           Json?     @map("heartbeat_summary")
+  heartbeatSummaryAt         DateTime? @map("heartbeat_summary_at")
+  healthReason               String?   @map("health_reason")
+  healthDetail               String?   @map("health_detail")
+  /// Bumped on every health transition; the alert for a transition is keyed by it.
+  healthRevision             Int       @default(0) @map("health_revision")
+  /// The owner's decision on the held batch `heldDeletesBatchId`, relayed in
+  /// the next report answer while the daemon still holds that batch.
+  heldDeletesBatchId         String?   @map("held_deletes_batch_id") @db.Uuid
+  heldDeletesDecision        String?   @map("held_deletes_decision")
+  heldDeletesDecidedAt       DateTime? @map("held_deletes_decided_at")
+  heldDeletesDecidedByUserId String?   @map("held_deletes_decided_by_user_id") @db.Uuid
+  confirmedAt                DateTime? @map("confirmed_at")
+  confirmedByUserId          String?   @map("confirmed_by_user_id") @db.Uuid
+  createdAt                  DateTime  @default(now()) @map("created_at")
+  updatedAt                  DateTime  @updatedAt @map("updated_at")
+  executor                   Executor  @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, teamId, status])
+  @@index([ownerUserId])
+  @@map("executor_folder_syncs")
+}
+
+/// One conflict, quarantine, info or error row a sync daemon reported
+/// (`ConflictReport`), upserted by `(executorId, clientConflictId)`. `open` →
+/// `resolving` (a Nessie choice waiting for the daemon) → `resolved`.
+model ExecutorFolderSyncConflict {
+  id               String    @id @default(uuid()) @db.Uuid
+  executorId       String    @map("executor_id") @db.Uuid
+  organizationId   String    @map("organization_id") @db.Uuid
+  clientConflictId String    @map("client_conflict_id") @db.Uuid
+  /// `FOLDER_SYNC_CONFLICT_KINDS`; follows from `reason`.
+  kind             String
+  /// `FOLDER_SYNC_CONFLICT_REASONS`.
+  reason           String
+  state            String    @default("open")
+  relPath          String    @map("rel_path")
+  pageId           String?   @map("page_id") @db.Uuid
+  /// `FolderSyncConflictCopy`: the second copy a conflicted copy or quarantine made.
+  copy             Json?
+  /// The rest of the report the resolution guards check: `headVersionId`,
+  /// `copyContentHash`, `reportedAt`.
+  detail           Json      @default("{}")
+  occurredAt       DateTime  @map("occurred_at")
+  /// `keep_mine` | `keep_nessie` | `dismiss`; set while resolving and once resolved.
+  resolution       String?
+  resolvedByUserId String?   @map("resolved_by_user_id") @db.Uuid
+  resolvedAt       DateTime? @map("resolved_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  executor         Executor  @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  @@unique([executorId, clientConflictId])
+  @@index([executorId, state, createdAt(sort: Desc)])
+  @@map("executor_folder_sync_conflicts")
+}
+
+/// A resumable upload session (`FolderSyncUploadBeginRequest`), idempotent by
+/// `(executorId, sessionKey)`. Parts live in object storage under the
+/// `FileService` multipart capability, never on an API replica's disk.
+model ExecutorFolderSyncUpload {
+  id              String    @id @default(uuid()) @db.Uuid
+  executorId      String    @map("executor_id") @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  sessionKey      String    @map("session_key") @db.Uuid
+  /// `FolderSyncUploadIntent`: a new page or a new version of one.
+  intent          Json
+  filename        String
+  mime            String
+  byteLength      BigInt    @map("byte_length")
+  /// `sha256:<hex>` of the whole file, verified at complete.
+  digest          String
+  partSize        Int       @map("part_size")
+  partCount       Int       @map("part_count")
+  partsReceived   Int[]     @default([]) @map("parts_received")
+  /// `{ "<partNumber>": "sha256:<hex>" }` for the parts received.
+  partDigests     Json      @default("{}") @map("part_digests")
+  storageUploadId String?   @map("storage_upload_id")
+  storageKey      String?   @map("storage_key")
+  expiresAt       DateTime  @map("expires_at")
+  /// Set by complete; a completed session is kept 7 days so a retried
+  /// complete answers `result` (the page response) even after its parts are freed.
+  completedAt     DateTime? @map("completed_at")
+  result          Json?
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  executor        Executor  @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  @@unique([executorId, sessionKey])
+  @@index([executorId, expiresAt])
+  @@index([expiresAt])
+  @@map("executor_folder_sync_uploads")
+}
+
+/// A receipt for one sync write (`write_document`, a `new_version` upload,
+/// `move`, `archive`), written in the write's own transaction. A retry with the
+/// same `operationKey` and `requestDigest` answers `result` again; the same key
+/// with another digest is refused. Pruned after 7 days.
+model ExecutorFolderSyncOperation {
+  executorId    String   @map("executor_id") @db.Uuid
+  operationKey  String   @map("operation_key") @db.Uuid
+  /// `sha256:<hex>` of the request's canonical body.
+  requestDigest String   @map("request_digest")
+  /// The answer the write gave.
+  result        Json
+  createdAt     DateTime @default(now()) @map("created_at")
+  executor      Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  @@id([executorId, operationKey])
+  @@index([createdAt])
+  @@map("executor_folder_sync_operations")
 }
 
 model ExecutorPairingCode {
@@ -8747,6 +8888,12 @@ model KnowledgePage {
   taskId          String?           @map("task_id") @db.Uuid
   createdBy       String            @map("created_by")
   deletedAt       DateTime?         @map("deleted_at")
+  // Which archive took this page, and when: one `archivePage` call stamps one
+  // operation id on every page of its subtree, so `restoreArchivedPage` brings
+  // back exactly those and never a child archived on its own earlier. Null
+  // while live, and on pages archived before the columns existed.
+  archivedAt         DateTime?         @map("archived_at")
+  archiveOperationId String?           @map("archive_operation_id") @db.Uuid
   createdAt       DateTime          @default(now()) @map("created_at")
   updatedAt       DateTime          @updatedAt @map("updated_at")
 
@@ -8780,6 +8927,7 @@ model KnowledgePage {
   @@index([publishedVersionId], map: "knowledge_pages_published_version_id_idx")
   @@index([privateToAgentId], map: "knowledge_pages_private_to_agent_id_idx")
   @@index([spaceId, documentRole], map: "knowledge_pages_space_role_idx")
+  @@index([archiveOperationId])
   // Trigram GIN indexes back the ILIKE '%q%' search (native-search.ts) so it
   // doesn't sequentially scan every page per query. Requires the pg_trgm
   // extension, created in the same migration.
@@ -8964,6 +9112,52 @@ model KnowledgeDocumentEvidence {
   // migration so a null source version cannot bypass deduplication.
   @@index([sourceType, sourceId])
   @@map("knowledge_document_evidence")
+}
+
+/// One row per canonical Documents write, written inside the writer's own
+/// transaction by `recordKnowledgeChange` (`@nessie/knowledge`
+/// `change-journal.ts`). Within one space `seq` order is commit order: the
+/// writer takes the space's journal advisory lock immediately before the
+/// insert, as its last lock. Readers keep one cursor per space. `spaceId` is
+/// the page's space after the change; space-wide kinds carry no page. The
+/// kind, actor type and row shape are CHECKed in the migration.
+///
+/// Deliberately no foreign keys: an FK check takes a key-share lock on the
+/// referenced row after the journal lock, which must be the last one taken,
+/// and the journal outlives the rows it names (a hard delete, a purge).
+model KnowledgeChangeJournal {
+  seq             BigInt   @id @default(autoincrement())
+  organizationId  String   @map("organization_id") @db.Uuid
+  spaceId         String   @map("space_id") @db.Uuid
+  pageId          String?  @map("page_id") @db.Uuid
+  /// `FOLDER_SYNC_JOURNAL_KINDS`.
+  kind            String
+  versionId       String?  @map("version_id") @db.Uuid
+  /// The page's revision after the change.
+  revision        Int?
+  parentPageId    String?  @map("parent_page_id") @db.Uuid
+  title           String?
+  /// `user` | `agent` | `system`; withheld from the sync wire.
+  actorType       String   @map("actor_type")
+  actorId         String   @map("actor_id")
+  /// Set when a folder-sync write made the change: the writer's echo key.
+  actorExecutorId String?  @map("actor_executor_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([spaceId, seq])
+  @@index([organizationId, createdAt])
+  @@index([createdAt])
+  @@map("knowledge_change_journal")
+}
+
+/// The single row holding the highest journal `seq` ever pruned. A cursor
+/// below it may have missed pruned rows and is answered `cursorExpired`.
+model KnowledgeChangeJournalFloor {
+  id        Int      @id @default(1)
+  floorSeq  BigInt   @map("floor_seq")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("knowledge_change_journal_floor")
 }
 
 // The durable bridge from an agent to its two active core documents. The page

@@ -3,8 +3,10 @@ import { KnowledgeConflictError } from './errors.js'
 import { readableKnowledgeSpaceWhere } from './access.js'
 import { mapSpace, spaceInclude } from './native-mappers.js'
 import { clampLimit, parseCursor, trimPage } from './pagination.js'
+import { recordKnowledgeChange, SYSTEM_KNOWLEDGE_CHANGE_ACTOR } from './change-journal.js'
 import type {
   CreateSpaceInput,
+  KnowledgeSpaceChangeOptions,
   KnowledgeSpaceRecord,
   ListSpacesInput,
   UpdateSpaceInput,
@@ -68,6 +70,7 @@ export const archiveSpace = async (
   prisma: PrismaClient,
   organizationId: string,
   spaceId: string,
+  options: KnowledgeSpaceChangeOptions = {},
 ): Promise<KnowledgeSpaceRecord | null> => {
   const existing = await prisma.knowledgeSpace.findFirst({
     where: { id: spaceId, organizationId, deletedAt: null },
@@ -76,11 +79,18 @@ export const archiveSpace = async (
   if (existing?.ownerAgentId) {
     throw new KnowledgeConflictError('An agent document home cannot be archived')
   }
-  const result = await prisma.knowledgeSpace.updateMany({
-    where: { id: spaceId, organizationId, deletedAt: null },
-    data: { deletedAt: new Date() },
+  const archived = await prisma.$transaction(async (tx) => {
+    const result = await tx.knowledgeSpace.updateMany({
+      where: { id: spaceId, organizationId, deletedAt: null },
+      data: { deletedAt: new Date() },
+    })
+    if (result.count === 0) return false
+    await recordKnowledgeChange(tx, {
+      organizationId, spaceId, kind: 'space_archived', actor: options.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+    })
+    return true
   })
-  if (result.count === 0) return null
+  if (!archived) return null
   const space = await prisma.knowledgeSpace.findFirst({
     where: { id: spaceId, organizationId },
     include: spaceInclude,
@@ -97,32 +107,39 @@ export const createSpace = async (
   await assertProjectBelongsToOrg(prisma, input.organizationId, input.projectId)
   if (memberUserIds.length > 0) await assertUsersBelongToOrg(prisma, input.organizationId, memberUserIds)
   if (memberAgentIds.length > 0) await assertAgentsBelongToOrg(prisma, input.organizationId, memberAgentIds)
-  const space = await prisma.knowledgeSpace.create({
-    data: {
-      name: input.name,
-      description: input.description ?? null,
-      metadata: input.metadata as Prisma.InputJsonValue,
-      organizationId: input.organizationId,
-      projectId: input.projectId,
-      teamId: input.teamId ?? null,
-      channelId: input.channelId ?? null,
-      threadId: input.threadId ?? null,
-      userId: input.userId ?? null,
-      visibility: input.visibility ?? 'project',
-      writeRestricted: input.writeRestricted ?? false,
-      sensitivityTier: input.sensitivityTier ?? 'normal',
-      privateToAgentId: input.privateToAgentId ?? null,
-      createdBy: input.createdBy,
-      members: memberUserIds.length || memberAgentIds.length
-        ? {
-            create: [
-              ...memberUserIds.map((userId) => ({ userId, organizationId: input.organizationId })),
-              ...memberAgentIds.map((agentId) => ({ agentId, organizationId: input.organizationId })),
-            ],
-          }
-        : undefined,
-    },
-    include: spaceInclude,
+  const space = await prisma.$transaction(async (tx) => {
+    const created = await tx.knowledgeSpace.create({
+      data: {
+        name: input.name,
+        description: input.description ?? null,
+        metadata: input.metadata as Prisma.InputJsonValue,
+        organizationId: input.organizationId,
+        projectId: input.projectId,
+        teamId: input.teamId ?? null,
+        channelId: input.channelId ?? null,
+        threadId: input.threadId ?? null,
+        userId: input.userId ?? null,
+        visibility: input.visibility ?? 'project',
+        writeRestricted: input.writeRestricted ?? false,
+        sensitivityTier: input.sensitivityTier ?? 'normal',
+        privateToAgentId: input.privateToAgentId ?? null,
+        createdBy: input.createdBy,
+        members: memberUserIds.length || memberAgentIds.length
+          ? {
+              create: [
+                ...memberUserIds.map((userId) => ({ userId, organizationId: input.organizationId })),
+                ...memberAgentIds.map((agentId) => ({ agentId, organizationId: input.organizationId })),
+              ],
+            }
+          : undefined,
+      },
+      include: spaceInclude,
+    })
+    await recordKnowledgeChange(tx, {
+      organizationId: input.organizationId, spaceId: created.id, kind: 'space_updated',
+      actor: { type: 'user', id: input.createdBy },
+    })
+    return created
   })
   return mapSpace(space)
 }
@@ -198,6 +215,7 @@ export const updateSpace = async (
   organizationId: string,
   spaceId: string,
   input: UpdateSpaceInput,
+  options: KnowledgeSpaceChangeOptions = {},
 ): Promise<KnowledgeSpaceRecord | null> => {
   const space = await prisma.$transaction(async (tx) => {
     const existing = await tx.knowledgeSpace.findFirst({
@@ -241,6 +259,16 @@ export const updateSpace = async (
           data: memberUserIds.map((userId) => ({ spaceId, userId, organizationId })),
         })
       }
+    }
+    // Who may read or write the space changed, or only what it is called.
+    const accessChanged = input.memberAgentIds !== undefined || input.memberUserIds !== undefined
+      || input.visibility !== undefined || input.sensitivityTier !== undefined
+      || input.writeRestricted !== undefined
+    if (accessChanged || Object.keys(data).length > 0) {
+      await recordKnowledgeChange(tx, {
+        organizationId, spaceId, kind: accessChanged ? 'access_changed' : 'space_updated',
+        actor: options.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+      })
     }
     return tx.knowledgeSpace.findFirst({
       where: { id: spaceId, organizationId, deletedAt: null },

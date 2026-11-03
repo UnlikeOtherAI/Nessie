@@ -1,10 +1,42 @@
 import assert from 'node:assert/strict'
 import { Prisma } from '@prisma/client'
 
+/**
+ * The change journal rows the fixtures' writers recorded (`change-journal.ts`):
+ * every canonical writer journals in its own transaction, so a fake
+ * transaction models the journal lock, insert and notify instead of failing.
+ */
+export const fixtureJournal: Array<{ kind: string; spaceId: string; pageId: string | null }> = []
+
+const journalStatement = (query: Prisma.Sql): 'lock' | 'insert' | 'notify' | null => {
+  if (query.sql.includes("hashtext('knowledge_change_journal')")) return 'lock'
+  if (query.sql.includes('INSERT INTO knowledge_change_journal')) return 'insert'
+  if (query.sql.includes('pg_notify(')) return 'notify'
+  return null
+}
+
+/** Journal inserts bind 11 values per row: organization, space, page, kind, … */
+const recordJournalInsert = (query: Prisma.Sql) => {
+  const rows = []
+  for (let index = 0; index + 11 <= query.values.length; index += 11) {
+    const [organizationId, spaceId, pageId, kind] = query.values.slice(index, index + 4) as Array<string | null>
+    fixtureJournal.push({ kind: kind!, spaceId: spaceId!, pageId: pageId ?? null })
+    rows.push({ seq: BigInt(fixtureJournal.length), organizationId, spaceId })
+  }
+  return rows
+}
+
 /** These provider fixtures explicitly represent a deployment-owned public page. */
 export const deploymentPageTransaction = <T extends object>(tx: T): T => new Proxy(tx, {
   get(target, property) {
+    if (property === '$executeRaw') return async (query: Prisma.Sql) => {
+      if (journalStatement(query)) return 1
+      const delegate = Reflect.get(target, property)
+      if (typeof delegate !== 'function') throw new Error(`Unexpected fixture statement: ${query.sql}`)
+      return delegate.call(target, query)
+    }
     if (property === '$queryRaw') return async (query: Prisma.Sql) => {
+      if (journalStatement(query) === 'insert') return recordJournalInsert(query)
       const statement = query.sql.replace(/\s+/g, ' ').trim()
       if (statement === [
         'SELECT DISTINCT a.id::text AS id FROM knowledge_pages p',

@@ -11,6 +11,7 @@ import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './v
 import { fetchPage } from './native-page-read.js'
 import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
+import { knowledgeChangeAuthor, recordKnowledgeChange } from './change-journal.js'
 import type { CreatePageInput, KnowledgePageRecord } from './types.js'
 
 const assertTaskBelongsToSpaceProject = async (
@@ -129,6 +130,7 @@ export const createPageInTransaction = async (
   // Labels before the version is announced: a label-filtered watcher reads
   // the page as this save leaves it.
   await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId: page.id })
+  let versionId: string | null = null
   if (!isFolder) {
     await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
     const version = await tx.knowledgePageVersion.create({
@@ -154,7 +156,14 @@ export const createPageInTransaction = async (
     })
     await indexVersionChunks(tx, options, page, version)
     await announceVersionCreated(tx, options, page, version)
+    versionId = version.id
   }
+  // Last: the journal lock is the transaction's final one.
+  await recordKnowledgeChange(tx, {
+    organizationId: input.organizationId, spaceId: page.spaceId, kind: 'page_created', pageId: page.id,
+    versionId, revision: page.revision, parentPageId: page.parentPageId, title: page.title,
+    actor: knowledgeChangeAuthor(input.authorType, input.authorId, input.actorExecutorId),
+  })
   const created = await fetchPage(tx, input.organizationId, page.id)
   if (!created) throw new Error('Created page could not be loaded')
   return created

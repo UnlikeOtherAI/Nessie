@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
+import { recordKnowledgeChange } from './change-journal.js'
 import type { KnowledgeAuthorType, KnowledgeProvider } from './types.js'
 
 const MY_DOCS_SPACE_NAME = 'My Docs'
@@ -137,6 +138,10 @@ export const ensureMyDocsSpace = async (
       },
       select: { id: true },
     })
+    await recordKnowledgeChange(tx, {
+      organizationId: input.organizationId, spaceId: space.id, kind: 'space_updated',
+      actor: { type: 'user', id: input.userId },
+    })
     return { spaceId: space.id, created: true }
   })
 
@@ -181,6 +186,10 @@ export const ensureProjectDocumentsSpace = async (
         createdBy: input.actorId,
       },
       select: { id: true },
+    })
+    await recordKnowledgeChange(tx, {
+      organizationId: input.organizationId, spaceId: space.id, kind: 'space_updated',
+      actor: { type: 'user', id: input.actorId },
     })
     return { spaceId: space.id, created: true }
   })
@@ -247,6 +256,10 @@ export const ensureAgentDocsSpace = async (
         createdBy: input.agentId,
       },
       select: { id: true },
+    })
+    await recordKnowledgeChange(tx, {
+      organizationId: input.organizationId, spaceId: space.id, kind: 'space_updated',
+      actor: { type: 'agent', id: input.agentId },
     })
     return { spaceId: space.id, created: true }
   })
