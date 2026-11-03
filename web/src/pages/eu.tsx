@@ -20,8 +20,9 @@ export const EuPage = () => (
 
     <h2>Where the hosted product runs</h2>
     <p>
-      Nessie Cloud runs on <strong>Hetzner</strong>, inside the EU — the region is Germany or France. The
-      hosted product may move to a French provider later.
+      Nessie Cloud runs on <strong>European hosting providers</strong> — Scaleway, Hetzner and others. We
+      pick the best service each provider offers, so different parts of the product may run with different
+      providers, all of them in Europe.
     </p>
     <p className="n-placeholder">
       Anything more precise than that — a specific site, city or datacentre — is deliberately not stated
@@ -147,7 +148,7 @@ export const EuPage = () => (
       <code>POST /api/audit-log</code> does not exist, and that is deliberate. Entries are chained — each
       one carries a SHA-256 digest of its own canonical fields plus the digest of the previous entry for
       that organisation — so a modified or removed row breaks the chain and is detectable. An organisation
-      owner can walk that chain on demand and is told where it first broke, if it did.
+      owner or admin can walk that chain on demand and is told where it first broke, if it did.
     </p>
     <p>
       Two honest qualifications. The chain makes the log <em>tamper-evident</em>, not immune to tampering:
@@ -163,7 +164,7 @@ export const EuPage = () => (
       Every model invocation is recorded against the organisation, and against the user, team, project,
       channel, agent and run it came from, with the tokens it consumed and both the provider-reported cost
       and Nessie’s own estimate kept side by side. A metric a provider does not report is stored as null
-      rather than guessed. Reports are readable by an organisation owner.
+      rather than guessed. Reports are readable by an organisation owner or admin.
     </p>
     <p>
       This ledger is operational telemetry — what an organisation spent and on whose behalf. It is not an
@@ -187,12 +188,15 @@ export const EuPage = () => (
     </p>
     <ul>
       <li>
-        <strong>Connected mailboxes stay with your provider.</strong> Mail is read over your own IMAP or
-        SMTP server; Nessie stores the password, sealed, and nothing else about the account.
+        <strong>Connected mailboxes stay with your provider.</strong> Mail is read live from your provider,
+        over IMAP and SMTP or the provider’s own sign-in; Nessie stores the sealed credential and nothing
+        else about the account. A mailbox you connect to the Clients inbox is the exception: you are asking
+        for its conversations to be kept with each customer, so they are copied in.
       </li>
       <li>
-        <strong>Voice calls do not pass through Nessie.</strong> The API brokers a credential and the
-        client opens the audio connection itself, so the audio never reaches a Nessie server.
+        <strong>Voice calls in the app do not pass through Nessie.</strong> The API brokers a credential and
+        the client opens the audio connection itself. Dictation and telephone calls are different: their
+        audio goes through Nessie to the speech and model providers that process it.
       </li>
     </ul>
     <p>
@@ -200,11 +204,11 @@ export const EuPage = () => (
       configured chat host, so pointing embeddings at a different endpoint never hands that endpoint a
       delegation assertion about the person whose text is being embedded.
     </p>
-    <p className="n-placeholder">
-      Which model the hosted product runs on by default, and what the provider of that model does with the
-      traffic it receives — including whether it may be used for training — is not stated on this page
-      until it can be stated accurately and kept accurate. It is a deployment setting, and a self-hosted
-      instance chooses it for itself.
+    <p>
+      The hosted product uses several inference providers and picks between them for cost and quality. An
+      organisation will be able to choose in Admin which providers its agents may use: Western only,
+      European only, Chinese only, or no preference — the most efficient provider for each job. A
+      self-hosted instance chooses its own.
     </p>
 
     <h2>Running it yourself changes all of this</h2>

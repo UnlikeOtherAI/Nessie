@@ -124,7 +124,7 @@ export const escapeRooms: Industry = {
       'A visitor who prefers a person gets one: the agent hands the conversation over.',
     ],
   },
-  suite: ['support', 'translation', 'newsletter', 'crm', 'mailboxes'],
+  suite: ['support', 'translation', 'newsletter', 'browser', 'crm', 'mailboxes'],
 }
 
 export const restaurants: Industry = {
@@ -227,7 +227,7 @@ export const restaurants: Industry = {
       'Staff see what the agent sent and to whom, in the same thread.',
     ],
   },
-  suite: ['phone', 'social', 'crm', 'support', 'employees'],
+  suite: ['phone', 'social', 'browser', 'crm', 'support', 'employees'],
 }
 
 export const hotels: Industry = {
@@ -336,7 +336,7 @@ export const hotels: Industry = {
       'Housekeeping sees the agent’s arrival list in the same channel.',
     ],
   },
-  suite: ['phone', 'translation', 'support', 'crm', 'mailboxes'],
+  suite: ['phone', 'translation', 'support', 'browser', 'crm', 'mailboxes'],
 }
 
 export const breweries: Industry = {
@@ -440,5 +440,5 @@ export const breweries: Industry = {
       'Stock is read live; an agent never overpromises.',
     ],
   },
-  suite: ['sales', 'research', 'phone', 'crm', 'mailboxes'],
+  suite: ['sales', 'research', 'browser', 'phone', 'crm', 'mailboxes'],
 }
