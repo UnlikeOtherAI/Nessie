@@ -226,7 +226,7 @@ export class FolderSyncEngine {
     }
 
     const now = this.now()
-    const scope = options.scope ?? null
+    const scope = options.scope ? await this.scanner.canonicalScope(teamDir, options.scope) : null
     const scan = await this.scanner.scan(teamDir, store.entries(), scope, now)
     const plan = reconcile({
       now,

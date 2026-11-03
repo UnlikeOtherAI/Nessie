@@ -118,6 +118,8 @@ export const classifyLocal = (
   local: LocalIndex,
   now: number,
   isUntracked: (item: LocalScanItem) => boolean,
+  /** True when another entry at the same path is this item's (its file id): this entry's file left. */
+  heldByOther: (entry: SyncEntry, item: LocalScanItem) => boolean = () => false,
 ): LocalState | null => {
   if (!local.inScope(entry.relPath)) {
     if (entry.local === null) return null
@@ -136,7 +138,9 @@ export const classifyLocal = (
   if (atPath?.type === 'link') {
     return { change: 'same', item: null, contentHash: null, contentChanged: false, stable: false, needsHash: false, link: true }
   }
-  const present = atPath && matchesType(entry, atPath) ? atPath : movedItem(entry, local, isUntracked)
+  const present = atPath && matchesType(entry, atPath) && !heldByOther(entry, atPath)
+    ? atPath
+    : movedItem(entry, local, isUntracked)
   if (!present) {
     return { change: 'deleted', item: null, contentHash: null, contentChanged: false, stable: true, needsHash: false, link: false }
   }

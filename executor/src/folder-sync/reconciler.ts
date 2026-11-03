@@ -77,8 +77,14 @@ const classifyAll = (ctx: ReconcileContext): EntryPlanState[] => {
   }
   const movedTo = new Set<string>()
   const isUntracked = (item: LocalScanItem) => !tracked.has(item.relPath) && !movedTo.has(item.relPath)
+  // Two entries naming one path (one's file moved away first): the item is the
+  // one whose file id it carries; the other must not read it as its own.
+  const atPath = new Map<string, SyncEntry[]>()
+  for (const entry of input.entries) atPath.set(entry.relPath, [...(atPath.get(entry.relPath) ?? []), entry])
+  const heldByOther = (entry: SyncEntry, item: LocalScanItem) => item.fileId !== null && item.fileId !== entry.local?.fileId
+    && (atPath.get(entry.relPath) ?? []).some((other) => other !== entry && other.local?.fileId === item.fileId)
   const states = input.entries.map((entry): EntryPlanState => {
-    const L: LocalState | null = classifyLocal(entry, local, input.now, isUntracked)
+    const L: LocalState | null = classifyLocal(entry, local, input.now, isUntracked, heldByOther)
     // First claim wins: a second entry with the same file id is a delete.
     if (L?.change === 'moved' && L.item) movedTo.add(L.item.relPath)
     const page = ctx.pages.get(entry.pageId) ?? null

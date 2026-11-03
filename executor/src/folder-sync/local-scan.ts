@@ -101,6 +101,26 @@ export class LocalScanner {
     return { items, links }
   }
 
+  /**
+   * Scope roots spelled as they are on disk. A hint may name a path in a case
+   * the disk no longer uses (a folder renamed in case only); walked as spelled,
+   * its items would not match their entries and would look new.
+   */
+  async canonicalScope(teamDir: string, scope: readonly string[]): Promise<string[]> {
+    const canonical: string[] = []
+    for (const root of scope) {
+      let resolved = ''
+      for (const segment of root === '' ? [] : root.split('/')) {
+        const names = await readdir(fsPath(resolved === '' ? teamDir : confinedPath(teamDir, resolved))).catch(() => [] as string[])
+        const found = names.includes(segment) ? segment
+          : names.find((name) => name.toLowerCase() === segment.toLowerCase()) ?? segment
+        resolved = resolved === '' ? found : `${resolved}/${found}`
+      }
+      canonical.push(resolved)
+    }
+    return canonical
+  }
+
   /** Forget what is known about a path we just wrote, so its next stat is judged afresh. */
   written(relPath: string, found: LocalStat, contentHash: string | null): void {
     this.seen.set(relPath, {
