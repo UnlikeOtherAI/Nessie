@@ -107,7 +107,12 @@ const readChanges = async (
   }
   const present = new Set(pages.map((page) => page.id))
   return {
-    changes: rows,
+    // A row about a page the owner cannot read now (a restricted or
+    // agent-private page in a mirrored space, a version they may not see)
+    // names it by id only: its title and place stay out, as in the Finder.
+    changes: rows.map((row) => (row.pageId === null || present.has(row.pageId)
+      ? row
+      : { ...row, title: null, parentPageId: null })),
     pages,
     gonePageIds: named.filter((id) => !present.has(id)),
     cursors,
