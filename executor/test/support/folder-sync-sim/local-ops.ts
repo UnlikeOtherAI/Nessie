@@ -197,7 +197,8 @@ const runPersonOperation = async (
   }
   if ((op === 'delete' && list.inner.length > 0) || (op === 'deleteSpace' && list.spaceDirs.length > 0)) {
     const item = op === 'delete' ? rng.pick(list.inner) : rng.pick(list.spaceDirs)
-    await releaseFiles(ledger, filesWithin(list.items, item.relPath))
+    // Everything the person deletes goes, kept edits beside read-only files included.
+    await releaseFiles(ledger, filesWithin(await listTree(teamDir, true), item.relPath))
     await rm(item.absolute, { recursive: true, force: true, maxRetries: 2 })
     log(`${label} deletes ${item.relPath}`)
     return

@@ -269,6 +269,11 @@ export class ReconcileContext {
     const named = adopt && this.input.entries.some((entry) => entry.pageId !== page.id
       && nameKey(this.current(entry.relPath)) === nameKey(path))
     if (named) return 'wait'
+    // A tracked item that stays at `path` (a person moved it there) is not this page's to replace.
+    const own = this.input.entries.find((entry) => entry.pageId === page.id)
+    const at = this.local.byPath.get(this.raw(path))
+    if (adopt && at && !this.untrackedAt(path) && nameKey(this.current(at.relPath)) === nameKey(path)
+      && at.relPath !== own?.relPath && (at.fileId === null || at.fileId !== own?.local?.fileId)) return 'wait'
     const occupant = this.untrackedAt(path)
     if (!occupant) return 'cleared'
     if (!this.stable(occupant)) return 'wait'
