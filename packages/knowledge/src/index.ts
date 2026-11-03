@@ -333,7 +333,7 @@ export * from './spreadsheet/index.js'
 // Collaboration presence: the publish door and the snapshot collector every
 // surface (documents, spreadsheets) shares. docs/standards/collaboration-presence.md
 export {
-  collabSurfaceForPageKind,
+  collabSurfaceForPage,
   createKnowledgePresenceService,
   createPresenceBudget,
   publishCollabPresence,

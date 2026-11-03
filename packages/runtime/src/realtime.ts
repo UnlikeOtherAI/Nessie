@@ -199,6 +199,15 @@ export class PgRealtimeTransport {
     private readonly channel = DEFAULT_NOTIFICATION_CHANNEL,
   ) {}
 
+  /**
+   * The Postgres channel this transport notifies on. Read by a process that
+   * listens through its own shared `PgListener` rather than this transport's
+   * fan-out — the worker's bounded presence listen.
+   */
+  get notificationChannel(): string {
+    return this.channel
+  }
+
   async close(): Promise<void> {
     this.listenerClosed = true
     this.notificationHandler = null

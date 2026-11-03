@@ -84,6 +84,7 @@ export {
 export { runKbPageDiffTool } from './pa-tools/knowledge-diff.js'
 export { runKbDocumentComposeTool } from './pa-tools/knowledge-compose.js'
 export { runKbDocumentEditTool } from './pa-tools/knowledge-edit.js'
+export { runKbPagePresenceTool } from './pa-tools/knowledge-presence.js'
 export {
   runKbDraftWriteTool,
   runKbFileTool,
