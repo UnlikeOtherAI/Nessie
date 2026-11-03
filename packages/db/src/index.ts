@@ -238,4 +238,5 @@ export { admitKnowledgeEmbeddingSourceInTransaction, lockKnowledgePageSourcePoli
 
 export { lockAttachmentOwnershipInTransaction, type AttachmentOwnershipRow } from './attachment-ownership.js'
 
-export { captureRunAuthorityOrigin, readRunAuthorityOrigin } from './run-authority.js'
+export { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecutionOrigin,
+  RunAuthorityOriginError } from './run-authority.js'
