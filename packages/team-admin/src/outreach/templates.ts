@@ -130,7 +130,9 @@ const loadTemplate = async (db: OutreachDb, scope: OutreachTeamScope, id: string
 }
 
 /** The template with its row held, so two writes of its wordings never pick the same revision. */
-const lockTemplate = async (tx: Prisma.TransactionClient, scope: OutreachTeamScope, id: string): Promise<TemplateRow> => {
+const lockTemplate = async (
+  tx: Prisma.TransactionClient, scope: OutreachTeamScope, id: string,
+): Promise<TemplateRow> => {
   await tx.$queryRaw(Prisma.sql`
     SELECT id FROM message_templates
      WHERE id = ${id}::uuid AND organization_id = ${scope.organizationId}::uuid AND team_id = ${scope.teamId}::uuid
