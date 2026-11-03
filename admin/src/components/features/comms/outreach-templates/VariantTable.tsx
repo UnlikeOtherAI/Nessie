@@ -1,0 +1,92 @@
+import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { OutreachChannel } from '@nessie/schemas'
+
+import { ContextMenu } from '../../../overlays/ContextMenu'
+import { Icon } from '../../../primitives/icons'
+import { DataTable } from '../../../shared/DataTable'
+import { languageName } from '../LanguagePicker'
+import { ApprovalChip } from './ApprovalChip'
+import { canSubmit, type VariantCell } from './template-model'
+
+export type VariantAction = { kind: 'edit' | 'submit' | 'translate'; cell: VariantCell }
+
+const RowMenu = ({ cell, canWrite, onAction }: {
+  cell: VariantCell
+  canWrite: boolean
+  onAction: (action: VariantAction) => void
+}) => {
+  const { i18n, t } = useTranslation('outreachTemplates')
+  const button = useRef<HTMLButtonElement | null>(null)
+  const [open, setOpen] = useState(false)
+  const label = t('grid.actionsFor', { language: languageName(cell.language, i18n.language) })
+  if (!canWrite) return null
+  return (
+    <>
+      <button aria-haspopup="menu" aria-label={label}
+        className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
+        onClick={(event) => { event.stopPropagation(); setOpen(true) }} ref={button} type="button">
+        <Icon name="ellipsis" size="sm" />
+      </button>
+      <ContextMenu
+        anchor={open ? { kind: 'element', ref: button } : null}
+        items={[
+          { id: 'edit', iconName: 'pencil', kind: 'item', label: t('grid.edit'), onSelect: () => onAction({ cell, kind: 'edit' }) },
+          ...(cell.channel === 'whatsapp' ? [] : [{ id: 'translate', iconName: 'sparkles', kind: 'item' as const,
+            label: t('grid.translate'), onSelect: () => onAction({ cell, kind: 'translate' }) }]),
+          ...(canSubmit(cell.current) ? [{ id: 'submit', iconName: 'shieldCheck', kind: 'item' as const,
+            label: t('grid.submit'), onSelect: () => onAction({ cell, kind: 'submit' }) }] : []),
+        ]}
+        label={label}
+        onClose={() => setOpen(false)}
+        returnFocusRef={button}
+      />
+    </>
+  )
+}
+
+/**
+ * One channel's wording, a language per row: the words as they are now, and
+ * for WhatsApp where Meta stands on them and which approved words still go
+ * out while a newer wording waits. A row opens its wording.
+ */
+export const VariantTable = ({ canWrite, cells, channel, onAction }: {
+  canWrite: boolean
+  cells: VariantCell[]
+  channel: OutreachChannel
+  onAction: (action: VariantAction) => void
+}) => {
+  const { i18n, t } = useTranslation('outreachTemplates')
+  return (
+    <DataTable
+      columns={[
+        { header: t('grid.language'), key: 'language', width: '12rem', render: (cell: VariantCell) => (
+          <div className="grid gap-1">
+            <span className="font-medium">{languageName(cell.language, i18n.language)}</span>
+            {channel === 'whatsapp' ? <span><ApprovalChip variant={cell.current} /></span> : null}
+          </div>
+        ) },
+        { header: t('grid.wording'), key: 'wording', render: (cell: VariantCell) => (
+          <div className="grid min-w-0 gap-1">
+            {cell.current.subject ? <span className="truncate font-medium">{cell.current.subject}</span> : null}
+            <span className="line-clamp-2 whitespace-pre-wrap text-[color:var(--tx2)]">{cell.current.body}</span>
+            {cell.current.approvalState === 'rejected' && cell.current.rejectionReason ? (
+              <span className="text-xs text-[color:var(--danger-text)]">
+                {t('grid.rejected', { reason: cell.current.rejectionReason })}
+              </span>
+            ) : null}
+            {cell.sending ? <span className="text-xs text-[color:var(--tx3)]">{t('grid.stillSending')}</span> : null}
+          </div>
+        ) },
+        { compact: true, header: t('grid.actions'), headerSrOnly: true, key: 'actions', width: '1px',
+          render: (cell: VariantCell) => <RowMenu canWrite={canWrite} cell={cell} onAction={onAction} /> },
+      ]}
+      expandable={false}
+      label={t('grid.label', { channel: t(`channels.${channel}`) })}
+      onRowClick={canWrite ? (cell) => onAction({ cell, kind: 'edit' }) : undefined}
+      rowActionLabel={(cell) => t('grid.open', { language: languageName(cell.language, i18n.language) })}
+      rowKey={(cell) => cell.current.id}
+      rows={cells}
+    />
+  )
+}

@@ -23,6 +23,7 @@ import {
   CommsContactFormsPage,
   CommsNewsletterPage,
   CommsObjectsPage,
+  CommsOutreachTemplatePage,
   CommsPage,
   CommsProfileModelPage,
   CommsRecordDetailPage,
@@ -66,6 +67,7 @@ export const createClientsRoutes = (
   { path: '/comms/newsletter/campaigns/:campaignId', element: lazyElement(CommsNewsletterCampaignPage, 'detail') },
   { path: '/comms/newsletter/campaigns/:campaignId/content', element: lazyElement(CommsNewsletterContentPage, 'detail') },
   { path: '/comms/newsletter/forms/:formId', element: lazyElement(CommsNewsletterFormPage, 'detail') },
+  { path: '/comms/outreach/templates/:templateId', element: lazyElement(CommsOutreachTemplatePage, 'detail') },
   { path: '/comms/contact-forms', element: lazyElement(CommsContactFormsPage, 'detail') },
   { path: '/comms/contact-forms/:formId', element: lazyElement(CommsContactFormPage, 'detail') },
 ]

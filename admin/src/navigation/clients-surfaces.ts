@@ -58,6 +58,19 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
+    // One message template: its wording per channel and language; its dialogs open over it.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `outreach-template:${match[1]}`,
+    keyScope: () => 'outreach-template',
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Templates', pathname: '/comms/outreach?tab=templates' }),
+    pattern: /^\/comms\/outreach\/templates\/([^/]+)$/,
+    root: commsRoot,
+    section: 'comms',
+    type: 'detail',
+  },
+  {
     // Contact forms: every form the team put on a site, under Contacts.
     fillsViewport: true,
     depth: 1,

@@ -31,6 +31,8 @@ import { typingAllowed } from './customer-typing'
 import { useCustomerTyping } from './useCustomerTyping'
 import { SavedReplyPicker, type SavedReplyKeyboard } from './SavedReplyPicker'
 import { SaveAsReply } from './SaveAsReply'
+import { InsertTemplate } from './outreach-templates/InsertTemplate'
+import { contactLanguageOf, outreachChannelOf } from './outreach-templates/template-model'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { activeSlashToken, replaceSlashToken, slashTokenAt, type SlashToken } from './slash-token'
 import {
@@ -167,6 +169,8 @@ export const CommsConversationComposer = ({
   const replyFiles = sendsFiles ? files.attachmentIds : []
   const filesNotReady = sendsFiles && (files.isUploading || files.staged.some((file) => file.status === 'error'))
   const emailStream = activeMode === 'reply' && selectedStream?.provider === 'email'
+  // SMS, email and WhatsApp conversations take a template's wording; Insert template fills the composer with it.
+  const templateChannel = outreachChannelOf(selectedStream?.provider)
   const replyTranslation = useReplyTranslation({ conversationId: conversation.id, policy: clientLanguagePolicy,
     replyToId: replyTo?.id, translation })
   const replyLanguage = replyTranslation.language
@@ -442,6 +446,12 @@ export const CommsConversationComposer = ({
                 >
                   <Icon name="savedReplies" />
                 </button>
+              ) : null}
+              {templateChannel ? (
+                <InsertTemplate channel={templateChannel}
+                  contactLanguage={contactLanguageOf(clientLanguagePolicy)}
+                  contactName={selectedStream?.customerDisplayName ?? null}
+                  disabled={submitted || mutation.reply.isPending} onInsert={insertReply} />
               ) : null}
               {emailStream ? (
                 <button

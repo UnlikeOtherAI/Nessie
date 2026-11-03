@@ -1,0 +1,185 @@
+{
+  "actions": {
+    "cancel": "Annuler"
+  },
+  "channels": {
+    "sms": "SMS",
+    "email": "E-mail",
+    "whatsapp": "WhatsApp"
+  },
+  "purpose": {
+    "marketing": "Marketing",
+    "service": "Service"
+  },
+  "approval": {
+    "not_required": "Aucune validation nécessaire",
+    "draft": "Non soumis",
+    "submitted": "En attente de Meta",
+    "approved": "Approuvé",
+    "rejected": "Refusé",
+    "paused": "Suspendu par Meta",
+    "disabled": "Désactivé par Meta"
+  },
+  "list": {
+    "label": "Modèles",
+    "name": "Modèle",
+    "wording": "Texte",
+    "noWording": "Pas encore de texte",
+    "waiting": "{{count, number}} en attente de Meta",
+    "waiting_one": "{{count, number}} en attente de Meta",
+    "waiting_other": "{{count, number}} en attente de Meta",
+    "open": "Ouvrir {{name}}",
+    "loading": "Chargement des modèles…",
+    "loadFailed": "Les modèles n’ont pas pu être chargés.",
+    "new": "Nouveau modèle",
+    "firstTime": {
+      "title": "Écrivez un message une fois, envoyez-le souvent",
+      "body": "Un modèle est un message court que votre équipe réutilise, dans un envoi groupé ou dans une conversation. Il peut avoir un texte pour SMS, e-mail et WhatsApp, dans chaque langue que lisent vos clients."
+    }
+  },
+  "new": {
+    "title": "Nouveau modèle",
+    "lead": "Donnez-lui un nom et dites à quoi il sert. Vous écrivez le texte sur la page suivante.",
+    "name": "Nom",
+    "nameHelp": "Seule votre équipe voit le nom.",
+    "purpose": "À quoi il sert",
+    "purposeHelp": {
+      "marketing": "Offres et nouveautés. Seuls les clients qui ont accepté le marketing le reçoivent.",
+      "service": "Réservations, changements et fermetures. Tous les clients le reçoivent, sauf ceux qui se sont désinscrits."
+    },
+    "language": "Écrit d’abord en",
+    "languageHelp": "Les autres langues peuvent être traduites depuis celle-ci.",
+    "create": "Créer le modèle",
+    "failed": "Le modèle n’a pas pu être créé."
+  },
+  "page": {
+    "fallbackTitle": "Modèle",
+    "loading": "Chargement du modèle…",
+    "loadFailed": "Le modèle n’a pas pu être chargé.",
+    "notFound": "Ce modèle n’appartient pas à votre équipe.",
+    "rename": "Nom du modèle",
+    "renameFailed": "Le nouveau nom n’a pas été enregistré.",
+    "writtenIn": "Écrit d’abord en {{language}}",
+    "purposeLine": {
+      "marketing": "Envoyé seulement aux clients qui ont accepté le marketing",
+      "service": "Envoyé à tous les clients qui ne se sont pas désinscrits"
+    }
+  },
+  "grid": {
+    "label": "Texte {{channel}}",
+    "language": "Langue",
+    "wording": "Texte",
+    "actions": "Actions",
+    "actionsFor": "Actions pour {{language}}",
+    "open": "Modifier le texte en {{language}}",
+    "edit": "Modifier",
+    "translate": "Traduire…",
+    "submit": "Soumettre pour validation",
+    "write": "Écrire le texte {{channel}}",
+    "addLanguage": "Ajouter une langue",
+    "none": "Pas encore de texte {{channel}}.",
+    "rejected": "Meta indique : {{reason}}",
+    "stillSending": "Le texte approuvé continue de partir jusqu’à ce que celui-ci soit approuvé.",
+    "waiting": "{{count, number}} texte attend Meta. La réponse arrive en général en quelques minutes.",
+    "waiting_one": "{{count, number}} texte attend Meta. La réponse arrive en général en quelques minutes.",
+    "waiting_other": "{{count, number}} textes attendent Meta. La réponse arrive en général en quelques minutes.",
+    "lead": {
+      "sms": "Jusqu’à 1 600 caractères. Un long texte part en plusieurs messages.",
+      "email": "Un objet et un message.",
+      "whatsapp": "Meta approuve chaque texte avant qu’il puisse atteindre un client plus de 24 heures après son dernier message."
+    }
+  },
+  "variant": {
+    "newTitle": "Écrire le texte {{channel}}",
+    "editTitle": "Texte {{channel}} en {{language}}",
+    "lead": "Ce que le client lit sur {{channel}}.",
+    "language": "Langue",
+    "subject": "Objet",
+    "body": "Message",
+    "fieldsHelp": "Vous pouvez utiliser {{fields}}. Chacun est rempli pour chaque client.",
+    "tooLong": "{{max, number}} caractères au maximum.",
+    "newRevision": "Meta a déjà ce texte. Enregistrer crée un nouveau brouillon à soumettre de nouveau ; d’ici là, le texte approuvé continue de partir.",
+    "rejectedBecause": "Meta a refusé ce texte : {{reason}}. Modifiez-le et soumettez-le de nouveau.",
+    "save": "Enregistrer",
+    "saveNewDraft": "Enregistrer comme nouveau brouillon",
+    "failed": "Le texte n’a pas été enregistré."
+  },
+  "submit": {
+    "title": "Soumettre le texte en {{language}} à Meta",
+    "lead": "Meta vérifie chaque texte WhatsApp avant qu’une entreprise puisse l’envoyer plus de 24 heures après le dernier message d’un client. La réponse arrive en général en quelques minutes et s’affiche ici d’elle-même.",
+    "category": "Type de message",
+    "categories": {
+      "utility": "Information de service",
+      "marketing": "Marketing",
+      "authentication": "Code de connexion"
+    },
+    "categoryHelp": {
+      "utility": "À propos d’une demande ou d’une réservation du client. Meta refuse une promotion envoyée ainsi.",
+      "marketing": "Offres, nouveautés et invitations. Meta les facture plus cher.",
+      "authentication": "Un code à usage unique, rien d’autre."
+    },
+    "channel": "Numéro WhatsApp",
+    "channelHelp": "Meta rattache la validation au compte professionnel de ce numéro.",
+    "send": "Soumettre",
+    "sending": "Envoi…",
+    "failed": "Le texte n’a pas été soumis."
+  },
+  "translate": {
+    "title": "Traduire le texte en {{language}}",
+    "lead": "La traduction de votre équipe écrit le texte {{channel}} dans une autre langue à partir de celui en {{language}}. Les champs restent tels quels. Relisez-le avant de l’utiliser.",
+    "into": "Vers",
+    "go": "Traduire",
+    "working": "Traduction…",
+    "failed": "Le texte n’a pas été traduit."
+  },
+  "fields": {
+    "title": "Champs",
+    "lead": "Des valeurs qu’un texte peut citer. Chaque client reçoit les siennes.",
+    "builtin": {
+      "first_name": "Le prénom du client",
+      "name": "Le nom complet du client"
+    },
+    "perBatch": "Défini à chaque envoi",
+    "crm": "Depuis un champ du CRM",
+    "fromCrm": "Depuis le champ CRM {{attribute}}",
+    "name": "Nom du champ",
+    "source": "Rempli depuis",
+    "attribute": "Champ du CRM",
+    "add": "Ajouter un champ",
+    "addNamed": "Ajouter {{key}}",
+    "remove": "Retirer",
+    "failed": "Les champs n’ont pas été enregistrés."
+  },
+  "composer": {
+    "insert": "Insérer un modèle",
+    "loading": "Chargement des modèles…",
+    "loadFailed": "Les modèles n’ont pas pu être chargés.",
+    "empty": "Aucun modèle n’a encore de texte {{channel}}.",
+    "manage": "En écrire un"
+  },
+  "channelLine": {
+    "none": "Pas encore de modèle WhatsApp approuvé. Plus de 24 heures après le dernier message d’un client, ce numéro ne peut envoyer que des modèles approuvés.",
+    "approved": "{{count, number}} modèle WhatsApp approuvé",
+    "approved_one": "{{count, number}} modèle WhatsApp approuvé",
+    "approved_other": "{{count, number}} modèles WhatsApp approuvés",
+    "approvedAndWaiting": "{{approved}}, {{count, number}} en attente de Meta",
+    "approvedAndWaiting_one": "{{approved}}, {{count, number}} en attente de Meta",
+    "approvedAndWaiting_other": "{{approved}}, {{count, number}} en attente de Meta",
+    "open": "Modèles"
+  },
+  "errors": {
+    "OUTREACH_TEMPLATE_NOT_FOUND": "Ce modèle n’appartient pas à votre équipe.",
+    "OUTREACH_TEMPLATE_NAME_TAKEN": "Votre équipe a déjà un modèle portant ce nom.",
+    "OUTREACH_VARIANT_NOT_FOUND": "Ce texte n’existe plus. Rechargez la page.",
+    "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Seul un texte que Meta n’a pas encore vu peut être soumis. Le modifier crée un nouveau brouillon.",
+    "OUTREACH_BODY_TOO_LONG": "Le message est trop long pour ce canal.",
+    "OUTREACH_MERGE_FIELD_INVALID": "Le texte cite un champ que ce modèle n’a pas. Ajoutez-le dans Champs ou corrigez le texte entre les accolades.",
+    "OUTREACH_TRANSLATION_FIELDS_CHANGED": "La traduction a perdu ou modifié un champ, elle n’a donc pas été gardée. Réessayez.",
+    "OUTREACH_TRANSLATION_UNAVAILABLE": "Votre équipe n’a pas de traduction configurée. Un administrateur de l’organisation peut l’activer dans les réglages de traduction.",
+    "OUTREACH_NOT_AUTHORIZED": "Seuls les gestionnaires du numéro WhatsApp ou un administrateur de l’organisation peuvent soumettre ses modèles.",
+    "OUTREACH_SENDER_UNAVAILABLE": "Votre équipe n’a pas de numéro WhatsApp connecté pour soumettre.",
+    "OUTREACH_WHATSAPP_UNAVAILABLE": "WhatsApp n’est pas encore configuré sur ce Nessie.",
+    "OUTREACH_WHATSAPP_SUBMIT_FAILED": "Meta n’a pas accepté le texte. Vérifiez-le et réessayez.",
+    "OUTREACH_REVISION_CONFLICT": "Quelqu’un a modifié ce modèle entre-temps. Rechargez la page."
+  }
+}
