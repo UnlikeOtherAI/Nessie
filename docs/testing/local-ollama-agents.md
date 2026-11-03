@@ -19,6 +19,19 @@ manifest digest the computer does not report, or an inventory older than a
 minute, gets `MODEL_NOT_LOCAL`. The removed confirmation routes answer 404.
 `local-inference-binding-team-boundary-db.test.ts` keeps preparation inside the
 selected team.
+`local-inference-team-share-db.test.ts` covers [shared computers](../standards/local-ollama-agents.md#shared-computers):
+only the owner's own computer with **Everyone in {team}** on shares a
+team-visible agent (not a person or project share, another team, a private
+agent, someone else's computer or a removed one), and a teammate's availability
+reads `not_shared`, then online with the computer's label, then `busy` while
+the slot is held. The worker's `test/db/local-inference-team-share.test.ts`
+(`pnpm --filter @nessie/worker test:db`) runs a teammate's admission through
+the real binding, run-proof and recipient checks, and turns the share off
+between admission and dispatch.
+The headless `pnpm --filter @nessie/admin test:e2e:local-ollama-agents` journey
+renders the picker's share line before and after sharing (with its People-tab
+link) and a teammate's *shared*, *busy* and *not shared* badges
+(`team-share-picker-*.png`, `teammate-*.png`).
 The native Windows suite verifies that private writes retain the account SID
 as owner and refuse broad DACLs when normalizing an elevated creator's owner.
 `executor/test/local-inference-poll-reservation.test.ts` holds a Windows

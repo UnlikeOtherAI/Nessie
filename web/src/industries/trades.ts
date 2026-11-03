@@ -66,7 +66,7 @@ export const architects: IndustryStructure = {
     { demo: { kind: 'approval' } },
     { demo: { kind: 'repeat' } },
   ],
-  suite: ['research', 'documents', 'sales', 'crm', 'mailboxes'],
+  suite: ['research', 'browser', 'documents', 'sales', 'crm', 'mailboxes'],
 }
 
 export const builders: IndustryStructure = {
@@ -112,7 +112,7 @@ export const builders: IndustryStructure = {
     { demo: { kind: 'channel' } },
     { demo: { kind: 'stock', levels: [0.6, 0.8, 0.9] } },
   ],
-  suite: ['research', 'phone', 'crm', 'documents', 'mailboxes'],
+  suite: ['research', 'browser', 'phone', 'crm', 'documents', 'mailboxes'],
 }
 
 export const estateAgents: IndustryStructure = {
@@ -158,7 +158,7 @@ export const estateAgents: IndustryStructure = {
     { demo: { kind: 'mail', to: 'sales@hartleyhomes.example' } },
     { demo: { kind: 'repeat' } },
   ],
-  suite: ['crm', 'phone', 'support', 'mailboxes', 'employees'],
+  suite: ['crm', 'phone', 'support', 'browser', 'mailboxes', 'employees'],
 }
 
 export const shops: IndustryStructure = {
@@ -204,5 +204,5 @@ export const shops: IndustryStructure = {
     { demo: { kind: 'approval' } },
     { demo: { kind: 'social' } },
   ],
-  suite: ['phone', 'newsletter', 'social', 'support', 'crm'],
+  suite: ['phone', 'newsletter', 'social', 'browser', 'support', 'crm'],
 }

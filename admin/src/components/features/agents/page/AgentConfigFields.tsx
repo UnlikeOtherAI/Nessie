@@ -163,6 +163,7 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, modelFiel
       provider={form.state.provider}
       selected={form.selectedModel}
       streaming={form.state.streamingField === 'model'}
+      teamAgent={!form.modelOnly && form.state.visibility === 'team'}
       tiers={form.modelTiers}
     /> : null}
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>

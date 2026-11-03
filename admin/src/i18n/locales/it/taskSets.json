@@ -150,7 +150,7 @@
     "recordPathHelp": "Lascia vuoto per un array di primo livello.",
     "recordExample": "aziende",
     "headerRow": "Riga di intestazione",
-    "headerHelp": "Lascia vuoto per utilizzare la prima riga come nomi di campo.",
+    "headerHelp": "Inserisci la riga con i nomi dei campi, di solito 1. Lascia vuoto se non è presente un’intestazione.",
     "firstRow": "Prima fila",
     "firstHelp": "Lasciare vuoto per iniziare con il primo record di dati.",
     "lastRow": "Ultima riga",
@@ -172,16 +172,9 @@
     "resultColumns": "Colonne dei risultati",
     "columnsHelp": "Una colonna di output per riga: nome colonna = campo risultato. Il processore deve restituire questi campi.",
     "retention": "Ogni risultato viene conservato qui prima di essere salvato nella destinazione.",
-    "folder": "Cartella di destinazione"
-  },
-  "documentPicker": {
-    "loadError": "Impossibile caricare i documenti.",
-    "loadingSpaces": "Caricamento documenti...",
-    "loadingDocuments": "Caricamento documenti…",
-    "chooseSpace": "Scegli uno spazio Documenti",
-    "space": "Spazio {{label}}",
-    "spaceRoot": "Radice spaziale",
-    "chooseFile": "Scegli un file"
+    "folder": "Cartella di destinazione",
+    "originalColumns": "Mantieni le colonne originali",
+    "originalHelp": "Richiede un file Excel, un foglio e una riga di intestazione. Copia tutte le righe e i valori in una nuova cartella di lavoro, aggiungendo lo stato della ricerca e le colonne dei risultati. Non copia altri fogli, formattazione o formule. Il file caricato resta invariato."
   },
   "statuses": {
     "draft": "Bozza",

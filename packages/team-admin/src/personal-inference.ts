@@ -1,4 +1,5 @@
 export { resolveExecutorPersonalPrincipal, prepareExecutorPersonalPrincipal, consumeExecutorPersonalPrincipal,
+  personalChatgptDeploymentAvailable,
   type ExecutorPersonalPrincipalInput, type PreparedExecutorPersonalPrincipal, type PersonalInferenceAuthorityDeps } from './executor-personal-principal.js'
 export {
   resolvePersonalInferenceHostPrincipal, preparePersonalInferenceHostPrincipal, consumePersonalInferenceHostPrincipal,
@@ -20,3 +21,4 @@ export { preparePersonalInferenceRunAuthority, consumePersonalInferenceRunAuthor
 
 export { PersonalInferenceAuthorityUnavailableError, personalInferenceAuthorityIsUnavailable }
   from './personal-inference-authority-error.js'
+export { localInferenceTeamShareAllows, localInferenceHostComputers } from './local-inference-team-share.js'

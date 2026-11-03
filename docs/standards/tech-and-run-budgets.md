@@ -27,6 +27,14 @@ from another channel or the team's setup project. Null is an exact scope value:
 physical/root joins compare it null-safely, while organisation, team, issuer and
 owner evidence remain required. A projectful admission cannot be claimed as
 project-free, or the reverse. Existing projectful origins remain immutable.
+After loading the physical run's channel, the worker replaces only the actor's
+in-memory tenant project with that channel's project, including clearing it for
+a project-free room. Provider attribution and persisted token usage therefore
+match the captured origin even when the queued session carried another
+project. The original actor object, opaque human authority receipt, organisation,
+team and subject remain intact. Later original-authority refreshes retain that
+current project routing instead of copying the captured session project back.
+The stored queue payload and billing origin are never rewritten.
 Verify admission, signed root proof and cap registration with `test:run-billing-origin`
 on `@nessie/api`, `@nessie/runtime` and `@nessie/worker` through Turbo, with
 `DATABASE_URL` exported for the dedicated migrated test database.

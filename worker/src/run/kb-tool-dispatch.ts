@@ -7,12 +7,15 @@ import {
   runKbDocumentEditTool,
   runKbDraftWriteTool,
   runKbFileTool,
+  runKbFolderCreateTool,
   runKbListTool,
   runKbNoteAddTool,
   runKbPageDiffTool,
+  runKbPagePresenceTool,
   runKbPageReadTool,
   runKbPublishRequestTool,
   runKbSearchTool,
+  runKbWorkbookReadTool,
 } from './pa-tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
@@ -30,6 +33,8 @@ export const dispatchKbTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult> | null => {
   switch (toolName) {
+    case 'kb_workbook_read':
+      return wrapTool(inputSummary, () => runKbWorkbookReadTool(context, args))
     case 'kb_comments_list':
       return wrapTool(inputSummary, () =>
         runKbCommentsListTool(context, {
@@ -89,6 +94,10 @@ export const dispatchKbTool = (
           offset: args.offset,
           limit: args.limit,
         }),
+      )
+    case 'kb_page_presence':
+      return wrapTool(inputSummary, () =>
+        runKbPagePresenceTool(context, { pageId: String(args.pageId ?? '') }),
       )
     case 'kb_page_diff':
       return wrapTool(inputSummary, () =>
@@ -150,6 +159,8 @@ export const dispatchKbTool = (
           pageId: typeof args.pageId === 'string' ? args.pageId : undefined,
         }),
       )
+    case 'kb_folder_create':
+      return wrapTool(inputSummary, () => runKbFolderCreateTool(context, args))
     case 'kb_file':
       return wrapTool(inputSummary, () =>
         runKbFileTool(context, {

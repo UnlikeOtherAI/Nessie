@@ -39,6 +39,7 @@ export type IndustryStructure = {
 
 /** A part of the business suite a page points at; each key is one product page or a section of one. */
 export type SuiteKey =
+  | 'browser'
   | 'sales'
   | 'crm'
   | 'phone'

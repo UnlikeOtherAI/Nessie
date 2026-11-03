@@ -14,6 +14,7 @@
 import { use } from 'react'
 
 import type api from './locales/en-gb/api.json'
+import type browsers from './locales/en-gb/browsers.json'
 import type common from './locales/en-gb/common.json'
 import type connect from './locales/en-gb/connect.json'
 import type contact from './locales/en-gb/contact.json'
@@ -42,6 +43,7 @@ import type { LocaleCode } from './locales'
 
 export type Catalogs = {
   api: typeof api
+  browsers: typeof browsers
   common: typeof common
   connect: typeof connect
   contact: typeof contact

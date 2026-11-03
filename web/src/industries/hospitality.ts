@@ -70,7 +70,7 @@ export const breweries: IndustryStructure = {
     { demo: { kind: 'channel' } },
     { demo: { kind: 'stock', levels: [0.95, 0.5, 0.85] } },
   ],
-  suite: ['sales', 'research', 'phone', 'crm', 'mailboxes'],
+  suite: ['sales', 'research', 'browser', 'phone', 'crm', 'mailboxes'],
 }
 
 export const escapeRooms: IndustryStructure = {
@@ -116,7 +116,7 @@ export const escapeRooms: IndustryStructure = {
     { demo: { kind: 'broadcast' } },
     { demo: { kind: 'repeat' } },
   ],
-  suite: ['support', 'translation', 'newsletter', 'crm', 'mailboxes'],
+  suite: ['support', 'translation', 'newsletter', 'browser', 'crm', 'mailboxes'],
 }
 
 export const hotels: IndustryStructure = {
@@ -162,7 +162,7 @@ export const hotels: IndustryStructure = {
     { demo: { kind: 'broadcast' } },
     { demo: { kind: 'channel' } },
   ],
-  suite: ['phone', 'translation', 'support', 'crm', 'mailboxes'],
+  suite: ['phone', 'translation', 'support', 'browser', 'crm', 'mailboxes'],
 }
 
 export const restaurants: IndustryStructure = {
@@ -208,5 +208,5 @@ export const restaurants: IndustryStructure = {
     { demo: { kind: 'social' } },
     { demo: { kind: 'booking' } },
   ],
-  suite: ['phone', 'social', 'crm', 'support', 'employees'],
+  suite: ['phone', 'social', 'browser', 'crm', 'support', 'employees'],
 }

@@ -106,7 +106,9 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       $queryRaw: async (query: { sql: string }) => query.sql.includes('default_run_credit_cap')
         ? [{ default_run_credit_cap: null }]
         : query.sql.includes('SELECT r.authorization_origin')
-          ? [{ authorization_origin: authorizationOrigin, external_org_id: null, organization_id: ORGANIZATION_ID }]
+          ? [{ authorization_origin: authorizationOrigin, external_org_id: null,
+            organization_id: ORGANIZATION_ID, project_id: destination.projectId, team_id: destination.teamId,
+            agent_id: TARGET_AGENT_ID, thread_id: NEW_THREAD_ID }]
           : [],
       agent: {
         // `startAgentConversation` now runs inside the transaction, so its
@@ -162,9 +164,12 @@ export const makeFixture = (options: FixtureOptions = {}) => {
         findUniqueOrThrow: async () => destination,
       },
       // The requester's own room resolves their disclosure viewer inside the
-      // transaction: a local organisation with no membership row.
+      // transaction: the same active local membership as the outer client.
       organization: { findUnique: async () => ({ externalOrgId: null }) },
-      organizationMember: { findFirst: async () => ({ id: 'local-member' }) },
+      organizationMember: {
+        findFirst: async () => ({ id: 'local-member', role: 'member', deactivatedAt: null }),
+        findUnique: async () => ({ id: 'local-member', role: 'member', deactivatedAt: null }),
+      },
       user: { findUnique: async () => ({ uoaSub: null }) },
       channelMember: { findMany: async () => [{ channelId: DESTINATION_CHANNEL_ID }] },
       teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },

@@ -65,7 +65,7 @@ export const accountants: IndustryStructure = {
     { demo: { kind: 'mail', to: 'hello@ashdownaccounts.example' } },
     { demo: { kind: 'approval' } },
   ],
-  suite: ['mailboxes', 'documents', 'crm', 'support', 'employees'],
+  suite: ['mailboxes', 'documents', 'browser', 'crm', 'support', 'employees'],
 }
 
 export const charities: IndustryStructure = {
@@ -111,7 +111,7 @@ export const charities: IndustryStructure = {
     { demo: { kind: 'approval' } },
     { demo: { kind: 'broadcast' } },
   ],
-  suite: ['research', 'documents', 'newsletter', 'crm', 'phone'],
+  suite: ['research', 'browser', 'documents', 'newsletter', 'crm', 'phone'],
 }
 
 export const clinics: IndustryStructure = {
@@ -157,7 +157,7 @@ export const clinics: IndustryStructure = {
     { demo: { kind: 'broadcast' } },
     { demo: { kind: 'repeat' } },
   ],
-  suite: ['phone', 'support', 'crm', 'translation', 'employees'],
+  suite: ['phone', 'support', 'browser', 'crm', 'translation', 'employees'],
 }
 
 export const recruiters: IndustryStructure = {
@@ -203,5 +203,5 @@ export const recruiters: IndustryStructure = {
     { demo: { kind: 'handoff' } },
     { demo: { kind: 'booking' } },
   ],
-  suite: ['research', 'crm', 'phone', 'mailboxes', 'documents'],
+  suite: ['research', 'browser', 'crm', 'phone', 'mailboxes', 'documents'],
 }

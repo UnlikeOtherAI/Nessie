@@ -125,8 +125,10 @@ const createTriggerHarness = (
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
       if (query.strings?.join('').includes('SELECT r.authorization_origin')) {
         return [{ authorization_origin: authorizationOrigin, external_org_id: null,
-          organization_id: ORGANIZATION_ID }]
+          organization_id: ORGANIZATION_ID, team_id: TEAM_ID, project_id: PROJECT_ID,
+          agent_id: PA_AGENT_ID, thread_id: THREAD_ID }]
       }
+      if (query.strings?.join('').includes('default_run_credit_cap')) return [{ default_run_credit_cap: null }]
       const [healthDetail, healthReason, status] = query.values ?? []
       triggerUpdates.push({ healthDetail, healthReason, status })
       return [{ healthRevision: 1 }]

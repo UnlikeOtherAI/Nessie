@@ -42,4 +42,5 @@ export const suiteHref: Record<SuiteKey, string> = {
   translation: '/crm#translation',
   documents: '/crm#support',
   employees: '/employees',
+  browser: '/browsers',
 }

@@ -63,7 +63,7 @@ export const EuPage = () => {
         <li><Rich text={copy.thirdParties.voice} /></li>
       </ul>
       <p>{copy.thirdParties.headers}</p>
-      <p className="n-placeholder">{copy.thirdParties.gap}</p>
+      <p>{copy.thirdParties.providers}</p>
 
       <h2>{copy.yourself.title}</h2>
       <p>{copy.yourself.choices}</p>

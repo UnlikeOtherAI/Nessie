@@ -42,7 +42,7 @@
   },
   "social": {
     "title": "Social media, through a browser",
-    "text": "Agents have browsers — in the cloud, or on a computer of yours. Lend one to the marketing agent and it signs in to your Facebook, Instagram or TikTok account and works there as you would: it publishes the posts you approved, replies to comments and messages in your voice, and reports back. Teach it once. If you do not like something, say so, and it does not happen again.",
+    "text": "Agents have <browsers>browsers</browsers> — in the cloud, or on a computer of yours. Sign the company’s Facebook, Instagram or TikTok account into the team’s browser once, give the marketing agent browser access, and it works there as you would: it publishes the posts you approved, replies to comments and messages in your voice, and reports back. Teach it once. If you do not like something, say so, and it does not happen again.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Friday’s special: wild mushroom tagliatelle. Book a table in the link.",

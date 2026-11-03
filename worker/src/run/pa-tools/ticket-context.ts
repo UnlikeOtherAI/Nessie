@@ -1,10 +1,10 @@
-import { readPublicationTeamAudience } from './publication-audience.js'
+import { readPublicationTeamAudience, publicationAudienceCanReadAgent } from './publication-audience.js'
 import { privateTicketAuthorityFor } from './private-ticket-authority.js'
-import { isAdminRole, parseOrganizationId, parseTeamId } from '@nessie/schemas'
+import { isAdminRole } from '@nessie/schemas'
 
 import type { ProjectTaskRecord } from '@nessie/team-admin'
 import { assertConsumedTicketPublication, assertTicketPublicationInvocationBasis,
-  getProjectTask, isAgentAccessibleToActor, isProjectAccessibleToUser } from '@nessie/team-admin'
+  getProjectTask, isProjectAccessibleToUser } from '@nessie/team-admin'
 import { canUserReadRunDerivedRecord, runCarriesDisclosureBasis } from '@nessie/runtime'
 import { z } from 'zod'
 
@@ -262,18 +262,9 @@ export const assertProjectWriteDestination = async (
   const readers = teamMembers.filter(({ role, userId }) => (
     isAdminRole(role) || projectMemberIds.has(userId) || taskUserIds.has(userId)
   ))
-  const audienceCanSeeAgent = async (agentId: string): Promise<boolean> => {
-    const visible = await Promise.all(readers.map(async ({ role, userId, uoaMembershipVerified }) => (
-      isAgentAccessibleToActor(context.prisma, {
-        actor: { actorType: 'user', actorId: userId, roles: [role] },
-        tenant: { organizationId: parseOrganizationId(input.organizationId), teamId: parseTeamId(teamId) },
-        actionContext: { requestId: 'publication-audience-read' },
-      }, agentId, uoaMembershipVerified ? { kind: 'uoa', organizationId: input.organizationId,
-        userId, organizationRole: role, teamIds: [teamId], teamRoles: {} }
-        : { kind: 'local', organizationId: input.organizationId, userId })
-    )))
-    return !visible.includes(false)
-  }
+  const audienceCanSeeAgent = (agentId: string) => publicationAudienceCanReadAgent(context, {
+    organizationId: input.organizationId, teamId, agentId, readers,
+  })
   const consumed = context.consumedSources?.list() ?? []
   const launchChannels = await projectWideLaunchChannelIds(
     context,

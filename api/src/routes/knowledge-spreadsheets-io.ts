@@ -124,7 +124,7 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
 
     const file = await request.file()
     if (!file) return sendApiError(reply, 400, 'NO_FILE', 'No file part found in the upload')
-    const bytes = await readStreamCapped(file.file, SPREADSHEET_IMPORT_LIMITS.maxImportBytes)
+    const bytes = await readStreamCapped(file.file, SPREADSHEET_IMPORT_LIMITS.maxImportBytes, { drain: true })
     if (!bytes) {
       return sendApiError(reply, 413, 'FILE_TOO_LARGE', 'That workbook exceeds the import limit')
     }

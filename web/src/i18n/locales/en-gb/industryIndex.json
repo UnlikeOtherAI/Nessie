@@ -16,7 +16,8 @@
     "support": "Customer support from your documents",
     "translation": "Every language",
     "documents": "Your documents",
-    "employees": "Digital employees in your own software"
+    "employees": "Digital employees in your own software",
+    "browser": "Agents with browsers"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Architecture studios",
-      "subtitle": "Every council and every big client watched for the next tender.",
+      "subtitle": "The councils and big clients you name, watched for the next tender.",
       "title": "An architecture studio with four proposals waiting every morning",
-      "summary": "Agents that watch every council’s planning portal and the 500 biggest companies for architectural work, and have the bids drafted before you arrive."
+      "summary": "Tell an agent to watch every council and the biggest companies for architectural work, and the bids are drafted before you arrive."
     },
     "builders": {
       "label": "Builders and trades",

@@ -14,6 +14,7 @@ const scopes = [
   ['clients_read', 'clientsRead'],
   ['clients_write', 'clientsWrite'],
   ['clients_send', 'clientsSend'],
+  ['website_tools', 'websiteTools'],
 ] as const
 
 const List = ({ items }: { items: readonly string[] }) => (

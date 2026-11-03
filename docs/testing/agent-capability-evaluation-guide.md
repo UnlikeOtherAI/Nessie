@@ -429,6 +429,9 @@ See the [progress-card evaluation](deepwater-progress-card.md).
 - [ ] Reopening mid-job recovers the same job and its current progress.
 - [ ] Final reports, citations, source counts and downloadable source data agree.
 - [ ] Documents and downloads remain reachable and correctly rendered on desktop and phone.
+- [ ] An original Excel file can be read with `kb_workbook_read`: discovery reveals
+      headers without data, selected business columns retain original Excel row
+      numbers, continuation pins the saved version, and private/other-team files refuse.
 - [ ] Failure or cancellation retains entitled saved results without claiming an unfinished report is complete.
 
 ## Memory, feedback and self-improvement

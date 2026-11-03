@@ -8,6 +8,7 @@ import {
   parseProjectId,
   parseTeamId,
   type AuthorizedActionContext,
+  type RunExecuteJobPayload,
 } from '@nessie/schemas'
 
 import {
@@ -240,7 +241,10 @@ runDatabaseTest('restart: a failed run enqueues a fresh linked run replaying the
   })
 
   const run = await createRun(prisma, seed, 'failed', { withTriggerMessage: true })
-  const result = await restartRun(prisma, actorFor(seed), {
+  const actor = actorFor(seed)
+  // The session project is ambient; restarting this conversation must not bill it.
+  actor.tenant.projectId = parseProjectId(randomUUID())
+  const result = await restartRun(prisma, actor, {
     organizationId: seed.organizationId,
     runId: run.id,
   })
@@ -258,6 +262,15 @@ runDatabaseTest('restart: a failed run enqueues a fresh linked run replaying the
     WHERE idempotency_key = ${`run:restart:${result.runId}`}
   `
   assert.equal(Number(job[0]?.count ?? 0), 1)
+  const queued = await prisma.queueJob.findUniqueOrThrow({
+    where: { idempotencyKey: `run:restart:${result.runId}` },
+  })
+  const replay = (queued.payload as unknown as RunExecuteJobPayload).actorContext
+  assert.equal(replay.tenant.projectId, seed.projectId)
+  assert.deepEqual(replay.actor, actor.actor)
+  assert.deepEqual(replay.actionContext.uoaIdentity, actor.actionContext.uoaIdentity)
+  assert.equal(replay.tenant.teamId, actor.tenant.teamId)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'failed')
 })
 
 runDatabaseTest('restart: a running run is rejected as not-terminal', async (t) => {

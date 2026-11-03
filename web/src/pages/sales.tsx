@@ -28,7 +28,7 @@ export const SalesPage = () => {
       </div>
 
       <h2 id="research">{copy.research.title}</h2>
-      <p>{copy.research.text}</p>
+      <p><Rich tags={linkTags({ browsers: '/browsers' })} text={copy.research.text} /></p>
       <div className="n-prose-demo">
         <Demo index={0} spec={{ kind: 'watch', ...copy.research.demo } as DemoSpec} />
       </div>

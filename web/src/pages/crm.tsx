@@ -41,7 +41,7 @@ export const CrmPage = () => {
       <p>{copy.newsletter.text}</p>
 
       <h2 id="social">{copy.social.title}</h2>
-      <p>{copy.social.text}</p>
+      <p><Rich tags={linkTags({ browsers: '/browsers' })} text={copy.social.text} /></p>
       <div className="n-prose-demo">
         <Demo index={2} spec={{ kind: 'social', ...copy.social.demo }} />
       </div>

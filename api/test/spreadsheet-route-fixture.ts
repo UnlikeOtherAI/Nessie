@@ -45,6 +45,11 @@ export type SpreadsheetRouteFixture = {
   published: { event: string; pageId: string; data: unknown }[]
   enqueued: { topic: string; payload: unknown }[]
   documentConnections: Array<{ teamId?: string; uoaIdentity?: UoaSessionIdentity }>
+  /**
+   * Called with every lane publish, after the hub's collectors: a test plays a
+   * pane on another replica by answering a `collab.presence.request` here.
+   */
+  publishListeners: Set<(entry: { event: string; pageId: string; data: unknown }) => void>
   request: (
     actor: RouteActor,
     input: Parameters<FastifyInstance['inject']>[0],
@@ -189,6 +194,11 @@ export const seedSpreadsheetRoutes = async (
   const published: SpreadsheetRouteFixture['published'] = []
   const enqueued: SpreadsheetRouteFixture['enqueued'] = []
   const documentConnections: SpreadsheetRouteFixture['documentConnections'] = []
+  const collectors = new Set<{
+    pageId: string
+    handler: (document: { pageId: string; event: string; data: unknown }) => void
+  }>()
+  const publishListeners: SpreadsheetRouteFixture['publishListeners'] = new Set()
 
   const contexts: Record<RouteActor, AuthorizedActionContext> = Object.fromEntries(
     (Object.keys(ids) as RouteActor[]).map((actor) => [
@@ -234,7 +244,22 @@ export const seedSpreadsheetRoutes = async (
         data: unknown,
       ) => {
         published.push({ event, pageId, data })
+        // The collector seam: what a LISTEN on every replica would hand the
+        // hub's lane, in publish order. A copy, so a listener that publishes
+        // in turn (a pane answering a request) cannot disturb the loop.
+        for (const listener of [...collectors]) {
+          if (listener.pageId === pageId) listener.handler({ pageId, event, data })
+        }
+        for (const listener of [...publishListeners]) listener({ event, pageId, data })
         return { inlined: true }
+      },
+      subscribeDocumentEvents: (
+        pageId: string,
+        handler: (document: { pageId: string; event: string; data: unknown }) => void,
+      ) => {
+        const entry = { pageId, handler }
+        collectors.add(entry)
+        return () => { collectors.delete(entry) }
       },
       addDocumentConnection: (scope: SpreadsheetRouteFixture['documentConnections'][number]) => {
         documentConnections.push(scope)
@@ -273,6 +298,7 @@ export const seedSpreadsheetRoutes = async (
     published,
     enqueued,
     documentConnections,
+    publishListeners,
     request: (actor, input) =>
       app.inject({
         ...input,

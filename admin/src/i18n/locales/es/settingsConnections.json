@@ -479,6 +479,7 @@
     },
     "chatgpt": {
       "setup": "Inicia sesión en ChatGPT localmente en un ordenador conectado compatible y luego elígelo para tus agentes privados.",
+      "unavailableHere": "Los planes de ChatGPT no se pueden conectar a este servicio de Nessie. Aquí los agentes usan los modelos de IA del equipo o tus otros planes de IA.",
       "terminationUncertain": "La solicitud anterior puede seguir ejecutándose en OpenAI. Compruébala en este ordenador antes de reanudar.",
       "actionFailed": "No se pudo actualizar tu conexión de ChatGPT. Inténtalo de nuevo.",
       "loadFailed": "No se pudieron cargar tus ordenadores con ChatGPT.",
@@ -493,7 +494,12 @@
     },
     "openComputer": "Abrir ordenador",
     "advanced": "Avanzado",
-    "requestsAtOnce": "Solicitudes a la vez"
+    "requestsAtOnce": "Solicitudes a la vez",
+    "teamShare": {
+      "shared": "{{computer}} está compartido con todo el equipo, así que todos pueden hablar con este agente en él. Responde un mensaje cada vez; los demás esperan su turno.",
+      "notShared": "Solo tú puedes hablar con este agente en {{computer}}. Para que tu equipo lo use, comparte el ordenador con todo el equipo.",
+      "share": "Compartir {{computer}}"
+    }
   },
   "accountsPresentation": {
     "statusConnected": "Conectado",

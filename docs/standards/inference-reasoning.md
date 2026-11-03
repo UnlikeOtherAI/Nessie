@@ -27,6 +27,11 @@ invariant and points here; **this file is the rule**.
    | `dashscope` | Ledger service `alibaba` (Alibaba Cloud Model Studio) | `enable_thinking` | unchanged | yes, as `reasoning_content` |
    | `openai` | everything else (OpenAI, OpenRouter, xAI, Z.ai…) | `reasoning_effort` alone | unchanged | no — `reasoning_content` is stripped from assistant messages, because OpenAI rejects a message carrying an unknown field |
 
+   Ledger's own `openai` service is the exception for model turns: they go
+   over Responses (`reasoning: { effort, summary: 'auto' }`, `max_output_tokens`),
+   because current GPT models refuse function tools on chat/completions. Only
+   its `fetchCompletion` passthrough stays on this table's `openai` dialect.
+
    DeepSeek also omits `prompt_cache_key` at this same transport boundary,
    including automatic system-prefix hints and explicit raw bodies. The
    [DeepSeek chat contract](https://api-docs.deepseek.com/api/create-chat-completion/)

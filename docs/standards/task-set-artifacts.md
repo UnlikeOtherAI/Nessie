@@ -40,8 +40,8 @@ the input only when parsing finishes successfully.
   name; strings beginning `/` use JSON Pointer (`/company/name`). A numeric
   selector is a one-based column/array position. Nothing guesses flattening.
 
-The byte limit is 256 MiB per source, also applied to declared expanded XLSX
-ZIP content. Selected records are at most 1 MiB with nesting depth at most 64;
+The compressed byte limit is 256 MiB per source. XLSX ZIP content has a
+separate 1 GiB expansion budget and 32 MiB metadata budget. Selected records are at most 1 MiB with nesting depth at most 64;
 tabular records have at most 512 columns. These parser admission limits are
 not model-context guarantees. Overflow refuses the input without truncation.
 XLSX caches its shared-string/style tables but streams worksheet rows; its
@@ -129,3 +129,124 @@ lost, so each delivery runs under its own owner and `task-set:<id>`
 correlation.
 Database regressions cover completion gates, replica takeover, receipt recovery,
 destination/source refusal, and mailbox lineage through real run enqueueing.
+
+## Original workbook previews
+
+An uploaded `.xlsx` remains a Documents file, with its exact original download
+and version history. Opening it displays the selected worksheet in bounded row
+pages, with Excel row and column positions, a worksheet picker and a row jump.
+Changing worksheet or page clears the row-jump draft. Empty worksheets show an
+explicit empty state and disable the row jump.
+The pane's **Process rows** action opens the existing Batch Job setup pinned to
+that exact page/version; importing into an editable IronCalc workbook remains a
+separate action with its own smaller limits. Previewing never evaluates a formula,
+runs a macro, opens a cell link or contacts an external data source. Cached formula
+values are displayed; formulas without a cached result are shown as formula text.
+
+Preview and Batch Job ingestion share the same temporary-file owner and streaming
+Excel row reader. Compressed source bytes remain limited to 256 MiB; expanded XLSX
+entries have a separate 1 GiB declared and actual byte budget, and workbook metadata
+(shared strings, styles and workbook relationships) is separately capped at 32 MiB.
+These are parser admission budgets, not editable-workbook limits. A selected row
+range stops the reader when it reaches the range's end. Preview responses contain
+at most 100 rows and 4 MiB of cell text, and repeat the page, exact-version and source
+disclosure checks used by downloading the same file. Original bytes are unchanged.
+The shared reader carries partial UTF-8 characters between inflater chunks before
+handing text to ExcelJS, preserving non-ASCII values at every chunk boundary.
+The pinned ExcelJS patch removes two redundant streaming-reader XML decodes:
+Saxes already decoded these values, so decoding them again corrupts literal
+entity text on each read/export. Shared, inline and cached-formula text have
+round-trip regressions; no alternate spreadsheet parser is introduced.
+The patch belongs to `packages/knowledge/patches`; partial frozen-install image
+contexts must include that workspace-declared dependency patch even when they do
+not build the knowledge package.
+
+## Annotated original columns
+
+Spreadsheet output can set `appendToSource: true` (the **Keep original columns**
+switch in Batch Job output). It requires a pinned XLSX source, selected worksheet
+and header row. Finalization reopens that exact authorized original, streams all
+its rows in order, copies every source column as literal values, and appends
+`Research status` and the mapped result columns. Completed/skipped source rows
+are matched by their persisted original worksheet locator; every other source
+row says `Not started`. It is a full copy of the selected worksheet, including
+rows outside this job's selected input range. It is not an aggregate of results
+from other jobs.
+
+The deterministic writer reads source columns omitted from `selection.fields`
+only while rendering the output. They are not added to the processor's input or
+sent to a model. Source and result disclosure are unioned into the artifact, and
+current source/destination/processing-agent authority is rechecked throughout
+rendering. Missing or out-of-order row matches refuse finalization rather than
+silently losing a result. The normal stored receipt and deterministic page key
+still own recovery, so a retry does not make a second output.
+
+This new workbook copies cell values from the chosen worksheet, using cached
+formula results and literal text. It does not copy other worksheets, original
+formatting, macros or executable formulas. The original uploaded file and its
+version remain unchanged and downloadable with full original fidelity.
+
+## Sales agents and a linked progress ledger
+
+An ordinary saved agent that writes CRM records uses a native Documents
+spreadsheet as its editable progress ledger. This is distinct from a Batch Job
+processor's research results. The original Excel file's **Link progress
+spreadsheet** action selects the native sheet through the shared Documents
+picker. The reference is tied to the original file version and selected
+worksheet. It grants no access to either document. A new original file version
+requires an explicit link; old row annotations are never silently applied to it.
+
+The ledger's first worksheet has `Source row` and `Research status` headers.
+Rows are sparse: unlisted source rows remain `Not started`. Optional columns are
+`sharpgrid_id`, `CRM record URL`, `Research dossier URL`, `Researched at`,
+`Completed day`, `Coordinator`, `Claimed at`, `Lease expires at`, and `Retry note`.
+Source row is the one-based original Excel row, including the header. Accepted
+statuses are `Not started`, `Researching`, `Completed`, `Duplicate`, `Retry`,
+`Blocked`, and `Skipped`. Duplicate source rows, invalid statuses, and mismatching
+`sharpgrid_id` values are refused. A nonempty key requires the original sheet
+to have a matching `sharpgrid_id` column; omit this optional key for row-only
+progress on another workbook. Agents use the existing spreadsheet write and
+save-version tools; a saved XLSX version is the immutable read boundary.
+
+Ordinary agents read the original file through `kb_workbook_read`, which uses
+this same preview parser, FileService and exact-version authority. A call without
+`columns` returns worksheet/header discovery only. Subsequent calls select up to
+16 exact header names or one-based column indices and at most 25 original Excel
+rows, pinning the returned version and worksheet. Responses are bounded to
+28,000 characters (below the shared 32,000-character transcript limit) and record
+the exact admitted version, home scope and retained
+disclosure in the run's consumed sources. Unselected original columns never reach
+the model; agents should select business fields and exclude credential-bearing
+links. The focused real-database gate is `test:workbook-read` on `@nessie/worker`.
+
+The original's paged preview overlays status and CRM/dossier links from the
+latest authorized saved ledger version. Refresh reads a new exact version;
+missing access shows progress unavailable while the original remains readable.
+The ledger title and Open link also require its native page's retained-history
+metadata authority; an accessible latest rendition cannot expose private history.
+**Download annotated copy** pins both exact versions, rechecks their independent
+source permissions during rendering, and feeds the same deterministic value-copy
+writer used by Batch Job output. It retains every original row and column in the
+selected worksheet and appends the combined ledger's statuses and fields. It
+does not copy formatting, executable formulas or other worksheets. Original bytes
+and the agent-editable native ledger remain unchanged by this download.
+
+The opt-in attachment-viewer fixture's `?workbook=1` scenario exercises the raw
+workbook pane. `scene=linked`, `unavailable`, `error`, and `loading` expose its
+saved-ledger and recovery states without real customer data. Browser evaluation
+uses this fixture at desktop and phone widths, plus the API's real-database
+version/authority and annotated-file tests; it is never a CI browser job.
+`scene=link-error` refuses one link save before a successful retry;
+`download-pending` and `download-error` exercise the real download helper through
+an opt-in Vite-only fixture route, gated to the exact fixture IDs and bearer.
+The pending request refuses after ten seconds; these states never generate a
+fake successful export or intercept another document's downloads.
+
+The opt-in `test:workbook-file` Turbo task on `@nessie/knowledge` accepts
+`NESSIE_WORKBOOK_CHECK_INPUT`, `NESSIE_WORKBOOK_CHECK_OUTPUT`, and
+`NESSIE_WORKBOOK_CHECK_SHEET`. It reaches the final original row, renders a
+local verification-only annotated copy, hashes all original cell values/row
+positions in both files, and confirms the original byte hash is unchanged.
+It prints counts, sizes, timing and hashes-as-booleans only, never source cells
+or credential-bearing links. This local file proof makes no model calls and
+never counts a source row as production research.

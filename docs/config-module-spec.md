@@ -33,6 +33,7 @@ const NessieConfig = z.object({
     url: z.string(),
     poolMin: z.number().default(2),
     poolMax: z.number().default(10),
+    slowQueryMs: z.number().default(250), // NESSIE_DB_SLOW_QUERY_MS; 0 = off
   }),
   storage: z.object({
     provider: z.enum(['filesystem', 'gcs', 's3']),

@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "The work an architecture studio wants is published somewhere every day: a council’s procurement portal, a housing association’s tender list, a large company’s press release about a new site. Nobody in a studio of eight has the hours to read them all, so the studio hears about the job when a competitor wins it.",
-        "Nessie’s agents split the country into its councils and administrative areas and watch each one. They watch the 500 biggest companies in the UK for anything that will need an architect. When something fits, the agent reads the brief, checks it against your portfolio and drafts the expression of interest. You come in to four proposals, read them, and approve the ones worth bidding for."
+        "Tell the research agent what to watch — every council in the UK, say, and the 500 biggest companies — and it builds the list itself: it finds each council and its procurement portal, maps them by region and checks them on the schedule you set. It reads the companies’ announcements for anything that will need an architect. When something fits, the agent reads the brief, checks it against your portfolio and drafts the expression of interest. You come in to four proposals, read them, and approve the ones worth bidding for."
       ],
       "lines": {
         "tenders": {
           "label": "Tenders",
-          "title": "Every council portal read, every night.",
-          "summary": "Three hundred and seventeen councils, each with its own portal. The agent reads them all, every night, and keeps the ones that fit the studio.",
+          "title": "Every council portal you asked for, read every night.",
+          "summary": "Ask for every council in the country and the agent finds them all, maps each one’s portal, reads them overnight and keeps the ones that fit the studio.",
           "stages": [
             "Watches each council",
             "Reads the brief",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Reads the portals overnight",
-          "text": "Every council in the regions you named, every night. What it finds is scored against your portfolio before you see it.",
+          "text": "Every council on the list it built for you, on the schedule you set. What it finds is checked against your portfolio before you see it.",
           "demo": {
             "source": "Council portals · 317 watched",
             "query": "architectural services",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "A building firm loses work in two places: the tenders it never saw, and the quotes that went out a week late because the estimator was on site. Then it loses goodwill when the client has to ring to ask why the plasterer did not come.",
-        "Nessie’s agents watch the public tender portals and the housing associations in the areas you work, read every enquiry that reaches the firm’s inbox, and draft the quote from your own price book. During the job they turn the site manager’s message in the channel into the update the client gets by text, and order the materials before the lorry has to wait."
+        "Tell Nessie’s agents which tender portals and housing associations to watch in the areas you work; read every enquiry that reaches the firm’s inbox, and draft the quote from your own price book. During the job they turn the site manager’s message in the channel into the update the client gets by text, and order the materials before the lorry has to wait."
       ],
       "lines": {
         "tenders": {

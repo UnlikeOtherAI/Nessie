@@ -34,7 +34,7 @@
     "noRedis": "<strong>There is no Redis.</strong> The job queue and the realtime transport are both Postgres-backed, by decision rather than by omission — the Google Cloud tree deletes its Pub/Sub and Redis modules for the same reason.",
     "ports": {
       "heading": "Ports",
-      "local": "In local development the API is on <code>5454</code> and the admin on <code>5455</code>. Those two are fixed and non-negotiable: other tooling in the repository, including the browser test suites, assumes them, and starting either service somewhere else to dodge a conflict breaks that tooling rather than working around it.",
+      "local": "In local development the API is on <code>5454</code> and the admin on <code>5455</code> by default. A checkout can take its own pair by setting <code>NESSIE_API_PORT</code> and <code>NESSIE_ADMIN_PORT</code>, in the environment or in the repository’s <code>.env</code>; every tool in the repository, the browser test suites included, reads the same two values. Pick the pair before starting and keep it: moving a running service to another port leaves the admin talking to the wrong API.",
       "production": "Production is a different matter and is unchanged by that rule. The API container listens internally on <code>5554</code> (pinned with <code>NESSIE_API_PORT</code>) and the push relay on <code>5556</code>, both behind the reverse proxy."
     }
   },

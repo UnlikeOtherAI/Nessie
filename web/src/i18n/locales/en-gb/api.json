@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "The resource families",
-    "intro": "There are around 665 endpoints across 95 route modules, which is far too many to list. They group into families, and once you know a family’s prefix the individual routes are predictable — a collection at the prefix, a record beneath it, and named actions as <code>POST</code> sub-paths.",
+    "intro": "There are well over a thousand endpoints, which is far too many to list. They group into families, and once you know a family’s prefix the individual routes are predictable — a collection at the prefix, a record beneath it, and named actions as <code>POST</code> sub-paths.",
     "columns": {
       "family": "Family",
       "prefix": "Prefix",
@@ -103,7 +103,7 @@
         "family": "Approvals"
       },
       "audit": {
-        "covers": "The organisation’s hash-chained audit trail, with a verification endpoint. Owner only.",
+        "covers": "The organisation’s hash-chained audit trail, with a verification endpoint. Owners and admins.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Connected tools"
       },
       "cost": {
-        "covers": "Token and cost accounting, budgets and run timings; separately, credits and top-ups. Owner only.",
+        "covers": "Token and cost accounting, budgets and run timings; separately, credits and top-ups. Owners and admins.",
         "family": "Cost and usage"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Uploads"
       }
     },
-    "rights": "Rights are enforced per route, not per family. Broadly: the audit log, the cost ledger, policy rules and the inference control plane are organisation-owner surfaces, while conversations, projects, knowledge and approvals are open to any member and narrowed by what that member can actually see."
+    "rights": "Rights are enforced per route, not per family. Broadly: the audit log, the cost ledger, policy rules and the inference control plane are surfaces for organisation owners and admins, while conversations, projects, knowledge and approvals are open to any member and narrowed by what that member can actually see."
   },
   "examples": {
     "heading": "Worked examples",

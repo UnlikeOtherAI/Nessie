@@ -22,6 +22,7 @@
 - [Sales department](https://nessie.works/sales): agents build lead lists from research, make first contact by text, email or phone, follow up and hand warm leads to people.
 - [CRM and customer channels](https://nessie.works/crm): one CRM for people and agents; phone numbers, WhatsApp, text messages, shared mailboxes, support from the team's own documents in every language, newsletters, and social media through a browser the agent drives.
 - [Digital employees](https://nessie.works/employees): one snippet puts a Nessie agent inside an existing web application or admin panel.
+- [Agents with browsers](https://nessie.works/browsers): a person signs an account in once and agents work in any website the business uses, connector or not; in the cloud or on a computer of the team's.
 - Industry pages at https://nessie.works/industries/<id>: escape-rooms, restaurants, architects, builders, breweries, shops, hotels, estate-agents, clinics, accountants, recruiters, charities.
 
 ## Documentation

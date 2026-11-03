@@ -121,12 +121,11 @@ export const PrivacyPage = () => {
         <LegalText text={t.sharing.models.which} />
       </p>
       <p>
-        <LegalText text={t.sharing.models.training} />
+        <LegalText text={t.sharing.models.providers} />
       </p>
       <p className="n-placeholder">
-        Missing, and required before launch: exactly which model and tier Nessie Cloud runs by default, whether the
-        upstream provider may use that traffic for training, and how a customer opts out or chooses a tier that is
-        not training-eligible.
+        Missing, and required before launch: the providers in each group, whether any of them may use traffic for
+        training, and the date the regional choice is available in Admin.
       </p>
 
       <h3>{t.sharing.others.heading}</h3>
@@ -188,11 +187,10 @@ export const PrivacyPage = () => {
       </p>
       <BulletList items={t.cookies.items} />
       <p>
-        <LegalText text={t.cookies.noAnalytics} />
+        <LegalText text={t.cookies.noTracking} />
       </p>
       <p className="n-placeholder">
-        Missing: which analytics tool we intend to use, what it stores and for how long. This section must be
-        updated on the day one is added.
+        Missing: what Google Analytics stores for this website and for how long.
       </p>
       <p>
         <LegalText text={t.cookies.signIn} />

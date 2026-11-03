@@ -63,4 +63,5 @@ export {
 
 export * from './model-catalog.js'
 
-export { assertAgentModelFunding, type AgentFundingPin } from './agent-funding.js'
+export { assertAgentModelFunding, FUNDING_OWNER_ACCESS_UNCONFIRMED, type AgentFundingPin,
+  type FundingOwnerAuthority } from './agent-funding.js'

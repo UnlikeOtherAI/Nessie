@@ -62,7 +62,7 @@ export type ToolBatchCallbacks = {
     toolCallRecordId: string | undefined,
     toolCallId: string,
     outcome?: { correctable?: true },
-  ) => Promise<void>
+  ) => Promise<string | void>
 }
 
 export type ExecuteToolFn = (
@@ -304,7 +304,7 @@ export const executeToolBatch = async (input: {
         )
         if (stalled) loopNudge = strongerNudge(loopNudge, stalled)
       }
-      await input.callbacks.onToolCallEnd(
+      const recordedId = await input.callbacks.onToolCallEnd(
         toolCall.toolName,
         toolCall.arguments,
         result.output,
@@ -317,7 +317,8 @@ export const executeToolBatch = async (input: {
         toolCall.toolCallId,
         { ...(result.correctable ? { correctable: true } : {}) },
       )
-      return { ...result, toolCallId: toolCall.toolCallId, toolName: toolCall.toolName }
+      return { ...result, toolCallId: toolCall.toolCallId, toolName: toolCall.toolName,
+        ...(typeof recordedId === 'string' ? { toolCallRecordId: recordedId } : {}) }
     } catch (error) {
       // The person's Stop or Pause, whatever the call threw on its way out: an
       // answer that says so, never an error, a timeout or a breaker count.

@@ -130,19 +130,18 @@ async function checkCatalogRegistration(i18nRoot, namespaces) {
     throw error;
   }
 
-  const imports = new Map();
-  const importPattern = /import\s+(\w+)\s+from\s+['"]\.\/locales\/([^/]+)\/catalog['"]/g;
-  for (const match of source.matchAll(importPattern)) {
-    const [, identifier, locale] = match;
-    if (imports.has(locale)) errors.push(`catalogs.ts: duplicate import for ${locale}`);
-    imports.set(locale, identifier);
+  // Each language is a lazy chunk: `'<locale>': () => import('./locales/<locale>/catalog')`.
+  const loaders = new Map();
+  const loaderPattern = /['"]([^'"]+)['"]\s*:\s*\(\)\s*=>\s*import\(\s*['"]\.\/locales\/([^/'"]+)\/catalog['"]\s*\)/g;
+  for (const match of source.matchAll(loaderPattern)) {
+    const [, locale, target] = match;
+    if (loaders.has(locale)) errors.push(`catalogs.ts: duplicate loader for ${locale}`);
+    loaders.set(locale, target);
   }
 
   for (const locale of LOCALES) {
-    const escapedLocale = locale.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const mapping = source.match(new RegExp(`['"]${escapedLocale}['"]\\s*:\\s*(\\w+)`))?.[1];
-    if (!mapping || !imports.has(locale) || mapping !== imports.get(locale)) {
-      errors.push(`catalogs.ts: missing runtime catalog map for ${locale}`);
+    if (loaders.get(locale) !== locale) {
+      errors.push(`catalogs.ts: missing runtime catalog loader for ${locale}`);
       continue;
     }
     const label = `locales/${locale}/catalog.ts`;

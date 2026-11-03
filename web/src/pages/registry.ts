@@ -14,6 +14,7 @@ import type { Catalogs, CopyGetter, Namespace } from '../i18n/catalog'
 import { industryPath, industryStructures } from '../industries'
 import { industryComponent } from '../industries/UseCasePage'
 import { ApiPage } from './api'
+import { BrowsersPage } from './browsers'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
@@ -92,6 +93,13 @@ export const pages: Page[] = [
     group: 'solutions',
     namespaces: ['demos', 'employees'],
     path: '/employees',
+  },
+  {
+    Component: BrowsersPage,
+    copy: commonCopy('browsers'),
+    group: 'solutions',
+    namespaces: ['browsers', 'demos'],
+    path: '/browsers',
   },
   ...industryStructures.map((industry): Page => ({
     Component: industryComponent(industry),

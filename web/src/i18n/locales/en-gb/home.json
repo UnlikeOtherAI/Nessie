@@ -141,10 +141,25 @@
         "text": "Written once, read by each subscriber in their language, sent by a person, followed up by an agent.",
         "cta": "Campaigns"
       },
+      "mailboxes": {
+        "title": "Shared mailboxes",
+        "text": "sales@, support@ and bookings@ connected, each with the agent responsible for it and a person who decides.",
+        "cta": "Mailboxes"
+      },
       "support": {
-        "title": "Support and social media",
-        "text": "Answers from your own documents, in any language; posts and replies on your social accounts through a browser the agent drives.",
-        "cta": "Support and social"
+        "title": "Customer support",
+        "text": "Answers from your own documents, in your customer’s language, with a person a tap away.",
+        "cta": "Support"
+      },
+      "browsers": {
+        "title": "Agents with browsers",
+        "text": "Sign an account in once and agents work in your booking system, supplier portal or social accounts like anyone else.",
+        "cta": "How browsers work"
+      },
+      "research": {
+        "title": "Research",
+        "text": "Ask for every council in the country, or every pub in a region: the agent finds them, maps them and keeps watching.",
+        "cta": "Research"
       },
       "employees": {
         "title": "Digital employees",

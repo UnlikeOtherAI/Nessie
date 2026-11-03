@@ -53,6 +53,7 @@ export const TaskSetOutputSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('spreadsheet'), spaceId: uuid, parentId: uuid.optional(),
     fields: z.record(z.string().min(1)),
+    appendToSource: z.boolean().optional(),
   }).strict(),
 ])
 export const TaskSetReceiverSchema = z.object({

@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { isKnowledgeHtml } from '../../../lib/knowledge-body'
@@ -80,12 +80,14 @@ export const pageLocation = (
  */
 export const PageEditorForm = ({
   bodyFormat,
+  bodyRef,
   formError,
   formId,
   labelsEditable,
   locationEditable,
   onChange,
   onCommit,
+  overlay,
   page,
   pages,
   showChangeComment,
@@ -94,12 +96,16 @@ export const PageEditorForm = ({
   values,
 }: {
   bodyFormat?: 'markdown'
+  /** The writing canvas itself, for a layer that measures its headings. */
+  bodyRef?: Ref<HTMLDivElement>
   formError?: string
   formId: string
   labelsEditable: boolean
   locationEditable: boolean
   onChange: (patch: Partial<PageFormValues>) => void
   onCommit?: () => void
+  /** Drawn over the canvas and scrolling with it: the presence marks. */
+  overlay?: ReactNode
   page?: KnowledgePageRecord | null
   pages: KnowledgePageRecord[]
   showChangeComment: boolean
@@ -147,7 +153,10 @@ export const PageEditorForm = ({
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="kb-editor-body mx-auto flex min-h-full w-full max-w-5xl flex-col px-6 py-10 sm:px-10 sm:py-14 lg:px-16">
+      <div
+        className="kb-editor-body relative mx-auto flex min-h-full w-full max-w-5xl flex-col px-6 py-10 sm:px-10 sm:py-14 lg:px-16"
+        ref={bodyRef}
+      >
         {locationEditable ? (
           <div className="mb-8 flex items-center gap-2 text-sm text-[color:var(--tx3)]">
             <span>{t('location')}</span>
@@ -271,6 +280,7 @@ export const PageEditorForm = ({
             />
           </div> : null}
         </div> : null}
+        {overlay}
       </div>
     </div>
   )

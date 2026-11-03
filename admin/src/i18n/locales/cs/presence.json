@@ -1,0 +1,49 @@
+{
+  "location": {
+    "viewing": {
+      "whole": "prohlíží",
+      "section": "prohlíží „{{heading}}“",
+      "cells": "prohlíží {{sheet}}, {{cell}}"
+    },
+    "editing": {
+      "whole": "upravuje",
+      "section": "upravuje „{{heading}}“",
+      "cells": "upravuje {{sheet}}, {{cell}}"
+    },
+    "reading": {
+      "whole": "čte",
+      "section": "čte „{{heading}}“",
+      "cells": "čte {{sheet}}, {{range}}"
+    },
+    "writing": {
+      "whole": "píše",
+      "section": "píše do „{{heading}}“",
+      "cells": "píše {{sheet}}, {{range}}"
+    },
+    "idle": "nečinný"
+  },
+  "participant": {
+    "you": "vy",
+    "agent": "agent",
+    "person": "člověk",
+    "actingFor": "za {{name}}",
+    "tabs": "{{count}} karet",
+    "tabs_one": "{{count}} karta",
+    "tabs_few": "{{count}} karty",
+    "tabs_other": "{{count}} karet",
+    "runs": "{{count}} úkolů",
+    "runs_one": "{{count}} úkol",
+    "runs_few": "{{count}} úkoly",
+    "runs_other": "{{count}} úkolů"
+  },
+  "strip": {
+    "label": "Lidé a agenti v tomto dokumentu",
+    "more": "+{{count}}",
+    "moreLabel": "dalších: {{count}}",
+    "paused": "Živé aktualizace jsou pozastaveny",
+    "goTo": "Přejít na {{name}}"
+  },
+  "mark": {
+    "label": "{{name}} — {{location}}"
+  }
+}

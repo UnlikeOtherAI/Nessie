@@ -3,6 +3,7 @@ import type { FileService, PersonDisplayNameReader } from '@nessie/runtime'
 import {
   SpreadsheetBatchSummarySchema,
   presenceColorFor,
+  type CollabParticipant,
   type DocumentSseEventName,
   type SpreadsheetActor,
   type SpreadsheetAppliedBatch,
@@ -49,6 +50,21 @@ export const toSpreadsheetActor = (actor: SpreadsheetWriteActor): SpreadsheetAct
   ...(actor.agentId ? { agentId: actor.agentId } : {}),
   ...(actor.runId ? { runId: actor.runId } : {}),
 })
+
+/**
+ * The same writer as collaboration presence names it: an agent is its agent id,
+ * never a per-run actor id, so two runs of one agent collapse to one tile.
+ */
+export const toCollabParticipant = (actor: SpreadsheetWriteActor): CollabParticipant => {
+  const id = actor.type === 'agent' ? (actor.agentId ?? actor.id) : actor.id
+  return {
+    type: actor.type,
+    id,
+    ...(actor.type === 'agent' && actor.runId ? { runId: actor.runId } : {}),
+    displayName: actor.displayName,
+    color: actor.color ?? presenceColorFor(id),
+  }
+}
 
 /**
  * Publishing is handed in rather than imported: the api replica and the worker

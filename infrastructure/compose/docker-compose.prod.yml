@@ -26,6 +26,10 @@ services:
   # It MUST NOT be `postgres`, or it collides with the shared postgres container
   # and `postgres:5432` round-robins between two databases, breaking every other
   # app on the host. Keep this named `nessie-postgres` and pin the alias.
+  # Statement statistics and the slow-statement log are set with ALTER SYSTEM,
+  # not a `command:` here: redeploy.sh runs `up -d nessie-postgres` on every
+  # deploy, and a changed command would recreate the database mid-deploy.
+  # Runbook: docs/deployment/request-timing.md.
   nessie-postgres:
     image: pgvector/pgvector:pg17
     container_name: nessie-postgres
@@ -219,6 +223,10 @@ services:
       UOA_BASE_URL: https://authentication.unlikeotherai.com
       DATABASE_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
       NESSIE_DB_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
+      # Per-process pool bound: 22 connections per API replica, 21 for the
+      # worker, 65 at the blue-green swap against max_connections 100. Do the
+      # sum in docs/deployment/request-timing.md before raising it.
+      NESSIE_DB_POOL_MAX: "10"
       NESSIE_CONFIG_PATH: /app/nessie.config.json
       NESSIE_CORS_ORIGINS: https://nessie.works,https://app.nessie.works
       # The public landing reads GET /api/auth/landing-teams and nothing else.
@@ -297,6 +305,8 @@ services:
       NESSIE_INTERNAL_SERVICE_SECRET: ${NESSIE_INTERNAL_SERVICE_SECRET}
       DATABASE_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
       NESSIE_DB_URL: postgresql://nessie:${NESSIE_DB_PASSWORD}@nessie-postgres:5432/nessie?schema=public
+      # Same bound and the same sum as the api service.
+      NESSIE_DB_POOL_MAX: "10"
       NESSIE_CONFIG_PATH: /app/nessie.config.json
       # Object storage (MinIO) — must match the api service.
       NESSIE_STORAGE_PROVIDER: s3
