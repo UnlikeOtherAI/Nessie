@@ -60,6 +60,7 @@ import { registerExecutorManagementReadRoutes } from './executor-management-read
 import { registerExecutorWorkspacePromotionRoutes } from './executor-workspace-promotions.js'
 import { registerExecutorSsoVerificationRoutes } from './executor-sso-verification.js'
 import { executorSsoVerificationAvailable } from '../services/executor-sso-verification.js'
+import type { SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
 import type { RouteDeps } from './types.js'
 
 // Read once at startup, as the trigger routes do: whether this deployment signs
@@ -72,7 +73,9 @@ const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
  * handoff. The daemon receives no ambient user session: it proves possession
  * of the one-time pairing challenge plus its Ed25519 machine key.
  */
-export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerExecutorRoutes = (
+  app: FastifyInstance, deps: RouteDeps, spreadsheetContext?: SpreadsheetRouteContext,
+): void => {
   registerExecutorSharingRoutes(app, deps)
   registerExecutorRenameRoute(app, deps)
   registerExecutorPairingCodeRoutes(app, deps)
@@ -475,5 +478,5 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
   })
 
   registerExecutorDaemonRoutes(app, deps)
-  registerExecutorDaemonSyncRoutes(app, deps)
+  registerExecutorDaemonSyncRoutes(app, deps, spreadsheetContext)
 }

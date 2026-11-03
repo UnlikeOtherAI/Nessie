@@ -122,7 +122,12 @@ Excluded spaces travel as ids and a reason, never names.
 A page with no bytes to put on disk yet (no version, unreadable stored bytes,
 a workbook that cannot be rendered) is described with `head: null` and
 `notSyncedReason: no_content_yet`. It is never described as gone, which would
-send the computer's copy to the trash.
+send the computer's copy to the trash. A new spreadsheet has no version when it
+is created; the worker's idle sweep takes its first one within a sweep tick
+(about a minute), and its journal row brings the file to the mirror
+([spreadsheets](spreadsheets.md#versions-compaction-and-the-sweeps)). The
+mirror of any spreadsheet is its latest version, rendered on each download, so
+live edits reach the disk when the next version is taken, not before.
 
 ### Kind mapping
 
