@@ -4,9 +4,9 @@
  * built on it (docs/standards/customer-billing.md). The API's billing routes
  * and the outreach worker share this one implementation.
  */
-export * from './errors.js'
-export * from './team.js'
-export * from './actor.js'
-export * from './client.js'
-export * from './sms.js'
-export * from './person-sms-prepaid.js'
+export * from './uoa-billing/errors.js'
+export * from './uoa-billing/team.js'
+export * from './uoa-billing/actor.js'
+export * from './uoa-billing/client.js'
+export * from './uoa-billing/sms.js'
+export * from './uoa-billing/person-sms-prepaid.js'
