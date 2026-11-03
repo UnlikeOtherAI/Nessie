@@ -12,7 +12,7 @@ import {
   type Phase,
   type ReconcileInput,
 } from './reconcile-model.js'
-import { firstSegment, mapTree, nameKey, type TreeMapping } from './path-mapping.js'
+import { firstSegment, mapTree, nameKey, parentPath, type TreeMapping } from './path-mapping.js'
 import type {
   ExpectedLocal,
   FolderSyncConflictReason,
@@ -186,6 +186,20 @@ export class ReconcileContext {
     const candidate = this.untrackedAt(currentDir)
     if (spaceId === null || candidate?.type !== 'directory') return null
     return { spaceId, parent: { type: 'pending', pageKey: pageKeyFor(this.input.passId, currentDir) } }
+  }
+
+  /**
+   * True when `page`'s parent folder is (or this plan puts it) where `path`
+   * says: a space root, the folder this plan registered there, or the
+   * parent's own entry at that place.
+   */
+  parentPlaced(page: SyncPage, path: string): boolean {
+    if (page.parentPageId === null) return true
+    const dir = parentPath(path)
+    const known = this.folders.get(nameKey(this.raw(dir)))
+    if (known) return known.parent.type === 'existing' && known.parent.pageId === page.parentPageId
+    const entry = this.input.entries.find((candidate) => candidate.pageId === page.parentPageId)
+    return entry !== undefined && nameKey(this.current(entry.relPath)) === nameKey(dir)
   }
 
   // ── Untracked items ──────────────────────────────────────────────────────
