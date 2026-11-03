@@ -79,16 +79,22 @@ export const PageShell = ({ page }: { page: Page }) => {
   return (
     <>
       <Header />
-      <main className="n-page">
-        <div className={isDoc ? 'n-page-inner n-page-inner-doc' : 'n-page-inner'}>
-          {isDoc ? <DocsSidebar /> : null}
-          <article className="n-prose">
-            <h1>{page.title}</h1>
-            <p className="n-page-lede">{page.summary}</p>
-            <Component />
-          </article>
-        </div>
-      </main>
+      {page.wide ? (
+        <main className="n-page-wide">
+          <Component />
+        </main>
+      ) : (
+        <main className="n-page">
+          <div className={isDoc ? 'n-page-inner n-page-inner-doc' : 'n-page-inner'}>
+            {isDoc ? <DocsSidebar /> : null}
+            <article className="n-prose">
+              <h1>{page.title}</h1>
+              <p className="n-page-lede">{page.summary}</p>
+              <Component />
+            </article>
+          </div>
+        </main>
+      )}
       <Wave bottom="#fff" top="var(--n-ink)" />
       <Footer />
       <CookieBar />

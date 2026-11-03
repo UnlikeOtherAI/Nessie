@@ -12,7 +12,7 @@ billable subscription and does not consume a trial.
 The owning surface is Admin → Site agents in the selected team. It lists
 installations, creates a draft with its own agent, edits its product-specific
 setup notes and exact HTTPS origin, and removes the draft and agent together.
-The public `/site-agents` page explains the product and links to that setup surface.
+The public `/employees` page sells the product as a digital employee inside existing software; the public `/site-agents` page explains the setup and links to that surface. Both are declared in `web/src/pages/registry.ts`.
 The ordinary Agents list, detail, update and delete routes do not expose or
 manage installation-owned agents. Direct ordinary channel binding also refuses
 a guessed installation agent ID. General worker agents receive no site tools;

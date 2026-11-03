@@ -1,7 +1,7 @@
 import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useRef } from 'react'
-import { AiDemo } from './ai-demos'
+import { Demo } from '../demos'
 import { Streaks } from './streaks'
 import { aiBand, whatsNew } from './content'
 
@@ -15,7 +15,7 @@ export function AiBand() {
         <div className="n-ai-grid">
           {aiBand.cards.map((card, i) => (
             <article className="n-ai-card" key={card.title}>
-              <AiDemo id={card.demo} index={i} />
+              <Demo index={i} spec={card.demo} />
               <h3>{card.title}</h3>
               <p>{card.text}</p>
             </article>
