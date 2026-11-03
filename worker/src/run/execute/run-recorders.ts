@@ -9,6 +9,10 @@ import { currentExecutorToken } from './lifecycle.js'
 import { createThinkingRecorder, type ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
+import {
+  createAgentPresenceRegistry,
+  type AgentPresenceRegistry,
+} from '../pa-tools/collaboration-presence-registry.js'
 
 /**
  * The two live recorders a run writes into, built together because they are
@@ -31,6 +35,8 @@ export type RunRecorders = {
    * them being handed a second parameter.
    */
   executionDeps: ExecutionDependencies
+  /** Collaboration presence: the pages this run is on, left together at its end. */
+  presence: AgentPresenceRegistry
   thinkingRecorder: ThinkingRecorder
 }
 
@@ -111,5 +117,14 @@ export const createRunRecorders = (
     },
   })
 
-  return { documentStream, executionDeps: { ...deps, documentStream }, thinkingRecorder }
+  // Every page this run announced itself on, so its end takes it off them —
+  // settled wherever the document stream closes.
+  const presence = createAgentPresenceRegistry({
+    prisma: deps.prisma,
+    publish: async (event, input) => {
+      await deps.realtimeTransport.publishDocumentEphemeral(input.pageId, input.organizationId, event, input.data)
+    },
+  })
+
+  return { documentStream, executionDeps: { ...deps, documentStream, presence }, presence, thinkingRecorder }
 }

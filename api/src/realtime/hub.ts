@@ -77,6 +77,7 @@ export const createRealtimeHub = async (input: {
   const {
     deliverNotification,
     documentConnections,
+    subscribeDocumentEvents,
     threadSseConnections,
     userSseConnections,
     wsConnections,
@@ -256,6 +257,12 @@ export const createRealtimeHub = async (input: {
       data: unknown,
     ): Promise<{ inlined: boolean }> =>
       transport.publishDocumentEphemeral(pageId, organizationId, event, data),
+    /**
+     * Listen to one page's lane events, whichever replica published them —
+     * the presence snapshot's bounded listen. The caller must already have
+     * authorized its reader for the page; this hands over every event on it.
+     */
+    subscribeDocumentEvents,
     close: async (): Promise<void> => {
       threadSseConnections.clear()
       userSseConnections.clear()

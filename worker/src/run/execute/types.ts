@@ -11,6 +11,7 @@ import type { LearnedMemoryService } from '../learned-memory.js'
 import type { BasisScope, ConsumedSourceSink } from './disclosure-basis.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
 import type { OneOnOneReplyPlan } from './one-on-one-plan.js'
+import type { AgentPresenceRegistry } from '../pa-tools/collaboration-presence-registry.js'
 import type {
   DecisionModelClient,
   DeepSignalMcpIdentityService,
@@ -93,6 +94,8 @@ export type ExecutionDependencies = {
    * `localInferenceFrames`.
    */
   pgListener?: PgListener
+  /** Per-run collaboration presence registry, created beside the document stream. */
+  presence?: AgentPresenceRegistry
   prisma: PrismaClient
   queueProvider: QueueProvider
   realtimeTransport: PgRealtimeTransport

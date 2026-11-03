@@ -10,7 +10,7 @@ import {
 } from '@nessie/schemas'
 
 import {
-  collabSurfaceForPageKind,
+  collabSurfaceForPage,
   createPresenceBudget,
   publishCollabPresence,
   publishCollabPresenceLeave,
@@ -178,11 +178,16 @@ describe('the collaboration presence door', () => {
     ])
   })
 
-  it('maps page kinds to surfaces, with no surface for a file', () => {
-    assert.equal(collabSurfaceForPageKind('document'), 'document')
-    assert.equal(collabSurfaceForPageKind('folder'), 'document')
-    assert.equal(collabSurfaceForPageKind('spreadsheet'), 'spreadsheet')
-    assert.equal(collabSurfaceForPageKind('file'), null)
+  it('maps pages to surfaces: a markdown file node is a document, any other file has none', () => {
+    const page = (kind: 'document' | 'folder' | 'spreadsheet' | 'file', title = 'Q3 budget', hash: string | null = null) =>
+      ({ kind, title, latestVersion: { sourceContentHash: hash } })
+    assert.equal(collabSurfaceForPage(page('document')), 'document')
+    assert.equal(collabSurfaceForPage(page('folder')), 'document')
+    assert.equal(collabSurfaceForPage(page('spreadsheet')), 'spreadsheet')
+    assert.equal(collabSurfaceForPage(page('file', 'Q3 budget.md')), 'document')
+    assert.equal(collabSurfaceForPage(page('file', 'renamed', 'abc123')), 'document')
+    assert.equal(collabSurfaceForPage(page('file', 'scan.pdf')), null)
+    assert.equal(collabSurfaceForPage({ kind: 'file', title: 'photo.png', latestVersion: null }), null)
   })
 })
 

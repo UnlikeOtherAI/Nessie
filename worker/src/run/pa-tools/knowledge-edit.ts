@@ -17,7 +17,8 @@ import {
   recordPageVersionRead,
   resolveKnowledgeAccessViewers,
 } from './knowledge.js'
-import { readMarkdownDocument } from './knowledge-document-io.js'
+import { readMarkdownDocument, sectionAtOffset } from './knowledge-document-io.js'
+import { writingInPage } from './collaboration-presence.js'
 
 const MAX_BODY_CHARS = 200_000
 const MARKDOWN_MIME = 'text/markdown'
@@ -113,6 +114,33 @@ export const runKbDocumentEditTool = async (
     throw new Error('Those edits leave the document unchanged.')
   }
 
+  // In the room while it writes: the section is the heading above the first
+  // edit's exact match — a position in the text, not a judgement about it.
+  const firstMatch = document.content.indexOf(edits[0]?.find ?? '')
+  const anchor = firstMatch >= 0 ? sectionAtOffset(document.content, firstMatch) : null
+  return writingInPage(context, page, anchor, () => saveDocumentEdit(context, {
+    applied, document, edits, input, organizationId, page, pageId, provider, fileService, space,
+  }))
+}
+
+type SaveInput = {
+  applied: string
+  document: NonNullable<Awaited<ReturnType<typeof readMarkdownDocument>>>
+  edits: { find: string; replace: string }[]
+  input: EditInput
+  organizationId: string
+  page: NonNullable<Awaited<ReturnType<KnowledgeProvider['getPage']>>>
+  pageId: string
+  provider: KnowledgeProvider
+  fileService: FileService
+  space: NonNullable<Awaited<ReturnType<KnowledgeProvider['getSpace']>>>
+}
+
+/** The save half: the live session's claim, the stored bytes and the new version. */
+const saveDocumentEdit = async (
+  context: BuiltinToolRuntimeContext,
+  { applied, document, edits, input, organizationId, page, pageId, provider, fileService, space }: SaveInput,
+): Promise<ToolExecutionResult> => {
   const recorder = context.documentStream
   const session = context.toolCallId
     ? await recorder?.settle(context.toolCallId) ?? null

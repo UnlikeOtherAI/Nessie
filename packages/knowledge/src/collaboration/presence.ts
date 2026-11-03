@@ -13,7 +13,8 @@ import {
 
 import { invalidRequest } from '../spreadsheet/errors.js'
 import { loadHead } from '../spreadsheet/head.js'
-import type { KnowledgePageKind } from '../types.js'
+import { isMarkdownFilename } from '../markdown-projection.js'
+import type { KnowledgePageRecord, KnowledgePageVersionRecord } from '../types.js'
 
 /**
  * The collaboration presence publish door, shared by every surface.
@@ -197,10 +198,21 @@ export const requestCollabPresence = async (
 
 /**
  * The surface a knowledge page presents, or null when it has no presence
- * surface in v1 (a file node). Everything that renders a body is a document.
+ * surface in v1.
+ *
+ * A file node is a file — except a markdown file node, which is a document
+ * that happens to be stored as a file: a streamed or agent-composed document
+ * saves exactly this way, `kb_document_edit` edits only these, and the admin
+ * renders them as a document by the same rule (a canonical markdown
+ * projection, or a markdown filename). The test is the file's type, never its
+ * content. Every other file node (a PDF, an image, an archive) has none.
  */
-export const collabSurfaceForPageKind = (kind: KnowledgePageKind): CollabSurface | null => {
-  if (kind === 'spreadsheet') return 'spreadsheet'
-  if (kind === 'file') return null
-  return 'document'
+export const collabSurfaceForPage = (
+  page: Pick<KnowledgePageRecord, 'kind' | 'title'> & {
+    latestVersion: Pick<KnowledgePageVersionRecord, 'sourceContentHash'> | null
+  },
+): CollabSurface | null => {
+  if (page.kind === 'spreadsheet') return 'spreadsheet'
+  if (page.kind !== 'file') return 'document'
+  return page.latestVersion?.sourceContentHash || isMarkdownFilename(page.title) ? 'document' : null
 }
