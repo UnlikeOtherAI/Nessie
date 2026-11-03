@@ -997,7 +997,10 @@
       "openRequests": "Požadavek na tuto službu ještě probíhá. Odeberte ji, až skončí.",
       "notManager": "Spouštět službu bez ptaní může povolit jen ten, kdo tento kanál spravuje.",
       "noBrowser": "Tento tým zatím nemá cloudový prohlížeč, který by mohl používat.",
-      "tooMany": "Kanál může mít nejvýš 20 služeb."
+      "tooMany": "Kanál může mít nejvýš 20 služeb.",
+      "capabilityUnavailable": "To, co služba používá, není tomuto týmu dostupné. Vyberte to znovu.",
+      "senderOnWebsite": "Návštěvníci webu jsou anonymní, proto chat na webu může nabízet jen služby pro kohokoli.",
+      "unavailable": "K tomuto kanálu nelze služby přidat."
     },
     "dialog": {
       "addTitle": "Přidat službu",

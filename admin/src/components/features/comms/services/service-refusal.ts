@@ -6,11 +6,14 @@ import { ApiClientError } from '@nessie/client-core'
  * the control that caused them; anything else is the generic line.
  */
 const REFUSAL_KEYS: Record<string, string> = {
-  SERVICE_NAME_TAKEN: 'services.refusals.nameTaken',
-  SERVICE_OPEN_REQUESTS: 'services.refusals.openRequests',
-  SERVICE_AUTOMATIC_REQUIRES_MANAGER: 'services.refusals.notManager',
-  SERVICE_BROWSER_UNAVAILABLE: 'services.refusals.noBrowser',
-  SERVICES_LIMIT: 'services.refusals.tooMany',
+  NAME_TAKEN: 'services.refusals.nameTaken',
+  OPEN_REQUESTS: 'services.refusals.openRequests',
+  AUTOMATIC_NEEDS_MANAGER: 'services.refusals.notManager',
+  NO_TEAM_BROWSER: 'services.refusals.noBrowser',
+  CAPABILITY_UNAVAILABLE: 'services.refusals.capabilityUnavailable',
+  SENDER_ON_WEBSITE: 'services.refusals.senderOnWebsite',
+  SERVICES_UNAVAILABLE: 'services.refusals.unavailable',
+  SERVICE_LIMIT: 'services.refusals.tooMany',
 }
 
 export const useServiceRefusal = () => {
