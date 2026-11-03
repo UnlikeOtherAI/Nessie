@@ -1,6 +1,8 @@
 import { prepareRunLocalInferenceSource, deferUnavailablePersonalAuthority } from './local-inference-source-authority.js'
 import { publishPersonalInferenceRunSource } from '@nessie/db'
 import { localInferenceScopePolicyRefusal } from './local-inference-scope-policy.js'
+import { runRequesterUserId } from './local-inference-recipient.js'
+import { localInferenceTeamShareAllows } from '@nessie/team-admin'
 import { resolvePersonalInferenceBinding } from './personal-inference-binding.js'
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema,
   type PersonalInferenceRunSnapshot } from '@nessie/schemas'
@@ -25,7 +27,7 @@ export type RunLocalInferenceBinding = {
 export type RunLocalInferenceResolution =
   | { kind: 'not-local' }
   | { binding: RunLocalInferenceBinding; kind: 'local' }
-  | { kind: 'unavailable'; reason: string; remedy?: 'sign-in' | 'choose-again' }
+  | { kind: 'unavailable'; reason: string; remedy?: 'sign-in' | 'choose-again' | 'share' }
 
 const localOutputCap = (snapshot: unknown): number | undefined => {
   const value = snapshot && typeof snapshot === 'object'
@@ -144,10 +146,21 @@ const resolveLocalInferenceBinding = async (
     }
   }
   const teamId = context.channel.owningTeamId ?? context.channel.teamId
+  // A teammate asking a team agent whose model runs on its owner's computer
+  // may use it only while that computer is shared with everyone in this team.
+  const requesterUserId = runRequesterUserId(context)
+  const teamShare = requesterUserId && requesterUserId !== ownerUserId && !context.agent.systemManaged
+    ? { agentId: context.agent.id, hostId: binding.hostId, requesterUserId } : undefined
+  if (teamShare && !await localInferenceTeamShareAllows(deps.prisma, { agentId: teamShare.agentId,
+    hostId: teamShare.hostId, organizationId: context.channel.organizationId, teamId })) {
+    return { kind: 'unavailable', reason: 'This agent’s model runs on a computer that is not shared with this team',
+      remedy: 'share' }
+  }
   let original: Awaited<ReturnType<typeof prepareRunLocalInferenceSource>>
   try {
     original = await prepareRunLocalInferenceSource(deps, context, { bindingId: binding.id, ownerUserId, teamId,
-      policyVersion: binding.policyVersion, editorWasBound: Boolean(binding.preparedEditorUoaSubject) })
+      policyVersion: binding.policyVersion, editorWasBound: Boolean(binding.preparedEditorUoaSubject),
+      ...(teamShare ? { teamShare } : {}) })
   } catch (error) {
     deferUnavailablePersonalAuthority(error)
     // Only a closed refusal code is logged, never an arbitrary error's text.
@@ -246,10 +259,12 @@ export const localInferenceUnavailableNotice = (input: {
   agentId: string
   isOwnerViewing: boolean
   reason: string
-  remedy?: 'sign-in' | 'choose-again'
+  remedy?: 'sign-in' | 'choose-again' | 'share'
 }): string => {
   const model = `[Settings → Model](/admin/agents/${input.agentId}?tab=settings)`
   if (input.remedy === 'sign-in') return `${input.reason}. Sign out, sign in again, then send your message again.`
+  // Sharing is the computer owner's switch, whoever is reading.
+  if (input.remedy === 'share') return `${input.reason}. Ask its owner to share that computer with everyone in the team.`
   if (!input.isOwnerViewing) return `${input.reason}. Ask this agent’s owner to repair its local model connection.`
   // The saved choice's proof never heals on its own: link the one control that renews it.
   return input.remedy === 'choose-again'

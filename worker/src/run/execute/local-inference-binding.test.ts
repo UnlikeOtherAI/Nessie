@@ -85,3 +85,10 @@ test('the owner is linked straight to the agent’s Settings → Model; others a
   assert.match(other, /Ask this agent’s owner/)
   assert.doesNotMatch(other, /admin\/agents/)
 })
+
+test('a computer not shared with the team names who can share it', () => {
+  const notice = localInferenceUnavailableNotice({ agentId: 'agent-1', isOwnerViewing: false,
+    reason: 'This agent’s model runs on a computer that is not shared with this team', remedy: 'share' })
+  assert.match(notice, /Ask its owner to share that computer with everyone in the team\.$/)
+  assert.doesNotMatch(notice, /repair/)
+})

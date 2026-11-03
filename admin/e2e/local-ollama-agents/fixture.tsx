@@ -94,18 +94,26 @@ const personalOption: AgentModelOption = {
 let teamEnabled = false
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 type AvailabilityMode = 'online' | 'offline' | 'unknown' | 'expired' | 'short-lived' | 'unavailable' | 'reselect'
+  | 'shared' | 'not-shared' | 'busy'
 let availabilityMode: AvailabilityMode = 'online'
 const calls: Array<{ body?: unknown; method: string; path: string }> = []
 
 const availability = (agentId: string) => ({
   availability: agentId === AGENT_ONLINE || agentId === AGENT_BUILTIN
-    ? ['expired', 'short-lived', 'unavailable'].includes(availabilityMode) ? 'online'
-      : availabilityMode === 'reselect' ? 'offline' : availabilityMode
+    ? ['expired', 'short-lived', 'unavailable', 'shared', 'busy'].includes(availabilityMode) ? 'online'
+      : availabilityMode === 'reselect' || availabilityMode === 'not-shared' ? 'offline' : availabilityMode
     : agentId === AGENT_OFFLINE ? 'offline' : 'unknown',
   // A saved choice whose original proof was refused is chosen again, not shown as unknown.
   reason: agentId === AGENT_ONLINE && availabilityMode === 'reselect' ? 'needs_reauthorization'
+    : agentId === AGENT_ONLINE && availabilityMode === 'not-shared' ? 'not_shared'
+    : agentId === AGENT_ONLINE && availabilityMode === 'busy' ? 'busy'
     : agentId === AGENT_ONLINE ? 'ready' : agentId === AGENT_OFFLINE ? 'host_offline' : 'authority_unavailable',
   revision: 1,
+  // A teammate's view of a team agent on its owner's computer shared with the team.
+  ...(agentId === AGENT_ONLINE && (availabilityMode === 'shared' || availabilityMode === 'busy') ? { inference: {
+    provider: 'local/ollama', source: { kind: 'local_weights' }, hostId: HOST_EXECUTOR, executorId: 'executor-ollama',
+    computerLabel: 'Maxis', modelName: localOption.model, sharedWithTeam: true,
+  } } : {}),
   ...(agentId === AGENT_BUILTIN ? { inference: {
     provider: 'executor/chatgpt', source: personalOption.inferenceSource, hostId: HOST_CHATGPT,
     executorId: 'executor-chatgpt', computerLabel: 'Study computer', modelName: personalOption.model,
@@ -212,12 +220,19 @@ const Designer = () => {
         provider={selected.provider}
         selected={selected}
         streaming={false}
+        teamAgent
       />
       <button className="admin-button admin-button-primary w-fit" onClick={() => void save()} type="button">
         Save agent
       </button>
       <button className="admin-button admin-button-secondary w-fit" onClick={() => setNeedsReselect(true)} type="button">
         End the saving sign-in
+      </button>
+      <button className="admin-button admin-button-secondary w-fit" type="button" onClick={() => {
+        hosts[1]!.sharedWithTeam = true
+        void queryClient.invalidateQueries()
+      }}>
+        Share the computer with the team
       </button>
       {savedBinding ? <p>Saved on {savedBinding}</p> : null}
     </section>
@@ -268,7 +283,7 @@ const AvailabilitySurfaces = () => {
       model={{ frame: 'aside', id: 'channels', label: 'Channels', groups: [{ id: 'dms', items: { status: 'ready', items: [row] } }] }}
     /></div>
     <div className="flex flex-wrap gap-2">{(['online', 'offline', 'unknown', 'expired', 'short-lived', 'unavailable',
-      'reselect'] as const)
+      'reselect', 'shared', 'not-shared', 'busy'] as const)
       .map(mode => <button className="admin-button admin-button-secondary" key={mode} type="button"
         onClick={() => { availabilityMode = mode; void queryClient.invalidateQueries() }}>
         Set model {mode}</button>)}</div>

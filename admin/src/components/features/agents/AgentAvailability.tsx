@@ -42,12 +42,20 @@ export const AgentAvailability = ({
   const state = availability.isError || !Number.isFinite(expiresAt) || expiresAt <= Math.max(now, Date.now())
     ? 'unknown' : value?.availability ?? 'unknown'
   const effectiveProvider = value?.inference?.provider ?? provider
+  const chatgpt = effectiveProvider === 'executor/chatgpt'
   // A binding whose saved proof no longer holds is not offline: the person chooses the model again.
-  const shown = state === 'offline' && value?.reason === 'needs_reauthorization' ? 'reselect' : state
-  const label = t(effectiveProvider === 'executor/chatgpt' ? `availability.chatgpt.${shown}` : `availability.${shown}`)
+  // On a computer shared with the team the label says where it runs and when it is full.
+  const shown = state === 'offline' && value?.reason === 'needs_reauthorization' ? 'reselect'
+    : chatgpt ? state
+    : state === 'offline' && value?.reason === 'not_shared' ? 'notShared'
+    : state === 'online' && value?.reason === 'busy' ? 'busy'
+    : state === 'online' && value?.inference?.sharedWithTeam ? 'shared' : state
+  const label = t(chatgpt ? `availability.chatgpt.${shown}` : `availability.${shown}`,
+    { computer: value?.inference?.computerLabel })
   // A built-in's local model is the reader's own private choice (the read is
   // scoped to them), so they repair it even though they cannot edit the agent.
-  const repair = !compact && state !== 'online' && (canRepair || systemManaged)
+  // Sharing is the computer owner's switch, not something the agent's settings can repair.
+  const repair = !compact && state !== 'online' && (canRepair || systemManaged) && shown !== 'notShared'
 
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[color:var(--tx3)]"

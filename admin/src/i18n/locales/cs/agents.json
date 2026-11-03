@@ -10,7 +10,10 @@
     "offline": "Místní model je offline",
     "unknown": "Dostupnost místního modelu není známa",
     "repair": "Opravit",
-    "reselect": "Místní model je potřeba vybrat znovu"
+    "reselect": "Místní model je potřeba vybrat znovu",
+    "busy": "Lokální model je obsazený — nové zprávy počkají, až na ně přijde řada",
+    "shared": "Běží na počítači {{computer}}, sdíleném s vaším týmem",
+    "notShared": "Lokální model není sdílený s vaším týmem"
   },
   "ownership": {
     "providedByNessie": "Poskytuje Nessie",
