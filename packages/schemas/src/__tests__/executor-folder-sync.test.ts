@@ -52,13 +52,16 @@ test('error codes are unique, prefixed, and the retryable ones are among them', 
   assert.equal(new Set(codes).size, codes.length)
   for (const code of codes) assert.match(code, /^EXECUTOR_FOLDER_SYNC_[A-Z_]+$/)
   for (const code of EXECUTOR_FOLDER_SYNC_RETRYABLE_ERROR_CODES) assert.ok(codes.includes(code))
-  for (const required of ['NOT_CONFIRMED', 'PRIVATE_ONLY', 'CONFLICT', 'REAUTHORIZE', 'CURSOR_EXPIRED'] as const) {
+  const requiredCodes = [
+    'NOT_CONFIRMED', 'PRIVATE_ONLY', 'CONFLICT', 'REAUTHORIZE', 'CURSOR_EXPIRED', 'OPERATION_MISMATCH',
+  ] as const
+  for (const required of requiredCodes) {
     assert.equal(EXECUTOR_FOLDER_SYNC_ERROR_CODES[required], `EXECUTOR_FOLDER_SYNC_${required}`)
   }
 })
 
 test('state enums are closed', () => {
-  assert.equal(new Set(FOLDER_SYNC_ENTRY_STATES).size, 10)
+  assert.equal(new Set(FOLDER_SYNC_ENTRY_STATES).size, 11)
   for (const state of FOLDER_SYNC_ENTRY_STATES) assert.equal(FolderSyncEntryStateSchema.parse(state), state)
   assert.equal(FolderSyncEntryStateSchema.safeParse('done').success, false)
   for (const state of FOLDER_SYNC_ENGINE_STATES) assert.equal(FolderSyncEngineStateSchema.parse(state), state)
@@ -184,7 +187,7 @@ test('journal rows name a page unless they are about a whole space', () => {
 test('every reason has a kind, every case is mapped, and every reason is reachable', () => {
   assert.deepEqual(Object.keys(FOLDER_SYNC_CONFLICT_REASON_KIND).sort(), [...FOLDER_SYNC_CONFLICT_REASONS].sort())
   assert.deepEqual(Object.keys(FOLDER_SYNC_CASE_REASONS).sort(), [...FOLDER_SYNC_MATRIX_CASES].sort())
-  assert.equal(FOLDER_SYNC_MATRIX_CASES.length, 27 + 7)
+  assert.equal(FOLDER_SYNC_MATRIX_CASES.length, 36 + 7)
   const reachable = new Set(Object.values(FOLDER_SYNC_CASE_REASONS).flat())
   for (const reason of FOLDER_SYNC_CONFLICT_REASONS) assert.ok(reachable.has(reason), `${reason} has no case`)
   for (const [matrixCase, reasons] of Object.entries(FOLDER_SYNC_CASE_REASONS)) {
