@@ -14,8 +14,8 @@ import {
 } from '@unlikeotherai/billing-statement-protocol'
 import type { SmsQuoteAuthority } from '../sms-provider-pricing.js'
 import type { SmsDispatchBinding } from '../sms-prepaid.js'
-import { createUoaBillingSubjectBody, invalidUoaBillingResponse,
-  type UoaBillingClient } from './client.js'
+import { createUoaBillingSubjectBody, type UoaBillingClient } from './client.js'
+import { invalidUoaBillingResponse } from './errors.js'
 
 const ajv = new Ajv2020.default({ allErrors: true, strict: true })
 addFormats.default(ajv)

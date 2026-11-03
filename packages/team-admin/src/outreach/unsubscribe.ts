@@ -74,7 +74,7 @@ type EmailRecipient = NonNullable<Awaited<ReturnType<typeof emailRecipient>>>
 const publicView = async (db: OutreachDb, recipient: EmailRecipient): Promise<NewsletterPublicUnsubscribe> => {
   const stopped = await db.newsletterSuppression.count({ where: { email: recipient.address, kind: 'unsubscribed',
     scopeKey: NEWSLETTER_ALL_LISTS, teamId: recipient.teamId } })
-  return { email: recipient.address, scope: stopped > 0 ? 'all' : null, teamName: recipient.batch.team.name }
+  return { email: recipient.address, scope: stopped > 0 ? 'all' : null, teamName: recipient.batch.team.name ?? '' }
 }
 
 /** What the unsubscribe page shows for an outreach recipient, or nothing when there is no such email recipient. */
