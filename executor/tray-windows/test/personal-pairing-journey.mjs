@@ -11,7 +11,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '../../..')
 const ui = join(root, 'packages/executor-console')
 const output = join(root, '.artifacts/executor-personal-pairing')
 const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'chatgpt-words.js', 'chatgpt.js',
-  'teams.js', 'team-drafts.js', 'pairing-words.js', 'pairing.js', 'permissions.js']
+  'teams.js', 'team-drafts.js', 'pairing-words.js', 'pairing.js', 'permissions.js',
+  'sync-reasons-words.js', 'sync-words.js', 'sync.js']
 const port = Number(process.env.NESSIE_EXECUTOR_CONSOLE_TEST_PORT ?? 5877)
 assert.ok(Number.isInteger(port) && port > 1024 && port <= 65535)
 const origin = `http://127.0.0.1:${port}`
