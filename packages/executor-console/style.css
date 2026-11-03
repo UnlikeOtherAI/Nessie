@@ -91,8 +91,9 @@ footer { flex-shrink: 0; border-top: 1px solid var(--line); padding: 12px 24px; 
 .sync-dot[data-tone=wait] { background: var(--wait); }
 .sync-dot[data-tone=warn] { background: var(--error); }
 #sync-folder-label { margin-top: 16px; }
-.sync-folder-row { display: flex; align-items: center; gap: 10px; }
-.sync-folder-row .path { flex: 1; margin: 0; font-size: 13px; color: var(--text); }
+.sync-folder-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+/* A narrow window puts the button under the path rather than breaking the path beside it. */
+.sync-folder-row .path { flex: 1 1 220px; margin: 0; font-size: 13px; color: var(--text); }
 .sync-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .sync-actions button, #sync-choose { min-height: 36px; }
 .sync-block { background: var(--soft); border-radius: 8px; padding: 12px 14px; margin-top: 18px; }
@@ -108,4 +109,4 @@ footer { flex-shrink: 0; border-top: 1px solid var(--line); padding: 12px 24px; 
 #sync-deleted-dialog { max-height: calc(100vh - 32px); overflow-y: auto; }
 #sync-load-error button { padding: 2px 8px; font-size: 12px; }
 @media (max-width: 470px) { main, header { padding-left: 16px; padding-right: 16px; } .tabs { margin: 0 16px; } .connection-row { flex-wrap: wrap; } .connection-name { flex-basis: 100%; }
-  .sync-folder-row { flex-wrap: wrap; } .sync-actions button, #sync-choose, #sync-deleted-dialog button { min-height: 44px; } }
+  .sync-actions button, #sync-choose, #sync-deleted-dialog button { min-height: 44px; } }
