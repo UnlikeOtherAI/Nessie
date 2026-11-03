@@ -38,7 +38,7 @@ public enum FolderSyncLine: Equatable, Sendable {
     private static let fixed: [String: FolderSyncLine] = [
         "off": .off, "paused": .paused, "starting": .starting, "offline": .offline,
         "waiting_for_confirmation": .allowInNessie, "needs_reauthorization": .allowAgainInNessie,
-        "root_missing": .folderMissing, "disk_full": .diskFull,
+        "root_missing": .folderMissing, "disk_full": .diskFull
     ]
 
     /// The console's honest rule (`syncStatusKey` in `sync.js`): never Up to
