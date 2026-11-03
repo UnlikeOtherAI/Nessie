@@ -103,8 +103,12 @@ loaded (`load: 'currentOnly'`), and there is no fallback language
 `en-GB`, so loading British English beside another language would only double
 the download. A key missing from the active catalog renders as the key.
 A small number of presentation helpers import one `en-GB` namespace JSON
-directly as a safe default for copy needed outside i18next; that namespace is
-then part of the entry, so keep such imports to the few that need it.
+directly as a safe default for copy needed outside i18next. The build gives
+each such namespace a small chunk of its own (`i18n-en-GB-<namespace>`) that
+the helper and the en-GB catalog both import: left in the entry, it made the
+en-GB chunk import the entry that was awaiting it, and the page never
+rendered. Keep such imports to the few that need them; every one adds to the
+initial download wherever its helper is loaded.
 Tests that compare catalogs read all seven from `admin/test/support/catalogs.ts`.
 A locale chunk that 404s after a deploy is a stale-build failure and reloads
 through `admin/src/lib/build-freshness.ts`, like any other lazy chunk.

@@ -91,7 +91,11 @@ the first render, so the entry carries only what every screen needs:
   runs last in `pnpm --filter @nessie/admin build`, so CI's required Build
   check (and the admin Production Image) fail when the entry script, or the
   entry plus the chunks `index.html` preloads, exceeds its raw or gzip budget.
-  It prints all sizes, Brotli included, on every build. The budgets sit about
+  It prints all sizes, Brotli included, on every build. The same check fails
+  when a `locale-<code>` chunk imports the entry: `main.tsx` awaits the
+  starting language before rendering, so that import is a deadlock and a blank
+  page, not a slow one. Vite's chunking keeps en-GB namespaces that helpers
+  import directly in `i18n-en-GB-<namespace>` chunks for that reason. The budgets sit about
   ten per cent above the sizes measured when they were set. Raise one only in
   the change that needs the room, saying why; never to make a build pass
   unseen.
