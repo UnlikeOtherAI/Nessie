@@ -1,7 +1,10 @@
-import i18n from 'i18next'
+import i18n, { type BackendModule, type ResourceKey } from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { catalogs, translationNamespaces } from './catalogs'
-import { DEFAULT_LANGUAGE, isLanguage, languageFromCountry, languageFromInterface, type Language } from './languages'
+import { loadCatalog } from './catalogs'
+import { translationNamespaces, type TranslationNamespace } from './namespaces'
+import {
+  DEFAULT_LANGUAGE, LANGUAGES, isLanguage, languageFromCountry, languageFromInterface, type Language,
+} from './languages'
 import { readPendingLanguage } from './locale-cookie'
 
 export const LANGUAGE_STORAGE_KEY = 'nessie.language'
@@ -58,15 +61,41 @@ export const chooseInitialLanguage = async (
   return languageFromCountry(await countryLookup()) ?? DEFAULT_LANGUAGE
 }
 
+/**
+ * Serves each language from its own lazily imported chunk. i18next asks for a
+ * language's namespaces before it switches to it, so `init` and every
+ * `changeLanguage` wait for that one chunk and never paint raw keys.
+ */
+const catalogBackend: BackendModule = {
+  type: 'backend',
+  init: () => undefined,
+  read: (language, namespace, callback) => {
+    if (!isLanguage(language)) {
+      callback(new Error(`Unsupported language ${language}`), false)
+      return
+    }
+    loadCatalog(language).then(
+      (catalog) => callback(null, catalog[namespace as TranslationNamespace] as ResourceKey),
+      // A missing chunk after a deploy is handled by Vite's preload error and
+      // build-freshness reload; retrying the same file would only fail again.
+      (error: unknown) => callback(error instanceof Error ? error : new Error(String(error)), false),
+    )
+  },
+}
+
 export const initializeLocalization = async (): Promise<unknown> => {
   if (i18n.isInitialized) return
   const initial = await chooseInitialLanguage(
     readPendingLanguage(), readStoredLanguage(), interfaceLanguages(), lookupCountry,
   )
-  return i18n.use(initReactI18next).init({
-    resources: catalogs,
+  return i18n.use(catalogBackend).use(initReactI18next).init({
     lng: initial,
-    fallbackLng: DEFAULT_LANGUAGE,
+    supportedLngs: LANGUAGES.map(({ code }) => code),
+    // Each language is loaded alone. Translation lint keeps every catalog
+    // complete against en-GB, so a second language as a fallback would only
+    // double the download.
+    load: 'currentOnly',
+    fallbackLng: false,
     defaultNS: 'accountMenu',
     ns: [...translationNamespaces],
     interpolation: { escapeValue: false },
