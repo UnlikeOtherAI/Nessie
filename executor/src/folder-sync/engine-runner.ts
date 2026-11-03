@@ -307,7 +307,14 @@ export class ActionRunner {
       })
     }
     await this.preBegin(all, index, this.followsCopy(action))
-    await this.move(action.relPath, action.copyRelPath, action.expect.local)
+    try {
+      await this.move(action.relPath, action.copyRelPath, action.expect.local)
+    } catch (error) {
+      // Nothing was copied (the file changed, or is held): no conflict is open.
+      // A crash is not this: its replay finds the copy made or makes it.
+      if (entry && !isTransientSyncError(error)) await ctx.store.put(entry)
+      throw error
+    }
     const current = action.pageId ? ctx.store.entry(action.pageId) : undefined
     if (current) await ctx.store.put({ ...current, local: null })
     const headVersionId = action.pageId ? ctx.pages.get(action.pageId)?.head?.versionId ?? null : null

@@ -263,6 +263,13 @@ export class ReconcileContext {
    * `adopt: false`: the item in its way is a new one and is moved aside.
    */
   claim(page: SyncPage, path: string, adopt = true): 'adopted' | 'cleared' | 'wait' {
+    // An entry whose file has left `path` still names it until it is planned
+    // again (moved, recreated, forgotten): putting another page's file there
+    // first would make that entry read it as its own.
+    const named = this.input.entries.some((entry) => entry.pageId !== page.id
+      && nameKey(this.current(entry.relPath)) === nameKey(path)
+      && (!this.local.inScope(entry.relPath) || !this.local.byPath.has(entry.relPath)))
+    if (named) return 'wait'
     const occupant = this.untrackedAt(path)
     if (!occupant) return 'cleared'
     if (!this.stable(occupant)) return 'wait'
