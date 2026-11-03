@@ -98,7 +98,8 @@ export const admitRunToolset = async (
   // A website visitor's wake holds six of them, and reads only its channel's folders.
   const websiteChat = clientsReply && context.websiteChatAnswerSpaceIds != null
   // And the two service tools only when its channel offers a service that keys on nobody.
-  const websiteChatServices = websiteChat && await websiteChatOffersServices(deps.prisma, context.commsConversationId)
+  const websiteChatServices = websiteChat
+    && await websiteChatOffersServices(deps.prisma, context.commsConversationId ?? null)
   // An internal event's wake holds what its entry allows, and only an untrusted
   // one is confined (`internal-event-run-setup.ts`).
   const internalEvent = internalEventEntryOfRun(payload.actorContext)
