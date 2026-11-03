@@ -12,6 +12,16 @@ per request, through `listLedgerAgentModels`
 reads the live catalogue and **left-joins** the organisation's own
 `inference_models` rows onto it.
 
+A model is listed only when the deployment's Ledger key grants the endpoint
+its agent turns are sent to, which `ledgerAgentEndpoint` (`@nessie/runtime`)
+names: `responses` for Ledger's `openai` service, `chat/completions` for every
+other. OpenAI's current models refuse function tools on chat/completions
+("use /v1/responses"), so the registry sends OpenAI turns through Ledger to
+`/v1/openai/responses` (`connectors/ledger-openai.ts`, on the shared
+`responses-connector.ts`), while embeddings and raw chat-shaped passthrough
+calls keep `/v1/openai/chat/completions`. A key whose OpenAI grant lacks
+`responses`, or a model Ledger lists as pricing-only, shows no OpenAI model.
+
 Consequences that are not negotiable:
 
 - **A pair with no local row is available.** Availability is stored as an

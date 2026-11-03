@@ -1,8 +1,9 @@
 import { mapMessagesToResponses, mapToolsToResponses } from '../responses-input.js'
 import { serializeProviderWire } from './provider-wire.js'
 import { rejectServerCodex } from './codex.js'
+import { isLedgerEndpoint } from '../../ledger-identity.js'
 import { safeFetch } from '../../url-safety.js'
-import { inferenceDispatcherTimeouts } from '../inference-transport.js'
+import { inferenceDispatcherTimeouts, inferenceTransport } from '../inference-transport.js'
 import type {
   ModelCapabilitySnapshot,
   ModelProviderConfig,
@@ -30,11 +31,15 @@ import {
   type CodexRequestBody,
 } from './codex-responses-protocol.js'
 
-/** Shared Responses transport for personal OAuth inference. */
-export const createSubscriptionResponsesConnector = (
+/**
+ * Shared Responses transport: personal OAuth subscriptions, and OpenAI through
+ * Ledger (`ledger-openai.ts`), whose current models refuse function tools on
+ * chat/completions.
+ */
+export const createResponsesConnector = (
   config: ModelProviderConfig,
   profile: {
-    provider: Extract<ModelProviderName, 'codex-subscription' | 'grok-subscription'>
+    provider: Extract<ModelProviderName, 'codex-subscription' | 'grok-subscription' | 'openai'>
     baseUrl: string
     defaultModel: string
     displayName: string
@@ -43,10 +48,14 @@ export const createSubscriptionResponsesConnector = (
 ): ProviderConnector => {
   if (profile.provider === 'codex-subscription') rejectServerCodex()
   const PROVIDER = profile.provider
+  const personal = PROVIDER !== 'openai'
   if (!config.apiKey) {
-    throw new Error(`A personal ${profile.displayName} subscription credential is required`)
+    throw new Error(personal
+      ? `A personal ${profile.displayName} subscription credential is required`
+      : `A ${profile.displayName} API key is required`)
   }
   const baseUrl = config.baseUrl ?? profile.baseUrl
+  const ledgerRouted = isLedgerEndpoint(baseUrl)
   const headers = {
     ...(config.extraHeaders ?? {}),
     Authorization: `Bearer ${config.apiKey}`,
@@ -86,6 +95,7 @@ export const createSubscriptionResponsesConnector = (
       // person's ChatGPT history where its disclosure rules do not reach.
       store: false,
       stream,
+      ...(request.responseFormat ? { text: { format: request.responseFormat } } : {}),
       ...(tools ? { tools } : {}),
       ...(request.toolChoice ? { tool_choice: request.toolChoice } : {}),
     }
@@ -97,15 +107,22 @@ export const createSubscriptionResponsesConnector = (
     signal?: AbortSignal,
     invocation?: ProviderInvocationRequest,
   ): Promise<Response> => {
-    const response = await safeFetch(`${baseUrl}/responses`, {
+    const init: RequestInit = {
       body: invocation ? serializeProviderWire(invocation, body, 'responses') : JSON.stringify(body),
       headers: { ...requestHeaders, ...headers },
       method: 'POST',
       ...(signal ? { signal } : {}),
-    }, { credentialsPresent: true, dispatcherTimeouts: inferenceDispatcherTimeouts(), maxRedirects: 0 })
+    }
+    // Ledger is the operator's own chokepoint, reached like every other Ledger
+    // route; a personal subscription's vendor host goes through the pinned
+    // dispatcher.
+    const response = ledgerRouted
+      ? await inferenceTransport.fetch(`${baseUrl}/responses`, init)
+      : await safeFetch(`${baseUrl}/responses`, init,
+        { credentialsPresent: true, dispatcherTimeouts: inferenceDispatcherTimeouts(), maxRedirects: 0 })
     if (!response.ok) {
       throw await providerHttpError({
-        ledgerRouted: false,
+        ledgerRouted,
         operation: 'chat',
         provider: PROVIDER,
         response,
@@ -115,7 +132,7 @@ export const createSubscriptionResponsesConnector = (
   }
 
   const unsupportedEmbedding = (): never => {
-    throw new Error(`${profile.displayName} subscription inference does not serve embeddings`)
+    throw new Error(`${profile.displayName} Responses inference does not serve embeddings`)
   }
 
   return {
@@ -157,7 +174,7 @@ export const createSubscriptionResponsesConnector = (
 
     async getProviderMeta() {
       return {
-        displayName: `${profile.displayName} (personal subscription)`,
+        displayName: personal ? `${profile.displayName} (personal subscription)` : profile.displayName,
         provider: PROVIDER,
         supportsModelDiscovery: false,
       }

@@ -65,7 +65,15 @@ test('provider-record Ledger URL signs complete identity after route resolution'
       headers: new Headers(init?.headers),
       url: url.toString(),
     }
-    return ledgerInferenceSse('gpt-5-mini', 'signed')
+    // OpenAI's Ledger service answers agent turns over Responses.
+    return new Response([
+      { type: 'response.output_text.delta', delta: 'signed' },
+      { type: 'response.completed', response: { status: 'completed',
+        output: [{ type: 'message', content: [{ type: 'output_text', text: 'signed' }] }],
+        usage: { input_tokens: 1, output_tokens: 1 } } },
+    ].map((event) => `data: ${JSON.stringify(event)}
+
+`).join(''), { headers: { 'Content-Type': 'text/event-stream' } })
   }) as typeof fetch
 
   try {
@@ -89,7 +97,7 @@ test('provider-record Ledger URL signs complete identity after route resolution'
     assert.deepEqual(signedOptions, { requireUoaIdentity: true })
     assert.equal(
       captured?.url,
-      'https://ledger.unlikeotherai.com/v1/openai/chat/completions',
+      'https://ledger.unlikeotherai.com/v1/openai/responses',
     )
     assert.equal(
       captured?.headers.get('authorization'),
@@ -109,6 +117,7 @@ test('provider-record Ledger URL signs complete identity after route resolution'
 })
 
 test('a reasoning-only OpenAI-compatible stream preserves its stop reason as an empty success', async () => {
+  // Any chat/completions service; OpenAI's own service speaks Responses.
   let queryCount = 0
   const prisma = {
     $queryRaw: async () => {
@@ -129,8 +138,8 @@ test('a reasoning-only OpenAI-compatible stream preserves its stop reason as an 
     const catalogue = ledgerInferenceCatalogResponse(url, init)
     if (catalogue) return catalogue
     return new Response([
-    'data: {"id":"chatcmpl-empty","model":"gpt-5-mini","choices":[{"delta":{"reasoning_content":"checking completed work"},"finish_reason":null}]}\n\n',
-    'data: {"id":"chatcmpl-empty","model":"gpt-5-mini","choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":1,"completion_tokens":1,"total_tokens":2}}\n\n',
+    'data: {"id":"chatcmpl-empty","model":"mistral-large","choices":[{"delta":{"reasoning_content":"checking completed work"},"finish_reason":null}]}\n\n',
+    'data: {"id":"chatcmpl-empty","model":"mistral-large","choices":[{"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":1,"completion_tokens":1,"total_tokens":2}}\n\n',
     'data: [DONE]\n\n',
   ].join(''), { headers: { 'Content-Type': 'text/event-stream' } })
   }) as typeof fetch
@@ -141,8 +150,8 @@ test('a reasoning-only OpenAI-compatible stream preserves its stop reason as an 
       allowEmptySuccess: true,
       agent: {
         id: AGENT_ID,
-        model: 'gpt-5-mini',
-        provider: 'openai',
+        model: 'mistral-large',
+        provider: 'mistral',
         routingProfileId: null,
       },
       baseMessages: [{ content: 'Hello', role: 'user' }],

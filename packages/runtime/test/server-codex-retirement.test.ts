@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createCodexConnector } from '../src/inference/connectors/codex.js'
 import { createConnectorRegistry } from '../src/inference/connectors/registry.js'
-import { createSubscriptionResponsesConnector } from '../src/inference/connectors/subscription-responses.js'
+import { createResponsesConnector } from '../src/inference/connectors/responses-connector.js'
 
 test('legacy server connector refuses before even reading a credential, including direct shared factory calls', () => {
   const config = { provider: 'codex-subscription' as const,
@@ -12,7 +12,7 @@ test('legacy server connector refuses before even reading a credential, includin
   const registry = createConnectorRegistry()
   assert.ok(!registry.listRegistered().includes('codex-subscription'))
   assert.throws(() => registry.getConfigured(config), expected)
-  assert.throws(() => createSubscriptionResponsesConnector(config, {
+  assert.throws(() => createResponsesConnector(config, {
     provider: 'codex-subscription', baseUrl: 'https://unreachable.invalid', defaultModel: 'legacy',
     displayName: 'legacy', reasoningSummary: true,
   }), expected)
