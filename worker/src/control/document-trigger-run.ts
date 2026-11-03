@@ -1,3 +1,4 @@
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import type { HumanAuthorizationOrigin } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import { DocumentTriggerThreadMetadataSchema, type DocumentTriggerThreadMetadata } from '@nessie/schemas'
@@ -86,6 +87,7 @@ export const queueDocumentReviewRun = async (
     select: { id: true },
   })
   // As the agent, and never as a person: not the editor, not the trigger's author.
+  // The room's owning team, never `Channel.teamId` (a shared room's is a hidden system team).
   const actorContext = buildAgentActorContext({
     authorizerOrigin: input.authorizerOrigin,
     agentId: input.trigger.agentId,
@@ -94,7 +96,8 @@ export const queueDocumentReviewRun = async (
     organizationId: input.trigger.organizationId,
     projectId: input.channel.projectId,
     source: DOCUMENT_TRIGGER_RUN_SOURCE,
-    teamId: input.channel.teamId,
+    teamId: await resolveChannelOwningTeamId(tx, {
+      channelId: input.channel.id, organizationId: input.trigger.organizationId }),
     threadId: input.threadId,
   })
   const claim = await claimThreadRunOrPend(tx, {

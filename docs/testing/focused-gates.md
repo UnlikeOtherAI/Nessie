@@ -893,7 +893,9 @@ agent handoffs and drains, dashboard and outcome workers, email reply delivery,
 knowledge amendments and body release, CFO document homes, scheduled delivery
 retry, API webhook/manual pending drains, board manager briefs, access-wait
 resume, Designer Continue in chat, manual-fire dedupe namespaces and delegated
-card continuation. Ordinary retry fixtures record their
+card continuation. Internal-event and document-trigger wakes in a team's shared
+room admit with the room's owning team, never the channel root's hidden
+`Channel.teamId`; the newsletter follow-up and document-trigger suites cover them. Ordinary retry fixtures record their
 agent's actual project/team; a missing selected team is never inferred at drain.
 
 The home-admission checks above do not establish complete financial-origin or
