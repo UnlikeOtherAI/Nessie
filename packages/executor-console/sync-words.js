@@ -15,12 +15,12 @@ const syncEnglish = {
   detail: {
     waiting_for_confirmation: 'Open Nessie and allow sync for this computer. Nothing is copied until then.',
     needs_reauthorization: 'Your access changed, so sync stopped. Open Nessie to allow it again.', paused: 'Nothing is copied until you resume.',
-    root_missing: 'The folder was moved or deleted. Nothing was deleted in Nessie.',
+    root_missing: 'The folder was moved or deleted. Nothing was deleted in Nessie. If you moved it, choose it in its new place.',
     disk_full: 'Free up space on this disk. Sync tries again every minute.', needs_attention: 'Check the items below.',
     offline: 'Changes are kept and sent when this computer is back online.',
     not_private: 'Sync is only for a computer that is yours alone. This computer is shared with the team.',
   },
-  conflicts: 'Conflicts', keepMine: 'Keep mine', keepNessie: 'Keep Nessie’s', keepBoth: 'Keep both', show: 'Show in folder', ok: 'OK',
+  conflicts: 'Files to check', keepMine: 'Use my version', keepNessie: 'Use Nessie’s version', keepBoth: 'Keep both', show: 'Show in folder', ok: 'Dismiss',
   existing: {
     title: 'Add these files to Nessie?',
     body: {
@@ -62,13 +62,13 @@ const syncWordsByLocale = {
     detail: {
       waiting_for_confirmation: 'Otevřete Nessie a povolte synchronizaci pro tento počítač. Do té doby se nic nekopíruje.',
       needs_reauthorization: 'Vaše přístupy se změnily, a proto se synchronizace zastavila. Otevřete Nessie a povolte ji znovu.',
-      paused: 'Dokud nebudete pokračovat, nic se nekopíruje.', root_missing: 'Složka byla přesunuta nebo smazána. V Nessie se nic nesmazalo.',
+      paused: 'Dokud nebudete pokračovat, nic se nekopíruje.', root_missing: 'Složka byla přesunuta nebo smazána. V Nessie se nic nesmazalo. Pokud jste ji přesunuli, vyberte ji na novém místě.',
       disk_full: 'Uvolněte místo na tomto disku. Synchronizace to každou minutu zkusí znovu.', needs_attention: 'Projděte položky níže.',
       offline: 'Změny se uchovají a odešlou, až bude tento počítač znovu online.',
       not_private: 'Synchronizace je jen pro počítač, který patří výhradně vám. Tento počítač je sdílený s týmem.',
     },
-    conflicts: 'Konflikty', keepMine: 'Ponechat moji', keepNessie: 'Ponechat z Nessie', keepBoth: 'Ponechat obě', show: 'Zobrazit ve složce',
-    ok: 'OK',
+    conflicts: 'Soubory ke kontrole', keepMine: 'Použít moji verzi', keepNessie: 'Použít verzi z Nessie', keepBoth: 'Ponechat obě', show: 'Zobrazit ve složce',
+    ok: 'Skrýt',
     existing: {
       title: 'Přidat tyto soubory do Nessie?',
       body: {
@@ -106,14 +106,14 @@ const syncWordsByLocale = {
       waiting_for_confirmation: 'Öffnen Sie Nessie und erlauben Sie die Synchronisierung für diesen Computer. Bis dahin wird nichts kopiert.',
       needs_reauthorization: 'Ihr Zugriff hat sich geändert, deshalb wurde die Synchronisierung gestoppt. Öffnen Sie Nessie, um sie erneut zu erlauben.',
       paused: 'Bis Sie fortsetzen, wird nichts kopiert.',
-      root_missing: 'Der Ordner wurde verschoben oder gelöscht. In Nessie wurde nichts gelöscht.',
+      root_missing: 'Der Ordner wurde verschoben oder gelöscht. In Nessie wurde nichts gelöscht. Wenn Sie ihn verschoben haben, wählen Sie ihn am neuen Ort.',
       disk_full: 'Geben Sie Speicherplatz auf diesem Datenträger frei. Die Synchronisierung versucht es jede Minute erneut.',
       needs_attention: 'Prüfen Sie die Einträge unten.',
       offline: 'Änderungen bleiben erhalten und werden gesendet, sobald dieser Computer wieder online ist.',
       not_private: 'Synchronisierung gibt es nur auf einem Computer, der nur Ihnen gehört. Dieser Computer wird mit dem Team geteilt.',
     },
-    conflicts: 'Konflikte', keepMine: 'Meine behalten', keepNessie: 'Nessie-Version behalten', keepBoth: 'Beide behalten', show: 'Im Ordner zeigen',
-    ok: 'OK',
+    conflicts: 'Zu prüfende Dateien', keepMine: 'Meine Version verwenden', keepNessie: 'Nessie-Version verwenden', keepBoth: 'Beide behalten', show: 'Im Ordner zeigen',
+    ok: 'Ausblenden',
     existing: {
       title: 'Diese Dateien zu Nessie hinzufügen?',
       body: {
@@ -149,14 +149,14 @@ const syncWordsByLocale = {
     detail: {
       waiting_for_confirmation: 'Abre Nessie y permite la sincronización para este ordenador. Hasta entonces no se copia nada.',
       needs_reauthorization: 'Tu acceso cambió y la sincronización se detuvo. Abre Nessie para volver a permitirla.',
-      paused: 'No se copia nada hasta que la reanudes.', root_missing: 'La carpeta se movió o se eliminó. No se eliminó nada en Nessie.',
+      paused: 'No se copia nada hasta que la reanudes.', root_missing: 'La carpeta se movió o se eliminó. No se eliminó nada en Nessie. Si la moviste, elígela en su nueva ubicación.',
       disk_full: 'Libera espacio en este disco. La sincronización lo vuelve a intentar cada minuto.',
       needs_attention: 'Revisa los elementos de abajo.',
       offline: 'Los cambios se guardan y se envían cuando este ordenador vuelva a estar en línea.',
       not_private: 'La sincronización solo es para un ordenador que sea solo tuyo. Este ordenador se comparte con el equipo.',
     },
-    conflicts: 'Conflictos', keepMine: 'Quedarme con la mía', keepNessie: 'Quedarme con la de Nessie', keepBoth: 'Conservar ambas',
-    show: 'Mostrar en la carpeta', ok: 'Aceptar',
+    conflicts: 'Archivos para revisar', keepMine: 'Usar mi versión', keepNessie: 'Usar la versión de Nessie', keepBoth: 'Conservar ambas',
+    show: 'Mostrar en la carpeta', ok: 'Descartar',
     existing: {
       title: '¿Añadir estos archivos a Nessie?',
       body: {
@@ -193,14 +193,14 @@ const syncWordsByLocale = {
       waiting_for_confirmation: 'Ouvrez Nessie et autorisez la synchronisation pour cet ordinateur. Rien n’est copié d’ici là.',
       needs_reauthorization: 'Vos accès ont changé, la synchronisation s’est donc arrêtée. Ouvrez Nessie pour l’autoriser à nouveau.',
       paused: 'Rien n’est copié tant que vous ne reprenez pas.',
-      root_missing: 'Le dossier a été déplacé ou supprimé. Rien n’a été supprimé dans Nessie.',
+      root_missing: 'Le dossier a été déplacé ou supprimé. Rien n’a été supprimé dans Nessie. Si vous l’avez déplacé, choisissez-le à son nouvel emplacement.',
       disk_full: 'Libérez de l’espace sur ce disque. La synchronisation réessaie chaque minute.',
       needs_attention: 'Vérifiez les éléments ci-dessous.',
       offline: 'Les modifications sont conservées et envoyées quand cet ordinateur sera de nouveau en ligne.',
       not_private: 'La synchronisation est réservée à un ordinateur qui n’appartient qu’à vous. Cet ordinateur est partagé avec l’équipe.',
     },
-    conflicts: 'Conflits', keepMine: 'Garder la mienne', keepNessie: 'Garder celle de Nessie', keepBoth: 'Garder les deux',
-    show: 'Afficher dans le dossier', ok: 'OK',
+    conflicts: 'Fichiers à vérifier', keepMine: 'Utiliser ma version', keepNessie: 'Utiliser la version de Nessie', keepBoth: 'Garder les deux',
+    show: 'Afficher dans le dossier', ok: 'Ignorer',
     existing: {
       title: 'Ajouter ces fichiers à Nessie ?',
       body: {
@@ -238,13 +238,13 @@ const syncWordsByLocale = {
       waiting_for_confirmation: 'Apri Nessie e consenti la sincronizzazione per questo computer. Fino ad allora non viene copiato nulla.',
       needs_reauthorization: 'Il tuo accesso è cambiato, quindi la sincronizzazione si è fermata. Apri Nessie per consentirla di nuovo.',
       paused: 'Non viene copiato nulla finché non riprendi.',
-      root_missing: 'La cartella è stata spostata o eliminata. In Nessie non è stato eliminato nulla.',
+      root_missing: 'La cartella è stata spostata o eliminata. In Nessie non è stato eliminato nulla. Se l’hai spostata, sceglila nella nuova posizione.',
       disk_full: 'Libera spazio su questo disco. La sincronizzazione riprova ogni minuto.', needs_attention: 'Controlla gli elementi qui sotto.',
       offline: 'Le modifiche vengono conservate e inviate quando questo computer torna online.',
       not_private: 'La sincronizzazione è solo per un computer che è soltanto tuo. Questo computer è condiviso con il team.',
     },
-    conflicts: 'Conflitti', keepMine: 'Tieni la mia', keepNessie: 'Tieni quella di Nessie', keepBoth: 'Tieni entrambe',
-    show: 'Mostra nella cartella', ok: 'OK',
+    conflicts: 'File da controllare', keepMine: 'Usa la mia versione', keepNessie: 'Usa la versione di Nessie', keepBoth: 'Tieni entrambe',
+    show: 'Mostra nella cartella', ok: 'Ignora',
     existing: {
       title: 'Aggiungere questi file a Nessie?',
       body: {

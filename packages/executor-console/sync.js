@@ -147,8 +147,10 @@ const renderSync = () => {
   byId('sync-choose').disabled = pendingSwitch !== null
   byId('sync-refusal').hidden = !refusal
   byId('sync-refusal').textContent = refusal ? syncWords.refusals[refusal] ?? syncWords.refusals.other : ''
-  byId('sync-open-nessie').hidden = !['waiting_for_confirmation', 'needs_reauthorization'].includes(key)
-  byId('sync-pause').hidden = !state.enabled
+  const waitsForNessie = ['waiting_for_confirmation', 'needs_reauthorization'].includes(key)
+  byId('sync-open-nessie').hidden = !waitsForNessie
+  // Nothing is copying until Nessie allows it, so there is nothing to pause yet.
+  byId('sync-pause').hidden = !state.enabled || waitsForNessie
   byId('sync-pause').textContent = state.paused ? syncWords.resume : syncWords.pause
   byId('sync-pause').disabled = syncBusy.has('pause')
   byId('sync-open-folder').hidden = !state.root
