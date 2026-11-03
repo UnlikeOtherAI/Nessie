@@ -236,16 +236,7 @@ Claims:
 
 #### Token lifecycle
 
-- the access JWT lives **12 hours** by default, configurable via `NESSIE_AUTH_TOKEN_TTL`
-  (seconds), and never past a UOA session's own assurance deadline
-  (`session-issuers.ts` caps it). It was 30 minutes until 2026-11-03; that bought nothing, because
-  every authenticated request already checks local revocation — the user's
-  `tokenVersion`, a revoked session, and a live, unrevoked refresh row for the
-  bearer's `sid` — and, for a UOA organisation, UOA authority on its bounded
-  recheck window. Logout, deactivation, password change and session
-  revocation therefore stop a bearer on its next request whatever its `exp`.
-  The short lifetime only cost a renewal round trip (a UOA renewal, ~1 s) on
-  every return after half an hour away
+- the access JWT is **short-lived**: default 30 minutes, configurable via `NESSIE_AUTH_TOKEN_TTL`
 - issued by `POST /api/auth/session` (login), `POST /api/auth/bootstrap` (first user), `GET /api/auth/dev-login`, `POST /api/auth/switch-context`, `POST /api/auth/uoa/team`, and `POST /api/auth/refresh`
 - sent by the client as `Authorization: Bearer <token>` header on every request
 - alongside the access token, every minting route sets a **rotating refresh token** in an httpOnly cookie (`nessie_refresh`, or the sign-in's own `nessie_refresh_<slot>` — see "Multiple signed-in accounts" below — scoped to `/api/auth`); the client silently renews via `POST /api/auth/refresh` on app start, before the access JWT expires, when a request receives a 401, and when a resumed app is already within its renewal window
@@ -375,7 +366,7 @@ Claims:
   authentic signed Bearer it revokes exactly that session's `{sub, sid}`; an
   expired access TTL does not prevent this exact revocation, and the ambient
   refresh cookie is not consulted. With **no usable Bearer** — the ordinary
-  case of a tab left idle past the access TTL — it instead revokes
+  case of a tab left idle past the 30-minute access TTL — it instead revokes
   the family named by the refresh cookie the request presented, because that
   cookie is the durable credential and a logout that left it live would be a
   logout in name only. This is safe against the older-instance race: a browser
