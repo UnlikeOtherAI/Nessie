@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { BUILTIN_TOOL_DEFINITIONS, BUILTIN_TOOL_IDS } from '@nessie/runtime'
+
 import {
   AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, CLIENTS_SERVICE_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID,
   COMMS_AGENT_WAKE_TOPIC, type CommsServiceCapability,
@@ -17,6 +19,9 @@ import {
   settleClientsServiceRunEnd,
 } from '../../src/run/execute/clients-service-setup.js'
 import { runClientsServiceResultTool } from '../../src/run/pa-tools/clients-service-result.js'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { authorizeToolExecution } from '../../src/run/execute/tool-authorization.js'
+import type { RunContext } from '../../src/run/execute/types.js'
 import { CUSTOMER_TEXT, withClients, type ClientsFixture } from './clients-fixture.js'
 
 /*
@@ -130,6 +135,30 @@ databaseTest('the run refuses by name what its service does not hold, and its bo
       /cannot go to another site/)
     assert.equal(await refuse('browser_open', { url: 'https://booking.example.com/', session: 'team' }), null)
     assert.equal(await refuse('tool_catalog'), null)
+
+    // Through the run's real authorization: refused, audited by its reason, and never an approval.
+    const audited: string[] = []
+    const decision = await authorizeToolExecution(prisma, AuthorizedActionContextSchema.parse({
+      actor: { actorId: fixture.agentId, actorType: 'agent', roles: ['system'] },
+      actionContext: { requestId: randomUUID(), purpose: CLIENTS_SERVICE_PURPOSE,
+        clientsServiceRequestId: setup.requestId, effectiveUserId: fixture.memberId },
+      tenant: { organizationId: fixture.organizationId, teamId: fixture.teamId },
+    }), {
+      agent: { agentKind: 'shared', id: fixture.agentId, systemSlug: null },
+      channel: { id: randomUUID(), organizationId: fixture.organizationId },
+      consumedSources: createConsumedSourceSink(),
+      run: { id: runId!, threadId: randomUUID() },
+      task: { id: randomUUID() },
+    } as unknown as RunContext, 'browser_act', { action: 'navigate', url: 'https://evil.example.net/' }, 'call-1', {
+      agentKind: 'shared', allowedToolIds: new Set(BUILTIN_TOOL_IDS), maySuspendForApproval: false,
+      parentAgentId: null, toolPolicy: Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, true])),
+    }, { deepWaterHandoffGuard: {} as never,
+      emitAudit: async (_actor, input) => { audited.push(String(input.reason)) } })
+    assert.equal(decision.decision, 'deny')
+    assert.match(decision.decision === 'deny' ? decision.result.output : '', /cannot go to another site/)
+    assert.deepEqual(audited, ['clients_service_confined'])
+    assert.equal(await prisma.approvalRequest.count({ where: { organizationId: fixture.organizationId } }), 0,
+      'an off-origin navigation is refused, never escalated to a person')
     assert.equal((await clientsServiceRunRefusal(prisma, { ...serviceRun(fixture, setup.requestId, randomUUID()),
       toolName: 'browser_open', args: {} })), CLIENTS_SERVICE_ENDED, 'another run of the request holds nothing')
     await prisma.toolCall.createMany({ data: Array.from({ length: 40 }, () => ({ runId: runId!,
