@@ -38,6 +38,7 @@ mod restart_setting;
 mod service_identity;
 mod service_peer;
 mod state;
+mod sync_status;
 mod user_connections;
 mod user_runtime;
 
@@ -49,7 +50,7 @@ use tauri::{
     AppHandle, Emitter,
 };
 
-use menu::{parse_menu_id, MenuAction};
+use menu::{parse_menu_id, ConsoleSection, ConsoleTarget, MenuAction};
 use state::{tray_state, ServiceView};
 
 const TRAY_ID: &str = "nessie-executor";
@@ -59,15 +60,23 @@ const TRAY_ID: &str = "nessie-executor";
 /// enough to cost nothing.
 const POLL_INTERVAL: Duration = Duration::from_secs(3);
 
+/// Folder sync is read by starting the CLI, so the poll reads it this often,
+/// and pointing at the icon reads it again when the last read is older than
+/// the hover interval — the menu is then current when it opens.
+const SYNC_INTERVAL: Duration = Duration::from_secs(30);
+const SYNC_HOVER_INTERVAL: Duration = Duration::from_secs(5);
+
 fn apply(app: &AppHandle, view: &ServiceView) {
     let Some(tray) = app.tray_by_id(TRAY_ID) else {
         return;
     };
-    if let Ok(icon) = Image::from_bytes(tray_state(view).icon_bytes()) {
+    let sync = sync_status::current();
+    let sync_needs_you = sync.as_ref().is_some_and(|overview| overview.line.needs_you());
+    if let Ok(icon) = Image::from_bytes(state::with_sync(tray_state(view), sync_needs_you).icon_bytes()) {
         let _ = tray.set_icon(Some(icon));
     }
-    let _ = tray.set_tooltip(Some(state::header_label(view)));
-    if let Ok(menu) = menu::build(app, view) {
+    let _ = tray.set_tooltip(Some(sync_status::tooltip(state::header_label(view), sync.as_ref())));
+    if let Ok(menu) = menu::build(app, view, sync.as_ref()) {
         let _ = tray.set_menu(Some(menu));
     }
 }
@@ -82,9 +91,22 @@ fn start_polling(app: AppHandle) {
         loop {
             user_connections::restart_stopped();
             let view = commands::view();
+            sync_status::refresh_if_older(&view, SYNC_INTERVAL);
             let handle = app.clone();
             let _ = app.run_on_main_thread(move || apply(&handle, &view));
             std::thread::sleep(POLL_INTERVAL);
+        }
+    });
+}
+
+/// Pointing at the icon reads folder sync again, unless it was read moments ago.
+fn refresh_sync_on_hover(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let view = commands::view();
+        if sync_status::refresh_if_older(&view, SYNC_HOVER_INTERVAL) {
+            let handle = app.clone();
+            let _ = app.run_on_main_thread(move || apply(&handle, &view));
         }
     });
 }
@@ -111,21 +133,11 @@ fn handle_menu(app: &AppHandle, id: &str) {
             let app = app.clone();
             async move { commands::stop(app, executor_id).await.map(|_| ()) }
         }),
-        // The three surfaces this app exists for. They always open the status
-        // window and select their section, even unpaired, because a hidden
-        // capability is a capability nobody can find.
-        MenuAction::Settings => {
-            commands::show_status(app);
-            let _ = app.emit_to("status", "tray://section/settings", ());
-        }
-        MenuAction::Reach => {
-            commands::show_status(app);
-            let _ = app.emit_to("status", "tray://section/reach", ());
-        }
-        MenuAction::Tools => {
-            commands::show_status(app);
-            let _ = app.emit_to("status", "tray://section/tools", ());
-        }
+        // The surfaces this app exists for. They always open the status window
+        // and select their section, even unpaired, because a hidden capability
+        // is a capability nobody can find. The Sync line also names the team
+        // its status is about, so the console shows that team's Sync tab.
+        MenuAction::Open(section, target) => open_section(app, section, target),
         // Pairing needs a text field, so it opens the status window on its pair
         // form rather than trying to be a dialog.
         MenuAction::Pair => {
@@ -143,6 +155,11 @@ fn handle_menu(app: &AppHandle, id: &str) {
         MenuAction::Quit => app.exit(0),
         MenuAction::Unknown => {}
     }
+}
+
+fn open_section(app: &AppHandle, section: ConsoleSection, target: ConsoleTarget) {
+    commands::show_status(app);
+    let _ = app.emit_to("status", section.event(), target);
 }
 
 fn spawn_action(
@@ -171,20 +188,19 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(Image::from_bytes(tray_state(&view).icon_bytes())?)
         .tooltip(state::header_label(&view))
-        .menu(&menu::build(app, &view)?)
+        .menu(&menu::build(app, &view, None)?)
         // Without this, a left-click opens the menu and the status window is
         // unreachable.
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| handle_menu(app, event.id.as_ref()))
-        .on_tray_icon_event(|tray, event| {
-            if let TrayIconEvent::Click {
+        .on_tray_icon_event(|tray, event| match event {
+            TrayIconEvent::Click {
                 button: MouseButton::Left,
                 button_state: MouseButtonState::Up,
                 ..
-            } = event
-            {
-                commands::show_status(tray.app_handle());
-            }
+            } => commands::show_status(tray.app_handle()),
+            TrayIconEvent::Enter { .. } => refresh_sync_on_hover(tray.app_handle()),
+            _ => {}
         })
         .build(app)?;
     Ok(())
