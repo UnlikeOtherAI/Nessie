@@ -11,6 +11,7 @@ import {
   resolveApprovalRequest,
 } from '../services/approvals.js'
 import type { RouteDeps } from './types.js'
+import { createOutreachServices } from './comms/outreach-context.js'
 import { applyPreparedDeepCrmDisplay, projectDeepCrmApprovalDisplays } from '../services/deepcrm-approval-display.js'
 
 /**
@@ -54,6 +55,9 @@ const APPROVAL_RESOLVE_ERROR_MAP: Record<ApprovalResolveErrorCode, { code: numbe
 
 export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, realtimeHub, requireActorContext } = deps
+  // An outreach batch's Send reads its audience and renders it as the presser. Its price is the
+  // batch page's: no SMS runtime here, so a press shows texts as priced when sent.
+  const effects = { outreach: createOutreachServices(deps, { logger: app.log, sms: null }) }
 
   app.get('/api/approvals', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
@@ -123,6 +127,7 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
       body.resolution,
       body.note,
       deps.humanAuthority,
+      effects,
     )
 
     if (!result) {

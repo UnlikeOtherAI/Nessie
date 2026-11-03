@@ -45,6 +45,7 @@ import {
   type ServerContext,
 } from './lib/server-context.js'
 import { registerApiRoutes } from './register-api-routes.js'
+import { createOutreachServices } from './routes/comms/outreach-context.js'
 import { resolveSiteAgentPilotConfig, resolveSiteAgentAdminOrigin } from './services/site-agent-pilot-config.js'
 import type { RouteDeps } from './routes/types.js'
 import { registerCommsConnectorsFromEnv } from '@nessie/comms-providers'
@@ -412,7 +413,9 @@ export const buildApp = async (
   const stopApiMaintenance = startApiMaintenance(prisma, realtimeHub.pool, {
     buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes,
     realtimeHub,
-  }, fileService, deps.humanAuthority)
+  }, fileService, deps.humanAuthority,
+  // An approved outreach batch whose Send did not finish is admitted by the sweep, as its presser.
+  { outreach: createOutreachServices(deps, { logger: app.log, sms: null }) })
   app.addHook('onClose', async () => {
     await stopApiMaintenance()
   })

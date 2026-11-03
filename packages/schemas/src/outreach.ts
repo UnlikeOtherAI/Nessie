@@ -377,6 +377,16 @@ export const OutreachSendJobSchema = z.object({
 }).strict()
 export type OutreachSendJob = z.infer<typeof OutreachSendJobSchema>
 
+/**
+ * The `clients.batch.send` approval's context: the batch its Send admits, in
+ * the team it belongs to. The effect admits it as the person who pressed.
+ */
+export const OutreachBatchApprovalContextSchema = z.object({
+  batchId: z.string().uuid(),
+  teamId: z.string().uuid(),
+})
+export type OutreachBatchApprovalContext = z.infer<typeof OutreachBatchApprovalContextSchema>
+
 /** What the batch list and a single batch answer with. */
 export const OutreachBatchResponseSchema = z.object({ batch: OutreachBatchSchema }).strict()
 
