@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 
 import { tenantHostKeys } from './keys'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useSessionQueryClient } from '../../providers/session-query-client'
 import { createSessionReadClient, renewExpiredBearer } from '../../lib/api-client'
 import { resolveTenantHost, type TenantTeam } from '../../lib/tenant-host'
 import {
@@ -38,6 +39,9 @@ const couldBeTenantHost = (hostname: string): boolean => {
 export const useTenantHost = () => {
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname
   const enabled = couldBeTenantHost(hostname)
+  // One answer per document, read by the bootstrap, the gate and screens
+  // inside a team's own client alike (session-query-client.ts).
+  const queryClient = useSessionQueryClient()
 
   return useQuery({
     queryKey: tenantHostKeys.resolve(hostname),
@@ -54,7 +58,7 @@ export const useTenantHost = () => {
       // This is a public hostname lookup. A stale bearer must not turn its
       // answer into a session refresh or hide the tenant's sign-in doorway.
       resolveTenantHost(hostname),
-  })
+  }, queryClient)
 }
 
 /**
@@ -75,7 +79,7 @@ export const useTenantHost = () => {
  */
 export const useTenantTeam = (enabled: boolean, userId: string | null) => {
   const { admission, refreshAccessToken, sessionMode, token } = useAuthSession()
-  const queryClient = useQueryClient()
+  const queryClient = useSessionQueryClient()
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname
   const slug = currentTeamPath().slice(1) || null
   const queryKey = tenantHostKeys.team(hostname, slug)
@@ -106,7 +110,7 @@ export const useTenantTeam = (enabled: boolean, userId: string | null) => {
       return createSessionReadClient(token, renew, admission, renewExpiredBearer(sessionMode, renew))
         .get<{ team: TenantTeam | null }>(tenantTeamQuery(hostname, slug))
     },
-  })
+  }, queryClient)
 
   const answeredTeam = query.isSuccess && !query.isPlaceholderData ? query.data.team : undefined
   const failed = query.isError

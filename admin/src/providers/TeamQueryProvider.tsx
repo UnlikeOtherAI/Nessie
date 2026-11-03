@@ -1,6 +1,7 @@
 import { DirectoryRealtimeBridge } from '../bridges/DirectoryRealtimeBridge'
 import { useEffect, useMemo, type PropsWithChildren } from 'react'
-import { QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider, useQueryClient } from '@tanstack/react-query'
+import { SessionQueryClientProvider } from './session-query-client'
 import { getBaseUrl } from '../lib/api-client'
 import { isCurrentTeamContent } from '../lib/team-content-context'
 import { useAuthSession } from './AuthSessionProvider'
@@ -10,6 +11,7 @@ import { readCacheScope } from './read-cache-policy'
 /** Mounted once per generation. Late optimistic rollbacks keep their retired client. */
 export const TeamQueryProvider = ({ children }: PropsWithChildren) => {
   const { me } = useAuthSession()
+  const sessionClient = useQueryClient()
   const state = useMemo(createTeamQueryState, [])
   // The scope comes from the session's `me` — the admitted /me, or on a return
   // visit the bearer-bound session snapshot until /me answers — never from the
@@ -33,5 +35,9 @@ export const TeamQueryProvider = ({ children }: PropsWithChildren) => {
       // A real entitlement retirement clears the client through `retire` above.
     }
   }, [state])
-  return <QueryClientProvider client={state.client}><DirectoryRealtimeBridge />{children}</QueryClientProvider>
+  return (
+    <SessionQueryClientProvider value={sessionClient}>
+      <QueryClientProvider client={state.client}><DirectoryRealtimeBridge />{children}</QueryClientProvider>
+    </SessionQueryClientProvider>
+  )
 }
