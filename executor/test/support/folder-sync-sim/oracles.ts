@@ -183,7 +183,11 @@ export const replicaHonesty = async (world: SimWorld, diverged: ReadonlySet<stri
           : (entry.state === 'conflict' || entry.state === 'preserved') ? rowed : false
       if (!fine) problems.push(`${replica.label}: ${entry.relPath} is stuck ${entry.state} (${entry.detail?.code ?? 'no detail'}) with no row saying why`)
     }
-    const serverOpen = new Set([...replica.view.conflicts.values()].filter((row) => row.state === 'open').map((row) => row.clientConflictId))
+    const rows = [...replica.view.conflicts.values()]
+    for (const row of rows.filter((candidate) => candidate.state === 'resolving')) {
+      problems.push(`${replica.label}: ${row.resolution} picked in Nessie for ${row.relPath} was never applied`)
+    }
+    const serverOpen = new Set(rows.filter((row) => row.state !== 'resolved').map((row) => row.clientConflictId))
     for (const id of openIds) if (!serverOpen.has(id)) problems.push(`${replica.label}: a row open here is not open in Nessie`)
     for (const id of serverOpen) if (!openIds.has(id)) problems.push(`${replica.label}: a row open in Nessie is not open here`)
     const settled = folderSyncCountsAreSettled(state.counts)

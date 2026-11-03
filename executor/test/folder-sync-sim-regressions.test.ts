@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { effects, moveLocalItem, ofType, reasons, run, syncedWorld, updateRemote } from './folder-sync-fixtures.js'
+import { createSyncHarness } from './support/folder-sync-harness.js'
 
 /**
  * Focused regressions for engine bugs the simulator found (each names its
@@ -28,4 +29,29 @@ test('renamed on both sides to the same name — the entry takes the new place, 
   assert.deepEqual(effects(plan), ['adopt'])
   assert.deepEqual(reasons(plan), [])
   assert.equal(ofType(plan, 'adopt')[0]!.relPath, 'Space/Plan.md')
+})
+
+test('seeds 2357, 2360: Keep mine picked in Nessie survives a lost answer, is carried out and reported resolved', async (t) => {
+  const h = await createSyncHarness()
+  t.after(h.cleanup)
+  const doc = h.server.actor.create({ spaceId: h.space.id, parentPageId: null, kind: 'file', title: 'deck.bin', content: 'base' })
+  await h.enable()
+  await h.settle()
+  h.server.actor.edit(doc.id, 'theirs')
+  await h.write('Projects/deck.bin', 'mine')
+  await h.settle()
+  const [row] = [...h.server.conflicts.values()]
+  assert.ok(row)
+  assert.equal(h.server.resolveInNessie(row.clientConflictId, 'keep_mine', '2020-01-01T00:00:00.000Z'), false)
+  assert.equal(h.server.resolveInNessie(row.clientConflictId, 'keep_mine', row.occurredAt), true)
+  // The first answer carrying the choice is lost; Nessie relays it again.
+  h.server.faults.push({ operation: 'report', mode: 'lose_answer' })
+  await assert.rejects(h.pass())
+  // The answer that does arrive is acted on, and the pass asks for another to carry it out.
+  assert.equal((await h.pass()).more, true)
+  await h.settle()
+  assert.equal(h.server.conflicts.get(row.clientConflictId)!.state, 'resolved')
+  assert.equal(h.server.text(h.server.pages.get(doc.id)), 'mine')
+  assert.equal(h.server.pages.get(row.copy!.pageId!)!.status, 'archived')
+  assert.equal((await h.state()).state, 'up_to_date')
 })

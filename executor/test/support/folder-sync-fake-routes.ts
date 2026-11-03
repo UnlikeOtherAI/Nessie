@@ -279,14 +279,31 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
   { method: 'POST', path: /\/report$/u, operation: 'report', handle: (server, body) => {
     const request = parseSigned(server, FolderSyncReportRequestSchema, body)
     server.reports.push(request)
+    // As `reportFolderSync`: a row is upserted; the same `occurredAt` changes
+    // nothing, a new one reopens it (C32); a reported resolution closes it.
     for (const conflict of request.conflicts) {
+      const existing = server.conflicts.get(conflict.clientConflictId)
+      if (existing?.occurredAt === conflict.occurredAt) continue
       server.conflicts.set(conflict.clientConflictId, { ...conflict, state: 'open', resolution: null })
     }
     for (const resolved of request.resolved) {
       const row = server.conflicts.get(resolved.clientConflictId)
       if (row) server.conflicts.set(resolved.clientConflictId, { ...row, state: 'resolved', resolution: resolved.resolution })
     }
-    const answer = FolderSyncReportResponseSchema.parse({ status: server.status, instructions: server.instructions })
+    // Every row still `resolving` is relayed, in every answer, until it settles.
+    const relayed = [...server.conflicts.values()]
+      .filter((row) => row.state === 'resolving' && (row.resolution === 'keep_mine' || row.resolution === 'keep_nessie'))
+      .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))
+      .map((row) => ({
+        clientConflictId: row.clientConflictId,
+        resolution: row.resolution as 'keep_mine' | 'keep_nessie',
+        expectedOccurredAt: row.occurredAt,
+      }))
+    const instructions = {
+      heldDeletes: server.instructions.heldDeletes,
+      resolveConflicts: [...relayed, ...server.instructions.resolveConflicts],
+    }
+    const answer = FolderSyncReportResponseSchema.parse({ status: server.status, instructions })
     server.instructions = { heldDeletes: null, resolveConflicts: [] }
     return answer
   } },

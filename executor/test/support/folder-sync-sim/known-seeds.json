@@ -175,6 +175,16 @@
     "found": "kept edits deleted with their folder were not released (simulator)"
   },
   {
+    "seed": 2357,
+    "steps": 12,
+    "found": "a choice made in Nessie, applied from a report answer, was never carried out or reported resolved"
+  },
+  {
+    "seed": 2360,
+    "steps": 12,
+    "found": "a choice made in Nessie, applied from a report answer, was never carried out or reported resolved"
+  },
+  {
     "seed": 2416,
     "steps": 12,
     "found": "renamed on both sides to one name in another case; the folder kept the local spelling"
