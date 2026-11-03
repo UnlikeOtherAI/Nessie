@@ -2,9 +2,10 @@ import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { TeamDirectoryRecordSchema } from '@nessie/schemas'
 import { createTeamForUser, isCallLinkProviderConfigured, listTeamsForOrganization,
-  ProjectValidationError, UoaBoundOrganizationError, type CallLinkProvider } from '@nessie/team-admin'
+  ProjectValidationError, UoaBoundOrganizationError, type CallLinkProvider, type UoaRosterDeps } from '@nessie/team-admin'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import type { RouteDeps } from './types.js'
 
 type TeamDirectoryDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireOrgAdmin' | 'uoaAssuranceResolver'>
@@ -15,24 +16,37 @@ const configuredCallProviders = (): Record<CallLinkProvider, boolean> => ({
   microsoft_teams: isCallLinkProviderConfigured('microsoft_teams'),
 })
 
-/** The directory and creation share the same decorated wire contract. */
-export const registerTeamDirectoryRoutes = (app: FastifyInstance, deps: TeamDirectoryDeps): void => {
+/**
+ * The directory and creation share the same decorated wire contract.
+ * `rosterDeps` carries the provider transport, as the people routes take it.
+ */
+export const registerTeamDirectoryRoutes = (
+  app: FastifyInstance, deps: TeamDirectoryDeps, rosterDeps: UoaRosterDeps = {},
+): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = deps
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   app.get('/api/teams', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const query = request.query as { projectId?: string }
+    const query = request.query as { memberCounts?: string; projectId?: string }
+    if (query.memberCounts !== undefined && query.memberCounts !== 'true') {
+      sendApiError(reply, 400, 'INVALID_INPUT', 'memberCounts must be true when present')
+      return reply
+    }
     // The shared reader, so the `project_list` tool resolves a team name to the
     // same ids this page shows. Provider *availability* is a deployment fact the
     // API owns, so it is decorated here rather than baked into the record.
+    // Admission's `/org/me` answer is shared with the reader, and every shell
+    // boot reads this list, so the roster count is paid only when asked for.
     const teams = await listTeamsForOrganization(prisma, {
       organizationId: actorContext.tenant.organizationId,
       ...(query.projectId ? { projectIds: [query.projectId] } : {}),
       selectedTeamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
-    }, { assuranceResolver: deps.uoaAssuranceResolver })
+      memberCounts: query.memberCounts === 'true',
+    }, { ...rosterDeps, uoaReadScope: requestUoaReadOf(actorContext) })
 
     const callProviderAvailability = configuredCallProviders()
 
