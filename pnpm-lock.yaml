@@ -951,6 +951,9 @@ importers:
       '@nessie/db':
         specifier: workspace:*
         version: link:../db
+      '@nessie/knowledge':
+        specifier: workspace:*
+        version: link:../knowledge
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime

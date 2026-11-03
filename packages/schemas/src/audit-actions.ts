@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { FOLDER_SYNC_AUDIT_ACTIONS } from './executor-folder-sync.js'
+
 export const AuditActionSchema = z.enum([
   'site_agent.procedure_published',
   'comms.crm.record_created', 'comms.crm.record_updated', 'comms.crm.field_defined',
@@ -212,6 +214,10 @@ export const AuditActionSchema = z.enum([
   'mcp.instance.deleted',
   'mcp.credential.written',
   'mcp.credential.deleted',
+  // Folder sync on a private computer: requested by the machine, then the
+  // owner's allow, pause, resume, turn-off and reauthorize
+  // (docs/standards/folder-sync.md). Sync writes audit as `kb.page.*`.
+  ...FOLDER_SYNC_AUDIT_ACTIONS,
   'executor.access_change.prepared',
   'executor.access_change.confirmed',
   'executor.access_change.rejected',

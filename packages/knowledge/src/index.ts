@@ -322,7 +322,11 @@ export type {
 export { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 export { canReadKnowledgePageVersion } from './version-disclosure-access.js'
 export { publishedPageProjection, knowledgeVersionCaption } from './published-page-projection.js'
-export { readableKnowledgePage, allKnowledgePageVersionsReadable } from './readable-page.js'
+export {
+  allKnowledgePageVersionsReadable,
+  readableKnowledgePage,
+  readableKnowledgePageFromVersions,
+} from './readable-page.js'
 export { readablePageTree } from './readable-page-tree.js'
 export { listNativePageSummaries } from './native-page-summaries.js'
 export type { ListPageSummariesInput } from './native-page-summaries.js'
@@ -352,5 +356,19 @@ export { releasedPublishedPage, releasedProjectBodyProjection } from './project-
 
 // Folder sync: the Documents change journal and archive operations.
 export * from './change-journal.js'
-export { archivePage, restoreArchivedPage, type RestoreArchivedPageOptions } from './native-page-archive.js'
+export {
+  archivePage,
+  archivePageInTransaction,
+  KnowledgeArchiveSubtreeChangedError,
+  restoreArchivedPage,
+  type ArchivePageInTransactionOptions,
+  type RestoreArchivedPageOptions,
+} from './native-page-archive.js'
+export { movePageInTransaction } from './native-provider.js'
+export {
+  addFileVersionInTransaction,
+  markdownProjectionForAttachment,
+  updatePageInTransaction,
+  withVersionNumberRetry,
+} from './native-version-writer.js'
 export type { ArchivePageOptions, KnowledgeSpaceChangeOptions } from './types.js'

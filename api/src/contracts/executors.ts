@@ -13,7 +13,7 @@ import {
   ExecutorDaemonConnectionResponseSchema,
   ExecutorDaemonDescriptorRequestSchema,
   ExecutorDaemonDescriptorResponseSchema,
-  ExecutorDaemonHeartbeatRequestSchema,
+  ExecutorDaemonHeartbeatWithFolderSyncRequestSchema,
   ExecutorDaemonHeartbeatResponseSchema,
   ExecutorEnrollmentRequestSchema,
   ExecutorPrivateAssignmentSchema,
@@ -108,7 +108,8 @@ export type ExecutorDaemonChallengeBody = z.infer<typeof ExecutorDaemonChallenge
 export const ExecutorDaemonClaimBodySchema = ExecutorDaemonClaimRequestSchema
 export type ExecutorDaemonClaimBody = z.infer<typeof ExecutorDaemonClaimBodySchema>
 
-export const ExecutorDaemonHeartbeatBodySchema = ExecutorDaemonHeartbeatRequestSchema
+// The optional folder-sync summary rides the heartbeat (docs/standards/folder-sync.md → "Wire").
+export const ExecutorDaemonHeartbeatBodySchema = ExecutorDaemonHeartbeatWithFolderSyncRequestSchema
 export type ExecutorDaemonHeartbeatBody = z.infer<typeof ExecutorDaemonHeartbeatBodySchema>
 
 export const ExecutorDaemonDescriptorBodySchema = ExecutorDaemonDescriptorRequestSchema
