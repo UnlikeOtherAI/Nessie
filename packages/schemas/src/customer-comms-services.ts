@@ -374,6 +374,12 @@ export const CommsEndpointServiceRecordSchema = z.object({
   /** Requests since the start of today (UTC). */
   todayCount: z.number().int().min(0),
   lastFailure: CommsServiceLastFailureSchema.nullable(),
+  /**
+   * A `team_browser` service's origins the team browser holds no sign-in for
+   * yet, so the section can say where a person still has to sign in; empty
+   * for every other capability.
+   */
+  originsWithoutSignIn: z.array(z.string()).max(COMMS_SERVICE_LIMITS.origins).default([]),
   updatedAt: z.string().datetime(),
 }).strict()
 export type CommsEndpointServiceRecord = z.output<typeof CommsEndpointServiceRecordSchema>
@@ -391,3 +397,29 @@ export const CommsServiceRequestActivityDetailSchema = z.object({
   status: CommsServiceRequestStatusSchema,
 }).strict()
 export type CommsServiceRequestActivityDetail = z.infer<typeof CommsServiceRequestActivityDetailSchema>
+
+/** At most this many requests are listed under one conversation's messages. */
+export const COMMS_CONVERSATION_SERVICE_REQUESTS_LIMIT = 100
+
+/**
+ * One request in an Inbox conversation, under the customer message it answers:
+ * the latest `service_request` activity for it, with the service's name and
+ * where the team can read the request's own thread. Ids and status only.
+ */
+export const CommsConversationServiceRequestSchema = z.object({
+  requestId: z.string().uuid(),
+  serviceId: z.string().uuid(),
+  serviceName: z.string(),
+  inboundMessageId: z.string().uuid(),
+  status: CommsServiceRequestStatusSchema,
+  at: z.string().datetime(),
+  /** The request's thread in the channel's activity room; null until a run has one. */
+  activity: z.object({ endpointId: z.string().uuid(), threadId: z.string().uuid().nullable() }).strict(),
+}).strict()
+export type CommsConversationServiceRequest = z.infer<typeof CommsConversationServiceRequestSchema>
+
+/** `GET /api/comms/conversations/:id/service-requests`, oldest first. */
+export const CommsConversationServiceRequestsSchema = z.object({
+  requests: z.array(CommsConversationServiceRequestSchema).max(COMMS_CONVERSATION_SERVICE_REQUESTS_LIMIT),
+}).strict()
+export type CommsConversationServiceRequests = z.infer<typeof CommsConversationServiceRequestsSchema>

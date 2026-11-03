@@ -102,6 +102,7 @@ import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replie
 import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
 import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
 import { registerCommsCrmMessageSuggestionRoutes } from './routes/comms/crm-message-suggestions.js'
+import { registerCommsConversationServiceRequestRoutes } from './routes/comms/conversation-service-requests.js'
 import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
 import { registerTicketPublicationPreviewRoutes } from './routes/ticket-publication-preview.js'
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
@@ -321,6 +322,7 @@ export const registerApiRoutes = (
   registerCustomerCommsDispositionRoutes(app, deps)
   registerCustomerCommsMessageRoutes(app, deps)
   registerCommsCrmMessageSuggestionRoutes(app, deps)
+  registerCommsConversationServiceRequestRoutes(app, deps)
   registerModelSubscriptionRoutes(app, deps)
   registerAgentModelFundingRoutes(app, deps)
   registerGmailDraftRoutes(app, deps)
