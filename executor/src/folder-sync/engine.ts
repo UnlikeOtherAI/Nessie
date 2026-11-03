@@ -148,8 +148,11 @@ export class FolderSyncEngine {
     try {
       return await this.pass(config, options)
     } catch (error) {
-      if (error instanceof StopPassError) {
-        this.serverStatus = STOP_STATUS[error.code] ?? this.serverStatus
+      // Any call of the pass may be the one that learns Nessie stopped this
+      // computer: a pull refused as turned off is a stop, not a failure to retry.
+      const stopCode = error instanceof StopPassError ? error.code : syncErrorCode(error)
+      if (stopCode && STOP_STATUS[stopCode]) {
+        this.serverStatus = STOP_STATUS[stopCode] ?? this.serverStatus
         this.handshake = this.serverStatus === 'live' ? this.handshake : null
         return this.settle({})
       }
