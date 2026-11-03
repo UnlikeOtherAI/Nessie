@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { collabSurfaceForPage, requestCollabPresence } from '@nessie/knowledge'
-import { COLLAB_PRESENCE_LIMITS } from '@nessie/schemas'
+import { COLLAB_PRESENCE_LIMITS, participantKey } from '@nessie/schemas'
 
 import { sendApiError } from '../lib/api.js'
 import { buildStreamCorsHeaders } from '../lib/server-context.js'
@@ -124,6 +124,8 @@ export const registerKnowledgeLiveRoute = (
         organizationId: actorContext.tenant.organizationId,
         resourceId: pageId,
         clientId,
+        // The lane is a person's (agents never open one), and the leave is theirs.
+        participantKey: participantKey({ type: 'user', id: actorContext.actor.actorId }),
       })
       reply.raw.end()
     })

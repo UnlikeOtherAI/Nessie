@@ -152,9 +152,15 @@ export const CollabPresenceEventSchema = CollabPresenceFrameSchema.extend({
 })
 export type CollabPresenceEvent = z.infer<typeof CollabPresenceEventSchema>
 
+/**
+ * Server → clients. `participantKey` is stamped by the server from whoever
+ * left, never taken from the request: every reader sees every client id on the
+ * lane, so a leave is honoured only for that participant's own client.
+ */
 export const CollabPresenceLeaveSchema = z.object({
   resourceId: z.string().uuid(),
   clientId: z.string().min(1).max(COLLAB_PRESENCE_LIMITS.maxClientIdChars),
+  participantKey: z.string().min(1).max(80),
 })
 export type CollabPresenceLeave = z.infer<typeof CollabPresenceLeaveSchema>
 

@@ -25,7 +25,9 @@ await mkdir(output, { recursive: true })
 const [dana, sam, mira, ...others] = people
 const doc = (input) => frame({ resourceId: documentId, ...input })
 const presence = (events) => events.map((event) => ['collab.presence', event])
-const leave = (clientId) => ['collab.presence.leave', { resourceId: documentId, clientId }]
+// The server stamps whose leave it is; a receiver drops only that participant's client.
+const leave = (clientId, who) => ['collab.presence.leave', { resourceId: documentId, clientId, participantKey: who }]
+const userKey = (person) => `user:${person.id}`
 const until = async (label, check, timeoutMs = 10_000) => {
   const deadline = Date.now() + timeoutMs
   for (;;) {
@@ -179,7 +181,8 @@ try {
         await shot('reader-seven-popover')
         await page.keyboard.press('Escape')
         await until('popover closed', async () => (await popover.count()) === 0)
-        await feed(page, [...others.map((who) => leave(`${who.id}-1`)), leave('mira-1'), leave('sam-1'), leave('run-1')])
+        await feed(page, [...others.map((who) => leave(`${who.id}-1`, userKey(who))), leave('mira-1', userKey(mira)),
+          leave('sam-1', userKey(sam)), leave('run-1', `agent:${agent.id}`)])
         await until('one tile left', async () => (await tiles.count()) === 1)
 
         // ── 6. The same person in two tabs ───────────────────────────────────
@@ -205,7 +208,7 @@ try {
           post.reason === 'move' && post.location.anchor?.headingText === 'Risks' && post.location.mode === 'viewing'))
 
         // ── 8. Lane down: tiles stay, then the one line ──────────────────────
-        await feed(page, [leave('dana-1'), leave('dana-2')])
+        await feed(page, [leave('dana-1', userKey(dana)), leave('dana-2', userKey(dana))])
         await until('no tiles', async () => (await tiles.count()) === 0)
         await dropLanes(page, { down: true })
         await page.locator('[data-testid="collab-presence-paused"]:visible').waitFor()
