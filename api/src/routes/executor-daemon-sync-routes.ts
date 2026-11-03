@@ -152,12 +152,12 @@ export const registerExecutorDaemonSyncRoutes = (
     path: string,
     bodySchema: z.ZodType<TBody, z.ZodTypeDef, unknown>,
     answerSchema: z.ZodType<TAnswer, z.ZodTypeDef, unknown>,
-    handler: (body: TBody, request: FastifyRequest) => Promise<TAnswer>,
+    handler: (body: TBody, request: FastifyRequest, reply: FastifyReply) => Promise<TAnswer>,
   ) => app.post(path, { bodyLimit: JSON_BODY_LIMIT, config: { public: true } }, async (request, reply) => {
     const body = parseInput(bodySchema, request.body, reply)
     if (!body) return reply
     try {
-      return createApiResponse(answerSchema.parse(await handler(body, request)))
+      return createApiResponse(answerSchema.parse(await handler(body, request, reply)))
     } catch (error) {
       if (sendFolderSyncError(reply, error)) return reply
       throw error
@@ -192,10 +192,12 @@ export const registerExecutorDaemonSyncRoutes = (
     (body) => snapshotFolderSync(prisma, syncDeps, body))
 
   route('/api/executor-daemon/sync/changes', FolderSyncChangesRequestSchema, FolderSyncChangesResponseSchema,
-    (body, request) => {
-      // A daemon that hangs up ends its long-poll.
+    (body, _request, reply) => {
+      // A daemon that hangs up ends its long-poll. The response is watched,
+      // not the request: the request stream closes as soon as its body has
+      // been read, which aborted every wait a millisecond after it began.
       const aborted = new AbortController()
-      request.raw.once('close', () => aborted.abort())
+      reply.raw.once('close', () => { if (!reply.raw.writableEnded) aborted.abort() })
       return pullFolderSyncChanges(prisma, syncDeps, body, { signal: aborted.signal })
     })
 
@@ -224,14 +226,19 @@ export const registerExecutorDaemonSyncRoutes = (
       return answer
     })
 
+  // Audited once, when the archive is applied — a receipt replay is not
+  // another archive — and with a held-delete batch only when the owner
+  // confirmed that batch in Nessie.
   route('/api/executor-daemon/sync/pages/:pageId/archive', FolderSyncArchiveRequestSchema,
-    FolderSyncArchiveResponseSchema, async (body, request) => {
-      const answer = await archiveFolderSyncPage(prisma, syncDeps, pathId(request, 'pageId'), body)
-      await audit(request, body.executorId, 'kb.page.archived', body.pageId, {
-        archivedPageIds: answer.archivedPageIds.length, heldDeleteBatchId: body.heldDeleteBatchId,
-      })
-      return answer
-    })
+    FolderSyncArchiveResponseSchema, (body, request) => archiveFolderSyncPage(
+      prisma, syncDeps, pathId(request, 'pageId'), body, {
+        onApplied: (applied) => audit(request, body.executorId, 'kb.page.archived', body.pageId, {
+          archivedPageIds: applied.archivedPageIds.length,
+          heldDeleteBatchId: applied.heldDeleteBatchId,
+          ...(applied.heldDeleteClaimed && applied.heldDeleteBatchId === null
+            ? { heldDeleteDecidedOnComputer: true } : {}),
+        }),
+      }))
 
   route('/api/executor-daemon/sync/uploads', FolderSyncUploadBeginRequestSchema, FolderSyncUploadBeginResponseSchema,
     (body) => beginFolderSyncUpload(prisma, syncDeps, body))

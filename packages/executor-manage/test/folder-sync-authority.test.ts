@@ -187,6 +187,31 @@ dbTest('an idle long-poll answers a pause within one fallback poll', async () =>
   }
 })
 
+dbTest('a long-poll answers with what the owner may read after the wait, not before it', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const secret = await world.page(world.spaces.sensitive.id, { title: 'Salaries', body: '<p>One</p>' })
+    const { cursors } = await snapshotFolderSync(prisma, world.deps, snapshotBody(world))
+    assert.ok(world.spaces.sensitive.id in cursors)
+    const waiting = pullFolderSyncChanges(prisma, { ...world.deps, fallbackPollMs: 100 },
+      world.signed('changes', { cursors, wait: true }) as never)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    // While it waits, sensitive spaces are left out, then a sensitive page changes.
+    await prisma.executorFolderSync.update({ where: { executorId: world.executorId }, data: { includeSensitive: false } })
+    await world.provider.updatePage(secret.id, {
+      organizationId: world.organizationId, body: '<p>Two</p>', authorType: 'user', authorId: world.colleagueId,
+    })
+    const answer = await waiting
+    assert.equal(answer.pages.some((page) => page.id === secret.id), false, 'the page is not described')
+    assert.equal(answer.spacesChanged, true, 'the daemon is sent to a snapshot')
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
 dbTest('a denied authority moves the row to needs_reauthorization with exactly one alert', async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)
