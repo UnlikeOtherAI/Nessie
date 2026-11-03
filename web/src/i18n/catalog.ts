@@ -14,13 +14,17 @@
 import { use } from 'react'
 
 import type common from './locales/en-gb/common.json'
+import type privacy from './locales/en-gb/privacy.json'
 import type prompt from './locales/en-gb/prompt.json'
+import type terms from './locales/en-gb/terms.json'
 import { useLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
 export type Catalogs = {
   common: typeof common
+  privacy: typeof privacy
   prompt: typeof prompt
+  terms: typeof terms
 }
 
 export type Namespace = keyof Catalogs
