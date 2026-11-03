@@ -28,6 +28,7 @@ export const inventoryUoaSavedAuthorities = async (db, organizationIds, options 
     ['endpoint_monitor', 'commsEndpoint', { organizationId, monitorUserId: { not: null } },
       'monitorAuthorizationOrigin'],
     ['endpoint_grant', 'commsEndpointAgentAccess', { organizationId }, 'authorizationOrigin'],
+    ['service_grant', 'commsEndpointService', { organizationId }, 'authorizationOrigin'],
     ['question_release', 'commsQuestion', { conversation: { organizationId } }, 'answerAuthorizationOrigin'],
     ['newsletter_epoch', 'newsletterSendAuthorityEpoch', { organizationId }, 'actorContext'],
     ['newsletter_send', 'newsletterCampaign', { organizationId }, 'sendActorContext'],
