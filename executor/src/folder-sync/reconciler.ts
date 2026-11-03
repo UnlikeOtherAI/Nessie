@@ -245,7 +245,11 @@ const decide = (
     if (state.entry.kind === 'folder' && state.L?.item) folderAtRaw.set(nameKey(state.L.item.relPath), state)
   }
   for (const { entry, L, R } of states) {
-    if (R.change === 'deleted' && L && L.change !== 'deleted' && (L.contentChanged || L.change === 'moved')) {
+    // Only once the kept child is settled: the folder and the child are then
+    // recreated in one pass, and the row says why (C5b). Until then the folder
+    // is kept whole and waits with it.
+    if (R.change === 'deleted' && L && L.change !== 'deleted' && (L.contentChanged || L.change === 'moved')
+      && L.stable && !L.needsHash) {
       recreateFrom(entry.parentPageId, true)
     }
   }
