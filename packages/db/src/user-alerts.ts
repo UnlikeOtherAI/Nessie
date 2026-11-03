@@ -366,6 +366,34 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       },
     },
     {
+      // Folder sync on a private computer (docs/standards/folder-sync.md): its
+      // pairing owner's alone, while they still own it and it still syncs.
+      // A health row surfaces while the sync is still unhealthy and a conflict
+      // row while the computer has an open conflict, so reauthorizing or
+      // deciding stops it surfacing with nothing to delete. Removing the
+      // computer cascades the row away; turning sync off hides it.
+      kind: 'executor_folder_sync',
+      executor: {
+        is: {
+          organizationId: input.organizationId,
+          pairingOwnerUserId: input.userId,
+          removedAt: null,
+          scopeKind: 'private',
+          folderSync: { is: { ownerUserId: input.userId, status: { not: 'disabled' } } },
+        },
+      },
+      OR: [
+        {
+          metadata: { path: ['type'], equals: 'health' },
+          executor: { is: { folderSync: { is: { healthReason: { not: null } } } } },
+        },
+        {
+          metadata: { path: ['type'], equals: 'conflict' },
+          executor: { is: { folderSyncConflicts: { some: { state: 'open' } } } },
+        },
+      ],
+    },
+    {
       // The Agent Store (docs/plans/2026-10-05-agent-store/03-architecture.md
       // → "Alerts and audit"). A public submission waiting is every
       // super-admin's while it waits: the first decision stops it surfacing on

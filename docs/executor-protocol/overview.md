@@ -20,6 +20,7 @@ this document.
 - [Command cancellation](command-cancellation.md) — signed Stop/Pause delivery and process teardown
 - [Managed runtime custody](managed-runtime-custody.md) — native process admission and installed release proof
 - [Personal inference sign-in](personal-inference-auth.md) — local OAuth, profile authority and credential custody
+- [Folder sync](folder-sync.md) — the signed `sync` lane that mirrors a private computer owner's Documents
 
 ## 1. Scope and non-goals
 
@@ -416,6 +417,16 @@ its place and sends that, with its own digest; a lost response replays the
 replacement, never the refused result. Images a terminal result references are
 kept beside the journal and uploaded before its receipt, under their own signed
 `attachment` domain ([command-attachments.md](command-attachments.md)).
+
+Folder sync is a separate lane beside the command poll, not a command. On a
+`private` executor whose owner allowed it in Nessie, the daemon's sync engine
+calls `/api/executor-daemon/sync/*` with JSON bodies signed under one domain,
+`nessie.executor.daemon.sync.v1`, whose signed `operation` field keeps one
+request from being replayed as another; the two byte routes carry the same
+envelope in headers. Every request re-prepares the owner's captured authority
+live, and toggling sync is never a descriptor revision. The wire is
+[folder-sync.md](folder-sync.md); the semantics are
+[the folder sync standard](../standards/folder-sync.md).
 
 Stop and Pause persist cancellation of the exact dispatched command and new
 daemons collect it through a separate signed `cancel` check on this same poll

@@ -23,6 +23,7 @@ import {
   openForUpload,
   sha256,
   writeNewFile,
+  type LocalStat,
 } from './local-fs.js'
 import type { LocalScanner } from './local-scan.js'
 import { mergeText } from './merge.js'
@@ -164,23 +165,51 @@ export const fetchVerified = async (
   return part
 }
 
-/** Record a page's content as now on disk at `relPath`, agreed at `base`. */
+/**
+ * The file at `absolute` as it is now: its stat and the hash of the bytes
+ * read (null when it moved while it was read), and the bytes themselves when
+ * `keepBytes`. Nothing is assumed from what sync wrote there a moment ago — a
+ * person may have saved over it since.
+ */
+const readOnDisk = async (
+  absolute: string, keepBytes: boolean,
+): Promise<{ found: LocalStat | null; hash: string | null; bytes: Uint8Array | null }> => {
+  const found = await lstatOrNull(absolute)
+  if (found?.type !== 'file') return { found, hash: null, bytes: null }
+  const bytes = keepBytes ? new Uint8Array(await readFile(fsPath(absolute))) : null
+  const hash = bytes ? sha256(bytes) : await hashFile(absolute)
+  const after = await lstatOrNull(absolute)
+  const still = after !== null && after.fileId === found.fileId && after.size === found.size
+    && after.mtimeMs === found.mtimeMs
+  return still ? { found, hash, bytes } : { found: after, hash: null, bytes: null }
+}
+
+/**
+ * Record a page's content as now on disk at `relPath`, agreed at `base`. The
+ * entry's local hash is the hash of the bytes actually there: a save that
+ * landed after the install (or after the write answered) stays a local
+ * change and uploads, and only bytes that hash to the base become the merge
+ * base (A7) — never another generation under the base's name.
+ */
 export const recordOnDisk = async (
   ctx: RunnerContext, page: SyncPage, relPath: string, base: SyncEntryBase,
   state: 'synced' | 'pending_upload' = 'synced',
+  /** The base's bytes when the caller holds them (a verified download), kept even if the file moved on. */
+  baseBytes?: Uint8Array,
 ): Promise<void> => {
   const absolute = confinedPath(ctx.teamDir, relPath)
-  const found = await lstatOrNull(absolute)
-  const localHash = found?.type === 'file' ? (state === 'synced' ? base.contentHash : await hashFile(absolute)) : null
+  const keepText = base.contentHash !== null && keepsBaseText(page)
+  const { found, hash, bytes } = await readOnDisk(absolute, keepText && !baseBytes)
+  const agreed = found?.type !== 'file' || (hash !== null && hash === base.contentHash)
   const previous = ctx.store.entry(page.id)
-  const local = found ? localOf(found, localHash, ctx.now()) : null
-  const entry = { ...entryFor(page, relPath, base, local, previous), state }
+  const local = found ? localOf(found, hash, ctx.now()) : null
+  const entry = { ...entryFor(page, relPath, base, local, previous), state: agreed ? state : 'pending_upload' as const }
   await ctx.store.put(entry)
-  if (found) ctx.scanner.written(relPath, found, localHash)
-  if (state === 'synced' && base.contentHash !== null && keepsBaseText(page) && found?.type === 'file') {
-    const bytes = new Uint8Array(await readFile(fsPath(absolute)))
-    await ctx.store.setBase(page.id, { bytes, contentHash: base.contentHash })
-  } else if (state === 'synced') {
+  if (found) ctx.scanner.written(relPath, found, hash)
+  const text = baseBytes ?? (agreed ? bytes : null)
+  if (keepText && found?.type === 'file' && text && sha256(text) === base.contentHash) {
+    await ctx.store.setBase(page.id, { bytes: text, contentHash: base.contentHash! })
+  } else if (state === 'synced' || !agreed) {
     await ctx.store.setBase(page.id, null)
   }
 }
@@ -195,6 +224,7 @@ export const runDownload = async (
     throw new FolderSyncLocalDriftError('The plan never saw these bytes; they are not replaced.')
   }
   const part = await fetchVerified(ctx, action.pageId, action.versionId, action.contentHash, action.byteLength)
+  const baseBytes = await baseTextOf(page, part)
   await installFile(ctx.teamDir, part, confinedPath(ctx.teamDir, action.relPath), {
     expectHash: action.expect.local?.contentHash ?? null,
     readOnly: action.readOnly,
@@ -209,8 +239,12 @@ export const runDownload = async (
     : ctx.store.entry(page.id)?.base.revision ?? 0
   await recordOnDisk(ctx, page, action.relPath, {
     versionId: action.versionId, revision, contentHash: action.contentHash,
-  })
+  }, 'synced', baseBytes)
 }
+
+/** A verified version's bytes, read before they are installed, when they are kept as the merge base (A7). */
+const baseTextOf = async (page: SyncPage, part: string): Promise<Uint8Array | undefined> =>
+  keepsBaseText(page) ? new Uint8Array(await readFile(fsPath(part))) : undefined
 
 /**
  * Every write answer lands here. `written`, `created` and `already_current`
@@ -224,6 +258,8 @@ export const afterWrite = async (
   ctx: RunnerContext, answer: FolderSyncPageResponse, sentHash: string, relPath: string,
   /** The action's journal id: names the hidden siblings of a replace so a replay can recover them. */
   tag?: string,
+  /** The bytes that were sent, when held (a merge): they stay the merge base even if the file moved on. */
+  sentBytes?: Uint8Array,
 ): Promise<void> => {
   const page = answer.page
   ctx.pages.set(page.id, page)
@@ -253,16 +289,17 @@ export const afterWrite = async (
   if (head && head.contentHash !== sentHash && nowHash === sentHash) {
     try {
       const part = await fetchVerified(ctx, page.id, head.versionId, head.contentHash, head.byteLength)
+      const baseBytes = await baseTextOf(page, part)
       await installFile(ctx.teamDir, part, absolute, {
         expectHash: sentHash, readOnly: page.readOnly, ...(tag ? { tag } : {}),
       })
-      await recordOnDisk(ctx, page, relPath, { ...base, contentHash: head.contentHash })
+      await recordOnDisk(ctx, page, relPath, { ...base, contentHash: head.contentHash }, 'synced', baseBytes)
       return
     } catch (error) {
       if (!(error instanceof FolderSyncLocalDriftError)) throw error
     }
   }
-  await recordOnDisk(ctx, page, relPath, base, nowHash === sentHash ? 'synced' : 'pending_upload')
+  await recordOnDisk(ctx, page, relPath, base, nowHash === sentHash ? 'synced' : 'pending_upload', sentBytes)
 }
 
 const baseRevisionFor = (ctx: RunnerContext, pageId: string, planned: number): number =>
@@ -402,7 +439,7 @@ export const runMerge = async (
       mime: mimeFor(action.relPath),
     }, memorySource(result.bytes, mergedHash))
   await rm(fsPath(part), { force: true })
-  await afterWrite(ctx, answer, mergedHash, action.relPath, tag)
+  await afterWrite(ctx, answer, mergedHash, action.relPath, tag, result.bytes)
   return true
 }
 

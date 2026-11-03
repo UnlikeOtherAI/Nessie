@@ -186,8 +186,20 @@ byId('hide').onclick = () => attempt(async () => { await autosave.flush(); await
 byId('open-nessie').onclick = () => attempt(() => invoke('executor_open_nessie', {
   apiBaseUrl: connectionNames.get(currentExecutorId)?.apiBaseUrl ?? 'nessie',
 }))
+/**
+ * The tray and the menu bar open a tab with `tray://section/<name>`. Their
+ * payload may name the team to show first (`{ executorId }`), as the Sync line
+ * does for the team its status is about; a team this page does not list is
+ * ignored, and the tab still opens.
+ */
+const openSection = async (tab, target) => {
+  const executorId = typeof target?.executorId === 'string' ? target.executorId : null
+  const listed = !connections.length || connections.some((connection) => connection.executorId === executorId)
+  if (executorId && listed) await selectTeam(executorId)
+  await showTab(tab)
+}
 for (const [event, tab] of [['teams', 'teams'], ['settings', 'settings'], ['reach', 'folders'], ['tools', 'commands'], ['sync', 'sync']]) {
-  listen(`tray://section/${event}`, () => attempt(() => showTab(tab)))
+  listen(`tray://section/${event}`, (target) => attempt(() => openSection(tab, target)))
 }
 listen('tray://pair', () => attempt(openPairDialog))
 window.addEventListener('DOMContentLoaded', () => {

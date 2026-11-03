@@ -9,21 +9,21 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
     private var webView: WKWebView?
     private var bridge: ExecutorConsoleBridge?
     private var entryURL: URL?
-    private var section: ConsoleSection = .settings
+    private var target = ConsoleTarget(section: .settings)
     private var teams = false
     private var pair = false
 
     init(connections: ExecutorConnections) { self.connections = connections }
 
     func showTeams(pair: Bool = false) {
-        show(.settings)
+        show(ConsoleTarget(section: .settings))
         teams = true
         self.pair = pair
         selectSection()
     }
 
-    func show(_ section: ConsoleSection) {
-        self.section = section
+    func show(_ target: ConsoleTarget) {
+        self.target = target
         teams = false
         pair = false
         if let window {
@@ -62,7 +62,11 @@ final class ConsoleWindowController: NSObject, NSWindowDelegate, WKNavigationDel
     }
 
     private func selectSection() {
-        let event = teams ? (pair ? "tray://pair" : "tray://section/teams") : "tray://section/\(section.rawValue)"
+        guard teams else {
+            webView?.evaluateJavaScript(target.script)
+            return
+        }
+        let event = pair ? "tray://pair" : "tray://section/teams"
         webView?.evaluateJavaScript("window.dispatchEvent(new Event('\(event)'))")
     }
 

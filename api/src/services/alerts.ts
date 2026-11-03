@@ -9,6 +9,7 @@ import {
   type PaginationDirection,
   type PaginationMeta,
   ClientsAttentionSummarySchema,
+  ExecutorFolderSyncAlertSummarySchema,
   SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -201,6 +202,13 @@ const mapAlertRecord = (
   // Which application, country and decision, as written when the decision was recorded.
   ...(alert.kind === 'sms_application_decision'
     ? { smsApplicationDecision: SmsApplicationDecisionSummarySchema.safeParse(alert.metadata).data ?? null }
+    : {}),
+  // The computer whose Sync tab the row opens, and what happened there.
+  ...(alert.kind === 'executor_folder_sync'
+    ? {
+        executorId: alert.executorId ?? null,
+        executorFolderSync: ExecutorFolderSyncAlertSummarySchema.safeParse(alert.metadata).data ?? null,
+      }
     : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,

@@ -178,6 +178,30 @@ quoted, absolute `nessie-desktop.exe` counts; if it is found but cannot start,
 the browser opens instead and the tray logs why. Both Windows supervisors share runtime-integrity and daemon
 lease verification in `executor/windows-common`.
 
+## Sync entry point
+
+The Windows tray menu and the macOS status menu carry a Sync line under
+**Tools it can run…**. It shows the live status of the team that most needs
+the person — "Sync: 3 conflicts", "Sync: allow it in Nessie", "Sync: up to
+date", "Sync: off" — and opens the console on that team's **Sync** tab. With
+no status read yet it reads **Sync…** and still opens the tab. Both apps
+derive the line from the same fields with the same rule as the tab's status
+line: never "up to date" while anything is pending, waiting or in conflict,
+and open conflicts named by count. Windows reads them from each owned team's
+`sync status --json` every 30 seconds and when the pointer reaches the icon
+(`sync_status.rs`); macOS reads `describe --json`'s `folderSync`, which it
+already runs every 5 seconds (`FolderSyncLine.swift`). Sync that needs the
+person — a conflict, held deletions, a missing folder or full disk, an Allow
+in Nessie — also turns the icon amber and adds the line to its tooltip.
+
+Every menu line opens the console with the existing `tray://section/<name>`
+event. Its payload may name a team, `{ "executorId": "…" }` (a Tauri event
+payload on Windows, a `CustomEvent` detail on macOS, normalised by
+`native.js`); the console selects that team before showing the tab and
+ignores a team it does not list. The tray's `ConsoleSection`/`ConsoleTarget`
+(`menu.rs`) and the menu bar's `ConsoleTarget` (`ConsoleSection.swift`)
+are the only senders.
+
 ## Folder and command rules
 
 Folders grant the executor's file tools named roots. Draft-file and guest
@@ -231,6 +255,28 @@ Nessie's Sessions surface exposes live terminal views under its existing
 access checks. The full contract is
 [terminal sessions](executor-protocol/terminal-sessions.md#what-a-terminal-may-start).
 
+## Document folder sync on this computer
+
+The console's **Sync** tab, for the team picked in the header, keeps a copy of
+that team's documents in a folder on this computer: **Sync documents**, the
+folder with **Choose folder…** (suggested `~/Documents/Nessie`), **Pause**,
+**Open folder**, **Deleted files…** (30 days, each with **Restore**), the
+honest status line, **Files to check** (Use my version, Use Nessie's version,
+Keep both, Show in folder) and held deletions. It is offered only on a
+computer that is the owner's alone; the owner then allows it on the
+computer's Sync tab in Nessie, which **Open Nessie** opens (the request also
+shows on the computer's Overview and under Documents), and nothing is copied
+before that. Conflicts and held deletions can be decided here or in Nessie;
+either way the daemon carries the choice out. Every change autosaves
+through `sync --input-stdin`, so no path travels on a command line, and the
+switch is not a permission: it never restarts the connection or changes the
+signed descriptor. The sync folder is never a file-tool folder, and it may not
+overlap one. Windows uses `executor_sync_*` Tauri commands and macOS the same
+names in `ExecutorConsoleBridge.swift`; both run the CLI's `sync` command.
+`executor/tray-windows/test/renderer-harness.mjs --sync-only` checks the tab.
+The CLI is in [executor packages](running-the-apps/executor-cli.md#folder-sync)
+and the rules in [the folder sync standard](standards/folder-sync.md).
+
 ## CLI
 
 ```sh
@@ -275,7 +321,9 @@ and login settings with their notifications, a refused save putting its switch
 back with Try again, Only listed commands waiting for its first command, the
 last folder's disabled Remove,
 independent permissions per team, the global switch and Remove, and captures
-both platforms' screens. The existing admin `test:e2e:executor-pairing`
+both platforms' screens. Its Sync suite also sends the Sync line's event on
+both hosts — while the team list is still loading, with an unlisted team and
+with none — and checks the named team's tab opens. The existing admin `test:e2e:executor-pairing`
 checks the popup on desktop and mobile widths. Runtime tests cover local deny
 precedence, the allow-all default for unset legacy policies, default folders
 per platform, refusal before guest launch, and exclusion of new rules from

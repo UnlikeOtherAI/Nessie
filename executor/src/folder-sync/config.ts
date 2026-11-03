@@ -57,6 +57,16 @@ export const saveFolderSyncConfig = (
   stateDir: string, config: FolderSyncConfig, security: StateSecurityDeps = {},
 ): Promise<void> => writeStateJson(folderSyncPaths(stateDir).config, config, security)
 
+/**
+ * Turned off in Nessie: the switch here goes off too. Nessie's handshake asks
+ * again for a turned-off sync, so a daemon that kept its switch on re-raised
+ * the request within seconds; only a person turning it on here asks anew.
+ */
+export const switchFolderSyncOffHere = async (stateDir: string, security: StateSecurityDeps = {}): Promise<void> => {
+  const config = await loadFolderSyncConfig(stateDir)
+  if (config.enabled) await saveFolderSyncConfig(stateDir, { ...config, enabled: false }, security)
+}
+
 /** `~/Documents/Nessie`: the person's mirror, deliberately not the agents' `~/Nessie`. */
 export const defaultFolderSyncRoot = (home = homedir()): string => join(home, 'Documents', 'Nessie')
 
