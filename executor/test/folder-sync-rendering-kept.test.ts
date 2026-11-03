@@ -30,6 +30,7 @@ test('a re-encoded image and a re-written document converge on Nessie\'s bytes; 
   // Front matter comes back as a heading; a photo loses its metadata byte.
   h.server.render = (markdown) => markdown.replace(/^---\ntitle: (.*)\n---\n/u, '---\n\n## title: $1\n')
   h.server.storeFile = (bytes, name) => (name.endsWith('.jpg') ? bytes.subarray(0, bytes.length - 1) : bytes)
+  h.server.actor.create({ spaceId: h.space.id, parentPageId: null, kind: 'document', title: 'Trip', content: 'Day one\n' })
   await h.enable()
   await h.settle()
   const note = '---\ntitle: Trip\n---\nDay one\n'
