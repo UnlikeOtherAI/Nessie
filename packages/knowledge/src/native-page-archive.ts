@@ -85,6 +85,12 @@ export const archivePage = async (
   pageId: string,
   options: ArchivePageOptions = {},
 ) => {
+  const core = await prisma.agentCoreDocument.findUnique({ where: { pageId }, select: { role: true } })
+  if (core) {
+    throw new KnowledgeConflictError(
+      `Required agent instructions cannot be archived; edit ${coreDocumentFilename(core.role)} instead`,
+    )
+  }
   // A folder takes everything inside it along: archiving the folder row alone
   // left its documents live under a parent nobody could open — still found by
   // search, Latest and the agents' tools, and still holding storage.
