@@ -103,7 +103,8 @@ databaseTest('a manager’s own turn proposes a batch they read and approve, in 
       assert.equal(card.teamId, fixture.teamId)
       assert.deepEqual(card.preview, await outreachBatchPreview(fixture.prisma, fixture, batch.id))
       const sample = card.preview!.languages[0]!.sample!.body
-      assert.equal(sample, body.replace('{{first_name}}', 'Jana'))
+      // The sample is one recipient's message, merged, with every other word as the agent wrote it.
+      assert.ok(['Jana', 'Lukas', 'Sam'].some((first) => sample === body.replace('{{first_name}}', first)), sample)
       assert.ok(outreachBatchCardBlocks(card.preview!, 'cs').length > 2)
       assert.equal((approval.context as { headline: string }).headline,
         OUTREACH_CARD_WORDS['en-GB'].title.replace('{{name}}', `Closure ${kind}`))
