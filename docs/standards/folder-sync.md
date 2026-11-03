@@ -799,8 +799,10 @@ once and is unchanged.
 ## Verification
 
 The focused gate is `test:folder-sync` in `@nessie/executor` (engine, matrix,
-simulator), `@nessie/knowledge` (journal) and `@nessie/executor-manage`
-(service against Postgres); see
+simulator), `@nessie/knowledge` (journal, document projection),
+`@nessie/executor-manage` (service), `@nessie/runtime` (multipart store) and
+`@nessie/api` (daemon and person routes, bell), the last four against
+Postgres, plus the headless admin `test:e2e:folder-sync` journey; see
 [focused gates](../testing/focused-gates.md#folder-sync) for the command,
 the simulator's replay switches and what each package covers. The real-data
 acceptance is [the verification runbook](../testing/folder-sync-verification.md):
