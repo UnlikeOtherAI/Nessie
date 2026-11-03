@@ -54,7 +54,7 @@ export async function* parseTaskSetSource(
           : source.format === 'xlsx' ? taskSetExcelRecords(stream, source) : taskSetSqliteRecords(stream, source)
     for await (const record of records) {
       if (record.ordinal < (source.selection.firstRow ?? 1)) continue
-      if (record.ordinal > (source.selection.lastRow ?? Infinity)) continue
+      if (record.ordinal > (source.selection.lastRow ?? Infinity)) break
       yield record
     }
   } finally { stream.destroy(); input.destroy() }

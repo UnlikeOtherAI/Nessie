@@ -179,3 +179,4 @@ export { reconcilePersistentCodingSourceExpiry } from './uoa-executor-coding-wit
 
 export type { PersonDisplayNameReader } from './person-display-reader.js'
 export * from './realtime-directory-replay.js'
+export { projectContentReadLevel } from './project-read-policy.js'

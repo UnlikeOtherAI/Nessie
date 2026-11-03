@@ -40,6 +40,7 @@ import { threadLabelOf, withThreadLabel } from './thread-token.js'
 import { buildSpecialistRoutingBlock, type SpecialistRoutingFacts } from './specialist-routing.js'
 import { buildDeepCrmRoutingBlock, type DeepCrmRoutingFacts } from './deepcrm-routing.js'
 import { buildOutcomeJobPromptBlock, type OutcomeJobPromptFacts } from './outcome-job-prompt.js'
+import { workerReportEvidenceInstruction } from '../worker-report-contract.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
 
@@ -346,6 +347,11 @@ export const buildModelPrompt = (
       { content: options.replyPlan, role: 'system' },
       'prompt_system',
     ))
+  }
+  if (context.workerAssignment) {
+    messages.push(coverProviderInputComponent({
+      role: 'system', content: workerReportEvidenceInstruction(context.run.id),
+    }, 'prompt_system'))
   }
 
   // Keep one authoritative delivery fact beside the current request, after

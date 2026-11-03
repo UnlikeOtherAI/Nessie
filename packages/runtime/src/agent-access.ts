@@ -5,8 +5,8 @@ import {
   conversableSiteAgentFilter,
 } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
+import { matchesCapturedHumanAuthority } from './captured-human-authority.js'
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps } from './uoa-live-entitlements.js'
 
@@ -96,13 +96,25 @@ export class AgentAccessUnavailableError extends Error {
 
 /**
  * Live entitlements for an agent read: an authoritative refusal is `denied`,
- * and a UOA that could not answer throws `AgentAccessUnavailableError`.
+ * and a UOA that could not answer throws `AgentAccessUnavailableError`. A
+ * caller that carries the request's admitted actor as `sourceActor` is
+ * answered from that original authority, once its fields name that actor.
  */
 export const resolveAgentReadEntitlements = async (
   prisma: Parameters<typeof resolveLiveEntitlementDecision>[0],
-  input: Parameters<typeof resolveLiveEntitlementDecision>[1],
+  input: Parameters<typeof resolveLiveEntitlementDecision>[1] & {
+    sourceActor?: AuthorizedActionContext; teamId?: string
+  },
   deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<LiveEntitlements> => {
+  const actor = input.sourceActor
+  if (actor?.actionContext.uoaIdentity) {
+    if (!matchesCapturedHumanAuthority({ actor: { actorType: 'user', actorId: input.userId },
+      tenant: { organizationId: input.organizationId, teamId: input.teamId ?? actor.tenant.teamId },
+      actionContext: { requestId: 'agent-read', uoaIdentity: input.uoaIdentity ?? actor.actionContext.uoaIdentity },
+    }, actor)) return { kind: 'denied' }
+    return resolveOriginalActorEntitlements(prisma as PrismaClient, actor)
+  }
   const decision = await resolveLiveEntitlementDecision(prisma, input, deps)
   if (decision.status === 'unavailable') throw new AgentAccessUnavailableError()
   return decision.status === 'allowed' ? decision.entitlements : { kind: 'denied' }
