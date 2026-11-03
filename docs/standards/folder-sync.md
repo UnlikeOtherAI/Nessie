@@ -187,10 +187,50 @@ means the case leaves no row.
 | C25 | Page moved across spaces in Nessie | Local move; a pending local edit is re-based | |
 | C26 | Space renamed | Local directory rename; pending edits re-pathed | |
 | C27 | Markdown the editor cannot hold | Markdown → HTML is total; nothing refused | |
+| C28 | Committed save whose response was lost | The retry carries the same `operationKey` and gets the original answer from the receipt; no copy | |
+| C29 | Retry after the upload session expired | `upload_complete` answers from the completed session or the operation receipt; nothing is written twice | |
+| C30 | Typing continues during an upload | The acknowledgement moves the base to the uploaded generation; the file stays `modified` against it and uploads again | |
+| C31 | Autosave after the conflict row was resolved | The entry's open conflict is cleared; the next divergence is planned afresh, never appended to the old copy. A late save against the resolved copy fails its own base and replans | |
+| C32 | Resolution racing a newly advanced copy | Keep mine / Keep Nessie's applies only while `occurredAt`, the head version and the copy hash match; otherwise the row is re-reported `open` with a new `occurredAt` | `edited_on_both_sides` |
+| C33 | Three writers, one base | The CAS admits the first; identical bytes answer `already_current`; a differing later writer is C1 and its row is C1's | |
+| C34 | Archived-bytes purge racing reference creation | The purge takes `lockNativePage` and re-checks; `upload_complete` holds its session row `FOR UPDATE`; neither frees what the other references | |
+| C35 | Delete, restore, then an old edit | The restore moved the revision on, so the old edit gets 409 `lifecycle_changed` and replans | |
+| C36 | No-op save from an old base, or from head | `remote_only` (download the head) or `already_current`; no version, no 409 | |
 
 The reason codes are a closed set (`FOLDER_SYNC_CONFLICT_REASONS`); the admin
 and the console translate each one, so a new code is a new translation in
 every locale.
+
+### Honest status
+
+- An entry is `synced` only after a write answered `written`, `created` or
+  `already_current` and the file re-hashes to what was sent. It is
+  `preserved` when its bytes are safe in Nessie but are not the shared
+  version: a conflicted copy holds them, or the write answered `remote_only`.
+  A `preserved` entry is not pending; its conflicted-copy row counts in
+  `openConflicts`.
+- The engine reports `up_to_date` only when `folderSyncCountsAreSettled`
+  holds: `pendingUploads + pendingDownloads + waiting = 0` and
+  `openConflicts = 0`. Otherwise it is `syncing` (work pending) or
+  `needs_attention` (open conflicts). The admin's Sync tab derives its state
+  from the report's `counts` with the same function, never from a 2xx.
+
+### Guarded resolution
+
+A Keep mine or Keep Nessie's choice acts on the row as the person saw it. The
+row carries `occurredAt` (its version: every re-report sets a new one),
+`headVersionId` (Nessie's head it was decided against, null when the page had
+none) and `copy.contentHash` (the copy's bytes when reported). The person
+route takes `expectedOccurredAt` and sets `resolving` only when it matches the
+row, otherwise it answers 409 `EXECUTOR_FOLDER_SYNC_STATE_INVALID` and the
+screen reloads. The report answer relays it as
+`resolveConflicts[].expectedOccurredAt`; the daemon applies the choice only
+while `occurredAt`, the head version and the copy hash all still match, and
+otherwise re-reports the row as `open` with a new `occurredAt`. While a row is
+open, further local edits of the canonical file become new versions of the
+copy page, never another copy. The new fields are optional on the daemon wire
+only so rows and answers from before them parse; the daemon and the server
+always send them.
 
 ## Wire
 
@@ -229,10 +269,66 @@ created by completing an upload whose intent is `new_page`; `create_page` makes
 folders and documents only. `pageKey` makes page creation idempotent and
 `sessionKey` makes beginning an upload idempotent.
 
+An archive names the live descendants its plan saw (`descendantCount`); the
+server counts them under the tree lock and answers 409
+`EXECUTOR_FOLDER_SYNC_CONFLICT` with `details.reason = subtree_changed` on a
+difference, and the client replans (the brake rules are unchanged).
+
+### Write outcomes
+
+Every write answers `FolderSyncPageResponse`: the page as it now is and an
+`outcome`, decided by hash on the server before it calls `updatePage`.
+
+| `outcome` | When | Client does |
+|---|---|---|
+| `written` | A new version, or a move, was stored | base ← the answer's head; `synced` after a matching re-hash |
+| `already_current` | The bytes equal the head's; nothing stored | base ← the head; `synced` after a matching re-hash |
+| `remote_only` | The bytes equal the base's while the head moved on; nothing stored, no 409 | download the head; `preserved` until it is installed |
+| `created` | `create_page`, or a `new_page` upload | base ← the new page's head |
+
+A 409 `EXECUTOR_FOLDER_SYNC_CONFLICT` carries `details.page` (the head that
+won) and `details.reason`:
+
+| `reason` | Meaning | Client does |
+|---|---|---|
+| `base_unknown` | `baseVersionId` is not a version of this page (collapsed, or never was) | keep the bytes, take R2 |
+| `head_changed` | A content or placement write moved the revision on | replan; when the head version is still the base's, apply the placement and resend the same bytes at the new revision |
+| `lifecycle_changed` | An archive, restore or publish moved the revision on | replan |
+| `subtree_changed` | An archive's `descendantCount` no longer matches | replan |
+
+### Operation receipts
+
+`write_document`, a `new_version` upload (in its intent), `move` and
+`archive` carry an `operationKey`: a uuid minted when the action is planned,
+kept in the pending journal and reused by every retry of that action. A
+replanned action gets a new key. Creates stay keyed by `pageKey`, and an
+upload session by `sessionKey`. The schema requires the key on `move` and
+leaves it optional on the other three only so earlier bodies parse; the daemon
+always sends it and the server refuses a write without one as an invalid body.
+
+After the signature, the epoch and the owner's live authority, the server
+looks the receipt up **first — before the CAS, and before an upload session
+must exist**:
+
+- unknown key: the write runs, and its receipt (request digest and answer) is
+  written in the write's own transaction;
+- same key, same digest: the original answer, `outcome` included, even if the
+  page has moved on since;
+- same key, different digest: 409 `EXECUTOR_FOLDER_SYNC_OPERATION_MISMATCH`.
+
+The digest covers the body without `signature`, `connectionEpoch` and
+`observedAt`; for an upload, the intent with the session's `digest` and
+`byteLength`. `upload_complete` answers from its completed session (kept 7
+days after its parts are freed) or from the intent's receipt, so a complete
+retried after the session expired never writes twice. Receipts are kept 7
+days; an older key with no row is a fresh request that fails its own CAS.
+
 The report answer carries the person's decisions from Nessie: a held-deletes
 decision for a named `batchId`, applied only while the daemon's held set is
 still that batch, and `keep_mine`/`keep_nessie` choices for the daemon to carry
-out. `dismiss` needs no daemon work and is never relayed.
+out, each with the `expectedOccurredAt` the person saw (see
+[Guarded resolution](#guarded-resolution)). `dismiss` needs no daemon work and
+is never relayed.
 
 ### Error codes
 
@@ -248,7 +344,8 @@ Signature, epoch and freshness failures keep the daemon's existing codes.
 | `EXECUTOR_FOLDER_SYNC_DISABLED` | 409 | stop; files stay in place |
 | `EXECUTOR_FOLDER_SYNC_REAUTHORIZE` | 409 | stop; console shows `needs_reauthorization` |
 | `EXECUTOR_FOLDER_SYNC_UNAVAILABLE` | 503 | retry with backoff |
-| `EXECUTOR_FOLDER_SYNC_CONFLICT` | 409 | replan with `details.page` as the head |
+| `EXECUTOR_FOLDER_SYNC_CONFLICT` | 409 | replan with `details.page` as the head, by `details.reason` |
+| `EXECUTOR_FOLDER_SYNC_OPERATION_MISMATCH` | 409 | a client defect: the key names another request; drop the key and replan (the new plan mints a new one) |
 | `EXECUTOR_FOLDER_SYNC_CURSOR_EXPIRED` | 410 | restart the snapshot |
 | `EXECUTOR_FOLDER_SYNC_READ_ONLY` | 403 | quarantine (R1) |
 | `EXECUTOR_FOLDER_SYNC_NOT_FOUND` | 404 | treat the page as gone |
@@ -269,7 +366,8 @@ Session-authenticated, under `/api/executors/:executorId/folder-sync`: `GET`
 `…/pause`, `…/resume`, `…/disable`, `…/reauthorize`
 (`FolderSyncTransitionRequest`), `…/held-deletes/confirm` and `…/restore`
 (`FolderSyncHeldDeletesDecisionRequest`), `…/conflicts/:id/resolve`
-(`FolderSyncResolveConflictRequest`). `GET /api/executors/folder-sync` lists
+(`FolderSyncResolveConflictRequest`, which names the row's
+`expectedOccurredAt`). `GET /api/executors/folder-sync` lists
 the caller's own computers in the selected team for the Documents doorway
 (`FolderSyncComputersResponse`). Realtime updates are
 `FolderSyncRealtimeUpdate`.
