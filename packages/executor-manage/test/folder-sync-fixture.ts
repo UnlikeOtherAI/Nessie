@@ -99,7 +99,8 @@ export const seedSyncWorld = async (prisma: PrismaClient, options: { scopeKind?:
     prisma, storage: getStorage({ provider: 'filesystem', localPath: storageDir }), maxUploadBytes: 64 * 1024 * 1024,
   })
   const knowledgeOptions: NativeKnowledgeProviderOptions = {
-    readMarkdownAttachment: async (attachmentId, orgId) => (await fileService.openStream(attachmentId, orgId))?.stream ?? null,
+    readMarkdownAttachment: async (attachmentId, orgId) =>
+      (await fileService.openStream(attachmentId, orgId))?.stream ?? null,
   }
   const provider = createNativeKnowledgeProvider(prisma, knowledgeOptions)
   const deps: FolderSyncUploadDeps = {

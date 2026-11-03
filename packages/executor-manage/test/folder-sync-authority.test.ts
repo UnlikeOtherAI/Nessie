@@ -152,7 +152,7 @@ dbTest('an authority that cannot be checked now is a retryable 503 that changes 
   const world = await seedSyncWorld(prisma)
   try {
     await goLive(prisma, world)
-    const { humanAuthority: _unused, ...withoutAuthority } = world.deps
+    const withoutAuthority = { ...world.deps, humanAuthority: undefined }
     await assert.rejects(snapshotFolderSync(prisma, withoutAuthority, snapshotBody(world)), (error: unknown) => {
       assert.ok(error instanceof FolderSyncError)
       assert.equal(error.code, 'EXECUTOR_FOLDER_SYNC_UNAVAILABLE')
