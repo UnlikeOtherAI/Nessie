@@ -15,8 +15,8 @@ const job = (batch: { id: string; epochId: string }) => ({ authorityEpochId: bat
 
 runDatabaseTest('every recipient gets one message, linked back to their row, and a second run sends nothing', async (t) => {
   const f = await outreachWorkerFixture(t)
-  const people = f.numbers(3)
-  const batch = await f.sendingBatch(people)
+  const batch = await f.sendingBatch(f.numbers(3))
+  const people = batch.order
 
   await f.send(job(batch))
   await f.send(job(batch))
@@ -34,13 +34,14 @@ runDatabaseTest('every recipient gets one message, linked back to their row, and
 runDatabaseTest("one job sends one minute's pace, and the next minute's job is one job however often it is asked for",
   async (t) => {
     const f = await outreachWorkerFixture(t)
-    const people = f.numbers(22)
-    const batch = await f.sendingBatch(people)
+    const batch = await f.sendingBatch(f.numbers(22))
+    const people = batch.order
 
     await f.send(job(batch))
     assert.equal(f.offered.length, 20, 'twenty a minute on SMS')
     assert.equal((await f.batchOf(batch.id)).status, 'sending')
-    const chain = (await f.queued(batch.id)).filter((row) => row.key.startsWith(`outreach-send:${batch.id}:${batch.epochId}:`))
+    const prefix = `outreach-send:${batch.id}:${batch.epochId}:`
+    const chain = (await f.queued(batch.id)).filter((row) => row.key.startsWith(prefix))
     assert.equal(chain.length, 1, 'the next minute is queued')
     assert.ok((chain[0]?.dueInMs ?? 0) > 30_000, 'a minute out')
 
@@ -60,8 +61,8 @@ runDatabaseTest("one job sends one minute's pace, and the next minute's job is o
 
 runDatabaseTest('a message whose outcome is unknown is never sent again, even from a claim a dead worker left', async (t) => {
   const f = await outreachWorkerFixture(t)
-  const people = f.numbers(3)
-  const batch = await f.sendingBatch(people)
+  const batch = await f.sendingBatch(f.numbers(3))
+  const people = batch.order
   await f.send(job(batch), (to) => to === people[1] ? { kind: 'unknown' } : { kind: 'sent' })
   await f.send(job(batch))
   assert.deepEqual(f.offered, people)
@@ -70,8 +71,8 @@ runDatabaseTest('a message whose outcome is unknown is never sent again, even fr
   assert.deepEqual([row.status, row.sentCount, row.unknownCount], ['sent', 2, 1])
 
   // A worker claimed two rows, stamped the first and handed it to the provider, then died.
-  const left = f.numbers(2)
-  const other = await f.sendingBatch(left)
+  const other = await f.sendingBatch(f.numbers(2))
+  const left = other.order
   const claims = await claimOutreachRecipients(f.prisma, { ...job(other), limit: 2 })
   const inFlight = claims.find((claim) => claim.address === left[0])!
   const key = await stampOutreachSendKey(f.prisma, inFlight, other.epochId)
@@ -91,8 +92,8 @@ runDatabaseTest('a message whose outcome is unknown is never sent again, even fr
 runDatabaseTest('no credit pauses the batch for a person, and their Resume sends the rest once under a new epoch',
   async (t) => {
     const f = await outreachWorkerFixture(t)
-    const people = f.numbers(3)
-    const batch = await f.sendingBatch(people)
+    const batch = await f.sendingBatch(f.numbers(3))
+    const people = batch.order
     let broke = true
     const provider = (to: string) => broke && to === people[1]
       ? { code: 'BILLING_SMS_INSUFFICIENT_CREDITS', kind: 'refused' as const, message: 'failed' as const }
@@ -121,8 +122,8 @@ runDatabaseTest('no credit pauses the batch for a person, and their Resume sends
 runDatabaseTest('a sender that cannot send now pauses the batch, and the sweep revives it when the wait is over',
   async (t) => {
     const f = await outreachWorkerFixture(t)
-    const people = f.numbers(2)
-    const batch = await f.sendingBatch(people)
+    const batch = await f.sendingBatch(f.numbers(2))
+    const people = batch.order
     await f.send(job(batch), () => ({ code: 'REPLY_UNAVAILABLE', kind: 'refused', message: 'none' }))
     assert.deepEqual(Object.values(await f.states(batch.id)), ['pending', 'pending'])
     let row = await f.batchOf(batch.id)
@@ -146,8 +147,7 @@ runDatabaseTest('a sender that cannot send now pauses the batch, and the sweep r
 runDatabaseTest("three refusals in a row are the provider refusing the sender: the batch waits out a growing pause",
   async (t) => {
     const f = await outreachWorkerFixture(t)
-    const people = f.numbers(5)
-    const batch = await f.sendingBatch(people)
+    const batch = await f.sendingBatch(f.numbers(5))
     await f.send(job(batch), () => ({ code: 'PROVIDER_REJECTED', errorCode: 'TWILIO_30007', kind: 'refused',
       message: 'failed' }))
     assert.equal(f.offered.length, 3, 'it stopped asking at the third')
@@ -161,8 +161,8 @@ runDatabaseTest("three refusals in a row are the provider refusing the sender: t
 
 runDatabaseTest('cancel mid-batch: claims stop at once, the message in flight settles, the rest are skipped', async (t) => {
   const f = await outreachWorkerFixture(t)
-  const people = f.numbers(4)
-  const batch = await f.sendingBatch(people)
+  const batch = await f.sendingBatch(f.numbers(4))
+  const people = batch.order
   await f.send(job(batch), async (to) => {
     // A person presses Cancel while the second text is with the provider.
     if (to === people[1]) await cancelOutreachBatch(f.prisma, f.scope, batch.id)
@@ -183,8 +183,9 @@ runDatabaseTest('a presser who may no longer send stops the batch for a person, 
   assert.deepEqual([f.offered.length, (await f.batchOf(gone.id)).pauseReason], [0, 'authorization'])
   f.standing.status = 'allowed'
 
-  const people = f.numbers(3)
-  const batch = await f.sendingBatch(people)
+  const batch = await f.sendingBatch(f.numbers(3))
+
+  const people = batch.order
   await f.send(job(batch), async (to) => {
     // The person loses the channel while their first text is with the provider.
     if (to === people[0]) await f.prisma.commsEndpointGrant.deleteMany({ where: { endpointId: f.sms.id } })

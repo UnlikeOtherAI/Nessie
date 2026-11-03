@@ -76,9 +76,11 @@ export const outreachWorkerFixture = async (t: TestContext) => {
 
   /** A batch to `addresses`, read, rendered and admitted as the fixture's person: sending, with its first epoch. */
   const sendingBatch = async (addresses: string[], input: Partial<OutreachBatchInput> = {}) => {
-    const created = await createOutreachBatch(prisma, scope, { body: 'Ahoj {{first_name}}, v sobotu máme zavřeno.',
-      endpointId: sms.id, name: `Saturday ${randomUUID().slice(0, 6)}`, purpose: 'service', ...input },
-    { status: 'draft' })
+    const created = await createOutreachBatch(prisma, scope, {
+      audience: { items: addresses.map((to, index) => ({ name: `Jana Nováková ${index}`, to })), kind: 'addresses' },
+      body: 'Ahoj {{first_name}}, v sobotu máme zavřeno.', endpointId: sms.id,
+      name: `Saturday ${randomUUID().slice(0, 6)}`, purpose: 'service', ...input,
+    }, { status: 'draft' })
     let batch = await beginOutreachAudience(prisma, scope, created.id, null)
     for (;;) {
       const progress = outreachAudienceProgress(batch)!
@@ -94,7 +96,10 @@ export const outreachWorkerFixture = async (t: TestContext) => {
     await prepareOutreachRenderings(prisma, scope, batch.id, {})
     const admitted = await admitOutreachBatch(prisma, scope, { actorContext, batchId: batch.id }, new Date(),
       { capture })
-    return { id: admitted.id, epochId: admitted.currentAuthorityId! }
+    // Rows are claimed in id order, so that is the order the provider is asked in.
+    const order = (await prisma.outreachRecipient.findMany({ where: { batchId: admitted.id }, orderBy: { id: 'asc' },
+      select: { address: true } })).map((row) => row.address)
+    return { epochId: admitted.currentAuthorityId!, id: admitted.id, order }
   }
 
   /** What the fake provider was asked, in order: one entry per message offered. */
@@ -118,7 +123,7 @@ export const outreachWorkerFixture = async (t: TestContext) => {
     sendOutreachBatch({ prepareAuthority, prisma, send: fakeSend(provider) }, job, { signal })
 
   const states = async (batchId: string): Promise<Record<string, string>> => Object.fromEntries(
-    (await prisma.outreachRecipient.findMany({ where: { batchId }, orderBy: { address: 'asc' } }))
+    (await prisma.outreachRecipient.findMany({ where: { batchId }, orderBy: { id: 'asc' } }))
       .map((row) => [row.address, row.skipReason ? `${row.state}:${row.skipReason}` : row.state]))
 
   const batchOf = (id: string) => prisma.outreachBatch.findUniqueOrThrow({ where: { id } })
