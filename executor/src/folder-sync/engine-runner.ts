@@ -29,6 +29,7 @@ import {
 } from './local-fs.js'
 import { baseName, isWithin } from './path-mapping.js'
 import { conflictReportForCopy } from './reconcile-model.js'
+import { recordTrashed } from './trash-book.js'
 import { isTransientSyncError } from './transport.js'
 import type { ConflictCopyAction, ExpectedLocal, ReconcileAction } from './types.js'
 
@@ -343,7 +344,10 @@ export class ActionRunner {
     const { ctx } = this
     const source = confinedPath(ctx.teamDir, action.relPath)
     const found = await lstatOrNull(source)
-    if (found !== null) await trashItem(ctx.paths.trash, ctx.teamDir, action.relPath, action.expect.local, ctx.now())
+    if (found !== null) {
+      const kept = await trashItem(ctx.paths.trash, ctx.teamDir, action.relPath, action.expect.local, ctx.now())
+      await recordTrashed(ctx.paths, action.relPath, kept, ctx.now(), ctx.security)
+    }
     const gone = ctx.store.entriesWithin(action.relPath).filter((entry) => entry.relPath !== action.relPath
       || entry.pageId === action.pageId || found === null || (entry.kind === 'folder') === (found.type === 'directory'))
     for (const entry of gone) await ctx.store.forget(entry.pageId)

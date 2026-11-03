@@ -25,7 +25,7 @@ import {
 } from './config.js'
 import { EMPTY_COUNTS, notSyncedItems, readStatusFile, writeStatusFile, type FolderSyncStatusFile } from './console-state.js'
 import { refreshedEntries } from './engine-entries.js'
-import { manifestWith, pullRemote } from './engine-pull.js'
+import { foldChanges, hasNews, manifestWith, pullRemote } from './engine-pull.js'
 import { applyResolution } from './engine-resolve.js'
 import { StopPassError, type BusyLedger } from './engine-failures.js'
 import { ActionRunner } from './engine-runner.js'
@@ -105,6 +105,8 @@ export class FolderSyncEngine {
   private lastReportKey = ''
   private lastReportAt = 0
   private lastTrashSweep = 0
+  private directoriesReady = false
+  private handshakeRoot: string | null = null
   offline = false
 
   constructor(private readonly options: FolderSyncEngineOptions) {
@@ -124,7 +126,10 @@ export class FolderSyncEngine {
   }
 
   async runPass(options: PassOptions = {}): Promise<PassResult> {
-    await ensureFolderSyncDirectories(this.paths, this.options.security)
+    if (!this.directoriesReady) {
+      await ensureFolderSyncDirectories(this.paths, this.options.security)
+      this.directoriesReady = true
+    }
     this.status ??= await readStatusFile(this.options.stateDir)
     this.book ??= await ConflictBook.open(this.paths.conflicts, this.options.security)
     const config = await loadFolderSyncConfig(this.options.stateDir)
@@ -153,12 +158,14 @@ export class FolderSyncEngine {
   private async pass(config: FolderSyncConfig, options: PassOptions): Promise<PassResult> {
     const { executorId, transport } = this.options
     const book = this.book!
-    if (!this.handshake || this.serverStatus !== 'live') {
+    // Again whenever another folder was chosen: the handshake names its label.
+    if (!this.handshake || this.serverStatus !== 'live' || this.handshakeRoot !== config.root) {
       try {
         this.handshake = await transport.handshake({
           rootLabel: folderSyncRootLabel(config.root!), includeSensitive: config.includeSensitive,
         })
         this.serverStatus = this.handshake.status
+        this.handshakeRoot = config.root
       } catch (error) {
         const code = syncErrorCode(error)
         if (code && STOP_STATUS[code]) throw new StopPassError(code)
@@ -301,6 +308,7 @@ export class FolderSyncEngine {
       ownRevisions: new Map(),
       copiesCreated: new Map(),
       replan: () => undefined,
+      security: this.options.security ?? {},
     }
   }
 
@@ -424,6 +432,19 @@ export class FolderSyncEngine {
       updatedAt: new Date(this.now()).toISOString(),
     })
     return IDLE
+  }
+
+  /**
+   * Between passes: long-poll the journal (up to 25 s). Rows are folded into
+   * the manifest at once; the answer says whether anyone but this computer
+   * wrote, or a snapshot is needed. Answers null while sync is not live.
+   */
+  async waitForNews(signal: AbortSignal): Promise<{ news: boolean; snapshot: boolean } | null> {
+    const store = this.store
+    if (!store || this.serverStatus !== 'live' || !this.config?.enabled || this.config.paused) return null
+    const answer = await this.options.transport.changes(store.index.cursors, true, signal)
+    const news = hasNews(answer, store, this.options.executorId)
+    return { news, snapshot: await foldChanges(store, answer) }
   }
 
   /** True while the root's marker is present: used by the loop to arm its watcher. */

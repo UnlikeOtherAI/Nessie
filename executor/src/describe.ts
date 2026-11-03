@@ -1,4 +1,4 @@
-import type { ExecutorCodingSessionsFacts } from '@nessie/schemas'
+import type { ExecutorCodingSessionsFacts, FolderSyncDescription } from '@nessie/schemas'
 
 import { codingSessionsPolicyOf, codingSessionsServerConfigPath } from './coding-sessions-policy.js'
 import type { ExecutorLocalState } from './state-store.js'
@@ -67,6 +67,12 @@ export type ExecutorDescription = {
     /** The coding-sessions bridge's host-local configuration file, when it is offered. */
     codingSessionsConfig?: string
   }
+  /**
+   * Folder sync on this connection (`folder-sync/config.json` and the engine's
+   * last status), added by the `describe` command; the policy above never
+   * includes it, because sync is not an agent capability.
+   */
+  folderSync?: FolderSyncDescription
   sandbox: {
     browserConfigured: boolean
     codingConfigured: boolean

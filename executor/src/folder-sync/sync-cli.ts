@@ -1,22 +1,28 @@
 import { homedir } from 'node:os'
 import type { Readable, Writable } from 'node:stream'
 
-import type { FolderSyncConsoleCommand, FolderSyncConsoleCommandResult, FolderSyncConsoleState } from '@nessie/schemas'
+import type { FolderSyncConsoleCommand, FolderSyncConsoleState } from '@nessie/schemas'
 
+import type { StateSecurityDeps } from '../state-security.js'
 import type { ExecutorLocalState } from '../state-store.js'
 import { defaultFolderSyncRoot, loadFolderSyncConfig } from './config.js'
 import { readConsoleState, readStatusFile } from './console-state.js'
-import { runConsoleCommand, runVerify, type SyncCommandContext } from './sync-command.js'
+import { runConsoleCommand, runVerify, type SyncCommandContext, type SyncConsoleResult } from './sync-command.js'
+import { folderSyncPaths } from './state-files.js'
 import type { FolderSyncTransport } from './transport.js'
+import { listTrash } from './trash-book.js'
 
 /**
- * `nessie-executor sync --executor <id> [--root <path>] [verb] [--json]
- * [--input-stdin]`. Exit codes: 0 done (including "confirm the existing
- * files" answers), 1 an error (from the entry point), 2 the command was
- * refused, 3 `verify` found missing or mismatched files.
+ * `nessie-executor sync (--executor <id>|--state-dir <dir>) [--root <path>]
+ * [verb] [--json] [--input-stdin]`. Exit codes: 0 done — and always 0 for
+ * `--input-stdin`, whose JSON answer says applied, confirm or refused; 1 an
+ * error (from the entry point; its last stderr line is what a console shows);
+ * 2 a typed verb was refused; 3 `verify` found missing or mismatched files.
  */
 
-export const SYNC_VERBS = ['on', 'off', 'pause', 'resume', 'status', 'verify', 'resolve', 'confirm-held', 'restore-held'] as const
+export const SYNC_VERBS = [
+  'on', 'off', 'pause', 'resume', 'status', 'verify', 'trash', 'resolve', 'confirm-held', 'restore-held',
+] as const
 export type SyncVerb = (typeof SYNC_VERBS)[number]
 
 export type SyncCliCommand = {
@@ -40,6 +46,8 @@ export type SyncCliIo = {
   state: ExecutorLocalState
   transport: (state: ExecutorLocalState) => FolderSyncTransport
   home?: string
+  /** Windows test runs stand in for the packaged state-security helper. */
+  security?: StateSecurityDeps
 }
 
 export const SYNC_EXIT = { ok: 0, refused: 2, verifyFailed: 3 } as const
@@ -92,7 +100,7 @@ const commandFor = async (command: SyncCliCommand, io: SyncCliIo): Promise<Folde
   }
 }
 
-const printResult = (io: SyncCliIo, json: boolean, result: FolderSyncConsoleCommandResult): number => {
+const printResult = (io: SyncCliIo, json: boolean, result: SyncConsoleResult): number => {
   if (json) io.stdout.write(`${JSON.stringify(result)}\n`)
   else if (result.outcome === 'applied') io.stdout.write(`${describeState(result.state)}\n`)
   else if (result.outcome === 'confirm_existing_files') {
@@ -106,11 +114,19 @@ export const runSyncCli = async (command: SyncCliCommand, io: SyncCliIo): Promis
   const context: SyncCommandContext = {
     stateDir: io.stateDir, executorId: io.state.executorId, workspaceFolders: io.state.workspaceFolders,
     ...(io.home ? { home: io.home } : {}),
+    ...(io.security ? { security: io.security } : {}),
   }
   if (command.inputStdin) {
+    // The consoles read the outcome from the JSON; only a real failure exits non-zero.
     const result = await runConsoleCommand(context, await readStdinJson(io.stdin) as FolderSyncConsoleCommand)
     io.stdout.write(`${JSON.stringify(result)}\n`)
-    return result.outcome === 'refused' ? SYNC_EXIT.refused : SYNC_EXIT.ok
+    return SYNC_EXIT.ok
+  }
+  if (command.verb === 'trash') {
+    const entries = await listTrash(folderSyncPaths(io.stateDir))
+    io.stdout.write(command.json ? `${JSON.stringify({ entries })}\n`
+      : `${entries.map((entry) => `${entry.deletedAt}  ${entry.relPath}  (${entry.entryId})`).join('\n') || 'The trash is empty.'}\n`)
+    return SYNC_EXIT.ok
   }
   if (command.verb === 'status') {
     const state = await readConsoleState(io.stateDir, io.state.executorId, io.home ?? homedir())

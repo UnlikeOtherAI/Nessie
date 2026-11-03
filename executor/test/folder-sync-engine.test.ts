@@ -3,6 +3,8 @@ import { readdir, rename } from 'node:fs/promises'
 import { join } from 'node:path'
 import test from 'node:test'
 
+import { folderSyncPaths } from '../src/folder-sync/state-files.js'
+import { listTrash } from '../src/folder-sync/trash-book.js'
 import { createSyncHarness } from './support/folder-sync-harness.js'
 
 test('initial sync brings every page down, byte-correct, and settles up to date', async (t) => {
@@ -52,13 +54,14 @@ test('a local rename is a move in Nessie; a delete archives the page and keeps a
   await h.settle()
   assert.equal(h.server.pages.get(doc.id)!.title, 'Final')
   assert.equal(h.server.pages.get(other.id)!.status, 'archived')
-  const days = await readdir(join(h.stateDir, 'folder-sync', 'trash'))
-  assert.equal(days.length, 0, 'a local delete needs no trash copy: the person deleted the file themselves')
+  const trash = folderSyncPaths(h.stateDir)
+  assert.deepEqual(await listTrash(trash), [], 'a local delete needs no trash copy: the person deleted the file themselves')
   h.server.actor.archive(doc.id)
   await h.settle()
   assert.equal(await h.readOrNull('Projects/Final.md'), null)
-  const trashed = await readdir(join(h.stateDir, 'folder-sync', 'trash'))
-  assert.equal(trashed.length, 1)
+  const [entry] = await listTrash(trash)
+  assert.equal(entry?.relPath, 'Projects/Final.md')
+  assert.ok((await readdir(join(h.stateDir, 'folder-sync', 'trash'))).some((name) => /^\d{4}-\d{2}-\d{2}$/u.test(name)))
 })
 
 const conflictCopyOf = async (h: Awaited<ReturnType<typeof createSyncHarness>>, dir: string) =>

@@ -133,7 +133,7 @@ const usage = (): never => {
     + '       nessie-executor autorestart <executorId> [on|off]\n'
     + '       nessie-executor status [<executorId>] [--state-root <owner-only-path>]\n'
     + '       nessie-executor sync (--executor <uuid>|--state-dir <owner-only-path>) [--root <absolute-folder>] '
-    + '[on|off|pause|resume|status|verify|resolve|confirm-held|restore-held] [--json] [--accept-existing-files] '
+    + '[on|off|pause|resume|status|verify|trash|resolve|confirm-held|restore-held] [--json] [--accept-existing-files] '
     + '[--conflict <id> --resolution keep_mine|keep_nessie|dismiss] [--batch <id>]\n'
     + '       nessie-executor sync (--executor <uuid>|--state-dir <owner-only-path>) --input-stdin',
   )

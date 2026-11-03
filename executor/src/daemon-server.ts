@@ -21,6 +21,9 @@ import {
   sweepExecutorCommandAttachments,
 } from './command-attachments.js'
 import { createExecutorCommandRecoveryStore } from './command-recovery.js'
+import { FolderSyncEngine } from './folder-sync/engine.js'
+import { startFolderSyncLoop } from './folder-sync/engine-loop.js'
+import { createFolderSyncTransport } from './folder-sync/transport.js'
 import { acquireExecutorDaemonLease } from './daemon-lease.js'
 import { stopKelpieDescribes } from './kelpie-detect.js'
 import { createLocalMcpReporter } from './local-mcp-report.js'
@@ -97,11 +100,21 @@ export const serveExecutor = async (
       }
       console.error('[nessie-executor] command poll failed:', error instanceof Error ? error.message : String(error))
     }))
+    // Folder sync runs beside the command poll for the life of this lease. It
+    // reads its own switch (folder-sync/config.json) every pass, so turning it
+    // on or off never restarts the daemon; off, it only waits.
+    const folderSync = startFolderSyncLoop(new FolderSyncEngine({
+      stateDir, executorId: live.executorId, transport: createFolderSyncTransport(() => live),
+    }), {
+      onError: (error) => {
+        console.error('[nessie-executor] folder sync failed:', error instanceof Error ? error.message : String(error))
+      },
+    })
     const heartbeat = createNonOverlappingExecutorTask(async () => {
       try {
         // Closing never delays the next heartbeat: it runs beside it, serialised on its own,
         // and every heartbeat retries whatever an earlier one could not carry out.
-        const close = await heartbeatExecutor(live, localMcp.current(), codingBridge.connectionHealthy)
+        const close = await heartbeatExecutor(live, localMcp.current(), codingBridge.connectionHealthy, folderSync.summary())
         void codingBridge.close(close).catch(() => undefined)
       } catch (error) {
         await browserSessions.stopAll()
@@ -142,6 +155,8 @@ export const serveExecutor = async (
       clearInterval(interval)
       clearInterval(commandInterval)
       executorApi.cancelPending()
+      // Its in-flight calls were just cancelled; whatever a transfer left is in its journal.
+      await folderSync.stop()
       await localInference.supervisor.stop()
       await Promise.allSettled([
         ...(commandPoll.current() ? [commandPoll.current()] : []),

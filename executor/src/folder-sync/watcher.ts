@@ -16,7 +16,8 @@ import { parentPath } from './path-mapping.js'
 const OVERFLOW_PATHS = 200
 const SETTLE_MS = 250
 
-export type ChangeHint = { scope: string[] | null }
+/** What to rescan (null: everything); `error` says the watcher stopped and must be armed again. */
+export type ChangeHint = { scope: string[] | null; error?: true }
 
 export type FolderSyncWatcher = { close(): void }
 
@@ -61,13 +62,12 @@ export const watchTeamFolder = (
       schedule()
     })
     watcher.on('error', () => {
-      overflow = true
-      schedule()
       watcher?.close()
+      if (!closed) onChange({ scope: null, error: true })
     })
   } catch {
     // The team folder is gone or cannot be watched: the periodic reconcile covers it.
-    queueMicrotask(() => onChange({ scope: null }))
+    queueMicrotask(() => onChange({ scope: null, error: true }))
   }
   return {
     close: () => {
