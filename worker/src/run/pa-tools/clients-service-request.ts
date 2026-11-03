@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import type { Prisma } from '@prisma/client'
-import { enqueueQueueJob, writeAuditEntryInTransaction } from '@nessie/db'
+import { enqueueQueueJob, writeAuditEntry } from '@nessie/db'
 import {
   CLIENTS_REPLY_PURPOSE,
   CLIENTS_SERVICE_START_JOB,
@@ -190,13 +190,6 @@ const writeRequest = async (tx: Prisma.TransactionClient, input: WriteInput): Pr
     detail: CommsServiceRequestActivityDetailSchema.parse({ requestId: input.requestId, serviceId: service.id,
       status: input.status, threadId: thread.id }),
   } })
-  await writeAuditEntryInTransaction(tx, {
-    organizationId: endpoint.organizationId, teamId: endpoint.teamId, channelId: room.id,
-    actorType: 'agent', actorId: input.agentId, action: 'clients.service.requested',
-    resourceType: 'comms_service_request', resourceId: input.requestId, outcome: 'success',
-    metadata: { serviceId: service.id, endpointId: endpoint.id, conversationId: token.c, status: input.status },
-    requestId: input.actor.requestId,
-  })
   if (input.status === 'proposed') {
     await enqueueQueueJob(tx, {
       topic: CLIENTS_SERVICE_START_JOB,
@@ -205,6 +198,26 @@ const writeRequest = async (tx: Prisma.TransactionClient, input: WriteInput): Pr
     })
   }
   return { threadId: thread.id }
+}
+
+/**
+ * `clients.service.requested`, after the commit and never fatal, as an
+ * approval's own audit entry is: the chain takes the organisation's lock of its
+ * own, which must not nest inside the conversation's. Ids and status only.
+ */
+const auditRequested = async (context: BuiltinToolRuntimeContext, input: WriteInput, roomChannelId: string) => {
+  try {
+    await writeAuditEntry(context.prisma, {
+      organizationId: input.endpoint.organizationId, teamId: input.endpoint.teamId, channelId: roomChannelId,
+      actorType: 'agent', actorId: input.agentId, action: 'clients.service.requested',
+      resourceType: 'comms_service_request', resourceId: input.requestId, outcome: 'success',
+      metadata: { serviceId: input.service.id, endpointId: input.endpoint.id, conversationId: input.token.c,
+        status: input.status },
+      requestId: input.actor.requestId,
+    })
+  } catch {
+    console.error('[audit] Failed to emit audit event:', 'clients.service.requested', input.requestId)
+  }
 }
 
 /** The request an already-open approval decides, as it stands now. */
@@ -273,6 +286,7 @@ export const runClientsServiceRequestTool = async (
   try {
     if (status === 'proposed') {
       await prisma.$transaction((tx) => writeRequest(tx, write))
+      await auditRequested(context, write, roomChannelId)
       return stateResult(requestId, status, false)
     }
     const request: ServiceApprovalRequest = {
@@ -287,6 +301,7 @@ export const runClientsServiceRequestTool = async (
       write: (tx) => writeRequest(tx, write),
     })
     if (!opened.created) return existingResult(context, token, service.id)
+    await auditRequested(context, write, roomChannelId)
     return stateResult(requestId, status, false)
   } catch (error) {
     if (error instanceof TooManyPendingApprovalsError) throw new Error(`${error.message} Hand the conversation to a person.`)

@@ -107,9 +107,10 @@ The `clients.reply` run proposes; it never carries a request out.
   customer address in the last 24 hours against `perCustomerPerDay`, and this
   service's requests in the last hour against `perEndpointPerHour`; then the
   request's thread, the `CommsServiceRequest`, the revision and send-fence
-  advance (the read token is spent, as `clients_ask` spends it), one
-  `service_request` activity and the `clients.service.requested` audit entry
-  (ids and status, never values) are written.
+  advance (the read token is spent, as `clients_ask` spends it) and one
+  `service_request` activity are written. The `clients.service.requested`
+  audit entry (ids and status, never values) follows the commit, as an
+  approval's does, so the chain's lock never nests inside the conversation's.
 - **The request's thread** (`clients-service-request-thread.ts`) is created
   with every request in the channel's activity room: a conversation with the
   channel's agent, opened by nobody, titled by service and customer, with
