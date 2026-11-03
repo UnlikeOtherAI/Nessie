@@ -389,5 +389,7 @@ export const CommsServiceRequestActivityDetailSchema = z.object({
   requestId: z.string().uuid(),
   serviceId: z.string().uuid(),
   status: CommsServiceRequestStatusSchema,
+  /** The request's thread in the channel's activity room, written when the request is created. */
+  threadId: z.string().uuid().optional(),
 }).strict()
 export type CommsServiceRequestActivityDetail = z.infer<typeof CommsServiceRequestActivityDetailSchema>

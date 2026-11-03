@@ -5,7 +5,11 @@ import {
   CLIENTS_READ_TOOL_ID,
   CLIENTS_REPLY_TOOL_ID,
 } from '@nessie/runtime'
-import type { AgentAvatarBackgroundColor } from '@nessie/schemas'
+import {
+  CLIENTS_SERVICE_REQUEST_TOOL_ID,
+  CLIENTS_SERVICES_TOOL_ID,
+  type AgentAvatarBackgroundColor,
+} from '@nessie/schemas'
 
 /*
  * The built-in Support agent: a team agent made from this template the first
@@ -63,12 +67,18 @@ What you never do
 - Never speak as a person or claim to be one. If asked, say you are the
   team's assistant and that a person can take over.`
 
-/** The tools the template leaves on: a Clients channel's own tools and the knowledge reads. */
+/**
+ * The tools the template leaves on: a Clients channel's own tools, its customer
+ * services (offered on a visitor's wake only when the channel has one that keys
+ * on nobody — docs/standards/clients-services.md) and the knowledge reads.
+ */
 export const SUPPORT_AGENT_TOOLS: readonly string[] = [
   CLIENTS_LIST_TOOL_ID,
   CLIENTS_READ_TOOL_ID,
   CLIENTS_REPLY_TOOL_ID,
   CLIENTS_HANDOVER_TOOL_ID,
+  CLIENTS_SERVICES_TOOL_ID,
+  CLIENTS_SERVICE_REQUEST_TOOL_ID,
   'kb_search',
   'kb_page_read',
   'kb_list',
