@@ -24,6 +24,8 @@ import { z } from 'zod'
  *
  * The job is idempotent by the cheapest possible test: if no batches have
  * landed since the last version, there is nothing to capture and it returns.
+ * A page that has no version at all is the exception — its first one is what
+ * makes the workbook restorable and gives folder sync a file to mirror.
  * A redelivery therefore costs one query rather than a duplicate xlsx.
  */
 
@@ -57,10 +59,12 @@ export const executeSpreadsheetCompactJob = async (
 ): Promise<{ versionId: string | null }> => {
   const head = await deps.prisma.spreadsheetHead.findFirst({
     where: { pageId: payload.pageId, organizationId: payload.organizationId },
-    select: { batchesSinceSnapshot: true, headSeq: true },
+    select: { batchesSinceSnapshot: true, headSeq: true, snapshotVersionId: true },
   })
   if (!head) return { versionId: null }
-  if (head.batchesSinceSnapshot === 0) return { versionId: null }
+  // Nothing new since the last version. A page with no version yet (created,
+  // never edited) still takes its first one.
+  if (head.batchesSinceSnapshot === 0 && head.snapshotVersionId !== null) return { versionId: null }
 
   const page = await deps.prisma.knowledgePage.findFirst({
     where: { id: payload.pageId, organizationId: payload.organizationId, deletedAt: null },

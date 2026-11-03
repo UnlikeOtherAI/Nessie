@@ -4,12 +4,13 @@ import test from 'node:test'
 
 import { loadConfig } from '@nessie/config'
 import { confirmFolderSync } from '@nessie/executor-manage'
+import { createSpreadsheetPage, createSpreadsheetService, createSpreadsheetSnapshot } from '@nessie/knowledge'
 import Fastify from 'fastify'
 
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import { rateLimitFor, resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
 import { registerExecutorDaemonSyncRoutes } from '../src/routes/executor-daemon-sync-routes.js'
-import { seedSyncWorld, syncPrisma } from '../../packages/executor-manage/test/folder-sync-fixture.js'
+import { goLive, seedSyncWorld, syncPrisma } from '../../packages/executor-manage/test/folder-sync-fixture.js'
 
 /**
  * The daemon's folder-sync routes over HTTP (docs/standards/folder-sync.md →
@@ -117,6 +118,72 @@ dbTest('the sync routes answer the contract over HTTP', async () => {
     assert.ok(await prisma.auditLog.count({
       where: { organizationId: world.organizationId, action: 'kb.page.created' },
     }) >= 1)
+  } finally {
+    await app.close()
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('a new spreadsheet reaches the mirror through the process\'s one spreadsheet service', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  const touched = new Set<string>()
+  const real = createSpreadsheetService({
+    prisma, fileService: world.fileService,
+    createPage: (input) => world.provider.createPage(input),
+    addFileVersion: (input) => world.provider.addFileVersion(input),
+  })
+  // The renderer must read the instance it is handed, never build its own.
+  const service = new Proxy(real, { get: (target, key, receiver) => {
+    touched.add(String(key))
+    return Reflect.get(target, key, receiver)
+  } })
+  const app = Fastify({ logger: false })
+  registerRawBodyJsonParser(app)
+  registerExecutorDaemonSyncRoutes(app, {
+    prisma, config: loadConfig({ argv: [], env: {} }), fileService: world.fileService,
+    humanAuthority: world.deps.humanAuthority, sharedModelClient: null,
+  } as never, { service } as never)
+  await app.ready()
+  try {
+    await goLive(prisma, world)
+    const sheet = await createSpreadsheetPage(real, {
+      organizationId: world.organizationId, projectId: world.project.id, spaceId: world.spaces.project.id,
+      title: 'Budget', authorId: world.ownerId, authorType: 'user', createdBy: world.ownerId,
+    })
+    const describe = async () => (await app.inject({
+      method: 'POST', url: '/api/executor-daemon/sync/snapshot',
+      payload: world.signed('snapshot', { cursor: null }),
+    })).json().data.pages.find((entry: { id: string }) => entry.id === sheet.id)
+    // Created, never edited: no version, so nothing to put on disk yet.
+    assert.equal((await describe()).notSyncedReason, 'no_content_yet')
+
+    // The idle sweep's first version (worker/src/control/spreadsheet-compact.ts).
+    await createSpreadsheetSnapshot(real, {
+      organizationId: world.organizationId, pageId: sheet.id,
+      actor: { type: 'user', id: world.ownerId, displayName: 'Nessie' },
+      attribution: { organizationId: world.organizationId, actorType: 'system', actorId: 'spreadsheet-compaction' } as never,
+      reason: 'compaction', changeComment: 'compaction',
+    })
+    touched.clear()
+    const described = await describe()
+    assert.equal(described.notSyncedReason, null)
+    assert.equal(described.head.extension, 'xlsx')
+    assert.ok(touched.has('prisma'), 'the rendition read the shared service')
+
+    const download = async () => {
+      const sealed = world.envelope('download', { pageId: sheet.id, versionId: described.head.versionId })
+      return app.inject({
+        method: 'GET', url: `/api/executor-daemon/sync/pages/${sheet.id}/versions/${described.head.versionId}/bytes`,
+        headers: { 'x-nessie-executor-sync': sealed.header, 'x-nessie-executor-signature': sealed.signature },
+      })
+    }
+    const first = await download()
+    assert.equal(first.statusCode, 200, first.body)
+    assert.equal(digestOf(first.rawPayload), described.head.contentHash)
+    // Rendered on demand every time, and the same bytes every time.
+    assert.equal(digestOf((await download()).rawPayload), described.head.contentHash)
   } finally {
     await app.close()
     await world.teardown()

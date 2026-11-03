@@ -95,13 +95,20 @@ const auditOwner = async (prisma: PrismaClient, executorId: string) => {
   return parsed.success ? parsed.data : null
 }
 
-export const registerExecutorDaemonSyncRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+/**
+ * `spreadsheetContext` is the process's one spreadsheet service
+ * (`register-api-routes.ts`), so a rendition reads the same model cache as the
+ * spreadsheet routes. A harness that registers these routes alone gets its
+ * own, built on first use.
+ */
+export const registerExecutorDaemonSyncRoutes = (
+  app: FastifyInstance, deps: RouteDeps, spreadsheetContext?: SpreadsheetRouteContext,
+): void => {
   const { prisma } = deps
   const knowledgeOptions = apiKnowledgeProviderOptions(deps)
   const provider = createNativeKnowledgeProvider(prisma, knowledgeOptions)
-  // Built on first use: most replicas never render a spreadsheet for sync,
-  // and the LISTEN connection is opened only by a daemon that waits.
-  let spreadsheets: SpreadsheetRouteContext | null = null
+  let spreadsheets: SpreadsheetRouteContext | null = spreadsheetContext ?? null
+  // Opened only by a daemon that waits.
   let listener: PgListener | null = null
   app.addHook('onClose', async () => { await listener?.close() })
   const syncDeps: FolderSyncUploadDeps & FolderSyncChangesDeps = {
