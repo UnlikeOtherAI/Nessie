@@ -1,5 +1,6 @@
 import { FOLDER_SYNC_PATH_LIMITS } from '@nessie/schemas'
 
+import { isIgnoredName } from './ignore.js'
 import type { FolderSyncPageKind } from './types.js'
 
 /**
@@ -129,8 +130,29 @@ const truncateToBytes = (value: string, maxBytes: number): string => {
  * Render a name within `maxBytes`. A name that does not fit keeps as much of
  * its base as fits, then `~<6 hex of the id>`, the sibling suffix and the
  * extension. Null when even an empty base does not fit.
+ *
+ * A name the folder never syncs from disk (`ignore.ts`: `~$x`, `#x#`,
+ * `Thumbs.db`, `x.tmp`, …) would mirror a page whose edits never go back, and
+ * a temporary file's shape would hold its siblings as open in an editor. As a
+ * leading dot becomes `_.` (plan §2.3), such a name takes a leading `_`, or,
+ * where its extension is why it is ignored, `_` in place of its last dot.
  */
 export const renderName = (parts: NameParts, maxBytes: number): string | null => {
+  const name = renderWithin(parts, maxBytes)
+  if (name === null || !isIgnoredName(name)) return name
+  const escaped = syncableName(name)
+  if (utf8Bytes(escaped) <= maxBytes) return escaped
+  const shorter = renderWithin(parts, maxBytes - 1)
+  return shorter === null ? null : syncableName(shorter)
+}
+
+const syncableName = (name: string): string => {
+  if (!isIgnoredName(`_${name}`)) return `_${name}`
+  const dot = name.lastIndexOf('.')
+  return dot > 0 ? `${name.slice(0, dot)}_${name.slice(dot + 1)}` : `_${name}`
+}
+
+const renderWithin = (parts: NameParts, maxBytes: number): string | null => {
   const dup = parts.dup === null ? '' : ` (${parts.dup})`
   const plain = `${parts.base}${dup}${parts.ext}`
   if (utf8Bytes(plain) <= maxBytes) return plain
