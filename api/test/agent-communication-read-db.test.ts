@@ -141,6 +141,118 @@ databaseTest('agent communication history pages full authorized briefs and retur
   }, fixture.agentId, `delegation:${delegation.id}`), null)
 })
 
+databaseTest('the list orders exchanges by their latest linked reply and reads each delegation side', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const fixture = await seed(prisma, suffix)
+  const jobKeys: string[] = []
+  t.after(async () => {
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: jobKeys } } })
+    await prisma.organization.deleteMany({ where: { id: fixture.organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: [fixture.insiderId, fixture.outsiderId] } } })
+    await prisma.$disconnect()
+  })
+  await prisma.organizationMember.updateMany({
+    where: { organizationId: fixture.organizationId, userId: fixture.outsiderId }, data: { role: 'owner' },
+  })
+  const actor: AuthorizedActionContext = {
+    actor: { actorId: fixture.outsiderId, actorType: 'user', roles: ['owner'] },
+    tenant: { organizationId: fixture.organizationId, teamId: fixture.teamId },
+    actionContext: { requestId: suffix },
+  }
+  const at = (minute: number) => new Date(Date.UTC(2026, 10, 4, 8, minute))
+  const peer = await prisma.agent.create({ data: {
+    organizationId: fixture.organizationId, projectId: fixture.projectId, teamId: fixture.teamId, name: 'Peer',
+  } })
+  const parent = await prisma.run.create({ data: { agentId: peer.id, threadId: fixture.threadId, status: 'completed' } })
+  const delegate = async (coordinatorAgentId: string, targetAgentId: string, minute: number) => {
+    const row = await prisma.agentDelegation.create({ data: {
+      organizationId: fixture.organizationId, coordinatorAgentId, targetAgentId,
+      rootRunId: parent.id, parentRunId: parent.id, kind: 'specialist', status: 'completed',
+      correlationKey: randomUUID(), depth: 1, brief: `Brief ${minute}`, actorContext: {},
+      returnThreadId: fixture.threadId,
+    } })
+    await prisma.$executeRaw`UPDATE agent_delegations SET updated_at = ${at(minute)} WHERE id = ${row.id}::uuid`
+    return row
+  }
+  const incoming = await delegate(peer.id, fixture.agentId, 1)
+  const unrelated = await delegate(peer.id, peer.id, 50)
+  const mailbox = async (minute: number) => {
+    const row = await prisma.agentMailboxMessage.create({ data: {
+      organizationId: fixture.organizationId, fromAgentId: peer.id, toAgentId: fixture.agentId,
+      threadId: fixture.threadId, channelId: fixture.channelId, body: `Update ${minute}`,
+    } })
+    await prisma.$executeRaw`UPDATE agent_mailbox_messages SET updated_at = ${at(minute)} WHERE id = ${row.id}::uuid`
+    return row
+  }
+  const reply = (runId: string, minute: number) => prisma.message.create({ data: {
+    threadId: fixture.threadId, agentId: fixture.agentId, role: 'assistant', content: `Reply ${minute}`,
+    clientMessageId: `run-reply:${runId}`, createdAt: at(minute),
+  } })
+  // Answered by the run its own trigger started.
+  const byTrigger = await mailbox(2)
+  const trigger = await prisma.message.create({ data: {
+    threadId: fixture.threadId, role: 'system', content: 'Prompt', clientMessageId: `mailbox:${byTrigger.id}`,
+  } })
+  const triggeredRun = await prisma.run.create({ data: {
+    agentId: fixture.agentId, threadId: fixture.threadId, triggerMessageId: trigger.id, status: 'completed',
+  } })
+  await reply(triggeredRun.id, 40)
+  // Answered by a batched run its source names.
+  const byBatch = await mailbox(3)
+  const kickoff = await prisma.message.create({ data: { threadId: fixture.threadId, role: 'system', content: 'Batch' } })
+  const batchRun = await prisma.run.create({ data: {
+    agentId: fixture.agentId, threadId: fixture.threadId, triggerMessageId: kickoff.id, status: 'completed',
+  } })
+  await prisma.message.create({ data: {
+    threadId: fixture.threadId, role: 'system', content: 'Batched brief', clientMessageId: `mailbox:${byBatch.id}`,
+    metadata: { mailboxReplyRunId: batchRun.id },
+  } })
+  await reply(batchRun.id, 30)
+  // Answered by the completion follow-up its dispatched run delivered.
+  const byFollowUp = await mailbox(4)
+  const followUpRun = await prisma.run.create({ data: {
+    agentId: fixture.agentId, threadId: fixture.threadId, status: 'completed',
+  } })
+  const delivered = await prisma.message.create({ data: {
+    threadId: fixture.threadId, agentId: fixture.agentId, role: 'assistant', content: 'Follow-up', createdAt: at(20),
+  } })
+  const dispatchKey = `mailbox:${byFollowUp.id}`
+  const followUpKey = `run-completion-followup:${followUpRun.id}`
+  jobKeys.push(dispatchKey, followUpKey)
+  await prisma.queueJob.createMany({ data: [
+    { topic: 'agent.mailbox', idempotencyKey: dispatchKey, payload: { runId: followUpRun.id }, status: 'completed' },
+    { topic: 'run.completion_followup', idempotencyKey: followUpKey, status: 'completed',
+      payload: { delivery: { kind: 'message', messageId: delivered.id } } },
+  ] })
+  // Unanswered: its own update time.
+  const quiet = await mailbox(5)
+
+  const expected = [
+    `mailbox:${byTrigger.id}`, `mailbox:${byBatch.id}`, `mailbox:${byFollowUp.id}`,
+    `mailbox:${quiet.id}`, `delegation:${incoming.id}`,
+  ]
+  const whole = await listAgentCommunications(prisma, actor, fixture.agentId, { cursorSecret: suffix })
+  assert.deepEqual(whole?.data.items.map((item) => item.id), expected)
+  assert.ok(!whole?.data.items.some((item) => item.id === `delegation:${unrelated.id}`),
+    'a delegation between two other agents is not this agent\'s')
+  const paged: string[] = []
+  let cursor: string | undefined
+  do {
+    const page = await listAgentCommunications(prisma, actor, fixture.agentId, { cursorSecret: suffix, cursor, limit: 2 })
+    paged.push(...(page?.data.items ?? []).map((item) => item.id))
+    cursor = page?.meta.nextCursor ?? undefined
+  } while (cursor)
+  assert.deepEqual(paged, expected, 'keyset pages walk the same order')
+  const peerSide = await listAgentCommunications(prisma, actor, peer.id, { cursorSecret: suffix })
+  assert.ok(peerSide?.data.items.some((item) => item.id === `delegation:${unrelated.id}`),
+    'a self-delegation is listed once on its own agent')
+  assert.equal(peerSide?.data.items.filter((item) => item.id === `delegation:${unrelated.id}`).length, 1)
+  assert.equal(await listAgentCommunications(prisma, {
+    ...actor, tenant: { ...actor.tenant, teamId: randomUUID() },
+  }, fixture.agentId, { cursorSecret: suffix }), null, 'another selected team reads nothing')
+})
+
 databaseTest('sender history includes delivered updates and excludes delegation-only General containers', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
