@@ -204,10 +204,15 @@ export const evaluateClientsSendGate = async (
  * the run's requester when they hold a responder or manager grant on the
  * channel; the channel's monitor; else one of its managers, as an attention
  * alert falls back to them. Null only when nobody on the channel is live.
+ *
+ * `managersOnly` is a batch's rule (docs/standards/outreach.md → "Agent
+ * tools"): only somebody who manages the channel approves one, the requester
+ * when they do, else the first live manager; never a responder or the monitor.
  */
 export const clientsReplyApprover = async (
   prisma: PrismaClient,
-  input: { target: Pick<ClientsSendTarget, 'assignedUserId' | 'endpoint'>; requesterUserId: string | null },
+  input: { target: Pick<ClientsSendTarget, 'assignedUserId' | 'endpoint'>; requesterUserId: string | null
+    managersOnly?: boolean },
 ): Promise<string | null> => {
   const { endpoint } = input.target
   const organizationId = endpoint.organizationId
@@ -217,10 +222,11 @@ export const clientsReplyApprover = async (
       select: { role: true },
     })
     : null
+  const requesterAsks = requesterGrant !== null && (!input.managersOnly || requesterGrant.role === 'manager')
   for (const userId of [
     input.target.assignedUserId,
-    requesterGrant ? input.requesterUserId : null,
-    endpoint.monitorUserId,
+    requesterAsks ? input.requesterUserId : null,
+    input.managersOnly ? null : endpoint.monitorUserId,
   ]) {
     const live = await liveApproverOrNull(prisma, { organizationId, userId })
     if (live) return live
