@@ -1,4 +1,5 @@
 import { AppWindow, Chip, Msg, Steps, workspaceSidebar } from './chrome'
+import { fillStory, useStoryCopy } from './copy-context'
 import { useScene, type Beat, type SceneProps, type Step } from './engine'
 import { Analysis, DraftList, MailCard } from './widgets'
 
@@ -21,80 +22,19 @@ const salesSteps: Step[] = [
   { id: 'reset', ms: 600 },
 ]
 
-/** Every word the scene shows; the site passes its own language, English is the default. */
-export type SalesSceneCopy = {
-  beats: { mail: string; analysis: string; approved: string }
-  morning: string
-  mailSubject: string
-  mailSnippet: string
-  /** Three lines, one per lookup step. */
-  lookups: string[]
-  verdict: string
-  analysis: {
-    fit: string
-    fitValue: string
-    need: string
-    needValue: string
-    plan: string
-    planValue: string
-    next: string
-    nextValue: string
-  }
-  draftSubject: string
-  replied: string
-  composer: string
-  /** The channel's subtitle; `{{address}}` is the agent's mailbox. */
-  sub: string
-  /** The first tab is the selected one. */
-  tabs: string[]
-  toast: { mail: string; ping: string; pingTitle: string }
-}
-
-export const salesSceneEnglish: SalesSceneCopy = {
-  analysis: {
-    fit: 'Fit',
-    fitValue: 'High',
-    need: 'Need',
-    needValue: 'Carrier email and dispatch scheduling',
-    next: 'Next step',
-    nextValue: 'Demo call this week',
-    plan: 'Plan',
-    planValue: 'Nessie Cloud · 40 seats · €120 a month',
-  },
-  beats: { analysis: 'Lead analysed', approved: 'Reply sent', mail: 'New email to sales@' },
-  composer: 'Message #sales',
-  draftSubject: 'Re: AI agents for our dispatch team? · two demo slots',
-  lookups: [
-    'Looked up Nordlicht Logistics: 320 people, three depots, Hamburg',
-    'Read their careers page: hiring six dispatchers',
-    'Checked the CRM: no earlier contact',
-  ],
-  mailSnippet: 'We run 40 dispatchers across three depots and spend half the day answering the same carrier emails. Could your agents help?',
-  mailSubject: 'AI agents for our dispatch team?',
-  morning: 'Morning pipeline: 12 open deals, 2 waiting on a reply from us.',
-  replied: 'Replied · lead added to the CRM',
-  sub: '4 members · 1 agent · {{address}}',
-  tabs: ['Messages', 'Files', 'Board', 'Docs'],
-  toast: {
-    mail: 'Hannah Becker: AI agents for our dispatch team?',
-    ping: 'Nordlicht Logistics answered — demo slots offered',
-    pingTitle: 'Sales · Ping',
-  },
-  verdict: 'A strong lead. Here is the write-up and a reply for your approval.',
-}
-
-export const salesBeatsFor = (copy: SalesSceneCopy): Beat[] => [
-  { step: 'mail', text: copy.beats.mail },
-  { step: 'analysis', text: copy.beats.analysis },
-  { step: 'approved', text: copy.beats.approved },
+// The scene's milestones; the site words them in the page's own copy.
+export const salesBeats: Beat[] = [
+  { step: 'mail', text: 'New email to sales@' },
+  { step: 'analysis', text: 'Lead analysed' },
+  { step: 'approved', text: 'Reply sent' },
 ]
 
-export const salesBeats: Beat[] = salesBeatsFor(salesSceneEnglish)
-
 const mailboxAddress = 'sales@unlikeotherai.com'
+const channelTabs = ['messages', 'files', 'board', 'docs'] as const
 
-export function SalesScene({ copy = salesSceneEnglish, ...props }: SceneProps & { copy?: SalesSceneCopy }) {
-  const { frame, timeline } = useScene(salesSteps, props, salesBeatsFor(copy))
+export function SalesScene(props: SceneProps) {
+  const copy = useStoryCopy().sales
+  const { frame, timeline } = useScene(salesSteps, props, salesBeats)
   const { past, step } = timeline
   const { analysis, toast } = copy
   const looked = past('analysis') ? copy.lookups.length : ['look0', 'look1', 'look2'].filter(past).length - 1
@@ -107,7 +47,7 @@ export function SalesScene({ copy = salesSceneEnglish, ...props }: SceneProps & 
           <>
             <Msg from={{ agent: 'sales' }} text={copy.morning} time="08:00" />
             {past('mail') && (
-              <Msg from={{ agent: 'sales' }} status={past('analysis') ? undefined : 'analysing'} time="10:14">
+              <Msg from={{ agent: 'sales' }} status={past('analysis') ? undefined : copy.status} time="10:14">
                 <MailCard
                   address="h.becker@nordlicht-logistics.de"
                   from="Hannah Becker"
@@ -142,9 +82,9 @@ export function SalesScene({ copy = salesSceneEnglish, ...props }: SceneProps & 
           </>
         ),
         composer: { placeholder: copy.composer },
-        sub: copy.sub.replace('{{address}}', mailboxAddress),
-        tab: copy.tabs[0] ?? '',
-        tabs: copy.tabs,
+        sub: fillStory(copy.sub, { address: mailboxAddress }),
+        tab: 'messages',
+        tabs: [...channelTabs],
         title: '# sales',
       }}
       sidebar={workspaceSidebar({ selected: 'uoa/sales' })}

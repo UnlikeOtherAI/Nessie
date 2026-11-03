@@ -46,6 +46,17 @@ same `{{placeholders}}` and the same markup tags, with nothing empty.
   TypeScript module; the catalog holds only words, keyed so the code can join
   them back (by stable id where the data has one).
 
+## Product windows
+
+The animated Nessie windows on the homepage and the sales page come from
+`@nessie/sign-in-surface`. Their words are one typed `StoryCopy` object (English
+in `story/copy-en.ts`, the default the admin sign-in page uses). The site's
+`scenes` catalog has the same shape; `SceneCopy` (`web/src/i18n/scene-copy.tsx`)
+hands it to the package through `StoryCopyProvider`. Add a word in the type, the
+English default and `scenes.json` together. The scenes' milestone callouts live
+in `hero.json`. Names of people, email addresses, times and ticket keys stay in
+the scenes.
+
 ## Addresses
 
 Code names a page by its English path (`/sales`, `/docs/installation`).

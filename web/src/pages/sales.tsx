@@ -5,6 +5,7 @@ import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { SceneCopy } from '../i18n/scene-copy'
 
 // The sales department: the argument that agents doing the legwork does not
 // only save a salary, it raises conversions, because the people you already
@@ -23,7 +24,7 @@ export const SalesPage = () => {
       </ul>
 
       <div className="n-case-scene">
-        <SalesScene copy={copy.scene} playing />
+        <SceneCopy><SalesScene playing /></SceneCopy>
       </div>
 
       <h2 id="research">{copy.research.title}</h2>

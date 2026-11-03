@@ -13,42 +13,6 @@
       "<strong>Warm leads handed to people.</strong> The moment a prospect is interested, the agent hands the conversation to a salesperson with the whole history, and gets out of the way."
     ]
   },
-  "scene": {
-    "beats": {
-      "mail": "New email to sales@",
-      "analysis": "Lead analysed",
-      "approved": "Reply sent"
-    },
-    "morning": "Morning pipeline: 12 open deals, 2 waiting on a reply from us.",
-    "mailSubject": "AI agents for our dispatch team?",
-    "mailSnippet": "We run 40 dispatchers across three depots and spend half the day answering the same carrier emails. Could your agents help?",
-    "lookups": [
-      "Looked up Nordlicht Logistics: 320 people, three depots, Hamburg",
-      "Read their careers page: hiring six dispatchers",
-      "Checked the CRM: no earlier contact"
-    ],
-    "verdict": "A strong lead. Here is the write-up and a reply for your approval.",
-    "analysis": {
-      "fit": "Fit",
-      "fitValue": "High",
-      "need": "Need",
-      "needValue": "Carrier email and dispatch scheduling",
-      "plan": "Plan",
-      "planValue": "Nessie Cloud · 40 seats · €120 a month",
-      "next": "Next step",
-      "nextValue": "Demo call this week"
-    },
-    "draftSubject": "Re: AI agents for our dispatch team? · two demo slots",
-    "replied": "Replied · lead added to the CRM",
-    "composer": "Message #sales",
-    "sub": "4 members · 1 agent · {{address}}",
-    "tabs": ["Messages", "Files", "Board", "Docs"],
-    "toast": {
-      "mail": "Hannah Becker: AI agents for our dispatch team?",
-      "ping": "Nordlicht Logistics answered — demo slots offered",
-      "pingTitle": "Sales · Ping"
-    }
-  },
   "research": {
     "title": "Research and tender watching",
     "text": "Some work is not sold; it is found. The agents split the country into its councils and administrative areas and watch each one’s portals. They watch the biggest companies for announcements that will need what you do. When a building company or an architecture studio comes in on Monday, the four tenders worth bidding for are drafted and waiting, and the person in charge approves the ones to chase.",
