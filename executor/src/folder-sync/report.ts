@@ -191,7 +191,9 @@ export const engineStateOf = (facts: EngineFacts): FolderSyncEngineState => {
   if (facts.diskFull) return 'disk_full'
   if (facts.offline) return 'offline'
   if (!facts.snapshotTaken || facts.serverStatus === null) return 'starting'
-  if (folderSyncCountsAreSettled(facts.counts)) return 'up_to_date'
+  // Deletions the brake holds wait for a person, as the Sync tab says
+  // (`computerSyncState`): the console must not call that up to date.
+  if (folderSyncCountsAreSettled(facts.counts) && facts.counts.heldDeletes === 0) return 'up_to_date'
   const pending = facts.counts.pendingUploads + facts.counts.pendingDownloads + facts.counts.waiting
   return pending === 0 ? 'needs_attention' : 'syncing'
 }

@@ -113,7 +113,9 @@ export const readConsoleState = async (
     root: config.root,
     defaultRoot: defaultFolderSyncRoot(home),
     trashPath: paths.trash,
-    state: !enabled ? 'off' : config.paused ? 'paused' : status.state === 'off' ? 'starting' : status.state,
+    // Switched on here but not yet run is `starting`; turned off in Nessie stays `off`.
+    state: !enabled ? 'off' : config.paused ? 'paused'
+      : status.state === 'off' && status.serverStatus !== 'disabled' ? 'starting' : status.state,
     serverStatus: status.serverStatus,
     manageUrl: status.manageUrl,
     counts: status.counts,
