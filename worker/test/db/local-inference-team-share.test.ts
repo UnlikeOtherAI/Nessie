@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
@@ -36,8 +36,7 @@ const fixture = async (t: TestContext) => {
     pairingOwnerUserId: scope.userId, pairingTeamId: scope.teamId, label: 'Maxis', status: 'online' } })
   const host = await prisma.localInferenceHost.create({ data: {
     organizationId: scope.organizationId, custodianUserId: scope.userId, displayLabel: 'Maxis', transport: 'executor',
-    executorId: executor.id, publicKey: generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' })
-      .toString(), publicKeyFingerprint: randomUUID(), lastSeenAt: new Date(), inventoryObservedAt: new Date(),
+    executorId: executor.id, lastSeenAt: new Date(), inventoryObservedAt: new Date(),
     inventory: [{ capabilities: ['text'], manifestDigest, name: modelName, numCtxCap: 8192,
       remoteHost: null, remoteModel: null, reportedAt: new Date().toISOString(), sizeBytes: 100 }],
   } })
