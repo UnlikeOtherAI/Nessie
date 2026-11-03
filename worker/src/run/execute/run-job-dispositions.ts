@@ -5,6 +5,7 @@ import { shouldRetryRunWithoutTerminalizing, type QueueAttempt } from '../tool-e
 import type { LoopResult } from '../agentic-loop.js'
 import { RunDrainedError } from '../loop-resume.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
+import type { AgentPresenceRegistry } from '../pa-tools/collaboration-presence-registry.js'
 import { handBackRunExecutionForRetry, RunFencedError } from './lifecycle.js'
 import { handleRunFailurePath } from './run-failure-path.js'
 import { readRunTerminalOutcome, recordRunTimingEvents, type RunStageClock } from './run-timing.js'
@@ -57,6 +58,7 @@ export const createRunJobState = (): RunJobState => ({
 
 type RunJobRecorders = {
   documentStream: DocumentStreamRecorder
+  presence: AgentPresenceRegistry
   thinkingRecorder: ThinkingRecorder
 }
 
@@ -86,6 +88,7 @@ export const settleRunJobError = async (
       handoffLocator: input.handoffLocator,
       invocations: input.invocations,
       planContext: state.planContext,
+      presence: input.presence,
       queueAttempt: input.queueAttempt,
       streamStarted: state.streamStarted,
       thinkingRecorder: input.thinkingRecorder,
@@ -170,6 +173,8 @@ export const finishRunJob = async (
   // error-swallowing by construction, so it can never mask a run outcome.
   await input.thinkingRecorder.close()
   await input.documentStream.close()
+  // Off every page the run was on, whichever way it ended. Idempotent.
+  await input.presence.leaveAll()
 
   // Record the run's timing (`run.timing` totals and `run.stages`) at every
   // terminal state (completion and failure), reusing timestamps the run

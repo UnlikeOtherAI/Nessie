@@ -38,6 +38,9 @@ export const registerAgentTelephoneVoiceRoutes = (app: FastifyInstance, deps: Ro
         teamId: selectedTeamIdOf(actor.tenant),
         includeUnbound: isAdminActor(actor),
         includeSystemManaged: true,
+        // In a UOA-bound organisation the read is answered from the request's
+        // own admitted authority; without it every built-in agent read as 404.
+        sourceActor: actor,
       }) !== null
       : agent && await deps.isAgentAccessibleToActor(actor, agentId)
     if (!agent || !visible) {

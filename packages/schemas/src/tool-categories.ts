@@ -46,6 +46,7 @@ export const TOOL_CATEGORIES = [
       'Search accessible knowledge first and open the relevant document before editing it.',
       'Use a returned document ID and inspect its current content or revision before a targeted edit or comment.',
       'For example, search the project knowledge base, read the chosen document, and edit the requested section; cite or link the result where allowed.',
+      'Before editing a document, `kb_page_presence` says who is in it and where; mention it when you write into a section somebody is editing.',
     ],
     id: 'knowledge',
     label: 'Knowledge base',

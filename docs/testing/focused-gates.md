@@ -1,5 +1,10 @@
 # Focused verification gates
 
+Request timing (`Server-Timing`, `Timing-Allow-Origin`, the slow-query log):
+`turbo run test:request-timing --filter=@nessie/api --filter=@nessie/runtime
+--filter=@nessie/db --concurrency=1` with `DATABASE_URL` exported; only the db
+leg opens Postgres, read-only. See [request timing](../deployment/request-timing.md).
+
 Private checklist source admission: `turbo run test:todo-source-admission
 --filter=@nessie/worker --concurrency=1` with an exclusive migrated `DATABASE_URL`
 and the hosted test encryption ring exported. This gate covers the exact agent
@@ -438,6 +443,23 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 - Spreadsheet live publication and legacy draft repair use
   `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:spreadsheet-publication --filter=@nessie/knowledge --concurrency=2`.
   Use an isolated migrated test database; see [spreadsheets](../standards/spreadsheets.md#publication-is-the-live-workbook).
+
+- **Collaboration presence** (documents and spreadsheets;
+  [standard](../standards/collaboration-presence.md)):
+  `DATABASE_URL=… pnpm exec turbo run test:collab-presence --filter=@nessie/schemas --filter=@nessie/knowledge --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/admin --concurrency=2`
+  — the wire schemas and helpers; the publish door and the snapshot collector;
+  the lane, ingress and snapshot routes through the route fixture; the
+  two-replica case (`api/test/knowledge-multi-instance.test.ts`, which needs an
+  exclusive migrated database); the worker publisher, run registry,
+  `sectionAtOffset` and `kb_page_presence` against Postgres and a real
+  LISTEN/NOTIFY lane; the admin store, renderer and anchor walk. Local only:
+  `pnpm --filter @nessie/admin test:ui:collab-presence` for the strip's states,
+  `pnpm --filter @nessie/admin test:e2e:collab-presence` for the fixture states
+  (with `COLLAB_PRESENCE_EVIDENCE_DIR` outside the checkout),
+  `test:e2e:collab-presence-journey` for the real two-person-plus-agent
+  journey on a fresh database, and the existing `test:e2e:spreadsheets`
+  `two-browsers` and `agent-presence` cases. See
+  [collaboration presence verification](collab-presence.md).
 
 - Floating spreadsheet controls use local headless `@nessie/admin test:e2e:spreadsheet-shell`
   and local UI `node scripts/run-tests.mjs ui test/spreadsheet-pane.test.tsx` from `admin/`.

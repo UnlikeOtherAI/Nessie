@@ -126,7 +126,7 @@ export const run = async ({ openSheet, page, runAgentScenario, seed }) => {
   )
 
   // ── History: the safety net, where a person can reach it ─────────────────
-  await page.getByTestId('spreadsheet-action-history').click()
+  await page.locator('[data-page-header-action="history"]:visible').first().click()
   await page.getByTestId('spreadsheet-history').waitFor({ timeout: 30_000 })
   const entries = page.locator('[data-testid^="spreadsheet-version-"]')
   await entries.first().waitFor({ timeout: 30_000 })
