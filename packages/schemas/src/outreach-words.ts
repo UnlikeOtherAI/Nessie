@@ -14,6 +14,8 @@ export type OutreachCardWords = {
   purpose: string
   purposes: Record<OutreachPurpose, string>
   recipients: string
+  /** Where the recipients are not counted yet: an agent proposed it with nobody live to read them as. */
+  audienceOnSend: string
   schedule: string
   now: string
   /** The closed row over the reasons people are not getting it: "Not sent ({{count}})". */
@@ -43,6 +45,7 @@ const en: OutreachCardWords = {
   purpose: 'Purpose',
   purposes: { marketing: 'Marketing', service: 'Service' },
   recipients: 'Recipients',
+  audienceOnSend: 'Worked out from your access when you press Send',
   schedule: 'Sends',
   now: 'As soon as you press Send',
   notSent: 'Not sent ({{count}})',
@@ -76,6 +79,7 @@ export const OUTREACH_CARD_WORDS: Record<UiLanguage, OutreachCardWords> = {
     purpose: 'Účel',
     purposes: { marketing: 'Marketing', service: 'Servisní zpráva' },
     recipients: 'Příjemci',
+    audienceOnSend: 'Určí se podle vašeho přístupu po stisknutí Odeslat',
     schedule: 'Odeslání',
     now: 'Hned po stisknutí Odeslat',
     notSent: 'Neodešle se ({{count}})',
@@ -105,6 +109,7 @@ export const OUTREACH_CARD_WORDS: Record<UiLanguage, OutreachCardWords> = {
     purpose: 'Zweck',
     purposes: { marketing: 'Marketing', service: 'Service' },
     recipients: 'Empfänger',
+    audienceOnSend: 'Wird beim Senden mit Ihrem Zugriff ermittelt',
     schedule: 'Versand',
     now: 'Sobald Sie auf Senden klicken',
     notSent: 'Nicht gesendet ({{count}})',
@@ -134,6 +139,7 @@ export const OUTREACH_CARD_WORDS: Record<UiLanguage, OutreachCardWords> = {
     purpose: 'Objet',
     purposes: { marketing: 'Marketing', service: 'Service' },
     recipients: 'Destinataires',
+    audienceOnSend: 'Déterminés selon votre accès quand vous appuyez sur Envoyer',
     schedule: 'Envoi',
     now: 'Dès que vous appuyez sur Envoyer',
     notSent: 'Non envoyé ({{count}})',
@@ -163,6 +169,7 @@ export const OUTREACH_CARD_WORDS: Record<UiLanguage, OutreachCardWords> = {
     purpose: 'Scopo',
     purposes: { marketing: 'Marketing', service: 'Servizio' },
     recipients: 'Destinatari',
+    audienceOnSend: 'Calcolati in base al tuo accesso quando premi Invia',
     schedule: 'Invio',
     now: 'Appena premi Invia',
     notSent: 'Non inviati ({{count}})',
@@ -193,6 +200,7 @@ export const OUTREACH_CARD_WORDS: Record<UiLanguage, OutreachCardWords> = {
     purpose: 'Finalidad',
     purposes: { marketing: 'Marketing', service: 'Servicio' },
     recipients: 'Destinatarios',
+    audienceOnSend: 'Se calculan según tu acceso al pulsar Enviar',
     schedule: 'Envío',
     now: 'En cuanto pulses Enviar',
     notSent: 'No se envía ({{count}})',
