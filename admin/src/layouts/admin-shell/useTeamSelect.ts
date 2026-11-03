@@ -13,7 +13,8 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
 import { recoverTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { teamSwitchFailureMessage } from '../../lib/team-switch-message'
-import { useTeamOpening, type TeamDeparture } from './useTeamOpening'
+import type { TeamDeparture } from './useTeamOpening'
+import { useSharedTeamOpening } from './TeamOpeningProvider'
 
 type TeamSelectionSource = { userId: string | undefined; slot: string | null }
 
@@ -36,7 +37,7 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
   const landInTeam = useTeamSwitchNavigation()
   const { signInTheme } = useTheme()
   const navigate = useOpenRoute()
-  const { openingTeam, begin, complete, isCurrent: isAttemptCurrent } = useTeamOpening()
+  const { openingTeam, begin, complete, isCurrent: isAttemptCurrent } = useSharedTeamOpening()
   const [error, setError] = useState<string | null>(null)
   const sourceMatches = useCallback((source: TeamSelectionSource): boolean =>
     readCurrentAccountSlot() === source.slot && readCurrentUserId() === source.userId,
