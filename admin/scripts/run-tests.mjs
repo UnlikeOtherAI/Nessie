@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const UI_SETUP = './test/support/ui-setup.ts'
+const CATALOG_SETUP = './test/support/catalog-setup.ts'
 const UI_MARKERS = /from '(jsdom|react-dom\/server|react-dom\/client)'|support\/phone-navigation-viewport-harness/
 
 export const isUiTest = (source) => UI_MARKERS.test(source)
@@ -33,7 +34,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [kind, ...globs] = process.argv.slice(2)
   const files = selectTests(kind, globs)
   const child = spawn(process.execPath, [
-    '--test', '--experimental-test-isolation=none', '--import', 'tsx',
+    '--test', '--experimental-test-isolation=none', '--import', 'tsx', '--import', CATALOG_SETUP,
     ...(kind === 'ui' ? ['--import', UI_SETUP] : []),
     ...files,
   ], { cwd: root, stdio: 'inherit' })

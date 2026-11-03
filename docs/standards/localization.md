@@ -79,10 +79,39 @@ Catalogs live at
 feature, and its source catalog is British English in the `en-GB` directory.
 Every namespace must be registered in `admin/src/i18n/namespaces.ts` and each
 locale's JSON imported and mapped in `admin/src/i18n/locales/<language>/catalog.ts`.
-The small `admin/src/i18n/catalogs.ts` aggregate maps language codes to those
-typed registries. Translation lint checks both links, including wrong-locale
-wiring and missing namespace imports. Keep one readable import per line;
-locale ownership keeps the registry within the source-file limit.
+The small `admin/src/i18n/catalogs.ts` maps each language code to a dynamic
+`import()` of its registry, one literal loader per line. Translation lint
+checks both links, including wrong-locale wiring and missing namespace
+imports. Keep one readable import per line; locale ownership keeps the
+registry within the source-file limit.
+
+### Loading one language at a time
+
+Each language is its own lazy chunk (`locale-<code>-<hash>.js` in the
+production build), so a browser downloads only the language it shows. The
+seven catalogs together are several megabytes and grow with every feature;
+they once made up most of the admin's 10.5 MB entry script. `i18n.ts` gives
+i18next a small backend that reads namespaces from that chunk. `main.tsx`
+still resolves the starting language exactly as described above and awaits
+`initializeLocalization()` before the first render, which now waits for that
+one chunk. Every `i18n.changeLanguage()` — the language picker, the account
+preference, a site-agent frame's host language — loads the new chunk first
+and switches only once it has arrived, so the previous language stays on
+screen meanwhile and no raw key is painted. Only exact supported codes are
+loaded (`load: 'currentOnly'`), and there is no fallback language
+(`fallbackLng: false`): translation lint keeps every catalog complete against
+`en-GB`, so loading British English beside another language would only double
+the download. A key missing from the active catalog renders as the key.
+A small number of presentation helpers import one `en-GB` namespace JSON
+directly as a safe default for copy needed outside i18next. The build gives
+each such namespace a small chunk of its own (`i18n-en-GB-<namespace>`) that
+the helper and the en-GB catalog both import: left in the entry, it made the
+en-GB chunk import the entry that was awaiting it, and the page never
+rendered. Keep such imports to the few that need them; every one adds to the
+initial download wherever its helper is loaded.
+Tests that compare catalogs read all seven from `admin/test/support/catalogs.ts`.
+A locale chunk that 404s after a deploy is a stale-build failure and reloads
+through `admin/src/lib/build-freshness.ts`, like any other lazy chunk.
 
 Catalogs are JSON objects whose leaf keys and value types match across all
 seven languages. Prefer short semantic keys, for example:

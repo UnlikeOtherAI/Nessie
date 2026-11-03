@@ -11,6 +11,7 @@ import {
   type RedirectPolicy,
   type RedirectPolicyOptions,
 } from './redirect-policy.js'
+import { recordOutboundCall } from './request-timing.js'
 
 export { UrlSafetyError }
 export type { RedirectPolicy }
@@ -344,7 +345,24 @@ export const pinnedConnect = async (
 // credential-shaped headers on any cross-origin hop and always refuses a
 // 307/308 cross-origin body replay. Returns the final Response with its body
 // unread.
+//
+// Every call is also reported to the current request's timing (time to the
+// final response's headers), which is how `Server-Timing`'s `uoa` span covers
+// every UOA endpoint from this one chokepoint.
 export const safeFetch = async (
+  rawUrl: string | URL | Request,
+  init?: RequestInit,
+  options?: SafeFetchOptions,
+): Promise<Response> => {
+  const startedAt = performance.now()
+  try {
+    return await fetchFollowingRedirects(rawUrl, init, options)
+  } finally {
+    recordOutboundCall(rawUrl instanceof Request ? rawUrl.url : rawUrl, performance.now() - startedAt)
+  }
+}
+
+const fetchFollowingRedirects = async (
   rawUrl: string | URL | Request,
   init?: RequestInit,
   options?: SafeFetchOptions,

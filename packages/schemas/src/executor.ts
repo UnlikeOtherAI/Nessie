@@ -1123,6 +1123,9 @@ export const ExecutorRecordResponseSchema = z.object({
   // On the person's own list only: whether they paired this machine, which
   // splits Your computers into Mine and Shared with me.
   pairedByViewer: z.boolean().optional(),
+  // On the owner's single read only: the computer's captured owner proof is
+  // missing or spent, and the owner's confirmation restores it.
+  ownerConfirmationNeeded: z.literal(true).optional(),
   // On list reads only: how the reader reaches it (theirs, a person's share,
   // the whole team, or a project), so the list can say so without a second read.
   viewerAccess: ExecutorViewerAccessSchema.optional(),

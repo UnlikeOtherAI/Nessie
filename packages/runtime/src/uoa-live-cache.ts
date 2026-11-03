@@ -42,11 +42,22 @@ export type LiveOrganizationCache<V> = {
   invalidateAll(): void
 }
 
-type CacheInvalidator = Pick<LiveOrganizationCache<unknown>, 'invalidateOrganization' | 'invalidateAll'>
-const cacheRegistry = new Set<WeakRef<CacheInvalidator>>()
-const cacheFinalizer = new FinalizationRegistry<WeakRef<CacheInvalidator>>(entry => cacheRegistry.delete(entry))
+export type UoaLiveCacheInvalidator = Pick<LiveOrganizationCache<unknown>, 'invalidateOrganization' | 'invalidateAll'>
+const cacheRegistry = new Set<WeakRef<UoaLiveCacheInvalidator>>()
+const cacheFinalizer = new FinalizationRegistry<WeakRef<UoaLiveCacheInvalidator>>(entry => cacheRegistry.delete(entry))
 
-/** Revocation drops display reuse only. Every subsequent read must ask UOA. */
+/**
+ * Every process-local reuse of a UOA answer registers here, held weakly, so one
+ * revocation signal reaches all of them: the display caches below and the
+ * human-admission decisions that GET/HEAD admission reuses until `recheck_by`.
+ */
+export const registerUoaLiveCache = (cache: UoaLiveCacheInvalidator): void => {
+  const reference = new WeakRef(cache)
+  cacheRegistry.add(reference)
+  cacheFinalizer.register(cache, reference)
+}
+
+/** Revocation drops every registered reuse. Every subsequent read must ask UOA. */
 export const invalidateUoaLiveCaches = (externalOrgId?: string): void => {
   for (const entry of cacheRegistry) {
     const cache = entry.deref()
@@ -170,8 +181,6 @@ export const createLiveOrganizationCache = <V>(
       }
     },
   }
-  const reference = new WeakRef<CacheInvalidator>(instance)
-  cacheRegistry.add(reference)
-  cacheFinalizer.register(instance, reference)
+  registerUoaLiveCache(instance)
   return instance
 }

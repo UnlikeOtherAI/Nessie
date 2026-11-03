@@ -211,7 +211,7 @@ export const registerPeopleRoutes = (
     }, page.meta)
   }
 
-  app.get('/api/people', { config: { reuseUoaRead: true } }, async (request, reply) => {
+  app.get('/api/people', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(PeopleQuerySchema, request.query ?? {}, reply, 'query')

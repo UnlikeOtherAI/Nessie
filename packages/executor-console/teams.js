@@ -97,17 +97,35 @@ const applyView = (view, asked = 0) => {
   renderConnections()
 }
 
+// A name lookup asks Nessie and can take many seconds, under a lock every
+// pairing check shares. One pass runs at a time, and a refused name waits a
+// minute, so the five-second refresh never queues lookups behind each other.
+const NAME_RETRY_MS = 60_000
+const nameRetryAt = new Map()
+let namesInFlight = false
+const lookUpNames = async (executors) => {
+  if (namesInFlight) return
+  namesInFlight = true
+  try {
+    for (const { executorId } of executors) {
+      if (connectionNames.has(executorId) || (nameRetryAt.get(executorId) ?? 0) > Date.now()) continue
+      try {
+        connectionNames.set(executorId, await invoke('executor_pairing_status', { executorId }))
+        lookupFailed.delete(executorId)
+        nameRetryAt.delete(executorId)
+      } catch {
+        lookupFailed.add(executorId)
+        nameRetryAt.set(executorId, Date.now() + NAME_RETRY_MS)
+      }
+    }
+  } finally { namesInFlight = false }
+}
+
 const refresh = async () => {
   const asked = beginStatusRequest()
   const view = await invoke('executor_view')
   if (view.kind !== 'reachable') throw new Error(view.reason)
-  for (const connection of view.executors) {
-    if (connectionNames.has(connection.executorId)) continue
-    try {
-      connectionNames.set(connection.executorId, await invoke('executor_pairing_status', { executorId: connection.executorId }))
-      lookupFailed.delete(connection.executorId)
-    } catch { lookupFailed.add(connection.executorId) }
-  }
+  await lookUpNames(view.executors)
   applyView(view, asked)
 }
 
