@@ -1,6 +1,6 @@
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import {
   ChannelDecisionPolicySchema,
@@ -49,26 +49,22 @@ export {
   updateChannel,
 }
 
-export const listChannelsForUser = async (
-  prisma: PrismaClient,
+/**
+ * The rooms the sidebar lists for a person, as one `where`.
+ *
+ * `selectedTeamId` is the session's team and bounds the list: a public
+ * channel is public within its own team. `teamId` is the caller's optional
+ * `?teamId` narrowing inside that, never a replacement for it. The channel
+ * list and the unread direct-message inbox both read through this, so the
+ * inbox can never show a DM the list would not.
+ */
+export const buildChannelListWhere = (
   userId: string,
   organizationId: string,
-  /**
-   * `selectedTeamId` is the session's team and bounds the list: a public
-   * channel is public within its own team. `teamId` is the caller's optional
-   * `?teamId` narrowing inside that, never a replacement for it.
-   */
   scope: { selectedTeamId: string; teamId?: string },
   includeArchived = false,
-  /**
-   * The caller's verified organisation owner/admin standing
-   * (`isAdminActor(actorContext)`). Omitted only by callers with no request
-   * role, which fall back to the `OrganizationMember` row.
-   */
-  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext;
-    personDisplays?:LivePersonDisplayResolver;uoaAssuranceResolver?:UoaAssuranceResolver } = {},
-): Promise<ChannelRecord[]> => {
-  const where: Record<string, unknown> = {
+): Prisma.ChannelWhereInput => {
+  const where: Prisma.ChannelWhereInput = {
     organizationId,
     // Soft-deleted channels never list, not even with `includeArchived`.
     deletedAt: null,
@@ -82,14 +78,31 @@ export const listChannelsForUser = async (
     ],
   }
   if (scope.teamId) {
-    where['teamId'] = scope.teamId
+    where.teamId = scope.teamId
   }
   if (!includeArchived) {
-    where['archivedAt'] = null
+    where.archivedAt = null
   }
+  return where
+}
 
+export const listChannelsForUser = async (
+  prisma: PrismaClient,
+  userId: string,
+  organizationId: string,
+  /** See `buildChannelListWhere`. */
+  scope: { selectedTeamId: string; teamId?: string },
+  includeArchived = false,
+  /**
+   * The caller's verified organisation owner/admin standing
+   * (`isAdminActor(actorContext)`). Omitted only by callers with no request
+   * role, which fall back to the `OrganizationMember` row.
+   */
+  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext;
+    personDisplays?:LivePersonDisplayResolver;uoaAssuranceResolver?:UoaAssuranceResolver } = {},
+): Promise<ChannelRecord[]> => {
   const channels = await prisma.channel.findMany({
-    where,
+    where: buildChannelListWhere(userId, organizationId, scope, includeArchived),
     orderBy: { createdAt: 'asc' },
     include: {
       // The room's General thread, and every thread of it.
