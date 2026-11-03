@@ -7,7 +7,8 @@ import { diffLines } from '../src/folder-sync/line-diff.js'
 import { mergeText, type MergeResult } from '../src/folder-sync/merge.js'
 
 const bytes = (text: string) => new TextEncoder().encode(text)
-const merge = (base: string, local: string, remote: string): MergeResult => mergeText(bytes(base), bytes(local), bytes(remote))
+const merge = (base: string, local: string, remote: string): MergeResult =>
+  mergeText(bytes(base), bytes(local), bytes(remote))
 const merged = (base: string, local: string, remote: string): string => {
   const result = merge(base, local, remote)
   assert.equal(result.type, 'merged', JSON.stringify(result))
