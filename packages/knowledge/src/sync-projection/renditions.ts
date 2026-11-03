@@ -47,7 +47,7 @@ export const documentRendition = (html: string | null | undefined): DocumentRend
     fidelity,
     lossReasons: reasons,
     markdown,
-    mime: 'text/markdown',
+    mime: 'text/markdown; charset=utf-8',
     sha256: sha256Hex(bytes),
   }
 }

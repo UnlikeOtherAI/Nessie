@@ -71,7 +71,8 @@ export const EDITOR_PAGES: Record<string, string> = {
   'adjacent lists stay apart':
     '<ul><li><p>a</p></li></ul><ul><li><p>b</p></li></ul><ol><li><p>c</p></li></ol><ol start="2"><li><p>d</p></li></ol>',
   'loose list item with two paragraphs and code':
-    '<ul><li><p>a</p><p>b</p></li><li><p>c</p></li></ul><ol><li><p>step</p><pre><code>run it</code></pre></li></ol>',
+    '<ul><li><p>a</p><p>b</p></li><li><p>c</p></li></ul><ol><li><p>step</p><pre><code>run it</code></pre></li></ol>'
+    + '<ul><li><p>config</p><pre><code class="language-yaml">a: 1\n\nb: 2</code></pre></li><li><p>after</p></li></ul>',
 }
 
 /**
