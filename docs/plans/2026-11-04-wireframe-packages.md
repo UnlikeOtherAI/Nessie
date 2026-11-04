@@ -103,3 +103,7 @@ pending until executed successfully.
 
 The editing drawer is a browser capability for this release; native shells keep
 the package preview and download without offering the new chat action.
+
+The opaque preview iframe loads only the bundled upstream interaction runtime
+from the app's own origin. Page state travels as inert JSON. Package scripts and
+network resources remain blocked; the hosted admin's script policy stays intact.

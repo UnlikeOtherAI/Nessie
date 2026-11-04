@@ -1,4 +1,5 @@
-import { buildRuntimeJs, extractAppStateDefaults, extractPageStateDefaults, parseProject, renderProject } from '@nessie/wireframes'
+import { extractAppStateDefaults, extractPageStateDefaults, parseProject, renderProject } from '@nessie/wireframes'
+import wireframeRuntimeUrl from '@nessie/wireframes/runtime.js?url'
 import { parseDocumentPackage } from '@nessie/schemas'
 
 const object = (value: unknown): Record<string, unknown> =>
@@ -45,22 +46,22 @@ export const wireframePreviewHtml = (project: RenderedWireframe, pageId: string)
       }
     }
   }
-  const nonce = crypto.randomUUID().replaceAll('-', '')
+  const runtimeUrl = new URL(wireframeRuntimeUrl, window.location.href).href
   const policy = document.createElement('meta')
   policy.httpEquiv = 'Content-Security-Policy'
-  policy.content = `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`
+  policy.content = `default-src 'none'; script-src ${runtimeUrl}; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`
   document.head.prepend(policy)
   const style = document.createElement('style')
   style.textContent = project.rendered.css + '\nhtml,body{min-height:100%;margin:0}body{overflow:auto}'
   document.head.append(style)
   const script = document.createElement('script')
-  script.nonce = nonce
   const routeId = [...project.routePages].find(([, page]) => page === pageId)?.[0] ?? pageId
-  script.textContent = buildRuntimeJs({ routeId,
+  document.documentElement.setAttribute('data-wireframe-context', JSON.stringify({ routeId,
     routeTable: Object.fromEntries([...project.routePages.keys()].map(id => [id, '#'])),
     appStateDefaults: extractAppStateDefaults(project.parsed.documentMap),
     pageStateDefaults: extractPageStateDefaults(project.parsed.documentMap, pageId), platform: 'web',
-  }).replace(/<\/script/giu, '<\\/script')
+  }))
+  script.src = runtimeUrl
   document.body.append(script)
   return '<!doctype html>\n' + document.documentElement.outerHTML
 }
