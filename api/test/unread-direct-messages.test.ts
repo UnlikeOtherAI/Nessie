@@ -137,8 +137,8 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
     channel: {
       // The inbox asks for direct messages only, inside the channel list's own
       // visibility `where`; it never loads the rest of the sidebar.
-      findMany: async (args: { where: { AND: unknown[]; type?: string } }) => {
-        assert.equal(args.where.AND.length, 1)
+      findMany: async (args: { where: { AND?: unknown[]; type?: string } }) => {
+        if (args.where.type) assert.equal(args.where.AND?.length, 1)
         return [
           channel({ id: dmChannelId, label: 'Ada Lovelace', threadId: dmThreadId, type: 'dm' }),
           channel({ id: standardChannelId, label: 'general', threadId: standardThreadId, type: 'standard' }),

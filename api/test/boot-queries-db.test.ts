@@ -69,7 +69,10 @@ const seed = async (prisma: PrismaClient) => {
       type: input.type,
       visibility: input.visibility,
       ...(input.systemChannelType ? { systemChannelType: input.systemChannelType } : {}),
-      ...(input.type === 'standard' ? { slug: `${input.name}-${suffix.slice(0, 8)}` } : { dmKey: `${input.name}:${suffix}` }),
+      ...(input.type === 'standard'
+        ? { slug: `${input.name}-${suffix.slice(0, 8)}` }
+        // A PA home's key is `pa:`-prefixed (`channels_personal_assistant_surface_chk`).
+        : { dmKey: `${input.systemChannelType ? 'pa:' : ''}${input.name}:${suffix}` }),
       members: { create: input.members.map((userId) => ({ userId })) },
     } })
     const general = await prisma.thread.create({ data: { channelId: created.id, title: 'General', createdAt: at(0) } })
@@ -170,10 +173,11 @@ const legacyLatestUnread = async (prisma: PrismaClient, threadIds: string[], use
   return new Map(rows.map((row) => [row.thread_id, row.message_id]))
 }
 
-const legacyAgentList = async (
-  prisma: PrismaClient,
-  scope: { includeSystemManaged: boolean; includeUnbound: boolean; organizationId: string; teamId: string; userId: string },
-) => {
+type LegacyScope = {
+  includeSystemManaged: boolean; includeUnbound: boolean; organizationId: string; teamId: string; userId: string
+}
+
+const legacyAgentList = async (prisma: PrismaClient, scope: LegacyScope) => {
   const visibleChannelWhere = buildAccessibleChannelWhere({ includeAllOrgChannels: scope.includeUnbound,
     organizationId: scope.organizationId, teamId: scope.teamId, userId: scope.userId })
   const agents = await prisma.agent.findMany({
