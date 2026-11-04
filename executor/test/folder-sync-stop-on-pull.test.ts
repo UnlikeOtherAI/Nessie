@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES } from '@nessie/schemas'
 
 import { ExecutorApiError } from '../src/api-client.js'
-import { startFolderSyncLoop } from '../src/folder-sync/engine-loop.js'
+import { startFolderSyncLoop, type FolderSyncLoop } from '../src/folder-sync/engine-loop.js'
 import { createSyncHarness } from './support/folder-sync-harness.js'
 
 /**
@@ -29,13 +29,17 @@ for (const [code, state] of [[CODES.DISABLED, 'off'], [CODES.REAUTHORIZE, 'needs
         },
       }),
     })
-    t.after(h.cleanup)
+    let loop: FolderSyncLoop | null = null
+    t.after(async () => { await loop?.stop(); await h.cleanup() })
     await h.enable()
     await h.settle()
-    const loop = startFolderSyncLoop(h.engine, { watch: false, onError: (error) => errors.push(error) })
-    t.after(() => loop.stop())
+    loop = startFolderSyncLoop(h.engine, { watch: false, onError: (error) => errors.push(error) })
     const deadline = Date.now() + 5_000
-    while ((await h.state()).state !== state && Date.now() < deadline) await delay(25)
+    while (h.engine.summary()?.state !== state && Date.now() < deadline) await delay(25)
+    // Wait for the status write to finish before reading it; repeated Windows
+    // file reads can deny the writer's replacement rename.
+    await loop.stop()
+    loop = null
     const status = await h.state()
     assert.equal(status.state, state)
     if (state === 'off') assert.equal(status.enabled, false)
