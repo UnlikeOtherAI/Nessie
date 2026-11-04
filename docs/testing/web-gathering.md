@@ -56,6 +56,11 @@ consent, private-conversation refusal and launch-turn suppression. It does not
 open a database or claim production-agent choice quality. Rebuild the worker
 after changes to this code.
 
+A separate fresh local Qwen model run followed a primary-source link and
+reported its caveat. A Czech run retrieved a later fact from retained evidence
+without refetching. Both used controlled source transport; they do not establish
+production research quality or comparative provider cost.
+
 The lightweight extractor prototype retained every checked fact across ten
 controlled pages, including article metadata, short pages and citation links.
 The earlier aggressive native cleanup lost a caveat and citation; it was

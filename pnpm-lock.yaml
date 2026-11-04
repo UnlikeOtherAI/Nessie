@@ -1471,8 +1471,8 @@ importers:
   worker:
     dependencies:
       '@deep/agent':
-        specifier: github:UnlikeOtherAI/deep.agent#d2e8f562b0218613af0f2738abdb06bbbfee7714&path:packages/agent
-        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#d2e8f562b0218613af0f2738abdb06bbbfee7714&path:packages/agent
+        specifier: github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent
+        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent
       '@kreuzberg/node':
         specifier: 4.10.2
         version: 4.10.2
@@ -2425,8 +2425,8 @@ packages:
     resolution: {integrity: sha512-QxULHAm7cNu72w97JUNCBFODFaXpbDg+dP8b/oWFAZ2MTRppA3U00Y2L1HqaS4J6yBqxwa/Y3nMBaxVKbB/NsA==}
     engines: {node: '>=20.19.0'}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#d2e8f562b0218613af0f2738abdb06bbbfee7714&path:packages/agent':
-    resolution: {commit: d2e8f562b0218613af0f2738abdb06bbbfee7714, path: packages/agent, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent':
+    resolution: {commit: f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2, path: packages/agent, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
     version: 0.0.0
 
   '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity':
@@ -11188,7 +11188,7 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.0': {}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#d2e8f562b0218613af0f2738abdb06bbbfee7714&path:packages/agent':
+  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent':
     dependencies:
       '@deep/identity': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity
       '@deep/memory': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory
