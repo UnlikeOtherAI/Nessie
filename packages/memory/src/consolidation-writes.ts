@@ -216,6 +216,7 @@ export const memoryMetadata = (
     : {}),
   ...(write.widenedAs ? { team_shared: write.widenedAs, team_shared_from_channel_id: input.run.channel_id } : {}),
   ...(input.supersedes ? { supersedes: input.supersedes } : {}),
+  ...(write.candidate.episode ? { episode: write.candidate.episode } : {}),
   ...(input.admitAs
     ? { remember_admission: 'pending', remember_agent_id: input.run.agent_id, remember_asker_id: input.admitAs }
     : {}),

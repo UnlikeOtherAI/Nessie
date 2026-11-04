@@ -1,7 +1,7 @@
 export type { CandidateGenerator } from './candidates.js'
 export {
   calculateRecencyScore,
-  calculateOutcomeScore,
+  calculateUsePrior,
   fuseHybridCandidates,
   HYBRID_FUSION_CONFIG,
   reciprocalRankScore,
@@ -9,7 +9,7 @@ export {
   type FuseHybridCandidatesInput,
   type RankedRetrievalCandidate,
   type RetrievalCandidateBase,
-  type RetrievalOutcomeStatus,
+  type RetrievalUseCounts,
 } from './fusion.js'
 export {
   markRecallLedgerInjected,

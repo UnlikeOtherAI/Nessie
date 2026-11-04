@@ -615,6 +615,18 @@ Facts not restated there:
   earlier agent answer as this run's outcome. The bounded tail reserves places
   for that reply and trigger even when newer thread chatter fills the window;
   unrelated messages after the run's finish and deleted messages are excluded.
+  A run that fails or is cancelled consolidates too, but makes no model call:
+  it files one deterministic episode ("Run failed for <task>. User asked: ….
+  Stopped: <failure notice>. Tried: <tools in order>.", importance 0.5,
+  `metadata.episode` with the outcome, failure notice, tool names and
+  tool-call ids; `packages/memory/src/run-episodes.ts`). It is filed under the
+  room like a completed run's episode, from the same disclosure-filtered tail,
+  and is never widened to the team. The outcome of the memories a run applied
+  is attributed to that run's recall-ledger rows from evidence that is not
+  the agent's own claim — a verifier, the person's next turn as Jev judged it,
+  a thumbs reaction, or the run failing — and moves only ranking counters on
+  thoughts the room could already recall; it creates no content and widens
+  nothing ([agent memories](agent-memories.md#learned-recall-and-admission) → "Use").
   - **Widening.** Only a procedure, template or example may go to the team, and
     only after the plain check (`mentionsPrivateSource`,
     `packages/memory/src/consolidation-filing.ts`) finds none of the private
