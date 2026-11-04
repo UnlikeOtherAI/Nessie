@@ -10,6 +10,7 @@
   "tasks": {
     "test:spreadsheet-publication": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:folder-sync": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"], "passThroughEnv": ["SEED", "SIM_RUNS", "SIM_STEPS", "SIM_START", "SIM_KEEP", "SIM_LONG", "SIM_SERIAL", "SIM_KNOWN", "SIM_TRACE"] },
+    "test:folder-sync-moves": { "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:collab-presence": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:client-tasks-chat": { "dependsOn": ["^build"], "cache": false, "inputs": ["$TURBO_DEFAULT$", "../../api/src/**"], "env": ["DATABASE_URL", "NESSIE_DB_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:client-tasks": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
