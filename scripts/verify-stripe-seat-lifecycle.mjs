@@ -191,16 +191,18 @@ async function verify() {
   await advance('2026-03-30T12:00:00');
   const tiny = api('post', `/v1/subscriptions/${subscription.id}`, addition, 'tiny-addition');
   const tinyInvoice = invoice(tiny.latest_invoice);
-  assert.equal(tinyInvoice.total, 10);
+  // Classic mode rounds its debit and credit lines separately:
+  // round(600 / 31) - round(300 / 31) = 19 - 10 = 9 cents.
+  assert.equal(tinyInvoice.total, 9);
   assert.equal(tinyInvoice.status, 'paid');
   assert.equal(tinyInvoice.amount_paid, 0);
-  assert.equal(api('get', `/v1/customers/${customer.id}`).balance, 10);
-  report('minimum_charge_carry', { invoice: tinyInvoice, debit_carried_minor: 10 });
+  assert.equal(api('get', `/v1/customers/${customer.id}`).balance, 9);
+  report('minimum_charge_carry', { invoice: tinyInvoice, debit_carried_minor: 9 });
   api('post', `/v1/subscriptions/${subscription.id}`, removal, 'tiny-removal');
   await advance('2026-03-31T14:00:00');
   const final = api('get', `/v1/subscriptions/${subscription.id}`);
   assert.equal(final.items.data[0].quantity, 1);
-  assert.equal(invoice(final.latest_invoice).amount_paid, 310);
+  assert.equal(invoice(final.latest_invoice).amount_paid, 309);
   assert.equal(api('get', `/v1/customers/${customer.id}`).balance, 0);
   report('minimum_charge_collected', { invoice: invoice(final.latest_invoice) });
   const finalInvoices = api('get', '/v1/invoices', { customer: customer.id, limit: 100 });
