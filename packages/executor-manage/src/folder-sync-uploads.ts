@@ -289,7 +289,8 @@ export const completeFolderSyncUpload = async (
     throw folderSyncError('UPLOAD_INVALID', 'Not every part has arrived.')
   }
   try {
-    const result = await completeSession(prisma, deps, admission, session, intent, receiptKey, now)
+    const result = await deps.withActorContext(admission.actorContext, () =>
+      completeSession(prisma, deps, admission, session, intent, receiptKey, now))
     await freeParts(deps, session)
     return result
   } catch (error) {

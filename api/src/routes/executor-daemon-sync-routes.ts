@@ -54,6 +54,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { withKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
 import { createKnowledgePageWithReceiptInTransaction } from '../services/knowledge-page-creations.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import { createSpreadsheetRouteContext, type SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
@@ -115,6 +116,7 @@ export const registerExecutorDaemonSyncRoutes = (
     fileService: deps.fileService,
     provider,
     knowledgeOptions,
+    withActorContext: withKnowledgeInferenceActorContext,
     createPageWithReceipt: (tx, actor, key, body, input, onCreated) =>
       createKnowledgePageWithReceiptInTransaction(tx, provider, actor, key, body, input, onCreated),
     renderSpreadsheet: (input) =>

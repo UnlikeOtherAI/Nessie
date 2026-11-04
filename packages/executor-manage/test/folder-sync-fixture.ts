@@ -107,6 +107,7 @@ export const seedSyncWorld = async (prisma: PrismaClient, options: { scopeKind?:
     fileService,
     provider,
     knowledgeOptions,
+    withActorContext: (_actor, operation) => operation(),
     createPageWithReceipt: (tx, actor, key, body, input, onCreated) =>
       createKnowledgePageWithReceiptInTransaction(tx, provider, actor, key, body, input, onCreated),
     maxUploadBytes: 64 * 1024 * 1024,
