@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import type { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 
 import { readVisibleAlertPage } from '../src/services/alert-page.js'
 
@@ -62,4 +63,46 @@ test('a full first window is the only read', async () => {
   })
   assert.deepEqual(page.map(row => row.id), rows.slice(0, 9).map(row => row.id))
   assert.deepEqual(windows, [20])
+})
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('recipient windows match a single SQL page in both directions across timestamp ties', async () => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const organization = await prisma.organization.create({ data: { name: `alert windows ${suffix}` } })
+  const user = await prisma.user.create({ data: { email: `alert-windows-${suffix}@example.test` } })
+  try {
+    const fixture = Array.from({ length: 460 }, (_, index) => ({
+      id: randomUUID(), organizationId: organization.id, userId: user.id,
+      kind: 'team_invitation' as const, eventKey: `window:${suffix}:${index}`,
+      createdAt: new Date(Date.UTC(2026, 10, 4) + Math.floor(index / 2) * 1000),
+    }))
+    await prisma.userAlert.createMany({ data: fixture })
+    const recipient = { organizationId: organization.id, userId: user.id }
+    const visible = { ...recipient, id: { in: fixture.filter((_, index) => index % 19 === 0).map(row => row.id) } }
+    for (const backwards of [false, true]) {
+      const order = backwards ? 'asc' : 'desc'
+      const orderBy: Prisma.UserAlertOrderByWithRelationInput[] = [{ createdAt: order }, { id: order }]
+      for (const cursor of [null, fixture[218]!]) {
+        const comparison = backwards ? 'gt' : 'lt'
+        const where: Prisma.UserAlertWhereInput = { AND: [visible, ...(cursor ? [{ OR: [
+          { createdAt: { [comparison]: cursor.createdAt } },
+          { createdAt: cursor.createdAt, id: { [comparison]: cursor.id } },
+        ] }] : [])] }
+        const expected = await prisma.userAlert.findMany({ where, orderBy, take: 9, select: { id: true } })
+        const actual = await readVisibleAlertPage(prisma, {
+          recipient, visible, cursor, backwards, take: 9,
+          read: (pageWhere, pageOrder) => prisma.userAlert.findMany({
+            where: pageWhere, orderBy: pageOrder, select: { id: true },
+          }),
+        })
+        assert.deepEqual(actual, expected, `backwards=${backwards}, cursor=${cursor?.id ?? 'none'}`)
+      }
+    }
+  } finally {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  }
 })
