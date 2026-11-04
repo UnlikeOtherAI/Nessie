@@ -1,3 +1,5 @@
+import { RunTimingSection } from '../../src/components/features/usage/RunTimingSection'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { createRoot } from 'react-dom/client'
@@ -6,6 +8,14 @@ import { AgentLearningPane } from '../../src/components/features/agents/AgentLea
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
+const timing = new URLSearchParams(window.location.search).get('variant') === 'timing'
+const timingSession = { me: { user: { superAdmin: true, roleIds: [] } } } as AuthSessionContextValue
+const timingRow = { runId: 'memory-proof', stages: { version: 1,
+  triggerMessageAt: '2026-11-04T12:00:00Z', runCreatedMs: 100, runClaimedMs: 1000, setupDoneMs: 2000,
+  deliveredMs: 5500, attempts: [{ purpose: 'main', lane: 'cloud', dispatchedMs: 2000, resultMs: 5000,
+    memoryBudgetTokens: 480, promptTokensByAdapter: { conversation: 2000, prompt_system: 1000,
+      memory_cards: 30, memory_procedures: 45, memory_thoughts: 100, memory_learned: 70,
+      todo_facts: 170, admitted_checkpoint: 310 } }] } }
 const agentId = '33333333-3333-4333-8333-333333333333'
 const procedure = new URLSearchParams(window.location.search).get('variant') === 'procedure'
 const id = `${procedure ? 'learned' : 'local'}.22222222-2222-4222-8222-222222222222`
@@ -24,6 +34,7 @@ const item = () => ({ revisionId: currentId, recordId: currentId, scope: 'person
 const client = {
   get: async (path: string) => {
     calls.push(`GET ${path}`)
+    if (path.includes('/timing')) return { runs: [timingRow] }
     if (path.endsWith('/memory')) return { canChange: true, enabled: false, refusal: null,
       connection: { configured: false, identityReady: false, service: null } }
     if (path.includes('/memories?')) {
@@ -70,7 +81,9 @@ void initializeLocalization().then(() => createRoot(root).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
     <ApiClientProvider client={client}><MemoryRouter>
       <main className="mx-auto min-h-screen max-w-5xl bg-[color:var(--main)] p-5 text-[color:var(--tx)]">
-        <h1 className="mb-5 text-xl">Notes agent</h1><AgentLearningPane agentId={agentId} />
+        <h1 className="mb-5 text-xl">{timing ? 'Run details' : 'Notes agent'}</h1>
+        {timing ? <AuthSessionContext.Provider value={timingSession}><RunTimingSection runId="memory-proof" /></AuthSessionContext.Provider>
+          : <AgentLearningPane agentId={agentId} />}
       </main>
     </MemoryRouter></ApiClientProvider>
   </QueryClientProvider>,

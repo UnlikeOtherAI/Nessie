@@ -91,6 +91,16 @@ try {
     assert.equal(calls.filter(call => call.startsWith('PUT ')).length, 2)
     await context.close()
   }
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 } })
+    const page = await context.newPage()
+    await page.goto(`${ADMIN_URL}/e2e/local-memory/index.html?variant=timing`)
+    await page.getByTestId('run-timing-memory').waitFor()
+    await page.getByText('Memory: about 245 of 480 budgeted tokens', { exact: true }).waitFor()
+    await page.screenshot({ fullPage: true, path: resolve(evidence, `timing-${width}.png`) })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    await context.close()
+  }
   for (const locale of ['cs', 'de', 'en-GB', 'en-US', 'es', 'fr', 'it']) {
     const labels = JSON.parse(await readFile(new URL(`../../src/i18n/locales/${locale}/agents.json`, import.meta.url), 'utf8')).memories
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
