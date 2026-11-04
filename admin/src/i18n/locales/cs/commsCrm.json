@@ -1099,7 +1099,7 @@
     "linkFailed": "Osoba je v CRM, ale kontakt {{contact}} se s ní nepodařilo propojit. Vyberte ji zde a dokončete to."
   },
   "person": {
-    "notReached": "Zatím bez zpráv",
+    "notReached": "Zatím žádná aktivita v propojených kanálech",
     "lastActive": "naposledy aktivní {{time}}",
     "duplicate": "S touto osobou je propojen i kontakt {{name}}; může jít o tentýž kontakt.",
     "noIdentities": "S touto osobou zatím nejsou propojeny žádné e-maily ani čísla.",

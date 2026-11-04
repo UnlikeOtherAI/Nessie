@@ -1085,7 +1085,7 @@
     "linkFailed": "Se ha añadido a tu CRM, pero no se pudo vincular a {{contact}}. Elígela aquí para terminar."
   },
   "person": {
-    "notReached": "Aún no ha escrito",
+    "notReached": "Aún no hay actividad en canales vinculados",
     "lastActive": "última actividad {{time}}",
     "duplicate": "{{name}} también está vinculado a esta persona y puede ser el mismo contacto.",
     "noIdentities": "Todavía no hay correos ni números vinculados a esta persona.",

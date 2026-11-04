@@ -75,7 +75,8 @@ export const PersonTimeline = ({ schema, recordId }: { schema: CrmObject; record
   const [entry, setEntry] = useState<'note' | 'call' | null>(null)
   const items = query.data?.pages.flatMap(page => page.items) ?? []
   return <section className="grid min-w-0 max-w-3xl gap-4" aria-label={t('personJournal.timeline')}>
-    {entry ? <PersonJournalForm schema={schema} recordId={recordId} initialKind={entry} onClose={() => setEntry(null)} />
+    {entry ? <PersonJournalForm schema={schema} recordId={recordId} initialKind={entry}
+      onClose={() => setEntry(null)} />
       : <div className="flex flex-wrap gap-2">
         <button className="admin-button admin-button-primary" onClick={() => setEntry('note')}>
           {t('personJournal.addNote')}</button>

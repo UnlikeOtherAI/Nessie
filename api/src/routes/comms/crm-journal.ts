@@ -40,6 +40,7 @@ export const registerCrmJournalRoutes = (app: FastifyInstance, deps: CrmProfileD
     const params = parseInput(Params, request.params, reply)
     const body = parseInput(CrmContinuationSchema, request.body, reply)
     if (!actor || !params || !body) return reply
-    return answer(reply, async () => CrmMutationResultSchema.parse(await service.confirm(actor, params, body.continuation)))
+    return answer(reply, async () =>
+      CrmMutationResultSchema.parse(await service.confirm(actor, params, body.continuation)))
   })
 }

@@ -1085,7 +1085,7 @@
     "linkFailed": "Zum CRM hinzugefügt, aber {{contact}} konnte nicht damit verknüpft werden. Wählen Sie die Person hier aus, um es abzuschließen."
   },
   "person": {
-    "notReached": "Hat sich noch nicht gemeldet",
+    "notReached": "Noch keine Aktivität in verknüpften Kanälen",
     "lastActive": "zuletzt aktiv {{time}}",
     "duplicate": "{{name}} ist ebenfalls mit dieser Person verknüpft und könnte derselbe Kontakt sein.",
     "noIdentities": "Mit dieser Person sind noch keine E-Mails oder Nummern verknüpft.",
