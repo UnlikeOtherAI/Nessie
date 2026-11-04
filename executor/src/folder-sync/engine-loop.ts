@@ -3,7 +3,8 @@ import { unwatchFile, watchFile } from 'node:fs'
 import { FOLDER_SYNC_TIMING, type FolderSyncHeartbeatSummary } from '@nessie/schemas'
 
 import type { FolderSyncEngine, PassOptions } from './engine.js'
-import { isTransientSyncError } from './transport.js'
+import { STOP_CODES } from './engine-failures.js'
+import { isTransientSyncError, syncErrorCode } from './transport.js'
 import { watchTeamFolder, type ChangeHint, type FolderSyncWatcher } from './watcher.js'
 
 /**
@@ -79,6 +80,9 @@ export const startFolderSyncLoop = (
       if (left <= 0) return { scope: until < fullIn ? retryScope : null, snapshot: false }
       longPoll = new AbortController()
       const polled = engine.waitForNews(longPoll.signal).catch((error: unknown) => {
+        // Re-enter the pass now so its admission refusal settles local state.
+        const code = syncErrorCode(error)
+        if (code && STOP_CODES.has(code)) return { news: true, snapshot: false }
         if (!isTransientSyncError(error)) options.onError?.(error)
         return null
       })
