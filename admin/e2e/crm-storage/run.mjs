@@ -1,5 +1,6 @@
 // Real admin screens with HTTP fixtures. Never connects a CRM or sends customer data.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -10,6 +11,7 @@ import { openAdd, words } from '../comms/client-import-steps.mjs'
 import { createSyncFixture } from '../hubspot-sync/fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
+const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 const before = process.env.CRM_STORAGE_REVISION === 'before'
 const output = resolve(process.env.CRM_STORAGE_SHOTS_DIR ?? '../artifacts/crm-storage')
 const json = (route, data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
@@ -41,14 +43,14 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 const evidence = []
 try {
   await warmAdmin(browser, '/comms/crm-settings')
-  for (const [device, width, height] of [['desktop', 1440, 1000], ['phone', 390, 844]]) {
+  for (const [device, width, height] of [['desktop', 1280, 1000], ['phone', 390, 844]]) {
     const f = fixture()
     const { page, context } = await createCommsPage(browser, f, width, height)
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     const shot = async (name, target = page) => {
       await target.screenshot({ path: resolve(output, `${name}-${device}.png`), fullPage: true })
-      evidence.push({ name, device, revision: before ? 'before' : 'after' })
+      evidence.push({ name, device, width, height, sourceRevision, revision: before ? 'before' : 'after' })
     }
     try {
       await page.goto(`${adminUrl}/comms/crm-settings`)
@@ -87,7 +89,7 @@ try {
       await shot('clients-setup', setup.page)
       const helpHeading = setup.page.getByText('Who does what', { exact: true })
       if (!await helpHeading.isVisible()) {
-        await setup.page.getByRole('button', { name: /help/i }).first().click()
+        await setup.page.getByRole('button', { name: /help|assistant/i }).first().click()
       }
       await helpHeading.waitFor()
       await shot('clients-help', setup.page)
