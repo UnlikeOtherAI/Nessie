@@ -90,7 +90,8 @@ export const registerCommsCustomerAuthorityRoutes = (
       if (error instanceof DeepCrmMappingError) {
         return sendApiError(reply, 409, 'CRM_MAPPING_NOT_FOUND', error.message, undefined, { fields: error.fields })
       }
-      if (sendCustomerProviderError(reply, error instanceof DeepCrmSyncFailure ? deepCrmSaveFailure(error) : error)) return reply
+      const failure = error instanceof DeepCrmSyncFailure ? deepCrmSaveFailure(error) : error
+      if (sendCustomerProviderError(reply, failure)) return reply
       throw error
     }
     const authorities = await listVisibleCustomerAuthorities(deps.prisma, actor)
