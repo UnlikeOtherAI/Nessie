@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import {
@@ -17,30 +17,26 @@ import type { StateSecurityDeps } from '../state-security.js'
 import {
   folderSyncRootLabel,
   loadFolderSyncConfig,
-  readMarker,
-  saveFolderSyncConfig,
   switchFolderSyncOffHere,
-  teamFoldersOfOtherSyncs,
-  writeMarker,
   type FolderSyncConfig,
 } from './config.js'
 import { EMPTY_COUNTS, notSyncedItems, readStatusFile, writeStatusFile, type FolderSyncStatusFile } from './console-state.js'
 import { refreshedEntries, spaceDirsNow } from './engine-entries.js'
+import {
+  ensureTeamFolder, folderIndexOwner, openFolderStore, resetFolderIndex, syncRootPresent,
+} from './engine-folder.js'
 import { foldChanges, hasNews, manifestWith, pullRemote } from './engine-pull.js'
 import { applyResolution } from './engine-resolve.js'
 import { StopPassError, type BusyLedger } from './engine-failures.js'
 import { ActionRunner } from './engine-runner.js'
-import { EngineStore } from './engine-store.js'
+import type { EngineStore } from './engine-store.js'
 import type { RunnerContext } from './engine-writes.js'
-import { isDirectory, lstatOrNull, rootRealPath, sweepTrash } from './local-fs.js'
+import { isDirectory, lstatOrNull, sweepTrash } from './local-fs.js'
 import { LocalScanner } from './local-scan.js'
-import { teamFolderName } from './path-mapping.js'
 import type { HeldDeleteDecision } from './reconcile-model.js'
 import { reconcile } from './reconciler.js'
 import { ConflictBook, countEntries, engineStateOf, heartbeatSummaryOf } from './report.js'
-import {
-  createIndexStorePort, ensureFolderSyncDirectories, folderSyncPaths, takeConsoleRequests, type FolderSyncPaths,
-} from './state-files.js'
+import { ensureFolderSyncDirectories, folderSyncPaths, takeConsoleRequests, type FolderSyncPaths } from './state-files.js'
 import { isTransientSyncError, syncErrorCode, type FolderSyncTransport } from './transport.js'
 
 /**
@@ -103,7 +99,6 @@ const STOP_STATUS: Record<string, FolderSyncRecordStatus | 'not_private'> = {
 }
 const REPORT_EVERY_MS = 10 * 60 * 1000
 const TRASH_SWEEP_EVERY_MS = 24 * 60 * 60 * 1000
-const caseFold = (path: string) => (process.platform === 'win32' || process.platform === 'darwin' ? path.toLowerCase() : path)
 
 export class FolderSyncEngine {
   readonly paths: FolderSyncPaths
@@ -198,12 +193,15 @@ export class FolderSyncEngine {
       await this.reportQuietly()
       return this.settle({})
     }
-    const rootPresent = await this.rootPresent(config)
+    const rootPresent = await syncRootPresent(config, executorId)
     if (!rootPresent) {
       await this.reportQuietly()
       return this.settle({ state: 'root_missing' })
     }
-    const teamDir = await this.teamFolder(config)
+    const teamDir = await ensureTeamFolder(config, {
+      stateDir: this.options.stateDir, executorId, teamLabel: this.handshake!.teamLabel, now: this.now(),
+      security: this.options.security,
+    })
     const store = await this.openStore(config)
     if (store.entries().length === 0 && !await isDirectory(teamDir)) await mkdir(teamDir, { recursive: true })
     const teamFolderPresent = await isDirectory(teamDir)
@@ -365,47 +363,15 @@ export class FolderSyncEngine {
     }
   }
 
-  /** C21: the root is the folder chosen (same real path) and holds this sync's marker. */
-  private async rootPresent(config: FolderSyncConfig): Promise<boolean> {
-    const real = await rootRealPath(config.root!)
-    if (!real || (config.rootRealPath && caseFold(real) !== caseFold(config.rootRealPath))) return false
-    const marker = await readMarker(config.root!, this.options.executorId)
-    return marker !== null && marker.syncId === config.syncId
-  }
-
-  /** The team's folder under the root: named once from the handshake's label, then fixed. */
-  private async teamFolder(config: FolderSyncConfig): Promise<string> {
-    if (!config.teamFolder) {
-      const taken = await teamFoldersOfOtherSyncs(config.root!, this.options.executorId)
-      config.teamFolder = teamFolderName(this.handshake!.teamLabel, this.options.executorId, taken)
-      await saveFolderSyncConfig(this.options.stateDir, config, this.options.security)
-      const marker = await readMarker(config.root!, this.options.executorId)
-      await writeMarker(config.root!, {
-        syncId: config.syncId!, executorId: this.options.executorId, teamFolder: config.teamFolder,
-        createdAt: marker?.createdAt ?? new Date(this.now()).toISOString(),
-      })
-    }
-    return join(config.root!, config.teamFolder)
-  }
-
-  /**
-   * The index belongs to one folder identity. A new `syncId` (another folder
-   * was chosen) starts a fresh index, so nothing the old folder held is read
-   * as deleted from the new one.
-   */
+  /** The store for the chosen folder's index, kept while its identity holds (`engine-folder.ts`). */
   private async openStore(config: FolderSyncConfig): Promise<EngineStore> {
-    const owner = join(this.paths.dir, 'index-sync-id')
-    const current = await readFile(owner, 'utf8').catch(() => null)
+    const current = await folderIndexOwner(this.paths)
     if (this.store && current === config.syncId) return this.store
     if (current !== config.syncId) {
       this.store = null
-      for (const name of ['index.json', 'journal.ndjson']) await rm(join(this.paths.dir, name), { force: true })
-      for (const name of await readdir(this.paths.bases).catch(() => [] as string[])) {
-        await rm(join(this.paths.bases, name), { force: true })
-      }
-      await writeFile(owner, config.syncId ?? '', { mode: 0o600 })
+      await resetFolderIndex(this.paths, config.syncId)
     }
-    this.store = await EngineStore.open(createIndexStorePort(this.paths, this.options.security))
+    this.store = await openFolderStore(this.paths, this.options.security)
     return this.store
   }
 

@@ -86,13 +86,6 @@ export type SyncEntryOpenConflict = {
   copyHash: string | null
 }
 
-/**
- * An entry's state: the shared vocabulary plus `preserved` (A12.12) — the
- * file's bytes are safe in Nessie as a conflicted copy, not as the shared
- * version. T0.1 adds it to `FOLDER_SYNC_ENTRY_STATES`; until then it is local.
- */
-export type SyncEntryState = FolderSyncEntryState | 'preserved'
-
 /** The reconciler's unit: one page and its file. */
 export type SyncEntry = {
   pageId: string
@@ -105,7 +98,7 @@ export type SyncEntry = {
   base: SyncEntryBase
   local: SyncEntryLocal | null
   remote: SyncEntryRemote | null
-  state: SyncEntryState
+  state: FolderSyncEntryState
   detail?: SyncEntryDetail
   /** Set while a conflict row for this entry is open (A4). */
   openConflict?: SyncEntryOpenConflict | null
@@ -306,7 +299,7 @@ export type ReconcileAction =
   | {
     type: 'setEntryState'
     pageId: string
-    state: SyncEntryState
+    state: FolderSyncEntryState
     detail: SyncEntryDetail | null
   }
   /**
@@ -338,5 +331,3 @@ export type KeepMineAction = {
   copyRelPath: string
   expect: { canonicalHash: string | null; copyHash: string }
 }
-
-export type ReconcileActionType = ReconcileAction['type']
