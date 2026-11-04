@@ -7,7 +7,7 @@ or a bounded site crawl. Keep crawler libraries behind that operation. Agents
 choose the research scope; they do not choose a Python package. This is a
 proposal, not a shipped tool or an installed production connector.
 
-The owning surface is the existing agent Web research capability. Its doorway
+The owning surface is the existing agent Web capability (`web` category). Its doorway
 is the agent's tool catalog and operation help. Connection setup stays in Apps;
 use the existing connection and permission controls. No new research settings
 page is needed. The implementation must consolidate existing `web_fetch` and
@@ -46,6 +46,8 @@ Suggested input:
   return a bounded preview and an opaque continuation handle for later
   sections. Do not repeatedly insert a site's full text into model context.
   The continuation uses the same operation and remains subject to revocation.
+  Reuse the existing tool-original evidence retention and authorized readback;
+  do not create a parallel document or evidence store for crawler output.
 - Reuse sessions inside the admitted job, deduplicate canonical URLs and exact
   content, honor robots and rate limits, and record budget exhaustion. Do not
   let cookies, credentials or cached content cross teams or callers.
