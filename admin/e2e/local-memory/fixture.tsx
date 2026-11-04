@@ -17,6 +17,7 @@ const timingRow = { runId: 'memory-proof', stages: { version: 1,
       memory_cards: 30, memory_procedures: 45, memory_thoughts: 100, memory_learned: 70,
       todo_facts: 170, admitted_checkpoint: 310 } }] } }
 const agentId = '33333333-3333-4333-8333-333333333333'
+const blocked = new URLSearchParams(window.location.search).get('blocked')
 const procedure = new URLSearchParams(window.location.search).get('variant') === 'procedure'
 const id = `${procedure ? 'learned' : 'local'}.22222222-2222-4222-8222-222222222222`
 let state: 'candidate' | 'active' | 'suspended' = 'candidate'
@@ -27,8 +28,8 @@ let forgotten = false
 const calls: string[] = []
 const item = () => ({ revisionId: currentId, recordId: currentId, scope: 'personal', role: 'preference',
   state: procedure ? state : 'active', slot: null, otherAgent: false, text: procedure ? 'Prepare a checked report' : text,
-  store: 'local', ...(procedure ? { role: 'procedure', learning: { applied: 3, passed: 2, failed: 1,
-    canSetReliable: true, lastAppliedRunId: 'successful-run',
+  store: 'local', ...(procedure ? { role: 'procedure', learning: { applied: currentId === id ? 3 : 0, passed: currentId === id ? 2 : 0, failed: 0,
+    canSetReliable: !blocked, reliableRefusal: blocked, lastAppliedRunId: 'successful-run',
     lastSuccessfulRunHref: '/channels/11111111-1111-4111-8111-111111111111',
     stateReason: state === 'active' ? 'marked_reliable' : state === 'suspended' ? 'marked_unreliable' : null } } : {}) })
 const client = {
@@ -45,7 +46,7 @@ const client = {
       return { card: null, nextOffset: null, scope: params.get('scope'), retrieval: 'list',
         records: procedure || forgotten || params.get('scope') === 'shared' ? [] : [item()] }
     }
-    if (path.endsWith(`/memories/${currentId}`)) return { ...item(), canEdit: true, canForget: true,
+    if (path.endsWith(`/memories/${currentId}`)) return { ...item(), canEdit: blocked !== 'write_denied', canForget: blocked !== 'write_denied',
       createdAt: '2026-10-08T01:00:00Z', descriptor: text, markdown: text, correctionState: procedure ? 'draft' : 'active',
       sources: [{ count: 1, href: '/channels/11111111-1111-4111-8111-111111111111', kind: 'channel', label: 'Notes chat' }] }
     throw new Error(`Unexpected GET: ${path}`)

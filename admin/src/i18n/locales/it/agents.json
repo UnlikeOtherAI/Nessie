@@ -978,6 +978,11 @@
       "marked_unreliable": "Segnata come non affidabile da una persona",
       "corrected": "Corretta; da verificare di nuovo",
       "forgotten": "Dimenticata"
+    },
+    "reliableBlocked": {
+      "requires_trials": "Questa procedura richiede una verifica indipendente prima di poter essere contrassegnata come affidabile.",
+      "write_denied": "Serve il permesso per modificare questo agente.",
+      "retired": "Questa versione è stata ritirata."
     }
   }
 }

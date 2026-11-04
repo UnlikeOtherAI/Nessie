@@ -25,6 +25,9 @@ export const setAgentMemoryReliable = async (deps: AgentMemoriesDeps, actor: Aut
     || expectedThoughtId && materialised.revision.recordId !== thoughtRecordId(expectedThoughtId)) {
     throw new AgentMemoryError(404, 'MEMORY_NOT_FOUND', 'Memory not found')
   }
+  if (reliable && materialised.revision.risk === 'consequential_write') {
+    throw new AgentMemoryError(409, 'MEMORY_TRIAL_REQUIRED', 'This procedure needs independent verification before activation.')
+  }
   const person = { ...reader, grantId: memoryReliabilityGrant({ markdownHash: materialised.revision.canonicalHash,
     role: materialised.revision.role, risk: materialised.revision.risk }) }
   if (reliable) {

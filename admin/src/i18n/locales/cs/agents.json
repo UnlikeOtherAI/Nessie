@@ -982,6 +982,11 @@
       "marked_unreliable": "Člověk označil jako nespolehlivé",
       "corrected": "Opraveno; je nutné znovu ověřit",
       "forgotten": "Zapomenuto"
+    },
+    "reliableBlocked": {
+      "requires_trials": "Než lze tento postup označit za spolehlivý, potřebuje nezávislé ověření.",
+      "write_denied": "Ke změně tohoto agenta potřebujete oprávnění.",
+      "retired": "Tato verze byla vyřazena."
     }
   }
 }

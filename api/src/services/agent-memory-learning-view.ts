@@ -19,10 +19,13 @@ export const learnedRevisionView = async (prisma: PrismaClient,
     select: { appliedCount: true, passedCount: true, failedCount: true,
       recalls: { where: { appliedAt: { not: null } }, orderBy: { appliedAt: 'desc' }, take: 1, select: { runId: true } } } }) : null
   const last = id ? await lastSuccessfulMemoryRun(prisma, id, allowed) : null
+  const retired = ['superseded', 'tombstoned'].includes(revision.state)
+  const requiresTrials = revision.risk === 'consequential_write' && revision.state !== 'active'
   return { lastSuccessfulRunHref: last?.href ?? null, applied: thought?.appliedCount ?? 0,
     passed: thought?.passedCount ?? 0, failed: thought?.failedCount ?? 0,
     lastAppliedRunId: thought?.recalls[0]?.runId ?? null,
-    canSetReliable: canEdit && !['superseded', 'tombstoned'].includes(revision.state),
+    canSetReliable: canEdit && !retired && !requiresTrials,
+    reliableRefusal: !canEdit ? 'write_denied' : retired ? 'retired' : requiresTrials ? 'requires_trials' : null,
     stateReason: memoryStateReason(revision.stateReason?.code) }
 }
 

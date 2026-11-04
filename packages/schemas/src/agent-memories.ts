@@ -293,6 +293,7 @@ const LearningEvidenceProjectionSchema = z.object({
   applied: z.number().int().nonnegative(), passed: z.number().int().nonnegative(),
   failed: z.number().int().nonnegative(), canSetReliable: z.boolean(), lastAppliedRunId: z.string().nullable(),
   lastSuccessfulRunHref: z.string().nullable().optional(),
+  reliableRefusal: z.enum(['requires_trials', 'write_denied', 'retired']).nullable().optional(),
   stateReason: z.enum(['passed_in_runs', 'failed_in_run', 'failed_trial', 'marked_reliable',
     'marked_unreliable', 'corrected', 'forgotten']).nullable(),
 })

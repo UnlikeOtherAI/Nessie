@@ -91,6 +91,22 @@ try {
     assert.equal(calls.filter(call => call.startsWith('PUT ')).length, 2)
     await context.close()
   }
+  for (const width of [1280, 390]) for (const [reason, message] of [
+    ['write_denied', 'You need permission to change this agent.'],
+    ['requires_trials', 'This procedure needs independent verification before it can be marked reliable.'],
+  ]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 } })
+    const page = await context.newPage()
+    await page.goto(`${ADMIN_URL}/e2e/local-memory/index.html?variant=procedure&blocked=${reason}`)
+    await page.getByRole('button', { name: /Prepare a checked report/ }).click()
+    const detail = page.getByTestId('memory-detail')
+    await detail.getByText(message, { exact: true }).waitFor()
+    assert.equal(await detail.getByRole('switch', { name: 'Reliable', exact: true }).isDisabled(), true)
+    await page.waitForFunction(() => document.getAnimations().every(animation => animation.playState !== 'running'))
+    await page.screenshot({ fullPage: true, path: resolve(evidence, `procedure-${reason}-${width}.png`) })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    await context.close()
+  }
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 844 } })
     const page = await context.newPage()
