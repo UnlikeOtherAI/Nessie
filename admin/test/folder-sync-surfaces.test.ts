@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { FolderSyncConflictRow } from '@nessie/schemas'
 
 import {
-  computerSyncBadge, computerSyncState, computerSyncVisible, syncConflictGroups,
+  computerSyncApplying, computerSyncBadge, computerSyncState, computerSyncVisible, syncConflictGroups,
 } from '../src/components/features/executors/home/computer-sync-state.js'
 import type { ComputerSync } from '../src/components/features/executors/home/computer-page-model.js'
 import { folderSyncChipState } from '../src/components/features/knowledge/finder/folder-sync-chip-state.js'
@@ -49,6 +49,20 @@ test('the Sync tab says Up to date only when nothing is pending, waiting or in c
     'disk_full')
   assert.equal(computerSyncState(sync({ status: 'requested', report: null })), 'requested')
   assert.equal(computerSyncState(sync({ status: 'paused' })), 'paused')
+})
+
+test('a resolution stays syncing until the computer acknowledges it, even after a settled report', () => {
+  const pending = sync({ conflicts: { items: [{
+    id: '44444444-4444-4444-8444-444444444441', clientConflictId: '44444444-4444-4444-8444-444444444442',
+    kind: 'conflicted_copy', reason: 'edited_on_both_sides', state: 'resolving', resolution: 'keep_mine',
+    relPath: 'Specs/Plan.md', pageId: null, copy: null, occurredAt: '2026-11-03T10:00:00.000Z',
+    createdAt: '2026-11-03T10:00:00.000Z', resolvedAt: null,
+  }], nextCursor: null } })
+  assert.equal(computerSyncApplying(pending), true)
+  assert.equal(computerSyncState(pending), 'syncing')
+  pending.conflicts!.items[0]!.state = 'resolved'
+  assert.equal(computerSyncApplying(pending), false)
+  assert.equal(computerSyncState(pending), 'up_to_date')
 })
 
 test('the Sync tab is shown only where sync is the reader’s to see', () => {

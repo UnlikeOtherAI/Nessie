@@ -682,6 +682,9 @@ rules.
   (the theme strip) under the row's words. A row that leads to another page is
   `SettingsLinkRow`: the whole row is the link and ends in a chevron. A home's
   child destinations are one group of those rows, never a button per row.
+A `Row` may opt into `wrapTitle` when a complete filename or path is needed
+to make a decision. Other titles retain their single-line truncation.
+
 - **A record with something to change** is a `Row` in a `RowList` whose
   `trailing` holds the control — People shows each person's role as the
   dropdown that changes it. What is done rarely to a record (deactivate, hand

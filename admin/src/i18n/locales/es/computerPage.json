@@ -204,7 +204,7 @@
   },
   "sync": {
     "title": "Tus documentos en este ordenador",
-    "description": "Una carpeta en {{name}} guarda una copia de tus documentos de este equipo. Un cambio hecho en Nessie o en la carpeta llega al otro lado.",
+    "description": "Guarda una copia de los documentos de este equipo en una carpeta en {{name}}. Los archivos editables se sincronizan en ambos sentidos; algunos documentos son de solo lectura en este ordenador.",
     "folderUnknown": "Nessie",
     "syncingLine": "Quedan {{count}} archivos por poner al día.",
     "syncingLine_one": "Queda un archivo por poner al día.",
@@ -325,7 +325,7 @@
       "keepNessieHint": "Conservar la versión de Nessie",
       "dismiss": "Descartar aviso",
       "open": "Abrir documento",
-      "applying": "Aplicando tu elección en {{name}}…"
+      "applying": "Esperando a que {{name}} aplique tu elección…"
     },
     "notes": {
       "title": "Avisos de la sincronización",

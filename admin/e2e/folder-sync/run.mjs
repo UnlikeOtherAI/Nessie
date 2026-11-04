@@ -120,16 +120,32 @@ try {
     // is taken by growing the viewport to that container's height first.
     const shot = async (page, name, fixed = false) => {
       const size = page.viewportSize()
-      const extra = await page.evaluate(() => {
-        const body = document.querySelector('.admin-page-body')
-        return body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0
+      const geometry = await page.evaluate(() => {
+        const bodies = [...document.querySelectorAll('.admin-page-body')]
+        const body = bodies.filter((node) => node.getClientRects().length > 0)
+          .sort((a, b) => (b.scrollHeight - b.clientHeight) - (a.scrollHeight - a.clientHeight))[0]
+        return body ? { index: bodies.indexOf(body), extra: Math.max(0, body.scrollHeight - body.clientHeight),
+          scrollTop: body.scrollTop } : null
       })
-      if (!fixed && size && extra > 0) await page.setViewportSize({ width: size.width, height: size.height + extra })
+      const expanded = !fixed && size && geometry?.extra > 0
+      if (expanded) {
+        await page.setViewportSize({ width: size.width, height: size.height + geometry.extra })
+        await page.evaluate((index) => { document.querySelectorAll('.admin-page-body')[index].scrollTop = 0 }, geometry.index)
+      }
       await page.screenshot({ path: resolve(OUT, `${viewport}-${name}.png`), animations: 'disabled' })
-      if (!fixed && size && extra > 0) await page.setViewportSize(size)
+      if (expanded) {
+        await page.setViewportSize(size)
+        await page.evaluate(({ index, scrollTop }) => {
+          document.querySelectorAll('.admin-page-body')[index].scrollTop = scrollTop
+        }, geometry)
+      }
     }
     const pc = await computer(viewport === 'desktop' ? 'Studio PC' : 'Ondrej’s Laptop with a long name')
     await pc.machine.handshake()
+    const sharingReady = async (page) => {
+      await page.getByRole('button', { name: `Who can use ${pc.label}: Only you`, exact: true }).first().waitFor()
+      await page.waitForFunction(() => !document.querySelector('[role="status"][aria-label="Loading access…"]'))
+    }
     const context = await openViewportContext(browser, { name: viewport, token: seed.token })
     const { errors, page } = await context.newPage()
     // The actual base UI reads the same isolated fixture API and signed-in owner.
@@ -140,6 +156,7 @@ try {
       try {
         await basePage.goto(`${BASE_ADMIN_URL}${path}`)
         await basePage.getByText(readyText, { exact: true }).first().waitFor()
+        if (path === '/admin/computers') await sharingReady(basePage)
         await basePage.evaluate(() => document.fonts.ready)
         await shot(basePage, `before-${name}`, true)
         assert.deepEqual(baseErrors, [])
@@ -221,6 +238,13 @@ try {
       await notes.getByText('Files can’t move between spaces', { exact: false }).waitFor()
       assert.equal(await page.getByText('this document', { exact: false }).count(), 0)
       await page.getByText('3 items aren’t synced', { exact: false }).waitFor()
+      if (viewport === 'phone') {
+        const pathFits = await page.locator('[data-sync-conflict-path]').first().evaluate((node) => {
+          const title = node.parentElement
+          return title.scrollWidth <= title.clientWidth + 1 && title.getBoundingClientRect().height > 24
+        })
+        assert.equal(pathFits, true, 'the full long conflict path wraps without clipping')
+      }
       await shot(page, '05-live-conflicts')
 
       // 5. The new alert row opens Sync without naming the computer or file.
@@ -282,20 +306,33 @@ try {
         ] },
       })
       await page.getByRole('button', { name: 'Put the files back' }).waitFor({ timeout: 30_000 })
-      await shot(page, '09-held-deletes')
+      const heldSection = page.locator('section').filter({ has: page.getByRole('button', { name: 'Put the files back' }) }).last()
+      await heldSection.scrollIntoViewIfNeeded()
+      await shot(page, '09-held-deletes', true)
       await page.getByRole('button', { name: 'Put the files back' }).click()
       for (let attempt = 0; attempt < 30 && (await syncRow()).heldDeletesDecision !== 'restore'; attempt += 1) {
         await page.waitForTimeout(250)
       }
       assert.equal((await syncRow()).heldDeletesDecision, 'restore')
 
-      // 10. A settled report reads Up to date; the Computers list marks it.
+      // 10. A settled report cannot hide a choice the computer has not acknowledged.
       await pc.machine.report({ state: 'up_to_date', counts: {} })
+      await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Syncing',
+        undefined, { timeout: 30_000 })
+      await shot(page, '10-awaiting-resolution')
+      await pc.machine.report({ state: 'up_to_date', counts: {}, resolved: [firstConflict] })
       await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Up to date',
         undefined, { timeout: 30_000 })
       await shot(page, '10-up-to-date')
       await page.goto(`${ADMIN_URL}/admin/computers`)
       await page.locator('[data-computer-syncing]').first().waitFor()
+      await sharingReady(page)
+      const iconsFit = await page.locator('[data-computer-syncing]').evaluateAll((nodes) => nodes.every((node) => {
+        const box = node.getBoundingClientRect()
+        const row = node.parentElement.getBoundingClientRect()
+        return box.right <= row.right + 1 && box.left >= row.left - 1 && box.right <= window.innerWidth
+      }))
+      assert.equal(iconsFit, true, 'sync indicators remain inside the computer row')
       await before('/admin/computers', '11-computers-list', pc.label)
       await shot(page, '11-computers-list', true)
       if (viewport === 'desktop') {
@@ -322,7 +359,7 @@ try {
       await page.getByRole('button', { name: 'Pause' }).waitFor()
       await page.getByRole('button', { name: 'Turn off', exact: true }).click()
       await page.getByTestId('confirm-dialog-confirm').waitFor()
-      await shot(page, '14-turn-off-confirm')
+      await shot(page, '14-turn-off-confirm', true)
       await page.getByTestId('confirm-dialog-confirm').click()
       await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Off')
       assert.equal((await syncRow()).status, 'disabled')
