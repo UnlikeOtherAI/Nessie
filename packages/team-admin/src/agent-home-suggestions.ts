@@ -231,7 +231,7 @@ export const generateAgentConversationSuggestions = async (
     modelClient: Pick<ModelClient, 'chatJson'> | null
     /** True when every Ledger call is signed, and so refused without a session identity. */
     ledgerSigningConfigured?: boolean
-    humanAuthorityAdmission?: HumanAuthorityAdmission
+    humanAuthorityAdmission?: Pick<HumanAuthorityAdmission, 'prepare'>
     now?: () => Date
   },
   payload: AgentHomeSuggestionsJobPayload,
@@ -254,7 +254,7 @@ export const generateAgentConversationSuggestions = async (
   // receipt. Re-admit that exact person/team with the worker's own factory.
   const admission = deps.humanAuthorityAdmission ?? createUoaHumanAdmission(prisma)
   const admitted = async () => {
-    const decision = await admission(payload)
+    const { decision } = await admission.prepare(payload, { fresh: true })
     if (decision.status === 'unavailable') throw new AgentAccessUnavailableError()
     return decision.status === 'allowed'
   }

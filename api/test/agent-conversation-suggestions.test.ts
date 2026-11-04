@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { AgentAccessUnavailableError, type HumanAuthorityAdmission, type ModelClient, type ModelMessage } from '@nessie/runtime'
+import { AgentAccessUnavailableError, type ModelClient, type ModelMessage } from '@nessie/runtime'
 import {
   AGENT_HOME_SUGGESTIONS_TOPIC, AgentHomeSuggestionsJobPayloadSchema, type AgentHomeSuggestionsJobPayload,
 } from '@nessie/schemas'
@@ -249,7 +249,7 @@ databaseTest('queued suggestions re-admit the original reader and charge the hom
     } } as unknown as ModelClient
     const generate = () => generateAgentConversationSuggestions({ prisma, modelClient }, payload)
     await assert.rejects(generateAgentConversationSuggestions({ prisma, modelClient,
-      humanAuthorityAdmission: (async () => ({ status: 'unavailable' })) as HumanAuthorityAdmission,
+      humanAuthorityAdmission: { prepare: async () => ({ decision: { status: 'unavailable' } }) },
     }, payload), AgentAccessUnavailableError)
     assert.equal(calls, 0, 'an authority outage keeps the same job retryable without inference')
     await prisma.organizationMember.update({ where: { id: membership.id }, data: { deactivatedAt: new Date() } })
