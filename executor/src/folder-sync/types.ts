@@ -212,6 +212,7 @@ export type ReconcileAction =
     heldDeleteBatchId: string | null
     /** Live descendants the manifest knows; the server refuses a changed subtree (A12.6). */
     descendantCount: number
+    descendantHash: string
     expect: BasedExpectation
   }
   /** Move a local item: a remote rename, or a clash moved aside (C7). */

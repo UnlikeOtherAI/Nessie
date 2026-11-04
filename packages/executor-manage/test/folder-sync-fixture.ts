@@ -19,6 +19,7 @@ import {
 
 import { createKnowledgePageWithReceiptInTransaction } from '../../../api/src/services/knowledge-page-creations.js'
 import type { FolderSyncUploadDeps } from '../src/folder-sync-uploads.js'
+import { folderSyncDescendantHash } from '../src/folder-sync-write-support.js'
 
 /**
  * One private, online computer paired by its owner in one team of an
@@ -127,7 +128,10 @@ export const seedSyncWorld = async (prisma: PrismaClient, options: { scopeKind?:
 
   /** A signed JSON body for `operation`, observed now. */
   const signed = <T extends Record<string, unknown>>(operation: FolderSyncOperation, fields: T, at = new Date()) => {
-    const payload = { connectionEpoch: '1', executorId, observedAt: at.toISOString(), operation, ...fields }
+    const payload = {
+      connectionEpoch: '1', executorId, observedAt: at.toISOString(), operation,
+      ...(operation === 'archive' ? { descendantHash: folderSyncDescendantHash([]) } : {}), ...fields,
+    }
     return { ...payload, signature: signWith(privateKey, payload) }
   }
   /** A byte route's header envelope and its signature. */

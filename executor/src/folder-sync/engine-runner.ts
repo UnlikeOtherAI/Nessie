@@ -455,7 +455,8 @@ export class ActionRunner {
     const answer = await ctx.transport.archive({
       operationKey: action.operationKey, pageId: action.pageId,
       baseRevision: ctx.ownRevisions.get(action.pageId) ?? action.expect.base.revision,
-      descendantCount: action.descendantCount, heldDeleteBatchId: action.heldDeleteBatchId,
+      descendantCount: action.descendantCount, descendantHash: action.descendantHash,
+      heldDeleteBatchId: action.heldDeleteBatchId,
     })
     const archived = new Set(answer.archivedPageIds)
     for (const entry of ctx.store.entriesWithin(action.relPath)) archived.add(entry.pageId)

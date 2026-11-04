@@ -14,6 +14,7 @@ const candidate = (n: number, affected = 1): ArchiveCandidate => ({
     relPath: `Space/file ${n}.md`,
     heldDeleteBatchId: null,
     descendantCount: affected - 1,
+    descendantHash: `sha256:${'0'.repeat(64)}`,
     expect: { base: { versionId: null, revision: 1, contentHash: null }, local: null },
   },
   affected,

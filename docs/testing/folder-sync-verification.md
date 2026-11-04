@@ -27,6 +27,8 @@ dependency is the schemas package. They remain in the full gate too.
   Windows-specific cases run on Windows. Every seed in
   `executor/test/support/folder-sync-sim/known-seeds.json` is replayed too.
   Test-file concurrency is capped at four, as in the ordinary executor suite.
+- `@nessie/schemas`: signed wire, archive descendant-revision guard and
+  conflict-choice contracts. The archive hash is required, not a best-effort hint.
 - `@nessie/knowledge`: change-journal writes, rollback, concurrent commit
   order, pruning and floor against Postgres; document/Markdown fidelity,
   renditions and stable hashes.
@@ -40,6 +42,10 @@ dependency is the schemas package. They remain in the full gate too.
   stale refusals and bell alerts against Postgres, plus existing executor-route
   registration (including the existing lease, session, review and promotion
   fixtures), space provisioning and human-publication/transfer CAS compatibility.
+
+The engine regressions also cover unreadable directory scans, a save during
+the install journal flush, conflict choices arriving before a canonical edit
+was scanned, and a child edited between the pull and its folder's archive.
 
 Simulator switches pass through Turbo: `SEED=<n>` replays one seed (use one
 shard file); `SIM_STEPS` and `SIM_RUNS` default to 12 and 8 per shard;

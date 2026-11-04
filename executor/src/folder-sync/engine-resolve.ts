@@ -79,10 +79,16 @@ export const applyResolution = async (ctx: ResolveContext, request: ResolutionRe
   const copyFound = copyPath ? await lstatOrNull(copyPath) : null
   const copyHash = copyFound?.type === 'file' ? await hashFile(copyPath!) : null
   const head = report.pageId ? ctx.pages.get(report.pageId)?.head?.versionId ?? null : null
+  const entry = report.pageId ? ctx.store.entry(report.pageId) : null
+  const canonical = entry ? confinedPath(ctx.teamDir, entry.relPath) : null
+  const canonicalFound = canonical ? await lstatOrNull(canonical) : null
+  const canonicalHash = canonicalFound?.type === 'file' ? await hashFile(canonical!) : null
   const stale = (request.expectedOccurredAt !== null && request.expectedOccurredAt !== report.occurredAt)
     || (report.kind === 'conflicted_copy' && report.headVersionId !== undefined && report.headVersionId !== head)
     || (report.copy?.contentHash !== undefined && copyHash !== null && copyHash !== report.copy.contentHash)
     || (request.resolution === 'keep_mine' && report.kind === 'conflicted_copy' && copyHash === null)
+    // A choice can arrive before the scanner preserves a new canonical save.
+    || (report.kind === 'conflicted_copy' && (!entry || canonicalHash !== entry.local?.contentHash))
   if (stale) {
     await ctx.book.reopen(report.clientConflictId, {
       ...report,
@@ -101,11 +107,9 @@ export const applyResolution = async (ctx: ResolveContext, request: ResolutionRe
 
   if (report.kind === 'conflicted_copy' && request.resolution === 'keep_mine' && report.copy && copyHash) {
     // The canonical file takes the copy's bytes; the next pass uploads it as a new version.
-    const canonical = confinedPath(ctx.teamDir, report.relPath)
-    const current = await lstatOrNull(canonical)
     const action: KeepMineAction = {
       type: 'keepMine', pageId: report.pageId, relPath: report.relPath, copyRelPath: report.copy.relPath,
-      expect: { canonicalHash: current?.type === 'file' ? await hashFile(canonical) : null, copyHash },
+      expect: { canonicalHash, copyHash },
     }
     const actionId = await ctx.store.begin(action)
     try {

@@ -6,6 +6,7 @@ import { documentRendition, restoreArchivedPage } from '@nessie/knowledge'
 import { FolderSyncConflictErrorDetailsSchema, FolderSyncPageResponseSchema } from '@nessie/schemas'
 
 import { FolderSyncError } from '../src/folder-sync-errors.js'
+import { folderSyncDescendantHash } from '../src/folder-sync-write-support.js'
 import {
   archiveFolderSyncPage,
   createFolderSyncPage,
@@ -279,6 +280,10 @@ dbTest('creates are idempotent by page key; moves rename and move as receipted s
     }) as never), refusedWith('EXECUTOR_FOLDER_SYNC_CONFLICT', 'subtree_changed'))
     const archived = await archiveFolderSyncPage(prisma, world.deps, folder.page.id, world.signed('archive', {
       operationKey: randomUUID(), pageId: folder.page.id, baseRevision: current.revision, descendantCount: 2,
+      descendantHash: folderSyncDescendantHash(await prisma.knowledgePage.findMany({
+        where: { parentPageId: folder.page.id, deletedAt: null, status: { not: 'archived' } },
+        select: { id: true, revision: true },
+      })),
       heldDeleteBatchId: null,
     }) as never)
     assert.equal(archived.archivedPageIds.length, 3)

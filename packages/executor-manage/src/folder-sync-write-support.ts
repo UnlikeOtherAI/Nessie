@@ -8,6 +8,7 @@ import type {
 } from '@nessie/knowledge'
 import {
   canonicalExecutorJson,
+  canonicalFolderSyncDescendantRevisions,
   type AuthorizedActionContext,
   type FolderSyncConflictErrorReason,
   type FolderSyncPageResponse,
@@ -73,6 +74,9 @@ export const folderSyncOperationDigest = (body: Record<string, unknown>): string
   delete request.observedAt
   return `sha256:${createHash('sha256').update(canonicalExecutorJson(request)).digest('hex')}`
 }
+
+export const folderSyncDescendantHash = (pages: readonly { id: string; revision: number }[]): string =>
+  `sha256:${createHash('sha256').update(canonicalFolderSyncDescendantRevisions(pages)).digest('hex')}`
 
 export const requireOperationKey = (operationKey: string | undefined): string => {
   if (!operationKey) throw folderSyncError('ENVELOPE_INVALID', 'A sync write carries an operationKey.')

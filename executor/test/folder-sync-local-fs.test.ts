@@ -73,6 +73,24 @@ test('an atomic replace installs over exactly the bytes the plan saw, and never 
   assert.deepEqual((await readdir(join(root, 'Space'))).sort(), ['doc.md'], 'no staging litter is left')
 })
 
+for (const existed of [false, true]) {
+  test(`a save during the install journal flush survives (${existed ? 'replacement' : 'new file'})`, async (t) => {
+    const { root, parts } = await tempRoot(t)
+    const target = join(root, 'doc.md')
+    const source = join(parts, 'download.part')
+    if (existed) await writeFile(target, 'previous bytes')
+    await writeFile(source, 'downloaded bytes')
+    await assert.rejects(installFile(root, source, target, {
+      expectHash: existed ? sha256(Buffer.from('previous bytes')) : null,
+      readOnly: false,
+      beforeRename: () => writeFile(target, 'saved while the journal was flushing'),
+    }), FolderSyncLocalDriftError)
+    assert.equal(await readFile(target, 'utf8'), 'saved while the journal was flushing')
+    assert.equal(await readFile(source, 'utf8'), 'downloaded bytes', 'the download remains available for replanning')
+    assert.deepEqual(await readdir(root), ['doc.md'])
+  })
+}
+
 test('a crash mid-install is recovered: a file renamed aside comes back', async (t) => {
   const { root } = await tempRoot(t)
   const target = join(root, 'doc.md')

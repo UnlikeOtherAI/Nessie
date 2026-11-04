@@ -80,6 +80,7 @@ test('a move always names its operation', () => {
 test('an archive names the descendants its plan saw', () => {
   const archive = { ...staleBodies.archive, operationKey: ids.operation, descendantCount: 12 }
   roundTrips(FolderSyncArchiveRequestSchema, archive)
+  assert.equal(FolderSyncArchiveRequestSchema.safeParse({ ...archive, descendantHash: undefined }).success, false)
   for (const descendantCount of [-1, 1.5, '3', null]) {
     const parsed = FolderSyncArchiveRequestSchema.safeParse({ ...archive, descendantCount })
     assert.equal(parsed.success, false, String(descendantCount))

@@ -281,7 +281,7 @@ export type FolderSyncPageResponse = z.infer<typeof FolderSyncPageResponseSchema
  *   collapsed, or never was); the client keeps its bytes and takes R2.
  * - `head_changed` — a content or placement write moved the revision on.
  * - `lifecycle_changed` — an archive, restore or publish moved it on.
- * - `subtree_changed` — an archive's `descendantCount` no longer matches the
+ * - `subtree_changed` — an archive's descendants or their revisions no longer match the
  *   live descendants.
  */
 export const FOLDER_SYNC_CONFLICT_ERROR_REASONS = [
@@ -414,6 +414,8 @@ export const FolderSyncArchiveRequestSchema = signedRequest('archive', {
    * computer ever showed.
    */
   descendantCount: z.number().int().nonnegative(),
+  /** Binds every descendant's revision to the observed plan, including content edits. */
+  descendantHash: FolderSyncContentHashSchema,
   /** Set when a person released this delete from a held batch (audited). */
   heldDeleteBatchId: z.string().uuid().nullable(),
 })

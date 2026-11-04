@@ -225,7 +225,7 @@ export class EntryPlanner {
         operationKey: operationKeyFor('archive', entry.pageId, page.revision, ''),
         relPath: entry.relPath,
         heldDeleteBatchId: null,
-        descendantCount: this.ctx.descendantCount(entry.pageId),
+        ...this.ctx.archivePrecondition(entry.pageId),
         expect: { base: this.ctx.rebased(entry, page), local: null },
       },
       affected: entry.kind === 'folder'

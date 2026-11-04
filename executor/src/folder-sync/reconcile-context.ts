@@ -1,4 +1,6 @@
-import type { FolderSyncReadOnlyReason, SyncPage } from '@nessie/schemas'
+import { createHash } from 'node:crypto'
+
+import { canonicalFolderSyncDescendantRevisions, type FolderSyncReadOnlyReason, type SyncPage } from '@nessie/schemas'
 
 import { LocalIndex, type LocalState } from './reconcile-classify.js'
 import {
@@ -88,17 +90,20 @@ export class ReconcileContext {
   }
 
   /** Live pages below `pageId` in the manifest: an archive's subtree guard (A12.6). */
-  descendantCount(pageId: string): number {
-    let count = 0
+  archivePrecondition(pageId: string): { descendantCount: number; descendantHash: string } {
+    const descendants: SyncPage[] = []
     const pending = [pageId]
     while (pending.length > 0) {
       const id = pending.pop()!
       for (const page of this.childrenOf(id)) {
-        count += 1
+        descendants.push(page)
         pending.push(page.id)
       }
     }
-    return count
+    return {
+      descendantCount: descendants.length,
+      descendantHash: `sha256:${createHash('sha256').update(canonicalFolderSyncDescendantRevisions(descendants)).digest('hex')}`,
+    }
   }
 
   private children: Map<string, SyncPage[]> | null = null

@@ -27,6 +27,7 @@ import {
   FolderSyncUploadPartResponseSchema,
   FolderSyncWriteDocumentRequestSchema,
   canonicalExecutorJson,
+  canonicalFolderSyncDescendantRevisions,
   canonicalExecutorPayload,
   folderSyncDownloadEtag,
   folderSyncPartByteLength,
@@ -279,7 +280,9 @@ const routes: Array<{ method: string; path: RegExp; operation: string; handle: H
     const request = parseSigned(server, FolderSyncArchiveRequestSchema, body)
     return receipted(server, request.operationKey, requestDigest(body), () => {
       const page = guarded(server, server.pages.get(request.pageId), request.baseRevision)
-      if (request.descendantCount !== server.descendants(page.id).length) {
+      const descendants = server.descendants(page.id)
+      if (request.descendantCount !== descendants.length
+        || request.descendantHash !== sha(canonicalFolderSyncDescendantRevisions(descendants))) {
         throw new Refusal(409, 'EXECUTOR_FOLDER_SYNC_CONFLICT', { page: server.project(page), reason: 'subtree_changed' })
       }
       return FolderSyncArchiveResponseSchema.parse({ archivedPageIds: server.archiveRecord(page, server.executorId) })

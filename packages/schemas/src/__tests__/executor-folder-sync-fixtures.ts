@@ -91,7 +91,7 @@ export const staleBodies = {
     ...signed('write_document'), pageId: ids.page, baseRevision: 4, baseVersionId: ids.version,
     markdown: 'Hello\n', changeComment: 'Synced from Minis',
   },
-  archive: { ...signed('archive'), pageId: ids.page, baseRevision: 3, heldDeleteBatchId: null },
+  archive: { ...signed('archive'), pageId: ids.page, baseRevision: 3, heldDeleteBatchId: null, descendantHash: hash('a') },
   newVersionIntent: {
     kind: 'new_version', pageId: ids.page, baseRevision: 2, baseVersionId: ids.version, changeComment: 'Synced',
   },
