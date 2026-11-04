@@ -1,0 +1,72 @@
+# Billing evaluation
+
+This evaluation covers the requested automatic-seat contract and the independent
+AI credit gate. A provider pass, a database pass and a browser pass prove different
+things. Record each separately; none substitutes for the others. Baseline findings
+and actual prices are in [the billing audit](../plans/2026-11-04-automatic-seat-billing.md).
+
+## Repeatable commands
+
+Run portable checks on Maxis. Use a dedicated PostgreSQL cluster and database,
+with `DATABASE_URL` exported. Start the cluster, confirm `pg_isready` on its
+explicit port, run the suite, then stop it within the same SSH session. A default
+PostgreSQL port is not evidence that the test database is reachable.
+
+```text
+node scripts/eval-billing-authority.mjs UOA_WORKTREE NEW_OUTPUT_DIRECTORY unit
+node scripts/eval-billing-authority.mjs UOA_WORKTREE NEW_OUTPUT_DIRECTORY integration
+```
+
+The runner discovers UOA's `billing-*.test.ts` unit or integration cases. Each
+database file uses UOA's isolated-schema fixtures and real migrations. Reports
+include the source revision, dirty-tree flag, test inventory, individual outcomes
+and skip counts. External service doubles are still doubles: these tests verify
+UOA persistence and decisions, not real card collection or paid-provider egress.
+
+Use the authenticated Mac Stripe CLI for actual provider requests:
+
+```text
+node scripts/verify-stripe-seat-lifecycle.mjs acct_EXPECTED --create-test-data classic 299 eur
+node scripts/verify-stripe-seat-lifecycle.mjs acct_EXPECTED --create-test-data classic 299 gbp
+node scripts/verify-stripe-seat-lifecycle.mjs acct_EXPECTED --create-test-data classic 399 usd
+```
+
+Set `NESSIE_BILLING_EVAL_OUTPUT` to a new ignored JSONL file. Every request checks
+the exact account and test mode. Each run creates tagged, isolated customers,
+Prices and clocks and retains them for inspection. It does not alter product
+defaults, existing customers or live settings. `flexible` is a negative control:
+it previously failed the requirement to charge a replacement after removal.
+
+## Required scenarios and evidence
+
+| Area | Scenarios | Required evidence |
+| --- | --- | --- |
+| Onboarding | New organisation, creator charged, missing card, cancelled Checkout, reload, double submit | Supported signup entry point; exactly one subscription and initial invoice; membership/payment states agree |
+| Periods | Signup anniversary, short February, leap year, UTC boundary, repeated renewal | Stripe period boundaries and immutable UOA cycle evidence; no old monthly collector duplicate |
+| Invitation | Pending invitation, acceptance, repeat acceptance, expiry, concurrent acceptances, removed inviter | No charge for invitation alone; one payment per effective join; UOA membership and Stripe quantity agree |
+| Removal | Mid-period removal, rejoin, replacement, owner continuity | Immediate access revocation; no refund, credit or reusable capacity; lower next renewal quantity |
+| Failed payment | Initial decline, declined addition, renewal decline, 3DS, changed card, webhook delay | No unpaid admission; actionable recovery; same invoice on retry; explicit arrears state |
+| Small amounts | Fractional prorations and amounts below Stripe's currency minimum | Invoice total, cash collected and customer balance separately; later collection exactly once |
+| Operator terms | Free seats with paid usage, custom price, explicit free usage; team/org precedence | UOA effective terms and exact scope; no inferred usage exemption from a seat exemption |
+| Top-ups | 5, 10, 20, 100, 500 in each configured currency; cancelled/failed/delayed/duplicate completion | Card charge, legal invoice, immutable payment evidence and one credit addition agree |
+| Automatic reload | Saved card without consent, opted-in reload, insufficient funds, concurrent triggers, revised offer | No off-session credit purchase without consent; one attempt per trigger; consent terms retained |
+| Credit admission | Zero balance, insufficient bound, exact balance, concurrent holds, actual cost below/above bound, timeout | Reserve before paid dispatch; no overspending; settle/release once; unknown cost retained for reconciliation |
+| Funding lanes | Ledger credits empty, healthy personal subscription, local model, disconnected subscription | Paid provider not called after refusal; personal/local inference continues; no silent fallback to paid Ledger |
+| Ordinary app use | Read messages/documents, manage settings, open billing, send a non-AI message with zero credits | No app-wide credit lock; only the paid operation is refused |
+| Invoices | Seat and credit purchases, late receipts, refunds/adjustments, replay/out-of-order events | Correct currency and totals; stable legal document; corrections append rather than rewrite |
+| Isolation | Sibling team, foreign org, ordinary member, revoked manager, stale actor epoch | No cross-scope disclosure or purchase; current authority checked at execution |
+| Recovery | Worker interruption before/after payment, lost webhook, retry after timeout | Durable operation resumes without duplicate charge, grant, invoice or credit |
+
+Each hosted journey must record the environment and deployed revision, test
+organisation/team references, operation idempotency keys, provider object IDs,
+before/after database assertions and the visible outcome. Keep secrets, card
+client secrets and personal profile data out of reports. Use test clocks and
+owned fixtures to move time; do not rewrite immutable financial history or
+disable database integrity triggers. A failure remains evidence until the fix
+recovers it through the supported interface.
+
+The initial audit did not establish a passing hosted signup, invitation or
+top-up journey. The hosted UOA credential was expired, and its existing original
+Stripe test-account binding differs from the separate authenticated sandbox.
+Do not silently rebind existing customers to that sandbox or label isolated
+provider tests as application verification.
