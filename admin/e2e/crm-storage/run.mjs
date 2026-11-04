@@ -80,9 +80,10 @@ try {
       }
       assert.equal(await page.getByRole('textbox', { name: 'Email attribute (optional)', exact: true }).inputValue(), 'emails')
       await shot('crm-mapping')
-      await page.goto(`${adminUrl}/settings/accounts?tab=apps`)
+      await page.goto(`${adminUrl}${device === 'phone' ? '/settings' : '/settings/accounts?tab=apps'}`)
       await page.getByRole('navigation').first().waitFor()
-      await page.getByRole('heading', { name: 'Connected accounts', exact: true }).waitFor()
+      if (device === 'desktop') await page.getByRole('heading', { name: 'Connected accounts', exact: true }).waitFor()
+      else await page.getByRole('link', { name: 'Appearance', exact: true }).waitFor()
       if (!before) assert.equal(await page.locator('a[href="/settings/hubspot"]').count(), 0)
       await shot('your-settings')
       await page.goto(`${adminUrl}/admin/apps`)
