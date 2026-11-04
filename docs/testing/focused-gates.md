@@ -987,6 +987,11 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 
 ## Wireframe packages
 
+After changes to the document writer or folder-sync boundary, also run
+`pnpm exec turbo run test:folder-sync --filter=@nessie/knowledge --filter=@nessie/executor-manage --concurrency=2`
+with the isolated database. Packages remain outside the native mirror; the
+snapshot regression checks that their presence leaves ordinary documents usable.
+
 `pnpm exec turbo run test:wireframe-packages --filter=@nessie/schemas --filter=@nessie/knowledge --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/team-admin --filter=@nessie/admin --concurrency=2`
 checks atomic deltas, package paths, renderer compatibility, ZIP round trips and
 bounded decompression, plus private editor output provenance. Its API route journey
