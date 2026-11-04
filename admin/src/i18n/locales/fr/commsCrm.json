@@ -86,8 +86,7 @@
     "advanced": "Noms des champs des fiches",
     "advancedHelp": "Seulement pour un DeepCRM doté de ses propres types de fiches. La configuration standard n’a rien à changer ici.",
     "serviceTokenHelp": "Dans HubSpot : Paramètres › Intégrations › Applications privées. L’application a besoin des portées contacts et entreprises.",
-    "connectHubSpot": "Connecter HubSpot",
-    "automatic": "DeepCRM conserve les fiches clients de cette équipe et se connecte automatiquement via votre connexion UnlikeOtherAI."
+    "connectHubSpot": "Connecter HubSpot"
   },
   "detail": {
     "title": "Client",

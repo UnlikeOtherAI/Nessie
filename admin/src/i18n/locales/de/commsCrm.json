@@ -86,8 +86,7 @@
     "advanced": "Feldnamen der Datensätze",
     "advancedHelp": "Nur für ein DeepCRM mit eigenen Datensatztypen. Die Standardeinrichtung braucht hier keine Änderung.",
     "serviceTokenHelp": "In HubSpot: Einstellungen › Integrationen › Private Apps. Die App braucht die Bereiche Kontakte und Unternehmen.",
-    "connectHubSpot": "HubSpot verbinden",
-    "automatic": "DeepCRM speichert die Kundendaten dieses Teams und verbindet sich automatisch über Ihre UnlikeOtherAI-Anmeldung."
+    "connectHubSpot": "HubSpot verbinden"
   },
   "detail": {
     "title": "Kunde",

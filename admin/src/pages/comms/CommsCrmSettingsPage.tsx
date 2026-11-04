@@ -171,8 +171,6 @@ const TeamCrmSettingsPage = ({ teamId }: { teamId: string }) => {
                     ) : null}
                     {!deepCrmAvailable ? (
                       <p className="text-sm text-[var(--danger-text)]">{t('settings.errors.deepCrmNotInstalled')}</p>
-                    ) : current ? (
-                      <p className="text-sm text-[var(--tx2)]">{t('settings.automatic')}</p>
                     ) : null}
                     {deepCrmAvailable && current ? <DeepCrmTeamControls surface="crm_settings" /> : null}
                     <details className="grid gap-3" onToggle={(event) => setFoldOpen(event.currentTarget.open)}

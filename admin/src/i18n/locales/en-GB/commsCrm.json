@@ -86,8 +86,7 @@
     "advanced": "Record field names",
     "advancedHelp": "Only for a DeepCRM set up with its own record types. The standard set-up needs no change here.",
     "serviceTokenHelp": "From HubSpot: Settings › Integrations › Private apps. The app needs the contacts and companies scopes.",
-    "connectHubSpot": "Connect HubSpot",
-    "automatic": "DeepCRM stores this team’s customer records and connects automatically through your UnlikeOtherAI sign-in."
+    "connectHubSpot": "Connect HubSpot"
   },
   "detail": {
     "title": "Customer",

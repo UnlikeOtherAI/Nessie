@@ -265,7 +265,7 @@ lifecycle tiles do ([one People list](../plans/2026-10-16-clients-people-list.md
 
 Stage labels, links and dropdowns read `GET /api/comms/overview/stages`, whose
 explicit response contains definitions and styles without customer counts.
-Both provider adapters read their live stage metadata under the current viewer;
+The DeepCRM adapter reads live stage metadata under the current viewer;
 this operation never queries or counts customer records. The Dashboard and
 expanded Contacts People branch separately read the counted lifecycle summary.
 Counts are supplementary: stage links appear while those counts are pending.

@@ -10,6 +10,18 @@ Monica's `main` README labels that branch beta; its supported stable line is
 `4.x`. Stable feature claims below come from `4.x`; implementation observations
 come from `main`. No Monica code is copied into Nessie.
 
+## How it is structured
+
+The beta is a PHP/Laravel application with Vue 3/Inertia pages and Vite builds,
+including an SSR build. Its domain folders group contact operations into focused
+services. Services validate input, resolve account/vault/contact dependencies,
+and check the author's role before changing Eloquent models. Vaults separate
+sets of contacts; the model layer relates the detailed contact facts, while feed
+items refer to the underlying events. Reminder schedules are separate from the
+contact's reminder definition and from each user's notification channels.
+These separations are more useful to us than adopting its framework or tables.
+The manifests declare the stack; this review did not install or execute it.
+
 ## What to take from it
 
 | Monica pattern | How it works in the inspected source | Application to Deep CRM |
@@ -61,6 +73,8 @@ future code reuse needs a separate license review.
 
 - [Monica repository and beta notice](https://github.com/monicahq/monica)
 - [Stable 4.x feature list](https://github.com/monicahq/monica/blob/4.x/README.md)
+- [Backend dependencies](https://github.com/monicahq/monica/blob/main/composer.json)
+- [Frontend and build scripts](https://github.com/monicahq/monica/blob/main/package.json)
 - [License](https://github.com/monicahq/monica/blob/main/LICENSE)
 - [Contact model](https://github.com/monicahq/monica/blob/main/app/Models/Contact.php)
 - [Relationship service](https://github.com/monicahq/monica/blob/main/app/Domains/Contact/ManageRelationships/Services/SetRelationship.php)

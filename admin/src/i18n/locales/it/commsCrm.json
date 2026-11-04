@@ -86,8 +86,7 @@
     "advanced": "Nomi dei campi delle schede",
     "advancedHelp": "Solo per un DeepCRM con tipi di scheda propri. La configurazione standard non ha bisogno di modifiche qui.",
     "serviceTokenHelp": "In HubSpot: Impostazioni › Integrazioni › App private. L’app ha bisogno degli ambiti contatti e aziende.",
-    "connectHubSpot": "Collega HubSpot",
-    "automatic": "DeepCRM conserva i dati dei clienti di questo team e si collega automaticamente tramite il tuo accesso UnlikeOtherAI."
+    "connectHubSpot": "Collega HubSpot"
   },
   "detail": {
     "title": "Cliente",
