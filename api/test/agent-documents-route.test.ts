@@ -300,7 +300,10 @@ const makeApp = (input: {
     prisma,
     requireActorContext: () => requestActor,
   } as unknown as Parameters<typeof registerAgentDocumentRoutes>[1])
-  return { app, createCount: () => createCount, lookupCount: () => lookupCount, journalWrites: () => [...journalWrites] }
+  return {
+    app, createCount: () => createCount, lookupCount: () => lookupCount,
+    journalWrites: () => [...journalWrites],
+  }
 }
 
 test('GET agent docs returns the readable agent home reference without recomputing write access', async () => {
