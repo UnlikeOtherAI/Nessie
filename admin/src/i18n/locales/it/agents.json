@@ -905,6 +905,7 @@
     "forget": "Dimentica",
     "editTitle": "Correggi questo ricordo",
     "editGuidance": "La tua correzione viene salvata come bozza. La versione in uso resta in uso.",
+    "localCandidateEditGuidance": "La correzione sostituisce questo ricordo con una versione non verificata. Controlla i passaggi corretti prima di farvi affidamento.",
     "editLabel": "Testo del ricordo",
     "cancel": "Annulla",
     "saved": "Salvato come bozza.",

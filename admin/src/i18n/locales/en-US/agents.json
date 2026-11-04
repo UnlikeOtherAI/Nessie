@@ -905,6 +905,7 @@
     "forget": "Forget",
     "editTitle": "Correct this memory",
     "editGuidance": "Your correction is saved as a draft version. The version in use stays in use.",
+    "localCandidateEditGuidance": "Your correction replaces this memory with an unverified version. Check the corrected steps before relying on them.",
     "editLabel": "Memory text",
     "cancel": "Cancel",
     "saved": "Saved as a draft.",

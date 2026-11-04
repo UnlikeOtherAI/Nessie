@@ -905,6 +905,7 @@
     "forget": "Oublier",
     "editTitle": "Corriger ce souvenir",
     "editGuidance": "Votre correction est enregistrée comme brouillon. La version utilisée reste en usage.",
+    "localCandidateEditGuidance": "Votre correction remplace ce souvenir par une version non vérifiée. Vérifiez les étapes corrigées avant de vous y fier.",
     "editLabel": "Texte du souvenir",
     "cancel": "Annuler",
     "saved": "Enregistré comme brouillon.",

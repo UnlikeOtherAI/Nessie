@@ -118,6 +118,7 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
         <LearningRevisionEditor
           close={() => setEditing(false)}
           local={memory.store === 'local' && memory.correctionState === 'active'}
+          localCandidate={memory.store === 'local' && memory.revisionId.startsWith('learned.')}
           markdown={memory.markdown}
           save={async (markdown) => {
             const result = await actions.edit.mutateAsync({ markdown, revisionId: memory.revisionId })
