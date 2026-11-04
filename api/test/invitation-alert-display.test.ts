@@ -159,7 +159,7 @@ test('registered alerts GET preserves row/paging/action references, including mi
   type Scoped = { AND: Array<{ organizationId?: string; userId?: string } & Partial<Scoped>> }
   // Every read is pinned to the recipient: the page window directly, its visible rows through the predicate.
   const scope = (where: Scoped) => {
-    const first = where.AND[0]?.AND ? where.AND[0].AND[0] : where.AND[0]
+    const first = where.AND[0]?.organizationId === undefined ? where.AND[0]?.AND?.[0] : where.AND[0]
     assert.equal(first?.organizationId, organizationId)
     assert.equal(first?.userId, userId)
   }
