@@ -22,6 +22,7 @@ import { SectionLabel } from '../../primitives/SectionLabel'
 import { Pill } from '../../primitives/Pill'
 import { QueryState } from '../../shared/QueryState'
 import { FormField } from '../../shared/FormField'
+import { Dialog } from '../../shared/Dialog'
 import { Input } from '../../shared/FormControls'
 import { UoaBillingCancellationDialog } from './UoaBillingCancellationDialog'
 import { UoaBillingStatementDetails } from './UoaBillingStatementDetails'
@@ -55,11 +56,12 @@ const visibleActions = (actions: BillingStatementAction[]): BillingStatementActi
  * double-fetches). Its one action is the billing service's own `upgrade`,
  * under the label the service gives it.
  */
-export const UoaBillingPlanSummary = () => {
+export const UoaBillingPlanSummary = ({ onboardingCurrency }: { onboardingCurrency?: string | null }) => {
   const { t } = useTranslation('billing')
   const statement = useUoaBillingStatement()
   const hostedAction = useUoaBillingHostedAction()
   const [seatQuantity, setSeatQuantity] = useState('')
+  const [dismissed, setDismissed] = useState(false)
   const [seatError, setSeatError] = useState(false)
   const data = statement.data
   const upgrade = data && visibleActions(data.actions).find((action) => action.id === 'upgrade')
@@ -75,8 +77,24 @@ export const UoaBillingPlanSummary = () => {
       ? { id: 'upgrade', fixedSeatQuantity: quantity } : 'upgrade')
   }
 
+  const terms = data.plan.monthly_subscription
+  const showSetup = Boolean(onboardingCurrency && !dismissed && !isAppStoreApp() &&
+    !data.subscription && data.plan.collection_mode === 'stripe' &&
+    terms.currency === onboardingCurrency && terms.seat_policy === 'automatic' &&
+    terms.charge_basis === 'per_seat' && BigInt(terms.amount_minor) > 0n)
   return (
     <section data-testid="uoa-billing-plan-summary">
+      <Dialog open={showSetup} onClose={() => setDismissed(true)} title={t('seatSetup.title')}>
+        <div className="grid gap-4">
+          <p>{t('seatSetup.terms', { price: terms.display })}</p>
+          <p>{t('seatSetup.credits')}</p>
+          {upgrade?.enabled ? (
+            <button type="button" className="admin-button admin-button-primary justify-self-start"
+              onClick={runUpgrade} disabled={hostedAction.isPending}>{t('seatSetup.register')}</button>
+          ) : <p role="alert">{upgrade?.disabled_reason ?? t('seatSetup.unavailable')}</p>}
+          {hostedAction.isError && <p role="alert">{billingActionErrorMessage(hostedAction.error)}</p>}
+        </div>
+      </Dialog>
       <SectionLabel as="h2" className="admin-section-heading mb-3" size="sm">{t('statement.yourPlan')}</SectionLabel>
       <Card className="flex min-w-0 flex-wrap items-center justify-between gap-4">
         <div>

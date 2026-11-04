@@ -435,10 +435,14 @@ and charges will be in <currency>. This can't be changed later." UOA's create
 call does not carry it: once UOA has created the organisation and the session
 has switched onto it, `useCreateOrganization` sets it through
 `POST /api/billing/region` with the bearer the switch produced, so as the new
-owner, and only then lands in the team. A refused set rolls nothing back: the
-organisation exists, and the person lands on Credits and billing with the
+owner, then opens Credits and billing in the new team. On an automatic paid
+seat tariff, the new owner sees the monthly price for their own seat and can
+register their card through the statement's hosted Stripe action. The offer
+uses the selected region and UOA's current terms. A refused region selection
+also opens Credits and billing, with the
 one-shot `billing_region=unset` intent, which puts the region first under an
-alert saying it could not be set, until it is chosen.
+alert saying it could not be set, until it is chosen. Choosing the region
+then opens the same card-registration step for an eligible plan.
 
 **What is prefilled** (`detectBillingRegion`,
 `admin/src/facades/billing/region-detection.ts`), the first answer winning:
