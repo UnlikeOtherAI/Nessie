@@ -13,7 +13,8 @@ import {
   type PaginationDirection,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { assertTicketPublicationApprovable, mapApprovalRequest } from '@nessie/team-admin'
+import { assertTicketPublicationApprovable, mapApprovalRequest, settleCommsServiceApprovalDeclined }
+  from '@nessie/team-admin'
 import { deliverApprovalEffect } from './approval-effect-delivery.js'
 import {
   drainTerminalizedRun,
@@ -216,6 +217,9 @@ export const resolveApprovalRequest = async (
     if (expired.count === 1 && PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
       await terminalizeExpiredToolApproval(prisma, approval.id)
     }
+    if (expired.count === 1 && approval.action === APPROVAL_ACTIONS.clientsServiceRun) {
+      await prisma.$transaction((tx) => expireClientsServiceApproval(tx, approval))
+    }
     return {
       error: 'EXPIRED' as const,
       approval: mapApprovalRequest({ ...approval, status: 'expired' }),
@@ -328,6 +332,13 @@ export const getPendingApprovalCount = async (
  *   `waiting_approval → failed` update inside the terminalisation is what
  *   admits exactly one replica.
  */
+/** An `ask` customer service's approval lapsed: its request ends `expired` and is handed over. */
+const expireClientsServiceApproval = (
+  tx: Prisma.TransactionClient,
+  approval: { id: string; agentId: string | null; requesterId: string },
+) => settleCommsServiceApprovalDeclined(tx, { approvalRequestId: approval.id, reason: 'expired',
+  actor: { actorType: 'agent', actorId: approval.agentId ?? approval.requesterId } })
+
 export const sweepExpiredApprovals = async (prisma: PrismaClient) => {
   const expired = await prisma.approvalRequest.findMany({
     where: {
@@ -353,6 +364,8 @@ export const sweepExpiredApprovals = async (prisma: PrismaClient) => {
       if (PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
         return terminalizeWaitingApprovalRunInTransaction(tx, approval.id, 'expired')
       }
+      // A customer service request nobody approved in time is handed to a person.
+      if (approval.action === APPROVAL_ACTIONS.clientsServiceRun) await expireClientsServiceApproval(tx, approval)
       // Existing deferred-effect approvals have no suspended run to close.
       // A request from a paired credential has no agent parked on it either —
       // the caller is a program over HTTP, not a run waiting in a channel.

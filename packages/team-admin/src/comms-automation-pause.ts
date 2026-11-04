@@ -137,12 +137,26 @@ export const handOverCommsConversation = (
 ): Promise<CommsHandoverOutcome> => prisma.$transaction(async (tx) => {
   const locked = await lockCommsConversation(tx, input.conversationId)
   if (!locked) return { handedOver: false }
+  return handOverCommsConversationInTransaction(tx, { ...input, endpointId: locked.endpointId })
+})
+
+/**
+ * The same hand-over inside the caller's transaction, which already holds the
+ * conversation's locks (`lockCommsConversation`): a customer service request
+ * that ends without a result hands its conversation over this way.
+ */
+export const handOverCommsConversationInTransaction = async (
+  tx: Tx,
+  input: {
+    organizationId: string; conversationId: string; endpointId: string; agentId: string; reason: string; now?: Date
+  },
+): Promise<CommsHandoverOutcome> => {
   const reason = input.reason.trim().slice(0, COMMS_HANDOVER_REASON_MAX)
   const now = input.now ?? new Date()
   const paused = await pauseCommsConversationForAgent(tx, {
     organizationId: input.organizationId,
     conversationId: input.conversationId,
-    endpointId: locked.endpointId,
+    endpointId: input.endpointId,
     agentId: input.agentId,
     reason: 'agent',
     detail: reason,
@@ -157,4 +171,4 @@ export const handOverCommsConversation = (
     occurredAt: now,
   } })
   return { handedOver: true, revision: paused.revision }
-})
+}
