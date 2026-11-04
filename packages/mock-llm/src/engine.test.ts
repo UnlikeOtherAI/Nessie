@@ -82,3 +82,34 @@ test('engine throws when the conversation outlives the script', async () => {
     MockScenarioExhaustedError,
   )
 })
+
+test('toolResultEcho passes the newest tool result field into the scripted arguments', async () => {
+  const engine = new MockLlmEngine(parseScenario({
+    name: 'echo',
+    turns: [
+      { text: 'preparing', toolCalls: [{ arguments: { id: 'x' }, toolName: 'prepare' }] },
+      {
+        text: 'verifying',
+        toolCalls: [{ arguments: { ticket: 'unset' }, toolName: 'verify', toolResultEcho: { ticket: 'ticket' } }],
+      },
+    ],
+  }))
+  const outcome = await engine.next([
+    user('go'),
+    { content: 'preparing', role: 'assistant' },
+    { content: '{"ok":true,"ticket":"T-1"}', role: 'tool', toolCallId: 'c1' },
+  ])
+  assert.equal(outcome.kind, 'completion')
+  if (outcome.kind !== 'completion') return
+  assert.deepEqual(outcome.toolCalls, [{ arguments: { ticket: 'T-1' }, toolName: 'verify' }])
+
+  const missing = await engine.next([
+    user('go'),
+    { content: 'preparing', role: 'assistant' },
+    { content: 'not json', role: 'tool', toolCallId: 'c1' },
+  ])
+  assert.equal(missing.kind, 'completion')
+  if (missing.kind === 'completion') {
+    assert.deepEqual(missing.toolCalls[0]?.arguments, { ticket: 'unset' }, 'a missing field leaves the script as written')
+  }
+})
