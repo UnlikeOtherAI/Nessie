@@ -9,7 +9,7 @@ import { Section } from '../../../shared/PageBody'
 import type { ComputerSync, ComputerSyncActions } from './computer-page-model'
 import { useComputerWords } from './computer-presentation'
 import {
-  COMPUTER_SYNC_TONES, computerSyncPending, computerSyncState, openSyncConflicts,
+  COMPUTER_SYNC_TONES, computerSyncApplying, computerSyncPending, computerSyncState, openSyncConflicts,
 } from './computer-sync-state'
 import { ComputerSyncConflicts } from './ComputerSyncConflicts'
 
@@ -42,7 +42,8 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
   const counts = sync.report?.counts
   const owner = sync.canManage
   const pendingFiles = computerSyncPending(sync)
-  const line = state !== 'syncing' ? t(`sync.state.${state}.line`, { folder, name })
+  const line = state === 'syncing' && computerSyncApplying(sync) ? t('sync.conflicts.applying', { name })
+    : state !== 'syncing' ? t(`sync.state.${state}.line`, { folder, name })
     : pendingFiles > 0 ? t('sync.syncingLine', { count: pendingFiles }) : t('sync.checkingLine')
   const asking = state === 'requested' && owner
   // Before it is allowed the folder is in the sentence and the choice is the checkbox; nothing else is known yet.

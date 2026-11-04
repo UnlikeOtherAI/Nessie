@@ -204,7 +204,7 @@
   },
   "sync": {
     "title": "I tuoi documenti su questo computer",
-    "description": "Una cartella su {{name}} tiene una copia dei tuoi documenti di questo team. Una modifica fatta in Nessie o nella cartella arriva anche dall’altra parte.",
+    "description": "Conserva una copia dei documenti di questo team in una cartella su {{name}}. I file modificabili si sincronizzano in entrambe le direzioni; alcuni documenti sono di sola lettura su questo computer.",
     "folderUnknown": "Nessie",
     "syncingLine": "{{count}} file da aggiornare.",
     "syncingLine_one": "Un file da aggiornare.",
@@ -325,7 +325,7 @@
       "keepNessieHint": "Tieni la versione in Nessie",
       "dismiss": "Ignora",
       "open": "Apri documento",
-      "applying": "La tua scelta viene applicata su {{name}}…"
+      "applying": "In attesa che {{name}} applichi la tua scelta…"
     },
     "notes": {
       "title": "Note della sincronizzazione",

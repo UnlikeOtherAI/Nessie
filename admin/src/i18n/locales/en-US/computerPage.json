@@ -204,7 +204,7 @@
   },
   "sync": {
     "title": "Your documents on this computer",
-    "description": "A folder on {{name}} holds a copy of your documents in this team. A change made in Nessie or in the folder reaches the other side.",
+    "description": "Keep a copy of this team’s documents in a folder on {{name}}. Editable files sync both ways; some documents are read-only on this computer.",
     "folderUnknown": "Nessie",
     "syncingLine": "{{count}} files to bring up to date.",
     "syncingLine_one": "One file to bring up to date.",
@@ -325,7 +325,7 @@
       "keepNessieHint": "Keep the version in Nessie",
       "dismiss": "Dismiss",
       "open": "Open document",
-      "applying": "Applying your choice on {{name}}…"
+      "applying": "Waiting for {{name}} to apply your choice…"
     },
     "notes": {
       "title": "Notes from sync",

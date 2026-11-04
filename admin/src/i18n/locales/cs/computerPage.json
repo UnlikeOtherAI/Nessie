@@ -207,7 +207,7 @@
   },
   "sync": {
     "title": "Vaše dokumenty na tomto počítači",
-    "description": "Složka na počítači {{name}} drží kopii vašich dokumentů v tomto týmu. Změna v Nessie nebo ve složce se projeví i na druhé straně.",
+    "description": "Uchovávejte kopii dokumentů tohoto týmu ve složce na počítači {{name}}. Upravitelné soubory se synchronizují oběma směry; některé dokumenty jsou na tomto počítači jen pro čtení.",
     "folderUnknown": "Nessie",
     "syncingLine": "Zbývá srovnat {{count}} souborů.",
     "syncingLine_one": "Zbývá srovnat jeden soubor.",
@@ -332,7 +332,7 @@
       "keepNessieHint": "Ponechat verzi v Nessie",
       "dismiss": "Zavřít",
       "open": "Otevřít dokument",
-      "applying": "Vaše volba se provádí na počítači {{name}}…"
+      "applying": "Čeká se, až počítač {{name}} použije vaši volbu…"
     },
     "notes": {
       "title": "Poznámky synchronizace",

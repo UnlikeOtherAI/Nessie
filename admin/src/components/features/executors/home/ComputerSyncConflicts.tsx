@@ -31,6 +31,7 @@ export const ComputerSyncConflicts = ({ actions, conflicts, more, name, now }: C
     const pageId = conflict.pageId
     return <Row
       key={conflict.id}
+      wrapTitle
       subtitle={words.ago(conflict.occurredAt, now)}
       title={<span className="font-mono text-sm" data-sync-conflict-path>{conflict.relPath}</span>}
     >

@@ -45,6 +45,10 @@ export const computerSyncPending = (sync: ComputerSync): number => {
   return counts ? counts.pendingUploads + counts.pendingDownloads + counts.waiting : 0
 }
 
+/** A choice remains pending until the computer acknowledges applying it. */
+export const computerSyncApplying = (sync: ComputerSync): boolean =>
+  sync.conflicts?.items.some((row) => row.state === 'resolving') ?? false
+
 export const computerSyncState = (sync: ComputerSync): ComputerSyncState => {
   if (sync.status !== 'live') return sync.status === 'not_private' ? 'disabled' : sync.status
   const report = sync.report
@@ -54,7 +58,7 @@ export const computerSyncState = (sync: ComputerSync): ComputerSyncState => {
   if (report.state === 'needs_reauthorization') return 'needs_reauthorization'
   const { counts } = report
   if (counts.openConflicts > 0 || counts.heldDeletes > 0 || counts.errors > 0) return 'needs_attention'
-  if (!folderSyncCountsAreSettled(counts)) return 'syncing'
+  if (computerSyncApplying(sync) || !folderSyncCountsAreSettled(counts)) return 'syncing'
   if (report.state === 'up_to_date') return 'up_to_date'
   return report.state === 'syncing' || report.state === 'needs_attention' ? 'syncing' : 'starting'
 }
