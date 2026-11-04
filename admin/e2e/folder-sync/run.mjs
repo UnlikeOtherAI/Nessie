@@ -22,7 +22,7 @@ import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { PrismaClient } from '@prisma/client'
-import { canonicalExecutorPayload } from '@nessie/schemas'
+import { canonicalExecutorPayload, FolderSyncHandshakeRequestSchema, FolderSyncReportRequestSchema } from '@nessie/schemas'
 
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, API_URL, REPO_ROOT, databaseUrl } from '../navigation/lib/config.mjs'
@@ -57,8 +57,11 @@ const daemon = (executorId, privateKey, heartbeat) => {
   }
   const post = async (path, operation, fields) => {
     await heartbeat()
+    const payload = signed(operation, fields)
+    const schema = operation === 'report' ? FolderSyncReportRequestSchema : FolderSyncHandshakeRequestSchema
+    schema.parse(payload)
     const response = await fetch(`${API_URL}/api/executor-daemon/sync/${path}`, {
-      body: JSON.stringify(signed(operation, fields)), headers: { 'content-type': 'application/json' }, method: 'POST',
+      body: JSON.stringify(payload), headers: { 'content-type': 'application/json' }, method: 'POST',
     })
     const text = await response.text()
     if (!response.ok) throw new Error(`daemon ${path} → ${response.status} ${text.slice(0, 300)}`)
@@ -320,7 +323,7 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Syncing',
         undefined, { timeout: 30_000 })
       await shot(page, '10-awaiting-resolution')
-      await pc.machine.report({ state: 'up_to_date', counts: {}, resolved: [firstConflict] })
+      await pc.machine.report({ state: 'up_to_date', counts: {}, resolved: [{ clientConflictId: firstConflict, resolution: 'keep_mine' }] })
       await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Up to date',
         undefined, { timeout: 30_000 })
       await shot(page, '10-up-to-date')
