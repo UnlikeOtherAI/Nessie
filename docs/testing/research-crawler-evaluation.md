@@ -132,7 +132,10 @@ result cache, and receives the same seeded case/repetition order. Engine order
 is seeded too. Browser modes get the same content-ready selector on the
 JavaScript cases. HTTP mode is scored on those cases rather than silently
 substituting a browser. Startup is recorded separately from request latency.
-Every attempt has an engine deadline plus a parent progress deadline.
+Both libraries receive a 20-second operation/navigation timeout; that setting
+is not assumed to be a hard end-to-end deadline. The parent kills an engine
+process tree after 90 seconds without progress. Record timeout overshoots in
+observed latency rather than hiding them.
 
 The separate processing run uses the identical controlled HTML bytes for all
 three extraction modes, with one warm-up and 30 measured repetitions. It
