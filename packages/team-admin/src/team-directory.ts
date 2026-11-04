@@ -15,11 +15,17 @@ const TEAM_READ_CONCURRENCY = 4
  * content: only the selected team's row carries its project ids, and every
  * other team's list is empty. A caller narrowing this to projects they can
  * read — as `project_list` does — is strictly narrower.
+ *
+ * Which teams are listed comes from UOA's live `teams`; their names come from
+ * the same `/org/me` answer's directory rows, read through the request's
+ * shared scope when the caller passes one. `memberCount` is null unless
+ * `memberCounts` asks for it, because the selected bound team's count is a
+ * roster read only Admin › Teams shows.
  */
 export const listTeamsForOrganization = async (
   prisma: PrismaClient,
   input: { organizationId: string; projectIds?: string[]; selectedTeamId: string; viewerUserId?: string;
-    uoaIdentity?: UoaSessionIdentity },
+    uoaIdentity?: UoaSessionIdentity; memberCounts?: boolean },
   deps: UoaRosterDeps = {},
 ): Promise<Omit<TeamDirectoryRecord, 'callProviderAvailability'>[]> => {
   const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
@@ -43,17 +49,22 @@ export const listTeamsForOrganization = async (
       : []
     if (input.projectIds && !projectIds.some((projectId) => input.projectIds!.includes(projectId))) return null
     let name = team.name
-    let memberCount: number | null = team.members.length
+    let memberCount: number | null = input.memberCounts ? team.members.length : null
     if (organization.externalOrgId) {
       if (!team.externalTeamId) throw new UoaRosterUnavailableError('The team binding is incomplete.')
       const target = { externalOrgId: organization.externalOrgId, externalTeamId: team.externalTeamId }
-      const proof = await withUoaRosterSubjectAssertion(target, input.uoaIdentity, deps)
+      // The `/org/me` answer that listed the team usually names it too; only a
+      // team it does not name, or the selected team's count, costs a read.
+      const listedName = live?.teamNames[team.externalTeamId]
+      const countRoster = input.memberCounts === true && team.id === input.selectedTeamId
+      const proof = listedName && !countRoster
+        ? null : await withUoaRosterSubjectAssertion(target, input.uoaIdentity, deps)
       // The name and the selected team's count are independent reads; neither waits for the other.
       const [liveTeam, roster] = await Promise.all([
-        readUoaOrganizationTeam(target, proof),
-        team.id === input.selectedTeamId ? listTeamMembers(target, { status: 'ACTIVE', limit: 1 }, proof) : null,
+        proof && !listedName ? readUoaOrganizationTeam(target, proof) : null,
+        proof && countRoster ? listTeamMembers(target, { status: 'ACTIVE', limit: 1 }, proof) : null,
       ])
-      name = liveTeam.name
+      name = listedName ?? liveTeam?.name ?? null
       if (roster && roster.meta.total === undefined) {
         throw new UoaRosterUnavailableError('The roster count is unavailable.')
       }

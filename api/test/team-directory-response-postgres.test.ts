@@ -51,6 +51,13 @@ dbTest('team creation returns the directory contract with actual regular and org
       assert.equal(typeof data.callProviderAvailability.jitsi, 'boolean')
       assert.equal(data.memberCount, await prisma.teamMember.count({ where: { teamId: data.id } }))
     }
+    // The directory read counts members only when the caller asks.
+    const directory = async (url: string) => createApiResponseSchema(TeamDirectoryRecordSchema.array())
+      .parse((await app.inject({ method: 'GET', url })).json()).data
+    assert.ok((await directory('/api/teams')).every((team) => team.memberCount === null))
+    for (const team of await directory('/api/teams?memberCounts=true')) {
+      assert.equal(team.memberCount, await prisma.teamMember.count({ where: { teamId: team.id } }))
+    }
   } finally {
     await app.close()
     await prisma.organization.deleteMany({ where: { id: organization.id } })

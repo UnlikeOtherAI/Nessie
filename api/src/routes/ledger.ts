@@ -24,6 +24,7 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { withBudgetScopeNames } from '../services/budget-scope-names.js'
 import { organizationPersonNames } from '../services/organization-person-names.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { getLocalUsage } from '../services/local-usage.js'
 import {
   ensureModelServicePricing,
@@ -108,7 +109,8 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       ...(by.data === 'team' ? { teamNames: new Map((await listTeamsForOrganization(prisma, {
         organizationId: actorContext.tenant.organizationId, selectedTeamId: selectedTeamIdOf(actorContext.tenant),
         uoaIdentity: actorContext.actionContext.uoaIdentity, viewerUserId: actorContext.actor.actorId,
-      }, { assuranceResolver: deps.uoaAssuranceResolver })).map(team => [team.id as string, team.name])) } : {}),
+      }, { assuranceResolver: deps.uoaAssuranceResolver, uoaReadScope: requestUoaReadOf(actorContext) }))
+        .map(team => [team.id as string, team.name])) } : {}),
     })
     return createApiResponse(LocalUsageResponseSchema.parse(usage))
   })
