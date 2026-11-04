@@ -224,7 +224,7 @@ const runJobUnderFence = async (
     })
   } finally {
     await finishRunJob(deps, context, state, {
-      documentStream, presence, stageClock, thinkingRecorder, triggerMessageAt: message.createdAt,
+      documentStream, payload, presence, stageClock, thinkingRecorder, triggerMessageAt: message.createdAt,
     })
   }
 }

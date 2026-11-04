@@ -2,7 +2,10 @@ import { replyPlacementQuestion } from './reply-placement.js'
 import type { ChannelDecisionChoice, ChannelDecisionPolicy } from '@nessie/schemas'
 
 import type { DecisionModelClient, DecisionQuestion } from './decision-model.js'
-import { choice, confidentChoice, evaluatedChoices, excerpt } from './decision-questions.js'
+import {
+  choice, confidentChoice, correctsPreviousReply, evaluatedChoices, excerpt, followsAgentReply,
+  PREVIOUS_REPLY_QUESTION_ID, previousReplyQuestion,
+} from './decision-questions.js'
 import type { LedgerAttribution } from './ledger.js'
 import {
   resolveMentionedAgentDecisions,
@@ -43,7 +46,12 @@ export const decideChannelActions = async (
     followingAgentIds: string[]
     triggerIsHuman: boolean
     usage: LedgerAttribution
-    onEvaluated?: (choices: ChannelDecisionChoice[]) => void
+    /**
+     * Every answer as the snapshot records it, and whether the latest message
+     * corrects the agent reply right before it (undefined when there is none,
+     * or Jev is not sure): outcome evidence for the memories that run applied.
+     */
+    onEvaluated?: (choices: ChannelDecisionChoice[], verdict: { correctsPreviousReply?: boolean }) => void
   },
 ): Promise<OrchestratorDecision[]> => {
   if (!input.triggerIsHuman || !input.agents.length) return []
@@ -78,6 +86,7 @@ export const decideChannelActions = async (
         [`r${index}`, `${reaction.emoji}: ${reaction.description}`])),
     })
   }
+  if (followsAgentReply(input.recentMessages)) questions[PREVIOUS_REPLY_QUESTION_ID] = previousReplyQuestion()
   for (const question of policy.questions) {
     questions[`custom_${question.id}`] = choice(question.instructions,
       Object.fromEntries(question.options.map((option) => [option.id, option.description])))
@@ -95,7 +104,9 @@ export const decideChannelActions = async (
     questions,
     usage: input.usage,
   })
-  input.onEvaluated?.(evaluatedChoices(questions, answers, policy.minimumProbability))
+  const corrects = correctsPreviousReply(answers, policy.minimumProbability)
+  input.onEvaluated?.(evaluatedChoices(questions, answers, policy.minimumProbability),
+    corrects === undefined ? {} : { correctsPreviousReply: corrects })
   const pick = (id: string): string | undefined =>
     confidentChoice(answers, id, policy.minimumProbability)
   const decisions: OrchestratorDecision[] = [...(addressed ?? [])]

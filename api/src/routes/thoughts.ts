@@ -5,6 +5,7 @@ import {
   CaptureThoughtBodySchema,
   LinkThoughtsBodySchema,
   RecordOutcomeBodySchema,
+  RecordThoughtRecallOutcomeBodySchema,
   RecordThoughtRecallSignalBodySchema,
   SearchThoughtsBodySchema,
 } from '@nessie/schemas'
@@ -19,7 +20,7 @@ import { getQueryEmbedding } from '../services/search-query-embedding.js'
 import type { RouteDeps } from './types.js'
 
 export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireUserActor, thoughtService } = deps
+  const { prisma, requireActorContext, requireSuperAdmin, requireUserActor, thoughtService } = deps
 
   const requireThoughtService = (reply: FastifyReply) => {
     if (!thoughtService) {
@@ -260,6 +261,34 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return sendApiError(reply, 404, 'THOUGHT_RECALL_NOT_FOUND', 'Thought recall not found')
     }
 
+    return createApiResponse({ ok: true })
+  })
+
+  // A verifier's verdict on one memory a run applied (docs/standards/agent-memories.md
+  // → "Use"). Platform super-admin only: the learning evaluation harness signs in
+  // as one; an ordinary member's evidence is their next turn or a reaction.
+  app.put('/api/thoughts/recalls/:id/outcome', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!(await requireSuperAdmin(actorContext, reply))) return reply
+    const body = parseInput(RecordThoughtRecallOutcomeBodySchema, request.body, reply)
+    if (!body) return reply
+    const ts = requireThoughtService(reply)
+    if (!ts) return reply
+
+    const { id } = request.params as { id: string }
+    const decided = await ts.recordRecallOutcome({
+      organizationId: actorContext.tenant.organizationId,
+      outcome: body.outcome,
+      source: 'verifier',
+      target: { recallId: id },
+    })
+    // Nothing decided: no such applied row in this organisation, or it
+    // already has a verdict (first source wins).
+    if (decided.length === 0) {
+      return sendApiError(reply, 409, 'THOUGHT_RECALL_NOT_DECIDABLE',
+        'No applied memory without an outcome has this recall id')
+    }
     return createApiResponse({ ok: true })
   })
 

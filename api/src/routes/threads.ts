@@ -292,6 +292,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     const reaction = await toggleUserReaction(prisma, {
       messageId,
+      organizationId: actorContext.tenant.organizationId,
       threadId: thread.id,
       userId: actorContext.actor.actorId,
       emoji: body.emoji,

@@ -234,33 +234,50 @@ export const recallLearnedMemories = async (
   }
 }
 
+/** What a use report says: what a run loaded or chose, or how a memory it applied turned out. */
+export type LearnedUseReport =
+  | { descriptors: readonly RememberDescriptor[]; kind: 'retrieved' | 'selected'; runId: string }
+  | {
+    contextTokens: number
+    cost: number
+    descriptors: ReadonlyArray<Pick<RememberDescriptor, 'bundleHash' | 'revisionId'>>
+    kind: 'outcome'
+    /** `evaluation` is the harness's, whose verdicts carry `reason: 'verifier'`. */
+    mode?: 'evaluation' | 'production'
+    outcome: 'fail' | 'pass'
+    /** Which evidence decided it: `verifier`, `next_turn`, `reaction` or `terminal`. */
+    reason: string
+    runId: string
+  }
+
 /**
- * Tell the memory service what a run loaded (`retrieved`) or chose by asking
- * (`selected`), for its ranking. After the fact and never awaited by the
- * run: a lost report costs ranking, not an answer.
+ * Tell the memory service what a run loaded (`retrieved`), chose by asking
+ * (`selected`), or how a memory it applied turned out (`outcome`, after the
+ * run), for its ranking and promotion. Never awaited: a lost report costs
+ * ranking, not an answer.
  */
 export const reportLearnedUse = (
   service: LearnedMemoryService,
   person: RememberPerson,
-  input: { descriptors: readonly RememberDescriptor[]; kind: 'retrieved' | 'selected'; runId: string },
+  input: LearnedUseReport,
 ): void => {
+  const outcome = input.kind === 'outcome'
+    ? { contextTokens: input.contextTokens, cost: input.cost, mode: input.mode ?? 'production',
+      outcome: input.outcome, reason: input.reason }
+    : { contextTokens: 0, cost: 0, mode: 'production', outcome: null, reason: null }
   for (const descriptor of input.descriptors) {
     if (!descriptor.bundleHash) continue
     void service.client.human('use', {
       bundleHash: descriptor.bundleHash,
-      contextTokens: 0,
-      cost: 0,
       elapsedMs: 0,
       eventId: `use:${input.runId}:${descriptor.revisionId}:${randomUUID()}`,
       interventions: 0,
       kind: input.kind,
-      mode: 'production',
-      outcome: null,
-      reason: null,
       revisionId: descriptor.revisionId,
       runId: input.runId,
       sourceSpans: [],
       toolCallIds: [],
+      ...outcome,
     }, person).catch(() => undefined)
   }
 }

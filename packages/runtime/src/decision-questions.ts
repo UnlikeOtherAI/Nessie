@@ -59,3 +59,32 @@ export const reactionFor = (value: string | undefined): string =>
   value !== undefined && Object.hasOwn(DECISION_REACTIONS, value)
     ? DECISION_REACTIONS[value as DecisionReaction]
     : DECISION_REACTIONS.agree
+
+/**
+ * Outcome evidence for the memories the agent's previous reply applied
+ * (docs/standards/agent-memories.md → "Use"): asked only when that reply is
+ * the turn right before the latest message, inside the evaluation the
+ * decision makes anyway, so it costs no call of its own.
+ */
+export const PREVIOUS_REPLY_QUESTION_ID = 'previous_reply'
+
+export const previousReplyQuestion = (): DecisionQuestion => choice(
+  'The agent replied just before the latest message. Does the latest message say that reply was '
+  + 'wrong, or correct it?',
+  {
+    corrects: 'Yes: it says the reply was wrong, mistaken or not what was asked, or corrects it.',
+    accepts: 'No: it accepts the reply, thanks the agent, or carries on from it.',
+  },
+)
+
+/** Whether the latest message corrects the previous reply; undefined when not asked or not sure. */
+export const correctsPreviousReply = (
+  answers: Record<string, DecisionAnswer>, minimum: number,
+): boolean | undefined => {
+  const answer = confidentChoice(answers, PREVIOUS_REPLY_QUESTION_ID, minimum)
+  return answer === 'corrects' ? true : answer === 'accepts' ? false : undefined
+}
+
+/** The previous reply is the agent's when the last turn before the latest message is one. */
+export const followsAgentReply = (recentMessages: ReadonlyArray<{ role: string }>): boolean =>
+  recentMessages.at(-1)?.role === 'assistant'
