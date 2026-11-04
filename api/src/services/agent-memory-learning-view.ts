@@ -10,7 +10,8 @@ export const memoryStateReason = (code: unknown): EvidenceView['stateReason'] =>
 
 /** Only product-specific use evidence is read locally; lifecycle state comes from the current revision. */
 export const learnedRevisionView = async (prisma: PrismaClient,
-  revision: RememberRevision, organizationId: string, teamId: string, canEdit: boolean): Promise<EvidenceView | undefined> => {
+  revision: RememberRevision, organizationId: string, teamId: string, canEdit: boolean,
+): Promise<EvidenceView | undefined> => {
   if (!['procedure', 'template', 'example'].includes(revision.role)) return undefined
   const id = thoughtOfRecord(revision.recordId)
   const thought = id ? await prisma.thought.findFirst({ where: { id, organizationId, teamId, deletedAt: null },

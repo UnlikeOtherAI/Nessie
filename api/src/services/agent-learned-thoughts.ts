@@ -26,7 +26,8 @@ const scopeOf = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext, 
 
 const readable = async (deps: AgentMemoriesDeps, thought: Thought, scope: Awaited<ReturnType<typeof scopeOf>>) => {
   if (thought.organizationId !== scope.organizationId || thought.teamId !== scope.teamId || thought.deletedAt
-    || thought.ownerId !== scope.agentId || (thought.privateToAgentId && thought.privateToAgentId !== scope.agentId)) return false
+    || thought.ownerId !== scope.agentId
+    || (thought.privateToAgentId && thought.privateToAgentId !== scope.agentId)) return false
   const learning = learningMetadataOf(thought.metadata)
   if (!learning) return false
   const metadata = thought.metadata as Record<string, unknown>
@@ -132,9 +133,11 @@ export const changeLearnedThought = async (deps: AgentMemoriesDeps, actor: Autho
       action: markdown === null ? 'forgotten' : 'corrected', diff: {} } })
     if (markdown === null) return null
     const next = await tx.thought.create({ data: { organizationId: thought.organizationId, teamId: thought.teamId,
-      ownerId: thought.ownerId, ownerType: thought.ownerType, audienceId: thought.audienceId, audienceType: thought.audienceType,
+      ownerId: thought.ownerId, ownerType: thought.ownerType,
+      audienceId: thought.audienceId, audienceType: thought.audienceType,
       projectId: thought.projectId, channelId: thought.channelId, threadId: thought.threadId, userId: thought.userId,
-      privateToAgentId: thought.privateToAgentId, visibility: thought.visibility, sensitivityTier: thought.sensitivityTier,
+      privateToAgentId: thought.privateToAgentId, visibility: thought.visibility,
+      sensitivityTier: thought.sensitivityTier,
       memoryType: thought.memoryType, memoryCategory: thought.memoryCategory, importance: thought.importance,
       content: markdown, contentHash: computeFingerprint(markdown),
       metadata: { ...(thought.metadata as Prisma.InputJsonObject), supersedes: thought.id,

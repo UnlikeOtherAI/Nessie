@@ -1,3 +1,4 @@
+import { authorizeMemorySource } from '../../src/run/execute/memory-source-authority.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
@@ -49,7 +50,7 @@ runDatabaseTest('rule 5: a memory whose room is gone is private to the person it
   })
 })
 
-// ── Rule 4 and the memory tools ─────────────────────────────────────────────
+// â”€â”€ Rule 4 and the memory tools â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /** Any model call beyond the one embedding a read or a save may make. */
 const generativeCalls: string[] = []
@@ -127,7 +128,14 @@ runDatabaseTest('memory_read rechecks guessed ids, agent privacy, suppression an
     assert.equal(first.nextOffset, 4000)
     assert.equal(first.content.length, 4000)
     assert.ok(sink.list().some(scope => scope.scopeId === s.devRoomId), 'lineage is stamped before the body returns')
+    const proof = sink.admittedVersions!().find(source => source.kind === 'thought' && source.id === id)
+    assert.ok(proof, 'a durable source version accompanies bytes before a note can retain them')
+    const deps = { prisma, searchConfig: { pool, modelClient: context.memoryCaptureConfig!.modelClient } } as never
+    await authorizeMemorySource(deps, { actorContext: context.actorContext } as never, context.runContext!, proof)
     await prisma.thought.update({ where: { id }, data: { deletedAt: new Date() } })
+    await assert.rejects(authorizeMemorySource(deps, { actorContext: context.actorContext } as never,
+      context.runContext!, proof), /withdrawn|no longer readable/)
+
     await assert.rejects(runMemoryReadTool(context, { id, offset: first.nextOffset }), /unavailable|not readable/)
   })
 })

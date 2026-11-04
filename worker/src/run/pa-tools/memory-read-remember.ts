@@ -2,6 +2,9 @@ import { thoughtOfRecord, type SearchResult } from '@nessie/memory'
 
 import { runMemoryPerson } from '../learned-memory.js'
 import { recallMemories } from '../execute/memory.js'
+import type { RecallDeps } from '../execute/learned-recall.js'
+import type { RunContext } from '../execute/types.js'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
 import { requireMemoryRun } from './memory-tools.js'
@@ -9,15 +12,21 @@ import { requireMemoryRun } from './memory-tools.js'
 /** Linked bytes always come from Remember. Every dependency also passes the current Nessie gate. */
 export const readRememberBody = async (context: BuiltinToolRuntimeContext, memory: SearchResult) => {
   const { capture, run } = requireMemoryRun(context, 'memory_read')
+  return readRememberBundle({ prisma: context.prisma, learnedMemory: context.learnedMemory,
+    searchConfig: { modelClient: capture.modelClient, pool: capture.pool } }, run, context.actorContext, memory)
+}
+
+export const readRememberBundle = async (deps: RecallDeps, run: RunContext,
+  actorContext: RunExecuteJobPayload['actorContext'], memory: SearchResult) => {
   const metadata = memory.metadata as Record<string, unknown> | undefined
   const revisionId = metadata?.['remember_revision_id']
   if (typeof revisionId !== 'string') return null
-  if (!context.learnedMemory) throw new Error('The linked memory service is unavailable.')
-  const person = await runMemoryPerson(context.prisma, context.actorContext, { agentId: run.agent.id,
+  if (!deps.learnedMemory) throw new Error('The linked memory service is unavailable.')
+  const person = await runMemoryPerson(deps.prisma, actorContext, { agentId: run.agent.id,
     channelId: run.channel.id, runId: run.run.id,
-    teamId: resolveRunTeamId({ actorContext: context.actorContext, channel: run.channel }) })
+    teamId: resolveRunTeamId({ actorContext, channel: run.channel }) })
   if (!person) throw new Error('This run has no current memory delegation.')
-  const materialised = await context.learnedMemory.client.human('materialise', {
+  const materialised = await deps.learnedMemory.client.human('materialise', {
     revisionId, mode: 'inspection', maxTokens: 100_000,
   }, person)
   if (materialised.status !== 'materialised') throw new Error(`Memory unavailable: ${materialised.reason}`)
@@ -32,9 +41,9 @@ export const readRememberBody = async (context: BuiltinToolRuntimeContext, memor
       || revision.cohort.teamId !== identity.teamId || revision.teamId !== identity.teamId
       || (revision.cohort.scope === 'personal' && revision.cohort.subject !== identity.subject)
       || ['superseded', 'tombstoned'].includes(revision.state)) throw new Error('This memory bundle is unavailable here.')
-    const fresh = await recallMemories({ prisma: context.prisma, learnedMemory: context.learnedMemory,
-      searchConfig: { modelClient: capture.modelClient, pool: capture.pool } }, run,
-    { actorContext: context.actorContext }, '', undefined,
+    const fresh = await recallMemories({ prisma: deps.prisma, learnedMemory: deps.learnedMemory,
+      searchConfig: deps.searchConfig }, run,
+    { actorContext }, '', undefined,
     { exactMemoryId: id, requestedBy: run.consumedSources.requester() })
     if (fresh.memories.length !== 1) throw new Error('A memory dependency is no longer readable here.')
     const graph = materialised.sourceGraph.find(entry => entry.revisionId === revision.revisionId)

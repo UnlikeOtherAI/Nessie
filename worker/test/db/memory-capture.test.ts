@@ -4,11 +4,12 @@ import { createHash, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { readCanonicalAgentCore } from '@nessie/knowledge'
 import type { ConsolidationExtractionInput } from '@nessie/memory'
-import { EMBEDDING_DIMENSIONS, privateAgentHomeKey } from '@nessie/schemas'
+import { EMBEDDING_DIMENSIONS, privateAgentHomeKey, RunMemoryConsolidateJobPayloadSchema } from '@nessie/schemas'
 import { Pool } from 'pg'
 import { renderProcedureMarkdown } from '@remember-ninja/learning'
 
 import { fileServiceFor } from '../../src/run/file-service.js'
+import { createAgentPreferenceWriter } from '../../src/run/agent-preference-document.js'
 import {
   buildRunMemoryConsolidationJobPayload,
   executeRunMemoryConsolidationJob,
@@ -188,7 +189,15 @@ const consolidate = async (
   answer: (input: ConsolidationExtractionInput) => unknown,
 ) => {
   const asked: ConsolidationExtractionInput[] = []
+  const writer = createAgentPreferenceWriter({ prisma,
+    origin: RunMemoryConsolidateJobPayloadSchema.parse(payload).origin })
   await executeRunMemoryConsolidationJob({
+    applyAgentPreference: async input => {
+      try { return await writer(input) } catch (error) {
+        console.error('Fixture preference write refused:', error instanceof Error ? error.message : String(error))
+        throw error
+      }
+    },
     candidateExtractor: async (input) => {
       asked.push(input)
       return answer(input)
@@ -219,7 +228,8 @@ const withSeed = async (
   t: { after: (fn: () => Promise<void>) => void },
   run: (prisma: PrismaClient, pool: Pool, s: Seed) => Promise<void>,
 ): Promise<void> => {
-  const prisma = new PrismaClient()
+  // The dedicated database may run across a development-host SSH tunnel.
+  const prisma = new PrismaClient({ transactionOptions: { maxWait: 60_000, timeout: 60_000 } })
   const pool = new Pool({ connectionString: process.env.DATABASE_URL })
   const suffix = randomUUID()
   t.after(async () => {
@@ -279,6 +289,13 @@ runDatabaseTest('a shared agent\'s procedure from the locked finance room goes t
           sourceMessageIds: [ids[0]],
           subject: 'other',
           usableInFrontOfOthers: false,
+        },
+        {
+          ...learnedFields, descriptor: 'Jana report', about: 'generic reporting',
+          content: learnedBody('Jana prepares the report.'),
+          generalised: learnedBody('Prepare a report with current records.'),
+          importance: 0.7, kind: 'template', namesPrivate: true,
+          sourceMessageIds: [ids[0]], usableInFrontOfOthers: false,
         },
       ],
     }))

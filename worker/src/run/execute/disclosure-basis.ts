@@ -36,7 +36,7 @@ export const PrivateConversationSourceSchema = z.object({
  * A sink rather than a return value because sources arrive at different moments:
  * memories at setup, knowledge-base pages mid-loop from tool handlers, and
  * transcript turns as the conversation window is admitted. It lives on the run
- * context, so it is naturally serialised with the run — the tool dispatcher is
+ * context, so it is naturally serialised with the run â€” the tool dispatcher is
  * shared across runs and cannot hold this.
  *
  * Additive only. Nothing removes a source once consumed, which is what makes a
@@ -49,6 +49,7 @@ export type AdmittedSourceVersion = {
   sharedIntoChannelId?: string
   sharedByUserId?: string
   kind: 'knowledge_version' | 'message' | 'platform_skill_version' | 'platform_skill_release' | 'email_message'
+    | 'thought' | 'remember_revision'
   id: string
   version: string
   hash: string
@@ -75,19 +76,19 @@ export type ConsumedSourceSink = {
    * local apps were launched in (`executor-host-output.ts`). The scope enters
    * the sink like any other; it is also kept apart as host output, because a
    * project write treats a public channel of its project as implied for that
-   * stamp alone — the same scope from a recalled memory is not.
+   * stamp alone â€” the same scope from a recalled memory is not.
    */
   addHostOutputScope: (scope: BasisScope) => void
   /** The launch-conversation scopes host program output stamped, de-duplicated. */
   hostOutputScopes: () => BasisScope[]
   /**
-   * Records that organisation-wide material entered the run — another public
+   * Records that organisation-wide material entered the run â€” another public
    * room, a connector the whole organisation reaches. Kept out of `list()`,
    * so it is never persisted and never restricts anything: every reader and
    * destination inside the organisation already holds `organization:{id}`,
    * and as a stored basis row it would only make the readers that treat any
-   * row as a restriction — message and ticket search, person-less ticket
-   * readers — fail closed, and a dashboard that accepts any one organisation
+   * row as a restriction â€” message and ticket search, person-less ticket
+   * readers â€” fail closed, and a dashboard that accepts any one organisation
    * row fail open. It is read by the one gate whose audience is outside the
    * organisation, `sourcesBeyondOutsideRecipient`.
    * Record through `recordOrganizationWideRead`, which exempts the run's room.
@@ -98,8 +99,8 @@ export type ConsumedSourceSink = {
   /**
    * Records a transcript turn shared into this run's own room
    * (`resolveRoomSharedMessages`), and who shared it. Its lineage enters the
-   * sink like any other read — so a hand-off, a message to another room or a
-   * document written from it carries all of it — and is also kept apart,
+   * sink like any other read â€” so a hand-off, a message to another room or a
+   * document written from it carries all of it â€” and is also kept apart,
    * because in the room it was shared into it is the room's to read
    * (`roomShareOf`, `agent-message.ts`). Admitted with the window, before
    * anything streams.
@@ -117,7 +118,7 @@ export type ConsumedSourceSink = {
   /**
    * Opens the asking person's own turn, once, when run setup has assembled
    * everything the platform puts in a run. From then on what enters the sink
-   * was fetched by a read the run chose while that person, live, was asking —
+   * was fetched by a read the run chose while that person, live, was asking â€”
    * so a reply built only on it is that person sharing it with the room
    * (docs/standards/disclosure-boundaries.md, rule 4; `roomShareOf`). Never
    * opened for a run with nobody behind it.
@@ -127,7 +128,7 @@ export type ConsumedSourceSink = {
   requester: () => RequestedReadAsker | null
   /**
    * The scopes that entered only after the asker's turn opened. A scope the
-   * platform had already assembled — the window, a checkpoint, recall — is not
+   * platform had already assembled â€” the window, a checkpoint, recall â€” is not
    * listed, however often a read brings it in again.
    */
   requestedScopes: () => BasisScope[]
@@ -135,7 +136,7 @@ export type ConsumedSourceSink = {
    * This same sink, for context the platform assembles after the asker's turn
    * opened: a message that arrives in the run's conversation while it works
    * (`conversation-arrivals.ts`). The run did not choose to read it, so it is
-   * recorded as the window is — never as a read the asker asked for, which
+   * recorded as the window is â€” never as a read the asker asked for, which
    * would let a reply built on it pass as that person sharing it with the room.
    */
   assembled: () => ConsumedSourceSink
@@ -271,7 +272,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
  * the whole organisation or on one of its public rooms.
  *
  * It used to record nothing, because nothing inside the organisation is
- * restricted by it — which left the external send gates blind, and an
+ * restricted by it â€” which left the external send gates blind, and an
  * `auto_reply` mailbox could mail a public room's history out unasked. It is
  * not a channel scope: viewer channel scopes come from `ChannelMember` rows
  * alone, so that would withhold replies from everyone who reads the room
@@ -279,7 +280,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
  *
  * The room the run answers in is exempt. Its transcript is every run's own
  * context, its replies and the external send gates both imply it, and a hosted
- * mailbox answers in its own public room — recording it would park every reply.
+ * mailbox answers in its own public room â€” recording it would park every reply.
  */
 export const recordOrganizationWideRead = (
   sink: ConsumedSourceSink | undefined,
@@ -313,7 +314,7 @@ export {
  * correspondence being answered, the room the run answers in (its memories of
  * earlier conversations carry that room's scope) and the agent itself, whose
  * own documents enter every run it makes. Without any one of the three every
- * send would stop. `correspondence` is null when the send answers none — a new
+ * send would stop. `correspondence` is null when the send answers none â€” a new
  * hosted-mail conversation goes to people party to nothing the run read.
  *
  * It reads the sink itself, organisation-wide reads included: another public

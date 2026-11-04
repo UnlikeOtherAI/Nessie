@@ -49,7 +49,13 @@ export const deliverMemoryOutcome = async (
   }, person)
   if (current.status !== 'materialised') throw new Error(`Memory lifecycle unavailable: ${current.reason}`)
   const revision = current.revision
+  if (revision.revisionId !== report.rememberRevisionId) throw new Error('The outcome revision changed.')
   await mirrorRememberLearningState(recallLedgerDbOf(deps.prisma), { thoughtId: report.thoughtId,
     revisionId: report.rememberRevisionId, state: revision.state, stateReason: revision.stateReason ?? null,
     stateAt: revision.stateAt ?? revision.createdAt })
+  if (report.outcome === 'fail' && ['suspended', 'stale', 'rejected', 'superseded', 'tombstoned'].includes(revision.state)) {
+    await deps.prisma.$executeRaw`UPDATE thoughts SET metadata = metadata - 'remember_pending_failure'
+      WHERE id = ${report.thoughtId}::uuid AND metadata->>'remember_revision_id' = ${report.rememberRevisionId}
+        AND metadata->>'remember_pending_failure' = ${report.eventId}`
+  }
 }

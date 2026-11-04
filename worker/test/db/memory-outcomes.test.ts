@@ -15,11 +15,12 @@ import { Pool } from 'pg'
 import { buildRunMemoryConsolidationJobPayload, executeRunMemoryConsolidationJob } from '../../src/run/memory-consolidation.js'
 import { recordNextTurnOutcome, settleUnsuccessfulRunLearning } from '../../src/run/memory-outcomes.js'
 import { deliverMemoryOutcome } from '../../src/run/memory-outcome-delivery.js'
+import { isSuppressedMemory } from '../../src/run/execute/memory-lineage.js'
 import { createRememberStandIn } from './remember-fixture.js'
 import { runDatabaseTest } from './support.js'
 
 /**
- * Outcome attribution (docs/standards/agent-memories.md → "Use"): which
+ * Outcome attribution (docs/standards/agent-memories.md â†’ "Use"): which
  * memories a run applied and how it went, from evidence that is not the
  * agent's own claim, through the real ledger, counters and ranking.
  */
@@ -238,11 +239,11 @@ runDatabaseTest('Jev\'s next-turn judgement fails only a corrected reply; non-co
     const runId = await makeRun(prisma, s, 'completed')
     await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: thought }, pool)
     const at = Date.now() - 10_000
-    await prisma.message.create({ data: { content: 'Wann ist der Bericht fällig?', createdAt: new Date(at),
+    await prisma.message.create({ data: { content: 'Wann ist der Bericht fÃ¤llig?', createdAt: new Date(at),
       role: 'user', threadId: s.threadId, userId: s.personId } })
     await prisma.message.create({ data: { agentId: s.agentId, content: 'Montag.', createdAt: new Date(at + 1_000),
       metadata: { postedByRunId: runId }, role: 'assistant', threadId: s.threadId } })
-    // "thx, perfekt" — whatever the words, the verdict is Jev's typed field.
+    // "thx, perfekt" â€” whatever the words, the verdict is Jev's typed field.
     const next = await prisma.message.create({ data: { content: 'thx perfekt, danke!!', createdAt: new Date(at + 2_000),
       role: 'user', threadId: s.threadId, userId: s.personId } })
     const deps = { prisma }
@@ -321,6 +322,8 @@ runDatabaseTest('a failed run fails only what it applied, reports it as the pers
     const revision = remember.add({ cardSlot: null, cohort: { agentId: s.agentId, organizationId: s.uoaOrgId,
       scope: 'shared', subject: null, teamId: s.uoaTeamId }, markdown: 'Deploys need the release checklist.',
       role: 'procedure', scopeKeys: [`channel:${s.roomId}`] })
+    await pool.query(`UPDATE thoughts SET metadata = jsonb_build_object('remember_revision_id', $2::text)
+      WHERE id = $1::uuid`, [applied, revision.revisionId])
     await markRecallApplied({ learned: { bundleHash: revision.bundleHash, revisionId: revision.revisionId },
       organizationId: s.organizationId, runId: run.id, thoughtId: applied }, pool)
     const payload = {
@@ -340,6 +343,8 @@ runDatabaseTest('a failed run fails only what it applied, reports it as the pers
       payload: { path: ['runId'], equals: run.id } } })
     assert.ok(report)
     assert.equal(remember.requests.filter(request => request.endpoint === 'use').length, 0)
+    const quarantined = (await prisma.thought.findUniqueOrThrow({ where: { id: applied } })).metadata
+    assert.equal(isSuppressedMemory(quarantined), true, 'a queued failure immediately vetoes recall')
     await deliverMemoryOutcome({ prisma, learnedMemory: remember.service }, report.payload)
     const used = remember.requests.filter((request) => request.endpoint === 'use')
     assert.equal(used.length, 1)
@@ -350,11 +355,13 @@ runDatabaseTest('a failed run fails only what it applied, reports it as the pers
     assert.equal(used[0]!.body.reason, 'terminal')
     assert.equal(used[0]!.body.mode, 'production')
 
+    assert.equal(isSuppressedMemory((await prisma.thought.findUniqueOrThrow({ where: { id: applied } })).metadata),
+      true, 'an active service response cannot clear the pending-failure veto')
+
     // The consolidation it queued files the episode and asks no model.
     const queued = await prisma.queueJob.findFirst({ where: { idempotencyKey: `memory-run-consolidate:${run.id}` } })
     assert.ok(queued)
     // Run here directly; no poller on this database should pick the job up.
-    await prisma.queueJob.delete({ where: { id: queued.id } })
     let asked = 0
     await executeRunMemoryConsolidationJob({
       candidateExtractor: async () => { asked += 1; return [] },

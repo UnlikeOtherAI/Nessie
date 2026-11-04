@@ -207,7 +207,7 @@ export const markRecallsReferenced = async (
   markRecallLedgerReferenced(THOUGHT_RECALL_LEDGER, recallIds, runId, db)
 
 // --- Applied memories and their outcomes ---
-// docs/standards/agent-memories.md → "Use". Every write below is one SQL
+// docs/standards/agent-memories.md â†’ "Use". Every write below is one SQL
 // statement, so the ledger row and the thought counter it justifies commit
 // together on any replica, and a redelivered or concurrent write counts once.
 
@@ -248,7 +248,7 @@ export type MarkRecallAppliedInput = {
 }
 
 /**
- * The run used this memory — read it whole (`memory_read`) or cited it — once
+ * The run used this memory â€” read it whole (`memory_read`) or cited it â€” once
  * per (run, thought). Marks the run's newest recall row of it, or records one
  * when the run reached the memory without a recall, and bumps
  * `thoughts.applied_count` in the same statement. Returns the row's id, with
@@ -332,7 +332,7 @@ export type RecordedRecallOutcome = {
 
 /**
  * The outcome of the memories a run applied, from evidence that is not the
- * agent's own claim. Only applied rows take one — a memory merely shown gets
+ * agent's own claim. Only applied rows take one â€” a memory merely shown gets
  * none. A later failure replaces a pass; a failure is never erased by a later
  * pass. Counters move with the ledger in the same statement, subtracting a
  * superseded pass, so concurrent or repeated evidence counts once. Returns
@@ -397,6 +397,12 @@ const recordOutcomeInTransaction = async (
       outcome: input.outcome, source: input.source }), eventId])
   }
   if (input.outcome === 'fail') for (const row of decided) {
+    // Quarantine is a local recall veto, not a competing lifecycle authority.
+    // It survives an unavailable service or a revoked reporter until a receipt settles it.
+    if (row.rememberRevisionId) await db.query(`UPDATE thoughts SET metadata = metadata
+      || jsonb_build_object('remember_pending_failure', $3::text), updated_at = now()
+      WHERE id = $1::uuid AND metadata->>'remember_revision_id' = $2`,
+    [row.thoughtId, row.rememberRevisionId, `memory-use:${row.recallId}:fail`])
     await applyLocalLearningEvent(db, { organizationId: input.organizationId, thoughtId: row.thoughtId,
       event: { type: 'outcome', outcome: 'fail', runId: row.runId ?? row.recallId, mode: 'production' } })
   }
