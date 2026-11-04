@@ -95,8 +95,10 @@ databaseTest('agent home suggestions: durable cadence, concurrent claims and liv
     } })
     const reads = await Promise.all(Array.from({ length: 6 }, load))
     assert.equal(calls, 0, 'the read returns without asking the model')
-    assert.ok(reads.every((read) => read?.questions.length === 0), 'until the worker answers, the stored state is served')
-    assert.equal(reads.filter((read) => read?.refreshing).length, 1, 'the claiming read tells the home to look again soon')
+    assert.ok(reads.every((read) => read?.questions.length === 0),
+      'until the worker answers, the stored state is served')
+    assert.equal(reads.filter((read) => read?.refreshing).length, 1,
+      'the claiming read tells the home to look again soon')
     assert.equal((await load())?.refreshing, true, 'and so does every read while the job is pending')
     assert.equal(await drain(), 1, 'simultaneous tabs/replicas claim once and enqueue one job')
     assert.equal(calls, 1)
@@ -145,7 +147,9 @@ databaseTest('agent home suggestions: durable cadence, concurrent claims and liv
     advance()
     await prisma.thread.create({ data: { channelId: home.channel.id, agentId: agent.id } })
     await load()
-    const racingRun = await prisma.run.create({ data: { agentId: agent.id, threadId: home.thread.id, status: 'running' } })
+    const racingRun = await prisma.run.create({
+      data: { agentId: agent.id, threadId: home.thread.id, status: 'running' },
+    })
     await drain()
     assert.equal(calls, 3, 'a job never asks while a run is answering')
     await prisma.run.update({ where: { id: racingRun.id }, data: { status: 'completed', finishedAt: now } })
@@ -222,7 +226,8 @@ databaseTest('queued suggestions re-admit the original reader and charge the hom
       name: 'Assistant', organizationId: org.id, projectId: project.id, teamId: team.id,
     } })
     const channel = await prisma.channel.create({ data: {
-      organizationId: org.id, projectId: project.id, teamId: team.id, label: 'Assistant', type: 'dm', visibility: 'private',
+      organizationId: org.id, projectId: project.id, teamId: team.id,
+      label: 'Assistant', type: 'dm', visibility: 'private',
       members: { create: { userId: user.id } }, agentBindings: { create: { agentId: agent.id } },
     } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id, agentId: agent.id } })
@@ -231,7 +236,8 @@ databaseTest('queued suggestions re-admit the original reader and charge the hom
     } })
     const input = { organizationId: org.id, teamId: team.id, channelId: channel.id,
       agentId: agent.id, userId: user.id, projectId: randomUUID() }
-    assert.equal((await loadAgentConversationSuggestions({ prisma, generationAvailable: true }, input))?.refreshing, true)
+    const claimed = await loadAgentConversationSuggestions({ prisma, generationAvailable: true }, input)
+    assert.equal(claimed?.refreshing, true)
     const job = await prisma.queueJob.findFirstOrThrow({ where: {
       topic: AGENT_HOME_SUGGESTIONS_TOPIC, payload: { path: ['organizationId'], equals: org.id },
     } })

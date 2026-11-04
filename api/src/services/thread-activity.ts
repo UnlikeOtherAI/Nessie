@@ -1,9 +1,9 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE, type LivePersonDisplayResolver } from '@nessie/team-admin'
 import { decodeKeysetCursor, encodeKeysetCursor, parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
-import { resolveDisclosureViewer, type DisclosureViewer } from '@nessie/runtime'
+import { resolveAgentReadEntitlements, resolveDisclosureViewer, type DisclosureViewer } from '@nessie/runtime'
 
 import { projectMessageAuthors } from './message-author-display.js'
 import type { ThreadActivityRecord } from '../contracts/thread-activity.js'
@@ -13,6 +13,14 @@ const DEFAULT_LIMIT = 50
 const MAX_LIMIT = 200
 /** Restricted messages whose disclosure grants are resolved at once. */
 const DISCLOSURE_CONCURRENCY = 8
+const READ_ATTEMPTS = 2
+
+export class ThreadActivityReadChangedError extends Error {}
+
+const messageDisclosureSelect = {
+  basisScopes: { select: { scopeType: true, scopeId: true } },
+  disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+} satisfies Prisma.MessageSelect
 
 const activityMessageSelect = {
   id: true,
@@ -21,6 +29,7 @@ const activityMessageSelect = {
   deletedAt: true,
   agentId: true,
   user: { select: { id: true } },
+  ...messageDisclosureSelect,
 } satisfies Prisma.MessageSelect
 
 type ActivityMessage = Prisma.MessageGetPayload<{ select: typeof activityMessageSelect }>
@@ -50,8 +59,7 @@ type ActivityRow = {
 const restrictedMessageSelect = {
   id: true,
   agentId: true,
-  basisScopes: { select: { scopeType: true, scopeId: true } },
-  disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+  ...messageDisclosureSelect,
   thread: { select: { channelId: true } },
 } satisfies Prisma.MessageSelect
 
@@ -60,7 +68,7 @@ type RestrictedMessage = Prisma.MessageGetPayload<{ select: typeof restrictedMes
 /**
  * Which followed roots and replies this viewer may not read. Only a message
  * with a disclosure basis can be withheld (`evaluateMessageReadAccess`), so the
- * decision is made for those alone — every other message is readable — and
+ * decision is made for those alone â€” every other message is readable â€” and
  * their grant lookups run concurrently rather than one per reply in turn.
  */
 const loadWithheldMessageIds = async (
@@ -85,12 +93,41 @@ const loadWithheldMessageIds = async (
 /**
  * One row per readable followed root that has a readable reply from somebody
  * else: that latest reply and whether it is past the person's read watermark.
- * Activity is somebody else's reply — an authored root or own reply creates a
+ * Activity is somebody else's reply â€” an authored root or own reply creates a
  * follow but must not notify its author. The latest reply is one indexed probe
  * per root on `(root_message_id, created_at)`. Ids compare in "C" order, which
  * for a lowercase uuid is its byte order.
  */
-const followedActivitySql = (input: { rootIds: string[]; userId: string; withheld: string[] }) => Prisma.sql`
+type DisclosureRead = { withheld: string[]; readableRestricted: string }
+
+const approvedDisclosure = (message: RestrictedMessage) => ({
+  id: message.id,
+  agentId: message.agentId,
+  channelId: message.thread.channelId,
+  basis: Object.fromEntries(message.basisScopes.map(scope => [`${scope.scopeType}:${scope.scopeId}`, true])),
+  sources: Object.fromEntries(message.disclosureSources.map(source =>
+    [`${source.sourceChannelId}:${source.sourceAuthorUserId ?? ''}`, true])),
+})
+
+// A private reply arriving after preflight has never been authorized. Keep it
+// out of the latest reply, unread total and reply count until a later read.
+const readableMessageSql = (id: Prisma.Sql, input: DisclosureRead) => Prisma.sql`
+  NOT (${id} = ANY(${input.withheld}::uuid[]))
+  AND (NOT EXISTS (SELECT 1 FROM message_basis_scopes basis WHERE basis.message_id = ${id})
+    OR EXISTS (
+      SELECT 1 FROM messages checked JOIN threads container ON container.id = checked.thread_id
+      WHERE checked.id = ${id} AND jsonb_build_object(
+        'id', checked.id::text, 'agentId', checked.agent_id::text, 'channelId', container.channel_id::text,
+        'basis', (SELECT COALESCE(jsonb_object_agg(scope_type || ':' || scope_id, true), '{}'::jsonb)
+          FROM message_basis_scopes WHERE message_id = checked.id),
+        'sources', (SELECT COALESCE(jsonb_object_agg(
+          source_channel_id::text || ':' || COALESCE(source_author_user_id::text, ''), true), '{}'::jsonb)
+          FROM message_disclosure_sources WHERE message_id = checked.id)
+      ) IN (SELECT value FROM jsonb_array_elements(${input.readableRestricted}::jsonb))
+    ))
+`
+
+const followedActivitySql = (input: DisclosureRead & { rootIds: string[]; userId: string }) => Prisma.sql`
   SELECT root.id AS root_id, latest.id AS latest_id, latest.created_at AS latest_at,
     (latest.created_at, latest.id::text COLLATE "C") > (
       COALESCE(conversation_read.last_read_at, thread_read.last_read_at, 'epoch'::timestamp),
@@ -102,7 +139,7 @@ const followedActivitySql = (input: { rootIds: string[]; userId: string; withhel
     WHERE reply.root_message_id = root.id
       AND reply.deleted_at IS NULL AND reply.role <> 'system'
       AND reply.user_id IS DISTINCT FROM ${input.userId}::uuid
-      AND NOT (reply.id = ANY(${input.withheld}::uuid[]))
+      AND ${readableMessageSql(Prisma.sql`reply.id`, input)}
     ORDER BY reply.created_at DESC, reply.id DESC
     LIMIT 1
   ) latest ON true
@@ -110,7 +147,8 @@ const followedActivitySql = (input: { rootIds: string[]; userId: string; withhel
     ON conversation_read.root_message_id = root.id AND conversation_read.user_id = ${input.userId}::uuid
   LEFT JOIN thread_read_states thread_read
     ON thread_read.thread_id = root.thread_id AND thread_read.user_id = ${input.userId}::uuid
-  WHERE root.id = ANY(${input.rootIds}::uuid[]) AND NOT (root.id = ANY(${input.withheld}::uuid[]))
+  WHERE root.id = ANY(${input.rootIds}::uuid[]) AND root.deleted_at IS NULL
+    AND ${readableMessageSql(Prisma.sql`root.id`, input)}
 `
 
 /**
@@ -127,6 +165,7 @@ export const listThreadActivity = async (
   prisma: PrismaClient,
   input: {
     personDisplays?: LivePersonDisplayResolver
+    sourceActor?: AuthorizedActionContext
     organizationId: string
     /** The selected team: followed replies in another team's rooms are not listed. */
     teamId: string
@@ -169,100 +208,123 @@ export const listThreadActivity = async (
     },
     select: restrictedMessageSelect,
   })
+  const authority = { liveEntitlements: await resolveAgentReadEntitlements(prisma, input),
+    sourceActor: input.sourceActor, teamId: input.teamId, uoaIdentity: input.uoaIdentity }
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+    ...authority,
     requiredScopes: restricted.flatMap((message) => message.basisScopes),
-    teamId: input.teamId ?? null,
-    uoaIdentity: input.uoaIdentity,
   })
   if (viewer.kind !== 'user') return empty
-  const withheld = await loadWithheldMessageIds(prisma, { organizationId: input.organizationId, viewer }, restricted)
-  const activity = followedActivitySql({ rootIds, userId: input.userId, withheld })
+  const withheld = new Set(await loadWithheldMessageIds(prisma,
+    { organizationId: input.organizationId, viewer }, restricted))
+  const readableRestricted = JSON.stringify(
+    restricted.filter(message => !withheld.has(message.id)).map(approvedDisclosure))
 
   const cursor = decodeKeysetCursor(input.cursor)
-  // The reply count is the same disclosure-filtered set the row renders, so
-  // the inbox cannot reveal that a withheld reply exists; it is counted for the
-  // page's rows only.
-  const rows = await prisma.$queryRaw<ActivityRow[]>(Prisma.sql`
-    WITH activity AS (${activity}),
-    page AS (
-      SELECT root_id, latest_id, latest_at, unread,
-        (SELECT COUNT(*) FROM activity WHERE unread) AS unread_total
-      FROM activity
-      WHERE ${input.unreadOnly ? Prisma.sql`unread` : Prisma.sql`true`}
-        ${cursor ? Prisma.sql`AND (latest_at, latest_id::text COLLATE "C")
-          < (${cursor.createdAt}, ${cursor.id}::text COLLATE "C")` : Prisma.empty}
+  for (let attempt = 0; attempt < READ_ATTEMPTS; attempt++) {
+    const disclosure = { withheld: [...withheld], readableRestricted }
+    const activity = followedActivitySql({ rootIds, userId: input.userId, ...disclosure })
+    // The reply count is the same disclosure-filtered set the row renders, so
+    // the inbox cannot reveal that a withheld reply exists; it is counted for the
+    // page's rows only.
+    const rows = await prisma.$queryRaw<ActivityRow[]>(Prisma.sql`
+      WITH activity AS (${activity}),
+      page AS (
+        SELECT root_id, latest_id, latest_at, unread,
+          (SELECT COUNT(*) FROM activity WHERE unread) AS unread_total
+        FROM activity
+        WHERE ${input.unreadOnly ? Prisma.sql`unread` : Prisma.sql`true`}
+          ${cursor ? Prisma.sql`AND (latest_at, latest_id::text COLLATE "C")
+            < (${cursor.createdAt}, ${cursor.id}::text COLLATE "C")` : Prisma.empty}
+        ORDER BY latest_at DESC, latest_id::text COLLATE "C" DESC
+        LIMIT ${limit + 1}
+      )
+      SELECT page.*, (
+        SELECT COUNT(*) FROM messages reply
+        WHERE reply.root_message_id = page.root_id
+          AND reply.deleted_at IS NULL AND reply.role <> 'system'
+          AND ${readableMessageSql(Prisma.sql`reply.id`, disclosure)}
+      ) AS reply_count
+      FROM page
       ORDER BY latest_at DESC, latest_id::text COLLATE "C" DESC
-      LIMIT ${limit + 1}
-    )
-    SELECT page.*, (
-      SELECT COUNT(*) FROM messages reply
-      WHERE reply.root_message_id = page.root_id
-        AND reply.deleted_at IS NULL AND reply.role <> 'system'
-        AND NOT (reply.id = ANY(${withheld}::uuid[]))
-    ) AS reply_count
-    FROM page
-    ORDER BY latest_at DESC, latest_id::text COLLATE "C" DESC
-  `)
-  // An empty page (a cursor past the end, or no unread rows) still owes the badge its total.
-  const unreadTotal = rows.length > 0
-    ? Number(rows[0]!.unread_total)
-    : Number((await prisma.$queryRaw<Array<{ total: bigint }>>(Prisma.sql`
-      SELECT COUNT(*) AS total FROM (${activity}) activity WHERE unread
-    `))[0]?.total ?? 0)
-  const pageRows = rows.slice(0, limit)
-  const hasMore = rows.length > limit
+    `)
+    // An empty page (a cursor past the end, or no unread rows) still owes the badge its total.
+    const unreadTotal = rows.length > 0
+      ? Number(rows[0]!.unread_total)
+      : Number((await prisma.$queryRaw<Array<{ total: bigint }>>(Prisma.sql`
+        SELECT COUNT(*) AS total FROM (${activity}) activity WHERE unread
+      `))[0]?.total ?? 0)
+    const pageRows = rows.slice(0, limit)
+    const hasMore = rows.length > limit
 
-  const messages = await prisma.message.findMany({
-    where: { id: { in: pageRows.flatMap((row) => [row.root_id, row.latest_id]) } },
-    select: {
-      ...activityMessageSelect,
-      thread: {
-        select: { id: true, agentId: true, title: true, channel: { select: { id: true, label: true } } },
+    const messages = await prisma.message.findMany({
+      where: { id: { in: pageRows.flatMap((row) => [row.root_id, row.latest_id]) },
+        deletedAt: null, thread: buildAccessibleThreadWhere(input) },
+      select: {
+        ...activityMessageSelect,
+        thread: {
+          select: { id: true, channelId: true, agentId: true, title: true,
+            channel: { select: { id: true, label: true } } },
+        },
       },
-    },
-  })
-  const byId = new Map(messages.map((message) => [message.id, message]))
-  const items = pageRows.flatMap((row): ThreadActivityRecord[] => {
-    const root = byId.get(row.root_id)
-    const latestReply = byId.get(row.latest_id)
-    if (!root || !latestReply) return []
-    return [{
-      rootMessageId: root.id,
-      threadId: parseThreadId(root.thread.id),
-      // A conversation row is named by its thread; a General row has no title
-      // of its own and keeps saying only where it is. An unnamed conversation
-      // (`title IS NULL`, nothing said in it yet) is projected the same way the
-      // conversation record projects it, so a row here and a card there cannot
-      // disagree — and so null keeps meaning "a room", not "not named yet".
-      threadTitle: root.thread.agentId
-        ? root.thread.title?.trim() || DEFAULT_CONVERSATION_TITLE
-        : null,
-      threadAgentId: root.thread.agentId ? parseAgentId(root.thread.agentId) : null,
-      channelId: parseChannelId(root.thread.channel.id),
-      channelLabel: root.thread.channel.label,
-      root: toActivityMessage(root),
-      latestReply: toActivityMessage(latestReply),
-      replyCount: Number(row.reply_count),
-      unread: row.unread,
-    }]
-  })
-  const hydrated = await projectMessageAuthors(prisma, items.flatMap(row => [row.root, row.latestReply]),
-    input, input.personDisplays)
-  const authored = new Map(hydrated.map(message => [message.id, message]))
-  const sortKey = (row: ActivityRow) => ({ createdAt: row.latest_at, id: row.latest_id })
-  const first = pageRows.at(0)
-  const last = pageRows.at(-1)
-  return {
-    data: {
-      items: items.map((record) => ({ ...record,
-        root: authored.get(record.root.id) ?? record.root,
-        latestReply: authored.get(record.latestReply.id) ?? record.latestReply })),
-      unreadTotal,
-    },
-    meta: {
-      hasMore,
-      nextCursor: hasMore && last ? encodeKeysetCursor(sortKey(last)) : null,
-      prevCursor: cursor && first ? encodeKeysetCursor(sortKey(first)) : null,
-    },
+    })
+    const byId = new Map(messages.map((message) => [message.id, message]))
+    const privateMessages = messages.filter(message => message.basisScopes.length > 0)
+    const currentViewer = privateMessages.length > 0
+      ? await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+        ...authority, requiredScopes: privateMessages.flatMap(message => message.basisScopes),
+      }) : viewer
+    if (currentViewer.kind !== 'user') return empty
+    const denied = await loadWithheldMessageIds(prisma,
+      { organizationId: input.organizationId, viewer: currentViewer }, privateMessages)
+    const missing = pageRows.flatMap(row => [row.root_id, row.latest_id]).filter(id => !byId.has(id))
+    if (denied.length > 0 || missing.length > 0) {
+      for (const id of [...denied, ...missing]) withheld.add(id)
+      continue
+    }
+    const items = pageRows.flatMap((row): ThreadActivityRecord[] => {
+      const root = byId.get(row.root_id)
+      const latestReply = byId.get(row.latest_id)
+      if (!root || !latestReply) return []
+      return [{
+        rootMessageId: root.id,
+        threadId: parseThreadId(root.thread.id),
+        // A conversation row is named by its thread; a General row has no title
+        // of its own and keeps saying only where it is. An unnamed conversation
+        // (`title IS NULL`, nothing said in it yet) is projected the same way the
+        // conversation record projects it, so a row here and a card there cannot
+        // disagree â€” and so null keeps meaning "a room", not "not named yet".
+        threadTitle: root.thread.agentId
+          ? root.thread.title?.trim() || DEFAULT_CONVERSATION_TITLE
+          : null,
+        threadAgentId: root.thread.agentId ? parseAgentId(root.thread.agentId) : null,
+        channelId: parseChannelId(root.thread.channel.id),
+        channelLabel: root.thread.channel.label,
+        root: toActivityMessage(root),
+        latestReply: toActivityMessage(latestReply),
+        replyCount: Number(row.reply_count),
+        unread: row.unread,
+      }]
+    })
+    const hydrated = await projectMessageAuthors(prisma, items.flatMap(row => [row.root, row.latestReply]),
+      input, input.personDisplays)
+    const authored = new Map(hydrated.map(message => [message.id, message]))
+    const sortKey = (row: ActivityRow) => ({ createdAt: row.latest_at, id: row.latest_id })
+    const first = pageRows.at(0)
+    const last = pageRows.at(-1)
+    return {
+      data: {
+        items: items.map((record) => ({ ...record,
+          root: authored.get(record.root.id) ?? record.root,
+          latestReply: authored.get(record.latestReply.id) ?? record.latestReply })),
+        unreadTotal,
+      },
+      meta: {
+        hasMore,
+        nextCursor: hasMore && last ? encodeKeysetCursor(sortKey(last)) : null,
+        prevCursor: cursor && first ? encodeKeysetCursor(sortKey(first)) : null,
+      },
+    }
   }
+  throw new ThreadActivityReadChangedError()
 }

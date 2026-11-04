@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { encodeKeysetCursor } from '@nessie/schemas'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 
-import { listThreadActivity } from '../src/services/thread-activity.js'
+import { listThreadActivity, ThreadActivityReadChangedError } from '../src/services/thread-activity.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -36,7 +36,9 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     const team = await prisma.team.create({ data: { name: 'Inbox', projectId: project.id } })
     const otherProject = await prisma.project.create({ data: { name: 'Elsewhere', organizationId } })
     const otherTeam = await prisma.team.create({ data: { name: 'Elsewhere', projectId: otherProject.id } })
-    const room = async (input: { teamId: string; projectId: string; visibility: 'public' | 'private'; members: string[] }) => {
+    const room = async (input: {
+      teamId: string; projectId: string; visibility: 'public' | 'private'; members: string[]
+    }) => {
       const label = `room-${randomUUID()}`
       const channel = await prisma.channel.create({ data: {
         organizationId, projectId: input.projectId, teamId: input.teamId, label, slug: label,
@@ -46,12 +48,15 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
       const thread = await prisma.thread.create({ data: { channelId: channel.id } })
       return { channel, thread }
     }
-    const general = await room({ teamId: team.id, projectId: project.id, visibility: 'public', members: [viewer, other] })
-    const elsewhere = await room({ teamId: otherTeam.id, projectId: otherProject.id, visibility: 'public', members: [viewer, other] })
+    const general = await room({ teamId: team.id, projectId: project.id,
+      visibility: 'public', members: [viewer, other] })
+    const elsewhere = await room({ teamId: otherTeam.id, projectId: otherProject.id,
+      visibility: 'public', members: [viewer, other] })
     const closed = await room({ teamId: team.id, projectId: project.id, visibility: 'private', members: [other] })
 
     const post = async (threadId: string, input: {
-      minute: number; userId?: string | null; rootMessageId?: string; withheld?: boolean; role?: 'user' | 'assistant' | 'system'
+      minute: number; userId?: string | null; rootMessageId?: string; withheld?: boolean
+      role?: 'user' | 'assistant' | 'system'
     }) => prisma.message.create({ data: {
       threadId, rootMessageId: input.rootMessageId ?? null,
       userId: input.userId === undefined ? other : input.userId,
@@ -121,7 +126,8 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     const first = await list()
     const rowA = first.data.items.find((item) => item.rootMessageId === a.id)!
     assert.equal(rowA.latestReply.id, aReadable.id, 'a withheld reply is never the shown activity')
-    assert.equal(rowA.replyCount, 2, 'the count is the readable set, own replies included, withheld and system excluded')
+    assert.equal(rowA.replyCount, 2,
+      'the count is the readable set, own replies included, withheld and system excluded')
     assert.equal(rowA.unread, true)
     const rowB = first.data.items.find((item) => item.rootMessageId === b.id)!
     assert.equal(rowB.latestReply.id, bReply.id)
@@ -163,3 +169,79 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     await prisma.$disconnect()
   }
 })
+
+for (const change of ['arrival', 'new-basis', 'changed-basis', 'hidden-count', 'hydration', 'continuous'] as const) {
+  dbTest(`thread activity excludes disclosure changes during ${change}`, async () => {
+    const prisma = new PrismaClient()
+    const organizationId = randomUUID()
+    const viewer = randomUUID()
+    const other = randomUUID()
+    try {
+      await prisma.organization.create({ data: { id: organizationId, name: `activity-race-${organizationId}` } })
+      await prisma.user.createMany({ data: [viewer, other].map(id => ({ id, email: `${id}@test.local` })) })
+      await prisma.organizationMember.createMany({ data: [viewer, other].map(userId => ({ organizationId, userId })) })
+      const project = await prisma.project.create({ data: { name: 'Race', organizationId } })
+      const team = await prisma.team.create({ data: { name: 'Race', projectId: project.id } })
+      const channel = await prisma.channel.create({ data: {
+        organizationId, projectId: project.id, teamId: team.id, label: 'Race', slug: randomUUID(),
+        type: 'standard', visibility: 'public', members: { create: [{ userId: viewer }, { userId: other }] },
+      } })
+      const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+      const at = (minute: number) => new Date(Date.UTC(2026, 10, 4, 10, minute))
+      const post = (minute: number, rootMessageId?: string, scopeId?: string) => prisma.message.create({ data: {
+        threadId: thread.id, userId: other, role: 'user', content: `canary-${minute}`, createdAt: at(minute),
+        rootMessageId, ...(scopeId ? { basisScopes: { create: { organizationId, scopeType: 'user', scopeId } } } : {}),
+      } })
+      const root = await post(0)
+      const older = await post(1, root.id)
+      const newer = change === 'arrival' ? null : await post(2, root.id,
+        change === 'changed-basis' || change === 'hidden-count' ? viewer : undefined)
+      const newest = change === 'hidden-count' ? await post(3, root.id) : null
+      await prisma.messageThreadFollow.create({ data: { rootMessageId: root.id, userId: viewer } })
+      await prisma.messageConversationReadState.create({ data: {
+        rootMessageId: root.id, userId: viewer, lastReadAt: at(newest ? 3 : 1),
+        lastReadMessageId: newest?.id ?? older.id,
+      } })
+      const hide = async (id: string) => {
+        await prisma.messageBasisScope.deleteMany({ where: { messageId: id } })
+        await prisma.messageBasisScope.create({
+          data: { messageId: id, organizationId, scopeType: 'user', scopeId: other },
+        })
+      }
+      let preflight = false
+      let hydrations = 0
+      const racing = prisma.$extends({ query: { message: { async findMany({ args, query }) {
+        if (args.where?.basisScopes && !preflight) {
+          const result = await query(args)
+          preflight = true
+          if (change === 'arrival') await post(2, root.id, other)
+          else if (change !== 'hydration' && change !== 'continuous') await hide(newer!.id)
+          return result
+        }
+        if (args.select?.content && args.where?.id) {
+          if (change === 'hydration' && hydrations === 0) await hide(newer!.id)
+          if (change === 'continuous') await hide(hydrations === 0 ? newer!.id : older.id)
+          hydrations++
+        }
+        return query(args)
+      } } } }) as unknown as PrismaClient
+      const read = () => listThreadActivity(racing, { organizationId, teamId: team.id, userId: viewer,
+        personDisplays: { resolve: async () => [] } as unknown as LivePersonDisplayResolver })
+      if (change === 'continuous') {
+        await assert.rejects(read, ThreadActivityReadChangedError)
+      } else {
+        const page = await read()
+        assert.equal(page.data.items.length, 1)
+        assert.equal(page.data.items[0]!.latestReply.id, newest?.id ?? older.id)
+        assert.equal(page.data.items[0]!.replyCount, newest ? 2 : 1, 'private replies do not affect counts')
+        assert.equal(page.data.unreadTotal, 0, 'private replies do not affect the unread badge')
+        assert.equal(JSON.stringify(page).includes('canary-2'), false, 'private reply content never leaves the read')
+      }
+      assert.equal(preflight, true)
+    } finally {
+      await prisma.organization.delete({ where: { id: organizationId } }).catch(() => undefined)
+      await prisma.user.deleteMany({ where: { id: { in: [viewer, other] } } })
+      await prisma.$disconnect()
+    }
+  })
+}
