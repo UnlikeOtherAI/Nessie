@@ -17,6 +17,13 @@ test('standard ZIP round trip keeps UTF-8 YAML paths, bytes and shared display s
     ['content/components.yaml', 'content/pages/home.yaml', 'package.json'])
   assert.deepEqual(importDocumentPackage(bytes), content)
 })
+test('valid multilingual content round trips when UTF-8 bytes exceed its character count', () => {
+  const multilingual = { ...content, files: { ...content.files } }
+  for (let index = 0; index < 16; index++) {
+    multilingual.files[`content/pages/page-${index}.yaml`] = `title: ${'頁'.repeat(100_000)}\n`
+  }
+  assert.deepEqual(importDocumentPackage(exportDocumentPackage(multilingual)), multilingual)
+})
 test('refuses unsupported assets, invalid UTF-8, links and missing manifest', () => {
   for (const [path, data] of [['content/evil.js', Buffer.from('alert(1)')],
     ['content/invalid.yaml', Buffer.from([0xff, 0xfe])]] as const) {
