@@ -379,6 +379,7 @@ export const recallMemories = async (
       sessionId: payload.actorContext.actionContext.sessionId, channelId: context.channel.id,
       outputAudienceType: 'user', outputAudienceId: effectiveUserId ?? null, queryText: prompt,
       queryEmbedding: null, similarity: memory.similarity, rankPosition: index + 1, retrievalMode: 'lexical',
+      runId: context.run.id,
     })), deps.searchConfig.pool)
     for (const memory of personal.memories) {
       memory.recallId = receipts.find(receipt => receipt.thoughtId === memory.id)?.id

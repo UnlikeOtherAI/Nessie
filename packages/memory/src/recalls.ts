@@ -18,6 +18,8 @@ export type RecallLogEntry = {
   thoughtId: string
   // Null for autonomous agent runs that have no requesting user.
   requesterUserId: string | null
+  /** The run this recall was made for; absent outside a run (the API's own search). */
+  runId?: string | null
   sessionId?: string
   channelId?: string
   // Null for multi-scope (per-agent) recalls, which span several audiences
@@ -61,6 +63,7 @@ export const logRecalls = async (
     rankPosition: entry.rankPosition,
     requesterUserId: entry.requesterUserId,
     retrievalMode: entry.retrievalMode,
+    runId: entry.runId ?? null,
     sessionId: entry.sessionId,
     similarity: entry.similarity,
     wasInjected: entry.wasInjected,
@@ -182,14 +185,187 @@ export const recordRecallSignal = async (
   return result.rowCount !== null && result.rowCount > 0
 }
 
+/**
+ * The memories a run was shown in its prompt. Only rows of that run are
+ * marked (`runId`; null for recalls outside any run).
+ */
 export const markRecallsInjected = async (
   recallIds: string[],
+  runId: string | null,
   db: Queryable,
 ): Promise<number> =>
-  markRecallLedgerInjected(THOUGHT_RECALL_LEDGER, recallIds, db)
+  markRecallLedgerInjected(THOUGHT_RECALL_LEDGER, recallIds, runId, db)
 
+/** The memories a run's own tool handed to the model, marked on that run's rows only. */
 export const markRecallsReferenced = async (
   recallIds: string[],
+  runId: string | null,
   db: Queryable,
 ): Promise<number> =>
-  markRecallLedgerReferenced(THOUGHT_RECALL_LEDGER, recallIds, db)
+  markRecallLedgerReferenced(THOUGHT_RECALL_LEDGER, recallIds, runId, db)
+
+// --- Applied memories and their outcomes ---
+// docs/standards/agent-memories.md → "Use". Every write below is one SQL
+// statement, so the ledger row and the thought counter it justifies commit
+// together on any replica, and a redelivered or concurrent write counts once.
+
+/** What a recall-ledger write needs: a `pg` pool or client, or `recallLedgerDbOf(prisma)`. */
+export type RecallLedgerDb = {
+  query: (text: string, values?: unknown[]) => Promise<{ rows: unknown[] }>
+}
+
+/** The ledger through Prisma, for a caller that holds no `pg` pool (the orchestrator, the API's reactions). */
+export const recallLedgerDbOf = (
+  prisma: { $queryRawUnsafe: <T = unknown>(query: string, ...values: unknown[]) => Promise<T> },
+): RecallLedgerDb => ({
+  query: async (text, values = []) => ({ rows: await prisma.$queryRawUnsafe<unknown[]>(text, ...values) }),
+})
+
+export const RECALL_OUTCOMES = ['pass', 'fail', 'unknown'] as const
+export type RecallOutcome = (typeof RECALL_OUTCOMES)[number]
+
+/** Where an outcome came from: an executable check, the person's next turn, a thumb, a run that failed. */
+export const RECALL_OUTCOME_SOURCES = ['verifier', 'next_turn', 'reaction', 'terminal'] as const
+export type RecallOutcomeSource = (typeof RECALL_OUTCOME_SOURCES)[number]
+
+export type MarkRecallAppliedInput = {
+  organizationId: string
+  runId: string
+  thoughtId: string
+  /** The memory-service revision the memory was read as, so its outcome can be reported there. */
+  learned?: { bundleHash: string; revisionId: string } | null
+  /** Recorded only when the run has no recall row for the thought yet (it was read without being recalled). */
+  channelId?: string | null
+  requesterUserId?: string | null
+  sessionId?: string | null
+}
+
+/**
+ * The run used this memory — read it whole (`memory_read`) or cited it — once
+ * per (run, thought). Marks the run's newest recall row of it, or records one
+ * when the run reached the memory without a recall, and bumps
+ * `thoughts.applied_count` in the same statement. Returns the row's id, with
+ * `fresh: false` when the run had already applied it; null when the thought
+ * is not the organisation's, is gone, or a concurrent call is applying it.
+ */
+export const markRecallApplied = async (
+  input: MarkRecallAppliedInput,
+  db: RecallLedgerDb,
+): Promise<{ fresh: boolean; recallId: string } | null> => {
+  const { rows } = await db.query(
+    `WITH live AS (
+       SELECT id FROM thoughts WHERE id = $2::uuid AND organization_id = $3::uuid AND deleted_at IS NULL
+     ),
+     existing AS (
+       SELECT id FROM thought_recalls
+       WHERE run_id = $1::uuid AND thought_id = $2::uuid AND applied_at IS NOT NULL
+         AND EXISTS (SELECT 1 FROM live)
+     ),
+     target AS (
+       SELECT tr.id FROM thought_recalls tr
+       WHERE tr.run_id = $1::uuid AND tr.thought_id = $2::uuid
+         AND EXISTS (SELECT 1 FROM live) AND NOT EXISTS (SELECT 1 FROM existing)
+       ORDER BY tr.created_at DESC, tr.id DESC
+       LIMIT 1
+     ),
+     marked AS (
+       UPDATE thought_recalls tr
+       SET applied_at = now(), remember_revision_id = $4, remember_bundle_hash = $5
+       FROM target WHERE tr.id = target.id AND tr.applied_at IS NULL
+       RETURNING tr.id
+     ),
+     inserted AS (
+       INSERT INTO thought_recalls (
+         id, thought_id, run_id, requester_user_id, session_id, channel_id,
+         query_text, rank_position, retrieval_mode, applied_at, remember_revision_id, remember_bundle_hash
+       )
+       SELECT gen_random_uuid(), live.id, $1::uuid, $6::uuid, $7, $8::uuid, '', 0, 'read', now(), $4, $5
+       FROM live
+       WHERE NOT EXISTS (SELECT 1 FROM existing) AND NOT EXISTS (SELECT 1 FROM target)
+       ON CONFLICT DO NOTHING
+       RETURNING id
+     ),
+     fresh AS (SELECT id FROM marked UNION ALL SELECT id FROM inserted),
+     bumped AS (
+       UPDATE thoughts SET applied_count = applied_count + 1
+       WHERE id = $2::uuid AND EXISTS (SELECT 1 FROM fresh)
+       RETURNING id
+     )
+     SELECT id::text AS id, true AS fresh FROM fresh
+     UNION ALL
+     SELECT id::text AS id, false AS fresh FROM existing`,
+    [
+      input.runId, input.thoughtId, input.organizationId,
+      input.learned?.revisionId ?? null, input.learned?.bundleHash ?? null,
+      input.requesterUserId ?? null, input.sessionId ?? null, input.channelId ?? null,
+    ],
+  )
+  const row = (rows as { fresh: boolean; id: string }[])[0]
+  return row ? { fresh: row.fresh, recallId: row.id } : null
+}
+
+export type RecordRecallOutcomeInput = {
+  organizationId: string
+  outcome: RecallOutcome
+  source: RecallOutcomeSource
+  /** One ledger row (the verifier names it), or every applied row of a run. */
+  target: { recallId: string } | { runId: string }
+}
+
+/** An applied memory whose outcome this write decided. */
+export type RecordedRecallOutcome = {
+  recallId: string
+  rememberBundleHash: string | null
+  rememberRevisionId: string | null
+  runId: string | null
+  thoughtId: string
+}
+
+/**
+ * The outcome of the memories a run applied, from evidence that is not the
+ * agent's own claim. Only applied rows take one — a memory merely shown gets
+ * none — and the first source to decide wins: a later write overwrites only
+ * `unknown`. `passed_count` / `failed_count` move in the same statement, once
+ * per row, so a redelivered verdict counts nothing twice. Returns the rows it
+ * decided (none when nothing was applied or every row already had a verdict).
+ */
+export const recordRecallOutcome = async (
+  input: RecordRecallOutcomeInput,
+  db: RecallLedgerDb,
+): Promise<RecordedRecallOutcome[]> => {
+  const recallId = 'recallId' in input.target ? input.target.recallId : null
+  const runId = 'runId' in input.target ? input.target.runId : null
+  const { rows } = await db.query(
+    `WITH target AS (
+       SELECT tr.id FROM thought_recalls tr
+       JOIN thoughts t ON t.id = tr.thought_id AND t.organization_id = $3::uuid
+       WHERE (($1::uuid IS NOT NULL AND tr.id = $1::uuid) OR ($2::uuid IS NOT NULL AND tr.run_id = $2::uuid))
+         AND tr.applied_at IS NOT NULL
+         AND (tr.outcome IS NULL OR tr.outcome = 'unknown')
+       FOR UPDATE OF tr
+     ),
+     decided AS (
+       UPDATE thought_recalls tr
+       SET outcome = $4::text, outcome_source = $5::text, outcome_at = now()
+       FROM target
+       WHERE tr.id = target.id AND (tr.outcome IS NULL OR tr.outcome = 'unknown')
+       RETURNING tr.id, tr.thought_id, tr.run_id, tr.remember_revision_id, tr.remember_bundle_hash
+     ),
+     counted AS (
+       SELECT thought_id, count(*)::int AS n FROM decided GROUP BY thought_id
+     ),
+     bumped AS (
+       UPDATE thoughts t
+       SET passed_count = t.passed_count + CASE WHEN $4::text = 'pass' THEN counted.n ELSE 0 END,
+           failed_count = t.failed_count + CASE WHEN $4::text = 'fail' THEN counted.n ELSE 0 END
+       FROM counted
+       WHERE t.id = counted.thought_id AND $4::text IN ('pass', 'fail')
+       RETURNING t.id
+     )
+     SELECT id::text AS "recallId", thought_id::text AS "thoughtId", run_id::text AS "runId",
+            remember_revision_id AS "rememberRevisionId", remember_bundle_hash AS "rememberBundleHash"
+     FROM decided`,
+    [recallId, runId, input.organizationId, input.outcome, input.source],
+  )
+  return rows as RecordedRecallOutcome[]
+}

@@ -8599,6 +8599,11 @@ model Thought {
   // Lifecycle
   lastAccessedAt DateTime? @map("last_accessed_at") @db.Timestamptz(6)
   accessCount    Int       @default(0) @map("access_count")
+  // Outcome evidence from the recall ledger, written with the row that
+  // justifies it; recall ranking reads them (match_thoughts_in_scopes).
+  appliedCount   Int       @default(0) @map("applied_count")
+  passedCount    Int       @default(0) @map("passed_count")
+  failedCount    Int       @default(0) @map("failed_count")
   deletedAt      DateTime? @map("deleted_at")
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
@@ -9305,10 +9310,24 @@ model ThoughtRecall {
   retrievalMode      String                       @default("hybrid") @map("retrieval_mode")
   wasInjected        Boolean                      @default(false) @map("was_injected")
   wasReferenced      Boolean                      @default(false) @map("was_referenced")
+  /// Superseded by `outcome`; kept as it was and written by nothing in the run pipeline.
   userSignal         String?                      @map("user_signal")
+  /// The run this recall was made for (docs/standards/agent-memories.md → "Use").
+  runId              String?                      @map("run_id") @db.Uuid
+  /// The run used the memory: read it whole or cited it. Once per (run, thought).
+  appliedAt          DateTime?                    @map("applied_at") @db.Timestamptz(6)
+  /// `pass | fail | unknown`, only on an applied row, from independent evidence.
+  outcome            String?
+  /// `verifier | next_turn | reaction | terminal`.
+  outcomeSource      String?                      @map("outcome_source")
+  outcomeAt          DateTime?                    @map("outcome_at") @db.Timestamptz(6)
+  /// The memory-service revision an applied memory was read as, for its outcome report.
+  rememberRevisionId String?                      @map("remember_revision_id")
+  rememberBundleHash String?                      @map("remember_bundle_hash")
   createdAt          DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@index([thoughtId])
+  @@index([runId, thoughtId])
   @@index([requesterUserId, createdAt(sort: Desc)])
   @@index([sessionId, createdAt(sort: Desc)])
   @@index([outputAudienceType, outputAudienceId, createdAt(sort: Desc)])
