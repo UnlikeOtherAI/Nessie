@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { setTimeout } from 'node:timers/promises';
 import { createStripeEvaluation } from './billing-evals/stripe-sandbox.mjs';
 
 // Manual real-provider browser evaluation. It does not call UOA or grant credits.
@@ -75,8 +76,59 @@ try {
   await writeFile(join(output, 'controls.json'), JSON.stringify(controls, null, 2));
   await page.screenshot({ path: join(output, 'checkout.png'), fullPage: true });
   report('checkout_visible', { controls: controls.length, inspectionOnly: inspect });
-  if (!inspect) throw new Error('Payment interaction has not yet been implemented');
-  report('inspection_complete', { paid: false });
+  if (inspect) {
+    report('inspection_complete', { paid: false });
+  } else {
+    stage = 'card-entry';
+    await page.locator('#email').fill('nessie-billing-eval@example.com');
+    await page.locator('#cardNumber').fill('4242424242424242');
+    await page.locator('#cardExpiry').fill('1235');
+    await page.locator('#cardCvc').fill('123');
+    await page.locator('#billingName').fill('Nessie Billing Evaluation');
+    await page.locator('#billingCountry').selectOption('GB');
+    await page.getByRole('button', { name: 'Enter address manually', exact: true }).click();
+    await page.locator('#billingAddressLine1').fill('1 Payment Test Road');
+    await page.locator('#billingLocality').fill('London');
+    await page.locator('#billingPostalCode').fill('SW1A 1AA');
+    assert.equal(await page.locator('#enableStripePass').isChecked(), false);
+    assert.match(await page.locator('body').innerText(), /this payment and future payments/);
+    await page.screenshot({ path: join(output, 'ready-to-pay.png'), fullPage: true,
+      mask: [page.locator('#cardNumber'), page.locator('#cardCvc')] });
+    stage = 'payment-submit';
+    await page.locator('button[type="submit"]').click();
+    await page.waitForURL('https://example.com/?nessie_billing_eval=success', { timeout: 60_000 });
+    report('browser_returned', { destination: 'example.com', outcome: 'success' });
+    stage = 'payment-proof';
+    let paid;
+    const deadline = Date.now() + 60_000;
+    do {
+      paid = api('get', `/v1/checkout/sessions/${created.checkout}`);
+      if (paid.status === 'complete' && paid.payment_status === 'paid') break;
+      await setTimeout(1_000);
+    } while (Date.now() < deadline);
+    assert.equal(paid.status, 'complete');
+    assert.equal(paid.payment_status, 'paid');
+    assert.equal(paid.amount_total, manifest.amount);
+    const intent = api('get', `/v1/payment_intents/${paid.payment_intent}`);
+    assert.equal(intent.customer, created.customer);
+    assert.equal(intent.status, 'succeeded');
+    assert.equal(intent.amount_received, manifest.amount);
+    assert.equal(intent.currency, manifest.currency);
+    assert.equal(intent.setup_future_usage, 'off_session');
+    const method = api('get', `/v1/payment_methods/${intent.payment_method}`);
+    assert.equal(method.customer, created.customer, 'The paid card must remain attached for future payments');
+    assert.equal(method.type, 'card');
+    assert.equal(method.card.last4, '4242');
+    const charges = api('get', '/v1/charges', { customer: created.customer, limit: 100 });
+    assert.equal(charges.has_more, false);
+    assert.equal(charges.data.length, 1);
+    assert.equal(charges.data[0].amount, manifest.amount);
+    assert.equal(charges.data[0].amount_refunded, 0);
+    report('completed', { customer: created.customer, checkout: created.checkout,
+      paymentIntent: intent.id, paymentMethod: method.id, charge: charges.data[0].id,
+      currency: intent.currency, amountPaid: intent.amount_received, savedCard: true,
+      automaticReloadConsent: 'not_created', uoaCreditsGranted: false });
+  }
 } catch (error) {
   if (page && !page.isClosed()) {
     await page.screenshot({ path: join(output, 'failure.png'), fullPage: true }).catch(() => {});
