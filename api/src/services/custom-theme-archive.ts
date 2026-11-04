@@ -1,5 +1,5 @@
 import AdmZip from 'adm-zip'
-import { inflateRawSync } from 'node:zlib'
+import { readZipEntry as readEntry, ZipEntryError } from '../lib/bounded-zip-entry.js'
 import {
   CustomThemeManifestSchema, CUSTOM_THEME_LOGO_MAX_BYTES, type CustomThemeUpload,
 } from '@nessie/schemas'
@@ -8,19 +8,6 @@ import { readThemeLogo, ThemeLogoError } from './custom-theme-logo.js'
 export const THEME_ZIP_MAX_BYTES = 128 * 1024
 export const THEME_MANIFEST_MAX_BYTES = 32 * 1024
 export class ThemeArchiveError extends Error {}
-
-const readEntry = (entry: AdmZip.IZipEntry, limit: number): Buffer => {
-  if ((entry.header.flags & 1) !== 0) throw new ThemeArchiveError('Encrypted ZIP files are not supported.')
-  if (entry.header.size > limit) throw new ThemeArchiveError(`${entry.entryName} must be at most ${limit / 1024} KiB.`)
-  const compressed = entry.getCompressedData()
-  const bytes = entry.header.method === 0 ? compressed
-    : entry.header.method === 8 ? inflateRawSync(compressed, { maxOutputLength: limit }) : null
-  if (!bytes) throw new ThemeArchiveError('Use a ZIP with stored or deflated compression.')
-  if (bytes.length > limit || bytes.length !== entry.header.size) throw new ThemeArchiveError('The ZIP has an invalid size.')
-  // The bounded inflate proves this CRC-checked read cannot expand without limit.
-  if (!entry.getData().equals(bytes)) throw new ThemeArchiveError('The ZIP is damaged.')
-  return bytes
-}
 
 /** Never extract user-controlled paths or persist archive bytes; only canonical theme content survives. */
 export const readThemeArchive = (buffer: Buffer): CustomThemeUpload => {
@@ -50,6 +37,7 @@ export const readThemeArchive = (buffer: Buffer): CustomThemeUpload => {
     }
     return { manifest: parsed.data, ...(Object.keys(logos).length ? { logos } : {}) }
   } catch (error) {
+    if (error instanceof ZipEntryError) throw new ThemeArchiveError(error.message)
     if (error instanceof ThemeArchiveError) throw error
     if (error instanceof ThemeLogoError) throw new ThemeArchiveError(error.message)
     throw new ThemeArchiveError('Choose a valid ZIP containing theme.json.')

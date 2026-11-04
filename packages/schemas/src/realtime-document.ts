@@ -19,6 +19,7 @@ import {
 // docs/standards/collaboration-presence.md
 
 export const DOCUMENT_SSE_EVENTS = [
+  'package.changed',
   'sheet.ops',
   // TODO(next release): remove the three `sheet.presence*` names. Nothing
   // publishes them any more; they stay one release so a replica still running
@@ -71,6 +72,9 @@ export const SpreadsheetClosedEventSchema = z.object({
  * them together with their names above.
  */
 export const DocumentSseEventSchema = z.discriminatedUnion('event', [
+  z.object({ event: z.literal('package.changed'), data: z.object({
+    pageId: z.string().uuid(), revision: z.number().int().nonnegative(),
+  }) }),
   z.object({ event: z.literal('sheet.ops'), data: SpreadsheetAppliedBatchSchema }),
   z.object({ event: z.literal('sheet.presence'), data: SpreadsheetPresenceEventSchema }),
   z.object({ event: z.literal('sheet.presence.leave'), data: SpreadsheetPresenceLeaveSchema }),

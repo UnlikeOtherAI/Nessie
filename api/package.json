@@ -87,7 +87,7 @@
     "seed:connectors": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/seed-connectors-cli.ts",
     "sync:registry": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/sync-registry-cli.ts",
     "recategorize:apps": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} tsx src/db/recategorize-apps-cli.ts",
-    "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.build.json",
     "test:executor-sessions": "node --test --test-concurrency=2 --import tsx \"test/executor-*.test.ts\" test/standing-policy-routes.test.ts test/agent-card-executor-review.test.ts test/growing-index-pagination.test.ts",
     "test:customer-imports": "node --test --test-concurrency=2 --import tsx \"test/comms-customer-import*.test.ts\" test/comms-customer-providers.test.ts test/comms-customer-entitlement-db.test.ts test/comms-contact-lists-db.test.ts test/at-rest-secret-rotation.test.ts test/team-context-roles.test.ts test/team-name-heal.test.ts test/external-organization.test.ts test/local-provider-profile.test.ts test/uoa-directory-refresh.test.ts test/uoa-session-context.test.ts test/uoa-account-link-sync.test.ts test/tenant-host-team-membership.test.ts test/tenant-host-sole-team.test.ts test/tenant-host-team-path.test.ts test/uoa-membership-revocation-postgres.test.ts",
     "test:newsletter": "node --test --test-concurrency=2 --import tsx \"test/newsletter-*.test.ts\"",
@@ -161,7 +161,8 @@
     "test:tool-groups": "node --test --test-concurrency=1 --import tsx test/tool-group-evaluation.test.ts test/tool-group-evaluation-routes.test.ts test/tool-group-evaluation-custody.test.ts test/tool-group-evaluation-postgres.test.ts test/inference-model-test.test.ts test/tool-group-evaluation-campaigns.test.ts test/runtime-source-revision.test.ts test/tool-group-usage-evidence.test.ts test/tool-group-usage-reconciliation.test.ts test/tool-group-usage-evidence-postgres.test.ts test/tool-group-evaluation-security.test.ts test/tool-group-evaluation-suites.test.ts test/tool-group-ledger-receipt-reader.test.ts test/tool-group-campaign-funding.test.ts",
     "test:tool-group-recovery": "node --test --test-concurrency=1 --import tsx test/tool-group-evaluation-recovery-postgres.test.ts test/tool-group-evaluation-recovery-evidence-postgres.test.ts test/tool-group-evaluation-retention-postgres.test.ts test/tool-group-campaign-funding-postgres.test.ts",
     "test:team-rename": "node --test --test-concurrency=1 --import tsx test/workspace-rename-uoa.test.ts test/project-team-rename-uoa.test.ts",
-    "test:crm-storage": "node --test --test-concurrency=1 --import tsx test/deepcrm-enablement-postgres.test.ts test/deepcrm-announce-postgres.test.ts test/comms-customer-entitlement-db.test.ts test/comms-customer-import-signin-db.test.ts"
+    "test:crm-storage": "node --test --test-concurrency=1 --import tsx test/deepcrm-enablement-postgres.test.ts test/deepcrm-announce-postgres.test.ts test/comms-customer-entitlement-db.test.ts test/comms-customer-import-signin-db.test.ts",
+    "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/build-declaration-boundary.test.ts test/system-agent-conversation-db.test.ts test/document-package-archive.test.ts test/custom-theme-archive.test.ts test/knowledge-package-routes.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

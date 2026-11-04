@@ -332,6 +332,7 @@ export * from './workbook-preview.js'
 export * from './document-formats.js'
 export * from './document-reading.js'
 export * from './document-limits.js'
+export * from './document-package.js'
 
 export * from './client-tasks.js'
 export * from './crm-journal.js'
@@ -340,3 +341,5 @@ export * from './tool-group-evaluation.js'
 export * from './site-agent-host-conversation.js'
 
 export * from './site-agent-host-resource.js'
+
+export { starterWireframe } from './wireframe-starter.js'

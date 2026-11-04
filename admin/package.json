@@ -292,6 +292,8 @@
     "test:e2e:document-recovery": "node e2e/document-recovery/run.mjs",
     "test:e2e:docs-folder-welcome": "node e2e/docs-folder-welcome/run.mjs",
     "test:e2e:document-reader": "node e2e/document-reader/run.mjs",
+    "test:e2e:wireframe-packages": "node e2e/wireframe-packages/run.mjs",
+    "test:wireframe-packages": "node scripts/run-tests.mjs unit test/composer-send-attempt.test.ts test/finder-menu.test.ts test/knowledge-finder-tree-icons.test.ts",
     "test:e2e:agent-core-restore": "node --import tsx e2e/agent-core-restore/run.mjs",
     "test:e2e:agent-document-names": "node --import tsx e2e/agent-document-names/run.mjs",
     "test:e2e:archive-documents": "node e2e/archive-documents/run.mjs",
@@ -344,8 +346,8 @@
     "test:e2e:document-folder-upload": "node e2e/document-folder-upload/run.mjs",
     "test:document-link-share": "node scripts/run-tests.mjs unit test/document-link-share.test.ts",
     "test:crm-storage": "node --import tsx --test test/admin-menu-model.test.ts test/add-contacts-model.test.ts test/comms-crm-setup-errors.test.ts test/personal-settings-navigation.test.ts test/deep-crm-readiness-copy.test.ts",
-    "test:e2e:crm-person": "node e2e/crm-person/run.mjs",
-    "test:e2e:crm-storage": "node e2e/crm-storage/run.mjs"
+    "test:e2e:crm-storage": "node e2e/crm-storage/run.mjs",
+    "test:e2e:crm-person": "node e2e/crm-person/run.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",
@@ -406,7 +408,8 @@
     "tailwindcss": "^4.2.2",
     "zod": "^3.25.76",
     "ajv": "^8.18.0",
-    "ajv-formats": "^3.0.1"
+    "ajv-formats": "^3.0.1",
+    "@nessie/wireframes": "workspace:*"
   },
   "devDependencies": {
     "@nessie/mock-llm": "workspace:*",
