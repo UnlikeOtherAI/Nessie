@@ -6,18 +6,21 @@ import { z } from 'zod'
 import { runInferenceGraph } from '../run/inference.js'
 import { createProviderRequestHeadersResolver } from '../run/inference-identity.js'
 
-const Decision = z.object({ match: z.boolean(), summary: z.string().max(700) }).strict()
+const Decision = z.object({ match: z.boolean(), sufficientEvidence: z.boolean(), summary: z.string().max(700) }).strict()
 const STRUCTURE = new Set<CrmWatchEvent['kind']>(['link', 'unlink', 'merge', 'unmerge',
   'delete', 'restore', 'erase', 'schema'])
+const ACTIVITY_RELATIONS = new Set(['activity_about', 'note_about', 'task_about'])
 export type CrmWatchDecision = z.infer<typeof Decision>
 
 /** Explicit kinds need no interpretation; custom/significant meaning is model-judged. */
 export const judgeCrmRecordWatch = async (deps: { prisma: PrismaClient; ledgerIdentity?: LedgerIdentityService | null },
   input: { config: CrmWatchConfig; events: CrmWatchEvent[]; actor: AuthorizedActionContext; requestId: string },
 ): Promise<CrmWatchDecision> => {
-  if (input.config.level === 'any') return { match: input.events.length > 0, summary: '' }
+  if (input.config.level === 'any') return { match: input.events.length > 0, sufficientEvidence: true, summary: '' }
   if (input.config.level === 'structure')
-    return { match: input.events.some(event => STRUCTURE.has(event.kind)), summary: '' }
+    return { match: input.events.some(event => STRUCTURE.has(event.kind)
+      && !((event.kind === 'link' || event.kind === 'unlink') && ACTIVITY_RELATIONS.has(event.relation_type ?? ''))),
+    sufficientEvidence: true, summary: '' }
   const evidence = JSON.stringify(input.events)
   if (Buffer.byteLength(evidence) > 8192) throw new Error('CRM_WATCH_EVIDENCE_TOO_LARGE')
   const actor = { ...input.actor, actionContext: { ...input.actor.actionContext, requestId: input.requestId } }
@@ -39,12 +42,15 @@ export const judgeCrmRecordWatch = async (deps: { prisma: PrismaClient; ledgerId
       'Ignore formatting-only changes, spelling corrections and administrative bookkeeping.',
       'For custom watches, interpret the supplied criteria naturally, in any language, including slang and misspellings.',
       'Use only visible evidence. Missing or redacted values must not be invented.',
-      'Return JSON only: {"match":true|false,"summary":"a short factual explanation"}.',
+      'If visible evidence cannot establish whether the criterion matches, set sufficientEvidence=false instead of guessing.',
+      'Return JSON only: {"match":true|false,"sufficientEvidence":true|false,"summary":"a factual explanation, at most 300 characters"}.',
       'Use the language of the criteria when present. The summary may be empty when nothing matches.',
     ].join('\n') }, { role: 'user', content: JSON.stringify({ level: input.config.level,
       criteria: input.config.criteria, events: input.events }) }],
   })
   await recordInferenceUsage(deps.prisma, { attribution, invocations: result.invocations })
   if (result.status !== 'completed' || !result.finalAnswer) throw new Error('CRM_WATCH_JUDGEMENT_UNAVAILABLE')
-  return Decision.parse(JSON.parse(result.finalAnswer))
+  const decision = Decision.parse(JSON.parse(result.finalAnswer))
+  if (!decision.sufficientEvidence) throw new Error('CRM_WATCH_EVIDENCE_INSUFFICIENT')
+  return decision
 }

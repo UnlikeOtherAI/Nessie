@@ -22,6 +22,7 @@ export const registerCrmRecordWatchRoutes = (app: FastifyInstance, deps: CrmProf
     const params = parseInput(Params, request.params, reply)
     const body = parseInput(CrmWatchWriteSchema, request.body, reply)
     if (!actor || !params || !body) return reply
-    return handlers.answer(reply, async () => CrmRecordWatchResponseSchema.parse(await service.save(actor, params, body)))
+    return handlers.answer(reply, async () =>
+      CrmRecordWatchResponseSchema.parse(await service.save(actor, params, body)))
   })
 }
