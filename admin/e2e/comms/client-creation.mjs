@@ -158,7 +158,7 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
       await empty.page.getByText(/^No contacts yet\. .*Customer records keep their details\./).waitFor()
       assert(await empty.page.getByRole('main').getByRole('button', { name: 'Add contacts', exact: true }).count() === 0,
         'No-records state offered a dead Add contacts')
-      if (canConfigure) await empty.page.getByRole('main').getByRole('link', { name: 'Set up records' }).waitFor()
+      if (canConfigure) await empty.page.getByRole('main').getByRole('link', { name: 'Check CRM connection' }).waitFor()
       else await empty.page.getByText('Ask a team owner or admin to set up customer records.').waitFor()
       await empty.page.getByRole('navigation', { name: 'Clients' })
         .getByRole('button', { name: 'Add to Contacts', exact: true }).click()
@@ -166,7 +166,7 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
       const dialog = empty.page.getByRole('dialog', { name: 'Add contacts' })
       await dialog.getByText('Customer records are not set up for this team yet.').waitFor()
       if (canConfigure) {
-        const setup = dialog.getByRole('link', { name: 'Set up records' })
+        const setup = dialog.getByRole('link', { name: 'Check CRM connection' })
         await setup.waitFor()
         assert(await setup.getAttribute('href') === `/comms/crm-settings?team=${noCrm.ids.team}`,
           'Records setup lost the active team')

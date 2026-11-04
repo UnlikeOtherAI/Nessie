@@ -1,4 +1,4 @@
-# DeepCRM — the team's CRM choice is the switch, the tools are DeepCRM's own, and every call acts for one person
+# DeepCRM — automatic team CRM, with one person per call
 
 Authoritative standard for DeepCRM as a source of agent tools. `AGENTS.md`
 carries the one-line invariant and points here; **this file is the rule**.
@@ -47,7 +47,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   no group table: the picker orders groups by DeepCRM's `order` and labels them
   by DeepCRM's `label`.
 - **One projection, `projectDeepCrmTeamTools`** (`deepcrm-projection.ts`),
-  called by the CRM-authority save, Refresh, Sync as me and the worker sweep —
+  called by automatic connection, the mapping save, Refresh, Sync as me and the worker sweep —
   never by anything that talks to DeepCRM itself, so a probe that fails leaves
   the previous projection in place. In the caller's transaction, under the
   `deep-crm` product transition lock (`runWithProductTransitionLock`, a key
@@ -65,7 +65,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
     row's `label` is DeepCRM's MCP `Tool.title`, or the name while a tool has
     none, rewritten on every sync — a new title is a `changed` descriptor, and
     since the grant fingerprint leaves the title out, no grant goes stale), sets
-    every listed row `active` (the team's CRM choice stands in for review),
+    every listed row `active` (the integrated CRM tools are admitted by their declared access class),
     and **deletes** every row DeepCRM no longer lists, sweeping their policy
     keys from every agent (`pruneAgentToolPolicyKeys`) — a retired tool leaves
     nothing behind, not a `pending_review` ghost;
@@ -98,39 +98,37 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   private connector that also names `crm_record_get` is suffixed, never the
   managed one.
 
-## One team switch: the Clients CRM choice
+## Automatic team connection
 
-- **Choosing DeepCRM in Clients › CRM settings is the only way on.**
-  `PUT /api/comms/crm-authorities/:teamId` with `provider: 'deepcrm'` (a UOA
-  team owner or admin, or an organisation owner or admin, on a UOA-linked team)
-  first reads DeepCRM's list as the saving person, then, inside the authority
-  lock, upserts the authority and runs `enableDeepCrmForTeam`: it provisions the
-  team's managed instance on the public `deep-crm` catalog entry if missing,
-  projects the list with the saver as the sync identity, and switches the
-  enablement on. The authority and the tools commit together or not at all. The
-  save refuses without Nessie's DeepCRM app key and UOA signer
-  (`CRM_CONNECTOR_UNAVAILABLE`, 503) and for a session with no UOA sign-in the
-  delegation can use.
-- **Choosing HubSpot turns it off.** `disableDeepCrmForTeam` deletes the
-  instance and its rows (grants cascade; policy keys are swept), closes every
-  pending `deepcrm.tool.continue` request of the team as `expired` with note
-  `team_off`, drains their threads, and switches the enablement off. DeepCRM's
-  tenant data stays, so choosing DeepCRM again reconnects the same tenant.
-- **No second switch.** `PATCH /api/integrations/products/deep-crm/team-enablement`
-  answers `409 DEEP_CRM_ENABLED_THROUGH_CRM_SETTINGS`, and the app page draws no
-  toggle — only where the team stands and the repair.
-- **The products list carries the verdict.** Inside a team context the
-  `deep-crm` entry of `GET /api/integrations/products` has a `crm` block
-  (`resolveDeepCrmReadiness`, `DeepCrmReadinessSchema`): `state` is
-  `not_selected` (the team's CRM is not DeepCRM), `unavailable` with reason
-  `not_configured` (no app key or UOA signer here), `not_synced` (DeepCRM is the
-  CRM but there is no projection yet — a team that chose it before agent tools
-  existed), `needs_reauthorization`, `unavailable` (DeepCRM could not be
-  reached at the last attempt), or `ready`; plus counts, health, and the
-  viewer's standing (`canConfigure`, the live UOA team `role`, `signedIn`).
-  Every surface — the app page, the Access tab's rows, the Clients line, the
-  approval card — draws this block and never re-derives it, and a state the
-  admin does not know throws (`readinessCopy`).
+DeepCRM is the sole CRM store. Nessie binds the selected team's stable UOA
+organisation/team IDs automatically, using the standard `person` / `name` /
+`emails` / `phones` mapping. It never copies UOA profiles or creates another CRM
+store. An existing mapping is retained. Historical HubSpot authority IDs are
+never reinterpreted as DeepCRM IDs; their record links require a reviewed migration.
+
+`GET /api/comms/crm-authorities` and the integrated products read prepare a
+missing connection through `automaticallyConnectDeepCrm`. The first eligible
+owner/admin session prepares DeepCRM's standard schema and projects its own
+`tools/list`, with that person as the sync identity. Ordinary members can obtain
+the scoped binding but cannot borrow an administrator's authority for schema
+provisioning. UOA and DeepCRM continue to enforce the caller's live access.
+A failed preparation leaves no partial tool projection and retries on the next
+read. Existing projections retain their normal sweep and repair flow.
+
+Clients → CRM settings is the home for advanced field mappings and connection
+repair. It contains no provider picker, service token or CRM onboarding.
+`PUT /api/comms/crm-authorities/:teamId` accepts only DeepCRM mappings, still
+requires a human administrator and CSRF admission, and refuses changes while
+record/list links refer to the authority. Preparing a mapping probes the schema
+and tool list before its transactional write. There is no independent enable
+switch on the app page.
+
+The products list's `crm` block remains the single readiness verdict for all
+surfaces. Its compatibility state `not_selected` now means the automatic team
+link is absent; `not_synced` means a binding exists without a complete tool
+projection. Missing instance credentials, failed UOA access and upstream outages
+remain explicit failures. The UI must never present those states as a choice
+between CRM stores. HubSpot is only an agent connector; see [HubSpot](../hubspot-sync.md).
 
 ## The sync identity, the sweep and its health
 
@@ -283,7 +281,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   is the app-wide list, one partial-aware switch per agent over the team
   instance's explicit rows (owners), each with **Choose tools** →
   `/admin/agents/<id>?tab=access#agent-tool-deep-crm`. The Clients page carries
-  the same line under a saved DeepCRM choice. The Designer grants a whole group
+  the same line under the automatic DeepCRM connection. The Designer grants a whole group
   in one `agent_tool_access_set` naming exactly one of `toolRegistryEntryId` or
   `toolRegistryEntryIds` (1–100, all or none; a standard row is refused as
   `TOOL_EXPLICIT_POLICY_NOT_SUPPORTED` — the Designer switches those through the
@@ -454,6 +452,5 @@ Clients → CRM settings configures the authenticated active team
 (`me.context.teamId`), without a second destination picker. The entitled
 authorities read must contain that exact team; absence never selects another
 team. Changing the shell team or authenticated account/organization resets
-the form's mapping edits, service token
-and saved feedback before the new team's choice is shown. The API still checks
+the form's mapping edits and saved feedback before the new team's mapping is shown. The API still checks
 that team's configuration authority on every save.

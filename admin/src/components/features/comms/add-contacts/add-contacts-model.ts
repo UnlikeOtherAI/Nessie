@@ -30,12 +30,12 @@ export const offeredWays = (sources: CommsImportSources | null): AddWay[] =>
  * connected but not this person's to read — and, not connected, only to
  * somebody who can reach the page that connects it.
  */
-export const offeredSources = (sources: CommsImportSources | null, canConnectHubSpot: boolean): ImportSource[] =>
+export const offeredSources = (sources: CommsImportSources | null, _canConnectHubSpot: boolean): ImportSource[] =>
   IMPORT_SOURCES.filter((source) => {
     if (source === 'file' || source === 'linkedin') return true
     if (!sources) return false
     if (source === 'mailchimp') return sources.mailchimp.available
-    return sources.hubspot.state !== 'not_connected' || canConnectHubSpot
+    return false
   })
 
 /** One of the team's lists, as a chooser shows it. */

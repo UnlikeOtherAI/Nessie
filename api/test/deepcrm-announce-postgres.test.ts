@@ -61,7 +61,7 @@ const toolsChangedAlerts = (s: DeepCrmSeed) => s.prisma.userAlert.findMany({
 withDeepCrmSeed('choosing DeepCRM, and leaving it, redraws open pages and rings nobody', async (s) => {
   const owner = (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
   const { app, deps, published } = routeApp(s, owner)
-  registerCommsCustomerAuthorityRoutes(app, deps, async () => '123456', {
+  registerCommsCustomerAuthorityRoutes(app, deps, {
     resolveProvider: preparedProvider, readTools: scriptedProbe(async () => freshList()),
   })
   const saved = await app.inject({

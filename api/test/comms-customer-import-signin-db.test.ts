@@ -209,52 +209,23 @@ dbTest('a declined, failed or lapsed sign-in says which, and a lapsed token is s
   assert.equal(await f.prisma.commsImportSourceSession.count({ where: { organizationId: f.seed.organizationId } }), 0)
 })
 
-dbTest('HubSpot is the team’s own connection, read with the standing that running a sync takes', async (t) => {
+dbTest('legacy HubSpot credentials never enable built-in imports and remain untouched', async (t) => {
   const f = await setup(t)
-  const state = async () => CommsImportSourcesSchema.parse((await f.get('/api/comms/import-sources')).json().data).hubspot
-  const lists = () => f.get('/api/comms/import-sources/hubspot/lists')
-  const external = { externalOrgId: `org-${randomUUID()}`, externalTeamId: `team-${randomUUID()}` }
-  await f.prisma.team.update({ where: { id: f.seed.teamA }, data: external })
-  const admin = (): AuthorizedActionContext => {
-    const actor = actorFor(f.seed.organizationId, f.seed.manager.id)
-    return { ...actor, actor: { ...actor.actor, roles: ['admin'] } }
-  }
-  const teamOwner = (): AuthorizedActionContext => {
-    const actor = actorFor(f.seed.organizationId, f.seed.responder.id)
-    return { ...actor, actionContext: { ...actor.actionContext, uoaTeamRoles: { [external.externalTeamId]: 'owner' } } }
-  }
-  f.as(admin())
-  // No CRM to import into, and no HubSpot connection: nothing to read.
-  assert.deepEqual(await state(), { state: 'not_connected', account: null })
-  assert.equal((await lists()).json().error.code, 'IMPORT_REMOTE_UNAUTHORIZED')
-
-  const crm = await f.seed.authority(f.seed.teamA, 'deepcrm')
-  assert.equal((await state()).state, 'not_connected')
-  const ref = await createPgSecretStore(f.prisma, KEY, { refPrefix: 'secret_hubspot_sync_' }).put({ accessToken: 'hs-team-token' })
+  await f.seed.authority(f.seed.teamA, 'deepcrm')
+  const ref = await createPgSecretStore(f.prisma, KEY, { refPrefix: 'secret_hubspot_sync_' })
+    .put({ accessToken: 'hs-team-token' })
   const connection = await f.prisma.hubspotSyncConnection.create({ data: {
-    organizationId: f.seed.organizationId, teamId: f.seed.teamA, portalId: '4455', connectionRef: ref, config: {} } })
-  assert.deepEqual(await state(), { state: 'ready', account: '4455' })
-  assert.deepEqual(CommsImportSourceChoicesSchema.parse((await lists()).json().data).choices, [{ id: '12', name: 'Customers', count: 2 }])
-  assert.equal(f.calls.at(-1), 'api.hubapi.com/crm/v3/lists/search')
-  const source = await f.remoteSourceFor(f.actor(), f.seed.teamA, { kind: 'hubspot', sessionId: null, target: null })
-  assert.equal((await source.open()).headers[0], 'First name')
-
-  // The team's own UOA owner has the same standing; an ordinary member is told so, and reads nothing.
-  f.as(teamOwner())
-  assert.equal((await state()).state, 'ready'); assert.equal((await lists()).statusCode, 200)
-  f.as(actorFor(f.seed.organizationId, f.seed.responder.id))
-  assert.deepEqual(await state(), { state: 'forbidden', account: null })
+    organizationId: f.seed.organizationId, teamId: f.seed.teamA, portalId: '4455', connectionRef: ref, config: {},
+  } })
   const before = f.calls.length
-  assert.equal((await lists()).json().error.code, 'IMPORT_REMOTE_UNAUTHORIZED')
+  const response = await f.get('/api/comms/import-sources')
+  assert.deepEqual(CommsImportSourcesSchema.parse(response.json().data).hubspot, { state: 'not_connected', account: null })
+  const lists = await f.get('/api/comms/import-sources/hubspot/lists')
+  assert.equal(lists.statusCode, 410)
+  assert.equal(lists.json().error.code, 'HUBSPOT_AGENT_CONNECTOR_ONLY')
   await assert.rejects(f.remoteSourceFor(f.actor(), f.seed.teamA, { kind: 'hubspot', sessionId: null, target: null }),
-    errorCode('IMPORT_REMOTE_UNAUTHORIZED'))
+    errorCode('HUBSPOT_AGENT_CONNECTOR_ONLY'))
   assert.equal(f.calls.length, before)
-
-  // A disconnected portal reads nothing; a team whose CRM is HubSpot has nothing to bring over.
-  f.as(admin())
-  await f.prisma.hubspotSyncConnection.update({ where: { id: connection.id }, data: { connected: false } })
-  assert.equal((await state()).state, 'not_connected')
-  assert.equal((await lists()).json().error.code, 'IMPORT_REMOTE_UNAUTHORIZED')
-  await f.prisma.commsCrmAuthority.update({ where: { id: crm.id }, data: { provider: 'hubspot', providerAccountId: '4455' } })
-  assert.deepEqual(await state(), { state: 'is_crm', account: '4455' })
+  assert.equal((await f.prisma.hubspotSyncConnection.findUniqueOrThrow({ where: { id: connection.id } })).connectionRef, ref)
+  assert.equal(await f.prisma.mcpOAuthSecret.count({ where: { ref } }), 1)
 })

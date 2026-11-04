@@ -13,7 +13,6 @@ import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'
 import { withCustomerAuthorityLock } from '@nessie/team-admin'
-import { createHubSpotCustomerProvider, probeHubSpotPortalId } from '@nessie/team-admin'
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import { DeepCrmMappingError } from '@nessie/team-admin'
@@ -21,11 +20,8 @@ import { CustomerProviderError } from '@nessie/team-admin'
 import { customerViewer, resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
 import {
   auditDeepCrm,
-  disableDeepCrmForTeam,
-  drainDeepCrmClosedRuns,
   enableDeepCrmForTeam,
   projectionAuditMetadata,
-  type DeepCrmDisableResult,
 } from '../../services/deepcrm-activation.js'
 import { canConfigureTeamCrm, deepCrmSessionPerson } from '../../services/deepcrm-readiness.js'
 import {
@@ -36,25 +32,18 @@ import {
   type DeepCrmFreshList,
   type DeepCrmProbeFn,
 } from '../../services/deepcrm-sync.js'
+import { automaticallyConnectDeepCrm } from '../../services/deepcrm-auto-connect.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 
 const TeamParams = z.object({ teamId: z.string().uuid() })
 const AuthorityQuery = z.object({}).strict()
-const SelectBody = z.discriminatedUnion('provider', [
-  z.object({
-    provider: z.literal('deepcrm'),
-    objectType: z.string().regex(/^[a-z][a-z0-9_]*$/),
-    displayNameAttribute: z.string().regex(/^[a-z][a-z0-9_]*$/),
-    emailAttribute: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
-    // Without it DeepCRM phone evidence is not evaluated (contact-identities/identity-model.md §5).
-    phoneAttribute: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
-  }).strict(),
-  z.object({
-    provider: z.literal('hubspot'),
-    accessToken: z.string().min(20).max(4096),
-    dedicatedScopeConfirmed: z.literal(true),
-  }).strict(),
-])
+const SelectBody = z.object({
+  provider: z.literal('deepcrm'),
+  objectType: z.string().regex(/^[a-z][a-z0-9_]*$/),
+  displayNameAttribute: z.string().regex(/^[a-z][a-z0-9_]*$/),
+  emailAttribute: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
+  phoneAttribute: z.string().regex(/^[a-z][a-z0-9_]*$/).optional(),
+}).strict()
 
 /**
  * Whether anything local points into this CRM: a contact's record link, or a
@@ -67,18 +56,6 @@ const authorityIsReferenced = async (
 ): Promise<boolean> =>
   await client.commsContactRecordLink.count({ where: { authorityId } }) > 0
     || await client.commsContactListMember.count({ where: { authorityId } }) > 0
-
-type HubSpotProbe = (input: {
-  accessToken: string
-  orgId: string
-  teamId: string
-}) => Promise<string>
-
-const defaultHubSpotProbe: HubSpotProbe = async (input) => {
-  const portalId = await probeHubSpotPortalId({ accessToken: input.accessToken })
-  await createHubSpotCustomerProvider(input).list({ limit: 1 })
-  return portalId
-}
 
 /** A tool-list read that failed fails the save with the Clients path's own shapes. */
 const deepCrmSaveFailure = (error: DeepCrmSyncFailure): CustomerProviderError =>
@@ -97,7 +74,6 @@ export type DeepCrmSaveCalls = {
 export const registerCommsCustomerAuthorityRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  hubSpotProbe: HubSpotProbe = defaultHubSpotProbe,
   deepCrmCalls: DeepCrmSaveCalls = {},
 ): void => {
   const resolveDeepCrmProvider = deepCrmCalls.resolveProvider ?? resolveCustomerProvider
@@ -108,6 +84,15 @@ export const registerCommsCustomerAuthorityRoutes = (
     if (!actor) return reply
     const query = parseInput(AuthorityQuery, request.query, reply, 'query')
     if (!query) return reply
+    try {
+      await automaticallyConnectDeepCrm(deps, actor, request.id, deepCrmCalls)
+    } catch (error) {
+      if (error instanceof DeepCrmMappingError) {
+        return sendApiError(reply, 409, 'CRM_MAPPING_NOT_FOUND', error.message, undefined, { fields: error.fields })
+      }
+      if (sendCustomerProviderError(reply, error instanceof DeepCrmSyncFailure ? deepCrmSaveFailure(error) : error)) return reply
+      throw error
+    }
     const authorities = await listVisibleCustomerAuthorities(deps.prisma, actor)
     const visibleTeamIds = await visibleCommsTeamIds(deps.prisma, actor)
     const teams = await deps.prisma.team.findMany({
@@ -158,8 +143,8 @@ export const registerCommsCustomerAuthorityRoutes = (
     if (!team) {
       return sendApiError(reply, 404, 'CRM_SCOPE_NOT_FOUND', 'CRM scope not found')
     }
-    if (body.provider === 'deepcrm' && (!team.externalOrgId || !team.externalTeamId)) {
-      return sendApiError(reply, 409, 'CRM_UOA_SCOPE_REQUIRED', 'Connect this team to UOA before selecting a CRM.')
+    if (!team.externalOrgId || !team.externalTeamId) {
+      return sendApiError(reply, 409, 'CRM_UOA_SCOPE_REQUIRED', 'This team needs a linked UOA organisation and team.')
     }
     if (!canConfigureTeamCrm(actor, team.externalTeamId)) {
       return sendApiError(reply, 403, 'CRM_SETUP_FORBIDDEN', 'Team CRM setup requires an owner or admin.')
@@ -169,11 +154,10 @@ export const registerCommsCustomerAuthorityRoutes = (
       select: { id: true, provider: true, providerAccountId: true },
     })
     const hasLinks = currentAuthority && await authorityIsReferenced(deps.prisma, currentAuthority.id)
-    if (hasLinks && (body.provider !== 'hubspot' || currentAuthority?.provider !== 'hubspot')) {
+    if (hasLinks) {
       return sendApiError(reply, 409, 'CRM_AUTHORITY_POPULATED', 'A linked customer scope needs a reviewed migration to change CRM authority.')
     }
-    let connectionRef: string
-    let providerAccountId: string | null = null
+    const connectionRef = DEEPCRM_CATALOG_ID
     let deepCrmList: DeepCrmFreshList | null = null
     let deepCrmSyncIdentity: ReturnType<typeof adoptSyncIdentity> | null = null
     if (body.provider === 'deepcrm') {
@@ -182,7 +166,6 @@ export const registerCommsCustomerAuthorityRoutes = (
       }
       // DeepCRM is reached with each reader's own UOA sign-in, so there is no
       // credential to store: the reference names the instance's DeepCRM.
-      connectionRef = DEEPCRM_CATALOG_ID
       try {
         const provider = await resolveDeepCrmProvider({
           authority: {
@@ -222,38 +205,17 @@ export const registerCommsCustomerAuthorityRoutes = (
         }
         throw error
       }
-    } else {
-      try {
-        providerAccountId = await hubSpotProbe({
-          accessToken: body.accessToken,
-          orgId: team.externalOrgId ?? actor.tenant.organizationId,
-          teamId: team.externalTeamId ?? params.teamId,
-        })
-        if (!providerAccountId) {
-          return sendApiError(reply, 502, 'CRM_PORTAL_UNKNOWN', 'HubSpot did not identify the connected portal.')
-        }
-        if (hasLinks && currentAuthority?.providerAccountId !== providerAccountId) {
-          return sendApiError(reply, 409, 'CRM_PORTAL_MISMATCH', 'A linked customer scope cannot change HubSpot portal.')
-        }
-      } catch (error) {
-        if (sendCustomerProviderError(reply, error)) return reply
-        throw error
-      }
-      connectionRef = await deps.mcpSecretStore.put({ accessToken: body.accessToken })
     }
     const scope = { organizationId: actor.tenant.organizationId, teamId: params.teamId }
     const saved = await withCustomerAuthorityLock(deps.prisma, scope, async (tx): Promise<{
       authority: { teamId: string; provider: string }
       enabled: DeepCrmProjectionResult | null
-      disabled: DeepCrmDisableResult | null
     } | null> => {
       const prior = await tx.commsCrmAuthority.findUnique({
         where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.teamId } },
         select: { id: true, provider: true, providerAccountId: true },
       })
-      if (prior && await authorityIsReferenced(tx, prior.id)
-        && !(body.provider === 'hubspot' && prior.provider === 'hubspot'
-          && prior.providerAccountId !== null && prior.providerAccountId === providerAccountId)) return null
+      if (prior && await authorityIsReferenced(tx, prior.id)) return null
       const authority = await tx.commsCrmAuthority.upsert({
       where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.teamId } },
       create: {
@@ -262,35 +224,33 @@ export const registerCommsCustomerAuthorityRoutes = (
         externalOrgId: team.externalOrgId,
         externalTeamId: team.externalTeamId,
         provider: body.provider,
-        providerAccountId,
+        providerAccountId: null,
         connectionRef,
-        objectType: body.provider === 'deepcrm' ? body.objectType : null,
-        displayNameAttribute: body.provider === 'deepcrm' ? body.displayNameAttribute : null,
-        emailAttribute: body.provider === 'deepcrm' ? body.emailAttribute ?? null : null,
-        phoneAttribute: body.provider === 'deepcrm' ? body.phoneAttribute ?? null : null,
+        objectType: body.objectType,
+        displayNameAttribute: body.displayNameAttribute,
+        emailAttribute: body.emailAttribute ?? null,
+        phoneAttribute: body.phoneAttribute ?? null,
       },
       update: {
         externalOrgId: team.externalOrgId,
         externalTeamId: team.externalTeamId,
         provider: body.provider,
-        providerAccountId,
+        providerAccountId: null,
         connectionRef,
-        objectType: body.provider === 'deepcrm' ? body.objectType : null,
-        displayNameAttribute: body.provider === 'deepcrm' ? body.displayNameAttribute : null,
-        emailAttribute: body.provider === 'deepcrm' ? body.emailAttribute ?? null : null,
-        phoneAttribute: body.provider === 'deepcrm' ? body.phoneAttribute ?? null : null,
+        objectType: body.objectType,
+        displayNameAttribute: body.displayNameAttribute,
+        emailAttribute: body.emailAttribute ?? null,
+        phoneAttribute: body.phoneAttribute ?? null,
       },
       })
-      // The CRM choice is the team's one DeepCRM switch: DeepCRM turns its
-      // agent tools on (as the saving person), HubSpot turns them off.
+      // A mapping repair preserves the team's DeepCRM agent tools.
       const enabled = deepCrmList && deepCrmSyncIdentity
         ? await enableDeepCrmForTeam(tx, {
           actorContext: actor, scope, mcpUrl: deepCrmConnectionFor(deps).mcpUrl,
           list: deepCrmList, syncIdentity: deepCrmSyncIdentity, now: new Date(),
         })
         : null
-      const disabled = !enabled && prior?.provider === 'deepcrm' ? await disableDeepCrmForTeam(tx, scope) : null
-      return { authority, enabled, disabled }
+      return { authority, enabled }
     })
     if (!saved) {
       return sendApiError(reply, 409, 'CRM_AUTHORITY_POPULATED', 'A linked customer scope needs a reviewed migration to change CRM authority.')
@@ -299,15 +259,7 @@ export const registerCommsCustomerAuthorityRoutes = (
       await auditDeepCrm(deps.prisma, actor, 'integration.deepcrm.enabled', params.teamId,
         projectionAuditMetadata(saved.enabled))
     }
-    if (saved.disabled) {
-      await drainDeepCrmClosedRuns(deps.prisma, saved.disabled)
-      await auditDeepCrm(deps.prisma, actor, 'integration.deepcrm.disabled', params.teamId, {
-        removedTools: saved.disabled.removedTools, closedRuns: saved.disabled.closedRuns.length,
-      })
-    }
-    // The team's DeepCRM turned on or off: every open Access tab and app page
-    // in the organisation reads it again (tool-sync.md step 7).
-    if (saved.enabled || saved.disabled) await publishDeepCrmProductUpdated(deps.realtimeHub, scope)
+    if (saved.enabled) await publishDeepCrmProductUpdated(deps.realtimeHub, scope)
     return createApiResponse({ teamId: saved.authority.teamId, provider: saved.authority.provider })
   })
 }

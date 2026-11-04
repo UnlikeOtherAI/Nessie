@@ -16,7 +16,6 @@ import {
 } from '../contact/submission-record.js'
 import { consentIdempotencyKey, type ConsentAnswer, type ConsentWrite } from './consent-crm.js'
 import { writeDeepCrmConsent, type DeepCrmSubjectCallFor } from './consent-deepcrm.js'
-import { writeHubSpotConsent } from './consent-hubspot.js'
 import { newsletterSignupRetryMs } from './pacing.js'
 import { signupRecordValues } from './signup-record-values.js'
 
@@ -108,9 +107,7 @@ export const writeCrmConsent = async (
   write: ConsentWrite,
 ): Promise<ConsentAnswer> => {
   if (authority.provider === 'deepcrm') return writeDeepCrmConsent(deps.deepCrmCall, authority, write)
-  const token = await deps.resolveSecret(authority.connectionRef)
-  if (!token) return { kind: 'unavailable', reason: 'the HubSpot connection holds no token' }
-  return writeHubSpotConsent({ fetchImpl: deps.hubSpotFetch, token }, write)
+  return { kind: 'unavailable', reason: 'HubSpot is an agent connector, not CRM storage' }
 }
 
 const recordRef = (authorityId: string, recordId: string | null) =>
