@@ -649,6 +649,12 @@ is retired while A renewal is held/unavailable, then only fresh A can activate.
 See [selected-team recovery](selected-team-admission.md).
 
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
+
+## Return-visit startup
+
+Startup snapshot bindings, restoration, renewal and local browser verification
+follow [the return-visit startup guide](startup-snapshot.md).
+
 ## Chat transcripts
 
 Saving a chat file to a selected Docs folder uses `test:chat-attachment-docs`

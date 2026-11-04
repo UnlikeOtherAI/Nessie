@@ -35,6 +35,22 @@ the verified descendant's user, session and provider, and tenant membership is
 checked as before. Issuance neither rotates nor extends replay protection or
 revokes a family; outside-grace and invalid chains receive no handoff.
 
+Handoffs answered inside the sign-in chain have their own cases in the same
+gate. `browser-handoff.test.ts` covers the shared service: a held team path,
+team host, sole-team root and portal root, each proof naming exactly what was
+verified; an original anchor preserved as `fragment=`; and no answer — never an
+error — for unheld, malformed, foreign, credential-bearing, `http:`,
+unaddressable or UOA-unavailable targets and non-UOA sessions. It also proves a
+switched team's `/channels` address and that a proof for session A does not
+match session B. `auth-login-browser-handoff.test.ts` runs the real UOA
+exchange route: its `tenantHandoff` proof carries the exchanged session, the
+exact family the exchange chose, the slot and the verified team; every refused
+target leaves an otherwise identical sign-in. `tenant-handoff-redemption-postgres.test.ts`
+redeems proofs through `POST /api/auth/refresh` against the database: the proof's
+team comes back as `tenantTeam` with its signed `tenantTeamPath`, a portal proof answers none, B's cookie cannot
+redeem A's proof, and a completion asked for `tenantHandoff` binds it to the
+family and session it rotated.
+
 The local headless browser journey is:
 
 ```sh
@@ -186,6 +202,26 @@ exact selected slot, one redemption under StrictMode,
 and fragment cleanup before screenshots. No proof is written to screenshots
 or diagnostic output. Server cryptography and live UOA authority remain the
 server gate's responsibility; the browser fixture makes no live provider call.
+
+The `first-paint`, `direct-handoff`, `direct-handoff-host-race`,
+`direct-handoff-path-mismatch` and `switch-handoff` cases
+(`direct-handoff-flow.mjs`) cover the sign-in chain carrying its destination.
+`first-paint` serves the entry stylesheet without the app and checks the static
+card in `index.html`. `direct-handoff` starts signed out at
+`/login?return=<team address>`, holds the return's validation and requires the
+form (and a click) before it settles; the exchange must carry
+`browserHandoff.targetUrl`, the callback must stay on `/login` behind the card,
+and the answered `tenantHandoff` must produce exactly one document navigation
+straight to the team. `switch-handoff` picks a team in the switcher, requires
+`browserHandoff: true` and follows the answered URL. Both redeem a proof whose
+path-bound `tenantTeam` answers the destination's team read, and both fail on any
+`/api/hosts/team`, `/api/hosts/address` or `/api/auth/tenant-handoff` request.
+The host-race case holds destination host resolution until after redemption,
+proving the seed does not depend on router bootstrap. The incoming-restoration
+unit case starts with no configured basename and refuses mismatched path,
+organisation-root and unbound hints; those use the normal address lookup.
+The path-mismatch browser case changes `/design` to `/research` on the same
+origin, requires the latter's authoritative lookup and never renders Design.
 
 The two renewal-refusal cases begin with a stale bearer on both origins and
 an API `403 UOA_SESSION_REQUIRED` or `SSO_TEAM_REAUTH_REQUIRED`. Each origin

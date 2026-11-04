@@ -28,15 +28,18 @@ test('native and web parsers accept code, cancellation and provider errors', () 
     },
   )
   assert.deepEqual(
-    parseWebAuthCallbackUrl(
-      'https://app.example/login/completing?code=abc&state=s',
-      'https://app.example',
-    ),
+    parseWebAuthCallbackUrl('https://app.example/login?code=abc&state=s', 'https://app.example'),
     {
       callback: { code: 'abc', kind: 'code', state: 's' },
       // The code was minted for the provider's byte-exact /login redirect URI.
       redirectUri: 'https://app.example/login',
     },
+  )
+  // The callback completes on /login itself; the retired completion screen's
+  // path is just another route that carries no callback.
+  assert.equal(
+    parseWebAuthCallbackUrl('https://app.example/login/completing?code=abc&state=s', 'https://app.example'),
+    null,
   )
   assert.equal(
     parseWebAuthCallbackUrl('https://evil.example/login?code=abc', 'https://app.example'),
