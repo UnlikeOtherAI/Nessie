@@ -154,3 +154,13 @@ their results before the next turn. The prompt asks for small limits and no
 duplicate questions. There is no new query-array API or type-routing enum.
 Measure actual grouping and returned tokens; do not assume a saving merely
 because the loop supports batches.
+
+## Missing-document selection finding
+
+The ordinary a95 browser request for a nonexistent renewal-risk memo exceeded
+six calls while repeating broader searches and enumerating spaces. Unscoped
+knowledge search already covers accessible spaces. Clarify that scope in an
+empty result and the tool description, permit one focused alternate, and ask
+for a location after both miss unless a concrete new lead appears. Keep the
+baseline run; do not reset it. Measure three fresh requests on the final build
+against the unchanged six-call and 180-second limits.

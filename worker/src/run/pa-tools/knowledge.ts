@@ -160,9 +160,14 @@ export const runKbSearchTool = async (
     .filter((hit): hit is (typeof result.data)[number] => hit !== null)
 
   if (readableHits.length === 0) {
+    const filters = [fence ? 'channel folders' : null, input.spaceId ? 'space' : null,
+      input.projectId ? 'project' : null, input.taskId ? 'ticket' : null].filter(Boolean)
+    const scope = filters.length ? `Accessible pages with these filters: ${filters.join(', ')}.`
+      : 'Accessible knowledge pages across spaces; no space, project or ticket filter was supplied.'
     return {
       inputSummary: `query=${query}`,
-      outputPreview: `No knowledge-base pages matched "${query}".`,
+      outputPreview: `No knowledge-base pages matched "${query}".\nSearch scope: ${scope} `
+        + 'This is a search miss, not proof that no document exists.',
       toolName: 'kb_search',
     }
   }
