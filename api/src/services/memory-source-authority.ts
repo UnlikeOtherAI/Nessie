@@ -273,8 +273,8 @@ export const decideMemorySources = async (
         // A person's stated preference is their own instruction about themselves.
         explicitSubjectInstruction: intent.role === 'preference' && request.cohort?.scope === 'personal',
         markdownHash: intent.markdownHash,
-        // Learned from the run's own conversation, which the person may open.
-        mayActivate: true,
+        // Learning a procedure is evidence, not a human reliability decision.
+        mayActivate: !['procedure', 'template', 'example'].includes(intent.role),
         mayEdit: true,
         risk: intent.risk,
         role: intent.role,

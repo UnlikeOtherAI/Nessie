@@ -127,6 +127,8 @@ runDatabaseTest('memory_read rechecks guessed ids, agent privacy, suppression an
     const first = JSON.parse(await runMemoryReadTool(context, { id })) as { nextOffset: number; content: string }
     assert.equal(first.nextOffset, 4000)
     assert.equal(first.content.length, 4000)
+    assert.deepEqual(memoryIdsIn(await runMemorySearchTool(context, { query: id })), [id],
+      'an exact memory id uses the live gate without embedding')
     assert.ok(sink.list().some(scope => scope.scopeId === s.devRoomId), 'lineage is stamped before the body returns')
     const proof = sink.admittedVersions!().find(source => source.kind === 'thought' && source.id === id)
     assert.ok(proof, 'a durable source version accompanies bytes before a note can retain them')

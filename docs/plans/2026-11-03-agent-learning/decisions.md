@@ -4,47 +4,31 @@ Everything else in this plan was decided from the standing principles
 (useful, efficient, close to invisible, one mechanism per concept) and the
 2026-10-02 memory budget; each tranche names the choice it made.
 
-## Open decisions for the owner
+## Owner decisions recorded on 4 November 2026
 
-1. **Candidates in production.** A procedure learned from one run is offered
-   to later runs as a marked `candidate` index line (n4) so it can earn the
-   two verified applications that promote it. The alternative — offer nothing
-   until a person marks it reliable — never learns on its own. Recommendation:
-   offer candidates, marked; the Reliable switch remains the override.
-2. **Remember in production (r2).** Promotion by evidence, cross-agent shared
-   lessons and the evidence line in the Memories tab need a connected
-   Remember; nessie.works has none, the release is gated by Remember's
-   readiness docs, and the source-epoch fence in r2 is new design. Decide
-   whether r2 is part of this build's milestone or a separate ops release
-   after it. Recommendation: build r2 in wave 1 and schedule the
-   owner-approved window after the wave-1 gates; waves 0–1 are complete
-   without it in offline mode (human-only promotion).
-3. **Thumbs reactions as outcome evidence (n2).** 👍/👎 on an agent reply are
-   mapped to pass/fail for the memories that run applied. They are a closed,
-   structural vocabulary, not message content, but they are the only place
-   this plan reads a reaction's meaning. Recommendation: yes.
-4. **Real-model evaluation spend.** `eval:learning` on the three Ledger
-   routes (`deepseek-flash`, `qwen3.8-27b`, `anthropic/claude-haiku-5.5`) at
-   evals.md's wave-1 scale is roughly 9 fixtures × 6 arms × 3 repeats × 3
-   routes ≈ 490 held-out runs plus episodes; the harness reports the actual
-   bill. A spend cap per `eval:learning` invocation needs the owner's number.
-5. **Committing the research pack.** Done 2026-11-03 as recommended (report
-   split into three chapter files for the markdown limit). Recommendation was: commit under
-   `docs/plans/2026-11-03-agent-learning/research/` the report
-   (`agent_learning_research_report.md`), `README.md`, `evaluation_protocol.json`,
-   `evaluation_catalogue.csv`, `worked_fixtures_README.md` and
-   `source_register.json` (≈ 440 KB), with a one-paragraph provenance note
-   that the catalogue's paper citations are unverified. Do **not** commit
-   `worked_fixtures.json` to docs: its answer keys become the harness's
-   `private/` fixtures (n8) and d1's trimmed engine test fixtures, which is
-   where they are shielded from the evaluated agent. Skip the `.xlsx`, `.zip`
-   and JSON duplicates.
-6. **A new CI/Docker secret, `REMEMBER_READ_TOKEN`.** Nessie adopting
-   `@remember-ninja/learning` by Git pin needs a fine-grained read token for
-   that repository, scoped like `DEEP_AGENT_READ_TOKEN` and never widened
-   from it (deep.agent `docs/ci-access.md`). The orchestrator cannot mint it.
-7. **Weight adaptation stays out** (overview). Confirm, or name the model and
-   training path that would make SML-01's capability floor actionable.
+1. Offer candidate/provisional procedures with an explicit **Unverified** label.
+   Offline activation requires a human Reliable decision. Connected activation
+   follows Remember's authoritative receipts; an outage grants no local fallback.
+2. Complete procedure capture, gated `memory_read`, Memories lifecycle controls
+   and eval repairs. Astra reviewed this direction once. Production Remember
+   rollout stays disabled; prepare the fail-closed revocation design separately
+   in [production-revocation-design.md](production-revocation-design.md).
+3. Record thumbs reactions, verifier results, the existing correction decision
+   and failed runs as outcome evidence. A non-correction is not a passing outcome.
+4. Paid inference spend is **zero**. Use the existing Maxis Strata service and
+   local Ollama models. The runner enforces loopback endpoints and an empty
+   process-local cloud configuration. Report the actual models; do not claim
+   the original paid-route gates were run.
+5. The research pack was committed on 3 November, with its report split into
+   chapter files. Private fixture answer keys remain in the evaluator only;
+   the pack's paper citations remain unverified.
+6. `REMEMBER_READ_TOKEN` was installed on Nessie on 4 November using an existing
+   GitHub credential, as the owner authorized. This credential is broader than
+   the originally requested fine-grained token. `DEEP_AGENT_READ_TOKEN` was not
+   widened. Actions successfully installed the pinned private package.
+7. No weight adaptation or production identity migration is part of this
+   milestone. Keep `learning_outbox`; do not remove it while the production
+   protocol and its consumers are unresolved.
 
 ## Unverified items (explicit, not assumed)
 

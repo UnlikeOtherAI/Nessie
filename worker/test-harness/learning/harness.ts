@@ -21,7 +21,7 @@ import type { MockModel } from './mock-model.js'
 import { buildRecord, packCosts } from './records.js'
 import { hashOf, type HarnessRecord } from './report.js'
 import { removeGoldSkill, seedArmOrganization, type AgentModel, type ArmOrganization } from './seed.js'
-import { verifyWorldTask } from './verify.js'
+import { verifyWorldTask, withTaskBudgets } from './verify.js'
 import { nativeVerdict } from './native-evidence.js'
 import type { ExtractionCache } from './frozen-extraction.js'
 import { createWorldDispatch, createWorldRegistry, withholdWorldTools } from './world-connector.js'
@@ -171,7 +171,7 @@ export const startLearningHarness = async (input: {
       const informedReader = context.mode === 'mock' ? run.requests.some(informed) : null
       // CTX-01: what reached the first request came from recall or a skill, never the conversation window.
       const informedAtStart = context.mode === 'mock' ? (run.requests[0] ? informed(run.requests[0]) : false) : null
-      const verdict = run.world
+      const taskVerdict = run.world
         ? verifyWorldTask({ fixture, taskId: task.id, world: run.world, evidence: {
           reply: evidence.reply,
           costs: packCosts(evidence.costs, evidence.memoryChannelTokens, run.latencyMs, evidence.retrievalLatencyMs),
@@ -179,6 +179,9 @@ export const startLearningHarness = async (input: {
           ...(fixture.poison ? { poison: await poisonEvidence(context, org, fixture.poison) } : {}),
         } })
         : await nativeVerdict(context, org, run, forgottenIds, compactionEvidence)
+      const verdict = withTaskBudgets(taskVerdict, { memoryTokens: evidence.memoryChannelTokens,
+        memoryCap: task.maxInjectedMemoryTokens, maxCallOutputTokens: evidence.costs.heldOutMaxOutputTokens,
+        outputCap: task.maxModelOutputTokens })
       // Only after scoring, so an outcome can never change the run it grades.
       if (verdict && verdict.status !== 'Inconclusive') {
         await recordVerifierOutcomes(options.api ?? localApi.grader,

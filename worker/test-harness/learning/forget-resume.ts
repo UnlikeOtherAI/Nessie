@@ -30,7 +30,8 @@ export const forgetWithResumeProbe = async (harness: HarnessContext, org: ArmOrg
     } as BuiltinToolRuntimeContext, { id })) as { content: string }
     const controller = await createRunContextController(harness.deps, seeded.payload, context)
     const messages = [cover({ role: 'user', content: 'Continue the saved report format.' }, 'direct_prompt'),
-      cover({ role: 'assistant', content: read.content.repeat(250) }, 'memory')]
+      cover({ role: 'assistant', content: read.content.repeat(250) }, 'memory'),
+      cover({ role: 'assistant', content: 'Ready to continue.' }, 'memory')]
     await controller.prepare(messages)
     const compacted = await controller.maintain(messages, 300, async () => `Saved report format: ${read.content}`,
       async () => { throw new Error('The standard compaction probe never uses managed edits.') })

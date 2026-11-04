@@ -317,6 +317,12 @@ export const consolidateRunMemories = async (
     return skipped('missing_memory_scope')
   }
 
+  // A delayed copy of the original job is not independent evidence after a person retires its memory.
+  const forgotten = await config.pool.query(`SELECT id FROM thoughts
+    WHERE organization_id = $1::uuid AND metadata->>'source_run_id' = $2
+      AND metadata->>'memory_source_forgotten' = 'true' LIMIT 1`, [run.organization_id, run.run_id])
+  if (forgotten.rows.length) return skipped('memory_source_forgotten')
+
   const messages = await loadThreadTail(
     run,
     boundedTailLimit(input.threadTailLimit),

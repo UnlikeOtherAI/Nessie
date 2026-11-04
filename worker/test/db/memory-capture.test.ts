@@ -442,3 +442,20 @@ runDatabaseTest('a repeated memory updates the one it repeats; a newer statement
     assert.equal(newer?.metadata?.['supersedes'], older?.id)
   })
 })
+
+
+runDatabaseTest('a retired source run cannot regenerate its episode or ask extraction on redelivery', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const { payload } = await completedRun(prisma, s, { agentId: s.privateAgentId, askedBy: s.ceoId,
+      channelId: s.homeRoomId, turns: [{ from: s.ceoId, text: 'Remember the weekly report format.' },
+        { from: null, text: 'Saved the weekly report format.' }] })
+    await consolidate(prisma, pool, payload, () => ({ candidates: [] }))
+    const thought = await prisma.thought.findFirstOrThrow({ where: { organizationId: s.organizationId,
+      metadata: { path: ['source_run_id'], equals: payload.runId } } })
+    await prisma.thought.update({ where: { id: thought.id }, data: { deletedAt: new Date(),
+      metadata: { ...(thought.metadata as Record<string, string>), memory_source_forgotten: true } } })
+    const asked = await consolidate(prisma, pool, payload, () => { throw new Error('A retired source must not extract.') })
+    assert.equal(asked.length, 0)
+    assert.equal(await prisma.thought.count({ where: { organizationId: s.organizationId, deletedAt: null } }), 0)
+  })
+})

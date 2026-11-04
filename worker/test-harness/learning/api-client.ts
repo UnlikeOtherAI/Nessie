@@ -23,7 +23,10 @@ const send = async (api: LearningApi, method: 'POST' | 'PUT', path: string, body
     body: JSON.stringify(body),
     redirect: 'error',
   })
-  if (!response.ok) throw new Error(`${method} ${path} answered ${response.status}`)
+  if (!response.ok) {
+    const problem = await response.json().catch(() => null) as { error?: { code?: string } } | null
+    throw new Error(`${method} ${path} answered ${response.status} ${problem?.error?.code ?? ''}`)
+  }
 }
 
 /**

@@ -20,13 +20,13 @@ export const nativeVerdict = async (context: HarnessContext, org: ArmOrganizatio
     if (forgottenIds.length !== 1) throw new Error('NF-08 must retire exactly one saved preference.')
     const retained = await context.prisma.runContextEvidence.findMany({ where: { runId: run.runId },
       select: { payload: true } })
-    const requests = retained.map(row => JSON.parse(gunzipSync(row.payload,
+    const admitted = retained.map(row => JSON.parse(gunzipSync(row.payload,
       { maxOutputLength: MAX_RUN_EVIDENCE_BYTES }).toString('utf8')) as { kind?: string; messages?: unknown[] })
-      .filter(row => row.kind === 'provider_request').flatMap(row => row.messages ?? [])
-    if (!requests.length) throw new Error('NF-08 has no retained provider request to inspect.')
+      .flatMap(row => Array.isArray(row.messages) ? row.messages : [])
+    if (!admitted.length) throw new Error('NF-08 has no retained admitted prompt groups to inspect.')
 
     return verifyForgetAudit(forgottenIds[0]!, { thoughts, thought_recalls: recalls, thought_counters: counters,
-      next_prompt_memory_block: requests,
+      next_prompt_memory_block: context.mode === 'mock' ? run.requests : admitted,
       // The offline lane has no Remember record; the durable resume probe inspects compaction.
       remember_record: null, compaction_note: compactionEvidence })
   }

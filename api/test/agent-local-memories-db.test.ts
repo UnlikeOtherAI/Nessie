@@ -175,9 +175,20 @@ dbTest('learned procedures support reliable decisions, immutable correction, rep
     const saved = await f.save(markdown)
     await d.prisma.thought.update({ where: { id: saved.id }, data: { ownerId: f.agent.id, ownerType: 'agent',
       audienceType: 'channel', audienceId: f.channel.id, memoryType: 'procedural', memoryCategory: 'fact',
-      metadata: { kind: 'procedure', memory_origin: 'post_run_consolidation', learning: { kind: 'procedure',
+      metadata: { kind: 'procedure', memory_origin: 'post_run_consolidation', source_run_id: f.run.id,
+        source_message_ids: [f.message.id], learning: { kind: 'procedure',
         state: 'candidate', descriptor: 'Check report totals', applicability: 'Reviewing reports.', toolNames: ['kb_read'],
         evidence: { runIds: [f.run.id], toolCallIds: [] }, supersedes: [], uncertainty: 0.5, provenance: 'observed' } } } })
+    const derivative = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+      ownerId: f.agent.id, ownerType: 'agent', audienceType: 'channel', audienceId: f.channel.id,
+      content: 'The run summarized the same source.', contentHash: randomUUID(), memoryType: 'episodic',
+      memoryCategory: 'intent', appliedCount: 3, passedCount: 2, metadata: { kind: 'experience',
+        memory_origin: 'post_run_consolidation', source_run_id: f.run.id, source_message_ids: [f.message.id] } } })
+    const independent = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
+      ownerId: f.agent.id, ownerType: 'agent', audienceType: 'channel', audienceId: f.channel.id,
+      content: markdown, contentHash: randomUUID(), memoryType: 'episodic', memoryCategory: 'intent',
+      metadata: { kind: 'experience', memory_origin: 'post_run_consolidation', source_run_id: randomUUID(),
+        source_message_ids: [randomUUID()] } } })
     const id = `learned.${saved.id}`
     const listed = await d.call('GET', '?store=learned')
     assert.equal(listed.statusCode, 200, listed.body)
@@ -199,6 +210,12 @@ dbTest('learned procedures support reliable decisions, immutable correction, rep
     assert.equal(edit.statusCode, 200, edit.body)
     const nextId = edit.json().data.revisionId as string
     assert.notEqual(nextId, id)
+    const retiredDerivative = await d.prisma.thought.findUniqueOrThrow({ where: { id: derivative.id } })
+    assert.ok(retiredDerivative.deletedAt, 'the same source cannot survive inside an episode')
+    assert.deepEqual([retiredDerivative.appliedCount, retiredDerivative.passedCount], [0, 0])
+    assert.equal((await d.prisma.thought.findUniqueOrThrow({ where: { id: independent.id } })).deletedAt, null,
+      'identical prose with independent evidence is not a derivative')
+
     assert.equal((await d.call('GET', `/${nextId}`)).json().data.state, 'candidate')
     const replay = await d.call('POST', `/${id}/revisions`, { markdown: nextText, requestId })
     assert.equal(replay.statusCode, 200, replay.body)
