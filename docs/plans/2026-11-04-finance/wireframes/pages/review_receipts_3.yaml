@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8647
+        - id: row_8677
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8645
+            - id: button_8675
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8646
+            - id: icon_8676
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8644
+            - id: heading_8674
               component: heading
               props:
                 text: Receipts · review 3
                 level: 1
-        - id: divider_8650
+        - id: divider_8680
           component: divider
           props: {}
-        - id: button_2958
+        - id: button_2971
           component: button
           props:
             label: Receipt problems
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: problems
-        - id: button_2959
+        - id: button_2972
           component: button
           props:
             label: OfficeLab · OL-1082 changed
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_conflict
-        - id: button_2960
+        - id: button_2973
           component: button
           props:
             label: Keep your OfficeLab changes?
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: unsaved_receipt
-        - id: button_2961
+        - id: button_2974
           component: button
           props:
             label: Original receipt
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_source
-        - id: button_2962
+        - id: button_2975
           component: button
           props:
             label: Original receipt · page 2
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_source_2
-        - id: button_2963
+        - id: button_2976
           component: button
           props:
             label: Receipt history
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_history
-        - id: button_2964
+        - id: button_2977
           component: button
           props:
             label: Duplicate receipts
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: duplicates
-        - id: button_2965
+        - id: button_2978
           component: button
           props:
             label: Compare duplicate receipts
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: duplicate_compare
-        - id: button_2966
+        - id: button_2979
           component: button
           props:
             label: Keep the first upload?
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: duplicate_confirm
-        - id: button_2967
+        - id: button_2980
           component: button
           props:
             label: Keep both receipts
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: duplicate_separate
-        - id: button_2968
+        - id: button_2981
           component: button
           props:
             label: OfficeLab · email copy
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_duplicate
-        - id: button_2969
+        - id: button_2982
           component: button
           props:
             label: Duplicate decisions

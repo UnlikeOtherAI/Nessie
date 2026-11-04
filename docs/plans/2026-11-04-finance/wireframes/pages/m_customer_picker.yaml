@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10293
+        - id: row_10323
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10291
+            - id: button_10321
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_new
-            - id: icon_10292
+            - id: icon_10322
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10290
+            - id: heading_10320
               component: heading
               props:
                 text: Choose customer
                 level: 1
               size:
                 width: 180
-            - id: button_10289
+            - id: button_10319
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10301
+        - id: divider_10331
           component: divider
           props: {}
         - id: input_945
@@ -121,7 +121,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10302
+        - id: text_10332
           component: text
           props:
             text: Northstar · Studio
@@ -135,31 +135,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10294
+        - id: heading_10324
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10295
+        - id: paragraph_10325
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_10296
+        - id: divider_10326
           component: divider
           props: {}
-        - id: heading_10297
+        - id: heading_10327
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10298
+        - id: paragraph_10328
           component: paragraph
           props:
             text: Choose customer
-        - id: button_10288
+        - id: button_10318
           component: button
           props:
             label: Ask agent
@@ -172,7 +172,7 @@ page:
               value: Choose customer · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10299
+        - id: button_10329
           component: button
           props:
             label: Close panel

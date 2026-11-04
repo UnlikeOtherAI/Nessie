@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10942
+        - id: row_10972
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_10941
+            - id: icon_10971
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10940
+            - id: heading_10970
               component: heading
               props:
                 text: Reports
                 level: 1
               size:
                 width: 240
-            - id: button_10939
+            - id: button_10969
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10950
+        - id: divider_10980
           component: divider
           props: {}
         - id: grid_1303
@@ -284,7 +284,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10951
+        - id: text_10981
           component: text
           props:
             text: Northstar · Studio
@@ -298,30 +298,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_10943
+        - id: heading_10973
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10944
+        - id: paragraph_10974
           component: paragraph
           props:
             text: >-
               Reports name their date basis, source records and exclusions. Cash movement and invoice amounts
               are not added together.
-        - id: divider_10945
+        - id: divider_10975
           component: divider
           props: {}
-        - id: heading_10946
+        - id: heading_10976
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10947
+        - id: paragraph_10977
           component: paragraph
           props:
             text: Reports
-        - id: button_10938
+        - id: button_10968
           component: button
           props:
             label: Ask agent
@@ -334,7 +334,7 @@ page:
               value: Reports · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10948
+        - id: button_10978
           component: button
           props:
             label: Close panel

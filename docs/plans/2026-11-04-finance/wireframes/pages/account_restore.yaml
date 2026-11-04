@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4718
+        - id: row_4732
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4716
+            - id: button_4730
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts_archived
-            - id: icon_4717
+            - id: icon_4731
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4715
+            - id: heading_4729
               component: heading
               props:
                 text: Restore Old cash box?
                 level: 1
-            - id: button_4714
+            - id: button_4728
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account_restore
-        - id: divider_4725
+        - id: divider_4739
           component: divider
           props: {}
-        - id: split_4724
+        - id: split_4738
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4723
+            - id: stack_4737
               component: stack
               props:
                 gap: 20
@@ -97,7 +97,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: accounts_archived
-            - id: section_4722
+            - id: section_4736
               component: section
               props: {}
               surface: false
@@ -118,16 +118,16 @@ page:
                   sizeKey: help_size_account_restore
                   collapsedKey: help_account_restore
               children:
-                - id: heading_4719
+                - id: heading_4733
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4720
+                - id: paragraph_4734
                   component: paragraph
                   props:
                     text: Restore Old cash box?
-                - id: button_4713
+                - id: button_4727
                   component: button
                   props:
                     label: Ask agent
@@ -140,7 +140,7 @@ page:
                       value: Restore Old cash box? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4721
+                - id: button_4735
                   component: button
                   props:
                     label: Close panel
@@ -154,13 +154,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4726
+        - id: text_4740
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4727
+        - id: nav_4741
           component: nav
           props:
             items:
@@ -186,7 +186,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4728
+        - id: nav_4742
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3883
+        - id: row_3897
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3881
+            - id: button_3895
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: problems
-            - id: icon_3882
+            - id: icon_3896
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3880
+            - id: heading_3894
               component: heading
               props:
                 text: Damaged_scan.pdf
                 level: 1
-            - id: button_3879
+            - id: button_3893
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_failed
-        - id: divider_3897
+        - id: divider_3911
           component: divider
           props: {}
-        - id: split_3896
+        - id: split_3910
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3895
+            - id: stack_3909
               component: stack
               props:
                 gap: 20
@@ -118,7 +118,7 @@ page:
                     text: >-
                       Retrying creates no second receipt. Existing reviewed edits are preserved for
                       comparison.
-            - id: section_3894
+            - id: section_3908
               component: section
               props: {}
               surface: false
@@ -139,44 +139,44 @@ page:
                   sizeKey: help_size_receipt_failed
                   collapsedKey: help_receipt_failed
               children:
-                - id: heading_3884
+                - id: heading_3898
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3885
+                - id: paragraph_3899
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3886
+                - id: paragraph_3900
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3887
+                - id: paragraph_3901
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3888
+                - id: paragraph_3902
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3889
+                - id: paragraph_3903
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3890
+                - id: divider_3904
                   component: divider
                   props: {}
-                - id: heading_3891
+                - id: heading_3905
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3892
+                - id: paragraph_3906
                   component: paragraph
                   props:
                     text: Damaged_scan.pdf
-                - id: button_3878
+                - id: button_3892
                   component: button
                   props:
                     label: Ask agent
@@ -189,7 +189,7 @@ page:
                       value: Damaged_scan.pdf · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3893
+                - id: button_3907
                   component: button
                   props:
                     label: Close panel
@@ -203,13 +203,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3898
+        - id: text_3912
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_3899
+        - id: nav_3913
           component: nav
           props:
             items:
@@ -235,7 +235,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3900
+        - id: nav_3914
           component: nav
           props:
             items:

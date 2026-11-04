@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5321
+        - id: row_5335
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5319
+            - id: button_5333
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier
-            - id: icon_5320
+            - id: icon_5334
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5318
+            - id: heading_5332
               component: heading
               props:
                 text: Merge supplier records
                 level: 1
-            - id: button_5317
+            - id: button_5331
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_merge
-        - id: divider_5328
+        - id: divider_5342
           component: divider
           props: {}
-        - id: split_5327
+        - id: split_5341
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5326
+            - id: stack_5340
               component: stack
               props:
                 gap: 20
@@ -110,7 +110,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: supplier
-            - id: section_5325
+            - id: section_5339
               component: section
               props: {}
               surface: false
@@ -131,16 +131,16 @@ page:
                   sizeKey: help_size_supplier_merge
                   collapsedKey: help_supplier_merge
               children:
-                - id: heading_5322
+                - id: heading_5336
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5323
+                - id: paragraph_5337
                   component: paragraph
                   props:
                     text: Merge supplier records
-                - id: button_5316
+                - id: button_5330
                   component: button
                   props:
                     label: Ask agent
@@ -153,7 +153,7 @@ page:
                       value: Merge supplier records · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5324
+                - id: button_5338
                   component: button
                   props:
                     label: Close panel
@@ -167,13 +167,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5329
+        - id: text_5343
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5330
+        - id: nav_5344
           component: nav
           props:
             items:
@@ -199,7 +199,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5331
+        - id: nav_5345
           component: nav
           props:
             items:

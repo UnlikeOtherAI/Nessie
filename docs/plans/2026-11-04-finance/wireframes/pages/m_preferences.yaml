@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11100
+        - id: row_11130
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_11099
+            - id: icon_11129
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11098
+            - id: heading_11128
               component: heading
               props:
                 text: Finance preferences
                 level: 1
               size:
                 width: 240
-            - id: button_11097
+            - id: button_11127
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11108
+        - id: divider_11138
           component: divider
           props: {}
         - id: section_1440
@@ -364,7 +364,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11109
+        - id: text_11139
           component: text
           props:
             text: Northstar · Studio
@@ -378,30 +378,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_11101
+        - id: heading_11131
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_11102
+        - id: paragraph_11132
           component: paragraph
           props:
             text: >-
               These settings affect this team’s financial records. Your UI language comes from your existing
               Nessie account preference.
-        - id: divider_11103
+        - id: divider_11133
           component: divider
           props: {}
-        - id: heading_11104
+        - id: heading_11134
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11105
+        - id: paragraph_11135
           component: paragraph
           props:
             text: Finance preferences
-        - id: button_11096
+        - id: button_11126
           component: button
           props:
             label: Ask agent
@@ -414,7 +414,7 @@ page:
               value: Finance preferences · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11106
+        - id: button_11136
           component: button
           props:
             label: Close panel

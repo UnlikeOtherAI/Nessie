@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6889
+        - id: row_6903
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6887
+            - id: button_6901
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: agent_request
-            - id: icon_6888
+            - id: icon_6902
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6886
+            - id: heading_6900
               component: heading
               props:
                 text: CFO · request received
                 level: 1
-        - id: divider_6892
+        - id: divider_6906
           component: divider
           props: {}
         - id: text_1907
@@ -80,13 +80,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6893
+        - id: text_6907
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6894
+        - id: nav_6908
           component: nav
           props:
             items:
@@ -112,7 +112,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6895
+        - id: nav_6909
           component: nav
           props:
             items:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8275
+        - id: row_8289
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8273
+            - id: button_8287
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_8274
+            - id: icon_8288
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8272
+            - id: heading_8286
               component: heading
               props:
                 text: INV-013 · overdue
                 level: 1
-            - id: button_8271
+            - id: button_8285
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_overdue
-        - id: divider_8282
+        - id: divider_8296
           component: divider
           props: {}
-        - id: split_8281
+        - id: split_8295
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8280
+            - id: stack_8294
               component: stack
               props:
                 gap: 20
@@ -122,7 +122,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: payment_new_013
-            - id: section_8279
+            - id: section_8293
               component: section
               props: {}
               surface: false
@@ -143,16 +143,16 @@ page:
                   sizeKey: help_size_invoice_overdue
                   collapsedKey: help_invoice_overdue
               children:
-                - id: heading_8276
+                - id: heading_8290
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8277
+                - id: paragraph_8291
                   component: paragraph
                   props:
                     text: INV-013 · overdue
-                - id: button_8270
+                - id: button_8284
                   component: button
                   props:
                     label: Ask agent
@@ -165,7 +165,7 @@ page:
                       value: INV-013 · overdue · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8278
+                - id: button_8292
                   component: button
                   props:
                     label: Close panel
@@ -179,13 +179,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8283
+        - id: text_8297
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_8284
+        - id: nav_8298
           component: nav
           props:
             items:
@@ -211,7 +211,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8285
+        - id: nav_8299
           component: nav
           props:
             items:

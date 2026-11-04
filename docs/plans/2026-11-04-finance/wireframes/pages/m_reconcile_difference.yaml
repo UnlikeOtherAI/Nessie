@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10159
+        - id: row_10189
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10157
+            - id: button_10187
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_match
-            - id: icon_10158
+            - id: icon_10188
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10156
+            - id: heading_10186
               component: heading
               props:
                 text: Resolve £24.60 difference
                 level: 1
               size:
                 width: 180
-            - id: button_10155
+            - id: button_10185
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10164
+        - id: divider_10194
           component: divider
           props: {}
         - id: alert_1833
@@ -145,7 +145,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10165
+        - id: text_10195
           component: text
           props:
             text: Northstar · Studio
@@ -159,16 +159,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10160
+        - id: heading_10190
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10161
+        - id: paragraph_10191
           component: paragraph
           props:
             text: Resolve £24.60 difference
-        - id: button_10154
+        - id: button_10184
           component: button
           props:
             label: Ask agent
@@ -181,7 +181,7 @@ page:
               value: Resolve £24.60 difference · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10162
+        - id: button_10192
           component: button
           props:
             label: Close panel

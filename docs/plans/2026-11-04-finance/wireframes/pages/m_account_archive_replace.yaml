@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13026
+        - id: row_13056
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13024
+            - id: button_13054
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_archive
-            - id: icon_13025
+            - id: icon_13055
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13023
+            - id: heading_13053
               component: heading
               props:
                 text: Replace schedule account
                 level: 1
               size:
                 width: 180
-            - id: button_13022
+            - id: button_13052
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13031
+        - id: divider_13061
           component: divider
           props: {}
         - id: paragraph_2305
@@ -87,7 +87,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13032
+        - id: text_13062
           component: text
           props:
             text: Northstar · Studio
@@ -101,16 +101,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13027
+        - id: heading_13057
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13028
+        - id: paragraph_13058
           component: paragraph
           props:
             text: Replace schedule account
-        - id: button_13021
+        - id: button_13051
           component: button
           props:
             label: Ask agent
@@ -123,7 +123,7 @@ page:
               value: Replace schedule account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13029
+        - id: button_13059
           component: button
           props:
             label: Close panel

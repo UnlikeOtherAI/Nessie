@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13626
+        - id: row_13668
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13624
+            - id: button_13666
               component: button
               props:
                 label: Back
@@ -36,22 +36,22 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_map
-            - id: icon_13625
+            - id: icon_13667
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13623
+            - id: heading_13665
               component: heading
               props:
                 text: Schedules · review 1
                 level: 1
               size:
                 width: 180
-        - id: divider_13629
+        - id: divider_13671
           component: divider
           props: {}
-        - id: button_3134
+        - id: button_3147
           component: button
           props:
             label: Scheduled entries
@@ -60,7 +60,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedules
-        - id: button_3135
+        - id: button_3148
           component: button
           props:
             label: Studio rent
@@ -69,7 +69,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedule
-        - id: button_3136
+        - id: button_3149
           component: button
           props:
             label: Scheduled entry
@@ -78,7 +78,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedule_new
-        - id: button_3137
+        - id: button_3150
           component: button
           props:
             label: Studio rent · paused
@@ -87,7 +87,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedule_paused
-        - id: button_3138
+        - id: button_3151
           component: button
           props:
             label: Resume Studio rent
@@ -96,7 +96,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedule_resume
-        - id: button_3139
+        - id: button_3152
           component: button
           props:
             label: Software subscription · needs attention
@@ -105,7 +105,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_schedule_failed
-        - id: button_3140
+        - id: button_3153
           component: button
           props:
             label: Transaction templates
@@ -114,7 +114,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_templates
-        - id: button_3141
+        - id: button_3154
           component: button
           props:
             label: Transaction template
@@ -123,7 +123,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_template_edit
-        - id: button_3142
+        - id: button_3155
           component: button
           props:
             label: Software subscription
@@ -132,7 +132,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_software_schedule_edit
-        - id: button_3143
+        - id: button_3156
           component: button
           props:
             label: Software subscription · paused
@@ -141,7 +141,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_software_schedule_paused
-        - id: button_3144
+        - id: button_3157
           component: button
           props:
             label: Software subscription · active
@@ -150,7 +150,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_software_schedule_fixed
-        - id: button_3145
+        - id: button_3158
           component: button
           props:
             label: Weekly entry

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11231
+        - id: row_11261
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11229
+            - id: button_11259
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_category_edit
-            - id: icon_11230
+            - id: icon_11260
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11228
+            - id: heading_11258
               component: heading
               props:
                 text: Archive Office supplies?
                 level: 1
               size:
                 width: 180
-            - id: button_11227
+            - id: button_11257
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11236
+        - id: divider_11266
           component: divider
           props: {}
         - id: paragraph_1502
@@ -100,7 +100,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11237
+        - id: text_11267
           component: text
           props:
             text: Northstar · Studio
@@ -114,16 +114,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11232
+        - id: heading_11262
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11233
+        - id: paragraph_11263
           component: paragraph
           props:
             text: Archive Office supplies?
-        - id: button_11226
+        - id: button_11256
           component: button
           props:
             label: Ask agent
@@ -136,7 +136,7 @@ page:
               value: Archive Office supplies? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11234
+        - id: button_11264
           component: button
           props:
             label: Close panel

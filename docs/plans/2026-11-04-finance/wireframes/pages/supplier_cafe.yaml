@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8533
+        - id: row_8547
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8531
+            - id: button_8545
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: suppliers_page_2
-            - id: icon_8532
+            - id: icon_8546
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8530
+            - id: heading_8544
               component: heading
               props:
                 text: Harbour Cafe
                 level: 1
-            - id: button_8529
+            - id: button_8543
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_cafe
-        - id: divider_8540
+        - id: divider_8554
           component: divider
           props: {}
-        - id: split_8539
+        - id: split_8553
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8538
+            - id: stack_8552
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_8537
+            - id: section_8551
               component: section
               props: {}
               surface: false
@@ -126,16 +126,16 @@ page:
                   sizeKey: help_size_supplier_cafe
                   collapsedKey: help_supplier_cafe
               children:
-                - id: heading_8534
+                - id: heading_8548
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8535
+                - id: paragraph_8549
                   component: paragraph
                   props:
                     text: Harbour Cafe
-                - id: button_8528
+                - id: button_8542
                   component: button
                   props:
                     label: Ask agent
@@ -148,7 +148,7 @@ page:
                       value: Harbour Cafe · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8536
+                - id: button_8550
                   component: button
                   props:
                     label: Close panel
@@ -162,13 +162,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8541
+        - id: text_8555
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_8542
+        - id: nav_8556
           component: nav
           props:
             items:
@@ -194,7 +194,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8543
+        - id: nav_8557
           component: nav
           props:
             items:

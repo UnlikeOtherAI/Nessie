@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6401
+        - id: row_6415
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6399
+            - id: button_6413
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_issued
-            - id: icon_6400
+            - id: icon_6414
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6398
+            - id: heading_6412
               component: heading
               props:
                 text: Send invoice to Oak & Co
                 level: 1
-        - id: divider_6404
+        - id: divider_6418
           component: divider
           props: {}
         - id: paragraph_1713
@@ -118,13 +118,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6405
+        - id: text_6419
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6406
+        - id: nav_6420
           component: nav
           props:
             items:
@@ -150,7 +150,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6407
+        - id: nav_6421
           component: nav
           props:
             items:

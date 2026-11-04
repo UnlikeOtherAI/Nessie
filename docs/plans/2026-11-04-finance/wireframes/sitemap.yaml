@@ -599,6 +599,8 @@ appState:
   help_size_card_payment_recorded: 250
   help_payment_review_013: false
   help_size_payment_review_013: 250
+  help_software_missed_saved: false
+  help_size_software_missed_saved: 250
   help_review_receipts_1: false
   help_size_review_receipts_1: 250
   help_review_receipts_2: false
@@ -1852,6 +1854,10 @@ routes:
   - id: payment_review_013
     path: /payment-review-013
     page: payment_review_013
+    template: finance_desktop
+  - id: software_missed_saved
+    path: /software-missed-saved
+    page: software_missed_saved
     template: finance_desktop
   - id: review_receipts_1
     path: /review-receipts-1
@@ -3168,6 +3174,10 @@ routes:
   - id: m_payment_review_013
     path: /phone/payment-review-013
     page: m_payment_review_013
+    template: finance_mobile
+  - id: m_software_missed_saved
+    path: /phone/software-missed-saved
+    page: m_software_missed_saved
     template: finance_mobile
   - id: m_review_receipts_1
     path: /phone/review-receipts-1

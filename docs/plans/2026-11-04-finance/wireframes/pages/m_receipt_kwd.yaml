@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12261
+        - id: row_12291
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12259
+            - id: button_12289
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_12260
+            - id: icon_12290
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_12258
+            - id: heading_12288
               component: heading
               props:
                 text: Kuwait Supplies · amount review
                 level: 1
               size:
                 width: 180
-            - id: button_12257
+            - id: button_12287
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12273
+        - id: divider_12303
           component: divider
           props: {}
         - id: badge_2002
@@ -99,10 +99,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_kwd_ready
-        - id: divider_12274
+        - id: divider_12304
           component: divider
           props: {}
-        - id: section_12276
+        - id: section_12306
           component: section
           props:
             title: "Prototype only: show another state"
@@ -111,7 +111,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_12275
+            - id: button_12305
               component: button
               props:
                 label: Invalid precision
@@ -123,7 +123,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12277
+        - id: text_12307
           component: text
           props:
             text: Northstar · Studio
@@ -137,44 +137,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_12262
+        - id: heading_12292
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_12263
+        - id: paragraph_12293
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_12264
+        - id: paragraph_12294
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_12265
+        - id: paragraph_12295
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_12266
+        - id: paragraph_12296
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_12267
+        - id: paragraph_12297
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_12268
+        - id: divider_12298
           component: divider
           props: {}
-        - id: heading_12269
+        - id: heading_12299
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12270
+        - id: paragraph_12300
           component: paragraph
           props:
             text: Kuwait Supplies · amount review
-        - id: button_12256
+        - id: button_12286
           component: button
           props:
             label: Ask agent
@@ -187,7 +187,7 @@ page:
               value: Kuwait Supplies · amount review · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12271
+        - id: button_12301
           component: button
           props:
             label: Close panel

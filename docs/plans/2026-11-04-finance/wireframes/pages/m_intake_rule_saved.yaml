@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11315
+        - id: row_11345
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11313
+            - id: button_11343
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: icon_11314
+            - id: icon_11344
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11312
+            - id: heading_11342
               component: heading
               props:
                 text: Forwarding rule saved
                 level: 1
               size:
                 width: 180
-            - id: button_11311
+            - id: button_11341
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11320
+        - id: divider_11350
           component: divider
           props: {}
         - id: alert_1558
@@ -95,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11321
+        - id: text_11351
           component: text
           props:
             text: Northstar · Studio
@@ -109,16 +109,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11316
+        - id: heading_11346
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11317
+        - id: paragraph_11347
           component: paragraph
           props:
             text: Forwarding rule saved
-        - id: button_11310
+        - id: button_11340
           component: button
           props:
             label: Ask agent
@@ -131,7 +131,7 @@ page:
               value: Forwarding rule saved · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11318
+        - id: button_11348
           component: button
           props:
             label: Close panel

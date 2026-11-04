@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11550
+        - id: row_11580
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11548
+            - id: button_11578
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issued
-            - id: icon_11549
+            - id: icon_11579
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11547
+            - id: heading_11577
               component: heading
               props:
                 text: Send invoice to Oak & Co
                 level: 1
               size:
                 width: 180
-        - id: divider_11553
+        - id: divider_11583
           component: divider
           props: {}
         - id: paragraph_1713
@@ -60,7 +60,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_11556
+            - id: section_11586
               component: section
               props:
                 title: ""
@@ -69,15 +69,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_11554
+                - id: paragraph_11584
                   component: paragraph
                   props:
                     text: "Field: To"
-                - id: paragraph_11555
+                - id: paragraph_11585
                   component: paragraph
                   props:
                     text: "Value: accounts@oak.example"
-            - id: section_11559
+            - id: section_11589
               component: section
               props:
                 title: ""
@@ -86,15 +86,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_11557
+                - id: paragraph_11587
                   component: paragraph
                   props:
                     text: "Field: Subject"
-                - id: paragraph_11558
+                - id: paragraph_11588
                   component: paragraph
                   props:
                     text: "Value: Invoice INV-015 from Northstar Studio"
-            - id: section_11562
+            - id: section_11592
               component: section
               props:
                 title: ""
@@ -103,11 +103,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_11560
+                - id: paragraph_11590
                   component: paragraph
                   props:
                     text: "Field: Attachment"
-                - id: paragraph_11561
+                - id: paragraph_11591
                   component: paragraph
                   props:
                     text: "Value: INV-015.pdf · £600.00 GBP"
@@ -162,7 +162,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11563
+        - id: text_11593
           component: text
           props:
             text: Northstar · Studio

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13116
+        - id: row_13146
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13114
+            - id: button_13144
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_13115
+            - id: icon_13145
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_13113
+            - id: heading_13143
               component: heading
               props:
                 text: Studio internet · SI-028
                 level: 1
               size:
                 width: 180
-            - id: button_13112
+            - id: button_13142
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13124
+        - id: divider_13154
           component: divider
           props: {}
         - id: badge_2382
@@ -85,7 +85,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13125
+        - id: text_13155
           component: text
           props:
             text: Northstar · Studio
@@ -99,30 +99,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_13117
+        - id: heading_13147
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_13118
+        - id: paragraph_13148
           component: paragraph
           props:
             text: >-
               Compare the supplier, date and amounts with the original. Ready means reviewed, not paid or
               reconciled.
-        - id: divider_13119
+        - id: divider_13149
           component: divider
           props: {}
-        - id: heading_13120
+        - id: heading_13150
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13121
+        - id: paragraph_13151
           component: paragraph
           props:
             text: Studio internet · SI-028
-        - id: button_13111
+        - id: button_13141
           component: button
           props:
             label: Ask agent
@@ -135,7 +135,7 @@ page:
               value: Studio internet · SI-028 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13122
+        - id: button_13152
           component: button
           props:
             label: Close panel

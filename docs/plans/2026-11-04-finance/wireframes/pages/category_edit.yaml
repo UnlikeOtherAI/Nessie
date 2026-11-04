@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6006
+        - id: row_6020
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6004
+            - id: button_6018
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: categories
-            - id: icon_6005
+            - id: icon_6019
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6003
+            - id: heading_6017
               component: heading
               props:
                 text: Category
                 level: 1
-            - id: button_6002
+            - id: button_6016
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_category_edit
-        - id: divider_6013
+        - id: divider_6027
           component: divider
           props: {}
-        - id: split_6012
+        - id: split_6026
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6011
+            - id: stack_6025
               component: stack
               props:
                 gap: 20
@@ -122,7 +122,7 @@ page:
                     text: >-
                       Archiving keeps historical classification. Existing transactions are not silently
                       recategorised.
-            - id: section_6010
+            - id: section_6024
               component: section
               props: {}
               surface: false
@@ -143,16 +143,16 @@ page:
                   sizeKey: help_size_category_edit
                   collapsedKey: help_category_edit
               children:
-                - id: heading_6007
+                - id: heading_6021
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6008
+                - id: paragraph_6022
                   component: paragraph
                   props:
                     text: Category
-                - id: button_6001
+                - id: button_6015
                   component: button
                   props:
                     label: Ask agent
@@ -165,7 +165,7 @@ page:
                       value: Category · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6009
+                - id: button_6023
                   component: button
                   props:
                     label: Close panel
@@ -179,13 +179,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6014
+        - id: text_6028
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6015
+        - id: nav_6029
           component: nav
           props:
             items:
@@ -211,7 +211,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6016
+        - id: nav_6030
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10039
+        - id: row_10069
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10037
+            - id: button_10067
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_10038
+            - id: icon_10068
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10036
+            - id: heading_10066
               component: heading
               props:
                 text: Company card
                 level: 1
               size:
                 width: 180
-            - id: button_10035
+            - id: button_10065
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10044
+        - id: divider_10074
           component: divider
           props: {}
         - id: badge_782
@@ -85,7 +85,7 @@ page:
         - id: paragraph_786
           component: paragraph
           props:
-            text: "Statement date: 5 November · payment due: 15 November"
+            text: "Next scheduled statement: 5 November · payment due: 15 November"
         - id: section_792
           component: section
           props: {}
@@ -166,7 +166,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10045
+        - id: text_10075
           component: text
           props:
             text: Northstar · Studio
@@ -180,16 +180,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10040
+        - id: heading_10070
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10041
+        - id: paragraph_10071
           component: paragraph
           props:
             text: Company card
-        - id: button_10034
+        - id: button_10064
           component: button
           props:
             label: Ask agent
@@ -202,7 +202,7 @@ page:
               value: Company card · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10042
+        - id: button_10072
           component: button
           props:
             label: Close panel

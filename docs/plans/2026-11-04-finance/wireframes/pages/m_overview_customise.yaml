@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10526
+        - id: row_10556
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10524
+            - id: button_10554
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-            - id: icon_10525
+            - id: icon_10555
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10523
+            - id: heading_10553
               component: heading
               props:
                 text: Choose your overview
                 level: 1
               size:
                 width: 180
-            - id: button_10522
+            - id: button_10552
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10531
+        - id: divider_10561
           component: divider
           props: {}
         - id: paragraph_1061
@@ -142,7 +142,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10532
+        - id: text_10562
           component: text
           props:
             text: Northstar · Studio
@@ -156,16 +156,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10527
+        - id: heading_10557
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10528
+        - id: paragraph_10558
           component: paragraph
           props:
             text: Choose your overview
-        - id: button_10521
+        - id: button_10551
           component: button
           props:
             label: Ask agent
@@ -178,7 +178,7 @@ page:
               value: Choose your overview · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10529
+        - id: button_10559
           component: button
           props:
             label: Close panel

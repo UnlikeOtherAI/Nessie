@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9988
+        - id: row_10018
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_9986
+            - id: icon_10016
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9985
+            - id: heading_10015
               component: heading
               props:
                 text: Accounts
                 level: 1
               size:
                 width: 240
-            - id: button_9987
+            - id: button_10017
               component: button
               props:
                 label: New account
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_new
-            - id: button_9984
+            - id: button_10014
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9996
+        - id: divider_10026
           component: divider
           props: {}
         - id: section_2814
@@ -269,7 +269,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9997
+        - id: text_10027
           component: text
           props:
             text: Northstar · Studio
@@ -283,30 +283,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9989
+        - id: heading_10019
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9990
+        - id: paragraph_10020
           component: paragraph
           props:
             text: >-
               Accounts hold one currency each. Cash, bank, credit, debt, receivable, investment and savings
               accounts share the same transaction controls.
-        - id: divider_9991
+        - id: divider_10021
           component: divider
           props: {}
-        - id: heading_9992
+        - id: heading_10022
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9993
+        - id: paragraph_10023
           component: paragraph
           props:
             text: Accounts
-        - id: button_9983
+        - id: button_10013
           component: button
           props:
             label: Ask agent
@@ -319,7 +319,7 @@ page:
               value: Accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9994
+        - id: button_10024
           component: button
           props:
             label: Close panel

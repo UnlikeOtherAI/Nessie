@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13372
+        - id: row_13402
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13370
+            - id: button_13400
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices_page_2
-            - id: icon_13371
+            - id: icon_13401
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13369
+            - id: heading_13399
               component: heading
               props:
                 text: INV-012 · paid
                 level: 1
               size:
                 width: 180
-            - id: button_13368
+            - id: button_13398
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13377
+        - id: divider_13407
           component: divider
           props: {}
         - id: badge_2874
@@ -81,7 +81,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13378
+        - id: text_13408
           component: text
           props:
             text: Northstar · Studio
@@ -95,16 +95,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13373
+        - id: heading_13403
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13374
+        - id: paragraph_13404
           component: paragraph
           props:
             text: INV-012 · paid
-        - id: button_13367
+        - id: button_13397
           component: button
           props:
             label: Ask agent
@@ -117,7 +117,7 @@ page:
               value: INV-012 · paid · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13375
+        - id: button_13405
           component: button
           props:
             label: Close panel

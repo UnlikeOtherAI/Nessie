@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9777
+        - id: row_9807
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_9775
+            - id: icon_9805
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9774
+            - id: heading_9804
               component: heading
               props:
                 text: Transactions
                 level: 1
               size:
                 width: 240
-            - id: button_9776
+            - id: button_9806
               component: button
               props:
                 label: New transaction
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_new
-            - id: button_9773
+            - id: button_9803
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9785
+        - id: divider_9815
           component: divider
           props: {}
         - id: row_561
@@ -452,7 +452,7 @@ page:
         - id: paragraph_2705
           component: paragraph
           props:
-            text: 1–8 of 10 matching entries · newest dates first
+            text: 1–8 of 10 recent entries · newest dates first
         - id: row_590
           component: row
           props:
@@ -487,10 +487,10 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_bulk
-        - id: divider_9786
+        - id: divider_9816
           component: divider
           props: {}
-        - id: section_9789
+        - id: section_9819
           component: section
           props:
             title: "Prototype only: show another state"
@@ -499,7 +499,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_9787
+            - id: button_9817
               component: button
               props:
                 label: No search matches
@@ -508,7 +508,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions_no_matches
-            - id: button_9788
+            - id: button_9818
               component: button
               props:
                 label: Another list page
@@ -520,7 +520,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9790
+        - id: text_9820
           component: text
           props:
             text: Northstar · Studio
@@ -534,30 +534,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9778
+        - id: heading_9808
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9779
+        - id: paragraph_9809
           component: paragraph
           props:
             text: >-
               Transactions record money in and out. Transfers move money between your accounts and do not
               count as income or spending.
-        - id: divider_9780
+        - id: divider_9810
           component: divider
           props: {}
-        - id: heading_9781
+        - id: heading_9811
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9782
+        - id: paragraph_9812
           component: paragraph
           props:
             text: Transactions
-        - id: button_9772
+        - id: button_9802
           component: button
           props:
             label: Ask agent
@@ -570,7 +570,7 @@ page:
               value: Transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9783
+        - id: button_9813
           component: button
           props:
             label: Close panel

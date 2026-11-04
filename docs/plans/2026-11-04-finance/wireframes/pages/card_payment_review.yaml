@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8581
+        - id: row_8595
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8579
+            - id: button_8593
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: card_payment
-            - id: icon_8580
+            - id: icon_8594
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8578
+            - id: heading_8592
               component: heading
               props:
                 text: Review Company card payment
                 level: 1
-            - id: button_8577
+            - id: button_8591
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_card_payment_review
-        - id: divider_8588
+        - id: divider_8602
           component: divider
           props: {}
-        - id: split_8587
+        - id: split_8601
           component: split
           props:
             gap: 20
           children:
-            - id: stack_8586
+            - id: stack_8600
               component: stack
               props:
                 gap: 20
@@ -114,7 +114,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: card_payment
-            - id: section_8585
+            - id: section_8599
               component: section
               props: {}
               surface: false
@@ -135,16 +135,16 @@ page:
                   sizeKey: help_size_card_payment_review
                   collapsedKey: help_card_payment_review
               children:
-                - id: heading_8582
+                - id: heading_8596
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_8583
+                - id: paragraph_8597
                   component: paragraph
                   props:
                     text: Review Company card payment
-                - id: button_8576
+                - id: button_8590
                   component: button
                   props:
                     label: Ask agent
@@ -157,7 +157,7 @@ page:
                       value: Review Company card payment · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_8584
+                - id: button_8598
                   component: button
                   props:
                     label: Close panel
@@ -171,13 +171,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8589
+        - id: text_8603
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_8590
+        - id: nav_8604
           component: nav
           props:
             items:
@@ -203,7 +203,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8591
+        - id: nav_8605
           component: nav
           props:
             items:
@@ -220,11 +220,11 @@ page:
               - label: Transactions
                 route: transactions
                 icon: list
-                active: true
+                active: false
               - label: Accounts
                 route: accounts
                 icon: building-columns
-                active: false
+                active: true
               - label: Invoices
                 route: invoices
                 icon: file-invoice

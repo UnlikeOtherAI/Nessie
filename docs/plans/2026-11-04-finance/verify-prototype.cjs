@@ -15,6 +15,7 @@ assert(out, 'WF_EVIDENCE_DIR is required');
 const sitemap = yaml.load(fs.readFileSync(path.join(__dirname, 'wireframes/sitemap.yaml'), 'utf8'));
 const quick = process.argv.includes('--quick');
 const screenshotsOnly = process.argv.includes('--screenshots-only');
+const selectedPages = process.env.WF_REVIEW_ROUTE_IDS?.split(',').map(id => id.trim());
 const errors = [];
 const results = [];
 const screenshots = [];
@@ -81,6 +82,7 @@ async function survey(browser, mobile) {
   page.on('pageerror', e => failure('browser', e));
   const shared = new Set();
   const routes = sitemap.routes.filter(r => r.id.startsWith('m_') === mobile)
+    .filter(r => !selectedPages || selectedPages.includes(r.id.replace(/^m_/, '')))
     .filter(r => !quick || smokePages.includes(r.id.replace(/^m_/, '')));
   for (let r = 0; r < routes.length; r++) {
     const id = routes[r].id;

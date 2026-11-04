@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9367
+        - id: row_9397
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9365
+            - id: button_9395
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_9366
+            - id: icon_9396
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9364
+            - id: heading_9394
               component: heading
               props:
                 text: OfficeLab.pdf
                 level: 1
               size:
                 width: 180
-            - id: button_9363
+            - id: button_9393
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9379
+        - id: divider_9409
           component: divider
           props: {}
         - id: badge_398
@@ -100,10 +100,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-        - id: divider_9380
+        - id: divider_9410
           component: divider
           props: {}
-        - id: section_9382
+        - id: section_9412
           component: section
           props:
             title: "Prototype only: show another state"
@@ -112,7 +112,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_9381
+            - id: button_9411
               component: button
               props:
                 label: Extraction completed
@@ -124,7 +124,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9383
+        - id: text_9413
           component: text
           props:
             text: Northstar · Studio
@@ -138,44 +138,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9368
+        - id: heading_9398
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9369
+        - id: paragraph_9399
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9370
+        - id: paragraph_9400
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9371
+        - id: paragraph_9401
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9372
+        - id: paragraph_9402
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9373
+        - id: paragraph_9403
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9374
+        - id: divider_9404
           component: divider
           props: {}
-        - id: heading_9375
+        - id: heading_9405
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9376
+        - id: paragraph_9406
           component: paragraph
           props:
             text: OfficeLab.pdf
-        - id: button_9362
+        - id: button_9392
           component: button
           props:
             label: Ask agent
@@ -188,7 +188,7 @@ page:
               value: OfficeLab.pdf · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9377
+        - id: button_9407
           component: button
           props:
             label: Close panel

@@ -299,6 +299,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Bookkeeping | Review Company card payment | card_payment_review |
 | Bookkeeping | Company card payment recorded | card_payment_recorded |
 | Invoices | Review new payment · INV-013 | payment_review_013 |
+| Schedules | Software subscription · entry recorded | software_missed_saved |
 | Review | Receipts · review 1 | review_receipts_1 |
 | Review | Receipts · review 2 | review_receipts_2 |
 | Review | Receipts · review 3 | review_receipts_3 |

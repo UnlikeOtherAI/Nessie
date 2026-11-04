@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9106
+        - id: row_9136
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9104
+            - id: button_9134
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan
-            - id: icon_9105
+            - id: icon_9135
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_9103
+            - id: heading_9133
               component: heading
               props:
                 text: Check your scan
                 level: 1
               size:
                 width: 180
-            - id: button_9102
+            - id: button_9132
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9118
+        - id: divider_9148
           component: divider
           props: {}
         - id: image_252
@@ -103,7 +103,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9119
+        - id: text_9149
           component: text
           props:
             text: Northstar · Studio
@@ -117,44 +117,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_9107
+        - id: heading_9137
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9108
+        - id: paragraph_9138
           component: paragraph
           props:
             text: "Processing: the original is saved; extraction is running."
-        - id: paragraph_9109
+        - id: paragraph_9139
           component: paragraph
           props:
             text: "Needs review: check flagged fields."
-        - id: paragraph_9110
+        - id: paragraph_9140
           component: paragraph
           props:
             text: "Ready: reviewed; not necessarily paid or reconciled."
-        - id: paragraph_9111
+        - id: paragraph_9141
           component: paragraph
           props:
             text: "Duplicate: retained alternate, not another purchase."
-        - id: paragraph_9112
+        - id: paragraph_9142
           component: paragraph
           props:
             text: "Failed: original retained; retry or enter details."
-        - id: divider_9113
+        - id: divider_9143
           component: divider
           props: {}
-        - id: heading_9114
+        - id: heading_9144
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9115
+        - id: paragraph_9145
           component: paragraph
           props:
             text: Check your scan
-        - id: button_9101
+        - id: button_9131
           component: button
           props:
             label: Ask agent
@@ -167,7 +167,7 @@ page:
               value: Check your scan · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9116
+        - id: button_9146
           component: button
           props:
             label: Close panel
