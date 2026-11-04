@@ -6,6 +6,8 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { knowledgeChangeRetentionCutoff } from '@nessie/knowledge'
 import {
+  FOLDER_SYNC_CONFLICT_REASONS,
+  FOLDER_SYNC_CONFLICT_REASON_KIND,
   FOLDER_SYNC_JOURNAL_RETENTION_MARGIN_DAYS,
   FOLDER_SYNC_RETENTION_DAYS,
   FolderSyncReportResponseSchema,
@@ -50,6 +52,23 @@ const report = (
 const conflict = (occurredAt: string, clientConflictId = randomUUID()): ConflictReport => ({
   clientConflictId, kind: 'conflicted_copy', reason: 'edited_on_both_sides', relPath: 'Specs/Plan.md',
   pageId: null, copy: { relPath: 'Specs/Plan (conflicted copy).md', pageId: null }, occurredAt, headVersionId: null,
+})
+
+dbTest('every wire conflict reason survives a report and an owner read against the migrated database', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    await report(prisma, world, { conflicts: FOLDER_SYNC_CONFLICT_REASONS.map((reason) => ({
+      ...conflict(new Date().toISOString()), reason, kind: FOLDER_SYNC_CONFLICT_REASON_KIND[reason],
+    })) })
+    const status = FolderSyncStatusResponseSchema.parse(
+      await readFolderSyncStatus(prisma, world.owner, world.executorId))
+    assert.deepEqual(status.conflicts?.items.map((row) => row.reason).sort(), [...FOLDER_SYNC_CONFLICT_REASONS].sort())
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
 })
 
 dbTest('conflict rows are stored once, ring once, and a re-report reopens a resolving row', async () => {

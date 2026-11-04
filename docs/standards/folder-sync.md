@@ -579,6 +579,9 @@ beside the file, or none when the edit went to the trash), `info`, and
 
 The admin and the console translate each one (`sync-reasons-words.js` in the
 console), so a new code is a new translation in every locale.
+The database reason constraint must accept the same vocabulary. The report
+gate stores every wire reason and reads it back as the owner, including
+`moved_to_other_space`, so a note cannot reject an entire status report.
 
 ### The conflict matrix
 
