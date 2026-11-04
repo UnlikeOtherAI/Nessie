@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Rodziny zasobów",
-    "intro": "Jest około 665 punktów końcowych w 95 modułach tras, co jest zbyt wiele, by je wymienić. Grupują się w rodziny, a gdy znasz prefiks rodziny, poszczególne trasy są przewidywalne — kolekcja pod prefiksem, rekord pod nią i nazwane akcje jako podścieżki <code>POST</code>.",
+    "intro": "Punktów końcowych jest znacznie ponad tysiąc, zbyt wiele, by je wymienić. Grupują się w rodziny, a gdy znasz prefiks rodziny, poszczególne trasy są przewidywalne — kolekcja pod prefiksem, rekord pod nią i nazwane akcje jako podścieżki <code>POST</code>.",
     "columns": {
       "family": "Rodzina",
       "prefix": "Prefiks",
@@ -103,7 +103,7 @@
         "family": "Zatwierdzenia"
       },
       "audit": {
-        "covers": "Łańcuchowo haszowany dziennik audytu organizacji z punktem weryfikacji. Tylko właściciel.",
+        "covers": "Łańcuchowo haszowany dziennik audytu organizacji z punktem weryfikacji. Właściciele i administratorzy.",
         "family": "Audyt"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Połączone narzędzia"
       },
       "cost": {
-        "covers": "Rozliczanie tokenów i kosztów, budżety i czasy uruchomień; osobno kredyty i doładowania. Tylko właściciel.",
+        "covers": "Rozliczanie tokenów i kosztów, budżety i czasy uruchomień; osobno kredyty i doładowania. Właściciele i administratorzy.",
         "family": "Koszty i zużycie"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Przesyłanie plików"
       }
     },
-    "rights": "Uprawnienia egzekwowane są na poziomie trasy, a nie rodziny. Ogólnie: dziennik audytu, rejestr kosztów, reguły polityk i płaszczyzna sterowania wnioskowaniem są zasobami dostępnymi dla właściciela organizacji, a rozmowy, projekty, wiedza i zatwierdzenia są otwarte dla każdego członka i zawężane do tego, co ten członek faktycznie widzi."
+    "rights": "Uprawnienia egzekwowane są na poziomie trasy, a nie rodziny. Ogólnie: dziennik audytu, rejestr kosztów, reguły polityk i płaszczyzna sterowania wnioskowaniem są zasobami dla właścicieli i administratorów organizacji, a rozmowy, projekty, wiedza i zatwierdzenia są otwarte dla każdego członka i zawężane do tego, co ten członek faktycznie widzi."
   },
   "examples": {
     "heading": "Przykłady krok po kroku",

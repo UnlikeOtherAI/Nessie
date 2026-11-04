@@ -42,6 +42,10 @@
           "label": "Digitaaliset työntekijät",
           "summary": "Yksi koodinpätkä tuo agentin ohjelmistoon, jota jo käytät."
         },
+        "browsers": {
+          "label": "Selaimia käyttävät agentit",
+          "summary": "Kirjaa tili sisään kerran; agentit työskentelevät missä tahansa verkkosivustolla, liittimellä tai ilman."
+        },
         "industries": {
           "label": "Toimialat",
           "summary": "Pakohuoneet, ravintolat, arkkitehdit, rakentajat, panimot ja muut."
@@ -90,6 +94,7 @@
       "sales": "Myyntiosasto",
       "crm": "CRM ja asiakaskanavat",
       "employees": "Digitaaliset työntekijät",
+      "browsers": "Selaimia käyttävät agentit",
       "industries": "Toimialat"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitaaliset työntekijät",
       "title": "Digitaaliset työntekijät omassa ohjelmistossasi",
       "summary": "Yksi koodinpätkä tuo Nessie-agentin web-sovellukseen tai hallintapaneeliin, jota tiimisi jo käyttää."
+    },
+    "browsers": {
+      "navLabel": "Selaimia käyttävät agentit",
+      "title": "Agentit, jotka käyttävät selainta kuten kuka tahansa",
+      "summary": "Kirjaa tili sisään kerran, ja agentit työskentelevät missä tahansa yrityksesi käyttämällä verkkosivustolla, liittimellä tai ilman."
     },
     "siteAgents": {
       "navLabel": "Sivuagentin asennus",

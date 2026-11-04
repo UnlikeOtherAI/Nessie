@@ -42,6 +42,10 @@
           "label": "Employés numériques",
           "summary": "Un extrait de code place un agent dans le logiciel que vous utilisez déjà."
         },
+        "browsers": {
+          "label": "Agents avec navigateurs",
+          "summary": "Connectez un compte une fois ; les agents travaillent sur n’importe quel site web, avec ou sans connecteur."
+        },
         "industries": {
           "label": "Secteurs",
           "summary": "Salles d’évasion, restaurants, architectes, entrepreneurs du bâtiment, brasseries et bien d’autres."
@@ -90,6 +94,7 @@
       "sales": "Service commercial",
       "crm": "CRM et canaux clients",
       "employees": "Employés numériques",
+      "browsers": "Agents avec navigateurs",
       "industries": "Secteurs"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Employés numériques",
       "title": "Des employés numériques, au cœur de vos propres logiciels",
       "summary": "Un extrait de code place un agent Nessie dans l’application web ou le panneau d’administration que votre équipe utilise déjà."
+    },
+    "browsers": {
+      "navLabel": "Agents avec navigateurs",
+      "title": "Des agents qui utilisent un navigateur comme n’importe qui",
+      "summary": "Connectez un compte une fois, et les agents travaillent sur tous les sites web que votre entreprise utilise, avec ou sans connecteur."
     },
     "siteAgents": {
       "navLabel": "Configuration de l’agent de site",

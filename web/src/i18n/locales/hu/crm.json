@@ -42,7 +42,7 @@
   },
   "social": {
     "title": "Közösségi média, böngészőn át",
-    "text": "Az ügynököknek van böngészőjük — a felhőben, vagy a te egyik számítógépeden. Kölcsönözz egyet a marketingügynöknek, és az bejelentkezik a Facebook-, Instagram- vagy TikTok-fiókodba, és ott úgy dolgozik, ahogy te tennéd: közzéteszi a jóváhagyott posztokat, a te hangodon válaszol a hozzászólásokra és üzenetekre, és jelent. Egyszer tanítsd meg. Ha valami nem tetszik, mondd meg, és többé nem történik meg.",
+    "text": "Az ügynököknek van <browsers>böngészőjük</browsers> — a felhőben, vagy a te egyik számítógépeden. Jelentkeztesd be a cég Facebook-, Instagram- vagy TikTok-fiókját egyszer a csapat böngészőjében, add meg a marketingügynöknek a böngészőhozzáférést, és az ott úgy dolgozik, ahogy te tennéd: közzéteszi a jóváhagyott posztokat, a te hangodon válaszol a hozzászólásokra és üzenetekre, és jelent. Egyszer tanítsd meg. Ha valami nem tetszik, mondd meg, és többé nem történik meg.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "A pénteki különlegesség: vadgombás tagliatelle. Foglalj asztalt a linken.",

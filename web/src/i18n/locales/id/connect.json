@@ -36,7 +36,7 @@
     "heading": "Apa yang Anda putuskan saat menghubungkan",
     "intro": "Aplikasi bekerja di Nessie sebagai Anda, dan hanya menjangkau apa yang dapat Anda jangkau. Pada layar persetujuan, Anda memilih:",
     "items": [
-      "<strong>Apa yang boleh dilakukannya.</strong> Membaca dan mengubah papan, membaca dokumen dan menulisnya sebagai draf, membaca Clients, bekerja di Clients, dan mengirim pesan ke pelanggan. Mengirim pesan ke pelanggan dimatikan kecuali Anda menyalakannya. Menerbitkan dokumen tidak pernah menjadi izin: aplikasi hanya dapat meminta, dan Anda menyetujui setiap penerbitan.",
+      "<strong>Apa yang boleh dilakukannya.</strong> Membaca dan mengubah papan, membaca dokumen dan menulisnya sebagai draf, membaca Clients, bekerja di Clients, mengirim pesan ke pelanggan, dan mengoperasikan situs web tim Anda. Mengirim pesan ke pelanggan dan mengoperasikan situs web dimatikan kecuali Anda menyalakannya. Menerbitkan dokumen tidak pernah menjadi izin: aplikasi hanya dapat meminta, dan Anda menyetujui setiap penerbitan.",
       "<strong>Tim mana saja.</strong> Tim tempat Anda berada, dan tim lain dalam organisasi Anda yang Anda centang. Aplikasi bekerja dalam satu tim pada satu waktu dan tidak pernah memindahkan apa pun di antara mereka."
     ],
     "lifetime": "Koneksi berlaku 90 hari. Setelah itu, hubungkan aplikasi lagi."

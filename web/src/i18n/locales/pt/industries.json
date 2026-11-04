@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "O trabalho que um gabinete de arquitetura procura é publicado todos os dias em algum lado: o portal de concursos de uma câmara, a lista de concursos de uma associação de habitação, um comunicado de uma grande empresa sobre um novo terreno. Ninguém num gabinete de oito pessoas tem horas para ler tudo, e o gabinete só fica a saber do trabalho quando um concorrente o ganha.",
-        "Os agentes do Nessie dividem o país nas suas câmaras e áreas administrativas e vigiam cada uma. Vigiam também as 500 maiores empresas do Reino Unido à procura de tudo o que precise de um arquiteto. Quando algo encaixa, o agente lê o caderno de encargos, verifica-o face ao seu portefólio e redige a manifestação de interesse. Chegam quatro propostas; lê-se cada uma e aprovam-se as que valem a pena concorrer."
+        "Diga ao agente de pesquisa o que vigiar — todas as câmaras do Reino Unido, por exemplo, e as 500 maiores empresas — e ele constrói a lista sozinho: encontra cada câmara e o seu portal de contratação pública, mapeia-as por região e verifica-as conforme o calendário que definir. Lê os anúncios das empresas à procura de tudo o que vá precisar de um arquiteto. Quando algo encaixa, o agente lê o caderno de encargos, verifica-o face ao seu portefólio e redige a manifestação de interesse. Quando chega, tem quatro propostas à espera: lê-as e aprova as que valem a pena."
       ],
       "lines": {
         "tenders": {
           "label": "Concursos",
-          "title": "Cada portal de câmara lido, todas as noites.",
-          "summary": "Trezentas e dezassete câmaras, cada uma com o seu portal. O agente lê todos, todas as noites, e guarda os que encaixam no gabinete.",
+          "title": "Cada portal de câmara que pediu, lido todas as noites.",
+          "summary": "Peça todas as câmaras do país e o agente encontra-as todas, mapeia o portal de cada uma, lê-os durante a noite e guarda as que encaixam no gabinete.",
           "stages": [
             "Vigia cada câmara",
             "Lê o caderno de encargos",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Lê os portais durante a noite",
-          "text": "Todas as câmaras das regiões que indicou, todas as noites. O que encontra é avaliado face ao seu portefólio antes de chegar até si.",
+          "text": "Todas as câmaras da lista que construiu para si, conforme o calendário que definiu. O que encontra é avaliado face ao seu portefólio antes de chegar até si.",
           "demo": {
             "source": "Portais de câmaras · 317 vigiados",
             "query": "serviços de arquitetura",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Uma empresa de construção perde trabalho em dois sítios: nos concursos que nunca viu e nos orçamentos que saíram uma semana atrasados porque o orçamentista estava em obra. Depois perde a confiança quando o cliente tem de telefonar para perguntar porque é que o estucador não apareceu.",
-        "Os agentes do Nessie vigiam os portais de concursos públicos e as associações de habitação nas zonas onde trabalha, leem cada pedido que chega à caixa de correio da empresa e redigem o orçamento a partir da sua tabela de preços. Durante a obra, transformam a mensagem do responsável de obra no canal numa atualização que o cliente recebe por SMS, e encomendam os materiais antes de o camião ter de esperar."
+        "Diga aos agentes do Nessie que portais de concursos e associações de habitação devem vigiar nas zonas onde trabalha; leem cada pedido que chega à caixa de correio da empresa e redigem o orçamento a partir da sua tabela de preços. Durante a obra, transformam a mensagem do responsável de obra no canal numa atualização que o cliente recebe por SMS, e encomendam os materiais antes de o camião ter de esperar."
       ],
       "lines": {
         "tenders": {

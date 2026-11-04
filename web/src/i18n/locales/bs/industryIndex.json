@@ -16,7 +16,8 @@
     "support": "Korisnička podrška iz vaših dokumenata",
     "translation": "Svi jezici",
     "documents": "Vaši dokumenti",
-    "employees": "Digitalni zaposlenici u vašem softveru"
+    "employees": "Digitalni zaposlenici u vašem softveru",
+    "browser": "Agenti s preglednicima"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Arhitektonski studiji",
-      "subtitle": "Svaka općina i svaki veliki klijent praćen zbog sljedećeg tendera.",
+      "subtitle": "Općine i veliki klijenti koje navedete, praćeni zbog sljedećeg tendera.",
       "title": "Arhitektonski studio sa četiri ponude spremne svako jutro",
-      "summary": "Agenti koji prate portal za planiranje svake općine i 500 najvećih kompanija traže arhitektonske poslove i pripremaju ponude prije vašeg dolaska."
+      "summary": "Recite agentu da prati svaku općinu i najveće kompanije zbog arhitektonskih poslova, a ponude su pripremljene prije vašeg dolaska."
     },
     "builders": {
       "label": "Građevinari i zanatlije",

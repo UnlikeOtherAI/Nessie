@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Die Ressourcenfamilien",
-    "intro": "Es gibt rund 665 Endpunkte in 95 Routenmodulen – zu viele, um sie alle aufzulisten. Sie sind in Familien gruppiert; wenn Sie das Präfix einer Familie kennen, sind die einzelnen Routen vorhersehbar: eine Sammlung unter dem Präfix, ein Datensatz darunter und benannte Aktionen als <code>POST</code>-Unterpfade.",
+    "intro": "Es gibt weit über tausend Endpunkte – viel zu viele, um sie alle aufzulisten. Sie sind in Familien gruppiert; wenn Sie das Präfix einer Familie kennen, sind die einzelnen Routen vorhersehbar: eine Sammlung unter dem Präfix, ein Datensatz darunter und benannte Aktionen als <code>POST</code>-Unterpfade.",
     "columns": {
       "family": "Familie",
       "prefix": "Präfix",
@@ -103,7 +103,7 @@
         "family": "Freigaben"
       },
       "audit": {
-        "covers": "Der hashverkettete Audit-Trail der Organisation mit einem Verifikationsendpunkt. Nur für Eigentümer.",
+        "covers": "Der hashverkettete Audit-Trail der Organisation mit einem Verifikationsendpunkt. Eigentümer und Admins.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Verbundene Tools"
       },
       "cost": {
-        "covers": "Token- und Kostenabrechnung, Budgets und Laufzeiten; getrennt davon Guthaben und Aufladungen. Nur für Eigentümer.",
+        "covers": "Token- und Kostenabrechnung, Budgets und Laufzeiten; getrennt davon Guthaben und Aufladungen. Eigentümer und Admins.",
         "family": "Kosten und Nutzung"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Uploads"
       }
     },
-    "rights": "Berechtigungen werden pro Route durchgesetzt, nicht pro Familie. Grob gesagt sind das Audit-Protokoll, das Kostenhauptbuch, die Richtlinienregeln und die Steuerungsebene der Inferenz Oberflächen für Organisationseigentümer, während Gespräche, Projekte, Wissen und Freigaben jedem Mitglied offenstehen und auf das eingeschränkt sind, was dieses Mitglied tatsächlich sehen kann."
+    "rights": "Berechtigungen werden pro Route durchgesetzt, nicht pro Familie. Grob gesagt sind das Audit-Protokoll, das Kostenhauptbuch, die Richtlinienregeln und die Steuerungsebene der Inferenz Oberflächen für Organisationseigentümer und Admins, während Gespräche, Projekte, Wissen und Freigaben jedem Mitglied offenstehen und auf das eingeschränkt sind, was dieses Mitglied tatsächlich sehen kann."
   },
   "examples": {
     "heading": "Beispiele",

@@ -10,7 +10,11 @@
     "demo": {
       "channel": "WhatsApp · 40 vaste klanten",
       "message": "De nieuwe collectie is binnen. Zullen we je maat voor je apart leggen?",
-      "languages": ["Engels", "Pools", "Portugees"],
+      "languages": [
+        "Engels",
+        "Pools",
+        "Portugees"
+      ],
       "chip": "40 verstuurd · 12 apart gelegd · 9 verkocht"
     }
   },
@@ -42,7 +46,7 @@
   },
   "social": {
     "title": "Social media, via een browser",
-    "text": "Agents hebben browsers – in de cloud, of op een computer van jou. Leen er een uit aan de marketingagent en die logt in op je Facebook-, Instagram- of TikTok-account en werkt daar zoals jij zou doen: hij plaatst de posts die je hebt goedgekeurd, beantwoordt reacties en berichten in jouw stem en meldt terug. Leer het hem één keer. Bevalt iets je niet, zeg het dan, en het gebeurt niet nog eens.",
+    "text": "Agents hebben <browsers>browsers</browsers> — in de cloud, of op een computer van jou. Log het Facebook-, Instagram- of TikTokaccount van het bedrijf één keer in op de browser van het team, geef de marketingagent browsertoegang, en hij werkt daar zoals jij zou doen: hij plaatst de posts die je hebt goedgekeurd, beantwoordt reacties en berichten in jouw stem en meldt terug. Leer het hem één keer. Bevalt iets je niet, zeg het dan, en het gebeurt niet nog eens.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Vrijdag op het menu: tagliatelle met wilde paddenstoelen. Reserveer een tafel via de link.",

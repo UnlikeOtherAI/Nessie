@@ -34,7 +34,7 @@
     "noRedis": "<strong>Níl Redis ann.</strong> Tá an scuaine tascanna agus an t-iompar fíor-ama beirt bunaithe ar Postgres, de chinneadh agus ní de dhearmad. Scriosann an crann Google Cloud a mhodúil Pub/Sub agus Redis ar an gcúis chéanna.",
     "ports": {
       "heading": "Calafoirt",
-      "local": "Sa fhorbairt áitiúil tá an API ar <code>5454</code> agus an riarthóir ar <code>5455</code>. Tá an dá cheann sin seasta agus neamh-idirbheartaithe: tá uirlisí eile sa stór, na sraitheanna tástála brabhsálaí ina measc, ag brath orthu. Dá dtosófaí ceann acu in áit eile chun coimhlint a sheachaint, bhrisfí na huirlisí sin seachas obair timpeall orthu.",
+      "local": "Sa fhorbairt áitiúil tá an API ar <code>5454</code> agus an riarthóir ar <code>5455</code> de réir réamhshocraithe. Is féidir le cóip oibre den stór péire dá chuid féin a ghlacadh trí <code>NESSIE_API_PORT</code> agus <code>NESSIE_ADMIN_PORT</code> a shocrú, sa timpeallacht nó in <code>.env</code> an stórais; léann gach uirlis sa stór, na sraitheanna tástála brabhsálaí ina measc, an dá luach chéanna. Roghnaigh an péire sula dtosaíonn tú agus coinnigh é: má bhogann tú seirbhís atá ag rith go calafort eile, bíonn an riarthóir ag labhairt leis an API mícheart.",
       "production": "Tá an táirgeadh difriúil, agus ní athraíonn an riail sin é. Éisteann coimeádán an API go hinmheánach ar <code>5554</code> (le <code>NESSIE_API_PORT</code>) agus an athsheachadán brú ar <code>5556</code>, beirt taobh thiar den reverse proxy."
     }
   },

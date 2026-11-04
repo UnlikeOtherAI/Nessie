@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Išteklių šeimos",
-    "intro": "Yra apie 665 galiniai taškai 95 maršrutų moduliuose — per daug, kad juos visus išvardytume. Jie sugrupuoti į šeimas, ir kai žinote šeimos priešdėlį, atskiri maršrutai nuspėjami: kolekcija priešdėlyje, įrašas po ja ir pavadinti veiksmai kaip <code>POST</code> pakeliai.",
+    "intro": "Galinių taškų yra gerokai daugiau nei tūkstantis — per daug, kad juos visus išvardytume. Jie sugrupuoti į šeimas, ir kai žinote šeimos priešdėlį, atskiri maršrutai nuspėjami: kolekcija priešdėlyje, įrašas po ja ir pavadinti veiksmai kaip <code>POST</code> pakeliai.",
     "columns": {
       "family": "Šeima",
       "prefix": "Priešdėlis",
@@ -103,7 +103,7 @@
         "family": "Patvirtinimai"
       },
       "audit": {
-        "covers": "Organizacijos hash grandine saugomas audito žurnalas su tikrinimo galiniu tašku. Tik savininkui.",
+        "covers": "Organizacijos hash grandine saugomas audito žurnalas su tikrinimo galiniu tašku. Savininkams ir administratoriams.",
         "family": "Auditas"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Prijungtos priemonės"
       },
       "cost": {
-        "covers": "Žetonų ir kainų apskaita, biudžetai ir paleidimų trukmės; atskirai — kreditai ir papildymai. Tik savininkui.",
+        "covers": "Žetonų ir kainų apskaita, biudžetai ir paleidimų trukmės; atskirai — kreditai ir papildymai. Savininkams ir administratoriams.",
         "family": "Sąnaudos ir naudojimas"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Įkėlimai"
       }
     },
-    "rights": "Teisės taikomos kiekvienam maršrutui, o ne šeimai. Apibendrinant: audito žurnalas, sąnaudų registras, politikos taisyklės ir modelių vykdymo valdymo plokštuma yra tik organizacijos savininko sritys, o pokalbiai, projektai, žinios ir patvirtinimai prieinami bet kuriam nariui ir siaurinami pagal tai, ką tas narys iš tiesų mato."
+    "rights": "Teisės taikomos kiekvienam maršrutui, o ne šeimai. Apibendrinant: audito žurnalas, sąnaudų registras, politikos taisyklės ir modelių vykdymo valdymo plokštuma yra organizacijos savininkų ir administratorių sritys, o pokalbiai, projektai, žinios ir patvirtinimai prieinami bet kuriam nariui ir siaurinami pagal tai, ką tas narys iš tiesų mato."
   },
   "examples": {
     "heading": "Darbiniai pavyzdžiai",

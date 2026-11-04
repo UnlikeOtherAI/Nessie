@@ -34,7 +34,7 @@
     "noRedis": "<strong>Enginn Redis.</strong> Bæði verkefnabiðröðin og rauntímaflutningurinn byggja á Postgres — af ákvörðun en ekki vanrækslu. Google Cloud-útfærslan eyðir Pub/Sub- og Redis-einingunum af sömu ástæðu.",
     "ports": {
       "heading": "Gáttir",
-      "local": "Í staðbundinni þróun er API-ið á <code>5454</code> og stjórnborðið á <code>5455</code>. Þessar tvær gáttir eru fastar og ekki umsemjanlegar: annað verkfæri í kóðasafninu, þar á meðal prófunarsvíturnar í vafra, gerir ráð fyrir þeim, og ef þú ræsir hvora þjónustu á annarri gátt til að forðast árekstur brýtur það verkfærin frekar en að vinna í kringum þau.",
+      "local": "Í staðbundinni þróun er API-ið sjálfgefið á <code>5454</code> og stjórnborðið á <code>5455</code>. Hvert útcheckað eintak getur tekið sitt eigið par með því að stilla <code>NESSIE_API_PORT</code> og <code>NESSIE_ADMIN_PORT</code>, í umhverfinu eða í <code>.env</code> kóðasafnsins; öll verkfæri í kóðasafninu, þar á meðal prófunarsvíturnar í vafra, lesa sömu tvö gildin. Veldu parið áður en þú ræsir og haltu þig við það: ef keyrandi þjónusta er flutt á aðra gátt talar stjórnborðið við rangt API.",
       "production": "Framleiðsla er annað mál og breytist ekki við þá reglu. API-gámurinn hlustar innbyrðis á <code>5554</code> (fest með <code>NESSIE_API_PORT</code>) og ýtingarmiðlarinn á <code>5556</code>, báðir á bak við öfugan proxy."
     }
   },

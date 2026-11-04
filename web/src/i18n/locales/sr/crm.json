@@ -46,7 +46,7 @@
   },
   "social": {
     "title": "Društvene mreže, preko pregledača",
-    "text": "Agenti imaju pregledače — u oblaku ili na vašem računaru. Pozajmite jedan marketinškom agentu i on se prijavljuje na vaš Facebook, Instagram ili TikTok nalog i tamo radi kao što biste vi radili: objavljuje postove koje ste odobrili, odgovara na komentare i poruke vašim glasom i javlja vam šta je uradio. Naučite ga jednom. Ako vam se nešto ne sviđa, recite, i to se više ne događa.",
+    "text": "Agenti imaju <browsers>pregledače</browsers> — u oblaku ili na vašem računaru. Jednom prijavite Facebook, Instagram ili TikTok nalog firme u pregledač tima, dajte marketinškom agentu pristup pregledaču i on tamo radi kao što biste vi radili: objavljuje postove koje ste odobrili, odgovara na komentare i poruke vašim glasom i javlja vam šta je uradio. Naučite ga jednom. Ako vam se nešto ne sviđa, recite, i to se više ne događa.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Specijalitet za petak: tagliatelle sa divljim pečurkama. Rezervišite sto preko linka.",

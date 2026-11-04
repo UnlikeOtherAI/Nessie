@@ -42,6 +42,10 @@
           "label": "Digitale medewerkers",
           "summary": "Eén snippet zet een agent in de software die je al gebruikt."
         },
+        "browsers": {
+          "label": "Agents met browsers",
+          "summary": "Log één keer in op een account; agents werken in elke website, met of zonder connector."
+        },
         "industries": {
           "label": "Sectoren",
           "summary": "Escape rooms, restaurants, architecten, bouwbedrijven, brouwerijen en meer."
@@ -90,6 +94,7 @@
       "sales": "Verkoopafdeling",
       "crm": "CRM en klantkanalen",
       "employees": "Digitale medewerkers",
+      "browsers": "Agents met browsers",
       "industries": "Sectoren"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitale medewerkers",
       "title": "Digitale medewerkers, binnen je eigen software",
       "summary": "Met één snippet zet je een Nessie-agent in de webapplicatie of het beheerpaneel dat je team al gebruikt."
+    },
+    "browsers": {
+      "navLabel": "Agents met browsers",
+      "title": "Agents die een browser gebruiken zoals ieder ander",
+      "summary": "Log één keer in op een account en agents werken in elke website die je bedrijf gebruikt, met of zonder connector."
     },
     "siteAgents": {
       "navLabel": "Instellen van siteagent",

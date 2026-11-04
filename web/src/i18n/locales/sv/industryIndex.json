@@ -16,7 +16,8 @@
     "support": "Kundsupport utifrån dina dokument",
     "translation": "Alla språk",
     "documents": "Dina dokument",
-    "employees": "Digitala medarbetare i din egen programvara"
+    "employees": "Digitala medarbetare i din egen programvara",
+    "browser": "Agenter med webbläsare"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Arkitektkontor",
-      "subtitle": "Varje kommun och varje stor kund bevakas inför nästa upphandling.",
+      "subtitle": "De kommuner och storkunder du namnger bevakas inför nästa upphandling.",
       "title": "Ett arkitektkontor med fyra förslag klara varje morgon",
-      "summary": "Agenter som bevakar varje kommuns planportal och de 500 största företagen efter arkitektuppdrag, och har anbuden utarbetade innan du kommer till kontoret."
+      "summary": "Be en agent bevaka varje kommun och de största företagen efter arkitektuppdrag, så är anbuden utarbetade innan du kommer."
     },
     "builders": {
       "label": "Byggare och hantverkare",

@@ -141,10 +141,25 @@
         "text": "Ditulis sekali, dibaca tiap pelanggan dalam bahasanya, dikirim oleh seseorang, ditindaklanjuti oleh agen.",
         "cta": "Kampanye"
       },
+      "mailboxes": {
+        "title": "Kotak surat bersama",
+        "text": "sales@, support@, dan bookings@ terhubung, masing-masing dengan agen yang bertanggung jawab dan seseorang yang memutuskan.",
+        "cta": "Kotak surat"
+      },
       "support": {
-        "title": "Dukungan dan media sosial",
-        "text": "Jawaban dari dokumen Anda sendiri, dalam bahasa apa pun; unggahan dan balasan di akun sosial Anda lewat browser yang dijalankan agen.",
-        "cta": "Dukungan dan sosial"
+        "title": "Dukungan pelanggan",
+        "text": "Jawaban dari dokumen Anda sendiri, dalam bahasa pelanggan Anda, dengan seseorang yang siap membantu hanya sekali ketuk.",
+        "cta": "Dukungan"
+      },
+      "browsers": {
+        "title": "Agen dengan browser",
+        "text": "Masukkan akun sekali, dan agen bekerja di sistem pemesanan, portal pemasok, atau akun media sosial Anda seperti orang lain.",
+        "cta": "Cara kerja browser"
+      },
+      "research": {
+        "title": "Riset",
+        "text": "Minta setiap pemerintah daerah di negara ini, atau setiap pub di sebuah wilayah: agen menemukannya, memetakannya, dan terus memantau.",
+        "cta": "Riset"
       },
       "employees": {
         "title": "Karyawan digital",

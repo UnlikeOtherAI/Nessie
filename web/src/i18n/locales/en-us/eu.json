@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Where the hosted product runs",
-    "text": "Nessie Cloud runs on <strong>Hetzner</strong>, inside the EU — the region is Germany or France. The hosted product may move to a French provider later.",
+    "text": "Nessie Cloud runs on <strong>European hosting providers</strong> — Scaleway, Hetzner and others. We pick the best service each provider offers, so different parts of the product may run with different providers, all of them in Europe.",
     "gap": "Anything more precise than that — a specific site, city or data center — is deliberately not stated here, because it would go out of date without anyone noticing."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "The audit trail",
     "recorded": "Every consequential action is recorded: who acted and as what — a person, an agent, a service — what they did, to which resource, in which organization, project, team or channel, whether it succeeded or was denied, why, and the request id, address and user agent it arrived with.",
-    "chained": "The log is append-only by design and there is no way to write to it from outside: <code>POST /api/audit-log</code> does not exist, and that is deliberate. Entries are chained — each one carries a SHA-256 digest of its own canonical fields plus the digest of the previous entry for that organization — so a modified or removed row breaks the chain and is detectable. An organization owner can walk that chain on demand and is told where it first broke, if it did.",
+    "chained": "The log is append-only by design and there is no way to write to it from outside: <code>POST /api/audit-log</code> does not exist, and that is deliberate. Entries are chained — each one carries a SHA-256 digest of its own canonical fields plus the digest of the previous entry for that organization — so a modified or removed row breaks the chain and is detectable. An organization owner or admin can walk that chain on demand and is told where it first broke, if it did.",
     "qualifications": "Two honest qualifications. The chain makes the log <em>tamper-evident</em>, not immune to tampering: there is no database-level write revocation or write-once storage behind it, so the guarantee is detection rather than prevention. And entries are retained indefinitely by default — configurable retention with export-before-delete is designed, not built. Entries are also barred from carrying secrets or full request bodies, and a fixed set of sensitive metadata field names is redacted on the way in."
   },
   "ledger": {
     "title": "The cost ledger",
-    "recorded": "Every model invocation is recorded against the organization, and against the user, team, project, channel, agent and run it came from, with the tokens it consumed and both the provider-reported cost and Nessie’s own estimate kept side by side. A metric a provider does not report is stored as null rather than guessed. Reports are readable by an organization owner.",
+    "recorded": "Every model invocation is recorded against the organization, and against the user, team, project, channel, agent and run it came from, with the tokens it consumed and both the provider-reported cost and Nessie’s own estimate kept side by side. A metric a provider does not report is stored as null rather than guessed. Reports are readable by an organization owner or admin.",
     "telemetry": "This ledger is operational telemetry — what an organization spent and on whose behalf. It is not an invoice and not a billing authority."
   },
   "thirdParties": {
     "title": "Third parties, when you use the hosted product",
     "fixed": "A hosted deployment talks to a small, fixed set of services. Model traffic and web search do not go to providers directly: both leave through one gateway operated by UnlikeOtherAI, which is where the upstream model and search providers sit. Sign-in and billing go to UnlikeOtherAI’s authenticator. The secret vault is self-hosted alongside the application. Server-minted video-call links default to the public Jitsi service.",
     "off": "Almost everything else is off until an operator configures it, and says so rather than failing quietly: connected Google, Microsoft and Slack accounts; agent email over Amazon SES, which a deployment runs in its own account with no intermediary; mobile and browser push; research and board-source connectors; cloud browsers. Two details are worth stating because they change where data goes:",
-    "mailboxes": "<strong>Connected mailboxes stay with your provider.</strong> Mail is read over your own IMAP or SMTP server; Nessie stores the password, sealed, and nothing else about the account.",
-    "voice": "<strong>Voice calls do not pass through Nessie.</strong> The API brokers a credential and the client opens the audio connection itself, so the audio never reaches a Nessie server.",
+    "mailboxes": "<strong>Connected mailboxes stay with your provider.</strong> Mail is read live from your provider, over IMAP and SMTP or the provider’s own sign-in; Nessie stores the sealed credential and nothing else about the account. A mailbox you connect to the Clients inbox is the exception: you are asking for its conversations to be kept with each customer, so they are copied in.",
+    "voice": "<strong>Voice calls in the app do not pass through Nessie.</strong> The API brokers a credential and the client opens the audio connection itself. Dictation and telephone calls are different: their audio goes through Nessie to the speech and model providers that process it.",
     "headers": "One inference detail follows the same principle: signed caller-identity headers are only sent to the configured chat host, so pointing embeddings at a different endpoint never hands that endpoint a delegation assertion about the person whose text is being embedded.",
-    "gap": "Which model the hosted product runs on by default, and what the provider of that model does with the traffic it receives — including whether it may be used for training — is not stated on this page until it can be stated accurately and kept accurate. It is a deployment setting, and a self-hosted instance chooses it for itself."
+    "providers": "The hosted product uses several inference providers and picks between them for cost and quality. An organization will be able to choose in Admin which providers its agents may use: Western only, European only, Chinese only, or no preference — the most efficient provider for each job. A self-hosted instance chooses its own."
   },
   "yourself": {
     "title": "Running it yourself changes all of this",

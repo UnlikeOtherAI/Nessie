@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Kur sniedzas savienojums",
       "scopes": "Instance ir uzstādīta vienā no sešiem darbības apjomiem: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> vai <code>user</code>. Šis apjoms ir stingrs griesti tam, kuri izpildījumi to var izmantot, un piešķīrumi to var tikai sašaurināt, nekad paplašināt — tātad savienotājs, ko uzstādījāt ar savu kontu, nevar klusi kļūt par visai organizācijai domātu.",
-      "who": "Kas drīkst uzstādīt kur, seko tai pašai formai: īpašnieks pārvalda uzstādījumus jebkurā apjomā; administrators pārvalda kopīgos apjomus un savus; visi citi uzstāda savienotājus savā <code>user</code> apjomā un var redzēt kopīgos uzstādījumus, kuriem ir tiesības piekļūt."
+      "who": "Kas drīkst uzstādīt kur, seko tai pašai formai: organizācijas īpašnieki un administratori pārvalda uzstādījumus jebkurā apjomā; visi citi uzstāda savienotājus savā <code>user</code> apjomā un var redzēt kopīgos uzstādījumus, kuriem ir tiesības piekļūt."
     },
     "tools": {
       "heading": "Aģenta rīka piešķiršana",
@@ -105,7 +105,8 @@
         "documentsWrite": "To melnrakstīšana un rediģēšana, un pieprasījums publicēt dokumentu",
         "clientsRead": "Klientu iesūtne, kontakti, kontaktu saraksti, jaunumu vēstules un kontaktu veidlapas",
         "clientsWrite": "Piezīmes, uzņemšana, piešķiršana un sarunu slēgšana, kontaktu saraksti un jaunumu vēstuļu sagatavošana",
-        "clientsSend": "Viss, ko saņem klients: atbilde, pirmais e-pasts vai īsziņa. Nekad nav atzīmēts, ja persona to neatzīmē"
+        "clientsSend": "Viss, ko saņem klients: atbilde, pirmais e-pasts vai īsziņa. Nekad nav atzīmēts, ja persona to neatzīmē",
+        "websiteTools": "Jūsu komandas reģistrētās vietnes lapu rīki, kurus darbina mitinātā pārlūkprogrammā, ko jūs drīkstat vadīt. Nekad nav atzīmēts, ja persona to neatzīmē"
       },
       "missingScope": "Izsaukums bez nepieciešamā apjoma atgriežas kā rīka rezultāts, kas nosauc apjomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par ko noderīgu, nevis atkārtot pret sienu.",
       "trackers": "Ārējiem izsekotājiem nav atsevišķas rīku saimes. Dēlis ir dēlis neatkarīgi no tā, vai tā uzdevumi radušies Nessie vai atspoguļoti no Linear, Jira, GitHub vai Trello, tāpēc viena rīku kopa aptver abus, un katrs uzdevums saka, no kurienes tas ir. Atšķiras rakstīšana: dēlis, kas atspoguļots no tikai lasāma avota, noraida rakstīšanu vārdos, paziņojot aģentam, ka uzdevumu pieder citai sistēmai un atkārtošana nepalīdzēs."

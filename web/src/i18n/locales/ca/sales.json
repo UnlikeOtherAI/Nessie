@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Recerca i vigilància de licitacions",
-    "text": "Hi ha feina que no es ven; es troba. Els agents divideixen el país en els seus ajuntaments i àrees administratives i vigilen els portals de cadascun. Vigilen les empreses més grans per detectar anuncis que necessitaran el que fas. Quan dilluns entra una constructora o un estudi d’arquitectura, les quatre licitacions que val la pena presentar ja estan redactades i esperant, i la persona responsable aprova les que cal perseguir.",
+    "text": "Hi ha feina que no es ven; es troba. Digues al teu agent de vendes que investigui tot el Regne Unit i ho fa: carrega tots els ajuntaments i àrees administratives, localitza el portal de licitacions de cadascun i els revisa amb la periodicitat que fixis, amb el seu propi <browsers>navegador</browsers>. Demana-li que vigili també les empreses més grans, i llegeix els seus anuncis per detectar tot el que necessitarà allò que fas tu. Quan una empresa constructora o un estudi d’arquitectura arriba dilluns, les licitacions que val la pena presentar ja estan redactades i esperant, i la persona responsable aprova les que cal perseguir.",
     "demo": {
       "source": "Portals · 317 ajuntaments",
       "query": "el teu ofici",

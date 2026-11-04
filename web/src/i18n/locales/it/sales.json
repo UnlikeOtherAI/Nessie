@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Ricerca e monitoraggio dei bandi",
-    "text": "Certo lavoro non si vende: si trova. Gli agenti dividono il Paese nei suoi comuni e nelle sue aree amministrative e tengono d’occhio i portali di ciascuno. Seguono le aziende più grandi per gli annunci che avranno bisogno di ciò che fai tu. Quando il lunedì arriva un’impresa edile o uno studio di architettura, i quattro bandi per cui vale la pena presentare un’offerta sono già preparati in bozza e in attesa, e il responsabile approva quelli da inseguire.",
+    "text": "Certo lavoro non si vende: si trova. Di’ al tuo agente di vendita di fare ricerca su tutto il Regno Unito e lo fa: carica ogni comune e area amministrativa, mappa il portale dei bandi di ciascuno e li controlla con la cadenza che stabilisci, con un proprio <browsers>browser</browsers>. Chiedigli di seguire anche le aziende più grandi, e leggerà i loro annunci per tutto ciò che avrà bisogno di quello che fai tu. Quando il lunedì arriva un’impresa edile o uno studio di architettura, i bandi per cui vale la pena presentare un’offerta sono già preparati in bozza e in attesa, e il responsabile approva quelli da inseguire.",
     "demo": {
       "source": "Portali · 317 comuni",
       "query": "il tuo settore",

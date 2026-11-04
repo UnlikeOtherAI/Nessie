@@ -145,10 +145,25 @@
         "text": "Shkruhen një herë, lexohen nga çdo abonent në gjuhën e tij, dërgohen nga një person, ndiqen nga një agjent.",
         "cta": "Fushatat"
       },
+      "mailboxes": {
+        "title": "Kutitë e përbashkëta postare",
+        "text": "sales@, support@ dhe bookings@ të lidhura, secila me agjentin që e ka përgjegjësi dhe një person që vendos.",
+        "cta": "Kutitë postare"
+      },
       "support": {
-        "title": "Mbështetja dhe rrjetet sociale",
-        "text": "Përgjigje nga dokumentet tuaja, në çdo gjuhë; postime dhe përgjigje në llogaritë tuaja sociale përmes një shfletuesi që e drejton agjenti.",
-        "cta": "Mbështetja dhe rrjetet sociale"
+        "title": "Mbështetja e klientëve",
+        "text": "Përgjigje nga dokumentet tuaja, në gjuhën e klientit tuaj, me një person vetëm një prekje larg.",
+        "cta": "Mbështetja"
+      },
+      "browsers": {
+        "title": "Agjentë me shfletues",
+        "text": "Hyni një herë në një llogari dhe agjentët punojnë në sistemin tuaj të rezervimeve, në portalin e furnitorit ose në llogaritë sociale si kushdo tjetër.",
+        "cta": "Si funksionojnë shfletuesit"
+      },
+      "research": {
+        "title": "Hulumtimi",
+        "text": "Kërkoni çdo bashki në vend, ose çdo pab në një rajon: agjenti i gjen, i rendit dhe vazhdon t’i monitorojë.",
+        "cta": "Hulumtimi"
       },
       "employees": {
         "title": "Punonjës digjitalë",

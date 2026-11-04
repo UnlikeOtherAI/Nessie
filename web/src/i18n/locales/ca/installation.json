@@ -34,7 +34,7 @@
     "noRedis": "<strong>No hi ha Redis.</strong> La cua de tasques i el transport de temps real es basen tots dos en Postgres, per decisió i no per descuit: l’arbre de Google Cloud elimina els seus mòduls de Pub/Sub i de Redis pel mateix motiu.",
     "ports": {
       "heading": "Ports",
-      "local": "En el desenvolupament local, l’API és al <code>5454</code> i el panell d’administració al <code>5455</code>. Aquests dos són fixos i no negociables: altres eines del repositori, incloses les suites de proves del navegador, els donen per fets, i obrir qualsevol dels dos serveis en un altre port per evitar un conflicte trenca aquestes eines en lloc de resoldre res.",
+      "local": "En el desenvolupament local, l’API és per defecte al port <code>5454</code> i l’administració al <code>5455</code>. Una còpia de treball pot tenir el seu propi parell definint <code>NESSIE_API_PORT</code> i <code>NESSIE_ADMIN_PORT</code>, a l’entorn o al <code>.env</code> del repositori; totes les eines del repositori, també els conjunts de proves de navegador, llegeixen els mateixos dos valors. Tria el parell abans d’engegar i mantén-lo: moure un servei en execució a un altre port fa que l’administració parli amb l’API equivocada.",
       "production": "La producció és una altra qüestió i no canvia per aquesta norma. El contenidor de l’API escolta internament al <code>5554</code> (fixat amb <code>NESSIE_API_PORT</code>) i el relé push al <code>5556</code>, tots dos darrere del proxy invers."
     }
   },

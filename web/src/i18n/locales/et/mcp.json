@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Kuhu ühendus ulatub",
       "scopes": "Eksemplar paigaldatakse ühele kuuest ulatusest: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> või <code>user</code>. See ulatus on kõva lagi sellele, millised käitused seda kasutada saavad, ja õigused saavad seda ainult kitsendada, mitte laiendada — nii et konnektor, mille paigaldasite oma kontoga, ei saa vaikselt muutuda organisatsioonihõlmavaks.",
-      "who": "Kes kuhu paigaldada tohib, järgib sama kuju: omanik haldab eksemplare igal ulatusel; admin haldab jagatud ulatusi ja enda omi; kõik muud paigaldavad konnektorid oma isikliku <code>user</code>-ulatusse ning näevad jagatud eksemplare, millele neil on juurdepääs."
+      "who": "Kes kuhu paigaldada tohib, järgib sama kuju: organisatsiooni omanikud ja adminid haldavad eksemplare igal ulatusel; kõik muud paigaldavad konnektorid oma isikliku <code>user</code>-ulatusse ning näevad jagatud eksemplare, millele neil on juurdepääs."
     },
     "tools": {
       "heading": "Agendile tööriista andmine",
@@ -105,7 +105,8 @@
         "documentsWrite": "Nende koostamine ja muutmine ning taotlemine dokumendi avaldamiseks",
         "clientsRead": "Kliendipostkast, kontaktid, kontaktiloendid, uudiskirjad ja kontaktivormid",
         "clientsWrite": "Märkmed, vestluste võtmine, määramine ja sulgemine, kontaktiloendid ning uudiskirjade ettevalmistamine",
-        "clientsSend": "Kõik, mida klient saab: vastus, esimene e-kiri või sõnum. Seda ei märgita kunagi, kui inimene seda ise ei märgi."
+        "clientsSend": "Kõik, mida klient saab: vastus, esimene e-kiri või sõnum. Seda ei märgita kunagi, kui inimene seda ise ei märgi.",
+        "websiteTools": "Teie meeskonna registreeritud veebisaidi lehetööriistad, mida kasutatakse hostitud brauseris, mida te võite juhtida. Neid ei märgita kunagi, kui inimene seda ise ei märgi."
       },
       "missingScope": "Kutse ilma vajaliku ulatuseta tuleb tagasi tööriistatulemusena, mis nimetab ulatust, mida küsida, mitte transpordivigana, nii et mudel saab teatada kasuliku asja, selle asemel et korduvalt samasse müüri joosta.",
       "trackers": "Väliste jälgijate jaoks ei ole eraldi tööriistaperekonda. Tahvel on tahvel, olenemata sellest, kas tema ülesanded pärinevad Nessie’st või peegeldatakse need Linearist, Jirast, GitHubist või Trellost, nii et üks tööriistakomplekt katab mõlemad ning iga ülesanne ütleb, millest ta pärineb. Erinevus on kirjutamises: lugemiseks peegeldatud tahvel keeldub kirjutamisest sõnadega, öeldes agendile, et teine süsteem omab tööülesannet ja uuesti proovimine ei aita."

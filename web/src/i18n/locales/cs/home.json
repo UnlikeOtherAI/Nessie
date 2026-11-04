@@ -141,10 +141,25 @@
         "text": "Napsané jednou, každý odběratel je čte ve svém jazyce, odesílá člověk, navazuje agent.",
         "cta": "Kampaně"
       },
+      "mailboxes": {
+        "title": "Sdílené schránky",
+        "text": "Připojené sales@, support@ a bookings@, každá s agentem, který za ni odpovídá, a člověkem, který rozhoduje.",
+        "cta": "Schránky"
+      },
       "support": {
-        "title": "Podpora a sociální sítě",
-        "text": "Odpovědi z vašich vlastních dokumentů v jakémkoli jazyce; příspěvky a odpovědi na vašich účtech přes prohlížeč, který agent ovládá.",
-        "cta": "Podpora a sítě"
+        "title": "Zákaznická podpora",
+        "text": "Odpovědi z vašich vlastních dokumentů, v jazyce zákazníka, a člověk na dosah jednoho klepnutí.",
+        "cta": "Podpora"
+      },
+      "browsers": {
+        "title": "Agenti s prohlížeči",
+        "text": "Přihlaste účet jednou a agenti pracují ve vašem rezervačním systému, portálu dodavatele nebo na sociálních sítích jako kdokoli jiný.",
+        "cta": "Jak fungují prohlížeče"
+      },
+      "research": {
+        "title": "Výzkum",
+        "text": "Zadejte všechny samosprávy v zemi nebo všechny hospody v regionu: agent je najde, zmapuje a dál sleduje.",
+        "cta": "Výzkum"
       },
       "employees": {
         "title": "Digitální zaměstnanci",

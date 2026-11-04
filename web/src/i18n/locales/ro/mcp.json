@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Unde ajunge o conexiune",
       "scopes": "O instanță este instalată la unul dintre șase domenii: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> sau <code>user</code>. Domeniul este un plafon ferm pentru rulările care îl pot folosi, iar permisiunile îl pot doar restrânge, niciodată lărgi — deci un conector instalat cu propriul cont nu poate deveni, pe nesimțite, unul la nivelul întregii organizații.",
-      "who": "Cine poate instala unde urmează aceeași formă: un proprietar gestionează instalările la orice domeniu; un administrator gestionează domeniile partajate și pe ale sale; ceilalți instalează conectori la domeniul lor <code>user</code> și pot vedea instalările partajate la care au dreptul să ajungă."
+      "who": "Cine poate instala unde urmează aceeași formă: proprietarii și administratorii organizației gestionează instalările la orice domeniu; ceilalți instalează conectori la propriul domeniu <code>user</code> și pot vedea instalările partajate la care au dreptul să ajungă."
     },
     "tools": {
       "heading": "Cum primește un agent un instrument",
@@ -105,7 +105,8 @@
         "documentsWrite": "Redactarea și editarea lor și cererea de publicare a unui document",
         "clientsRead": "Căsuța de mesaje a clienților, contactele, listele de contacte, newsletterele și formularele de contact",
         "clientsWrite": "Notițe, preluarea, atribuirea și închiderea conversațiilor, listele de contacte și pregătirea newsletterelor",
-        "clientsSend": "Orice primește un client: un răspuns, un prim e-mail sau un mesaj text. Nu se bifează niciodată decât dacă persoana o face"
+        "clientsSend": "Orice primește un client: un răspuns, un prim e-mail sau un mesaj text. Nu se bifează niciodată decât dacă persoana o face",
+        "websiteTools": "Instrumentele de pagină ale site-ului înregistrat al echipei dvs., operate într-un browser găzduit pe care aveți voie să-l controlați. Nu este niciodată bifat, decât dacă persoana îl bifează"
       },
       "missingScope": "Un apel fără domeniul necesar revine ca rezultat al instrumentului, care numește domeniul de cerut, nu ca eroare de transport. Astfel modelul poate raporta ceva util, în loc să reîncerce la nesfârșit fără rezultat.",
       "trackers": "Pentru sistemele externe de urmărire a sarcinilor nu există o familie separată de instrumente. O tablă este tablă indiferent dacă sarcinile ei provin din Nessie sau sunt oglindite din Linear, Jira, GitHub sau Trello, deci un singur set de instrumente le acoperă pe ambele, iar fiecare sarcină spune din ce sistem provine. Diferența apare la scriere: o tablă oglindită dintr-o sursă doar pentru citire refuză o scriere, explicând agentului în cuvinte că celălalt sistem deține tichetul și că a reîncerca nu ajută."

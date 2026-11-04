@@ -46,7 +46,7 @@
   },
   "social": {
     "title": "Réseaux sociaux, via un navigateur",
-    "text": "Les agents ont des navigateurs — dans le cloud, ou sur l’un de vos ordinateurs. Prêtez-en un à l’agent marketing : il se connecte à votre compte Facebook, Instagram ou TikTok et y travaille comme vous le feriez. Il publie les posts que vous avez approuvés, répond aux commentaires et aux messages avec votre ton, et vous rend compte. Montrez-lui une fois. Si quelque chose ne vous plaît pas, dites-le, et cela ne se reproduit pas.",
+    "text": "Les agents ont des <browsers>navigateurs</browsers> — dans le cloud, ou sur l’un de vos ordinateurs. Connectez une fois le compte Facebook, Instagram ou TikTok de l’entreprise au navigateur de l’équipe, donnez l’accès au navigateur à l’agent marketing, et il y travaille comme vous le feriez : il publie les posts que vous avez approuvés, répond aux commentaires et aux messages avec votre ton, et vous rend compte. Montrez-lui une fois. Si quelque chose ne vous plaît pas, dites-le, et cela ne se reproduit pas.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Plat du vendredi : tagliatelles aux champignons sauvages. Réservez une table via le lien.",

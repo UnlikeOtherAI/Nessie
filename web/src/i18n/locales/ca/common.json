@@ -42,6 +42,10 @@
           "label": "Empleats digitals",
           "summary": "Un fragment de codi posa un agent dins del programari que ja fas servir."
         },
+        "browsers": {
+          "label": "Agents amb navegadors",
+          "summary": "Inicia la sessió d’un compte una vegada; els agents treballen en qualsevol web, tingui connector o no."
+        },
         "industries": {
           "label": "Sectors",
           "summary": "Escape rooms, restaurants, arquitectes, constructors, cerveseries i molts més."
@@ -90,6 +94,7 @@
       "sales": "Departament de vendes",
       "crm": "CRM i canals de clients",
       "employees": "Empleats digitals",
+      "browsers": "Agents amb navegadors",
       "industries": "Sectors"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Empleats digitals",
       "title": "Empleats digitals, dins del teu propi programari",
       "summary": "Un fragment de codi posa un agent de Nessie dins de l’aplicació web o del panell d’administració que el teu equip ja fa servir."
+    },
+    "browsers": {
+      "navLabel": "Agents amb navegadors",
+      "title": "Agents que fan servir un navegador com qualsevol persona",
+      "summary": "Inicia la sessió d’un compte una vegada, i els agents treballen en qualsevol web que faci servir el teu negoci, tingui connector o no."
     },
     "siteAgents": {
       "navLabel": "Configuració de l’agent de lloc",

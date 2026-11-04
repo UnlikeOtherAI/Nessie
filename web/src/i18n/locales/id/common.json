@@ -42,6 +42,10 @@
           "label": "Karyawan digital",
           "summary": "Satu cuplikan kode menempatkan agen di dalam perangkat lunak yang sudah Anda gunakan."
         },
+        "browsers": {
+          "label": "Agen dengan browser",
+          "summary": "Masukkan akun sekali; agen bekerja di situs web mana pun, ada konektor atau tidak."
+        },
         "industries": {
           "label": "Industri",
           "summary": "Ruang escape, restoran, arsitek, kontraktor, pabrik bir, dan lainnya."
@@ -90,6 +94,7 @@
       "sales": "Departemen penjualan",
       "crm": "CRM dan kanal pelanggan",
       "employees": "Karyawan digital",
+      "browsers": "Agen dengan browser",
       "industries": "Industri"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Karyawan digital",
       "title": "Karyawan digital, di dalam perangkat lunak Anda sendiri",
       "summary": "Satu cuplikan kode menempatkan agen Nessie di dalam aplikasi web atau panel admin yang sudah digunakan tim Anda."
+    },
+    "browsers": {
+      "navLabel": "Agen dengan browser",
+      "title": "Agen yang memakai browser seperti orang lain",
+      "summary": "Masukkan akun sekali, dan agen bekerja di situs web mana pun yang dipakai bisnis Anda, ada konektor atau tidak."
     },
     "siteAgents": {
       "navLabel": "Pengaturan agen situs",

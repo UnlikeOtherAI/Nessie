@@ -42,6 +42,10 @@
           "label": "Digital employees",
           "summary": "One snippet puts an agent inside the software you already use."
         },
+        "browsers": {
+          "label": "Agents with browsers",
+          "summary": "Sign an account in once; agents work in any website, connector or not."
+        },
         "industries": {
           "label": "Industries",
           "summary": "Escape rooms, restaurants, architects, builders, breweries and more."
@@ -90,6 +94,7 @@
       "sales": "Sales department",
       "crm": "CRM and customer channels",
       "employees": "Digital employees",
+      "browsers": "Agents with browsers",
       "industries": "Industries"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digital employees",
       "title": "Digital employees, inside your own software",
       "summary": "One snippet puts a Nessie agent inside the web application or admin panel your team already uses."
+    },
+    "browsers": {
+      "navLabel": "Agents with browsers",
+      "title": "Agents that use a browser like anyone else",
+      "summary": "Sign an account in once, and agents work in any website your business uses, connector or not."
     },
     "siteAgents": {
       "navLabel": "Site agent setup",

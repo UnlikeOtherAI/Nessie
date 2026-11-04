@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Foilsítear an obair a theastaíonn ó stiúideo ailtireachta gach lá áit éigin: tairseach soláthair comhairle, liosta tairisceana cumann tithíochta, fógra preas ó chuideachta mhór faoi shuíomh nua. Níl na huaireanta ag éinne i stiúideo ocht ndaoine chun iad a léamh go léir, agus mar sin cloiseann an stiúideo faoin bpost nuair a bhuann iomaitheoir é.",
-        "Roinneann gníomhairí Nessie an tír ina comhairlí agus ina limistéir riaracháin agus breathnaíonn siad ar gach ceann acu. Breathnaíonn siad ar na 500 cuideachta is mó sa Ríocht Aontaithe le haghaidh rud ar bith a bheidh ailtire de dhíth air. Nuair a oireann rud ar bith, léann an gníomhaire an achoimre, seiceálann sé i gcoinne do phortfóiliú, agus dréachtaíonn sé an léiriú spéise. Ar maidin, tá ceithre thogra ar do dheasc; léann tú iad agus ceadaíonn tú na cinn is fiú tairiscint a dhéanamh orthu."
+        "Abair leis an ngníomhaire taighde cad ba cheart a fhaire — gach comhairle sa Ríocht Aontaithe, abair, agus na 500 cuideachta is mó — agus tógann sé an liosta é féin: aimsíonn sé gach comhairle agus a tairseach soláthair, mapálann sé iad de réir réigiúin agus seiceálann sé iad ar an sceideal a shocraíonn tú. Léann sé fógraí na gcuideachtaí le haghaidh rud ar bith a mbeidh ailtire de dhíth air. Nuair a oireann rud, léann an gníomhaire an achoimre, seiceálann sé i gcoinne do phortfóiliú agus dréachtaíonn sé an léiriú spéise. Tagann tú isteach chuig ceithre thogra, léann tú iad, agus ceadaíonn tú na cinn is fiú tairiscint a dhéanamh orthu."
       ],
       "lines": {
         "tenders": {
           "label": "Tairiscintí",
-          "title": "Léitear gach tairseach comhairle, gach oíche.",
-          "summary": "317 comhairle, gach ceann acu lena thairseach féin. Léann an gníomhaire iad go léir, gach oíche, agus coinníonn sé na cinn a oireann don stiúideo.",
+          "title": "Léitear gach tairseach comhairle a d’iarr tú, gach oíche.",
+          "summary": "Iarr gach comhairle sa tír agus aimsíonn an gníomhaire iad go léir, mapálann sé tairseach gach ceann, léann sé thar oíche iad agus coinníonn sé na cinn a oireann don stiúideo.",
           "stages": [
             "Breathnaíonn ar gach comhairle",
             "Léann an achoimre",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Léann na tairseacha thar oíche",
-          "text": "Gach comhairle sna réigiúin a d’ainmnigh tú, gach oíche. Scórálann an gníomhaire an méid a aimsíonn sé i gcoinne do phortfóiliú sula bhfeiceann tú é.",
+          "text": "Gach comhairle ar an liosta a thóg sé duit, ar an sceideal a shocraíonn tú. Seiceáiltear an méid a aimsíonn sé i gcoinne do phortfóiliú sula bhfeiceann tú é.",
           "demo": {
             "source": "Tairseacha comhairle · 317 faireachán",
             "query": "seirbhísí ailtireachta",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Cailleann cuideachta tógála obair in dhá áit: na tairiscintí nár fhaca sí riamh, agus na luachanna a seoladh amach seachtain mhall toisc go raibh an measúnóir ar an láthair. Ansin caillfidh sí dea-thoil nuair a chaithfidh an cliant glaoch chun fiafraí cén fáth nár tháinig an plástrálaí.",
-        "Breathnaíonn gníomhairí Nessie ar thairseacha tairisceana poiblí agus ar chumainn tithíochta sna ceantair a oibríonn tú iontu, léann siad gach fiosrúchán a shroicheann bosca ríomhphoist na cuideachta, agus dréachtaíonn siad an luach ó do leabhar praghsanna féin. Le linn na hoibre tiontaíonn siad teachtaireacht bhainisteoir an láithreáin sa chainéal ina nuashonrú a fhaigheann an cliant trí théacs, agus ordaíonn siad ábhair sula gcaithfidh an trucail fanacht."
+        "Abair le gníomhairí Nessie cé na tairseacha tairisceana agus cé na cumainn tithíochta ar cheart dóibh faire a dhéanamh orthu sna ceantair a n-oibríonn tú iontu; léann siad gach fiosrúchán a shroicheann bosca isteach na cuideachta, agus dréachtaíonn siad an luachan ó do leabhar praghsanna féin. Le linn na hoibre tiontaíonn siad teachtaireacht bhainisteoir an láithreáin sa chainéal ina nuashonrú a fhaigheann an cliant trí théacs, agus ordaíonn siad ábhair sula gcaithfidh an trucail fanacht."
       ],
       "lines": {
         "tenders": {

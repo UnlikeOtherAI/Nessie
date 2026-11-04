@@ -141,10 +141,25 @@
         "text": "Skrevet én gang, lest av hver abonnent på sitt språk, sendt av et menneske, fulgt opp av en agent.",
         "cta": "Kampanjer"
       },
+      "mailboxes": {
+        "title": "Delte postkasser",
+        "text": "sales@, support@ og bookings@ koblet til, hver med agenten som har ansvaret og et menneske som bestemmer.",
+        "cta": "Postkasser"
+      },
       "support": {
-        "title": "Kundestøtte og sosiale medier",
-        "text": "Svar fra dine egne dokumenter, på alle språk. Innlegg og svar på sosiale kontoer via en nettleser agenten styrer.",
-        "cta": "Kundestøtte og sosiale medier"
+        "title": "Kundestøtte",
+        "text": "Svar fra dine egne dokumenter, på kundens språk, med et menneske et trykk unna.",
+        "cta": "Kundestøtte"
+      },
+      "browsers": {
+        "title": "Agenter med nettleser",
+        "text": "Logg inn på en konto én gang, så jobber agentene i bookingsystemet, leverandørportalen eller de sosiale kontoene dine som alle andre.",
+        "cta": "Slik fungerer nettlesere"
+      },
+      "research": {
+        "title": "Research",
+        "text": "Be om alle kommuner i landet, eller alle puber i en region: agenten finner dem, kartlegger dem og følger med videre.",
+        "cta": "Research"
       },
       "employees": {
         "title": "Digitale ansatte",

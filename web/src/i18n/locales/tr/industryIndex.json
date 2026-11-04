@@ -16,7 +16,8 @@
     "support": "Belgelerinizden müşteri desteği",
     "translation": "Her dil",
     "documents": "Belgeleriniz",
-    "employees": "Kendi yazılımınızdaki dijital çalışanlar"
+    "employees": "Kendi yazılımınızdaki dijital çalışanlar",
+    "browser": "Tarayıcılı ajanlar"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Mimarlık ofisleri",
-      "subtitle": "Her belediye ve büyük müşteri, sonraki ihale için izlenir.",
+      "subtitle": "Adını verdiğiniz belediyeler ve büyük müşteriler, sonraki ihale için izlenir.",
       "title": "Her sabah dört teklifi hazır bekleyen bir mimarlık ofisi",
-      "summary": "Her belediyenin imar portalını ve en büyük 500 şirketi mimarlık işleri için izleyen, siz gelmeden teklifleri taslak olarak hazır eden ajanlar."
+      "summary": "Bir ajana her belediyeyi ve en büyük şirketleri mimarlık işleri için izlemesini söyleyin; teklifler siz gelmeden taslak olarak hazır olsun."
     },
     "builders": {
       "label": "İnşaat firmaları ve ustalar",

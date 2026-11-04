@@ -34,7 +34,7 @@
     "noRedis": "<strong>No hay Redis.</strong> La cola de trabajos y el transporte en tiempo real se basan en Postgres, por decisión y no por descuido; el árbol de Google Cloud elimina sus módulos de Pub/Sub y Redis por el mismo motivo.",
     "ports": {
       "heading": "Puertos",
-      "local": "En desarrollo local, la API está en <code>5454</code> y el admin en <code>5455</code>. Estos dos son fijos e innegociables: el resto de herramientas del repositorio, incluidas las suites de pruebas de navegador, dan por hecho esos valores, y arrancar cualquiera de los dos servicios en otro puerto para evitar un conflicto rompe esas herramientas en lugar de solucionar nada.",
+      "local": "En desarrollo local, la API está en <code>5454</code> y el admin en <code>5455</code> de forma predeterminada. Una copia de trabajo puede tomar su propio par configurando <code>NESSIE_API_PORT</code> y <code>NESSIE_ADMIN_PORT</code>, en el entorno o en el <code>.env</code> del repositorio; todas las herramientas del repositorio, incluidas las suites de pruebas de navegador, leen esos mismos dos valores. Elige el par antes de arrancar y mantenlo: mover un servicio en marcha a otro puerto hace que el admin hable con la API equivocada.",
       "production": "En producción la cosa es distinta, y esa regla no cambia. El contenedor de la API escucha internamente en el <code>5554</code> (fijado con <code>NESSIE_API_PORT</code>) y el relé push en el <code>5556</code>, ambos detrás del proxy inverso."
     }
   },

@@ -42,6 +42,10 @@
           "label": "Digitaalsed töötajad",
           "summary": "Üks koodilõik paneb agendi sisse tarkvarasse, mida juba kasutate."
         },
+        "browsers": {
+          "label": "Brauseritega agendid",
+          "summary": "Logige konto korra sisse; agendid töötavad igal veebisaidil, olgu ühendust või mitte."
+        },
         "industries": {
           "label": "Tegevusalad",
           "summary": "Põgenemistoad, restoranid, arhitektid, ehitajad, pruulikojad ja palju muud."
@@ -90,6 +94,7 @@
       "sales": "Müügiosakond",
       "crm": "CRM ja kliendikanalid",
       "employees": "Digitaalsed töötajad",
+      "browsers": "Brauseritega agendid",
       "industries": "Tegevusalad"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitaalsed töötajad",
       "title": "Digitaalsed töötajad teie enda tarkvara sees",
       "summary": "Üks koodilõik paneb Nessie agendi sisse veebirakendusse või halduspaneeli, mida teie meeskond juba kasutab."
+    },
+    "browsers": {
+      "navLabel": "Brauseritega agendid",
+      "title": "Agendid, kes kasutavad brauserit nagu igaüks teine",
+      "summary": "Logige konto korra sisse ja agendid töötavad igal veebisaidil, mida teie ettevõte kasutab, olgu ühendust või mitte."
     },
     "siteAgents": {
       "navLabel": "Saidiagendi seadistus",

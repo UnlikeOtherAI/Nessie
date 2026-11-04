@@ -16,7 +16,8 @@
     "support": "Mbështetja e klientëve nga dokumentet tuaja",
     "translation": "Çdo gjuhë",
     "documents": "Dokumentet tuaja",
-    "employees": "Punonjës digjitalë në softuerin tuaj"
+    "employees": "Punonjës digjitalë në softuerin tuaj",
+    "browser": "Agjentë me shfletues"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Studiot e arkitekturës",
-      "subtitle": "Çdo bashki dhe çdo klient i madh i monitoruar për tenderin e radhës.",
+      "subtitle": "Bashkitë dhe klientët e mëdhenj që emërtoni, të monitoruar për tenderin e radhës.",
       "title": "Një studio arkitekture me katër propozime që ju presin çdo mëngjes",
-      "summary": "Agjentë që monitorojnë portalin e planifikimit të çdo bashkie dhe 500 kompanitë më të mëdha për punë arkitekturore, dhe kanë ofertat e përgatitura para se të arrini."
+      "summary": "Thojini një agjenti të monitorojë çdo bashki dhe kompanitë më të mëdha për punë arkitekturore, dhe ofertat janë të përgatitura para se të arrini."
     },
     "builders": {
       "label": "Ndërtuesit dhe zanatet",

@@ -42,6 +42,10 @@
           "label": "Digitalni zaposlenici",
           "summary": "Jedan isječak koda smješta agenta unutar softvera koji već koristite."
         },
+        "browsers": {
+          "label": "Agenti s preglednicima",
+          "summary": "Prijavite račun jednom; agenti rade na bilo kojoj web-stranici, s konektorom ili bez njega."
+        },
         "industries": {
           "label": "Djelatnosti",
           "summary": "Escape roomovi, restorani, arhitekti, graditelji, pivovare i ostali."
@@ -90,6 +94,7 @@
       "sales": "Prodajni odjel",
       "crm": "CRM i kanali za kupce",
       "employees": "Digitalni zaposlenici",
+      "browsers": "Agenti s preglednicima",
       "industries": "Djelatnosti"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitalni zaposlenici",
       "title": "Digitalni zaposlenici unutar vašeg softvera",
       "summary": "Jedan isječak koda smješta Nessie agenta unutar web-aplikacije ili administratorskog sučelja koje vaš tim već koristi."
+    },
+    "browsers": {
+      "navLabel": "Agenti s preglednicima",
+      "title": "Agenti koji koriste preglednik kao i svatko drugi",
+      "summary": "Prijavite račun jednom i agenti rade na bilo kojoj web-stranici koju vaša tvrtka koristi, s konektorom ili bez njega."
     },
     "siteAgents": {
       "navLabel": "Postavljanje agenta za stranicu",

@@ -36,7 +36,7 @@
     "heading": "Co decydujesz przy łączeniu",
     "intro": "Aplikacja działa w Nessie jako ty i sięga tylko tam, gdzie ty możesz sięgnąć. Na ekranie zatwierdzania wybierasz:",
     "items": [
-      "<strong>Co może robić.</strong> Czytać i zmieniać tablice, czytać dokumenty i zapisywać je jako szkice, czytać Klientów, pracować w module Klienci i pisać do klientów. Pisanie do klientów jest wyłączone, dopóki go nie włączysz. Publikacja dokumentu nigdy nie jest uprawnieniem: aplikacja może tylko zapytać, a ty zatwierdzasz każdą publikację.",
+      "<strong>Co może robić.</strong> Czytać i zmieniać tablice, czytać dokumenty i zapisywać je jako szkice, czytać Klientów, pracować w module Klienci, pisać do klientów i obsługiwać witrynę twojego zespołu. Pisanie do klientów i obsługa witryny są wyłączone, dopóki ich nie włączysz. Publikacja dokumentu nigdy nie jest uprawnieniem: aplikacja może tylko zapytać, a ty zatwierdzasz każdą publikację.",
       "<strong>Które zespoły.</strong> Zespół, w którym jesteś, i każdy inny zespół twojej organizacji, który zaznaczysz. Aplikacja pracuje w jednym zespole naraz i nigdy nie przenosi niczego między nimi."
     ],
     "lifetime": "Połączenie trwa 90 dni. Potem połącz aplikację ponownie."

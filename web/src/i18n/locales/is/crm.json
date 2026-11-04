@@ -42,7 +42,7 @@
   },
   "social": {
     "title": "Samfélagsmiðlar, í gegnum vafra",
-    "text": "Fulltrúar hafa vafra — í skýinu eða á tölvu frá þér. Lánaðu markaðsfulltrúanum einn og hann skráir sig inn á Facebook-, Instagram- eða TikTok-reikninginn þinn og vinnur þar eins og þú myndir gera: hann birtir færslurnar sem þú samþykktir, svarar athugasemdum og skilaboðum með þinni rödd og lætur þig vita. Kenndu honum einu sinni. Ef þér líkar eitthvað ekki, segðu það, og það gerist ekki aftur.",
+    "text": "Fulltrúar hafa <browsers>vafra</browsers> — í skýinu eða á tölvu frá þér. Skráðu Facebook-, Instagram- eða TikTok-reikning fyrirtækisins einu sinni inn í vafra teymisins, gefðu markaðsfulltrúanum aðgang að vafranum og hann vinnur þar eins og þú myndir gera: hann birtir færslurnar sem þú samþykktir, svarar athugasemdum og skilaboðum með þinni rödd og lætur þig vita. Kenndu honum einu sinni. Ef þér líkar eitthvað ekki, segðu það, og það gerist ekki aftur.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Réttur föstudagsins: villisveppa-tagliatelle. Bókaðu borð í tenglinum.",

@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Ku funksionon produkti i hostuar",
-    "text": "Nessie Cloud funksionon te <strong>Hetzner</strong>, brenda BE-së — rajoni është Gjermania ose Franca. Produkti i hostuar mund të kalojë më vonë te një ofrues francez.",
+    "text": "Nessie Cloud funksionon te <strong>ofruesit evropianë të hostimit</strong> — Scaleway, Hetzner dhe të tjerë. Zgjedhim shërbimin më të mirë që ofron secili ofrues, ndaj pjesë të ndryshme të produktit mund të funksionojnë te ofrues të ndryshëm, të gjithë në Evropë.",
     "gap": "Çdo detaj më i saktë se kaq — një vend, qytet ose qendër të dhënash e caktuar — nuk përmendet qëllimisht këtu, sepse do të vjetrohej pa e vënë re askush."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Gjurma e auditimit",
     "recorded": "Çdo veprim me pasoja regjistrohet: kush veproi dhe në cilën cilësi — person, agjent, shërbim — çfarë bëri, mbi cilin burim, në cilën organizatë, projekt, ekip ose kanal, nëse pati sukses apo u refuzua, pse, dhe id-në e kërkesës, adresën dhe user agent-in me të cilët mbërriti.",
-    "chained": "Regjistri është vetëm për shtim që nga dizajni dhe nuk ka asnjë mënyrë për të shkruar në të nga jashtë: <code>POST /api/audit-log</code> nuk ekziston, dhe kjo është e qëllimshme. Shënimet janë të zinxhiruara — secili mban një digest SHA-256 të fushave të veta kanonike plus digest-in e shënimit të mëparshëm për atë organizatë — kështu një rresht i ndryshuar ose i hequr e prish zinxhirin dhe zbulohet. Një pronar organizate mund ta përshkojë atë zinxhir sipas kërkesës dhe i tregohet ku u prish për herë të parë, nëse u prish.",
+    "chained": "Regjistri është vetëm për shtim që nga dizajni dhe nuk ka asnjë mënyrë për të shkruar në të nga jashtë: <code>POST /api/audit-log</code> nuk ekziston, dhe kjo është e qëllimshme. Shënimet janë të zinxhiruara — secili mban një digest SHA-256 të fushave të veta kanonike plus digest-in e shënimit të mëparshëm për atë organizatë — kështu një rresht i ndryshuar ose i hequr e prish zinxhirin dhe zbulohet. Një pronar ose administrator organizate mund ta përshkojë atë zinxhir sipas kërkesës dhe i tregohet ku u prish për herë të parë, nëse u prish.",
     "qualifications": "Dy rezerva të ndershme. Zinxhiri e bën regjistrin <em>të dukshëm ndaj ndërhyrjes</em>, jo imun ndaj ndërhyrjes: nuk ka heqje të të drejtës së shkrimit në nivel baze të dhënash dhe as ruajtje një-shkrimëshe pas tij, ndaj garancia është zbulimi, jo parandalimi. Dhe shënimet ruhen pafundësisht si parazgjedhje — mbajtja e konfigurueshme me eksport përpara fshirjes është e projektuar, jo e ndërtuar. Shënimeve u ndalohet gjithashtu të mbartin sekrete ose trupa të plotë kërkesash, dhe një grup i caktuar emrash fushash të ndjeshme në metadata redaktohet gjatë hyrjes."
   },
   "ledger": {
     "title": "Regjistri i kostove",
-    "recorded": "Çdo thirrje e modelit regjistrohet kundrejt organizatës, dhe kundrejt përdoruesit, ekipit, projektit, kanalit, agjentit dhe ekzekutimit nga ku erdhi, me tokenët që konsumoi dhe me koston e raportuar nga ofruesi dhe vlerësimin e vetë Nessie të ruajtura krah për krah. Një metrikë që ofruesi nuk e raporton ruhet si null dhe jo e hamendësuar. Raportet janë të lexueshme nga një pronar organizate.",
+    "recorded": "Çdo thirrje e modelit regjistrohet kundrejt organizatës, dhe kundrejt përdoruesit, ekipit, projektit, kanalit, agjentit dhe ekzekutimit nga ku erdhi, me tokenët që konsumoi dhe me koston e raportuar nga ofruesi dhe vlerësimin e vetë Nessie të ruajtura krah për krah. Një metrikë që ofruesi nuk e raporton ruhet si null dhe jo e hamendësuar. Raportet janë të lexueshme nga një pronar ose administrator organizate.",
     "telemetry": "Ky regjistër është telemetri operacionale — sa shpenzoi një organizatë dhe për llogari të kujt. Nuk është faturë dhe nuk është autoritet faturimi."
   },
   "thirdParties": {
     "title": "Palët e treta, kur përdorni produktin e hostuar",
     "fixed": "Një vendosje e hostuar komunikon me një grup të vogël dhe të caktuar shërbimesh. Trafiku i modeleve dhe kërkimi në web nuk shkojnë drejtpërdrejt te ofruesit: të dyja dalin përmes një porte të vetme të operuar nga UnlikeOtherAI, ku ndodhen ofruesit e modeleve dhe të kërkimit. Hyrja dhe faturimi shkojnë te autentikuesi i UnlikeOtherAI. Kasaforta e sekreteve është e vetë-hostuar pranë aplikacionit. Lidhjet e thirrjeve video të krijuara nga serveri përdorin si parazgjedhje shërbimin publik Jitsi.",
     "off": "Pothuajse gjithçka tjetër është e fikur derisa ta konfigurojë një operator, dhe e thotë këtë në vend që të dështojë në heshtje: llogaritë e lidhura të Google, Microsoft dhe Slack; emaili i agjentit përmes Amazon SES, që një vendosje e ekzekuton në llogarinë e vet pa ndërmjetës; njoftimet push për celular dhe shfletues; konektorët e kërkimit dhe të burimeve të tabelave; shfletuesit në cloud. Vlen të përmenden dy detaje, sepse ndryshojnë ku shkojnë të dhënat:",
-    "mailboxes": "<strong>Kutitë postare të lidhura mbeten te ofruesi juaj.</strong> Posta lexohet përmes serverit tuaj IMAP ose SMTP; Nessie ruan fjalëkalimin, të vulosur, dhe asgjë tjetër për llogarinë.",
-    "voice": "<strong>Thirrjet zanore nuk kalojnë përmes Nessie.</strong> API-ja ndërmjetëson një kredencial dhe klienti e hap vetë lidhjen e audios, kështu audioja nuk arrin kurrë në një server të Nessie.",
+    "mailboxes": "<strong>Kutitë postare të lidhura mbeten te ofruesi juaj.</strong> Posta lexohet drejtpërdrejt nga ofruesi juaj, përmes IMAP dhe SMTP ose përmes hyrjes së vetë ofruesit; Nessie ruan kredencialin e vulosur dhe asgjë tjetër për llogarinë. Një kuti postare që lidhni me kutinë hyrëse të Klientëve është përjashtim: ju kërkoni që bisedat e saj të ruhen pranë çdo klienti, ndaj kopjohen brenda.",
+    "voice": "<strong>Thirrjet zanore në aplikacion nuk kalojnë përmes Nessie.</strong> API-ja ndërmjetëson një kredencial dhe klienti e hap vetë lidhjen e audios. Diktimi dhe thirrjet telefonike janë ndryshe: audioja e tyre kalon përmes Nessie te ofruesit e të folurit dhe të modeleve që e përpunojnë.",
     "headers": "Një detaj i inferencës ndjek të njëjtin parim: titujt e nënshkruar të identitetit të thirrësit dërgohen vetëm te hosti i konfiguruar i bisedës, kështu që drejtimi i embedding-eve te një pikë tjetër nuk i jep kurrë asaj pike një pohim delegimi për personin teksti i të cilit po kthehet në embedding.",
-    "gap": "Në cilin model funksionon si parazgjedhje produkti i hostuar, dhe çfarë bën ofruesi i atij modeli me trafikun që merr — përfshirë nëse mund të përdoret për trajnim — nuk deklarohet në këtë faqe derisa të mund të deklarohet saktë dhe të mbahet i saktë. Është cilësim i vendosjes, dhe një instancë e vetë-hostuar e zgjedh vetë."
+    "providers": "Produkti i hostuar përdor disa ofrues inference dhe zgjedh mes tyre sipas kostos dhe cilësisë. Një organizatë do të mund të zgjedhë te Admin cilët ofrues mund të përdorin agjentët e saj: vetëm perëndimorë, vetëm evropianë, vetëm kinezë, ose pa preferencë — ofruesi më efikas për çdo punë. Një instancë e vetë-hostuar zgjedh vetë."
   },
   "yourself": {
     "title": "Ta ekzekutoni vetë i ndryshon të gjitha këto",

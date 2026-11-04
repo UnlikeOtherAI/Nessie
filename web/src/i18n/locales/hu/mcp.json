@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Hová ér el egy kapcsolat",
       "scopes": "Egy példány hat hatókör egyikén van telepítve: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> vagy <code>user</code>. A hatókör kemény plafon arra nézve, mely futások használhatják, a jogosultságok pedig csak tovább szűkíthetik, soha nem bővíthetik. Így a saját fiókoddal telepített összekötő nem válhat csendben szervezetszintűvé.",
-      "who": "Ki hova telepíthet, ugyanolyan alakú: a tulajdonos minden hatókörben kezel telepítéseket, az admin a megosztott hatóköröket és a sajátját, mindenki más pedig a saját <code>user</code> hatókörében telepít összekötőket. Látja azokat a megosztott telepítéseket is, amelyek eléréséhez joga van."
+      "who": "Ki hova telepíthet, ugyanolyan alakú: a szervezet tulajdonosai és adminisztrátorai bármely hatókörben kezelhetnek telepítéseket, mindenki más pedig a saját <code>user</code> hatókörében telepít összekötőket. Látja azokat a megosztott telepítéseket is, amelyek eléréséhez joga van."
     },
     "tools": {
       "heading": "Eszköz adása egy ügynöknek",
@@ -105,7 +105,8 @@
         "documentsWrite": "Vázlatok szerkesztése, és kérés egy dokumentum közzétételére",
         "clientsRead": "Az ügyfél-postaláda, a kapcsolatok, a kapcsolatlisták, a hírlevelek és a kapcsolatfelvételi űrlapok",
         "clientsWrite": "Jegyzetek, átvétel, hozzárendelés és beszélgetések lezárása, kapcsolatlisták, valamint hírlevelek előkészítése",
-        "clientsSend": "Bármi, amit egy ügyfél megkap: válasz, első e-mail vagy SMS. Soha nincs bejelölve, hacsak a személy nem jelöli be."
+        "clientsSend": "Bármi, amit egy ügyfél megkap: válasz, első e-mail vagy SMS. Soha nincs bejelölve, hacsak a személy nem jelöli be.",
+        "websiteTools": "A csapatod regisztrált weboldalának oldaleszközei, olyan felügyelt böngészőben működtetve, amelyet te is irányíthatsz. Soha nincs bejelölve, hacsak a személy nem jelöli be."
       },
       "missingScope": "Ha egy hívás nem rendelkezik a szükséges hatókörrel, az eszközeredményként érkezik, amely megnevezi, melyik hatókört kell kérni. Nem átviteli hibaként érkezik, így a modell hasznos dolgot tud jelenteni, nem próbálkozik újra egy falnak ütközve.",
       "trackers": "Külső követőrendszerekhez nincs külön eszközcsalád. A tábla attól tábla, hogy a feladatai a Nessie-ben keletkeztek-e, vagy a Linearból, a Jirából, a GitHubból vagy a Trellóból tükrözik őket. Így egyetlen eszközkészlet mindkettőt lefedi, és minden feladat megmondja, melyikből származik. Az írásban van a különbség: egy csak olvasható forrásból tükrözött tábla szavakkal visszautasít minden írást. Megmondja az ügynöknek, hogy a jegyet a másik rendszer birtokolja, és az újrapróbálkozás nem segít."

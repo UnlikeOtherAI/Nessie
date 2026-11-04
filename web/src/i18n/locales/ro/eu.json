@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Unde rulează produsul găzduit",
-    "text": "Nessie Cloud rulează la <strong>Hetzner</strong>, în interiorul UE — regiunea este Germania sau Franța. Produsul găzduit s-ar putea muta ulterior la un furnizor francez.",
+    "text": "Nessie Cloud rulează la <strong>furnizori europeni de găzduire</strong> — Scaleway, Hetzner și alții. Alegem cel mai bun serviciu oferit de fiecare furnizor, așa că părți diferite ale produsului pot rula la furnizori diferiți, toți din Europa.",
     "gap": "Orice detaliu mai precis — un amplasament, un oraș sau un centru de date anume — nu este indicat aici în mod deliberat, pentru că ar deveni depășit fără ca cineva să observe."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Jurnalul de audit",
     "recorded": "Fiecare acțiune cu consecințe este înregistrată: cine a acționat și în ce calitate — persoană, agent, serviciu —, ce a făcut, asupra cărei resurse, în ce organizație, proiect, echipă sau canal, dacă a reușit sau a fost refuzată, de ce, precum și identificatorul cererii, adresa și agentul de utilizator cu care a sosit.",
-    "chained": "Jurnalul este doar pentru adăugare prin construcție și nu există nicio cale de a scrie în el din exterior: <code>POST /api/audit-log</code> nu există, și asta este deliberat. Intrările sunt înlănțuite — fiecare poartă un rezumat SHA-256 al propriilor câmpuri canonice plus rezumatul intrării anterioare a organizației respective — astfel încât un rând modificat sau eliminat rupe lanțul și poate fi detectat. Un proprietar al organizației poate parcurge acest lanț la cerere și află unde s-a rupt prima dată, dacă s-a rupt.",
+    "chained": "Jurnalul este doar pentru adăugare prin construcție și nu există nicio cale de a scrie în el din exterior: <code>POST /api/audit-log</code> nu există, și asta este deliberat. Intrările sunt înlănțuite — fiecare poartă un rezumat SHA-256 al propriilor câmpuri canonice plus rezumatul intrării anterioare a organizației respective — astfel încât un rând modificat sau eliminat rupe lanțul și poate fi detectat. Un proprietar sau un administrator al organizației poate parcurge acest lanț la cerere și află unde s-a rupt prima dată, dacă s-a rupt.",
     "qualifications": "Două rezerve cinstite. Lanțul face jurnalul <em>vizibil la manipulare</em>, nu imun la manipulare: în spatele lui nu există nicio revocare a dreptului de scriere la nivel de bază de date și nicio stocare write-once, deci garanția este detectarea, nu prevenirea. Iar intrările sunt păstrate implicit pe termen nelimitat — retenția configurabilă, cu export înainte de ștergere, este proiectată, nu construită. De asemenea, intrările nu au voie să conțină secrete sau corpuri complete de cereri, iar un set fix de nume sensibile de câmpuri din metadate este mascat la intrare."
   },
   "ledger": {
     "title": "Registrul de costuri",
-    "recorded": "Fiecare invocare a unui model este înregistrată pe organizație, precum și pe utilizatorul, echipa, proiectul, canalul, agentul și rularea din care provine, cu tokenii consumați și cu costul raportat de furnizor alături de estimarea proprie a Nessie. O metrică pe care furnizorul nu o raportează este stocată ca null, nu ghicită. Rapoartele pot fi citite de un proprietar al organizației.",
+    "recorded": "Fiecare invocare a unui model este înregistrată pe organizație, precum și pe utilizatorul, echipa, proiectul, canalul, agentul și rularea din care provine, cu tokenii consumați și cu costul raportat de furnizor alături de estimarea proprie a Nessie. O metrică pe care furnizorul nu o raportează este stocată ca null, nu ghicită. Rapoartele pot fi citite de un proprietar sau un administrator al organizației.",
     "telemetry": "Acest registru este telemetrie operațională — cât a cheltuit o organizație și în numele cui. Nu este o factură și nu este o autoritate de facturare."
   },
   "thirdParties": {
     "title": "Terți, când folosiți produsul găzduit",
     "fixed": "O implementare găzduită comunică cu un set mic și fix de servicii. Traficul către modele și căutarea web nu merg direct la furnizori: ambele ies printr-un singur gateway operat de UnlikeOtherAI, unde se află furnizorii din amonte de modele și de căutare. Autentificarea și facturarea merg la autentificatorul UnlikeOtherAI. Seiful de secrete este găzduit propriu, alături de aplicație. Linkurile de apel video generate de server folosesc implicit serviciul public Jitsi.",
     "off": "Aproape tot restul este dezactivat până când un operator îl configurează și spune asta, în loc să eșueze în tăcere: conturile conectate Google, Microsoft și Slack; e-mailul agenților prin Amazon SES, pe care o implementare îl rulează în propriul cont, fără intermediar; notificările push mobile și din browser; conectorii de cercetare și de surse pentru tablă; browserele din cloud. Două detalii merită menționate, pentru că schimbă destinația datelor:",
-    "mailboxes": "<strong>Căsuțele de e-mail conectate rămân la furnizorul dvs.</strong> E-mailul este citit prin propriul dvs. server IMAP sau SMTP; Nessie stochează parola, sigilată, și nimic altceva despre cont.",
-    "voice": "<strong>Apelurile vocale nu trec prin Nessie.</strong> API-ul furnizează o credențială, iar clientul deschide singur conexiunea audio, așa că sunetul nu ajunge niciodată pe un server Nessie.",
+    "mailboxes": "<strong>Căsuțele de e-mail conectate rămân la furnizorul dvs.</strong> E-mailul este citit direct de la furnizorul dvs., prin IMAP și SMTP sau prin propria autentificare a furnizorului; Nessie stochează credențiala sigilată și nimic altceva despre cont. O căsuță pe care o conectați la inboxul Clients este excepția: cereți ca conversațiile ei să fie păstrate la fiecare client, așa că sunt copiate.",
+    "voice": "<strong>Apelurile vocale din aplicație nu trec prin Nessie.</strong> API-ul furnizează o credențială, iar clientul deschide singur conexiunea audio. Dictarea și apelurile telefonice sunt diferite: sunetul lor trece prin Nessie către furnizorii de recunoaștere vocală și de modele care îl prelucrează.",
     "headers": "Un detaliu de inferență urmează același principiu: antetele semnate de identitate a apelantului sunt trimise doar către gazda de chat configurată, așa că indicarea embeddings-urilor către alt endpoint nu îi dă acelui endpoint o aserțiune de delegare despre persoana al cărei text este transformat în embedding.",
-    "gap": "Pe ce model rulează implicit produsul găzduit și ce face furnizorul acelui model cu traficul primit — inclusiv dacă îl poate folosi pentru antrenare — nu este indicat pe această pagină până când poate fi indicat corect și menținut corect. Este o setare de implementare, iar o instanță găzduită de dvs. și-o alege singură."
+    "providers": "Produsul găzduit folosește mai mulți furnizori de inferență și alege între ei după cost și calitate. O organizație va putea alege în Admin ce furnizori au voie să folosească agenții ei: doar occidentali, doar europeni, doar chinezi sau fără preferință — cel mai eficient furnizor pentru fiecare sarcină. O instanță găzduită de dvs. și-i alege singură."
   },
   "yourself": {
     "title": "Dacă îl rulați singur, toate acestea se schimbă",

@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Hvor en forbindelse når til",
       "scopes": "En instans er installeret på et af seks niveauer: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> eller <code>user</code>. Niveauet er et hårdt loft over, hvilke kørsler der kan bruge den, og tilladelser kan kun indsnævre det yderligere, aldrig udvide det — så en connector, du installerede med din egen konto, ikke stille og roligt kan blive organisationsdækkende.",
-      "who": "Hvem der må installere hvor, følger samme form: en ejer administrerer installationer på alle niveauer; en administrator administrerer de delte niveauer og sine egne; alle andre installerer connectors på deres eget <code>user</code>-niveau og kan se delte installationer, de har adgang til."
+      "who": "Hvem der må installere hvor, følger samme form: organisationens ejere og administratorer styrer installationer på alle niveauer; alle andre installerer connectors på deres eget <code>user</code>-niveau og kan se delte installationer, de har adgang til."
     },
     "tools": {
       "heading": "At give en agent et værktøj",
@@ -105,7 +105,8 @@
         "documentsWrite": "Udarbejdelse og redigering af dem, og anmodning om at udgive et",
         "clientsRead": "Kundeindbakken, kontakter, kontaktlister, nyhedsbreve og kontaktformularer",
         "clientsWrite": "Noter, overtagelse, tildeling og lukning af samtaler, kontaktlister og forberedelse af nyhedsbreve",
-        "clientsSend": "Alt, en kunde modtager: et svar, en første e-mail eller en sms. Aldrig afkrydset, medmindre personen selv afkrydser det"
+        "clientsSend": "Alt, en kunde modtager: et svar, en første e-mail eller en sms. Aldrig afkrydset, medmindre personen selv afkrydser det",
+        "websiteTools": "Sideværktøjerne på dit teams registrerede websted, betjent i en hostet browser, du kan styre. Aldrig afkrydset, medmindre personen selv afkrydser det"
       },
       "missingScope": "Et kald uden den tilladelse, det har brug for, kommer tilbage som et værktøjsresultat, der navngiver den tilladelse, der skal bedes om, ikke som en transportfejl, så modellen kan rapportere noget nyttigt i stedet for at prøve igen mod en mur.",
       "trackers": "Der er ingen separat familie af værktøjer til eksterne trackere. En tavle er en tavle, uanset om dets opgaver stammer fra Nessie eller spejles fra Linear, Jira, GitHub eller Trello, så ét værktøjssæt dækker begge, og hver opgave siger, hvilken den er. Det, der adskiller sig, er skrivning: en tavle, der spejles fra en skrivebeskyttet kilde, afviser en skrivning med ord og fortæller agenten, at det andet system ejer opgaven, og at et nyt forsøg ikke hjælper."

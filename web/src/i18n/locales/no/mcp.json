@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Hvor en tilkobling når",
       "scopes": "En instans er installert på ett av seks nivåer: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> eller <code>user</code>. Nivået er et hardt tak på hvilke kjøringer som kan bruke den, og tildelinger kan bare begrense det videre, aldri utvide det. Dermed kan en kobling du installerte med din egen konto, ikke stille og rolig bli en organisasjonsbred kobling.",
-      "who": "Hvem som kan installere hvor, følger samme form: en eier administrerer installasjoner på alle nivåer; en administrator administrerer de delte nivåene og sine egne; alle andre installerer koblinger på sitt eget <code>user</code>-nivå, og kan se delte installasjoner de har rett til å nå."
+      "who": "Hvem som kan installere hvor, følger samme form: organisasjonens eiere og administratorer administrerer installasjoner på alle nivåer; alle andre installerer koblinger på sitt eget <code>user</code>-nivå, og kan se delte installasjoner de har rett til å nå."
     },
     "tools": {
       "heading": "Gi en agent et verktøy",
@@ -105,7 +105,8 @@
         "documentsWrite": "Utkast og redigering av dem, og å be om å publisere et dokument",
         "clientsRead": "Kundeinnboksen, kontakter, kontaktlister, nyhetsbrev og kontaktskjemaer",
         "clientsWrite": "Notater, å ta over, tildele og lukke samtaler, kontaktlister og klargjøring av nyhetsbrev",
-        "clientsSend": "Alt en kunde mottar: et svar, en første e-post eller en tekstmelding. Krysses aldri av med mindre personen krysser det av selv"
+        "clientsSend": "Alt en kunde mottar: et svar, en første e-post eller en tekstmelding. Krysses aldri av med mindre personen krysser det av selv",
+        "websiteTools": "Sideverktøyene på teamets registrerte nettsted, betjent i en nettleser i skyen du kan ta kontrollen over. Krysses aldri av med mindre personen krysser det av selv"
       },
       "missingScope": "Et kall uten omfanget det trenger, kommer tilbake som et verktøyresultat som nevner omfanget å be om, ikke som en transportfeil. Dermed kan modellen rapportere noe nyttig i stedet for å prøve på nytt inn i en mur.",
       "trackers": "Det finnes ingen egen familie av verktøy for eksterne oppgavesystemer. En tavle er en tavle enten oppgavene stammer fra Nessie eller speiles fra Linear, Jira, GitHub eller Trello, så ett verktøysett dekker begge, og hver oppgave sier hvilken den er. Det som skiller, er skriving: en tavle speilet fra en skrivebeskyttet kilde avviser en skriving med ord. Den forteller agenten at det andre systemet eier oppgaven, og at et nytt forsøk ikke hjelper."

@@ -29,7 +29,7 @@
       "heading": "Podaci na koje agenti nailaze dok rade",
       "intro": "Ovo je dio koji zaslužuje najviše pažnje, jer agent doseže dalje od chat aplikacije.",
       "items": [
-        "<strong>Povezani e-mail sandučići.</strong> Ako neko poveže sandučić, vlastiti ili zajedničku adresu tima, agent ga može čitati i odgovarati u njemu. Pošta s povezanog naloga čita se <em>uživo</em> od vašeg pružatelja usluge: Nessie čuva vjerodajnicu i revizijski zapis, ne uvozi poruke i ne ostavlja kopiranu korespondenciju kada prekinete vezu. Ali dok agent radi na poruci, sadržaj te poruke nalazi se u Nessieju i šalje se modelu. To se tiče svakoga ko piše na taj sandučić, a oni na to nikada nisu pristali.",
+        "<strong>Povezani e-mail sandučići.</strong> Ako neko poveže sandučić, vlastiti ili zajedničku adresu tima, agent ga može čitati i slati iz njega u njegovo ime. Pošta s povezanog naloga čita se <em>uživo</em> od vašeg pružatelja usluge: Nessie čuva vjerodajnicu i revizijski zapis, ne uvozi poruke i ne ostavlja kopiranu korespondenciju kada prekinete vezu. Izuzetak je sandučić koji povežete sa sandučićem Klijenata, kao što je <code>sales@</code> ili <code>support@</code>: tu tražite da se razgovori čuvaju uz zapis svakog kupca, pa Nessie kopira poruke tog sandučića, uz ograničenu količinu ranije historije. U oba slučaja, dok agent radi na poruci, sadržaj te poruke nalazi se u Nessieju i šalje se modelu. To se tiče svakoga ko piše na taj sandučić, a oni na to nikada nisu pristali.",
         "<strong>Hostirani sandučići agenata.</strong> Instalacija umjesto toga može dati agentu vlastitu adresu. Pošta na tu adresu <em>jeste</em> pohranjena u Nessieju: poruka se raščlanjuje, prilozi se pohranjuju, a sirovi original briše se iz ulaznog bucketa nakon podesivog perioda (30 dana, osim ako operater to ne promijeni).",
         "<strong>Web i preglednici.</strong> Agenti mogu dohvaćati stranice, pokretati pretrage i upravljati stvarnom sesijom preglednika. Osoba može agentu posuditi privatni preglednik ograničen na navedene web stranice, najviše petnaest minuta. Nessie također čuva malu snimku ekrana svakog taba na kojem je preglednik agenta ostao, kako bi ga proizvod mogao prikazati, što znači da te slike mogu sadržavati sadržaj stranice na koju je neko prijavljen.",
         "<strong>Povezani alati.</strong> MCP serveri, kalendari i druge integracije koje povežete vraćaju podatke u kontekst agenta, a ti podaci idu modelu zajedno sa svim ostalim."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Ova web stranica",
-      "body": "Za kolačiće postavki i lokalno utvrđivanje države koje se koristi za naslov početne stranice pogledajte odjeljak 9. Na nessie.works danas nije učitan nikakav alat za analitiku."
+      "body": "Za kolačiće postavki, analitiku i lokalno utvrđivanje države koje se koristi za naslov početne stranice pogledajte odjeljak 9."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Pružatelji modela: najvažniji slučaj",
       "leaves": "Kada agent radi, sadržaj razgovora ide jezičkom modelu. To znači da poruke, relevantne datoteke, pošta na kojoj radi i rezultati alata koje je pozvao napuštaju Nessie i stižu do pružatelja modela s kojim je vaša instalacija konfigurisana. Ne postoji način da se agent pokrene a da se to ne desi.",
       "which": "Koji je to pružatelj zavisi od konfiguracije. Nessie može komunicirati s malim, fiksnim skupom pružatelja navedenih u njegovom kodu ili s bilo kojom krajnjom tačkom kompatibilnom s OpenAI koju operater navede, a pojedinci mogu povezati vlastite AI pretplate pa njihovi agenti rade na nalogu koji već plaćaju. U usluzi Nessie Cloud pozivi se usmjeravaju kroz mrežni prolaz kojim upravlja UnlikeOtherAI, koji ih prosljeđuje izvornom pružatelju zajedno s potpisanim podacima koji identifikuju organizaciju, tim, osobu, agenta i izvršavanje iz kojeg je poziv potekao. Web pretraga i duboko istraživanje idu kroz isti mrežni prolaz.",
-      "training": "<strong>Neki nivoi modela su jeftiniji zato što izvorni pružatelj smije trenirati na saobraćaju.</strong> To je stvarna kompromisna odluka koju donosi izbor modela i odnosi se na sadržaj korisnika. Konfiguracija isporučena u ovom repozitoriju danas za hostirani proizvod bira takav nivo. Na to ukazujemo, umjesto da to zakopamo, jer niko ne bi trebalo da to otkrije čitajući konfiguracijsku datoteku."
+      "providers": "Nessie Cloud koristi nekoliko pružatelja inferencije, za razgovor i za ugradnje (embeddings), i bira među njima prema cijeni i kvaliteti. Neki od njih su izvan EU. Organizacija će u Adminu moći izabrati koje pružatelje njeni agenti smiju koristiti: samo zapadne pružatelje, samo evropske pružatelje, samo kineske pružatelje ili bez preference, u kom slučaju Nessie bira najefikasnijeg pružatelja za svaki posao."
     },
     "others": {
       "heading": "Drugi na koje se oslanjamo",
       "items": [
-        "<strong>Hosting</strong>: Hetzner, u Njemačkoj ili Francuskoj. Pogledajte odjeljak 6.",
+        "<strong>Hosting</strong>: evropski hosting pružatelji kao što su Scaleway i Hetzner, birani uslugu po uslugu. Pogledajte odjeljak 6.",
         "<strong>Identitet</strong>: UnlikeOtherAI SSO, koji čuva vaš nalog, profil i članstvo u organizaciji.",
         "<strong>Plaćanja</strong>: vašu pretplatu i obračun vodi UnlikeOtherAI, a plaćanja karticom obrađuje Stripe. Sam Nessie ne pohranjuje podatke o karticama, pretplatu ni fakture.",
-        "<strong>Usluge koje funkcija zahtijeva.</strong> Hostirani sandučići agenata šalju i primaju poštu preko Amazon SES. Sesije preglednika u oblaku rade kod pružatelja preglednika treće strane. Glasovni pozivi vašem asistentu otvaraju direktnu audio vezu između vašeg uređaja i Googlea. Linkovi za sastanke kreiraju se kod pružatelja kojeg je odabrala vaša organizacija: Google Meet, Jitsi ili Microsoft Teams. Mobilna obavještenja idu preko Appleovih i Googleovih push usluga i nose interni identifikator, a ne sadržaj poruke.",
+        "<strong>Usluge koje funkcija zahtijeva.</strong> Hostirani sandučići agenata šalju i primaju poštu preko Amazon SES. Telefonski brojevi agenata, pozivi i tekstualne poruke rade preko usluge Twilio. Poruke i komentari na Facebooku i Instagramu stižu preko službenog API-ja kompanije Meta. Sesije preglednika u oblaku rade na usluzi Browserbase. Glasovni pozivi vašem asistentu u aplikaciji otvaraju direktnu audio vezu između vašeg uređaja i Googlea; diktirane poruke transkribuje Google Speech-to-Text preko našeg pristupnika. Memoriju agenata čuva remember.ninja, usluga memorije koju sami vodimo. Linkovi za sastanke kreiraju se kod pružatelja kojeg je odabrala vaša organizacija: Google Meet, Jitsi ili Microsoft Teams. Mobilna obavještenja idu preko Appleovih i Googleovih push usluga i nose interni identifikator, a ne sadržaj poruke.",
         "<strong>Izvještavanje o greškama.</strong> Očišćene JavaScript greške hostirane aplikacije idu u EU regiju podataka usluge Sentry. Izvorni izvještaji o padovima iOS i Android aplikacija idu u Google Firebase Crashlytics. Ovi pružatelji mogu obrađivati mrežne metapodatke i metapodatke o uređaju potrebne za isporuku i grupisanje izvještaja. Ne prilažemo namjerno sadržaj Nessie razgovora tim izvještajima.",
-        "<strong>Sve što sami povežete</strong>: vašeg pružatelja e-maila, vaše MCP servere, vlastite AI naloge. To su vaši odnosi i primjenjuju se politike vaših pružatelja."
+        "<strong>Mjerenje korištenja.</strong> Nessie aplikacije broje, po danu, koja se područja otvaraju i uspijeva li nekoliko radnji, bez ikakvog priloženog sadržaja; država se čita iz veze i odbacuje, a dnevni zbirovi idu u Google Analytics. To možete isključiti u Vaše postavke → Profil → Pomozite poboljšati Nessie. Da bi vam na prvoj posjeti ponudila jezik, aplikacija od usluge GeoJS traži državu vaše veze.",
+        "<strong>Sve što sami povežete</strong>: vašeg pružatelja e-maila, vaše MCP servere, vlastite AI naloge i usluge kao što su HubSpot, Mailchimp, LinkedIn ili Xero. To su vaši odnosi i primjenjuju se politike vaših pružatelja."
       ],
       "disclosure": "Lične podatke također otkrivamo kada to zahtijeva zakon, kao i profesionalnim savjetnicima koji su vezani dužnošću povjerljivosti."
     }
   },
   "location": {
     "heading": "6. Gdje su vaši podaci i prenosi izvan EU",
-    "hosting": "Nessie Cloud radi na infrastrukturi <strong>Hetznera</strong> u <strong>Njemačkoj ili Francuskoj</strong>. Obje zemlje su u EU. Kasnije možemo preći na drugog pružatelja iz EU.",
+    "hosting": "Nessie Cloud radi na <strong>evropskim hosting pružateljima</strong> — Scaleway, Hetzner i drugima. Biramo najbolju uslugu koju svaki od njih nudi, pa različiti dijelovi proizvoda mogu raditi kod različitih pružatelja, svi u Evropi.",
     "outside": "Vaš sadržaj ne ostaje unutar te granice u jednom važnom slučaju: kada agent radi, zahtjev ide pružatelju modela, a on ga može obrađivati izvan EU. Isto vrijedi za pretragu, sesije preglednika, glasovne pozive i sve što sami povežete. Samostalno hostiranje stavlja pohranu pod vašu kontrolu, ali samo po sebi to ne mijenja: poziv modela i dalje napušta vašu zgradu."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Privremena dozvola za privatni preglednik ističe najkasnije nakon petnaest minuta.",
       "Keševi identiteta drže se samo u memoriji i ističu za nekoliko sekundi ili minuta; nikada nisu trajna pohrana.",
       "Firebase navodi da Crashlytics čuva tragove padova i pripadajuće identifikatore instalacije 90 dana prije nego što započne uklanjanje. Zadržavanje događaja u usluzi Sentry slijedi plan podešen za našu EU organizaciju.",
-      "Prekid veze s povezanim sandučićem ne ostavlja kopiranu korespondenciju, jer nijedna nije čuvana."
+      "Prekid veze s povezanim sandučićem ne ostavlja kopiranu korespondenciju, jer nijedna nije čuvana. Pošta iz sandučića povezanog sa sandučićem Klijenata ostaje kao historija razgovora dok se ne izbriše."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Vaš izbor o kolačićima</strong> pohranjuje se u kolačiću prve strane pod nazivom <code>nessie-cookie-consent</code>, postavljenom na godinu dana za <code>nessie.works</code> i njegove poddomene, tako da je dovoljno odgovoriti jednom. Sadrži jednu vrijednost, jeste li dozvolili analitiku, i nikakav identifikator. Kopija se čuva i u lokalnoj pohrani vašeg preglednika, za slučaj da su kolačići blokirani. Nijedan server ne čita ni jedno ni drugo.",
       "<strong>Kolačić postavki</strong>, <code>nessie-device-colour</code>, pamti koju ste boju odabrali za računar na početnoj stranici. Kolačić je prve strane, traje godinu dana i sadrži naziv boje.",
-      "<strong>Analitika je isključena dok je vi ne uključite.</strong> Traka nudi izbor, mi pamtimo vaš odgovor, a odbijanje vas ništa ne košta."
+      "<strong>Analitika je isključena dok je vi ne uključite.</strong> Traka nudi izbor, mi pamtimo vaš odgovor, a odbijanje vas ništa ne košta. Naš alat za analitiku je Google Analytics i na ovoj web stranici radi tek nakon što ga dozvolite."
     ],
-    "noAnalytics": "<strong>Na ovoj web stranici trenutno nema nikakvog alata za analitiku</strong>: nema skripte za praćenje, oglasnog piksela ni oznake treće strane bilo koje vrste. Kontrola saglasnosti postoji kako bi odgovor već bio zabilježen ako ikada nešto dodamo. Traku možete ponovo otvoriti i predomisliti se putem linka za kolačiće u podnožju.",
+    "noTracking": "Bez vaše dozvole nema skripte za praćenje, oglasnog piksela ni oznake treće strane bilo koje vrste. Traku možete ponovo otvoriti i predomisliti se putem linka za kolačiće u podnožju. Brojanje korištenja koje šalju Nessie aplikacije opisano je u odjeljku 5.",
     "signIn": "Prijava u proizvod postavlja kolačiće i pohranjuje tokene koji su strogo neophodni da biste ostali prijavljeni. Oni nisu izborni i ne koriste se za praćenje."
   },
   "rights": {

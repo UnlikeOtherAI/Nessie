@@ -36,7 +36,7 @@
     "heading": "Dak li tiddeċiedi meta tikkonnettja",
     "intro": "L-app taħdem f’Nessie f’ismek, u tasal biss għal dak li tista’ tilħaq. Fuq l-iskrin tal-approvazzjoni tagħżel:",
     "items": [
-      "<strong>X’jista’ jagħmel.</strong> Jaqra u jbiddel il-bords, jaqra u jikteb abbozzi ta’ dokumenti, jaqra Clients, jaħdem f’Clients, u jibgħat messaġġi lill-klijenti. Il-messaġġi lill-klijenti huma mitfija sakemm ma tixgħalx din l-għażla. Il-pubblikazzjoni ta’ dokument qatt mhijiex permess: l-app tista’ biss titlob, u int tapprova kull waħda.",
+      "<strong>X’jista’ jagħmel.</strong> Jaqra u jbiddel il-bords, jaqra d-dokumenti u jikteb abbozzi tagħhom, jaqra Clients, jaħdem f’Clients, jibgħat messaġġi lill-klijenti, u jħaddem is-sit web tat-tim tiegħek. L-ibgħat ta’ messaġġi lill-klijenti u t-tħaddim tas-sit web huma mitfija sakemm ma tixgħelhomx. Il-pubblikazzjoni ta’ dokument qatt mhijiex permess: l-app tista’ biss titlob, u int tapprova kull waħda.",
       "<strong>Liema timijiet.</strong> It-tim li tinsab fih, u kull tim ieħor tal-organizzazzjoni tiegħek li tagħżel. L-app taħdem f’tim wieħed kull darba u qatt ma jittrasferixxi xejn bejn it-timijiet."
     ],
     "lifetime": "Konnessjoni ddum 90 jum. Wara dan, erġa’ ikkonnettja l-app."

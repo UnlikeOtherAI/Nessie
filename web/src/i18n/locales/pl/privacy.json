@@ -29,7 +29,7 @@
       "heading": "Dane, z którymi agenci stykają się podczas pracy",
       "intro": "To część, która zasługuje na najwięcej uwagi, ponieważ agent sięga dalej niż aplikacja do czatu.",
       "items": [
-        "<strong>Podłączone skrzynki pocztowe.</strong> Jeśli ktoś podłączy skrzynkę pocztową — własną lub wspólny adres zespołu — agent może ją czytać i odpowiadać w niej. Poczta z podłączonego konta jest odczytywana <em>na żywo</em> od twojego dostawcy: Nessie przechowuje poświadczenie i zapis audytowy, nie importuje wiadomości i po odłączeniu nie zostawia żadnej skopiowanej korespondencji. Ale gdy agent pracuje nad wiadomością, jej treść znajduje się w Nessie i jest wysyłana do modelu. Dotyczy to każdego, kto pisze na tę skrzynkę, a nikt taki się na to nie zgodził.",
+        "<strong>Podłączone skrzynki pocztowe.</strong> Jeśli ktoś podłączy skrzynkę pocztową — własną lub wspólny adres zespołu — agent może ją czytać i wysyłać z niej w jego imieniu. Poczta z podłączonego konta jest odczytywana <em>na żywo</em> od twojego dostawcy: Nessie przechowuje poświadczenie i zapis audytowy, nie importuje wiadomości i po odłączeniu nie zostawia żadnej skopiowanej korespondencji. Wyjątkiem jest skrzynka podłączona do skrzynki odbiorczej Klientów, taka jak <code>sales@</code> lub <code>support@</code>: prosisz tam, by rozmowy były przechowywane przy rekordzie każdego klienta, więc Nessie kopiuje wiadomości tej skrzynki, wraz z ograniczoną ilością wcześniejszej historii. Tak czy inaczej, gdy agent pracuje nad wiadomością, jej treść znajduje się w Nessie i jest wysyłana do modelu. Dotyczy to każdego, kto pisze na tę skrzynkę, a nikt taki się na to nie zgodził.",
         "<strong>Hostowane skrzynki pocztowe agentów.</strong> Wdrożenie może zamiast tego nadać agentowi własny adres. Poczta na ten adres <em>jest</em> przechowywana w Nessie: wiadomość jest parsowana, jej załączniki są zapisywane, a surowy oryginał jest usuwany z magazynu wiadomości przychodzących po konfigurowalnym okresie (30 dni, o ile operator tego nie zmieni).",
         "<strong>Sieć i przeglądarki.</strong> Agenci mogą pobierać strony, uruchamiać wyszukiwania i obsługiwać prawdziwą sesję przeglądarki. Osoba może użyczyć agentowi prywatnej przeglądarki ograniczonej do wskazanych witryn na co najwyżej piętnaście minut. Nessie przechowuje też niewielki zrzut ekranu każdej karty, na której zostawiono przeglądarkę agenta, aby produkt mógł ją pokazać — co oznacza, że te obrazy mogą zawierać treść zalogowanej strony.",
         "<strong>Podłączone narzędzia.</strong> Serwery MCP, kalendarze i inne podłączone przez ciebie integracje zwracają dane do kontekstu agenta, a te dane trafiają do modelu razem ze wszystkim innym."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Ta strona internetowa",
-      "body": "Pliki cookie preferencji i lokalne ustalanie kraju, używane do nagłówka strony głównej, opisano w sekcji 9. Na nessie.works nie jest dziś załadowane żadne narzędzie analityczne."
+      "body": "Pliki cookie preferencji, analitykę i lokalne ustalanie kraju, używane do nagłówka strony głównej, opisano w sekcji 9."
     }
   },
   "basis": {
@@ -101,16 +101,17 @@
       "heading": "Dostawcy modeli — najważniejsi",
       "leaves": "Gdy działa agent, treść rozmowy trafia do modelu językowego. Oznacza to, że wiadomości, odpowiednie pliki, poczta, nad którą agent pracuje, oraz wyniki wywołanych przez niego narzędzi opuszczają Nessie i docierają do dostawcy modelu, z którym skonfigurowano twoje wdrożenie. Nie da się uruchomić agenta bez tego.",
       "which": "Jaki to dostawca, zależy od konfiguracji. Nessie może komunikować się z niewielkim, stałym zbiorem dostawców wymienionych w jego kodzie albo z dowolnym punktem końcowym zgodnym z OpenAI wskazanym przez operatora, a poszczególne osoby mogą podłączyć własne subskrypcje AI, aby ich agenci działali na koncie, za które już płacą. W Nessie Cloud wywołania są kierowane przez bramę prowadzoną przez UnlikeOtherAI, która przekazuje je dostawcy nadrzędnemu wraz z podpisaną informacją wskazującą organizację, zespół, osobę, agenta i uruchomienie, z którego pochodzi wywołanie. Wyszukiwanie w sieci i głęboki research przechodzą przez tę samą bramę.",
-      "training": "<strong>Niektóre poziomy modeli są tańsze, ponieważ dostawca nadrzędny może uczyć się na ruchu.</strong> To realny kompromis wynikający z wyboru modelu i dotyczy treści klientów. Konfiguracja dostarczana dziś w tym repozytorium wybiera taki poziom dla produktu hostowanego. Mówimy o tym otwarcie zamiast to ukrywać, ponieważ nikt nie powinien dowiadywać się o tym z lektury pliku konfiguracyjnego."
+      "providers": "Nessie Cloud korzysta z kilku dostawców wnioskowania, do czatu i do embeddingów, i wybiera między nimi pod kątem kosztu i jakości. Niektórzy z nich mają siedzibę poza UE. Organizacja będzie mogła wybrać w panelu administracyjnym, których dostawców mogą używać jej agenci: tylko zachodnich, tylko europejskich, tylko chińskich albo bez preferencji — wtedy Nessie wybiera najbardziej efektywnego dostawcę do każdego zadania."
     },
     "others": {
       "heading": "Inne podmioty, na których polegamy",
       "items": [
-        "<strong>Hosting</strong> — Hetzner, w Niemczech lub Francji. Zobacz sekcję 6.",
+        "<strong>Hosting</strong> — europejscy dostawcy hostingu, tacy jak Scaleway i Hetzner, wybierani usługa po usłudze. Zobacz sekcję 6.",
         "<strong>Tożsamość</strong> — UnlikeOtherAI SSO, które przechowuje twoje konto, profil i członkostwo w organizacji.",
         "<strong>Płatności</strong> — twoją subskrypcją i zestawieniem zajmuje się UnlikeOtherAI, a płatności kartą przetwarza Stripe. Samo Nessie nie przechowuje danych karty, subskrypcji ani faktur.",
-        "<strong>Usługi, których potrzebuje dana funkcja.</strong> Hostowane skrzynki pocztowe agentów wysyłają i odbierają pocztę przez Amazon SES. Sesje przeglądarki w chmurze działają u zewnętrznego dostawcy przeglądarek. Rozmowy głosowe z twoim asystentem otwierają bezpośrednie połączenie audio między twoim urządzeniem a Google. Linki do spotkań są tworzone u dostawcy wybranego przez twoją organizację — Google Meet, Jitsi lub Microsoft Teams. Powiadomienia mobilne przechodzą przez usługi push firm Apple i Google, przenosząc wewnętrzne odniesienie zamiast treści wiadomości.",
+        "<strong>Usługi, których potrzebuje dana funkcja.</strong> Hostowane skrzynki pocztowe agentów wysyłają i odbierają pocztę przez Amazon SES. Numery telefonów agentów, rozmowy i SMS-y obsługuje Twilio. Wiadomości i komentarze z Facebooka i Instagrama docierają przez oficjalne API Meta. Sesje przeglądarki w chmurze działają na Browserbase. Rozmowy głosowe z twoim asystentem w aplikacji otwierają bezpośrednie połączenie audio między twoim urządzeniem a Google; podyktowane wiadomości transkrybuje przez naszą bramę Google Speech-to-Text. Pamięć agenta prowadzi remember.ninja, usługa pamięci, którą sami obsługujemy. Linki do spotkań są tworzone u dostawcy wybranego przez twoją organizację — Google Meet, Jitsi lub Microsoft Teams. Powiadomienia mobilne przechodzą przez usługi push firm Apple i Google, przenosząc wewnętrzne odniesienie zamiast treści wiadomości.",
         "<strong>Raportowanie usterek.</strong> Oczyszczone błędy JavaScript hostowanej aplikacji trafiają do regionu danych UE w Sentry. Natywne raporty awarii z iOS i Androida trafiają do Google Firebase Crashlytics. Ci dostawcy mogą przetwarzać metadane sieci i urządzenia potrzebne do dostarczania i grupowania raportów. Nie dołączamy celowo do tych raportów treści rozmów z Nessie.",
+        "<strong>Pomiar użycia.</strong> Aplikacje Nessie zliczają dziennie, które obszary są otwierane i czy udaje się kilka działań, bez dołączania treści; kraj jest odczytywany z połączenia i odrzucany, a dzienne sumy trafiają do Google Analytics. Możesz to wyłączyć w Twoje ustawienia → Profil → Pomóż ulepszać Nessie. Aby wybrać twój język przy pierwszej wizycie, aplikacja pyta GeoJS o kraj twojego połączenia.",
         "<strong>Wszystko, co podłączasz samodzielnie</strong> — twój dostawca poczty, twoje serwery MCP, twoje własne konta AI. To twoje relacje i obowiązują polityki twoich dostawców."
       ],
       "disclosure": "Ujawniamy dane osobowe także wtedy, gdy wymaga tego prawo, oraz doradcom zawodowym związanym obowiązkiem zachowania poufności."
@@ -118,7 +119,7 @@
   },
   "location": {
     "heading": "6. Gdzie znajdują się twoje dane i przekazywanie poza UE",
-    "hosting": "Nessie Cloud działa na infrastrukturze <strong>Hetznera</strong> w <strong>Niemczech lub Francji</strong>. Oba kraje należą do UE. Możemy później przejść do innego dostawcy z UE.",
+    "hosting": "Nessie Cloud działa u <strong>europejskich dostawców hostingu</strong> — Scaleway, Hetznera i innych. Wybieramy najlepszą usługę każdego z nich, więc różne części produktu mogą działać u różnych dostawców, wszyscy w Europie.",
     "outside": "Twoje treści nie pozostają w tych granicach w jednym ważnym przypadku: gdy działa agent, żądanie trafia do dostawcy modelu, a ten może przetwarzać je poza UE. To samo dotyczy wyszukiwania, sesji przeglądarki, rozmów głosowych i wszystkiego, co podłączasz sam. Samodzielny hosting oddaje przechowywanie pod twoją kontrolę, ale sam w sobie tego nie zmienia — wywołanie modelu nadal opuszcza twój budynek."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Tymczasowe przyznanie prywatnej przeglądarki wygasa po co najwyżej piętnastu minutach.",
       "Pamięci podręczne tożsamości są przechowywane wyłącznie w pamięci i wygasają po sekundach lub minutach; nigdy nie są trwałym magazynem.",
       "Firebase podaje, że Crashlytics przechowuje ślady awarii i powiązane identyfikatory instalacji przez 90 dni, zanim rozpocznie usuwanie. Okres przechowywania zdarzeń w Sentry wynika z planu skonfigurowanego dla naszej organizacji w UE.",
-      "Odłączenie podłączonej skrzynki pocztowej nie zostawia żadnej skopiowanej korespondencji, ponieważ żadna nie była przechowywana."
+      "Odłączenie podłączonej skrzynki pocztowej nie zostawia żadnej skopiowanej korespondencji, ponieważ żadna nie była przechowywana. Poczta ze skrzynki podłączonej do skrzynki odbiorczej Klientów zostaje jako historia rozmów, dopóki nie zostanie usunięta."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Twój wybór dotyczący plików cookie</strong> jest zapisany w pliku cookie własnym o nazwie <code>nessie-cookie-consent</code>, ustawionym na rok dla <code>nessie.works</code> i jego subdomen, tak aby wystarczyło odpowiedzieć raz. Zawiera jedną wartość — czy zezwolono na analitykę — i żadnego identyfikatora. Kopia jest przechowywana także w lokalnej pamięci przeglądarki, na wypadek zablokowania plików cookie. Żaden serwer nie odczytuje żadnej z nich.",
       "<strong>Plik cookie preferencji</strong>, <code>nessie-device-colour</code>, zapamiętuje kolor wybrany dla komputera na stronie głównej. Jest własny, trwa rok i zawiera nazwę koloru.",
-      "<strong>Analityka jest wyłączona, dopóki jej nie włączysz.</strong> Pasek daje wybór, zapamiętujemy twoją odpowiedź, a odmowa nic cię nie kosztuje."
+      "<strong>Analityka jest wyłączona, dopóki jej nie włączysz.</strong> Pasek daje wybór, zapamiętujemy twoją odpowiedź, a odmowa nic cię nie kosztuje. Nasze narzędzie analityczne to Google Analytics, a na tej stronie uruchamia się dopiero po twojej zgodzie."
     ],
-    "noAnalytics": "<strong>Na tej stronie internetowej obecnie nie ma żadnego narzędzia analitycznego</strong> — żadnego skryptu śledzącego, żadnego piksela reklamowego, żadnego znacznika podmiotu trzeciego. Kontrolka zgody istnieje po to, aby odpowiedź była już zapisana, gdybyśmy kiedykolwiek jakieś dodali. Możesz ponownie otworzyć pasek i zmienić zdanie za pomocą odnośnika do plików cookie w stopce.",
+    "noTracking": "Bez twojej zgody nie ma żadnego skryptu śledzącego, piksela reklamowego ani znacznika podmiotu trzeciego jakiegokolwiek rodzaju. Możesz ponownie otworzyć pasek i zmienić zdanie za pomocą odnośnika do plików cookie w stopce. Zliczanie użycia, które wysyłają aplikacje Nessie, opisano w sekcji 5.",
     "signIn": "Logowanie do produktu ustawia pliki cookie i zapisuje tokeny, które są bezwzględnie niezbędne, aby utrzymać cię w stanie zalogowania. Nie są opcjonalne i nie służą do śledzenia."
   },
   "rights": {

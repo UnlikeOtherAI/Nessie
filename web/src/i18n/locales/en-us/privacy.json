@@ -29,7 +29,7 @@
       "heading": "Data your agents encounter while working",
       "intro": "This is the part that deserves the most attention, because an agent reaches further than a chat app.",
       "items": [
-        "<strong>Connected mailboxes.</strong> If someone connects a mailbox — their own, or a team’s shared address — an agent can read and reply to it. Mail from a connected account is read <em>live</em> from your provider: Nessie holds the credential and an audit record, does not import the messages, and leaves no copied correspondence behind when you disconnect. But while an agent works on a message, that message’s content is in Nessie and is sent to a model. Everyone who writes to that mailbox is affected by this, and they never agreed to it.",
+        "<strong>Connected mailboxes.</strong> If someone connects a mailbox — their own, or a team’s shared address — an agent can read it and send from it on their behalf. Mail from a connected account is read <em>live</em> from your provider: Nessie holds the credential and an audit record, does not import the messages, and leaves no copied correspondence behind when you disconnect. The exception is a mailbox you connect to the Clients inbox, such as <code>sales@</code> or <code>support@</code>: there you are asking for the conversations to be kept with each customer’s record, so Nessie copies that mailbox’s messages in, with a bounded amount of earlier history. Either way, while an agent works on a message, that message’s content is in Nessie and is sent to a model. Everyone who writes to that mailbox is affected by this, and they never agreed to it.",
         "<strong>Hosted agent mailboxes.</strong> A deployment can instead give an agent its own address. Mail to that address <em>is</em> stored in Nessie: the message is parsed, its attachments are stored, and the raw original is deleted from the inbound bucket after a configurable period (30 days unless the operator changes it).",
         "<strong>The web, and browsers.</strong> Agents can fetch pages, run searches and drive a real browser session. A person can lend an agent a private browser scoped to named sites for at most fifteen minutes. Nessie also keeps a small screenshot of each tab an agent’s browser was left on, so the product can show it — which means those images can contain the content of a signed-in page.",
         "<strong>Connected tools.</strong> MCP servers, calendars and other integrations you connect return data into the agent’s context, and that data goes to the model with everything else."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "This website",
-      "body": "See section 9 for preference cookies and the local country lookup used for the homepage headline. There is no analytics tool loaded on nessie.works today."
+      "body": "See section 9 for preference cookies, analytics and the local country lookup used for the homepage headline."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Model providers — the important one",
       "leaves": "When an agent runs, the content of the conversation goes to a language model. That means the messages, the relevant files, the mail it is working on and the results of the tools it called leave Nessie and reach the model provider your deployment is configured with. There is no way to run an agent without this happening.",
       "which": "Which provider that is depends on configuration. Nessie can talk to a small, fixed set of providers named in its code, or to any OpenAI-compatible endpoint an operator names, and individual people can connect their own AI subscriptions so their agents run on an account they already pay for. In Nessie Cloud, calls are routed through a gateway operated by UnlikeOtherAI, which passes them to the upstream provider along with signed information identifying the organization, team, person, agent and run the call came from. Web search and deep research go through the same gateway.",
-      "training": "<strong>Some model tiers are cheaper because the upstream provider is allowed to train on the traffic.</strong> This is a real trade-off that the choice of model makes, and it applies to customer content. The configuration shipped in this repository today selects such a tier for the hosted product. We are flagging it rather than burying it, because nobody should discover it by reading a config file."
+      "providers": "Nessie Cloud uses several inference providers, for chat and for embeddings, and picks between them for cost and quality. Some of them are outside the EU. An organization will be able to choose in Admin which providers its agents may use: Western providers only, European providers only, Chinese providers only, or no preference, in which case Nessie picks the most efficient provider for each job."
     },
     "others": {
       "heading": "Other people we rely on",
       "items": [
-        "<strong>Hosting</strong> — Hetzner, in Germany or France. See section 6.",
+        "<strong>Hosting</strong> — European hosting providers such as Scaleway and Hetzner, chosen service by service. See section 6.",
         "<strong>Identity</strong> — UnlikeOtherAI SSO, which holds your account, profile and organization membership.",
         "<strong>Payments</strong> — your subscription and statement are handled by UnlikeOtherAI, and card payments are processed by Stripe. Nessie itself stores no card details, subscription or invoice.",
-        "<strong>The services a feature needs.</strong> Hosted agent mailboxes send and receive through Amazon SES. Cloud browser sessions run on a third-party browser provider. Voice calls to your assistant open a direct audio connection between your device and Google. Meeting links are minted with the provider your organization chose — Google Meet, Jitsi or Microsoft Teams. Mobile notifications go through Apple and Google’s push services, carrying an internal reference rather than message content.",
+        "<strong>The services a feature needs.</strong> Hosted agent mailboxes send and receive through Amazon SES. Agents’ telephone numbers, calls and text messages run through Twilio. Facebook and Instagram messages and comments arrive through Meta’s official API. Cloud browser sessions run on Browserbase. Voice calls to your assistant in the app open a direct audio connection between your device and Google; dictated messages are transcribed by Google Speech-to-Text through our gateway. Agent memory is kept by remember.ninja, a memory service we operate ourselves. Meeting links are minted with the provider your organization chose — Google Meet, Jitsi or Microsoft Teams. Mobile notifications go through Apple and Google’s push services, carrying an internal reference rather than message content.",
         "<strong>Fault reporting.</strong> Sanitized hosted-app JavaScript errors go to Sentry's EU data region. Native iOS and Android crash reports go to Google Firebase Crashlytics. These providers may process network and device metadata needed to deliver and group reports. We do not deliberately attach Nessie conversation content to those reports.",
-        "<strong>Anything you connect yourself</strong> — your mail provider, your MCP servers, your own AI accounts. Those are your relationships and your providers’ policies apply."
+        "<strong>Usage measurement.</strong> The Nessie apps count, per day, which areas are opened and whether a few actions succeed, with no content attached; the country is read from the connection and discarded, and the daily totals go to Google Analytics. You can switch this off under Your settings → Profile → Help improve Nessie. To choose your language on first visit, the app asks GeoJS for the country of your connection.",
+        "<strong>Anything you connect yourself</strong> — your mail provider, your MCP servers, your own AI accounts, and services such as HubSpot, Mailchimp, LinkedIn or Xero. Those are your relationships and your providers’ policies apply."
       ],
       "disclosure": "We also disclose personal data where the law requires it, and to professional advisors under a duty of confidence."
     }
   },
   "location": {
     "heading": "6. Where your data is, and transfers out of the EU",
-    "hosting": "Nessie Cloud runs on <strong>Hetzner</strong> infrastructure in <strong>Germany or France</strong>. Both are in the EU. We may move to another EU provider later.",
+    "hosting": "Nessie Cloud runs on <strong>European hosting providers</strong> — Scaleway, Hetzner and others. We pick the best service each of them offers, so different parts of the product may run with different providers, all of them in Europe.",
     "outside": "Your content does not stay inside that boundary in one important case: when an agent runs, the request goes to a model provider, and that provider may process it outside the EU. The same is true of search, of browser sessions, of voice calls, and of anything you connect yourself. Self-hosting puts the storage under your control but does not by itself change this — the model call still leaves your building."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "A temporary private browser grant expires after at most fifteen minutes.",
       "Identity caches are held in memory only and expire in seconds or minutes; they are never a durable store.",
       "Firebase says Crashlytics keeps crash traces and associated installation identifiers for 90 days before beginning removal. Sentry's event retention follows the plan configured for our EU organization.",
-      "Disconnecting a connected mailbox leaves no copied correspondence behind, because none was kept."
+      "Disconnecting a connected mailbox leaves no copied correspondence behind, because none was kept. Mail from a mailbox connected to the Clients inbox stays as conversation history until it is deleted."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Your cookie choice</strong> is stored in a first-party cookie named <code>nessie-cookie-consent</code>, set for a year on <code>nessie.works</code> and its subdomains so that answering once is enough. It holds one value — whether you allowed analytics — and no identifier. A copy is kept in your browser’s local storage as well, in case cookies are blocked. No server reads either.",
       "<strong>A preference cookie</strong>, <code>nessie-device-colour</code>, remembers which color you picked for the computer on the homepage. It is first-party, lasts a year, and contains a color name.",
-      "<strong>Analytics are off unless you switch them on.</strong> The bar offers the choice, we remember your answer, and refusing costs you nothing."
+      "<strong>Analytics are off unless you switch them on.</strong> The bar offers the choice, we remember your answer, and refusing costs you nothing. Our analytics tool is Google Analytics, and on this website it runs only after you allow it."
     ],
-    "noAnalytics": "<strong>There is no analytics tool on this website at the moment</strong> — no tracking script, no advertising pixel, no third-party tag of any kind. The consent control exists so that the answer is already recorded if we ever add one. You can reopen the bar and change your mind from the cookie link in the footer.",
+    "noTracking": "Without your permission there is no tracking script, no advertising pixel and no third-party tag of any kind. You can reopen the bar and change your mind from the cookie link in the footer. The usage counts the Nessie apps send are described in section 5.",
     "signIn": "Signing in to the product sets cookies and stores tokens that are strictly necessary to keep you signed in. They are not optional, and they are not used for tracking."
   },
   "rights": {

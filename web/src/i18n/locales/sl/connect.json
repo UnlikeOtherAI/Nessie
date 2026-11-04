@@ -36,7 +36,7 @@
     "heading": "Kaj odločite ob povezavi",
     "intro": "Aplikacija v Nessieju deluje kot vi in doseže samo tisto, kar lahko dosežete vi. Na zaslonu za odobritev izberete:",
     "items": [
-      "<strong>Kaj sme početi.</strong> Brati in spreminjati table, brati dokumente in jih pisati kot osnutke, brati in urejati Stranke ter sporočati s strankami. Sporočanje strankam je izklopljeno, dokler ga ne vklopite. Objava dokumenta ni nikoli dovoljenje: aplikacija lahko le vpraša, vi pa vsako objavo odobrite.",
+      "<strong>Kaj sme početi.</strong> Brati in spreminjati table, brati dokumente in jih pisati kot osnutke, brati Stranke, delati v Strankah, pošiljati sporočila strankam in upravljati spletno mesto vaše ekipe. Pošiljanje sporočil strankam in upravljanje spletnega mesta sta izklopljena, dokler ju ne vklopite. Objava dokumenta ni nikoli dovoljenje: aplikacija lahko le vpraša, vi pa vsako objavo odobrite.",
       "<strong>Katere ekipe.</strong> Ekipa, v kateri ste, in katera koli druga ekipa vaše organizacije, ki jo označite. Aplikacija deluje v eni ekipi naenkrat in nikoli ničesar ne premakne med njimi."
     ],
     "lifetime": "Povezava velja 90 dni. Potem aplikacijo znova povežite."

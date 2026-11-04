@@ -145,10 +145,25 @@
         "text": "Napisani jednom, svaki pretplatnik ih čita na svom jeziku, šalje ih osoba, a agent prati odgovore.",
         "cta": "Kampanje"
       },
+      "mailboxes": {
+        "title": "Zajednička poštanska sandučad",
+        "text": "Povezani sales@, support@ i bookings@, svako sa agentom koji je za njega zadužen i osobom koja odlučuje.",
+        "cta": "Poštanska sandučad"
+      },
       "support": {
-        "title": "Podrška i društvene mreže",
-        "text": "Odgovori iz vaših dokumenata, na bilo kom jeziku; objave i odgovori na vašim nalozima preko pregledača kojim agent upravlja.",
-        "cta": "Podrška i društvene mreže"
+        "title": "Podrška kupcima",
+        "text": "Odgovori iz vaših dokumenata, na jeziku vašeg kupca, a osoba je udaljena samo jedan dodir.",
+        "cta": "Podrška"
+      },
+      "browsers": {
+        "title": "Agenti sa pregledačima",
+        "text": "Jednom prijavite nalog i agenti rade u vašem sistemu za rezervacije, portalu dobavljača ili na društvenim mrežama kao i svako drugi.",
+        "cta": "Kako rade pregledači"
+      },
+      "research": {
+        "title": "Istraživanje",
+        "text": "Zatražite sve opštine u zemlji ili sve pabove u regionu: agent ih pronalazi, mapira i nastavlja da ih prati.",
+        "cta": "Istraživanje"
       },
       "employees": {
         "title": "Digitalni zaposleni",

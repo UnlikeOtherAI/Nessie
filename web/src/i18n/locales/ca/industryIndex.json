@@ -16,7 +16,8 @@
     "support": "Atenció al client a partir dels teus documents",
     "translation": "Tots els idiomes",
     "documents": "Els teus documents",
-    "employees": "Empleats digitals al teu propi programari"
+    "employees": "Empleats digitals al teu propi programari",
+    "browser": "Agents amb navegadors"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Estudis d’arquitectura",
-      "subtitle": "Cada ajuntament i cada gran client vigilats per al proper concurs.",
+      "subtitle": "Els ajuntaments i els grans clients que tu nomenes, vigilats per si surt la propera licitació.",
       "title": "Un estudi d’arquitectura amb quatre propostes preparades cada matí",
-      "summary": "Agents que vigilen el portal de planificació de cada ajuntament i les 500 empreses més grans per trobar obres d’arquitectura, i que tenen les ofertes redactades abans que arribis."
+      "summary": "Digues a un agent que vigili tots els ajuntaments i les empreses més grans per si surt feina d’arquitectura, i les ofertes estaran redactades quan arribis."
     },
     "builders": {
       "label": "Constructors i oficis",

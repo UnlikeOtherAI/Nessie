@@ -36,7 +36,7 @@
     "heading": "Amit a csatlakozáskor eldöntesz",
     "intro": "Az alkalmazás a Nessie-ben a nevedben dolgozik, és csak azt éri el, amit te is elérsz. A jóváhagyási képernyőn te döntesz:",
     "items": [
-      "<strong>Mit tehet.</strong> Táblákat olvasni és módosítani, dokumentumokat olvasni, és piszkozatként írni, az Ügyfelek részt olvasni, az Ügyfelek részben dolgozni, és ügyfelekkel üzenni. Az ügyfeleknek írás alapból ki van kapcsolva, amíg be nem kapcsolod. Dokumentumot közzétenni soha nem engedélyezett: az alkalmazás csak kérhet, és mindegyiket te hagyod jóvá.",
+      "<strong>Mit tehet.</strong> Táblákat olvasni és módosítani, dokumentumokat olvasni, és piszkozatként írni, az Ügyfelek részt olvasni, az Ügyfelek részben dolgozni, ügyfelekkel üzenni, és a csapatod weboldalát működtetni. Az ügyfeleknek írás és a weboldal működtetése alapból ki van kapcsolva, amíg be nem kapcsolod. Dokumentumot közzétenni soha nem engedélyezett: az alkalmazás csak kérhet, és mindegyiket te hagyod jóvá.",
       "<strong>Mely csapatok.</strong> Az a csapat, amelyben vagy, és a szervezeted bármely más csapata, amelyet bejelölsz. Az alkalmazás egyszerre egy csapatban dolgozik, és soha nem visz át semmit közöttük."
     ],
     "lifetime": "A kapcsolat 90 napig él. Utána csatlakoztasd újra az alkalmazást."

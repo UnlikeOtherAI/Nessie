@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Tutkimus ja tarjouskilpailujen seuranta",
-    "text": "Kaikkea työtä ei myydä; osa löydetään. Agentit jakavat maan kuntiin ja hallinnollisiin alueisiin ja seuraavat kunkin portaaleja. Ne seuraavat suurimpia yrityksiä sellaisten ilmoitusten varalta, jotka tarvitsevat sitä, mitä sinä teet. Kun rakennusyritys tai arkkitehtitoimisto tulee maanantaina töihin, neljä tarjouskilpailua, joihin kannattaa tarjota, on luonnosteltu ja odottaa, ja vastuuhenkilö hyväksyy ne, joita lähdetään tavoittelemaan.",
+    "text": "Kaikkea työtä ei myydä; osa löydetään. Käske myyntiagenttiasi tutkimaan koko Iso-Britannia, ja se tekee sen: se lataa jokaisen kunnan ja hallinnollisen alueen, kartoittaa kunkin kilpailutusportaalin ja tarkistaa ne asettamallasi aikataululla omalla <browsers>selaimellaan</browsers>. Pyydä sitä seuraamaan myös suurimpia yrityksiä, niin se lukee niiden ilmoituksia kaiken sellaisen varalta, mikä tarvitsee sitä, mitä sinä teet. Kun rakennusyritys tai arkkitehtitoimisto tulee maanantaina töihin, tarjouskilpailut, joihin kannattaa tarjota, on luonnosteltu ja odottavat, ja vastuuhenkilö hyväksyy ne, joita lähdetään tavoittelemaan.",
     "demo": {
       "source": "Portaalit · 317 kuntaa",
       "query": "oma alasi",

@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "As famílias de recursos",
-    "intro": "Há cerca de 665 endpoints distribuídos por 95 módulos de rotas, um número demasiado grande para listar. Estão agrupados em famílias e, uma vez conhecido o prefixo de uma família, as rotas individuais são previsíveis — uma coleção no prefixo, um registo por baixo dele e ações com nome como subcaminhos <code>POST</code>.",
+    "intro": "Há mais de mil endpoints, um número demasiado grande para listar. Estão agrupados em famílias e, uma vez conhecido o prefixo de uma família, as rotas individuais são previsíveis — uma coleção no prefixo, um registo por baixo dele e ações com nome como subcaminhos <code>POST</code>.",
     "columns": {
       "family": "Família",
       "prefix": "Prefixo",
@@ -103,7 +103,7 @@
         "family": "Aprovações"
       },
       "audit": {
-        "covers": "O registo de auditoria da organização, encadeado por hash, com um endpoint de verificação. Apenas para proprietários.",
+        "covers": "O registo de auditoria da organização, encadeado por hash, com um endpoint de verificação. Proprietários e administradores.",
         "family": "Auditoria"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Ferramentas ligadas"
       },
       "cost": {
-        "covers": "Contabilização de tokens e custos, orçamentos e tempos de execução; em separado, créditos e recargas. Apenas para proprietários.",
+        "covers": "Contabilização de tokens e custos, orçamentos e tempos de execução; em separado, créditos e recargas. Proprietários e administradores.",
         "family": "Custos e utilização"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Carregamentos"
       }
     },
-    "rights": "Os direitos são aplicados por rota, e não por família. Em termos gerais: o registo de auditoria, o registo de custos, as regras de política e o plano de controlo de inferência são superfícies exclusivas dos proprietários da organização, enquanto as conversas, os projetos, o conhecimento e as aprovações estão abertos a qualquer membro e restringidos pelo que esse membro consegue efetivamente ver."
+    "rights": "Os direitos são aplicados por rota, e não por família. Em termos gerais: o registo de auditoria, o registo de custos, as regras de política e o plano de controlo de inferência são superfícies para os proprietários e administradores da organização, enquanto as conversas, os projetos, o conhecimento e as aprovações estão abertos a qualquer membro e restringidos pelo que esse membro consegue efetivamente ver."
   },
   "examples": {
     "heading": "Exemplos trabalhados",

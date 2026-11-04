@@ -29,7 +29,7 @@
       "heading": "Data som dina agenter stöter på när de arbetar",
       "intro": "Det här är den del som förtjänar mest uppmärksamhet, eftersom en agent når längre än en chattapp.",
       "items": [
-        "<strong>Anslutna brevlådor.</strong> Om någon ansluter en brevlåda – sin egen eller ett teams delade adress – kan en agent läsa och svara i den. Post från ett anslutet konto läses <em>live</em> från din leverantör: Nessie har inloggningsuppgiften och en granskningspost, importerar inte meddelandena och lämnar ingen kopierad korrespondens kvar när du kopplar bort kontot. Men medan en agent arbetar med ett meddelande finns meddelandets innehåll i Nessie och skickas till en modell. Alla som skriver till den brevlådan berörs av detta, och de har aldrig samtyckt till det.",
+        "<strong>Anslutna brevlådor.</strong> Om någon ansluter en brevlåda – sin egen eller ett teams delade adress – kan en agent läsa och svara i den. Post från ett anslutet konto läses <em>live</em> från din leverantör: Nessie har inloggningsuppgiften och en granskningspost, importerar inte meddelandena och lämnar ingen kopierad korrespondens kvar när du kopplar bort kontot. Undantaget är en brevlåda som du ansluter till Clients-inkorgen, till exempel <code>sales@</code> eller <code>support@</code>: där ber du om att konversationerna ska sparas hos varje kunds post, så Nessie kopierar in den brevlådans meddelanden, med en begränsad mängd tidigare historik. Hur som helst finns meddelandets innehåll i Nessie medan en agent arbetar med det, och det skickas till en modell. Alla som skriver till den brevlådan berörs av detta, och de har aldrig samtyckt till det.",
         "<strong>Brevlådor som hostas åt agenter.</strong> En driftsättning kan i stället ge en agent en egen adress. Post till den adressen <em>lagras</em> i Nessie: meddelandet tolkas, bilagorna lagras, och originalet i rått format raderas från inkorgens lagringsutrymme efter en konfigurerbar period (30 dagar om inte operatören ändrar det).",
         "<strong>Webben och webbläsare.</strong> Agenter kan hämta sidor, köra sökningar och styra en riktig webbläsarsession. En person kan låna ut en privat webbläsare till en agent, begränsad till angivna webbplatser, i högst femton minuter. Nessie sparar också en liten skärmbild av varje flik som en agents webbläsare lämnades på, så att produkten kan visa den – vilket innebär att de bilderna kan innehålla innehållet från en inloggad sida.",
         "<strong>Anslutna verktyg.</strong> MCP-servrar, kalendrar och andra integrationer som du ansluter returnerar data in i agentens kontext, och den datan går till modellen tillsammans med allt annat."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Den här webbplatsen",
-      "body": "Se avsnitt 9 om inställningscookies och det lokala landsuppslaget som används för rubriken på startsidan. Inget analysverktyg är laddat på nessie.works i dag."
+      "body": "Se avsnitt 9 om inställningscookies, analys och det lokala landsuppslaget som används för rubriken på startsidan."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Modellleverantörer – den viktiga",
       "leaves": "När en agent körs går konversationens innehåll till en språkmodell. Det innebär att meddelandena, de relevanta filerna, den post agenten arbetar med och resultaten från de verktyg den anropade lämnar Nessie och når den modellleverantör som din driftsättning är konfigurerad med. Det går inte att köra en agent utan att detta sker.",
       "which": "Vilken leverantör det är beror på konfigurationen. Nessie kan prata med en liten, fast uppsättning leverantörer som anges i dess kod, eller med vilken OpenAI-kompatibel slutpunkt som helst som en operatör anger, och enskilda personer kan ansluta sina egna AI-prenumerationer så att deras agenter körs på ett konto som de redan betalar för. I Nessie Cloud dirigeras anropen genom en gateway som drivs av UnlikeOtherAI, vilken skickar dem vidare till leverantören uppströms tillsammans med signerad information som identifierar organisationen, teamet, personen, agenten och körningen som anropet kom från. Webbsökning och djupgående research går genom samma gateway.",
-      "training": "<strong>Vissa modellnivåer är billigare eftersom leverantören uppströms får träna på trafiken.</strong> Det är en verklig avvägning som valet av modell innebär, och den gäller kundinnehåll. Den konfiguration som levereras i det här arkivet i dag väljer en sådan nivå för den hostade produkten. Vi påpekar det i stället för att gömma det, eftersom ingen ska behöva upptäcka det genom att läsa en konfigurationsfil."
+      "providers": "Nessie Cloud använder flera inferensleverantörer, för chatt och för inbäddningar, och väljer mellan dem utifrån kostnad och kvalitet. Några av dem finns utanför EU. En organisation kommer att kunna välja i Admin vilka leverantörer dess agenter får använda: bara västerländska leverantörer, bara europeiska leverantörer, bara kinesiska leverantörer eller ingen preferens, och då väljer Nessie den mest effektiva leverantören för varje jobb."
     },
     "others": {
       "heading": "Andra som vi förlitar oss på",
       "items": [
-        "<strong>Hosting</strong> – Hetzner, i Tyskland eller Frankrike. Se avsnitt 6.",
+        "<strong>Hosting</strong> – europeiska hostingleverantörer som Scaleway och Hetzner, valda tjänst för tjänst. Se avsnitt 6.",
         "<strong>Identitet</strong> – UnlikeOtherAI SSO, som håller ditt konto, din profil och ditt organisationsmedlemskap.",
         "<strong>Betalningar</strong> – din prenumeration och din kontoutskrift hanteras av UnlikeOtherAI, och kortbetalningar behandlas av Stripe. Nessie lagrar själv inga kortuppgifter, ingen prenumeration och ingen faktura.",
-        "<strong>De tjänster som en funktion behöver.</strong> Hostade agentbrevlådor skickar och tar emot via Amazon SES. Molnbaserade webbläsarsessioner körs hos en webbläsarleverantör från tredje part. Röstsamtal till din assistent öppnar en direkt ljudanslutning mellan din enhet och Google. Möteslänkar skapas hos den leverantör som din organisation har valt – Google Meet, Jitsi eller Microsoft Teams. Mobilnotiser går via Apples och Googles pushtjänster och bär en intern referens i stället för meddelandeinnehåll.",
+        "<strong>De tjänster som en funktion behöver.</strong> Hostade agentbrevlådor skickar och tar emot via Amazon SES. Agenters telefonnummer, samtal och sms går via Twilio. Meddelanden och kommentarer på Facebook och Instagram kommer in via Metas officiella API. Molnbaserade webbläsarsessioner körs hos Browserbase. Röstsamtal till din assistent i appen öppnar en direkt ljudanslutning mellan din enhet och Google; dikterade meddelanden transkriberas av Google Speech-to-Text via vår gateway. Agentminne förvaras hos remember.ninja, en minnestjänst som vi själva driver. Möteslänkar skapas hos den leverantör som din organisation har valt – Google Meet, Jitsi eller Microsoft Teams. Mobilnotiser går via Apples och Googles pushtjänster och bär en intern referens i stället för meddelandeinnehåll.",
         "<strong>Felrapportering.</strong> Sanerade JavaScript-fel från den hostade appen går till Sentrys EU-region. Inbyggda kraschrapporter från iOS och Android går till Google Firebase Crashlytics. Dessa leverantörer kan behandla nätverks- och enhetsmetadata som behövs för att leverera och gruppera rapporter. Vi bifogar inte medvetet innehåll från Nessie-konversationer till de rapporterna.",
-        "<strong>Allt du själv ansluter</strong> – din e-postleverantör, dina MCP-servrar, dina egna AI-konton. Det är dina relationer, och dina leverantörers policyer gäller."
+        "<strong>Mätning av användning.</strong> Nessie-apparna räknar per dag vilka områden som öppnas och om några få åtgärder lyckas, utan något innehåll bifogat; landet läses av från anslutningen och kasseras, och de dagliga summorna går till Google Analytics. Du kan stänga av det under Dina inställningar → Profil → Hjälp till att förbättra Nessie. För att välja ditt språk vid första besöket frågar appen GeoJS efter landet för din anslutning.",
+        "<strong>Allt du själv ansluter</strong> – din e-postleverantör, dina MCP-servrar, dina egna AI-konton och tjänster som HubSpot, Mailchimp, LinkedIn eller Xero. Det är dina relationer, och dina leverantörers policyer gäller."
       ],
       "disclosure": "Vi lämnar också ut personuppgifter när lagen kräver det, och till professionella rådgivare som är bundna av tystnadsplikt."
     }
   },
   "location": {
     "heading": "6. Var dina data finns, och överföringar utanför EU",
-    "hosting": "Nessie Cloud körs på infrastruktur hos <strong>Hetzner</strong> i <strong>Tyskland eller Frankrike</strong>. Båda ligger i EU. Vi kan senare flytta till en annan leverantör inom EU.",
+    "hosting": "Nessie Cloud körs hos <strong>europeiska hostingleverantörer</strong> – Scaleway, Hetzner och andra. Vi väljer den bästa tjänsten hos var och en av dem, så olika delar av produkten kan köras hos olika leverantörer, alla i Europa.",
     "outside": "Ditt innehåll stannar inte inom den gränsen i ett viktigt fall: när en agent körs går begäran till en modellleverantör, och den leverantören kan behandla den utanför EU. Detsamma gäller sökning, webbläsarsessioner, röstsamtal och allt du själv ansluter. Egen drift ger dig kontroll över lagringen men ändrar inte i sig detta – modellanropet lämnar ändå ditt hus."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Ett tillfälligt tillstånd för privat webbläsare upphör efter högst femton minuter.",
       "Identitetscacher hålls endast i minnet och upphör efter sekunder eller minuter; de är aldrig ett varaktigt lager.",
       "Firebase uppger att Crashlytics sparar kraschspår och tillhörande installationsidentifierare i 90 dagar innan borttagningen påbörjas. Sentrys lagring av händelser följer den plan som är konfigurerad för vår EU-organisation.",
-      "Att koppla bort en ansluten brevlåda lämnar ingen kopierad korrespondens kvar, eftersom ingen har sparats."
+      "Att koppla bort en ansluten brevlåda lämnar ingen kopierad korrespondens kvar, eftersom ingen har sparats. Post från en brevlåda som är ansluten till Clients-inkorgen finns kvar som konversationshistorik tills den raderas."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Ditt cookieval</strong> lagras i en förstapartscookie som heter <code>nessie-cookie-consent</code>, satt i ett år på <code>nessie.works</code> och dess underdomäner så att det räcker att svara en gång. Den innehåller ett enda värde – om du tillät analys – och ingen identifierare. En kopia sparas även i webbläsarens lokala lagring, ifall cookies blockeras. Ingen server läser någon av dem.",
       "<strong>En inställningscookie</strong>, <code>nessie-device-colour</code>, kommer ihåg vilken färg du valde för datorn på startsidan. Den är en förstapartscookie, gäller i ett år och innehåller ett färgnamn.",
-      "<strong>Analys är avstängd om du inte slår på den.</strong> Fältet erbjuder valet, vi kommer ihåg ditt svar, och det kostar dig ingenting att tacka nej."
+      "<strong>Analys är avstängd om du inte slår på den.</strong> Fältet erbjuder valet, vi kommer ihåg ditt svar, och det kostar dig ingenting att tacka nej. Vårt analysverktyg är Google Analytics, och på den här webbplatsen körs det först efter att du har tillåtit det."
     ],
-    "noAnalytics": "<strong>Det finns för närvarande inget analysverktyg på den här webbplatsen</strong> – inget spårningsskript, ingen reklampixel, ingen tagg från tredje part av något slag. Samtyckesfunktionen finns så att svaret redan är registrerat om vi någon gång lägger till ett. Du kan öppna fältet igen och ändra dig via cookielänken i sidfoten.",
+    "noTracking": "Utan ditt tillstånd finns inget spårningsskript, ingen reklampixel och ingen tagg från tredje part av något slag. Du kan öppna fältet igen och ändra dig via cookielänken i sidfoten. Användningssiffrorna som Nessie-apparna skickar beskrivs i avsnitt 5.",
     "signIn": "När du loggar in i produkten sätts cookies och lagras token som är strikt nödvändiga för att hålla dig inloggad. De är inte frivilliga och används inte för spårning."
   },
   "rights": {

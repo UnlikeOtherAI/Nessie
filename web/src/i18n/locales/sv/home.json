@@ -141,10 +141,25 @@
         "text": "Skrivs en gång, läses av varje prenumerant på sitt språk, skickas av en människa och följs upp av en agent.",
         "cta": "Kampanjer"
       },
+      "mailboxes": {
+        "title": "Delade brevlådor",
+        "text": "sales@, support@ och bookings@ anslutna, var och en med den agent som ansvarar för den och en människa som bestämmer.",
+        "cta": "Brevlådor"
+      },
       "support": {
-        "title": "Support och sociala medier",
-        "text": "Svar utifrån dina egna dokument, på alla språk; inlägg och svar på dina sociala konton via en webbläsare som agenten styr.",
-        "cta": "Support och sociala medier"
+        "title": "Kundsupport",
+        "text": "Svar utifrån dina egna dokument, på kundens språk, med en människa ett tryck bort.",
+        "cta": "Support"
+      },
+      "browsers": {
+        "title": "Agenter med webbläsare",
+        "text": "Logga in på ett konto en gång, så arbetar agenterna i ditt bokningssystem, din leverantörsportal eller dina sociala konton som vem som helst.",
+        "cta": "Så funkar webbläsare"
+      },
+      "research": {
+        "title": "Research",
+        "text": "Be om alla kommuner i landet eller alla pubar i en region: agenten hittar dem, kartlägger dem och fortsätter bevaka.",
+        "cta": "Research"
       },
       "employees": {
         "title": "Digitala medarbetare",

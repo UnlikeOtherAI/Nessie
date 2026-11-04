@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Fejn tasal konnessjoni",
       "scopes": "Istanza tiġi installata f’wieħed minn sitt ambitu: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> jew <code>user</code>. Dak l-ambitu huwa limitu rigidu fuq liema eżekuzzjonijiet jistgħu jużawha, u l-permessi jistgħu biss jillimitawha aktar, qatt iwessgħuha — allura konnettur li installajt bil-kont tiegħek innifsek ma jistax isir bil-moħbi ta’ organizzazzjoni kollha.",
-      "who": "Min jista’ jinstalla fejn isegwi l-istess forma: sid jimmaniġġa installazzjonijiet f’kull ambitu; admin jimmaniġġa l-ambitu kondiviżi u tiegħu; kulħadd ieħor jinstalla konnetturi fl-ambitu <code>user</code> tiegħu, u jista’ jara installazzjonijiet kondiviżi li għandu d-dritt li jilħaq."
+      "who": "Min jista’ jinstalla fejn isegwi l-istess forma: is-sidien u l-admins tal-organizzazzjoni jimmaniġġjaw l-installazzjonijiet f’kull ambitu; kulħadd ieħor jinstalla konnetturi fl-ambitu <code>user</code> tiegħu, u jista’ jara installazzjonijiet kondiviżi li għandu d-dritt jilħaq."
     },
     "tools": {
       "heading": "Kif tagħti għodda lil aġent",
@@ -105,7 +105,8 @@
         "documentsWrite": "Ifassal u jeditja, u jitlob li jiġi ppubblikat dokument",
         "clientsRead": "L-inbox tal-klijenti, il-kuntatti, il-listi tal-kuntatti, in-newsletters u l-formoli tal-kuntatt",
         "clientsWrite": "Noti, teħid, assenjar u għeluq ta’ konversazzjonijiet, listi ta’ kuntatti u tħejjija ta’ newsletters",
-        "clientsSend": "Kull ħaġa li jirċievi klijent: tweġiba, l-ewwel email jew messaġġ SMS. Qatt ma tiġi mmarkata jekk il-persuna ma timmarkahiex stess"
+        "clientsSend": "Kull ħaġa li jirċievi klijent: tweġiba, l-ewwel email jew messaġġ SMS. Qatt ma tiġi mmarkata jekk il-persuna ma timmarkahiex stess",
+        "websiteTools": "L-għodod tal-paġni tas-sit web irreġistrat tat-tim tiegħek, imħaddma f’browser ospitat li tista’ tikkontrolla. Qatt ma tiġi mmarkata jekk il-persuna ma timmarkahiex stess"
       },
       "missingScope": "Sejħa mingħajr l-ambitu li teħtieġ tirritorna bħala riżultat tal-għodda li jsemmi l-ambitu li għandu jintalab, mhux bħala żball tat-transport, biex il-mudell ikun jista’ jirrapporta xi ħaġa utli minflok ma jerġa’ jipprova f’ħajt.",
       "trackers": "M’hemm l-ebda familja separata ta’ għodod għal trackers esterni. Board huwa board sew jekk it-tasks tiegħu joriġinaw f’Nessie jew jiġu rriflessi minn Linear, Jira, GitHub jew Trello, għalhekk sett wieħed ta’ għodod jkopri t-tnejn, u kull task jgħid minn fejn ġie. Dak li jvarja huwa l-kitba: board riflessa minn sors li jinqara biss tirrifjuta kitba bil-kliem, u tgħid lill-aġent li s-sistema l-oħra hija s-sid tat-ticket u li l-irtir ma jgħin xejn."

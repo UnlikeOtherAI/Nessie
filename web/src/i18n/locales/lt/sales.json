@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Tyrimai ir konkursų stebėjimas",
-    "text": "Kai kurių užsakymų nereikia parduoti – juos reikia surasti. Agentai padalija šalį į savivaldybes ir administracines sritis ir stebi kiekvienos portalus. Jie stebi didžiausias įmones, ieškodami skelbimų apie poreikius, kuriuos patenkina jūsų paslaugos. Kai pirmadienį ateina statybos įmonė ar architektūros studija, keturi konkursai, kuriuos verta teikti, jau parengti ir laukia, o atsakingas asmuo patvirtina, kuriuos vytis.",
+    "text": "Kai kurių užsakymų nereikia parduoti – juos reikia surasti. Pasakykite pardavimų agentui ištirti viską visoje Jungtinėje Karalystėje, ir jis tai padaro: įkelia kiekvieną savivaldybę ir administracinę sritį, nustato kiekvienos viešųjų konkursų portalą ir tikrina juos pagal jūsų nustatytą grafiką, naudodamas savo <browsers>naršyklę</browsers>. Paprašykite stebėti ir didžiausias įmones, ir jis skaitys jų pranešimus, ieškodamas to, kam prireiks jūsų paslaugų. Kai pirmadienį ateina statybos įmonė ar architektūros studija, konkursai, kuriuos verta teikti, jau parengti ir laukia, o atsakingas asmuo patvirtina, kuriuos vytis.",
     "demo": {
       "source": "Portalai · 317 savivaldybių",
       "query": "jūsų sritis",

@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Les marchés que recherche un cabinet d’architecture sont publiés chaque jour quelque part : le portail des marchés publics d’une collectivité, la liste d’appels d’offres d’un bailleur social, le communiqué d’une grande entreprise sur un nouveau site. Personne dans un cabinet de huit personnes n’a le temps de tout lire, et le cabinet n’apprend l’existence du chantier que lorsqu’un concurrent le remporte.",
-        "Les agents de Nessie découpent le pays en ses collectivités et ses zones administratives, et surveillent chacune d’elles. Ils surveillent aussi les 500 plus grandes entreprises du Royaume-Uni, à la recherche de tout ce qui aura besoin d’un architecte. Lorsque quelque chose correspond, l’agent lit le programme, le compare à votre portfolio et rédige la manifestation d’intérêt. Vous recevez quatre propositions, vous les lisez et vous approuvez celles qui valent la peine d’y répondre."
+        "Indiquez à l’agent de recherche ce qu’il doit surveiller — toutes les collectivités du Royaume-Uni, par exemple, et les 500 plus grandes entreprises — et il construit lui-même la liste : il trouve chaque collectivité et son portail de marchés publics, les classe par région et les consulte selon le calendrier que vous fixez. Il lit les annonces des entreprises à la recherche de tout ce qui aura besoin d’un architecte. Lorsque quelque chose correspond, l’agent lit le programme, le compare à votre portfolio et rédige la manifestation d’intérêt. Vous arrivez devant quatre propositions, vous les lisez et vous approuvez celles qui valent la peine d’y répondre."
       ],
       "lines": {
         "tenders": {
           "label": "Appels d’offres",
-          "title": "Chaque portail de collectivité lu, chaque nuit.",
-          "summary": "Trois cent dix-sept collectivités, chacune avec son propre portail. L’agent les lit toutes, chaque nuit, et garde celles qui conviennent au cabinet.",
+          "title": "Chaque portail de collectivité demandé, lu chaque nuit.",
+          "summary": "Demandez toutes les collectivités du pays : l’agent les trouve toutes, repère le portail de chacune, les lit pendant la nuit et garde celles qui conviennent au cabinet.",
           "stages": [
             "Surveille chaque collectivité",
             "Lit le programme",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Lit les portails pendant la nuit",
-          "text": "Chaque collectivité des régions que vous avez indiquées, chaque nuit. Ce qu’il trouve est noté au regard de votre portfolio avant que vous ne le voyiez.",
+          "text": "Chaque collectivité de la liste qu’il a construite pour vous, selon le calendrier que vous fixez. Ce qu’il trouve est comparé à votre portfolio avant que vous ne le voyiez.",
           "demo": {
             "source": "Portails des collectivités · 317 surveillés",
             "query": "prestations d’architecture",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Une entreprise du bâtiment perd des marchés à deux endroits : les appels d’offres qu’elle n’a jamais vus, et les devis partis une semaine en retard parce que le métreur était sur chantier. Puis elle perd la confiance lorsque le client doit appeler pour savoir pourquoi le plâtrier n’est pas venu.",
-        "Les agents de Nessie surveillent les portails publics d’appels d’offres et les bailleurs sociaux des secteurs où vous travaillez, lisent chaque demande qui arrive dans la boîte de l’entreprise et rédigent le devis à partir de votre bordereau de prix. Pendant le chantier, ils transforment le message du conducteur de travaux dans le canal en mise à jour que le client reçoit par SMS, et commandent les matériaux avant que le camion n’ait à attendre."
+        "Indiquez aux agents de Nessie les portails d’appels d’offres et les bailleurs sociaux à surveiller dans les secteurs où vous travaillez ; ils lisent chaque demande qui arrive dans la boîte de l’entreprise et rédigent le devis à partir de votre bordereau de prix. Pendant le chantier, ils transforment le message du conducteur de travaux dans le canal en mise à jour que le client reçoit par SMS, et commandent les matériaux avant que le camion n’ait à attendre."
       ],
       "lines": {
         "tenders": {

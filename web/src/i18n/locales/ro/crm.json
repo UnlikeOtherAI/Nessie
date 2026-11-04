@@ -10,7 +10,11 @@
     "demo": {
       "channel": "WhatsApp · 40 de clienți fideli",
       "message": "A sosit noul sezon. Vă păstrăm mărimea?",
-      "languages": ["Engleză", "Poloneză", "Portugheză"],
+      "languages": [
+        "Engleză",
+        "Poloneză",
+        "Portugheză"
+      ],
       "chip": "40 trimise · 12 rezervate · 9 vândute"
     }
   },
@@ -42,7 +46,7 @@
   },
   "social": {
     "title": "Rețele sociale, printr-un browser",
-    "text": "Agenții au browsere — în cloud sau pe un computer al dvs. Dați unul agentului de marketing și acesta se autentifică în contul dvs. de Facebook, Instagram sau TikTok și lucrează acolo ca dvs.: publică postările aprobate, răspunde la comentarii și mesaje cu vocea dvs. și vă raportează. Îl învățați o singură dată. Dacă ceva nu vă place, îi spuneți, iar lucrul acela nu se mai repetă.",
+    "text": "Agenții au <browsers>browsere</browsers> — în cloud sau pe un computer al dvs. Autentificați o singură dată contul de Facebook, Instagram sau TikTok al companiei în browserul echipei, dați agentului de marketing acces la browser, iar el lucrează acolo așa cum ați lucra dvs.: publică postările aprobate, răspunde la comentarii și mesaje cu vocea dvs. și vă raportează. Îl învățați o singură dată. Dacă ceva nu vă place, îi spuneți, iar lucrul acela nu se mai repetă.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Specialul de vineri: tagliatelle cu ciuperci de pădure. Rezervați o masă prin link.",

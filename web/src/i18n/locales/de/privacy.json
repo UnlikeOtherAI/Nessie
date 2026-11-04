@@ -29,7 +29,7 @@
       "heading": "Daten, auf die Ihre Agenten bei der Arbeit stoßen",
       "intro": "Dieser Teil verdient die meiste Aufmerksamkeit, denn ein Agent reicht weiter als eine Chat-App.",
       "items": [
-        "<strong>Angebundene Postfächer.</strong> Wenn jemand ein Postfach anbindet – das eigene oder die gemeinsame Adresse eines Teams –, kann ein Agent es lesen und darin antworten. E-Mails eines angebundenen Kontos werden <em>live</em> bei Ihrem Anbieter gelesen: Nessie speichert die Zugangsdaten und einen Audit-Eintrag, importiert die Nachrichten nicht und hinterlässt beim Trennen keine kopierte Korrespondenz. Während ein Agent jedoch an einer Nachricht arbeitet, befindet sich deren Inhalt in Nessie und wird an ein Modell gesendet. Alle, die an dieses Postfach schreiben, sind davon betroffen, und sie haben dem nie zugestimmt.",
+        "<strong>Angebundene Postfächer.</strong> Wenn jemand ein Postfach anbindet – das eigene oder die gemeinsame Adresse eines Teams –, kann ein Agent es lesen und darin antworten. E-Mails eines angebundenen Kontos werden <em>live</em> bei Ihrem Anbieter gelesen: Nessie speichert die Zugangsdaten und einen Audit-Eintrag, importiert die Nachrichten nicht und hinterlässt beim Trennen keine kopierte Korrespondenz. Die Ausnahme ist ein Postfach, das Sie mit dem Clients-Posteingang verbinden, etwa <code>sales@</code> oder <code>support@</code>: Dort verlangen Sie, dass die Gespräche beim Datensatz des jeweiligen Kunden aufbewahrt werden, deshalb kopiert Nessie die Nachrichten dieses Postfachs samt einer begrenzten Menge früherer Korrespondenz herein. In beiden Fällen befindet sich der Inhalt einer Nachricht, solange ein Agent an ihr arbeitet, in Nessie und wird an ein Modell gesendet. Alle, die an dieses Postfach schreiben, sind davon betroffen, und sie haben dem nie zugestimmt.",
         "<strong>Gehostete Agenten-Postfächer.</strong> Eine Bereitstellung kann einem Agenten stattdessen eine eigene Adresse geben. E-Mails an diese Adresse <em>werden</em> in Nessie gespeichert: Die Nachricht wird ausgewertet, ihre Anhänge werden gespeichert, und das Original wird nach einer konfigurierbaren Frist (30 Tage, sofern der Betreiber das nicht ändert) aus dem Eingangs-Bucket gelöscht.",
         "<strong>Das Web und Browser.</strong> Agenten können Seiten abrufen, Suchen ausführen und eine echte Browser-Sitzung steuern. Eine Person kann einem Agenten für höchstens fünfzehn Minuten einen privaten Browser leihen, der auf benannte Websites beschränkt ist. Nessie speichert außerdem einen kleinen Screenshot jedes Tabs, auf dem der Browser eines Agenten stehen geblieben ist, damit das Produkt ihn anzeigen kann – diese Bilder können also den Inhalt einer angemeldeten Seite enthalten.",
         "<strong>Angebundene Werkzeuge.</strong> MCP-Server, Kalender und andere Integrationen, die Sie anbinden, liefern Daten in den Kontext des Agenten, und diese Daten gehen zusammen mit allem anderen an das Modell."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Diese Website",
-      "body": "Zu Präferenz-Cookies und zur lokalen Länderabfrage für die Schlagzeile der Startseite siehe Abschnitt 9. Auf nessie.works ist derzeit kein Analysewerkzeug geladen."
+      "body": "Zu Präferenz-Cookies, Analyse und der lokalen Länderabfrage für die Schlagzeile der Startseite siehe Abschnitt 9."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Modellanbieter – der wichtigste Punkt",
       "leaves": "Wenn ein Agent läuft, geht der Inhalt der Unterhaltung an ein Sprachmodell. Das heißt: Die Nachrichten, die relevanten Dateien, die E-Mail, an der er arbeitet, und die Ergebnisse der aufgerufenen Werkzeuge verlassen Nessie und gelangen zu dem Modellanbieter, mit dem Ihre Bereitstellung konfiguriert ist. Einen Agenten ohne diesen Vorgang zu betreiben, ist nicht möglich.",
       "which": "Welcher Anbieter das ist, hängt von der Konfiguration ab. Nessie kann mit einer kleinen, festen Auswahl von im Code benannten Anbietern sprechen oder mit jedem OpenAI-kompatiblen Endpunkt, den ein Betreiber angibt, und einzelne Personen können ihre eigenen KI-Abonnements anbinden, sodass ihre Agenten auf einem Konto laufen, für das sie ohnehin bezahlen. In Nessie Cloud werden Aufrufe über ein von UnlikeOtherAI betriebenes Gateway geleitet, das sie an den vorgelagerten Anbieter weitergibt, zusammen mit signierten Angaben zu Organisation, Team, Person, Agent und Ausführung, von denen der Aufruf stammt. Websuche und Deep Research laufen über dasselbe Gateway.",
-      "training": "<strong>Manche Modellstufen sind günstiger, weil der vorgelagerte Anbieter mit dem Datenverkehr trainieren darf.</strong> Das ist ein echter Zielkonflikt, den die Wahl des Modells mit sich bringt, und er betrifft Kundeninhalte. Die heute in diesem Repository ausgelieferte Konfiguration wählt für das gehostete Produkt eine solche Stufe. Wir weisen darauf hin, statt es zu verstecken, denn niemand sollte das beim Lesen einer Konfigurationsdatei entdecken müssen."
+      "providers": "Nessie Cloud nutzt mehrere Inferenzanbieter, für Chat und für Embeddings, und wählt je nach Kosten und Qualität zwischen ihnen. Einige davon sitzen außerhalb der EU. Eine Organisation wird in der Admin-Oberfläche festlegen können, welche Anbieter ihre Agenten nutzen dürfen: nur westliche Anbieter, nur europäische Anbieter, nur chinesische Anbieter oder ohne Präferenz – dann wählt Nessie für jede Aufgabe den effizientesten Anbieter."
     },
     "others": {
       "heading": "Weitere Stellen, auf die wir uns stützen",
       "items": [
-        "<strong>Hosting</strong> – Hetzner, in Deutschland oder Frankreich. Siehe Abschnitt 6.",
+        "<strong>Hosting</strong> – europäische Hosting-Anbieter wie Scaleway und Hetzner, Dienst für Dienst ausgewählt. Siehe Abschnitt 6.",
         "<strong>Identität</strong> – UnlikeOtherAI SSO, das Ihr Konto, Ihr Profil und Ihre Organisationsmitgliedschaft verwaltet.",
         "<strong>Zahlungen</strong> – Ihr Abonnement und Ihre Abrechnung werden von UnlikeOtherAI abgewickelt, und Kartenzahlungen verarbeitet Stripe. Nessie selbst speichert keine Kartendaten, kein Abonnement und keine Rechnung.",
-        "<strong>Die Dienste, die eine Funktion benötigt.</strong> Gehostete Agenten-Postfächer senden und empfangen über Amazon SES. Cloud-Browser-Sitzungen laufen bei einem externen Browser-Anbieter. Sprachanrufe an Ihren Assistenten stellen eine direkte Audioverbindung zwischen Ihrem Gerät und Google her. Meeting-Links werden bei dem Anbieter erstellt, den Ihre Organisation gewählt hat – Google Meet, Jitsi oder Microsoft Teams. Mobile Benachrichtigungen laufen über die Push-Dienste von Apple und Google und enthalten eine interne Referenz statt des Nachrichteninhalts.",
+        "<strong>Die Dienste, die eine Funktion benötigt.</strong> Gehostete Agenten-Postfächer senden und empfangen über Amazon SES. Die Telefonnummern, Anrufe und Textnachrichten der Agenten laufen über Twilio. Nachrichten und Kommentare auf Facebook und Instagram kommen über die offizielle API von Meta herein. Cloud-Browser-Sitzungen laufen bei Browserbase. Sprachanrufe an Ihren Assistenten in der App stellen eine direkte Audioverbindung zwischen Ihrem Gerät und Google her; diktierte Nachrichten transkribiert Google Speech-to-Text über unser Gateway. Das Gedächtnis der Agenten verwaltet remember.ninja, ein Gedächtnisdienst, den wir selbst betreiben. Meeting-Links werden bei dem Anbieter erstellt, den Ihre Organisation gewählt hat – Google Meet, Jitsi oder Microsoft Teams. Mobile Benachrichtigungen laufen über die Push-Dienste von Apple und Google und enthalten eine interne Referenz statt des Nachrichteninhalts.",
         "<strong>Fehlerberichte.</strong> Bereinigte JavaScript-Fehler der gehosteten App gehen an die EU-Datenregion von Sentry. Native Absturzberichte von iOS und Android gehen an Google Firebase Crashlytics. Diese Anbieter können Netzwerk- und Gerätemetadaten verarbeiten, die zum Zustellen und Gruppieren der Berichte nötig sind. Wir hängen bewusst keine Nessie-Gesprächsinhalte an diese Berichte an.",
-        "<strong>Alles, was Sie selbst anbinden</strong> – Ihr E-Mail-Anbieter, Ihre MCP-Server, Ihre eigenen KI-Konten. Das sind Ihre Beziehungen, und es gelten die Richtlinien Ihrer Anbieter."
+        "<strong>Nutzungsmessung.</strong> Die Nessie-Apps zählen pro Tag, welche Bereiche geöffnet werden und ob einige Aktionen gelingen, ohne angehängte Inhalte; das Land wird aus der Verbindung gelesen und verworfen, und die Tagessummen gehen an Google Analytics. Sie können das unter Ihre Einstellungen → Profil → „Nessie verbessern helfen“ ausschalten. Um bei Ihrem ersten Besuch Ihre Sprache auszuwählen, fragt die App GeoJS nach dem Land Ihrer Verbindung.",
+        "<strong>Alles, was Sie selbst anbinden</strong> – Ihr E-Mail-Anbieter, Ihre MCP-Server, Ihre eigenen KI-Konten und Dienste wie HubSpot, Mailchimp, LinkedIn oder Xero. Das sind Ihre Beziehungen, und es gelten die Richtlinien Ihrer Anbieter."
       ],
       "disclosure": "Wir geben personenbezogene Daten außerdem weiter, wo das Gesetz es verlangt, sowie an berufliche Berater, die zur Verschwiegenheit verpflichtet sind."
     }
   },
   "location": {
     "heading": "6. Wo Ihre Daten liegen und Übermittlungen außerhalb der EU",
-    "hosting": "Nessie Cloud läuft auf Infrastruktur von <strong>Hetzner</strong> in <strong>Deutschland oder Frankreich</strong>. Beide Länder liegen in der EU. Wir können später zu einem anderen EU-Anbieter wechseln.",
+    "hosting": "Nessie Cloud läuft bei <strong>europäischen Hosting-Anbietern</strong> – Scaleway, Hetzner und weiteren. Wir wählen von jedem den besten Dienst, sodass verschiedene Teile des Produkts bei verschiedenen Anbietern laufen können, alle in Europa.",
     "outside": "In einem wichtigen Fall bleiben Ihre Inhalte nicht innerhalb dieser Grenze: Wenn ein Agent läuft, geht die Anfrage an einen Modellanbieter, und dieser kann sie außerhalb der EU verarbeiten. Dasselbe gilt für die Suche, für Browser-Sitzungen, für Sprachanrufe und für alles, was Sie selbst anbinden. Selbst-Hosting legt die Speicherung in Ihre Hand, ändert daran für sich genommen aber nichts – der Modellaufruf verlässt trotzdem Ihr Haus."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Eine vorübergehende Freigabe eines privaten Browsers läuft nach höchstens fünfzehn Minuten ab.",
       "Identitäts-Zwischenspeicher liegen nur im Arbeitsspeicher und laufen nach Sekunden oder Minuten ab; sie sind nie ein dauerhafter Speicher.",
       "Firebase gibt an, dass Crashlytics Absturzspuren und zugehörige Installationskennungen 90 Tage aufbewahrt, bevor die Entfernung beginnt. Die Aufbewahrung von Ereignissen bei Sentry folgt dem Tarif, der für unsere EU-Organisation konfiguriert ist.",
-      "Das Trennen eines angebundenen Postfachs hinterlässt keine kopierte Korrespondenz, weil keine aufbewahrt wurde."
+      "Das Trennen eines angebundenen Postfachs hinterlässt keine kopierte Korrespondenz, weil keine aufbewahrt wurde. E-Mails eines mit dem Clients-Posteingang verbundenen Postfachs bleiben als Gesprächsverlauf erhalten, bis sie gelöscht werden."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Ihre Cookie-Auswahl</strong> wird in einem Erstanbieter-Cookie namens <code>nessie-cookie-consent</code> gespeichert, das ein Jahr lang für <code>nessie.works</code> und seine Subdomains gesetzt wird, sodass eine einmalige Antwort genügt. Es enthält einen einzigen Wert – ob Sie Analyse erlaubt haben – und keine Kennung. Eine Kopie liegt zusätzlich im lokalen Speicher Ihres Browsers, falls Cookies blockiert sind. Kein Server liest eines von beiden.",
       "<strong>Ein Präferenz-Cookie</strong>, <code>nessie-device-colour</code>, merkt sich, welche Farbe Sie auf der Startseite für den Computer gewählt haben. Es ist ein Erstanbieter-Cookie, gilt ein Jahr und enthält einen Farbnamen.",
-      "<strong>Analyse ist aus, solange Sie sie nicht einschalten.</strong> Die Leiste bietet die Wahl an, wir merken uns Ihre Antwort, und eine Ablehnung kostet Sie nichts."
+      "<strong>Analyse ist aus, solange Sie sie nicht einschalten.</strong> Die Leiste bietet die Wahl an, wir merken uns Ihre Antwort, und eine Ablehnung kostet Sie nichts. Unser Analysewerkzeug ist Google Analytics, und auf dieser Website läuft es erst, nachdem Sie es erlaubt haben."
     ],
-    "noAnalytics": "<strong>Auf dieser Website gibt es derzeit kein Analysewerkzeug</strong> – kein Tracking-Skript, kein Werbepixel, kein Drittanbieter-Tag jeglicher Art. Die Einwilligungssteuerung gibt es, damit die Antwort bereits erfasst ist, falls wir einmal eines hinzufügen. Über den Cookie-Link in der Fußzeile können Sie die Leiste erneut öffnen und Ihre Meinung ändern.",
+    "noTracking": "Ohne Ihre Erlaubnis gibt es kein Tracking-Skript, kein Werbepixel und keinen Drittanbieter-Tag jeglicher Art. Über den Cookie-Link in der Fußzeile können Sie die Leiste erneut öffnen und Ihre Meinung ändern. Die Nutzungszählungen, die die Nessie-Apps senden, sind in Abschnitt 5 beschrieben.",
     "signIn": "Die Anmeldung beim Produkt setzt Cookies und speichert Token, die unbedingt erforderlich sind, damit Sie angemeldet bleiben. Sie sind nicht optional, und sie werden nicht zum Tracking verwendet."
   },
   "rights": {

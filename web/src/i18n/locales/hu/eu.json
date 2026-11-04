@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Hol fut a szolgáltatásként kapott termék",
-    "text": "A Nessie Cloud a <strong>Hetzner</strong> infrastruktúráján fut az EU-n belül — a régió Németország vagy Franciaország. A szolgáltatásként kapott termék később átkerülhet egy francia szolgáltatóhoz.",
+    "text": "A Nessie Cloud <strong>európai tárhelyszolgáltatókon</strong> fut — a Scalewayen, a Hetzneren és másokon. Minden szolgáltatótól a legjobb szolgáltatását választjuk, ezért a termék különböző részei különböző szolgáltatóknál futhatnak, mindegyik Európában.",
     "gap": "Ennél pontosabbat — konkrét telephelyet, várost vagy adatközpontot — szándékosan nem közlünk itt, mert az idővel úgy avulna el, hogy senki sem venné észre."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Az auditnapló",
     "recorded": "Minden jelentős műveletet rögzítünk: ki cselekedett és milyen minőségben — személy, ügynök vagy szolgáltatás —, mit tett, melyik erőforráson, melyik szervezetben, projektben, csapatban vagy csatornában, sikerült-e vagy megtagadták, miért, valamint a kérés azonosítóját, címét és a felhasználói ügynök (user agent) adatát, amellyel érkezett.",
-    "chained": "A napló tervezésénél fogva csak hozzáfűzhető, és kívülről nincs mód írni bele: a <code>POST /api/audit-log</code> nem létezik, és ez szándékos. A bejegyzések láncba vannak fűzve — mindegyik tartalmazza a saját kanonikus mezőinek SHA-256 kivonatát és az adott szervezet előző bejegyzésének kivonatát —, így a módosított vagy eltávolított sor megszakítja a láncot, és kimutatható. A szervezet tulajdonosa kérésre végigjárhatja ezt a láncot, és ha megszakadt, megtudja, hol szakadt meg először.",
+    "chained": "A napló tervezésénél fogva csak hozzáfűzhető, és kívülről nincs mód írni bele: a <code>POST /api/audit-log</code> nem létezik, és ez szándékos. A bejegyzések láncba vannak fűzve — mindegyik tartalmazza a saját kanonikus mezőinek SHA-256 kivonatát és az adott szervezet előző bejegyzésének kivonatát —, így a módosított vagy eltávolított sor megszakítja a láncot, és kimutatható. A szervezet tulajdonosa vagy adminisztrátora kérésre végigjárhatja ezt a láncot, és ha megszakadt, megtudja, hol szakadt meg először.",
     "qualifications": "Két őszinte megszorítás. A lánc a naplót <em>manipuláció-jelzővé</em> teszi, nem teszi immunissá a manipulációval szemben: nincs mögötte adatbázisszintű írásvisszavonás vagy egyszer írható tárolás, így a garancia az észlelés, nem a megelőzés. A bejegyzéseket alapértelmezés szerint határidő nélkül őrizzük — a beállítható megőrzés törlés előtti exporttal tervezett, nem megépített. A bejegyzések nem hordozhatnak titkokat vagy teljes kéréstörzseket, és az érzékeny metaadat-mezőnevek rögzített készletét beíráskor kitakarjuk."
   },
   "ledger": {
     "title": "A költségnapló",
-    "recorded": "Minden modellhívást rögzítünk a szervezethez, valamint ahhoz a felhasználóhoz, csapathoz, projekthez, csatornához, ügynökhöz és futáshoz rendelve, amelyből származik, a felhasznált tokenekkel, és a szolgáltató által jelentett költséggel és a Nessie saját becslésével egymás mellett. Ha egy mutatót a szolgáltató nem jelent, null értékként tároljuk, nem találgatjuk. A jelentéseket a szervezet tulajdonosa olvashatja.",
+    "recorded": "Minden modellhívást rögzítünk a szervezethez, valamint ahhoz a felhasználóhoz, csapathoz, projekthez, csatornához, ügynökhöz és futáshoz rendelve, amelyből származik, a felhasznált tokenekkel, és a szolgáltató által jelentett költséggel és a Nessie saját becslésével egymás mellett. Ha egy mutatót a szolgáltató nem jelent, null értékként tároljuk, nem találgatjuk. A jelentéseket a szervezet tulajdonosa vagy adminisztrátora olvashatja.",
     "telemetry": "Ez a napló működési telemetria — mennyit költött egy szervezet, és kinek a megbízásából. Nem számla, és nem számlázási hatóság."
   },
   "thirdParties": {
     "title": "Harmadik felek, ha a szolgáltatásként kapott terméket használod",
     "fixed": "A szolgáltatásként kapott telepítés egy kicsi, rögzített szolgáltatáskészlettel beszél. A modellforgalom és a webes keresés nem megy közvetlenül a szolgáltatókhoz: mindkettő egyetlen, az UnlikeOtherAI által üzemeltetett átjárón át távozik, amelynek mögött vannak a modell- és keresőszolgáltatók. A bejelentkezés és a számlázás az UnlikeOtherAI hitelesítőjéhez megy. A titkosszéf az alkalmazás mellett, saját üzemeltetésben fut. A szerver által generált videóhívás-linkek alapértelmezés szerint a nyilvános Jitsi szolgáltatást használják.",
     "off": "Szinte minden más ki van kapcsolva, amíg egy üzemeltető be nem állítja, és ezt ki is mondja, ahelyett hogy csendben hibázna: összekötött Google-, Microsoft- és Slack-fiókok; ügynöki e-mail az Amazon SES-en át, amelyet a telepítés a saját fiókjában futtat, közvetítő nélkül; mobil- és böngészős push; kutatási és táblaforrás-összekötők; felhőböngészők. Két részlet kimondásra érdemes, mert megváltoztatják, hová kerülnek az adatok:",
-    "mailboxes": "<strong>Az összekötött postafiókok a szolgáltatódnál maradnak.</strong> A levelezést a saját IMAP- vagy SMTP-szervereden át olvassuk; a Nessie a jelszót lezárva tárolja, a fiókról pedig mást semmit.",
-    "voice": "<strong>A hanghívások nem mennek át a Nessie-n.</strong> Az API hitelesítő adatot közvetít, a kliens maga nyitja meg a hangkapcsolatot, így a hang soha nem ér el Nessie-szervert.",
+    "mailboxes": "<strong>Az összekötött postafiókok a szolgáltatódnál maradnak.</strong> A leveleket élőben olvassuk a szolgáltatódtól, IMAP-on és SMTP-n vagy a szolgáltató saját bejelentkezésén át; a Nessie a lezárt hitelesítő adatot tárolja, a fiókról pedig mást semmit. Az Ügyfelek postaládájához csatlakoztatott postafiók kivétel: ezzel azt kéred, hogy a beszélgetései az egyes ügyfeleknél maradjanak meg, ezért átmásoljuk őket.",
+    "voice": "<strong>Az alkalmazáson belüli hanghívások nem mennek át a Nessie-n.</strong> Az API hitelesítő adatot közvetít, a kliens maga nyitja meg a hangkapcsolatot. A diktálás és a telefonhívások mások: a hangjuk a Nessie-n át jut el a beszédet és a modelleket feldolgozó szolgáltatókhoz.",
     "headers": "Egy következtetési részlet ugyanezt az elvet követi: az aláírt hívóazonosító-fejlécek csak a beállított csevegőhosztnak mennek el, ezért ha az embeddingeket másik végpontra irányítod, az a végpont soha nem kap delegálási állítást arról a személyről, akinek a szövegét beágyazzák.",
-    "gap": "Azt, hogy a szolgáltatásként kapott termék alapértelmezés szerint melyik modellen fut, és hogy az a modellszolgáltató mit kezd a kapott forgalommal — beleértve azt is, hogy felhasználhatja-e tanításra —, ezen az oldalon addig nem közöljük, amíg pontosan ki nem mondható és pontosan nem tartható. Ez telepítési beállítás, a saját üzemeltetésű példány pedig maga választja."
+    "providers": "A szolgáltatásként kapott termék több következtetési szolgáltatót használ, és költség és minőség szerint választ közülük. A szervezet az Adminban majd megadhatja, mely szolgáltatókat használhatják az ügynökei: csak nyugatit, csak európait, csak kínait, vagy nincs preferencia — minden feladathoz a leghatékonyabb szolgáltatót. A saját üzemeltetésű példány maga választ."
   },
   "yourself": {
     "title": "Ha magad üzemeltetsz, mindez megváltozik",

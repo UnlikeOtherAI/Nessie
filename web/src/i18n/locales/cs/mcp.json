@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Kam připojení dosahuje",
       "scopes": "Instance se instaluje v jednom ze šesti rozsahů: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> nebo <code>user</code>. Rozsah je pevný strop toho, které běhy ji mohou použít, a granty ho mohou jen dál zužovat, nikdy rozšiřovat. Konektor, který jste nainstalovali svým vlastním účtem, se tak nemůže tiše stát konektorem pro celou organizaci.",
-      "who": "Kdo smí instalovat kam, má stejný tvar: vlastník spravuje instalace v libovolném rozsahu; správce spravuje sdílené rozsahy a své vlastní; každý ostatní instaluje konektory do svého vlastního rozsahu <code>user</code> a vidí sdílené instalace, na které má nárok."
+      "who": "Kdo smí instalovat kam, má stejný tvar: vlastníci a správci organizace spravují instalace v libovolném rozsahu; každý ostatní instaluje konektory do svého vlastního rozsahu <code>user</code> a vidí sdílené instalace, na které má nárok."
     },
     "tools": {
       "heading": "Jak dát agentovi nástroj",
@@ -105,7 +105,8 @@
         "documentsWrite": "Psaní a úpravy těchto věcí a žádost o zveřejnění dokumentu",
         "clientsRead": "Zákaznická schránka, kontakty, seznamy kontaktů, newslettery a kontaktní formuláře",
         "clientsWrite": "Poznámky, přebírání, přiřazování a uzavírání konverzací, seznamy kontaktů a příprava newsletterů",
-        "clientsSend": "Cokoli, co zákazník dostane: odpověď, první e-mail nebo textovou zprávu. Nikdy není zaškrtnuto, pokud to osoba sama nezaškrtne"
+        "clientsSend": "Cokoli, co zákazník dostane: odpověď, první e-mail nebo textovou zprávu. Nikdy není zaškrtnuto, pokud to osoba sama nezaškrtne",
+        "websiteTools": "Nástroje stránek registrovaného webu vašeho týmu, ovládané v hostovaném prohlížeči, který smíte řídit. Nikdy není zaškrtnuto, pokud to osoba sama nezaškrtne"
       },
       "missingScope": "Volání bez rozsahu, který potřebuje, se vrátí jako výsledek nástroje, který jmenuje rozsah, o který je třeba požádat, ne jako chyba přenosu. Model tak může nahlásit něco užitečného, místo aby opakoval pokus proti zdi.",
       "trackers": "Pro externí trackery neexistuje samostatná rodina nástrojů. Nástěnka je nástěnka, ať její úkoly vznikly v Nessie, nebo jsou zrcadleny z Linear, Jira, GitHubu nebo Trello. Jedna sada nástrojů proto pokrývá obojí a každý úkol říká, odkud je. Liší se pouze zápis: nástěnka zrcadlená ze zdroje jen pro čtení zápis odmítne slovy, že úkol vlastní jiný systém a opakování nepomůže."

@@ -34,7 +34,7 @@
     "noRedis": "<strong>Redis nav.</strong> Darbu rinda un reāllaika transports abi balstās uz Postgres — apzināts lēmums, nevis izlaidums. Google Cloud koks dzēš savus Pub/Sub un Redis moduļus tā paša iemesla dēļ.",
     "ports": {
       "heading": "Porti",
-      "local": "Vietējā izstrādē API ir uz <code>5454</code>, bet admin uz <code>5455</code>. Šie divi ir fiksēti un nav apspriežami: pārējie rīki repozitorijā, tostarp pārlūka testu komplekti, uz tiem paļaujas, un abu pakalpojumu palaišana citur, lai izvairītos no konflikta, sabojā šos rīkus, nevis apiet problēmu.",
+      "local": "Vietējā izstrādē API pēc noklusējuma ir uz <code>5454</code>, bet admin uz <code>5455</code>.Repozitorija kopija var izmantot savu portu pāri, iestatot <code>NESSIE_API_PORT</code> un <code>NESSIE_ADMIN_PORT</code> vidē vai repozitorija <code>.env</code> failā; visi repozitorija rīki, tostarp pārlūka testu komplekti, nolasa tās pašas divas vērtības. Izvēlieties pāri pirms palaišanas un paturiet to: ja darbojošos pakalpojumu pārvieto uz citu portu, admin sāk sarunāties ar nepareizo API.",
       "production": "Ražošana ir cits jautājums, un iepriekšējais noteikums uz to neattiecas. API konteiners iekšēji klausās uz <code>5554</code> (fiksēts ar <code>NESSIE_API_PORT</code>), bet push starpniekserveris — uz <code>5556</code>; abi atrodas aiz reversā starpniekservera."
     }
   },

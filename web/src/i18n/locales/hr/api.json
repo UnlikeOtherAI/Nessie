@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Obitelji resursa",
-    "intro": "Postoji oko 665 endpointa u 95 modula ruta, što je previše za popis. Grupirani su u obitelji, a kada znate prefiks obitelji, pojedinačne rute su predvidive: zbirka na prefiksu, zapis ispod nje i imenovane radnje kao <code>POST</code> podputanje.",
+    "intro": "Postoji znatno više od tisuću endpointa, što je daleko previše za popis. Grupirani su u obitelji, a kada znate prefiks obitelji, pojedinačne rute su predvidive: zbirka na prefiksu, zapis ispod nje i imenovane radnje kao <code>POST</code> podputanje.",
     "columns": {
       "family": "Obitelj",
       "prefix": "Prefiks",
@@ -103,7 +103,7 @@
         "family": "Odobrenja"
       },
       "audit": {
-        "covers": "Revizijski trag organizacije povezan hash lancem, s endpointom za provjeru. Samo za vlasnika.",
+        "covers": "Revizijski trag organizacije povezan hash lancem, s endpointom za provjeru. Vlasnici i administratori.",
         "family": "Revizija"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Povezani alati"
       },
       "cost": {
-        "covers": "Obračun tokena i troškova, proračuni i trajanja izvođenja; zasebno krediti i dopune. Samo za vlasnika.",
+        "covers": "Obračun tokena i troškova, proračuni i trajanja izvođenja; zasebno krediti i dopune. Vlasnici i administratori.",
         "family": "Troškovi i potrošnja"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Učitavanja"
       }
     },
-    "rights": "Prava se provode po ruti, a ne po obitelji. Općenito: revizijski dnevnik, knjiga troškova, pravila i upravljačka ravnina za zaključivanje (inference) su površine za vlasnika organizacije, dok su razgovori, projekti, baza znanja i odobrenja otvoreni svakom članu i sužavaju se onim što taj član zaista može vidjeti."
+    "rights": "Prava se provode po ruti, a ne po obitelji. Općenito: revizijski dnevnik, knjiga troškova, pravila i upravljačka ravnina za zaključivanje (inference) su površine za vlasnike i administratore organizacije, dok su razgovori, projekti, baza znanja i odobrenja otvoreni svakom članu i sužavaju se onim što taj član zaista može vidjeti."
   },
   "examples": {
     "heading": "Primjeri",

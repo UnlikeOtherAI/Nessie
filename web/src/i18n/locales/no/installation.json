@@ -34,7 +34,7 @@
     "noRedis": "<strong>Det finnes ingen Redis.</strong> Jobbkøen og sanntidstransporten er begge basert på Postgres – et bevisst valg, ikke en utelatelse. Google Cloud-treet sletter sine Pub/Sub- og Redis-moduler av samme grunn.",
     "ports": {
       "heading": "Porter",
-      "local": "I lokal utvikling er API-et på <code>5454</code> og admin på <code>5455</code>. Disse to er faste og ikke til forhandling: annet verktøy i repositoriet, inkludert nettleser-testsuitene, forutsetter dem, og å starte en av tjenestene et annet sted for å unngå en konflikt ødelegger for det verktøyet i stedet for å omgå det.",
+      "local": "I lokal utvikling er API-et som standard på <code>5454</code> og admin på <code>5455</code>. En utsjekk kan ta sitt eget par ved å sette <code>NESSIE_API_PORT</code> og <code>NESSIE_ADMIN_PORT</code>, i miljøet eller i repositoriets <code>.env</code>; alle verktøy i repositoriet, nettleser-testsuitene inkludert, leser de samme to verdiene. Velg paret før du starter, og behold det: flytter du en kjørende tjeneste til en annen port, snakker admin med feil API.",
       "production": "Produksjon er en annen sak, og den regelen endres ikke av det. API-containeren lytter internt på <code>5554</code> (satt med <code>NESSIE_API_PORT</code>) og push-reléet på <code>5556</code>, begge bak reverse proxyen."
     }
   },

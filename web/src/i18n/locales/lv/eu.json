@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Kur darbojas mitinātais produkts",
-    "text": "Nessie Cloud darbojas uz <strong>Hetzner</strong> infrastruktūras Eiropas Savienībā — reģions ir Vācija vai Francija. Vēlāk mitinātais produkts var pārcelties pie kāda Francijas pakalpojumu sniedzēja.",
+    "text": "Nessie Cloud darbojas pie <strong>Eiropas mitināšanas pakalpojumu sniedzējiem</strong> — Scaleway, Hetzner un citiem. Mēs izvēlamies labāko pakalpojumu, ko piedāvā katrs sniedzējs, tāpēc dažādas produkta daļas var darboties pie dažādiem sniedzējiem, visi — Eiropā.",
     "gap": "Nekas precīzāks par to — konkrēta vieta, pilsēta vai datu centrs — šeit apzināti netiek minēts, jo šī informācija novecotu, un neviens to nepamanītu."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Audita pēdas",
     "recorded": "Tiek reģistrēta katra nozīmīga darbība: kas rīkojās un kādā statusā — cilvēks, aģents, pakalpojums —, ko tas darīja, ar kuru resursu, kurā organizācijā, projektā, komandā vai kanālā, vai tas izdevās vai tika atteikts, kāpēc, un ar kādu pieprasījuma ID, adresi un lietotāja aģentu tas tika saņemts.",
-    "chained": "Žurnāls pēc dizaina ir tikai papildināms, un tajā nevar rakstīt no ārpuses: <code>POST /api/audit-log</code> nepastāv, un tas ir apzināti. Ieraksti ir saistīti ķēdē — katrs satur sava kanoniskā lauku kopuma SHA-256 jaucējkodu plus tās pašas organizācijas iepriekšējā ieraksta jaucējkodu —, tāpēc mainīta vai noņemta rinda pārtrauc ķēdi un tiek atklāta. Organizācijas īpašnieks pēc pieprasījuma var šo ķēdi izstaigāt un uzzināt, kur tā pirmoreiz pārtrūkusi, ja tā ir pārtrūkusi.",
+    "chained": "Žurnāls pēc dizaina ir tikai papildināms, un tajā nevar rakstīt no ārpuses: <code>POST /api/audit-log</code> nepastāv, un tas ir apzināti. Ieraksti ir saistīti ķēdē — katrs satur sava kanoniskā lauku kopuma SHA-256 jaucējkodu plus tās pašas organizācijas iepriekšējā ieraksta jaucējkodu —, tāpēc mainīta vai noņemta rinda pārtrauc ķēdi un tiek atklāta. Organizācijas īpašnieks vai administrators pēc pieprasījuma var šo ķēdi izstaigāt un uzzināt, kur tā pirmoreiz pārtrūkusi, ja tā ir pārtrūkusi.",
     "qualifications": "Divas godīgas atrunas. Ķēde padara žurnālu <em>manipulāciju atklājošu</em>, nevis pret manipulācijām imūnu: aiz tā nav ne datubāzes līmeņa rakstīšanas tiesību atsaukšanas, ne vienreiz rakstāmas krātuves, tāpēc garantija ir atklāšana, nevis novēršana. Un ieraksti pēc noklusējuma tiek glabāti neierobežoti ilgi — konfigurējama glabāšana ar eksportu pirms dzēšanas ir izprojektēta, bet nav uzbūvēta. Ierakstiem arī aizliegts saturēt noslēpumus vai pilnus pieprasījumu pamattekstus, un fiksēts jutīgu metadatu lauku nosaukumu kopums tiek aizklāts, tiem ienākot."
   },
   "ledger": {
     "title": "Izmaksu virsgrāmata",
-    "recorded": "Katrs modeļa izsaukums tiek reģistrēts pret organizāciju un pret lietotāju, komandu, projektu, kanālu, aģentu un izpildi, no kuras tas cēlies, ar patērētajiem tokeniem, blakus glabājot gan pakalpojumu sniedzēja ziņoto izmaksu, gan Nessie paša aplēsi. Rādītājs, ko pakalpojumu sniedzējs nezino, tiek glabāts kā null, nevis uzminēts. Pārskatus var nolasīt organizācijas īpašnieks.",
+    "recorded": "Katrs modeļa izsaukums tiek reģistrēts pret organizāciju un pret lietotāju, komandu, projektu, kanālu, aģentu un izpildi, no kuras tas cēlies, ar patērētajiem tokeniem, blakus glabājot gan pakalpojumu sniedzēja ziņoto izmaksu, gan Nessie paša aplēsi. Rādītājs, ko pakalpojumu sniedzējs nezino, tiek glabāts kā null, nevis uzminēts. Pārskatus var nolasīt organizācijas īpašnieks vai administrators.",
     "telemetry": "Šī virsgrāmata ir operatīvā telemetrija — ko organizācija iztērējusi un kā vārdā. Tas nav rēķins un nav norēķinu autoritāte."
   },
   "thirdParties": {
     "title": "Trešās puses, ja izmantojat mitināto produktu",
     "fixed": "Mitinātais izvietojums sazinās ar nelielu, fiksētu pakalpojumu kopu. Modeļu datplūsma un tīmekļa meklēšana nenonāk tieši pie pakalpojumu sniedzējiem: abas iziet cauri vienai vārtejai, ko darbina UnlikeOtherAI, un tur atrodas augšupējie modeļu un meklēšanas pakalpojumu sniedzēji. Pieteikšanās un norēķini notiek caur UnlikeOtherAI autentifikatoru. Noslēpumu seifs tiek pašmitināts līdzās lietojumprogrammai. Servera izveidotās videozvanu saites pēc noklusējuma izmanto publisko Jitsi pakalpojumu.",
     "off": "Gandrīz viss pārējais ir izslēgts, līdz operators to konfigurē, un par to paziņo, nevis klusi neizdodas: pievienotie Google, Microsoft un Slack konti; aģentu e-pasts, izmantojot Amazon SES, ko izvietojums darbina savā kontā bez starpnieka; mobilie un pārlūka push paziņojumi; pētniecības un dēļu avotu savienotāji; mākoņpārlūki. Divas detaļas ir vērts minēt, jo tās maina, kur dati nonāk:",
-    "mailboxes": "<strong>Pievienotās pastkastes paliek pie jūsu pakalpojumu sniedzēja.</strong> Pasts tiek lasīts caur jūsu pašu IMAP vai SMTP serveri; Nessie glabā paroli, noslēgtu, un neko citu par kontu.",
-    "voice": "<strong>Balss zvani neiet cauri Nessie.</strong> API izsniedz akreditācijas datus, un klients pats atver audio savienojumu, tāpēc audio nekad nenonāk Nessie serverī.",
+    "mailboxes": "<strong>Pievienotās pastkastes paliek pie jūsu pakalpojumu sniedzēja.</strong> Pasts tiek lasīts tiešsaistē no jūsu sniedzēja, izmantojot IMAP un SMTP vai paša sniedzēja pieteikšanos; Nessie glabā noslēgtos akreditācijas datus un neko citu par kontu. Pastkaste, ko pievienojat sadaļas Klienti iesūtnei, ir izņēmums: jūs lūdzat, lai tās sarunas tiktu glabātas pie katra klienta, tāpēc tās tiek nokopētas.",
+    "voice": "<strong>Balss zvani lietotnē neiet cauri Nessie.</strong> API izsniedz akreditācijas datus, un klients pats atver audio savienojumu. Diktēšana un tālruņa zvani ir citādi: to audio iet caur Nessie uz runas un modeļu sniedzējiem, kas to apstrādā.",
     "headers": "Viena secināšanas detaļa seko tam pašam principam: parakstītas zvanītāja identitātes galvenes tiek sūtītas tikai konfigurētajam tērzēšanas resursdatoram, tāpēc iegultņu novirzīšana uz citu galapunktu šim galapunktam nekad nenodod deleģēšanas apgalvojumu par personu, kuras teksts tiek iegults.",
-    "gap": "Uz kura modeļa mitinātais produkts darbojas pēc noklusējuma un ko šī modeļa pakalpojumu sniedzējs dara ar saņemto datplūsmu — tostarp, vai to drīkst izmantot apmācībai —, šajā lapā netiek norādīts, kamēr to nevar norādīt precīzi un uzturēt precīzu. Tas ir izvietojuma iestatījums, un pašmitināta instance to izvēlas pati."
+    "providers": "Mitinātais produkts izmanto vairākus secināšanas sniedzējus un izvēlas starp tiem pēc izmaksām un kvalitātes. Organizācija administratorā varēs izvēlēties, kurus sniedzējus tās aģenti drīkst izmantot: tikai Rietumu, tikai Eiropas, tikai Ķīnas vai bez preferences — katram darbam efektīvākais sniedzējs. Pašmitināta instance izvēlas pati."
   },
   "yourself": {
     "title": "Ja to darbināt paši, viss šis mainās",

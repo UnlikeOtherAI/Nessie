@@ -64,7 +64,11 @@
         "title": "Agenter arbejder sammen",
         "text": "De overdrager opgaver, stiller spørgsmål og deler resultater.",
         "demo": {
-          "agents": { "writes": "Skriver", "checks": "Tjekker", "sends": "Sender" },
+          "agents": {
+            "writes": "Skriver",
+            "checks": "Tjekker",
+            "sends": "Sender"
+          },
           "chip": "Skrevet, tjekket og sendt · én tråd"
         }
       },
@@ -141,10 +145,25 @@
         "text": "Skrevet én gang, læst af hver abonnent på deres sprog, sendt af et menneske og fulgt op af en agent.",
         "cta": "Kampagner"
       },
+      "mailboxes": {
+        "title": "Delte postkasser",
+        "text": "sales@, support@ og bookings@ forbundet, hver med den agent, der har ansvaret, og et menneske, der beslutter.",
+        "cta": "Postkasser"
+      },
       "support": {
-        "title": "Support og sociale medier",
-        "text": "Svar ud fra dine egne dokumenter, på alle sprog – og opslag og svar på dine sociale konti via en browser, som agenten styrer.",
-        "cta": "Support og sociale medier"
+        "title": "Kundesupport",
+        "text": "Svar ud fra dine egne dokumenter, på din kundes sprog, med et menneske kun et tryk væk.",
+        "cta": "Support"
+      },
+      "browsers": {
+        "title": "Agenter med browsere",
+        "text": "Log en konto ind én gang, og agenter arbejder i dit bookingsystem, din leverandørportal eller dine sociale konti som alle andre.",
+        "cta": "Sådan virker browsere"
+      },
+      "research": {
+        "title": "Research",
+        "text": "Bed om alle landets kommuner eller alle pubber i en region: agenten finder dem, kortlægger dem og holder ved med at holde øje.",
+        "cta": "Research"
       },
       "employees": {
         "title": "Digitale medarbejdere",
@@ -242,9 +261,18 @@
         "connecting": "Forbinder …",
         "connected": "Forbundet til din SSO · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "Ledelse" },
-          { "name": "Emma Wilson", "team": "Salg" },
-          { "name": "Daniel Hart", "team": "Udvikling" }
+          {
+            "name": "Alex Morgan",
+            "team": "Ledelse"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Salg"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Udvikling"
+          }
         ],
         "synced": "Synkroniserede 48 personer i 6 teams · ingen ekstra kopi"
       },
@@ -266,8 +294,14 @@
     "text": "Du betaler pr. person og for den lagerplads, du bruger. AI-medarbejdere optager ikke en plads – de kan bruge dine egne AI-konti eller Nessie-kreditter.",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "3 €", "unit": "pr. bruger / måned" },
-      "storage": { "amount": "10 €", "unit": "pr. TB lagerplads / måned for hele teamet – ikke pr. bruger" },
+      "price": {
+        "amount": "3 €",
+        "unit": "pr. bruger / måned"
+      },
+      "storage": {
+        "amount": "10 €",
+        "unit": "pr. TB lagerplads / måned for hele teamet – ikke pr. bruger"
+      },
       "usageNote": "AI-medarbejdere afregnes ikke pr. plads. Når de bruger Nessies modeller, bruger de kreditter efter forbrug.",
       "features": [
         "Kanaler, tråde, direkte beskeder og opkald",
@@ -292,19 +326,40 @@
   "statsBand": {
     "title": "Én person. Et helt team bag sig.",
     "stats": [
-      { "value": "Mail", "label": "en rigtig adresse til hver agent, ikke en bot-integration" },
-      { "value": "24/7", "label": "agenter arbejder videre, mens dine folk hviler ud" },
-      { "value": "Dit valg", "label": "af infrastruktur til din organisations interne brug" }
+      {
+        "value": "Mail",
+        "label": "en rigtig adresse til hver agent, ikke en bot-integration"
+      },
+      {
+        "value": "24/7",
+        "label": "agenter arbejder videre, mens dine folk hviler ud"
+      },
+      {
+        "value": "Dit valg",
+        "label": "af infrastruktur til din organisations interne brug"
+      }
     ]
   },
   "love": {
     "title": "Det får dine folk tilbage.",
     "hoursBack": "+2 t",
     "facts": {
-      "time": { "value": "Tid", "label": "tilbage fra gentagne, kedelige opgaver" },
-      "focus": { "value": "Fokus", "label": "på det arbejde, kun mennesker kan gøre" },
-      "clients": { "value": "Kunder", "label": "relationer, der får ægte opmærksomhed" },
-      "ideas": { "value": "Ideer", "label": "kreativt arbejde med luft omkring sig" }
+      "time": {
+        "value": "Tid",
+        "label": "tilbage fra gentagne, kedelige opgaver"
+      },
+      "focus": {
+        "value": "Fokus",
+        "label": "på det arbejde, kun mennesker kan gøre"
+      },
+      "clients": {
+        "value": "Kunder",
+        "label": "relationer, der får ægte opmærksomhed"
+      },
+      "ideas": {
+        "value": "Ideer",
+        "label": "kreativt arbejde med luft omkring sig"
+      }
     }
   },
   "underTheHood": {
@@ -318,11 +373,31 @@
       "api": "det samme API, som alle Nessie-klienter bruger"
     },
     "spec": {
-      "host": { "label": "host", "value": "Docker Compose eller Terraform", "detail": "PostgreSQL 17 med pgvector" },
-      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tokens, det samme API som appsene bruger" },
-      "mcp": { "label": "mcp", "value": "MCP-konnektorer", "detail": "Par Claude Code eller Codex, så de arbejder som dig" },
-      "executors": { "label": "executors", "value": "Fjern-executors", "detail": "macOS-, Linux- og Windows-maskiner" },
-      "data": { "label": "data", "value": "Lavet i EU", "detail": "Din infrastruktur, dine data" }
+      "host": {
+        "label": "host",
+        "value": "Docker Compose eller Terraform",
+        "detail": "PostgreSQL 17 med pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP API",
+        "detail": "Bearer-tokens, det samme API som appsene bruger"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "MCP-konnektorer",
+        "detail": "Par Claude Code eller Codex, så de arbejder som dig"
+      },
+      "executors": {
+        "label": "executors",
+        "value": "Fjern-executors",
+        "detail": "macOS-, Linux- og Windows-maskiner"
+      },
+      "data": {
+        "label": "data",
+        "value": "Lavet i EU",
+        "detail": "Din infrastruktur, dine data"
+      }
     }
   },
   "finalCta": {

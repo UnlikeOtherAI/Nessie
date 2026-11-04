@@ -42,7 +42,7 @@
   },
   "social": {
     "title": "Na meáin shóisialta, trí bhrabhsálaí",
-    "text": "Tá brabhsálaithe ag gníomhairí — sa scamall, nó ar ríomhaire leatsa. Tabhair ceann ar iasacht don ghníomhaire margaíochta agus logálann sé isteach i do chuntas Facebook, Instagram nó TikTok agus oibríonn sé ann mar a dhéanfá féin: foilsíonn sé na poist a d’fhormheas tú, freagraíonn sé do thuairimí agus do theachtaireachtaí i do ghlór, agus tuairiscíonn ar ais. Múin uair amháin é. Mura dtaitníonn rud leat, abair é, agus ní tharlaíonn arís é.",
+    "text": "Tá <browsers>brabhsálaithe</browsers> ag gníomhairí — sa scamall, nó ar ríomhaire leatsa. Logáil cuntas Facebook, Instagram nó TikTok na cuideachta isteach i mbrabhsálaí na foirne uair amháin, tabhair rochtain brabhsálaí don ghníomhaire margaíochta, agus oibríonn sé ann mar a dhéanfá féin: foilsíonn sé na poist a d’fhormheas tú, freagraíonn sé do thuairimí agus do theachtaireachtaí i do ghlór, agus tuairiscíonn ar ais. Múin uair amháin é. Mura dtaitníonn rud leat, abair é, agus ní tharlaíonn arís é.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Speisialta na hAoine: tagliatelle le miseanna fiáine. Cuir bord in áirithe sa nasc.",

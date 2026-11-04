@@ -42,6 +42,10 @@
           "label": "Skaitmeniniai darbuotojai",
           "summary": "Viena kodo ištrauka įdeda agentą į programinę įrangą, kurią jau naudojate."
         },
+        "browsers": {
+          "label": "Agentai su naršyklėmis",
+          "summary": "Prisijunkite prie paskyros vieną kartą — agentai dirba bet kurioje svetainėje, ar yra jungtis, ar ne."
+        },
         "industries": {
           "label": "Sektoriai",
           "summary": "Pabėgimo kambariai, restoranai, architektai, statybininkai, alaus daryklos ir kt."
@@ -90,6 +94,7 @@
       "sales": "Pardavimų skyrius",
       "crm": "CRM ir klientų kanalai",
       "employees": "Skaitmeniniai darbuotojai",
+      "browsers": "Agentai su naršyklėmis",
       "industries": "Sektoriai"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Skaitmeniniai darbuotojai",
       "title": "Skaitmeniniai darbuotojai jūsų pačių programinėje įrangoje",
       "summary": "Viena kodo ištrauka įdeda Nessie agentą į žiniatinklio programą ar administravimo skydelį, kurį jūsų komanda jau naudoja."
+    },
+    "browsers": {
+      "navLabel": "Agentai su naršyklėmis",
+      "title": "Agentai, kurie naršyklę naudoja kaip ir kiti",
+      "summary": "Prisijunkite prie paskyros vieną kartą, ir agentai dirbs bet kurioje jūsų įmonės naudojamoje svetainėje, ar yra jungtis, ar ne."
     },
     "siteAgents": {
       "navLabel": "Svetainės agento diegimas",

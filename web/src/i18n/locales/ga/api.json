@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Teaghlaigh acmhainní",
-    "intro": "Tá thart ar 665 pointe deiridh ann thar 95 modúl bealaigh, rud atá i bhfad ró-mhór le liostáil. Grúpálann siad ina dteaghlaigh iad, agus nuair a bhíonn réimír teaghlaigh ar eolas agat, is intuartha na bealaí aonair — bailiúchán ag an réimír, taifead faoi, agus gníomhartha ainmnithe mar fho-chosáin <code>POST</code>.",
+    "intro": "Tá i bhfad níos mó ná míle críochphointe ann, rud atá i bhfad ró-mhór le liostáil. Grúpálann siad ina dteaghlaigh iad, agus nuair a bhíonn réimír teaghlaigh ar eolas agat, is intuartha na bealaí aonair — bailiúchán ag an réimír, taifead faoi, agus gníomhartha ainmnithe mar fho-chosáin <code>POST</code>.",
     "columns": {
       "family": "Teaghlach",
       "prefix": "Réimír",
@@ -103,7 +103,7 @@
         "family": "Ceadanna"
       },
       "audit": {
-        "covers": "Rian iniúchta slabhraithe hash na heagraíochta, le críochphointe fíoraithe. Úinéir amháin.",
+        "covers": "Rian iniúchta slabhraithe hash na heagraíochta, le críochphointe fíoraithe. Úinéirí agus riarthóirí.",
         "family": "Iniúchadh"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Uirlisí ceangailte"
       },
       "cost": {
-        "covers": "Cuntasaíocht tóicíní agus costais, buiséid agus amanna rite; ar leithligh, creidmheasanna agus uasmhaithe. Úinéir amháin.",
+        "covers": "Cuntasaíocht tóicíní agus costais, buiséid agus amanna rite; ar leithligh, creidmheasanna agus uasmhaithe. Úinéirí agus riarthóirí.",
         "family": "Costas agus úsáid"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Uaslódálacha"
       }
     },
-    "rights": "Déantar cearta a fhorfheidhmiú de réir bealaigh, ní de réir teaghlaigh. Go ginearálta: is dromchlaí úinéara eagraíochta iad an rian iniúchta, an leabhar costais, rialacha polasaí agus plean rialaithe an tátail, agus is oscailte do gach ball iad comhráite, tionscadail, eolas agus ceadanna, ach teoranta de réir an rud is féidir leis an mball sin a fheiceáil i ndáiríre."
+    "rights": "Déantar cearta a fhorfheidhmiú de réir bealaigh, ní de réir teaghlaigh. Go ginearálta: is dromchlaí iad an rian iniúchta, an leabhar costais, rialacha polasaí agus plean rialaithe an tátail d’úinéirí agus do riarthóirí eagraíochta, agus is oscailte do gach ball iad comhráite, tionscadail, eolas agus ceadanna, ach teoranta de réir an rud is féidir leis an mball sin a fheiceáil i ndáiríre."
   },
   "examples": {
     "heading": "Samplaí oibre",

@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Raziskovanje in spremljanje razpisov",
-    "text": "Nekaj dela se ne prodaja; najde se. Agenti državo razdelijo na občine in upravna območja ter spremljajo portale vsake od njih. Spremljajo največja podjetja zaradi objav, ki bodo potrebovale to, kar počnete vi. Ko v ponedeljek pridete v gradbeno podjetje ali arhitekturni studio, so štirje razpisi, za katere se splača ponuditi, že osnutki in čakajo, odgovorna oseba pa odobri tiste, za katere se bo potegovala.",
+    "text": "Nekaj dela se ne prodaja; najde se. Prodajnemu agentu naročite, naj raziše vse po Veliki Britaniji, in to tudi stori: naloži vsako občino in upravno območje, popiše portal za razpise vsake od njih in jih preverja po urniku, ki ga določite, s svojim lastnim <browsers>brskalnikom</browsers>. Naročite mu, naj spremlja tudi največja podjetja, in prebira njihove objave za vse, kar bo potrebovalo to, kar počnete vi. Ko v ponedeljek pridete v gradbeno podjetje ali arhitekturni studio, so razpisi, za katere se splača ponuditi, že osnutki in čakajo, odgovorna oseba pa odobri tiste, za katere se bo potegovala.",
     "demo": {
       "source": "Portali · 317 občin",
       "query": "vaša dejavnost",

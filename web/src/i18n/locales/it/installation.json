@@ -34,7 +34,7 @@
     "noRedis": "<strong>Non c’è Redis.</strong> La coda dei job e il trasporto in tempo reale sono entrambi basati su Postgres, per una scelta deliberata e non per dimenticanza: anche l’infrastruttura Google Cloud elimina i propri moduli Pub/Sub e Redis per lo stesso motivo.",
     "ports": {
       "heading": "Porte",
-      "local": "In sviluppo locale l’API è sulla porta <code>5454</code> e l’admin sulla <code>5455</code>. Queste due sono fisse e non negoziabili: gli altri strumenti del repository, compresi i test del browser, le presuppongono, e avviare uno dei due servizi altrove per evitare un conflitto rompe quegli strumenti invece di aggirare il problema.",
+      "local": "In sviluppo locale l’API è sulla porta <code>5454</code> e l’admin sulla <code>5455</code> per impostazione predefinita. Un checkout può prendere una coppia propria impostando <code>NESSIE_API_PORT</code> e <code>NESSIE_ADMIN_PORT</code>, nell’ambiente o nel file <code>.env</code> del repository; ogni strumento del repository, compresi i test del browser, legge gli stessi due valori. Scegli la coppia prima di avviare e mantienila: spostare un servizio in esecuzione su un’altra porta lascia l’admin a parlare con l’API sbagliata.",
       "production": "La produzione è un’altra cosa e non è cambiata da quella regola. Il container dell’API ascolta internamente sulla <code>5554</code> (fissata con <code>NESSIE_API_PORT</code>) e il relay push sulla <code>5556</code>, entrambi dietro il reverse proxy."
     }
   },

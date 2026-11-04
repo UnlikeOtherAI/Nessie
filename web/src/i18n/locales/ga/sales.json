@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Taighde agus faire ar thairiscintí conartha",
-    "text": "Ní dhíoltar roinnt oibre; faightear í. Roinneann na gníomhairí an tír ina comhairlí agus ina limistéir riaracháin agus déanann siad faire ar thairseacha gach ceann acu. Féachann siad ar na cuideachtaí is mó le haghaidh fógraí a mbeidh na seirbhísí a sholáthraíonn tú de dhíth orthu. Nuair a thagann cuideachta tógála nó stiúideo ailtireachta isteach Dé Luain, tá na ceithre thairiscint chonartha is fiú tairiscint orthu dréachtaithe agus ag fanacht, agus formheasann an duine atá i gceannas na cinn le leanúint.",
+    "text": "Ní dhíoltar roinnt oibre; faightear í. Abair le do ghníomhaire díolacháin taighde a dhéanamh ar gach rud timpeall na Ríochta Aontaithe agus déanann sé amhlaidh: luchtaíonn sé gach comhairle agus limistéar riaracháin, mapálann sé tairseach tairisceana gach ceann acu, agus seiceálann sé iad ar an sceideal a shocraíonn tú, lena <browsers>bhrabhsálaí</browsers> féin. Iarr air faire a dhéanamh ar na cuideachtaí is mó freisin, agus léann sé a bhfógraí le haghaidh rud ar bith a mbeidh an méid a dhéanann tú de dhíth air. Nuair a thagann cuideachta tógála nó stiúideo ailtireachta isteach Dé Luain, tá na tairiscintí is fiú tairiscint a dhéanamh orthu dréachtaithe agus ag fanacht, agus formheasann an duine atá i gceannas na cinn le leanúint.",
     "demo": {
       "source": "Tairseacha · 317 comhairle",
       "query": "do cheird",

@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Práca, ktorú architektonický ateliér chce, sa každý deň zverejňuje na niekoľkých miestach: portál verejného obstarávania samosprávy, zoznam súťaží bytového družstva, tlačová správa veľkej firmy o novom mieste. Nikto v ateliéri s ôsmimi ľuďmi nemá hodiny na čítanie všetkých, takže ateliér sa o zákazke dozvie, keď ju vyhrá konkurent.",
-        "Agenti Nessie rozdelia krajinu na samosprávy a správne oblasti a sledujú každú z nich. Sledujú 500 najväčších firiem v Spojenom kráľovstve kvôli všetkému, čo bude potrebovať architekta. Keď niečo sedí, agent prečíta zadanie, porovná ho s vaším portfóliom a pripraví záujem. Na stôl dostanete štyri návrhy, prečítate si ich a schválite tie, ktoré stoja za ponuku."
+        "Povedzte agentovi pre prieskum, čo má sledovať — povedzme každú samosprávu v Spojenom kráľovstve a 500 najväčších firiem — a zoznam si zostaví sám: nájde každú samosprávu a jej portál verejného obstarávania, rozdelí ich podľa regiónov a kontroluje ich podľa rozvrhu, ktorý určíte. Číta oznámenia firiem kvôli všetkému, čo bude potrebovať architekta. Keď niečo sedí, agent prečíta zadanie, porovná ho s vaším portfóliom a pripraví vyjadrenie záujmu. Na stôl dostanete štyri návrhy, prečítate si ich a schválite tie, ktoré stoja za ponuku."
       ],
       "lines": {
         "tenders": {
           "label": "Súťaže",
-          "title": "Každý portál samosprávy prečítaný každú noc.",
-          "summary": "Tristo sedemnásť samospráv, každá s vlastným portálom. Agent ich každú noc prečíta všetky a nechá si tie, ktoré sedia ateliéru.",
+          "title": "Každý portál samosprávy, o ktorý ste požiadali, prečítaný každú noc.",
+          "summary": "Požiadajte o každú samosprávu v krajine a agent ich nájde všetky, zmapuje portál každej z nich, cez noc ich prečíta a nechá si tie, ktoré sedia ateliéru.",
           "stages": [
             "Sleduje každú samosprávu",
             "Prečíta zadanie",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Prečíta portály cez noc",
-          "text": "Každá samospráva v regiónoch, ktoré ste určili, každú noc. Čo nájde, sa ohodnotí podľa vášho portfólia skôr, než to uvidíte.",
+          "text": "Každá samospráva zo zoznamu, ktorý pre vás zostavil, podľa rozvrhu, ktorý určíte. Čo nájde, sa porovná s vaším portfóliom skôr, než to uvidíte.",
           "demo": {
             "source": "Portály samospráv · 317 sledovaných",
             "query": "architektonické služby",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Stavebná firma stráca zákazky na dvoch miestach: súťaže, ktoré nikdy nevidela, a cenové ponuky, ktoré odišli o týždeň neskoro, pretože kalkulant bol na stavbe. Potom stráca dobrú vôľu, keď musí klient zavolať a pýtať sa, prečo sa omietkár neukázal.",
-        "Agenti Nessie sledujú verejné portály zákaziek a bytové družstvá v oblastiach, kde pracujete, čítajú každý dopyt, ktorý sa dostane do schránky firmy, a pripravia cenovú ponuku z vášho vlastného cenníka. Počas zákazky premenia správu vedúceho stavby v kanáli na aktualizáciu, ktorú klient dostane textovou správou, a objednajú materiál skôr, než si kamión bude musieť čakať."
+        "Povedzte agentom Nessie, ktoré portály zákaziek a bytové družstvá majú sledovať v oblastiach, kde pracujete; prečítajú každý dopyt, ktorý sa dostane do schránky firmy, a pripravia cenovú ponuku z vášho vlastného cenníka. Počas zákazky premenia správu vedúceho stavby v kanáli na aktualizáciu, ktorú klient dostane textovou správou, a objednajú materiál skôr, než si kamión bude musieť čakať."
       ],
       "lines": {
         "tenders": {

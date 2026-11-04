@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Družine virov",
-    "intro": "Približno 665 končnih točk je razporejenih v 95 modulov za poti, kar je preveč, da bi jih lahko naštevali. Razvrščene so v družine; ko poznate predpono družine, so posamezne poti predvidljive – zbirka na predponi, zapis pod njo in poimenovana dejanja kot podpoti <code>POST</code>.",
+    "intro": "Končnih točk je precej več kot tisoč, kar je veliko preveč, da bi jih lahko naštevali. Razvrščene so v družine; ko poznate predpono družine, so posamezne poti predvidljive – zbirka na predponi, zapis pod njo in poimenovana dejanja kot podpoti <code>POST</code>.",
     "columns": {
       "family": "Družina",
       "prefix": "Predpona",
@@ -103,7 +103,7 @@
         "family": "Odobritve"
       },
       "audit": {
-        "covers": "Revizijska sled organizacije z verižnim zgoščevanjem in končno točko za preverjanje. Samo za lastnika.",
+        "covers": "Revizijska sled organizacije z verižnim zgoščevanjem in končno točko za preverjanje. Za lastnike in skrbnike.",
         "family": "Revizija"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Povezana orodja"
       },
       "cost": {
-        "covers": "Obračun tokenov in stroškov, proračuni ter trajanje izvajanj; ločeno kreditne točke in polnjenja. Samo za lastnika.",
+        "covers": "Obračun tokenov in stroškov, proračuni ter trajanje izvajanj; ločeno kreditne točke in polnjenja. Za lastnike in skrbnike.",
         "family": "Stroški in poraba"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Nalaganja"
       }
     },
-    "rights": "Pravice se uveljavljajo za vsako pot posebej, ne za družino. Na splošno so revizijski dnevnik, knjiga stroškov, pravila in nadzorna ravnina za sklepanje površine za lastnike organizacije, medtem ko so pogovori, projekti, znanje in odobritve odprti vsakemu članu in zoženi na to, kar ta član dejansko lahko vidi."
+    "rights": "Pravice se uveljavljajo za vsako pot posebej, ne za družino. Na splošno so revizijski dnevnik, knjiga stroškov, pravila in nadzorna ravnina za sklepanje površine za lastnike in skrbnike organizacije, medtem ko so pogovori, projekti, znanje in odobritve odprti vsakemu članu in zoženi na to, kar ta član dejansko lahko vidi."
   },
   "examples": {
     "heading": "Primeri",

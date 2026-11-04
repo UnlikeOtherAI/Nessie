@@ -42,7 +42,7 @@
   },
   "social": {
     "title": "Sosiale medier, gjennom en nettleser",
-    "text": "Agenter har nettlesere – i skyen eller på en av datamaskinene dine. Lån en til markedsføringsagenten, så logger den inn på Facebook-, Instagram- eller TikTok-kontoen din og jobber der slik du ville gjort: den publiserer innleggene du har godkjent, svarer på kommentarer og meldinger med din stemme, og melder tilbake. Lær den opp én gang. Hvis du ikke liker noe, si fra, så skjer det ikke igjen.",
+    "text": "Agenter har <browsers>nettlesere</browsers> – i skyen eller på en av datamaskinene dine. Logg selskapets Facebook-, Instagram- eller TikTok-konto inn i teamets nettleser én gang, gi markedsføringsagenten nettleser-tilgang, så jobber den der slik du ville gjort: den publiserer innleggene du har godkjent, svarer på kommentarer og meldinger med din stemme, og melder tilbake. Lær den opp én gang. Hvis du ikke liker noe, si fra, så skjer det ikke igjen.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Fredagens spesial: tagliatelle med ville sopp. Bestill bord via lenken.",

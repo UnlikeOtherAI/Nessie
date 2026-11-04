@@ -42,6 +42,10 @@
           "label": "Punonjësit digjitalë",
           "summary": "Një fragment kodi e vendos një agjent brenda softuerit që përdorni tashmë."
         },
+        "browsers": {
+          "label": "Agjentë me shfletues",
+          "summary": "Hyni një herë në një llogari; agjentët punojnë në çdo faqe interneti, me lidhës ose pa lidhës."
+        },
         "industries": {
           "label": "Industritë",
           "summary": "Dhoma arratisjeje, restorante, arkitektë, ndërtues, birrari dhe të tjera."
@@ -90,6 +94,7 @@
       "sales": "Departamenti i shitjeve",
       "crm": "CRM dhe kanalet e klientëve",
       "employees": "Punonjësit digjitalë",
+      "browsers": "Agjentë me shfletues",
       "industries": "Industritë"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Punonjësit digjitalë",
       "title": "Punonjës digjitalë, brenda softuerit tuaj",
       "summary": "Një fragment kodi e vendos një agjent Nessie brenda aplikacionit web ose panelit të administrimit që ekipi juaj përdor tashmë."
+    },
+    "browsers": {
+      "navLabel": "Agjentë me shfletues",
+      "title": "Agjentë që përdorin një shfletues si kushdo tjetër",
+      "summary": "Hyni një herë në një llogari, dhe agjentët punojnë në çdo faqe interneti që përdor biznesi juaj, me lidhës ose pa lidhës."
     },
     "siteAgents": {
       "navLabel": "Konfigurimi i agjentit të faqes",

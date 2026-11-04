@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Fejn jaħdem il-prodott ospitat",
-    "text": "Nessie Cloud taħdem fuq <strong>Hetzner</strong>, fi ħdan l-UE — ir-reġjun huwa l-Ġermanja jew Franza. Aktar tard il-prodott ospitat jista’ jinqaleb għand fornitur Franċiż.",
+    "text": "Nessie Cloud taħdem fuq <strong>fornituri Ewropej ta’ hosting</strong> — Scaleway, Hetzner u oħrajn. Nagħżlu l-aqwa servizz li joffri kull fornitur, għalhekk partijiet differenti tal-prodott jistgħu jaħdmu ma’ fornituri differenti, kollha fl-Ewropa.",
     "gap": "Xi ħaġa aktar eżatta minn hekk — sit, belt jew datacentre speċifiku — apposta mhix indikata hawnhekk, għax tkun skaduta mingħajr ma jinduna ħadd."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "It-traċċa tal-awditjar",
     "recorded": "Kull azzjoni konsegwenzjali tiġi rreġistrata: min aġixxa u bħala xiex — persuna, aġent, servizz — x’għamel, fuq liema riżorsa, f’liema organizzazzjoni, proġett, tim jew kanal, jekk irnexxietx jew ġietx miċħuda, għaliex, u l-id tat-talba, l-indirizz u l-user agent li mb’hom wasal.",
-    "chained": "Il-log huwa append-only b’disinn u m’hemm ebda mod kif jinkiteb fih minn barra: <code>POST /api/audit-log</code> ma jeżistix, u dan hu apposta. L-entrati huma mqabbdin f’katina — kull waħda ġġorr digest SHA-256 tal-kampijiet kanoniċi tagħha stess flimkien mad-digest tal-entrata ta’ qabilha għal dik l-organizzazzjoni — għalhekk ringiela mibdula jew imneħħija tkisser il-katina u tinstab. Sid ta’ organizzazzjoni jista’ jimxi fuq dik il-katina fuq talba u jingħad fejn kisret għall-ewwel darba, jekk kisret.",
+    "chained": "Il-log huwa append-only b’disinn u m’hemm ebda mod kif jinkiteb fih minn barra: <code>POST /api/audit-log</code> ma jeżistix, u dan hu apposta. L-entrati huma mqabbdin f’katina — kull waħda ġġorr digest SHA-256 tal-kampijiet kanoniċi tagħha stess flimkien mad-digest tal-entrata ta’ qabilha għal dik l-organizzazzjoni — għalhekk ringiela mibdula jew imneħħija tkisser il-katina u tinstab. Sid jew admin ta’ organizzazzjoni jista’ jimxi fuq dik il-katina fuq talba u jingħad fejn kisret għall-ewwel darba, jekk kisret.",
     "qualifications": "Żewġ kwalifiki onesti. Il-katina tagħmel il-log <em>jikxef l-immanipular</em>, mhux immuni minnu: m’hemm ebda revoka tal-kitba fuq livell ta’ database u ebda ħażna write-once warajh, għalhekk il-garanzija hi li jinstab u mhux li jiġi evitat. U l-entrati jinżammu b’mod indefinit awtomatikament — żamma kkonfigurabbli b’esportazzjoni qabel it-tħassir hija mfassla, mhux mibnija. L-entrati huma wkoll pprojbiti milli jġorru sigrieti jew korpi sħaħ ta’ talbiet, u sett fiss ta’ ismijiet ta’ kampijiet sensittivi tal-metadata jiġi mnaddaf meta jidħol."
   },
   "ledger": {
     "title": "Il-ledger tal-ispejjeż",
-    "recorded": "Kull invokazzjoni ta’ mudell tiġi rreġistrata kontra l-organizzazzjoni, u kontra l-utent, it-tim, il-proġett, il-kanal, l-aġent u t-tħaddim li ġiet minnu, bit-tokens li kkonsmat u kemm l-ispiża rrappurtata mill-fornitur kif ukoll l-istima ta’ Nessie stess miżmuma flimkien. Metrika li fornitur ma jirrapportax tinħażen bħala null u mhux imbassra. Ir-rapporti jistgħu jinqraw minn sid ta’ organizzazzjoni.",
+    "recorded": "Kull invokazzjoni ta’ mudell tiġi rreġistrata kontra l-organizzazzjoni, u kontra l-utent, it-tim, il-proġett, il-kanal, l-aġent u t-tħaddim li ġiet minnu, bit-tokens li kkonsmat u kemm l-ispiża rrappurtata mill-fornitur kif ukoll l-istima ta’ Nessie stess miżmuma flimkien. Metrika li fornitur ma jirrapportax tinħażen bħala null u mhux imbassra. Ir-rapporti jistgħu jinqraw minn sid jew admin ta’ organizzazzjoni.",
     "telemetry": "Dan il-ledger huwa telemetrija operazzjonali — kemm nefqet organizzazzjoni u f’isem min. Mhuwiex fattura u mhuwiex awtorità tal-fatturazzjoni."
   },
   "thirdParties": {
     "title": "Partijiet terzi, meta tuża l-prodott ospitat",
     "fixed": "Deployment ospitat jitkellem ma’ sett żgħir u fiss ta’ servizzi. It-traffiku tal-mudelli u t-tiftix fuq il-web ma jmorrux direttament għand il-fornituri: t-tnejn joħorġu minn gateway wieħed immexxi minn UnlikeOtherAI, fejn joqogħdu l-fornituri upstream tal-mudelli u tat-tiftix. L-idħol u l-fatturazzjoni jmorru għand l-awtentikatur ta’ UnlikeOtherAI. Il-vault tas-sigrieti huwa self-hosted ħdejn l-applikazzjoni. Il-links tal-vidjokalls maħluqa mis-server awtomatikament jużaw is-servizz pubbliku Jitsi.",
     "off": "Kważi kollox il-bqija jkun mitfi sakemm operatur jikkonfigurah, u jgħid hekk minflok ma jfalli bil-kwiet: kontijiet Google, Microsoft u Slack konnessi; email tal-aġenti permezz ta’ Amazon SES, li deployment iħaddem fil-kont tiegħu stess mingħajr intermedjarju; push mobbli u tal-browser; konnetturi tar-riċerka u tas-sorsi tal-bord; browsers fil-cloud. Żewġ dettalji jixirqilhom jissemmew għax jibdlu fejn imur id-dejta:",
-    "mailboxes": "<strong>Il-kaxxi tal-posta konnessi jibqgħu għand il-fornitur tiegħek.</strong> Il-posta tinqara fuq is-server IMAP jew SMTP tiegħek stess; Nessie taħżen il-password, magħluqa, u xejn aktar dwar il-kont.",
-    "voice": "<strong>Il-vokalls ma jgħaddux minn Nessie.</strong> L-API tipprovdi kredenzjali u l-klijent jiftaħ il-konnessjoni tal-awdjo hu stess, għalhekk l-awdjo qatt ma jasal fuq server ta’ Nessie.",
+    "mailboxes": "<strong>Il-kaxxi tal-posta konnessi jibqgħu għand il-fornitur tiegħek.</strong> Il-posta tinqara direttament mill-fornitur tiegħek, permezz ta’ IMAP u SMTP jew tad-dħul tal-fornitur stess; Nessie taħżen il-kredenzjali magħluq u xejn aktar dwar il-kont. Kaxxa tal-posta li tgħaqqad mal-inbox tal-klijenti hija l-eċċezzjoni: qed titlob li l-konversazzjonijiet tagħha jinżammu ma’ kull klijent, għalhekk jiġu kkopjati ġewwa.",
+    "voice": "<strong>Is-sejħiet bil-vuċi fl-app ma jgħaddux minn Nessie.</strong> L-API tipprovdi kredenzjali u l-klijent jiftaħ il-konnessjoni tal-awdjo hu stess. Id-dettar u s-sejħiet tat-telefon huma differenti: l-awdjo tagħhom jgħaddi minn Nessie lejn il-fornituri tad-diskors u tal-mudelli li jipproċessawh.",
     "headers": "Dettall wieħed ta’ inferenza jsegwi l-istess prinċipju: headers iffirmati tal-identità ta’ min qed jitlob jintbagħtu biss lill-host tal-chat ikkonfigurat, għalhekk jekk l-embeddings jintefgħu lejn endpoint differenti, dak l-endpoint qatt ma jirċievi asserzjoni ta’ delegazzjoni dwar il-persuna li t-test tagħha qed jiġi embedded.",
-    "gap": "Liema mudell jaħdem fuqu l-prodott ospitat awtomatikament, u x’jagħmel il-fornitur ta’ dak il-mudell bit-traffiku li jirċievi — inkluż jekk jistax jintuża għat-taħriġ — mhuwiex stabbilit f’din il-paġna sakemm ma jkunx jista’ jingħad b’eżattezza u jinżamm eżatt. Huwa issettjar tad-deployment, u istanza self-hosted tagħżlu hi stess."
+    "providers": "Il-prodott ospitat juża diversi fornituri tal-inferenza u jagħżel bejniethom skont l-ispiża u l-kwalità. Organizzazzjoni se tkun tista’ tagħżel f’Admin liema fornituri jistgħu jużaw l-aġenti tagħha: tal-Punent biss, Ewropej biss, Ċiniżi biss, jew ebda preferenza — l-aktar fornitur effiċjenti għal kull xogħol. Istanza self-hosted tagħżel waħedha."
   },
   "yourself": {
     "title": "Jekk tħaddmu int, dan kollu jinbidel",

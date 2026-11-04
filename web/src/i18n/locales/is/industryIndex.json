@@ -16,7 +16,8 @@
     "support": "Þjónusta við viðskiptavini úr þínum eigin skjölum",
     "translation": "Öll tungumál",
     "documents": "Skjölin þín",
-    "employees": "Stafrænt starfsfólk í þínum eigin hugbúnaði"
+    "employees": "Stafrænt starfsfólk í þínum eigin hugbúnaði",
+    "browser": "Fulltrúar með vafra"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Arkitektastofur",
-      "subtitle": "Fylgst með hverju sveitarfélagi og hverjum stórum viðskiptavini fyrir næsta útboð.",
+      "subtitle": "Sveitarfélögin og stóru viðskiptavinirnir sem þú nefnir, vöktuð vegna næsta útboðs.",
       "title": "Arkitektastofa með fjögur tilboð sem bíða hvern morgun",
-      "summary": "Fulltrúar sem fylgjast með skipulagsgáttum hvers sveitarfélags og 500 stærstu fyrirtækjunum fyrir arkitektaverkum, og hafa tilboðin samin áður en þú mætir."
+      "summary": "Segðu fulltrúa að fylgjast með öllum sveitarfélögum og stærstu fyrirtækjunum vegna arkitektaverka, og tilboðin eru samin áður en þú mætir."
     },
     "builders": {
       "label": "Byggingarfyrirtæki og iðnaðarmenn",

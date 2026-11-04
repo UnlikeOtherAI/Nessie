@@ -16,7 +16,8 @@
     "support": "Obsługa klienta na podstawie twoich dokumentów",
     "translation": "Każdy język",
     "documents": "Twoje dokumenty",
-    "employees": "Cyfrowi pracownicy w twoim oprogramowaniu"
+    "employees": "Cyfrowi pracownicy w twoim oprogramowaniu",
+    "browser": "Agenci z przeglądarkami"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Pracownie architektoniczne",
-      "subtitle": "Każdy urząd gminy i każdy duży klient obserwowany pod kątem kolejnego przetargu.",
+      "subtitle": "Urzędy i więksi klienci, które wskażesz, obserwowani pod kątem kolejnego przetargu.",
       "title": "Pracownia architektoniczna, w której każdego ranka czekają cztery oferty",
-      "summary": "Agenci monitorują portale planowania przestrzennego każdego urzędu oraz 500 największych firm pod kątem zleceń architektonicznych i mają oferty przygotowane, zanim przyjdziesz do biura."
+      "summary": "Powiedz agentowi, żeby obserwował każdy urząd i największe firmy pod kątem zleceń architektonicznych, a oferty będą przygotowane, zanim przyjdziesz do biura."
     },
     "builders": {
       "label": "Budowlańcy i rzemieślnicy",

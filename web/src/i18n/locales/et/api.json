@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Ressursiperekonnad",
-    "intro": "Lõpp-punkte on umbes 665, jaotatud 95 marsruudimooduli vahel. Loetelu oleks liiga pikk. Need on rühmitatud perekondadeks ja kui teate perekonna eesliidet, on üksikud marsruudid ettearvatavad: kollektsioon eesliitel, kirje selle all ja nimetatud toimingud <code>POST</code>-alamteedena.",
+    "intro": "Lõpp-punkte on üle tuhande, mida on liiga palju, et neid kõiki loetleda. Need on rühmitatud perekondadeks ja kui teate perekonna eesliidet, on üksikud marsruudid ettearvatavad: kollektsioon eesliitel, kirje selle all ja nimetatud toimingud <code>POST</code>-alamteedena.",
     "columns": {
       "family": "Perekond",
       "prefix": "Eesliide",
@@ -103,7 +103,7 @@
         "family": "Kinnitused"
       },
       "audit": {
-        "covers": "Organisatsiooni räsiahelaga auditijälg koos kontrollimise lõpp-punktiga. Ainult omanikule.",
+        "covers": "Organisatsiooni räsiahelaga auditijälg koos kontrollimise lõpp-punktiga. Omanikele ja administraatoritele.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Ühendatud tööriistad"
       },
       "cost": {
-        "covers": "Tokenite ja kulude arvestus, eelarved ja käivitusajad; eraldi krediidid ja täiendamised. Ainult omanikule.",
+        "covers": "Tokenite ja kulude arvestus, eelarved ja käivitusajad; eraldi krediidid ja täiendamised. Omanikele ja administraatoritele.",
         "family": "Kulud ja kasutus"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Üleslaadimised"
       }
     },
-    "rights": "Õigused jõustatakse marsruudi kaupa, mitte perekonna kaupa. Üldiselt on auditijälg, kuluraamat, poliitikareeglid ja mudelite juhtimistasand organisatsiooni omaniku pinnad, samas kui vestlused, projektid, teadmised ja kinnitused on avatud igale liikmele ning piiratud sellega, mida see liige tegelikult näha saab."
+    "rights": "Õigused jõustatakse marsruudi kaupa, mitte perekonna kaupa. Üldiselt on auditijälg, kuluraamat, poliitikareeglid ja mudelite juhtimistasand organisatsiooni omanike ja administraatorite pinnad, samas kui vestlused, projektid, teadmised ja kinnitused on avatud igale liikmele ning piiratud sellega, mida see liige tegelikult näha saab."
   },
   "examples": {
     "heading": "Töönäited",

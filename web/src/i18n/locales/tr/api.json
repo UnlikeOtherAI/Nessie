@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Kaynak aileleri",
-    "intro": "95 rota modülünde yaklaşık 665 uç nokta vardır; hepsini listelemek için çok fazla. Bunlar ailelere ayrılır; bir ailenin önekini bildiğinizde tekil rotalar öngörülebilir olur — önekte bir koleksiyon, altında bir kayıt ve <code>POST</code> alt yollarında adlandırılmış eylemler.",
+    "intro": "Bin küsurdan çok uç nokta vardır; hepsini listelemek için çok fazla. Bunlar ailelere ayrılır; bir ailenin önekini bildiğinizde tekil rotalar öngörülebilir olur — önekte bir koleksiyon, altında bir kayıt ve <code>POST</code> alt yollarında adlandırılmış eylemler.",
     "columns": {
       "family": "Aile",
       "prefix": "Önek",
@@ -103,7 +103,7 @@
         "family": "Onaylar"
       },
       "audit": {
-        "covers": "Kuruluşun hash zincirli denetim izi ve bir doğrulama uç noktası. Yalnızca Owner.",
+        "covers": "Kuruluşun hash zincirli denetim izi ve bir doğrulama uç noktası. Owner ve Admin rolleri.",
         "family": "Denetim"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Bağlı araçlar"
       },
       "cost": {
-        "covers": "Token ve maliyet hesabı, bütçeler ve çalışma süreleri; ayrıca krediler ve bakiye yüklemeleri. Yalnızca Owner.",
+        "covers": "Token ve maliyet hesabı, bütçeler ve çalışma süreleri; ayrıca krediler ve bakiye yüklemeleri. Owner ve Admin rolleri.",
         "family": "Maliyet ve kullanım"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Yüklemeler"
       }
     },
-    "rights": "Yetkiler aile bazında değil, rota bazında uygulanır. Genel olarak: denetim günlüğü, maliyet defteri, politika kuralları ve çıkarım (inference) kontrol düzlemi kuruluş sahibinin yüzeyleridir; konuşmalar, projeler, bilgi ve onaylar ise her üyeye açıktır ve o üyenin gerçekte görebildiklerine göre daraltılır."
+    "rights": "Yetkiler aile bazında değil, rota bazında uygulanır. Genel olarak: denetim günlüğü, maliyet defteri, politika kuralları ve çıkarım (inference) kontrol düzlemi kuruluşun Owner ve Admin rollerine yönelik yüzeylerdir; konuşmalar, projeler, bilgi ve onaylar ise her üyeye açıktır ve o üyenin gerçekte görebildiklerine göre daraltılır."
   },
   "examples": {
     "heading": "Uygulamalı örnekler",

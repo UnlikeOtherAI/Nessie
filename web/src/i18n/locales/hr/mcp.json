@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Gdje veza dopire",
       "scopes": "Instanca se instalira na jednoj od šest razina: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ili <code>user</code>. Ta razina je tvrdo ograničenje na to koja izvođenja je mogu koristiti, a dodjele je mogu samo dodatno suziti, nikad proširiti — pa konektor koji ste instalirali sa svojim računom ne može tiho postati konektor za cijelu organizaciju.",
-      "who": "Tko smije što instalirati slijedi isti obrazac: vlasnik upravlja instalacijama na bilo kojoj razini; administrator upravlja zajedničkim razinama i svojima; svi ostali instaliraju konektore na vlastitoj razini <code>user</code> i mogu vidjeti zajedničke instalacije kojima smiju pristupiti."
+      "who": "Tko smije što instalirati slijedi isti obrazac: vlasnici i administratori organizacije upravljaju instalacijama na bilo kojoj razini; svi ostali instaliraju konektore na vlastitoj razini <code>user</code> i mogu vidjeti zajedničke instalacije kojima smiju pristupiti."
     },
     "tools": {
       "heading": "Davanje alata agentu",
@@ -105,7 +105,8 @@
         "documentsWrite": "Izrada i uređivanje njih te traženje da se jedan objavi",
         "clientsRead": "Sandučić kupaca, kontakti, popisi kontakata, newsletteri i kontakt obrasci",
         "clientsWrite": "Bilješke, preuzimanje, dodjeljivanje i zatvaranje razgovora, popisi kontakata i priprema newslettera",
-        "clientsSend": "Sve što kupac primi: odgovor, prva e-poruka ili SMS. Nikad se ne označi osim ako to osoba sama ne označi"
+        "clientsSend": "Sve što kupac primi: odgovor, prva e-poruka ili SMS. Nikad se ne označi osim ako to osoba sama ne označi",
+        "websiteTools": "Alati stranice na registriranoj web-stranici vašeg tima, kojima se upravlja u hostiranom pregledniku koji smijete kontrolirati. Nikad se ne označi osim ako to osoba sama ne označi"
       },
       "missingScope": "Poziv bez opsega koji mu treba vraća se kao rezultat alata koji imenuje opseg koji treba zatražiti, a ne kao greška prijenosa, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje bez ishoda.",
       "trackers": "Za vanjske sustave za praćenje ne postoji zasebna obitelj alata. Ploča je ploča bez obzira na to potječu li njeni zadaci iz Nessiea ili se zrcale iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže odakle dolazi. Razlika je u pisanju: ploča zrcaljena iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sustav posjeduje zadatak i da ponavljanje neće pomoći."

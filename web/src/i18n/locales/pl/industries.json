@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Zlecenia, których szuka pracownia architektoniczna, są publikowane codziennie: portal zamówień publicznych urzędu, lista przetargów zarządców mieszkań, komunikat dużej firmy o nowej inwestycji. Nikt w pracowni ośmioosobowej nie ma godzin, by je wszystkie przeczytać, więc pracownia dowiaduje się o zleceniu, gdy wygra je konkurent.",
-        "Agenci Nessie dzielą kraj na jednostki samorządowe i obszary administracyjne i obserwują każdą z nich. Obserwują też 500 największych firm w Wielkiej Brytanii pod kątem wszystkiego, co będzie potrzebować architekta. Gdy coś pasuje, agent czyta opis zadania, porównuje go z twoim portfolio i przygotowuje wyrażenie zainteresowania. Dostajesz cztery propozycje, czytasz je i zatwierdzasz te, które warto składać."
+        "Powiedz agentowi badawczemu, co ma obserwować — powiedzmy każdy urząd w Wielkiej Brytanii i 500 największych firm — a sam zbuduje listę: znajdzie każdy urząd i jego portal zamówień, zmapuje je według regionów i sprawdzi według ustawionego przez ciebie harmonogramu. Czyta ogłoszenia firm pod kątem wszystkiego, co będzie potrzebować architekta. Gdy coś pasuje, agent czyta opis zadania, porównuje go z twoim portfolio i przygotowuje wyrażenie zainteresowania. Dostajesz cztery propozycje, czytasz je i zatwierdzasz te, które warto składać."
       ],
       "lines": {
         "tenders": {
           "label": "Przetargi",
-          "title": "Każdy portal urzędu czytany co noc.",
-          "summary": "Trzysta siedemnaście urzędów, każdy z własnym portalem. Agent czyta je wszystkie co noc i zostawia te, które pasują do pracowni.",
+          "title": "Każdy portal urzędu, o który poprosisz, czytany co noc.",
+          "summary": "Poproś o każdy urząd w kraju, a agent znajdzie je wszystkie, zmapuje portal każdego z nich, przeczyta je w nocy i zostawi te, które pasują do pracowni.",
           "stages": [
             "Obserwuje każdy urząd",
             "Czyta opis zadania",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Czyta portale w nocy",
-          "text": "Każdy urząd w wybranych regionach, każdej nocy. Co znajdzie, jest oceniane pod kątem twojego portfolio, zanim to zobaczysz.",
+          "text": "Każdy urząd z listy, którą dla ciebie zbudował, według ustawionego przez ciebie harmonogramu. Co znajdzie, jest oceniane pod kątem twojego portfolio, zanim to zobaczysz.",
           "demo": {
             "source": "Portale urzędów · 317 obserwowanych",
             "query": "usługi architektoniczne",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Firma budowlana traci zlecenia w dwóch miejscach: w przetargach, których nie zobaczyła, i w ofertach, które wyszły tydzień za późno, bo kosztorysant był na budowie. Potem traci zaufanie, gdy klient musi dzwonić i pytać, dlaczego tynkarz nie przyszedł.",
-        "Agenci Nessie monitorują publiczne portale przetargowe i zarządy mieszkań w regionach, w których działasz, czytają każde zapytanie, które trafia na skrzynkę firmy, i przygotowują wycenę na podstawie twojego cennika. W trakcie zlecenia zamieniają wiadomość kierownika budowy na kanale w aktualizację, którą klient dostaje SMS-em, i zamawiają materiały, zanim ciężarówka zacznie czekać."
+        "Mówisz agentom Nessie, które portale przetargowe i zarządy mieszkań mają obserwować w regionach, w których działasz; czytają każde zapytanie, które trafia na skrzynkę firmy, i przygotowują wycenę na podstawie twojego cennika. W trakcie zlecenia zamieniają wiadomość kierownika budowy na kanale w aktualizację, którą klient dostaje SMS-em, i zamawiają materiały, zanim ciężarówka zacznie czekać."
       ],
       "lines": {
         "tenders": {

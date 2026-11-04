@@ -42,6 +42,10 @@
           "label": "Digitālie darbinieki",
           "summary": "Viens koda fragments ievieto aģentu programmatūrā, ko jau lietojat."
         },
+        "browsers": {
+          "label": "Aģenti ar pārlūkprogrammu",
+          "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, vai tai ir savienotājs vai nav."
+        },
         "industries": {
           "label": "Nozares",
           "summary": "Izbēgšanas istabas, restorāni, arhitekti, būvnieki, alus darītavas un citi."
@@ -90,6 +94,7 @@
       "sales": "Pārdošanas nodaļa",
       "crm": "CRM un klientu kanāli",
       "employees": "Digitālie darbinieki",
+      "browsers": "Aģenti ar pārlūkprogrammu",
       "industries": "Nozares"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitālie darbinieki",
       "title": "Digitālie darbinieki jūsu pašu programmatūrā",
       "summary": "Viens koda fragments ievieto Nessie aģentu tīmekļa lietotnē vai administrēšanas panelī, ko jūsu komanda jau izmanto."
+    },
+    "browsers": {
+      "navLabel": "Aģenti ar pārlūkprogrammu",
+      "title": "Aģenti, kas lieto pārlūkprogrammu kā ikviens cits",
+      "summary": "Vienreiz pieteiciet kontu, un aģenti strādā jebkurā vietnē, ko jūsu uzņēmums izmanto, vai tai ir savienotājs vai nav."
     },
     "siteAgents": {
       "navLabel": "Vietnes aģenta uzstādīšana",

@@ -29,7 +29,7 @@
       "heading": "Të dhënat që hasin agjentët tuaj gjatë punës",
       "intro": "Kjo është pjesa që meriton më shumë vëmendje, sepse një agjent arrin më larg se një aplikacion bisede.",
       "items": [
-        "<strong>Kutitë postare të lidhura.</strong> Nëse dikush lidh një kuti postare — të vetën ose një adresë të përbashkët të ekipit — një agjent mund ta lexojë dhe t’i përgjigjet. Posta nga një llogari e lidhur lexohet <em>drejtpërdrejt</em> nga ofruesi juaj: Nessie mban kredencialin dhe një regjistrim auditimi, nuk i importon mesazhet dhe nuk lë korrespondencë të kopjuar kur e shkëputni. Por ndërsa një agjent punon me një mesazh, përmbajtja e atij mesazhi ndodhet në Nessie dhe i dërgohet një modeli. Kjo prek këdo që i shkruan asaj kutie postare, dhe ata nuk kanë rënë kurrë dakord për këtë.",
+        "<strong>Kutitë postare të lidhura.</strong> Nëse dikush lidh një kuti postare — të vetën ose një adresë të përbashkët të ekipit — një agjent mund ta lexojë dhe të dërgojë prej saj në emër të tyre. Posta nga një llogari e lidhur lexohet <em>drejtpërdrejt</em> nga ofruesi juaj: Nessie mban kredencialin dhe një regjistrim auditimi, nuk i importon mesazhet dhe nuk lë korrespondencë të kopjuar kur e shkëputni. Përjashtim është një kuti postare që lidhni me kutinë hyrëse të Klientëve, si <code>sales@</code> ose <code>support@</code>: aty ju kërkoni që bisedat të ruhen pranë regjistrit të çdo klienti, ndaj Nessie kopjon mesazhet e asaj kutie postare, me një sasi të kufizuar historiku më të hershëm. Në të dyja rastet, ndërsa një agjent punon me një mesazh, përmbajtja e atij mesazhi ndodhet në Nessie dhe i dërgohet një modeli. Kjo prek këdo që i shkruan asaj kutie postare, dhe ata nuk kanë rënë kurrë dakord për këtë.",
         "<strong>Kutitë postare të agjentëve të hostuar.</strong> Një instalim mund t’i japë në vend të kësaj një agjenti adresën e vet. Posta drejt kësaj adrese <em>ruhet</em> në Nessie: mesazhi analizohet, bashkëngjitjet ruhen, dhe origjinali i papërpunuar fshihet nga kova e hyrjes pas një periudhe të konfigurueshme (30 ditë, përveç nëse operatori e ndryshon).",
         "<strong>Web-i dhe shfletuesit.</strong> Agjentët mund të marrin faqe, të bëjnë kërkime dhe të drejtojnë një sesion real shfletuesi. Një person mund t’i japë hua një agjenti një shfletues privat të kufizuar te faqe të emërtuara, për më së shumti pesëmbëdhjetë minuta. Nessie ruan gjithashtu një pamje të vogël ekrani të çdo skede ku është lënë shfletuesi i një agjenti, që produkti ta shfaqë — që do të thotë se ato imazhe mund të përmbajnë përmbajtjen e një faqeje ku keni hyrë.",
         "<strong>Mjetet e lidhura.</strong> Serverët MCP, kalendarët dhe integrime të tjera që lidhni kthejnë të dhëna në kontekstin e agjentit dhe ato të dhëna shkojnë te modeli bashkë me gjithçka tjetër."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Kjo faqe interneti",
-      "body": "Shihni seksionin 9 për cookie-t e preferencave dhe kërkimin lokal të shtetit që përdoret për titullin e faqes kryesore. Në nessie.works sot nuk është ngarkuar asnjë mjet analitik."
+      "body": "Shihni seksionin 9 për cookie-t e preferencave dhe analitikën dhe kërkimin lokal të shtetit që përdoret për titullin e faqes kryesore."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Ofruesit e modeleve — më e rëndësishmja",
       "leaves": "Kur funksionon një agjent, përmbajtja e bisedës shkon te një model gjuhësor. Kjo do të thotë se mesazhet, skedarët përkatës, posta mbi të cilën po punon dhe rezultatet e mjeteve që ka thirrur dalin nga Nessie dhe arrijnë te ofruesi i modelit me të cilin është konfiguruar instalimi juaj. Nuk ka mënyrë për të ekzekutuar një agjent pa ndodhur kjo.",
       "which": "Cili ofrues është ai varet nga konfigurimi. Nessie mund të komunikojë me një grup të vogël dhe të fiksuar ofruesish të emërtuar në kodin e saj, ose me çdo pikë fundore të përputhshme me OpenAI që emërton një operator, dhe individët mund të lidhin abonimet e tyre AI, që agjentët e tyre të funksionojnë në një llogari që e paguajnë tashmë. Në Nessie Cloud, thirrjet kalojnë përmes një porte të menaxhuar nga UnlikeOtherAI, e cila i kalon te ofruesi paraprak së bashku me informacion të nënshkruar që identifikon organizatën, ekipin, personin, agjentin dhe ekzekutimin nga ku vjen thirrja. Kërkimi në web dhe kërkimi i thelluar kalojnë përmes të njëjtës portë.",
-      "training": "<strong>Disa nivele modelesh janë më të lira sepse ofruesit paraprak i lejohet të stërvitet mbi trafikun.</strong> Ky është një kompromis real që e sjell zgjedhja e modelit dhe vlen për përmbajtjen e klientëve. Konfigurimi i dërguar sot në këtë depo zgjedh një nivel të tillë për produktin e hostuar. Po e theksojmë, në vend ta fshehim, sepse askush nuk duhet ta zbulojë duke lexuar një skedar konfigurimi."
+      "providers": "Nessie Cloud përdor disa ofrues inference, për bisedë dhe për embeddings, dhe zgjedh mes tyre sipas kostos dhe cilësisë. Disa prej tyre janë jashtë BE-së. Një organizatë do të mund të zgjedhë te Admin cilët ofrues mund të përdorin agjentët e saj: vetëm ofrues perëndimorë, vetëm ofrues evropianë, vetëm ofrues kinezë, ose pa preferencë, rast në të cilin Nessie zgjedh ofruesin më efikas për çdo punë."
     },
     "others": {
       "heading": "Të tjerë mbi të cilët mbështetemi",
       "items": [
-        "<strong>Hostimi</strong> — Hetzner, në Gjermani ose Francë. Shihni seksionin 6.",
+        "<strong>Hostimi</strong> — ofruesit evropianë të hostimit si Scaleway dhe Hetzner, të zgjedhur shërbim pas shërbimi. Shihni seksionin 6.",
         "<strong>Identiteti</strong> — UnlikeOtherAI SSO, i cili mban llogarinë, profilin dhe anëtarësimin tuaj në organizatë.",
         "<strong>Pagesat</strong> — abonimi dhe pasqyra juaj trajtohen nga UnlikeOtherAI, dhe pagesat me kartë përpunohen nga Stripe. Vetë Nessie nuk ruan të dhëna kartash, abonim ose faturë.",
-        "<strong>Shërbimet që i duhen një veçorie.</strong> Kutitë postare të agjentëve të hostuar dërgojnë dhe marrin përmes Amazon SES. Sesionet e shfletuesit në cloud funksionojnë te një ofrues shfletuesi i palës së tretë. Thirrjet zanore te asistenti juaj hapin një lidhje të drejtpërdrejtë audio mes pajisjes suaj dhe Google. Lidhjet e takimeve krijohen me ofruesin që zgjodhi organizata juaj — Google Meet, Jitsi ose Microsoft Teams. Njoftimet në celular kalojnë përmes shërbimeve push të Apple dhe Google, duke mbartur një referencë të brendshme dhe jo përmbajtjen e mesazhit.",
+        "<strong>Shërbimet që i duhen një veçorie.</strong> Kutitë postare të agjentëve të hostuar dërgojnë dhe marrin përmes Amazon SES. Numrat e telefonit të agjentëve, thirrjet dhe mesazhet SMS kalojnë përmes Twilio. Mesazhet dhe komentet e Facebook dhe Instagram mbërrijnë përmes API-t zyrtar të Meta. Sesionet e shfletuesit në cloud funksionojnë në Browserbase. Thirrjet zanore te asistenti juaj në aplikacion hapin një lidhje të drejtpërdrejtë audio mes pajisjes suaj dhe Google; mesazhet e diktuara transkriptohen nga Google Speech-to-Text përmes portës sonë. Kujtesa e agjentit mbahet nga remember.ninja, një shërbim kujtese që e operojmë vetë. Lidhjet e takimeve krijohen me ofruesin që zgjodhi organizata juaj — Google Meet, Jitsi ose Microsoft Teams. Njoftimet në celular kalojnë përmes shërbimeve push të Apple dhe Google, duke mbartur një referencë të brendshme dhe jo përmbajtjen e mesazhit.",
         "<strong>Raportimi i gabimeve.</strong> Gabimet JavaScript të pastruara të aplikacionit të hostuar shkojnë në rajonin e të dhënave të BE-së të Sentry. Raportet e rrëzimeve vendase për iOS dhe Android shkojnë te Google Firebase Crashlytics. Këta ofrues mund të përpunojnë metadata të rrjetit dhe të pajisjes që nevojiten për të dorëzuar dhe grupuar raportet. Ne nuk bashkëngjitim qëllimisht përmbajtje bisedash të Nessie te ato raporte.",
-        "<strong>Çdo gjë që lidhni vetë</strong> — ofruesi juaj i postës, serverët tuaj MCP, llogaritë tuaja AI. Këto janë marrëdhëniet tuaja dhe zbatohen politikat e ofruesve tuaj."
+        "<strong>Matja e përdorimit.</strong> Aplikacionet e Nessie numërojnë, çdo ditë, cilat zona hapen dhe nëse disa veprime kryhen me sukses, pa asnjë përmbajtje të bashkëngjitur; shteti lexohet nga lidhja dhe hidhet, dhe totalet ditore shkojnë te Google Analytics. Mund ta çaktivizoni te Cilësimet tuaja → Profili → Ndihmoni të përmirësojmë Nessie. Për të zgjedhur gjuhën tuaj në vizitën e parë, aplikacioni i kërkon GeoJS shtetin e lidhjes suaj.",
+        "<strong>Çdo gjë që lidhni vetë</strong> — ofruesi juaj i postës, serverët tuaj MCP, llogaritë tuaja AI dhe shërbime si HubSpot, Mailchimp, LinkedIn ose Xero. Këto janë marrëdhëniet tuaja dhe zbatohen politikat e ofruesve tuaj."
       ],
       "disclosure": "Ne i zbulojmë të dhënat personale edhe kur e kërkon ligji, dhe këshilltarëve profesionistë që janë nën detyrim konfidencialiteti."
     }
   },
   "location": {
     "heading": "6. Ku ndodhen të dhënat tuaja dhe transferimet jashtë BE-së",
-    "hosting": "Nessie Cloud funksionon në infrastrukturën e <strong>Hetzner</strong> në <strong>Gjermani ose Francë</strong>. Të dyja janë në BE. Mund të kalojmë më vonë te një ofrues tjetër i BE-së.",
+    "hosting": "Nessie Cloud funksionon te <strong>ofruesit evropianë të hostimit</strong> — Scaleway, Hetzner dhe të tjerë. Zgjedhim shërbimin më të mirë që ofron secili prej tyre, ndaj pjesë të ndryshme të produktit mund të funksionojnë te ofrues të ndryshëm, të gjithë në Evropë.",
     "outside": "Përmbajtja juaj nuk qëndron brenda këtij kufiri në një rast të rëndësishëm: kur funksionon një agjent, kërkesa shkon te një ofrues modeli dhe ai ofrues mund ta përpunojë jashtë BE-së. E njëjta vlen për kërkimin, për sesionet e shfletuesit, për thirrjet zanore dhe për çdo gjë që lidhni vetë. Instalimi vetë e vë ruajtjen nën kontrollin tuaj, por nuk e ndryshon këtë vetvetiu — thirrja e modelit prapë del nga ambienti juaj."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Një leje e përkohshme e shfletuesit privat skadon pas më së shumti pesëmbëdhjetë minutash.",
       "Cache-t e identitetit mbahen vetëm në memorie dhe skadojnë brenda sekondash ose minutash; nuk janë kurrë ruajtje e qëndrueshme.",
       "Firebase thotë se Crashlytics i mban gjurmët e rrëzimit dhe identifikuesit përkatës të instalimit për 90 ditë para se të fillojë heqja. Ruajtja e ngjarjeve të Sentry ndjek planin e konfiguruar për organizatën tonë në BE.",
-      "Shkëputja e një kutie postare të lidhur nuk lë korrespondencë të kopjuar, sepse nuk është mbajtur asnjë."
+      "Shkëputja e një kutie postare të lidhur nuk lë korrespondencë të kopjuar, sepse nuk është mbajtur asnjë. Posta nga një kuti postare e lidhur me kutinë hyrëse të Klientëve mbetet si histori bisede derisa të fshihet."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Zgjedhja juaj për cookie-t</strong> ruhet në një cookie të palës së parë me emrin <code>nessie-cookie-consent</code>, e vendosur për një vit në <code>nessie.works</code> dhe nëndomenet e tij, që të mjaftojë të përgjigjeni një herë. Ajo mban një vlerë të vetme — nëse e lejuat analitikën — dhe asnjë identifikues. Një kopje mbahet edhe në ruajtjen lokale të shfletuesit tuaj, në rast se cookie-t janë të bllokuara. Asnjë server nuk lexon asnjërën.",
       "<strong>Një cookie preferencash</strong>, <code>nessie-device-colour</code>, kujton cilën ngjyrë zgjodhët për kompjuterin në faqen kryesore. Është e palës së parë, zgjat një vit dhe përmban emrin e një ngjyre.",
-      "<strong>Analitika është e çaktivizuar përveç nëse e aktivizoni ju.</strong> Shiriti ofron zgjedhjen, ne e kujtojmë përgjigjen tuaj dhe refuzimi nuk ju kushton asgjë."
+      "<strong>Analitika është e çaktivizuar përveç nëse e aktivizoni ju.</strong> Shiriti ofron zgjedhjen, ne e kujtojmë përgjigjen tuaj dhe refuzimi nuk ju kushton asgjë. Mjeti ynë i analitikës është Google Analytics, dhe në këtë faqe interneti funksionon vetëm pasi ta lejoni."
     ],
-    "noAnalytics": "<strong>Aktualisht nuk ka asnjë mjet analitik në këtë faqe interneti</strong> — as skript gjurmimi, as piksel reklamash, as etiketë e palës së tretë të çfarëdo lloji. Kontrolli i pëlqimit ekziston që përgjigjja të jetë regjistruar tashmë nëse ndonjëherë shtojmë një. Mund ta hapni përsëri shiritin dhe ta ndryshoni mendjen nga lidhja e cookie-ve në fund të faqes.",
+    "noTracking": "Pa lejen tuaj nuk ka asnjë skript gjurmimi, asnjë piksel reklamash dhe asnjë etiketë e palës së tretë të çfarëdo lloji. Mund ta hapni përsëri shiritin dhe ta ndryshoni mendjen nga lidhja e cookie-ve në fund të faqes. Numërimet e përdorimit që dërgojnë aplikacionet e Nessie përshkruhen në seksionin 5.",
     "signIn": "Hyrja në produkt vendos cookie dhe ruan tokenë që janë rreptësisht të nevojshëm për t’ju mbajtur të identifikuar. Ato nuk janë opsionale dhe nuk përdoren për gjurmim."
   },
   "rights": {

@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Työ, jota arkkitehtitoimisto haluaa, julkaistaan joka päivä jonnekin: kunnan hankintaportaaliin, asumisyhtiön tarjouslistalle, suuren yhtiön lehdistötiedotteeseen uudesta tontista. Kahdeksan hengen toimistossa kukaan ei ehdi lukea niitä kaikkia, joten toimisto kuulee työstä vasta, kun kilpailija voittaa sen.",
-        "Nessien agentit jakavat maan kuntiin ja hallinnollisiin alueisiin ja seuraavat jokaista. Ne seuraavat 500 suurinta Ison-Britannian yritystä kaikesta, mikä vaatii arkkitehdin. Kun jokin sopii, agentti lukee tarjouspyynnön, vertaa sitä portfolioosi ja laatii kiinnostuksen ilmaisun. Neljä ehdotusta odottaa sinua; luet ne ja hyväksyt ne, joihin kannattaa tarjota."
+        "Kerro tutkimusagentille, mitä seurata — vaikkapa jokainen Ison-Britannian kunta ja 500 suurinta yritystä — ja se rakentaa listan itse: se löytää jokaisen kunnan ja sen hankintaportaalin, kartoittaa ne alueittain ja tarkistaa ne asettamallasi aikataululla. Se lukee yritysten ilmoituksia kaiken sellaisen varalta, mikä tarvitsee arkkitehtia. Kun jokin sopii, agentti lukee tarjouspyynnön, vertaa sitä portfolioosi ja laatii kiinnostuksen ilmaisun. Saavut neljän ehdotuksen luo, luet ne ja hyväksyt ne, joihin kannattaa tarjota."
       ],
       "lines": {
         "tenders": {
           "label": "Tarjouspyynnöt",
-          "title": "Jokainen kunnan portaali luettu joka yö.",
-          "summary": "317 kuntaa, joilla kullakin on oma portaali. Agentti lukee ne kaikki joka yö ja säilyttää ne, jotka sopivat toimistolle.",
+          "title": "Jokainen pyytämäsi kunnan portaali luettu joka yö.",
+          "summary": "Pyydä maan jokaista kuntaa, niin agentti löytää ne kaikki, kartoittaa kunkin portaalin, lukee ne yön aikana ja säilyttää ne, jotka sopivat toimistolle.",
           "stages": [
             "Seuraa jokaista kuntaa",
             "Lukee tarjouspyynnön",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Lukee portaalit yön aikana",
-          "text": "Jokainen kunta valitsemillasi alueilla, joka yö. Löydetty pisteytetään portfoliotasi vasten, ennen kuin näet sen.",
+          "text": "Jokainen kunta listalla, jonka se rakensi sinulle, asettamallasi aikataululla. Löydetty tarkistetaan portfoliotasi vasten, ennen kuin näet sen.",
           "demo": {
             "source": "Kuntien portaalit · 317 seurattavaa",
             "query": "arkkitehtipalvelut",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Rakennusliike menettää työtä kahdessa paikassa: tarjouskilpailut, joita se ei nähnyt, ja tarjoukset, jotka lähtivät viikkoa myöhässä, koska arvioija oli työmaalla. Sitten se menettää hyvän tahdon, kun asiakkaan täytyy soittaa kysyäkseen, miksi rappari ei tullut.",
-        "Nessien agentit seuraavat julkisia tarjouspalveluja ja asumisyhtiöitä alueilla, joilla toimitte, lukevat kaikki toimiston postiin tulevat tiedustelut ja laativat tarjouksen omasta hintakirjastasi. Työn aikana ne muuttavat työnjohtajan kanavaan kirjoittaman viestin asiakkaalle tekstiviestinä menevään päivitykseen ja tilaavat materiaalit ennen kuin kuorma-auto joutuu odottamaan."
+        "Kerro Nessien agenteille, mitä tarjouskilpailuportaaleja ja asumisyhtiöitä seurata alueilla, joilla toimit; ne lukevat kaikki yrityksen postiin tulevat tiedustelut ja laativat tarjouksen omasta hintakirjastasi. Työn aikana ne muuttavat työnjohtajan kanavaan kirjoittaman viestin asiakkaalle tekstiviestinä menevään päivitykseen ja tilaavat materiaalit ennen kuin kuorma-auto joutuu odottamaan."
       ],
       "lines": {
         "tenders": {

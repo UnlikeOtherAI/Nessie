@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Porodice resursa",
-    "intro": "Ima oko 665 krajnjih tačaka u 95 modula ruta, što je previše da bi se sve navele. Grupisane su u porodice, a kada znate prefiks porodice, pojedinačne rute su predvidljive: kolekcija na prefiksu, zapis ispod nje i imenovane radnje kao <code>POST</code> podputanje.",
+    "intro": "Ima znatno više od hiljadu krajnjih tačaka, što je previše da bi se sve navele. Grupisane su u porodice, a kada znate prefiks porodice, pojedinačne rute su predvidljive: kolekcija na prefiksu, zapis ispod nje i imenovane radnje kao <code>POST</code> podputanje.",
     "columns": {
       "family": "Porodica",
       "prefix": "Prefiks",
@@ -103,7 +103,7 @@
         "family": "Odobrenja"
       },
       "audit": {
-        "covers": "Hash-ulančani revizioni trag organizacije, sa krajnjom tačkom za proveru. Samo vlasnik.",
+        "covers": "Hash-ulančani revizioni trag organizacije, sa krajnjom tačkom za proveru. Vlasnici i administratori.",
         "family": "Revizija"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Povezani alati"
       },
       "cost": {
-        "covers": "Obračun tokena i troškova, budžeti i vremena izvršavanja; odvojeno, krediti i dopune. Samo vlasnik.",
+        "covers": "Obračun tokena i troškova, budžeti i vremena izvršavanja; odvojeno, krediti i dopune. Vlasnici i administratori.",
         "family": "Troškovi i potrošnja"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Otpremanja"
       }
     },
-    "rights": "Prava se proveravaju po ruti, a ne po porodici. Uglavnom: revizioni trag, evidencija troškova, pravila politike i kontrolna ravan za inferenciju su površine za vlasnika organizacije, dok su razgovori, projekti, znanje i odobrenja otvoreni svakom članu i sužavaju se prema tome šta taj član zaista može da vidi."
+    "rights": "Prava se proveravaju po ruti, a ne po porodici. Uglavnom: revizioni trag, evidencija troškova, pravila politike i kontrolna ravan za inferenciju su površine za vlasnike i administratore organizacije, dok su razgovori, projekti, znanje i odobrenja otvoreni svakom članu i sužavaju se prema tome šta taj član zaista može da vidi."
   },
   "examples": {
     "heading": "Primeri",

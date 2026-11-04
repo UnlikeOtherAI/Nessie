@@ -42,7 +42,7 @@
   },
   "social": {
     "title": "Socialiniai tinklai per naršyklę",
-    "text": "Agentai turi naršykles – debesyje arba jūsų kompiuteryje. Paskolinkite vieną rinkodaros agentui ir jis prisijungs prie jūsų Facebook, Instagram ar TikTok paskyros ir dirbs ten taip, kaip dirbtumėte jūs: paskelbs jūsų patvirtintus įrašus, atsakys į komentarus ir žinutes jūsų balsu ir praneš, kas atlikta. Išmokykite jį vieną kartą. Jei kas nors nepatinka, pasakykite, ir tai nebepasikartos.",
+    "text": "Agentai turi <browsers>naršykles</browsers> – debesyje arba jūsų kompiuteryje. Vieną kartą prijunkite įmonės Facebook, Instagram ar TikTok paskyrą prie komandos naršyklės, suteikite rinkodaros agentui prieigą prie naršyklės, ir jis dirbs ten taip, kaip dirbtumėte jūs: paskelbs jūsų patvirtintus įrašus, atsakys į komentarus ir žinutes jūsų balsu ir praneš, kas atlikta. Išmokykite jį vieną kartą. Jei kas nors nepatinka, pasakykite, ir tai nebepasikartos.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Penktadienio pasiūlymas: tagliatelle su miško grybais. Staliuką rezervuokite nuorodoje.",

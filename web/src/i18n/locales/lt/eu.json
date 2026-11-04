@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Kur veikia talpinamas produktas",
-    "text": "Nessie Cloud veikia <strong>Hetzner</strong> infrastruktūroje Europos Sąjungoje – regionas yra Vokietija arba Prancūzija. Vėliau talpinamas produktas gali būti perkeltas pas Prancūzijos teikėją.",
+    "text": "Nessie Cloud veikia <strong>Europos talpinimo teikėjų</strong> sistemose – Scaleway, Hetzner ir kitų. Iš kiekvieno teikėjo renkamės geriausią jo siūlomą paslaugą, todėl skirtingos produkto dalys gali veikti pas skirtingus teikėjus, o visi jie yra Europoje.",
     "gap": "Tikslesnė informacija – konkreti vieta, miestas ar duomenų centras – čia sąmoningai nenurodoma, nes laikui bėgant ji pasentų, o to niekas nepastebėtų."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Audito pėdsakas",
     "recorded": "Užfiksuojamas kiekvienas reikšmingas veiksmas: kas veikė ir kaip – žmogus, agentas ar paslauga, – ką padarė, su kuriuo ištekliumi, kurioje organizacijoje, projekte, komandoje ar kanale, ar veiksmas pavyko, ar buvo atmestas, kodėl, taip pat užklausos identifikatorius, adresas ir naudotojo agentas, su kuriais jis atėjo.",
-    "chained": "Žurnalas pagal paskirtį yra tik papildomas, ir iš išorės į jį įrašyti neįmanoma: <code>POST /api/audit-log</code> neegzistuoja, ir tai daroma sąmoningai. Įrašai sujungti grandine – kiekvienas turi savo kanoninių laukų SHA-256 santrauką ir ankstesnio tos organizacijos įrašo santrauką, todėl pakeista ar pašalinta eilutė nutraukia grandinę ir tai galima aptikti. Organizacijos savininkas gali bet kada pereiti šią grandinę ir sužinoti, kur ji pirmą kartą nutrūko, jei nutrūko.",
+    "chained": "Žurnalas pagal paskirtį yra tik papildomas, ir iš išorės į jį įrašyti neįmanoma: <code>POST /api/audit-log</code> neegzistuoja, ir tai daroma sąmoningai. Įrašai sujungti grandine – kiekvienas turi savo kanoninių laukų SHA-256 santrauką ir ankstesnio tos organizacijos įrašo santrauką, todėl pakeista ar pašalinta eilutė nutraukia grandinę ir tai galima aptikti. Organizacijos savininkas ar administratorius gali bet kada pereiti šią grandinę ir sužinoti, kur ji pirmą kartą nutrūko, jei nutrūko.",
     "qualifications": "Dvi sąžiningos išlygos. Grandinė daro žurnalą <em>akivaizdžiai pažeidžiamą</em>, bet ne apsaugotą nuo klastojimo: už jos nėra duomenų bazės lygio rašymo atšaukimo ar vieną kartą įrašomos saugyklos, todėl garantija yra aptikimas, o ne prevencija. O įrašai pagal numatytuosius nustatymus saugomi neribotai – konfigūruojamas saugojimo terminas su eksportu prieš ištrynimą yra suprojektuotas, bet nesukurtas. Be to, įrašams uždrausta turėti slaptų duomenų ar pilnus užklausų kūnus, o nustatytas jautrių metaduomenų laukų pavadinimų rinkinys įrašant paslepiamas."
   },
   "ledger": {
     "title": "Išlaidų žurnalas",
-    "recorded": "Kiekvienas modelio iškvietimas įrašomas prie organizacijos ir prie naudotojo, komandos, projekto, kanalo, agento ir paleidimo, iš kurių jis atėjo, su sunaudotais žetonais, o teikėjo nurodyta kaina ir paties Nessie įvertis laikomi šalia. Rodiklis, kurio teikėjas nenurodo, saugomas kaip null, o ne atspėjamas. Ataskaitas gali skaityti organizacijos savininkas.",
+    "recorded": "Kiekvienas modelio iškvietimas įrašomas prie organizacijos ir prie naudotojo, komandos, projekto, kanalo, agento ir paleidimo, iš kurių jis atėjo, su sunaudotais žetonais, o teikėjo nurodyta kaina ir paties Nessie įvertis laikomi šalia. Rodiklis, kurio teikėjas nenurodo, saugomas kaip null, o ne atspėjamas. Ataskaitas gali skaityti organizacijos savininkas ar administratorius.",
     "telemetry": "Šis žurnalas yra eksploatacinė telemetrija – kiek organizacija išleido ir kieno vardu. Tai nėra sąskaita faktūra ir nėra atsiskaitymo autoritetas."
   },
   "thirdParties": {
     "title": "Trečiosios šalys, kai naudojate talpinamą produktą",
     "fixed": "Talpinamas diegimas bendrauja su nedideliu, pastoviu paslaugų rinkiniu. Modelių srautas ir žiniatinklio paieška tiesiogiai pas teikėjus neina: abu išeina per vieną UnlikeOtherAI valdomą šliuzą, už kurio yra aukštutiniai modelių ir paieškos teikėjai. Prisijungimas ir atsiskaitymas eina į UnlikeOtherAI autentifikatorių. Slaptų duomenų saugykla savarankiškai talpinama kartu su programa. Serverio sugeneruotos vaizdo skambučių nuorodos pagal numatytuosius nustatymus naudoja viešąją Jitsi paslaugą.",
     "off": "Beveik viskas kita išjungta, kol operatorius to nesukonfigūruoja, ir apie tai pasakoma, užuot tyliai nepavykus: prijungtos Google, Microsoft ir Slack paskyros; agentų el. paštas per Amazon SES, kurį diegimas vykdo savo paskyroje be tarpininko; mobilieji ir naršyklės tiesioginiai pranešimai; tyrimų ir lentos šaltinių jungtys; debesų naršyklės. Dvi detalės verta paminėti, nes jos keičia, kur keliauja duomenys:",
-    "mailboxes": "<strong>Prijungtos pašto dėžutės lieka pas jūsų teikėją.</strong> Paštas skaitomas per jūsų pačių IMAP ar SMTP serverį; Nessie saugo užplombuotą slaptažodį ir daugiau nieko apie paskyrą.",
-    "voice": "<strong>Balso skambučiai per Nessie neeina.</strong> API tarpininkauja suteikdama prisijungimo duomenis, o garso ryšį klientas atidaro pats, todėl garsas niekada nepasiekia Nessie serverio.",
+    "mailboxes": "<strong>Prijungtos pašto dėžutės lieka pas jūsų teikėją.</strong> Paštas skaitomas tiesiogiai iš jūsų teikėjo, per IMAP ir SMTP arba per paties teikėjo prisijungimą; Nessie saugo užplombuotus prisijungimo duomenis ir daugiau nieko apie paskyrą. Išimtis – pašto dėžutė, kurią prijungiate prie klientų skyriaus gautųjų: prašote, kad jos pokalbiai būtų saugomi prie kiekvieno kliento, todėl jie nukopijuojami.",
+    "voice": "<strong>Balso skambučiai per Nessie neeina.</strong> API tarpininkauja suteikdama prisijungimo duomenis, o garso ryšį klientas atidaro pats. Diktavimas ir telefono skambučiai yra kitokie: jų garsas eina per Nessie pas kalbos ir modelių teikėjus, kurie jį apdoroja.",
     "headers": "Su tuo pačiu principu susijusi viena išvados detalė: pasirašytos skambinančiojo tapatybės antraštės siunčiamos tik sukonfigūruotam pokalbių serveriui, todėl nukreipus įterpinius į kitą galinį tašką, tam taškui niekada neperduodamas įgaliojimo teiginys apie žmogų, kurio tekstas įterpiamas.",
-    "gap": "Kuriuo modeliu talpinamas produktas veikia pagal numatytuosius nustatymus ir ką to modelio teikėjas daro su gaunamu srautu – įskaitant tai, ar jis gali būti naudojamas mokymui – šiame puslapyje nenurodoma, kol to nebus galima pasakyti tiksliai ir išlaikyti tikslumo. Tai diegimo nustatymas, o savarankiškai talpinamas egzempliorius jį pasirenka pats."
+    "providers": "Talpinamas produktas naudoja kelis išvadų teikėjus ir renkasi tarp jų pagal kainą bei kokybę. Organizacija galės administravimo skiltyje pasirinkti, kuriuos teikėjus gali naudoti jos agentai: tik vakarietiškus, tik europietiškus, tik kiniškus arba be pirmenybės – efektyviausią teikėją kiekvienam darbui. Savarankiškai talpinamas egzempliorius pasirenka savo."
   },
   "yourself": {
     "title": "Pats talpindami, pakeičiate visa tai",

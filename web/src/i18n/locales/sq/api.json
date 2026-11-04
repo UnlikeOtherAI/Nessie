@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Familjet e burimeve",
-    "intro": "Ka rreth 665 adresa në 95 module rrugësh, shumë për t’i listuar. Ato grupohen në familje, dhe kur e dini prefiksin e një familjeje, rrugët individuale janë të parashikueshme — një koleksion te prefiksi, një regjistrim nën të, dhe veprimet e emëruara si nënshtigje <code>POST</code>.",
+    "intro": "Ka mbi një mijë adresa, shumë më tepër sesa mund të listohen. Ato grupohen në familje, dhe kur e dini prefiksin e një familjeje, rrugët individuale janë të parashikueshme — një koleksion te prefiksi, një regjistrim nën të, dhe veprimet e emëruara si nënshtigje <code>POST</code>.",
     "columns": {
       "family": "Familja",
       "prefix": "Prefiksi",
@@ -103,7 +103,7 @@
         "family": "Miratimet"
       },
       "audit": {
-        "covers": "Gjurma e auditimit e organizatës, e lidhur me hash, me një adresë verifikimi. Vetëm për pronarin.",
+        "covers": "Gjurma e auditimit e organizatës, e lidhur me hash, me një adresë verifikimi. Pronarët dhe administratorët.",
         "family": "Auditimi"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Mjetet e lidhura"
       },
       "cost": {
-        "covers": "Kontabiliteti i token-ave dhe i kostove, buxhetet dhe kohët e ekzekutimit; veçmas, kreditet dhe mbushjet. Vetëm për pronarin.",
+        "covers": "Kontabiliteti i token-ave dhe i kostove, buxhetet dhe kohët e ekzekutimit; veçmas, kreditet dhe mbushjet. Pronarët dhe administratorët.",
         "family": "Kostoja dhe përdorimi"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Ngarkimet"
       }
     },
-    "rights": "Të drejtat zbatohen për çdo rrugë, jo për çdo familje. Në përgjithësi: regjistri i auditimit, libri i kostove, rregullat e politikave dhe kontrolli i inferencës janë sipërfaqe vetëm për pronarin e organizatës, ndërsa bisedat, projektet, njohuria dhe miratimet janë të hapura për çdo anëtar dhe ngushtohen sipas asaj që ai anëtar mund të shohë realisht."
+    "rights": "Të drejtat zbatohen për çdo rrugë, jo për çdo familje. Në përgjithësi: regjistri i auditimit, libri i kostove, rregullat e politikave dhe kontrolli i inferencës janë sipërfaqe për pronarët dhe administratorët e organizatës, ndërsa bisedat, projektet, njohuria dhe miratimet janë të hapura për çdo anëtar dhe ngushtohen sipas asaj që ai anëtar mund të shohë realisht."
   },
   "examples": {
     "heading": "Shembuj të punuar",

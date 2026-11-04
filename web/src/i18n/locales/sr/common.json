@@ -42,6 +42,10 @@
           "label": "Digitalni zaposleni",
           "summary": "Jedan isečak koda stavlja agenta u softver koji već koristite."
         },
+        "browsers": {
+          "label": "Agenti sa pregledačima",
+          "summary": "Jednom prijavite nalog; agenti rade na svakom sajtu, bilo da ima konektor ili ne."
+        },
         "industries": {
           "label": "Delatnosti",
           "summary": "Sobe za bekstvo, restorani, arhitekte, građevinari, pivare i još mnogo toga."
@@ -90,6 +94,7 @@
       "sales": "Prodajno odeljenje",
       "crm": "CRM i kanali sa kupcima",
       "employees": "Digitalni zaposleni",
+      "browsers": "Agenti sa pregledačima",
       "industries": "Delatnosti"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitalni zaposleni",
       "title": "Digitalni zaposleni, unutar vašeg sopstvenog softvera",
       "summary": "Jedan isečak koda stavlja Nessie agenta unutar veb aplikacije ili administratorskog panela koji vaš tim već koristi."
+    },
+    "browsers": {
+      "navLabel": "Agenti sa pregledačima",
+      "title": "Agenti koji koriste pregledač kao i svako drugi",
+      "summary": "Jednom prijavite nalog, a agenti rade na svakom sajtu koji vaša firma koristi, bilo da ima konektor ili ne."
     },
     "siteAgents": {
       "navLabel": "Podešavanje agenta za sajt",

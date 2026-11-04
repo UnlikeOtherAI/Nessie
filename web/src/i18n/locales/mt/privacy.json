@@ -29,7 +29,7 @@
       "heading": "Dejta li l-aġenti tiegħek jiltaqgħu magħha waqt ix-xogħol",
       "intro": "Din hija l-parti li ħaqqha l-aktar attenzjoni, għaliex aġent jilħaq aktar ’il bogħod minn app tal-chat.",
       "items": [
-        "<strong>Kaxxi tal-posta konnessi.</strong> Jekk xi ħadd jgħaqqad kaxxa tal-posta — tiegħu stess, jew indirizz maqsum ta’ tim — aġent jista’ jaqraha u jirrispondi. Il-posta minn kont konness tinqara <em>direttament</em> mill-fornitur tiegħek: Nessie żżomm il-kredenzjali u rekord tal-verifika, ma timportax il-messaġġi, u ma thalli l-ebda korrispondenza kopjata meta tiskonnettja. Imma waqt li aġent jaħdem fuq messaġġ, il-kontenut ta’ dak il-messaġġ jinsab f’Nessie u jintbagħat lil mudell. Kulħadd li jikteb lil dik il-kaxxa tal-posta huwa affettwat minn dan, u qatt ma qabel miegħu.",
+        "<strong>Kaxxi tal-posta konnessi.</strong> Jekk xi ħadd jgħaqqad kaxxa tal-posta — tiegħu stess, jew indirizz maqsum ta’ tim — aġent jista’ jaqraha u jibgħat minnha f’ismu. Il-posta minn kont konness tinqara <em>direttament</em> mill-fornitur tiegħek: Nessie żżomm il-kredenzjali u rekord tal-verifika, ma timportax il-messaġġi, u ma thalli l-ebda korrispondenza kopjata meta tiskonnettja. L-eċċezzjoni hija kaxxa tal-posta li tgħaqqad mal-inbox tal-Clients, bħal <code>sales@</code> jew <code>support@</code>: hemmhekk qed titlob li l-konversazzjonijiet jinżammu mar-rekord ta’ kull klijent, għalhekk Nessie tikkopja l-messaġġi ta’ dik il-kaxxa tal-posta, b’ammont limitat ta’ storja ta’ qabel. Fiż-żewġ każijiet, waqt li aġent jaħdem fuq messaġġ, il-kontenut ta’ dak il-messaġġ jinsab f’Nessie u jintbagħat lil mudell. Kulħadd li jikteb lil dik il-kaxxa tal-posta huwa affettwat minn dan, u qatt ma qabel miegħu.",
         "<strong>Kaxxi tal-posta ta’ aġenti ospitati.</strong> Installazzjoni tista’ minflok tagħti lil aġent indirizz tiegħu stess. Il-posta lil dak l-indirizz <em>hija</em> maħżuna f’Nessie: il-messaġġ jiġi analizzat, l-annessi tiegħu jinħażnu, u l-oriġinal mhux ipproċessat jitħassar mill-bucket tad-dħul wara perjodu konfigurabbli (30 jum sakemm l-operatur ma jbiddilx).",
         "<strong>Il-web, u l-browsers.</strong> L-aġenti jistgħu jġibu paġni, iwettqu fittxijiet u jmexxu sessjoni reali tal-browser. Persuna tista’ tislef lil aġent browser privat limitat għal siti msemmija għal mhux aktar minn ħmistax-il minuta. Nessie żżomm ukoll screenshot żgħir ta’ kull tab li fuqu ġie mħolli l-browser ta’ aġent, sabiex il-prodott ikun jista’ juri, li jfisser li dawk l-immaġini jistgħu jkun fihom il-kontenut ta’ paġna fejn id-dħul jkun sar.",
         "<strong>Għodod konnessi.</strong> Servers MCP, kalendarji u integrazzjonijiet oħra li tgħaqqad jirritornaw dejta fil-kuntest tal-agent, u dik id-dejta tmur lill-mudell ma’ kull ma hu ieħor."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Dan is-sit",
-      "body": "Ara t-taqsima 9 għall-cookies tal-preferenzi u t-tfittxija lokali tal-pajjiż użata għat-titlu tal-homepage. Illum ma hemm l-ebda għodda tal-analytics mgħobbija fuq nessie.works."
+      "body": "Ara t-taqsima 9 għall-cookies tal-preferenzi, l-analytics u t-tfittxija lokali tal-pajjiż użata għat-titlu tal-homepage."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Fornituri tal-mudelli — l-importanti",
       "leaves": "Meta aġent jaħdem, il-kontenut tal-konversazzjoni jmur lil mudell tal-lingwa. Dan ifisser li l-messaġġi, il-fajls rilevanti, il-posta li qed jaħdem fuqha u r-riżultati tal-għodod li sejjaħ jitilqu minn Nessie u jaslu għand il-fornitur tal-mudell li miegħu hija kkonfigurata l-installazzjoni tiegħek. M’hemm l-ebda mod kif tħaddem aġent mingħajr ma jiġri dan.",
       "which": "Liema fornitur huwa dan jiddependi mill-konfigurazzjoni. Nessie tista’ titkellem ma’ sett żgħir u fiss ta’ fornituri msemmija fil-kodiċi tagħha, jew ma’ kwalunkwe endpoint kompatibbli ma’ OpenAI li jsemmi operatur, u persuni individwali jistgħu jgħaqqdu l-abbonamenti tal-AI tagħhom stess sabiex l-aġenti tagħhom jaħdmu fuq kont li diġà jħallsu għalih. F’Nessie Cloud, is-sejħiet jiġu mgħoddija permezz ta’ gateway imħaddem minn UnlikeOtherAI, li jgħaddihom lill-fornitur upstream flimkien ma’ informazzjoni ffirmata li tidentifika l-organizzazzjoni, it-tim, il-persuna, l-aġent u r-run li minnu ġiet is-sejħa. Il-fittxija fuq il-web u r-riċerka fil-fond jgħaddu mill-istess gateway.",
-      "training": "<strong>Xi livelli ta’ mudelli huma irħas għaliex il-fornitur upstream huwa permess jitrenja fuq it-traffiku.</strong> Dan huwa kompromess reali li jsir mill-għażla tal-mudell, u japplika għall-kontenut tal-klijent. Il-konfigurazzjoni fornita f’dan ir-repożitorju illum tagħżel livell bħal dan għall-prodott ospitat. Qed nirrappurtawh minflok ndifnuh, għax ħadd m’għandu jiskopri dan billi jaqra fajl tal-konfigurazzjoni."
+      "providers": "Nessie Cloud juża diversi fornituri tal-inferenza, għaċ-chat u għall-embeddings, u jagħżel bejniethom skont l-ispiża u l-kwalità. Xi wħud minnhom huma barra mill-UE. Organizzazzjoni se tkun tista’ tagħżel f’Admin liema fornituri jistgħu jużaw l-aġenti tagħha: fornituri tal-Punent biss, fornituri Ewropej biss, fornituri Ċiniżi biss, jew ebda preferenza, u f’dak il-każ Nessie tagħżel l-aktar fornitur effiċjenti għal kull xogħol."
     },
     "others": {
       "heading": "Oħrajn li nistrieħu fuqhom",
       "items": [
-        "<strong>Hosting</strong> — Hetzner, fil-Ġermanja jew fi Franza. Ara t-taqsima 6.",
+        "<strong>Hosting</strong> — fornituri Ewropej ta’ hosting bħal Scaleway u Hetzner, magħżula servizz b’servizz. Ara t-taqsima 6.",
         "<strong>Identità</strong> — UnlikeOtherAI SSO, li żżomm il-kont, il-profil u s-sħubija tal-organizzazzjoni tiegħek.",
         "<strong>Ħlasijiet</strong> — l-abbonament u l-estratt tal-kont tiegħek jiġu mmaniġġjati minn UnlikeOtherAI, u l-ħlasijiet bil-karta jiġu pproċessati minn Stripe. Nessie nnifisha ma taħżen l-ebda dettall ta’ karta, abbonament jew fattura.",
-        "<strong>Is-servizzi li teħtieġ karatteristika.</strong> Il-kaxxi tal-posta ta’ aġenti ospitati jibagħtu u jirċievu permezz ta’ Amazon SES. Is-sessjonijiet tal-browser fuq il-cloud jaħdmu fuq fornitur tal-browser ta’ parti terza. Sejħiet bil-vuċi lill-assistent tiegħek jiftħu konnessjoni diretta tal-awdjo bejn l-apparat tiegħek u Google. Rabtiet tal-laqgħat jinħolqu mal-fornitur li għażlet l-organizzazzjoni tiegħek — Google Meet, Jitsi jew Microsoft Teams. In-notifiki tal-mowbajl jgħaddu mis-servizzi tal-push ta’ Apple u Google, b’referenza interna minflok kontenut tal-messaġġi.",
+        "<strong>Is-servizzi li teħtieġ karatteristika.</strong> Il-kaxxi tal-posta ta’ aġenti ospitati jibagħtu u jirċievu permezz ta’ Amazon SES. In-numri tat-telefon, is-sejħiet u l-messaġġi tat-test ta’ aġenti jaħdmu permezz ta’ Twilio. Il-messaġġi u l-kummenti ta’ Facebook u Instagram jaslu permezz tal-API uffiċjali ta’ Meta. Is-sessjonijiet tal-browser fuq il-cloud jaħdmu fuq Browserbase. Is-sejħiet bil-vuċi lill-assistent tiegħek fl-app jiftħu konnessjoni diretta tal-awdjo bejn l-apparat tiegħek u Google; il-messaġġi dettati jiġu traskritti minn Google Speech-to-Text permezz tal-gateway tagħna. Il-memorja tal-aġenti żżommha remember.ninja, servizz tal-memorja li nħaddmu aħna stess. Ir-rabtiet tal-laqgħat jinħolqu mal-fornitur li għażlet l-organizzazzjoni tiegħek — Google Meet, Jitsi jew Microsoft Teams. In-notifiki tal-mowbajl jgħaddu mis-servizzi tal-push ta’ Apple u Google, b’referenza interna minflok kontenut tal-messaġġi.",
         "<strong>Rapportar tal-ħsarat.</strong> Żbalji JavaScript issanitizzati tal-app ospitata imorru fir-reġjun tad-data tal-UE ta’ Sentry. Ir-rapporti tal-crashes nattivi ta’ iOS u Android imorru għand Google Firebase Crashlytics. Dawn il-fornituri jistgħu jipproċessaw metadata tan-netwerk u tal-apparat meħtieġa biex jgħaddu u jiggruppaw ir-rapporti. Ma nwaħħlux apposta kontenut ta’ konversazzjonijiet ta’ Nessie ma’ dawk ir-rapporti.",
-        "<strong>Kull ma tgħaqqad int stess</strong> — il-fornitur tal-posta tiegħek, is-servers MCP tiegħek, il-kontijiet tal-AI tiegħek stess. Dawk huma relazzjonijiet tiegħek u japplikaw il-politiki tal-fornituri tiegħek."
+        "<strong>Kejl tal-użu.</strong> L-apps ta’ Nessie jgħoddu, kuljum, liema oqsma jinfetħu u jekk ftit azzjonijiet jirnexxux, mingħajr ebda kontenut mehmuż; il-pajjiż jinqara mill-konnessjoni u jintrema, u t-totali ta’ kuljum imorru għand Google Analytics. Tista’ twaqqaf dan taħt Is-settings tiegħek → Profil → Għin biex ittejjeb Nessie. Biex tagħżel il-lingwa tiegħek fl-ewwel żjara, l-app tistaqsi lil GeoJS għall-pajjiż tal-konnessjoni tiegħek.",
+        "<strong>Kull ma tgħaqqad int stess</strong> — il-fornitur tal-posta tiegħek, is-servers MCP tiegħek, il-kontijiet tal-AI tiegħek stess, u servizzi bħal HubSpot, Mailchimp, LinkedIn jew Xero. Dawk huma relazzjonijiet tiegħek u japplikaw il-politiki tal-fornituri tiegħek."
       ],
       "disclosure": "Nżvelaw ukoll dejta personali fejn titlob il-liġi, u lil konsulenti professjonali taħt dmir ta’ kunfidenzjalità."
     }
   },
   "location": {
     "heading": "6. Fejn tinsab id-dejta tiegħek, u trasferimenti barra l-UE",
-    "hosting": "Nessie Cloud taħdem fuq infrastruttura ta’ <strong>Hetzner</strong> fil-<strong>Ġermanja jew fi Franza</strong>. It-tnejn huma fl-UE. Nistgħu nimxu lejn fornitur ieħor tal-UE aktar tard.",
+    "hosting": "Nessie Cloud taħdem fuq <strong>fornituri Ewropej ta’ hosting</strong> — Scaleway, Hetzner u oħrajn. Nagħżlu l-aqwa servizz li joffri kull wieħed minnhom, għalhekk partijiet differenti tal-prodott jistgħu jaħdmu ma’ fornituri differenti, kollha fl-Ewropa.",
     "outside": "Il-kontenut tiegħek ma jibqax ġewwa dak il-konfini f’każ importanti wieħed: meta aġent jaħdem, it-talba tmur lil fornitur tal-mudell, u dak il-fornitur jista’ jipproċessaha barra mill-UE. Dan japplika wkoll għall-fittxija, għas-sessjonijiet tal-browser, għas-sejħiet bil-vuċi, u għal kull ma tgħaqqad int stess. Li tospita Nessie int stess iqiegħed il-ħażna taħt il-kontroll tiegħek imma waħdu ma jbiddilx dan — is-sejħa lill-mudell xorta titlaq mill-bini tiegħek."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Għoti temporanju ta’ browser privat jiskadi wara mhux aktar minn ħmistax-il minuta.",
       "Il-caches tal-identità jinżammu fil-memorja biss u jiskadu f’sekondi jew minuti; qatt ma jkunu maħżen dejjiemi.",
       "Firebase jgħid li Crashlytics iżomm traċċi tal-crashes u identifikaturi assoċjati tal-installazzjoni għal 90 jum qabel ma jibda t-tneħħija. Iż-żamma tal-avvenimenti ta’ Sentry issegwi l-pjan ikkonfigurat għall-organizzazzjoni tal-UE tagħna.",
-      "Id-diskonnessjoni ta’ kaxxa tal-posta konnessa ma tħalli l-ebda korrispondenza kopjata, għax ma nżammet l-ebda waħda."
+      "Id-diskonnessjoni ta’ kaxxa tal-posta konnessa ma tħalli l-ebda korrispondenza kopjata, għax ma nżammet l-ebda waħda. Il-posta minn kaxxa tal-posta konnessa mal-inbox tal-Clients tibqa’ bħala storja tal-konversazzjoni sakemm titħassar."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>L-għażla tiegħek dwar il-cookies</strong> tinħażen f’cookie tal-ewwel parti jisimha <code>nessie-cookie-consent</code>, stabbilit għal sena fuq <code>nessie.works</code> u s-subdomains tiegħu sabiex tweġiba waħda tkun biżżejjed. Fih valur wieħed — jekk ħallejtx l-analytics — u l-ebda identifikatur. Kopja tinżamm ukoll fil-local storage tal-browser tiegħek, f’każ li l-cookies jkunu mblukkati. L-ebda server ma jaqra l-ebda waħda.",
       "<strong>Cookie tal-preferenzi</strong>, <code>nessie-device-colour</code>, jiftakar liema kulur għażilt għall-kompjuter fuq il-homepage. Huwa tal-ewwel parti, idum sena, u fih isem kulur.",
-      "<strong>L-analytics huma mitfija sakemm ma tixgħelhomx.</strong> Il-bar toffri l-għażla, niftakru t-tweġiba tiegħek, u r-rifjut ma jiswilek xejn."
+      "<strong>L-analytics huma mitfija sakemm ma tixgħelhomx.</strong> Il-bar toffri l-għażla, niftakru t-tweġiba tiegħek, u r-rifjut ma jiswilek xejn. L-għodda tagħna tal-analytics hija Google Analytics, u fuq dan is-sit taħdem biss wara li tippermettiha."
     ],
-    "noAnalytics": "<strong>Fil-preżent m’hemm l-ebda għodda tal-analytics fuq dan is-sit</strong> — l-ebda skript ta’ traċċar, l-ebda pixel tar-reklamar, l-ebda tag ta’ parti terza ta’ kwalunkwe tip. Il-kontroll tal-kunsens jeżisti sabiex it-tweġiba tkun diġà rreġistrata jekk qatt inżidu waħda. Tista’ terġa’ tiftaħ il-bar u tbiddel fehmtek mil-link tal-cookies fil-footer.",
+    "noTracking": "Mingħajr il-permess tiegħek m’hemm l-ebda skript ta’ traċċar, l-ebda pixel tar-reklamar u l-ebda tag ta’ parti terza ta’ kwalunkwe tip. Tista’ terġa’ tiftaħ il-bar u tbiddel fehmtek mil-link tal-cookies fil-footer. L-għadd tal-użu li jibagħtu l-apps ta’ Nessie huwa deskritt fit-taqsima 5.",
     "signIn": "Id-dħul fil-prodott jistabbilixxi cookies u jaħżen tokens li huma strettament meħtieġa biex iżommuk dieħel. Mhumiex fakultattivi, u ma jintużawx għat-traċċar."
   },
   "rights": {

@@ -141,10 +141,25 @@
         "text": "Uzrakstītas vienreiz, katrs abonents tās lasa savā valodā, nosūta cilvēks, turpina aģents.",
         "cta": "Kampaņas"
       },
+      "mailboxes": {
+        "title": "Kopīgas pastkastes",
+        "text": "Pievienotas sales@, support@ un bookings@, katrai ar atbildīgo aģentu un cilvēku, kas izlemj.",
+        "cta": "Pastkastes"
+      },
       "support": {
-        "title": "Atbalsts un sociālie tīkli",
-        "text": "Atbildes no jūsu dokumentiem, jebkurā valodā; ieraksti un atbildes jūsu sociālajos kontos, izmantojot pārlūku, ko vada aģents.",
-        "cta": "Atbalsts un sociālie tīkli"
+        "title": "Klientu atbalsts",
+        "text": "Atbildes no jūsu pašu dokumentiem, jūsu klienta valodā, ar cilvēku, kas pieejams ar vienu pieskārienu.",
+        "cta": "Atbalsts"
+      },
+      "browsers": {
+        "title": "Aģenti ar pārlūkprogrammu",
+        "text": "Vienreiz pieteiciet kontu, un aģenti strādā jūsu rezervāciju sistēmā, piegādātāja portālā vai sociālajos kontos kā ikviens cits.",
+        "cta": "Kā darbojas pārlūkprogrammas"
+      },
+      "research": {
+        "title": "Izpēte",
+        "text": "Palūdziet katru valsts pašvaldību vai katru krogu reģionā: aģents tos atrod, sakārto un turpina uzraudzīt.",
+        "cta": "Izpēte"
       },
       "employees": {
         "title": "Digitālie darbinieki",

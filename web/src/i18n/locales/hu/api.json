@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Az erőforráscsaládok",
-    "intro": "Körülbelül 665 végpont van 95 útvonalmodulban, ami túl sok ahhoz, hogy felsoroljuk őket. Családokba rendeződnek, és ha ismered egy család előtagját, az egyes útvonalak kiszámíthatók — egy gyűjtemény az előtagon, egy rekord alatta, a megnevezett műveletek pedig <code>POST</code> alútvonalként.",
+    "intro": "Jóval több mint ezer végpont van, ami túl sok ahhoz, hogy felsoroljuk őket. Családokba rendeződnek, és ha ismered egy család előtagját, az egyes útvonalak kiszámíthatók — egy gyűjtemény az előtagon, egy rekord alatta, a megnevezett műveletek pedig <code>POST</code> alútvonalként.",
     "columns": {
       "family": "Család",
       "prefix": "Előtag",
@@ -103,7 +103,7 @@
         "family": "Jóváhagyások"
       },
       "audit": {
-        "covers": "A szervezet hash-láncolt naplózási nyoma, ellenőrző végponttal. Csak tulajdonos.",
+        "covers": "A szervezet hash-láncolt naplózási nyoma, ellenőrző végponttal. Tulajdonosok és adminisztrátorok.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Csatlakoztatott eszközök"
       },
       "cost": {
-        "covers": "Token- és költségelszámolás, költségkeretek és futási idők; külön a kreditek és feltöltések. Csak tulajdonos.",
+        "covers": "Token- és költségelszámolás, költségkeretek és futási idők; külön a kreditek és feltöltések. Tulajdonosok és adminisztrátorok.",
         "family": "Költség és használat"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Feltöltések"
       }
     },
-    "rights": "A jogosultságokat útvonalanként érvényesítik, nem családonként. Nagyjából: az audit napló, a költségkönyvelés, a házirend-szabályok és az inferenciavezérlés tulajdonosi felületek; a beszélgetések, a projektek, a tudásbázis és a jóváhagyások bármely tag számára nyitottak, és arra szűkítve, amit az adott tag ténylegesen láthat."
+    "rights": "A jogosultságokat útvonalanként érvényesítik, nem családonként. Nagyjából: az audit napló, a költségkönyvelés, a házirend-szabályok és az inferenciavezérlés a szervezet tulajdonosainak és adminisztrátorainak felületei; a beszélgetések, a projektek, a tudásbázis és a jóváhagyások bármely tag számára nyitottak, és arra szűkítve, amit az adott tag ténylegesen láthat."
   },
   "examples": {
     "heading": "Kidolgozott példák",

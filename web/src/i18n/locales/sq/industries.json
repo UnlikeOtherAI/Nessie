@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Puna që kërkon një studio arkitekture botohet diku çdo ditë: portali i prokurimit publik të këshillit bashkiak, lista e tenderëve të një shoqate strehimi, komunikata për shtyp e një kompanie të madhe për një vend të ri. Askush në një studio prej tetë vetash nuk ka orë t’i lexojë të gjitha, kështu që studioja e mëson për punën kur një konkurrent e fiton.",
-        "Agjentët e Nessie-t e ndajnë vendin në bashkitë dhe zonat e tij administrative dhe i monitorojnë të gjitha. Monitorojnë 500 kompanitë më të mëdha në Mbretërinë e Bashkuar për çdo gjë që do të kërkojë një arkitekt. Kur diçka përshtatet, agjenti lexon kërkesën, e krahason me portofolin tuaj dhe përgatit shprehjen e interesit. Ju merrni katër propozime në mëngjes, i lexoni dhe miratoni ato që vlen të ofertohen."
+        "Thojini agjentit kërkues çfarë të monitorojë — çdo bashki në Mbretërinë e Bashkuar, të themi, dhe 500 kompanitë më të mëdha — dhe ai e ndërton vetë listën: gjen çdo bashki dhe portalin e saj të prokurimit, i rendit sipas rajonit dhe i kontrollon sipas orarit që caktoni. Lexon njoftimet e kompanive për çdo gjë që do të kërkojë një arkitekt. Kur diçka përshtatet, agjenti lexon kërkesën, e krahason me portofolin tuaj dhe përgatit shprehjen e interesit. Ju merrni katër propozime në mëngjes, i lexoni dhe miratoni ato që vlen të ofertohen."
       ],
       "lines": {
         "tenders": {
           "label": "Tenderët",
-          "title": "Çdo portal i bashkisë lexohet, çdo natë.",
-          "summary": "Treqind e shtatëmbëdhjetë bashki, secila me portalin e vet. Agjenti i lexon të gjitha, çdo natë, dhe mban ato që përshtaten me studion.",
+          "title": "Çdo portal bashkie që kërkuat, i lexuar çdo natë.",
+          "summary": "Kërkoni çdo bashki në vend dhe agjenti i gjen të gjitha, rendit portalin e secilës, i lexon gjatë natës dhe mban ato që përshtaten me studion.",
           "stages": [
             "Monitoron çdo bashki",
             "Lexon kërkesën",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Lexon portalet gjatë natës",
-          "text": "Çdo bashki në rajonet që keni emërtuar, çdo natë. Ajo që gjen vlerësohet sipas portofolit tuaj para se ta shihni ju.",
+          "text": "Çdo bashki në listën që ndërtoi për ju, sipas orarit që caktoni. Ajo që gjen kontrollohet me portofolin tuaj para se ta shihni ju.",
           "demo": {
             "source": "Portalet e bashkive · 317 të monitoruara",
             "query": "shërbime arkitekture",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Një firmë ndërtimi humb punë në dy vende: tenderët që nuk i pa kurrë, dhe ofertat që dolën një javë vonë sepse vlerësuesi ishte në punë. Pastaj humb edhe mirëbesimin kur klienti duhet të telefonojë për të pyetur pse suvatuesi nuk erdhi.",
-        "Agjentët e Nessie-t monitorojnë portalet publike të tenderëve dhe shoqatat e strehimit në zonat ku punoni, lexojnë çdo kërkesë që arrin në kutinë e firmës dhe përgatitin ofertën nga lista juaj e çmimeve. Gjatë punës ata e kthejnë mesazhin e kantierit në kanal në përditësimin që klienti merr me SMS, dhe porosisin materialet para se kamioni të presë."
+        "Thojini agjentëve të Nessie-t cilat portale tenderësh dhe shoqata strehimi të monitorojnë në zonat ku punoni; ata lexojnë çdo kërkesë që arrin në kutinë e firmës dhe përgatitin ofertën nga lista juaj e çmimeve. Gjatë punës ata e kthejnë mesazhin e kantierit në kanal në përditësimin që klienti merr me SMS, dhe porosisin materialet para se kamioni të presë."
       ],
       "lines": {
         "tenders": {

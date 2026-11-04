@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Dokle veza dopire",
       "scopes": "Instanca se instalira na jednom od šest opsega: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ili <code>user</code>. Opseg je tvrda granica za to koji tokovi rada je mogu koristiti, a dodele mogu samo da je sužavaju, nikada da je prošire — pa konektor koji ste instalirali sa sopstvenim nalogom ne može tiho postati konektor za celu organizaciju.",
-      "who": "Ko sme gde da instalira prati isti obrazac: vlasnik upravlja instalacijama na bilo kom opsegu; admin upravlja deljenim opsezima i svojim; svi ostali instaliraju konektore na sopstvenom opsegu <code>user</code> i mogu da vide deljene instalacije do kojih imaju pravo pristupa."
+      "who": "Ko sme gde da instalira prati isti obrazac: vlasnici i administratori organizacije upravljaju instalacijama na bilo kom opsegu; svi ostali instaliraju konektore na sopstvenom opsegu <code>user</code> i mogu da vide deljene instalacije do kojih imaju pravo pristupa."
     },
     "tools": {
       "heading": "Davanje alata agentu",
@@ -105,7 +105,8 @@
         "documentsWrite": "Pisanje i izmena njih, i traženje da se jedan objavi",
         "clientsRead": "Prijemno sanduče kupaca, kontakti, liste kontakata, newsletteri i obrasci za kontakt",
         "clientsWrite": "Beleške, preuzimanje, dodeljivanje i zatvaranje razgovora, liste kontakata i priprema newslettera",
-        "clientsSend": "Sve što kupac prima: odgovor, prvi imejl ili poruka. Nikada nije uključen dok osoba sama to ne označi"
+        "clientsSend": "Sve što kupac prima: odgovor, prvi imejl ili poruka. Nikada nije uključen dok osoba sama to ne označi",
+        "websiteTools": "Alati stranica registrovanog veb sajta vašeg tima, kojima se upravlja u hostovanom pregledaču koji smete da kontrolišete. Nikada nije označen dok ga osoba sama ne označi"
       },
       "missingScope": "Poziv bez opsega koji mu treba vraća se kao rezultat alata koji imenuje opseg koji treba tražiti, a ne kao greška transporta, pa model može da prijavi nešto korisno umesto da ponavlja pokušaj u zid.",
       "trackers": "Za spoljne sisteme za praćenje ne postoji zasebna porodica alata. Tabla je tabla bez obzira na to da li zadaci nastaju u Nessie-ju ili se preslikavaju iz Linear, Jira, GitHub ili Trello, pa jedan skup alata pokriva oba, a svaki zadatak kaže odakle je. Razlika je u pisanju: tabla preslikana iz izvora samo za čitanje odbija upis rečima, javljajući agentu da zadatak poseduje drugi sistem i da ponovni pokušaj neće pomoći."

@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Resursfamiljerna",
-    "intro": "Det finns runt 665 endpoints fördelade på 95 ruttmoduler, för många för att listas här. De grupperas i familjer, och när du känner till en familjs prefix är de enskilda rutterna förutsägbara: en samling under prefixet, en post under den och namngivna åtgärder som <code>POST</code>-underspår.",
+    "intro": "Det finns långt över tusen endpoints, för många för att listas här. De grupperas i familjer, och när du känner till en familjs prefix är de enskilda rutterna förutsägbara: en samling under prefixet, en post under den och namngivna åtgärder som <code>POST</code>-underspår.",
     "columns": {
       "family": "Familj",
       "prefix": "Prefix",
@@ -103,7 +103,7 @@
         "family": "Godkännanden"
       },
       "audit": {
-        "covers": "Organisationens hashkedjade granskningslogg, med en endpoint för verifiering. Endast ägare.",
+        "covers": "Organisationens hashkedjade granskningslogg, med en endpoint för verifiering. Ägare och administratörer.",
         "family": "Granskning"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Anslutna verktyg"
       },
       "cost": {
-        "covers": "Token- och kostnadsredovisning, budgetar och körtider; separat krediter och påfyllningar. Endast ägare.",
+        "covers": "Token- och kostnadsredovisning, budgetar och körtider; separat krediter och påfyllningar. Ägare och administratörer.",
         "family": "Kostnader och användning"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Uppladdningar"
       }
     },
-    "rights": "Behörigheter tillämpas per rutt, inte per familj. I stora drag: granskningsloggen, kostnadsboken, policyreglerna och kontrollplanet för inferens är ytor för organisationsägare, medan konversationer, projekt, kunskapsbas och godkännanden står öppna för alla medlemmar och begränsas av vad den medlemmen faktiskt kan se."
+    "rights": "Behörigheter tillämpas per rutt, inte per familj. I stora drag: granskningsloggen, kostnadsboken, policyreglerna och kontrollplanet för inferens är ytor för organisationens ägare och administratörer, medan konversationer, projekt, kunskapsbas och godkännanden står öppna för alla medlemmar och begränsas av vad den medlemmen faktiskt kan se."
   },
   "examples": {
     "heading": "Exempel",

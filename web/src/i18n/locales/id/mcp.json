@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Sejauh mana sebuah koneksi menjangkau",
       "scopes": "Sebuah instans dipasang di salah satu dari enam cakupan: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code>, atau <code>user</code>. Cakupan itu adalah batas keras atas run mana yang dapat memakainya, dan grant hanya bisa mempersempitnya lebih jauh, tidak pernah memperluasnya — jadi konektor yang Anda pasang dengan akun Anda sendiri tidak bisa diam-diam menjadi konektor untuk seluruh organisasi.",
-      "who": "Siapa yang boleh memasang di mana mengikuti bentuk yang sama: pemilik mengelola instalasi di cakupan mana pun; admin mengelola cakupan bersama dan miliknya sendiri; semua orang lain memasang konektor di cakupan <code>user</code> mereka sendiri, dan dapat melihat instalasi bersama yang berhak mereka jangkau."
+      "who": "Siapa yang boleh memasang di mana mengikuti bentuk yang sama: pemilik dan admin organisasi mengelola instalasi di cakupan mana pun; semua orang lain memasang konektor di cakupan <code>user</code> mereka sendiri, dan dapat melihat instalasi bersama yang berhak mereka jangkau."
     },
     "tools": {
       "heading": "Memberi agen sebuah alat",
@@ -105,7 +105,8 @@
         "documentsWrite": "Menyusun dan mengubahnya, serta meminta untuk menerbitkan satu dokumen",
         "clientsRead": "Kotak masuk pelanggan, kontak, daftar kontak, newsletter, dan formulir kontak",
         "clientsWrite": "Catatan, mengambil alih, menugaskan, dan menutup percakapan, daftar kontak, serta menyiapkan newsletter",
-        "clientsSend": "Apa pun yang diterima pelanggan: balasan, email pertama, atau pesan teks. Tidak pernah dicentang kecuali orang itu sendiri yang mencentangnya"
+        "clientsSend": "Apa pun yang diterima pelanggan: balasan, email pertama, atau pesan teks. Tidak pernah dicentang kecuali orang itu sendiri yang mencentangnya",
+        "websiteTools": "Alat halaman dari situs web terdaftar tim Anda, dioperasikan di browser yang di-host yang boleh Anda kendalikan. Tidak pernah dicentang kecuali orang itu sendiri yang mencentangnya"
       },
       "missingScope": "Panggilan tanpa cakupan yang dibutuhkannya dikembalikan sebagai hasil alat yang menyebutkan cakupan yang harus diminta, bukan sebagai error transport, sehingga model dapat melaporkan sesuatu yang berguna alih-alih mengulang panggilan yang buntu.",
       "trackers": "Tidak ada keluarga alat terpisah untuk pelacak eksternal. Papan adalah papan, baik tugasnya berasal dari Nessie maupun dicerminkan dari Linear, Jira, GitHub, atau Trello, sehingga satu kumpulan alat mencakup keduanya, dan setiap tugas menyatakan asalnya. Yang berbeda adalah penulisan: papan yang dicerminkan dari sumber hanya-baca menolak penulisan dengan kata-kata, memberi tahu agen bahwa sistem lain yang memiliki tiketnya dan bahwa mencoba lagi tidak akan membantu."

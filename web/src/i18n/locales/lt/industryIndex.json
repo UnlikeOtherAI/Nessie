@@ -16,7 +16,8 @@
     "support": "Klientų aptarnavimas pagal jūsų dokumentus",
     "translation": "Visos kalbos",
     "documents": "Jūsų dokumentai",
-    "employees": "Skaitmeniniai darbuotojai jūsų programinėje įrangoje"
+    "employees": "Skaitmeniniai darbuotojai jūsų programinėje įrangoje",
+    "browser": "Agentai su naršyklėmis"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Architektų studijos",
-      "subtitle": "Kiekviena savivaldybė ir kiekvienas didelis klientas stebimi dėl kito konkurso.",
+      "subtitle": "Jūsų nurodytos savivaldybės ir dideli klientai stebimi dėl kito konkurso.",
       "title": "Architektų studija, kurioje kiekvieną rytą laukia keturi pasiūlymai",
-      "summary": "Agentai stebi kiekvienos savivaldybės planavimo portalą ir 500 didžiausių įmonių architektūrinius darbus bei paruošia pasiūlymus, kol atvykstate į darbą."
+      "summary": "Paprašykite agento stebėti visas savivaldybes ir didžiausias įmones dėl architektūrinių darbų, ir pasiūlymai bus parengti, kol atvyksite į darbą."
     },
     "builders": {
       "label": "Statytojai ir amatininkai",

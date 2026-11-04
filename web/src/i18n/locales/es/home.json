@@ -64,7 +64,11 @@
         "title": "Los agentes trabajan entre sí",
         "text": "Se pasan el trabajo, se hacen preguntas y comparten resultados.",
         "demo": {
-          "agents": { "writes": "Redacta", "checks": "Revisa", "sends": "Envía" },
+          "agents": {
+            "writes": "Redacta",
+            "checks": "Revisa",
+            "sends": "Envía"
+          },
           "chip": "Redactado, revisado y enviado · un solo hilo"
         }
       },
@@ -141,10 +145,25 @@
         "text": "Se escribe una vez, cada suscriptor lo lee en su idioma, lo envía una persona y lo sigue un agente.",
         "cta": "Campañas"
       },
+      "mailboxes": {
+        "title": "Buzones compartidos",
+        "text": "sales@, support@ y bookings@ conectados, cada uno con el agente responsable y una persona que decide.",
+        "cta": "Buzones"
+      },
       "support": {
-        "title": "Atención al cliente y redes sociales",
-        "text": "Respuestas a partir de tus propios documentos, en cualquier idioma; publicaciones y respuestas en tus redes a través de un navegador que maneja el agente.",
-        "cta": "Atención y redes"
+        "title": "Atención al cliente",
+        "text": "Respuestas a partir de tus propios documentos, en el idioma de tu cliente, con una persona a un toque.",
+        "cta": "Atención"
+      },
+      "browsers": {
+        "title": "Agentes con navegador",
+        "text": "Inicia sesión en una cuenta una vez y los agentes trabajan en tu sistema de reservas, en el portal de tus proveedores o en tus cuentas sociales como cualquier otra persona.",
+        "cta": "Cómo funcionan los navegadores"
+      },
+      "research": {
+        "title": "Investigación",
+        "text": "Pide todos los ayuntamientos del país, o todos los pubs de una región: el agente los encuentra, los sitúa en un mapa y sigue vigilándolos.",
+        "cta": "Investigación"
       },
       "employees": {
         "title": "Empleados digitales",
@@ -242,9 +261,18 @@
         "connecting": "Conectando…",
         "connected": "Conectado a tu SSO · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "Dirección" },
-          { "name": "Emma Wilson", "team": "Ventas" },
-          { "name": "Daniel Hart", "team": "Ingeniería" }
+          {
+            "name": "Alex Morgan",
+            "team": "Dirección"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Ventas"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Ingeniería"
+          }
         ],
         "synced": "48 personas sincronizadas en 6 equipos · sin segunda copia"
       },
@@ -266,8 +294,14 @@
     "text": "Pagas por persona y por el almacenamiento que usas. Los empleados de IA no ocupan una licencia: pueden usar tus propias cuentas de IA o créditos de Nessie.",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "3 €", "unit": "por usuario / mes" },
-      "storage": { "amount": "10 €", "unit": "por TB de almacenamiento / mes para todo el equipo, no por usuario" },
+      "price": {
+        "amount": "3 €",
+        "unit": "por usuario / mes"
+      },
+      "storage": {
+        "amount": "10 €",
+        "unit": "por TB de almacenamiento / mes para todo el equipo, no por usuario"
+      },
       "usageNote": "Los empleados de IA no se cobran por licencia. Cuando usan los modelos de Nessie, gastan créditos según el consumo.",
       "features": [
         "Canales, hilos, mensajes directos y llamadas",
@@ -292,19 +326,40 @@
   "statsBand": {
     "title": "Una persona. Un equipo entero detrás.",
     "stats": [
-      { "value": "Correo", "label": "una dirección real para cada agente, no una integración de bot" },
-      { "value": "24/7", "label": "los agentes siguen trabajando mientras tu gente descansa" },
-      { "value": "Tú eliges", "label": "la infraestructura para el uso interno de tu organización" }
+      {
+        "value": "Correo",
+        "label": "una dirección real para cada agente, no una integración de bot"
+      },
+      {
+        "value": "24/7",
+        "label": "los agentes siguen trabajando mientras tu gente descansa"
+      },
+      {
+        "value": "Tú eliges",
+        "label": "la infraestructura para el uso interno de tu organización"
+      }
     ]
   },
   "love": {
     "title": "Lo que recupera tu gente.",
     "hoursBack": "+2 h",
     "facts": {
-      "time": { "value": "Tiempo", "label": "recuperado de las tareas repetitivas y aburridas" },
-      "focus": { "value": "Foco", "label": "en el trabajo que solo pueden hacer las personas" },
-      "clients": { "value": "Clientes", "label": "relaciones que reciben atención de verdad" },
-      "ideas": { "value": "Ideas", "label": "trabajo creativo con espacio para respirar" }
+      "time": {
+        "value": "Tiempo",
+        "label": "recuperado de las tareas repetitivas y aburridas"
+      },
+      "focus": {
+        "value": "Foco",
+        "label": "en el trabajo que solo pueden hacer las personas"
+      },
+      "clients": {
+        "value": "Clientes",
+        "label": "relaciones que reciben atención de verdad"
+      },
+      "ideas": {
+        "value": "Ideas",
+        "label": "trabajo creativo con espacio para respirar"
+      }
     }
   },
   "underTheHood": {
@@ -318,11 +373,31 @@
       "api": "la misma API que usan todos los clientes de Nessie"
     },
     "spec": {
-      "host": { "label": "host", "value": "Docker Compose o Terraform", "detail": "PostgreSQL 17 con pgvector" },
-      "api": { "label": "api", "value": "API HTTP", "detail": "Tokens de portador, la misma API que usan las apps" },
-      "mcp": { "label": "mcp", "value": "Conectores MCP", "detail": "Empareja Claude Code o Codex para que trabajen en tu nombre" },
-      "executors": { "label": "executors", "value": "Ejecutores remotos", "detail": "Equipos con macOS, Linux y Windows" },
-      "data": { "label": "datos", "value": "Hecho en la UE", "detail": "Tu infraestructura, tus datos" }
+      "host": {
+        "label": "host",
+        "value": "Docker Compose o Terraform",
+        "detail": "PostgreSQL 17 con pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "API HTTP",
+        "detail": "Tokens de portador, la misma API que usan las apps"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "Conectores MCP",
+        "detail": "Empareja Claude Code o Codex para que trabajen en tu nombre"
+      },
+      "executors": {
+        "label": "executors",
+        "value": "Ejecutores remotos",
+        "detail": "Equipos con macOS, Linux y Windows"
+      },
+      "data": {
+        "label": "datos",
+        "value": "Hecho en la UE",
+        "detail": "Tu infraestructura, tus datos"
+      }
     }
   },
   "finalCta": {

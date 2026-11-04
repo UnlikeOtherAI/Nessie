@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Di mana produk hosting kami berjalan",
-    "text": "Nessie Cloud berjalan di <strong>Hetzner</strong>, di dalam Uni Eropa — wilayahnya Jerman atau Prancis. Produk hosting ini mungkin dipindahkan ke penyedia Prancis di kemudian hari.",
+    "text": "Nessie Cloud berjalan di <strong>penyedia hosting Eropa</strong> — Scaleway, Hetzner, dan lainnya. Kami memilih layanan terbaik yang ditawarkan tiap penyedia, sehingga bagian produk yang berbeda dapat berjalan di penyedia yang berbeda, semuanya di Eropa.",
     "gap": "Keterangan yang lebih rinci dari itu — lokasi, kota, atau pusat data tertentu — sengaja tidak dicantumkan di sini, karena keterangan semacam itu akan menjadi usang tanpa ada yang menyadarinya."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Jejak audit",
     "recorded": "Setiap tindakan yang berdampak dicatat: siapa yang bertindak dan sebagai apa — orang, agen, atau layanan — apa yang dilakukan, terhadap sumber daya yang mana, di organisasi, proyek, tim, atau kanal yang mana, berhasil atau ditolak, mengapa, serta id permintaan, alamat, dan user agent yang menyertainya.",
-    "chained": "Log ini bersifat append-only sejak dirancang dan tidak ada cara menulis ke dalamnya dari luar: <code>POST /api/audit-log</code> tidak ada, dan itu disengaja. Entri-entrinya dirantai — setiap entri membawa digest SHA-256 dari kolom kanonisnya sendiri ditambah digest entri sebelumnya untuk organisasi itu — sehingga baris yang diubah atau dihapus memutus rantai dan dapat dideteksi. Pemilik organisasi dapat menelusuri rantai itu kapan saja dan diberi tahu di mana rantai itu pertama kali putus, jika memang putus.",
+    "chained": "Log ini bersifat append-only sejak dirancang dan tidak ada cara menulis ke dalamnya dari luar: <code>POST /api/audit-log</code> tidak ada, dan itu disengaja. Entri-entrinya dirantai — setiap entri membawa digest SHA-256 dari kolom kanonisnya sendiri ditambah digest entri sebelumnya untuk organisasi itu — sehingga baris yang diubah atau dihapus memutus rantai dan dapat dideteksi. Pemilik atau admin organisasi dapat menelusuri rantai itu kapan saja dan diberi tahu di mana rantai itu pertama kali putus, jika memang putus.",
     "qualifications": "Dua catatan jujur. Rantai itu membuat log <em>terlihat bila dirusak</em>, bukan kebal terhadap perusakan: tidak ada pencabutan hak tulis di tingkat basis data atau penyimpanan write-once di baliknya, sehingga jaminannya adalah deteksi, bukan pencegahan. Dan entri disimpan tanpa batas waktu secara bawaan — retensi yang dapat dikonfigurasi dengan ekspor sebelum penghapusan sudah dirancang, belum dibangun. Entri juga dilarang memuat rahasia atau isi permintaan lengkap, dan sekumpulan nama kolom metadata sensitif yang tetap disamarkan saat masuk."
   },
   "ledger": {
     "title": "Buku besar biaya",
-    "recorded": "Setiap pemanggilan model dicatat terhadap organisasi, dan terhadap pengguna, tim, proyek, kanal, agen, dan eksekusi asalnya, beserta token yang dipakai, dengan biaya yang dilaporkan penyedia dan estimasi Nessie sendiri disimpan berdampingan. Metrik yang tidak dilaporkan penyedia disimpan sebagai null, bukan ditebak. Laporan dapat dibaca oleh pemilik organisasi.",
+    "recorded": "Setiap pemanggilan model dicatat terhadap organisasi, dan terhadap pengguna, tim, proyek, kanal, agen, dan eksekusi asalnya, beserta token yang dipakai, dengan biaya yang dilaporkan penyedia dan estimasi Nessie sendiri disimpan berdampingan. Metrik yang tidak dilaporkan penyedia disimpan sebagai null, bukan ditebak. Laporan dapat dibaca oleh pemilik atau admin organisasi.",
     "telemetry": "Buku besar ini adalah telemetri operasional — berapa yang dibelanjakan sebuah organisasi dan atas nama siapa. Ini bukan faktur dan bukan otoritas penagihan."
   },
   "thirdParties": {
     "title": "Pihak ketiga, bila Anda memakai produk hosting",
     "fixed": "Deployment hosting berkomunikasi dengan sekumpulan kecil layanan yang tetap. Lalu lintas model dan pencarian web tidak langsung menuju penyedia: keduanya keluar melalui satu gateway yang dioperasikan UnlikeOtherAI, tempat penyedia model dan pencarian di hulu berada. Masuk dan penagihan menuju authenticator UnlikeOtherAI. Vault rahasia di-hosting sendiri bersama aplikasi. Tautan panggilan video yang dibuat server secara bawaan memakai layanan publik Jitsi.",
     "off": "Hampir semua yang lain nonaktif sampai operator mengonfigurasinya, dan menyatakannya secara terbuka alih-alih gagal diam-diam: akun Google, Microsoft, dan Slack yang terhubung; email agen melalui Amazon SES, yang dijalankan deployment dalam akunnya sendiri tanpa perantara; push seluler dan browser; konektor riset dan sumber papan; browser cloud. Dua rincian perlu disebutkan karena mengubah ke mana data pergi:",
-    "mailboxes": "<strong>Kotak surat yang terhubung tetap bersama penyedia Anda.</strong> Surat dibaca melalui server IMAP atau SMTP Anda sendiri; Nessie menyimpan kata sandi dalam keadaan tersegel, dan tidak ada hal lain tentang akun itu.",
-    "voice": "<strong>Panggilan suara tidak melewati Nessie.</strong> API hanya menjadi perantara kredensial dan klien membuka sambungan audio sendiri, sehingga audio tidak pernah sampai ke server Nessie.",
+    "mailboxes": "<strong>Kotak surat yang terhubung tetap bersama penyedia Anda.</strong> Surat dibaca langsung dari penyedia Anda, melalui IMAP dan SMTP atau proses masuk milik penyedia itu sendiri; Nessie menyimpan kredensial yang tersegel dan tidak ada hal lain tentang akun itu. Kotak surat yang Anda hubungkan ke kotak masuk Clients adalah pengecualian: Anda meminta agar percakapannya disimpan bersama setiap pelanggan, sehingga percakapan itu disalin masuk.",
+    "voice": "<strong>Panggilan suara di dalam aplikasi tidak melewati Nessie.</strong> API hanya menjadi perantara kredensial dan klien membuka sambungan audio sendiri. Dikte dan panggilan telepon berbeda: audionya melewati Nessie menuju penyedia ucapan dan model yang memprosesnya.",
     "headers": "Satu rincian inferensi mengikuti prinsip yang sama: header identitas pemanggil yang bertanda tangan hanya dikirim ke host chat yang dikonfigurasi, sehingga mengarahkan embedding ke endpoint lain tidak pernah menyerahkan kepada endpoint itu pernyataan delegasi tentang orang yang teksnya sedang di-embed.",
-    "gap": "Model apa yang dipakai produk hosting secara bawaan, dan apa yang dilakukan penyedia model itu terhadap lalu lintas yang diterimanya — termasuk apakah lalu lintas itu boleh dipakai untuk pelatihan — tidak dinyatakan di halaman ini sampai hal itu dapat dinyatakan secara akurat dan dijaga tetap akurat. Itu adalah pengaturan deployment, dan instans hosting sendiri memilihnya sendiri."
+    "providers": "Produk hosting memakai beberapa penyedia inferensi dan memilih di antaranya demi biaya dan kualitas. Organisasi nantinya dapat memilih di Admin penyedia mana yang boleh dipakai agennya: hanya Barat, hanya Eropa, hanya Tiongkok, atau tanpa preferensi — penyedia paling efisien untuk setiap pekerjaan. Instans yang di-host sendiri memilihnya sendiri."
   },
   "yourself": {
     "title": "Menjalankannya sendiri mengubah semua ini",

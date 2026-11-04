@@ -141,10 +141,25 @@
         "text": "Kirjutatud korra, loetud igaühe poolt tema keeles, saadetud inimese poolt, jälgitud agendi poolt.",
         "cta": "Kampaaniad"
       },
+      "mailboxes": {
+        "title": "Jagatud postkastid",
+        "text": "sales@, support@ ja bookings@ ühendatud, igaühel selle eest vastutav agent ja inimene, kes otsustab.",
+        "cta": "Postkastid"
+      },
       "support": {
-        "title": "Klienditugi ja sotsiaalmeedia",
-        "text": "Vastused teie enda dokumentidest mis tahes keeles; postitused ja vastused teie sotsiaalmeedia kontodel brauseri kaudu, mida agent juhib.",
-        "cta": "Tugi ja sotsiaalmeedia"
+        "title": "Klienditugi",
+        "text": "Vastused teie enda dokumentidest, teie kliendi keeles, inimene on ühe puudutuse kaugusel.",
+        "cta": "Tugi"
+      },
+      "browsers": {
+        "title": "Brauseritega agendid",
+        "text": "Logige konto korra sisse ja agendid töötavad teie broneerimissüsteemis, tarnijaportaalis või sotsiaalmeedia kontodel nagu iga teine.",
+        "cta": "Kuidas brauserid töötavad"
+      },
+      "research": {
+        "title": "Uuringud",
+        "text": "Paluge kõiki riigi omavalitsusi või kõiki pubisid piirkonnas: agent leiab need, rühmitab ja jätkab jälgimist.",
+        "cta": "Uuringud"
       },
       "employees": {
         "title": "Digitaalsed töötajad",

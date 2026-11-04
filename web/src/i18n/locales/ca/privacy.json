@@ -29,7 +29,7 @@
       "heading": "Les dades que els teus agents troben mentre treballen",
       "intro": "Aquesta és la part que mereix més atenció, perquè un agent arriba més lluny que una aplicació de xat.",
       "items": [
-        "<strong>Bústies connectades.</strong> Si algú connecta una bústia, la seva o l’adreça compartida d’un equip, un agent pot llegir-la i respondre-hi. El correu d’un compte connectat es llegeix <em>en directe</em> del teu proveïdor: Nessie conserva la credencial i un registre d’auditoria, no importa els missatges i no deixa cap correspondència copiada quan et desconnectes. Però mentre un agent treballa en un missatge, el contingut d’aquest missatge és a Nessie i s’envia a un model. Tothom qui escriu a aquesta bústia se’n veu afectat, i no hi ha donat el seu consentiment.",
+        "<strong>Bústies connectades.</strong> Si algú connecta una bústia —la seva, o l’adreça compartida d’un equip—, un agent la pot llegir i enviar-hi en nom seu. El correu d’un compte connectat es llegeix <em>en directe</em> del teu proveïdor: Nessie en guarda la credencial i un registre d’auditoria, no importa els missatges i no deixa cap correspondència copiada quan la desconnectes. L’excepció és una bústia que connectes a la safata d’entrada de Clients, com <code>sales@</code> o <code>support@</code>: allà demanes que les converses es guardin amb la fitxa de cada client, de manera que Nessie copia els missatges d’aquella bústia, amb una quantitat limitada d’historial anterior. En qualsevol cas, mentre un agent treballa en un missatge, el contingut d’aquell missatge és a Nessie i s’envia a un model. Tothom qui escriu a aquesta bústia se’n veu afectat, i mai no hi ha donat el seu acord.",
         "<strong>Bústies d’agent allotjades.</strong> Un desplegament pot, en canvi, donar a un agent la seva pròpia adreça. El correu enviat a aquesta adreça <em>sí que</em> es desa a Nessie: el missatge s’analitza, els seus adjunts es desen, i l’original en brut se suprimeix de l’espai d’emmagatzematge d’entrada passat un període configurable (30 dies, tret que l’operador el canviï).",
         "<strong>El web i els navegadors.</strong> Els agents poden obtenir pàgines, fer cerques i controlar una sessió real de navegador. Una persona pot deixar a un agent un navegador privat limitat a llocs concrets durant un màxim de quinze minuts. Nessie també conserva una petita captura de pantalla de cada pestanya en què ha quedat el navegador d’un agent, perquè el producte la pugui mostrar; això vol dir que aquestes imatges poden contenir el contingut d’una pàgina amb la sessió iniciada.",
         "<strong>Eines connectades.</strong> Els servidors MCP, els calendaris i altres integracions que connectes retornen dades al context de l’agent, i aquestes dades van al model juntament amb tota la resta."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Aquest web",
-      "body": "Consulta l’apartat 9 per a les galetes de preferències i la consulta local del país que s’utilitza per al titular de la pàgina d’inici. Avui no hi ha cap eina d’analítica carregada a nessie.works."
+      "body": "Consulta l’apartat 9 per a les galetes de preferències, l’analítica i la consulta local del país que s’utilitza per al titular de la pàgina d’inici."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Proveïdors de models: el més important",
       "leaves": "Quan un agent s’executa, el contingut de la conversa va a un model de llenguatge. Això vol dir que els missatges, els fitxers rellevants, el correu en què està treballant i els resultats de les eines que ha cridat surten de Nessie i arriben al proveïdor de models amb què estigui configurat el teu desplegament. No hi ha cap manera d’executar un agent sense que això passi.",
       "which": "Quin proveïdor sigui depèn de la configuració. Nessie pot comunicar-se amb un petit conjunt fix de proveïdors que figuren al seu codi, o amb qualsevol endpoint compatible amb OpenAI que designi un operador, i cada persona pot connectar les seves pròpies subscripcions d’IA perquè els seus agents s’executin en un compte que ja paga. A Nessie Cloud, les crides passen per una passarel·la gestionada per UnlikeOtherAI, que les transmet al proveïdor de destinació juntament amb informació signada que identifica l’organització, l’equip, la persona, l’agent i l’execució d’on prové la crida. La cerca web i la recerca en profunditat passen per la mateixa passarel·la.",
-      "training": "<strong>Alguns nivells de model són més barats perquè el proveïdor de destinació té permís per entrenar-se amb el trànsit.</strong> És un compromís real que implica l’elecció del model, i s’aplica al contingut dels clients. La configuració que avui inclou aquest repositori selecciona un nivell així per al producte allotjat. Ho assenyalem en lloc d’amagar-ho, perquè ningú no hauria de descobrir-ho llegint un fitxer de configuració."
+      "providers": "Nessie Cloud fa servir diversos proveïdors d’inferència, per al xat i per als embeddings, i tria entre ells segons el cost i la qualitat. Alguns són fora de la UE. Una organització podrà triar a l’administració quins proveïdors poden fer servir els seus agents: només proveïdors occidentals, només proveïdors europeus, només proveïdors xinesos, o sense preferència, i en aquest cas Nessie tria el proveïdor més eficient per a cada feina."
     },
     "others": {
       "heading": "Altres tercers en què ens recolzem",
       "items": [
-        "<strong>Allotjament</strong>: Hetzner, a Alemanya o França. Consulta l’apartat 6.",
+        "<strong>Allotjament</strong>: proveïdors d’allotjament europeus com Scaleway i Hetzner, triats servei a servei. Consulta l’apartat 6.",
         "<strong>Identitat</strong>: UnlikeOtherAI SSO, que conserva el teu compte, el teu perfil i la teva pertinença a l’organització.",
         "<strong>Pagaments</strong>: la teva subscripció i el teu extracte els gestiona UnlikeOtherAI, i els pagaments amb targeta els processa Stripe. Nessie no desa cap dada de targeta, subscripció ni factura.",
-        "<strong>Els serveis que necessita una funció.</strong> Les bústies d’agent allotjades envien i reben mitjançant Amazon SES. Les sessions de navegador al núvol s’executen en un proveïdor de navegador extern. Les trucades de veu al teu assistent obren una connexió d’àudio directa entre el teu dispositiu i Google. Els enllaços de reunió es generen amb el proveïdor que hagi triat la teva organització: Google Meet, Jitsi o Microsoft Teams. Les notificacions mòbils passen pels serveis push d’Apple i Google, amb una referència interna en lloc del contingut del missatge.",
+        "<strong>Els serveis que necessita una funció.</strong> Les bústies d’agent allotjades envien i reben mitjançant Amazon SES. Els números de telèfon, les trucades i els missatges de text dels agents funcionen mitjançant Twilio. Els missatges i comentaris de Facebook i Instagram arriben mitjançant l’API oficial de Meta. Les sessions de navegador al núvol s’executen a Browserbase. Les trucades de veu a l’assistent de l’aplicació obren una connexió d’àudio directa entre el teu dispositiu i Google; els missatges dictats els transcriu Google Speech-to-Text mitjançant la nostra passarel·la. La memòria dels agents la guarda remember.ninja, un servei de memòria que operem nosaltres mateixos. Els enllaços de reunió es generen amb el proveïdor que ha triat la teva organització —Google Meet, Jitsi o Microsoft Teams—. Les notificacions mòbils passen pels serveis push d’Apple i Google, amb una referència interna en lloc del contingut del missatge.",
         "<strong>Informes d’errors.</strong> Els errors de JavaScript sanejats de l’aplicació allotjada van a la regió de dades de l’UE de Sentry. Els informes de bloqueig natius d’iOS i Android van a Google Firebase Crashlytics. Aquests proveïdors poden tractar les metadades de xarxa i de dispositiu necessàries per lliurar i agrupar els informes. No adjuntem deliberadament contingut de converses de Nessie a aquests informes.",
-        "<strong>Tot allò que connectes tu mateix</strong>: el teu proveïdor de correu, els teus servidors MCP, els teus propis comptes d’IA. Són relacions teves i s’apliquen les polítiques dels teus proveïdors."
+        "<strong>Mesura d’ús.</strong> Les aplicacions de Nessie compten, per dia, quines àrees s’obren i si unes quantes accions tenen èxit, sense cap contingut adjunt; el país es llegeix de la connexió i es descarta, i els totals diaris van a Google Analytics. Ho pots desactivar a Els teus paràmetres → Perfil → Ajuda a millorar Nessie. Per triar el teu idioma en la primera visita, l’aplicació demana a GeoJS el país de la teva connexió.",
+        "<strong>Tot allò que connectes tu mateix</strong>: el teu proveïdor de correu, els teus servidors MCP, els teus propis comptes d’IA i serveis com HubSpot, Mailchimp, LinkedIn o Xero. Són relacions teves i s’apliquen les polítiques dels teus proveïdors."
       ],
       "disclosure": "També comuniquem dades personals quan la llei ho exigeix, i a assessors professionals subjectes a un deure de confidencialitat."
     }
   },
   "location": {
     "heading": "6. On són les teves dades i les transferències fora de la UE",
-    "hosting": "Nessie Cloud s’executa en infraestructura d’<strong>Hetzner</strong> a <strong>Alemanya o França</strong>. Ambdós països són a la UE. Més endavant podem passar a un altre proveïdor de la UE.",
+    "hosting": "Nessie Cloud s’executa en <strong>proveïdors d’allotjament europeus</strong> —Scaleway, Hetzner i altres—. Triem el millor servei que ofereix cadascun, de manera que diferents parts del producte poden funcionar amb proveïdors diferents, tots a Europa.",
     "outside": "El teu contingut no es queda dins d’aquest límit en un cas important: quan un agent s’executa, la sol·licitud va a un proveïdor de models, i aquest proveïdor la pot tractar fora de la UE. El mateix val per a la cerca, per a les sessions de navegador, per a les trucades de veu i per a tot allò que connectes tu mateix. L’autoallotjament deixa l’emmagatzematge sota el teu control, però no canvia això per si sol: la crida al model continua sortint de casa teva."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Una concessió temporal de navegador privat caduca al cap de quinze minuts com a màxim.",
       "Les memòries cau d’identitat només es conserven en memòria i caduquen en segons o minuts; mai no són un magatzem durador.",
       "Firebase indica que Crashlytics conserva les traces de bloqueig i els identificadors d’instal·lació associats durant 90 dies abans de començar-ne l’eliminació. La conservació d’esdeveniments de Sentry segueix el pla configurat per a la nostra organització a l’UE.",
-      "Desconnectar una bústia connectada no deixa cap correspondència copiada, perquè no se’n va conservar cap."
+      "Desconnectar una bústia connectada no deixa cap correspondència copiada, perquè no se’n va conservar cap. El correu d’una bústia connectada a la safata d’entrada de Clients es queda com a historial de converses fins que se suprimeix."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>La teva elecció sobre les galetes</strong> es desa en una galeta pròpia anomenada <code>nessie-cookie-consent</code>, vàlida durant un any a <code>nessie.works</code> i als seus subdominis perquè n’hi hagi prou amb respondre una vegada. Conté un sol valor, si has permès l’analítica, i cap identificador. També se’n guarda una còpia a l’emmagatzematge local del teu navegador, per si les galetes estan bloquejades. Cap servidor no llegeix ni l’una ni l’altra.",
       "<strong>Una galeta de preferències</strong>, <code>nessie-device-colour</code>, recorda quin color has triat per a l’ordinador de la pàgina d’inici. És pròpia, dura un any i conté el nom d’un color.",
-      "<strong>L’analítica està desactivada tret que l’activis.</strong> La barra t’ofereix l’opció, recordem la teva resposta i refusar no et costa res."
+      "<strong>L’analítica està desactivada tret que l’activis.</strong> La barra t’ofereix l’opció, recordem la teva resposta i refusar no et costa res. La nostra eina d’analítica és Google Analytics, i en aquest web només s’executa després que ho permetis."
     ],
-    "noAnalytics": "<strong>Ara mateix no hi ha cap eina d’analítica en aquest web</strong>: cap script de seguiment, cap píxel publicitari, cap etiqueta de tercers de cap mena. El control de consentiment hi és perquè la resposta ja quedi registrada si algun dia n’afegim una. Pots tornar a obrir la barra i canviar d’opinió des de l’enllaç de galetes del peu de pàgina.",
+    "noTracking": "Sense el teu permís no hi ha cap script de seguiment, cap píxel publicitari ni cap etiqueta de tercers de cap mena. Pots tornar a obrir la barra i canviar d’opinió des de l’enllaç de galetes del peu de pàgina. Els recomptes d’ús que envien les aplicacions de Nessie es descriuen a l’apartat 5.",
     "signIn": "Iniciar la sessió al producte desa galetes i tokens que són estrictament necessaris per mantenir-te amb la sessió iniciada. No són opcionals i no s’utilitzen per al seguiment."
   },
   "rights": {

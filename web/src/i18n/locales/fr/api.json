@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Les familles de ressources",
-    "intro": "Il existe environ 665 points de terminaison répartis dans 95 modules de routes, bien trop pour être tous listés. Ils se regroupent en familles ; une fois le préfixe d’une famille connu, les routes individuelles sont prévisibles : une collection au niveau du préfixe, un enregistrement en dessous, et des actions nommées sous forme de sous-chemins <code>POST</code>.",
+    "intro": "Il existe bien plus d’un millier de points de terminaison, beaucoup trop pour les lister. Ils se regroupent en familles ; une fois le préfixe d’une famille connu, les routes individuelles sont prévisibles : une collection au niveau du préfixe, un enregistrement en dessous, et des actions nommées sous forme de sous-chemins <code>POST</code>.",
     "columns": {
       "family": "Famille",
       "prefix": "Préfixe",
@@ -103,7 +103,7 @@
         "family": "Approbations"
       },
       "audit": {
-        "covers": "La piste d’audit de l’organisation, chaînée par hachage, avec un point de terminaison de vérification. Réservé au propriétaire.",
+        "covers": "La piste d’audit de l’organisation, chaînée par hachage, avec un point de terminaison de vérification. Propriétaires et administrateurs.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Outils connectés"
       },
       "cost": {
-        "covers": "Comptabilité des tokens et des coûts, budgets et durées d’exécution ; à part, crédits et recharges. Réservé au propriétaire.",
+        "covers": "Comptabilité des tokens et des coûts, budgets et durées d’exécution ; à part, crédits et recharges. Propriétaires et administrateurs.",
         "family": "Coûts et usage"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Téléversements"
       }
     },
-    "rights": "Les droits sont appliqués route par route, et non famille par famille. De manière générale, le journal d’audit, le registre des coûts, les règles de politique et le plan de contrôle de l’inférence sont réservés au propriétaire de l’organisation, tandis que les conversations, projets, connaissances et approbations sont ouverts à tout membre, et restreints à ce que ce membre peut réellement voir."
+    "rights": "Les droits sont appliqués route par route, et non famille par famille. De manière générale, le journal d’audit, le registre des coûts, les règles de politique et le plan de contrôle de l’inférence sont des surfaces réservées aux propriétaires et administrateurs de l’organisation, tandis que les conversations, projets, connaissances et approbations sont ouverts à tout membre, et restreints à ce que ce membre peut réellement voir."
   },
   "examples": {
     "heading": "Exemples détaillés",

@@ -29,7 +29,7 @@
       "heading": "Dados com que os agentes se deparam no seu trabalho",
       "intro": "Esta é a parte que merece mais atenção, porque um agente chega mais longe do que uma aplicação de chat.",
       "items": [
-        "<strong>Caixas de correio ligadas.</strong> Se alguém ligar uma caixa de correio — a sua própria ou o endereço partilhado de uma equipa —, um agente pode lê-la e responder-lhe. O correio de uma conta ligada é lido <em>em direto</em> junto do fornecedor do utilizador: o Nessie guarda a credencial e um registo de auditoria, não importa as mensagens e não deixa correspondência copiada quando o utilizador a desliga. Mas, enquanto um agente trabalha numa mensagem, o conteúdo dessa mensagem está no Nessie e é enviado a um modelo. Todas as pessoas que escrevem para essa caixa de correio são afetadas por isto, e nunca o aceitaram.",
+        "<strong>Caixas de correio ligadas.</strong> Se alguém ligar uma caixa de correio — a sua própria ou o endereço partilhado de uma equipa —, um agente pode lê-la e enviar a partir dela em seu nome. O correio de uma conta ligada é lido <em>em direto</em> junto do fornecedor do utilizador: o Nessie guarda a credencial e um registo de auditoria, não importa as mensagens e não deixa correspondência copiada quando o utilizador a desliga. A exceção é uma caixa de correio ligada à caixa de entrada de Clientes, como <code>sales@</code> ou <code>support@</code>: nesse caso, está a pedir que as conversas fiquem guardadas junto da ficha de cada cliente, pelo que o Nessie copia as mensagens dessa caixa de correio, com uma quantidade limitada de histórico anterior. Seja como for, enquanto um agente trabalha numa mensagem, o conteúdo dessa mensagem está no Nessie e é enviado a um modelo. Todas as pessoas que escrevem para essa caixa de correio são afetadas por isto, e nunca o aceitaram.",
         "<strong>Caixas de correio de agentes alojadas.</strong> Uma instalação pode, em alternativa, atribuir a um agente um endereço próprio. O correio enviado para esse endereço <em>é</em> guardado no Nessie: a mensagem é analisada, os anexos são guardados e o original em bruto é eliminado do contentor de entrada após um período configurável (30 dias, salvo se o operador o alterar).",
         "<strong>A Web e os navegadores.</strong> Os agentes podem obter páginas, fazer pesquisas e controlar uma sessão de navegador real. Uma pessoa pode ceder a um agente um navegador privado limitado a sítios indicados, durante no máximo quinze minutos. O Nessie guarda também uma pequena captura de ecrã de cada separador em que o navegador de um agente ficou, para que o produto a possa mostrar — o que significa que essas imagens podem conter o conteúdo de uma página com sessão iniciada.",
         "<strong>Ferramentas ligadas.</strong> Os servidores MCP, os calendários e outras integrações que o utilizador liga devolvem dados ao contexto do agente, e esses dados seguem para o modelo juntamente com tudo o resto."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Este sítio Web",
-      "body": "Consulte a secção 9 quanto aos cookies de preferências e à consulta local do país utilizada para o título da página inicial. Atualmente não está carregada nenhuma ferramenta de análise em nessie.works."
+      "body": "Consulte a secção 9 quanto aos cookies de preferências, à análise e à consulta local do país utilizada para o título da página inicial."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Fornecedores de modelos — o mais importante",
       "leaves": "Quando um agente é executado, o conteúdo da conversa segue para um modelo de linguagem. Isso significa que as mensagens, os ficheiros relevantes, o correio em que está a trabalhar e os resultados das ferramentas que chamou saem do Nessie e chegam ao fornecedor de modelos com o qual a sua instalação está configurada. Não existe forma de executar um agente sem que isto aconteça.",
       "which": "Qual é esse fornecedor depende da configuração. O Nessie pode comunicar com um pequeno conjunto fixo de fornecedores indicados no seu código, ou com qualquer ponto de acesso compatível com a OpenAI que um operador indique, e cada pessoa pode ligar as suas próprias subscrições de IA para que os seus agentes sejam executados numa conta que já paga. No Nessie Cloud, as chamadas são encaminhadas através de um gateway operado pela UnlikeOtherAI, que as transmite ao fornecedor a montante juntamente com informação assinada que identifica a organização, a equipa, a pessoa, o agente e a execução de onde a chamada proveio. A pesquisa na Web e a investigação aprofundada passam pelo mesmo gateway.",
-      "training": "<strong>Alguns escalões de modelos são mais baratos porque o fornecedor a montante pode treinar com o tráfego.</strong> Trata-se de uma contrapartida real, decorrente da escolha do modelo, e aplica-se ao conteúdo dos clientes. A configuração fornecida atualmente neste repositório seleciona um escalão desse tipo para o produto alojado. Assinalamo-lo em vez de o esconder, porque ninguém deve descobri-lo ao ler um ficheiro de configuração."
+      "providers": "O Nessie Cloud usa vários fornecedores de inferência, para chat e para embeddings, e escolhe entre eles por custo e qualidade. Alguns estão fora da UE. Uma organização poderá escolher na admin quais os fornecedores que os seus agentes podem usar: só fornecedores ocidentais, só fornecedores europeus, só fornecedores chineses ou sem preferência, caso em que o Nessie escolhe o fornecedor mais eficiente para cada trabalho."
     },
     "others": {
       "heading": "Outras entidades em que nos apoiamos",
       "items": [
-        "<strong>Alojamento</strong> — Hetzner, na Alemanha ou em França. Ver secção 6.",
+        "<strong>Alojamento</strong> — fornecedores de alojamento europeus, como a Scaleway e a Hetzner, escolhidos serviço a serviço. Ver secção 6.",
         "<strong>Identidade</strong> — UnlikeOtherAI SSO, que guarda a conta, o perfil e a pertença à organização do utilizador.",
         "<strong>Pagamentos</strong> — a subscrição e o extrato do utilizador são geridos pela UnlikeOtherAI, e os pagamentos com cartão são processados pela Stripe. O próprio Nessie não guarda dados de cartões, subscrições nem faturas.",
-        "<strong>Os serviços de que uma funcionalidade necessita.</strong> As caixas de correio de agentes alojadas enviam e recebem através do Amazon SES. As sessões de navegador na cloud são executadas num fornecedor de navegadores externo. As chamadas de voz para o seu assistente abrem uma ligação de áudio direta entre o dispositivo do utilizador e a Google. As ligações de reunião são geradas com o fornecedor escolhido pela organização do utilizador — Google Meet, Jitsi ou Microsoft Teams. As notificações móveis passam pelos serviços push da Apple e da Google, transportando uma referência interna e não o conteúdo das mensagens.",
+        "<strong>Os serviços de que uma funcionalidade necessita.</strong> As caixas de correio de agentes alojadas enviam e recebem através do Amazon SES. Os números de telefone, as chamadas e as mensagens de texto dos agentes passam pela Twilio. As mensagens e os comentários do Facebook e do Instagram chegam através da API oficial da Meta. As sessões de navegador na cloud são executadas na Browserbase. As chamadas de voz para o seu assistente na aplicação abrem uma ligação de áudio direta entre o dispositivo do utilizador e a Google; as mensagens ditadas são transcritas pelo Google Speech-to-Text através do nosso gateway. A memória dos agentes é guardada pelo remember.ninja, um serviço de memória que nós próprios operamos. As ligações de reunião são geradas com o fornecedor escolhido pela organização do utilizador — Google Meet, Jitsi ou Microsoft Teams. As notificações móveis passam pelos serviços push da Apple e da Google, transportando uma referência interna e não o conteúdo das mensagens.",
         "<strong>Comunicação de falhas.</strong> Os erros de JavaScript da aplicação alojada, depois de higienizados, seguem para a região de dados da UE do Sentry. As comunicações de falhas nativas de iOS e Android seguem para o Google Firebase Crashlytics. Estes fornecedores podem tratar metadados de rede e de dispositivo necessários para entregar e agrupar os relatórios. Não anexamos deliberadamente conteúdo de conversas do Nessie a esses relatórios.",
-        "<strong>Tudo o que o utilizador ligar por si</strong> — o seu fornecedor de correio, os seus servidores MCP, as suas próprias contas de IA. Essas são relações do utilizador e aplicam-se as políticas dos respetivos fornecedores."
+        "<strong>Medição de utilização.</strong> As aplicações do Nessie contam, por dia, que áreas são abertas e se algumas ações têm êxito, sem conteúdo anexado; o país é lido da ligação e descartado, e os totais diários seguem para o Google Analytics. Pode desativar isto em As suas definições → Perfil → Ajude a melhorar o Nessie. Para escolher a língua na primeira visita, a aplicação pede ao GeoJS o país da ligação do utilizador.",
+        "<strong>Tudo o que o utilizador ligar por si</strong> — o seu fornecedor de correio, os seus servidores MCP, as suas próprias contas de IA e serviços como o HubSpot, o Mailchimp, o LinkedIn ou o Xero. Essas são relações do utilizador e aplicam-se as políticas dos respetivos fornecedores."
       ],
       "disclosure": "Divulgamos também dados pessoais quando a lei o exige, e a consultores profissionais sujeitos a dever de confidencialidade."
     }
   },
   "location": {
     "heading": "6. Onde se encontram os dados e transferências para fora da UE",
-    "hosting": "O Nessie Cloud funciona em infraestrutura da <strong>Hetzner</strong> na <strong>Alemanha ou em França</strong>. Ambos os países estão na UE. Poderemos mudar mais tarde para outro fornecedor da UE.",
+    "hosting": "O Nessie Cloud funciona em <strong>fornecedores de alojamento europeus</strong> — a Scaleway, a Hetzner e outros. Escolhemos o melhor serviço de cada um, pelo que diferentes partes do produto podem funcionar em fornecedores diferentes, todos na Europa.",
     "outside": "O conteúdo do utilizador não permanece dentro dessa fronteira num caso importante: quando um agente é executado, o pedido segue para um fornecedor de modelos, e esse fornecedor pode tratá-lo fora da UE. O mesmo se aplica à pesquisa, às sessões de navegador, às chamadas de voz e a tudo o que o utilizador ligar por si. O alojamento próprio coloca o armazenamento sob o controlo do utilizador, mas não altera por si só este aspeto — a chamada ao modelo continua a sair das suas instalações."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Uma concessão temporária de navegador privado expira após quinze minutos, no máximo.",
       "As caches de identidade são mantidas apenas em memória e expiram em segundos ou minutos; nunca constituem um armazenamento duradouro.",
       "A Firebase indica que o Crashlytics conserva os registos de falhas e os identificadores de instalação associados durante 90 dias antes de iniciar a sua remoção. A conservação de eventos do Sentry segue o plano configurado para a nossa organização na UE.",
-      "Desligar uma caixa de correio ligada não deixa correspondência copiada, porque nenhuma foi guardada."
+      "Desligar uma caixa de correio ligada não deixa correspondência copiada, porque nenhuma foi guardada. O correio de uma caixa de correio ligada à caixa de entrada de Clientes permanece como histórico de conversas até ser eliminado."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>A escolha do utilizador quanto aos cookies</strong> é guardada num cookie próprio designado <code>nessie-cookie-consent</code>, definido por um ano em <code>nessie.works</code> e nos seus subdomínios, para que baste responder uma vez. Contém um único valor — se o utilizador permitiu a análise — e nenhum identificador. Uma cópia é também mantida no armazenamento local do navegador, caso os cookies estejam bloqueados. Nenhum servidor lê qualquer deles.",
       "<strong>Um cookie de preferências</strong>, <code>nessie-device-colour</code>, memoriza a cor que o utilizador escolheu para o computador na página inicial. É próprio, dura um ano e contém o nome de uma cor.",
-      "<strong>A análise está desativada, a menos que o utilizador a ative.</strong> A barra oferece a escolha, nós memorizamos a resposta, e recusar não custa nada ao utilizador."
+      "<strong>A análise está desativada, a menos que o utilizador a ative.</strong> A barra oferece a escolha, nós memorizamos a resposta, e recusar não custa nada ao utilizador. A nossa ferramenta de análise é o Google Analytics e, neste site, só funciona depois de o utilizador a permitir."
     ],
-    "noAnalytics": "<strong>Neste momento, não existe nenhuma ferramenta de análise neste sítio Web</strong> — nenhum script de rastreio, nenhum pixel publicitário, nenhuma etiqueta de terceiros de qualquer tipo. O controlo de consentimento existe para que a resposta já fique registada caso um dia acrescentemos uma. O utilizador pode reabrir a barra e mudar de ideias através da ligação de cookies no rodapé.",
+    "noTracking": "Sem a autorização do utilizador, não há nenhum script de rastreio, nenhum pixel publicitário nem nenhuma etiqueta de terceiros de qualquer tipo. O utilizador pode reabrir a barra e mudar de ideias através da ligação de cookies no rodapé. As contagens de utilização que as aplicações do Nessie enviam estão descritas na secção 5.",
     "signIn": "Iniciar sessão no produto define cookies e guarda tokens que são estritamente necessários para manter a sessão iniciada. Não são opcionais e não são utilizados para rastreio."
   },
   "rights": {

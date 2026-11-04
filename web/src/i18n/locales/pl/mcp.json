@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Dokąd sięga połączenie",
       "scopes": "Instancja jest zainstalowana w jednym z sześciu zakresów: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> lub <code>user</code>. Zakres jest twardym limitem tego, które uruchomienia mogą z niej korzystać, a przyznania mogą go tylko zawęzić, nigdy poszerzyć — więc łącznik zainstalowany na własnym koncie nie może po cichu stać się łącznikiem dla całej organizacji.",
-      "who": "Kto może instalować gdzie, wygląda tak samo: właściciel zarządza instalacjami na każdym zakresie; administrator zarządza zakresami współdzielonymi i swoimi; wszyscy pozostali instalują łączniki w swoim zakresie <code>user</code> i widzą współdzielone instalacje, do których mają dostęp."
+      "who": "Kto może instalować gdzie, wygląda tak samo: właściciele i administratorzy organizacji zarządzają instalacjami na każdym zakresie; wszyscy pozostali instalują łączniki w swoim zakresie <code>user</code> i widzą współdzielone instalacje, do których mają dostęp."
     },
     "tools": {
       "heading": "Przyznawanie agentowi narzędzia",
@@ -105,7 +105,8 @@
         "documentsWrite": "Pisanie i edytowanie ich oraz proszenie o publikację dokumentu",
         "clientsRead": "Skrzynka odbiorcza klientów, kontakty, listy kontaktów, newslettery i formularze kontaktowe",
         "clientsWrite": "Notatki, przejmowanie, przypisywanie i zamykanie rozmów, listy kontaktów oraz przygotowywanie newsletterów",
-        "clientsSend": "Wszystko, co dostaje klient: odpowiedź, pierwszy e-mail albo SMS. Nigdy nie jest zaznaczone, dopóki osoba tego nie zaznaczy"
+        "clientsSend": "Wszystko, co dostaje klient: odpowiedź, pierwszy e-mail albo SMS. Nigdy nie jest zaznaczone, dopóki osoba tego nie zaznaczy",
+        "websiteTools": "Narzędzia stron zarejestrowanej witryny twojego zespołu, obsługiwane w przeglądarce hostowanej, którą możesz kontrolować. Nigdy nie jest zaznaczone, dopóki osoba tego nie zaznaczy"
       },
       "missingScope": "Wywołanie bez zakresu, którego potrzebuje, wraca jako wynik narzędzia wskazujący zakres, o który trzeba poprosić, a nie jako błąd transportu, więc model może zgłosić coś użytecznego zamiast ponawiać w ścianę.",
       "trackers": "Nie ma osobnej rodziny narzędzi dla zewnętrznych systemów zgłoszeń. Tablica jest tablicą niezależnie od tego, czy jej zadania pochodzą z Nessie, czy są lustrzane z Linear, Jira, GitHub lub Trello, więc jeden zestaw narzędzi obejmuje oba przypadki, a każde zgłoszenie mówi, skąd pochodzi. Różnica dotyczy zapisu: tablica zlustrzana ze źródła tylko do odczytu odrzuca zapis słownie, informując agenta, że zgłoszenie należy do innego systemu i ponawianie nie pomoże."

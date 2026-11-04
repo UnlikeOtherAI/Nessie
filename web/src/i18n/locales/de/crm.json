@@ -42,7 +42,7 @@
   },
   "social": {
     "title": "Social Media über einen Browser",
-    "text": "Agenten haben Browser – in der Cloud oder auf einem Rechner von Ihnen. Leihen Sie dem Marketing-Agenten einen, und er meldet sich bei Ihrem Facebook-, Instagram- oder TikTok-Konto an und arbeitet dort wie Sie: Er veröffentlicht die Beiträge, die Sie freigegeben haben, antwortet in Ihrem Ton auf Kommentare und Nachrichten und berichtet zurück. Zeigen Sie es ihm einmal. Wenn Ihnen etwas nicht gefällt, sagen Sie es, und es passiert nicht wieder.",
+    "text": "Agenten haben <browsers>Browser</browsers> – in der Cloud oder auf einem Rechner von Ihnen. Melden Sie das Facebook-, Instagram- oder TikTok-Konto des Unternehmens einmal im Browser des Teams an und geben Sie dem Marketing-Agenten Browserzugriff, und er arbeitet dort wie Sie: Er veröffentlicht die Beiträge, die Sie freigegeben haben, antwortet in Ihrem Ton auf Kommentare und Nachrichten und berichtet zurück. Zeigen Sie es ihm einmal. Wenn Ihnen etwas nicht gefällt, sagen Sie es, und es passiert nicht wieder.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Freitags-Special: Tagliatelle mit Waldpilzen. Tisch reservieren über den Link.",

@@ -141,10 +141,25 @@
         "text": "Einmal geschrieben, von jedem Abonnenten in seiner Sprache gelesen, von einer Person versendet, von einem Agenten nachgefasst.",
         "cta": "Kampagnen"
       },
+      "mailboxes": {
+        "title": "Gemeinsame Postfächer",
+        "text": "vertrieb@, support@ und buchungen@ sind angebunden, jedes mit dem zuständigen Agenten und einer Person, die entscheidet.",
+        "cta": "Postfächer"
+      },
       "support": {
-        "title": "Support und Social Media",
-        "text": "Antworten aus Ihren eigenen Dokumenten, in jeder Sprache; Beiträge und Antworten auf Ihren Social-Media-Konten über einen Browser, den der Agent bedient.",
-        "cta": "Support und Social Media"
+        "title": "Kundensupport",
+        "text": "Antworten aus Ihren eigenen Dokumenten, in der Sprache Ihres Kunden, mit einer Person nur einen Fingertipp entfernt.",
+        "cta": "Support"
+      },
+      "browsers": {
+        "title": "Agenten mit Browser",
+        "text": "Ein Konto einmal anmelden, und Agenten arbeiten in Ihrem Buchungssystem, Lieferantenportal oder auf Ihren Social-Media-Konten wie jeder andere auch.",
+        "cta": "So funktionieren Browser"
+      },
+      "research": {
+        "title": "Recherche",
+        "text": "Bitten Sie um jede Kommune des Landes oder jede Kneipe einer Region: Der Agent findet sie, ordnet sie ein und behält sie im Blick.",
+        "cta": "Recherche"
       },
       "employees": {
         "title": "Digitale Mitarbeitende",

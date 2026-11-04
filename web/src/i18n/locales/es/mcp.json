@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Hasta dónde llega una conexión",
       "scopes": "Una instancia se instala en uno de seis ámbitos: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> o <code>user</code>. Ese ámbito es un techo firme sobre qué ejecuciones pueden usarla, y las concesiones solo pueden reducirlo, nunca ampliarlo; así, un conector que instalaste con tu propia cuenta no puede convertirse en silencio en uno de toda la organización.",
-      "who": "Quién puede instalar en cada sitio sigue la misma forma: un propietario gestiona las instalaciones en cualquier ámbito; un administrador gestiona los ámbitos compartidos y los suyos propios; el resto instala conectores en su propio ámbito <code>user</code> y puede ver las instalaciones compartidas a las que tiene acceso."
+      "who": "Quién puede instalar en cada sitio sigue la misma forma: los propietarios y administradores de la organización gestionan las instalaciones en cualquier ámbito; el resto instala conectores en su propio ámbito <code>user</code> y puede ver las instalaciones compartidas a las que tiene acceso."
     },
     "tools": {
       "heading": "Dar una herramienta a un agente",
@@ -105,7 +105,8 @@
         "documentsWrite": "Redactarlos y editarlos, y pedir publicar uno",
         "clientsRead": "La bandeja de entrada de clientes, los contactos, las listas de contactos, los boletines y los formularios de contacto",
         "clientsWrite": "Notas, tomar, asignar y cerrar conversaciones, listas de contactos y preparación de boletines",
-        "clientsSend": "Todo lo que recibe un cliente: una respuesta, un primer correo o un SMS. Nunca se marca salvo que la persona lo marque"
+        "clientsSend": "Todo lo que recibe un cliente: una respuesta, un primer correo o un SMS. Nunca se marca salvo que la persona lo marque",
+        "websiteTools": "Las herramientas de página del sitio web registrado de tu equipo, manejadas en un navegador alojado que puedes controlar. Nunca se marca salvo que la persona lo marque"
       },
       "missingScope": "Una llamada sin el ámbito que necesita vuelve como resultado de herramienta que nombra el ámbito que hay que pedir, no como error de transporte, para que el modelo pueda informar de algo útil en lugar de reintentar contra un muro.",
       "trackers": "No hay una familia de herramientas aparte para los gestores de tareas externos. Un tablero es un tablero, tanto si sus tareas se originan en Nessie como si se replican desde Linear, Jira, GitHub o Trello, así que un único conjunto de herramientas cubre ambos, y cada tarea indica de dónde viene. Lo que cambia es la escritura: un tablero replicado desde una fuente de solo lectura rechaza una escritura con palabras, indicando al agente que el ticket lo tiene el otro sistema y que reintentar no servirá de nada."

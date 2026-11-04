@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Darbs, ko arhitektūras birojs vēlas, katru dienu tiek publicēts vairākās vietās: pašvaldības iepirkumu portālā, mājokļu asociācijas iepirkumu sarakstā, lielas kompānijas preses relīzē par jaunu objektu. Neviens astoņu cilvēku birojā nav laika lasīt visu, tāpēc birojs par darbu uzzina tad, kad to dabū konkurents.",
-        "Nessie aģenti sadala valsti pašvaldībās un administratīvajos apgabalos un uzrauga katru no tiem. Viņi uzrauga 500 lielākos uzņēmumus Lielbritānijā, meklējot visu, kam vajadzīgs arhitekts. Kad kaut kas atbilst, aģents izlasa nosacījumus, pārbauda tos pret jūsu portfolio un sagatavo ieinteresētības paziņojumu. Jūs saņemat četrus priekšlikumus, tos izlasāt un apstiprināt tos, kas vērti piedalīties."
+        "Pastāstiet pētniecības aģentam, ko uzraudzīt — teiksim, visas Apvienotās Karalistes pašvaldības un 500 lielākos uzņēmumus —, un tas pats izveido sarakstu: atrod katru pašvaldību un tās iepirkumu portālu, sakārto tās pa reģioniem un pārbauda jūsu noteiktajā grafikā. Tas lasa uzņēmumu paziņojumus, meklējot visu, kam vajadzēs arhitektu. Kad kaut kas der, aģents izlasa uzdevumu, salīdzina to ar jūsu portfolio un sagatavo ieinteresētības paziņojumu. Jūs ierodaties pie četriem priekšlikumiem, izlasāt tos un apstiprināt tos, uz kuriem vērts pieteikties."
       ],
       "lines": {
         "tenders": {
           "label": "Iepirkumi",
-          "title": "Katru nakti izlasīts katrs pašvaldības portāls.",
-          "summary": "Trīs simti septiņpadsmit pašvaldības, katrai savs portāls. Aģents tos visus izlasa katru nakti un paturē tos, kas der birojam.",
+          "title": "Katrs jūsu prasītais pašvaldības portāls, izlasīts katru nakti.",
+          "summary": "Palūdziet katru valsts pašvaldību, un aģents atrod tās visas, sakārto katras portālu, izlasa tos naktī un paturē tos, kas der birojam.",
           "stages": [
             "Uzrauga katru pašvaldību",
             "Lasa nosacījumus",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Naktī izlasa portālus",
-          "text": "Katra pašvaldība jūsu norādītajos reģionos, katru nakti. Tas, ko atrod, tiek novērtēts pret jūsu portfolio, pirms jūs to redzat.",
+          "text": "Katra pašvaldība sarakstā, ko aģents jums izveidoja, jūsu noteiktajā grafikā. Tas, ko atrod, tiek salīdzināts ar jūsu portfolio, pirms jūs to redzat.",
           "demo": {
             "source": "Pašvaldību portāli · 317 uzraudzīti",
             "query": "arhitektūras pakalpojumi",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Būvfirma zaudē darbu divās vietās: iepirkumos, ko tā nekad neredzēja, un tāmēs, kas aizgāja nedēļu vēlāk, jo tāmētājs bija objektā. Tad tā zaudē labvēlību, kad klientam jāzvana, lai jautātu, kāpēc apmetējs neieradās.",
-        "Nessie aģenti uzrauga publiskos iepirkumu portālus un mājokļu asociācijas jūsu darbības zonās, izlasa katru pieprasījumu, kas nonāk firmas e-pastā, un sagatavo tāmi no jūsu pašu cenrāža. Darba laikā viņi pārvērš objekta vadītāja ziņu kanālā par atjauninājumu, ko klients saņem īsziņā, un pasūta materiālus, pirms kravas automašīna jāgaida."
+        "Pastāstiet Nessie aģentiem, kurus iepirkumu portālus un mājokļu asociācijas uzraudzīt jūsu darbības zonās; tie izlasa katru pieprasījumu, kas nonāk firmas e-pastā, un sagatavo tāmi no jūsu pašu cenrāža. Darba laikā viņi pārvērš objekta vadītāja ziņu kanālā par atjauninājumu, ko klients saņem īsziņā, un pasūta materiālus, pirms kravas automašīna jāgaida."
       ],
       "lines": {
         "tenders": {

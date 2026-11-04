@@ -10,7 +10,11 @@
     "demo": {
       "channel": "WhatsApp · 40 clients habituals",
       "message": "Ja ha arribat la nova temporada. Vols que et guardem la teva talla?",
-      "languages": ["Anglès", "Polonès", "Portuguès"],
+      "languages": [
+        "Anglès",
+        "Polonès",
+        "Portuguès"
+      ],
       "chip": "40 enviats · 12 reservats · 9 venuts"
     }
   },
@@ -42,7 +46,7 @@
   },
   "social": {
     "title": "Xarxes socials, a través d’un navegador",
-    "text": "Els agents tenen navegadors: al núvol o en un ordinador teu. Presta’n un a l’agent de màrqueting i inicia sessió al teu compte de Facebook, Instagram o TikTok i hi treballa com ho faries tu: publica les publicacions que has aprovat, respon els comentaris i missatges amb la teva veu i t’informa. Ensenya-li-ho una vegada. Si una cosa no t’agrada, digues-ho i no torna a passar.",
+    "text": "Els agents tenen <browsers>navegadors</browsers>: al núvol o en un ordinador teu. Inicia una vegada la sessió al compte de Facebook, Instagram o TikTok de l’empresa al navegador de l’equip, dona accés al navegador a l’agent de màrqueting, i hi treballa com ho faries tu: publica les publicacions que has aprovat, respon els comentaris i missatges amb la teva veu i t’informa. Ensenya-li-ho una vegada. Si una cosa no t’agrada, digues-ho i no torna a passar.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Especial de divendres: tagliatelle amb bolets silvestres. Reserva taula a l’enllaç.",

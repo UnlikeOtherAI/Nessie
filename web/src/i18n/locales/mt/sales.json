@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Riċerka u monitoraġġ ta’ sejħiet għall-offerti",
-    "text": "Ċertu xogħol ma jinbigħx; jinstab. L-aġenti jaqsmu l-pajjiż fil-kunsilli u fiż-żoni amministrattivi tiegħu u josservaw il-portali ta’ kull wieħed. Josservaw l-akbar kumpaniji għal avviżi li se jeħtieġu dak li tagħmel. Nhar it-Tnejn, meta tidħol kumpanija tal-bini jew studju tal-arkitettura, l-erba’ sejħiet għall-offerti li jixirqilhom li toffri għalihom ikunu abbozzati u jistennew, u l-persuna responsabbli tapprova dawk li għandhom jiġu segwiti.",
+    "text": "Ċertu xogħol ma jinbigħx; jinstab. Għid lill-aġent tal-bejgħ tiegħek jirriċerka dak kollu madwar ir-Renju Unit u jagħmel hekk: iniżżel kull kunsill u żona amministrattiva, jimmappja l-portal tas-sejħiet għall-offerti ta’ kull wieħed, u jiċċekkjahom skont l-iskeda li tistabbilixxi, bil-<browsers>browser</browsers> tiegħu stess. Itlob li josserva wkoll l-akbar kumpaniji, u jaqra l-avviżi tagħhom għal kull ħaġa li se teħtieġ dak li tagħmel. Meta nhar it-Tnejn tidħol kumpanija tal-bini jew studju tal-arkitettura, is-sejħiet għall-offerti li jixirqilhom li toffri għalihom ikunu abbozzati u jistennew, u l-persuna responsabbli tapprova dawk li għandhom jiġu segwiti.",
     "demo": {
       "source": "Portali · 317-il kunsill",
       "query": "is-sengħa tiegħek",

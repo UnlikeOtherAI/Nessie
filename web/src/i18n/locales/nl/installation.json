@@ -34,7 +34,7 @@
     "noRedis": "<strong>Er is geen Redis.</strong> De taakwachtrij en het realtime-transport draaien allebei op Postgres. Dat is een bewuste keuze, geen vergeten onderdeel — de Google Cloud-structuur schrapt om dezelfde reden de Pub/Sub- en Redis-modules.",
     "ports": {
       "heading": "Poorten",
-      "local": "In lokale ontwikkeling staat de API op <code>5454</code> en de admin op <code>5455</code>. Die twee zijn vast en niet onderhandelbaar: andere tooling in de repository, inclusief de browsertestsuites, gaat ervan uit. Een van beide services op een andere poort starten om een conflict te ontwijken, breekt die tooling in plaats van het probleem op te lossen.",
+      "local": "In lokale ontwikkeling staan de API op <code>5454</code> en de admin op <code>5455</code>, standaard. Een checkout kan een eigen paar kiezen door <code>NESSIE_API_PORT</code> en <code>NESSIE_ADMIN_PORT</code> in te stellen, in de omgeving of in de <code>.env</code> van de repository; elke tool in de repository, de browsertestsuites inbegrepen, leest dezelfde twee waarden. Kies het paar vóór het starten en houd het aan: een draaiende service naar een andere poort verplaatsen laat de admin met de verkeerde API praten.",
       "production": "Productie is anders en valt niet onder die regel. De API-container luistert intern op <code>5554</code> (vastgezet met <code>NESSIE_API_PORT</code>) en de pushrelay op <code>5556</code>, beide achter de reverse proxy."
     }
   },

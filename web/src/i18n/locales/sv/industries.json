@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Arbetet som en arkitektbyrå vill ha publiceras varje dag någonstans: en kommuns upphandlingsportal, en bostadsförenings anbudslista, ett stort företags pressmeddelande om en ny tomt. Ingen på ett kontor med åtta personer hinner läsa dem alla, så byrån hör om uppdraget först när en konkurrent vinner det.",
-        "Nessies agenter delar upp landet i kommuner och administrativa områden och bevakar varje en. De bevakar de 500 största företagen i Storbritannien för allt som kommer att behöva en arkitekt. När något passar läser agenten underlaget, kontrollerar det mot din portfolio och utarbetar en intresseanmälan. Du får fyra förslag att läsa och godkänner de som är värda att lägga anbud på."
+        "Säg till research-agenten vad den ska bevaka – till exempel varje kommun i Storbritannien och de 500 största företagen – så bygger den listan själv: den hittar varje kommun och dess upphandlingsportal, ordnar dem efter region och kontrollerar dem enligt det schema du bestämmer. Den läser företagens tillkännagivanden efter allt som kommer att behöva en arkitekt. När något passar läser agenten underlaget, kontrollerar det mot din portfolio och utarbetar en intresseanmälan. Du kommer in till fyra förslag, läser dem och godkänner de som är värda att lägga anbud på."
       ],
       "lines": {
         "tenders": {
           "label": "Anbud",
-          "title": "Varje kommuns portal läst, varje natt.",
-          "summary": "317 kommuner, var och en med sin egen portal. Agenten läser alla varje natt och behåller de som passar byrån.",
+          "title": "Varje kommunportal du bad om, läst varje natt.",
+          "summary": "Be om varje kommun i landet, så hittar agenten alla, kartlägger varje kommuns portal, läser dem över natten och behåller de som passar byrån.",
           "stages": [
             "Bevakar varje kommun",
             "Läser underlaget",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Läser portalerna över natten",
-          "text": "Varje kommun i de regioner du angav, varje natt. Det den hittar poängsätts mot din portfolio innan du ser det.",
+          "text": "Varje kommun på listan som den byggde åt dig, enligt det schema du bestämmer. Det den hittar kontrolleras mot din portfolio innan du ser det.",
           "demo": {
             "source": "Kommunportaler · 317 bevakade",
             "query": "arkitekttjänster",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Ett byggföretag förlorar uppdrag på två ställen: anbuden det aldrig såg, och offerterna som gick ut en vecka för sent för att kalkylatorn var på plats. Sedan förlorar det goodwill när kunden måste ringa för att fråga varför gipsaren inte kom.",
-        "Nessies agenter bevakar de offentliga upphandlingsportalerna och bostadsföreningarna i de områden du arbetar i, läser varje förfrågan som når företagets inkorg och utarbetar offerten utifrån din egen prislista. Under projektet gör de om platschefens meddelande i kanalen till uppdateringen kunden får via sms, och beställer material innan lastbilen behöver vänta."
+        "Säg till Nessies agenter vilka upphandlingsportaler och bostadsföreningar de ska bevaka i de områden du arbetar i; de läser varje förfrågan som når företagets inkorg och utarbetar offerten utifrån din egen prislista. Under projektet gör de om platschefens meddelande i kanalen till uppdateringen kunden får via sms, och beställer material innan lastbilen behöver vänta."
       ],
       "lines": {
         "tenders": {

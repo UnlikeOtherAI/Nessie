@@ -36,7 +36,7 @@
     "heading": "Vad du bestämmer när du ansluter",
     "intro": "Appen arbetar i Nessie som du, och når bara det du kan nå. På godkännandeskärmen väljer du:",
     "items": [
-      "<strong>Vad den får göra.</strong> Läsa och ändra tavlor, läsa dokument och skriva dem som utkast, läsa Clients, arbeta i Clients och skicka meddelanden till kunder. Att skicka meddelanden till kunder är avstängt tills du slår på det. Att publicera ett dokument är aldrig en behörighet: appen kan bara fråga, och du godkänner varje gång.",
+      "<strong>Vad den får göra.</strong> Läsa och ändra tavlor, läsa dokument och skriva dem som utkast, läsa Clients, arbeta i Clients, skicka meddelanden till kunder och sköta ditt teams webbplats. Att skicka meddelanden till kunder och att sköta webbplatsen är avstängt tills du slår på det. Att publicera ett dokument är aldrig en behörighet: appen kan bara fråga, och du godkänner varje gång.",
       "<strong>Vilka team.</strong> Teamet du är i, och alla andra team i din organisation som du bockar i. Appen arbetar i ett team i taget och flyttar aldrig något mellan dem."
     ],
     "lifetime": "En anslutning gäller i 90 dagar. Därefter ansluter du appen igen."

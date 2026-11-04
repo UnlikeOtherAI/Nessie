@@ -42,7 +42,7 @@
     "reach": {
       "heading": "On arriba una connexió",
       "scopes": "Una instància s’instal·la en un de sis àmbits: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> o <code>user</code>. Aquest àmbit és un sostre fix de les execucions que el poden fer servir, i les concessions només el poden estrènyer més, mai ampliar-lo. Així, un connector que has instal·lat amb el teu propi compte no es pot convertir en un de per a tota l’organització en silenci.",
-      "who": "Qui pot instal·lar en cada àmbit segueix la mateixa forma: un propietari gestiona instal·lacions en qualsevol àmbit; un administrador gestiona els àmbits compartits i els seus propis; qualsevol altra persona instal·la connectors al seu propi àmbit <code>user</code> i pot veure les instal·lacions compartides a les quals té accés."
+      "who": "Qui pot instal·lar on segueix la mateixa forma: els propietaris i administradors de l’organització gestionen les instal·lacions a qualsevol àmbit; tots els altres instal·len connectors al seu propi àmbit <code>user</code> i poden veure les instal·lacions compartides a què tenen dret d’accedir."
     },
     "tools": {
       "heading": "Donar una eina a un agent",
@@ -105,7 +105,8 @@
         "documentsWrite": "Redactar-los i editar-los, i demanar publicar-ne un",
         "clientsRead": "La safata d’entrada de clients, els contactes, les llistes de contactes, els butlletins i els formularis de contacte",
         "clientsWrite": "Notes, fer-se càrrec, assignar i tancar converses, llistes de contactes i preparar butlletins",
-        "clientsSend": "Qualsevol cosa que rep un client: una resposta, un primer correu o un SMS. Mai no es marca tret que la persona el marqui"
+        "clientsSend": "Qualsevol cosa que rep un client: una resposta, un primer correu o un SMS. Mai no es marca tret que la persona el marqui",
+        "websiteTools": "Les eines de pàgina del web registrat del teu equip, operades en un navegador allotjat que pots controlar. Mai no està marcada tret que la persona la marqui"
       },
       "missingScope": "Una crida sense l’àmbit que necessita torna com a resultat d’eina que indica l’àmbit que cal demanar, i no com a error de transport, de manera que el model pot informar d’alguna cosa útil en lloc de tornar a intentar-ho contra un mur.",
       "trackers": "No hi ha una família d’eines separada per als seguidors externs. Un tauler és un tauler tant si les seves tasques s’originen a Nessie com si es reflecteixen des de Linear, Jira, GitHub o Trello, així que un sol conjunt d’eines les cobreix totes, i cada tasca indica d’on prové. Allò que canvia és l’escriptura: un tauler reflectit d’una font de només lectura rebutja una escriptura amb paraules, i diu a l’agent que l’altre sistema és propietari del tiquet i que tornar-ho a intentar no servirà de res."

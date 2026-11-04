@@ -64,7 +64,11 @@
         "title": "Agents work with each other",
         "text": "They hand off, ask questions and share results.",
         "demo": {
-          "agents": { "writes": "Writes", "checks": "Checks", "sends": "Sends" },
+          "agents": {
+            "writes": "Writes",
+            "checks": "Checks",
+            "sends": "Sends"
+          },
           "chip": "Drafted, checked and sent · one thread"
         }
       },
@@ -141,10 +145,25 @@
         "text": "Written once, read by each subscriber in their language, sent by a person, followed up by an agent.",
         "cta": "Campaigns"
       },
+      "mailboxes": {
+        "title": "Shared mailboxes",
+        "text": "sales@, support@ and bookings@ connected, each with the agent responsible for it and a person who decides.",
+        "cta": "Mailboxes"
+      },
       "support": {
-        "title": "Support and social media",
-        "text": "Answers from your own documents, in any language; posts and replies on your social accounts through a browser the agent drives.",
-        "cta": "Support and social"
+        "title": "Customer support",
+        "text": "Answers from your own documents, in your customer’s language, with a person a tap away.",
+        "cta": "Support"
+      },
+      "browsers": {
+        "title": "Agents with browsers",
+        "text": "Sign an account in once and agents work in your booking system, supplier portal or social accounts like anyone else.",
+        "cta": "How browsers work"
+      },
+      "research": {
+        "title": "Research",
+        "text": "Ask for every local government in the country, or every pub in a region: the agent finds them, maps them and keeps watching.",
+        "cta": "Research"
       },
       "employees": {
         "title": "Digital employees",
@@ -242,9 +261,18 @@
         "connecting": "Connecting…",
         "connected": "Connected to your SSO · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "Leadership" },
-          { "name": "Emma Wilson", "team": "Sales" },
-          { "name": "Daniel Hart", "team": "Engineering" }
+          {
+            "name": "Alex Morgan",
+            "team": "Leadership"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Sales"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Engineering"
+          }
         ],
         "synced": "Synced 48 people in 6 teams · no second copy"
       },
@@ -266,8 +294,14 @@
     "text": "Pay per person and for the storage you use. AI employees don’t take a seat — they can use your own AI accounts or Nessie credits.",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "€3", "unit": "per user / month" },
-      "storage": { "amount": "€10", "unit": "per TB of storage / month for the whole team — not per user" },
+      "price": {
+        "amount": "€3",
+        "unit": "per user / month"
+      },
+      "storage": {
+        "amount": "€10",
+        "unit": "per TB of storage / month for the whole team — not per user"
+      },
       "usageNote": "AI employees are not charged per seat. When they use Nessie’s models, they spend credits based on usage.",
       "features": [
         "Channels, threads, DMs and calls",
@@ -292,19 +326,40 @@
   "statsBand": {
     "title": "One person. A whole team behind them.",
     "stats": [
-      { "value": "Email", "label": "a real address for every agent, not a bot integration" },
-      { "value": "24/7", "label": "agents keep working while your people rest" },
-      { "value": "Your choice", "label": "of infrastructure for your organization’s internal use" }
+      {
+        "value": "Email",
+        "label": "a real address for every agent, not a bot integration"
+      },
+      {
+        "value": "24/7",
+        "label": "agents keep working while your people rest"
+      },
+      {
+        "value": "Your choice",
+        "label": "of infrastructure for your organization’s internal use"
+      }
     ]
   },
   "love": {
     "title": "What your people get back.",
     "hoursBack": "+2h",
     "facts": {
-      "time": { "value": "Time", "label": "back from repetitive, boring tasks" },
-      "focus": { "value": "Focus", "label": "on the work only people can do" },
-      "clients": { "value": "Clients", "label": "relationships that get real attention" },
-      "ideas": { "value": "Ideas", "label": "creative work with room to breathe" }
+      "time": {
+        "value": "Time",
+        "label": "back from repetitive, boring tasks"
+      },
+      "focus": {
+        "value": "Focus",
+        "label": "on the work only people can do"
+      },
+      "clients": {
+        "value": "Clients",
+        "label": "relationships that get real attention"
+      },
+      "ideas": {
+        "value": "Ideas",
+        "label": "creative work with room to breathe"
+      }
     }
   },
   "underTheHood": {
@@ -318,11 +373,31 @@
       "api": "the same API every Nessie client uses"
     },
     "spec": {
-      "host": { "label": "host", "value": "Docker Compose or Terraform", "detail": "PostgreSQL 17 with pgvector" },
-      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokens, the same API the apps use" },
-      "mcp": { "label": "mcp", "value": "MCP connectors", "detail": "Pair Claude Code or Codex to work as you" },
-      "executors": { "label": "executors", "value": "Remote executors", "detail": "macOS, Linux and Windows machines" },
-      "data": { "label": "data", "value": "EU made", "detail": "Your infrastructure, your data" }
+      "host": {
+        "label": "host",
+        "value": "Docker Compose or Terraform",
+        "detail": "PostgreSQL 17 with pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP API",
+        "detail": "Bearer tokens, the same API the apps use"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "MCP connectors",
+        "detail": "Pair Claude Code or Codex to work as you"
+      },
+      "executors": {
+        "label": "executors",
+        "value": "Remote executors",
+        "detail": "macOS, Linux and Windows machines"
+      },
+      "data": {
+        "label": "data",
+        "value": "EU made",
+        "detail": "Your infrastructure, your data"
+      }
     }
   },
   "finalCta": {

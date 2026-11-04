@@ -42,6 +42,10 @@
           "label": "Fostaithe digiteacha",
           "summary": "Cuireann píosa cóid amháin gníomhaire isteach sa bhogearraí a úsáideann tú cheana."
         },
+        "browsers": {
+          "label": "Gníomhairí le brabhsálaithe",
+          "summary": "Logáil isteach i gcuntas uair amháin; oibríonn gníomhairí in aon suíomh gréasáin, le nascóir nó gan nascóir."
+        },
         "industries": {
           "label": "Tionscail",
           "summary": "Seomraí éalaithe, bialanna, ailtirí, tógálaithe, grúdlanna agus go leor eile."
@@ -90,6 +94,7 @@
       "sales": "Roinn díolacháin",
       "crm": "CRM agus cainéil custaiméirí",
       "employees": "Fostaithe digiteacha",
+      "browsers": "Gníomhairí le brabhsálaithe",
       "industries": "Tionscail"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Fostaithe digiteacha",
       "title": "Fostaithe digiteacha, laistigh de do bhogearraí féin",
       "summary": "Cuireann píosa cóid amháin gníomhaire Nessie isteach san aip ghréasáin nó sa phainéal riaracháin a úsáideann do fhoireann cheana."
+    },
+    "browsers": {
+      "navLabel": "Gníomhairí le brabhsálaithe",
+      "title": "Gníomhairí a úsáideann brabhsálaí mar aon duine eile",
+      "summary": "Logáil isteach i gcuntas uair amháin, agus oibríonn gníomhairí in aon suíomh gréasáin a úsáideann do ghnó, le nascóir nó gan nascóir."
     },
     "siteAgents": {
       "navLabel": "Socrú gníomhaire suímh",

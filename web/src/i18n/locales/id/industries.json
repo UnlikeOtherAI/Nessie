@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Pekerjaan yang diinginkan studio arsitektur diumumkan di suatu tempat setiap hari: portal pengadaan pemerintah daerah, daftar tender asosiasi perumahan, siaran pers perusahaan besar tentang lokasi baru. Tidak ada yang di studio berisi delapan orang punya waktu untuk membacanya semua, sehingga studio baru tahu tentang proyek ketika pesaing memenangkannya.",
-        "Agen Nessie membagi negara menjadi pemerintah daerah dan wilayah administratif, lalu memantau masing-masing. Mereka memantau 500 perusahaan terbesar di Inggris untuk hal yang akan membutuhkan arsitek. Ketika ada yang cocok, agen membaca uraiannya, memeriksanya terhadap portofolio Anda, dan menyusun pernyataan minat. Anda menerima empat proposal, membacanya, dan menyetujui yang layak ditawar."
+        "Beri tahu agen riset apa yang harus dipantau — misalnya setiap pemerintah daerah di Inggris dan 500 perusahaan terbesar — dan agen menyusun daftarnya sendiri: ia menemukan setiap pemerintah daerah beserta portal pengadaannya, memetakannya per wilayah, dan memeriksanya sesuai jadwal yang Anda tentukan. Agen juga membaca pengumuman perusahaan untuk hal yang akan membutuhkan arsitek. Ketika ada yang cocok, agen membaca uraiannya, memeriksanya terhadap portofolio Anda, dan menyusun pernyataan minat. Anda datang dan menemukan empat proposal, membacanya, dan menyetujui yang layak ditawar."
       ],
       "lines": {
         "tenders": {
           "label": "Tender",
-          "title": "Setiap portal pemerintah daerah dibaca, setiap malam.",
-          "summary": "Tiga ratus tujuh belas pemerintah daerah, masing-masing dengan portalnya sendiri. Agen membaca semuanya setiap malam dan menyimpan yang sesuai dengan studio.",
+          "title": "Setiap portal pemerintah daerah yang Anda minta, dibaca setiap malam.",
+          "summary": "Minta setiap pemerintah daerah di negara ini dan agen menemukan semuanya, memetakan portal masing-masing, membacanya semalaman, dan menyimpan yang sesuai dengan studio.",
           "stages": [
             "Memantau setiap pemerintah daerah",
             "Membaca uraian",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Membaca portal semalam",
-          "text": "Setiap pemerintah daerah di wilayah yang Anda tentukan, setiap malam. Apa yang ditemukan dinilai terhadap portofolio Anda sebelum Anda melihatnya.",
+          "text": "Setiap pemerintah daerah dalam daftar yang disusunnya untuk Anda, sesuai jadwal yang Anda tentukan. Apa yang ditemukan dinilai terhadap portofolio Anda sebelum Anda melihatnya.",
           "demo": {
             "source": "Portal pemerintah daerah · 317 dipantau",
             "query": "jasa arsitektur",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Perusahaan bangunan kehilangan pekerjaan di dua tempat: tender yang tidak pernah mereka lihat, dan penawaran harga yang terkirim seminggu terlambat karena estimator sedang di lokasi. Lalu mereka kehilangan kepercayaan ketika klien harus menelepon untuk bertanya kenapa tukang plester tidak datang.",
-        "Agen Nessie memantau portal tender publik dan asosiasi perumahan di wilayah kerja Anda, membaca setiap pertanyaan yang masuk ke kotak surat perusahaan, dan menyusun penawaran harga dari daftar harga Anda sendiri. Selama proyek berjalan, mereka mengubah pesan manajer lokasi di kanalmenjadi pembaruan yang diterima klien lewat SMS, dan memesan material sebelum truk harus menunggu."
+        "Beri tahu agen Nessie portal tender dan asosiasi perumahan mana yang harus dipantau di wilayah kerja Anda; mereka membaca setiap pertanyaan yang masuk ke kotak surat perusahaan, dan menyusun penawaran harga dari daftar harga Anda sendiri. Selama proyek berjalan, mereka mengubah pesan manajer lokasi di kanal menjadi pembaruan yang diterima klien lewat SMS, dan memesan material sebelum truk harus menunggu."
       ],
       "lines": {
         "tenders": {

@@ -64,7 +64,11 @@
         "title": "Agentit tekevät yhteistyötä",
         "text": "Ne siirtävät työtä eteenpäin, kysyvät toisiltaan ja jakavat tulokset.",
         "demo": {
-          "agents": { "writes": "Kirjoittaa", "checks": "Tarkistaa", "sends": "Lähettää" },
+          "agents": {
+            "writes": "Kirjoittaa",
+            "checks": "Tarkistaa",
+            "sends": "Lähettää"
+          },
           "chip": "Kirjoitettu, tarkistettu ja lähetetty · yksi ketju"
         }
       },
@@ -141,10 +145,25 @@
         "text": "Kirjoitetaan kerran, jokainen tilaaja lukee sen omalla kielellään, ihminen lähettää, agentti seuraa perään.",
         "cta": "Kampanjat"
       },
+      "mailboxes": {
+        "title": "Jaetut postilaatikot",
+        "text": "sales@, support@ ja bookings@ liitettyinä, kullakin vastuussa oleva agentti ja päättävä ihminen.",
+        "cta": "Postilaatikot"
+      },
       "support": {
-        "title": "Asiakastuki ja sosiaalinen media",
-        "text": "Vastaukset omista dokumenteistasi millä kielellä tahansa; julkaisut ja vastaukset sosiaalisen median tileillesi selaimella, jota agentti ohjaa.",
-        "cta": "Tuki ja some"
+        "title": "Asiakastuki",
+        "text": "Vastaukset omista dokumenteistasi asiakkaasi kielellä, ihminen vain napautuksen päässä.",
+        "cta": "Tuki"
+      },
+      "browsers": {
+        "title": "Selaimia käyttävät agentit",
+        "text": "Kirjaa tili sisään kerran, ja agentit työskentelevät varausjärjestelmässäsi, toimittajaportaalissasi tai sosiaalisen median tileilläsi kuten kuka tahansa.",
+        "cta": "Näin selaimet toimivat"
+      },
+      "research": {
+        "title": "Tutkimus",
+        "text": "Pyydä maan jokaista kuntaa tai alueen jokaista pubia: agentti löytää ne, kartoittaa ne ja seuraa niitä edelleen.",
+        "cta": "Tutkimus"
       },
       "employees": {
         "title": "Digitaaliset työntekijät",
@@ -242,9 +261,18 @@
         "connecting": "Yhdistetään…",
         "connected": "Yhdistetty SSO:hon · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "Johto" },
-          { "name": "Emma Wilson", "team": "Myynti" },
-          { "name": "Daniel Hart", "team": "Kehitys" }
+          {
+            "name": "Alex Morgan",
+            "team": "Johto"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Myynti"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Kehitys"
+          }
         ],
         "synced": "48 ihmistä synkronoitu 6 tiimiin · ei toista kopiota"
       },
@@ -266,8 +294,14 @@
     "text": "Maksat henkilöistä ja käyttämästäsi tallennustilasta. Tekoälytyöntekijät eivät vie käyttäjäpaikkaa – ne voivat käyttää omia tekoälytilejäsi tai Nessie-krediittejä.",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "3 €", "unit": "käyttäjää kohden / kk" },
-      "storage": { "amount": "10 €", "unit": "teratavulta tallennustilaa / kk koko tiimille – ei käyttäjäkohtaisesti" },
+      "price": {
+        "amount": "3 €",
+        "unit": "käyttäjää kohden / kk"
+      },
+      "storage": {
+        "amount": "10 €",
+        "unit": "teratavulta tallennustilaa / kk koko tiimille – ei käyttäjäkohtaisesti"
+      },
       "usageNote": "Tekoälytyöntekijöistä ei veloiteta käyttäjäpaikkaa. Kun ne käyttävät Nessien malleja, ne kuluttavat krediittejä käytön mukaan.",
       "features": [
         "Kanavat, ketjut, yksityisviestit ja puhelut",
@@ -292,19 +326,40 @@
   "statsBand": {
     "title": "Yksi ihminen. Koko tiimi tukena.",
     "stats": [
-      { "value": "Sähköposti", "label": "oikea osoite jokaiselle agentille, ei bottiliitäntä" },
-      { "value": "24/7", "label": "agentit työskentelevät, kun ihmisesi lepäävät" },
-      { "value": "Sinä valitset", "label": "infrastruktuurin organisaatiosi sisäiseen käyttöön" }
+      {
+        "value": "Sähköposti",
+        "label": "oikea osoite jokaiselle agentille, ei bottiliitäntä"
+      },
+      {
+        "value": "24/7",
+        "label": "agentit työskentelevät, kun ihmisesi lepäävät"
+      },
+      {
+        "value": "Sinä valitset",
+        "label": "infrastruktuurin organisaatiosi sisäiseen käyttöön"
+      }
     ]
   },
   "love": {
     "title": "Mitä ihmisesi saavat takaisin.",
     "hoursBack": "+2 h",
     "facts": {
-      "time": { "value": "Aikaa", "label": "takaisin toistuvista, tylsistä tehtävistä" },
-      "focus": { "value": "Keskittymistä", "label": "työhön, jonka vain ihmiset osaavat" },
-      "clients": { "value": "Asiakkaita", "label": "suhteita, jotka saavat aitoa huomiota" },
-      "ideas": { "value": "Ideoita", "label": "luovaa työtä, jolla on tilaa hengittää" }
+      "time": {
+        "value": "Aikaa",
+        "label": "takaisin toistuvista, tylsistä tehtävistä"
+      },
+      "focus": {
+        "value": "Keskittymistä",
+        "label": "työhön, jonka vain ihmiset osaavat"
+      },
+      "clients": {
+        "value": "Asiakkaita",
+        "label": "suhteita, jotka saavat aitoa huomiota"
+      },
+      "ideas": {
+        "value": "Ideoita",
+        "label": "luovaa työtä, jolla on tilaa hengittää"
+      }
     }
   },
   "underTheHood": {
@@ -318,11 +373,31 @@
       "api": "sama API, jota kaikki Nessie-asiakkaat käyttävät"
     },
     "spec": {
-      "host": { "label": "isäntä", "value": "Docker Compose tai Terraform", "detail": "PostgreSQL 17 ja pgvector" },
-      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tunnisteet, sama API, jota sovellukset käyttävät" },
-      "mcp": { "label": "mcp", "value": "MCP-liittimet", "detail": "Parita Claude Code tai Codex työskentelemään sinuna" },
-      "executors": { "label": "suorittimet", "value": "Etäsuorittimet", "detail": "macOS-, Linux- ja Windows-koneet" },
-      "data": { "label": "data", "value": "Tehty EU:ssa", "detail": "Sinun infrastruktuurisi, sinun datasi" }
+      "host": {
+        "label": "isäntä",
+        "value": "Docker Compose tai Terraform",
+        "detail": "PostgreSQL 17 ja pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP API",
+        "detail": "Bearer-tunnisteet, sama API, jota sovellukset käyttävät"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "MCP-liittimet",
+        "detail": "Parita Claude Code tai Codex työskentelemään sinuna"
+      },
+      "executors": {
+        "label": "suorittimet",
+        "value": "Etäsuorittimet",
+        "detail": "macOS-, Linux- ja Windows-koneet"
+      },
+      "data": {
+        "label": "data",
+        "value": "Tehty EU:ssa",
+        "detail": "Sinun infrastruktuurisi, sinun datasi"
+      }
     }
   },
   "finalCta": {

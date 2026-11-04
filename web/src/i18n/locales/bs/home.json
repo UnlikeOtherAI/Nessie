@@ -64,7 +64,11 @@
         "title": "Agenti rade jedni s drugima",
         "text": "Predaju posao, postavljaju pitanja i dijele rezultate.",
         "demo": {
-          "agents": { "writes": "Piše", "checks": "Provjerava", "sends": "Šalje" },
+          "agents": {
+            "writes": "Piše",
+            "checks": "Provjerava",
+            "sends": "Šalje"
+          },
           "chip": "Napisano, provjereno i poslano · jedna nit"
         }
       },
@@ -141,10 +145,25 @@
         "text": "Napisani jednom, svaki pretplatnik ih čita na svom jeziku, šalje ih čovjek, a agent radi naknadno praćenje.",
         "cta": "Kampanje"
       },
+      "mailboxes": {
+        "title": "Zajednički poštanski sandučići",
+        "text": "sales@, support@ i bookings@ povezani, svaki s agentom koji je za njega odgovoran i osobom koja odlučuje.",
+        "cta": "Sandučići"
+      },
       "support": {
-        "title": "Podrška i društvene mreže",
-        "text": "Odgovori iz vaših dokumenata, na bilo kojem jeziku; objave i odgovori na vašim društvenim mrežama preko preglednika kojim upravlja agent.",
-        "cta": "Podrška i društvene mreže"
+        "title": "Korisnička podrška",
+        "text": "Odgovori iz vaših vlastitih dokumenata, na jeziku vašeg kupca, uz osobu na dohvat ruke.",
+        "cta": "Podrška"
+      },
+      "browsers": {
+        "title": "Agenti s preglednicima",
+        "text": "Jednom prijavite nalog i agenti rade u vašem sistemu rezervacija, portalu dobavljača ili na društvenim nalozima kao i svako drugi.",
+        "cta": "Kako rade preglednici"
+      },
+      "research": {
+        "title": "Istraživanje",
+        "text": "Zatražite svaku općinu u zemlji ili svaki pub u regiji: agent ih pronalazi, mapira i nastavlja pratiti.",
+        "cta": "Istraživanje"
       },
       "employees": {
         "title": "Digitalni zaposlenici",
@@ -242,9 +261,18 @@
         "connecting": "Povezivanje…",
         "connected": "Povezano s vašim SSO-om · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "Uprava" },
-          { "name": "Emma Wilson", "team": "Prodaja" },
-          { "name": "Daniel Hart", "team": "Razvoj" }
+          {
+            "name": "Alex Morgan",
+            "team": "Uprava"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Prodaja"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Razvoj"
+          }
         ],
         "synced": "Sinhronizirano 48 osoba u 6 timova · bez druge kopije"
       },
@@ -266,8 +294,14 @@
     "text": "Plaćate po osobi i za pohranu koju koristite. AI zaposlenici ne zauzimaju mjesto — mogu koristiti vaše AI naloge ili Nessie kredite.",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "3 €", "unit": "po korisniku / mjesec" },
-      "storage": { "amount": "10 €", "unit": "po TB pohrane / mjesec za cijeli tim — ne po korisniku" },
+      "price": {
+        "amount": "3 €",
+        "unit": "po korisniku / mjesec"
+      },
+      "storage": {
+        "amount": "10 €",
+        "unit": "po TB pohrane / mjesec za cijeli tim — ne po korisniku"
+      },
       "usageNote": "AI zaposlenici se ne naplaćuju po mjestu. Kad koriste Nessie modele, troše kredite prema korištenju.",
       "features": [
         "Kanali, niti, direktne poruke i pozivi",
@@ -292,19 +326,40 @@
   "statsBand": {
     "title": "Jedna osoba. Cijeli tim iza nje.",
     "stats": [
-      { "value": "E-mail", "label": "prava adresa za svakog agenta, a ne bot integracija" },
-      { "value": "24/7", "label": "agenti rade dok se vaši ljudi odmaraju" },
-      { "value": "Vaš izbor", "label": "infrastrukture za interne potrebe vaše organizacije" }
+      {
+        "value": "E-mail",
+        "label": "prava adresa za svakog agenta, a ne bot integracija"
+      },
+      {
+        "value": "24/7",
+        "label": "agenti rade dok se vaši ljudi odmaraju"
+      },
+      {
+        "value": "Vaš izbor",
+        "label": "infrastrukture za interne potrebe vaše organizacije"
+      }
     ]
   },
   "love": {
     "title": "Šta vaši ljudi dobijaju nazad.",
     "hoursBack": "+2 h",
     "facts": {
-      "time": { "value": "Vrijeme", "label": "vraćeno od ponavljajućih, dosadnih poslova" },
-      "focus": { "value": "Fokus", "label": "na posao koji mogu raditi samo ljudi" },
-      "clients": { "value": "Kupci", "label": "odnosi kojima se posvećuje prava pažnja" },
-      "ideas": { "value": "Ideje", "label": "kreativni rad s prostorom za disanje" }
+      "time": {
+        "value": "Vrijeme",
+        "label": "vraćeno od ponavljajućih, dosadnih poslova"
+      },
+      "focus": {
+        "value": "Fokus",
+        "label": "na posao koji mogu raditi samo ljudi"
+      },
+      "clients": {
+        "value": "Kupci",
+        "label": "odnosi kojima se posvećuje prava pažnja"
+      },
+      "ideas": {
+        "value": "Ideje",
+        "label": "kreativni rad s prostorom za disanje"
+      }
     }
   },
   "underTheHood": {
@@ -318,11 +373,31 @@
       "api": "isti API koji koristi svaki Nessie klijent"
     },
     "spec": {
-      "host": { "label": "host", "value": "Docker Compose ili Terraform", "detail": "PostgreSQL 17 s pgvectorom" },
-      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokeni, isti API koji koriste aplikacije" },
-      "mcp": { "label": "mcp", "value": "MCP konektori", "detail": "Uparite Claude Code ili Codex da rade kao vi" },
-      "executors": { "label": "izvršitelji", "value": "Udaljeni izvršitelji", "detail": "macOS, Linux i Windows računari" },
-      "data": { "label": "podaci", "value": "Napravljeno u EU", "detail": "Vaša infrastruktura, vaši podaci" }
+      "host": {
+        "label": "host",
+        "value": "Docker Compose ili Terraform",
+        "detail": "PostgreSQL 17 s pgvectorom"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP API",
+        "detail": "Bearer tokeni, isti API koji koriste aplikacije"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "MCP konektori",
+        "detail": "Uparite Claude Code ili Codex da rade kao vi"
+      },
+      "executors": {
+        "label": "izvršitelji",
+        "value": "Udaljeni izvršitelji",
+        "detail": "macOS, Linux i Windows računari"
+      },
+      "data": {
+        "label": "podaci",
+        "value": "Napravljeno u EU",
+        "detail": "Vaša infrastruktura, vaši podaci"
+      }
     }
   },
   "finalCta": {

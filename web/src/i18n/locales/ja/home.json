@@ -64,7 +64,11 @@
         "title": "エージェント同士で連携",
         "text": "引き継ぎ、質問し、結果を共有します。",
         "demo": {
-          "agents": { "writes": "執筆", "checks": "確認", "sends": "送信" },
+          "agents": {
+            "writes": "執筆",
+            "checks": "確認",
+            "sends": "送信"
+          },
           "chip": "下書き、確認、送信まで · ひとつのスレッドで"
         }
       },
@@ -141,10 +145,25 @@
         "text": "一度書けば、購読者それぞれの言語で読まれます。送るのは人、フォローアップはエージェント。",
         "cta": "キャンペーン"
       },
+      "mailboxes": {
+        "title": "共有メールボックス",
+        "text": "sales@、support@、bookings@を接続し、それぞれに担当のエージェントと、判断する人を置きます。",
+        "cta": "メールボックス"
+      },
       "support": {
-        "title": "サポートとSNS",
-        "text": "自社のドキュメントをもとに、どの言語でも回答。SNSの投稿や返信は、エージェントが操作するブラウザから行います。",
-        "cta": "サポートとSNS"
+        "title": "顧客サポート",
+        "text": "自社のドキュメントをもとに、お客様の言語で回答。ワンタップで担当者につながります。",
+        "cta": "サポート"
+      },
+      "browsers": {
+        "title": "ブラウザを使うエージェント",
+        "text": "アカウントに一度サインインすれば、エージェントがほかの人と同じように、予約システム、仕入先ポータル、SNSアカウントで作業します。",
+        "cta": "ブラウザの仕組み"
+      },
+      "research": {
+        "title": "リサーチ",
+        "text": "全国の自治体すべて、または地域のパブすべてを頼めば、エージェントが見つけ、整理し、見守り続けます。",
+        "cta": "リサーチ"
       },
       "employees": {
         "title": "デジタル社員",
@@ -242,9 +261,18 @@
         "connecting": "接続中…",
         "connected": "SSOに接続しました · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "経営" },
-          { "name": "Emma Wilson", "team": "営業" },
-          { "name": "Daniel Hart", "team": "エンジニアリング" }
+          {
+            "name": "Alex Morgan",
+            "team": "経営"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "営業"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "エンジニアリング"
+          }
         ],
         "synced": "6チーム48人を同期 · コピーは持ちません"
       },
@@ -266,8 +294,14 @@
     "text": "料金は人数と、使ったストレージ分だけ。AI社員は席を取りません。お客様自身のAIアカウントも、Nessieのクレジットも使えます。",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "€3", "unit": "1ユーザーあたり / 月" },
-      "storage": { "amount": "€10", "unit": "ストレージ1TBあたり / 月（チーム全体で。ユーザーごとではありません）" },
+      "price": {
+        "amount": "€3",
+        "unit": "1ユーザーあたり / 月"
+      },
+      "storage": {
+        "amount": "€10",
+        "unit": "ストレージ1TBあたり / 月（チーム全体で。ユーザーごとではありません）"
+      },
       "usageNote": "AI社員にはシートごとの料金はかかりません。Nessieのモデルを使う場合は、利用量に応じてクレジットを消費します。",
       "features": [
         "チャンネル、スレッド、DM、通話",
@@ -292,19 +326,40 @@
   "statsBand": {
     "title": "ひとりの背後に、チーム丸ごと。",
     "stats": [
-      { "value": "メール", "label": "すべてのエージェントに本物のアドレス。ボット連携ではありません" },
-      { "value": "24時間365日", "label": "人が休んでいる間も、エージェントは働き続けます" },
-      { "value": "選べる", "label": "組織内での利用に合わせて、インフラを自由に" }
+      {
+        "value": "メール",
+        "label": "すべてのエージェントに本物のアドレス。ボット連携ではありません"
+      },
+      {
+        "value": "24時間365日",
+        "label": "人が休んでいる間も、エージェントは働き続けます"
+      },
+      {
+        "value": "選べる",
+        "label": "組織内での利用に合わせて、インフラを自由に"
+      }
     ]
   },
   "love": {
     "title": "チームに戻ってくるもの。",
     "hoursBack": "+2時間",
     "facts": {
-      "time": { "value": "時間", "label": "退屈な繰り返し作業から取り戻せます" },
-      "focus": { "value": "集中", "label": "人にしかできない仕事のために" },
-      "clients": { "value": "お客様", "label": "きちんと向き合える関係" },
-      "ideas": { "value": "アイデア", "label": "余裕のある創造的な仕事" }
+      "time": {
+        "value": "時間",
+        "label": "退屈な繰り返し作業から取り戻せます"
+      },
+      "focus": {
+        "value": "集中",
+        "label": "人にしかできない仕事のために"
+      },
+      "clients": {
+        "value": "お客様",
+        "label": "きちんと向き合える関係"
+      },
+      "ideas": {
+        "value": "アイデア",
+        "label": "余裕のある創造的な仕事"
+      }
     }
   },
   "underTheHood": {
@@ -318,11 +373,31 @@
       "api": "Nessieのすべてのクライアントと同じAPI"
     },
     "spec": {
-      "host": { "label": "host", "value": "Docker ComposeまたはTerraform", "detail": "pgvector付きPostgreSQL 17" },
-      "api": { "label": "api", "value": "HTTP API", "detail": "Bearerトークン。アプリと同じAPI" },
-      "mcp": { "label": "mcp", "value": "MCPコネクタ", "detail": "Claude CodeやCodexをペアリングして、あなたとして作業" },
-      "executors": { "label": "executors", "value": "リモートエグゼキューター", "detail": "macOS、Linux、Windowsのマシン" },
-      "data": { "label": "data", "value": "EU製", "detail": "お客様のインフラ、お客様のデータ" }
+      "host": {
+        "label": "host",
+        "value": "Docker ComposeまたはTerraform",
+        "detail": "pgvector付きPostgreSQL 17"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP API",
+        "detail": "Bearerトークン。アプリと同じAPI"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "MCPコネクタ",
+        "detail": "Claude CodeやCodexをペアリングして、あなたとして作業"
+      },
+      "executors": {
+        "label": "executors",
+        "value": "リモートエグゼキューター",
+        "detail": "macOS、Linux、Windowsのマシン"
+      },
+      "data": {
+        "label": "data",
+        "value": "EU製",
+        "detail": "お客様のインフラ、お客様のデータ"
+      }
     }
   },
   "finalCta": {

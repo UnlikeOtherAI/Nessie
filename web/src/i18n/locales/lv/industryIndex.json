@@ -16,7 +16,8 @@
     "support": "Klientu atbalsts no jūsu dokumentiem",
     "translation": "Visas valodas",
     "documents": "Jūsu dokumenti",
-    "employees": "Digitālie darbinieki jūsu pašu programmatūrā"
+    "employees": "Digitālie darbinieki jūsu pašu programmatūrā",
+    "browser": "Aģenti ar pārlūkprogrammu"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Arhitektūras biroji",
-      "subtitle": "Katra pašvaldība un katrs lielais klients novērots nākamajam iepirkumam.",
+      "subtitle": "Pašvaldības un lielie klienti, ko nosaucat, novēroti nākamajam iepirkumam.",
       "title": "Arhitektūras birojs, kur katru rītu gaida četri piedāvājumi",
-      "summary": "Aģenti, kas novēro katras pašvaldības plānošanas portālu un 500 lielākos uzņēmumus, meklējot arhitektūras darbus, un sagatavo piedāvājumus, pirms jūs ierodaties."
+      "summary": "Palūdziet aģentam uzraudzīt katru pašvaldību un lielākos uzņēmumus, meklējot arhitektūras darbus, un piedāvājumi ir sagatavoti, pirms jūs ierodaties."
     },
     "builders": {
       "label": "Būvnieki un amatnieki",

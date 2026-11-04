@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Var den hostade produkten körs",
-    "text": "Nessie Cloud körs hos <strong>Hetzner</strong>, inom EU – regionen är Tyskland eller Frankrike. Den hostade produkten kan senare flyttas till en fransk leverantör.",
+    "text": "Nessie Cloud körs hos <strong>europeiska hostingleverantörer</strong> – Scaleway, Hetzner och andra. Vi väljer den bästa tjänsten hos varje leverantör, så olika delar av produkten kan köras hos olika leverantörer, alla i Europa.",
     "gap": "Något mer exakt än så – en viss plats, stad eller datacenter – anges medvetet inte här, eftersom uppgiften skulle bli inaktuell utan att någon märker det."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Granskningsloggen",
     "recorded": "Varje betydelsefull åtgärd registreras: vem som agerade och som vad – en person, en agent, en tjänst – vad de gjorde, med vilken resurs, i vilken organisation, vilket projekt, team eller kanal, om det lyckades eller nekades, varför, samt det förfrågnings-id, den adress och den user agent som det kom med.",
-    "chained": "Loggen är append-only till sin konstruktion och det går inte att skriva till den utifrån: <code>POST /api/audit-log</code> finns inte, och det är avsiktligt. Posterna är kedjade – varje post bär en SHA-256-digest av sina egna kanoniska fält plus digesten av den föregående posten för den organisationen – så en ändrad eller borttagen rad bryter kedjan och kan upptäckas. En organisationsägare kan gå igenom kedjan när som helst och får veta var den först bröts, om den bröts.",
+    "chained": "Loggen är append-only till sin konstruktion och det går inte att skriva till den utifrån: <code>POST /api/audit-log</code> finns inte, och det är avsiktligt. Posterna är kedjade – varje post bär en SHA-256-digest av sina egna kanoniska fält plus digesten av den föregående posten för den organisationen – så en ändrad eller borttagen rad bryter kedjan och kan upptäckas. En organisationsägare eller administratör kan gå igenom kedjan när som helst och får veta var den först bröts, om den bröts.",
     "qualifications": "Två ärliga förbehåll. Kedjan gör loggen <em>manipulationsupptäckande</em>, inte immun mot manipulation: ingen återkallad skrivbehörighet på databasnivå och ingen skrivskyddad lagring ligger bakom den, så garantin är upptäckt snarare än förebyggande. Och poster sparas som standard utan tidsgräns – konfigurerbar lagringstid med export före radering är planerad, inte byggd. Poster får dessutom inte innehålla hemligheter eller fullständiga förfrågningskroppar, och en fast uppsättning känsliga metadatafältnamn maskas vid inskrivning."
   },
   "ledger": {
     "title": "Kostnadsboken",
-    "recorded": "Varje modellanrop registreras mot organisationen, och mot den användare, det team, det projekt, den kanal, den agent och den körning det kom från, med de tokens det förbrukade och både leverantörens rapporterade kostnad och Nessies egen uppskattning sida vid sida. Ett mått som en leverantör inte rapporterar lagras som null i stället för att gissas. Rapporterna kan läsas av en organisationsägare.",
+    "recorded": "Varje modellanrop registreras mot organisationen, och mot den användare, det team, det projekt, den kanal, den agent och den körning det kom från, med de tokens det förbrukade och både leverantörens rapporterade kostnad och Nessies egen uppskattning sida vid sida. Ett mått som en leverantör inte rapporterar lagras som null i stället för att gissas. Rapporterna kan läsas av en organisationsägare eller administratör.",
     "telemetry": "Den här boken är driftstelemetri – vad en organisation har spenderat och för vems räkning. Det är ingen faktura och ingen faktureringsauktoritet."
   },
   "thirdParties": {
     "title": "Tredje parter när du använder den hostade produkten",
     "fixed": "En hostad driftsättning talar med en liten, fast uppsättning tjänster. Modelltrafik och webbsökning går inte direkt till leverantörerna: båda lämnar systemet genom en gateway som drivs av UnlikeOtherAI, och det är där de underliggande modell- och söktjänsterna finns. Inloggning och fakturering går till UnlikeOtherAI:s autentiserare. Hemlighetsvalvet är självhostat vid sidan av applikationen. Videosamtalslänkar som skapas av servern använder som standard den publika Jitsi-tjänsten.",
     "off": "Nästan allt annat är avstängt tills en operatör konfigurerar det, och säger det rakt ut i stället för att tyst misslyckas: anslutna Google-, Microsoft- och Slack-konton; agent-e-post via Amazon SES, som en driftsättning kör i sitt eget konto utan mellanhand; push för mobil och webbläsare; anslutningar till forskningskällor och tavelkällor; molnwebbläsare. Två detaljer är värda att nämna eftersom de ändrar vart data går:",
-    "mailboxes": "<strong>Anslutna brevlådor stannar hos din leverantör.</strong> E-post läses över din egen IMAP- eller SMTP-server; Nessie lagrar lösenordet, förseglat, och inget annat om kontot.",
-    "voice": "<strong>Röstsamtal går inte via Nessie.</strong> API:et förmedlar en autentiseringsuppgift och klienten öppnar själv ljudanslutningen, så ljudet når aldrig en Nessie-server.",
+    "mailboxes": "<strong>Anslutna brevlådor stannar hos din leverantör.</strong> E-post läses direkt från din leverantör, över IMAP och SMTP eller leverantörens egen inloggning; Nessie lagrar den förseglade autentiseringsuppgiften och inget annat om kontot. En brevlåda som du ansluter till Clients-inkorgen är undantaget: du ber om att dess konversationer ska sparas hos varje kund, så de kopieras in.",
+    "voice": "<strong>Röstsamtal i appen går inte via Nessie.</strong> API:et förmedlar en autentiseringsuppgift och klienten öppnar själv ljudanslutningen. Dikteringen och telefonsamtalen är annorlunda: deras ljud går via Nessie till de tal- och modelleverantörer som bearbetar det.",
     "headers": "En inferensdetalj följer samma princip: signerade anroparidentitetshuvuden skickas bara till den konfigurerade chattvärden, så att peka embeddings mot en annan slutpunkt lämnar aldrig över ett delegeringspåstående till den slutpunkten om den person vars text bäddas in.",
-    "gap": "Vilken modell den hostade produkten kör som standard, och vad leverantören av den modellen gör med trafiken den tar emot – inklusive om den får användas för träning – anges inte på den här sidan förrän det kan sägas korrekt och hållas korrekt. Det är en driftsättningsinställning, och en självhostad instans väljer den själv."
+    "providers": "Den hostade produkten använder flera inferensleverantörer och väljer mellan dem utifrån kostnad och kvalitet. En organisation kommer att kunna välja i Admin vilka leverantörer dess agenter får använda: bara västerländska, bara europeiska, bara kinesiska eller ingen preferens – den mest effektiva leverantören för varje jobb. En självhostad instans väljer själv."
   },
   "yourself": {
     "title": "Kör du den själv ändras allt detta",

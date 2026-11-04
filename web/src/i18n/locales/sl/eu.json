@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Kje deluje gostovani izdelek",
-    "text": "Nessie Cloud deluje pri ponudniku <strong>Hetzner</strong> znotraj EU – regija je Nemčija ali Francija. Gostovani izdelek se bo morda pozneje preselil k francoskemu ponudniku.",
+    "text": "Nessie Cloud deluje pri <strong>evropskih ponudnikih gostovanja</strong> – Scaleway, Hetzner in drugih. Pri vsakem ponudniku izberemo najboljšo storitev, ki jo ponuja, zato lahko različni deli izdelka tečejo pri različnih ponudnikih, vsi v Evropi.",
     "gap": "Karkoli natančnejšega – določeno lokacijo, mesto ali podatkovni center – tu namenoma ne navajamo, ker bi podatek zastarel, ne da bi kdo opazil."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Revizijska sled",
     "recorded": "Vsako pomembno dejanje je zabeleženo: kdo je ukrepal in kot kdo – oseba, agent, storitev –, kaj je storil, na katerem viru, v kateri organizaciji, projektu, ekipi ali kanalu, ali je uspelo ali je bilo zavrnjeno, zakaj ter ID zahteve, naslov in uporabniški agent, s katerimi je prispelo.",
-    "chained": "Dnevnik je po zasnovi samo dodajalen in vanj od zunaj ni mogoče pisati: <code>POST /api/audit-log</code> ne obstaja in to je namerno. Vnosi so verižno povezani – vsak nosi povzetek SHA-256 svojih kanoničnih polj in povzetek prejšnjega vnosa za to organizacijo –, zato spremenjena ali odstranjena vrstica prekine verigo in je zaznavna. Lastnik organizacije lahko verigo po potrebi prehodi in izve, kje se je prvič prekinila, če se je.",
+    "chained": "Dnevnik je po zasnovi samo dodajalen in vanj od zunaj ni mogoče pisati: <code>POST /api/audit-log</code> ne obstaja in to je namerno. Vnosi so verižno povezani – vsak nosi povzetek SHA-256 svojih kanoničnih polj in povzetek prejšnjega vnosa za to organizacijo –, zato spremenjena ali odstranjena vrstica prekine verigo in je zaznavna. Lastnik ali skrbnik organizacije lahko verigo po potrebi prehodi in izve, kje se je prvič prekinila, če se je.",
     "qualifications": "Dva pošteno povedana pridržka. Veriga naredi dnevnik <em>razkritelj posegov</em>, ne odporen proti posegom: za njim ni preklica pisanja na ravni podatkovne zbirke ali shrambe z enkratnim pisanjem, zato je zagotovilo zaznava, ne preprečitev. In vnosi se privzeto hranijo neomejeno – nastavljivo hranjenje z izvozom pred brisanjem je zasnovano, ne zgrajeno. Vnosi tudi ne smejo nositi skrivnosti ali celih teles zahtev, fiksen nabor občutljivih imen polj metapodatkov pa se ob vnosu zakrije."
   },
   "ledger": {
     "title": "Knjiga stroškov",
-    "recorded": "Vsak klic modela se zabeleži pri organizaciji ter pri uporabniku, ekipi, projektu, kanalu, agentu in zagonu, iz katerega izvira, s porabljenimi žetoni, poleg obeh – stroška, ki ga sporoči ponudnik, in Nessiejeve lastne ocene – hranjenih skupaj. Meritev, ki je ponudnik ne sporoči, je shranjena kot null in ne ugibana. Poročila lahko bere lastnik organizacije.",
+    "recorded": "Vsak klic modela se zabeleži pri organizaciji ter pri uporabniku, ekipi, projektu, kanalu, agentu in zagonu, iz katerega izvira, s porabljenimi žetoni, poleg obeh – stroška, ki ga sporoči ponudnik, in Nessiejeve lastne ocene – hranjenih skupaj. Meritev, ki je ponudnik ne sporoči, je shranjena kot null in ne ugibana. Poročila lahko bere lastnik ali skrbnik organizacije.",
     "telemetry": "Ta knjiga je operativna telemetrija – kaj je organizacija porabila in v čigavem imenu. Ni račun in ni obračunska avtoriteta."
   },
   "thirdParties": {
     "title": "Tretje strani, ko uporabljate gostovani izdelek",
     "fixed": "Gostovana namestitev komunicira z majhnim, določenim naborom storitev. Promet modelov in spletno iskanje ne gresta neposredno k ponudnikom: oba zapustita sistem prek enega prehoda, ki ga upravlja UnlikeOtherAI in za katerim so ponudniki modelov in iskanja. Prijava in obračunavanje gresta k UnlikeOtherAI-jevemu overitelju. Trezor skrivnosti je gostovan sam ob aplikaciji. Povezave za videoklice, ki jih ustvari strežnik, so privzeto na javni storitvi Jitsi.",
     "off": "Skoraj vse ostalo je izklopljeno, dokler operater tega ne nastavi, in to tudi pove, namesto da bi tiho odpovedalo: povezani računi Google, Microsoft in Slack; e-pošta agentov prek Amazon SES, ki jo namestitev poganja v svojem računu brez posrednika; potisna obvestila v mobilnih napravah in brskalnikih; konektorji za raziskovanje in vire za table nalog; brskalniki v oblaku. Dve podrobnosti je vredno navesti, ker spreminjata, kam gredo podatki:",
-    "mailboxes": "<strong>Povezani poštni predali ostanejo pri vašem ponudniku.</strong> Pošta se bere prek vašega lastnega strežnika IMAP ali SMTP; Nessie shrani geslo, zapečateno, in nič drugega o računu.",
-    "voice": "<strong>Glasovni klici ne tečejo prek Nessie.</strong> API posreduje poverilnico, odjemalec pa sam odpre zvočno povezavo, zato zvok nikoli ne doseže strežnika Nessie.",
+    "mailboxes": "<strong>Povezani poštni predali ostanejo pri vašem ponudniku.</strong> Pošta se bere sproti pri vašem ponudniku, prek IMAP in SMTP ali prek ponudnikove lastne prijave; Nessie shrani zapečateno poverilnico in nič drugega o računu. Poštni predal, ki ga povežete s predalom Strank, je izjema: zahtevate, da se njegovi pogovori hranijo ob vsaki stranki, zato se prekopirajo.",
+    "voice": "<strong>Glasovni klici v aplikaciji ne tečejo prek Nessie.</strong> API posreduje poverilnico, odjemalec pa sam odpre zvočno povezavo. Narekovanje in telefonski klici so drugačni: njihov zvok gre prek Nessie do ponudnikov govora in modelov, ki ga obdelajo.",
     "headers": "Ena podrobnost pri sklepanju sledi istemu načelu: podpisane glave z identiteto klicatelja se pošiljajo samo nastavljenemu gostitelju klepeta, zato usmeritev vdelav na drug končni naslov temu končnemu naslovu nikoli ne preda trditve o delegiranju za osebo, katere besedilo se vdeluje.",
-    "gap": "Na katerem modelu gostovani izdelek privzeto teče in kaj ponudnik tega modela počne s prometom, ki ga prejme – vključno z vprašanjem, ali se sme uporabiti za učenje –, na tej strani ni navedeno, dokler ne bo mogoče navesti natančno in ohranjati natančnosti. Gre za nastavitev namestitve, samostojno gostovana instanca pa jo izbere sama."
+    "providers": "Gostovani izdelek uporablja več ponudnikov sklepanja in med njimi izbira glede na ceno in kakovost. Organizacija bo lahko v skrbniškem vmesniku izbrala, katere ponudnike smejo uporabljati njeni agenti: samo zahodne, samo evropske, samo kitajske ali brez prednostne izbire – najučinkovitejši ponudnik za vsako opravilo. Samostojno gostovana instanca izbere sama."
   },
   "yourself": {
     "title": "Če ga poganjate sami, se vse to spremeni",

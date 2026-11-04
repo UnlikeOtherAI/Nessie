@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Darbai, kurių siekia architektūros studija, kiekvieną dieną skelbiami kažkur: savivaldybės viešųjų pirkimų portale, būsto asociacijos konkursų sąraše, didelės įmonės pranešime spaudai apie naują vietą. Nė vienas aštuonių žmonių studijos darbuotojas neturi valandų visiems perskaityti, todėl studija apie darbą sužino tada, kai konkurentas jį laimi.",
-        "Nessie agentai padalija šalį į savivaldybes ir administracinius regionus ir stebi kiekvieną. Jie stebi 500 didžiausių Jungtinės Karalystės įmonių, ieškodami to, kam prireiks architekto. Kai kas tinka, agentas perskaito užduotį, palygina su jūsų portfeliu ir parengia susidomėjimo pareiškimą. Jūs gaunate keturis pasiūlymus, juos peržiūrite ir patvirtinate tuos, kurių verta dalyvauti."
+        "Pasakykite tyrimų agentui, ką stebėti – tarkime, visas Jungtinės Karalystės savivaldybes ir 500 didžiausių įmonių – ir jis sąrašą sudaro pats: suranda kiekvieną savivaldybę ir jos viešųjų pirkimų portalą, išskirsto jas pagal regionus ir tikrina pagal jūsų nustatytą grafiką. Jis skaito įmonių pranešimus, ieškodamas to, kam prireiks architekto. Kai kas tinka, agentas perskaito užduotį, palygina su jūsų portfeliu ir parengia susidomėjimo pareiškimą. Jūs gaunate keturis pasiūlymus, juos peržiūrite ir patvirtinate tuos, kurių verta dalyvauti."
       ],
       "lines": {
         "tenders": {
           "label": "Konkursai",
-          "title": "Kiekvieną naktį perskaitomas kiekvienas savivaldybės portalas.",
-          "summary": "Trys šimtai septyniolika savivaldybių, kiekviena su savo portalu. Agentas skaito juos visus kiekvieną naktį ir išsaugo tuos, kurie tinka studijai.",
+          "title": "Kiekvienas jūsų nurodytas savivaldybės portalas skaitomas kiekvieną naktį.",
+          "summary": "Paprašykite visų šalies savivaldybių, ir agentas jas visas suranda, nustato kiekvienos portalą, skaito juos per naktį ir išsaugo tuos, kurie tinka studijai.",
           "stages": [
             "Stebi kiekvieną savivaldybę",
             "Skaito užduotį",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Kiekvieną naktį skaito portalus",
-          "text": "Kiekvieną naktį — kiekviena savivaldybė jūsų nurodytuose regionuose. Ką randa, prieš jums pasirodant, įvertinama pagal jūsų portfelį.",
+          "text": "Kiekviena savivaldybė sąraše, kurį agentas jums sudarė, – pagal jūsų nustatytą grafiką. Ką randa, prieš jums pasirodant, įvertinama pagal jūsų portfelį.",
           "demo": {
             "source": "Savivaldybių portalai · 317 stebimų",
             "query": "architektūrinės paslaugos",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Statybų įmonė netenka darbų dviejose vietose: konkursų, kurių niekada nepamatė, ir kainų pasiūlymų, išsiųstų savaite vėliau, nes sąmatų rengėjas buvo objekte. Paskui netenka ir gero vardo, kai klientas turi skambinti klausti, kodėl tinkuotojas neatvyko.",
-        "Nessie agentai stebi viešųjų konkursų portalus ir būsto asociacijas jūsų darbo vietovėse, skaito kiekvieną užklausą, ateinančią į įmonės pašto dėžutę, ir parengia pasiūlymą pagal jūsų kainų žinyną. Darbo metu jie objekto vadovo žinutę kanale paverčia SMS klientui atnaujinimu ir užsako medžiagas dar prieš tai, kai sunkvežimis turi laukti."
+        "Pasakykite Nessie agentams, kuriuos viešųjų konkursų portalus ir būsto asociacijas stebėti jūsų darbo vietovėse; jie skaito kiekvieną užklausą, ateinančią į įmonės pašto dėžutę, ir parengia pasiūlymą pagal jūsų kainų žinyną. Darbo metu jie objekto vadovo žinutę kanale paverčia SMS klientui atnaujinimu ir užsako medžiagas dar prieš tai, kai sunkvežimis turi laukti."
       ],
       "lines": {
         "tenders": {

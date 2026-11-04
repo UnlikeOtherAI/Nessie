@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Kur pasiekia jungtis",
       "scopes": "Egzempliorius įdiegiamas vienoje iš šešių apimčių: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> arba <code>user</code>. Ta apimtis yra griežta riba tam, kurie paleidimai gali ją naudoti, o suteikimai gali ją tik siaurinti, niekada plėsti – todėl jungtis, kurią įdiegėte su savo paskyra, negali tyliai tapti visos organizacijos jungtimi.",
-      "who": "Kas ir kur gali diegti, seka tą pačią formą: savininkas valdo diegimus bet kurioje apimtyje; administratorius valdo bendras apimtis ir savąsias; visi kiti diegia jungtis savo <code>user</code> apimtyje ir mato bendrus diegimus, kuriuos turi teisę pasiekti."
+      "who": "Kas ir kur gali diegti, seka tą pačią formą: organizacijos savininkai ir administratoriai valdo diegimus bet kurioje apimtyje; visi kiti diegia jungtis savo <code>user</code> apimtyje ir mato bendrus diegimus, kuriuos turi teisę pasiekti."
     },
     "tools": {
       "heading": "Agento įrankio suteikimas",
@@ -105,7 +105,8 @@
         "documentsWrite": "Jų rašymas ir redagavimas bei prašymas paskelbti dokumentą",
         "clientsRead": "Klientų gautieji, kontaktai, kontaktų sąrašai, naujienlaiškiai ir kontaktų formos",
         "clientsWrite": "Pastabos, pokalbių perėmimas, priskyrimas ir uždarymas, kontaktų sąrašai ir naujienlaiškių parengimas",
-        "clientsSend": "Viskas, ką gauna klientas: atsakymas, pirmas laiškas ar žinutė. Niekada nepažymima, kol asmuo to nepažymi."
+        "clientsSend": "Viskas, ką gauna klientas: atsakymas, pirmas laiškas ar žinutė. Niekada nepažymima, kol asmuo to nepažymi.",
+        "websiteTools": "Jūsų komandos užregistruotos svetainės puslapių įrankiai, valdomi talpinamoje naršyklėje, kurią galite perimti. Niekada nepažymima, kol asmuo to nepažymi."
       },
       "missingScope": "Iškvietimas be reikalingos apimties grąžina įrankio rezultatą, kuriame nurodoma, kokios apimties prašyti, o ne perdavimo klaida, todėl modelis gali pateikti naudingą atsakymą, o ne kartoti bandymus į sieną.",
       "trackers": "Išorinių sekimo sistemų įrankiams atskiros įrankių šeimos nėra. Lenta yra lenta, nesvarbu, ar jos užduotys kilo Nessie, ar sinchronizuotos iš Linear, Jira, GitHub ar Trello, todėl vieną įrankių rinkinį naudoja abu, o kiekviena užduotis nurodo, iš kur ji. Skiriasi rašymas: lenta, sinchronizuojama iš tik skaitomo šaltinio, žodžiais atmeta rašymą – agentui sakoma, kad užduotį valdo kita sistema, ir bandyti dar kartą nėra prasmės."

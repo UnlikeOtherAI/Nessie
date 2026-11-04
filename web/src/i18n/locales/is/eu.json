@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Hvar hýsta varan keyrir",
-    "text": "Nessie Cloud keyrir hjá <strong>Hetzner</strong>, innan ESB — svæðið er Þýskaland eða Frakkland. Hýsta varan gæti síðar flust til franskrar þjónustuveitu.",
+    "text": "Nessie Cloud keyrir hjá <strong>evrópskum hýsingaraðilum</strong> — Scaleway, Hetzner og fleirum. Við veljum bestu þjónustuna hjá hverjum aðila, þannig að mismunandi hlutar vörunnar geta keyrt hjá mismunandi aðilum, allir í Evrópu.",
     "gap": "Nákvæmari upplýsingar en þetta — tiltekin starfsstöð, borg eða gagnaver — eru vísvitandi ekki gefnar hér, því að þær myndu úreldast án þess að nokkur tæki eftir."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Úttektarslóðin",
     "recorded": "Hver afdrifarík aðgerð er skráð: hver framkvæmdi hana og í hvaða hlutverki — manneskja, fulltrúi, þjónusta —, hvað var gert, við hvaða auðlind, í hvaða stofnun, verkefni, teymi eða rás, hvort það tókst eða var hafnað, hvers vegna, og auðkenni beiðninnar, vistfangið og notandaforritið sem hún kom með.",
-    "chained": "Skráin er eingöngu viðbótarskrá samkvæmt hönnun og engin leið er til að skrifa í hana utan frá: <code>POST /api/audit-log</code> er ekki til, og það er vísvitandi. Færslurnar eru tengdar í keðju — hver ber SHA-256-samantekt á eigin stöðluðum reitum ásamt samantekt fyrri færslu fyrir stofnunina — svo breytt eða fjarlægð röð rýfur keðjuna og það er hægt að greina. Eigandi stofnunar getur gengið keðjuna hvenær sem er og fær að vita hvar hún rofnaði fyrst, ef hún gerði það.",
+    "chained": "Skráin er eingöngu viðbótarskrá samkvæmt hönnun og engin leið er til að skrifa í hana utan frá: <code>POST /api/audit-log</code> er ekki til, og það er vísvitandi. Færslurnar eru tengdar í keðju — hver ber SHA-256-samantekt á eigin stöðluðum reitum ásamt samantekt fyrri færslu fyrir stofnunina — svo breytt eða fjarlægð röð rýfur keðjuna og það er hægt að greina. Eigandi eða stjórnandi stofnunar getur gengið keðjuna hvenær sem er og fær að vita hvar hún rofnaði fyrst, ef hún gerði það.",
     "qualifications": "Tveir heiðarlegir fyrirvarar. Keðjan gerir skrána <em>sýnilega ef átt er við hana</em>, ekki ónæma fyrir því: það er engin afturköllun skrifréttinda á gagnagrunnsstigi og engin geymsla sem má aðeins skrifa í einu sinni að baki henni, svo tryggingin felst í uppgötvun, ekki fyrirbyggingu. Og færslur eru geymdar ótímabundið sjálfgefið — stillanleg varðveisla með útflutningi áður en eytt er er hönnuð, ekki smíðuð. Færslum er einnig bannað að innihalda leyndarmál eða fullan texta beiðna, og fast safn viðkvæmra heita á lýsigagnareitum er hulið við innskráningu í skrána."
   },
   "ledger": {
     "title": "Kostnaðarbókin",
-    "recorded": "Hvert kall á líkan er skráð á stofnunina, og á notandann, teymið, verkefnið, rásina, fulltrúann og keyrsluna sem það kom frá, með þeim táknum sem það notaði og bæði kostnaðinum sem veitan tilkynnir og eigin mati Nessie hlið við hlið. Mælikvarði sem veitan tilkynnir ekki er geymdur sem null í stað þess að vera giskað á. Eigandi stofnunar getur lesið skýrslurnar.",
+    "recorded": "Hvert kall á líkan er skráð á stofnunina, og á notandann, teymið, verkefnið, rásina, fulltrúann og keyrsluna sem það kom frá, með þeim táknum sem það notaði og bæði kostnaðinum sem veitan tilkynnir og eigin mati Nessie hlið við hlið. Mælikvarði sem veitan tilkynnir ekki er geymdur sem null í stað þess að vera giskað á. Eigandi eða stjórnandi stofnunar getur lesið skýrslurnar.",
     "telemetry": "Þessi bók er rekstrarmælingar — hvað stofnun eyddi og fyrir hvers hönd. Hún er ekki reikningur og ekki innheimtuheimild."
   },
   "thirdParties": {
     "title": "Þriðju aðilar þegar þú notar hýstu vöruna",
     "fixed": "Hýst uppsetning talar við lítið, fast safn þjónusta. Umferð líkana og vefleit fer ekki beint til veitna: hvort tveggja fer út um eina gátt sem UnlikeOtherAI rekur, og þar eru líkana- og leitarveiturnar að baki. Innskráning og innheimta fara til auðkenningarþjónustu UnlikeOtherAI. Leyndarmálahvelfingin er sjálfhýst við hlið forritsins. Myndsímtalstenglar sem þjónninn býr til nota sjálfgefið opinberu Jitsi-þjónustuna.",
     "off": "Nær allt annað er slökkt þar til rekstraraðili stillir það, og segir frá því frekar en að bila þegjandi: tengdir Google-, Microsoft- og Slack-reikningar; tölvupóstur fulltrúa í gegnum Amazon SES, sem uppsetning rekur í eigin reikningi án milliliðar; ýtitilkynningar í síma og vafra; tengingar við rannsóknir og verkefnaveitur; skýjavafrar. Tvö atriði er vert að nefna því þau breyta því hvert gögn fara:",
-    "mailboxes": "<strong>Tengd pósthólf haldast hjá þinni veitu.</strong> Póstur er lesinn yfir þinn eigin IMAP- eða SMTP-þjón; Nessie geymir lykilorðið, innsiglað, og ekkert annað um reikninginn.",
-    "voice": "<strong>Símtöl fara ekki í gegnum Nessie.</strong> API-ið útvegar aðgangsgögn og biðlarinn opnar hljóðtenginguna sjálfur, svo hljóðið berst aldrei til Nessie-þjóns.",
+    "mailboxes": "<strong>Tengd pósthólf haldast hjá þinni veitu.</strong> Póstur er lesinn beint frá veitunni þinni, yfir IMAP og SMTP eða innskráningu veitunnar sjálfrar; Nessie geymir innsiglað aðgangsgagn og ekkert annað um reikninginn. Pósthólf sem þú tengir við Clients-pósthólfið er undantekning: þú ert að biðja um að samtölin séu geymd með hverjum viðskiptavini, og því eru þau afrituð inn.",
+    "voice": "<strong>Símtöl í forritinu fara ekki í gegnum Nessie.</strong> API-ið útvegar aðgangsgögn og biðlarinn opnar hljóðtenginguna sjálfur. Upptaka með raddinnslætti og símtöl í síma eru önnur saga: hljóðið fer í gegnum Nessie til tal- og líkanaveitnanna sem vinna úr því.",
     "headers": "Eitt atriði í ályktunum fylgir sömu meginreglu: undirrituð auðkennishaus um þann sem kallar eru aðeins send til stillts spjallþjóns, svo að þótt vigrar séu sendir á annan endapunkt fær sá endapunktur aldrei umboðsfullyrðingu um þann sem á textann sem verið er að vigra.",
-    "gap": "Á hvaða líkani hýsta varan keyrir sjálfgefið, og hvað veita þess líkans gerir við umferðina sem hún fær — þar á meðal hvort nota megi hana til þjálfunar — er ekki tilgreint á þessari síðu fyrr en hægt er að tilgreina það rétt og halda því réttu. Það er stilling í uppsetningu, og sjálfhýst uppsetning velur það sjálf."
+    "providers": "Hýsta varan notar nokkrar ályktunarveitur og velur á milli þeirra eftir kostnaði og gæðum. Stofnun mun geta valið í stjórnborðinu hvaða veitur fulltrúar hennar mega nota: aðeins vestrænar, aðeins evrópskar, aðeins kínverskar, eða engin ósk — hagkvæmasta veitan fyrir hvert verk. Sjálfhýst uppsetning velur sjálf."
   },
   "yourself": {
     "title": "Ef reksturinn er í þínum höndum breytist allt þetta",

@@ -42,6 +42,10 @@
           "label": "Digitális munkatársak",
           "summary": "Egyetlen kódrészlet ügynököt tesz abba a szoftverbe, amelyet már használsz."
         },
+        "browsers": {
+          "label": "Böngészőt használó ügynökök",
+          "summary": "Jelentkezz be egyszer egy fiókba; az ügynökök bármely weboldalon dolgoznak, akár van csatlakozó, akár nincs."
+        },
         "industries": {
           "label": "Iparágak",
           "summary": "Szabadulószobák, éttermek, építészek, kivitelezők, sörfőzdék és még sok más."
@@ -90,6 +94,7 @@
       "sales": "Értékesítési osztály",
       "crm": "CRM és ügyfélcsatornák",
       "employees": "Digitális munkatársak",
+      "browsers": "Böngészőt használó ügynökök",
       "industries": "Iparágak"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitális munkatársak",
       "title": "Digitális munkatársak a saját szoftveredben",
       "summary": "Egyetlen kódrészlet egy Nessie-ügynököt tesz abba a webes alkalmazásba vagy adminisztrációs felületbe, amelyet a csapatod már használ."
+    },
+    "browsers": {
+      "navLabel": "Böngészőt használó ügynökök",
+      "title": "Ügynökök, akik úgy használnak böngészőt, mint bárki más",
+      "summary": "Jelentkezz be egyszer egy fiókba, és az ügynökök a céged bármely weboldalán dolgoznak, akár van hozzá csatlakozó, akár nincs."
     },
     "siteAgents": {
       "navLabel": "Weboldali ügynök beállítása",

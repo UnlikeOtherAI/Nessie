@@ -34,7 +34,7 @@
     "noRedis": "<strong>M’hemm l-ebda Redis.</strong> Il-kju tax-xogħlijiet u t-transport tal-ħin reali huma t-tnejn mibnija fuq Postgres, b’deċiżjoni u mhux b’nuqqas ta’ ħsieb — il-kodiċi tal-Google Cloud jneħħi l-modules tal-Pub/Sub u tar-Redis għall-istess raġuni.",
     "ports": {
       "heading": "Portijiet",
-      "local": "Fl-iżvilupp lokali l-API hija fuq <code>5454</code> u l-admin fuq <code>5455</code>. Dawk iż-żewġ portijiet huma fissi u mhux negozjabbli: għodod oħra fir-repożitorju, inklużi s-suites tat-test tal-brawżer, jassumuhom, u jekk tibda xi servizz f’port ieħor biex tevita kunflitt, l-għodda li tiddependi minnu tinkiser minflok ma taħdem madwarha.",
+      "local": "Fl-iżvilupp lokali l-API hija fuq <code>5454</code> u l-admin fuq <code>5455</code> bħala default. Checkout jista’ jieħu par tiegħu billi jissettja <code>NESSIE_API_PORT</code> u <code>NESSIE_ADMIN_PORT</code>, fl-ambjent jew fil-<code>.env</code> tar-repożitorju; kull għodda fir-repożitorju, inklużi s-suites tat-test tal-browser, taqra l-istess żewġ valuri. Agħżel il-par qabel tibda u żommu: jekk tmexxi servizz li jkun diġà qed jaħdem lejn port ieħor, l-admin jibqa’ jkellem l-API ħażina.",
       "production": "Il-produzzjoni hija differenti u ma tinbidilx b’din ir-regola. Il-kontenitur tal-API jisma’ internament fuq <code>5554</code> (imwaħħal b’<code>NESSIE_API_PORT</code>) u r-relay tal-push fuq <code>5556</code>, it-tnejn wara l-reverse proxy."
     }
   },

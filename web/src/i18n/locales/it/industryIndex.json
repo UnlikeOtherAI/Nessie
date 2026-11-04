@@ -16,7 +16,8 @@
     "support": "Assistenza clienti dai tuoi documenti",
     "translation": "Ogni lingua",
     "documents": "I tuoi documenti",
-    "employees": "Dipendenti digitali nel tuo software"
+    "employees": "Dipendenti digitali nel tuo software",
+    "browser": "Agenti con browser"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Studi di architettura",
-      "subtitle": "Ogni comune e ogni grande cliente sotto controllo per il prossimo bando.",
+      "subtitle": "I comuni e i grandi clienti che indichi, tenuti d’occhio per il prossimo bando.",
       "title": "Uno studio di architettura con quattro proposte pronte ogni mattina",
-      "summary": "Agenti che monitorano i portali urbanistici di ogni comune e le 500 aziende più grandi in cerca di lavori di architettura, e preparano le offerte prima del tuo arrivo."
+      "summary": "Di’ a un agente di tenere d’occhio ogni comune e le maggiori aziende per lavori di architettura, e le offerte sono preparate prima del tuo arrivo."
     },
     "builders": {
       "label": "Imprese edili e artigiani",

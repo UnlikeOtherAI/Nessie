@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Ressourcefamilierne",
-    "intro": "Der er omkring 665 endpoints fordelt på 95 rutemoduler, for mange til at liste. De grupperes i familier, og når du kender en families præfiks, er de enkelte ruter forudsigelige — en samling under præfikset, en post under den og navngivne handlinger som <code>POST</code>-understier.",
+    "intro": "Der er langt over tusind endpoints, for mange til at liste. De grupperes i familier, og når du kender en families præfiks, er de enkelte ruter forudsigelige — en samling under præfikset, en post under den og navngivne handlinger som <code>POST</code>-understier.",
     "columns": {
       "family": "Familie",
       "prefix": "Præfiks",
@@ -103,7 +103,7 @@
         "family": "Godkendelser"
       },
       "audit": {
-        "covers": "Organisationens hash-kædede revisionsspor med et verifikationsendpoint. Kun for ejere.",
+        "covers": "Organisationens hash-kædede revisionsspor med et verifikationsendpoint. Ejere og administratorer.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Forbundne værktøjer"
       },
       "cost": {
-        "covers": "Token- og omkostningsregnskab, budgetter og kørselstider; separat kreditter og påfyldninger. Kun for ejere.",
+        "covers": "Token- og omkostningsregnskab, budgetter og kørselstider; separat kreditter og påfyldninger. Ejere og administratorer.",
         "family": "Omkostninger og forbrug"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Uploads"
       }
     },
-    "rights": "Rettigheder håndhæves pr. rute, ikke pr. familie. Overordnet set er revisionsloggen, omkostningsregnskabet, politikregler og inferens-kontrolplanen overflader for organisationsejere, mens samtaler, projekter, viden og godkendelser er åbne for ethvert medlem og indsnævret af det, medlemmet faktisk kan se."
+    "rights": "Rettigheder håndhæves pr. rute, ikke pr. familie. Overordnet set er revisionsloggen, omkostningsregnskabet, politikregler og inferens-kontrolplanen overflader for organisationens ejere og administratorer, mens samtaler, projekter, viden og godkendelser er åbne for ethvert medlem og indsnævret af det, medlemmet faktisk kan se."
   },
   "examples": {
     "heading": "Arbejdede eksempler",

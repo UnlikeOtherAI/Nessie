@@ -10,7 +10,11 @@
     "demo": {
       "channel": "WhatsApp · 40 clientes habituales",
       "message": "Ya ha llegado la nueva temporada. ¿Quieres que te guardemos tu talla?",
-      "languages": ["Inglés", "Polaco", "Portugués"],
+      "languages": [
+        "Inglés",
+        "Polaco",
+        "Portugués"
+      ],
       "chip": "40 enviados · 12 reservados · 9 vendidos"
     }
   },
@@ -42,7 +46,7 @@
   },
   "social": {
     "title": "Redes sociales, a través de un navegador",
-    "text": "Los agentes tienen navegadores: en la nube o en un ordenador tuyo. Préstale uno al agente de marketing y accederá a tu cuenta de Facebook, Instagram o TikTok y trabajará en ella como lo harías tú: publica las entradas que has aprobado, responde a comentarios y mensajes con tu voz e informa de lo hecho. Enséñale una vez. Si algo no te gusta, díselo y no volverá a ocurrir.",
+    "text": "Los agentes tienen <browsers>navegadores</browsers>: en la nube o en un ordenador tuyo. Inicia sesión una vez con la cuenta de Facebook, Instagram o TikTok de la empresa en el navegador del equipo, da acceso al navegador al agente de marketing y trabajará allí como lo harías tú: publica las entradas que has aprobado, responde a comentarios y mensajes con tu voz e informa de lo hecho. Enséñale una vez. Si algo no te gusta, díselo y no volverá a ocurrir.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Especial del viernes: tagliatelle con setas silvestres. Reserva mesa en el enlace.",

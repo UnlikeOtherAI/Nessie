@@ -29,7 +29,7 @@
       "heading": "Gegevens die je agents tegenkomen tijdens hun werk",
       "intro": "Dit is het onderdeel dat de meeste aandacht verdient, omdat een agent verder reikt dan een chat-app.",
       "items": [
-        "<strong>Gekoppelde mailboxen.</strong> Als iemand een mailbox koppelt — de eigen of het gedeelde adres van een team — kan een agent die lezen en erin antwoorden. Mail van een gekoppeld account wordt <em>live</em> bij je aanbieder gelezen: Nessie bewaart de inloggegevens en een auditregistratie, importeert de berichten niet en laat geen gekopieerde correspondentie achter wanneer je de koppeling verbreekt. Maar terwijl een agent aan een bericht werkt, staat de inhoud van dat bericht in Nessie en wordt die naar een model gestuurd. Iedereen die naar die mailbox schrijft, krijgt hiermee te maken, en heeft daar nooit mee ingestemd.",
+        "<strong>Gekoppelde mailboxen.</strong> Als iemand een mailbox koppelt — de eigen of het gedeelde adres van een team — kan een agent die lezen en er namens die persoon vanuit versturen. Mail van een gekoppeld account wordt <em>live</em> bij je aanbieder gelezen: Nessie bewaart de inloggegevens en een auditregistratie, importeert de berichten niet en laat geen gekopieerde correspondentie achter wanneer je de koppeling verbreekt. De uitzondering is een mailbox die je aan de klantinbox koppelt, zoals <code>sales@</code> of <code>support@</code>: daar vraag je om de gesprekken bij het dossier van elke klant te bewaren, dus Nessie kopieert de berichten van die mailbox naar binnen, met een beperkte hoeveelheid eerdere geschiedenis. Hoe dan ook staat de inhoud van een bericht in Nessie zolang een agent eraan werkt, en wordt die naar een model gestuurd. Iedereen die naar die mailbox schrijft, krijgt hiermee te maken, en heeft daar nooit mee ingestemd.",
         "<strong>Gehoste agentmailboxen.</strong> Een omgeving kan een agent ook een eigen adres geven. Mail naar dat adres wordt <em>wel</em> in Nessie opgeslagen: het bericht wordt verwerkt, de bijlagen worden opgeslagen en het ruwe origineel wordt na een instelbare periode (30 dagen, tenzij de beheerder dat wijzigt) uit de inkomende opslagbucket verwijderd.",
         "<strong>Het web en browsers.</strong> Agents kunnen pagina’s ophalen, zoekopdrachten uitvoeren en een echte browsersessie aansturen. Een persoon kan een agent een privébrowser lenen die beperkt is tot genoemde sites, voor ten hoogste vijftien minuten. Nessie bewaart ook een kleine schermafbeelding van elk tabblad waarop de browser van een agent is achtergelaten, zodat het product die kan tonen — wat betekent dat die afbeeldingen de inhoud van een pagina waarop is ingelogd kunnen bevatten.",
         "<strong>Gekoppelde tools.</strong> MCP-servers, agenda’s en andere integraties die je koppelt, leveren gegevens aan in de context van de agent, en die gegevens gaan samen met al het andere naar het model."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Deze website",
-      "body": "Zie sectie 9 voor voorkeurscookies en de lokale landopzoeking die voor de kop op de homepage wordt gebruikt. Er wordt op nessie.works op dit moment geen analysetool geladen."
+      "body": "Zie sectie 9 voor voorkeurscookies, analyse en de lokale landopzoeking die voor de kop op de homepage wordt gebruikt."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Modelaanbieders — de belangrijkste",
       "leaves": "Wanneer een agent draait, gaat de inhoud van het gesprek naar een taalmodel. Dat betekent dat de berichten, de relevante bestanden, de mail waaraan hij werkt en de resultaten van de tools die hij aanriep Nessie verlaten en terechtkomen bij de modelaanbieder waarmee jouw omgeving is geconfigureerd. Er is geen manier om een agent te laten draaien zonder dat dit gebeurt.",
       "which": "Welke aanbieder dat is, hangt af van de configuratie. Nessie kan praten met een kleine, vaste set aanbieders die in de code genoemd staan, of met elk OpenAI-compatibel eindpunt dat een beheerder opgeeft, en individuele personen kunnen hun eigen AI-abonnementen koppelen, zodat hun agents draaien op een account waarvoor ze al betalen. In Nessie Cloud lopen aanroepen via een gateway van UnlikeOtherAI, die ze doorgeeft aan de upstream-aanbieder, samen met ondertekende informatie over de organisatie, het team, de persoon, de agent en de run waar de aanroep vandaan komt. Webzoeken en diepgaand onderzoek lopen via dezelfde gateway.",
-      "training": "<strong>Sommige modelniveaus zijn goedkoper omdat de upstream-aanbieder op het verkeer mag trainen.</strong> Dat is een echte afweging die de keuze van het model met zich meebrengt, en ze geldt voor klantinhoud. De configuratie die vandaag in deze repository wordt meegeleverd, kiest voor het gehoste product zo’n niveau. We wijzen hier expliciet op in plaats van het weg te stoppen, want niemand mag het pas ontdekken door een configuratiebestand te lezen."
+      "providers": "Nessie Cloud gebruikt meerdere inferentieproviders, voor chat en voor embeddings, en kiest daartussen op kosten en kwaliteit. Sommige zitten buiten de EU. Een organisatie kan straks in Admin kiezen welke providers haar agents mogen gebruiken: alleen westerse providers, alleen Europese providers, alleen Chinese providers, of geen voorkeur, waarbij Nessie voor elke taak de efficiëntste provider kiest."
     },
     "others": {
       "heading": "Anderen op wie wij vertrouwen",
       "items": [
-        "<strong>Hosting</strong> — Hetzner, in Duitsland of Frankrijk. Zie sectie 6.",
+        "<strong>Hosting</strong> — Europese hostingproviders zoals Scaleway en Hetzner, per dienst gekozen. Zie sectie 6.",
         "<strong>Identiteit</strong> — UnlikeOtherAI SSO, waar je account, profiel en organisatielidmaatschap staan.",
         "<strong>Betalingen</strong> — je abonnement en afrekening worden afgehandeld door UnlikeOtherAI, en kaartbetalingen worden verwerkt door Stripe. Nessie zelf slaat geen kaartgegevens, abonnement of factuur op.",
-        "<strong>De diensten die een functie nodig heeft.</strong> Gehoste agentmailboxen verzenden en ontvangen via Amazon SES. Cloudbrowsersessies draaien bij een browseraanbieder van een derde partij. Spraakgesprekken met je assistent openen een directe audioverbinding tussen je apparaat en Google. Vergaderlinks worden aangemaakt bij de aanbieder die je organisatie koos — Google Meet, Jitsi of Microsoft Teams. Mobiele meldingen lopen via de pushdiensten van Apple en Google en bevatten een interne verwijzing in plaats van de inhoud van een bericht.",
+        "<strong>De diensten die een functie nodig heeft.</strong> Gehoste agentmailboxen verzenden en ontvangen via Amazon SES. De telefoonnummers, gesprekken en sms-berichten van agents lopen via Twilio. Berichten en reacties van Facebook en Instagram komen binnen via de officiële API van Meta. Cloudbrowsersessies draaien op Browserbase. Spraakgesprekken met je assistent in de app openen een directe audioverbinding tussen je apparaat en Google; gedicteerde berichten worden via onze gateway getranscribeerd door Google Speech-to-Text. Agentgeheugen wordt bewaard door remember.ninja, een geheugendienst die wij zelf beheren. Vergaderlinks worden aangemaakt bij de aanbieder die je organisatie koos — Google Meet, Jitsi of Microsoft Teams. Mobiele meldingen lopen via de pushdiensten van Apple en Google en bevatten een interne verwijzing in plaats van de inhoud van een bericht.",
         "<strong>Storingsrapportage.</strong> Gesaneerde JavaScript-fouten van de gehoste app gaan naar de EU-dataregio van Sentry. Native crashrapporten van iOS en Android gaan naar Google Firebase Crashlytics. Deze aanbieders kunnen netwerk- en apparaatmetadata verwerken die nodig is om rapporten te bezorgen en te groeperen. Wij voegen niet bewust de inhoud van Nessie-gesprekken toe aan die rapporten.",
-        "<strong>Alles wat je zelf koppelt</strong> — je mailaanbieder, je MCP-servers, je eigen AI-accounts. Dat zijn jouw relaties en het beleid van jouw aanbieders is van toepassing."
+        "<strong>Gebruiksmeting.</strong> De Nessie-apps tellen per dag welke onderdelen worden geopend en of een paar acties lukken, zonder inhoud; het land wordt uit de verbinding afgeleid en weggegooid, en de dagtotalen gaan naar Google Analytics. Je kunt dit uitzetten onder Je instellingen → Profiel → Help Nessie verbeteren. Om je taal bij het eerste bezoek te kiezen, vraagt de app aan GeoJS het land van je verbinding.",
+        "<strong>Alles wat je zelf koppelt</strong> — je mailaanbieder, je MCP-servers, je eigen AI-accounts en diensten zoals HubSpot, Mailchimp, LinkedIn of Xero. Dat zijn jouw relaties en het beleid van jouw aanbieders is van toepassing."
       ],
       "disclosure": "Wij verstrekken persoonsgegevens ook wanneer de wet dat vereist, en aan professionele adviseurs die gebonden zijn aan geheimhouding."
     }
   },
   "location": {
     "heading": "6. Waar je gegevens staan en doorgifte buiten de EU",
-    "hosting": "Nessie Cloud draait op infrastructuur van <strong>Hetzner</strong> in <strong>Duitsland of Frankrijk</strong>. Beide liggen in de EU. Wij kunnen later naar een andere EU-aanbieder verhuizen.",
+    "hosting": "Nessie Cloud draait op <strong>Europese hostingproviders</strong> — Scaleway, Hetzner en andere. We kiezen bij elk de beste dienst die hij biedt, dus verschillende onderdelen van het product kunnen bij verschillende providers draaien, allemaal in Europa.",
     "outside": "In één belangrijk geval blijft je inhoud niet binnen die grens: wanneer een agent draait, gaat het verzoek naar een modelaanbieder, en die kan het buiten de EU verwerken. Hetzelfde geldt voor zoeken, voor browsersessies, voor spraakgesprekken en voor alles wat je zelf koppelt. Zelf hosten brengt de opslag onder je eigen controle, maar verandert daar op zich niets aan — de modelaanroep verlaat nog steeds je gebouw."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Een tijdelijke toekenning van een privébrowser verloopt na ten hoogste vijftien minuten.",
       "Identiteitscaches worden alleen in het geheugen bewaard en verlopen na seconden of minuten; ze zijn nooit een duurzame opslag.",
       "Firebase geeft aan dat Crashlytics crashtraces en bijbehorende installatie-identificaties 90 dagen bewaart voordat het begint met verwijderen. De bewaartermijn van gebeurtenissen bij Sentry volgt het abonnement dat voor onze EU-organisatie is ingesteld.",
-      "Als je de koppeling met een gekoppelde mailbox verbreekt, blijft er geen gekopieerde correspondentie achter, omdat er niets is bewaard."
+      "Als je de koppeling met een gekoppelde mailbox verbreekt, blijft er geen gekopieerde correspondentie achter, omdat er niets is bewaard. Mail van een mailbox die aan de klantinbox is gekoppeld, blijft als gespreksgeschiedenis staan totdat ze wordt verwijderd."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Je cookiekeuze</strong> wordt opgeslagen in een eigen cookie met de naam <code>nessie-cookie-consent</code>, een jaar lang ingesteld op <code>nessie.works</code> en de subdomeinen, zodat één keer antwoorden genoeg is. Het bevat één waarde — of je analyse hebt toegestaan — en geen identificatie. Er wordt ook een kopie bewaard in de lokale opslag van je browser, voor het geval cookies worden geblokkeerd. Geen van beide wordt door een server gelezen.",
       "<strong>Een voorkeurscookie</strong>, <code>nessie-device-colour</code>, onthoudt welke kleur je op de homepage voor de computer hebt gekozen. Het is een eigen cookie, geldt een jaar en bevat een kleurnaam.",
-      "<strong>Analyse staat uit tenzij je haar aanzet.</strong> De balk biedt de keuze, wij onthouden je antwoord en weigeren kost je niets."
+      "<strong>Analyse staat uit tenzij je haar aanzet.</strong> De balk biedt de keuze, wij onthouden je antwoord en weigeren kost je niets. Onze analysetool is Google Analytics en op deze website draait die pas nadat je dat toestaat."
     ],
-    "noAnalytics": "<strong>Er staat op dit moment geen analysetool op deze website</strong> — geen trackingscript, geen advertentiepixel, geen tag van een derde partij van welke aard dan ook. De toestemmingsbesturing bestaat zodat het antwoord al is vastgelegd mocht dat ooit veranderen. Je kunt de balk opnieuw openen en je keuze wijzigen via de cookielink in de voettekst.",
+    "noTracking": "Zonder jouw toestemming is er geen trackingscript, geen advertentiepixel en geen tag van een derde partij van welke aard dan ook. Je kunt de balk opnieuw openen en je keuze wijzigen via de cookielink in de voettekst. De gebruikstellingen die de Nessie-apps versturen, staan beschreven in sectie 5.",
     "signIn": "Inloggen in het product plaatst cookies en slaat tokens op die strikt noodzakelijk zijn om je ingelogd te houden. Ze zijn niet optioneel en worden niet gebruikt om je te volgen."
   },
   "rights": {

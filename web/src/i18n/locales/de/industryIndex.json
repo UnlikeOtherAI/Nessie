@@ -16,7 +16,8 @@
     "support": "Kundensupport aus Ihren Dokumenten",
     "translation": "Jede Sprache",
     "documents": "Ihre Dokumente",
-    "employees": "Digitale Mitarbeitende in Ihrer eigenen Software"
+    "employees": "Digitale Mitarbeitende in Ihrer eigenen Software",
+    "browser": "Agenten mit Browser"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Architekturbüros",
-      "subtitle": "Jede Kommune und jeder große Auftraggeber wird für die nächste Ausschreibung beobachtet.",
+      "subtitle": "Die Kommunen und großen Auftraggeber, die Sie benennen, werden für die nächste Ausschreibung beobachtet.",
       "title": "Ein Architekturbüro mit vier Angeboten, die jeden Morgen bereitliegen",
-      "summary": "Agenten, die die Planungsportale jeder Kommune und die 500 größten Unternehmen auf Architekturaufträge beobachten und die Angebote vorformulieren, bevor Sie ins Büro kommen."
+      "summary": "Sagen Sie einem Agenten, er solle jede Kommune und die größten Unternehmen auf Architekturaufträge beobachten, und die Angebote sind vorformuliert, bevor Sie ins Büro kommen."
     },
     "builders": {
       "label": "Bauunternehmen und Handwerk",

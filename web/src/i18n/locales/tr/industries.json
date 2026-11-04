@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Bir mimarlık ofisinin ihtiyaç duyduğu iş her gün bir yerde yayımlanır: belediyenin ihale portalında, bir konut derneğinin ihale listesinde, büyük bir şirketin yeni bir arazi için yaptığı basın açıklamasında. Sekiz kişilik bir ofiste hepsini okuyacak zaman kimsede yoktur; bu yüzden ofis işi, rakip kazandığında öğrenir.",
-        "Nessie’nin ajanları ülkeyi belediyelerine ve idari bölgelerine ayırır ve her birini izler. Mimar gerektirebilecek işler için İngiltere’nin en büyük 500 şirketini de izler. Bir şey uyduğunda ajan kısa bilgiyi okur, portföyünüzle karşılaştırır ve ilgi bildirimini hazırlar. Siz dört teklifle karşılaşırsınız; okuyup teklif vermeye değenleri onaylarsınız."
+        "Araştırma ajanına neyi izleyeceğini söyleyin — örneğin Birleşik Krallık’taki her belediye ve en büyük 500 şirket — listeyi kendisi oluşturur: her belediyeyi ve ihale portalını bulur, bölgeye göre haritalar ve belirlediğiniz takvime göre denetler. Şirketlerin duyurularını, bir mimara ihtiyaç duyacak her şey için okur. Bir şey uyduğunda ajan kısa bilgiyi okur, portföyünüzle karşılaştırır ve ilgi bildirimini hazırlar. Siz dört teklifle karşılaşırsınız; okuyup teklif vermeye değenleri onaylarsınız."
       ],
       "lines": {
         "tenders": {
           "label": "İhaleler",
-          "title": "Her gece her belediye portalı okunur.",
-          "summary": "Her biri kendi portalına sahip üç yüz on yedi belediye. Ajan hepsini her gece okur ve ofise uyanları tutar.",
+          "title": "İstediğiniz her belediye portalı, her gece okunur.",
+          "summary": "Ülkedeki her belediyeyi isteyin; ajan hepsini bulur, her birinin portalını haritalar, gece boyunca okur ve ofise uyanları tutar.",
           "stages": [
             "Her belediyeyi izler",
             "Kısa bilgiyi okur",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Portalları gece boyunca okur",
-          "text": "Adını verdiğiniz bölgelerdeki her belediye, her gece. Bulunan her şey, siz görmeden önce portföyünüze göre puanlanır.",
+          "text": "Sizin için oluşturduğu listedeki her belediye, belirlediğiniz takvime göre. Bulduğu her şey, siz görmeden önce portföyünüze göre denetlenir.",
           "demo": {
             "source": "Belediye portalları · 317 izleniyor",
             "query": "mimari hizmetler",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Bir inşaat firması iki yerde iş kaybeder: hiç görmediği ihaleler ve keşifçisi şantiyedeyken bir hafta geç giden teklifler. Sonra da müşteri, sıvacının neden gelmediğini sormak için aramak zorunda kaldığında iyi niyetini kaybeder.",
-        "Nessie’nin ajanları çalıştığınız bölgelerdeki kamu ihale portallarını ve konut derneklerini izler, firmanın gelen kutusuna ulaşan her talebi okur ve teklifi sizin kendi fiyat listenizden hazırlar. İş sırasında şantiye şefinin kanaldaki mesajını, müşterinin SMS ile aldığı güncellemeye çevirir ve kamyon beklemeden malzemeleri sipariş eder."
+        "Nessie’nin ajanlarına çalıştığınız bölgelerdeki hangi kamu ihale portallarını ve konut derneklerini izleyeceklerini söyleyin; firmanın gelen kutusuna ulaşan her talebi okur ve teklifi sizin kendi fiyat listenizden hazırlar. İş sırasında şantiye şefinin kanaldaki mesajını, müşterinin SMS ile aldığı güncellemeye çevirir ve kamyon beklemeden malzemeleri sipariş eder."
       ],
       "lines": {
         "tenders": {

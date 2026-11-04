@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Det arbejde, et arkitektstudie vil have, bliver offentliggjort et sted hver dag: en kommunes udbudsportal, et boligselskabs udbudsliste, en stor virksomheds pressemeddelelse om en ny grund. Ingen i et studie med otte ansatte har timerne til at læse dem alle, så studiet hører om opgaven, når en konkurrent vinder den.",
-        "Nessies agenter deler landet op i dets kommuner og administrative områder og holder øje med hver enkelt. De holder øje med de 500 største virksomheder i Storbritannien for alt, der vil få brug for en arkitekt. Når noget passer, læser agenten oplægget, tjekker det mod din portefølje og udarbejder interessetilkendegivelsen. Du kommer ind til fire forslag, læser dem og godkender de, der er værd at byde på."
+        "Fortæl research-agenten, hvad den skal holde øje med – f.eks. alle kommuner i Storbritannien og de 500 største virksomheder – og den bygger selv listen: den finder hver kommune og dens udbudsportal, kortlægger dem efter region og tjekker dem efter den tidsplan, du angiver. Den læser virksomhedernes meddelelser for alt, der får brug for en arkitekt. Når noget passer, læser agenten oplægget, tjekker det mod din portefølje og udarbejder interessetilkendegivelsen. Du kommer ind til fire forslag, læser dem og godkender de, der er værd at byde på."
       ],
       "lines": {
         "tenders": {
           "label": "Udbud",
-          "title": "Hver kommuneportal læst, hver nat.",
-          "summary": "Tre hundrede og sytten kommuner, hver med sin egen portal. Agenten læser dem alle, hver nat, og gemmer dem, der passer til studiet.",
+          "title": "Hver kommuneportal, du bad om, læst hver nat.",
+          "summary": "Bed om alle landets kommuner, så finder agenten dem alle, kortlægger hver enkelts portal, læser dem natten over og gemmer dem, der passer til studiet.",
           "stages": [
             "Holder øje med hver kommune",
             "Læser oplægget",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Læser portalerne natten over",
-          "text": "Hver kommune i de regioner, du har angivet, hver nat. Det, den finder, scores mod din portefølje, før du ser det.",
+          "text": "Hver kommune på den liste, den byggede til dig, efter den tidsplan, du angiver. Det, den finder, tjekkes mod din portefølje, før du ser det.",
           "demo": {
             "source": "Kommuneportaler · 317 overvåget",
             "query": "arkitektydelser",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Et byggefirma taber opgaver to steder: de udbud, det aldrig så, og de tilbud, der gik ud en uge for sent, fordi kalkulatoren var på byggepladsen. Så taber det goodwill, når kunden må ringe for at spørge, hvorfor stukkatøren ikke kom.",
-        "Nessies agenter overvåger de offentlige udbudsportaler og boligselskaberne i de områder, du arbejder i, læser hver henvendelse, der når firmaets indbakke, og udarbejder tilbuddet ud fra din egen prisbog. Under opgaven gør de byggelederens besked i kanalen til den opdatering, kunden får pr. sms, og bestiller materialerne, før lastbilen må vente."
+        "Fortæl Nessies agenter, hvilke udbudsportaler og boligselskaber de skal holde øje med i de områder, du arbejder i; de læser hver henvendelse, der når firmaets indbakke, og udarbejder tilbuddet ud fra din egen prisbog. Under opgaven gør de byggelederens besked i kanalen til den opdatering, kunden får pr. sms, og bestiller materialerne, før lastbilen må vente."
       ],
       "lines": {
         "tenders": {

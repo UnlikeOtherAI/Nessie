@@ -141,10 +141,25 @@
         "text": "Egyszer megírod, minden feliratkozó a saját nyelvén olvassa, ember küldi el, ügynök követi.",
         "cta": "Kampányok"
       },
+      "mailboxes": {
+        "title": "Közös postafiókok",
+        "text": "A sales@, a support@ és a bookings@ összekötve, mindegyikhez a felelős ügynökkel és egy emberrel, aki dönt.",
+        "cta": "Postafiókok"
+      },
       "support": {
-        "title": "Ügyfélszolgálat és közösségi média",
-        "text": "Válaszok a saját dokumentumaidból, bármely nyelven; bejegyzések és válaszok a közösségi fiókjaidon egy böngészőn át, amelyet az ügynök vezérel.",
-        "cta": "Ügyfélszolgálat és közösségi média"
+        "title": "Ügyfélszolgálat",
+        "text": "Válaszok a saját dokumentumaidból, az ügyfeled nyelvén, egy ember pedig egy koppintásra van.",
+        "cta": "Ügyfélszolgálat"
+      },
+      "browsers": {
+        "title": "Böngészőt használó ügynökök",
+        "text": "Jelentkezz be egyszer egy fiókba, és az ügynökök a foglalási rendszeredben, a beszállítói portálodon vagy a közösségi fiókjaidban dolgoznak, mint bárki más.",
+        "cta": "Így működnek a böngészők"
+      },
+      "research": {
+        "title": "Kutatás",
+        "text": "Kérd el az ország összes önkormányzatát vagy egy régió összes kocsmáját: az ügynök megkeresi őket, feltérképezi, és tovább figyeli őket.",
+        "cta": "Kutatás"
       },
       "employees": {
         "title": "Digitális munkatársak",

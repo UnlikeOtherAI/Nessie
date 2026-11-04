@@ -145,10 +145,25 @@
         "text": "Scritte una volta, lette da ogni iscritto nella sua lingua, inviate da una persona, seguite da un agente.",
         "cta": "Campagne"
       },
+      "mailboxes": {
+        "title": "Caselle di posta condivise",
+        "text": "sales@, support@ e bookings@ collegati, ciascuno con l’agente responsabile e una persona che decide.",
+        "cta": "Caselle di posta"
+      },
       "support": {
-        "title": "Assistenza e social media",
-        "text": "Risposte dai tuoi documenti, in qualsiasi lingua; post e risposte sui tuoi account social tramite un browser guidato dall’agente.",
-        "cta": "Assistenza e social"
+        "title": "Assistenza clienti",
+        "text": "Risposte dai tuoi documenti, nella lingua del tuo cliente, con una persona a un tocco di distanza.",
+        "cta": "Assistenza"
+      },
+      "browsers": {
+        "title": "Agenti con browser",
+        "text": "Accedi a un account una volta e gli agenti lavorano nel tuo gestionale delle prenotazioni, nel portale del fornitore o negli account social come chiunque altro.",
+        "cta": "Come funzionano i browser"
+      },
+      "research": {
+        "title": "Ricerca",
+        "text": "Chiedi ogni comune del Paese, o ogni pub di una regione: l’agente li trova, li mappa e continua a tenerli d’occhio.",
+        "cta": "Ricerca"
       },
       "employees": {
         "title": "Dipendenti digitali",

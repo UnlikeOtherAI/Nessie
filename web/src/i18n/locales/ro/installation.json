@@ -34,7 +34,7 @@
     "noRedis": "<strong>Nu există Redis.</strong> Coada de sarcini și transportul în timp real se bazează pe Postgres, din decizie, nu din omisiune — arborele Google Cloud șterge modulele Pub/Sub și Redis din același motiv.",
     "ports": {
       "heading": "Porturi",
-      "local": "În dezvoltarea locală, API-ul rulează pe <code>5454</code>, iar interfața de administrare pe <code>5455</code>. Aceste două porturi sunt fixe și nu se negociază: alte unelte din depozit, inclusiv suitele de teste în browser, presupun aceste valori, iar pornirea oricăruia dintre servicii în altă parte, ca să evitați un conflict, strică uneltele în loc să rezolve problema.",
+      "local": "În dezvoltarea locală, API-ul rulează implicit pe <code>5454</code>, iar interfața de administrare pe <code>5455</code>. O copie de lucru își poate lua propria pereche setând <code>NESSIE_API_PORT</code> și <code>NESSIE_ADMIN_PORT</code>, în mediu sau în fișierul <code>.env</code> al depozitului; toate uneltele din depozit, inclusiv suitele de teste în browser, citesc aceleași două valori. Alegeți perechea înainte de pornire și păstrați-o: mutarea unui serviciu aflat în execuție pe alt port face ca interfața de administrare să comunice cu un API greșit.",
       "production": "Producția este altceva și nu este modificată de această regulă. Containerul API ascultă intern pe <code>5554</code> (fixat cu <code>NESSIE_API_PORT</code>), iar releul push pe <code>5556</code>, ambele în spatele proxy-ului invers."
     }
   },

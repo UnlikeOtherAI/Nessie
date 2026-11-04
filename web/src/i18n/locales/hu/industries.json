@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Az a munka, amelyre egy építészirodának szüksége van, minden nap valahol meg van jelentve: egy önkormányzati közbeszerzési portálon, egy lakásügyi szervezet pályázati listáján, egy nagy cég sajtóközleményében egy új telephelyről. Nyolc fős irodában senkinek nincs órája mindet elolvasni, így az iroda akkor tudja meg a munkát, amikor a versenytárs elnyeri.",
-        "A Nessie ügynökei az országot a hozzá tartozó önkormányzatokra és közigazgatási területekre bontják, és mindegyiket figyelik. Figyelik az Egyesült Királyság 500 legnagyobb cégét is, hogy lássák, mi igényel építészt. Ha valami illik, az ügynök elolvassa a kiírást, összeveti a portfóliódéval, és megírja a részvételi szándéknyilatkozatot. Négy ajánlat vár rád: elolvasod őket, és jóváhagyod azokat, amelyekre érdemes pályázni."
+        "Mondd meg a kutató ügynöknek, mit figyeljen – mondjuk az Egyesült Királyság minden önkormányzatát és az 500 legnagyobb céget –, és az maga építi fel a listát: megkeresi az összes önkormányzatot és a közbeszerzési portáljukat, régiók szerint feltérképezi őket, és az általad megadott ütemezés szerint ellenőrzi. Elolvassa a cégek bejelentéseit, hogy lássa, mi igényel építészt. Ha valami illik, az ügynök elolvassa a kiírást, összeveti a portfóliódéval, és megírja a részvételi szándéknyilatkozatot. Négy ajánlat vár rád: elolvasod őket, és jóváhagyod azokat, amelyekre érdemes pályázni."
       ],
       "lines": {
         "tenders": {
           "label": "Pályázatok",
-          "title": "Minden éjjel minden önkormányzati portál átolvasva.",
-          "summary": "317 önkormányzat, mindegyiknek saját portálja van. Az ügynök éjjel mindet átnézi, és megtartja azokat, amelyek illenek az irodához.",
+          "title": "Minden önkormányzati portál, amit kértél, minden éjjel átolvasva.",
+          "summary": "Kérd az ország minden önkormányzatát, és az ügynök mindet megtalálja, feltérképezi mindegyik portálját, éjjel átolvassa őket, és megtartja azokat, amelyek illenek az irodához.",
           "stages": [
             "Minden önkormányzatot figyel",
             "Elolvassa a kiírást",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Éjjel átolvassa a portálokat",
-          "text": "Minden éjjel minden önkormányzatot átolvas a megadott régiókban. Amit talál, a portfóliódhoz mérve pontozza, mielőtt te látnád.",
+          "text": "A listán, amelyet neked épített, minden önkormányzatot az általad megadott ütemezés szerint. Amit talál, azt a portfóliódhoz méri, mielőtt te látnád.",
           "demo": {
             "source": "Önkormányzati portálok · 317 figyelve",
             "query": "építészeti szolgáltatások",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Egy építőcég két helyen veszít munkát: azokon a pályázatokon, amelyeket soha nem látott, és azokon az árajánlatokon, amelyek egy héttel később mentek ki, mert a becslő a helyszínen volt. Aztán elveszíti a jóindulatot is, amikor az ügyfélnek fel kell hívnia, hogy megkérdezze, miért nem jött a vakoló.",
-        "A Nessie ügynökei figyelik a közbeszerzési portálokat és a lakásügyi szervezeteket abban a térségben, ahol dolgoztok, elolvassák minden megkeresést, amely a cég postaládájába érkezik, és az árajánlatot a saját árjegyzékedből írják meg. A munka alatt a munkavezető csatornában küldött üzenetét frissítéssé alakítják, amelyet az ügyfél SMS-ben kap, és megrendelik az anyagokat, mielőtt a kamionnak várnia kellene."
+        "Mondd meg a Nessie ügynökeinek, mely közbeszerzési portálokat és lakásügyi szervezeteket figyeljenek azokon a területeken, ahol dolgoztok; olvassák el minden megkeresést, amely a cég postaládájába érkezik, és az árajánlatot a saját árjegyzékedből írják meg. A munka alatt a munkavezető csatornában küldött üzenetét frissítéssé alakítják, amelyet az ügyfél SMS-ben kap, és megrendelik az anyagokat, mielőtt a kamionnak várnia kellene."
       ],
       "lines": {
         "tenders": {

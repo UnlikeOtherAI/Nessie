@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Prieskum a sledovanie súťaží",
-    "text": "Niektorá práca sa nepredáva; hľadá sa. Agenti rozdelia krajinu na samosprávy a správne oblasti a sledujú portály každej z nich. Sledujú najväčšie firmy kvôli oznámeniam, ktoré budú potrebovať to, čo robíte vy. Keď v pondelok príde stavebná firma alebo architektonický ateliér, štyri súťaže, o ktoré sa oplatí uchádzať, sú pripravené v návrhoch a zodpovedná osoba schváli tie, ktoré sa majú sledovať.",
+    "text": "Niektorá práca sa nepredáva; hľadá sa. Povedzte svojmu obchodnému agentovi, aby vyskúmal všetko v celom Spojenom kráľovstve, a urobí to: načíta každú samosprávu a správnu oblasť, zmapuje portál súťaží každej z nich a kontroluje ich podľa rozvrhu, ktorý určíte, vo vlastnom <browsers>prehliadači</browsers>. Povedzte mu, aby sledoval aj najväčšie firmy, a prečíta ich oznámenia kvôli všetkému, čo bude potrebovať to, čo robíte vy. Keď v pondelok príde stavebná firma alebo architektonický ateliér, súťaže, o ktoré sa oplatí uchádzať, sú pripravené v návrhoch a zodpovedná osoba schváli tie, ktoré sa majú sledovať.",
     "demo": {
       "source": "Portály · 317 samospráv",
       "query": "váš odbor",

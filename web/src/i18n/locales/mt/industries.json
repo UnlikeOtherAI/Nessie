@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Ix-xogħol li studjo tal-arkitettura jrid jiġi ppubblikat kuljum fi ħdan kemm hemm: il-portal tal-akkwist tal-kunsill, il-lista tat-tenders ta’ assoċjazzjoni tad-djar, komunikat stampa ta’ kumpanija kbira dwar sit ġdid. Ħadd f’studjo ta’ tmienja m’għandu s-sigħat biex jaqrahom kollha, u l-istudjo jisma’ bix-xogħol meta kompetitur jirbaħhu.",
-        "L-aġenti ta’ Nessie jaqsmu l-pajjiż fil-kunsilli u l-inħawi amministrattivi tiegħu u jsegwu kull wieħed. Jimmonitorjaw l-500 kumpanija l-kbar fir-Renju Unit għal kull ħaġa li se teħtieġ perit. Meta xi ħaġa taqbel, l-aġent jaqra l-brief, jiċċekkjaha kontra l-portfolio tiegħek u jabbozza l-espressjoni ta’ interess. Meta tasal, ikollok erba’ proposti; taqrahom u tapprova dawk li jistħoqqilhom offerta."
+        "Għid lill-aġent tar-riċerka x’għandu josserva — kull kunsill fir-Renju Unit, per eżempju, u l-500 kumpanija l-akbar — u hu jibni l-lista waħdu: isib kull kunsill u l-portal tal-akkwist tiegħu, jimmappjahom skont ir-reġjun u jiċċekkjahom skont l-iskeda li tistabbilixxi. Jaqra l-avviżi tal-kumpaniji għal kull ħaġa li se teħtieġ perit. Meta xi ħaġa taqbel, l-aġent jaqra l-brief, jiċċekkjaha kontra l-portfolio tiegħek u jabbozza l-espressjoni ta’ interess. Tidħol għal erba’ proposti, taqrahom, u tapprova dawk li jistħoqqilhom offerta."
       ],
       "lines": {
         "tenders": {
           "label": "Tenders",
-          "title": "Kull portal tal-kunsill maqra, kull lejla.",
-          "summary": "Tliet mija u sbatax-il kunsill, kull wieħed bil-portal tiegħu. L-aġent jaqrahom kollha, kull lejla, u jżomm dawk li jaqblu mal-istudjo.",
+          "title": "Kull portal tal-kunsill li tlabt, maqra kull lejla.",
+          "summary": "Itlob kull kunsill tal-pajjiż u l-aġent isibhom kollha, jimmappja l-portal ta’ kull wieħed, jaqrahom matul il-lejl u jżomm dawk li jaqblu mal-istudjo.",
           "stages": [
             "Isegwi kull kunsill",
             "Jaqra l-brief",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Jaqra l-portals matul il-lejl",
-          "text": "Kull kunsill fir-reġjuni li semmejt, kull lejla. Dak li jsib jiġi skorjat kontra l-portfolio tiegħek qabel ma tarah int.",
+          "text": "Kull kunsill fuq il-lista li bena għalik, skont l-iskeda li tistabbilixxi. Dak li jsib jiġi ċċekkjat kontra l-portfolio tiegħek qabel ma tarah int.",
           "demo": {
             "source": "Portals tal-kunsill · 317 immonitorjati",
             "query": "servizzi arkitettoniċi",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Kumpanija tal-bini titlef xogħol f’żewġ postijiet: it-tenders li qatt ma rat, u l-kwotazzjonijiet li marru ’l barra b’ġimgħa tard għax l-istimatur kien fuq is-sit. Imbagħad titlef il-fiduċja meta l-klijent ikollu jċempel biex jistaqsi għaliex il-plastrar ma ġiex.",
-        "L-aġenti ta’ Nessie jimmonitorjaw il-portals tat-tenders pubbliċi u l-assoċjazzjonijiet tad-djar fl-inħawi fejn taħdem, jaqraw kull enquiry li jasal fl-inbox tal-kumpanija, u jabbozzaw il-kwotazzjoni mill-ktieb tal-prezzijiet tiegħek stess. Matul ix-xogħol, jaqilbu l-messaġġ tal-maniġer tas-sit fil-kanal f’aġġornament li l-klijent jirċievi b’SMS, u jordnaw il-materjali qabel ma t-trakk jibqa’ jistenna."
+        "Għid lill-aġenti ta’ Nessie liema portals tas-sejħiet għall-offerti u liema assoċjazzjonijiet tad-djar għandhom josservaw fl-inħawi fejn taħdem; jaqraw kull enquiry li tasal fl-inbox tal-kumpanija, u jabbozzaw il-kwotazzjoni mill-ktieb tal-prezzijiet tiegħek stess. Matul ix-xogħol, jaqilbu l-messaġġ tal-maniġer tas-sit fil-kanal f’aġġornament li l-klijent jirċievi b’SMS, u jordnaw il-materjali qabel ma t-trakk ikollu jistenna."
       ],
       "lines": {
         "tenders": {

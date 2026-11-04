@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Il lavoro che uno studio di architettura cerca viene pubblicato ogni giorno da qualche parte: il portale degli appalti di un comune, l’elenco delle gare di un ente per l’edilizia abitativa, il comunicato di una grande azienda su un nuovo sito. Nessuno in uno studio di otto persone ha le ore per leggerli tutti, così lo studio viene a sapere di un incarico quando lo vince un concorrente.",
-        "Gli agenti di Nessie dividono il paese nei suoi comuni e nelle aree amministrative e le tengono d’occhio. Monitorano le 500 aziende più grandi del Regno Unito, per capire cosa avrà bisogno di un architetto. Quando qualcosa è adatto, l’agente legge il brief, lo confronta con il tuo portfolio e prepara la manifestazione di interesse. Ti arrivano quattro proposte: le leggi e approvi quelle per cui vale la pena concorrere."
+        "Di’ all’agente di ricerca che cosa tenere d’occhio — per esempio ogni comune del Regno Unito e le 500 aziende più grandi — e lui costruisce da solo l’elenco: trova ogni comune e il suo portale degli appalti, li mappa per regione e li controlla con la cadenza che stabilisci. Legge gli annunci delle aziende per capire che cosa avrà bisogno di un architetto. Quando qualcosa è adatto, l’agente legge il brief, lo confronta con il tuo portfolio e prepara la manifestazione di interesse. Ti arrivano quattro proposte: le leggi e approvi quelle per cui vale la pena concorrere."
       ],
       "lines": {
         "tenders": {
           "label": "Gare",
-          "title": "Ogni portale comunale letto, ogni notte.",
-          "summary": "Trecentodiciassette comuni, ciascuno con il suo portale. L’agente li legge tutti, ogni notte, e tiene quelli adatti allo studio.",
+          "title": "Ogni portale comunale che hai chiesto, letto ogni notte.",
+          "summary": "Chiedi ogni comune del Paese e l’agente li trova tutti, mappa il portale di ciascuno, li legge durante la notte e tiene quelli adatti allo studio.",
           "stages": [
             "Controlla ogni comune",
             "Legge il bando",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Legge i portali di notte",
-          "text": "Ogni comune delle regioni che hai indicato, ogni notte. Quello che trova viene valutato rispetto al tuo portfolio prima che tu lo veda.",
+          "text": "Ogni comune dell’elenco che ha costruito per te, con la cadenza che stabilisci. Quello che trova viene valutato rispetto al tuo portfolio prima che tu lo veda.",
           "demo": {
             "source": "Portali comunali · 317 monitorati",
             "query": "servizi di architettura",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Un’impresa edile perde lavoro in due punti: le gare che non ha mai visto, e i preventivi che partono con una settimana di ritardo perché il preventivatore è in cantiere. Poi perde la fiducia quando il cliente deve chiamare per chiedere perché lo stuccatore non è venuto.",
-        "Gli agenti di Nessie tengono d’occhio i portali pubblici delle gare e gli enti per l’edilizia abitativa nelle zone in cui lavori, leggono ogni richiesta che arriva nella casella dell’impresa e preparano il preventivo dal tuo listino prezzi. Durante il cantiere trasformano il messaggio del capocantiere nel canale in un aggiornamento che il cliente riceve via SMS, e ordinano i materiali prima che il camion debba aspettare."
+        "Di’ agli agenti di Nessie quali portali delle gare e quali enti per l’edilizia abitativa tenere d’occhio nelle zone in cui lavori; leggono ogni richiesta che arriva nella casella dell’impresa e preparano il preventivo dal tuo listino prezzi. Durante il cantiere trasformano il messaggio del capocantiere nel canale in un aggiornamento che il cliente riceve via SMS, e ordinano i materiali prima che il camion debba aspettare."
       ],
       "lines": {
         "tenders": {

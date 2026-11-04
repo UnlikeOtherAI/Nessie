@@ -16,7 +16,8 @@
     "support": "Atención al cliente con tus documentos",
     "translation": "Todos los idiomas",
     "documents": "Tus documentos",
-    "employees": "Empleados digitales en tu propio software"
+    "employees": "Empleados digitales en tu propio software",
+    "browser": "Agentes con navegador"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Estudios de arquitectura",
-      "subtitle": "Cada ayuntamiento y cada gran cliente vigilados para el próximo concurso.",
+      "subtitle": "Los ayuntamientos y los grandes clientes que indiques, vigilados para el próximo concurso.",
       "title": "Un estudio de arquitectura con cuatro propuestas esperándote cada mañana",
-      "summary": "Agentes que vigilan el portal de urbanismo de cada ayuntamiento y las 500 mayores empresas en busca de trabajos de arquitectura, y tienen las ofertas redactadas antes de que llegues."
+      "summary": "Dile a un agente que vigile todos los ayuntamientos y a las mayores empresas en busca de trabajos de arquitectura, y las ofertas estarán redactadas antes de que llegues."
     },
     "builders": {
       "label": "Constructores y gremios",

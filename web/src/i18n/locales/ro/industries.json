@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Lucrările pe care le caută un birou de arhitectură sunt publicate în fiecare zi undeva: pe portalul de achiziții al unui consiliu local, pe lista de licitații a unei asociații de locuințe, într-un comunicat de presă al unei companii mari despre un sit nou. Nimeni dintr-un birou de opt persoane nu are ore să le citească pe toate, așa că biroul află de lucrare când o câștigă un concurent.",
-        "Agenții Nessie împart țara pe consilii și zone administrative și urmăresc fiecare. Urmăresc cele mai mari 500 de companii din Regatul Unit pentru orice va necesita un arhitect. Când ceva se potrivește, agentul citește cerința, o compară cu portofoliul dvs. și pregătește expresia de interes. Dvs. primiți patru propuneri, le citiți și aprobați pe cele care merită licitate."
+        "Spuneți agentului de cercetare ce să urmărească — de exemplu toate primăriile din Regatul Unit și cele mai mari 500 de companii — și el își construiește singur lista: găsește fiecare primărie și portalul ei de achiziții, le cartografiază pe regiuni și le verifică după programul stabilit de dvs. Citește anunțurile companiilor în căutarea a tot ce va avea nevoie de un arhitect. Când ceva se potrivește, agentul citește cerința, o compară cu portofoliul dvs. și redactează expresia de interes. Dvs. veniți la patru propuneri, le citiți și le aprobați pe cele pentru care merită să licitați."
       ],
       "lines": {
         "tenders": {
           "label": "Licitații",
-          "title": "Fiecare portal al consiliilor citit, în fiecare noapte.",
-          "summary": "Trei sute șaptesprezece de consilii locale, fiecare cu propriul portal. Agentul le citește pe toate în fiecare noapte și păstrează ce se potrivește biroului.",
+          "title": "Fiecare portal de primărie cerut de dvs., citit în fiecare noapte.",
+          "summary": "Cereți toate primăriile din țară, iar agentul le găsește pe toate, identifică portalul fiecăreia, le citește peste noapte și păstrează ce se potrivește biroului.",
           "stages": [
             "Urmărește fiecare consiliu",
             "Citește cerința",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Citește portalurile peste noapte",
-          "text": "Fiecare consiliu din regiunile indicate, în fiecare noapte. Ce găsește este notat după portofoliul dvs. înainte să-l vedeți.",
+          "text": "Fiecare primărie din lista construită pentru dvs., după programul stabilit de dvs. Ce găsește este verificat în raport cu portofoliul dvs. înainte să vedeți.",
           "demo": {
             "source": "Portaluri ale consiliilor · 317 urmărite",
             "query": "servicii de arhitectură",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "O firmă de construcții pierde lucrări în două locuri: licitațiile pe care nu le-a văzut și ofertele care au plecat cu o săptămână întârziere pentru că estimatorul era pe șantier. Apoi pierde bunăvoința clientului, când acesta trebuie să sune ca să întrebe de ce nu a venit tencuitorul.",
-        "Agenții Nessie urmăresc portalurile publice de licitații și asociațiile de locuințe din zonele în care lucrați, citesc fiecare solicitare care ajunge în căsuța de e-mail a firmei și pregătesc oferta din lista dvs. de prețuri. În timpul lucrării, transformă mesajul responsabilului de șantier din canal în actualizarea pe care o primește clientul prin SMS și comandă materialele înainte ca un camion să aștepte."
+        "Spuneți agenților Nessie ce portaluri de licitații și ce asociații de locuințe să urmărească în zonele în care lucrați; ei citesc fiecare solicitare care ajunge în căsuța de e-mail a firmei și redactează oferta din lista dvs. de prețuri. În timpul lucrării, transformă mesajul responsabilului de șantier din canal în actualizarea pe care o primește clientul prin SMS și comandă materialele înainte ca un camion să trebuiască să aștepte."
       ],
       "lines": {
         "tenders": {

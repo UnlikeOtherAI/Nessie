@@ -16,7 +16,8 @@
     "support": "Podpora strankam iz vaših dokumentov",
     "translation": "Vsak jezik",
     "documents": "Vaši dokumenti",
-    "employees": "Digitalni zaposleni v vaši lastni programski opremi"
+    "employees": "Digitalni zaposleni v vaši lastni programski opremi",
+    "browser": "Agenti z brskalnikom"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Arhitekturni biroji",
-      "subtitle": "Vsaka občina in vsak velik naročnik spremljana za naslednji razpis.",
+      "subtitle": "Občine in veliki naročniki, ki jih navedete, spremljani za naslednji razpis.",
       "title": "Arhitekturni biro, pri katerem vsako jutro čaka štiri pripravljene ponudbe",
-      "summary": "Agenti spremljajo portale za prostorsko načrtovanje vseh občin in 500 največjih podjetij za arhitekturna naročila ter poskrbijo, da so ponudbe pripravljene, preden pridete na delo."
+      "summary": "Agentu naročite, naj spremlja vse občine in največja podjetja za arhitekturna naročila, ponudbe pa so pripravljene, preden pridete na delo."
     },
     "builders": {
       "label": "Gradbeniki in obrtniki",

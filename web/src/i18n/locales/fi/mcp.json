@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Mihin yhteys ulottuu",
       "scopes": "Instanssi asennetaan yhteen kuudesta laajuudesta: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> tai <code>user</code>. Laajuus on kova yläraja sille, mitkä ajot voivat käyttää instanssia, ja myöntöt voivat vain kaventaa sitä, eivät laajentaa. Oman tilisi kanssa asennettu liitin ei siis voi hiljaa muuttua organisaatiolaajuiseksi.",
-      "who": "Kuka saa asentaa mihin, noudattaa samaa muotoa: omistaja hallitsee asennuksia kaikilla laajuuksilla, ylläpitäjä hallitsee jaettuja laajuuksia ja omiaan, ja kaikki muut asentavat liittimet omaan <code>user</code>-laajuuteensa. He näkevät jaetut asennukset, joihin heillä on oikeus."
+      "who": "Kuka saa asentaa mihin, noudattaa samaa muotoa: organisaation omistajat ja ylläpitäjät hallitsevat asennuksia kaikilla laajuuksilla, ja kaikki muut asentavat liittimet omaan <code>user</code>-laajuuteensa ja näkevät jaetut asennukset, joihin heillä on oikeus."
     },
     "tools": {
       "heading": "Työkalun antaminen agentille",
@@ -105,7 +105,8 @@
         "documentsWrite": "Niiden luonnostelu ja muokkaaminen sekä pyyntö julkaista dokumentti",
         "clientsRead": "Asiakkaiden postilaatikko, yhteystiedot, yhteystietoluettelot, uutiskirjeet ja yhteydenottolomakkeet",
         "clientsWrite": "Muistiinpanot, keskustelujen ottaminen, osoittaminen ja sulkeminen, yhteystietoluettelot ja uutiskirjeiden valmistelu",
-        "clientsSend": "Kaikki, minkä asiakas vastaanottaa: vastaus, ensimmäinen sähköposti tai tekstiviesti. Ei koskaan valittuna, ellei henkilö itse valitse sitä"
+        "clientsSend": "Kaikki, minkä asiakas vastaanottaa: vastaus, ensimmäinen sähköposti tai tekstiviesti. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
+        "websiteTools": "Tiimisi rekisteröidyn verkkosivuston sivutyökalut, joita käytetään isännöidyssä selaimessa, jota voit ohjata. Ei koskaan valittuna, ellei henkilö itse valitse sitä"
       },
       "missingScope": "Kutsu ilman tarvitsemaansa laajuutta palautuu työkalun tuloksena, joka nimeää pyydettävän laajuuden, eikä siirtovirheenä. Näin malli voi kertoa jotain hyödyllistä eikä yritä uudelleen seinää vasten.",
       "trackers": "Ulkoisille seurantatyökaluille ei ole erillistä työkalujoukkoa. Taulu on taulu riippumatta siitä, ovatko sen tehtävät peräisin Nessiestä vai peilattu Linearista, Jirasta, GitHubista tai Trellosta. Yksi työkalujoukko kattaa siis molemmat, ja jokainen tehtävä kertoo lähteensä. Kirjoittamisessa on ero: vain luettavasta lähteestä peilattu taulu hylkää kirjoituksen sanallisesti ja kertoo agentille, että toinen järjestelmä omistaa tiketin eikä uudelleen yrittäminen auta."

@@ -42,6 +42,10 @@
           "label": "Digitalni zaposleni",
           "summary": "En kratek kos kode postavi agenta v programsko opremo, ki jo že uporabljate."
         },
+        "browsers": {
+          "label": "Agenti z brskalnikom",
+          "summary": "Račun enkrat prijavite, agenti pa delajo v vsakem spletnem mestu, s povezavo ali brez nje."
+        },
         "industries": {
           "label": "Panoge",
           "summary": "Sobe za pobeg, restavracije, arhitekti, gradbeniki, pivovarne in še več."
@@ -90,6 +94,7 @@
       "sales": "Prodajni oddelek",
       "crm": "CRM in komunikacijski kanali",
       "employees": "Digitalni zaposleni",
+      "browsers": "Agenti z brskalnikom",
       "industries": "Panoge"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitalni zaposleni",
       "title": "Digitalni zaposleni v vaši lastni programski opremi",
       "summary": "En kratek kos kode postavi agenta Nessie v spletno aplikacijo ali skrbniško ploščo, ki jo vaša ekipa že uporablja."
+    },
+    "browsers": {
+      "navLabel": "Agenti z brskalnikom",
+      "title": "Agenti, ki brskalnik uporabljajo kot vsak drug",
+      "summary": "Račun enkrat prijavite, agenti pa delajo v vsakem spletnem mestu, ki ga vaše podjetje uporablja, s povezavo ali brez nje."
     },
     "siteAgents": {
       "navLabel": "Namestitev spletnega agenta",

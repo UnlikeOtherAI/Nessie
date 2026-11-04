@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Posao koji arhitektonski studio želi objavljen je svaki dan negdje: portal javne nabave lokalne samouprave, popis natječaja stambene udruge, priopćenje velike tvrtke o novoj lokaciji. Nitko u studiju od osam ljudi nema sati da sve pročita, pa studio za posao sazna kad ga konkurent dobije.",
-        "Nessiejevi agenti dijele zemlju na lokalne samouprave i administrativna područja i prate svaku. Prate 500 najvećih tvrtki u UK-u u potrazi za onim što će trebati arhitekta. Kad nešto odgovara, agent čita opis, provjerava ga prema vašem portfelju i priprema izraz interesa. Vi dođete do četiri prijedloga, pročitate ih i odobrite one vrijedne natječaja."
+        "Recite agentu istraživanja što da prati — recimo sve lokalne samouprave u UK-u i 500 najvećih tvrtki — a on sam izrađuje popis: pronalazi svaku lokalnu samoupravu i njezin portal javne nabave, razvrstava ih po regijama i provjerava ih prema rasporedu koji postavite. Čita objave tvrtki u potrazi za onim što će trebati arhitekta. Kad nešto odgovara, agent čita opis, provjerava ga prema vašem portfelju i priprema izraz interesa. Vi dođete do četiri prijedloga, pročitate ih i odobrite one vrijedne natječaja."
       ],
       "lines": {
         "tenders": {
           "label": "Natječaji",
-          "title": "Svaki portal lokalne samouprave pročitan svake noći.",
-          "summary": "Tristo sedamnaest lokalnih samouprava, svaka sa svojim portalom. Agent ih sve čita svake noći i zadržava one koje odgovaraju studiju.",
+          "title": "Svaki traženi portal lokalne samouprave pročitan svake noći.",
+          "summary": "Zatražite sve lokalne samouprave u zemlji i agent ih sve pronalazi, mapira portal svake od njih, čita ih preko noći i zadržava one koje odgovaraju studiju.",
           "stages": [
             "Prati svaku općinu",
             "Čita opis",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Čita portale preko noći",
-          "text": "Svaka općina u regijama koje ste naveli, svake noći. Što nađe, ocjenjuje se prema vašem portfelju prije nego to vidite.",
+          "text": "Svaka lokalna samouprava s popisa koji je izradio za vas, prema rasporedu koji postavite. Što nađe, provjerava se prema vašem portfelju prije nego to vidite.",
           "demo": {
             "source": "Portali lokalne samouprave · 317 praćenih",
             "query": "arhitektonske usluge",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Građevinska tvrtka gubi posao na dva mjesta: na natječajima koje nikad nije vidjela i na ponudama koje su otišle tjedan dana kasnije jer je procjenitelj bio na terenu. Zatim gubi povjerenje kad klijent mora zvati da pita zašto zidar nije došao.",
-        "Nessiejevi agenti prate portale javne nabave i stambene udruge u područjima u kojima radite, čitaju svaki upit koji stigne u sandučić tvrtke i pripremaju ponudu iz vašeg cjenika. Tijekom radova pretvaraju poruku voditelja gradilišta u kanalu u obavijest koju klijent dobiva porukom i naručuju materijal prije nego kamion počne čekati."
+        "Recite Nessiejevim agentima koje portale javne nabave i stambene udruge da prate u područjima u kojima radite; oni čitaju svaki upit koji stigne u sandučić tvrtke i pripremaju ponudu iz vašeg cjenika. Tijekom radova pretvaraju poruku voditelja gradilišta u kanalu u obavijest koju klijent dobiva porukom i naručuju materijal prije nego kamion počne čekati."
       ],
       "lines": {
         "tenders": {

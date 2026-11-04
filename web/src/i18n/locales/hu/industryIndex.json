@@ -16,7 +16,8 @@
     "support": "Ügyfélszolgálat a saját dokumentumaidból",
     "translation": "Minden nyelv",
     "documents": "A dokumentumaid",
-    "employees": "Digitális munkatársak a saját szoftvereidben"
+    "employees": "Digitális munkatársak a saját szoftvereidben",
+    "browser": "Böngészőt használó ügynökök"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Építészeti stúdiók",
-      "subtitle": "Minden önkormányzat és nagy megrendelő figyelve a következő pályázatra.",
+      "subtitle": "Az általad megnevezett önkormányzatok és nagy megrendelők figyelve a következő pályázatra.",
       "title": "Építészeti stúdió, ahol minden reggel négy ajánlat vár",
-      "summary": "Ügynökök, amelyek figyelik minden önkormányzat tervezési portálját és az 500 legnagyobb céget építészeti munkákért, és mire megérkezel, az ajánlattervezetek már készen állnak."
+      "summary": "Mondd meg egy ügynöknek, hogy figyelje minden önkormányzatot és a legnagyobb cégeket építészeti munkák után, és mire megérkezel, az ajánlattervezetek már készen állnak."
     },
     "builders": {
       "label": "Kivitelezők és szakipari cégek",

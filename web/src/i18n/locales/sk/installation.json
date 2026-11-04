@@ -34,7 +34,7 @@
     "noRedis": "<strong>Redis tu nie je.</strong> Fronta úloh aj realtime prenos sú založené na Postgrese — ide o rozhodnutie, nie o opomenutie. Stromy pre Google Cloud mažú svoje moduly Pub/Sub a Redis z rovnakého dôvodu.",
     "ports": {
       "heading": "Porty",
-      "local": "Pri lokálnom vývoji je API na porte <code>5454</code> a admin na <code>5455</code>. Tieto dva sú pevne dané a nemenné: ostatné nástroje v repozitári vrátane testovacích sád prehliadača s nimi počítajú a spustenie niektorej služby inde kvôli konfliktu rozbije tieto nástroje namiesto toho, aby problém vyriešilo.",
+      "local": "Pri lokálnom vývoji je API na porte <code>5454</code> a admin na <code>5455</code>. Pracovná kópia si môže zvoliť vlastnú dvojicu nastavením <code>NESSIE_API_PORT</code> a <code>NESSIE_ADMIN_PORT</code>, v prostredí alebo v súbore <code>.env</code> repozitára; každý nástroj v repozitári vrátane testovacích sád prehliadača číta tie isté dve hodnoty. Dvojicu vyberte pred spustením a držte sa jej: ak presuniete bežiacu službu na iný port, admin bude komunikovať s nesprávnym API.",
       "production": "Produkcia je iná vec a toto pravidlo sa jej netýka. Kontajner API počúva interne na <code>5554</code> (pevne nastavené cez <code>NESSIE_API_PORT</code>) a push relé na <code>5556</code>, obe za reverzným proxy."
     }
   },

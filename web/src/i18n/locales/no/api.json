@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Ressursfamiliene",
-    "intro": "Det finnes rundt 665 endepunkter fordelt på 95 rutemoduler, altfor mange til å liste opp. De er gruppert i familier, og når du kjenner en familie sitt prefiks, er de enkelte rutene forutsigbare: en samling under prefikset, en post under den, og navngitte handlinger som <code>POST</code>-understier.",
+    "intro": "Det finnes godt over tusen endepunkter, altfor mange til å liste opp. De er gruppert i familier, og når du kjenner en familie sitt prefiks, er de enkelte rutene forutsigbare: en samling under prefikset, en post under den, og navngitte handlinger som <code>POST</code>-understier.",
     "columns": {
       "family": "Familie",
       "prefix": "Prefiks",
@@ -103,7 +103,7 @@
         "family": "Godkjenninger"
       },
       "audit": {
-        "covers": "Organisasjonens hash-kjedede revisjonslogg, med et endepunkt for verifisering. Bare for eier.",
+        "covers": "Organisasjonens hash-kjedede revisjonslogg, med et endepunkt for verifisering. Eiere og administratorer.",
         "family": "Revisjon"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Tilkoblede verktøy"
       },
       "cost": {
-        "covers": "Regnskap for tokens og kostnader, budsjetter og kjøretider; i tillegg kreditt og påfyll. Bare for eier.",
+        "covers": "Regnskap for tokens og kostnader, budsjetter og kjøretider; i tillegg kreditt og påfyll. Eiere og administratorer.",
         "family": "Kostnad og bruk"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Opplastinger"
       }
     },
-    "rights": "Rettigheter håndheves per rute, ikke per familie. I hovedtrekk: revisjonsloggen, kostnadsregnskapet, regelsettene og kontrollplanet for inferens er flater for organisasjonseieren, mens samtaler, prosjekter, kunnskap og godkjenninger er åpne for alle medlemmer og begrenses av det det enkelte medlemmet faktisk kan se."
+    "rights": "Rettigheter håndheves per rute, ikke per familie. I hovedtrekk: revisjonsloggen, kostnadsregnskapet, regelsettene og kontrollplanet for inferens er flater for organisasjonens eiere og administratorer, mens samtaler, prosjekter, kunnskap og godkjenninger er åpne for alle medlemmer og begrenses av det det enkelte medlemmet faktisk kan se."
   },
   "examples": {
     "heading": "Eksempler",

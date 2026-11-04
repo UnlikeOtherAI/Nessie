@@ -141,10 +141,25 @@
         "text": "Bir kez yazılır, her abone kendi dilinde okur; bir kişi gönderir, bir ajan takip eder.",
         "cta": "Kampanyalar"
       },
+      "mailboxes": {
+        "title": "Ortak posta kutuları",
+        "text": "sales@, support@ ve bookings@ bağlanır; her birinin sorumlu bir ajanı ve karar veren bir kişisi olur.",
+        "cta": "Posta kutuları"
+      },
       "support": {
-        "title": "Destek ve sosyal medya",
-        "text": "Kendi belgelerinizden, her dilde yanıtlar; sosyal hesaplarınızda paylaşımlar ve yanıtlar, ajanın kullandığı bir tarayıcı üzerinden.",
-        "cta": "Destek ve sosyal medya"
+        "title": "Müşteri desteği",
+        "text": "Kendi belgelerinizden, müşterinizin dilinde yanıtlar; bir dokunuşla ulaşılan bir insan.",
+        "cta": "Destek"
+      },
+      "browsers": {
+        "title": "Tarayıcılı ajanlar",
+        "text": "Bir hesaba bir kez giriş yapın; ajanlar rezervasyon sisteminizde, tedarikçi portalınızda ya da sosyal hesaplarınızda herkes gibi çalışır.",
+        "cta": "Tarayıcılar nasıl çalışır"
+      },
+      "research": {
+        "title": "Araştırma",
+        "text": "Ülkedeki her belediyeyi ya da bir bölgedeki her pub’ı isteyin: ajan onları bulur, haritalar ve izlemeye devam eder.",
+        "cta": "Araştırma"
       },
       "employees": {
         "title": "Dijital çalışanlar",

@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "El trabajo que busca un estudio de arquitectura se publica cada día en algún sitio: el portal de contratación de un ayuntamiento, la lista de licitaciones de una asociación de vivienda, el comunicado de una gran empresa sobre una nueva parcela. Nadie en un estudio de ocho personas tiene horas para leerlos todos, así que el estudio se entera del encargo cuando lo gana un competidor.",
-        "Los agentes de Nessie dividen el país en sus ayuntamientos y zonas administrativas y vigilan cada una. Siguen las 500 mayores empresas del Reino Unido por si hay algo que necesite un arquitecto. Cuando algo encaja, el agente lee el pliego, lo compara con tu cartera de proyectos y redacta la manifestación de interés. Te llegan cuatro propuestas, las lees y apruebas las que merezca la pena presentar."
+        "Dile al agente de investigación qué vigilar (todos los ayuntamientos del Reino Unido, por ejemplo, y las 500 mayores empresas) y él mismo elabora la lista: localiza cada ayuntamiento y su portal de contratación, los organiza por región y los revisa con la periodicidad que fijes. Lee los anuncios de las empresas en busca de cualquier cosa que vaya a necesitar un arquitecto. Cuando algo encaja, el agente lee el pliego, lo compara con tu cartera de proyectos y redacta la manifestación de interés. Te llegan cuatro propuestas, las lees y apruebas las que merezca la pena presentar."
       ],
       "lines": {
         "tenders": {
           "label": "Licitaciones",
-          "title": "Cada noche se revisa el portal de cada ayuntamiento.",
-          "summary": "Trescientos diecisiete ayuntamientos, cada uno con su propio portal. El agente los revisa todos cada noche y se queda con los que encajan con el estudio.",
+          "title": "Cada portal de ayuntamiento que pediste, revisado cada noche.",
+          "summary": "Pide todos los ayuntamientos del país y el agente los encuentra todos, localiza el portal de cada uno, los lee durante la noche y se queda con los que encajan con el estudio.",
           "stages": [
             "Vigila cada ayuntamiento",
             "Lee el pliego",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Revisa los portales por la noche",
-          "text": "Cada noche, todos los ayuntamientos de las zonas que indicaste. Lo que encuentra se valora con tu cartera antes de que lo veas.",
+          "text": "Todos los ayuntamientos de la lista que elaboró para ti, con la periodicidad que fijaste. Lo que encuentra se compara con tu cartera antes de que lo veas.",
           "demo": {
             "source": "Portales de ayuntamientos · 317 vigilados",
             "query": "servicios de arquitectura",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Una constructora pierde trabajo en dos sitios: en las licitaciones que nunca llegó a ver y en los presupuestos que salieron con una semana de retraso porque el presupuestista estaba en obra. Luego pierde buena reputación cuando el cliente tiene que llamar para preguntar por qué no vino el escayolista.",
-        "Los agentes de Nessie vigilan los portales públicos de licitación y las asociaciones de vivienda de las zonas donde trabajas, leen cada consulta que llega al correo de la empresa y redactan el presupuesto a partir de tu tarifario. Durante la obra convierten el mensaje del jefe de obra en el canal en la actualización que el cliente recibe por SMS, y piden los materiales antes de que el camión tenga que esperar."
+        "Dile a los agentes de Nessie qué portales de licitación y asociaciones de vivienda vigilar en las zonas donde trabajas; leen cada consulta que llega al correo de la empresa y redactan el presupuesto a partir de tu tarifario. Durante la obra convierten el mensaje del jefe de obra en el canal en la actualización que el cliente recibe por SMS, y piden los materiales antes de que el camión tenga que esperar."
       ],
       "lines": {
         "tenders": {

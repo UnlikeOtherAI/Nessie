@@ -42,6 +42,10 @@
           "label": "Dipendenti digitali",
           "summary": "Un frammento di codice porta un agente dentro il software che usi già."
         },
+        "browsers": {
+          "label": "Agenti con browser",
+          "summary": "Accedi a un account una volta; gli agenti lavorano su qualsiasi sito web, con o senza connettore."
+        },
         "industries": {
           "label": "Settori",
           "summary": "Escape room, ristoranti, architetti, edili, birrifici e altro."
@@ -90,6 +94,7 @@
       "sales": "Reparto vendite",
       "crm": "CRM e canali con i clienti",
       "employees": "Dipendenti digitali",
+      "browsers": "Agenti con browser",
       "industries": "Settori"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Dipendenti digitali",
       "title": "Dipendenti digitali, dentro il tuo software",
       "summary": "Un frammento di codice porta un agente di Nessie dentro l’applicazione web o il pannello di amministrazione che il tuo team usa già."
+    },
+    "browsers": {
+      "navLabel": "Agenti con browser",
+      "title": "Agenti che usano un browser come chiunque altro",
+      "summary": "Accedi a un account una volta, e gli agenti lavorano su qualsiasi sito web che la tua azienda usa, con o senza connettore."
     },
     "siteAgents": {
       "navLabel": "Configurazione degli agenti del sito",

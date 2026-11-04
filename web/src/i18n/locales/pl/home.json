@@ -145,10 +145,25 @@
         "text": "Napisane raz, czytane przez każdego subskrybenta w jego języku, wysłane przez człowieka, dopilnowane przez agenta.",
         "cta": "Kampanie"
       },
+      "mailboxes": {
+        "title": "Wspólne skrzynki e-mail",
+        "text": "Podłączone sales@, support@ i bookings@, każda z odpowiedzialnym za nią agentem i osobą, która decyduje.",
+        "cta": "Skrzynki"
+      },
       "support": {
-        "title": "Obsługa klienta i media społecznościowe",
-        "text": "Odpowiedzi z twoich własnych dokumentów, w dowolnym języku; posty i odpowiedzi na twoich profilach społecznościowych przez przeglądarkę, którą obsługuje agent.",
-        "cta": "Obsługa i media społecznościowe"
+        "title": "Obsługa klienta",
+        "text": "Odpowiedzi z twoich własnych dokumentów, w języku klienta, z człowiekiem na wyciągnięcie ręki.",
+        "cta": "Obsługa"
+      },
+      "browsers": {
+        "title": "Agenci z przeglądarkami",
+        "text": "Zaloguj konto raz, a agenci pracują w twoim systemie rezerwacji, portalu dostawcy czy kontach społecznościowych jak każdy inny.",
+        "cta": "Jak działają przeglądarki"
+      },
+      "research": {
+        "title": "Research",
+        "text": "Poproś o wszystkie urzędy w kraju albo wszystkie puby w regionie: agent je znajdzie, zmapuje i będzie dalej obserwować.",
+        "cta": "Research"
       },
       "employees": {
         "title": "Cyfrowi pracownicy",

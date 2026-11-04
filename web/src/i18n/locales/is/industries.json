@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Verkið sem arkitektastofa vill birtist einhvers staðar á hverjum degi: innkaupagátt sveitarfélags, útboðslisti húsnæðisfélags, fréttatilkynning stórs fyrirtækis um nýja lóð. Enginn á átta manna stofu hefur tíma til að lesa þær allar, svo stofan heyrir af verkinu þegar keppinautur vinnur það.",
-        "Fulltrúar Nessie skipta landinu í sveitarfélög og stjórnsýslusvæði og fylgjast með hverju þeirra. Þeir vakta 500 stærstu fyrirtækin í Bretlandi fyrir öllu sem mun þurfa arkitekt. Þegar eitthvað passar les fulltrúinn verklýsinguna, ber hana saman við verkasafnið þitt og semur áhugayfirlýsinguna. Þú færð fjórar tillögur í hendurnar, lest þær og samþykkir þær sem vert er að bjóða í."
+        "Segðu rannsóknarfulltrúanum hvað á að vakta — öll sveitarfélög í Bretlandi, til dæmis, og 500 stærstu fyrirtækin — og hann býr listann til sjálfur: hann finnur hvert sveitarfélag og innkaupagátt þess, flokkar þau eftir landshlutum og athugar þau á þeirri áætlun sem þú setur. Hann les tilkynningar fyrirtækjanna og leitar að öllu sem mun þurfa arkitekt. Þegar eitthvað passar les fulltrúinn verklýsinguna, ber hana saman við verkasafnið þitt og semur áhugayfirlýsinguna. Þú færð fjórar tillögur í hendurnar, lest þær og samþykkir þær sem vert er að bjóða í."
       ],
       "lines": {
         "tenders": {
           "label": "Útboð",
-          "title": "Hver gátt sveitarfélags lesin, á hverju kvöldi.",
-          "summary": "Þrjú hundruð og sautján sveitarfélög, hvert með sína gátt. Fulltrúinn les þær allar á hverju kvöldi og heldur þeim sem henta stofunni.",
+          "title": "Hver sveitarfélagsgátt sem þú baðst um, lesin á hverju kvöldi.",
+          "summary": "Biddu um öll sveitarfélög landsins og fulltrúinn finnur þau öll, flokkar gátt hvers þeirra, les þær yfir nótt og heldur þeim sem henta stofunni.",
           "stages": [
             "Vaktar hvert sveitarfélag",
             "Les verklýsinguna",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Les gáttirnar yfir nótt",
-          "text": "Hvert sveitarfélag á þeim svæðum sem þú nefndir, á hverju kvöldi. Það sem finnst er metið gegn verkasafninu þínu áður en þú sérð það.",
+          "text": "Hvert sveitarfélag á listanum sem hann bjó til fyrir þig, á þeirri áætlun sem þú setur. Það sem finnst er metið gegn verkasafninu þínu áður en þú sérð það.",
           "demo": {
             "source": "Gáttir sveitarfélaga · 317 vaktaðar",
             "query": "arkitektaþjónusta",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Byggingafyrirtæki tapar verkum á tveimur stöðum: útboðunum sem það sá aldrei, og tilboðunum sem fóru út viku of seint því kostnaðaráætlunarmaðurinn var á staðnum. Svo tapar það velvild þegar viðskiptavinurinn þarf að hringja til að spyrja af hverju múrarinn kom ekki.",
-        "Fulltrúar Nessie vakta opinberar útboðsgáttir og húsnæðisfélögin á þeim svæðum sem þú vinnur á, lesa hverja fyrirspurn sem berst í pósthólf fyrirtækisins og semja tilboðið út frá þinni eigin verðskrá. Á meðan verkinu stendur breyta þeir skilaboðum verkstjórans í rásinni í uppfærsluna sem viðskiptavinurinn fær í textaskilaboðum, og panta efnið áður en flutningabíllinn þarf að bíða."
+        "Segðu fulltrúum Nessie hvaða útboðsgáttir og húsnæðisfélög þeir eiga að vakta á þeim svæðum sem þú vinnur á; þeir lesa hverja fyrirspurn sem berst í pósthólf fyrirtækisins og semja tilboðið út frá þinni eigin verðskrá. Á meðan verkinu stendur breyta þeir skilaboðum verkstjórans í rásinni í uppfærsluna sem viðskiptavinurinn fær í textaskilaboðum, og panta efnið áður en flutningabíllinn þarf að bíða."
       ],
       "lines": {
         "tenders": {

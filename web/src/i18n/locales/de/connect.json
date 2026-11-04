@@ -36,7 +36,7 @@
     "heading": "Was Sie beim Verbinden entscheiden",
     "intro": "Die App arbeitet in Nessie als Sie und erreicht nur, was Sie selbst erreichen können. Auf dem Freigabebildschirm wählen Sie:",
     "items": [
-      "<strong>Was sie darf.</strong> Boards lesen und ändern, Dokumente lesen und als Entwürfe schreiben, Clients lesen, in Clients arbeiten und Kunden Nachrichten senden. Kundennachrichten sind ausgeschaltet, bis Sie sie einschalten. Das Veröffentlichen eines Dokuments ist nie eine Berechtigung: Die App kann nur darum bitten, und Sie genehmigen jedes einzelne.",
+      "<strong>Was sie darf.</strong> Boards lesen und ändern, Dokumente lesen und als Entwürfe schreiben, Clients lesen, in Clients arbeiten, Kunden Nachrichten senden und die Website Ihres Teams bedienen. Kundennachrichten und der Betrieb der Website sind ausgeschaltet, bis Sie sie einschalten. Das Veröffentlichen eines Dokuments ist nie eine Berechtigung: Die App kann nur darum bitten, und Sie genehmigen jedes einzelne.",
       "<strong>Welche Teams.</strong> Das Team, in dem Sie sind, und jedes weitere Team Ihrer Organisation, das Sie ankreuzen. Die App arbeitet jeweils in einem Team und verschiebt nie etwas zwischen ihnen."
     ],
     "lifetime": "Eine Verbindung gilt 90 Tage. Danach verbinden Sie die App erneut."

@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Skupiny zdrojov",
-    "intro": "Existuje približne 665 endpointov v 95 moduloch trás, čo je na výpis príliš veľa. Sú zoskupené do skupín a keď poznáte predponu skupiny, jednotlivé trasy sú predvídateľné — kolekcia na predpone, záznam pod ňou a pomenované akcie ako podcesty <code>POST</code>.",
+    "intro": "Existuje vyše tisíc endpointov, čo je na výpis príliš veľa. Sú zoskupené do skupín a keď poznáte predponu skupiny, jednotlivé trasy sú predvídateľné — kolekcia na predpone, záznam pod ňou a pomenované akcie ako podcesty <code>POST</code>.",
     "columns": {
       "family": "Skupina",
       "prefix": "Predpona",
@@ -103,7 +103,7 @@
         "family": "Schválenia"
       },
       "audit": {
-        "covers": "Hašovo reťazený auditný záznam organizácie s overovacím endpointom. Iba pre vlastníka.",
+        "covers": "Hašovo reťazený auditný záznam organizácie s overovacím endpointom. Pre vlastníkov a správcov.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Pripojené nástroje"
       },
       "cost": {
-        "covers": "Účtovanie tokenov a nákladov, rozpočty a časy behov; oddelene kredity a dobíjanie. Iba pre vlastníka.",
+        "covers": "Účtovanie tokenov a nákladov, rozpočty a časy behov; oddelene kredity a dobíjanie. Pre vlastníkov a správcov.",
         "family": "Náklady a využitie"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Nahrávanie"
       }
     },
-    "rights": "Oprávnenia sa presadzujú na úrovni trasy, nie skupiny. Vo všeobecnosti: auditný záznam, účtovná kniha nákladov, pravidlá politík a riadiaca rovina inferencie sú povrchy pre vlastníka organizácie, zatiaľ čo konverzácie, projekty, znalosti a schválenia sú otvorené každému členovi a zúžené podľa toho, čo tento člen naozaj vidí."
+    "rights": "Oprávnenia sa presadzujú na úrovni trasy, nie skupiny. Vo všeobecnosti: auditný záznam, účtovná kniha nákladov, pravidlá politík a riadiaca rovina inferencie sú povrchy pre vlastníkov a správcov organizácie, zatiaľ čo konverzácie, projekty, znalosti a schválenia sú otvorené každému členovi a zúžené podľa toho, čo tento člen naozaj vidí."
   },
   "examples": {
     "heading": "Praktické príklady",

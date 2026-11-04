@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Kam sega povezava",
       "scopes": "Primerek je nameščen na enem od šestih obsegov: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ali <code>user</code>. Obseg je trda meja, katere zagoni lahko uporabijo primerek, dovoljenja pa jo lahko samo še zožijo, nikoli ne razširijo — tako konektor, ki ste ga namestili s svojim računom, ne more tiho postati konektor za vso organizacijo.",
-      "who": "Kdo sme nameščati kje, sledi isti obliki: lastnik upravlja namestitve na katerem koli obsegu; skrbnik upravlja skupne obsege in svoje; vsak drug namešča konektorje na svojem osebnem obsegu <code>user</code> in lahko vidi skupne namestitve, do katerih ima dostop."
+      "who": "Kdo sme nameščati kje, sledi isti obliki: lastniki in skrbniki organizacije upravljajo namestitve na katerem koli obsegu; vsak drug namešča konektorje na svojem osebnem obsegu <code>user</code> in lahko vidi skupne namestitve, do katerih ima dostop."
     },
     "tools": {
       "heading": "Dajanje orodja agentu",
@@ -105,7 +105,8 @@
         "documentsWrite": "Pisanje in urejanje teh ter prošnja za objavo dokumenta",
         "clientsRead": "Skupni predal strank, stiki, seznami stikov, e-novice in kontaktni obrazci",
         "clientsWrite": "Zapiski, prevzemanje, dodeljevanje in zapiranje pogovorov, seznami stikov ter priprava e-novic",
-        "clientsSend": "Vse, kar stranka prejme: odgovor, prvo e-poštno sporočilo ali SMS. Nikoli se ne vklopi, razen če ga oseba sama izbere"
+        "clientsSend": "Vse, kar stranka prejme: odgovor, prvo e-poštno sporočilo ali SMS. Nikoli se ne vklopi, razen če ga oseba sama izbere",
+        "websiteTools": "Orodja strani registriranega spletnega mesta vaše ekipe, upravljana v gostovanem brskalniku, ki ga smete nadzirati. Nikoli se ne vklopi, razen če ga oseba sama izbere"
       },
       "missingScope": "Klic brez obsega, ki ga potrebuje, se vrne kot rezultat orodja, ki navede obseg, za katerega je treba prositi, ne kot napaka prenosa, tako lahko model poroča nekaj uporabnega, namesto da bi ponavljal ob isti oviri.",
       "trackers": "Za zunanje sledilnike ne obstaja ločena družina orodij. Tabla je tabla, ne glede na to, ali njene naloge izvirajo v Nessieju ali so zrcaljene iz Linear, Jira, GitHub ali Trello, zato en nabor orodij pokrije oba, vsaka naloga pa pove, od kod je. Razlika je pri pisanju: tabla, zrcaljena iz vira, ki je samo za branje, zavrne zapis z besedo, pri čemer agentu pove, da ima drug sistem nalogo v lasti in da ponovno poskušanje ne bo pomagalo."

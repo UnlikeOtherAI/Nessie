@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Rodiny zdrojů",
-    "intro": "Koncových bodů je zhruba 665 v 95 modulech tras, což je na výčet příliš. Seskupují se do rodin, a jakmile znáte předponu rodiny, jsou jednotlivé trasy předvídatelné: kolekce na předponě, záznam pod ní a pojmenované akce jako podcesty <code>POST</code>.",
+    "intro": "Koncových bodů je dobře přes tisíc, což je na výčet příliš mnoho. Seskupují se do rodin, a jakmile znáte předponu rodiny, jsou jednotlivé trasy předvídatelné: kolekce na předponě, záznam pod ní a pojmenované akce jako podcesty <code>POST</code>.",
     "columns": {
       "family": "Rodina",
       "prefix": "Předpona",
@@ -103,7 +103,7 @@
         "family": "Schválení"
       },
       "audit": {
-        "covers": "Hashovaně řetězená auditní stopa organizace s ověřovacím koncovým bodem. Pouze pro vlastníka.",
+        "covers": "Hashovaně řetězená auditní stopa organizace s ověřovacím koncovým bodem. Pro vlastníky a správce.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Připojené nástroje"
       },
       "cost": {
-        "covers": "Účetnictví tokenů a nákladů, rozpočty a časy běhů; odděleně kredity a dobíjení. Pouze pro vlastníka.",
+        "covers": "Účetnictví tokenů a nákladů, rozpočty a časy běhů; odděleně kredity a dobíjení. Pro vlastníky a správce.",
         "family": "Náklady a využití"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Nahrávání"
       }
     },
-    "rights": "Práva se vynucují na úrovni jednotlivé trasy, ne rodiny. Obecně: auditní protokol, účetní kniha nákladů, pravidla zásad a řídicí vrstva inference jsou povrchy určené vlastníkovi organizace, zatímco konverzace, projekty, znalosti a schválení jsou otevřené každému členovi a omezené tím, co dotyčný člen skutečně vidí."
+    "rights": "Práva se vynucují na úrovni jednotlivé trasy, ne rodiny. Obecně: auditní protokol, účetní kniha nákladů, pravidla zásad a řídicí vrstva inference jsou povrchy pro vlastníky a správce organizace, zatímco konverzace, projekty, znalosti a schválení jsou otevřené každému členovi a omezené tím, co dotyčný člen skutečně vidí."
   },
   "examples": {
     "heading": "Příklady",

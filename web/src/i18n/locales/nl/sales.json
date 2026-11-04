@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Onderzoek en aanbestedingen in de gaten houden",
-    "text": "Sommig werk wordt niet verkocht, maar gevonden. De agents verdelen het land in gemeenten en bestuurlijke gebieden en houden de portalen van elk daarvan in de gaten. Ze volgen de grootste bedrijven op aankondigingen waarvoor ze straks nodig hebben wat jij doet. Als een bouwbedrijf of architectenbureau maandag binnenkomt, liggen de vier aanbestedingen waar een bod de moeite waard is al uitgewerkt klaar, en keurt de verantwoordelijke de aanbestedingen goed die moeten worden nagejaagd.",
+    "text": "Sommig werk wordt niet verkocht, maar gevonden. Zeg tegen je verkoopagent dat hij alles in het VK moet onderzoeken en dat doet hij: hij laadt elke gemeente en elk bestuurlijk gebied, brengt het aanbestedingsportaal van elk in kaart en controleert ze volgens het schema dat jij instelt, met zijn eigen <browsers>browser</browsers>. Vraag hem ook de grootste bedrijven te volgen, en hij leest hun aankondigingen op alles waarvoor straks iemand nodig is die doet wat jij doet. Als een bouwbedrijf of architectenbureau maandag binnenkomt, liggen de aanbestedingen waarop een bod de moeite waard is al uitgewerkt klaar, en keurt de verantwoordelijke goed welke moeten worden nagejaagd.",
     "demo": {
       "source": "Portalen · 317 gemeenten",
       "query": "jouw vak",

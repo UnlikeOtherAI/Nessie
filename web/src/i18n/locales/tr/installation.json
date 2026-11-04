@@ -34,7 +34,7 @@
     "noRedis": "<strong>Redis yoktur.</strong> İş kuyruğu ve gerçek zamanlı aktarım ikisi de Postgres üzerinde çalışır; bu bir ihmal değil, bilinçli bir karardır. Google Cloud ağacı da Pub/Sub ve Redis modüllerini aynı nedenle siler.",
     "ports": {
       "heading": "Bağlantı noktaları",
-      "local": "Yerel geliştirmede API <code>5454</code>, yönetim arayüzü <code>5455</code> üzerindedir. Bu ikisi sabittir ve pazarlığa açık değildir: depodaki diğer araçlar, tarayıcı test paketleri dahil, bu portları varsayar. İki servisten birini başka bir porta almak çakışmayı çözmez, araçları bozar.",
+      "local": "Yerel geliştirmede API varsayılan olarak <code>5454</code>, yönetim arayüzü <code>5455</code> üzerindedir. Bir checkout, ortamda ya da deponun <code>.env</code> dosyasında <code>NESSIE_API_PORT</code> ve <code>NESSIE_ADMIN_PORT</code> değerlerini ayarlayarak kendi çiftini alabilir; depodaki her araç, tarayıcı test paketleri dahil, aynı iki değeri okur. Çifti başlamadan önce seçin ve sabit tutun: çalışan bir servisi başka bir porta taşımak, yönetim arayüzünün yanlış API ile konuşmasına yol açar.",
       "production": "Üretim farklıdır ve bu kural onu değiştirmez. API konteyneri iç olarak <code>5554</code> üzerinde dinler (<code>NESSIE_API_PORT</code> ile sabitlenmiştir), push aktarıcısı ise <code>5556</code> üzerinde; ikisi de ters proxy’nin arkasındadır."
     }
   },

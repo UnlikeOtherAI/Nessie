@@ -34,7 +34,7 @@
     "noRedis": "<strong>Redis nenaudojamas.</strong> Užduočių eilė ir realaus laiko perdavimas abu veikia per PostgreSQL – tai sąmoningas pasirinkimas, o ne praleidimas. Google Cloud medis dėl to paties ištrina savo Pub/Sub ir Redis modulius.",
     "ports": {
       "heading": "Prievadai",
-      "local": "Vietinėje kūrimo aplinkoje API veikia prievade <code>5454</code>, administravimo sąsaja – <code>5455</code>. Šie du prievadai yra fiksuoti ir neginčijami: kiti repozitorijos įrankiai, įskaitant naršyklės testų rinkinius, į juos remiasi, todėl bet kurios paslaugos paleidimas kitur, kad būtų išvengta konflikto, sugadina tą įrankių grandinę, o ne ją apeina.",
+      "local": "Vietinėje kūrimo aplinkoje pagal numatytuosius nustatymus API veikia prievade <code>5454</code>, administravimo sąsaja – <code>5455</code>. Kopija gali turėti savo porą, jei aplinkoje arba repozitorijos faile <code>.env</code> nustatysite <code>NESSIE_API_PORT</code> ir <code>NESSIE_ADMIN_PORT</code>; visi repozitorijos įrankiai, įskaitant naršyklės testų rinkinius, skaito tas pačias dvi reikšmes. Porą pasirinkite prieš paleisdami ir jos nekeiskite: perkėlus veikiančią paslaugą į kitą prievadą, administravimo sąsaja kalbasi ne su tuo API.",
       "production": "Gamyba yra kitokia ir nuo šios taisyklės nepriklauso. API konteineris klauso vidiniu prievadu <code>5554</code> (nustatytu per <code>NESSIE_API_PORT</code>), o push tarpininkas – prievadu <code>5556</code>; abu veikia už atvirkštinio tarpinio serverio."
     }
   },

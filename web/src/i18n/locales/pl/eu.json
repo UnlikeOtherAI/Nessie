@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Gdzie działa wersja hostowana",
-    "text": "Nessie Cloud działa na infrastrukturze <strong>Hetzner</strong> w Unii Europejskiej — w Niemczech lub we Francji. Wersja hostowana może w przyszłości przenieść się do francuskiego dostawcy.",
+    "text": "Nessie Cloud działa u <strong>europejskich dostawców hostingu</strong> — Scaleway, Hetznera i innych. Wybieramy najlepszą usługę każdego z nich, więc różne części produktu mogą działać u różnych dostawców, wszyscy w Europie.",
     "gap": "Nic dokładniejszego — konkretnej lokalizacji, miasta czy centrum danych — celowo tu nie podajemy, bo taka informacja zdezaktualizowałaby się niezauważenie."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Ślad audytowy",
     "recorded": "Każde istotne działanie jest zapisywane: kto działał i w jakiej roli — osoba, agent, usługa — co zrobił, na jakim zasobie, w której organizacji, projekcie, zespole lub kanale, czy się udało, czy zostało odrzucone, dlaczego, a także identyfikator żądania, adres i user agent, z którymi przyszło.",
-    "chained": "Dziennik jest z założenia tylko do dopisywania i nie ma sposobu, by zapisać do niego z zewnątrz: <code>POST /api/audit-log</code> nie istnieje i jest to celowe. Wpisy są powiązane w łańcuch — każdy niesie skrót SHA-256 własnych pól kanonicznych oraz skrót poprzedniego wpisu tej organizacji — więc zmieniony lub usunięty wiersz przerywa łańcuch i da się to wykryć. Właściciel organizacji może przejść ten łańcuch na żądanie i dowiaduje się, gdzie się po raz pierwszy przerwał, jeśli tak się stało.",
+    "chained": "Dziennik jest z założenia tylko do dopisywania i nie ma sposobu, by zapisać do niego z zewnątrz: <code>POST /api/audit-log</code> nie istnieje i jest to celowe. Wpisy są powiązane w łańcuch — każdy niesie skrót SHA-256 własnych pól kanonicznych oraz skrót poprzedniego wpisu tej organizacji — więc zmieniony lub usunięty wiersz przerywa łańcuch i da się to wykryć. Właściciel lub administrator organizacji może przejść ten łańcuch na żądanie i dowiaduje się, gdzie się po raz pierwszy przerwał, jeśli tak się stało.",
     "qualifications": "Dwa uczciwe zastrzeżenia. Łańcuch sprawia, że dziennik <em>ujawnia manipulacje</em>, ale nie czyni ich niemożliwymi: nie stoi za nim odebranie praw zapisu na poziomie bazy ani magazyn jednokrotnego zapisu, więc gwarancją jest wykrycie, a nie zapobieganie. Po drugie, wpisy są domyślnie przechowywane bezterminowo — konfigurowalne przechowywanie z eksportem przed usunięciem jest zaprojektowane, ale niezbudowane. Wpisy nie mogą też zawierać sekretów ani pełnych treści żądań, a stały zestaw nazw wrażliwych pól metadanych jest zamazywany przy zapisie."
   },
   "ledger": {
     "title": "Rejestr kosztów",
-    "recorded": "Każde wywołanie modelu jest zapisywane przy organizacji oraz przy użytkowniku, zespole, projekcie, kanale, agencie i uruchomieniu, z których pochodzi, razem ze zużytymi tokenami; koszt podany przez dostawcę i własne oszacowanie Nessie są przechowywane obok siebie. Miara, której dostawca nie podaje, jest zapisywana jako null, a nie zgadywana. Raporty może odczytać właściciel organizacji.",
+    "recorded": "Każde wywołanie modelu jest zapisywane przy organizacji oraz przy użytkowniku, zespole, projekcie, kanale, agencie i uruchomieniu, z których pochodzi, razem ze zużytymi tokenami; koszt podany przez dostawcę i własne oszacowanie Nessie są przechowywane obok siebie. Miara, której dostawca nie podaje, jest zapisywana jako null, a nie zgadywana. Raporty może odczytać właściciel lub administrator organizacji.",
     "telemetry": "Ten rejestr to telemetria operacyjna — ile organizacja wydała i na czyje polecenie. Nie jest fakturą ani organem rozliczeniowym."
   },
   "thirdParties": {
     "title": "Podmioty trzecie przy korzystaniu z wersji hostowanej",
     "fixed": "Wdrożenie hostowane komunikuje się z małym, stałym zbiorem usług. Ruch do modeli i wyszukiwanie w sieci nie trafiają bezpośrednio do dostawców: oba wychodzą przez jedną bramę prowadzoną przez UnlikeOtherAI, za którą stoją dostawcy modeli i wyszukiwania. Logowanie i rozliczenia trafiają do uwierzytelniacza UnlikeOtherAI. Sejf sekretów jest hostowany samodzielnie obok aplikacji. Linki do rozmów wideo tworzone przez serwer domyślnie wskazują publiczną usługę Jitsi.",
     "off": "Prawie wszystko inne jest wyłączone, dopóki operator tego nie skonfiguruje, i mówi o tym wprost, zamiast zawodzić po cichu: połączone konta Google, Microsoft i Slack; poczta agentów przez Amazon SES, którą wdrożenie prowadzi na własnym koncie, bez pośrednika; powiadomienia push w aplikacji mobilnej i przeglądarce; konektory badań i źródeł tablic; przeglądarki w chmurze. Dwa szczegóły warto wymienić, bo zmieniają to, dokąd trafiają dane:",
-    "mailboxes": "<strong>Połączone skrzynki pocztowe zostają u twojego dostawcy.</strong> Poczta jest odczytywana przez twój własny serwer IMAP lub SMTP; Nessie przechowuje zapieczętowane hasło i nic więcej o koncie.",
-    "voice": "<strong>Rozmowy głosowe nie przechodzą przez Nessie.</strong> API pośredniczy w wydaniu poświadczenia, a klient sam otwiera połączenie audio, więc dźwięk nigdy nie trafia na serwer Nessie.",
+    "mailboxes": "<strong>Połączone skrzynki pocztowe zostają u twojego dostawcy.</strong> Poczta jest odczytywana na żywo od twojego dostawcy, przez IMAP i SMTP albo logowanie samego dostawcy; Nessie przechowuje zapieczętowane poświadczenie i nic więcej o koncie. Wyjątkiem jest skrzynka, którą podłączasz do skrzynki odbiorczej Klientów: prosisz wtedy, by jej rozmowy były przechowywane przy każdym kliencie, więc są kopiowane.",
+    "voice": "<strong>Rozmowy głosowe w aplikacji nie przechodzą przez Nessie.</strong> API pośredniczy w wydaniu poświadczenia, a klient sam otwiera połączenie audio. Dyktowanie i rozmowy telefoniczne działają inaczej: ich dźwięk przechodzi przez Nessie do dostawców mowy i modeli, którzy go przetwarzają.",
     "headers": "Jeden szczegół dotyczący wnioskowania opiera się na tej samej zasadzie: podpisane nagłówki tożsamości wywołującego są wysyłane wyłącznie do skonfigurowanego hosta czatu, więc skierowanie embeddingów na inny punkt końcowy nigdy nie przekaże temu punktowi asercji delegowania dotyczącej osoby, której tekst jest osadzany.",
-    "gap": "To, na jakim modelu domyślnie działa wersja hostowana i co dostawca tego modelu robi z otrzymywanym ruchem — w tym czy może go wykorzystywać do trenowania — nie jest podane na tej stronie, dopóki nie da się tego podać dokładnie i utrzymać aktualności. To ustawienie wdrożenia, a instancja hostowana samodzielnie wybiera je sama."
+    "providers": "Wersja hostowana korzysta z kilku dostawców wnioskowania i wybiera między nimi pod kątem kosztu i jakości. Organizacja będzie mogła wybrać w panelu administracyjnym, których dostawców mogą używać jej agenci: tylko zachodnich, tylko europejskich, tylko chińskich albo bez preferencji — wtedy najbardziej efektywnego dostawcę do każdego zadania. Instancja hostowana samodzielnie wybiera własnych."
   },
   "yourself": {
     "title": "Samodzielny hosting zmienia to wszystko",

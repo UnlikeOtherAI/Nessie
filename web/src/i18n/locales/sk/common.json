@@ -42,6 +42,10 @@
           "label": "Digitálni zamestnanci",
           "summary": "Jeden fragment kódu umiestni agenta do softvéru, ktorý už používate."
         },
+        "browsers": {
+          "label": "Agenti s prehliadačmi",
+          "summary": "Raz prihláste účet; agenti pracujú na ktoromkoľvek webe, s konektorom alebo bez."
+        },
         "industries": {
           "label": "Odvetvia",
           "summary": "Únikové miestnosti, reštaurácie, architekti, stavbári, pivovary a ďalšie."
@@ -90,6 +94,7 @@
       "sales": "Obchodné oddelenie",
       "crm": "CRM a zákaznícke kanály",
       "employees": "Digitálni zamestnanci",
+      "browsers": "Agenti s prehliadačmi",
       "industries": "Odvetvia"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitálni zamestnanci",
       "title": "Digitálni zamestnanci priamo vo vašom softvéri",
       "summary": "Jeden fragment kódu umiestni agenta Nessie do webovej aplikácie alebo administrácie, ktorú váš tím už používa."
+    },
+    "browsers": {
+      "navLabel": "Agenti s prehliadačmi",
+      "title": "Agenti, ktorí používajú prehliadač ako každý iný",
+      "summary": "Raz prihláste účet a agenti pracujú na ktoromkoľvek webe, ktorý vaša firma používa, s konektorom alebo bez."
     },
     "siteAgents": {
       "navLabel": "Nastavenie agenta pre web",

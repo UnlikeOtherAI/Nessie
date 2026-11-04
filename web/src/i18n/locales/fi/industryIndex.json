@@ -16,7 +16,8 @@
     "support": "Asiakaspalvelu omista dokumenteista",
     "translation": "Jokainen kieli",
     "documents": "Omat dokumentit",
-    "employees": "Digitaaliset työntekijät omassa ohjelmistossasi"
+    "employees": "Digitaaliset työntekijät omassa ohjelmistossasi",
+    "browser": "Selaimia käyttävät agentit"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Arkkitehtitoimistot",
-      "subtitle": "Jokainen kunta ja jokainen suuri asiakas seurataan seuraavan kilpailutuksen varalta.",
+      "subtitle": "Nimeämäsi kunnat ja suuret asiakkaat, joita seurataan seuraavan kilpailutuksen varalta.",
       "title": "Arkkitehtitoimisto, jossa neljä tarjousluonnosta odottaa joka aamu",
-      "summary": "Agentit seuraavat kuntien kaavoitusportaaleja ja 500 suurimman yrityksen arkkitehtuuripalveluita, ja ne laativat tarjousluonnokset valmiiksi ennen kuin saavut töihin."
+      "summary": "Käske agenttia seuraamaan jokaista kuntaa ja suurimpia yrityksiä arkkitehtityön varalta, niin tarjousluonnokset ovat valmiina ennen kuin saavut."
     },
     "builders": {
       "label": "Rakentajat ja urakoitsijat",

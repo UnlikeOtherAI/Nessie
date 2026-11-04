@@ -34,7 +34,7 @@
     "noRedis": "<strong>没有 Redis。</strong>任务队列和实时传输都基于 Postgres 实现。这是有意的设计，而不是疏漏。Google Cloud 版本的配置同样因此去掉了 Pub/Sub 和 Redis 模块。",
     "ports": {
       "heading": "端口",
-      "local": "本地开发时，API 使用 <code>5454</code>，管理后台使用 <code>5455</code>。这两个端口固定不变，不可更改：仓库中的其他工具（包括浏览器测试套件）都依赖它们。为了避开端口冲突而把任何一个服务改到其他端口，会让这些工具失效，而不是解决问题。",
+      "local": "本地开发时，API 默认使用 <code>5454</code>，管理后台默认使用 <code>5455</code>。每个检出副本可以通过在环境变量或仓库的 <code>.env</code> 中设置 <code>NESSIE_API_PORT</code> 和 <code>NESSIE_ADMIN_PORT</code>，使用自己的一对端口；仓库中的每个工具（包括浏览器测试套件）读取的都是这同样两个值。请在启动前选好这一对端口并保持不变：把正在运行的服务改到另一个端口，会让管理后台连到错误的 API。",
       "production": "生产环境不受这一规则约束。API 容器内部监听 <code>5554</code>（由 <code>NESSIE_API_PORT</code> 固定），推送中继监听 <code>5556</code>，两者都位于反向代理之后。"
     }
   },

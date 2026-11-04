@@ -42,6 +42,10 @@
           "label": "Digitala medarbetare",
           "summary": "En kodsnutt placerar en agent i programvaran du redan använder."
         },
+        "browsers": {
+          "label": "Agenter med webbläsare",
+          "summary": "Logga in på ett konto en gång; agenterna arbetar på vilken webbplats som helst, med eller utan koppling."
+        },
         "industries": {
           "label": "Branscher",
           "summary": "Escape rooms, restauranger, arkitekter, byggare, bryggerier och fler."
@@ -90,6 +94,7 @@
       "sales": "Säljavdelning",
       "crm": "CRM och kundkanaler",
       "employees": "Digitala medarbetare",
+      "browsers": "Agenter med webbläsare",
       "industries": "Branscher"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitala medarbetare",
       "title": "Digitala medarbetare, inuti din egen programvara",
       "summary": "En kodsnutt placerar en Nessie-agent i webbappen eller adminpanelen som ditt team redan använder."
+    },
+    "browsers": {
+      "navLabel": "Agenter med webbläsare",
+      "title": "Agenter som använder en webbläsare som alla andra",
+      "summary": "Logga in på ett konto en gång, så arbetar agenterna på vilken webbplats ditt företag använder, med eller utan koppling."
     },
     "siteAgents": {
       "navLabel": "Installation av webbplatsagent",

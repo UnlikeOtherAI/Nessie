@@ -10,7 +10,11 @@
     "demo": {
       "channel": "WhatsApp · 40 stalnih kupaca",
       "message": "Nova sezona je stigla. Želite li da vam zadržimo vašu veličinu?",
-      "languages": ["Engleski", "Poljski", "Portugalski"],
+      "languages": [
+        "Engleski",
+        "Poljski",
+        "Portugalski"
+      ],
       "chip": "40 poslano · 12 zadržano · 9 prodano"
     }
   },
@@ -42,7 +46,7 @@
   },
   "social": {
     "title": "Društvene mreže, preko preglednika",
-    "text": "Agenti imaju preglednike — u oblaku ili na vašem računaru. Posudite jedan marketinškom agentu i on se prijavljuje na vaš Facebook, Instagram ili TikTok nalog i tamo radi kao što biste radili vi: objavljuje objave koje ste odobrili, odgovara na komentare i poruke vašim glasom i javlja vam šta je uradio. Naučite ga jednom. Ako vam se nešto ne sviđa, recite, i to se više neće dogoditi.",
+    "text": "Agenti imaju <browsers>preglednike</browsers> — u oblaku ili na vašem računaru. Jednom prijavite Facebook, Instagram ili TikTok nalog kompanije u preglednik tima, dajte marketinškom agentu pristup pregledniku i on tamo radi kao što biste radili vi: objavljuje objave koje ste odobrili, odgovara na komentare i poruke vašim glasom i javlja vam šta je uradio. Naučite ga jednom. Ako vam se nešto ne sviđa, recite, i to se više neće dogoditi.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Specijalitet za petak: tagliatelle s divljim gljivama. Rezervišite sto putem linka.",

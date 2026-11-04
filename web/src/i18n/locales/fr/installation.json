@@ -34,7 +34,7 @@
     "noRedis": "<strong>Il n’y a pas de Redis.</strong> La file de tâches et le transport temps réel reposent tous deux sur Postgres, par choix et non par omission. L’arborescence Google Cloud supprime ses modules Pub/Sub et Redis pour la même raison.",
     "ports": {
       "heading": "Ports",
-      "local": "En développement local, l’API écoute sur <code>5454</code> et l’admin sur <code>5455</code>. Ces deux ports sont fixes et non négociables : les autres outils du dépôt, y compris les suites de tests du navigateur, les supposent. Démarrer l’un de ces services sur un autre port pour éviter un conflit casse ces outils au lieu de résoudre le problème.",
+      "local": "En développement local, l’API écoute par défaut sur <code>5454</code> et l’admin sur <code>5455</code>. Une copie de travail peut prendre sa propre paire en définissant <code>NESSIE_API_PORT</code> et <code>NESSIE_ADMIN_PORT</code>, dans l’environnement ou dans le fichier <code>.env</code> du dépôt ; tous les outils du dépôt, y compris les suites de tests du navigateur, lisent ces deux mêmes valeurs. Choisissez la paire avant de démarrer et gardez-la : déplacer un service en cours d’exécution vers un autre port laisse l’admin parler à la mauvaise API.",
       "production": "La production est un autre cas, que cette règle ne modifie pas. Le conteneur API écoute en interne sur <code>5554</code> (fixé par <code>NESSIE_API_PORT</code>) et le relais push sur <code>5556</code>, tous deux derrière le proxy inverse."
     }
   },

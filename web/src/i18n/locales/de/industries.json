@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Die Aufträge, die ein Architekturbüro sucht, werden jeden Tag irgendwo veröffentlicht: im Vergabeportal einer Kommune, in der Ausschreibungsliste einer Wohnungsbaugesellschaft, in der Pressemitteilung eines großen Unternehmens über ein neues Gelände. Niemand in einem Büro mit acht Leuten hat die Zeit, alles zu lesen, also erfährt das Büro von einem Auftrag oft erst, wenn ein Konkurrent ihn gewinnt.",
-        "Die Agenten von Nessie teilen das Land in seine Kommunalverwaltungen und Verwaltungsbezirke auf und beobachten jede davon. Außerdem beobachten sie die 500 größten Unternehmen in Großbritannien auf alles, was einen Architekten braucht. Wenn etwas passt, liest der Agent die Ausschreibung, gleicht sie mit Ihrem Portfolio ab und entwirft die Interessensbekundung. Vier Entwürfe liegen für Sie bereit; Sie lesen sie und geben die frei, für die sich eine Bewerbung lohnt."
+        "Sagen Sie dem Recherche-Agenten von Nessie, was er beobachten soll – etwa jede Kommune im Vereinigten Königreich und die 500 größten Unternehmen –, und er baut die Liste selbst auf: Er findet jede Kommune und ihr Vergabeportal, ordnet sie nach Region ein und prüft sie nach dem Zeitplan, den Sie festlegen. Er liest die Ankündigungen der Unternehmen auf alles, wofür man einen Architekten braucht. Wenn etwas passt, liest der Agent die Ausschreibung, gleicht sie mit Ihrem Portfolio ab und entwirft die Interessensbekundung. Vier Entwürfe liegen für Sie bereit; Sie lesen sie und geben die frei, für die sich eine Bewerbung lohnt."
       ],
       "lines": {
         "tenders": {
           "label": "Ausschreibungen",
-          "title": "Jedes Kommunalportal jede Nacht gelesen.",
-          "summary": "317 Kommunalverwaltungen, jede mit eigenem Portal. Der Agent liest alle jede Nacht und behält, was zum Büro passt.",
+          "title": "Jedes Kommunalportal, das Sie genannt haben, jede Nacht gelesen.",
+          "summary": "Bitten Sie um jede Kommune des Landes, und der Agent findet sie alle, ordnet das Portal jeder einzelnen zu, liest sie über Nacht und behält, was zum Büro passt.",
           "stages": [
             "Beobachtet jede Verwaltung",
             "Liest die Ausschreibung",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Liest die Portale über Nacht",
-          "text": "Jede Kommunalverwaltung in den Regionen, die Sie genannt haben, jede Nacht. Was gefunden wird, wird vor Ihrer Ansicht gegen Ihr Portfolio bewertet.",
+          "text": "Jede Kommune auf der Liste, die er für Sie aufgebaut hat, nach dem Zeitplan, den Sie festlegen. Was er findet, wird vor Ihrer Ansicht gegen Ihr Portfolio geprüft.",
           "demo": {
             "source": "Kommunalportale · 317 beobachtet",
             "query": "Architektenleistungen",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Ein Bauunternehmen verliert Aufträge an zwei Stellen: bei den Ausschreibungen, die es nie gesehen hat, und bei den Angeboten, die eine Woche zu spät rausgingen, weil der Kalkulator auf der Baustelle war. Dann verliert es das Vertrauen, wenn der Kunde anrufen muss, um zu fragen, warum der Gipser nicht gekommen ist.",
-        "Die Agenten von Nessie beobachten die öffentlichen Vergabeportale und die Wohnungsbaugesellschaften in Ihrem Einzugsgebiet, lesen jede Anfrage, die im Postfach der Firma ankommt, und entwerfen das Angebot aus Ihrer eigenen Preisliste. Während des Auftrags machen sie aus der Nachricht des Bauleiters im Kanal das Update, das der Kunde per SMS erhält, und bestellen das Material, bevor der Lkw warten muss."
+        "Sagen Sie den Agenten von Nessie, welche Vergabeportale und Wohnungsbaugesellschaften sie in den Gebieten beobachten sollen, in denen Sie arbeiten; sie lesen jede Anfrage, die im Postfach der Firma ankommt, und entwerfen das Angebot aus Ihrer eigenen Preisliste. Während des Auftrags machen sie aus der Nachricht des Bauleiters im Kanal das Update, das der Kunde per SMS erhält, und bestellen das Material, bevor der Lkw warten muss."
       ],
       "lines": {
         "tenders": {

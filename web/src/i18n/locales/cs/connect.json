@@ -36,7 +36,7 @@
     "heading": "Co rozhodujete při připojení",
     "intro": "Aplikace v Nessie pracuje jako vy a dosáhne jen na to, na co dosáhnete vy. Na obrazovce schválení vyberete:",
     "items": [
-      "<strong>Co smí dělat.</strong> Číst a měnit nástěnky, číst dokumenty a zapisovat je jako koncepty, číst Klienty, pracovat v Klientech a psát zákazníkům. Zprávy zákazníkům jsou vypnuté, dokud je nezapnete. Zveřejnění dokumentu nikdy není oprávnění: aplikace se může jen zeptat a každé zveřejnění schválíte vy.",
+      "<strong>Co smí dělat.</strong> Číst a měnit nástěnky, číst dokumenty a zapisovat je jako koncepty, číst Klienty, pracovat v Klientech, psát zákazníkům a ovládat web vašeho týmu. Psaní zákazníkům a ovládání webu jsou vypnuté, dokud je nezapnete. Zveřejnění dokumentu nikdy není oprávnění: aplikace se může jen zeptat a každé zveřejnění schválíte vy.",
       "<strong>Které týmy.</strong> Tým, ve kterém jste, a každý další tým vaší organizace, který zaškrtnete. Aplikace pracuje vždy jen v jednom týmu a nikdy nic mezi nimi nepřesouvá."
     ],
     "lifetime": "Připojení platí 90 dní. Poté aplikaci připojte znovu."

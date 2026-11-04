@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Kutatás és közbeszerzés-figyelés",
-    "text": "Van munka, amit nem eladnak, hanem megtalálnak. Az ügynökök felosztják az országot önkormányzatokra és közigazgatási területekre, és figyelik mindegyik portálját. Figyelik a legnagyobb cégeket is olyan bejelentésekért, amelyek pont azt igénylik, amit te csinálsz. Mire hétfőn beérkezik egy építőipari cég vagy egy építészstúdió, a négy megpályázásra érdemes ajánlat már megírva vár, és a felelős személy jóváhagyja, amelyeket üldözni kell.",
+    "text": "Van munka, amit nem eladnak, hanem megtalálnak. Mondd meg az értékesítési ügynöködnek, hogy kutasson fel mindent az Egyesült Királyságban, és megteszi: betölti az összes önkormányzatot és közigazgatási területet, feltérképezi mindegyik pályázati portálját, és az általad megadott ütemezés szerint ellenőrzi őket a saját <browsers>böngészőjével</browsers>. Kérd meg, hogy a legnagyobb cégeket is figyelje, és elolvassa a bejelentéseiket olyasmiért, amihez arra lesz szükség, amit te csinálsz. Mire hétfőn beérkezik egy építőipari cég vagy egy építészstúdió, a megpályázásra érdemes ajánlatok már megírva várnak, és a felelős személy jóváhagyja, amelyeket üldözni kell.",
     "demo": {
       "source": "Portálok · 317 önkormányzat",
       "query": "a te szakmád",

@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Izpēte un iepirkumu uzraudzība",
-    "text": "Daļu darba nepārdod; to atrod. Aģenti sadala valsti pašvaldībās un administratīvajos apgabalos un uzrauga katras portālus. Tie uzrauga lielākos uzņēmumus, meklējot paziņojumus, kuriem būs vajadzīgs tas, ko darāt jūs. Kad pirmdien būvniecības uzņēmumā vai arhitektu birojā sākas darbs, četri iepirkumi, kuros vērts piedalīties, jau ir sagatavoti un gaida, un atbildīgais cilvēks apstiprina tos, kuriem sekot.",
+    "text": "Daļu darba nepārdod; to atrod. Pasakiet pārdošanas aģentam izpētīt visu Apvienotajā Karalistē, un tas to dara: ielādē katru pašvaldību un administratīvo apgabalu, sakārto katras iepirkumu portālu un pārbauda tos jūsu noteiktajā grafikā ar savu <browsers>pārlūkprogrammu</browsers>. Palūdziet tam uzraudzīt arī lielākos uzņēmumus, un tas lasa to paziņojumus, meklējot visu, kam būs vajadzīgs tas, ko darāt jūs. Kad pirmdien būvniecības uzņēmumā vai arhitektu birojā sākas darbs, iepirkumi, kuros vērts piedalīties, jau ir sagatavoti un gaida, un atbildīgais cilvēks apstiprina tos, kuriem sekot.",
     "demo": {
       "source": "Portāli · 317 pašvaldības",
       "query": "jūsu nozare",

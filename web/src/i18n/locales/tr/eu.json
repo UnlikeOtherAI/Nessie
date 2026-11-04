@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Barındırılan ürün nerede çalışıyor",
-    "text": "Nessie Cloud, AB içinde <strong>Hetzner</strong> üzerinde çalışır; bölge Almanya veya Fransa’dır. Barındırılan ürün ileride bir Fransız sağlayıcıya taşınabilir.",
+    "text": "Nessie Cloud, <strong>Avrupalı barındırma sağlayıcıları</strong> üzerinde çalışır — Scaleway, Hetzner ve diğerleri. Her sağlayıcının sunduğu en iyi hizmeti seçeriz; bu yüzden ürünün farklı parçaları farklı sağlayıcılarda çalışabilir, hepsi de Avrupa’da.",
     "gap": "Bundan daha kesin bir bilgi — belirli bir konum, şehir veya veri merkezi — bilerek burada verilmez, çünkü kimse fark etmeden güncelliğini yitirirdi."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Denetim izi",
     "recorded": "Sonuç doğuran her eylem kaydedilir: kimin ve hangi sıfatla — bir kişi, bir aracı, bir hizmet — ne yaptığı, hangi kaynağa, hangi kuruluşta, projede, ekipte veya kanalda yaptığı, başarılı olup olmadığı ya da reddedilip reddedilmediği, nedeni ve isteğin geldiği istek kimliği, adres ve kullanıcı aracısı.",
-    "chained": "Günlük tasarım gereği yalnızca eklemeye açıktır ve dışarıdan ona yazmanın bir yolu yoktur: <code>POST /api/audit-log</code> yoktur ve bu bilinçli bir tercihtir. Girdiler zincirlenir — her biri kendi standart alanlarının SHA-256 özetini ve o kuruluş için bir önceki girdinin özetini taşır — dolayısıyla değiştirilen veya silinen bir satır zinciri bozar ve fark edilir. Bir kuruluşun sahibi bu zinciri istediği zaman yürüyebilir ve zincir bozulduysa ilk nerede bozulduğu kendisine söylenir.",
+    "chained": "Günlük tasarım gereği yalnızca eklemeye açıktır ve dışarıdan ona yazmanın bir yolu yoktur: <code>POST /api/audit-log</code> yoktur ve bu bilinçli bir tercihtir. Girdiler zincirlenir — her biri kendi standart alanlarının SHA-256 özetini ve o kuruluş için bir önceki girdinin özetini taşır — dolayısıyla değiştirilen veya silinen bir satır zinciri bozar ve fark edilir. Bir kuruluşun sahibi ya da yöneticisi bu zinciri istediği zaman yürüyebilir ve zincir bozulduysa ilk nerede bozulduğu kendisine söylenir.",
     "qualifications": "İki dürüst çekince. Zincir günlüğü <em>kurcalamaya karşı görünür</em> kılar, kurcalamaya karşı bağışık yapmaz: arkasında veritabanı düzeyinde yazma iptali veya bir kez yazılabilir depolama yoktur, bu yüzden güvence engellemek değil, tespit etmektir. Ayrıca girdiler varsayılan olarak süresiz saklanır — silmeden önce dışa aktarmayı içeren yapılandırılabilir saklama süresi tasarlanmıştır, ancak geliştirilmemiştir. Girdilerin gizli bilgi veya tam istek gövdesi taşıması da yasaktır ve belirli bir hassas üst veri alan adları kümesi girişte maskelenir."
   },
   "ledger": {
     "title": "Maliyet defteri",
-    "recorded": "Her model çağrısı kuruluşa, ayrıca geldiği kullanıcıya, ekibe, projeye, kanala, aracıya ve çalıştırmaya karşı kaydedilir; harcanan belirteçler ve hem sağlayıcının bildirdiği maliyet hem de Nessie’nin kendi tahmini yan yana tutulur. Sağlayıcının bildirmediği bir ölçü tahmin edilmez, null olarak saklanır. Raporları bir kuruluş sahibi okuyabilir.",
+    "recorded": "Her model çağrısı kuruluşa, ayrıca geldiği kullanıcıya, ekibe, projeye, kanala, aracıya ve çalıştırmaya karşı kaydedilir; harcanan belirteçler ve hem sağlayıcının bildirdiği maliyet hem de Nessie’nin kendi tahmini yan yana tutulur. Sağlayıcının bildirmediği bir ölçü tahmin edilmez, null olarak saklanır. Raporları bir kuruluş sahibi ya da yöneticisi okuyabilir.",
     "telemetry": "Bu defter operasyonel telemetridir — bir kuruluşun neye ve kimin adına harcadığı. Fatura değildir ve faturalama otoritesi de değildir."
   },
   "thirdParties": {
     "title": "Üçüncü taraflar, barındırılan ürünü kullandığınızda",
     "fixed": "Barındırılan bir dağıtım, küçük ve sabit bir hizmet kümesiyle konuşur. Model trafiği ve web araması sağlayıcılara doğrudan gitmez: ikisi de UnlikeOtherAI’ın işlettiği tek bir ağ geçidinden çıkar; üst akıştaki model ve arama sağlayıcıları bunun ardındadır. Oturum açma ve faturalama UnlikeOtherAI’ın kimlik doğrulayıcısına gider. Gizli bilgi kasası uygulamayla birlikte kendi başına barındırılır. Sunucuda üretilen görüntülü görüşme bağlantıları varsayılan olarak herkese açık Jitsi hizmetini kullanır.",
     "off": "Geri kalan hemen her şey, bir işletmeci yapılandırana kadar kapalıdır ve sessizce başarısız olmak yerine bunu söyler: bağlı Google, Microsoft ve Slack hesapları; bir dağıtımın aracı olmadan kendi hesabında çalıştırdığı Amazon SES üzerinden aracı e-postası; mobil ve tarayıcı anlık bildirimleri; araştırma ve pano kaynağı bağlayıcıları; bulut tarayıcıları. İki ayrıntıyı belirtmekte fayda var, çünkü verinin nereye gideceğini değiştirirler:",
-    "mailboxes": "<strong>Bağlı posta kutuları sağlayıcınızda kalır.</strong> Posta, kendi IMAP veya SMTP sunucunuz üzerinden okunur; Nessie parolayı mühürlü olarak saklar ve hesaba dair başka hiçbir şey saklamaz.",
-    "voice": "<strong>Sesli aramalar Nessie üzerinden geçmez.</strong> API bir kimlik bilgisi aracılık eder ve istemci ses bağlantısını kendisi açar; böylece ses hiçbir zaman bir Nessie sunucusuna ulaşmaz.",
+    "mailboxes": "<strong>Bağlı posta kutuları sağlayıcınızda kalır.</strong> Posta, sağlayıcınızdan canlı olarak okunur — IMAP ve SMTP üzerinden ya da sağlayıcının kendi oturum açma yoluyla; Nessie mühürlü kimlik bilgisini saklar ve hesaba dair başka hiçbir şey saklamaz. Clients gelen kutusuna bağladığınız posta kutusu bunun istisnasıdır: konuşmalarının her müşteriyle birlikte tutulmasını istersiniz, bu yüzden kopyalanırlar.",
+    "voice": "<strong>Uygulamadaki sesli aramalar Nessie üzerinden geçmez.</strong> API bir kimlik bilgisine aracılık eder ve istemci ses bağlantısını kendisi açar. Dikte ve telefon görüşmeleri farklıdır: sesleri Nessie üzerinden geçerek onu işleyen konuşma ve model sağlayıcılarına gider.",
     "headers": "Bir çıkarım ayrıntısı da aynı ilkeyi izler: imzalı arayan-kimliği başlıkları yalnızca yapılandırılmış sohbet sunucusuna gönderilir; böylece gömmeleri farklı bir uç noktaya yönlendirmek, metni gömülen kişi hakkında o uç noktaya hiçbir zaman bir yetki devri iddiası vermez.",
-    "gap": "Barındırılan ürünün varsayılan olarak hangi modelle çalıştığı ve o modelin sağlayıcısının aldığı trafikle ne yaptığı — eğitim için kullanılıp kullanılamayacağı dahil — doğru biçimde söylenebilene ve doğru tutulabilene kadar bu sayfada belirtilmez. Bu bir dağıtım ayarıdır ve kendi sunucusunda çalıştıran bir kurulum bunu kendisi seçer."
+    "providers": "Barındırılan ürün birkaç çıkarım sağlayıcısı kullanır ve maliyet ile kalite açısından aralarından seçim yapar. Bir kuruluş yakında yönetim arayüzünde ajanlarının hangi sağlayıcıları kullanabileceğini seçebilecek: yalnızca Batılı, yalnızca Avrupalı, yalnızca Çinli ya da tercih yok — her iş için en verimli sağlayıcı. Kendi sunucusunda çalışan bir kurulum kendi seçimini yapar."
   },
   "yourself": {
     "title": "Kendiniz çalıştırmak bunların hepsini değiştirir",

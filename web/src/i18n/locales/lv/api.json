@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Resursu saimes",
-    "intro": "Ir aptuveni 665 galapunkti 95 maršrutu moduļos, tie ir pārāk daudz, lai tos uzskaitītu. Tie tiek grupēti saimēs, un, kad zināt saimes priedēkli, atsevišķie maršruti ir paredzami — kolekcija priedēklī, ieraksts zem tā un nosauktas darbības kā <code>POST</code> apakšceļi.",
+    "intro": "Galapunktu ir krietni vairāk nekā tūkstotis — pārāk daudz, lai tos uzskaitītu. Tie tiek grupēti saimēs, un, kad zināt saimes priedēkli, atsevišķie maršruti ir paredzami — kolekcija priedēklī, ieraksts zem tā un nosauktas darbības kā <code>POST</code> apakšceļi.",
     "columns": {
       "family": "Saime",
       "prefix": "Priedēklis",
@@ -103,7 +103,7 @@
         "family": "Apstiprinājumi"
       },
       "audit": {
-        "covers": "Organizācijas auditēšanas pēdas ar jaucējķēdi un pārbaudes galapunktu. Tikai īpašniekam.",
+        "covers": "Organizācijas auditēšanas pēdas ar jaucējķēdi un pārbaudes galapunktu. Īpašniekiem un administratoriem.",
         "family": "Audits"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Savienotie rīki"
       },
       "cost": {
-        "covers": "Marķieru un izmaksu uzskaite, budžeti un darbību laiki; atsevišķi — kredīti un papildinājumi. Tikai īpašniekam.",
+        "covers": "Marķieru un izmaksu uzskaite, budžeti un darbību laiki; atsevišķi — kredīti un papildinājumi. Īpašniekiem un administratoriem.",
         "family": "Izmaksas un lietojums"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Augšupielādes"
       }
     },
-    "rights": "Tiesības tiek piemērotas katram maršrutam, nevis saimei. Plašāk: auditēšanas žurnāls, izmaksu virsgrāmata, politikas noteikumi un secinājumu vadības plakne ir organizācijas īpašnieka virsma, savukārt sarunas, projekti, zināšanas un apstiprinājumi ir atvērti katram dalībniekam un sašaurināti līdz tam, ko šis dalībnieks patiesi var redzēt."
+    "rights": "Tiesības tiek piemērotas katram maršrutam, nevis saimei. Plašāk: auditēšanas žurnāls, izmaksu virsgrāmata, politikas noteikumi un secinājumu vadības plakne ir virsmas organizācijas īpašniekiem un administratoriem, savukārt sarunas, projekti, zināšanas un apstiprinājumi ir atvērti katram dalībniekam un sašaurināti līdz tam, ko šis dalībnieks patiesi var redzēt."
   },
   "examples": {
     "heading": "Piemēri",

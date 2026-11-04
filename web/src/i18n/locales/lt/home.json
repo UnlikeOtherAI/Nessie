@@ -141,10 +141,25 @@
         "text": "Parašomi vieną kartą, kiekvieno prenumeratoriaus skaitomi jo kalba, išsiunčiami žmogaus, tęsiami agento.",
         "cta": "Kampanijos"
       },
+      "mailboxes": {
+        "title": "Bendros pašto dėžutės",
+        "text": "Prijungti sales@, support@ ir bookings@, kiekvienas su už jį atsakingu agentu ir žmogumi, kuris sprendžia.",
+        "cta": "Pašto dėžutės"
+      },
       "support": {
-        "title": "Pagalba ir socialiniai tinklai",
-        "text": "Atsakymai iš jūsų pačių dokumentų, bet kuria kalba; įrašai ir atsakymai jūsų socialinėse paskyrose per naršyklę, kurią valdo agentas.",
-        "cta": "Pagalba ir socialiniai tinklai"
+        "title": "Klientų aptarnavimas",
+        "text": "Atsakymai iš jūsų pačių dokumentų, jūsų kliento kalba, o žmogus – vienu palietimu.",
+        "cta": "Aptarnavimas"
+      },
+      "browsers": {
+        "title": "Agentai su naršyklėmis",
+        "text": "Prisijunkite prie paskyros vieną kartą, ir agentai dirbs jūsų rezervacijų sistemoje, tiekėjų portale ar socialinėse paskyrose kaip ir kiti.",
+        "cta": "Kaip veikia naršyklės"
+      },
+      "research": {
+        "title": "Tyrimai",
+        "text": "Paprašykite visų šalies savivaldybių ar visų regiono aludžių: agentas jas suranda, nubraižo žemėlapį ir toliau stebi.",
+        "cta": "Tyrimai"
       },
       "employees": {
         "title": "Skaitmeniniai darbuotojai",

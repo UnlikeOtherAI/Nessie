@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Riset dan pemantauan tender",
-    "text": "Sebagian pekerjaan tidak dijual; pekerjaan itu ditemukan. Agen membagi negara menjadi dewan-dewan dan wilayah administratifnya, lalu memantau portal masing-masing. Mereka juga memantau perusahaan-perusahaan terbesar untuk pengumuman yang akan membutuhkan apa yang Anda kerjakan. Ketika perusahaan konstruksi atau studio arsitektur masuk kerja pada hari Senin, empat tender yang layak diikuti sudah disusun dan menunggu, dan penanggung jawabnya menyetujui mana yang akan dikejar.",
+    "text": "Sebagian pekerjaan tidak dijual; pekerjaan itu ditemukan. Minta agen penjualan Anda meriset seluruh Inggris Raya, dan itulah yang dilakukannya: ia memuat setiap pemerintah daerah dan wilayah administratif, memetakan portal tender masing-masing, dan memeriksanya sesuai jadwal yang Anda tentukan, dengan <browsers>browser</browsers>-nya sendiri. Minta ia memantau perusahaan-perusahaan terbesar juga, dan ia membaca pengumuman mereka untuk hal yang akan membutuhkan apa yang Anda kerjakan. Ketika perusahaan konstruksi atau studio arsitektur masuk kerja pada hari Senin, tender yang layak diikuti sudah disusun dan menunggu, dan penanggung jawabnya menyetujui mana yang akan dikejar.",
     "demo": {
       "source": "Portal · 317 dewan",
       "query": "bidang usaha Anda",

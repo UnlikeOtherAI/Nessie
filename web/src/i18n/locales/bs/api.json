@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Porodice resursa",
-    "intro": "Ima oko 665 krajnjih tačaka u 95 modula ruta, što je previše da bi se sve nabrojale. Grupisane su u porodice, a kada znate prefiks porodice, pojedinačne rute su predvidljive — kolekcija na prefiksu, zapis ispod nje i imenovane radnje kao <code>POST</code> podputanje.",
+    "intro": "Postoji znatno više od hiljadu krajnjih tačaka, što je previše da bi se sve nabrojale. Grupisane su u porodice, a kada znate prefiks porodice, pojedinačne rute su predvidljive — kolekcija na prefiksu, zapis ispod nje i imenovane radnje kao <code>POST</code> podputanje.",
     "columns": {
       "family": "Porodica",
       "prefix": "Prefiks",
@@ -103,7 +103,7 @@
         "family": "Odobrenja"
       },
       "audit": {
-        "covers": "Revizioni trag organizacije sa lancem heševa i krajnjom tačkom za provjeru. Samo vlasnik.",
+        "covers": "Revizioni trag organizacije sa lancem heševa i krajnjom tačkom za provjeru. Vlasnici i admini.",
         "family": "Revizija"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Povezani alati"
       },
       "cost": {
-        "covers": "Obračun tokena i troškova, budžeti i trajanje izvršavanja; zasebno, krediti i dopune. Samo vlasnik.",
+        "covers": "Obračun tokena i troškova, budžeti i trajanje izvršavanja; zasebno, krediti i dopune. Vlasnici i admini.",
         "family": "Troškovi i upotreba"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Otpremanja"
       }
     },
-    "rights": "Prava se provode po ruti, a ne po porodici. Uopšteno: revizioni dnevnik, evidencija troškova, pravila politike i kontrolna ravan za inferenciju su površine za vlasnika organizacije, dok su razgovori, projekti, znanje i odobrenja otvoreni svakom članu i sužavaju se prema onome što taj član zaista može da vidi."
+    "rights": "Prava se provode po ruti, a ne po porodici. Uopšteno: revizioni dnevnik, evidencija troškova, pravila politike i kontrolna ravan za inferenciju su površine za vlasnike i admine organizacije, dok su razgovori, projekti, znanje i odobrenja otvoreni svakom članu i sužavaju se prema onome što taj član zaista može da vidi."
   },
   "examples": {
     "heading": "Radni primjeri",

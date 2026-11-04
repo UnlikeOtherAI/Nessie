@@ -16,7 +16,8 @@
     "support": "Kundesupport fra dine dokumenter",
     "translation": "Alle sprog",
     "documents": "Dine dokumenter",
-    "employees": "Digitale medarbejdere i din egen software"
+    "employees": "Digitale medarbejdere i din egen software",
+    "browser": "Agenter med browsere"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Arkitektvirksomheder",
-      "subtitle": "Hver kommune og hver stor kunde overvåget for næste udbud.",
+      "subtitle": "De kommuner og store kunder, du nævner, overvåget for næste udbud.",
       "title": "Et arkitektkontor med fire tilbud klar hver morgen",
-      "summary": "Agenter, der overvåger hver kommunes planportal og de 500 største virksomheder for arkitektopgaver, og som har tilbuddene skrevet, før du kommer på kontoret."
+      "summary": "Bed en agent overvåge hver kommune og de største virksomheder for arkitektopgaver, så er tilbuddene skrevet, før du kommer."
     },
     "builders": {
       "label": "Bygmestre og håndværkere",

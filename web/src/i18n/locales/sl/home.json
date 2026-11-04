@@ -141,10 +141,25 @@
         "text": "Napisane enkrat, vsak naročnik jih prebere v svojem jeziku, pošlje jih oseba, nadaljnje stike prevzame agent.",
         "cta": "Kampanje"
       },
+      "mailboxes": {
+        "title": "Skupni poštni predali",
+        "text": "Povezani sales@, support@ in bookings@, vsak z agentom, ki je zanj odgovoren, in osebo, ki odloča.",
+        "cta": "Poštni predali"
+      },
       "support": {
-        "title": "Podpora in družbena omrežja",
-        "text": "Odgovori iz vaših lastnih dokumentov, v katerem koli jeziku; objave in odgovori na vaših družbenih omrežjih prek brskalnika, ki ga upravlja agent.",
-        "cta": "Podpora in družbena omrežja"
+        "title": "Podpora strankam",
+        "text": "Odgovori iz vaših lastnih dokumentov, v jeziku vaše stranke, z osebo, ki je na dosegu dotika.",
+        "cta": "Podpora"
+      },
+      "browsers": {
+        "title": "Agenti z brskalnikom",
+        "text": "Račun enkrat prijavite, agenti pa delajo v vašem sistemu za rezervacije, dobaviteljevem portalu ali na družbenih omrežjih kot vsak drug.",
+        "cta": "Kako delujejo brskalniki"
+      },
+      "research": {
+        "title": "Raziskovanje",
+        "text": "Vprašajte po vseh občinah v državi ali vseh gostilnah v regiji: agent jih poišče, popiše in jih nato stalno spremlja.",
+        "cta": "Raziskovanje"
       },
       "employees": {
         "title": "Digitalni zaposleni",

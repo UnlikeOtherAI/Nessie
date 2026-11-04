@@ -10,7 +10,11 @@
     "demo": {
       "channel": "WhatsApp · 40 faste kunder",
       "message": "Den nye sæson er kommet. Skal vi holde din størrelse?",
-      "languages": ["Engelsk", "Polsk", "Portugisisk"],
+      "languages": [
+        "Engelsk",
+        "Polsk",
+        "Portugisisk"
+      ],
       "chip": "40 sendt · 12 holdt · 9 solgt"
     }
   },
@@ -42,7 +46,7 @@
   },
   "social": {
     "title": "Sociale medier, gennem en browser",
-    "text": "Agenter har browsere — i skyen eller på en af dine computere. Lån en til marketingagenten, så logger den ind på din Facebook-, Instagram- eller TikTok-konto og arbejder dér, som du ville gøre: den udgiver de opslag, du har godkendt, svarer på kommentarer og beskeder i din stemme og melder tilbage. Lær den det én gang. Hvis du ikke kan lide noget, så sig det, og så sker det ikke igen.",
+    "text": "Agenter har <browsers>browsere</browsers> – i skyen eller på en af dine computere. Log virksomhedens Facebook-, Instagram- eller TikTok-konto ind i teamets browser én gang, giv marketingagenten browseradgang, og den arbejder dér, som du ville gøre: den udgiver de opslag, du har godkendt, svarer på kommentarer og beskeder i din stemme og melder tilbage. Lær den det én gang. Hvis du ikke kan lide noget, så sig det, og så sker det ikke igen.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Fredagens ret: tagliatelle med vilde svampe. Book bord via linket.",

@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "La feina que busca un estudi d’arquitectura es publica cada dia en algun lloc: el portal de contractació d’un ajuntament, la llista de concursos d’una associació d’habitatge, un comunicat de premsa d’una gran empresa sobre un solar nou. Ningú en un estudi de vuit persones té hores per llegir-ho tot, de manera que l’estudi s’assabenta de la feina quan un competidor la guanya.",
-        "Els agents de Nessie reparteixen el país en els seus ajuntaments i àrees administratives i vigilen cadascun. Vigilen les 500 empreses més grans del Regne Unit per si cal alguna cosa que necessiti un arquitecte. Quan encaixa alguna cosa, l’agent llegeix l’enunciat, el compara amb el teu portafoli i redacta l’expressió d’interès. Tu arribes i trobes quatre propostes, les llegeixes i aproves les que valen la pena."
+        "Digues a l’agent de recerca què ha de vigilar —tots els ajuntaments del Regne Unit, per exemple, i les 500 empreses més grans— i ell mateix munta la llista: troba cada ajuntament i el seu portal de contractació, els situa per regió i els revisa amb la periodicitat que fixis. Llegeix els anuncis de les empreses per detectar tot el que necessitarà un arquitecte. Quan alguna cosa encaixa, l’agent llegeix l’encàrrec, el compara amb el teu portafoli i redacta l’expressió d’interès. Arribes i trobes quatre propostes, les llegeixes i aproves les que val la pena presentar."
       ],
       "lines": {
         "tenders": {
           "label": "Concursos",
-          "title": "Cada portal d’ajuntament, llegit cada nit.",
-          "summary": "Tres-cents disset ajuntaments, cadascun amb el seu portal. L’agent els llegeix tots cada nit i guarda els que encaixen amb l’estudi.",
+          "title": "Tots els portals d’ajuntaments que has demanat, llegits cada nit.",
+          "summary": "Demana tots els ajuntaments del país i l’agent els troba tots, localitza el portal de cadascun, els llegeix durant la nit i es queda amb els que encaixen a l’estudi.",
           "stages": [
             "Vigila cada ajuntament",
             "Llegeix l’enunciat",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Llegeix els portals durant la nit.",
-          "text": "Cada ajuntament de les regions que has indicat, cada nit. El que troba es puntua contra el teu portafoli abans que ho vegis.",
+          "text": "Tots els ajuntaments de la llista que ha creat per a tu, amb la periodicitat que has fixat. Allò que troba es contrasta amb el teu portafoli abans que ho vegis.",
           "demo": {
             "source": "Portals d’ajuntaments · 317 vigilats",
             "query": "serveis d’arquitectura",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Una empresa de construcció perd feina en dos llocs: els concursos que mai no va veure, i els pressupostos que van sortir una setmana tard perquè el pressupostador era a l’obra. Després perd la confiança del client quan aquest ha de trucar per preguntar per què el guixaire no ha vingut.",
-        "Els agents de Nessie vigilen els portals de contractació pública i les associacions d’habitatge de les zones on treballeu, llegeixen cada consulta que arriba a la bústia de l’empresa i redacten el pressupost a partir del teu propi llibre de preus. Durant l’obra, converteixen el missatge del cap d’obra al canal en l’actualització que el client rep per SMS, i demanen els materials abans que el camió hagi d’esperar."
+        "Digues als agents de Nessie quins portals de licitacions i quines associacions d’habitatge han de vigilar a les zones on treballes; llegeixen totes les consultes que arriben a la bústia de l’empresa i redacten el pressupost a partir del teu propi llibre de preus. Durant l’obra, converteixen el missatge del cap d’obra al canal en l’actualització que el client rep per SMS, i demanen els materials abans que el camió hagi d’esperar."
       ],
       "lines": {
         "tenders": {

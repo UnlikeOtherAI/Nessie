@@ -16,7 +16,8 @@
     "support": "Podrška kupcima iz vaših dokumenata",
     "translation": "Svi jezici",
     "documents": "Vaši dokumenti",
-    "employees": "Digitalni zaposlenici u vašem softveru"
+    "employees": "Digitalni zaposlenici u vašem softveru",
+    "browser": "Agenti s preglednicima"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Arhitektonski studiji",
-      "subtitle": "Svaka gradska uprava i svaki veliki klijent praćeni zbog sljedećeg natječaja.",
+      "subtitle": "Gradske uprave i veliki klijenti koje navedete, praćeni zbog sljedećeg natječaja.",
       "title": "Arhitektonski studio s četiri prijedloga spremna svako jutro",
-      "summary": "Agenti koji prate portal za prostorno planiranje svake gradske uprave i 500 najvećih tvrtki u potrazi za arhitektonskim poslovima te pripremaju ponude prije vašeg dolaska."
+      "summary": "Recite agentu da prati sve gradske uprave i najveće tvrtke zbog arhitektonskih poslova, a ponude će biti pripremljene prije vašeg dolaska."
     },
     "builders": {
       "label": "Graditelji i obrtnici",

@@ -34,7 +34,7 @@
     "noRedis": "<strong>Redisiä ei ole.</strong> Työjono ja reaaliaikainen väylä perustuvat molemmat Postgresiin. Tämä on päätös, ei unohdus — Google Cloud -puu poistaa Pub/Sub- ja Redis-moduulinsa samasta syystä.",
     "ports": {
       "heading": "Portit",
-      "local": "Paikallisessa kehityksessä API on portissa <code>5454</code> ja admin portissa <code>5455</code>. Nämä kaksi ovat kiinteät eikä niistä neuvotella: repositorion muut työkalut, selaintestit mukaan lukien, olettavat ne. Jos jompikumpi palvelu käynnistetään muualle porttiristiriidan välttämiseksi, testityökalut rikkoutuvat eikä ongelma ratkea.",
+      "local": "Paikallisessa kehityksessä API on oletuksena portissa <code>5454</code> ja admin portissa <code>5455</code>. Työkopio voi ottaa oman parinsa asettamalla <code>NESSIE_API_PORT</code> ja <code>NESSIE_ADMIN_PORT</code> ympäristössä tai repositorion <code>.env</code>-tiedostossa; jokainen repositorion työkalu, selaintestisarjat mukaan lukien, lukee samat kaksi arvoa. Valitse pari ennen käynnistystä ja pidä se: käynnissä olevan palvelun siirtäminen toiseen porttiin saa adminin puhumaan väärälle API:lle.",
       "production": "Tuotanto on eri asia, eikä edellinen sääntö muuta sitä. API-kontti kuuntelee sisäisesti portissa <code>5554</code> (kiinnitetty muuttujalla <code>NESSIE_API_PORT</code>) ja push-välittäjä portissa <code>5556</code>, molemmat käänteisen välityspalvelimen takana."
     }
   },

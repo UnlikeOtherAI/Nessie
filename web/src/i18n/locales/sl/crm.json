@@ -42,7 +42,7 @@
   },
   "social": {
     "title": "Družbena omrežja prek brskalnika",
-    "text": "Agenti imajo brskalnike – v oblaku ali na vašem računalniku. Marketinškemu agentu enega posodite in se bo prijavil v vaš račun na Facebooku, Instagramu ali TikToku ter tam delal, kot bi delali vi: objavlja objave, ki ste jih odobrili, odgovarja na komentarje in sporočila z vašim glasom ter poroča. Naučite ga enkrat. Če vam kaj ni všeč, povejte, in se ne bo več zgodilo.",
+    "text": "Agenti imajo <browsers>brskalnike</browsers> – v oblaku ali na vašem računalniku. Račun podjetja na Facebooku, Instagramu ali TikToku enkrat prijavite v brskalnik ekipe, marketinškemu agentu dajte dostop do brskalnika in tam bo delal, kot bi delali vi: objavlja objave, ki ste jih odobrili, odgovarja na komentarje in sporočila z vašim glasom ter poroča. Naučite ga enkrat. Če vam kaj ni všeč, povejte, in se ne bo več zgodilo.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Petkova posebnost: tagliatelle z gozdnimi gobami. Rezervirajte mizo prek povezave.",

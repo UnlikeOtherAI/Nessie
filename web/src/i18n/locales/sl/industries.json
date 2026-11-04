@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Delo, ki ga arhitekturni studio išče, se vsak dan objavi nekje: portal javnih naročil občine, seznam razpisov stanovanjskega društva, sporočilo za javnost velikega podjetja o novem gradbišču. Nihče v studiu z osmimi ljudmi nima ur, da bi jih prebral vse, zato studio izve za delo, ko ga konkurenca dobi.",
-        "Agenti Nessie razdelijo državo na občine in upravne enote ter vsako spremljajo. Spremljajo tudi 500 največjih podjetij v Veliki Britaniji za vsako stvar, ki bo potrebovala arhitekta. Ko se nekaj ujema, agent prebere pogoje, jih preveri glede na vaš portfelj in pripravi izraz interesa. Vi pridete do štirih predlogov, jih preberete in odobrite tiste, ki so vredni ponudbe."
+        "Raziskovalnemu agentu povejte, kaj naj spremlja – recimo vse občine v Veliki Britaniji in 500 največjih podjetij – in seznam sestavi sam: poišče vsako občino in njen portal javnih naročil, jih razvrsti po regijah in preverja po urniku, ki ga določite. Prebira napovedi podjetij za vse, kar bo potrebovalo arhitekta. Ko se nekaj ujema, agent prebere pogoje, jih preveri glede na vaš portfelj in pripravi izraz interesa. Vi pridete do štirih predlogov, jih preberete in odobrite tiste, ki so vredni ponudbe."
       ],
       "lines": {
         "tenders": {
           "label": "Javni razpisi",
-          "title": "Vsak večer prebran vsak občinski portal.",
-          "summary": "317 občin, vsaka s svojim portalom. Agent jih vsak večer prebere vse in ohrani tiste, ki ustrezajo studiu.",
+          "title": "Vsak občinski portal, ki ste ga navedli, prebran vsako noč.",
+          "summary": "Zaprosite za vse občine v državi in agent jih najde vse, popiše portal vsake, jih čez noč prebere in obdrži tiste, ki ustrezajo studiu.",
           "stages": [
             "Spremlja vsako občino",
             "Prebere pogoje",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Prebere portale čez noč",
-          "text": "Vsaka občina v regijah, ki ste jih določili, vsako noč. Kar najde, je ocenjeno glede na vaš portfelj, preden to vidite.",
+          "text": "Vsaka občina s seznama, ki ga je sestavil za vas, po urniku, ki ste ga določili. Kar najde, je preverjeno glede na vaš portfelj, preden to vidite.",
           "demo": {
             "source": "Portali občin · 317 spremljanih",
             "query": "arhitekturne storitve",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Gradbeno podjetje izgublja delo na dveh mestih: na razpisih, ki jih nikoli ni videlo, in na ponudbah, ki so šle ven teden dni pozno, ker je bil kalkulant na gradbišču. Nato izgubi dobro voljo, ko mora naročnik klicati in vprašati, zakaj ni prišel ometalec.",
-        "Agenti Nessie spremljajo javne portale za razpise in stanovanjska društva na območjih, kjer delate, preberejo vsako poizvedbo, ki pride v poštni predal podjetja, in sestavijo ponudbo iz vašega cenika. Med delom pretvorijo sporočilo vodje gradbišča v kanalu v posodobitev, ki jo naročnik dobi po SMS-u, in naročijo material, preden mora tovornjak čakati."
+        "Agentom Nessie povejte, katere portale za razpise in stanovanjska društva naj spremljajo na območjih, kjer delate; preberejo vsako poizvedbo, ki pride v poštni predal podjetja, in sestavijo ponudbo iz vašega cenika. Med delom pretvorijo sporočilo vodje gradbišča v kanalu v posodobitev, ki jo naročnik dobi po SMS-u, in naročijo material, preden mora tovornjak čakati."
       ],
       "lines": {
         "tenders": {

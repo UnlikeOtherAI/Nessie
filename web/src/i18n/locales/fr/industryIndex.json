@@ -16,7 +16,8 @@
     "support": "Support client à partir de vos documents",
     "translation": "Toutes les langues",
     "documents": "Vos documents",
-    "employees": "Employés numériques dans vos propres logiciels"
+    "employees": "Employés numériques dans vos propres logiciels",
+    "browser": "Agents avec navigateurs"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Agences d’architecture",
-      "subtitle": "Chaque collectivité et chaque grand client sont surveillés pour le prochain appel d’offres.",
+      "subtitle": "Les collectivités et les grands clients que vous désignez, surveillés en vue du prochain appel d’offres.",
       "title": "Une agence d’architecture avec quatre propositions prêtes chaque matin",
-      "summary": "Des agents qui surveillent le portail d’urbanisme de chaque collectivité et les 500 plus grandes entreprises à la recherche de travaux d’architecture, et qui font rédiger les offres avant votre arrivée."
+      "summary": "Dites à un agent de surveiller chaque collectivité et les plus grandes entreprises pour des travaux d’architecture, et les offres sont rédigées avant votre arrivée."
     },
     "builders": {
       "label": "Entreprises du bâtiment et artisans",

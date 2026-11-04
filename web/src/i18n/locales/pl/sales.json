@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Research i śledzenie przetargów",
-    "text": "Część pracy się nie sprzedaje, tylko znajduje. Agenci dzielą kraj na gminy i jednostki administracyjne i obserwują portale każdej z nich. Obserwują największe firmy pod kątem ogłoszeń, które będą wymagały tego, co robisz. Gdy w poniedziałek przychodzi firma budowlana lub biuro architektoniczne, cztery przetargi warte oferty są już przygotowane, a osoba odpowiedzialna zatwierdza te, o które warto walczyć.",
+    "text": "Część pracy się nie sprzedaje, tylko znajduje. Powiedz agentowi sprzedaży, żeby zbadał wszystko w całej Wielkiej Brytanii, a to zrobi: załaduje każdy urząd i jednostkę administracyjną, zmapuje portal przetargowy każdego z nich i sprawdzi je według ustawionego przez ciebie harmonogramu, własną <browsers>przeglądarką</browsers>. Poproś, by obserwował też największe firmy, a przeczyta ich ogłoszenia pod kątem wszystkiego, co będzie wymagało tego, co robisz. Gdy w poniedziałek przychodzi firma budowlana lub biuro architektoniczne, przetargi warte oferty są już przygotowane, a osoba odpowiedzialna zatwierdza te, o które warto walczyć.",
     "demo": {
       "source": "Portale · 317 urzędów",
       "query": "twoja branża",

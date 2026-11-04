@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Průzkum a sledování tendrů",
-    "text": "Některou práci nikdo neprodává, je potřeba ji najít. Agenti rozdělí zemi na obce a správní celky a hlídají portály každého z nich. Sledují největší firmy kvůli oznámením, která budou potřebovat to, co děláte vy. Když stavební firma nebo architektonické studio v pondělí přijde do práce, čtyři tendry, na které se vyplatí nabízet, už čekají jako koncepty a odpovědná osoba schválí ty, za kterými se půjde.",
+    "text": "Některou práci nikdo neprodává, je potřeba ji najít. Řekněte svému obchodnímu agentovi, ať prozkoumá všechno po celé Velké Británii, a on to udělá: načte každou samosprávu a správní oblast, zmapuje zakázkový portál každé z nich a podle plánu, který nastavíte, je kontroluje svým vlastním <browsers>prohlížečem</browsers>. Požádejte ho, ať sleduje i největší firmy, a přečte jejich oznámení, zda v nich není něco, co bude potřebovat to, co děláte vy. Když stavební firma nebo architektonické studio v pondělí přijde do práce, zakázky, na které se vyplatí nabízet, už čekají jako koncepty a odpovědná osoba schválí ty, za kterými se půjde.",
     "demo": {
       "source": "Portály · 317 samospráv",
       "query": "váš obor",

@@ -141,10 +141,25 @@
         "text": "Scríofa uair amháin, léite ag gach síntiúsóir ina theanga féin, seolta ag duine, leanta ag gníomhaire.",
         "cta": "Feachtais"
       },
+      "mailboxes": {
+        "title": "Boscaí ríomhphoist roinnte",
+        "text": "sales@, support@ agus bookings@ ceangailte, gach ceann acu leis an ngníomhaire atá freagrach as agus duine a chinneann.",
+        "cta": "Boscaí ríomhphoist"
+      },
       "support": {
-        "title": "Tacaíocht agus meáin shóisialta",
-        "text": "Freagraí as do dhoiciméid féin, in aon teanga; postálacha agus freagraí ar do chuntais shóisialta trí bhrabhsálaí a thiomáineann an gníomhaire.",
-        "cta": "Tacaíocht agus meáin shóisialta"
+        "title": "Tacaíocht do chustaiméirí",
+        "text": "Freagraí as do dhoiciméid féin, i dteanga do chustaiméara, agus duine ach tapáil amháin uait.",
+        "cta": "Tacaíocht"
+      },
+      "browsers": {
+        "title": "Gníomhairí le brabhsálaithe",
+        "text": "Logáil isteach i gcuntas uair amháin agus oibríonn gníomhairí i do chóras áirithinte, i dtairseach do sholáthróirí nó i do chuntais shóisialta mar a dhéanfadh aon duine eile.",
+        "cta": "Conas a oibríonn brabhsálaithe"
+      },
+      "research": {
+        "title": "Taighde",
+        "text": "Iarr gach comhairle sa tír, nó gach teach tábhairne i réigiún: aimsíonn an gníomhaire iad, mapálann sé iad agus coinníonn sé súil orthu.",
+        "cta": "Taighde"
       },
       "employees": {
         "title": "Fostaithe digiteacha",

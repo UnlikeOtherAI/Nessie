@@ -29,7 +29,7 @@
       "heading": "Data agentene dine møter mens de jobber",
       "intro": "Dette er delen som fortjener mest oppmerksomhet, fordi en agent når lenger enn en chat-app.",
       "items": [
-        "<strong>Tilkoblede postbokser.</strong> Hvis noen kobler til en postboks — sin egen eller et teams delte adresse — kan en agent lese og svare på den. E-post fra en tilkoblet konto leses <em>direkte</em> fra leverandøren din: Nessie har legitimasjonen og en revisjonspost, importerer ikke meldingene, og etterlater ingen kopiert korrespondanse når du kobler fra. Men mens en agent jobber med en melding, ligger innholdet i meldingen i Nessie og sendes til en modell. Alle som skriver til den postboksen, berøres av dette, og de har aldri gått med på det.",
+        "<strong>Tilkoblede postbokser.</strong> Hvis noen kobler til en postboks — sin egen eller et teams delte adresse — kan en agent lese og svare på den. E-post fra en tilkoblet konto leses <em>direkte</em> fra leverandøren din: Nessie har legitimasjonen og en revisjonspost, importerer ikke meldingene, og etterlater ingen kopiert korrespondanse når du kobler fra. Unntaket er en postboks du kobler til Clients-innboksen, for eksempel <code>sales@</code> eller <code>support@</code>: der ber du om at samtalene skal samles hos hver kundes post, så Nessie kopierer inn meldingene fra den postboksen, med en begrenset mengde tidligere historikk. Uansett ligger innholdet i meldingen i Nessie og sendes til en modell mens en agent jobber med den. Alle som skriver til den postboksen, berøres av dette, og de har aldri gått med på det.",
         "<strong>Vertsbaserte agentpostbokser.</strong> En distribusjon kan i stedet gi en agent sin egen adresse. E-post til den adressen <em>lagres</em> i Nessie: meldingen tolkes, vedleggene lagres, og den rå originalen slettes fra innkommende-bøtten etter en konfigurerbar periode (30 dager med mindre driftsansvarlig endrer det).",
         "<strong>Nettet og nettlesere.</strong> Agenter kan hente sider, utføre søk og styre en ekte nettleserøkt. En person kan låne en agent en privat nettleser avgrenset til navngitte nettsteder i høyst femten minutter. Nessie lagrer dessuten et lite skjermbilde av hver fane agentens nettleser ble stående på, slik at produktet kan vise det — noe som betyr at disse bildene kan inneholde innholdet på en innlogget side.",
         "<strong>Tilkoblede verktøy.</strong> MCP-servere, kalendere og andre integrasjoner du kobler til, returnerer data inn i agentens kontekst, og disse dataene går til modellen sammen med alt annet."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Dette nettstedet",
-      "body": "Se punkt 9 for innstillingsinformasjonskapsler og det lokale landsoppslaget som brukes til overskriften på forsiden. Det er ikke lastet noe analyseverktøy på nessie.works i dag."
+      "body": "Se punkt 9 for innstillingsinformasjonskapsler, analyse og det lokale landsoppslaget som brukes til overskriften på forsiden."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Modellleverandører — den viktige",
       "leaves": "Når en agent kjører, går samtaleinnholdet til en språkmodell. Det betyr at meldingene, de relevante filene, e-posten den jobber med og resultatene av verktøyene den kalte, forlater Nessie og når modellleverandøren distribusjonen din er satt opp med. Det finnes ingen måte å kjøre en agent på uten at dette skjer.",
       "which": "Hvilken leverandør det er, avhenger av konfigurasjonen. Nessie kan snakke med et lite, fast sett leverandører som er navngitt i koden, eller med et hvilket som helst OpenAI-kompatibelt endepunkt en driftsansvarlig oppgir, og enkeltpersoner kan koble til sine egne AI-abonnementer slik at agentene deres kjører på en konto de allerede betaler for. I Nessie Cloud rutes kall gjennom en gateway som drives av UnlikeOtherAI, som sender dem videre til oppstrømsleverandøren sammen med signert informasjon om hvilken organisasjon, hvilket team, hvilken person, hvilken agent og hvilken kjøring kallet kom fra. Nettsøk og dyp research går gjennom den samme gatewayen.",
-      "training": "<strong>Noen modellnivåer er billigere fordi oppstrømsleverandøren har lov til å trene på trafikken.</strong> Dette er en reell avveining som modellvalget innebærer, og den gjelder kundeinnhold. Konfigurasjonen som følger med i dette repositoriet i dag, velger et slikt nivå for det vertsbaserte produktet. Vi sier det høyt i stedet for å gjemme det bort, fordi ingen skal måtte oppdage det ved å lese en konfigurasjonsfil."
+      "providers": "Nessie Cloud bruker flere inferensleverandører, for chat og for embeddings, og velger mellom dem ut fra kostnad og kvalitet. Noen av dem ligger utenfor EU. En organisasjon vil kunne velge i Admin hvilke leverandører agentene dens får bruke: bare vestlige leverandører, bare europeiske leverandører, bare kinesiske leverandører, eller ingen preferanse, og da velger Nessie den mest effektive leverandøren for hver jobb."
     },
     "others": {
       "heading": "Andre vi er avhengige av",
       "items": [
-        "<strong>Hosting</strong> — Hetzner, i Tyskland eller Frankrike. Se punkt 6.",
+        "<strong>Hosting</strong> — europeiske driftsleverandører som Scaleway og Hetzner, valgt tjeneste for tjeneste. Se punkt 6.",
         "<strong>Identitet</strong> — UnlikeOtherAI SSO, som har kontoen, profilen og organisasjonsmedlemskapet ditt.",
         "<strong>Betalinger</strong> — abonnementet og oppgjøret ditt håndteres av UnlikeOtherAI, og kortbetalinger behandles av Stripe. Nessie selv lagrer ingen kortopplysninger, intet abonnement og ingen faktura.",
-        "<strong>Tjenestene en funksjon trenger.</strong> Vertsbaserte agentpostbokser sender og mottar gjennom Amazon SES. Skybaserte nettleserøkter kjører hos en tredjeparts nettleserleverandør. Taleanrop til assistenten din åpner en direkte lydforbindelse mellom enheten din og Google. Møtelenker opprettes hos leverandøren organisasjonen din har valgt — Google Meet, Jitsi eller Microsoft Teams. Mobilvarsler går gjennom Apples og Googles push-tjenester og inneholder en intern referanse, ikke meldingsinnhold.",
+        "<strong>Tjenestene en funksjon trenger.</strong> Vertsbaserte agentpostbokser sender og mottar gjennom Amazon SES. Agenters telefonnumre, samtaler og tekstmeldinger går gjennom Twilio. Meldinger og kommentarer på Facebook og Instagram kommer inn gjennom Metas offisielle API. Skybaserte nettleserøkter kjører hos Browserbase. Taleanrop til assistenten din i appen åpner en direkte lydforbindelse mellom enheten din og Google; dikterte meldinger transkriberes av Google Speech-to-Text gjennom gatewayen vår. Agentminne oppbevares av remember.ninja, en minnetjeneste vi drifter selv. Møtelenker opprettes hos leverandøren organisasjonen din har valgt — Google Meet, Jitsi eller Microsoft Teams. Mobilvarsler går gjennom Apples og Googles push-tjenester og inneholder en intern referanse, ikke meldingsinnhold.",
         "<strong>Feilrapportering.</strong> Rensede JavaScript-feil fra den vertsbaserte appen går til Sentrys EU-dataregion. Innebygde krasjrapporter fra iOS og Android går til Google Firebase Crashlytics. Disse leverandørene kan behandle nettverks- og enhetsmetadata som trengs for å levere og gruppere rapporter. Vi legger ikke bevisst ved Nessie-samtaleinnhold i disse rapportene.",
-        "<strong>Alt du kobler til selv</strong> — e-postleverandøren din, MCP-serverne dine, dine egne AI-kontoer. Det er dine egne forhold, og leverandørenes erklæringer gjelder."
+        "<strong>Bruksmåling.</strong> Nessie-appene teller per dag hvilke områder som åpnes og om noen få handlinger lykkes, uten innhold vedlagt; landet leses fra tilkoblingen og forkastes, og dagstotalene går til Google Analytics. Du kan slå dette av under Your settings → Profile → Help improve Nessie. For å velge språket ditt ved første besøk spør appen GeoJS om landet til tilkoblingen din.",
+        "<strong>Alt du kobler til selv</strong> — e-postleverandøren din, MCP-serverne dine, dine egne AI-kontoer og tjenester som HubSpot, Mailchimp, LinkedIn eller Xero. Det er dine egne forhold, og leverandørenes erklæringer gjelder."
       ],
       "disclosure": "Vi utleverer også personopplysninger når loven krever det, og til profesjonelle rådgivere under taushetsplikt."
     }
   },
   "location": {
     "heading": "6. Hvor dataene dine er, og overføringer ut av EU",
-    "hosting": "Nessie Cloud kjører på infrastruktur hos <strong>Hetzner</strong> i <strong>Tyskland eller Frankrike</strong>. Begge ligger i EU. Vi kan senere flytte til en annen EU-leverandør.",
+    "hosting": "Nessie Cloud kjører hos <strong>europeiske driftsleverandører</strong> — Scaleway, Hetzner og andre. Vi velger den beste tjenesten hver av dem tilbyr, så ulike deler av produktet kan kjøre hos ulike leverandører, alle sammen i Europa.",
     "outside": "Innholdet ditt blir ikke innenfor denne grensen i ett viktig tilfelle: når en agent kjører, går forespørselen til en modellleverandør, og den leverandøren kan behandle den utenfor EU. Det samme gjelder søk, nettleserøkter, taleanrop og alt du kobler til selv. Egendrift legger lagringen under din kontroll, men endrer ikke dette i seg selv — modellkallet forlater fortsatt bygningen din."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "En midlertidig privat nettlesertilgang utløper etter høyst femten minutter.",
       "Identitetsmellomlagre holdes bare i minnet og utløper etter sekunder eller minutter; de er aldri et varig lager.",
       "Firebase opplyser at Crashlytics beholder krasjspor og tilhørende installasjonsidentifikatorer i 90 dager før fjerningen begynner. Sentrys oppbevaring av hendelser følger planen som er konfigurert for vår EU-organisasjon.",
-      "Å koble fra en tilkoblet postboks etterlater ingen kopiert korrespondanse, fordi ingen ble beholdt."
+      "Å koble fra en tilkoblet postboks etterlater ingen kopiert korrespondanse, fordi ingen ble beholdt. E-post fra en postboks koblet til Clients-innboksen blir stående som samtalehistorikk til den slettes."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Valget ditt om informasjonskapsler</strong> lagres i en førsteparts informasjonskapsel som heter <code>nessie-cookie-consent</code>, satt for ett år på <code>nessie.works</code> og underdomenene, slik at det holder å svare én gang. Den inneholder én verdi — om du tillot analyse — og ingen identifikator. En kopi lagres også i nettleserens lokale lagring, i tilfelle informasjonskapsler er blokkert. Ingen server leser noen av dem.",
       "<strong>En innstillingsinformasjonskapsel</strong>, <code>nessie-device-colour</code>, husker hvilken farge du valgte til datamaskinen på forsiden. Den er førsteparts, varer i ett år og inneholder et fargenavn.",
-      "<strong>Analyse er av med mindre du slår den på.</strong> Linjen gir deg valget, vi husker svaret ditt, og det koster deg ingenting å avslå."
+      "<strong>Analyse er av med mindre du slår den på.</strong> Linjen gir deg valget, vi husker svaret ditt, og det koster deg ingenting å avslå. Analyseverktøyet vårt er Google Analytics, og på dette nettstedet kjører det først etter at du har tillatt det."
     ],
-    "noAnalytics": "<strong>Det er foreløpig ikke noe analyseverktøy på dette nettstedet</strong> — ingen sporingsskript, ingen annonsepiksel, ingen tredjepartskode av noe slag. Samtykkekontrollen finnes slik at svaret allerede er registrert hvis vi noen gang legger til et. Du kan åpne linjen igjen og ombestemme deg fra lenken for informasjonskapsler i bunnteksten.",
+    "noTracking": "Uten din tillatelse finnes det ingen sporingsskript, ingen annonsepiksel og ingen tredjepartskode av noe slag. Du kan åpne linjen igjen og ombestemme deg fra lenken for informasjonskapsler i bunnteksten. Bruksmålingene Nessie-appene sender, er beskrevet i punkt 5.",
     "signIn": "Når du logger inn i produktet, settes informasjonskapsler og lagres tokens som er strengt nødvendige for å holde deg innlogget. De er ikke valgfrie, og de brukes ikke til sporing."
   },
   "rights": {

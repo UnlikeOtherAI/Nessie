@@ -16,7 +16,8 @@
     "support": "Klienditugi teie dokumentide põhjal",
     "translation": "Kõik keeled",
     "documents": "Teie dokumendid",
-    "employees": "Digitaalsed töötajad teie enda tarkvaras"
+    "employees": "Digitaalsed töötajad teie enda tarkvaras",
+    "browser": "Brauseritega agendid"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Arhitektuuribürood",
-      "subtitle": "Iga omavalitsust ja iga suurt klienti jälgitakse järgmise hanke suhtes.",
+      "subtitle": "Teie nimetatud omavalitsusi ja suuri kliente jälgitakse järgmise hanke suhtes.",
       "title": "Arhitektuuribüroo, kus igal hommikul on neli pakkumist valmis",
-      "summary": "Agendid jälgivad iga omavalitsuse planeerimisportaali ja 500 suurima ettevõtte arhitektuuritöid ning koostavad pakkumised valmis enne, kui jõuate kohale."
+      "summary": "Öelge agendile, et ta jälgiks iga omavalitsust ja suurimaid ettevõtteid arhitektuuritööde pärast, ning pakkumised on koostatud enne, kui kohale jõuate."
     },
     "builders": {
       "label": "Ehitajad ja käsitöölised",

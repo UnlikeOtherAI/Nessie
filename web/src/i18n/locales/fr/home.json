@@ -141,10 +141,25 @@
         "text": "Écrites une fois, lues par chaque abonné dans sa langue, envoyées par une personne, relancées par un agent.",
         "cta": "Campagnes"
       },
+      "mailboxes": {
+        "title": "Boîtes mail partagées",
+        "text": "sales@, support@ et bookings@ connectées, chacune avec l’agent qui en est responsable et une personne qui décide.",
+        "cta": "Boîtes mail"
+      },
       "support": {
-        "title": "Support et réseaux sociaux",
-        "text": "Des réponses tirées de vos propres documents, dans toutes les langues ; des publications et des réponses sur vos comptes sociaux, via un navigateur que l’agent pilote.",
-        "cta": "Support et réseaux sociaux"
+        "title": "Support client",
+        "text": "Des réponses tirées de vos propres documents, dans la langue de votre client, avec une personne à portée de main.",
+        "cta": "Support"
+      },
+      "browsers": {
+        "title": "Agents avec navigateurs",
+        "text": "Connectez un compte une fois, et les agents travaillent dans votre système de réservation, le portail de vos fournisseurs ou vos comptes sociaux comme n’importe qui.",
+        "cta": "Comment fonctionnent les navigateurs"
+      },
+      "research": {
+        "title": "Recherche",
+        "text": "Demandez toutes les collectivités du pays, ou tous les pubs d’une région : l’agent les trouve, les cartographie et continue de les surveiller.",
+        "cta": "Recherche"
       },
       "employees": {
         "title": "Employés numériques",

@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Waar een verbinding reikt",
       "scopes": "Een instantie wordt geïnstalleerd op één van zes niveaus: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> of <code>user</code>. Dat niveau is een harde bovengrens voor welke runs het kunnen gebruiken, en grants kunnen het alleen verder beperken, nooit verruimen. Een connector die je met je eigen account hebt geïnstalleerd, kan dus niet stilletjes een connector voor de hele organisatie worden.",
-      "who": "Wie waar mag installeren volgt dezelfde vorm: een eigenaar beheert installaties op elk niveau; een beheerder beheert de gedeelde niveaus en die van zichzelf; iedereen anders installeert connectors op het eigen <code>user</code>-niveau, en kan gedeelde installaties zien waar hij toegang toe heeft."
+      "who": "Wie waar mag installeren volgt dezelfde vorm: eigenaren en beheerders van de organisatie beheren installaties op elk niveau; iedereen anders installeert connectors op het eigen <code>user</code>-niveau, en kan gedeelde installaties zien waar hij toegang toe heeft."
     },
     "tools": {
       "heading": "Een agent een tool geven",
@@ -105,7 +105,8 @@
         "documentsWrite": "Ze opstellen en bewerken, en vragen om er één te publiceren",
         "clientsRead": "De klantinbox, contacten, contactlijsten, nieuwsbrieven en contactformulieren",
         "clientsWrite": "Notities, gesprekken overnemen, toewijzen en sluiten, contactlijsten en het voorbereiden van nieuwsbrieven",
-        "clientsSend": "Alles wat een klant ontvangt: een antwoord, een eerste e-mail of een sms. Wordt nooit aangevinkt tenzij de persoon het zelf aanvinkt"
+        "clientsSend": "Alles wat een klant ontvangt: een antwoord, een eerste e-mail of een sms. Wordt nooit aangevinkt tenzij de persoon het zelf aanvinkt",
+        "websiteTools": "De paginatools van de geregistreerde website van je team, bediend in een gehoste browser die je zelf kunt overnemen. Wordt nooit aangevinkt tenzij de persoon het zelf aanvinkt"
       },
       "missingScope": "Een aanroep zonder de scope die hij nodig heeft, komt terug als toolresultaat met de naam van de scope die gevraagd moet worden, niet als transportfout. Zo kan het model iets bruikbaars melden in plaats van telkens tegen dezelfde muur aan te lopen.",
       "trackers": "Er is geen aparte familie tools voor externe trackers. Een bord is een bord, of zijn taken nu in Nessie zijn ontstaan of uit Linear, Jira, GitHub of Trello zijn gespiegeld. Eén toolset dekt dus beide, en elke taak zegt waar hij vandaan komt. Wat verschilt, is schrijven: een bord dat is gespiegeld uit een alleen-lezen bron, weigert een schrijfactie met een tekstuele uitleg. Die zegt dat het andere systeem het ticket beheert en dat opnieuw proberen niet helpt."

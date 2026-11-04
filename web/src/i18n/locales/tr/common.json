@@ -42,6 +42,10 @@
           "label": "Dijital çalışanlar",
           "summary": "Tek bir kod parçasıyla bir ajan, zaten kullandığınız yazılımın içine yerleşir."
         },
+        "browsers": {
+          "label": "Tarayıcılı ajanlar",
+          "summary": "Bir hesaba bir kez giriş yapın; ajanlar bağlayıcı olsun olmasın her web sitesinde çalışır."
+        },
         "industries": {
           "label": "Sektörler",
           "summary": "Kaçış odaları, restoranlar, mimarlar, inşaatçılar, bira fabrikaları ve daha fazlası."
@@ -90,6 +94,7 @@
       "sales": "Satış departmanı",
       "crm": "CRM ve müşteri kanalları",
       "employees": "Dijital çalışanlar",
+      "browsers": "Tarayıcılı ajanlar",
       "industries": "Sektörler"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Dijital çalışanlar",
       "title": "Dijital çalışanlar, kendi yazılımınızın içinde",
       "summary": "Tek bir kod parçasıyla bir Nessie ajanı, ekibinizin zaten kullandığı web uygulamasının ya da yönetim panelinin içine yerleşir."
+    },
+    "browsers": {
+      "navLabel": "Tarayıcılı ajanlar",
+      "title": "Herkes gibi tarayıcı kullanan ajanlar",
+      "summary": "Bir hesaba bir kez giriş yapın; ajanlar işletmenizin kullandığı her web sitesinde, bağlayıcı olsun olmasın çalışır."
     },
     "siteAgents": {
       "navLabel": "Site ajanı kurulumu",

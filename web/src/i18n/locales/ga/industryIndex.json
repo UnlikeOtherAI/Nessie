@@ -16,7 +16,8 @@
     "support": "Tacaíocht do chustaiméirí ó do dhoiciméid",
     "translation": "Gach teanga",
     "documents": "Do dhoiciméid",
-    "employees": "Fostaithe digiteacha i do bhogearraí féin"
+    "employees": "Fostaithe digiteacha i do bhogearraí féin",
+    "browser": "Gníomhairí le brabhsálaithe"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Stiúideonna ailtireachta",
-      "subtitle": "Gach comhairle agus gach cliant mór faoi fhaire don chéad tairiscint eile.",
+      "subtitle": "Na comhairlí agus na cliaint mhóra a ainmníonn tú, faoi fhaire don chéad tairiscint eile.",
       "title": "Stiúideo ailtireachta a bhfuil ceithre mholadh ag fanacht leis gach maidin",
-      "summary": "Gníomhairí a fhaireann ar thairseach phleanála gach comhairle agus ar na 500 gnólacht is mó le haghaidh oibre ailtireachta, agus a bhfuil na tairiscintí dréachtaithe acu sula dtagann tú isteach."
+      "summary": "Abair le gníomhaire faire a dhéanamh ar gach comhairle agus ar na cuideachtaí is mó le haghaidh oibre ailtireachta, agus tá na tairiscintí dréachtaithe sula dtagann tú isteach."
     },
     "builders": {
       "label": "Tógálaithe agus ceirde",

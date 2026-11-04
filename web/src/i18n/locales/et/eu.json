@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Kus majutatud toode töötab",
-    "text": "Nessie Cloud töötab <strong>Hetzneri</strong> serverites ELi sees – piirkond on Saksamaa või Prantsusmaa. Majutatud toode võib hiljem kolida Prantsuse teenusepakkuja juurde.",
+    "text": "Nessie Cloud töötab <strong>Euroopa majutusteenuse pakkujate</strong> juures – Scaleway, Hetzner ja teised. Valime igalt pakkujalt parima teenuse, seega võivad toote eri osad töötada eri pakkujate juures, kõik Euroopas.",
     "gap": "Midagi sellest täpsemat – kindlat asukohta, linna või andmekeskust – me teadlikult siin ei nimeta, sest see vananeks märkamatult."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Auditijälg",
     "recorded": "Iga tagajärgedega toiming salvestatakse: kes tegutses ja mis rollis – isik, agent, teenus –, mida ta tegi, millise ressursiga, millises organisatsioonis, projektis, meeskonnas või kanalis, kas see õnnestus või keelati, miks, ning päringu tunnus, aadress ja kasutajaagent, millega see saabus.",
-    "chained": "Logi on loomu poolest ainult lisatav ja sinna ei saa väljastpoolt kirjutada: <code>POST /api/audit-log</code> ei eksisteeri ning see on teadlik valik. Kirjed on aheldatud – igaüks kannab oma kanooniliste väljade SHA-256 räsi pluss selle organisatsiooni eelmise kirje räsi –, nii et muudetud või eemaldatud rida katkestab ahela ja on avastatav. Organisatsiooni omanik saab ahela soovi korral läbi käia ja talle öeldakse, kus see esimest korda katkes, kui see katkes.",
+    "chained": "Logi on loomu poolest ainult lisatav ja sinna ei saa väljastpoolt kirjutada: <code>POST /api/audit-log</code> ei eksisteeri ning see on teadlik valik. Kirjed on aheldatud – igaüks kannab oma kanooniliste väljade SHA-256 räsi pluss selle organisatsiooni eelmise kirje räsi –, nii et muudetud või eemaldatud rida katkestab ahela ja on avastatav. Organisatsiooni omanik või admin saab ahela soovi korral läbi käia ja talle öeldakse, kus see esimest korda katkes, kui see katkes.",
     "qualifications": "Kaks ausat piirangut. Ahel muudab logi <em>rikkumist paljastavaks</em>, mitte rikkumise vastu immuunseks: selle taga pole andmebaasitaseme kirjutusõiguse äravõtmist ega ühekordse kirjutusega salvestust, seega on tagatis avastamine, mitte ärahoidmine. Ja kirjeid säilitatakse vaikimisi tähtajatult – seadistatav säilitus koos eksportimisega enne kustutamist on kavandatud, mitte ehitatud. Kirjetes ei tohi olla saladusi ega täielikke päringu sisusid ning kindel hulk tundlikke metaandmete väljanimesid varjatakse sisenemisel."
   },
   "ledger": {
     "title": "Kuluraamat",
-    "recorded": "Iga mudelikutse salvestatakse organisatsiooni ning kasutaja, meeskonna, projekti, kanali, agendi ja käituse kohta, kust see pärines, koos kulutatud tokenitega ning teenusepakkuja teatatud kulu ja Nessie enda hinnanguga kõrvuti. Näitaja, mida pakkuja ei teata, salvestatakse nullina, mitte ei arvata. Aruandeid saab lugeda organisatsiooni omanik.",
+    "recorded": "Iga mudelikutse salvestatakse organisatsiooni ning kasutaja, meeskonna, projekti, kanali, agendi ja käituse kohta, kust see pärines, koos kulutatud tokenitega ning teenusepakkuja teatatud kulu ja Nessie enda hinnanguga kõrvuti. Näitaja, mida pakkuja ei teata, salvestatakse nullina, mitte ei arvata. Aruandeid saab lugeda organisatsiooni omanik või admin.",
     "telemetry": "See raamat on operatiivne telemeetria – mida organisatsioon kulutas ja kelle nimel. See ei ole arve ega arveldusallikas."
   },
   "thirdParties": {
     "title": "Kolmandad osapooled, kui kasutate majutatud toodet",
     "fixed": "Majutatud paigaldus suhtleb väikese kindla hulga teenustega. Mudeliliiklus ja veebiotsing ei lähe otse pakkujatele: mõlemad väljuvad ühe UnlikeOtherAI hallatava lüüsi kaudu, mille taga asuvad ülesvoolu mudeli- ja otsingupakkujad. Sisselogimine ja arveldus lähevad UnlikeOtherAI autentijale. Saladuste hoidla on majutatud rakenduse kõrval ise. Serveri loodud videokõne lingid kasutavad vaikimisi avalikku Jitsi teenust.",
     "off": "Peaaegu kõik muu on välja lülitatud, kuni operaator selle seadistab, ning ütleb seda otse, selle asemel et vaikselt ebaõnnestuda: ühendatud Google’i, Microsofti ja Slacki kontod; agendi e-post Amazon SES-i kaudu, mida paigaldus käitab oma kontol ilma vahendajata; mobiili- ja brauseriteavitused; uurimis- ja tahvliallikate ühendused; pilvebrauserid. Kaks üksikasja tasub välja tuua, sest need muudavad andmete liikumisteed:",
-    "mailboxes": "<strong>Ühendatud postkastid jäävad teie teenusepakkuja juurde.</strong> Kirju loetakse teie enda IMAP- või SMTP-serveri kaudu; Nessie salvestab parooli pitseerituna ja kontost muud midagi.",
-    "voice": "<strong>Häälkõned ei läbi Nessie’t.</strong> API vahendab mandaadi ja klient avab helisideme ise, nii et heli ei jõua kunagi Nessie serverisse.",
+    "mailboxes": "<strong>Ühendatud postkastid jäävad teie teenusepakkuja juurde.</strong> Kirju loetakse otse teie teenusepakkujalt, IMAP-i ja SMTP-protokolli kaudu või pakkuja enda sisselogimisega; Nessie salvestab pitseeritud mandaadi ja kontost muud midagi. Erand on postkast, mille ühendate kliendisuhtluse postkasti: te palute selle vestlused hoida iga kliendi juures, seega kopeeritakse need sisse.",
+    "voice": "<strong>Rakenduse häälkõned ei läbi Nessie’t.</strong> API vahendab mandaadi ja klient avab helisideme ise. Dikteerimine ja telefonikõned on teised: nende heli läheb Nessie kaudu kõne- ja mudelipakkujatele, kes seda töötlevad.",
     "headers": "Üks järeldamise üksikasi järgib sama põhimõtet: allkirjastatud kutsuja identiteedi päised saadetakse ainult seadistatud vestlusserverile, nii et vektoresituste suunamine teisele lõpp-punktile ei anna sellele lõpp-punktile kunagi delegeerimise väidet isiku kohta, kelle teksti vektoresitatakse.",
-    "gap": "Millist mudelit majutatud toode vaikimisi kasutab ja mida selle mudeli pakkuja saadud liiklusega teeb – sealhulgas kas seda võib kasutada treenimiseks – siin lehel ei öelda, kuni seda saab öelda täpselt ja täpsena hoida. See on juurutuse seadistus ning isemajutatud paigaldus valib selle ise."
+    "providers": "Majutatud toode kasutab mitut järeldamise pakkujat ja valib nende vahel hinna ja kvaliteedi järgi. Organisatsioon saab varsti adminis valida, milliseid pakkujaid selle agendid tohivad kasutada: ainult lääne, ainult Euroopa, ainult Hiina või eelistuseta – iga töö jaoks kõige tõhusam pakkuja. Isemajutatud paigaldus valib oma pakkujad ise."
   },
   "yourself": {
     "title": "Ise majutades muutub see kõik",

@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Posao koji arhitektonski studio želi svakog dana se objavljuje negde: portal javnih nabavki opštine, lista tendera stambene zadruge, saopštenje velike kompanije o novoj lokaciji. Niko u studiju od osam ljudi nema sati da sve pročita, pa studio saznaje za posao kada ga konkurent dobije.",
-        "Nessie-jevi agenti dele zemlju na opštine i upravne oblasti i prate svaku. Prate 500 najvećih kompanija u Britaniji zbog svega što će zahtevati arhitekte. Kada nešto odgovara, agent čita zahtev, proverava ga prema vašem portfoliju i sastavlja iskaz interesovanja. Na vaš sto stižu četiri predloga; pročitate ih i odobrite one vredne ponude."
+        "Recite agentu za istraživanje šta da prati — recimo svaku opštinu u Velikoj Britaniji i 500 najvećih kompanija — a on sam sastavlja spisak: pronalazi svaku opštinu i njen portal javnih nabavki, razvrstava ih po regionima i proverava ih po rasporedu koji vi odredite. Čita saopštenja kompanija zbog svega što će zahtevati arhitekte. Kada nešto odgovara, agent čita zahtev, proverava ga prema vašem portfoliju i sastavlja iskaz interesovanja. Kada dođete, čekaju vas četiri predloga; pročitate ih i odobrite one vredne ponude."
       ],
       "lines": {
         "tenders": {
           "label": "Tenderi",
-          "title": "Svaki portal opštine pročitan, svake noći.",
-          "summary": "Tri stotine sedamnaest opština, svaka sa svojim portalom. Agent ih sve čita svake noći i zadržava one koje odgovaraju studiju.",
+          "title": "Svaki portal opštine koji ste tražili, pročitan svake noći.",
+          "summary": "Zatražite svaku opštinu u zemlji, a agent ih sve pronalazi, mapira portal svake od njih, čita ih preko noći i zadržava one koje odgovaraju studiju.",
           "stages": [
             "Prati svaku opštinu",
             "Čita zahtev",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Čita portale preko noći",
-          "text": "Svaka opština u regionima koje ste naveli, svake noći. Što nađe, ocenjuje se prema vašem portfoliju pre nego što to vidite.",
+          "text": "Svaka opština sa spiska koji je sastavio za vas, po rasporedu koji ste odredili. Što nađe, proverava se prema vašem portfoliju pre nego što to vidite.",
           "demo": {
             "source": "Portali opština · 317 praćenih",
             "query": "arhitektonske usluge",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Građevinska firma gubi posao na dva mesta: na tenderima koje nikada nije videla i na ponudama koje su otišle nedelju dana kasnije, jer je procenitelj bio na terenu. Zatim gubi poverenje kada klijent mora da zove da pita zašto gipsar nije došao.",
-        "Nessie-jevi agenti prate javne portale za tendere i stambene zadruge u oblastima u kojima radite, čitaju svaki upit koji stigne na imejl firme i sastavljaju ponudu iz vašeg cenovnika. Tokom posla pretvaraju poruku šefa gradilišta u kanalu u obaveštenje koje klijent dobija SMS-om i naručuju materijal pre nego što kamion mora da čeka."
+        "Recite Nessie-jevim agentima koje portale za tendere i stambene zadruge da prate u oblastima u kojima radite; oni čitaju svaki upit koji stigne na imejl firme i sastavljaju ponudu iz vašeg cenovnika. Tokom posla pretvaraju poruku šefa gradilišta u kanalu u obaveštenje koje klijent dobija SMS-om i naručuju materijal pre nego što kamion mora da čeka."
       ],
       "lines": {
         "tenders": {

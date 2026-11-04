@@ -16,7 +16,8 @@
     "support": "Suport pentru clienți din documentele dvs.",
     "translation": "Orice limbă",
     "documents": "Documentele dvs.",
-    "employees": "Angajați digitali în propriul software"
+    "employees": "Angajați digitali în propriul software",
+    "browser": "Agenți cu browsere"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Studiouri de arhitectură",
-      "subtitle": "Fiecare primărie și fiecare client mare, urmărite pentru următoarea licitație.",
+      "subtitle": "Primăriile și clienții mari pe care îi numiți, urmăriți pentru următoarea licitație.",
       "title": "Un studio de arhitectură cu patru oferte care vă așteaptă în fiecare dimineață",
-      "summary": "Agenți care urmăresc portalul de urbanism al fiecărei primării și cele mai mari 500 de companii pentru lucrări de arhitectură și au ofertele redactate înainte să ajungeți."
+      "summary": "Spuneți unui agent să urmărească toate primăriile și cele mai mari companii pentru lucrări de arhitectură, iar ofertele sunt redactate înainte să ajungeți."
     },
     "builders": {
       "label": "Constructori și meseriași",

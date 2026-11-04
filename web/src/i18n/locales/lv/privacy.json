@@ -29,7 +29,7 @@
       "heading": "Dati, ar kuriem aģenti saskaras darba laikā",
       "intro": "Šī ir daļa, kurai pelnīta vislielākā uzmanība, jo aģents aizsniedzas tālāk nekā tērzēšanas lietotne.",
       "items": [
-        "<strong>Pievienotās pastkastes.</strong> Ja kāds pievieno pastkasti — savu vai komandas kopīgo adresi —, aģents var to lasīt un atbildēt. Pasts no pievienota konta tiek lasīts <em>tiešraidē</em> no jūsu pakalpojumu sniedzēja: Nessie glabā akreditāciju un revīzijas ierakstu, neimportē ziņojumus un, jums atvienojot kontu, neatstāj nekādas nokopētas sarakstes. Taču, kamēr aģents strādā ar ziņojumu, šī ziņojuma saturs atrodas Nessie un tiek nosūtīts modelim. Tas skar ikvienu, kas raksta uz šo pastkasti, un viņi tam nekad nav piekrituši.",
+        "<strong>Pievienotās pastkastes.</strong> Ja kāds pievieno pastkasti — savu vai komandas kopīgo adresi —, aģents var to lasīt un sūtīt no tās viņa vārdā. Pasts no pievienota konta tiek lasīts <em>tiešsaistē</em> no jūsu pakalpojumu sniedzēja: Nessie glabā akreditāciju un revīzijas ierakstu, neimportē ziņojumus un, jums atvienojot kontu, neatstāj nekādas nokopētas sarakstes. Izņēmums ir pastkaste, ko pievienojat Klientu iesūtnei, piemēram, <code>sales@</code> vai <code>support@</code>: tur jūs lūdzat, lai sarunas tiktu glabātas pie katra klienta ieraksta, tāpēc Nessie nokopē šīs pastkastes ziņojumus, ar ierobežotu iepriekšējās vēstures apjomu. Tā vai citādi, kamēr aģents strādā ar ziņojumu, šī ziņojuma saturs atrodas Nessie un tiek nosūtīts modelim. Tas skar ikvienu, kas raksta uz šo pastkasti, un viņi tam nekad nav piekrituši.",
         "<strong>Hostētās aģentu pastkastes.</strong> Izvietojums tā vietā var piešķirt aģentam savu adresi. Pasts uz šo adresi <em>tiek</em> glabāts Nessie: ziņojums tiek parsēts, tā pielikumi tiek saglabāti, bet neapstrādātais oriģināls pēc konfigurējama laika posma tiek dzēsts no ienākošā pasta krātuvē (30 dienas, ja operators to nemaina).",
         "<strong>Tīmeklis un pārlūki.</strong> Aģenti var ielādēt lapas, veikt meklēšanu un vadīt īstu pārlūka sesiju. Cilvēks var uz laiku, ne ilgāk kā piecpadsmit minūtes, aizdot aģentam privātu pārlūku, kas ierobežots ar nosauktām vietnēm. Nessie arī glabā nelielu ekrānuzņēmumu katrai cilnei, kurā aģenta pārlūks tika atstāts, lai produkts to varētu parādīt; tas nozīmē, ka šajos attēlos var būt pieteiktas lapas saturs.",
         "<strong>Pievienotie rīki.</strong> MCP serveri, kalendāri un citas integrācijas, ko pievienojat, atgriež datus aģenta kontekstā, un šie dati nonāk pie modeļa kopā ar visu pārējo."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Šī vietne",
-      "body": "Par preferenču sīkdatnēm un vietējo valsts uzmeklēšanu, ko izmanto sākumlapas virsrakstam, skatiet 9. sadaļu. Vietnē nessie.works šobrīd nav ielādēts neviens analītikas rīks."
+      "body": "Par preferenču sīkdatnēm, analītiku un vietējo valsts uzmeklēšanu, ko izmanto sākumlapas virsrakstam, skatiet 9. sadaļu."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Modeļu nodrošinātāji — svarīgākais",
       "leaves": "Kad aģents darbojas, sarunas saturs tiek nosūtīts valodas modelim. Tas nozīmē, ka ziņojumi, attiecīgie faili, pasts, ar kuru aģents strādā, un izsaukto rīku rezultāti atstāj Nessie un nonāk pie modeļa nodrošinātāja, kuram konfigurēta jūsu izvietošana. Nav iespējams darbināt aģentu, lai tas nenotiktu.",
       "which": "Kurš tas ir nodrošinātājs, ir atkarīgs no konfigurācijas. Nessie var sazināties ar nelielu, fiksētu nodrošinātāju kopu, kas nosaukti tā kodā, vai ar jebkuru OpenAI saderīgu galapunktu, ko norāda operators, un atsevišķi cilvēki var pievienot savus MI abonementus, lai viņu aģenti darbotos ar kontu, par kuru viņi jau maksā. Nessie Cloud izsaukumi tiek maršrutēti caur UnlikeOtherAI darbinātu vārteju, kas tos nodod augšupējam nodrošinātājam kopā ar parakstītu informāciju, kas identificē organizāciju, komandu, personu, aģentu un izpildi, no kuras izsaukums nācis. Tīmekļa meklēšana un padziļinātā izpēte iet caur to pašu vārteju.",
-      "training": "<strong>Daži modeļu līmeņi ir lētāki tāpēc, ka augšupējam nodrošinātājam ir atļauts trenēties uz datplūsmas.</strong> Tas ir reāls kompromiss, ko nosaka modeļa izvēle, un tas attiecas uz klientu saturu. Šajā krātuvē šobrīd iekļautā konfigurācija hostētajam produktam izvēlas tieši šādu līmeni. Mēs uz to norādām, nevis to apslēpjam, jo nevienam nevajadzētu to uzzināt, lasot konfigurācijas failu."
+      "providers": "Nessie Cloud izmanto vairākus secināšanas nodrošinātājus — tērzēšanai un iegulumiem — un izvēlas starp tiem pēc izmaksām un kvalitātes. Daži no tiem atrodas ārpus ES. Organizācija administratorā varēs izvēlēties, kurus nodrošinātājus tās aģenti drīkst izmantot: tikai Rietumu nodrošinātājus, tikai Eiropas nodrošinātājus, tikai Ķīnas nodrošinātājus vai bez preferences — tādā gadījumā Nessie katram darbam izvēlas efektīvāko nodrošinātāju."
     },
     "others": {
       "heading": "Citi, uz kuriem mēs paļaujamies",
       "items": [
-        "<strong>Hostings</strong> — Hetzner, Vācijā vai Francijā. Skatiet 6. sadaļu.",
+        "<strong>Hostings</strong> — Eiropas hostinga nodrošinātāji, piemēram, Scaleway un Hetzner, izvēlēti pakalpojumu pa pakalpojumam. Skatiet 6. sadaļu.",
         "<strong>Identitāte</strong> — UnlikeOtherAI SSO, kas glabā jūsu kontu, profilu un dalību organizācijā.",
         "<strong>Maksājumi</strong> — jūsu abonementu un izrakstu apstrādā UnlikeOtherAI, bet karšu maksājumus apstrādā Stripe. Pats Nessie neglabā ne kartes datus, ne abonementu, ne rēķinu.",
-        "<strong>Pakalpojumi, kas nepieciešami funkcijai.</strong> Hostētās aģentu pastkastes sūta un saņem caur Amazon SES. Mākoņa pārlūka sesijas darbojas trešās puses pārlūka nodrošinātāja vidē. Balss zvani uz jūsu asistentu atver tiešu audio savienojumu starp jūsu ierīci un Google. Sapulču saites tiek izveidotas ar nodrošinātāju, ko izvēlējusies jūsu organizācija — Google Meet, Jitsi vai Microsoft Teams. Mobilie paziņojumi iet caur Apple un Google push pakalpojumiem, un tie satur iekšēju atsauci, nevis ziņojuma saturu.",
+        "<strong>Pakalpojumi, kas nepieciešami funkcijai.</strong> Hostētās aģentu pastkastes sūta un saņem caur Amazon SES. Aģentu tālruņa numuri, zvani un īsziņas iet caur Twilio. Facebook un Instagram ziņojumi un komentāri tiek saņemti caur Meta oficiālo API. Mākoņa pārlūka sesijas darbojas uz Browserbase. Balss zvani uz jūsu asistentu lietotnē atver tiešu audio savienojumu starp jūsu ierīci un Google; nodiktētos ziņojumus Google Speech-to-Text transkribē caur mūsu vārteju. Aģentu atmiņu glabā remember.ninja — atmiņas pakalpojums, ko darbinām paši. Sapulču saites tiek izveidotas ar nodrošinātāju, ko izvēlējusies jūsu organizācija — Google Meet, Jitsi vai Microsoft Teams. Mobilie paziņojumi iet caur Apple un Google push pakalpojumiem, un tie satur iekšēju atsauci, nevis ziņojuma saturu.",
         "<strong>Kļūdu ziņošana.</strong> Notīrītas hostētās lietotnes JavaScript kļūdas nonāk Sentry ES datu reģionā. Natīvās iOS un Android avāriju atskaites nonāk Google Firebase Crashlytics. Šie nodrošinātāji var apstrādāt tīkla un ierīces metadatus, kas nepieciešami atskaišu piegādei un grupēšanai. Mēs ar nodomu nepievienojam šīm atskaitēm Nessie sarunu saturu.",
-        "<strong>Viss, ko pievienojat paši</strong> — jūsu pasta nodrošinātājs, jūsu MCP serveri, jūsu pašu MI konti. Tās ir jūsu attiecības, un uz tām attiecas jūsu nodrošinātāju politikas."
+        "<strong>Lietojuma mērījumi.</strong> Nessie lietotnes katru dienu saskaita, kuras jomas tiek atvērtas un vai dažas darbības izdodas, bez pievienota satura; valsts tiek nolasīta no savienojuma un izmesta, un dienas kopsummas nonāk Google Analytics. Jūs to varat izslēgt sadaļā Jūsu iestatījumi → Profils → Palīdziet uzlabot Nessie. Lai pirmajā apmeklējumā izvēlētos jūsu valodu, lietotne no GeoJS pieprasa jūsu savienojuma valsti.",
+        "<strong>Viss, ko pievienojat paši</strong> — jūsu pasta nodrošinātājs, jūsu MCP serveri, jūsu pašu MI konti un tādi pakalpojumi kā HubSpot, Mailchimp, LinkedIn vai Xero. Tās ir jūsu attiecības, un uz tām attiecas jūsu nodrošinātāju politikas."
       ],
       "disclosure": "Mēs arī izpaužam personas datus, ja to prasa tiesību akti, un profesionāliem konsultantiem, kuriem ir konfidencialitātes pienākums."
     }
   },
   "location": {
     "heading": "6. Kur atrodas jūsu dati un pārsūtīšana ārpus ES",
-    "hosting": "Nessie Cloud darbojas <strong>Hetzner</strong> infrastruktūrā <strong>Vācijā vai Francijā</strong>. Abas atrodas ES. Vēlāk mēs varam pāriet pie cita ES nodrošinātāja.",
+    "hosting": "Nessie Cloud darbojas pie <strong>Eiropas hostinga nodrošinātājiem</strong> — Scaleway, Hetzner un citiem. Mēs izvēlamies labāko pakalpojumu, ko piedāvā katrs no tiem, tāpēc dažādas produkta daļas var darboties pie dažādiem nodrošinātājiem, visi — Eiropā.",
     "outside": "Jūsu saturs nepaliek šajās robežās vienā svarīgā gadījumā: kad aģents darbojas, pieprasījums iet pie modeļa nodrošinātāja, un šis nodrošinātājs to var apstrādāt ārpus ES. Tas pats attiecas uz meklēšanu, pārlūka sesijām, balss zvaniem un visu, ko pievienojat paši. Pašu uzstādīšana nodod krātuvi jūsu kontrolē, taču pati par sevi to nemaina — modeļa izsaukums tāpat atstāj jūsu telpas."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Pagaidu privātā pārlūka piešķīrums beidzas ne vēlāk kā pēc piecpadsmit minūtēm.",
       "Identitātes kešatmiņas tiek glabātas tikai atmiņā un beidzas sekundēs vai minūtēs; tās nekad nav pastāvīga krātuve.",
       "Firebase norāda, ka Crashlytics glabā avāriju pēdas un saistītos instalācijas identifikatorus 90 dienas, pirms sāk dzēšanu. Sentry notikumu glabāšanas ilgums atbilst plānam, kas konfigurēts mūsu ES organizācijai.",
-      "Pievienotas pastkastes atvienošana neatstāj nekādas nokopētas sarakstes, jo neviena netika glabāta."
+      "Pievienotas pastkastes atvienošana neatstāj nekādas nokopētas sarakstes, jo neviena netika glabāta. Pasts no pastkastes, kas pievienota Klientu iesūtnei, paliek kā sarunu vēsture, līdz tiek izdzēsts."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Jūsu sīkdatņu izvēle</strong> tiek glabāta pirmās puses sīkdatnē ar nosaukumu <code>nessie-cookie-consent</code>, kas uz gadu tiek iestatīta domēnam <code>nessie.works</code> un tā apakšdomēniem, lai pietiktu ar vienu atbildi. Tā satur vienu vērtību — vai jūs atļāvāt analītiku — un nekādu identifikatoru. Kopija tiek glabāta arī jūsu pārlūka vietējā krātuvē, ja sīkdatnes ir bloķētas. Neviens serveris nelasa nevienu no tām.",
       "<strong>Preferenču sīkdatne</strong> <code>nessie-device-colour</code> atceras, kādu krāsu jūs izvēlējāties datoram sākumlapā. Tā ir pirmās puses, ilgst gadu un satur krāsas nosaukumu.",
-      "<strong>Analītika ir izslēgta, ja vien jūs to neieslēdzat.</strong> Josla piedāvā izvēli, mēs atceramies jūsu atbildi, un atteikšanās jums neko nemaksā."
+      "<strong>Analītika ir izslēgta, ja vien jūs to neieslēdzat.</strong> Josla piedāvā izvēli, mēs atceramies jūsu atbildi, un atteikšanās jums neko nemaksā. Mūsu analītikas rīks ir Google Analytics, un šajā vietnē tas darbojas tikai pēc tam, kad jūs to atļaujat."
     ],
-    "noAnalytics": "<strong>Šajā vietnē šobrīd nav neviena analītikas rīka</strong> — nav izsekošanas skripta, reklāmas pikseļa, nekādas trešās puses atzīmes. Piekrišanas vadīkla pastāv, lai atbilde jau būtu ierakstīta, ja mēs kādreiz tādu pievienosim. Jūs varat atkal atvērt joslu un mainīt domas, izmantojot sīkdatņu saiti kājenē.",
+    "noTracking": "Bez jūsu atļaujas nav neviena izsekošanas skripta, reklāmas pikseļa vai jebkādas trešās puses atzīmes. Jūs varat atkal atvērt joslu un mainīt domas, izmantojot sīkdatņu saiti kājenē. Lietojuma skaitījumi, ko sūta Nessie lietotnes, ir aprakstīti 5. sadaļā.",
     "signIn": "Pieteikšanās produktā iestata sīkdatnes un saglabā tokenus, kas ir absolūti nepieciešami, lai jūs paliktu pieteicies. Tās nav pēc izvēles, un tās netiek izmantotas izsekošanai."
   },
   "rights": {

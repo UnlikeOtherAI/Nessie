@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Dove arriva una connessione",
       "scopes": "Un’istanza è installata a uno di sei ambiti: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> oppure <code>user</code>. Quell’ambito è un limite massimo rigido su quali esecuzioni possono usarla, e le concessioni possono solo restringerlo, mai allargarlo. Così un connettore installato con il tuo account non può diventare silenziosamente uno a livello di organizzazione.",
-      "who": "Chi può installare dove segue la stessa logica: un proprietario gestisce le installazioni a ogni ambito; un admin gestisce gli ambiti condivisi e i propri; tutti gli altri installano connettori al proprio ambito <code>user</code> e possono vedere le installazioni condivise a cui hanno diritto di accesso."
+      "who": "Chi può installare dove segue la stessa logica: i proprietari e gli admin dell’organizzazione gestiscono le installazioni a ogni ambito; tutti gli altri installano connettori al proprio ambito <code>user</code> e possono vedere le installazioni condivise a cui hanno diritto di accesso."
     },
     "tools": {
       "heading": "Dare uno strumento a un agente",
@@ -105,7 +105,8 @@
         "documentsWrite": "Redazione e modifica di documenti, e richiesta di pubblicazione di uno di essi",
         "clientsRead": "L’inbox dei clienti, i contatti, le liste di contatti, le newsletter e i moduli di contatto",
         "clientsWrite": "Note, presa in carico, assegnazione e chiusura delle conversazioni, liste di contatti e preparazione di newsletter",
-        "clientsSend": "Tutto ciò che un cliente riceve: una risposta, un primo messaggio email o un SMS. Non viene mai attivato senza che la persona lo attivi"
+        "clientsSend": "Tutto ciò che un cliente riceve: una risposta, un primo messaggio email o un SMS. Non viene mai attivato senza che la persona lo attivi",
+        "websiteTools": "Gli strumenti di pagina del sito registrato del tuo team, usati in un browser ospitato che puoi controllare. Non viene mai attivato senza che la persona lo attivi"
       },
       "missingScope": "Una chiamata senza l’ambito di cui ha bisogno torna come risultato dello strumento, che indica quale ambito chiedere, e non come errore di trasporto. Così il modello può riferire qualcosa di utile invece di riprovare contro un muro.",
       "trackers": "Non esiste una famiglia separata di strumenti per i tracker esterni. Una bacheca è una bacheca, che i suoi task nascano in Nessie o siano replicati da Linear, Jira, GitHub o Trello, quindi un unico insieme di strumenti copre entrambi, e ogni task dichiara da dove viene. La differenza sta nella scrittura: una bacheca replicata da una fonte in sola lettura rifiuta una scrittura a parole, dicendo all’agente che l’altro sistema possiede il ticket e che riprovare non servirà."

@@ -29,7 +29,7 @@
       "heading": "Údaje, se kterými se agenti při práci setkají",
       "intro": "Tato část si zaslouží největší pozornost, protože agent sahá dál než chatovací aplikace.",
       "items": [
-        "<strong>Připojené poštovní schránky.</strong> Pokud někdo připojí poštovní schránku — svou vlastní nebo sdílenou adresu týmu — agent z ní může číst a odpovídat. Pošta z připojeného účtu se čte <em>živě</em> od vašeho poskytovatele: Nessie drží přihlašovací údaj a auditní záznam, zprávy neimportuje a po odpojení nezanechává žádnou zkopírovanou korespondenci. Ale zatímco agent se zprávou pracuje, její obsah je v Nessie a je odeslán modelu. Týká se to každého, kdo do této schránky píše, a tito lidé s tím nikdy nesouhlasili.",
+        "<strong>Připojené poštovní schránky.</strong> Pokud někdo připojí poštovní schránku — svou vlastní nebo sdílenou adresu týmu — agent z ní může číst a odpovídat. Pošta z připojeného účtu se čte <em>živě</em> od vašeho poskytovatele: Nessie drží přihlašovací údaj a auditní záznam, zprávy neimportuje a po odpojení nezanechává žádnou zkopírovanou korespondenci. Výjimkou je poštovní schránka, kterou připojíte do schránky Klientů, například <code>sales@</code> nebo <code>support@</code>: tam žádáte, aby se konverzace uchovávaly u záznamu každého zákazníka, takže Nessie zprávy z té schránky kopíruje dovnitř, spolu s omezeným množstvím starší historie. Tak či onak, zatímco agent se zprávou pracuje, její obsah je v Nessie a je odeslán modelu. Týká se to každého, kdo do této schránky píše, a tito lidé s tím nikdy nesouhlasili.",
         "<strong>Hostované poštovní schránky agentů.</strong> Nasazení může agentovi místo toho přidělit vlastní adresu. Pošta na tuto adresu <em>je</em> v Nessie uložena: zpráva se zpracuje, její přílohy se uloží a původní surový text se po konfigurovatelné době odstraní z příchozího úložiště (30 dní, pokud provozovatel nezmění jinak).",
         "<strong>Web a prohlížeče.</strong> Agenti mohou načítat stránky, provádět vyhledávání a ovládat skutečnou relaci prohlížeče. Člověk může agentovi zapůjčit soukromý prohlížeč omezený na vyjmenované weby nejvýše na patnáct minut. Nessie také uchovává malý snímek obrazovky každého panelu, na kterém byl prohlížeč agenta ponechán, aby jej mohl produkt zobrazit — což znamená, že tyto snímky mohou obsahovat obsah přihlášené stránky.",
         "<strong>Připojené nástroje.</strong> Servery MCP, kalendáře a další integrace, které připojíte, vracejí data do kontextu agenta a tato data jdou k modelu spolu se vším ostatním."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Tento web",
-      "body": "Předvolbní cookies a místní zjištění země používané pro nadpis na domovské stránce najdete v oddíle 9. Na nessie.works se dnes nenačítá žádný analytický nástroj."
+      "body": "Předvolbové cookies, analytiku a místní zjištění země používané pro nadpis na domovské stránce najdete v oddíle 9."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Poskytovatelé modelů — ten nejdůležitější",
       "leaves": "Když agent pracuje, obsah konverzace jde k jazykovému modelu. To znamená, že zprávy, relevantní soubory, pošta, se kterou agent pracuje, a výsledky nástrojů, které zavolal, opouštějí Nessie a dostávají se k poskytovateli modelu, s nímž je vaše nasazení nakonfigurováno. Neexistuje způsob, jak agenta provozovat bez toho, aby se to stalo.",
       "which": "Který poskytovatel to je, závisí na konfiguraci. Nessie může komunikovat s malou pevně danou sadou poskytovatelů uvedených v jejím kódu nebo s libovolným koncovým bodem kompatibilním s OpenAI, který provozovatel určí, a jednotlivci mohou připojit svá vlastní předplatná AI, takže jejich agenti běží na účtu, který již platí. V Nessie Cloud se volání směrují přes bránu provozovanou UnlikeOtherAI, která je předává poskytovateli ve vyšší vrstvě spolu s podepsanými informacemi určujícími organizaci, tým, osobu, agenta a běh, z nichž volání pochází. Webové vyhledávání a hluboký výzkum procházejí toutéž bránou.",
-      "training": "<strong>Některé úrovně modelů jsou levnější proto, že poskytovatel ve vyšší vrstvě smí na provozu trénovat.</strong> Je to skutečný kompromis, který s sebou nese volba modelu, a týká se obsahu zákazníků. Konfigurace dodávaná dnes v tomto repozitáři vybírá pro hostovaný produkt právě takovou úroveň. Upozorňujeme na to, místo abychom to ukrývali, protože nikdo by se to neměl dozvědět čtením konfiguračního souboru."
+      "providers": "Nessie Cloud používá několik poskytovatelů inference, pro chat i pro embeddingy, a vybírá mezi nimi podle ceny a kvality. Někteří z nich jsou mimo EU. Organizace bude moci v administraci zvolit, které poskytovatele smějí její agenti používat: jen západní poskytovatele, jen evropské poskytovatele, jen čínské poskytovatele, nebo bez preference, a v takovém případě Nessie vybere pro každou úlohu nejefektivnějšího poskytovatele."
     },
     "others": {
       "heading": "Další, na koho se spoléháme",
       "items": [
-        "<strong>Hosting</strong> — Hetzner, v Německu nebo ve Francii. Viz oddíl 6.",
+        "<strong>Hosting</strong> — evropští hostingoví poskytovatelé, například Scaleway a Hetzner, vybíraní službu po službě. Viz oddíl 6.",
         "<strong>Identita</strong> — UnlikeOtherAI SSO, které drží váš účet, profil a členství v organizaci.",
         "<strong>Platby</strong> — vaše předplatné a výpis vyřizuje UnlikeOtherAI a platby kartou zpracovává Stripe. Samotná Nessie neukládá žádné údaje o kartě, předplatné ani fakturu.",
-        "<strong>Služby, které funkce potřebuje.</strong> Hostované poštovní schránky agentů odesílají a přijímají přes Amazon SES. Relace cloudového prohlížeče běží u poskytovatele prohlížeče třetí strany. Hlasové hovory s vaším asistentem otevírají přímé zvukové spojení mezi vaším zařízením a Googlem. Odkazy na schůzky se vytvářejí u poskytovatele, kterého vaše organizace zvolila — Google Meet, Jitsi nebo Microsoft Teams. Mobilní oznámení procházejí push službami Applu a Googlu a nesou interní odkaz, nikoli obsah zprávy.",
+        "<strong>Služby, které funkce potřebuje.</strong> Hostované poštovní schránky agentů odesílají a přijímají přes Amazon SES. Telefonní čísla agentů, hovory a textové zprávy běží přes Twilio. Zprávy a komentáře z Facebooku a Instagramu přicházejí přes oficiální API společnosti Meta. Relace cloudového prohlížeče běží u Browserbase. Hlasové hovory s vaším asistentem v aplikaci otevírají přímé zvukové spojení mezi vaším zařízením a Googlem; nadiktované zprávy přepisuje Google Speech-to-Text přes naši bránu. Paměť agentů uchovává remember.ninja, paměťová služba, kterou sami provozujeme. Odkazy na schůzky se vytvářejí u poskytovatele, kterého vaše organizace zvolila — Google Meet, Jitsi nebo Microsoft Teams. Mobilní oznámení procházejí push službami Applu a Googlu a nesou interní odkaz, nikoli obsah zprávy.",
         "<strong>Hlášení chyb.</strong> Očištěné chyby JavaScriptu hostované aplikace putují do datového regionu EU služby Sentry. Nativní hlášení pádů pro iOS a Android putují do Google Firebase Crashlytics. Tito poskytovatelé mohou zpracovávat síťová metadata a metadata zařízení potřebná k doručení a seskupení hlášení. K těmto hlášením záměrně nepřikládáme obsah konverzací v Nessie.",
-        "<strong>Cokoli, co si připojíte sami</strong> — vašeho poskytovatele pošty, vaše servery MCP, vaše vlastní účty AI. Jsou to vaše vztahy a platí zásady vašich poskytovatelů."
+        "<strong>Měření používání.</strong> Aplikace Nessie počítají za den, které oblasti se otevírají a zda se několik akcí podařilo, bez jakéhokoli obsahu; země se zjistí z připojení a zahodí se a denní součty jdou do Google Analytics. Vypnout to můžete v části Vaše nastavení → Profil → Pomozte zlepšit Nessie. Aby si aplikace při první návštěvě vybrala váš jazyk, ptá se služby GeoJS na zemi vašeho připojení.",
+        "<strong>Cokoli, co si připojíte sami</strong> — vašeho poskytovatele pošty, vaše servery MCP, vaše vlastní účty AI a služby jako HubSpot, Mailchimp, LinkedIn nebo Xero. Jsou to vaše vztahy a platí zásady vašich poskytovatelů."
       ],
       "disclosure": "Osobní údaje také zpřístupňujeme tam, kde to vyžaduje zákon, a profesionálním poradcům vázaným mlčenlivostí."
     }
   },
   "location": {
     "heading": "6. Kde jsou vaše data a předávání mimo EU",
-    "hosting": "Nessie Cloud běží na infrastruktuře <strong>Hetzner</strong> v <strong>Německu nebo ve Francii</strong>. Obě země jsou v EU. Později můžeme přejít k jinému poskytovateli v EU.",
+    "hosting": "Nessie Cloud běží u <strong>evropských hostingových poskytovatelů</strong> — Scaleway, Hetzner a dalších. Od každého vybíráme nejlepší službu, kterou nabízí, takže různé části produktu mohou běžet u různých poskytovatelů, všichni v Evropě.",
     "outside": "Váš obsah v jednom důležitém případě v této hranici nezůstává: když agent pracuje, požadavek jde k poskytovateli modelu a ten jej může zpracovávat mimo EU. Totéž platí pro vyhledávání, relace prohlížeče, hlasové hovory a cokoli, co si připojíte sami. Vlastní hosting dává úložiště pod vaši kontrolu, ale sám o sobě to nemění — volání modelu stále opouští vaši budovu."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Dočasné udělení soukromého prohlížeče vyprší nejpozději po patnácti minutách.",
       "Mezipaměti identity se drží pouze v paměti a vyprší za sekundy nebo minuty; nikdy nejsou trvalým úložištěm.",
       "Firebase uvádí, že Crashlytics uchovává stopy pádů a související identifikátory instalace 90 dní, než začne s odstraňováním. Uchovávání událostí ve službě Sentry se řídí plánem nakonfigurovaným pro naši organizaci v EU.",
-      "Odpojení připojené poštovní schránky nezanechává žádnou zkopírovanou korespondenci, protože žádná nebyla uchována."
+      "Odpojení připojené poštovní schránky nezanechává žádnou zkopírovanou korespondenci, protože žádná nebyla uchována. Pošta ze schránky připojené do schránky Klientů zůstává jako historie konverzací, dokud se nesmaže."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Vaše volba ohledně cookies</strong> je uložena v cookie první strany s názvem <code>nessie-cookie-consent</code>, nastavené na jeden rok pro <code>nessie.works</code> a jeho subdomény, aby stačilo odpovědět jednou. Obsahuje jedinou hodnotu — zda jste povolili analytiku — a žádný identifikátor. Kopie je uložena také v místním úložišti vašeho prohlížeče pro případ, že jsou cookies blokovány. Žádný server ani jedno z toho nečte.",
       "<strong>Předvolbová cookie</strong> <code>nessie-device-colour</code> si pamatuje, jakou barvu jste pro počítač na domovské stránce vybrali. Je první strany, platí rok a obsahuje název barvy.",
-      "<strong>Analytika je vypnutá, pokud ji nezapnete.</strong> Lišta nabízí volbu, vaši odpověď si pamatujeme a odmítnutí vás nic nestojí."
+      "<strong>Analytika je vypnutá, pokud ji nezapnete.</strong> Lišta nabízí volbu, vaši odpověď si pamatujeme a odmítnutí vás nic nestojí. Naším analytickým nástrojem je Google Analytics a na tomto webu se spustí teprve poté, co to povolíte."
     ],
-    "noAnalytics": "<strong>Na tomto webu v tuto chvíli není žádný analytický nástroj</strong> — žádný sledovací skript, žádný reklamní pixel, žádná značka třetí strany jakéhokoli druhu. Ovládací prvek souhlasu existuje proto, aby odpověď byla už zaznamenána, kdybychom nějaký někdy přidali. Lištu můžete znovu otevřít a změnit názor pomocí odkazu na cookies v patičce.",
+    "noTracking": "Bez vašeho svolení tu není žádný sledovací skript, žádný reklamní pixel ani žádná značka třetí strany jakéhokoli druhu. Lištu můžete znovu otevřít a změnit názor pomocí odkazu na cookies v patičce. Počty použití, které odesílají aplikace Nessie, jsou popsány v oddíle 5.",
     "signIn": "Přihlášení do produktu nastavuje cookies a ukládá tokeny, které jsou nezbytně nutné k udržení vašeho přihlášení. Nejsou volitelné a nepoužívají se ke sledování."
   },
   "rights": {

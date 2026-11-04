@@ -29,7 +29,7 @@
       "heading": "Adatok, amelyekkel az ügynökeid munka közben találkoznak",
       "intro": "Ez a rész érdemel a legtöbb figyelmet, mert egy ügynök messzebbre ér, mint egy csevegőalkalmazás.",
       "items": [
-        "<strong>Csatlakoztatott postafiókok.</strong> Ha valaki csatlakoztat egy postafiókot – a sajátját vagy egy csapat közös címét –, egy ügynök olvashat benne és válaszolhat. A csatlakoztatott fiók leveleit <em>élőben</em> olvassuk a szolgáltatódtól: a Nessie a hitelesítő adatot és egy naplóbejegyzést tárol, az üzeneteket nem importálja, és a leválasztáskor nem marad vissza másolt levelezés. De amíg egy ügynök egy üzeneten dolgozik, annak tartalma a Nessie-ben van, és elmegy egy modellhez. Ez mindenkit érint, aki ennek a postafióknak ír, és ők ebbe sosem egyeztek bele.",
+        "<strong>Csatlakoztatott postafiókok.</strong> Ha valaki csatlakoztat egy postafiókot – a sajátját vagy egy csapat közös címét –, egy ügynök olvashat benne, és a nevében küldhet belőle. A csatlakoztatott fiók leveleit <em>élőben</em> olvassuk a szolgáltatódtól: a Nessie a hitelesítő adatot és egy naplóbejegyzést tárol, az üzeneteket nem importálja, és a leválasztáskor nem marad vissza másolt levelezés. Kivétel az Ügyfelek postaládájához csatlakoztatott postafiók, például a <code>sales@</code> vagy a <code>support@</code>: ezzel azt kéred, hogy a beszélgetések az egyes ügyfelek adatlapján maradjanak meg, ezért a Nessie átmásolja a postafiók üzeneteit, a korábbi előzményekből is korlátozott mennyiséget. Így vagy úgy, amíg egy ügynök egy üzeneten dolgozik, annak tartalma a Nessie-ben van, és elmegy egy modellhez. Ez mindenkit érint, aki ennek a postafióknak ír, és ők ebbe sosem egyeztek bele.",
         "<strong>Üzemeltetett ügynök-postafiókok.</strong> Egy telepítés ehelyett saját címet is adhat egy ügynöknek. Az erre a címre érkező levelek a Nessie-ben <em>tárolódnak</em>: az üzenetet feldolgozzuk, a mellékleteit eltároljuk, a nyers eredetit pedig egy beállítható idő elteltével töröljük a bejövő tárolóból (30 nap, hacsak az üzemeltető nem módosítja).",
         "<strong>A web és a böngészők.</strong> Az ügynökök oldalakat tölthetnek le, kereséseket futtathatnak, és valódi böngészőmunkamenetet vezérelhetnek. Valaki kölcsönadhat egy ügynöknek egy megnevezett oldalakra korlátozott privát böngészőt legfeljebb tizenöt percre. A Nessie emellett kis képernyőképet is megőriz minden lapról, amelyen az ügynök böngészője maradt, hogy a termék meg tudja mutatni – ami azt jelenti, hogy ezek a képek egy bejelentkezett oldal tartalmát is tartalmazhatják.",
         "<strong>Csatlakoztatott eszközök.</strong> Az általad csatlakoztatott MCP-szerverek, naptárak és egyéb integrációk adatot adnak vissza az ügynök környezetébe, és ez az adat mindennel együtt a modellhez kerül."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Ez a weboldal",
-      "body": "A beállítás-sütikről és a nyitóoldal főcíméhez használt helyi országkeresésről lásd a 9. szakaszt. A nessie.works oldalon jelenleg nincs betöltve analitikai eszköz."
+      "body": "A beállítás-sütikről, az analitikáról és a nyitóoldal főcíméhez használt helyi országkeresésről lásd a 9. szakaszt."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Modellszolgáltatók – a legfontosabb",
       "leaves": "Amikor egy ügynök fut, a beszélgetés tartalma egy nyelvi modellhez kerül. Ez azt jelenti, hogy az üzenetek, a releváns fájlok, a levél, amelyen dolgozik, és a hívott eszközök eredményei elhagyják a Nessie-t, és eljutnak ahhoz a modellszolgáltatóhoz, amellyel a telepítésed be van állítva. Nincs mód arra, hogy egy ügynököt ennek megtörténte nélkül futtassunk.",
       "which": "Hogy melyik szolgáltató ez, a beállításoktól függ. A Nessie beszélhet néhány, a kódjában megnevezett, rögzített szolgáltatóval, vagy bármely OpenAI-kompatibilis végponttal, amelyet egy üzemeltető megad, és az egyes emberek a saját AI-előfizetéseiket is csatlakoztathatják, hogy az ügynökeik egy olyan fiókon fussanak, amelyért már fizetnek. A Nessie Cloudban a hívások egy az UnlikeOtherAI által üzemeltetett átjárón mennek keresztül, amely továbbadja őket a felső szolgáltatónak, mellékelve aláírt információt arról, melyik szervezetből, csapatból, személytől, ügynöktől és futásból érkezett a hívás. A webes keresés és a mélykutatás ugyanezen az átjárón megy.",
-      "training": "<strong>Egyes modellszintek azért olcsóbbak, mert a felső szolgáltató taníthat a forgalmon.</strong> Ez valódi kompromisszum, amelyet a modellválasztás hoz magával, és az ügyféltartalomra is vonatkozik. Az ebben a tárolóban ma szállított konfiguráció az üzemeltetett termékhez ilyen szintet választ. Jelezzük, nem eltemetjük, mert senkinek nem szabad egy konfigurációs fájl olvasásából megtudnia."
+      "providers": "A Nessie Cloud több következtetési szolgáltatót használ, csevegéshez és beágyazásokhoz egyaránt, és költség és minőség szerint választ közülük. Néhányuk az EU-n kívül van. A szervezet az Adminban majd megadhatja, mely szolgáltatókat használhatják az ügynökei: csak nyugati szolgáltatókat, csak európaiakat, csak kínaiakat, vagy nincs preferencia – ilyenkor a Nessie minden feladathoz a leghatékonyabb szolgáltatót választja."
     },
     "others": {
       "heading": "Más felek, akikre támaszkodunk",
       "items": [
-        "<strong>Tárhely</strong> – a Hetzner, Németországban vagy Franciaországban. Lásd a 6. szakaszt.",
+        "<strong>Tárhely</strong> – európai tárhelyszolgáltatók, például a Scaleway és a Hetzner, szolgáltatásonként választva. Lásd a 6. szakaszt.",
         "<strong>Azonosítás</strong> – az UnlikeOtherAI SSO, amely a fiókodat, a profilodat és a szervezeti tagságodat tárolja.",
         "<strong>Fizetések</strong> – az előfizetésedet és a kimutatásodat az UnlikeOtherAI kezeli, a kártyás fizetéseket pedig a Stripe dolgozza fel. A Nessie maga nem tárol kártyaadatokat, előfizetést vagy számlát.",
-        "<strong>Egy funkcióhoz szükséges szolgáltatások.</strong> Az üzemeltetett ügynök-postafiókok az Amazon SES-en keresztül küldenek és fogadnak. A felhőbeli böngészőmunkamenetek egy külső böngészőszolgáltatón futnak. Az asszisztensednek szóló hanghívások közvetlen hangkapcsolatot nyitnak az eszközöd és a Google között. A megbeszélési linkeket a szervezeted által választott szolgáltatóval hozzuk létre – Google Meet, Jitsi vagy Microsoft Teams. A mobilértesítések az Apple és a Google push-szolgáltatásain mennek át, üzenettartalom helyett belső hivatkozást hordozva.",
+        "<strong>Egy funkcióhoz szükséges szolgáltatások.</strong> Az üzemeltetett ügynök-postafiókok az Amazon SES-en keresztül küldenek és fogadnak. Az ügynökök telefonszámai, hívásai és szöveges üzenetei a Twilión keresztül mennek. A Facebook- és Instagram-üzenetek és -hozzászólások a Meta hivatalos API-ján érkeznek. A felhőbeli böngészőmunkamenetek a Browserbase-en futnak. Az alkalmazásban az asszisztensednek szóló hanghívások közvetlen hangkapcsolatot nyitnak az eszközöd és a Google között; a diktált üzeneteket a Google Speech-to-Text írja át szöveggé az átjárónkon keresztül. Az ügynökmemóriát a remember.ninja őrzi, egy általunk üzemeltetett memóriaszolgáltatás. A megbeszélési linkeket a szervezeted által választott szolgáltatóval hozzuk létre – Google Meet, Jitsi vagy Microsoft Teams. A mobilértesítések az Apple és a Google push-szolgáltatásain mennek át, üzenettartalom helyett belső hivatkozást hordozva.",
         "<strong>Hibajelentés.</strong> A megtisztított, üzemeltetett alkalmazásbeli JavaScript-hibák a Sentry EU-s adatrégiójába kerülnek. A natív iOS- és Android-összeomlásjelentések a Google Firebase Crashlyticshez kerülnek. Ezek a szolgáltatók feldolgozhatják a jelentések kézbesítéséhez és csoportosításához szükséges hálózati és eszköz-metaadatokat. Nessie-beszélgetések tartalmát szándékosan nem csatoljuk ezekhez a jelentésekhez.",
-        "<strong>Bármi, amit magad csatlakoztatsz</strong> – a levelezési szolgáltatód, az MCP-szervereid, a saját AI-fiókjaid. Ezek a te kapcsolataid, és a szolgáltatóid szabályzatai érvényesek."
+        "<strong>Használatmérés.</strong> A Nessie-alkalmazások naponta megszámolják, mely területeket nyitják meg, és néhány művelet sikerül-e, tartalom nélkül; az országot a kapcsolatból olvassuk ki, majd eldobjuk, a napi összesítések pedig a Google Analyticshez kerülnek. Ezt kikapcsolhatod a Saját beállítások → Profil → Segíts jobbá tenni a Nessie-t alatt. Hogy az első látogatáskor kiválaszthassuk a nyelvedet, az alkalmazás a GeoJS-től kéri el a kapcsolatod országát.",
+        "<strong>Bármi, amit magad csatlakoztatsz</strong> – a levelezési szolgáltatód, az MCP-szervereid, a saját AI-fiókjaid, valamint olyan szolgáltatások, mint a HubSpot, a Mailchimp, a LinkedIn vagy a Xero. Ezek a te kapcsolataid, és a szolgáltatóid szabályzatai érvényesek."
       ],
       "disclosure": "Személyes adatot akkor is kiadunk, ha ezt a jog megköveteli, valamint titoktartási kötelezettség alatt álló szakmai tanácsadóknak."
     }
   },
   "location": {
     "heading": "6. Hol vannak az adataid, és az EU-n kívülre történő továbbítás",
-    "hosting": "A Nessie Cloud a <strong>Hetzner</strong> <strong>németországi vagy franciaországi</strong> infrastruktúráján fut. Mindkettő az EU-ban van. Később átállhatunk egy másik uniós szolgáltatóra.",
+    "hosting": "A Nessie Cloud <strong>európai tárhelyszolgáltatókon</strong> fut – a Scalewayen, a Hetzneren és másokon. Mindegyiküktől a legjobb szolgáltatást választjuk, ezért a termék különböző részei különböző szolgáltatóknál futhatnak, mindegyik Európában.",
     "outside": "A tartalmad egy fontos esetben nem marad ezen a határon belül: amikor egy ügynök fut, a kérés egy modellszolgáltatóhoz megy, és az az EU-n kívül is feldolgozhatja. Ugyanez igaz a keresésre, a böngészőmunkamenetekre, a hanghívásokra és mindenre, amit magad csatlakoztatsz. A saját üzemeltetés a tárolást a te ellenőrzésed alá helyezi, de önmagában ezen nem változtat – a modellhívás így is elhagyja az épületedet."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Egy ideiglenes privát böngészőengedély legfeljebb tizenöt perc után lejár.",
       "Az azonosítási gyorsítótárak csak a memóriában élnek, másodpercek vagy percek alatt lejárnak, és soha nem tartós tárolók.",
       "A Firebase közlése szerint a Crashlytics az összeomlási nyomokat és a hozzájuk tartozó telepítési azonosítókat 90 napig őrzi, mielőtt megkezdené az eltávolításukat. A Sentry eseményeinek megőrzése az uniós szervezetünkhöz beállított csomagot követi.",
-      "Egy csatlakoztatott postafiók leválasztása után nem marad vissza másolt levelezés, mert egyet sem őriztünk meg."
+      "Egy csatlakoztatott postafiók leválasztása után nem marad vissza másolt levelezés, mert egyet sem őriztünk meg. Az Ügyfelek postaládájához csatlakoztatott postafiók levelei beszélgetési előzményként maradnak meg, amíg törlik őket."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>A sütivalasztásod</strong> egy <code>nessie-cookie-consent</code> nevű saját sütiben van tárolva, egy évre beállítva a <code>nessie.works</code> oldalon és aldomainjein, hogy elég legyen egyszer válaszolni. Egyetlen értéket tartalmaz – hogy engedélyezted-e az analitikát –, azonosítót nem. Egy másolat a böngésződ helyi tárolójában is megmarad, arra az esetre, ha a sütiket letiltják. Egyiket sem olvassa semmilyen szerver.",
       "<strong>Egy beállítás-süti</strong>, a <code>nessie-device-colour</code>, megjegyzi, milyen színt választottál a számítógépnek a nyitóoldalon. Saját süti, egy évig érvényes, és egy színnevet tartalmaz.",
-      "<strong>Az analitika ki van kapcsolva, hacsak be nem kapcsolod.</strong> A sáv felkínálja a választást, mi megjegyezzük a válaszodat, és a visszautasítás nem kerül neked semmibe."
+      "<strong>Az analitika ki van kapcsolva, hacsak be nem kapcsolod.</strong> A sáv felkínálja a választást, mi megjegyezzük a válaszodat, és a visszautasítás nem kerül neked semmibe. Az analitikai eszközünk a Google Analytics, és ezen a weboldalon csak azután fut, hogy engedélyezted."
     ],
-    "noAnalytics": "<strong>Ezen a weboldalon jelenleg nincs analitikai eszköz</strong> – nincs követőszkript, nincs hirdetési pixel, nincs semmilyen harmadik féltől származó címke. A hozzájárulás-vezérlő azért létezik, hogy a válasz már rögzítve legyen, ha valaha hozzáadnánk egyet. A lábléc sütilinkjéről újra megnyithatod a sávot, és meggondolhatod magad.",
+    "noTracking": "Az engedélyed nélkül nincs követőszkript, nincs hirdetési pixel, és semmilyen harmadik féltől származó címke sincs. A lábléc sütilinkjéről újra megnyithatod a sávot, és meggondolhatod magad. A Nessie-alkalmazások által küldött használati számokat az 5. szakasz írja le.",
     "signIn": "A termékbe való bejelentkezés olyan sütiket állít be és olyan tokeneket tárol, amelyek feltétlenül szükségesek a bejelentkezve maradáshoz. Ezek nem opcionálisak, és nem használjuk őket követésre."
   },
   "rights": {

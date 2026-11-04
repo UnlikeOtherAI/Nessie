@@ -34,7 +34,7 @@
     "noRedis": "<strong>Es gibt kein Redis.</strong> Die Job-Warteschlange und der Echtzeit-Transport laufen beide auf Postgres. Das ist eine bewusste Entscheidung, kein Versäumnis. Der Google-Cloud-Zweig entfernt aus demselben Grund seine Pub/Sub- und Redis-Module.",
     "ports": {
       "heading": "Ports",
-      "local": "Bei der lokalen Entwicklung liegt die API auf <code>5454</code>, die Admin-Oberfläche auf <code>5455</code>. Diese beiden Ports sind fest und nicht verhandelbar: Andere Werkzeuge im Repository, einschließlich der Browser-Testsuiten, setzen sie voraus. Wenn Sie einen der Dienste wegen eines Konflikts auf einen anderen Port legen, bricht das diese Werkzeuge, statt den Konflikt zu umgehen.",
+      "local": "Bei der lokalen Entwicklung liegt die API standardmäßig auf <code>5454</code>, die Admin-Oberfläche auf <code>5455</code>. Ein Checkout kann ein eigenes Paar verwenden, indem Sie <code>NESSIE_API_PORT</code> und <code>NESSIE_ADMIN_PORT</code> in der Umgebung oder in der <code>.env</code> des Repositorys setzen; jedes Werkzeug im Repository, auch die Browser-Testsuiten, liest dieselben beiden Werte. Wählen Sie das Paar vor dem Start und behalten Sie es bei: Wird ein laufender Dienst auf einen anderen Port verschoben, spricht die Admin-Oberfläche mit der falschen API.",
       "production": "Für die Produktion gilt etwas anderes, und die Regel oben bleibt dort unverändert. Der API-Container lauscht intern auf <code>5554</code> (festgelegt mit <code>NESSIE_API_PORT</code>), das Push-Relay auf <code>5556</code>. Beide liegen hinter dem Reverse Proxy."
     }
   },

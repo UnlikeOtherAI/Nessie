@@ -42,6 +42,10 @@
           "label": "Digitale medarbejdere",
           "summary": "Et enkelt uddrag sætter en agent ind i den software, du allerede bruger."
         },
+        "browsers": {
+          "label": "Agenter med browsere",
+          "summary": "Log en konto ind én gang; agenter arbejder på ethvert websted, med eller uden connector."
+        },
         "industries": {
           "label": "Brancher",
           "summary": "Escape rooms, restauranter, arkitekter, håndværkere, bryggerier og mange flere."
@@ -90,6 +94,7 @@
       "sales": "Salgsafdeling",
       "crm": "CRM og kundekanaler",
       "employees": "Digitale medarbejdere",
+      "browsers": "Agenter med browsere",
       "industries": "Brancher"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitale medarbejdere",
       "title": "Digitale medarbejdere inde i din egen software",
       "summary": "Et enkelt uddrag sætter en Nessie-agent ind i den webapplikation eller det administrationspanel, dit team allerede bruger."
+    },
+    "browsers": {
+      "navLabel": "Agenter med browsere",
+      "title": "Agenter, der bruger en browser som alle andre",
+      "summary": "Log en konto ind én gang, og agenter arbejder på ethvert websted, din virksomhed bruger, med eller uden connector."
     },
     "siteAgents": {
       "navLabel": "Opsætning af site-agent",

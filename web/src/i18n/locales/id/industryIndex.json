@@ -16,7 +16,8 @@
     "support": "Layanan pelanggan dari dokumen Anda",
     "translation": "Semua bahasa",
     "documents": "Dokumen Anda",
-    "employees": "Karyawan digital di perangkat lunak Anda sendiri"
+    "employees": "Karyawan digital di perangkat lunak Anda sendiri",
+    "browser": "Agen dengan browser"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Studio arsitektur",
-      "subtitle": "Setiap pemerintah daerah dan setiap klien besar dipantau untuk tender berikutnya.",
+      "subtitle": "Pemerintah daerah dan klien besar yang Anda sebutkan, dipantau untuk tender berikutnya.",
       "title": "Studio arsitektur dengan empat proposal menunggu setiap pagi",
-      "summary": "Agen yang memantau portal perencanaan setiap pemerintah daerah dan 500 perusahaan terbesar untuk pekerjaan arsitektur, dan menyiapkan draf penawaran sebelum Anda tiba."
+      "summary": "Minta agen memantau setiap pemerintah daerah dan perusahaan terbesar untuk pekerjaan arsitektur, dan draf penawaran sudah siap sebelum Anda tiba."
     },
     "builders": {
       "label": "Kontraktor bangunan dan tukang",

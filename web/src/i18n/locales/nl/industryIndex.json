@@ -16,7 +16,8 @@
     "support": "Klantenservice op basis van je documenten",
     "translation": "Elke taal",
     "documents": "Je documenten",
-    "employees": "Digitale medewerkers in je eigen software"
+    "employees": "Digitale medewerkers in je eigen software",
+    "browser": "Agents met browsers"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Architectenbureaus",
-      "subtitle": "Elke gemeente en elke grote opdrachtgever wordt gevolgd voor de volgende aanbesteding.",
+      "subtitle": "De gemeenten en grote opdrachtgevers die je noemt, gevolgd voor de volgende aanbesteding.",
       "title": "Een architectenbureau met elke ochtend vier voorstellen klaar",
-      "summary": "Agents die het omgevingsportaal van elke gemeente en de 500 grootste bedrijven volgen op architectuuropdrachten, en de inschrijvingen klaarzetten voordat je op kantoor bent."
+      "summary": "Zeg tegen een agent dat hij elke gemeente en de grootste bedrijven moet volgen op architectuuropdrachten, en de inschrijvingen zijn klaar voordat je op kantoor bent."
     },
     "builders": {
       "label": "Bouwers en vakmensen",

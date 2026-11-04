@@ -34,7 +34,7 @@
     "noRedis": "<strong>Redist ei ole.</strong> Tööjärjekord ja reaalajaedastus põhinevad mõlemad Postgresel — see on otsus, mitte unustus. Google Cloudi puu kustutab Pub/Sub ja Redis moodulid samal põhjusel.",
     "ports": {
       "heading": "Pordid",
-      "local": "Kohalikus arenduses on API pordil <code>5454</code> ja admin pordil <code>5455</code>. Need kaks on fikseeritud ega ole läbirääkimisteks: hoidla muud tööriistad, sealhulgas brauseritesti sviidid, eeldavad neid ning kumbagi teenuse käivitamine mujal konflikti vältimiseks ei lahenda probleemi, vaid murrab selle tööriistastiku.",
+      "local": "Kohalikus arenduses on API vaikimisi pordil <code>5454</code> ja admin pordil <code>5455</code>. Väljavõte võib võtta oma paari, määrates <code>NESSIE_API_PORT</code> ja <code>NESSIE_ADMIN_PORT</code> keskkonnas või hoidla <code>.env</code>-failis. Iga hoidla tööriist, sealhulgas brauseritesti sviidid, loeb samu kahte väärtust. Valige paar enne käivitamist ja hoidke seda: töötava teenuse teisele pordile viimine jätab admini rääkima vale API-ga.",
       "production": "Tootmine on teine asi ja selle reegel ei muutu. API konteiner kuulab sisemiselt pordil <code>5554</code> (fikseeritud <code>NESSIE_API_PORT</code>-iga) ja push-vahendaja pordil <code>5556</code>; mõlemad on pöördproksi taga."
     }
   },

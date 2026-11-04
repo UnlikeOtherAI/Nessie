@@ -34,7 +34,7 @@
     "noRedis": "<strong>Nie ma Redis.</strong> Kolejka zadań i transport czasu rzeczywistego działają na Postgresie — z decyzji, a nie z zaniedbania. Drzewo Google Cloud usuwa moduły Pub/Sub i Redis z tego samego powodu.",
     "ports": {
       "heading": "Porty",
-      "local": "W lokalnym środowisku deweloperskim API działa na porcie <code>5454</code>, a admin na <code>5455</code>. Te dwa są stałe i nie podlegają negocjacji: inne narzędzia w repozytorium, w tym zestawy testów przeglądarkowych, na nich polegają, a uruchomienie któregokolwiek z tych usług pod innym adresem, by ominąć konflikt, psuje te narzędzia zamiast obejść problem.",
+      "local": "W lokalnym środowisku deweloperskim API domyślnie działa na porcie <code>5454</code>, a admin na <code>5455</code>. Każdy checkout może przyjąć własną parę, ustawiając <code>NESSIE_API_PORT</code> i <code>NESSIE_ADMIN_PORT</code> w środowisku albo w pliku <code>.env</code> repozytorium; każde narzędzie w repozytorium, w tym zestawy testów przeglądarkowych, odczytuje te same dwie wartości. Wybierz parę przed startem i jej się trzymaj: przeniesienie działającej usługi na inny port sprawia, że admin rozmawia z niewłaściwym API.",
       "production": "Produkcja jest inna i ta zasada się na niej nie zmienia. Kontener API nasłuchuje wewnętrznie na porcie <code>5554</code> (przypięty przez <code>NESSIE_API_PORT</code>), a przekaźnik push na porcie <code>5556</code>; oba działają za odwrotnym serwerem proxy."
     }
   },

@@ -34,7 +34,7 @@
     "noRedis": "<strong>Nincs Redis.</strong> A feladatsor és a valós idejű átvitel is Postgres-alapú. Ez tudatos döntés, nem mulasztás: a Google Cloud-fa ugyanezért törli a Pub/Sub- és Redis-moduljait.",
     "ports": {
       "heading": "Portok",
-      "local": "Helyi fejlesztésben az API az <code>5454</code>, az admin az <code>5455</code> porton fut. Ez a két port rögzített és nem alku tárgya: a repository többi eszköze, köztük a böngészős tesztcsomagok is ezekre számít, és ha bármelyik szolgáltatást ütközés elkerülése miatt máshová indítod, azzal nem oldod meg a problémát, hanem eltöröd azt az eszközt.",
+      "local": "Helyi fejlesztésben alapértelmezés szerint az API az <code>5454</code>, az admin az <code>5455</code> porton fut. Egy checkout saját párost is használhat: állítsd be a <code>NESSIE_API_PORT</code> és a <code>NESSIE_ADMIN_PORT</code> értékét a környezetben vagy a repository <code>.env</code> fájljában; a repository minden eszköze, köztük a böngészős tesztcsomagok is, ugyanezt a két értéket olvassa. Indulás előtt válaszd ki a párost, és tartsd meg: ha egy futó szolgáltatást másik portra helyezel, az admin rossz API-val fog beszélgetni.",
       "production": "Az éles környezet más, és erre a szabályra nincs hatással. Az API-konténer belsőleg az <code>5554</code> porton figyel (a <code>NESSIE_API_PORT</code>-tal rögzítve), a push-közvetítő pedig az <code>5556</code> porton, mindkettő a fordított proxy mögött."
     }
   },

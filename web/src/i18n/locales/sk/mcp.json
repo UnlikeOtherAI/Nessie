@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Kam pripojenie dosiahne",
       "scopes": "Inštancia sa nainštaluje na jednom zo šiestich rozsahov: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> alebo <code>user</code>. Rozsah je pevný strop toho, ktoré behy ho môžu použiť, a granty ho môžu len ďalej zúžiť, nikdy rozšíriť — takže konektor, ktorý ste nainštalovali vlastným účtom, sa nemôže nenápadne stať celoorganizačným.",
-      "who": "Kto môže inštalovať kam, sa riadi rovnakým tvarom: vlastník spravuje inštalácie na ľubovoľnom rozsahu; správca spravuje zdieľané rozsahy a svoje vlastné; ostatní inštalujú konektory na svojom vlastnom rozsahu <code>user</code> a vidia zdieľané inštalácie, ku ktorým majú prístup."
+      "who": "Kto môže inštalovať kam, sa riadi rovnakým tvarom: vlastníci a správcovia organizácie spravujú inštalácie na ľubovoľnom rozsahu; ostatní inštalujú konektory na svojom vlastnom rozsahu <code>user</code> a vidia zdieľané inštalácie, ku ktorým majú prístup."
     },
     "tools": {
       "heading": "Dať agentovi nástroj",
@@ -105,7 +105,8 @@
         "documentsWrite": "Príprava a úprava dokumentov a žiadosť o ich publikovanie",
         "clientsRead": "Zákaznícka schránka, kontakty, zoznamy kontaktov, newslettre a kontaktné formuláre",
         "clientsWrite": "Poznámky, preberanie, priraďovanie a uzatváranie konverzácií, zoznamy kontaktov a príprava newsletterov",
-        "clientsSend": "Čokoľvek, čo zákazník dostane: odpoveď, prvý e-mail alebo text. Nikdy sa nezaškrtne samo od seba, iba keď to urobí osoba"
+        "clientsSend": "Čokoľvek, čo zákazník dostane: odpoveď, prvý e-mail alebo text. Nikdy sa nezaškrtne samo od seba, iba keď to urobí osoba",
+        "websiteTools": "Nástroje stránok zaregistrovaného webu vášho tímu, ovládané v hostovanom prehliadači, ktorý môžete riadiť. Nikdy sa nezaškrtne samo od seba, iba keď to urobí osoba"
       },
       "missingScope": "Volanie bez rozsahu, ktorý potrebuje, sa vráti ako výsledok nástroja, ktorý pomenuje rozsah, o ktorý treba požiadať, a nie ako chyba prenosu. Model tak môže nahlásiť niečo užitočné namiesto opakovania proti stene.",
       "trackers": "Pre externé trackery neexistuje samostatná rodina nástrojov. Tabuľa je tabuľa bez ohľadu na to, či jej úlohy pochádzajú z Nessie, alebo sú zrkadlené z Linear, Jira, GitHub či Trello, takže jedna sada nástrojov pokrýva oboje a každá úloha hovorí, odkiaľ pochádza. Líši sa až zápis: tabuľa zrkadlená zo zdroja len na čítanie odmietne zápis s vysvetlením, že tiket vlastní iný systém a opakovanie nepomôže."

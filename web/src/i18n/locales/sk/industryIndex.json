@@ -16,7 +16,8 @@
     "support": "Zákaznícka podpora z vašich dokumentov",
     "translation": "Každý jazyk",
     "documents": "Vaše dokumenty",
-    "employees": "Digitálni zamestnanci vo vašom softvéri"
+    "employees": "Digitálni zamestnanci vo vašom softvéri",
+    "browser": "Agenti s prehliadačmi"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Architektonické ateliéry",
-      "subtitle": "Každé mesto a každý veľký klient sledovaní kvôli ďalšej súťaži.",
+      "subtitle": "Samosprávy a veľkí klienti, ktorých uvediete, sledovaní kvôli ďalšej súťaži.",
       "title": "Architektonický ateliér, v ktorom každé ráno čakajú štyri hotové návrhy",
-      "summary": "Agenti, ktorí sledujú stavebné portály každého mesta a 500 najväčších firiem, či nepribudla architektonická zákazka, a ponuky majú pripravené skôr, než prídete do kancelárie."
+      "summary": "Povedzte agentovi, aby sledoval každú samosprávu a najväčšie firmy kvôli architektonickým zákazkám, a ponuky budú pripravené skôr, než prídete do kancelárie."
     },
     "builders": {
       "label": "Stavbári a remeselníci",

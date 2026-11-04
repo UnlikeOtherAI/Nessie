@@ -42,6 +42,10 @@
           "label": "Empleados digitales",
           "summary": "Un fragmento de código pone a un agente dentro del software que ya usas."
         },
+        "browsers": {
+          "label": "Agentes con navegador",
+          "summary": "Inicia sesión en una cuenta una vez; los agentes trabajan en cualquier web, tenga conector o no."
+        },
         "industries": {
           "label": "Sectores",
           "summary": "Salas de escape, restaurantes, arquitectos, constructoras, cervecerías y más."
@@ -90,6 +94,7 @@
       "sales": "Departamento comercial",
       "crm": "CRM y canales de clientes",
       "employees": "Empleados digitales",
+      "browsers": "Agentes con navegador",
       "industries": "Sectores"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Empleados digitales",
       "title": "Empleados digitales, dentro de tu propio software",
       "summary": "Un fragmento de código pone a un agente de Nessie dentro de la aplicación web o el panel de administración que ya usa tu equipo."
+    },
+    "browsers": {
+      "navLabel": "Agentes con navegador",
+      "title": "Agentes que usan un navegador como cualquier otra persona",
+      "summary": "Inicia sesión en una cuenta una vez y los agentes trabajan en cualquier web que use tu negocio, tenga conector o no."
     },
     "siteAgents": {
       "navLabel": "Configuración del agente de sitio",

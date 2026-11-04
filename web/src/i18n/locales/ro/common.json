@@ -42,6 +42,10 @@
           "label": "Angajați digitali",
           "summary": "Un fragment de cod pune un agent în programul pe care îl folosiți deja."
         },
+        "browsers": {
+          "label": "Agenți cu browsere",
+          "summary": "Autentificați un cont o singură dată; agenții lucrează în orice site, cu sau fără conector."
+        },
         "industries": {
           "label": "Industrii",
           "summary": "Camere de evadare, restaurante, arhitecți, constructori, berării și multe altele."
@@ -90,6 +94,7 @@
       "sales": "Departamentul de vânzări",
       "crm": "CRM și canale de comunicare cu clienții",
       "employees": "Angajați digitali",
+      "browsers": "Agenți cu browsere",
       "industries": "Industrii"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Angajați digitali",
       "title": "Angajați digitali, în propriile programe",
       "summary": "Un fragment de cod pune un agent Nessie în aplicația web sau în panoul de administrare pe care echipa dvs. le folosește deja."
+    },
+    "browsers": {
+      "navLabel": "Agenți cu browsere",
+      "title": "Agenți care folosesc un browser ca oricine altcineva",
+      "summary": "Autentificați un cont o singură dată, iar agenții lucrează în orice site pe care îl folosește afacerea dvs., cu sau fără conector."
     },
     "siteAgents": {
       "navLabel": "Configurarea agentului de site",

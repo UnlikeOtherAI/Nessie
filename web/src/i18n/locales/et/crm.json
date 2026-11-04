@@ -42,7 +42,7 @@
   },
   "social": {
     "title": "Sotsiaalmeedia brauseri kaudu",
-    "text": "Agentidel on brauserid – pilves või teie arvutis. Laenake üks turundusagendile ja ta logib sisse teie Facebooki, Instagrami või TikToki kontole ning töötab seal nii, nagu teie töötaksite: avaldab teie kinnitatud postitused, vastab kommentaaridele ja sõnumitele teie häälega ning annab aru. Õpetage seda üks kord. Kui miski teile ei meeldi, öelge seda ja see ei juhtu enam.",
+    "text": "Agentidel on <browsers>brauserid</browsers> – pilves või teie arvutis. Logige ettevõtte Facebooki, Instagrami või TikToki konto üks kord meeskonna brauserisse sisse, andke turundusagendile brauserile juurdepääs ja ta töötab seal nii, nagu teie töötaksite: avaldab teie kinnitatud postitused, vastab kommentaaridele ja sõnumitele teie häälega ning annab aru. Õpetage seda üks kord. Kui miski teile ei meeldi, öelge seda ja see ei juhtu enam.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Reede eripakkumine: metsaseente tagliatelle. Broneerige laud lingi kaudu.",

@@ -10,7 +10,11 @@
     "demo": {
       "channel": "WhatsApp · 40 vakioasiakasta",
       "message": "Uusi kausi on saapunut. Haluatko, että varaamme sinulle koosi?",
-      "languages": ["Englanti", "Puola", "Portugali"],
+      "languages": [
+        "Englanti",
+        "Puola",
+        "Portugali"
+      ],
       "chip": "40 lähetetty · 12 varattu · 9 myyty"
     }
   },
@@ -42,7 +46,7 @@
   },
   "social": {
     "title": "Sosiaalinen media selaimen kautta",
-    "text": "Agenteilla on selaimet — pilvessä tai sinun koneellasi. Lainaa yksi markkinointiagentille, ja se kirjautuu Facebook-, Instagram- tai TikTok-tilillesi ja työskentelee siellä kuten sinä: julkaisee hyväksymäsi postaukset, vastaa kommentteihin ja viesteihin äänelläsi ja raportoi takaisin. Opeta se kerran. Jos jokin ei miellytä, sano se, niin sitä ei tapahdu uudelleen.",
+    "text": "Agenteilla on <browsers>selaimet</browsers> — pilvessä tai sinun koneellasi. Kirjaa yrityksen Facebook-, Instagram- tai TikTok-tili kerran sisään tiimin selaimeen, anna markkinointiagentille selainoikeus, ja se työskentelee siellä kuten sinä: julkaisee hyväksymäsi postaukset, vastaa kommentteihin ja viesteihin äänelläsi ja raportoi takaisin. Opeta se kerran. Jos jokin ei miellytä, sano se, niin sitä ei tapahdu uudelleen.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Perjantain erikoinen: metsäsienitagliatelle. Varaa pöytä linkistä.",

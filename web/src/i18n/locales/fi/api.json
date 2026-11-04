@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Resurssiperheet",
-    "intro": "Päätepisteitä on noin 665, ja ne jakautuvat 95 reittimoduulin kesken, joten niitä ei ole järkevää luetella. Ne ryhmittyvät perheisiin, ja kun tiedät perheen etuliitteen, yksittäiset reitit ovat ennustettavia: kokoelma etuliitteessä, tietue sen alla ja nimetyt toiminnot <code>POST</code>-alipolkuina.",
+    "intro": "Päätepisteitä on selvästi yli tuhat, joten niitä ei ole järkevää luetella. Ne ryhmittyvät perheisiin, ja kun tiedät perheen etuliitteen, yksittäiset reitit ovat ennustettavia: kokoelma etuliitteessä, tietue sen alla ja nimetyt toiminnot <code>POST</code>-alipolkuina.",
     "columns": {
       "family": "Perhe",
       "prefix": "Etuliite",
@@ -103,7 +103,7 @@
         "family": "Hyväksynnät"
       },
       "audit": {
-        "covers": "Organisaation hash-ketjutettu tarkastusloki vahvistusrajapintoineen. Vain omistajalle.",
+        "covers": "Organisaation hash-ketjutettu tarkastusloki vahvistusrajapintoineen. Omistajat ja ylläpitäjät.",
         "family": "Tarkastusloki"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Yhdistetyt työkalut"
       },
       "cost": {
-        "covers": "Token- ja kustannuskirjanpito, budjetit ja ajoajat sekä erikseen krediitit ja täydennykset. Vain omistajalle.",
+        "covers": "Token- ja kustannuskirjanpito, budjetit ja ajoajat sekä erikseen krediitit ja täydennykset. Omistajat ja ylläpitäjät.",
         "family": "Kustannukset ja käyttö"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Lataukset"
       }
     },
-    "rights": "Oikeudet tarkistetaan reittikohtaisesti, ei perheittäin. Karkeasti sanottuna tarkastusloki, kustannusrekisteri, käytäntösäännöt ja päättelyn hallintapinta ovat organisaation omistajan pintoja. Keskustelut, projektit, tietämys ja hyväksynnät ovat taas avoinna kaikille jäsenille, ja ne rajautuvat sen mukaan, mitä kyseinen jäsen todella näkee."
+    "rights": "Oikeudet tarkistetaan reittikohtaisesti, ei perheittäin. Karkeasti sanottuna tarkastusloki, kustannusrekisteri, käytäntösäännöt ja päättelyn hallintapinta ovat organisaation omistajien ja ylläpitäjien pintoja. Keskustelut, projektit, tietämys ja hyväksynnät ovat taas avoinna kaikille jäsenille, ja ne rajautuvat sen mukaan, mitä kyseinen jäsen todella näkee."
   },
   "examples": {
     "heading": "Esimerkkejä",

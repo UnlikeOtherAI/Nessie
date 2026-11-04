@@ -34,7 +34,7 @@
     "noRedis": "<strong>Redisa ni.</strong> Čakalna vrsta opravil in prenos v realnem času temeljita na PostgreSQL — po odločitvi, ne po pomanjkljivosti. Drevo za Google Cloud zaradi istega razloga izbriše svoja modula za Pub/Sub in Redis.",
     "ports": {
       "heading": "Vrata",
-      "local": "Pri lokalnem razvoju je API na <code>5454</code>, skrbniški vmesnik pa na <code>5455</code>. Ti vrati sta fiksni in neogibni: drugo orodje v repozitoriju, vključno s testnimi paketi za brskalnik, na njiju računa. Če eno od storitev zaženete drugje, da bi se izognili konfliktu, to orodje pokvarite, ne rešite.",
+      "local": "Pri lokalnem razvoju je API privzeto na <code>5454</code>, skrbniški vmesnik pa na <code>5455</code>. Kopija repozitorija lahko vzame svoj par vrat, če nastavite <code>NESSIE_API_PORT</code> in <code>NESSIE_ADMIN_PORT</code>, v okolju ali v datoteki <code>.env</code> repozitorija; vsako orodje v repozitoriju, vključno s testnimi paketi za brskalnik, bere isti dve vrednosti. Par izberite pred zagonom in ga obdržite: če zagnano storitev premaknete na druga vrata, skrbniški vmesnik govori z napačnim API-jem.",
       "production": "Produkcija je drugačna in se s tem pravilom ne spreminja. API vsebnik interno posluša na <code>5554</code> (določeno z <code>NESSIE_API_PORT</code>), posrednik potisnih obvestil pa na <code>5556</code>; oba sta za obratnim posrednikom."
     }
   },

@@ -34,7 +34,7 @@
     "noRedis": "<strong>Tidak ada Redis.</strong> Antrean job maupun transport realtime sama-sama berbasis Postgres. Itu keputusan yang disengaja, bukan karena terlewat — pohon Google Cloud menghapus modul Pub/Sub dan Redis-nya dengan alasan yang sama.",
     "ports": {
       "heading": "Port",
-      "local": "Dalam pengembangan lokal, API berada di <code>5454</code> dan admin di <code>5455</code>. Kedua port itu tetap dan tidak bisa ditawar: alat lain di repositori, termasuk rangkaian uji browser, mengasumsikan keduanya. Menjalankan salah satu layanan di tempat lain untuk menghindari konflik justru merusak alat tersebut, bukan mengatasinya.",
+      "local": "Dalam pengembangan lokal, secara bawaan API berada di <code>5454</code> dan admin di <code>5455</code>. Sebuah checkout dapat memakai pasangan port sendiri dengan menetapkan <code>NESSIE_API_PORT</code> dan <code>NESSIE_ADMIN_PORT</code>, di lingkungan atau di <code>.env</code> repositori; setiap alat di repositori, termasuk rangkaian uji browser, membaca dua nilai yang sama. Pilih pasangannya sebelum memulai dan pertahankan: memindahkan layanan yang sedang berjalan ke port lain membuat admin berbicara dengan API yang salah.",
       "production": "Produksi berbeda, dan aturan itu tidak berubah di sana. Container API mendengarkan secara internal di <code>5554</code> (dipatok dengan <code>NESSIE_API_PORT</code>) dan relay push di <code>5556</code>, keduanya di belakang reverse proxy."
     }
   },

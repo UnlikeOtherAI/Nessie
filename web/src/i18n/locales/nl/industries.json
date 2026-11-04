@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Het werk waar een architectenbureau op wacht, verschijnt elke dag ergens: het aanbestedingsportaal van een gemeente, de aanbestedingslijst van een woningcorporatie, een persbericht van een groot bedrijf over een nieuwe locatie. Niemand in een bureau van acht mensen heeft de uren om ze allemaal te lezen, dus het bureau hoort van de opdracht pas als een concurrent hem binnenhaalt.",
-        "De agents van Nessie verdelen het land in zijn gemeenten en bestuurlijke gebieden en houden elk gebied in de gaten. Ze volgen de 500 grootste bedrijven van het VK op alles wat een architect nodig heeft. Als er iets past, leest de agent de opdracht, checkt die tegen je portfolio en stelt de interesseverklaring op. Je komt binnen en vindt vier voorstellen; je leest ze en keurt de voorstellen goed die het waard zijn om op in te schrijven."
+        "Vertel de onderzoeksagent wat hij moet volgen — bijvoorbeeld elke gemeente in het VK en de 500 grootste bedrijven — en hij bouwt de lijst zelf: hij vindt elke gemeente en haar aanbestedingsportaal, brengt ze per regio in kaart en controleert ze volgens het schema dat jij instelt. Hij leest de aankondigingen van de bedrijven op alles waarvoor een architect nodig is. Als er iets past, leest de agent de opdracht, checkt die tegen je portfolio en stelt de interesseverklaring op. Je komt binnen en vindt vier voorstellen; je leest ze en keurt de voorstellen goed die het waard zijn om op in te schrijven."
       ],
       "lines": {
         "tenders": {
           "label": "Aanbestedingen",
-          "title": "Elk gemeenteportaal elke nacht gelezen.",
-          "summary": "Driehonderdzeventien gemeenten, elk met een eigen portaal. De agent leest ze allemaal, elke nacht, en houdt de opdrachten over die bij het bureau passen.",
+          "title": "Elk gemeenteportaal dat je vroeg, elke nacht gelezen.",
+          "summary": "Vraag om elke gemeente van het land en de agent vindt ze allemaal, brengt het portaal van elk in kaart, leest ze ’s nachts en houdt de opdrachten over die bij het bureau passen.",
           "stages": [
             "Volgt elke gemeente",
             "Leest de opdracht",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Leest de portalen ’s nachts",
-          "text": "Elke gemeente in de regio’s die je hebt opgegeven, elke nacht. Wat het vindt, wordt gescoord tegen je portfolio voordat jij het ziet.",
+          "text": "Elke gemeente op de lijst die hij voor je heeft opgebouwd, volgens het schema dat je instelt. Wat hij vindt, wordt aan je portfolio getoetst voordat jij het ziet.",
           "demo": {
             "source": "Gemeenteportalen · 317 gevolgd",
             "query": "architectendiensten",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Een bouwbedrijf verliest werk op twee plaatsen: de aanbestedingen die het nooit heeft gezien, en de offertes die een week te laat zijn verstuurd omdat de calculator op de bouwplaats stond. Daarna verliest het goodwill als de klant moet bellen om te vragen waarom de stukadoor niet is gekomen.",
-        "De agents van Nessie houden de openbare aanbestedingsportalen en de woningcorporaties in de regio’s waar jullie werken in de gaten, lezen elke aanvraag die in de inbox van het bedrijf komt, en stellen de offerte op uit je eigen prijslijst. Tijdens het werk zetten ze de berichten van de uitvoerder in het kanaal om in de update die de klant per sms krijgt, en bestellen ze het materiaal voordat de vrachtwagen moet wachten."
+        "Vertel de agents van Nessie welke aanbestedingsportalen en woningcorporaties ze moeten volgen in de regio’s waar jullie werken; ze lezen elke aanvraag die in de inbox van het bedrijf komt en stellen de offerte op uit je eigen prijslijst. Tijdens het werk zetten ze het bericht van de uitvoerder in het kanaal om in de update die de klant per sms krijgt, en bestellen ze het materiaal voordat de vrachtwagen moet wachten."
       ],
       "lines": {
         "tenders": {

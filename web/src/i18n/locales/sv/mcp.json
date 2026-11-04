@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Var en koppling når",
       "scopes": "En instans installeras på en av sex omfattningar: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> eller <code>user</code>. Omfattningen är ett hårt tak för vilka körningar som kan använda den, och tilldelningar kan bara begränsa den ytterligare, aldrig vidga den. En koppling du installerat med ditt eget konto kan alltså inte i tysthet bli en organisationsomfattande koppling.",
-      "who": "Vem som får installera var följer samma form: en ägare hanterar installationer på alla omfattningar, en admin hanterar de delade omfattningarna och sina egna, och alla andra installerar kopplingar på sin egen <code>user</code>-omfattning och kan se de delade installationer de har rätt att nå."
+      "who": "Vem som får installera var följer samma form: organisationens ägare och administratörer hanterar installationer på alla omfattningar, och alla andra installerar kopplingar på sin egen <code>user</code>-omfattning och kan se de delade installationer de har rätt att nå."
     },
     "tools": {
       "heading": "Ge en agent ett verktyg",
@@ -105,7 +105,8 @@
         "documentsWrite": "Utkasta och redigera dem, och begära att publicera ett",
         "clientsRead": "Kundinkorgen, kontakter, kontaktlistor, nyhetsbrev och kontaktformulär",
         "clientsWrite": "Anteckningar, att ta över, tilldela och stänga konversationer, kontaktlistor och förbereda nyhetsbrev",
-        "clientsSend": "Allt en kund får: ett svar, ett första e-postmeddelande eller ett sms. Aldrig bockad om inte personen bockar i det"
+        "clientsSend": "Allt en kund får: ett svar, ett första e-postmeddelande eller ett sms. Aldrig bockad om inte personen bockar i det",
+        "websiteTools": "Sidverktygen på ditt teams registrerade webbplats, som används i en värdbaserad webbläsare som du får styra. Aldrig bockad om inte personen bockar i det"
       },
       "missingScope": "Ett anrop utan den omfattning det behöver kommer tillbaka som ett verktygsresultat som anger vilken omfattning som ska efterfrågas, inte som ett transportfel. Modellen kan därmed rapportera något användbart i stället för att försöka igen och köra in i en vägg.",
       "trackers": "Det finns ingen separat familj av verktyg för externa ärendesystem. En tavla är en tavla oavsett om dess uppgifter kommer från Nessie eller speglas från Linear, Jira, GitHub eller Trello. En uppsättning verktyg täcker därför båda, och varje uppgift visar vilken den är. Det som skiljer är skrivning: en tavla som speglas från en skrivskyddad källa nekar en skrivning med ord och säger till agenten att det andra systemet äger ärendet och att ett nytt försök inte hjälper."

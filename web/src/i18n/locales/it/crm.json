@@ -46,7 +46,7 @@
   },
   "social": {
     "title": "Social media, tramite un browser",
-    "text": "Gli agenti hanno dei browser — nel cloud o su un tuo computer. Presta un browser all’agente marketing e accede al tuo account Facebook, Instagram o TikTok e vi lavora come faresti tu: pubblica i post che hai approvato, risponde ai commenti e ai messaggi con la tua voce e ti fa rapporto. Glielo insegni una volta. Se una cosa non ti piace, diglielo, e non succede più.",
+    "text": "Gli agenti hanno dei <browsers>browser</browsers> — nel cloud o su un tuo computer. Fai accedere una volta sola l’account Facebook, Instagram o TikTok dell’azienda nel browser del team, dai accesso al browser all’agente marketing e lavora lì come faresti tu: pubblica i post che hai approvato, risponde ai commenti e ai messaggi con la tua voce e ti fa rapporto. Glielo insegni una volta. Se una cosa non ti piace, diglielo, e non succede più.",
     "demo": {
       "network": "Instagram · @thecornerbistro",
       "post": "Il piatto del venerdì: tagliatelle ai funghi selvatici. Prenota un tavolo dal link.",

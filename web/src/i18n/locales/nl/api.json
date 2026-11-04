@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "De resourcegroepen",
-    "intro": "Er zijn ongeveer 665 endpoints verdeeld over 95 routemodules, veel te veel om op te sommen. Ze zijn in groepen ingedeeld, en zodra je het voorvoegsel van een groep kent, zijn de afzonderlijke routes voorspelbaar — een verzameling op het voorvoegsel, een record eronder, en benoemde acties als <code>POST</code>-subpaden.",
+    "intro": "Er zijn ruim duizend endpoints, veel te veel om op te sommen. Ze zijn in groepen ingedeeld, en zodra je het voorvoegsel van een groep kent, zijn de afzonderlijke routes voorspelbaar — een verzameling op het voorvoegsel, een record eronder, en benoemde acties als <code>POST</code>-subpaden.",
     "columns": {
       "family": "Groep",
       "prefix": "Voorvoegsel",
@@ -103,7 +103,7 @@
         "family": "Goedkeuringen"
       },
       "audit": {
-        "covers": "Het hashketen-auditspoor van de organisatie, met een verificatie-endpoint. Alleen voor de eigenaar.",
+        "covers": "Het hashketen-auditspoor van de organisatie, met een verificatie-endpoint. Eigenaren en beheerders.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Verbonden tools"
       },
       "cost": {
-        "covers": "Token- en kostenadministratie, budgetten en uitvoeringstijden; daarnaast tegoed en opwaarderingen. Alleen voor de eigenaar.",
+        "covers": "Token- en kostenadministratie, budgetten en uitvoeringstijden; daarnaast tegoed en opwaarderingen. Eigenaren en beheerders.",
         "family": "Kosten en gebruik"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Uploads"
       }
     },
-    "rights": "Rechten worden per route afgedwongen, niet per groep. In grote lijnen zijn het auditlog, het kostenregister, de beleidsregels en de inferentiebesturing oppervlakken die alleen voor de eigenaar van de organisatie zijn, terwijl gesprekken, projecten, kennis en goedkeuringen openstaan voor elk lid en worden beperkt tot wat dat lid werkelijk kan zien."
+    "rights": "Rechten worden per route afgedwongen, niet per groep. In grote lijnen zijn het auditlog, het kostenregister, de beleidsregels en de inferentiebesturing oppervlakken voor eigenaren en beheerders van de organisatie, terwijl gesprekken, projecten, kennis en goedkeuringen openstaan voor elk lid en worden beperkt tot wat dat lid werkelijk kan zien."
   },
   "examples": {
     "heading": "Uitgewerkte voorbeelden",

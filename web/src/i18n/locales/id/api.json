@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Kelompok sumber daya",
-    "intro": "Ada sekitar 665 endpoint di 95 modul rute, terlalu banyak untuk didaftar satu per satu. Endpoint ini dikelompokkan ke dalam keluarga, dan begitu Anda mengetahui awalan sebuah keluarga, rute-rute individualnya dapat diprediksi: sebuah koleksi di awalan itu, sebuah record di bawahnya, dan tindakan bernama sebagai sub-path <code>POST</code>.",
+    "intro": "Ada lebih dari seribu endpoint, terlalu banyak untuk didaftar satu per satu. Endpoint ini dikelompokkan ke dalam keluarga, dan begitu Anda mengetahui awalan sebuah keluarga, rute-rute individualnya dapat diprediksi: sebuah koleksi di awalan itu, sebuah record di bawahnya, dan tindakan bernama sebagai sub-path <code>POST</code>.",
     "columns": {
       "family": "Keluarga",
       "prefix": "Awalan",
@@ -103,7 +103,7 @@
         "family": "Persetujuan"
       },
       "audit": {
-        "covers": "Jejak audit organisasi berbentuk rantai hash, dengan endpoint verifikasi. Hanya untuk pemilik.",
+        "covers": "Jejak audit organisasi berbentuk rantai hash, dengan endpoint verifikasi. Pemilik dan admin.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Alat terhubung"
       },
       "cost": {
-        "covers": "Akuntansi token dan biaya, anggaran, serta waktu eksekusi; terpisah, kredit dan isi ulang saldo. Hanya untuk pemilik.",
+        "covers": "Akuntansi token dan biaya, anggaran, serta waktu eksekusi; terpisah, kredit dan isi ulang saldo. Pemilik dan admin.",
         "family": "Biaya dan penggunaan"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Unggahan"
       }
     },
-    "rights": "Hak akses ditegakkan per rute, bukan per keluarga. Secara garis besar: log audit, buku besar biaya, aturan kebijakan, dan bidang kendali inferensi hanya untuk pemilik organisasi, sedangkan percakapan, proyek, pengetahuan, dan persetujuan terbuka bagi anggota mana pun dan dipersempit sesuai apa yang sebenarnya dapat dilihat anggota tersebut."
+    "rights": "Hak akses ditegakkan per rute, bukan per keluarga. Secara garis besar: log audit, buku besar biaya, aturan kebijakan, dan bidang kendali inferensi diperuntukkan bagi pemilik dan admin organisasi, sedangkan percakapan, proyek, pengetahuan, dan persetujuan terbuka bagi anggota mana pun dan dipersempit sesuai apa yang sebenarnya dapat dilihat anggota tersebut."
   },
   "examples": {
     "heading": "Contoh kerja",

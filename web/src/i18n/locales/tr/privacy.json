@@ -29,7 +29,7 @@
       "heading": "Ajanlarınızın çalışırken karşılaştığı veriler",
       "intro": "Bu, en çok dikkat edilmesi gereken kısımdır; çünkü bir ajan, bir sohbet uygulamasından daha uzağa ulaşır.",
       "items": [
-        "<strong>Bağlı posta kutuları.</strong> Biri bir posta kutusunu (kendisininkini veya bir ekibin ortak adresini) bağlarsa, bir ajan onu okuyabilir ve yanıtlayabilir. Bağlı bir hesaptaki postalar sağlayıcınızdan <em>canlı</em> olarak okunur: Nessie kimlik bilgisini ve bir denetim kaydını tutar, iletileri içe aktarmaz ve bağlantıyı kestiğinizde geride kopyalanmış yazışma bırakmaz. Ancak bir ajan bir ileti üzerinde çalışırken, o iletinin içeriği Nessie’de bulunur ve bir modele gönderilir. O posta kutusuna yazan herkes bundan etkilenir ve bunu hiçbir zaman kabul etmemiştir.",
+        "<strong>Bağlı posta kutuları.</strong> Biri bir posta kutusunu (kendisininkini veya bir ekibin ortak adresini) bağlarsa, bir ajan onu okuyabilir ve yanıtlayabilir. Bağlı bir hesaptaki postalar sağlayıcınızdan <em>canlı</em> olarak okunur: Nessie kimlik bilgisini ve bir denetim kaydını tutar, iletileri içe aktarmaz ve bağlantıyı kestiğinizde geride kopyalanmış yazışma bırakmaz. İstisna, <code>sales@</code> veya <code>support@</code> gibi Clients gelen kutusuna bağladığınız posta kutusudur: orada konuşmaların her müşterinin kaydıyla birlikte tutulmasını istersiniz, bu yüzden Nessie o posta kutusunun iletilerini, sınırlı miktarda önceki geçmişle birlikte içeri kopyalar. Her iki durumda da bir ajan bir ileti üzerinde çalışırken, o iletinin içeriği Nessie’de bulunur ve bir modele gönderilir. O posta kutusuna yazan herkes bundan etkilenir ve bunu hiçbir zaman kabul etmemiştir.",
         "<strong>Barındırılan ajan posta kutuları.</strong> Bir dağıtım, bunun yerine bir ajana kendi adresini verebilir. O adrese gelen postalar Nessie’de <em>saklanır</em>: ileti ayrıştırılır, ekleri saklanır ve ham özgün hali, yapılandırılabilir bir sürenin (işletici değiştirmedikçe 30 gün) ardından gelen kutusu deposundan silinir.",
         "<strong>Web ve tarayıcılar.</strong> Ajanlar sayfa getirebilir, arama yapabilir ve gerçek bir tarayıcı oturumunu yönetebilir. Bir kişi, bir ajana en fazla on beş dakikalığına, adı verilen sitelerle sınırlı özel bir tarayıcı ödünç verebilir. Nessie ayrıca, ürünün gösterebilmesi için bir ajanın tarayıcısında en son açık kalan her sekmenin küçük bir ekran görüntüsünü tutar; yani bu görüntüler, oturum açılmış bir sayfanın içeriğini barındırabilir.",
         "<strong>Bağlı araçlar.</strong> Bağladığınız MCP sunucuları, takvimler ve diğer entegrasyonlar ajanın bağlamına veri döndürür ve bu veri diğer her şeyle birlikte modele gider."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Bu web sitesi",
-      "body": "Tercih çerezleri ve ana sayfa başlığı için kullanılan yerel ülke sorgusu hakkında 9. bölüme bakın. nessie.works üzerinde bugün yüklü bir analiz aracı yoktur."
+      "body": "Tercih çerezleri, analiz ve ana sayfa başlığı için kullanılan yerel ülke sorgusu hakkında 9. bölüme bakın."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Model sağlayıcıları: en önemlisi",
       "leaves": "Bir ajan çalıştığında, konuşmanın içeriği bir dil modeline gider. Yani mesajlar, ilgili dosyalar, üzerinde çalıştığı posta ve çağırdığı araçların sonuçları Nessie’den ayrılır ve dağıtımınızın yapılandırıldığı model sağlayıcısına ulaşır. Bir ajanı bu olmadan çalıştırmanın yolu yoktur.",
       "which": "Bunun hangi sağlayıcı olduğu yapılandırmaya bağlıdır. Nessie, kodunda adı geçen küçük ve sabit bir sağlayıcı kümesiyle ya da bir işleticinin belirttiği OpenAI uyumlu herhangi bir uç noktayla konuşabilir; ayrıca kişiler kendi yapay zekâ aboneliklerini bağlayabilir, böylece ajanları zaten ödemekte oldukları bir hesapta çalışır. Nessie Cloud’da çağrılar, UnlikeOtherAI tarafından işletilen bir ağ geçidi üzerinden yönlendirilir; bu geçit, çağrıların geldiği kuruluşu, ekibi, kişiyi, ajanı ve çalıştırmayı tanımlayan imzalı bilgilerle birlikte onları üst akış sağlayıcısına iletir. Web araması ve derin araştırma da aynı ağ geçidinden geçer.",
-      "training": "<strong>Bazı model katmanları, üst akış sağlayıcısının trafik üzerinde eğitim yapmasına izin verildiği için daha ucuzdur.</strong> Bu, model seçiminin getirdiği gerçek bir ödünleşimdir ve müşteri içeriği için de geçerlidir. Bu depoda bugün gönderilen yapılandırma, barındırılan ürün için böyle bir katman seçer. Bunu gizlemek yerine belirtiyoruz; çünkü kimsenin bunu bir yapılandırma dosyasını okuyarak keşfetmemesi gerekir."
+      "providers": "Nessie Cloud, sohbet ve gömmeler için birkaç çıkarım sağlayıcısı kullanır ve maliyet ile kalite açısından aralarından seçim yapar. Bazıları AB dışındadır. Bir kuruluş yakında yönetim arayüzünde ajanlarının hangi sağlayıcıları kullanabileceğini seçebilecek: yalnızca Batılı sağlayıcılar, yalnızca Avrupalı sağlayıcılar, yalnızca Çinli sağlayıcılar ya da tercih yok; bu durumda Nessie her iş için en verimli sağlayıcıyı seçer."
     },
     "others": {
       "heading": "Güvendiğimiz diğer taraflar",
       "items": [
-        "<strong>Barındırma</strong>: Almanya’da veya Fransa’da Hetzner. 6. bölüme bakın.",
+        "<strong>Barındırma</strong>: hizmet hizmet seçilen, Scaleway ve Hetzner gibi Avrupalı barındırma sağlayıcıları. 6. bölüme bakın.",
         "<strong>Kimlik</strong>: hesabınızı, profilinizi ve kuruluş üyeliğinizi tutan UnlikeOtherAI SSO.",
         "<strong>Ödemeler</strong>: aboneliğiniz ve hesap özetiniz UnlikeOtherAI tarafından yönetilir, kart ödemeleri ise Stripe tarafından işlenir. Nessie’nin kendisi kart bilgisi, abonelik veya fatura saklamaz.",
-        "<strong>Bir özelliğin ihtiyaç duyduğu hizmetler.</strong> Barındırılan ajan posta kutuları Amazon SES üzerinden gönderir ve alır. Bulut tarayıcı oturumları üçüncü taraf bir tarayıcı sağlayıcısında çalışır. Asistanınızla yapılan sesli aramalar, cihazınız ile Google arasında doğrudan bir ses bağlantısı açar. Toplantı bağlantıları, kuruluşunuzun seçtiği sağlayıcıyla (Google Meet, Jitsi veya Microsoft Teams) oluşturulur. Mobil bildirimler, ileti içeriği yerine dahili bir referans taşıyarak Apple ve Google’ın anlık bildirim hizmetleri üzerinden gider.",
+        "<strong>Bir özelliğin ihtiyaç duyduğu hizmetler.</strong> Barındırılan ajan posta kutuları Amazon SES üzerinden gönderir ve alır. Ajanların telefon numaraları, aramaları ve kısa mesajları Twilio üzerinden yürür. Facebook ve Instagram mesajları ile yorumları Meta’nın resmi API’si üzerinden gelir. Bulut tarayıcı oturumları Browserbase üzerinde çalışır. Uygulamada asistanınızla yapılan sesli aramalar, cihazınız ile Google arasında doğrudan bir ses bağlantısı açar; dikte edilen mesajlar ağ geçidimiz üzerinden Google Speech-to-Text tarafından metne dönüştürülür. Ajan belleğini, bizim işlettiğimiz bir bellek hizmeti olan remember.ninja tutar. Toplantı bağlantıları, kuruluşunuzun seçtiği sağlayıcıyla (Google Meet, Jitsi veya Microsoft Teams) oluşturulur. Mobil bildirimler, ileti içeriği yerine dahili bir referans taşıyarak Apple ve Google’ın anlık bildirim hizmetleri üzerinden gider.",
         "<strong>Hata raporlama.</strong> Temizlenmiş barındırılan uygulama JavaScript hataları Sentry’nin AB veri bölgesine gider. Yerel iOS ve Android çökme raporları Google Firebase Crashlytics’e gider. Bu sağlayıcılar, raporları iletmek ve gruplamak için gereken ağ ve cihaz üst verilerini işleyebilir. Nessie konuşma içeriğini bu raporlara bilerek eklemeyiz.",
-        "<strong>Kendi başınıza bağladığınız her şey</strong>: posta sağlayıcınız, MCP sunucularınız, kendi yapay zekâ hesaplarınız. Bunlar sizin ilişkilerinizdir ve sağlayıcılarınızın politikaları geçerlidir."
+        "<strong>Kullanım ölçümü.</strong> Nessie uygulamaları, hiçbir içerik eklemeden, günlük olarak hangi alanların açıldığını ve birkaç eylemin başarılı olup olmadığını sayar; ülke bağlantıdan okunur ve atılır, günlük toplamlar ise Google Analytics’e gider. Bunu Ayarlarınız → Profil → Nessie’yi geliştirmeye yardım edin bölümünden kapatabilirsiniz. İlk ziyarette dilinizi seçmek için uygulama, bağlantınızın ülkesini GeoJS’ten sorar.",
+        "<strong>Kendi başınıza bağladığınız her şey</strong>: posta sağlayıcınız, MCP sunucularınız, kendi yapay zekâ hesaplarınız ve HubSpot, Mailchimp, LinkedIn ya da Xero gibi hizmetler. Bunlar sizin ilişkilerinizdir ve sağlayıcılarınızın politikaları geçerlidir."
       ],
       "disclosure": "Ayrıca, yasanın gerektirdiği hallerde ve gizlilik yükümlülüğü altındaki profesyonel danışmanlara kişisel verileri açıklarız."
     }
   },
   "location": {
     "heading": "6. Verilerinizin nerede olduğu ve AB dışına aktarımlar",
-    "hosting": "Nessie Cloud, <strong>Almanya veya Fransa</strong>’daki <strong>Hetzner</strong> altyapısında çalışır. İkisi de AB içindedir. İleride başka bir AB sağlayıcısına geçebiliriz.",
+    "hosting": "Nessie Cloud, <strong>Avrupalı barındırma sağlayıcıları</strong> üzerinde çalışır — Scaleway, Hetzner ve diğerleri. Her birinin sunduğu en iyi hizmeti seçeriz; bu yüzden ürünün farklı parçaları farklı sağlayıcılarda çalışabilir, hepsi de Avrupa’da.",
     "outside": "İçeriğiniz, önemli bir durumda bu sınırın içinde kalmaz: bir ajan çalıştığında istek bir model sağlayıcısına gider ve o sağlayıcı bunu AB dışında işleyebilir. Aynısı arama, tarayıcı oturumları, sesli aramalar ve kendi başınıza bağladığınız her şey için de geçerlidir. Kendi sunucunuzda barındırmak, depolamayı kontrolünüze alır ancak bunu tek başına değiştirmez: model çağrısı yine de binanızdan çıkar."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Geçici bir özel tarayıcı izni en fazla on beş dakika sonra sona erer.",
       "Kimlik önbellekleri yalnızca bellekte tutulur ve saniyeler veya dakikalar içinde sona erer; asla kalıcı bir depo olmazlar.",
       "Firebase, Crashlytics’in çökme izlerini ve ilişkili kurulum tanımlayıcılarını silmeye başlamadan önce 90 gün sakladığını belirtir. Sentry’nin olay saklama süresi, AB kuruluşumuz için yapılandırılan plana göre belirlenir.",
-      "Bağlı bir posta kutusunun bağlantısını kesmek geride kopyalanmış yazışma bırakmaz; çünkü hiçbiri saklanmamıştır."
+      "Bağlı bir posta kutusunun bağlantısını kesmek geride kopyalanmış yazışma bırakmaz; çünkü hiçbiri saklanmamıştır. Clients gelen kutusuna bağlı bir posta kutusundaki postalar, silinene kadar konuşma geçmişi olarak kalır."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Çerez tercihiniz</strong>, bir kez yanıt vermenin yeterli olması için <code>nessie.works</code> ve alt alan adlarında bir yıllığına ayarlanan, <code>nessie-cookie-consent</code> adlı birinci taraf çerezinde saklanır. Tek bir değer tutar (analize izin verip vermediğiniz) ve hiçbir tanımlayıcı içermez. Çerezlerin engellenmesi ihtimaline karşı bir kopya tarayıcınızın yerel depolama alanında da tutulur. Hiçbir sunucu ikisini de okumaz.",
       "<strong>Bir tercih çerezi</strong> olan <code>nessie-device-colour</code>, ana sayfadaki bilgisayar için hangi rengi seçtiğinizi hatırlar. Birinci taraftır, bir yıl sürer ve bir renk adı içerir.",
-      "<strong>Siz açmadıkça analiz kapalıdır.</strong> Çubuk seçimi sunar, biz de yanıtınızı hatırlarız; reddetmenin size hiçbir maliyeti yoktur."
+      "<strong>Siz açmadıkça analiz kapalıdır.</strong> Çubuk seçimi sunar, biz de yanıtınızı hatırlarız; reddetmenin size hiçbir maliyeti yoktur. Analiz aracımız Google Analytics’tir ve bu web sitesinde yalnızca siz izin verdikten sonra çalışır."
     ],
-    "noAnalytics": "<strong>Bu web sitesinde şu anda bir analiz aracı yoktur</strong>: izleme betiği, reklam pikseli veya herhangi bir türde üçüncü taraf etiketi yoktur. Onay denetimi, ileride bir tane eklersek yanıtın zaten kayıtlı olması için vardır. Alt bilgideki çerez bağlantısından çubuğu yeniden açıp fikrinizi değiştirebilirsiniz.",
+    "noTracking": "İzniniz olmadan hiçbir izleme betiği, reklam pikseli ve herhangi bir türde üçüncü taraf etiketi yoktur. Alt bilgideki çerez bağlantısından çubuğu yeniden açıp fikrinizi değiştirebilirsiniz. Nessie uygulamalarının gönderdiği kullanım sayıları 5. bölümde açıklanmıştır.",
     "signIn": "Ürüne oturum açmak, oturumunuzu açık tutmak için kesinlikle gerekli olan çerezleri ayarlar ve belirteçleri saklar. Bunlar isteğe bağlı değildir ve izleme için kullanılmaz."
   },
   "rights": {

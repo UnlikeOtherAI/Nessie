@@ -141,10 +141,25 @@
         "text": "Skrifað einu sinni, lesið af hverjum áskrifanda á hans eigin tungumáli, sent af manneskju og fylgt eftir af fulltrúa.",
         "cta": "Herferðir"
       },
+      "mailboxes": {
+        "title": "Sameiginleg pósthólf",
+        "text": "sales@, support@ og bookings@ tengd, hvert með fulltrúanum sem ber ábyrgð á því og manneskju sem ákveður.",
+        "cta": "Pósthólf"
+      },
       "support": {
-        "title": "Þjónusta og samfélagsmiðlar",
-        "text": "Svör úr þínum eigin skjölum, á hvaða tungumáli sem er; færslur og svör á samfélagsmiðlunum þínum í vafra sem fulltrúinn stýrir.",
-        "cta": "Þjónusta og samfélagsmiðlar"
+        "title": "Þjónusta við viðskiptavini",
+        "text": "Svör úr þínum eigin skjölum, á tungumáli viðskiptavinarins, með manneskju í seilingarfjarlægð.",
+        "cta": "Þjónusta"
+      },
+      "browsers": {
+        "title": "Fulltrúar með vafra",
+        "text": "Skráðu reikning inn einu sinni og fulltrúar vinna í bókunarkerfinu þínu, birgjagáttinni eða samfélagsmiðlareikningunum eins og hver annar.",
+        "cta": "Hvernig vafrar virka"
+      },
+      "research": {
+        "title": "Rannsóknir",
+        "text": "Biddu um öll sveitarfélög landsins, eða hverja krá í landshluta: fulltrúinn finnur þau, flokkar þau og heldur áfram að fylgjast með.",
+        "cta": "Rannsóknir"
       },
       "employees": {
         "title": "Stafrænt starfsfólk",

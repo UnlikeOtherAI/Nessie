@@ -42,6 +42,10 @@
           "label": "Stafrænt starfsfólk",
           "summary": "Eitt kóðabrot setur fulltrúa inn í hugbúnaðinn sem þú notar nú þegar."
         },
+        "browsers": {
+          "label": "Fulltrúar með vafra",
+          "summary": "Skráðu reikning inn einu sinni; fulltrúar vinna á hvaða vefsíðu sem er, með tengingu eða án."
+        },
         "industries": {
           "label": "Atvinnugreinar",
           "summary": "Flóttaherbergi, veitingastaðir, arkitektar, byggingaverktakar, brugghús og fleira."
@@ -90,6 +94,7 @@
       "sales": "Söludeild",
       "crm": "CRM og samskiptarásir viðskiptavina",
       "employees": "Stafrænt starfsfólk",
+      "browsers": "Fulltrúar með vafra",
       "industries": "Atvinnugreinar"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Stafrænt starfsfólk",
       "title": "Stafrænt starfsfólk, inni í þínum eigin hugbúnaði",
       "summary": "Eitt kóðabrot setur Nessie-fulltrúa inn í vefforritið eða stjórnborðið sem teymið þitt notar nú þegar."
+    },
+    "browsers": {
+      "navLabel": "Fulltrúar með vafra",
+      "title": "Fulltrúar sem nota vafra eins og hver annar",
+      "summary": "Skráðu reikning inn einu sinni og fulltrúar vinna á hvaða vefsíðu sem fyrirtækið þitt notar, með tengingu eða án."
     },
     "siteAgents": {
       "navLabel": "Uppsetning vefsíðufulltrúa",

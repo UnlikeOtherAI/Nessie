@@ -36,7 +36,7 @@
     "heading": "Cosa decidi quando ti colleghi",
     "intro": "L’app lavora in Nessie come te e raggiunge solo ciò che puoi raggiungere tu. Nella schermata di approvazione scegli:",
     "items": [
-      "<strong>Cosa può fare.</strong> Leggere e modificare bacheche, leggere documenti e scriverli come bozze, leggere Clienti, lavorare in Clienti e scrivere ai clienti. Scrivere ai clienti è disattivato finché non lo attivi. Pubblicare un documento non è mai un’autorizzazione: l’app può solo chiederlo, e approvi ogni richiesta.",
+      "<strong>Cosa può fare.</strong> Leggere e modificare bacheche, leggere documenti e scriverli come bozze, leggere Clienti, lavorare in Clienti, scrivere ai clienti e gestire il sito web del tuo team. Scrivere ai clienti e gestire il sito sono disattivati finché non li attivi. Pubblicare un documento non è mai un’autorizzazione: l’app può solo chiederlo, e approvi ogni richiesta.",
       "<strong>Quali team.</strong> Il team in cui ti trovi e qualunque altro team della tua organizzazione che spunti. L’app lavora in un team alla volta e non sposta mai nulla da un team all’altro."
     ],
     "lifetime": "Un collegamento dura 90 giorni. Dopo, collega di nuovo l’app."

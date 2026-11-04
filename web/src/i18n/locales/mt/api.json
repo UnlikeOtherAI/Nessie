@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Il-familji tar-riżorsi",
-    "intro": "Hemm madwar 665 endpoint f’95 modulu tar-rotti, wisq biex jitniżżlu hawn. Jinqasmu f’familji, u ladarba tkun taf il-prefiss ta’ familja, ir-rotti individwali jkunu prevedibbli — kollezzjoni fil-prefiss, rekord taħtha, u azzjonijiet bl-isem bħala sub-paths <code>POST</code>.",
+    "intro": "Hemm ferm aktar minn elf endpoint, wisq biex jitniżżlu kollha hawn. Jinqasmu f’familji, u ladarba tkun taf il-prefiss ta’ familja, ir-rotti individwali jkunu prevedibbli — kollezzjoni fil-prefiss, rekord taħtha, u azzjonijiet bl-isem bħala sub-paths <code>POST</code>.",
     "columns": {
       "family": "Familja",
       "prefix": "Prefiss",
@@ -103,7 +103,7 @@
         "family": "Approvazzjonijiet"
       },
       "audit": {
-        "covers": "It-traċċa tal-awditu tal-organizzazzjoni, b’katina ta’ hash, b’endpoint tal-verifika. Għall-proprjetarju biss.",
+        "covers": "It-traċċa tal-awditu tal-organizzazzjoni, b’katina ta’ hash, b’endpoint tal-verifika. Għall-proprjetarji u l-admins.",
         "family": "Awditu"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Għodod konnessi"
       },
       "cost": {
-        "covers": "Kontabilità tat-token u tal-ispejjeż, il-baġits u l-ħinijiet tat-tħaddim; separatament, il-krediti u t-top-ups. Għall-proprjetarju biss.",
+        "covers": "Kontabilità tat-token u tal-ispejjeż, il-baġits u l-ħinijiet tat-tħaddim; separatament, il-krediti u t-top-ups. Għall-proprjetarji u l-admins.",
         "family": "Spejjeż u użu"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Tgħabbija"
       }
     },
-    "rights": "Id-drittijiet jiġu infurzati għal kull rotta, mhux għal kull familja. B’mod wiesa’: l-awditu, il-ledger tal-ispejjeż, ir-regoli tal-politika u l-control plane tal-inferenza huma riżervati għall-proprjetarju tal-organizzazzjoni, filwaqt li l-konverżazzjonijiet, il-proġetti, il-għarfien u l-approvazzjonijiet huma miftuħa għal kull membru u mdaqqsa skont dak li dan il-membru verament jista’ jara."
+    "rights": "Id-drittijiet jiġu infurzati għal kull rotta, mhux għal kull familja. B’mod wiesa’: il-log tal-awditu, il-ledger tal-ispejjeż, ir-regoli tal-politika u l-control plane tal-inferenza huma superfiċji għall-proprjetarji u l-admins tal-organizzazzjoni, filwaqt li l-konverżazzjonijiet, il-proġetti, l-għarfien u l-approvazzjonijiet huma miftuħa għal kull membru u limitati skont dak li dan il-membru verament jista’ jara."
   },
   "examples": {
     "heading": "Eżempji pprattikati",

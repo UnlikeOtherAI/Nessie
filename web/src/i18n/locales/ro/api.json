@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Familiile de resurse",
-    "intro": "Există circa 665 de endpoint-uri în 95 de module de rute, prea multe ca să fie enumerate. Ele se grupează în familii, iar odată ce cunoașteți prefixul unei familii, rutele individuale sunt previzibile — o colecție la prefix, o înregistrare sub ea și acțiuni numite, ca sub-căi <code>POST</code>.",
+    "intro": "Există mult peste o mie de endpoint-uri, mult prea multe ca să fie enumerate. Ele se grupează în familii, iar odată ce cunoașteți prefixul unei familii, rutele individuale sunt previzibile — o colecție la prefix, o înregistrare sub ea și acțiuni numite, ca sub-căi <code>POST</code>.",
     "columns": {
       "family": "Familia",
       "prefix": "Prefixul",
@@ -103,7 +103,7 @@
         "family": "Aprobări"
       },
       "audit": {
-        "covers": "Jurnalul de audit al organizației, cu lanț de hash-uri, și un endpoint de verificare. Doar pentru proprietar.",
+        "covers": "Jurnalul de audit al organizației, cu lanț de hash-uri, și un endpoint de verificare. Proprietari și administratori.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Instrumente conectate"
       },
       "cost": {
-        "covers": "Contorizarea token-urilor și a costurilor, bugetele și duratele rulărilor; separat, creditele și reîncărcările. Doar pentru proprietar.",
+        "covers": "Contorizarea token-urilor și a costurilor, bugetele și duratele rulărilor; separat, creditele și reîncărcările. Proprietari și administratori.",
         "family": "Costuri și utilizare"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Încărcări"
       }
     },
-    "rights": "Drepturile se aplică pe rută, nu pe familie. În linii mari: jurnalul de audit, registrul de costuri, regulile de politică și planul de control al inferenței sunt suprafețe ale proprietarului organizației, în timp ce conversațiile, proiectele, cunoștințele și aprobările sunt deschise oricărui membru și restrânse la ceea ce poate vedea efectiv acel membru."
+    "rights": "Drepturile se aplică pe rută, nu pe familie. În linii mari: jurnalul de audit, registrul de costuri, regulile de politică și planul de control al inferenței sunt suprafețe pentru proprietarii și administratorii organizației, în timp ce conversațiile, proiectele, cunoștințele și aprobările sunt deschise oricărui membru și restrânse la ceea ce poate vedea efectiv acel membru."
   },
   "examples": {
     "heading": "Exemple lucrate",

@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Cá sroicheann nasc",
       "scopes": "Suiteáiltear cás ag ceann de sé raon: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> nó <code>user</code>. Is uasteorainn chrua é an raon sin maidir leis na ritheanna is féidir leo é a úsáid, agus ní féidir le deontais ach é a chúngú, ní a leathnú riamh — mar sin ní féidir le comhtháthú a shuiteáiltear le cuntas duine dul ina chomhtháthú ar fud na heagraíochta ar bhealach ciúin.",
-      "who": "Maidir le cé as féidir suiteáil agus cá, leanann sé an cruth céanna: is féidir le húinéir suiteáil a bhainistiú ag aon raon; is féidir le riarthóir na raonta roinnte agus a gcuid féin a bhainistiú; agus suiteálann gach duine eile comhtháthaithe ar a raon <code>user</code> féin, agus is féidir leo na suiteálacha roinnte a bhfuil rochtain acu orthu a fheiceáil."
+      "who": "Maidir le cé a fhéadfaidh suiteáil agus cá, leanann sé an cruth céanna: bainistíonn úinéirí agus riarthóirí eagraíochta suiteálacha ag aon raon; suiteálann gach duine eile nascóirí ar a raon <code>user</code> féin, agus is féidir leo na suiteálacha roinnte a bhfuil rochtain acu orthu a fheiceáil."
     },
     "tools": {
       "heading": "Uirlis a thabhairt do ghníomhaire",
@@ -105,7 +105,8 @@
         "documentsWrite": "Iad a dhréachtú agus a chur in eagar, agus iarraidh a dhéanamh ar dhoiciméad a fhoilsiú",
         "clientsRead": "An bosca isteach custaiméirí, teagmhálacha, liostaí teagmhálacha, nuachtlitreacha agus foirmeacha teagmhála",
         "clientsWrite": "Nótaí, glacadh, sannadh agus dúnadh comhráite, liostaí teagmhálacha, agus nuachtlitreacha a ullmhú",
-        "clientsSend": "Aon rud a fhaigheann custaiméir: freagra, ríomhphost tosaigh nó téacs. Ní chuirtear tic leis riamh ach amháin má chuireann an duine é féin."
+        "clientsSend": "Aon rud a fhaigheann custaiméir: freagra, ríomhphost tosaigh nó téacs. Ní chuirtear tic leis riamh ach amháin má chuireann an duine é féin.",
+        "websiteTools": "Uirlisí leathanaigh an tsuímh ghréasáin atá cláraithe ag do fhoireann, á n-oibriú i mbrabhsálaí óstáilte ar féidir leat smacht a ghlacadh air. Ní chuirtear tic leis riamh ach amháin má chuireann an duine é féin."
       },
       "missingScope": "Freagraíonn glao gan an raon a theastaíonn uaidh mar thoradh uirlise a ainmníonn an raon le hiarraidh, seachas earráid iompair, ionas gur féidir leis an tsamhail rud úsáideach a thuairisciú in ionad athdhéanamh gan toradh.",
       "trackers": "Ní teaghlach uirlisí ar leith é do rianaitheoirí seachtracha: is clár é clár cibé an dtagann a thascanna ó Nessie nó a macasamhlaítear ó Linear, Jira, GitHub nó Trello, agus mar sin clúdaíonn tacar amháin uirlisí an dá cheann, agus deir gach tasc cé acu é. Is é an difríocht ná an scríobh: diúltaíonn clár a macasamhlaítear ó fhoinse inléite amháin scríbh, agus insíonn sé sa ghníomhaire i bhfocail gurb é an córas eile is úinéir don ticéad, agus nach mbeidh athdhéanamh ag cabhrú."

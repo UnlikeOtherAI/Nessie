@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Rannsóknir og eftirlit með útboðum",
-    "text": "Sum verk eru ekki seld; þau eru fundin. Fulltrúarnir skipta landinu niður í sveitarfélög og stjórnsýslusvæði og fylgjast með gáttum hvers þeirra. Þeir fylgjast með stærstu fyrirtækjunum eftir tilkynningum sem munu kalla á það sem þú gerir. Þegar byggingarfyrirtæki eða arkitektastofa kemur til vinnu á mánudegi bíða fjögur útboð sem vert er að bjóða í, tilbúin í drögum, og sá sem ber ábyrgðina samþykkir þau sem á að sækja.",
+    "text": "Sum verk eru ekki seld; þau eru fundin. Segðu sölufulltrúanum að rannsaka allt í kringum Bretland og hann gerir það: hann hleður inn öllum sveitarfélögum og stjórnsýslusvæðum, flokkar útboðsgátt hvers þeirra og athugar þær á þeirri áætlun sem þú setur, með sínum eigin <browsers>vafra</browsers>. Biddu hann líka að fylgjast með stærstu fyrirtækjunum og hann les tilkynningar þeirra og leitar að öllu sem mun þurfa það sem þú gerir. Þegar byggingarfyrirtæki eða arkitektastofa kemur til vinnu á mánudegi bíða fjögur útboð sem vert er að bjóða í, tilbúin í drögum, og sá sem ber ábyrgðina samþykkir þau sem á að sækja.",
     "demo": {
       "source": "Gáttir · 317 sveitarfélög",
       "query": "þín starfsgrein",

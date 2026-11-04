@@ -36,7 +36,7 @@
     "heading": "Ce que vous décidez lors de la connexion",
     "intro": "L’application agit dans Nessie en votre nom, et n’atteint que ce que vous pouvez atteindre. Sur l’écran d’autorisation, vous choisissez :",
     "items": [
-      "<strong>Ce qu’elle peut faire.</strong> Lire et modifier les tableaux, lire les documents et les écrire sous forme de brouillons, lire les Clients, travailler dans Clients et écrire aux clients. L’envoi de messages aux clients est désactivé tant que vous ne l’activez pas. La publication d’un document n’est jamais une autorisation : l’application peut seulement demander, et vous approuvez chaque demande.",
+      "<strong>Ce qu’elle peut faire.</strong> Lire et modifier les tableaux, lire les documents et les écrire sous forme de brouillons, lire les Clients, travailler dans Clients, écrire aux clients et piloter le site web de votre équipe. Écrire aux clients et piloter le site web sont désactivés tant que vous ne les activez pas. La publication d’un document n’est jamais une autorisation : l’application peut seulement demander, et vous approuvez chaque demande.",
       "<strong>Quelles équipes.</strong> L’équipe dont vous faites partie, et toute autre équipe de votre organisation que vous cochez. L’application travaille dans une équipe à la fois et ne déplace jamais rien d’une équipe à l’autre."
     ],
     "lifetime": "Une connexion dure 90 jours. Ensuite, reconnectez l’application."

@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Araştırma ve ihale takibi",
-    "text": "Bazı işler satılmaz; bulunur. Ajanlar ülkeyi belediyelerine ve idari bölgelerine ayırır ve her birinin portallarını izler. Yaptığınız işe ihtiyaç duyacak duyurular için en büyük şirketleri izler. Pazartesi günü bir inşaat firması ya da mimarlık stüdyosu geldiğinde, teklif vermeye değer dört ihale taslak olarak hazırdır ve sorumlu kişi hangilerinin peşine düşüleceğini onaylar.",
+    "text": "Bazı işler satılmaz; bulunur. Satış ajanınıza Birleşik Krallık genelindeki her şeyi araştırmasını söyleyin, o da yapar: her belediyeyi ve idari bölgeyi yükler, her birinin ihale portalını haritalar ve belirlediğiniz takvime göre, kendi <browsers>tarayıcısıyla</browsers> denetler. Ondan en büyük şirketleri de izlemesini isteyin; yaptığınız işe ihtiyaç duyacak her şey için duyurularını okur. Pazartesi günü bir inşaat firması ya da mimarlık stüdyosu geldiğinde, teklif vermeye değer dört ihale taslak olarak hazırdır ve sorumlu kişi hangilerinin peşine düşüleceğini onaylar.",
     "demo": {
       "source": "Portallar · 317 belediye",
       "query": "sizin sektörünüz",

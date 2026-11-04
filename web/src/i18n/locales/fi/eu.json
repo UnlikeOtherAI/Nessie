@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Missä isännöity tuote toimii",
-    "text": "Nessie Cloud toimii <strong>Hetznerin</strong> palvelimilla EU:n sisällä — alue on Saksa tai Ranska. Isännöity tuote voi myöhemmin siirtyä ranskalaiselle palveluntarjoajalle.",
+    "text": "Nessie Cloud toimii <strong>eurooppalaisten isännöintipalvelujen tarjoajien</strong> palvelimilla — Scaleway, Hetzner ja muut. Valitsemme kultakin tarjoajalta parhaan palvelun, joten tuotteen eri osat voivat toimia eri tarjoajilla, kaikki Euroopassa.",
     "gap": "Tätä tarkempaa tietoa — tiettyä toimipaikkaa, kaupunkia tai konesalia — ei tässä tarkoituksella kerrota, koska tieto vanhenisi kenenkään huomaamatta."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Tarkastusketju",
     "recorded": "Jokainen merkittävä toiminto kirjataan: kuka toimi ja missä roolissa — henkilö, agentti, palvelu — mitä hän teki, mille resurssille, missä organisaatiossa, projektissa, tiimissä tai kanavassa, onnistuiko vai evättiinkö se, miksi, sekä pyynnön tunniste, osoite ja käyttäjäagentti, jolla se saapui.",
-    "chained": "Loki on suunnittelultaan vain lisäävä, eikä siihen voi kirjoittaa ulkopuolelta: <code>POST /api/audit-log</code> ei ole olemassa, ja se on tarkoituksellista. Merkinnät on ketjutettu — jokainen sisältää oman kanonisten kenttiensä SHA-256-tiivisteen sekä saman organisaation edellisen merkinnän tiivisteen — joten muokattu tai poistettu rivi katkaisee ketjun ja on havaittavissa. Organisaation omistaja voi kulkea tämän ketjun läpi tarvittaessa ja saa tietää, mistä kohtaa se ensin katkesi, jos katkesi.",
+    "chained": "Loki on suunnittelultaan vain lisäävä, eikä siihen voi kirjoittaa ulkopuolelta: <code>POST /api/audit-log</code> ei ole olemassa, ja se on tarkoituksellista. Merkinnät on ketjutettu — jokainen sisältää oman kanonisten kenttiensä SHA-256-tiivisteen sekä saman organisaation edellisen merkinnän tiivisteen — joten muokattu tai poistettu rivi katkaisee ketjun ja on havaittavissa. Organisaation omistaja tai ylläpitäjä voi kulkea tämän ketjun läpi tarvittaessa ja saa tietää, mistä kohtaa se ensin katkesi, jos katkesi.",
     "qualifications": "Kaksi rehellistä varausta. Ketju tekee lokista <em>peukaloinnin paljastavan</em>, ei peukaloinnilta immuunia: sen takana ei ole tietokantatason kirjoitusoikeuksien poistoa eikä kertakirjoitettavaa tallennusta, joten takuu on havaitseminen, ei estäminen. Lisäksi merkintöjä säilytetään oletuksena toistaiseksi — muokattava säilytysaika ja vienti ennen poistoa on suunniteltu, ei rakennettu. Merkinnät eivät myöskään saa sisältää salaisuuksia tai pyyntöjen täysiä sisältöjä, ja kiinteä joukko arkaluonteisia metatietokenttiä peitetään sisääntulossa."
   },
   "ledger": {
     "title": "Kustannuskirjanpito",
-    "recorded": "Jokainen mallikutsu kirjataan organisaatiolle sekä käyttäjälle, tiimille, projektille, kanavalle, agentille ja ajolle, josta se tuli, yhdessä kulutettujen tokenien kanssa; palveluntarjoajan ilmoittama kustannus ja Nessien oma arvio säilytetään rinnakkain. Mittari, jota palveluntarjoaja ei ilmoita, tallennetaan nullina eikä arvata. Raportit voi lukea organisaation omistaja.",
+    "recorded": "Jokainen mallikutsu kirjataan organisaatiolle sekä käyttäjälle, tiimille, projektille, kanavalle, agentille ja ajolle, josta se tuli, yhdessä kulutettujen tokenien kanssa; palveluntarjoajan ilmoittama kustannus ja Nessien oma arvio säilytetään rinnakkain. Mittari, jota palveluntarjoaja ei ilmoita, tallennetaan nullina eikä arvata. Raportit voi lukea organisaation omistaja tai ylläpitäjä.",
     "telemetry": "Tämä kirjanpito on toiminnallista telemetriaa — mitä organisaatio kulutti ja kenen puolesta. Se ei ole lasku eikä laskutuksen auktoriteetti."
   },
   "thirdParties": {
     "title": "Kolmannet osapuolet isännöityä tuotetta käytettäessä",
     "fixed": "Isännöity käyttöönotto keskustelee pienen, kiinteän palvelujoukon kanssa. Mallien liikenne ja verkkohaku eivät mene suoraan palveluntarjoajille: molemmat lähtevät yhden UnlikeOtherAI:n ylläpitämän yhdyskäytävän kautta, jonka takana ovat ylävirran malli- ja hakupalveluntarjoajat. Kirjautuminen ja laskutus menevät UnlikeOtherAI:n todentajalle. Salaisuusholvi on isännöity itse sovelluksen rinnalla. Palvelimen luomat videopuhelulinkit käyttävät oletuksena julkista Jitsi-palvelua.",
     "off": "Lähes kaikki muu on pois päältä, kunnes ylläpitäjä määrittää sen, ja ilmoittaa siitä sen sijaan, että epäonnistuisi hiljaa: yhdistetyt Google-, Microsoft- ja Slack-tilit; agentin sähköposti Amazon SES:n kautta, jota käyttöönotto ajaa omalla tilillään ilman välikättä; mobiili- ja selainpush; tutkimus- ja taulun lähdeliittimet; pilviselaimet. Kaksi seikkaa kannattaa mainita, koska ne muuttavat sitä, minne data kulkee:",
-    "mailboxes": "<strong>Yhdistetyt postilaatikot pysyvät palveluntarjoajallasi.</strong> Posti luetaan oman IMAP- tai SMTP-palvelimesi kautta; Nessie tallentaa salasanan suljettuna eikä mitään muuta tilistä.",
-    "voice": "<strong>Puhelut eivät kulje Nessien kautta.</strong> API välittää tunnuksen ja asiakas avaa äänivirran itse, joten ääni ei koskaan päädy Nessien palvelimelle.",
+    "mailboxes": "<strong>Yhdistetyt postilaatikot pysyvät palveluntarjoajallasi.</strong> Posti luetaan reaaliaikaisesti palveluntarjoajaltasi IMAP:n ja SMTP:n kautta tai palveluntarjoajan omalla kirjautumisella; Nessie tallentaa suljetun tunnuksen eikä mitään muuta tilistä. Poikkeus on postilaatikko, jonka liität Asiakkaat-osion postilaatikkoon: pyydät silloin, että sen keskustelut säilytetään kunkin asiakkaan yhteydessä, joten ne kopioidaan sisään.",
+    "voice": "<strong>Sovelluksen äänipuhelut eivät kulje Nessien kautta.</strong> API välittää tunnuksen ja asiakas avaa äänivirran itse. Sanelu ja puhelinsoitot ovat eri asia: niiden ääni kulkee Nessien kautta niitä käsitteleville puhe- ja mallipalveluntarjoajille.",
     "headers": "Yksi päättelyyn liittyvä seikka noudattaa samaa periaatetta: allekirjoitetut kutsujan identiteettiotsakkeet lähetetään vain määritetylle chat-isännälle, joten upotusten osoittaminen toiseen päätepisteeseen ei koskaan anna kyseiselle päätepisteelle valtuutusväitettä henkilöstä, jonka tekstiä upotetaan.",
-    "gap": "Sitä, millä mallilla isännöity tuote oletuksena toimii ja mitä kyseisen mallin tarjoaja tekee saamallaan liikenteellä — mukaan lukien se, voidaanko sitä käyttää koulutukseen — ei kerrota tällä sivulla, ennen kuin se voidaan kertoa tarkasti ja pitää tarkkana. Se on käyttöönoton asetus, ja itse isännöity instanssi valitsee sen itse."
+    "providers": "Isännöity tuote käyttää useita päättelypalveluntarjoajia ja valitsee niiden välillä kustannusten ja laadun mukaan. Organisaatio voi jatkossa valita Adminissa, mitä tarjoajia sen agentit saavat käyttää: vain länsimaisia, vain eurooppalaisia, vain kiinalaisia tai ei mieltymystä — tehokkain tarjoaja kuhunkin työhön. Itse ylläpidetty instanssi valitsee omansa."
   },
   "yourself": {
     "title": "Omassa ympäristössä ajaminen muuttaa tämän kaiken",

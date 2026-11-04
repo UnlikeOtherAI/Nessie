@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Ku arrin një lidhje",
       "scopes": "Një instancë instalohet në një nga gjashtë fushëveprimet: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ose <code>user</code>. Ai fushëveprim është një tavan i fortë për cilat ekzekutime mund ta përdorin, dhe lejet mund ta ngushtojnë atë më tej, kurrë ta zgjerojnë — kështu që një lidhës që keni instaluar me llogarinë tuaj nuk mund të bëhet heshtas një lidhës për gjithë organizatën.",
-      "who": "Kush mund të instalojë ku ndjek të njëjtën formë: një pronar menaxhon instalimet në çdo fushëveprim; një admin menaxhon fushëveprimet e përbashkëta dhe të vetat; të tjerët instalojnë lidhës te fushëveprimi i tyre <code>user</code>, dhe mund të shohin instalimet e përbashkëta ku kanë të drejtë të arrijnë."
+      "who": "Kush mund të instalojë ku ndjek të njëjtën formë: pronarët dhe administratorët e organizatës menaxhojnë instalimet në çdo fushëveprim; të tjerët instalojnë lidhës te fushëveprimi i tyre <code>user</code>, dhe mund të shohin instalimet e përbashkëta ku kanë të drejtë të arrijnë."
     },
     "tools": {
       "heading": "Dhënia e një mjeti një agjenti",
@@ -105,7 +105,8 @@
         "documentsWrite": "Hartimi dhe redaktimi i tyre, dhe kërkesa për të botuar një dokument",
         "clientsRead": "Kutia hyrëse e klientëve, kontaktet, listat e kontakteve, buletinet dhe formularët e kontaktit",
         "clientsWrite": "Shënimet, marrja, caktimi dhe mbyllja e bisedave, listat e kontakteve dhe përgatitja e buletineve",
-        "clientsSend": "Çdo gjë që merr një klient: një përgjigje, një email të parë ose një SMS. Nuk shënohet kurrë, përveç nëse personi e shënon vetë"
+        "clientsSend": "Çdo gjë që merr një klient: një përgjigje, një email të parë ose një SMS. Nuk shënohet kurrë, përveç nëse personi e shënon vetë",
+        "websiteTools": "Mjetet e faqes së regjistruar të ekipit tuaj, të operuara në një shfletues të hostuar që mund ta kontrolloni. Nuk shënohet kurrë, përveç nëse personi e shënon vetë"
       },
       "missingScope": "Një thirrje pa fushëveprimin që i nevojitet kthehet si rezultat mjetesh që emëron fushëveprimin për t'u kërkuar, jo si gabim transporti, kështu që modeli mund të raportojë diçka të dobishme në vend që të riprovojë drejt një muri.",
       "trackers": "Nuk ka një familje mjetesh të veçantë për gjurmuesit e jashtëm. Një tabelë është tabelë qoftë se detyrat e saj lindin në Nessie ose pasqyrohen nga Linear, Jira, GitHub ose Trello, kështu që një grup mjetesh mbulon të dyja, dhe çdo detyrë thotë cilës i përket. Ajo që ndryshon është shkrimi: një tabelë e pasqyruar nga një burim vetëm për lexim refuzon një shkrim me fjalë, duke i thënë agjentit se sistemi tjetër e zotëron detyrën dhe se riprovimi nuk do të ndihmojë."

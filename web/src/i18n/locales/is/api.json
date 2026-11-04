@@ -88,7 +88,7 @@
   },
   "families": {
     "heading": "Auðlindafjölskyldurnar",
-    "intro": "Það eru um 665 endapunktar í 95 leiðaeiningum, sem er of mikið til að telja upp. Þeir flokkast í fjölskyldur, og þegar þú þekkir forskeyti fjölskyldu eru einstakar leiðir fyrirsjáanlegar: safn undir forskeytinu, færsla þar undir og nefndar aðgerðir sem <code>POST</code>-undirslóðir.",
+    "intro": "Endapunktarnir eru vel á annað þúsund, sem er allt of mikið til að telja upp. Þeir flokkast í fjölskyldur, og þegar þú þekkir forskeyti fjölskyldu eru einstakar leiðir fyrirsjáanlegar: safn undir forskeytinu, færsla þar undir og nefndar aðgerðir sem <code>POST</code>-undirslóðir.",
     "columns": {
       "family": "Fjölskylda",
       "prefix": "Forskeyti",
@@ -104,7 +104,7 @@
         "family": "Samþykktir"
       },
       "audit": {
-        "covers": "Hash-tengd endurskoðunarslóð fyrirtækisins, með sannprófunarendapunkti. Aðeins eigandi.",
+        "covers": "Hash-tengd endurskoðunarslóð fyrirtækisins, með sannprófunarendapunkti. Eigendur og stjórnendur.",
         "family": "Endurskoðun"
       },
       "auth": {
@@ -124,7 +124,7 @@
         "family": "Tengd verkfæri"
       },
       "cost": {
-        "covers": "Notkunar- og kostnaðarbókhald fyrir tákn, fjárhagsáætlanir og tímasetningar keyrslna; sér, inneign og áfyllingar. Aðeins eigandi.",
+        "covers": "Notkunar- og kostnaðarbókhald fyrir tákn, fjárhagsáætlanir og tímasetningar keyrslna; sér, inneign og áfyllingar. Eigendur og stjórnendur.",
         "family": "Kostnaður og notkun"
       },
       "executors": {
@@ -172,7 +172,7 @@
         "family": "Innhleðslur"
       }
     },
-    "rights": "Réttindi eru framfylgd á hverri leið, ekki á hverjum flokki. Almennt séð eru endurskoðunarslóðin, kostnaðarbókin, stefnureglurnar og stjórnflötur inferensins yfirborð fyrir eiganda fyrirtækisins, en samtöl, verkefni, þekking og samþykktir eru opin hverjum meðlim og takmörkuð við það sem sá meðlimur sér í raun."
+    "rights": "Réttindi eru framfylgd á hverri leið, ekki á hverjum flokki. Almennt séð eru endurskoðunarslóðin, kostnaðarbókin, stefnureglurnar og stjórnflötur inferensins yfirborð fyrir eigendur og stjórnendur fyrirtækisins, en samtöl, verkefni, þekking og samþykktir eru opin hverjum meðlim og takmörkuð við það sem sá meðlimur sér í raun."
   },
   "examples": {
     "heading": "Dæmi",

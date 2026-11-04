@@ -29,7 +29,7 @@
       "heading": "Andmed, millega teie agendid töö käigus kokku puutuvad",
       "intro": "See on osa, mis väärib kõige rohkem tähelepanu, sest agent ulatub kaugemale kui vestlusrakendus.",
       "items": [
-        "<strong>Ühendatud postkastid.</strong> Kui keegi ühendab postkasti – enda oma või meeskonna ühise aadressi –, saab agent seda lugeda ja sellele vastata. Ühendatud konto kirju loetakse <em>otse</em> teie pakkuja juurest: Nessie hoiab volitusandmeid ja auditikirjet, ei impordi sõnumeid ega jäta pärast lahtiühendamist maha kopeeritud kirjavahetust. Kuid sel ajal, kui agent sõnumiga töötab, on selle sõnumi sisu Nessie’s ja see saadetakse mudelile. See puudutab kõiki, kes sellesse postkasti kirjutavad, ja nemad ei ole sellega nõustunud.",
+        "<strong>Ühendatud postkastid.</strong> Kui keegi ühendab postkasti – enda oma või meeskonna ühise aadressi –, saab agent seda lugeda ja sellele vastata. Ühendatud konto kirju loetakse <em>otse</em> teie pakkuja juurest: Nessie hoiab volitusandmeid ja auditikirjet, ei impordi sõnumeid ega jäta pärast lahtiühendamist maha kopeeritud kirjavahetust. Erand on postkast, mille ühendate kliendisuhtluse postkasti, näiteks <code>sales@</code> või <code>support@</code>: seal palute vestlusi hoida iga kliendi kirje juures, mistõttu Nessie kopeerib selle postkasti sõnumid sisse, koos piiratud hulga varasema ajalooga. Nii või naa on sel ajal, kui agent sõnumiga töötab, selle sõnumi sisu Nessie’s ja see saadetakse mudelile. See puudutab kõiki, kes sellesse postkasti kirjutavad, ja nemad ei ole sellega nõustunud.",
         "<strong>Majutatud agendi postkastid.</strong> Keskkond võib agendile anda hoopis oma aadressi. Sellele aadressile saadetud kiri <em>salvestatakse</em> Nessie’s: sõnum parsitakse, manused salvestatakse ja algne toorkiri kustutatakse saabuvate kirjade salvest seadistatava aja möödudes (30 päeva, kui operaator seda ei muuda).",
         "<strong>Veeb ja brauserid.</strong> Agendid võivad tuua veebilehti, teha otsinguid ja juhtida päris brauseriseanssi. Inimene võib agendile laenata privaatse brauseri, mis on piiratud nimetatud saitidega, kuni viieteistkümneks minutiks. Nessie hoiab ka väikest ekraanipilti igast vahelehest, kus agendi brauser pooleli jäi, et toode saaks seda näidata – see tähendab, et need pildid võivad sisaldada sisselogitud lehe sisu.",
         "<strong>Ühendatud tööriistad.</strong> MCP serverid, kalendrid ja muud teie ühendatud integratsioonid tagastavad andmeid agendi konteksti ning need andmed lähevad mudelile koos kõigega muuga."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "See veebisait",
-      "body": "Eelistuste küpsiste ja avalehe pealkirja jaoks kasutatava kohaliku riigipäringu kohta vt jaotist 9. Veebisaidil nessie.works ei ole praegu laaditud ühtegi analüütikatööriista."
+      "body": "Eelistuste küpsiste, analüütika ja avalehe pealkirja jaoks kasutatava kohaliku riigipäringu kohta vt jaotist 9."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Mudelipakkujad – kõige olulisem",
       "leaves": "Kui agent töötab, läheb vestluse sisu keelemudelile. See tähendab, et sõnumid, asjakohased failid, kiri, millega agent töötab, ning kutsutud tööriistade tulemused lahkuvad Nessie’st ja jõuavad mudelipakkujani, millega teie keskkond on seadistatud. Agenti ei ole võimalik käitada nii, et see ei toimuks.",
       "which": "Milline pakkuja see on, sõltub seadistusest. Nessie saab suhelda väikese kindla hulga pakkujatega, mis on koodis nimetatud, või mis tahes OpenAI-ga ühilduva lõpp-punktiga, mille operaator määrab, ja üksikud inimesed saavad ühendada oma AI-tellimused, et nende agendid töötaksid kontol, mille eest nad juba maksavad. Nessie Cloudis suunatakse kutsed läbi UnlikeOtherAI hallatava lüüsi, mis edastab need ülesvoolu pakkujale koos allkirjastatud teabega, mis tuvastab organisatsiooni, meeskonna, isiku, agendi ja käivituse, kust kutse pärines. Veebiotsing ja põhjalik uurimine käivad läbi sama lüüsi.",
-      "training": "<strong>Mõned mudelitasemed on odavamad, sest ülesvoolu pakkujal on lubatud liiklust treenimiseks kasutada.</strong> See on tegelik kompromiss, mille mudeli valik kaasa toob, ja see kehtib kliendi sisu kohta. Selles hoidlas praegu olev konfiguratsioon valib majutatud tootele just sellise taseme. Me toome selle esile, selle asemel et peita, sest keegi ei peaks seda avastama konfiguratsioonifaili lugedes."
+      "providers": "Nessie Cloud kasutab mitut järeldamise pakkujat, nii vestluse kui ka vektoresituste (embeddings) jaoks, ning valib nende vahel hinna ja kvaliteedi järgi. Mõned neist asuvad väljaspool ELi. Organisatsioon saab varsti adminis valida, milliseid pakkujaid selle agendid tohivad kasutada: ainult lääne pakkujad, ainult Euroopa pakkujad, ainult Hiina pakkujad või eelistuseta, mille korral Nessie valib iga töö jaoks kõige tõhusama pakkuja."
     },
     "others": {
       "heading": "Teised, kellele me tugineme",
       "items": [
-        "<strong>Majutus</strong> – Hetzner, Saksamaal või Prantsusmaal. Vt jaotist 6.",
+        "<strong>Majutus</strong> – Euroopa majutusteenuse pakkujad, näiteks Scaleway ja Hetzner, valitud teenuse kaupa. Vt jaotist 6.",
         "<strong>Identiteet</strong> – UnlikeOtherAI SSO, mis hoiab teie kontot, profiili ja organisatsiooni liikmelisust.",
         "<strong>Maksed</strong> – teie tellimust ja väljavõtet haldab UnlikeOtherAI ning kaardimakseid töötleb Stripe. Nessie ise ei salvesta kaardiandmeid, tellimust ega arvet.",
-        "<strong>Teenused, mida funktsioon vajab.</strong> Majutatud agendi postkastid saadavad ja võtavad vastu Amazon SES-i kaudu. Pilvebrauseri seansid töötavad kolmanda osapoole brauseripakkuja peal. Häälkõned teie assistendile avavad otsese heliühenduse teie seadme ja Google’i vahel. Kohtumislingid luuakse pakkujaga, mille teie organisatsioon valis – Google Meet, Jitsi või Microsoft Teams. Mobiiliteavitused käivad Apple’i ja Google’i tõuketeenuste kaudu ning sisaldavad sisemist viidet, mitte sõnumi sisu.",
+        "<strong>Teenused, mida funktsioon vajab.</strong> Majutatud agendi postkastid saadavad ja võtavad vastu Amazon SES-i kaudu. Agentide telefoninumbrid, kõned ja tekstisõnumid käivad Twilio kaudu. Facebooki ja Instagrami sõnumid ning kommentaarid saabuvad Meta ametliku API kaudu. Pilvebrauseri seansid töötavad Browserbase’is. Häälkõned teie assistendile rakenduses avavad otsese heliühenduse teie seadme ja Google’i vahel; dikteeritud sõnumeid transkribeerib Google Speech-to-Text meie lüüsi kaudu. Agendi mälu hoiab remember.ninja, mälu teenus, mida me ise haldame. Kohtumislingid luuakse pakkujaga, mille teie organisatsioon valis – Google Meet, Jitsi või Microsoft Teams. Mobiiliteavitused käivad Apple’i ja Google’i tõuketeenuste kaudu ning sisaldavad sisemist viidet, mitte sõnumi sisu.",
         "<strong>Tõrgetest teatamine.</strong> Puhastatud majutatud rakenduse JavaScripti vead lähevad Sentry ELi andmepiirkonda. Natiivsed iOS-i ja Androidi krahhiraportid lähevad Google Firebase Crashlyticsisse. Need pakkujad võivad töödelda aruannete kohaletoimetamiseks ja rühmitamiseks vajalikke võrgu- ja seadmemetaandmeid. Me ei lisa nendele aruannetele tahtlikult Nessie vestluse sisu.",
-        "<strong>Kõik, mille te ise ühendate</strong> – teie e-posti pakkuja, teie MCP serverid, teie enda AI-kontod. Need on teie suhted ja kehtivad teie pakkujate poliitikad."
+        "<strong>Kasutuse mõõtmine.</strong> Nessie rakendused loevad päevas kokku, milliseid alasid avatakse ja kas mõned toimingud õnnestuvad, ilma sisu lisamata; riik loetakse ühenduse põhjal ja visatakse kõrvale ning päevased kogusummad lähevad Google Analyticsisse. Selle saate välja lülitada jaotises Teie seaded → Profiil → Aita Nessiet parandada. Keele valimiseks esimesel külastusel küsib rakendus GeoJS-ilt teie ühenduse riiki.",
+        "<strong>Kõik, mille te ise ühendate</strong> – teie e-posti pakkuja, teie MCP serverid, teie enda AI-kontod ning teenused nagu HubSpot, Mailchimp, LinkedIn või Xero. Need on teie suhted ja kehtivad teie pakkujate poliitikad."
       ],
       "disclosure": "Me avaldame isikuandmeid ka siis, kui seadus seda nõuab, ning kutsealastele nõustajatele, keda seob konfidentsiaalsuskohustus."
     }
   },
   "location": {
     "heading": "6. Kus teie andmed asuvad ja edastamine väljapoole ELi",
-    "hosting": "Nessie Cloud töötab <strong>Hetzneri</strong> taristul <strong>Saksamaal või Prantsusmaal</strong>. Mõlemad asuvad ELis. Me võime hiljem liikuda teise ELi pakkuja juurde.",
+    "hosting": "Nessie Cloud töötab <strong>Euroopa majutusteenuse pakkujate</strong> juures – Scaleway, Hetzner ja teised. Valime igalt neist parima teenuse, seega võivad toote eri osad töötada eri pakkujate juures, kõik Euroopas.",
     "outside": "Teie sisu ei jää sellesse piiresse ühel olulisel juhul: kui agent töötab, läheb päring mudelipakkujale ja too võib seda töödelda väljaspool ELi. Sama kehtib otsingu, brauseriseansside, häälkõnede ja kõige kohta, mille te ise ühendate. Isemajutamine annab salvestusruumi teie kontrolli alla, kuid ei muuda seda iseenesest – mudelikutse lahkub ikkagi teie hoonest."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Ajutine privaatne brauseri luba aegub kõige rohkem viieteistkümne minuti pärast.",
       "Identiteedi vahemälusid hoitakse ainult mälus ja need aeguvad sekundite või minutitega; need ei ole kunagi püsiv salv.",
       "Firebase sõnul hoiab Crashlytics krahhijälgi ja nendega seotud paigalduse identifikaatoreid 90 päeva, enne kui eemaldamine algab. Sentry sündmuste säilitamine järgib meie ELi organisatsiooni jaoks seadistatud plaani.",
-      "Ühendatud postkasti lahtiühendamine ei jäta maha kopeeritud kirjavahetust, sest seda ei hoitud."
+      "Ühendatud postkasti lahtiühendamine ei jäta maha kopeeritud kirjavahetust, sest seda ei hoitud. Kliendisuhtluse postkasti ühendatud postkasti kirjad jäävad vestluse ajalooks, kuni need kustutatakse."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Teie küpsisevalik</strong> salvestatakse esimese osapoole küpsisesse nimega <code>nessie-cookie-consent</code>, mis on määratud üheks aastaks domeenile <code>nessie.works</code> ja selle alamdomeenidele, et ühest vastusest piisaks. See sisaldab ühte väärtust – kas te lubasite analüütika – ning ühtegi identifikaatorit. Koopia hoitakse ka teie brauseri kohalikus salvestusruumis, juhuks kui küpsised on blokeeritud. Kumbagi ei loe ükski server.",
       "<strong>Eelistuste küpsis</strong> <code>nessie-device-colour</code> jätab meelde, millise värvi te avalehel arvutile valisite. See on esimese osapoole küpsis, kehtib aasta ja sisaldab värvi nime.",
-      "<strong>Analüütika on väljas, kui te seda sisse ei lülita.</strong> Riba pakub valikut, me jätame teie vastuse meelde ja keeldumine ei maksa teile midagi."
+      "<strong>Analüütika on väljas, kui te seda sisse ei lülita.</strong> Riba pakub valikut, me jätame teie vastuse meelde ja keeldumine ei maksa teile midagi. Meie analüütikatööriist on Google Analytics ning sellel veebisaidil käivitub see alles pärast seda, kui te selle lubate."
     ],
-    "noAnalytics": "<strong>Sellel veebisaidil ei ole praegu ühtegi analüütikatööriista</strong> – ei jälgimisskripti, reklaamipikslit ega mingit kolmanda osapoole silti. Nõusoleku juhtelement on olemas selleks, et vastus oleks juba salvestatud, kui me kunagi mõne lisame. Te saate riba uuesti avada ja meelt muuta jaluses oleva küpsiselingi kaudu.",
+    "noTracking": "Ilma teie loata ei ole jälgimisskripti, reklaamipikslit ega mingit kolmanda osapoole silti. Te saate riba uuesti avada ja meelt muuta jaluses oleva küpsiselingi kaudu. Nessie rakenduste saadetavaid kasutusloendeid kirjeldatakse jaotises 5.",
     "signIn": "Tootesse sisselogimine määrab küpsised ja salvestab tokenid, mis on sisselogituna püsimiseks rangelt vajalikud. Need ei ole valikulised ja neid ei kasutata jälgimiseks."
   },
   "rights": {

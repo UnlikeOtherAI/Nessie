@@ -42,6 +42,10 @@
           "label": "Digitale ansatte",
           "summary": "Ett utdrag setter en agent inn i programvaren du allerede bruker."
         },
+        "browsers": {
+          "label": "Agenter med nettleser",
+          "summary": "Logg inn på en konto én gang; agentene jobber på alle nettsteder, med eller uten kobling."
+        },
         "industries": {
           "label": "Bransjer",
           "summary": "Escape rooms, restauranter, arkitekter, byggmestere, bryggerier og mer."
@@ -90,6 +94,7 @@
       "sales": "Salgsavdeling",
       "crm": "CRM og kundekanaler",
       "employees": "Digitale ansatte",
+      "browsers": "Agenter med nettleser",
       "industries": "Bransjer"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Digitale ansatte",
       "title": "Digitale ansatte, inne i din egen programvare",
       "summary": "Ett utdrag setter en Nessie-agent inn i nettapplikasjonen eller admin-panelet som teamet ditt allerede bruker."
+    },
+    "browsers": {
+      "navLabel": "Agenter med nettleser",
+      "title": "Agenter som bruker en nettleser som alle andre",
+      "summary": "Logg inn på en konto én gang, så jobber agentene på alle nettsteder bedriften din bruker, med eller uten kobling."
     },
     "siteAgents": {
       "navLabel": "Oppsett av nettstedsagent",

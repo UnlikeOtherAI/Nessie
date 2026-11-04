@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Istraživanje i praćenje tendera",
-    "text": "Neki posao se ne prodaje; on se pronalazi. Agenti podele zemlju na opštine i upravna područja i prate portale svakog od njih. Prate najveće kompanije zbog objava koje će zahtevati ono što vi radite. Kad u ponedeljak stigne građevinska firma ili arhitektonski studio, četiri tendera vredna ponude već su pripremljena i čekaju, a odgovorna osoba odobrava one koje treba pratiti.",
+    "text": "Neki posao se ne prodaje; on se pronalazi. Recite svom prodajnom agentu da istraži sve širom Velike Britanije i on to radi: učitava svaku opštinu i upravno područje, mapira portal za tendere svake od njih i proverava ih po rasporedu koji odredite, sa sopstvenim <browsers>pregledačem</browsers>. Zatražite da prati i najveće kompanije, pa čita njihove objave zbog svega što će zahtevati ono što vi radite. Kad u ponedeljak stigne građevinska firma ili arhitektonski studio, četiri tendera vredna ponude već su pripremljena i čekaju, a odgovorna osoba odobrava one koje treba pratiti.",
     "demo": {
       "source": "Portali · 317 opština",
       "query": "vaša delatnost",

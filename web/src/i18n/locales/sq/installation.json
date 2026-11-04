@@ -34,7 +34,7 @@
     "noRedis": "<strong>Nuk ka Redis.</strong> Radha e punëve dhe transporti i kohës reale mbështeten të dyja në Postgres, sipas një vendimi, jo nga mungesa e tij — struktura për Google Cloud i heq modulet e veta Pub/Sub dhe Redis për të njëjtën arsye.",
     "ports": {
       "heading": "Portet",
-      "local": "Në zhvillimin lokal API-ja është në <code>5454</code>, dhe admin-i në <code>5455</code>. Këto dy janë fikse dhe nuk negociohen: mjetet e tjera të depos, duke përfshirë paketat e testimit në shfletues, i supozojnë ato, dhe nisja e ndonjërit prej shërbimeve diku tjetër për t'i shmangur një përplasjeje e prish atë mjet, në vend që ta zgjidhë atë.",
+      "local": "Në zhvillimin lokal, si parazgjedhje API-ja është në <code>5454</code> dhe admin-i në <code>5455</code>. Një checkout mund të marrë çiftin e vet duke vendosur <code>NESSIE_API_PORT</code> dhe <code>NESSIE_ADMIN_PORT</code>, në mjedis ose në <code>.env</code> të depos; çdo mjet i depos, përfshirë paketat e testimit në shfletues, lexon të njëjtat dy vlera. Zgjidheni çiftin përpara nisjes dhe mbajeni: zhvendosja e një shërbimi që po funksionon në një port tjetër e lë admin-in të flasë me API-n e gabuar.",
       "production": "Prodhimi është një çështje tjetër dhe nuk ndryshon nga ai rregull. Kontejneri i API-së dëgjon brenda në <code>5554</code> (i fiksuar me <code>NESSIE_API_PORT</code>), ndërsa relja e shtytjes në <code>5556</code>, të dyja pas proxy-it të kundërt."
     }
   },

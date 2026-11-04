@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Where a connection reaches",
       "scopes": "An instance is installed at one of six scopes: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> or <code>user</code>. That scope is a hard ceiling on which runs can use it, and grants can only narrow it further, never widen it — so a connector you installed with your own account cannot quietly become an organization-wide one.",
-      "who": "Who may install where follows the same shape: an owner manages installs at any scope; an admin manages the shared scopes and their own; everyone else installs connectors at their own <code>user</code> scope, and can see shared installs they are entitled to reach."
+      "who": "Who may install where follows the same shape: organization owners and admins manage installs at any scope; everyone else installs connectors at their own <code>user</code> scope, and can see shared installs they are entitled to reach."
     },
     "tools": {
       "heading": "Giving an agent a tool",
@@ -105,7 +105,8 @@
         "documentsWrite": "Drafting and editing them, and asking to publish one",
         "clientsRead": "The customer inbox, contacts, contact lists, newsletters and contact forms",
         "clientsWrite": "Notes, taking, assigning and closing conversations, contact lists and preparing newsletters",
-        "clientsSend": "Anything a customer receives: a reply, a first email or a text. Never checked unless the person checks it"
+        "clientsSend": "Anything a customer receives: a reply, a first email or a text. Never checked unless the person checks it",
+        "websiteTools": "The page tools of your team’s registered website, operated in a hosted browser you may control. Never ticked unless the person ticks it"
       },
       "missingScope": "A call without the scope it needs comes back as a tool result naming the scope to ask for, not as a transport error, so the model can report something useful instead of retrying into a wall.",
       "trackers": "There is no separate family of tools for external trackers. A board is a board whether its tasks originate in Nessie or are mirrored from Linear, Jira, GitHub or Trello, so one tool set covers both, and every task says which it is. What differs is writing: a board mirrored from a read-only source refuses a write in words, telling the agent that the other system owns the ticket and that retrying will not help."

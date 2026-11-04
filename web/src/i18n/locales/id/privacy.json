@@ -29,7 +29,7 @@
       "heading": "Data yang ditemui agen Anda saat bekerja",
       "intro": "Bagian ini yang paling layak mendapat perhatian, karena agen menjangkau lebih jauh daripada aplikasi obrolan.",
       "items": [
-        "<strong>Kotak surat yang terhubung.</strong> Jika seseorang menghubungkan kotak surat — miliknya sendiri, atau alamat bersama tim — agen dapat membaca dan membalasnya. Surat dari akun yang terhubung dibaca <em>langsung</em> dari penyedia Anda: Nessie menyimpan kredensial dan catatan audit, tidak mengimpor pesannya, dan tidak meninggalkan salinan korespondensi saat Anda memutuskan koneksi. Namun selama agen mengerjakan sebuah pesan, isi pesan itu ada di Nessie dan dikirim ke model. Semua orang yang menulis ke kotak surat itu terdampak oleh hal ini, dan mereka tidak pernah menyetujuinya.",
+        "<strong>Kotak surat yang terhubung.</strong> Jika seseorang menghubungkan kotak surat — miliknya sendiri, atau alamat bersama tim — agen dapat membacanya dan mengirim dari sana atas nama orang itu. Surat dari akun yang terhubung dibaca <em>langsung</em> dari penyedia Anda: Nessie menyimpan kredensial dan catatan audit, tidak mengimpor pesannya, dan tidak meninggalkan salinan korespondensi saat Anda memutuskan koneksi. Pengecualiannya adalah kotak surat yang Anda hubungkan ke kotak masuk Clients, seperti <code>sales@</code> atau <code>support@</code>: di sana Anda meminta agar percakapan disimpan bersama catatan setiap pelanggan, sehingga Nessie menyalin pesan kotak surat itu, beserta riwayat sebelumnya dalam jumlah terbatas. Dalam kedua kasus, selama agen mengerjakan sebuah pesan, isi pesan itu ada di Nessie dan dikirim ke model. Semua orang yang menulis ke kotak surat itu terdampak oleh hal ini, dan mereka tidak pernah menyetujuinya.",
         "<strong>Kotak surat agen yang di-host.</strong> Sebuah deployment dapat memberi agen alamatnya sendiri. Surat ke alamat itu <em>disimpan</em> di Nessie: pesan diurai, lampirannya disimpan, dan aslinya yang mentah dihapus dari bucket masuk setelah jangka waktu yang dapat dikonfigurasi (30 hari kecuali operator mengubahnya).",
         "<strong>Web dan browser.</strong> Agen dapat mengambil halaman, menjalankan pencarian, dan mengendalikan sesi browser sungguhan. Seseorang dapat meminjamkan browser pribadi kepada agen, dibatasi pada situs yang disebutkan, paling lama lima belas menit. Nessie juga menyimpan tangkapan layar kecil dari setiap tab yang terakhir dibuka browser agen, agar produk dapat menampilkannya — artinya gambar itu dapat memuat isi halaman yang hanya terbuka setelah masuk.",
         "<strong>Alat yang terhubung.</strong> Server MCP, kalender, dan integrasi lain yang Anda hubungkan mengembalikan data ke dalam konteks agen, dan data itu dikirim ke model bersama semua yang lain."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Situs web ini",
-      "body": "Lihat bagian 9 untuk cookie preferensi dan pencarian negara lokal yang dipakai untuk judul beranda. Saat ini tidak ada alat analitik yang dimuat di nessie.works."
+      "body": "Lihat bagian 9 untuk cookie preferensi, analitik, dan pencarian negara lokal yang dipakai untuk judul beranda."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Penyedia model — yang terpenting",
       "leaves": "Ketika agen berjalan, isi percakapan dikirim ke model bahasa. Artinya pesan, berkas yang relevan, surat yang sedang dikerjakan, dan hasil dari alat yang dipanggil meninggalkan Nessie dan sampai ke penyedia model yang dikonfigurasi pada deployment Anda. Tidak ada cara menjalankan agen tanpa hal ini terjadi.",
       "which": "Penyedia mana yang dipakai bergantung pada konfigurasi. Nessie dapat berkomunikasi dengan sekumpulan kecil penyedia tetap yang disebutkan dalam kodenya, atau dengan endpoint kompatibel OpenAI mana pun yang ditentukan operator, dan setiap orang dapat menghubungkan langganan AI mereka sendiri sehingga agen mereka berjalan di akun yang sudah mereka bayar. Di Nessie Cloud, panggilan dialirkan melalui gateway yang dioperasikan UnlikeOtherAI, yang meneruskannya ke penyedia hulu bersama informasi bertanda tangan yang mengidentifikasi organisasi, tim, orang, agen, dan proses (run) asal panggilan. Pencarian web dan riset mendalam melewati gateway yang sama.",
-      "training": "<strong>Sebagian tingkatan model lebih murah karena penyedia hulu diizinkan melatih modelnya dengan lalu lintas tersebut.</strong> Ini adalah pertukaran nyata yang timbul dari pilihan model, dan berlaku untuk konten pelanggan. Konfigurasi yang saat ini disertakan dalam repositori ini memilih tingkatan seperti itu untuk produk yang di-host. Kami menyampaikannya secara terbuka, bukan menyembunyikannya, karena tidak seorang pun seharusnya mengetahuinya dengan membaca berkas konfigurasi."
+      "providers": "Nessie Cloud memakai beberapa penyedia inferensi, untuk chat dan untuk embedding, dan memilih di antaranya demi biaya dan kualitas. Sebagian di antaranya berada di luar UE. Organisasi nantinya dapat memilih di Admin penyedia mana yang boleh dipakai agennya: hanya penyedia Barat, hanya penyedia Eropa, hanya penyedia Tiongkok, atau tanpa preferensi, dalam hal ini Nessie memilih penyedia paling efisien untuk setiap pekerjaan."
     },
     "others": {
       "heading": "Pihak lain yang kami andalkan",
       "items": [
-        "<strong>Hosting</strong> — Hetzner, di Jerman atau Prancis. Lihat bagian 6.",
+        "<strong>Hosting</strong> — penyedia hosting Eropa seperti Scaleway dan Hetzner, dipilih layanan demi layanan. Lihat bagian 6.",
         "<strong>Identitas</strong> — UnlikeOtherAI SSO, yang menyimpan akun, profil, dan keanggotaan organisasi Anda.",
         "<strong>Pembayaran</strong> — langganan dan laporan tagihan Anda ditangani oleh UnlikeOtherAI, dan pembayaran kartu diproses oleh Stripe. Nessie sendiri tidak menyimpan data kartu, langganan, atau faktur.",
-        "<strong>Layanan yang dibutuhkan suatu fitur.</strong> Kotak surat agen yang di-host mengirim dan menerima melalui Amazon SES. Sesi browser cloud berjalan di penyedia browser pihak ketiga. Panggilan suara ke asisten Anda membuka sambungan audio langsung antara perangkat Anda dan Google. Tautan rapat dibuat dengan penyedia yang dipilih organisasi Anda — Google Meet, Jitsi, atau Microsoft Teams. Notifikasi seluler melewati layanan push Apple dan Google, dengan membawa referensi internal, bukan isi pesan.",
+        "<strong>Layanan yang dibutuhkan suatu fitur.</strong> Kotak surat agen yang di-host mengirim dan menerima melalui Amazon SES. Nomor telepon, panggilan, dan pesan teks agen berjalan melalui Twilio. Pesan dan komentar Facebook dan Instagram masuk melalui API resmi Meta. Sesi browser cloud berjalan di Browserbase. Panggilan suara ke asisten Anda di dalam aplikasi membuka sambungan audio langsung antara perangkat Anda dan Google; pesan yang didiktekan ditranskripsikan oleh Google Speech-to-Text melalui gateway kami. Memori agen disimpan oleh remember.ninja, layanan memori yang kami operasikan sendiri. Tautan rapat dibuat dengan penyedia yang dipilih organisasi Anda — Google Meet, Jitsi, atau Microsoft Teams. Notifikasi seluler melewati layanan push Apple dan Google, dengan membawa referensi internal, bukan isi pesan.",
         "<strong>Pelaporan kesalahan.</strong> Kesalahan JavaScript aplikasi yang di-host, setelah disanitasi, dikirim ke wilayah data UE milik Sentry. Laporan crash iOS dan Android native dikirim ke Google Firebase Crashlytics. Penyedia ini dapat memproses metadata jaringan dan perangkat yang diperlukan untuk mengirim dan mengelompokkan laporan. Kami tidak dengan sengaja melampirkan isi percakapan Nessie pada laporan tersebut.",
-        "<strong>Apa pun yang Anda hubungkan sendiri</strong> — penyedia email Anda, server MCP Anda, akun AI Anda sendiri. Itu adalah hubungan Anda dan kebijakan penyedia Anda yang berlaku."
+        "<strong>Pengukuran penggunaan.</strong> Aplikasi Nessie menghitung, per hari, area mana yang dibuka dan apakah beberapa tindakan berhasil, tanpa konten apa pun; negara dibaca dari koneksi lalu dibuang, dan total harian dikirim ke Google Analytics. Anda dapat mematikannya di Pengaturan Anda → Profil → Bantu tingkatkan Nessie. Untuk memilih bahasa Anda saat kunjungan pertama, aplikasi menanyakan negara koneksi Anda kepada GeoJS.",
+    "<strong>Apa pun yang Anda hubungkan sendiri</strong> — penyedia email Anda, server MCP Anda, akun AI Anda sendiri, dan layanan seperti HubSpot, Mailchimp, LinkedIn, atau Xero. Itu adalah hubungan Anda dan kebijakan penyedia Anda yang berlaku."
       ],
       "disclosure": "Kami juga mengungkapkan data pribadi jika diwajibkan oleh hukum, dan kepada penasihat profesional yang terikat kewajiban kerahasiaan."
     }
   },
   "location": {
     "heading": "6. Di mana data Anda berada, dan transfer ke luar UE",
-    "hosting": "Nessie Cloud berjalan di infrastruktur <strong>Hetzner</strong> di <strong>Jerman atau Prancis</strong>. Keduanya berada di UE. Kami dapat pindah ke penyedia UE lain di kemudian hari.",
+    "hosting": "Nessie Cloud berjalan di <strong>penyedia hosting Eropa</strong> — Scaleway, Hetzner, dan lainnya. Kami memilih layanan terbaik yang ditawarkan masing-masing, sehingga bagian produk yang berbeda dapat berjalan di penyedia yang berbeda, semuanya di Eropa.",
     "outside": "Konten Anda tidak tetap berada di dalam batas itu dalam satu kasus penting: ketika agen berjalan, permintaan dikirim ke penyedia model, dan penyedia itu dapat memprosesnya di luar UE. Hal yang sama berlaku untuk pencarian, sesi browser, panggilan suara, dan apa pun yang Anda hubungkan sendiri. Hosting sendiri menempatkan penyimpanan di bawah kendali Anda tetapi tidak dengan sendirinya mengubah hal ini — panggilan model tetap keluar dari gedung Anda."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Izin browser pribadi sementara berakhir setelah paling lama lima belas menit.",
       "Cache identitas hanya disimpan di memori dan kedaluwarsa dalam hitungan detik atau menit; cache itu tidak pernah menjadi penyimpanan tahan lama.",
       "Firebase menyatakan Crashlytics menyimpan jejak crash dan pengenal instalasi terkait selama 90 hari sebelum mulai menghapusnya. Retensi peristiwa Sentry mengikuti paket yang dikonfigurasi untuk organisasi UE kami.",
-      "Memutuskan koneksi kotak surat yang terhubung tidak meninggalkan salinan korespondensi, karena memang tidak ada yang disimpan."
+      "Memutuskan koneksi kotak surat yang terhubung tidak meninggalkan salinan korespondensi, karena memang tidak ada yang disimpan. Surat dari kotak surat yang terhubung ke kotak masuk Clients tetap menjadi riwayat percakapan sampai dihapus."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Pilihan cookie Anda</strong> disimpan dalam cookie pihak pertama bernama <code>nessie-cookie-consent</code>, berlaku satu tahun di <code>nessie.works</code> dan subdomainnya sehingga cukup menjawab sekali. Cookie ini hanya berisi satu nilai — apakah Anda mengizinkan analitik — dan tidak ada pengenal. Salinannya juga disimpan di penyimpanan lokal browser Anda, jika cookie diblokir. Tidak ada server yang membaca keduanya.",
       "<strong>Cookie preferensi</strong>, <code>nessie-device-colour</code>, mengingat warna yang Anda pilih untuk komputer di beranda. Cookie ini pihak pertama, berlaku satu tahun, dan berisi nama warna.",
-      "<strong>Analitik mati kecuali Anda menyalakannya.</strong> Bilah menawarkan pilihan itu, kami mengingat jawaban Anda, dan menolak tidak merugikan Anda sama sekali."
+      "<strong>Analitik mati kecuali Anda menyalakannya.</strong> Bilah menawarkan pilihan itu, kami mengingat jawaban Anda, dan menolak tidak merugikan Anda sama sekali. Alat analitik kami adalah Google Analytics, dan di situs web ini alat itu berjalan hanya setelah Anda mengizinkannya."
     ],
-    "noAnalytics": "<strong>Saat ini tidak ada alat analitik di situs web ini</strong> — tidak ada skrip pelacak, tidak ada piksel iklan, tidak ada tag pihak ketiga dalam bentuk apa pun. Kontrol persetujuan ada agar jawabannya sudah tercatat jika suatu hari kami menambahkannya. Anda dapat membuka kembali bilah itu dan mengubah pilihan dari tautan cookie di footer.",
+    "noTracking": "Tanpa izin Anda, tidak ada skrip pelacak, tidak ada piksel iklan, dan tidak ada tag pihak ketiga dalam bentuk apa pun. Anda dapat membuka kembali bilah itu dan mengubah pilihan dari tautan cookie di footer. Penghitungan penggunaan yang dikirim aplikasi Nessie dijelaskan di bagian 5.",
     "signIn": "Masuk ke produk menetapkan cookie dan menyimpan token yang mutlak diperlukan untuk menjaga Anda tetap masuk. Itu tidak opsional, dan tidak dipakai untuk pelacakan."
   },
   "rights": {

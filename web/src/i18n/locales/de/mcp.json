@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Wohin eine Verbindung reicht",
       "scopes": "Eine Instanz wird in einem von sechs Bereichen installiert: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> oder <code>user</code>. Dieser Bereich ist eine harte Obergrenze dafür, welche Läufe die Instanz nutzen können. Freigaben können ihn nur weiter einschränken, nie erweitern. Ein Connector, den Sie mit Ihrem eigenen Konto installiert haben, kann so nicht stillschweigend zu einem organisationsweiten werden.",
-      "who": "Wer wo installieren darf, folgt derselben Struktur. Ein Inhaber verwaltet Installationen in jedem Bereich. Ein Admin verwaltet die gemeinsamen Bereiche und seine eigenen. Alle anderen installieren Connectors in ihrem eigenen Bereich <code>user</code> und können gemeinsame Installationen sehen, die sie erreichen dürfen."
+      "who": "Wer wo installieren darf, folgt derselben Struktur. Inhaber und Admins der Organisation verwalten Installationen in jedem Bereich. Alle anderen installieren Connectors in ihrem eigenen Bereich <code>user</code> und können gemeinsame Installationen sehen, die sie erreichen dürfen."
     },
     "tools": {
       "heading": "Einem Agenten ein Tool geben",
@@ -105,7 +105,8 @@
         "documentsWrite": "Dokumente entwerfen und bearbeiten sowie die Veröffentlichung eines Dokuments anfragen",
         "clientsRead": "Den Kundenposteingang, Kontakte, Kontaktlisten, Newsletter und Kontaktformulare",
         "clientsWrite": "Notizen, Übernehmen, Zuweisen und Schließen von Gesprächen, Kontaktlisten und die Vorbereitung von Newslettern",
-        "clientsSend": "Alles, was ein Kunde erhält: eine Antwort, eine erste E-Mail oder eine Textnachricht. Wird nie vorausgewählt, nur die Person selbst kann es ankreuzen."
+        "clientsSend": "Alles, was ein Kunde erhält: eine Antwort, eine erste E-Mail oder eine Textnachricht. Wird nie vorausgewählt, nur die Person selbst kann es ankreuzen.",
+        "websiteTools": "Die Seitentools der registrierten Website Ihres Teams, bedient in einem gehosteten Browser, den Sie steuern dürfen. Wird nie vorausgewählt, nur die Person selbst kann es ankreuzen."
       },
       "missingScope": "Ein Aufruf ohne den Bereich, den er braucht, kommt als Tool-Ergebnis zurück, das den anzufragenden Bereich nennt, nicht als Transportfehler. So kann das Modell etwas Nützliches berichten, statt immer wieder in dieselbe Wand zu laufen.",
       "trackers": "Für externe Tracker gibt es keine eigene Tool-Familie. Ein Board ist ein Board, egal ob seine Aufgaben in Nessie entstehen oder aus Linear, Jira, GitHub oder Trello gespiegelt werden. Deshalb deckt ein einziges Tool-Set beides ab, und jede Aufgabe gibt an, woher sie stammt. Unterschiedlich ist nur das Schreiben: Ein Board, das aus einer nur lesbaren Quelle gespiegelt wird, lehnt einen Schreibvorgang mit einer Begründung ab. Sie sagt dem Agenten, dass das andere System das Ticket besitzt und ein erneuter Versuch nichts ändert."

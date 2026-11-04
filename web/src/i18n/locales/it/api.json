@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Le famiglie di risorse",
-    "intro": "Ci sono circa 665 endpoint distribuiti in 95 moduli di rotte, troppi per elencarli. Sono raggruppati in famiglie, e una volta noto il prefisso di una famiglia le singole rotte sono prevedibili: una collezione sul prefisso, un record sotto di essa e le azioni con nome come sotto-percorsi <code>POST</code>.",
+    "intro": "Gli endpoint sono ben più di mille, troppi per elencarli. Sono raggruppati in famiglie, e una volta noto il prefisso di una famiglia le singole rotte sono prevedibili: una collezione sul prefisso, un record sotto di essa e le azioni con nome come sotto-percorsi <code>POST</code>.",
     "columns": {
       "family": "Famiglia",
       "prefix": "Prefisso",
@@ -103,7 +103,7 @@
         "family": "Approvazioni"
       },
       "audit": {
-        "covers": "Il registro di audit dell’organizzazione, a catena di hash, con un endpoint di verifica. Solo per i proprietari.",
+        "covers": "Il registro di audit dell’organizzazione, a catena di hash, con un endpoint di verifica. Per proprietari e admin.",
         "family": "Audit"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Strumenti collegati"
       },
       "cost": {
-        "covers": "Contabilità di token e costi, budget e tempi di esecuzione; a parte, crediti e ricariche. Solo per i proprietari.",
+        "covers": "Contabilità di token e costi, budget e tempi di esecuzione; a parte, crediti e ricariche. Per proprietari e admin.",
         "family": "Costi e utilizzo"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Caricamenti"
       }
     },
-    "rights": "I diritti sono applicati per rotta, non per famiglia. In generale, il registro di audit, il registro dei costi, le regole di policy e il piano di controllo dell’inferenza sono riservati ai proprietari dell’organizzazione, mentre conversazioni, progetti, knowledge e approvazioni sono aperti a ogni membro e ristretti a ciò che quel membro può effettivamente vedere."
+    "rights": "I diritti sono applicati per rotta, non per famiglia. In generale, il registro di audit, il registro dei costi, le regole di policy e il piano di controllo dell’inferenza sono superfici per i proprietari e gli admin dell’organizzazione, mentre conversazioni, progetti, knowledge e approvazioni sono aperti a ogni membro e ristretti a ciò che quel membro può effettivamente vedere."
   },
   "examples": {
     "heading": "Esempi svolti",

@@ -16,7 +16,8 @@
     "support": "Apoio ao cliente a partir dos documentos da empresa",
     "translation": "Todas as línguas",
     "documents": "Documentos",
-    "employees": "Colaboradores digitais no software da empresa"
+    "employees": "Colaboradores digitais no software da empresa",
+    "browser": "Agentes com navegador"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Gabinetes de arquitetura",
-      "subtitle": "Todas as câmaras municipais e todos os grandes clientes acompanhados para o próximo concurso.",
+      "subtitle": "As câmaras municipais e os grandes clientes que indicar, acompanhados à espera do próximo concurso.",
       "title": "Um gabinete de arquitetura com quatro propostas à espera todas as manhãs",
-      "summary": "Agentes que acompanham os portais de urbanismo de cada câmara municipal e as 500 maiores empresas à procura de trabalhos de arquitetura, e têm as propostas redigidas antes de chegar."
+      "summary": "Diga a um agente que vigie todas as câmaras municipais e as maiores empresas à procura de trabalhos de arquitetura, e as propostas ficam redigidas antes de chegar."
     },
     "builders": {
       "label": "Construção civil e ofícios",

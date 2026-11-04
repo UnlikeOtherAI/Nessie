@@ -15,7 +15,7 @@
   },
   "research": {
     "title": "Uuring ja hangete jälgimine",
-    "text": "Mõnda tööd ei müüda, see leitakse. Agendid jagavad riigi omavalitsusteks ja haldusaladeks ning jälgivad iga ühe portaale. Nad jälgivad suurimaid ettevõtteid teadaannete pärast, mis vajavad seda, mida teie teete. Kui esmaspäeval jõuab kohale ehitusettevõte või arhitektuuribüroo, on neli pakkumist väärt hanget juba kavandatud ja ootavad ning vastutav isik kinnitab need, mida jälitada.",
+    "text": "Mõnda tööd ei müüda, see leitakse. Öelge oma müügiagendile, et ta uuriks kogu Ühendkuningriiki, ja ta teebki seda: laadib kõik omavalitsused ja haldusalad, rühmitab iga ühe hankeportaali ning kontrollib neid teie määratud ajakava järgi, oma <browsers>brauseriga</browsers>. Paluge tal jälgida ka suurimaid ettevõtteid ning ta loeb nende teadaandeid kõige kohta, mis vajab seda, mida teie teete. Kui esmaspäeval jõuab kohale ehitusettevõte või arhitektuuribüroo, on pakkumist väärt hanked juba koostatud ja ootavad ning vastutav isik kinnitab need, mida jälitada.",
     "demo": {
       "source": "Portaalid · 317 omavalitsust",
       "query": "teie valdkond",

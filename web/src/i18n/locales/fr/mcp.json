@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Où une connexion porte",
       "scopes": "Une instance est installée à l’un de six périmètres : <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ou <code>user</code>. Ce périmètre constitue un plafond strict pour les exécutions qui peuvent l’utiliser, et les autorisations ne peuvent que le restreindre davantage, jamais l’élargir. Un connecteur que vous avez installé avec votre propre compte ne peut donc pas discrètement devenir un connecteur pour toute l’organisation.",
-      "who": "Qui peut installer où suit la même logique : un propriétaire gère les installations à n’importe quel périmètre ; un administrateur gère les périmètres partagés et les siens ; tout le monde installe les connecteurs à son propre périmètre <code>user</code>, et peut voir les installations partagées auxquelles il a accès."
+      "who": "Qui peut installer où suit la même logique : les propriétaires et administrateurs de l’organisation gèrent les installations à n’importe quel périmètre ; tout le monde installe les connecteurs à son propre périmètre <code>user</code>, et peut voir les installations partagées auxquelles il a accès."
     },
     "tools": {
       "heading": "Donner un outil à un agent",
@@ -105,7 +105,8 @@
         "documentsWrite": "Rédiger et modifier ces documents, et demander leur publication",
         "clientsRead": "La boîte de réception clients, les contacts, les listes de contacts, les newsletters et les formulaires de contact",
         "clientsWrite": "Notes, prise en charge, attribution et clôture de conversations, listes de contacts et préparation des newsletters",
-        "clientsSend": "Tout ce que reçoit un client : une réponse, un premier e-mail ou un SMS. Jamais coché sans que la personne le coche elle-même"
+        "clientsSend": "Tout ce que reçoit un client : une réponse, un premier e-mail ou un SMS. Jamais coché sans que la personne le coche elle-même",
+        "websiteTools": "Les outils de page du site web enregistré par votre équipe, pilotés dans un navigateur hébergé que vous pouvez contrôler. Jamais coché sans que la personne le coche elle-même"
       },
       "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil qui nomme le périmètre à demander, et non sous forme d’erreur de transport. Le modèle peut ainsi signaler quelque chose d’utile au lieu de réessayer contre un mur.",
       "trackers": "Il n’existe pas de famille d’outils distincte pour les outils de suivi externes. Un tableau reste un tableau, que ses tâches proviennent de Nessie ou soient répliquées depuis Linear, Jira, GitHub ou Trello : un seul jeu d’outils couvre les deux, et chaque tâche indique son origine. La différence porte sur l’écriture : un tableau répliqué depuis une source en lecture seule refuse une écriture par un message explicite, qui indique à l’agent que l’autre système possède le ticket et qu’il est inutile de réessayer."

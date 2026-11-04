@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Las familias de recursos",
-    "intro": "Hay unos 665 endpoints repartidos en 95 módulos de rutas, demasiados para listarlos. Se agrupan en familias, y una vez que conoces el prefijo de una familia, las rutas individuales son previsibles: una colección en el prefijo, un registro debajo y las acciones con nombre como subrutas <code>POST</code>.",
+    "intro": "Hay muy por encima de mil endpoints, demasiados para listarlos. Se agrupan en familias, y una vez que conoces el prefijo de una familia, las rutas individuales son previsibles: una colección en el prefijo, un registro debajo y las acciones con nombre como subrutas <code>POST</code>.",
     "columns": {
       "family": "Familia",
       "prefix": "Prefijo",
@@ -103,7 +103,7 @@
         "family": "Aprobaciones"
       },
       "audit": {
-        "covers": "El registro de auditoría de la organización, encadenado mediante hash, con un endpoint de verificación. Solo propietarios.",
+        "covers": "El registro de auditoría de la organización, encadenado mediante hash, con un endpoint de verificación. Propietarios y administradores.",
         "family": "Auditoría"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Herramientas conectadas"
       },
       "cost": {
-        "covers": "Contabilidad de tokens y costes, presupuestos y tiempos de ejecución; por separado, créditos y recargas. Solo propietarios.",
+        "covers": "Contabilidad de tokens y costes, presupuestos y tiempos de ejecución; por separado, créditos y recargas. Propietarios y administradores.",
         "family": "Coste y uso"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Subidas"
       }
     },
-    "rights": "Los permisos se aplican por ruta, no por familia. En general, el registro de auditoría, el registro de costes, las reglas de política y el plano de control de inferencia son superficies solo para propietarios de la organización, mientras que las conversaciones, los proyectos, el conocimiento y las aprobaciones están abiertos a cualquier miembro y se acotan según lo que ese miembro puede ver realmente."
+    "rights": "Los permisos se aplican por ruta, no por familia. En general, el registro de auditoría, el registro de costes, las reglas de política y el plano de control de inferencia son superficies para propietarios y administradores de la organización, mientras que las conversaciones, los proyectos, el conocimiento y las aprobaciones están abiertos a cualquier miembro y se acotan según lo que ese miembro puede ver realmente."
   },
   "examples": {
     "heading": "Ejemplos prácticos",

@@ -29,7 +29,7 @@
       "heading": "Tiedot, joita agenttisi kohtaavat työskennellessään",
       "intro": "Tämä on osa, joka ansaitsee eniten huomiota, koska agentti yltää pidemmälle kuin chat-sovellus.",
       "items": [
-        "<strong>Liitetyt postilaatikot.</strong> Jos joku liittää postilaatikon – omansa tai tiimin yhteisen osoitteen – agentti voi lukea sitä ja vastata siihen. Liitetyn tilin posti luetaan <em>reaaliaikaisesti</em> palveluntarjoajaltasi: Nessie säilyttää tunnuksen ja tarkastustietueen, ei tuo viestejä itseensä eikä jätä kopioitua kirjeenvaihtoa jälkeensä, kun katkaiset yhteyden. Mutta kun agentti käsittelee viestiä, viestin sisältö on Nessiessä ja lähetetään mallille. Tämä koskee jokaista, joka kirjoittaa kyseiseen postilaatikkoon, eivätkä he ole siihen koskaan suostuneet.",
+        "<strong>Liitetyt postilaatikot.</strong> Jos joku liittää postilaatikon – omansa tai tiimin yhteisen osoitteen – agentti voi lukea sitä ja lähettää siitä viestejä hänen puolestaan. Liitetyn tilin posti luetaan <em>reaaliaikaisesti</em> palveluntarjoajaltasi: Nessie säilyttää tunnuksen ja tarkastustietueen, ei tuo viestejä itseensä eikä jätä kopioitua kirjeenvaihtoa jälkeensä, kun katkaiset yhteyden. Poikkeus on postilaatikko, jonka liität Asiakkaat-osion postilaatikkoon, esimerkiksi <code>sales@</code> tai <code>support@</code>: siinä pyydät, että keskustelut säilytetään kunkin asiakkaan tietueen yhteydessä, joten Nessie kopioi kyseisen postilaatikon viestit sisään sekä rajatun määrän aiempaa historiaa. Kummassakin tapauksessa, kun agentti käsittelee viestiä, viestin sisältö on Nessiessä ja lähetetään mallille. Tämä koskee jokaista, joka kirjoittaa kyseiseen postilaatikkoon, eivätkä he ole siihen koskaan suostuneet.",
         "<strong>Isännöidyt agenttien postilaatikot.</strong> Käyttöönotto voi sen sijaan antaa agentille oman osoitteen. Kyseiseen osoitteeseen tuleva posti <em>tallennetaan</em> Nessieen: viesti jäsennetään, liitteet tallennetaan, ja alkuperäinen raakaviesti poistetaan saapuvan postin säilöstä määritettävän ajan kuluttua (30 päivää, ellei ylläpitäjä muuta sitä).",
         "<strong>Verkko ja selaimet.</strong> Agentit voivat hakea sivuja, tehdä hakuja ja ohjata oikeaa selainistuntoa. Henkilö voi lainata agentille yksityisen selaimen, joka on rajattu nimettyihin sivustoihin enintään viideksitoista minuutiksi. Nessie säilyttää myös pienen kuvakaappauksen jokaisesta välilehdestä, jolle agentin selain jäi, jotta tuote voi näyttää sen – eli nämä kuvat voivat sisältää sisäänkirjautuneen sivun sisältöä.",
         "<strong>Liitetyt työkalut.</strong> MCP-palvelimet, kalenterit ja muut liittämäsi integraatiot palauttavat tietoa agentin kontekstiin, ja nämä tiedot menevät mallille kaiken muun mukana."
@@ -51,7 +51,7 @@
     },
     "website": {
       "heading": "Tämä verkkosivusto",
-      "body": "Katso asetusevästeistä ja etusivun otsikkoon käytetystä paikallisesta maahaulla kohdasta 9. Nessie.works-sivustolla ei ole tällä hetkellä käytössä analytiikkatyökalua."
+      "body": "Katso asetusevästeet, analytiikka ja etusivun otsikkoon käytetty paikallinen maahaku kohdasta 9."
     }
   },
   "basis": {
@@ -101,24 +101,25 @@
       "heading": "Mallien tarjoajat – tärkein",
       "leaves": "Kun agentti toimii, keskustelun sisältö menee kielimallille. Se tarkoittaa, että viestit, olennaiset tiedostot, posti, jota agentti käsittelee, ja kutsumiensa työkalujen tulokset poistuvat Nessiestä ja päätyvät käyttöönotossasi määritetylle mallin tarjoajalle. Agenttia ei voi ajaa niin, ettei tämä tapahdu.",
       "which": "Se, mikä tarjoaja on, riippuu määrityksistä. Nessie voi keskustella pienen, koodissaan nimetyn kiinteän tarjoajajoukon kanssa tai minkä tahansa OpenAI-yhteensopivan päätepisteen kanssa, jonka ylläpitäjä nimeää, ja yksittäiset ihmiset voivat liittää omia tekoälytilauksiaan, jolloin heidän agenttinsa toimivat tilillä, josta he jo maksavat. Nessie Cloudissa kutsut reititetään UnlikeOtherAI:n ylläpitämän yhdyskäytävän kautta, joka välittää ne ylävirran tarjoajalle sekä allekirjoitetut tiedot, jotka tunnistavat organisaation, tiimin, henkilön, agentin ja ajon, josta kutsu tuli. Verkkohaku ja syvätutkimus kulkevat saman yhdyskäytävän kautta.",
-      "training": "<strong>Jotkin mallitasot ovat halvempia, koska ylävirran tarjoaja saa kouluttaa liikenteellä.</strong> Tämä on todellinen kompromissi, jonka mallin valinta tekee, ja se koskee asiakkaan sisältöä. Tässä repositoriossa tällä hetkellä toimitettava konfiguraatio valitsee tällaisen tason isännöidylle tuotteelle. Nostamme sen esiin sen sijaan, että hautaisimme sen, koska kenenkään ei pidä saada sitä selville lukemalla konfiguraatiotiedostoa."
+      "providers": "Nessie Cloud käyttää useita päättelypalveluntarjoajia, sekä keskusteluun että upotuksiin, ja valitsee niiden välillä kustannusten ja laadun mukaan. Osa niistä on EU:n ulkopuolella. Organisaatio voi jatkossa valita Adminissa, mitä tarjoajia sen agentit saavat käyttää: vain länsimaisia, vain eurooppalaisia, vain kiinalaisia tai ei mieltymystä, jolloin Nessie valitsee kuhunkin työhön tehokkaimman tarjoajan."
     },
     "others": {
       "heading": "Muut tahot, joihin luotamme",
       "items": [
-        "<strong>Isännöinti</strong> – Hetzner, Saksassa tai Ranskassa. Katso kohta 6.",
+        "<strong>Isännöinti</strong> – eurooppalaiset isännöintipalvelujen tarjoajat, kuten Scaleway ja Hetzner, valittuina palvelu kerrallaan. Katso kohta 6.",
         "<strong>Henkilöllisyys</strong> – UnlikeOtherAI SSO, joka säilyttää tilisi, profiilisi ja organisaatiojäsenyytesi.",
         "<strong>Maksut</strong> – tilauksesi ja laskelmasi käsittelee UnlikeOtherAI, ja korttimaksut käsittelee Stripe. Nessie itse ei tallenna korttitietoja, tilausta tai laskua.",
-        "<strong>Ominaisuuden tarvitsemat palvelut.</strong> Isännöidyt agenttien postilaatikot lähettävät ja vastaanottavat Amazon SES:n kautta. Pilviselainistunnot toimivat kolmannen osapuolen selaintarjoajalla. Äänipuhelut avustajallesi avaavat suoran ääniyhteyden laitteesi ja Googlen välille. Kokouslinkit luodaan organisaatiosi valitsemalla tarjoajalla – Google Meet, Jitsi tai Microsoft Teams. Mobiili-ilmoitukset kulkevat Applen ja Googlen push-palvelujen kautta, ja niissä on sisäinen viite viestin sisällön sijaan.",
+        "<strong>Ominaisuuden tarvitsemat palvelut.</strong> Isännöidyt agenttien postilaatikot lähettävät ja vastaanottavat Amazon SES:n kautta. Agenttien puhelinnumerot, puhelut ja tekstiviestit kulkevat Twilio-palvelun kautta. Facebook- ja Instagram-viestit ja -kommentit saapuvat Metan virallisen rajapinnan kautta. Pilviselainistunnot toimivat Browserbase-palvelussa. Äänipuhelut avustajallesi sovelluksessa avaavat suoran ääniyhteyden laitteesi ja Googlen välille; saneltujen viestien puheen tekstiksi muuntaa Google Speech-to-Text yhdyskäytävämme kautta. Agentin muistia ylläpitää remember.ninja, itse ylläpitämämme muistipalvelu. Kokouslinkit luodaan organisaatiosi valitsemalla tarjoajalla – Google Meet, Jitsi tai Microsoft Teams. Mobiili-ilmoitukset kulkevat Applen ja Googlen push-palvelujen kautta, ja niissä on sisäinen viite viestin sisällön sijaan.",
         "<strong>Vikaraportointi.</strong> Puhdistetut isännöidyn sovelluksen JavaScript-virheet menevät Sentryn EU-tietoalueelle. Natiivit iOS- ja Android-kaatumisraportit menevät Google Firebase Crashlyticsille. Nämä tarjoajat voivat käsitellä raporttien toimittamiseen ja ryhmittelyyn tarvittavia verkko- ja laitetietoja. Emme tarkoituksella liitä Nessie-keskustelujen sisältöä näihin raportteihin.",
-        "<strong>Kaikki, minkä liität itse</strong> – sähköpostin tarjoajasi, MCP-palvelimesi, omat tekoälytilisi. Nämä ovat sinun omia suhteitasi, ja niihin sovelletaan palveluntarjoajiesi käytäntöjä."
+        "<strong>Käytön mittaus.</strong> Nessie-sovellukset laskevat päivittäin, mitä alueita avataan ja onnistuuko muutama toiminto, ilman liitettyä sisältöä; maa luetaan yhteydestä ja hylätään, ja päivittäiset summat menevät Google Analyticsiin. Voit kytkeä tämän pois kohdasta Omat asetukset → Profiili → Auta parantamaan Nessietä. Kielesi valitsemiseksi ensimmäisellä käynnillä sovellus kysyy GeoJS:ltä yhteytesi maata.",
+        "<strong>Kaikki, minkä liität itse</strong> – sähköpostin tarjoajasi, MCP-palvelimesi, omat tekoälytilisi sekä palvelut, kuten HubSpot, Mailchimp, LinkedIn tai Xero. Nämä ovat sinun omia suhteitasi, ja niihin sovelletaan palveluntarjoajiesi käytäntöjä."
       ],
       "disclosure": "Luovutamme henkilötietoja myös silloin, kun laki sitä vaatii, sekä ammatillisille neuvonantajille, joita sitoo vaitiolovelvollisuus."
     }
   },
   "location": {
     "heading": "6. Missä tietosi ovat ja siirrot EU:n ulkopuolelle",
-    "hosting": "Nessie Cloud toimii <strong>Hetznerin</strong> infrastruktuurilla <strong>Saksassa tai Ranskassa</strong>. Molemmat ovat EU:ssa. Voimme myöhemmin siirtyä toiselle EU:n sisäiselle tarjoajalle.",
+    "hosting": "Nessie Cloud toimii <strong>eurooppalaisten isännöintipalvelujen tarjoajien</strong> palvelimilla — Scaleway, Hetzner ja muut. Valitsemme kultakin parhaan tarjoamansa palvelun, joten tuotteen eri osat voivat toimia eri tarjoajilla, kaikki Euroopassa.",
     "outside": "Sisältösi ei pysy tämän rajan sisällä yhdessä tärkeässä tapauksessa: kun agentti toimii, pyyntö menee mallin tarjoajalle, ja tämä tarjoaja voi käsitellä sen EU:n ulkopuolella. Sama pätee hakuun, selainistuntoihin, äänipuheluihin ja kaikkeen, minkä liität itse. Itse ylläpito asettaa tallennuksen hallintaasi, mutta ei sellaisenaan muuta tätä – mallikutsu poistuu silti rakennuksestasi."
   },
   "retention": {
@@ -130,7 +131,7 @@
       "Tilapäinen yksityisen selaimen oikeus päättyy enintään viidentoista minuutin kuluttua.",
       "Henkilöllisyyden välimuistit säilytetään vain muistissa ja ne vanhenevat sekunneissa tai minuuteissa; ne eivät koskaan ole pysyvä tietovarasto.",
       "Firebasen mukaan Crashlytics säilyttää kaatumisjäljet ja niihin liittyvät asennustunnisteet 90 päivää ennen poistamisen aloittamista. Sentryn tapahtumien säilytys noudattaa EU-organisaatiollemme määritettyä tilausta.",
-      "Liitetyn postilaatikon yhteyden katkaiseminen ei jätä jälkeensä kopioitua kirjeenvaihtoa, koska mitään ei säilytetty."
+      "Liitetyn postilaatikon yhteyden katkaiseminen ei jätä jälkeensä kopioitua kirjeenvaihtoa, koska mitään ei säilytetty. Asiakkaat-osion postilaatikkoon liitetyn postilaatikon posti pysyy keskusteluhistoriana, kunnes se poistetaan."
     ]
   },
   "protection": {
@@ -155,9 +156,9 @@
     "items": [
       "<strong>Evästevalintasi</strong> tallennetaan ensimmäisen osapuolen evästeeseen nimeltä <code>nessie-cookie-consent</code>, joka asetetaan vuodeksi verkkotunnukselle <code>nessie.works</code> ja sen aliverkkotunnuksille, jotta yksi vastaus riittää. Se sisältää yhden arvon – sallitko analytiikan – eikä tunnistetta. Kopio säilytetään myös selaimesi paikallisessa tallennustilassa siltä varalta, että evästeet on estetty. Mikään palvelin ei lue kumpaakaan.",
       "<strong>Asetuseväste</strong>, <code>nessie-device-colour</code>, muistaa, minkä värin valitsit tietokoneelle etusivulla. Se on ensimmäisen osapuolen eväste, kestää vuoden ja sisältää värin nimen.",
-      "<strong>Analytiikka on pois päältä, ellet kytke sitä päälle.</strong> Palkki tarjoaa valinnan, muistamme vastauksesi, ja kieltäytyminen ei maksa sinulle mitään."
+      "<strong>Analytiikka on pois päältä, ellet kytke sitä päälle.</strong> Palkki tarjoaa valinnan, muistamme vastauksesi, ja kieltäytyminen ei maksa sinulle mitään. Analytiikkatyökalumme on Google Analytics, ja tällä verkkosivustolla se toimii vasta, kun sallit sen."
     ],
-    "noAnalytics": "<strong>Tällä verkkosivustolla ei ole tällä hetkellä analytiikkatyökalua</strong> – ei seurantaskriptiä, ei mainospikseliä, ei minkäänlaista kolmannen osapuolen tunnistetta. Suostumuksen hallinta on olemassa, jotta vastaus on jo tallennettu, jos joskus lisäämme sellaisen. Voit avata palkin uudelleen ja muuttaa mielesi alatunnisteen evästelinkistä.",
+    "noTracking": "Ilman lupaasi ei ole seurantaskriptiä, mainospikseliä eikä minkäänlaista kolmannen osapuolen tunnistetta. Voit avata palkin uudelleen ja muuttaa mielesi alatunnisteen evästelinkistä. Nessie-sovellusten lähettämät käyttölaskurit on kuvattu kohdassa 5.",
     "signIn": "Tuotteeseen kirjautuminen asettaa evästeitä ja tallentaa tunnuksia, jotka ovat ehdottoman välttämättömiä kirjautuneena pysymisellesi. Ne eivät ole valinnaisia, eikä niitä käytetä seurantaan."
   },
   "rights": {

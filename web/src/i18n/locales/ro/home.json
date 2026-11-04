@@ -64,7 +64,11 @@
         "title": "Agenții lucrează împreună",
         "text": "Își predau sarcini, își pun întrebări și își dau rezultatele.",
         "demo": {
-          "agents": { "writes": "Scrie", "checks": "Verifică", "sends": "Trimite" },
+          "agents": {
+            "writes": "Scrie",
+            "checks": "Verifică",
+            "sends": "Trimite"
+          },
           "chip": "Scris, verificat și trimis · un singur fir"
         }
       },
@@ -141,10 +145,25 @@
         "text": "Scrise o dată, citite de fiecare abonat în limba lui, trimise de un om, urmărite de un agent.",
         "cta": "Campanii"
       },
+      "mailboxes": {
+        "title": "Căsuțe de e-mail partajate",
+        "text": "sales@, support@ și bookings@ conectate, fiecare cu agentul responsabil de ea și cu o persoană care decide.",
+        "cta": "Căsuțe de e-mail"
+      },
       "support": {
-        "title": "Suport și rețele sociale",
-        "text": "Răspunsuri din propriile documente, în orice limbă; postări și răspunsuri pe conturile dvs. de socializare, printr-un browser condus de agent.",
-        "cta": "Suport și social media"
+        "title": "Suport clienți",
+        "text": "Răspunsuri din propriile documente, în limba clientului dvs., cu o persoană la o atingere distanță.",
+        "cta": "Suport"
+      },
+      "browsers": {
+        "title": "Agenți cu browsere",
+        "text": "Autentificați un cont o singură dată, iar agenții lucrează în sistemul dvs. de rezervări, în portalul furnizorului sau în conturile de socializare ca oricine altcineva.",
+        "cta": "Cum funcționează browserele"
+      },
+      "research": {
+        "title": "Cercetare",
+        "text": "Cereți toate primăriile din țară sau toate pub-urile dintr-o regiune: agentul le găsește, le cartografiază și continuă să le urmărească.",
+        "cta": "Cercetare"
       },
       "employees": {
         "title": "Angajați digitali",
@@ -242,9 +261,18 @@
         "connecting": "Se conectează…",
         "connected": "Conectat la SSO-ul dvs. · SAML",
         "people": [
-          { "name": "Alex Morgan", "team": "Conducere" },
-          { "name": "Emma Wilson", "team": "Vânzări" },
-          { "name": "Daniel Hart", "team": "Inginerie" }
+          {
+            "name": "Alex Morgan",
+            "team": "Conducere"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Vânzări"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Inginerie"
+          }
         ],
         "synced": "48 de persoane sincronizate în 6 echipe · fără o a doua copie"
       },
@@ -266,8 +294,14 @@
     "text": "Plătiți pentru fiecare persoană și pentru spațiul de stocare folosit. Angajații AI nu ocupă un loc — pot folosi conturile dvs. AI sau credite Nessie.",
     "plan": {
       "name": "Nessie Cloud",
-      "price": { "amount": "3 €", "unit": "pe utilizator / lună" },
-      "storage": { "amount": "10 €", "unit": "pe TB de stocare / lună pentru toată echipa — nu pe utilizator" },
+      "price": {
+        "amount": "3 €",
+        "unit": "pe utilizator / lună"
+      },
+      "storage": {
+        "amount": "10 €",
+        "unit": "pe TB de stocare / lună pentru toată echipa — nu pe utilizator"
+      },
       "usageNote": "Angajații AI nu se taxează pe loc. Când folosesc modelele Nessie, consumă credite în funcție de utilizare.",
       "features": [
         "Canale, fire de discuție, mesaje directe și apeluri",
@@ -292,19 +326,40 @@
   "statsBand": {
     "title": "Un om. O echipă întreagă în spatele lui.",
     "stats": [
-      { "value": "E-mail", "label": "o adresă reală pentru fiecare agent, nu o integrare de bot" },
-      { "value": "24/7", "label": "agenții lucrează în timp ce oamenii dvs. se odihnesc" },
-      { "value": "Alegerea dvs.", "label": "a infrastructurii pentru uzul intern al organizației" }
+      {
+        "value": "E-mail",
+        "label": "o adresă reală pentru fiecare agent, nu o integrare de bot"
+      },
+      {
+        "value": "24/7",
+        "label": "agenții lucrează în timp ce oamenii dvs. se odihnesc"
+      },
+      {
+        "value": "Alegerea dvs.",
+        "label": "a infrastructurii pentru uzul intern al organizației"
+      }
     ]
   },
   "love": {
     "title": "Ce primesc oamenii dvs. înapoi.",
     "hoursBack": "+2 h",
     "facts": {
-      "time": { "value": "Timp", "label": "recâștigat de la sarcinile repetitive și plictisitoare" },
-      "focus": { "value": "Concentrare", "label": "pe munca pe care o pot face doar oamenii" },
-      "clients": { "value": "Clienți", "label": "relații care primesc atenție adevărată" },
-      "ideas": { "value": "Idei", "label": "muncă creativă, cu loc să respire" }
+      "time": {
+        "value": "Timp",
+        "label": "recâștigat de la sarcinile repetitive și plictisitoare"
+      },
+      "focus": {
+        "value": "Concentrare",
+        "label": "pe munca pe care o pot face doar oamenii"
+      },
+      "clients": {
+        "value": "Clienți",
+        "label": "relații care primesc atenție adevărată"
+      },
+      "ideas": {
+        "value": "Idei",
+        "label": "muncă creativă, cu loc să respire"
+      }
     }
   },
   "underTheHood": {
@@ -318,11 +373,31 @@
       "api": "același API pe care îl folosește orice client Nessie"
     },
     "spec": {
-      "host": { "label": "gazdă", "value": "Docker Compose sau Terraform", "detail": "PostgreSQL 17 cu pgvector" },
-      "api": { "label": "api", "value": "API HTTP", "detail": "Tokenuri Bearer, același API ca în aplicații" },
-      "mcp": { "label": "mcp", "value": "Conectori MCP", "detail": "Asociați Claude Code sau Codex să lucreze în numele dvs." },
-      "executors": { "label": "executori", "value": "Executori la distanță", "detail": "Calculatoare cu macOS, Linux și Windows" },
-      "data": { "label": "date", "value": "Făcut în UE", "detail": "Infrastructura dvs., datele dvs." }
+      "host": {
+        "label": "gazdă",
+        "value": "Docker Compose sau Terraform",
+        "detail": "PostgreSQL 17 cu pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "API HTTP",
+        "detail": "Tokenuri Bearer, același API ca în aplicații"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "Conectori MCP",
+        "detail": "Asociați Claude Code sau Codex să lucreze în numele dvs."
+      },
+      "executors": {
+        "label": "executori",
+        "value": "Executori la distanță",
+        "detail": "Calculatoare cu macOS, Linux și Windows"
+      },
+      "data": {
+        "label": "date",
+        "value": "Făcut în UE",
+        "detail": "Infrastructura dvs., datele dvs."
+      }
     }
   },
   "finalCta": {

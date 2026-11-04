@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Bir bağlantı nereye ulaşır",
       "scopes": "Bir örnek altı kapsamdan birine kurulur: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> veya <code>user</code>. Bu kapsam, hangi çalıştırmaların onu kullanabileceği konusunda sert bir tavandır ve yetkiler onu yalnızca daraltabilir, asla genişletemez; yani kendi hesabınızla kurduğunuz bir bağlayıcı, sessizce kuruluş genelinde bir bağlayıcıya dönüşemez.",
-      "who": "Kimin nerede kurabileceği aynı biçimi izler: bir sahip her kapsamda örnek yönetir; bir yönetici paylaşılan kapsamları ve kendisininkini yönetir; diğer herkes bağlayıcıları kendi <code>user</code> kapsamında kurar ve ulaşmaya hak kazandığı paylaşılan örnekleri görebilir."
+      "who": "Kimin nerede kurabileceği aynı biçimi izler: kuruluşun Owner ve Admin rolleri her kapsamdaki kurulumları yönetir; diğer herkes bağlayıcıları kendi <code>user</code> kapsamında kurar ve ulaşmaya hak kazandığı paylaşılan örnekleri görebilir."
     },
     "tools": {
       "heading": "Bir ajana araç vermek",
@@ -105,7 +105,8 @@
         "documentsWrite": "Bunları taslak olarak hazırlama ve düzenleme ve bir belgeyi yayımlamayı isteme",
         "clientsRead": "Müşteri gelen kutusu, kişiler, kişi listeleri, bültenler ve iletişim formları",
         "clientsWrite": "Notlar, üstlenme, atama ve kapatma; kişi listeleri ve bültenlerin hazırlanması",
-        "clientsSend": "Bir müşterinin aldığı her şey: bir yanıt, bir ilk e-posta veya bir SMS. Kişi işaretlemedikçe asla işaretlenmez"
+        "clientsSend": "Bir müşterinin aldığı her şey: bir yanıt, bir ilk e-posta veya bir SMS. Kişi işaretlemedikçe asla işaretlenmez",
+        "websiteTools": "Ekibinizin kayıtlı web sitesinin sayfa araçları; denetleyebileceğiniz barındırılan bir tarayıcıda çalıştırılır. Kişi işaretlemedikçe asla işaretlenmez"
       },
       "missingScope": "İhtiyaç duyduğu kapsam olmadan yapılan bir çağrı, bir aktarım hatası olarak değil, istenmesi gereken kapsamı adlandıran bir araç sonucu olarak döner; böylece model bir duvara tekrar tekrar çarpmak yerine yararlı bir şey bildirebilir.",
       "trackers": "Harici izleyiciler için ayrı bir araç ailesi yoktur. Bir pano, görevleri Nessie’de doğmuş olsun ya da Linear, Jira, GitHub veya Trello’dan yansıtılmış olsun, bir panodur; bu yüzden tek bir araç seti ikisini de kapsar ve her görev hangisinden geldiğini söyler. Fark yazmada yatar: salt okunur bir kaynaktan yansıtılan bir pano, yazmayı sözle reddeder ve ajana, ticket’ın diğer sisteme ait olduğunu ve yeniden denemenin işe yaramayacağını söyler."

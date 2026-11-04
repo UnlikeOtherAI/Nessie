@@ -34,7 +34,7 @@
     "noRedis": "<strong>Nema Redisa.</strong> Red poslova i realtime transport zasnovani su na Postgresu, po odluci, a ne propustom — Google Cloud stablo iz istog razloga briše svoje Pub/Sub i Redis module.",
     "ports": {
       "heading": "Portovi",
-      "local": "U lokalnom razvoju API je na <code>5454</code>, a admin na <code>5455</code>. Ta dva su fiksna i neprijegovorljiva: ostali alati u repozitoriju, uključujući browser test pakete, to pretpostavljaju, a pokretanje bilo kojeg servisa na drugom portu da bi se izbjegao sukob ruši taj alat umjesto da ga zaobiđe.",
+      "local": "U lokalnom razvoju API je po zadanim postavkama na <code>5454</code>, a admin na <code>5455</code>. Radna kopija repozitorija može uzeti vlastiti par postavljanjem <code>NESSIE_API_PORT</code> i <code>NESSIE_ADMIN_PORT</code>, u okruženju ili u datoteci <code>.env</code> repozitorija; svaki alat u repozitoriju, uključujući browser test pakete, čita iste dvije vrijednosti. Izaberite par prije pokretanja i zadržite ga: premještanje pokrenutog servisa na drugi port ostavlja admin da razgovara s pogrešnim API-jem.",
       "production": "Produkcija je druga stvar, i ovo pravilo na nju ostaje nepromijenjeno. API kontejner sluša interno na <code>5554</code> (fiksirano pomoću <code>NESSIE_API_PORT</code>), a push posrednik na <code>5556</code>, oba iza reverse proxyja."
     }
   },

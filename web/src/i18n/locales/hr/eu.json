@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Gdje radi hostirani proizvod",
-    "text": "Nessie Cloud radi na infrastrukturi tvrtke <strong>Hetzner</strong>, unutar EU-a — regija je Njemačka ili Francuska. Hostirani proizvod kasnije se može preseliti kod francuskog pružatelja usluga.",
+    "text": "Nessie Cloud radi kod <strong>europskih pružatelja hostinga</strong> — Scaleway, Hetzner i drugih. Od svakog pružatelja biramo najbolju uslugu koju nudi, pa različiti dijelovi proizvoda mogu raditi kod različitih pružatelja, i to svi u Europi.",
     "gap": "Sve preciznije od toga — određena lokacija, grad ili podatkovni centar — ovdje se namjerno ne navodi, jer bi zastarjelo a da nitko ne primijeti."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Revizijski trag",
     "recorded": "Bilježi se svaka značajna radnja: tko je djelovao i u kojoj ulozi — osoba, agent, servis — što je učinio, na kojem resursu, u kojoj organizaciji, projektu, timu ili kanalu, je li uspjelo ili je odbijeno, zašto, te ID zahtjeva, adresa i korisnički agent s kojima je stigao.",
-    "chained": "Zapisnik je po dizajnu samo za dodavanje i ne postoji način da se u njega piše izvana: <code>POST /api/audit-log</code> ne postoji, i to je namjerno. Zapisi su ulančani — svaki nosi SHA-256 sažetak vlastitih kanonskih polja i sažetak prethodnog zapisa te organizacije — pa izmijenjen ili uklonjen redak prekida lanac i to se može otkriti. Vlasnik organizacije može po potrebi proći kroz taj lanac i dobiti informaciju gdje se prvi put prekinuo, ako jest.",
+    "chained": "Zapisnik je po dizajnu samo za dodavanje i ne postoji način da se u njega piše izvana: <code>POST /api/audit-log</code> ne postoji, i to je namjerno. Zapisi su ulančani — svaki nosi SHA-256 sažetak vlastitih kanonskih polja i sažetak prethodnog zapisa te organizacije — pa izmijenjen ili uklonjen redak prekida lanac i to se može otkriti. Vlasnik ili administrator organizacije može po potrebi proći kroz taj lanac i dobiti informaciju gdje se prvi put prekinuo, ako jest.",
     "qualifications": "Dvije iskrene napomene. Lanac čini zapisnik <em>otkrivim pri neovlaštenoj izmjeni</em>, a ne imunim na nju: iza njega nema opoziva prava pisanja na razini baze podataka ni pohrane jednokratnog upisa, pa je jamstvo otkrivanje, a ne sprječavanje. I zapisi se prema zadanim postavkama čuvaju neograničeno — konfigurabilno zadržavanje s izvozom prije brisanja predviđeno je, ali nije izgrađeno. Zapisi također ne smiju sadržavati tajne ni cjelovita tijela zahtjeva, a fiksni skup naziva osjetljivih polja metapodataka briše se pri unosu."
   },
   "ledger": {
     "title": "Knjiga troškova",
-    "recorded": "Svaki poziv modela bilježi se uz organizaciju te uz korisnika, tim, projekt, kanal, agenta i izvođenje iz kojeg dolazi, s utrošenim tokenima, a trošak koji je prijavio pružatelj i Nessiejeva vlastita procjena čuvaju se jedno uz drugo. Metrika koju pružatelj ne prijavljuje pohranjuje se kao null umjesto da se pogađa. Izvještaje može čitati vlasnik organizacije.",
+    "recorded": "Svaki poziv modela bilježi se uz organizaciju te uz korisnika, tim, projekt, kanal, agenta i izvođenje iz kojeg dolazi, s utrošenim tokenima, a trošak koji je prijavio pružatelj i Nessiejeva vlastita procjena čuvaju se jedno uz drugo. Metrika koju pružatelj ne prijavljuje pohranjuje se kao null umjesto da se pogađa. Izvještaje može čitati vlasnik ili administrator organizacije.",
     "telemetry": "Ova knjiga je operativna telemetrija — koliko je organizacija potrošila i u čije ime. Nije račun niti tijelo koje obračunava naplatu."
   },
   "thirdParties": {
     "title": "Treće strane, kada koristite hostirani proizvod",
     "fixed": "Hostirana implementacija razgovara s malim, fiksnim skupom servisa. Promet prema modelima i web-pretraga ne idu izravno pružateljima: oboje izlazi kroz jedan pristupnik kojim upravlja UnlikeOtherAI, a iza njega su pružatelji modela i pretrage. Prijava i naplata idu na autentikator tvrtke UnlikeOtherAI. Trezor tajni hostira se samostalno uz aplikaciju. Poveznice za videopozive koje generira poslužitelj prema zadanim postavkama koriste javni servis Jitsi.",
     "off": "Gotovo sve ostalo isključeno je dok operator to ne konfigurira, i to navodi umjesto da tiho zakaže: povezani Google, Microsoft i Slack računi; e-pošta agenata preko Amazon SES-a, koju implementacija vodi u vlastitom računu bez posrednika; push obavijesti za mobilne uređaje i preglednik; konektori za istraživanje i izvore ploča; oblačni preglednici. Dva detalja vrijedi istaknuti jer mijenjaju kamo podaci idu:",
-    "mailboxes": "<strong>Povezani poštanski sandučići ostaju kod vašeg pružatelja.</strong> Pošta se čita preko vašeg vlastitog IMAP ili SMTP poslužitelja; Nessie pohranjuje zapečaćenu lozinku i ništa drugo o računu.",
-    "voice": "<strong>Glasovni pozivi ne prolaze kroz Nessie.</strong> API posreduje vjerodajnicu, a klijent sam otvara audio vezu, pa zvuk nikad ne stiže na Nessie poslužitelj.",
+    "mailboxes": "<strong>Povezani poštanski sandučići ostaju kod vašeg pružatelja.</strong> Pošta se čita uživo od vašeg pružatelja, preko IMAP-a i SMTP-a ili pružateljeve vlastite prijave; Nessie pohranjuje zapečaćenu vjerodajnicu i ništa drugo o računu. Sandučić koji povežete s Clients sandučićem iznimka je: tražite da se njegovi razgovori čuvaju uz svakog kupca, pa se kopiraju.",
+    "voice": "<strong>Glasovni pozivi ne prolaze kroz Nessie.</strong> API posreduje vjerodajnicu, a klijent sam otvara audio vezu. Diktiranje i telefonski pozivi drukčiji su: njihov zvuk prolazi kroz Nessie do pružatelja govora i modela koji ga obrađuju.",
     "headers": "Jedan detalj o inferenciji slijedi isto načelo: potpisana zaglavlja s identitetom pozivatelja šalju se samo konfiguriranom poslužitelju za chat, pa usmjeravanje ugradnji (embeddings) na drugi endpoint tom endpointu nikad ne predaje tvrdnju o delegiranju za osobu čiji se tekst ugrađuje.",
-    "gap": "Na kojem modelu hostirani proizvod radi prema zadanim postavkama i što pružatelj tog modela radi s prometom koji prima — uključujući smije li se koristiti za treniranje — ne navodi se na ovoj stranici dok se to ne može navesti točno i održavati točnim. To je postavka implementacije, a instanca koju sami hostirate bira je za sebe."
+    "providers": "Hostirani proizvod koristi više pružatelja inferencije i među njima bira prema cijeni i kvaliteti. Organizacija će u administraciji moći odabrati koje pružatelje smiju koristiti njezini agenti: samo zapadne, samo europske, samo kineske ili bez preferencije — najučinkovitijeg pružatelja za svaki posao. Instanca koju sami hostirate bira za sebe."
   },
   "yourself": {
     "title": "Vlastiti hosting mijenja sve ovo",

@@ -782,13 +782,13 @@
     "architects": {
       "intro": [
         "Töö, mida arhitektuuribüroo soovib, avaldatakse iga päev kuskil: omavalitsuse hankeportaalis, eluasemeühingu hankenimekirjas, suure ettevõtte pressiteates uue ala kohta. Kaheksaliikmelises büroos pole keegi, kellel oleks tunde kõik läbi lugeda, nii et büroo kuuleb tööst siis, kui konkurent selle võidab.",
-        "Nessie agendid jagavad riigi omavalitsusteks ja haldusüksusteks ning jälgivad iga üksust. Nad jälgivad riigi 500 suurimat ettevõtet, et märgata kõike, mis vajab arhitekti. Kui miski sobib, loeb agent tingimused, võrdleb need teie portfelliga ja koostab huvi avalduse. Teie tulete sisse nelja ettepanekuga, loete need läbi ja kinnitate need, millele tasub pakkuda."
+        "Öelge uurimisagendile, mida jälgida – näiteks kõiki Ühendkuningriigi omavalitsusi ja 500 suurimat ettevõtet – ning ta koostab loendi ise: leiab iga omavalitsuse ja selle hankeportaali, rühmitab need piirkonniti ja kontrollib neid teie määratud ajakava järgi. Ta loeb ettevõtete teadaandeid kõige kohta, mis vajab arhitekti. Kui miski sobib, loeb agent tingimused, võrdleb need teie portfelliga ja koostab huvi avalduse. Teie tulete sisse nelja ettepanekuga, loete need läbi ja kinnitate need, millele tasub pakkuda."
       ],
       "lines": {
         "tenders": {
           "label": "Hanked",
-          "title": "Iga öö loetakse läbi iga omavalitsuse portaal.",
-          "summary": "Kolmsada seitseteist omavalitsust, igaühel oma portaal. Agent loeb need kõik iga öö läbi ja jätab alles need, mis sobivad büroole.",
+          "title": "Iga teie soovitud omavalitsuse portaal loetakse läbi iga öö.",
+          "summary": "Paluge kõiki riigi omavalitsusi ning agent leiab need kõik üles, rühmitab iga omavalitsuse portaali, loeb neid öö jooksul ja jätab alles need, mis sobivad büroole.",
           "stages": [
             "Jälgib iga omavalitsust",
             "Loeb tingimusi",
@@ -825,7 +825,7 @@
       "next": [
         {
           "title": "Loeb portaale öö läbi",
-          "text": "Iga omavalitsus teie piirkondades, iga öö. Mida see leiab, võrreldakse teie portfelliga enne, kui te seda näete.",
+          "text": "Iga omavalitsus loendis, mille ta teile koostas, teie määratud ajakava järgi. Mida ta leiab, võrreldakse teie portfelliga enne, kui te seda näete.",
           "demo": {
             "source": "Omavalitsuste portaalid · 317 jälgitud",
             "query": "arhitektuuriteenused",
@@ -872,7 +872,7 @@
     "builders": {
       "intro": [
         "Ehitusfirma kaotab tööd kahes kohas: hangetes, mida ta ei näinud, ja pakkumistes, mis läksid nädal hiljem, sest kalkulant oli objektil. Siis kaotab ta headuse, kui klient peab helistama, et küsida, miks krohvija ei tulnud.",
-        "Nessie agendid jälgivad avalikke hankeportaale ja eluasemeühinguid piirkondades, kus te töötate, loevad iga päringu, mis firma postkasti jõuab, ja koostavad pakkumise teie enda hinnakirja järgi. Töö ajal muudavad nad objekti juhi kanalis oleva sõnumi kliendile SMS-iga saadetavaks uuenduseks ning tellivad materjali enne, kui veoauto peab ootama."
+        "Öelge Nessie agentidele, milliseid hankeportaale ja eluasemeühinguid jälgida piirkondades, kus te töötate; nad loevad iga päringu, mis firma postkasti jõuab, ja koostavad pakkumise teie enda hinnakirja järgi. Töö ajal muudavad nad objekti juhi kanalis oleva sõnumi kliendile SMS-iga saadetavaks uuenduseks ning tellivad materjali enne, kui veoauto peab ootama."
       ],
       "lines": {
         "tenders": {

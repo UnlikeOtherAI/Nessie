@@ -36,7 +36,7 @@
     "heading": "Šta odlučujete pri povezivanju",
     "intro": "Aplikacija u Nessie radi kao vi i dosiže samo ono do čega vi možete da dođete. Na ekranu za odobravanje birate:",
     "items": [
-      "<strong>Šta sme da radi.</strong> Čitanje i izmenu tabli, čitanje dokumenata i pisanje kao nacrta, rad sa Klijentima, rad u prijemnom sandučetu kupaca i slanje poruka kupcima. Slanje poruka kupcima je isključeno dok ga ne uključite. Objavljivanje dokumenta nikad nije dozvola: aplikacija može samo da pita, a vi odobravate svaki pojedinačno.",
+      "<strong>Šta sme da radi.</strong> Čitanje i izmenu tabli, čitanje dokumenata i pisanje kao nacrta, čitanje Klijenata, rad u Klijentima, slanje poruka kupcima i upravljanje veb sajtom vašeg tima. Slanje poruka kupcima i upravljanje veb sajtom su isključeni dok ih ne uključite. Objavljivanje dokumenta nikad nije dozvola: aplikacija može samo da pita, a vi odobravate svaki pojedinačno.",
       "<strong>Koji timovi.</strong> Tim u kome ste i svaki drugi tim vaše organizacije koji označite. Aplikacija radi u jednom timu u jednom trenutku i nikad ništa ne premešta između njih."
     ],
     "lifetime": "Veza traje 90 dana. Posle toga povežite aplikaciju ponovo."

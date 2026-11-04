@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Hvert tenging nær",
       "scopes": "Uppsetning er sett á eitt af sex gildissviðum: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> eða <code>user</code>. Gildissviðið er harð þak á hvaða keyrslur geta notað hana, og veitingar geta aðeins þrengt það enn frekar, aldrei víkkað — svo tengill sem þú settir upp með þínum eigin aðgangi getur ekki orðið að aðgangi allrar stofnunarinnar í laumi.",
-      "who": "Hver má setja upp hvar fylgir sama formi: eigandi stýrir uppsetningum á öllum gildissviðum; stjórnandi stýrir sameiginlegu gildissviðunum og sínum eigin; allir aðrir setja upp tengla á eigin <code>user</code>-gildissviði og geta séð sameiginlegar uppsetningar sem þeir eiga rétt á að ná til."
+      "who": "Hver má setja upp hvar fylgir sama formi: eigendur og stjórnendur stofnunarinnar stýra uppsetningum á öllum gildissviðum; allir aðrir setja upp tengla á eigin <code>user</code>-gildissviði og geta séð sameiginlegar uppsetningar sem þeir eiga rétt á að ná til."
     },
     "tools": {
       "heading": "Að gefa fulltrúa verkfæri",
@@ -105,7 +105,8 @@
         "documentsWrite": "Að semja þau og breyta, og að biðja um birtingu á skjali",
         "clientsRead": "Pósthólf viðskiptavina, tengiliði, tengiliðalista, fréttabréf og tengiliðaeyðublöð",
         "clientsWrite": "Minnispunkta, töku mála, úthlutun og lokun samtala, tengiliðalista og undirbúning fréttabréfa",
-        "clientsSend": "Allt sem viðskiptavinur fær: svar, fyrsta tölvupóst eða textaskilaboð. Aldrei hakað nema manneskjan hakar við það"
+        "clientsSend": "Allt sem viðskiptavinur fær: svar, fyrsta tölvupóst eða textaskilaboð. Aldrei hakað nema manneskjan hakar við það",
+        "websiteTools": "Síðuverkfæri skráðrar vefsíðu teymisins þíns, notuð í hýstum vafra sem þú mátt stjórna. Aldrei hakað nema manneskjan hakar við það"
       },
       "missingScope": "Kall án gildissviðsins sem það þarfnast kemur til baka sem niðurstaða verkfæris sem nefnir gildissviðið sem þarf að biðja um, ekki sem flutningsvilla, svo líkanið geti sagt eitthvað gagnlegt í stað þess að reyna aftur inn í vegg.",
       "trackers": "Það er engin sérstök verkfærafjölskylda fyrir ytri rakningarkerfi. Tafla er tafla hvort sem verkefnin eiga uppruna sinn í Nessie eða eru speglaðar úr Linear, Jira, GitHub eða Trello, svo eitt verkfærasett nær yfir bæði, og hvert verkefni segir hvort er. Það sem er ólíkt er skrifun: tafla sem speglast úr uppsprettu sem er aðeins lesin hafnar skrifun með orðum, og segir fulltrúanum að hitt kerfið eigi miðann og að það hjálpi ekki að reyna aftur."

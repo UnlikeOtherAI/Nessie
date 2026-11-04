@@ -87,7 +87,7 @@
   },
   "families": {
     "heading": "Les famílies de recursos",
-    "intro": "Hi ha uns 665 endpoints repartits en 95 mòduls de rutes, massa per enumerar-los. S’agrupen en famílies, i un cop saps el prefix d’una família, les rutes individuals són previsibles: una col·lecció sota el prefix, un registre a sota i les accions amb nom com a subrutes <code>POST</code>.",
+    "intro": "Hi ha molt més de mil endpoints, massa per enumerar-los. S’agrupen en famílies, i un cop saps el prefix d’una família, les rutes individuals són previsibles: una col·lecció sota el prefix, un registre a sota i les accions amb nom com a subrutes <code>POST</code>.",
     "columns": {
       "family": "Família",
       "prefix": "Prefix",
@@ -103,7 +103,7 @@
         "family": "Aprovacions"
       },
       "audit": {
-        "covers": "El registre d’auditoria de l’organització, amb encadenament de hashes i un endpoint de verificació. Només per al propietari.",
+        "covers": "El registre d’auditoria de l’organització, amb encadenament de hashes i un endpoint de verificació. Propietaris i administradors.",
         "family": "Auditoria"
       },
       "auth": {
@@ -123,7 +123,7 @@
         "family": "Eines connectades"
       },
       "cost": {
-        "covers": "Comptabilitat de tokens i costos, pressupostos i temps d’execució; per separat, crèdits i recàrregues. Només per al propietari.",
+        "covers": "Comptabilitat de tokens i costos, pressupostos i temps d’execució; per separat, crèdits i recàrregues. Propietaris i administradors.",
         "family": "Cost i ús"
       },
       "executors": {
@@ -171,7 +171,7 @@
         "family": "Pujades"
       }
     },
-    "rights": "Els drets s’apliquen per ruta, no per família. En termes generals: el registre d’auditoria, el registre de costos, les regles de política i el pla de control d’inferència són superfícies només per al propietari de l’organització, mentre que les converses, els projectes, el coneixement i les aprovacions estan oberts a qualsevol membre i es limiten a allò que aquell membre pot veure realment."
+    "rights": "Els drets s’apliquen per ruta, no per família. En termes generals: el registre d’auditoria, el registre de costos, les regles de política i el pla de control d’inferència són superfícies per als propietaris i administradors de l’organització, mentre que les converses, els projectes, el coneixement i les aprovacions estan oberts a qualsevol membre i es limiten a allò que aquell membre pot veure realment."
   },
   "examples": {
     "heading": "Exemples pràctics",

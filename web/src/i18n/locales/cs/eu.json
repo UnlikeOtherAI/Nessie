@@ -6,7 +6,7 @@
   },
   "hosted": {
     "title": "Kde běží hostovaný produkt",
-    "text": "Nessie Cloud běží u společnosti <strong>Hetzner</strong> uvnitř EU — v regionu Německo nebo Francie. Hostovaný produkt se může později přesunout k francouzskému poskytovateli.",
+    "text": "Nessie Cloud běží u <strong>evropských hostingových poskytovatelů</strong> — Scaleway, Hetzner a dalších. Od každého poskytovatele vybíráme nejlepší službu, kterou nabízí, takže různé části produktu mohou běžet u různých poskytovatelů, všichni v Evropě.",
     "gap": "Cokoli přesnějšího — konkrétní lokalitu, město nebo datové centrum — tu záměrně neuvádíme, protože by zastarávalo, aniž by si toho někdo všiml."
   },
   "selfHosting": {
@@ -44,22 +44,22 @@
   "audit": {
     "title": "Auditní stopa",
     "recorded": "Zaznamenává se každá významná akce: kdo jednal a v jaké roli — osoba, agent, služba —, co udělal, s jakým zdrojem, v jaké organizaci, projektu, týmu nebo kanálu, zda to uspělo, nebo bylo zamítnuto, proč, a s jakým ID požadavku, adresou a user agentem to přišlo.",
-    "chained": "Záznam je od základu pouze pro přidávání a zvenčí do něj nelze nic zapsat: <code>POST /api/audit-log</code> neexistuje a je to záměr. Položky jsou zřetězené — každá nese otisk SHA-256 svých kanonických polí plus otisk předchozí položky téže organizace —, takže upravený nebo odstraněný řádek řetězec přeruší a dá se zjistit. Vlastník organizace může řetězec kdykoli projít a pokud se přerušil, dozví se, kde poprvé.",
+    "chained": "Záznam je od základu pouze pro přidávání a zvenčí do něj nelze nic zapsat: <code>POST /api/audit-log</code> neexistuje a je to záměr. Položky jsou zřetězené — každá nese otisk SHA-256 svých kanonických polí plus otisk předchozí položky téže organizace —, takže upravený nebo odstraněný řádek řetězec přeruší a dá se zjistit. Vlastník nebo správce organizace může řetězec kdykoli projít a pokud se přerušil, dozví se, kde poprvé.",
     "qualifications": "Dvě poctivé výhrady. Řetězec činí záznam <em>odhalitelným při pozměnění</em>, ne imunním vůči pozměňování: za ním není odebrání práv k zápisu na úrovni databáze ani úložiště s jednorázovým zápisem, takže záruka je odhalení, ne prevence. A položky se ve výchozím nastavení uchovávají neomezeně dlouho — konfigurovatelné uchovávání s exportem před smazáním je navržené, ale není postavené. Položky také nesmějí obsahovat tajemství ani celá těla požadavků a pevně daná sada názvů citlivých polí metadat se při zápisu maskuje."
   },
   "ledger": {
     "title": "Účetní kniha nákladů",
-    "recorded": "Každé vyvolání modelu se zaznamenává k organizaci a k uživateli, týmu, projektu, kanálu, agentovi a běhu, ze kterého pochází, s počtem spotřebovaných tokenů a s cenou hlášenou poskytovatelem i vlastním odhadem Nessie vedle sebe. Metrika, kterou poskytovatel nehlásí, se uloží jako null, nikoli jako odhad. Přehledy může číst vlastník organizace.",
+    "recorded": "Každé vyvolání modelu se zaznamenává k organizaci a k uživateli, týmu, projektu, kanálu, agentovi a běhu, ze kterého pochází, s počtem spotřebovaných tokenů a s cenou hlášenou poskytovatelem i vlastním odhadem Nessie vedle sebe. Metrika, kterou poskytovatel nehlásí, se uloží jako null, nikoli jako odhad. Přehledy může číst vlastník nebo správce organizace.",
     "telemetry": "Tato kniha je provozní telemetrie — co organizace utratila a kým. Není to faktura ani fakturační autorita."
   },
   "thirdParties": {
     "title": "Třetí strany, když používáte hostovaný produkt",
     "fixed": "Hostované nasazení komunikuje s malou, pevně danou sadou služeb. Provoz modelů a webové vyhledávání nejdou přímo k poskytovatelům: oba odcházejí přes jednu bránu, kterou provozuje UnlikeOtherAI a za kterou stojí poskytovatelé modelů a vyhledávání. Přihlášení a fakturace jdou na autentizační službu UnlikeOtherAI. Trezor tajemství je provozován samostatně vedle aplikace. Odkazy na videohovory vytvářené serverem ve výchozím stavu míří na veřejnou službu Jitsi.",
     "off": "Téměř vše ostatní je vypnuté, dokud to provozovatel nenakonfiguruje, a říká to, místo aby tiše selhalo: připojené účty Google, Microsoft a Slack; e-mail agentů přes Amazon SES, který nasazení provozuje ve vlastním účtu bez prostředníka; mobilní a prohlížečové push oznámení; konektory výzkumu a zdrojů nástěnek; cloudové prohlížeče. Dva detaily stojí za zmínku, protože mění, kam data míří:",
-    "mailboxes": "<strong>Připojené schránky zůstávají u vašeho poskytovatele.</strong> Pošta se čte přes váš vlastní server IMAP nebo SMTP; Nessie ukládá zapečetěné heslo a nic jiného o účtu.",
-    "voice": "<strong>Hlasové hovory přes Nessie neprocházejí.</strong> API zprostředkuje pouze přihlašovací údaje a klient si zvukové spojení otevře sám, takže zvuk se na server Nessie nikdy nedostane.",
+    "mailboxes": "<strong>Připojené schránky zůstávají u vašeho poskytovatele.</strong> Pošta se čte živě od vašeho poskytovatele, přes IMAP a SMTP nebo přes jeho vlastní přihlášení; Nessie ukládá zapečetěné přihlašovací údaje a nic jiného o účtu. Výjimkou je schránka, kterou připojíte do schránky Klientů: žádáte, aby se její konverzace uchovávaly u jednotlivých zákazníků, takže se kopírují dovnitř.",
+    "voice": "<strong>Hlasové hovory v aplikaci přes Nessie neprocházejí.</strong> API zprostředkuje přihlašovací údaje a klient si zvukové spojení otevře sám. Diktování a telefonní hovory jsou jiné: jejich zvuk jde přes Nessie k poskytovatelům řeči a modelů, kteří ho zpracovávají.",
     "headers": "Jeden detail inference se řídí stejnou zásadou: podepsané hlavičky s identitou volajícího se posílají jen nakonfigurovanému chatovému hostiteli, takže nasměrování embeddingů na jiný koncový bod nikdy tomuto koncovému bodu nepředá tvrzení o delegaci týkající se osoby, jejíž text se embeduje.",
-    "gap": "Na jakém modelu hostovaný produkt ve výchozím stavu běží a co s přijatým provozem dělá poskytovatel tohoto modelu — včetně toho, zda ho smí použít k trénování — tu neuvádíme, dokud to nepůjde uvést přesně a udržet přesné. Je to nastavení nasazení a vlastní instance si ho vybere sama."
+    "providers": "Hostovaný produkt používá několik poskytovatelů inference a vybírá mezi nimi podle ceny a kvality. Organizace bude moci v administraci zvolit, které poskytovatele smějí její agenti používat: jen západní, jen evropské, jen čínské, nebo bez preference — nejefektivnější poskytovatel pro každou úlohu. Vlastní instance si poskytovatele vybírá sama."
   },
   "yourself": {
     "title": "Když ji provozujete sami, vše výše se mění",

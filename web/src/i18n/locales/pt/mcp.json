@@ -42,7 +42,7 @@
     "reach": {
       "heading": "Onde chega uma ligação",
       "scopes": "Uma instância é instalada num de seis âmbitos: <code>system</code>, <code>organization</code>, <code>project</code>, <code>team</code>, <code>channel</code> ou <code>user</code>. Esse âmbito é um limite rígido sobre as execuções que a podem usar, e as concessões só o podem restringir ainda mais, nunca alargar — por isso um conector que instalou com a sua própria conta não se pode tornar silenciosamente um conector de toda a organização.",
-      "who": "Quem pode instalar em cada âmbito segue a mesma lógica: um proprietário gere as instalações em qualquer âmbito; um administrador gere os âmbitos partilhados e os seus próprios; todos os outros instalam conectores no seu próprio âmbito <code>user</code>, e podem ver as instalações partilhadas a que têm direito de aceder."
+      "who": "Quem pode instalar em cada âmbito segue a mesma lógica: os proprietários e administradores da organização gerem as instalações em qualquer âmbito; todos os outros instalam conectores no seu próprio âmbito <code>user</code> e podem ver as instalações partilhadas a que têm direito de aceder."
     },
     "tools": {
       "heading": "Dar uma ferramenta a um agente",
@@ -105,7 +105,8 @@
         "documentsWrite": "Redigir e editar esses documentos, e pedir a publicação de um deles",
         "clientsRead": "A caixa de entrada de clientes, contactos, listas de contactos, newsletters e formulários de contacto",
         "clientsWrite": "Notas, assumir, atribuir e fechar conversas, listas de contactos e preparação de newsletters",
-        "clientsSend": "Tudo o que um cliente recebe: uma resposta, um primeiro email ou uma mensagem de texto. Nunca vem marcado por predefinição; só fica ativo se a pessoa o marcar"
+        "clientsSend": "Tudo o que um cliente recebe: uma resposta, um primeiro email ou uma mensagem de texto. Nunca vem marcado por predefinição; só fica ativo se a pessoa o marcar",
+        "websiteTools": "As ferramentas de página do site registado pela sua equipa, operadas num navegador alojado que pode controlar. Nunca vem marcado, a menos que a pessoa o marque"
       },
       "missingScope": "Uma chamada sem o âmbito de que precisa regressa como resultado de ferramenta que indica o âmbito a pedir, e não como erro de transporte, para que o modelo consiga comunicar algo útil em vez de repetir a tentativa contra um muro.",
       "trackers": "Não existe uma família separada de ferramentas para os sistemas externos de acompanhamento. Um quadro é um quadro, quer as suas tarefas tenham origem no Nessie quer sejam espelhadas do Linear, Jira, GitHub ou Trello, por isso um único conjunto de ferramentas cobre ambos, e cada tarefa indica de onde vem. A diferença está na escrita: um quadro espelhado de uma origem só de leitura recusa uma escrita com uma mensagem explícita, a dizer ao agente que a tarefa pertence ao outro sistema e que repetir a tentativa não resolve."

@@ -16,7 +16,8 @@
     "support": "Appoġġ lill-klijenti mid-dokumenti tiegħek",
     "translation": "Kull lingwa",
     "documents": "Id-dokumenti tiegħek",
-    "employees": "Impjegati diġitali fis-software tiegħek"
+    "employees": "Impjegati diġitali fis-software tiegħek",
+    "browser": "Aġenti bil-browsers"
   },
   "items": {
     "breweries": {
@@ -69,9 +70,9 @@
     },
     "architects": {
       "label": "Studios tal-arkitettura",
-      "subtitle": "Kull kunsill u kull klijent kbir immonitorjat għas-sejħa li jmiss.",
+      "subtitle": "Il-kunsilli u l-klijenti kbar li semmejt, immonitorjati għas-sejħa li jmiss.",
       "title": "Studju tal-arkitettura b’erba’ proposti jistennew kull filgħodu",
-      "summary": "Aġenti li jimmonitorjaw il-portal tal-ippjanar ta’ kull kunsill u l-500 kumpanija l-akbar għal xogħol arkitettoniku, u jkollhom l-offerti abbozzati qabel ma tasal."
+      "summary": "Għid lil aġent josserva kull kunsill u l-akbar kumpaniji għal xogħol arkitettoniku, u l-offerti jkunu abbozzati qabel ma tasal."
     },
     "builders": {
       "label": "Bennejja u kumpaniji tal-kostruzzjoni",

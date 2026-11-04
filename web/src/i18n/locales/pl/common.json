@@ -42,6 +42,10 @@
           "label": "Cyfrowi pracownicy",
           "summary": "Jeden fragment kodu umieszcza agenta w oprogramowaniu, którego już używasz."
         },
+        "browsers": {
+          "label": "Agenci z przeglądarkami",
+          "summary": "Zaloguj konto raz, a agenci będą pracować w dowolnej witrynie, z konektorem lub bez."
+        },
         "industries": {
           "label": "Branże",
           "summary": "Escape roomy, restauracje, architekci, budowlańcy, browary i nie tylko."
@@ -90,6 +94,7 @@
       "sales": "Dział sprzedaży",
       "crm": "CRM i kanały kontaktu z klientami",
       "employees": "Cyfrowi pracownicy",
+      "browsers": "Agenci z przeglądarkami",
       "industries": "Branże"
     },
     "documentation": {
@@ -127,6 +132,11 @@
       "navLabel": "Cyfrowi pracownicy",
       "title": "Cyfrowi pracownicy w twoim własnym oprogramowaniu",
       "summary": "Jeden fragment kodu umieszcza agenta Nessie w aplikacji internetowej lub panelu administracyjnym, z których twój zespół już korzysta."
+    },
+    "browsers": {
+      "navLabel": "Agenci z przeglądarkami",
+      "title": "Agenci, którzy używają przeglądarki jak każdy inny",
+      "summary": "Zaloguj konto raz, a agenci będą pracować w każdej witrynie, z której korzysta twoja firma, z konektorem lub bez."
     },
     "siteAgents": {
       "navLabel": "Konfiguracja agenta witryny",

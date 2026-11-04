@@ -141,10 +141,25 @@
         "text": "Escrita uma vez, lida por cada subscritor na sua língua, enviada por uma pessoa, acompanhada por um agente.",
         "cta": "Campanhas"
       },
+      "mailboxes": {
+        "title": "Caixas de correio partilhadas",
+        "text": "sales@, support@ e bookings@ ligados, cada um com o agente responsável e uma pessoa que decide.",
+        "cta": "Caixas de correio"
+      },
       "support": {
-        "title": "Apoio e redes sociais",
-        "text": "Respostas a partir dos seus próprios documentos, em qualquer língua; publicações e respostas nas suas redes sociais através de um navegador conduzido pelo agente.",
-        "cta": "Apoio e redes sociais"
+        "title": "Apoio ao cliente",
+        "text": "Respostas a partir dos seus próprios documentos, na língua do seu cliente, com uma pessoa à distância de um toque.",
+        "cta": "Apoio"
+      },
+      "browsers": {
+        "title": "Agentes com navegador",
+        "text": "Inicie sessão numa conta uma só vez e os agentes trabalham no seu sistema de reservas, no portal do fornecedor ou nas redes sociais como qualquer pessoa.",
+        "cta": "Como funcionam os navegadores"
+      },
+      "research": {
+        "title": "Pesquisa",
+        "text": "Peça todas as câmaras municipais do país, ou todos os bares de uma região: o agente encontra-os, mapeia-os e continua a vigiá-los.",
+        "cta": "Pesquisa"
       },
       "employees": {
         "title": "Colaboradores digitais",
