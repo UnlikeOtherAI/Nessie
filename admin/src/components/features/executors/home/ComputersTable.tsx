@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { OsGlyph } from './computer-glyphs'
@@ -41,9 +42,14 @@ export const ComputersTable = ({
               <OsGlyph className="h-4 w-4" os={computer.os} />
             </span>
             <div className="grid min-w-0 flex-1 gap-0.5">
-              <span className="flex items-center gap-2">
-                <span className="truncate font-medium text-[color:var(--tx)]">{computer.name}</span>
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="min-w-0 max-w-full truncate font-medium text-[color:var(--tx)]">{computer.name}</span>
                 <Pill height="control" title={presence.title} tone={presence.tone} uppercase={false}>{presence.label}</Pill>
+                {computer.syncing ? (
+                  <span className="shrink-0 text-[color:var(--tx3)]" data-computer-syncing>
+                    <Icon name="refresh" size="sm" title={t('table.syncing')} />
+                  </span>
+                ) : null}
               </span>
               <span className="whitespace-normal text-xs text-[color:var(--tx3)]">
                 {words.os(computer.os)}

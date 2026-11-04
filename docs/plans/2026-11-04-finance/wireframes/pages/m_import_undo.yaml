@@ -1,0 +1,200 @@
+documentType: page
+specVersion: "1.1"
+id: m_import_undo
+page:
+  id: m_import_undo
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_10943
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_10941
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_result
+            - id: icon_10942
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_10940
+              component: heading
+              props:
+                text: Undo statement import
+                level: 1
+              size:
+                width: 180
+            - id: button_10939
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_10951
+          component: divider
+          props: {}
+        - id: alert_1287
+          component: alert
+          props:
+            text: >-
+              4 imported entries are unchanged and can be removed. One entry has since been reconciled and
+              will remain.
+            variant: warning
+        - id: section_1293
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_imported_cleaner_locked
+          children:
+            - id: stack_1290
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_1288
+                  component: text
+                  props:
+                    text: Studio Cleaners
+                - id: text_1289
+                  component: text
+                  props:
+                    text: Reconciled after import · cannot remove automatically
+                    variant: meta
+            - id: text_1291
+              component: text
+              props:
+                text: Review separately
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_1292
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: row_1296
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1294
+              component: button
+              props:
+                label: Remove 4 unchanged entries
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_undo_result
+            - id: button_1295
+              component: button
+              props:
+                label: Keep all entries
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_result
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_10952
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_10944
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_10945
+          component: paragraph
+          props:
+            text: >-
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: divider_10946
+          component: divider
+          props: {}
+        - id: heading_10947
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10948
+          component: paragraph
+          props:
+            text: Undo statement import
+        - id: button_10938
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Undo statement import · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10949
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

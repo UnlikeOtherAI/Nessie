@@ -1,0 +1,164 @@
+documentType: page
+specVersion: "1.1"
+id: m_agent_review
+page:
+  id: m_agent_review
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11463
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11461
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_bulk
+            - id: icon_11462
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11460
+              component: heading
+              props:
+                text: Review receipt suggestions
+                level: 1
+              size:
+                width: 180
+        - id: divider_11466
+          component: divider
+          props: {}
+        - id: paragraph_1654
+          component: paragraph
+          props:
+            text: "You: Review the 3 selected receipts and suggest categories."
+        - id: section_1658
+          component: section
+          props:
+            title: CFO
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: paragraph_1655
+              component: paragraph
+              props:
+                text: >-
+                  OfficeLab → Office supplies. Eurotrain → Travel. Harbour Cafe is already ready; I will leave
+                  it unchanged.
+            - id: table_1656
+              component: stack
+              props:
+                gap: 16
+              children:
+                - id: section_11470
+                  component: section
+                  props:
+                    title: ""
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_11467
+                      component: paragraph
+                      props:
+                        text: "Receipt: OfficeLab"
+                    - id: paragraph_11468
+                      component: paragraph
+                      props:
+                        text: "Current: Uncategorised"
+                    - id: paragraph_11469
+                      component: paragraph
+                      props:
+                        text: "Proposed: Office supplies"
+                - id: section_11474
+                  component: section
+                  props:
+                    title: ""
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_11471
+                      component: paragraph
+                      props:
+                        text: "Receipt: Eurotrain"
+                    - id: paragraph_11472
+                      component: paragraph
+                      props:
+                        text: "Current: Uncategorised"
+                    - id: paragraph_11473
+                      component: paragraph
+                      props:
+                        text: "Proposed: Travel"
+            - id: paragraph_1657
+              component: paragraph
+              props:
+                text: No receipt has been marked ready. The missing exchange rate still needs attention.
+        - id: row_1662
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1659
+              component: button
+              props:
+                label: Apply these 2 category changes
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_result
+            - id: button_1660
+              component: button
+              props:
+                label: Change the request
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_1661
+              component: button
+              props:
+                label: Keep current values
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11475
+          component: text
+          props:
+            text: Northstar · Studio

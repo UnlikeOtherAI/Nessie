@@ -160,6 +160,12 @@ export const getAlertLink = (
     // opens on Mail and calendar by default.
     return { to: `/settings/accounts?tab=ai#local-inference-host-${alert.localInferenceHostId}` }
   }
+  if (alert.kind === 'executor_folder_sync' && alert.executorId) {
+    // The computer's Sync tab, where the request, the problem or the conflict
+    // has its button. Spelled as navigation/computers.ts `computerPath` spells
+    // it: a facade sits below the navigation layer and cannot import it.
+    return { to: `/admin/computers/${encodeURIComponent(alert.executorId)}?tab=sync` }
+  }
   if (alert.kind === 'trigger_machine_access' && alert.triggerId) {
     // The ticket trigger an agent set up for the reader, at its Machine access
     // section, where its author sets the machines up.

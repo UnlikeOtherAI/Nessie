@@ -1,0 +1,103 @@
+documentType: page
+specVersion: "1.1"
+id: m_offline
+page:
+  id: m_offline
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11666
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11664
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_review
+            - id: icon_11665
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11663
+              component: heading
+              props:
+                text: OfficeLab · changes not saved
+                level: 1
+              size:
+                width: 180
+        - id: divider_11669
+          component: divider
+          props: {}
+        - id: alert_2406
+          component: alert
+          props:
+            text: Your changes are not saved yet. Your OfficeLab edits are retained.
+            variant: warning
+        - id: input_2407
+          component: input
+          props:
+            label: Total · GBP
+            value: "120.00"
+            inputType: text
+        - id: select_2408
+          component: select
+          props:
+            label: Category
+            options:
+              - Office supplies
+            placeholder: Office supplies
+        - id: row_2411
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2409
+              component: button
+              props:
+                label: Retry saving
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_saved
+            - id: button_2410
+              component: button
+              props:
+                label: Keep editing
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_review
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11670
+          component: text
+          props:
+            text: Northstar · Studio

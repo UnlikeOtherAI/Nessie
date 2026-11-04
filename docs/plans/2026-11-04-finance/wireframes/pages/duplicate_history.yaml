@@ -1,0 +1,312 @@
+documentType: page
+specVersion: "1.1"
+id: duplicate_history
+page:
+  id: duplicate_history
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4167
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4165
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: duplicates
+            - id: icon_4166
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_4164
+              component: heading
+              props:
+                text: Duplicate decisions
+                level: 1
+            - id: button_4163
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_duplicate_history
+        - id: divider_4181
+          component: divider
+          props: {}
+        - id: split_4180
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_4179
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: section_507
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 0
+                    separators: between
+                  children:
+                    - id: section_500
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_duplicate
+                      children:
+                        - id: stack_497
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_495
+                              component: text
+                              props:
+                                text: OfficeLab · kept first upload
+                            - id: text_496
+                              component: text
+                              props:
+                                text: You · today · email copy excluded
+                                variant: meta
+                        - id: text_498
+                          component: text
+                          props:
+                            text: View decision
+                        - id: icon_499
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_506
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: duplicate_compare
+                      children:
+                        - id: stack_503
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_501
+                              component: text
+                              props:
+                                text: Cafe purchases · kept separate
+                            - id: text_502
+                              component: text
+                              props:
+                                text: Alex · yesterday · two separate purchases
+                                variant: meta
+                        - id: text_504
+                          component: text
+                          props:
+                            text: View comparison
+                        - id: icon_505
+                          component: icon
+                          props:
+                            name: chevron-right
+            - id: section_4178
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_duplicate_history
+                  collapsedKey: help_duplicate_history
+              children:
+                - id: heading_4168
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4169
+                  component: paragraph
+                  props:
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_4170
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_4171
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_4172
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_4173
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_4174
+                  component: divider
+                  props: {}
+                - id: heading_4175
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4176
+                  component: paragraph
+                  props:
+                    text: Duplicate decisions
+                - id: button_4162
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Duplicate decisions · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4177
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_duplicate_history
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4182
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4183
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4184
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

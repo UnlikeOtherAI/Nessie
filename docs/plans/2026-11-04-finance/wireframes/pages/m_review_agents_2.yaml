@@ -1,0 +1,125 @@
+documentType: page
+specVersion: "1.1"
+id: m_review_agents_2
+page:
+  id: m_review_agents_2
+  template: review_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_13749
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_13747
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_review_map
+            - id: icon_13748
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_13746
+              component: heading
+              props:
+                text: Agents · review 2
+                level: 1
+              size:
+                width: 180
+        - id: divider_13752
+          component: divider
+          props: {}
+        - id: button_3250
+          component: button
+          props:
+            label: Invoice message sent
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_sent
+        - id: button_3251
+          component: button
+          props:
+            label: The agent cannot access this
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_denied
+        - id: button_3252
+          component: button
+          props:
+            label: Prepare credit note · INV-014
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_credit
+        - id: button_3253
+          component: button
+          props:
+            label: CFO · request received
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_received
+        - id: button_3254
+          component: button
+          props:
+            label: Review reminder · INV-013
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_reminder
+        - id: button_3255
+          component: button
+          props:
+            label: INV-013 · reminder sent
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_reminder_sent
+        - id: button_3256
+          component: button
+          props:
+            label: Personal assistant · conversation
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_personal
+        - id: button_3257
+          component: button
+          props:
+            label: Prepare OfficeLab draft bill
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_xero

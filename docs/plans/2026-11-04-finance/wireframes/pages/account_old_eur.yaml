@@ -1,0 +1,219 @@
+documentType: page
+specVersion: "1.1"
+id: account_old_eur
+page:
+  id: account_old_eur
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8499
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8497
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: accounts_archived
+            - id: icon_8498
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8496
+              component: heading
+              props:
+                text: Old Euro account
+                level: 1
+            - id: button_8495
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_account_old_eur
+        - id: divider_8506
+          component: divider
+          props: {}
+        - id: split_8505
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_8504
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: badge_2819
+                  component: badge
+                  props:
+                    text: Archived · EUR
+                    variant: outline
+                - id: paragraph_2820
+                  component: paragraph
+                  props:
+                    text: Balance €0.00 · retained historical transactions remain readable.
+                - id: button_2821
+                  component: button
+                  props:
+                    label: Back to archived accounts
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: accounts_archived
+            - id: section_8503
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_account_old_eur
+                  collapsedKey: help_account_old_eur
+              children:
+                - id: heading_8500
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_8501
+                  component: paragraph
+                  props:
+                    text: Old Euro account
+                - id: button_8494
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Old Euro account · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_8502
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_account_old_eur
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8507
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_8508
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_8509
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

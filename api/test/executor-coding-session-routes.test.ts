@@ -133,6 +133,7 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   let current = ownerId
   const app = Fastify()
   registerExecutorRoutes(app, {
+    config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     prisma,
     requireActorContext: () => contextFor(current),
     requireUserActor: () => true,

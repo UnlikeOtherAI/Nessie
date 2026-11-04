@@ -1,0 +1,158 @@
+documentType: page
+specVersion: "1.1"
+id: review_imports_1
+page:
+  id: review_imports_1
+  template: review_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8839
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8837
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_map
+            - id: icon_8838
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8836
+              component: heading
+              props:
+                text: Imports · review 1
+                level: 1
+        - id: divider_8842
+          component: divider
+          props: {}
+        - id: button_3171
+          component: button
+          props:
+            label: Import transactions
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_upload
+        - id: button_3172
+          component: button
+          props:
+            label: Map statement fields
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_mapping
+        - id: button_3173
+          component: button
+          props:
+            label: Save import mapping
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_template
+        - id: button_3174
+          component: button
+          props:
+            label: Review statement import
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_preview
+        - id: button_3175
+          component: button
+          props:
+            label: Fix import row
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_errors
+        - id: button_3176
+          component: button
+          props:
+            label: Already imported entries
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_duplicates
+        - id: button_3177
+          component: button
+          props:
+            label: Import 5 transactions?
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_confirm
+        - id: button_3178
+          component: button
+          props:
+            label: Statement imported
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_result
+        - id: button_3179
+          component: button
+          props:
+            label: Checking import result
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_uncertain
+        - id: button_3180
+          component: button
+          props:
+            label: Undo statement import
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_undo
+        - id: button_3181
+          component: button
+          props:
+            label: Import partly undone
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_undo_result
+        - id: button_3182
+          component: button
+          props:
+            label: Use a saved mapping
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: import_saved_mapping
