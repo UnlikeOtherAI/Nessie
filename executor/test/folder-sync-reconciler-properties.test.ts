@@ -169,8 +169,8 @@ test('the pure engine modules import no file system, process or network module',
   const modules = readdirSync(dir).filter((name) => name.endsWith('.ts'))
   for (const name of [
     'reconciler.ts', 'path-mapping.ts', 'merge.ts', 'plan-brake.ts', 'index-store.ts', 'ignore.ts', 'line-diff.ts',
-    'reconcile-classify.ts', 'reconcile-context.ts', 'reconcile-entries.ts', 'reconcile-manifest.ts',
-    'reconcile-model.ts', 'reconcile-untracked.ts',
+    'reconcile-classify.ts', 'reconcile-conflicts.ts', 'reconcile-context.ts', 'reconcile-entries.ts',
+    'reconcile-manifest.ts', 'reconcile-model.ts', 'reconcile-untracked.ts',
   ]) {
     assert.ok(modules.includes(name), `${name} exists`)
     const source = readFileSync(join(dir, name), 'utf8')

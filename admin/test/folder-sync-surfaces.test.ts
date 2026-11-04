@@ -40,6 +40,10 @@ test('the Sync tab says Up to date only when nothing is pending, waiting or in c
   assert.equal(computerSyncState(waiting), 'syncing')
   const conflicted = sync({ report: { state: 'syncing', counts: counts({ openConflicts: 1 }), lastReconcileAt: null } })
   assert.equal(computerSyncState(conflicted), 'needs_attention')
+  // An entry resting in error holds a change that is in neither place: the
+  // engine may still say up_to_date, the tab may not (the tray does not either).
+  const failing = sync({ report: { state: 'up_to_date', counts: counts({ errors: 1 }), lastReconcileAt: null } })
+  assert.equal(computerSyncState(failing), 'needs_attention')
   assert.equal(computerSyncState(sync({ report: null })), 'starting')
   assert.equal(computerSyncState(sync({ report: { state: 'disk_full', counts: counts(), lastReconcileAt: null } })),
     'disk_full')

@@ -138,6 +138,36 @@ dbTest('a two-part file becomes a page; corrupt parts are refused; a retried com
   }
 })
 
+dbTest('a second session for a page key already used answers its page and keeps no second copy', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const bytes = randomBytes(256)
+    const intent = newPage(world)
+    const first = await begin(prisma, world, intent, bytes)
+    await sendAll(prisma, world, first.uploadId, bytes)
+    const created = await complete(prisma, world, first.uploadId)
+    // The daemon lost its session (a crash before it was recorded) and begins
+    // the same page again under a new session key.
+    const again = await begin(prisma, world, intent, bytes)
+    assert.notEqual(again.uploadId, first.uploadId)
+    await sendAll(prisma, world, again.uploadId, bytes)
+    const replayed = await complete(prisma, world, again.uploadId)
+    assert.equal(replayed.page.id, created.page.id)
+    assert.equal(await prisma.knowledgePage.count({ where: { organizationId: world.organizationId, kind: 'file' } }), 1)
+    assert.equal(await prisma.attachment.count({ where: { organizationId: world.organizationId } }), 1,
+      'the replayed session\'s bytes are not left stored and accounted')
+    const usage = await prisma.storageUsageEvent.aggregate({
+      where: { organizationId: world.organizationId }, _sum: { deltaBytes: true },
+    })
+    assert.equal(usage._sum.deltaBytes, BigInt(bytes.length), 'accounted once')
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
 dbTest('a full quota refuses the upload and leaves no page, no receipt and no bytes', async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)

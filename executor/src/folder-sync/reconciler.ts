@@ -29,10 +29,15 @@ export const reconcile = (input: ReconcileInput): ReconcilePlan => {
 
   const decisions = decide(ctx, states, entries)
   const settled = new Set<string>()
-  const planner = new EntryPlanner(ctx, decisions, settled)
-  const ordered = [...states].sort((a, b) => (
-    depthOf(a.L?.item?.relPath ?? a.entry.relPath) - depthOf(b.L?.item?.relPath ?? b.entry.relPath)
-  ))
+  const items = new Map(states.map((state) => [state.entry.pageId, state.L?.item ?? null]))
+  const planner = new EntryPlanner(ctx, decisions, settled, items)
+  // Top-down on both sides: an entry comes after the folders that hold it
+  // here and the ones that hold it in Nessie, whose moves decide where it goes.
+  const depthOfState = (state: EntryPlanState) => {
+    const here = depthOf(state.L?.item?.relPath ?? state.entry.relPath)
+    return Math.max(here, state.mapped === null ? here : depthOf(state.mapped))
+  }
+  const ordered = [...states].sort((a, b) => depthOfState(a) - depthOfState(b))
   for (const state of ordered) planner.planEntry(state)
 
   planRemoteOnly(ctx, new Set([...entries.keys(), ...decisions.adoptedTwins]))
@@ -84,21 +89,46 @@ const classifyAll = (ctx: ReconcileContext): EntryPlanState[] => {
   const heldByOther = (entry: SyncEntry, item: LocalScanItem) => item.fileId !== null
     && item.fileId !== entry.local?.fileId
     && (atPath.get(entry.relPath) ?? []).some((other) => other !== entry && other.local?.fileId === item.fileId)
-  const states = input.entries.map((entry): EntryPlanState => {
-    const L: LocalState | null = classifyLocal(entry, local, input.now, isUntracked, heldByOther)
+  // Folders before what they hold: an item whose folder moved is looked for where the folder took it.
+  const folderMoves: Array<{ from: string; to: string }> = []
+  const carriedTo = (relPath: string): string | null => {
+    const move = folderMoves.filter(({ from }) => relPath !== from && isWithin(relPath, from))
+      .sort((a, b) => b.from.length - a.from.length)[0]
+    return move ? `${move.to}${relPath.slice(move.from.length)}` : null
+  }
+  const byDepth = [...input.entries].sort((a, b) => depthOf(a.relPath) - depthOf(b.relPath))
+  const classified = new Map(byDepth.map((entry): [string, EntryPlanState] => {
+    const carried = carriedTo(entry.relPath)
+    const L: LocalState | null = classifyLocal(entry, local, input.now, isUntracked, heldByOther, carried)
     // First claim wins: a second entry with the same file id is a delete.
-    if (L?.change === 'moved' && L.item) movedTo.add(L.item.relPath)
+    if (L?.change === 'moved' && L.item) {
+      movedTo.add(L.item.relPath)
+      if (entry.kind === 'folder') folderMoves.push({ from: entry.relPath, to: L.item.relPath })
+    }
     const page = ctx.pages.get(entry.pageId) ?? null
     const mapped = page ? ctx.mapping.paths.get(page.id) ?? null : null
-    return { entry, L, R: classifyRemote(entry, page, mapped, input.remote), mapped }
-  })
+    return [entry.pageId, { entry, L, R: classifyRemote(entry, page, mapped, input.remote), mapped }]
+  }))
+  const states = input.entries.map((entry) => classified.get(entry.pageId)!)
   for (const item of input.local.items) {
     if (isUntracked(item) && (item.type === 'link' || !isIgnoredPath(item.relPath))) {
       ctx.untracked.set(item.relPath, { item, consumed: false })
     }
   }
   for (const entry of input.entries) ctx.knowSpaceDir(firstSegment(entry.relPath), entry.spaceId)
+  for (const [spaceId, dir] of Object.entries(input.spaceDirs ?? {})) ctx.knowSpaceDir(dir, spaceId)
   return states
+}
+
+/**
+ * A space's directory as this computer last left it, for a space none of
+ * whose entries says where it is (it holds nothing tracked): only when the
+ * scan walked it and found it.
+ */
+const emptySpaceDirs = (ctx: ReconcileContext): Array<[spaceId: string, dir: string]> => {
+  const tracked = new Set(ctx.input.entries.map((entry) => entry.spaceId))
+  return Object.entries(ctx.input.spaceDirs ?? {}).filter(([spaceId, dir]) => !tracked.has(spaceId)
+    && ctx.local.inScope(dir) && ctx.local.byPath.get(dir)?.type === 'directory')
 }
 
 /** C26: a renamed space renames its directory; everything in it follows. */
@@ -110,6 +140,7 @@ const planSpaceRenames = (ctx: ReconcileContext): void => {
     dirs.set(dir, (dirs.get(dir) ?? 0) + 1)
     oldDirs.set(entry.spaceId, dirs)
   }
+  for (const [spaceId, dir] of emptySpaceDirs(ctx)) oldDirs.set(spaceId, new Map([[dir, 0]]))
   const pending = new Map<string, { oldDir: string; wanted: string }>()
   for (const [spaceId, dirs] of oldDirs) {
     const wanted = ctx.mapping.spaceDirs.get(spaceId)
@@ -173,21 +204,35 @@ const planLostSpaces = (ctx: ReconcileContext, states: readonly EntryPlanState[]
       }
     }
     if (!dirItem || dirItem.type !== 'directory') continue
+    trashSpaceDir(ctx, spaceId, dir, dirItem)
     dirs.push(dir)
-    ctx.plan.add(PHASE.vacate, {
-      type: 'trashLocal',
-      pageId: null,
-      relPath: dir,
-      expect: { base: null, local: ctx.expectItem(dirItem, null) },
-    }, dir)
-    ctx.plan.record('access_removed', { pageId: null, relPath: dir }, spaceId)
-    for (const { item } of ctx.untracked.values()) {
-      if (item.type === 'file' && isWithin(ctx.current(item.relPath), dir)) {
-        ctx.plan.record('access_removed_edit_kept', { pageId: null, relPath: ctx.current(item.relPath) }, item.contentHash ?? '')
-      }
-    }
+  }
+  // A lost space that held nothing tracked here still leaves its directory.
+  const { spaces, excludedSpaceIds } = ctx.input.remote
+  const mirrored = (spaceId: string) => !excludedSpaceIds.includes(spaceId)
+    && spaces.some((space) => space.id === spaceId)
+  const mappedDirs = new Set([...ctx.mapping.spaceDirs.values()].map((dir) => nameKey(dir)))
+  for (const [spaceId, dir] of emptySpaceDirs(ctx)) {
+    if (mirrored(spaceId) || mappedDirs.has(nameKey(dir))) continue
+    trashSpaceDir(ctx, spaceId, dir, ctx.local.byPath.get(dir)!)
+    dirs.push(dir)
   }
   return dirs
+}
+
+const trashSpaceDir = (ctx: ReconcileContext, spaceId: string, dir: string, dirItem: LocalScanItem): void => {
+  ctx.plan.add(PHASE.vacate, {
+    type: 'trashLocal',
+    pageId: null,
+    relPath: dir,
+    expect: { base: null, local: ctx.expectItem(dirItem, null) },
+  }, dir)
+  ctx.plan.record('access_removed', { pageId: null, relPath: dir }, spaceId)
+  for (const { item } of ctx.untracked.values()) {
+    if (item.type === 'file' && isWithin(ctx.current(item.relPath), dir)) {
+      ctx.plan.record('access_removed_edit_kept', { pageId: null, relPath: ctx.current(item.relPath) }, item.contentHash ?? '')
+    }
+  }
 }
 
 /** An entry's ancestor entries, nearest first. */

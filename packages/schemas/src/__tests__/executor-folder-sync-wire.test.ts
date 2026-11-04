@@ -43,7 +43,7 @@ import {
 } from './executor-folder-sync-fixtures.js'
 
 test('the signed payload is the body without its signature, and binds the operation', () => {
-  const body = { ...signed('archive'), pageId: ids.page, baseRevision: 3, heldDeleteBatchId: null }
+  const body = { ...signed('archive'), pageId: ids.page, baseRevision: 3, descendantCount: 0, heldDeleteBatchId: null }
   roundTrips(FolderSyncArchiveRequestSchema, body)
   const payload: Record<string, unknown> = { ...body }
   delete payload.signature

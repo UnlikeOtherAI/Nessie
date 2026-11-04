@@ -155,7 +155,12 @@ a spreadsheet version (memoised per version), a file's stored bytes (its
 `sourceContentHash` when Nessie keeps one, otherwise a digest of the stored
 object, cached per replica). Images are re-encoded on upload when the
 organisation strips metadata, so the stored bytes can differ from the sent
-ones; the client always takes the server's head as its new base.
+ones; the client always takes the server's head as its new base. When the
+head it gets back differs from what it sent (a re-encoded photo without its
+EXIF/GPS, Markdown whose front matter, footnotes or raw HTML came back
+rewritten), the file is replaced by Nessie's bytes only after the sent bytes
+are copied to the local trash (Deleted files, 30 days): the original is never
+lost, but the synced file is Nessie's version.
 
 ### Documents as Markdown
 
@@ -366,6 +371,13 @@ won) and `details.reason`:
 | `head_changed` | A content or placement write moved the revision on | replan; when the head version is still the base's, apply the placement locally and resend the same bytes at the new revision |
 | `lifecycle_changed` | An archive, restore or publish moved the revision on (read from the page's journal rows) | replan |
 | `subtree_changed` | An archive's `descendantCount` no longer matches the live descendants | replan; the brake rules are unchanged |
+
+An archive takes only pages the mirror shows: if any live page under it is
+one the computer was never shown (restricted, agent-private, excluded as
+sensitive, undisclosed), the whole archive is refused
+`EXECUTOR_FOLDER_SYNC_READ_ONLY` and the daemon restores the folder (R1); a
+`descendantCount` is required on every archive. A move or archive of a page
+read-only on the computer is refused the same way.
 
 An archived or deleted page answers `EXECUTOR_FOLDER_SYNC_NOT_FOUND`; sync
 never recreates a page implicitly — the client keeps its edit as a new page
@@ -713,7 +725,11 @@ resumes; a fresh folder gets a new `syncId`.
 
 The root rule (`syncRootRefusal`): absolute; an existing directory the
 account can write; not a link; not inside, equal to or containing any
-workspace folder or the agents' `~/Nessie`; nowhere near the executor's state.
+workspace folder or the agents' `~/Nessie`; nowhere near the executor's state;
+not inside another sync's team folder on this computer
+(`root_inside_other_sync`, found from the markers beside and above the root).
+Independently, a scan never walks into a directory that holds a sync marker:
+another team's mirror there is that team's, never this team's new files.
 `~/Documents/Nessie` is created on first use when it is the chosen default;
 any other root must exist. The mirror is never added to `workspaceFolders`:
 agents reach documents through the knowledge tools under disclosure rules, and

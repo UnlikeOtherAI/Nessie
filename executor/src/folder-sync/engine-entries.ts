@@ -92,12 +92,19 @@ export const refreshedEntries = (
   const pages = new Map(manifest.pages.map((page) => [page.id, page]))
   const mapping = mapTree(manifest.spaces, manifest.pages)
   const changed: SyncEntry[] = []
+  // Two entries can name one path for a pass (one's item moved away first): the
+  // item there is the one whose file id it carries, and the other must not take it.
+  const othersOwn = (entry: SyncEntry, item: LocalScanItem) => item.fileId !== null
+    && item.fileId !== entry.local?.fileId
+    && entries.some((other) => other !== entry && other.relPath === entry.relPath
+      && other.local?.fileId === item.fileId)
   for (const entry of entries) {
     if (!untouched(entry.pageId)) continue
     const page = pages.get(entry.pageId)
     let next: SyncEntry = entry
     const item = scanned.get(entry.relPath)
-    if (item && (item.type === 'directory') === (entry.kind === 'folder') && item.type !== 'link') {
+    if (item && (item.type === 'directory') === (entry.kind === 'folder') && item.type !== 'link'
+      && !othersOwn(entry, item)) {
       const hash = entry.kind === 'folder' ? null
         : item.contentHash ?? (localUnchanged(entry.local, item) ? entry.local!.contentHash : undefined)
       if (hash !== undefined) {
@@ -127,4 +134,23 @@ export const refreshedEntries = (
     if (!sameJson(comparable(next), comparable(entry))) changed.push(next)
   }
   return changed
+}
+
+/**
+ * Space id → the directory that holds it here after a pass: its mapped
+ * directory once that exists, else the one it had (a rename still to come),
+ * else none. `present` is the team folder's top-level directory names.
+ */
+export const spaceDirsNow = (
+  manifest: RemoteManifest, previous: Readonly<Record<string, string>>, present: ReadonlySet<string>,
+): Record<string, string> => {
+  const mapped = mapTree(manifest.spaces, manifest.pages).spaceDirs
+  const next: Record<string, string> = {}
+  for (const spaceId of new Set([...Object.keys(previous), ...mapped.keys()])) {
+    const now = mapped.get(spaceId)
+    const before = previous[spaceId]
+    if (now !== undefined && present.has(now)) next[spaceId] = now
+    else if (before !== undefined && present.has(before)) next[spaceId] = before
+  }
+  return next
 }

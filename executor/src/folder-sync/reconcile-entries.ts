@@ -1,14 +1,11 @@
-import {
-  FOLDER_SYNC_MERGE_MAX_BYTES,
-  FOLDER_SYNC_TIMING,
-  type SyncPage,
-} from '@nessie/schemas'
+import { FOLDER_SYNC_TIMING, type SyncPage } from '@nessie/schemas'
 
-import { PHASE, operationKeyFor, pageKeyFor, quarantineCopyName } from './reconcile-model.js'
+import { PHASE, operationKeyFor, pageKeyFor, quarantineCopyName, type LocalScanItem } from './reconcile-model.js'
 import { localUnchanged, type LocalState, type RemoteState } from './reconcile-classify.js'
+import { SYNC_COMMENT, openConflictOf, planBothChanged, planDivergeIntoCopy } from './reconcile-conflicts.js'
 import { readOnlyReasonCode, type ReconcileContext } from './reconcile-context.js'
 import { baseName, idTag, isWithin, nameKey, parentPath, titleForLocalName } from './path-mapping.js'
-import type { ExpectedLocal, ReconcileAction, RemoteParent, SyncEntry } from './types.js'
+import type { ReconcileAction, RemoteParent, SyncEntry } from './types.js'
 
 /**
  * One entry's row of the conflict matrix (plan §3): its local change L and
@@ -55,24 +52,13 @@ export type ArchiveCandidate = {
   spaceId: string
 }
 
-const SYNC_COMMENT = (computer: string) => `Synced from ${computer}`
-const MERGE_COMMENT = (computer: string) => `Merged edits from ${computer}`
-
-/**
- * R3 applies to exact Markdown documents and text files within the merge cap,
- * and only while the base text is held locally (A7): a missing base is R2,
- * never a fabricated ancestor.
- */
-const mergeable = (entry: SyncEntry, page: SyncPage, size: number, hasBase: boolean): boolean => {
-  if (!hasBase || entry.base.versionId === null || !page.head) return false
-  if (size > FOLDER_SYNC_MERGE_MAX_BYTES || page.head.byteLength > FOLDER_SYNC_MERGE_MAX_BYTES) return false
-  if (entry.kind === 'document') return page.fidelity === 'exact'
-  return entry.kind === 'file'
-    && (page.head.mime.startsWith('text/') || ['md', 'markdown', 'txt'].includes(page.head.extension ?? ''))
-}
-
 const isAncestorIn = (relPath: string, folders: readonly string[]): boolean =>
   folders.some((folder) => relPath !== folder && isWithin(relPath, folder))
+
+/** Strictly inside `ancestor`, comparing names as a case-insensitive disk does. */
+const below = (relPath: string, ancestor: string): boolean => nameKey(relPath).startsWith(`${nameKey(ancestor)}/`)
+
+type MoveExpect = Extract<ReconcileAction, { type: 'moveLocal' }>['expect']
 
 export class EntryPlanner {
   constructor(
@@ -80,6 +66,8 @@ export class EntryPlanner {
     private readonly decisions: EntryDecisions,
     /** Entries this pass settled with nothing to do. */
     private readonly settled: Set<string>,
+    /** Page id → the item each entry stands for on disk now (classified L). */
+    private readonly items: ReadonlyMap<string, LocalScanItem | null> = new Map(),
   ) {}
 
   private get plan() { return this.ctx.plan }
@@ -126,17 +114,6 @@ export class EntryPlanner {
     }
   }
 
-  private tooLarge(entry: SyncEntry, L: LocalState, cur: string): boolean {
-    if (!L.item || L.item.size <= this.ctx.input.maxUploadBytes) return false
-    if (entry) this.plan.setState(entry, 'error', { code: 'too_large', message: 'Too large to upload.' })
-    this.plan.record('too_large', { pageId: entry?.pageId ?? null, relPath: cur }, L.contentHash ?? '')
-    return true
-  }
-
-  private expectNow(L: LocalState, entry: SyncEntry): ExpectedLocal | null {
-    return L.item ? this.ctx.expectItem(L.item, L.contentHash) : this.ctx.expectEntryLocal(entry)
-  }
-
   // ── R deleted: archived in Nessie (R4, R5, C2, C5b) ──────────────────────
 
   private remoteDeleted(state: EntryPlanState, cur: string): void {
@@ -165,7 +142,7 @@ export class EntryPlanner {
       this.trash(entry, L!, cur)
       return
     }
-    if (this.tooLarge(entry, L!, cur)) return
+    if (this.ctx.tooLarge(entry, L!, cur)) return
     const twin = L!.item ? this.ctx.twinAt(cur, this.decisions.adoptedTwins) : null
     if (twin && twin.kind !== 'folder') {
       // Another computer recreated it here first: the twin takes the path and
@@ -193,7 +170,7 @@ export class EntryPlanner {
       type: 'trashLocal',
       pageId: entry.pageId,
       relPath: cur,
-      expect: { base: entry.base, local: this.expectNow(L, entry) },
+      expect: { base: entry.base, local: this.ctx.expectNow(L, entry) },
     }, cur)
   }
 
@@ -220,7 +197,7 @@ export class EntryPlanner {
       spaceId: resolved.spaceId,
       parent: resolved.parent,
       title,
-      expect: { base: null, local: this.expectNow(L, entry) },
+      expect: { base: null, local: this.ctx.expectNow(L, entry) },
     }, cur)
     if (entry.kind === 'folder' && L.item) {
       this.ctx.registerFolder(L.item.relPath, { spaceId: resolved.spaceId, parent: { type: 'pending', pageKey } })
@@ -303,7 +280,7 @@ export class EntryPlanner {
           relPath: cur,
           copyRelPath: copy,
           reason: readOnlyReasonCode(page.readOnlyReason ?? (entry.kind === 'spreadsheet' ? 'spreadsheet' : null)),
-          expect: { base: entry.base, local: this.expectNow(local, entry) },
+          expect: { base: entry.base, local: this.ctx.expectNow(local, entry) },
         }, cur)
         this.ctx.movedLocally(cur, copy)
         if (this.ctx.claim(page, want) !== 'wait') this.ctx.materialize(page, want, entry.base)
@@ -329,9 +306,11 @@ export class EntryPlanner {
     }
 
     // A4: while a conflict row is open, divergence goes to its copy page.
-    const open = this.openConflict(entry)
+    const open = openConflictOf(this.ctx, entry)
     if (open && local.contentChanged && entry.kind !== 'folder') {
-      this.divergeIntoCopy(entry, local, page, R, cur, open)
+      // Its name is still Nessie's to change (R6): the file follows a rename first.
+      const at = (!ownLocal || remoteRenamed) && cur !== want ? this.moveLocal(entry, cur, want, local) : cur
+      planDivergeIntoCopy(this.ctx, entry, local, page, R, at, open)
       return
     }
 
@@ -340,16 +319,22 @@ export class EntryPlanner {
       && local.contentHash === page.head?.contentHash
     // C1, C24: both sides changed the content.
     if (local.contentChanged && R.contentChanged && !sameAsHead) {
-      this.bothChanged(entry, local, page, cur, want, ownLocal !== null || remoteRenamed || cur !== want)
+      planBothChanged(this.ctx, entry, local, page, cur, want, ownLocal !== null || remoteRenamed || cur !== want)
       return
     }
 
     // Structure (R6): server wins a name both sides changed (C4).
     let finalPath = cur
     if (ownLocal && remoteRenamed) {
+      // A name both sides changed to the same name in another case is still
+      // Nessie's spelling; only a different name is worth a row.
+      if (cur !== want) finalPath = this.moveLocal(entry, cur, want, local)
       if (nameKey(cur) !== nameKey(want)) {
-        finalPath = this.moveLocal(entry, cur, want, local)
         this.plan.record('renamed_in_nessie', { pageId: entry.pageId, relPath: finalPath }, `${page.revision}:${cur}`)
+      } else if (cur === want && entry.kind !== 'folder' && !local.contentChanged && !R.contentChanged) {
+        // Both sides made the same rename: the entry takes the new place.
+        const base = this.ctx.rebased(entry, page)
+        this.plan.add(PHASE.materialize, { type: 'adopt', pageId: entry.pageId, relPath: cur, base }, cur)
       }
     } else if (ownLocal) {
       this.plan.add(PHASE.remoteMoves, {
@@ -362,7 +347,7 @@ export class EntryPlanner {
         spaceId: ownLocal.spaceId,
         parent: ownLocal.parent,
         title: ownLocal.title,
-        expect: { base: this.ctx.headBase(page), local: this.expectNow(local, entry) },
+        expect: { base: this.ctx.headBase(page), local: this.ctx.expectNow(local, entry) },
       }, cur)
       this.ctx.movedRemotely(want, cur)
     } else if (cur !== want) {
@@ -380,7 +365,7 @@ export class EntryPlanner {
     if (sameAsHead) {
       this.plan.add(PHASE.materialize, { type: 'adopt', pageId: entry.pageId, relPath: finalPath, base: this.ctx.headBase(page) }, finalPath)
     } else if (local.contentChanged) {
-      if (this.tooLarge(entry, local, finalPath)) return
+      if (this.ctx.tooLarge(entry, local, finalPath)) return
       this.plan.add(PHASE.content, {
         type: 'upload',
         pageId: entry.pageId,
@@ -388,7 +373,7 @@ export class EntryPlanner {
         relPath: finalPath,
         kind: entry.kind === 'document' ? 'document' : 'file',
         changeComment: SYNC_COMMENT(this.ctx.input.computerLabel),
-        expect: { base: this.ctx.rebased(entry, page), local: this.expectNow(local, entry) },
+        expect: { base: this.ctx.rebased(entry, page), local: this.ctx.expectNow(local, entry) },
       }, finalPath)
     } else if ((!ownLocal || remoteRenamed)
       && (R.contentChanged || R.renderingChanged || page.readOnly !== (entry.remote?.readOnly ?? page.readOnly))) {
@@ -402,124 +387,10 @@ export class EntryPlanner {
         contentHash: page.head!.contentHash,
         byteLength: page.head!.byteLength,
         readOnly: page.readOnly,
-        expect: { base: entry.base, local: this.expectNow(local, entry) },
+        expect: { base: entry.base, local: this.ctx.expectNow(local, entry) },
       }, finalPath)
     }
     if (!this.plan.touches(entry.pageId)) this.settled.add(entry.pageId)
-  }
-
-  /** C1: merge text cleanly (R3), otherwise keep both (R2). */
-  private bothChanged(
-    entry: SyncEntry, local: LocalState, page: SyncPage, cur: string, want: string, structureChanged: boolean,
-  ): void {
-    if (this.tooLarge(entry, local, cur)) return
-    const copy = this.ctx.reserve(this.ctx.conflictedCopyPath(cur))
-    const expectLocal = this.expectNow(local, entry)
-    const conflictCopy = {
-      type: 'conflictCopy' as const,
-      pageId: entry.pageId,
-      relPath: cur,
-      copyRelPath: copy,
-      reason: 'edited_on_both_sides' as const,
-      expect: { base: entry.base, local: expectLocal },
-    }
-    const merge = !structureChanged && mergeable(
-      entry, page, local.item?.size ?? Number.POSITIVE_INFINITY, this.ctx.input.mergeBases.has(entry.pageId),
-    )
-    if (merge) {
-      this.plan.add(PHASE.content, {
-        type: 'merge',
-        pageId: entry.pageId,
-        operationKey: operationKeyFor('merge', entry.pageId, page.revision, local.contentHash ?? '', page.head!.versionId),
-        relPath: cur,
-        baseVersionId: entry.base.versionId!,
-        remoteVersionId: page.head!.versionId,
-        changeComment: MERGE_COMMENT(this.ctx.input.computerLabel),
-        expect: { base: this.ctx.headBase(page), local: expectLocal },
-        fallback: conflictCopy,
-      }, cur)
-    } else {
-      this.plan.add(PHASE.vacate, conflictCopy, cur)
-    }
-    // Keep both (A12.9): copy aside → create the copy page → download the
-    // head. After a merge fallback the copy exists and the path is free;
-    // after a clean merge neither holds, so the follow-ups fail their checks
-    // and drop.
-    this.ctx.movedLocally(cur, copy)
-    const resolved = this.ctx.parentFor(parentPath(copy))
-    const title = titleForLocalName(baseName(copy), entry.kind)
-    if (resolved && title !== null) this.createCopyPage(entry, copy, resolved, title, expectLocal, merge)
-    if (this.ctx.claim(page, want) !== 'wait') this.ctx.materialize(page, want, entry.base, PHASE.mergeFollowUps)
-  }
-
-  private createCopyPage(
-    entry: SyncEntry, copy: string, resolved: { spaceId: string; parent: RemoteParent }, title: string,
-    expectLocal: ExpectedLocal | null, merge: boolean,
-  ): void {
-    this.plan.add(merge ? PHASE.mergeFollowUps : PHASE.creates, {
-      type: 'createRemote',
-      pageKey: pageKeyFor(this.ctx.input.passId, copy),
-      relPath: copy,
-      kind: entry.kind === 'document' ? 'document' : 'file',
-      spaceId: resolved.spaceId,
-      parent: resolved.parent,
-      title,
-      expect: { base: null, local: expectLocal },
-    }, copy)
-  }
-
-  /** The entry's open conflict, unless its copy page has since gone from Nessie. */
-  private openConflict(entry: SyncEntry): NonNullable<SyncEntry['openConflict']> | null {
-    const open = entry.openConflict ?? null
-    if (!open) return null
-    if (open.copyPageId !== null && !this.ctx.pages.has(open.copyPageId)) return null
-    return open
-  }
-
-  /**
-   * A4: the canonical file moved on again while its conflict row is open (an
-   * editor still saving it). The new bytes become a new version of the copy
-   * page; the canonical page is not written. Once the copy holds them, a newer
-   * Nessie head may replace the canonical file again — the bytes are kept.
-   */
-  private divergeIntoCopy(
-    entry: SyncEntry, local: LocalState, page: SyncPage, R: RemoteState, cur: string,
-    open: NonNullable<SyncEntry['openConflict']>,
-  ): void {
-    const detail = { code: 'edited_on_both_sides' as const, message: 'Your edits go to the conflicted copy.' }
-    if (open.copyPageId === null) {
-      this.plan.setState(entry, 'conflict', detail)
-      return
-    }
-    const copyPage = this.ctx.pages.get(open.copyPageId)!
-    const preserved = local.contentHash !== null
-      && (local.contentHash === copyPage.head?.contentHash || local.contentHash === open.copyHash)
-    this.plan.setState(entry, preserved ? 'preserved' : 'conflict', detail)
-    if (preserved) {
-      if (R.contentChanged && this.ctx.claim(page, cur) !== 'wait') {
-        this.plan.add(PHASE.materialize, {
-          type: 'download',
-          pageId: entry.pageId,
-          versionId: page.head!.versionId,
-          relPath: cur,
-          contentHash: page.head!.contentHash,
-          byteLength: page.head!.byteLength,
-          readOnly: page.readOnly,
-          expect: { base: entry.base, local: this.expectNow(local, entry) },
-        }, cur)
-      }
-      return
-    }
-    if (this.tooLarge(entry, local, cur)) return
-    this.plan.add(PHASE.content, {
-      type: 'upload',
-      pageId: copyPage.id,
-      operationKey: operationKeyFor('upload', copyPage.id, copyPage.revision, local.contentHash ?? ''),
-      relPath: cur,
-      kind: entry.kind === 'document' ? 'document' : 'file',
-      changeComment: SYNC_COMMENT(this.ctx.input.computerLabel),
-      expect: { base: this.ctx.headBase(copyPage), local: this.expectNow(local, entry) },
-    }, cur)
   }
 
   /**
@@ -530,8 +401,13 @@ export class EntryPlanner {
    * move. The executor's journal completes a parked move after a crash.
    */
   private moveLocal(entry: SyncEntry, cur: string, want: string, local: LocalState): string {
+    // Nessie put this folder inside one that is inside it here (a nesting
+    // inversion): that one lifts it into place (`liftOutOf`); until then it waits.
+    const newParent = this.ctx.pages.get(entry.pageId)!.parentPageId
+    const parentItem = newParent === null ? null : this.items.get(newParent) ?? null
+    if (parentItem && below(this.ctx.current(parentItem.relPath), cur)) return cur
     if (this.ctx.claim(this.ctx.pages.get(entry.pageId)!, want, false) === 'wait') return cur
-    const expect = { base: entry.base, local: this.expectNow(local, entry) }
+    const expect = { base: entry.base, local: this.ctx.expectNow(local, entry) }
     const holderPath = this.ctx.raw(want)
     // Exact paths: an NFD name and its NFC twin are two files, though one name key.
     // The holder is the entry at that path, or the one whose item was moved there (by its file id).
@@ -548,6 +424,10 @@ export class EntryPlanner {
     // A holder whose page is gone is trashed before any local move runs,
     // unless an edit keeps it there as a new page (C2, C5b): then wait a pass.
     if (holder && !holderMapped && this.keptInPlace(holder)) return cur
+    if (holder && holderMapped && held && this.ctx.pages.get(holder.pageId)?.parentPageId === entry.pageId) {
+      const holderCur = this.ctx.current(held.relPath)
+      if (below(cur, holderCur)) return this.liftOutOf(entry, cur, want, expect, holder, held, holderMapped)
+    }
     // Into a path below its own name ("DOCS" into "Docs/DOCS" on a disk that ignores case): park it first.
     const intoItself = want.toLowerCase().startsWith(`${cur.toLowerCase()}/`)
     if ((holder && holderMapped) || intoItself) {
@@ -557,6 +437,31 @@ export class EntryPlanner {
     }
     this.plan.add(PHASE.localMoves, { type: 'moveLocal', pageId: entry.pageId, fromRelPath: from, toRelPath: want, expect }, want)
     this.ctx.movedLocally(cur, want)
+    return want
+  }
+
+  /**
+   * A nesting inversion: this folder sits inside `holder` here, while in
+   * Nessie `holder` sits inside it, at the place this one must take. The
+   * holder is parked beside where it is, this folder leaves it for its own
+   * place, then the holder goes inside. The runner journals all three legs
+   * before the first runs, so a crash finishes them.
+   */
+  private liftOutOf(
+    entry: SyncEntry, cur: string, want: string, expect: MoveExpect,
+    holder: SyncEntry, held: LocalScanItem, holderMapped: string,
+  ): string {
+    const holderCur = this.ctx.current(held.relPath)
+    const park = `${parentPath(holderCur)}/.nessie-sync-move-${idTag(holder.pageId)}`
+    const holderWant = this.ctx.wanted(holderMapped)
+    const holderExpect = { base: holder.base, local: this.ctx.expectItem(held, null) }
+    const step = (pageId: string, fromRelPath: string, toRelPath: string, moveExpect: MoveExpect) =>
+      ({ type: 'moveLocal' as const, pageId, fromRelPath, toRelPath, expect: moveExpect })
+    this.plan.add(PHASE.vacate, step(holder.pageId, holderCur, park, holderExpect), holderCur)
+    this.plan.add(PHASE.localMoves, step(entry.pageId, `${park}${cur.slice(holderCur.length)}`, want, expect), want)
+    this.plan.add(PHASE.localMoves, step(holder.pageId, park, holderWant, holderExpect), holderWant)
+    this.ctx.movedLocally(holderCur, holderWant)
+    this.ctx.movedLocally(`${holderWant}${cur.slice(holderCur.length)}`, want)
     return want
   }
 
@@ -573,6 +478,7 @@ export class EntryPlanner {
    * when the move changes none (an enclosing folder moved, or the name only
    * differs in Unicode normalisation); `unplaceable` when the item left every
    * space (it is then a delete of the page and a local item that cannot sync).
+   * A move into another space's folder is answered in `present` (it goes back).
    */
   private localStructure(
     entry: SyncEntry, local: LocalState, cur: string,

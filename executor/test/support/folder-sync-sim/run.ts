@@ -13,6 +13,8 @@ export type SimOptions = {
   replicas?: number
   /** Leave the temp folders for inspection. */
   keep?: boolean
+  /** Transfers one at a time, so a replay repeats every detail (see the README). */
+  serial?: boolean
 }
 
 export type SimResult = { seed: number; problems: string[]; trace: string[]; ms: number; actionFailures: number }
@@ -33,6 +35,7 @@ export const runSimulation = async (seed: number, options: SimOptions): Promise<
       replicas: options.replicas ?? (world.rng.chance(0.25) ? 3 : 2),
       seedPages: world.rng.between(1, 5),
       skew: world.rng.chance(0.3),
+      serial: options.serial === true,
     })
     for (let step = 0; step < options.steps; step += 1) await world.step()
     const quiet = await world.quiesce()
@@ -59,7 +62,7 @@ export const runSimulation = async (seed: number, options: SimOptions): Promise<
 const visible = (text: string): string => text.replace(/́/gu, '\\u0301')
 
 /** A failure as a person reads it: the seed to replay, what broke, and how the run got there. */
-export const describeFailure = (result: SimResult, traceLines = 120): string => [
+export const describeFailure = (result: SimResult, traceLines = Number(process.env.SIM_TRACE ?? 120)): string => [
   `seed ${result.seed} failed — replay with SEED=${result.seed}:`,
   ...result.problems.map((problem) => `  ✗ ${visible(problem)}`),
   '  trace:',

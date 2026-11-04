@@ -8,7 +8,8 @@ const syncText = window.syncConsoleWords
 const syncWords = syncText.words
 /** Refusals about the chosen folder are shown under it; the rest under the tabs. */
 const SYNC_FOLDER_REFUSALS = new Set(['root_not_absolute', 'root_missing', 'root_not_a_directory', 'root_is_link',
-  'root_not_writable', 'root_overlaps_workspace_folder', 'root_inside_state_directory', 'not_private'])
+  'root_not_writable', 'root_overlaps_workspace_folder', 'root_inside_state_directory', 'root_inside_other_sync',
+  'not_private'])
 const SYNC_TONES = { up_to_date: 'ok', syncing: 'busy', starting: 'busy', waiting_for_confirmation: 'wait',
   needs_reauthorization: 'warn', root_missing: 'warn', disk_full: 'warn', needs_attention: 'warn' }
 

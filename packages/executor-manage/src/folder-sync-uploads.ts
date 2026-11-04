@@ -378,11 +378,16 @@ const completeSession = async (
     uploadKey: session.storageKey!, partCount: session.partCount, expectedDigest: session.digest,
   })
   const attachmentId = stored.attachment.id
+  const free = () => deps.fileService.delete(attachmentId, organizationId, folderSyncAttribution(admission), undefined,
+    { onlyUnreferenced: true }).catch(() => undefined)
+  // A page key another session already used answers its page, which holds
+  // that session's bytes: this session's copy is linked to nothing.
+  let replayed = false
   try {
     const projection = await markdownProjectionForAttachment(
       prisma, deps.knowledgeOptions, organizationId, attachmentId,
     )
-    return await writeTransaction(prisma, async (tx) => {
+    const answered = await writeTransaction(prisma, async (tx) => {
       await lockOpenSession(tx, session.id)
       let result: SessionResult
       if (intent.kind === 'new_version') {
@@ -411,15 +416,17 @@ const completeSession = async (
           }, async () => undefined)
         if (created.kind === 'conflict') throw folderSyncError('OPERATION_MISMATCH', 'This page key names another request.')
         if (!created.receipt.pageId) throw new PageGone()
+        replayed = created.kind === 'replayed'
         result = await describe(tx, created.receipt.pageId, 'created')
       }
       await markCompleted(tx, session.id, result, now)
       return result
     })
+    if (replayed) await free()
+    return answered
   } catch (error) {
     // Refused after the bytes were stored: free them (and their accounting) again.
-    await deps.fileService.delete(attachmentId, organizationId, folderSyncAttribution(admission), undefined,
-      { onlyUnreferenced: true }).catch(() => undefined)
+    await free()
     throw error
   }
 }

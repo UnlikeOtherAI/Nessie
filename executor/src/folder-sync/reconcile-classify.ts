@@ -120,6 +120,8 @@ export const classifyLocal = (
   isUntracked: (item: LocalScanItem) => boolean,
   /** True when another entry at the same path is this item's (its file id): this entry's file left. */
   heldByOther: (entry: SyncEntry, item: LocalScanItem) => boolean = () => false,
+  /** Where the entry is now if it only went along with an enclosing folder that moved. */
+  carriedTo: string | null = null,
 ): LocalState | null => {
   if (!local.inScope(entry.relPath)) {
     if (entry.local === null) return null
@@ -138,9 +140,15 @@ export const classifyLocal = (
   if (atPath?.type === 'link') {
     return { change: 'same', item: null, contentHash: null, contentChanged: false, stable: false, needsHash: false, link: true }
   }
+  // An item carried along by its folder's move keeps its identity by file id
+  // alone: edited before the move, its bytes are neither its last scan's nor its base's.
+  const carried = carriedTo === null ? undefined : local.byPath.get(carriedTo)
   const present = atPath && matchesType(entry, atPath) && !heldByOther(entry, atPath)
     ? atPath
-    : movedItem(entry, local, isUntracked)
+    : carried && matchesType(entry, carried) && isUntracked(carried)
+      && carried.fileId !== null && carried.fileId === entry.local?.fileId
+      ? carried
+      : movedItem(entry, local, isUntracked)
   if (!present) {
     return { change: 'deleted', item: null, contentHash: null, contentChanged: false, stable: true, needsHash: false, link: false }
   }

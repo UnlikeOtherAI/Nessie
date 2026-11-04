@@ -1,6 +1,6 @@
 import type { FolderSyncReadOnlyReason, SyncPage } from '@nessie/schemas'
 
-import { LocalIndex } from './reconcile-classify.js'
+import { LocalIndex, type LocalState } from './reconcile-classify.js'
 import {
   PHASE,
   PlanBuilder,
@@ -12,7 +12,7 @@ import {
   type Phase,
   type ReconcileInput,
 } from './reconcile-model.js'
-import { firstSegment, mapTree, nameKey, type TreeMapping } from './path-mapping.js'
+import { firstSegment, mapTree, nameKey, parentPath, type TreeMapping } from './path-mapping.js'
 import type {
   ExpectedLocal,
   FolderSyncConflictReason,
@@ -188,6 +188,20 @@ export class ReconcileContext {
     return { spaceId, parent: { type: 'pending', pageKey: pageKeyFor(this.input.passId, currentDir) } }
   }
 
+  /**
+   * True when `page`'s parent folder is (or this plan puts it) where `path`
+   * says: a space root, the folder this plan registered there, or the
+   * parent's own entry at that place.
+   */
+  parentPlaced(page: SyncPage, path: string): boolean {
+    if (page.parentPageId === null) return true
+    const dir = parentPath(path)
+    const known = this.folders.get(nameKey(this.raw(dir)))
+    if (known) return known.parent.type === 'existing' && known.parent.pageId === page.parentPageId
+    const entry = this.input.entries.find((candidate) => candidate.pageId === page.parentPageId)
+    return entry !== undefined && nameKey(this.current(entry.relPath)) === nameKey(dir)
+  }
+
   // ── Untracked items ──────────────────────────────────────────────────────
 
   /** The unclaimed untracked item that will be at `currentPath`, if any. */
@@ -219,6 +233,19 @@ export class ReconcileContext {
 
   expectEntryLocal(entry: SyncEntry): ExpectedLocal | null {
     return entry.local === null ? null : { fileId: entry.local.fileId, contentHash: entry.local.contentHash }
+  }
+
+  /** What an action on the entry expects to find: the item as scanned, else the entry's last scan. */
+  expectNow(L: LocalState, entry: SyncEntry): ExpectedLocal | null {
+    return L.item ? this.expectItem(L.item, L.contentHash) : this.expectEntryLocal(entry)
+  }
+
+  /** Over the server's limit (C15): the entry rests in error and the row says so. */
+  tooLarge(entry: SyncEntry, L: LocalState, cur: string): boolean {
+    if (!L.item || L.item.size <= this.input.maxUploadBytes) return false
+    this.plan.setState(entry, 'error', { code: 'too_large', message: 'Too large to upload.' })
+    this.plan.record('too_large', { pageId: entry.pageId, relPath: cur }, L.contentHash ?? '')
+    return true
   }
 
   /** The base a write is checked against when the server's content is still the base's. */
@@ -285,6 +312,14 @@ export class ReconcileContext {
         this.registerFolder(occupant.relPath, { spaceId: page.spaceId, parent: { type: 'existing', pageId: page.id } })
       }
       return 'adopted'
+    }
+    // An item a folder's local move is still carrying here (space renames run
+    // first): moving it aside now would run before it arrives. Next pass, as
+    // the C6 it is — not a new page of its own meanwhile.
+    const inSpace = (relPath: string) => relPath.slice(relPath.indexOf('/'))
+    if (inSpace(occupant.relPath) !== inSpace(path)) {
+      this.consume(occupant)
+      return 'wait'
     }
     const aside = this.reserve(sameType && page.kind !== 'folder' ? this.conflictedCopyPath(path) : path)
     if (sameType && page.kind !== 'folder') {
