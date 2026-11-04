@@ -22,7 +22,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
 import { activeTeam } from '../../../lib/teams'
 import { invitationSentToast, memberAddedToast } from './member-roster-feedback'
-import { MemberSeatNotice, isSeatCapacityError } from './MemberSeatNotice'
+import { MemberSeatNotice, isSeatBillingError } from './MemberSeatNotice'
 
 type InviteMode = 'existing' | 'workspace'
 
@@ -237,8 +237,8 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
             </div>
             )}
             </QueryState> : null}
-            {addCandidateForm.formError && isSeatCapacityError(addMember.error)
-              ? <MemberSeatNotice currentTeam={billingTeamSelected} onClose={onClose} />
+            {addCandidateForm.formError && isSeatBillingError(addMember.error)
+              ? <MemberSeatNotice error={addMember.error} currentTeam={billingTeamSelected} onClose={onClose} />
               : <FormError>{addCandidateForm.formError}</FormError>}
           </div>
         ) : (
@@ -261,8 +261,8 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
               <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="invite-name">{t('members.invite.nameOptional')}</label>
               <Input id="invite-name" maxLength={120} onChange={(event) => setName(event.target.value)} value={name} />
             </div>
-            {inviteForm.formError && isSeatCapacityError(invite.error)
-              ? <MemberSeatNotice currentTeam={billingTeamSelected} onClose={onClose} />
+            {inviteForm.formError && isSeatBillingError(invite.error)
+              ? <MemberSeatNotice error={invite.error} currentTeam={billingTeamSelected} onClose={onClose} />
               : <FormError>{targetError ?? inviteForm.formError}</FormError>}
             <FormActions>
               <button className="admin-button admin-button-secondary" disabled={busy} onClick={onClose} type="button">{t('common.cancel')}</button>
