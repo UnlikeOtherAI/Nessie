@@ -1,7 +1,7 @@
 import { readWebPage, type WebPage, type WebTransport } from '@deep/agent'
 import { safeFetch } from './builtin-handlers/url-safety.js'
 import { retainToolOriginalOutput } from './tool-original-output.js'
-import { MAX_PREVIEW_LENGTH } from './tool-util.js'
+import { MAX_PREVIEW_LENGTH, MAX_TOOL_RESULT_CHARS } from './tool-util.js'
 
 /** Keep Nessie's pinned, pooled transport; extraction and result semantics live in Deep Agent. */
 export const nessieWebTransport: WebTransport = async (url, signal) => {
@@ -46,6 +46,9 @@ export const previewWebPage = (page: WebPage): string => {
     textLength = Math.max(0, textLength - Math.max(1, preview.length - MAX_PREVIEW_LENGTH))
     preview = JSON.stringify({ ...source, text: page.text.slice(0, textLength), previewTruncated: true })
   }
-  // A long URL is kept exact. The ordinary final tool-result cap still applies.
+  if (preview.length > MAX_TOOL_RESULT_CHARS) {
+    throw new Error('Web source metadata exceeds the tool-result allowance.')
+  }
+  // Keep long URLs exact when they still fit the final tool-result allowance.
   return preview
 }
