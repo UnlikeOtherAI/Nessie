@@ -57,11 +57,14 @@ const runtimeDistUrl = new URL('../../packages/runtime/dist/index.js', import.me
 const runtimeStub = [
   `import { readUoaOrgMe as realReadUoaOrgMe } from ${JSON.stringify(runtimeDistUrl)}`,
   `import { readCurrentUoaSelfProfile as realSelfProfile } from ${JSON.stringify(runtimeDistUrl)}`,
+  `import { requestUoaOrganization as realOrgRequest } from ${JSON.stringify(runtimeDistUrl)}`,
   `export * from ${JSON.stringify(runtimeDistUrl)}`,
   'export const readCurrentUoaSelfProfile = (identity, deps = {}) => realSelfProfile(identity, { ...deps,',
   '  resolveHost: async () => ["93.184.216.34"], fetchImpl: (url, init) => globalThis.fetch(url, init) })',
   'export const safeFetch = async (url, init) => globalThis.fetch(url, init)',
   'export const pinnedFetch = async (url, init) => globalThis.fetch(url, init)',
+  'export const requestUoaOrganization = (settings, path, init, deps = {}) => realOrgRequest(settings, path, init,',
+  '  { ...deps, resolveHost: async () => ["93.184.216.34"], fetchImpl: (url, init) => globalThis.fetch(url, init) })',
   'export const readUoaOrgMe = (settings, identity, deps = {}, scope) => realReadUoaOrgMe(',
   '  settings, identity, { ...deps, resolveHost: async () => ["93.184.216.34"],',
   '    fetchImpl: (url, init) => globalThis.fetch(url, init) }, scope)',
@@ -89,7 +92,7 @@ export type FakeUser = {
 }
 
 export type Spy = { calls: string[] }
-export type MutationSpy = Spy & { cookieIssued: boolean }
+export type MutationSpy = Spy & { cookieIssued: boolean; refreshFamilyId?: string }
 export type UpstreamSpy = {
   billingConfirmStatus?: number
   billingConfirms: number
@@ -170,6 +173,14 @@ export const stubUoaUpstream = (
 ): void => {
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString()
+    // Tenant address resolution: `design` is the exchanged team, any other
+    // team label is a sibling the directory does not hold.
+    if (new URL(url).pathname.startsWith('/domain/')) {
+      const query = new URL(url).searchParams
+      return json(new URL(url).pathname.endsWith('/organisations/resolve')
+        ? { org_id: ORG, org_name: 'Acme', org_slug: query.get('org') }
+        : { org_id: ORG, team_id: query.get('team') === 'design' ? TEAM : 'uoa-team-private' })
+    }
     if (url.includes('/org/me')) {
       const headers = new Headers(init?.headers)
       const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as {
@@ -325,11 +336,13 @@ export const stubAliceExchange = (overrides?: {
 // --- App builder + request helpers ----------------------------------------------
 export type BuildAppOptions = {
   rateLimiter?: { guard: () => Promise<{ allowed: boolean }> }
+  /** Team-address routing, for exchanges that name a `browserHandoff` target. */
+  teamHosts?: { allowedCorsOrigins: Set<string>; teamHostBaseDomain: string }
 } & FakeInput
 
 export const buildApp = async (
   spy: MutationSpy,
-  options: BuildAppOptions = {},
+  { teamHosts, ...options }: BuildAppOptions = {},
 ) => {
   const app = Fastify({ logger: false })
   const prisma = makePrisma(spy, {
@@ -385,6 +398,7 @@ export const buildApp = async (
       return scheme === 'Bearer' && token ? token : null
     },
     rateLimiter: options.rateLimiter ?? { guard: async () => ({ allowed: true }) },
+    ...teamHosts,
     // Real issuers over the fake: the cookie is never actually issued on a
     // refused exchange, and the issued session must carry Alice's id.
     ...createSessionIssuers({
@@ -399,8 +413,10 @@ export const buildApp = async (
       }),
     }),
   }
-  registerAuthLoginRoute(app, deps as never, (async () => {
+  registerAuthLoginRoute(app, deps as never, (async (_request: unknown, _reply: unknown,
+    params: { familyId?: string }) => {
     spy.cookieIssued = true
+    spy.refreshFamilyId = params.familyId
   }) as never)
   await app.ready()
   return app
@@ -417,6 +433,8 @@ export const recoveryExchange = (
     locale?: string
     providerId?: string
     redirectUri?: string
+    browserHandoff?: unknown
+    accountSlot?: string
   } = {},
 ) =>
   app.inject({
@@ -425,6 +443,7 @@ export const recoveryExchange = (
     headers: {
       'content-type': 'application/json',
       ...(input.bearer ? { authorization: `Bearer ${input.bearer}` } : {}),
+      ...(input.accountSlot ? { 'x-nessie-account-slot': input.accountSlot } : {}),
     },
     payload: JSON.stringify({
       code: input.code ?? 'code-1',
@@ -437,6 +456,7 @@ export const recoveryExchange = (
       ...(input.expectedTeam
         ? { expectedTeam: input.expectedTeam }
         : {}),
+      ...(input.browserHandoff ? { browserHandoff: input.browserHandoff } : {}),
     }),
   })
 

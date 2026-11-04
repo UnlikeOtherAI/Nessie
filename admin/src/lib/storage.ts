@@ -4,6 +4,10 @@ import { AccountSlotSchema } from '@nessie/schemas'
 const TOKEN_KEY = 'nessie.admin.token'
 const TOKEN_MODE_KEY = 'nessie.admin.token-mode'
 const ACCOUNT_SLOT_KEY = 'nessie.admin.account-slot'
+/** The last admitted `/me` beside the bearer it was read with (lib/session-snapshot-storage.ts). */
+export const SESSION_SNAPSHOT_KEY = 'nessie.admin.session-snapshot'
+/** Which team each tenant address opened for each person (lib/tenant-team-storage.ts). */
+export const TENANT_TEAM_ANSWERS_KEY = 'nessie.admin.tenant-teams'
 const COOKIE_PREFIX = 'nessie.admin.'
 const framePreferences = new Map<string, unknown>()
 const tokenMemory = new Map<string, string | null>()
@@ -64,6 +68,10 @@ export const clearStoredToken = (): void => {
       if (localStorage.getItem(key) === null) tokenMemory.delete(key)
     } catch { /* The document's in-memory sign-in has already ended. */ }
   }
+  // What was read with that bearer goes with it: a later startup must never
+  // paint a session, or open an address, from a sign-in that has ended.
+  removeStoredJson(SESSION_SNAPSHOT_KEY)
+  removeStoredJson(TENANT_TEAM_ANSWERS_KEY)
 }
 
 /**
@@ -87,6 +95,15 @@ export const setStoredJson = (key: string, value: unknown): void => {
     localStorage.setItem(key, JSON.stringify(value))
   } catch {
     // A full or blocked store loses the preference, never the page.
+  }
+}
+
+export const removeStoredJson = (key: string): void => {
+  if (isSiteAgentFrame()) { framePreferences.delete(key); return }
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    // Blocked storage held nothing this document could read back either.
   }
 }
 
