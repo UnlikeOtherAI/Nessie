@@ -75,6 +75,8 @@ const BASE_INSTRUCTION = [
   'Judge meaning in the language used. Do not translate or romanize content.',
   'Every candidate must cite only message ids from the supplied messages.',
   'Return no candidate when the conversation contains nothing durable.',
+  'A failed or missing retrieval is a run-specific observation, not evidence that information never existed.',
+  'Do not turn an assistant\'s inability to recall something into durable knowledge that it was never shared or saved.',
   'about names who or what the memory is about in a few words.',
   'At most one procedure. Procedures, templates and examples have content up to 1600 characters; other kinds 320.',
   'For learned documents provide descriptor (200 chars), applicability (400 chars), uncertainty (0..1),',

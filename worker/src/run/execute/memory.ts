@@ -129,6 +129,10 @@ export const buildMemoryToolsBlock = (facts: MemoryToolFacts): string | null => 
       ? 'Recalled memories are evidence with a date and a source. When the answer depends on earlier work or a '
         + 'detail you lack, search with memory_search; it finds only what the person asking may open.'
       : '',
+    facts.hasSearch
+      ? 'Retrieval can be incomplete and excludes forgotten or revoked records. A missing result does not prove '
+        + 'a detail was never shared or saved. Treat past assistant conclusions as dated reports, not authoritative histories.'
+      : '',
     facts.hasSave
       ? 'Save a durable finding, decision, procedure or preference with memory_save. Never say something was '
         + 'remembered without its successful result.'
