@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module'
+import { writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
 const require = createRequire(import.meta.url)
@@ -16,3 +17,10 @@ await build({
   legalComments: 'eof',
   define: { 'process.env.NODE_ENV': '"production"' },
 })
+
+// A same-origin asset works under the hosted admin's script-src 'self'.
+// Per-page state is inert JSON on the preview root, never executable source.
+const { buildRuntimeJsFromWindowContext } = await import('./dist/index.js')
+await writeFile('dist/runtime.js',
+  'window.WF_RUNTIME_CONTEXT = JSON.parse(document.documentElement.getAttribute("data-wireframe-context") || "{}");\n'
+  + buildRuntimeJsFromWindowContext())

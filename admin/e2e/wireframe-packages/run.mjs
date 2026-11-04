@@ -26,9 +26,13 @@ try {
     const page = await context.newPage()
     const observer = await observerContext.newPage()
     const errors = []
+    const securityErrors = []
     for (const tab of [page, observer]) {
       tab.setDefaultTimeout(30_000); tab.setDefaultNavigationTimeout(120_000)
       tab.on('pageerror', error => errors.push(String(error)))
+      tab.on('console', message => {
+        if (message.text().includes('Content Security Policy')) securityErrors.push(message.text())
+      })
     }
     const capture = async name => {
       await page.screenshot({ path: resolve(output, `${baseline ? 'before' : 'after'}-${width}-${name}.png`),
@@ -41,6 +45,13 @@ try {
       await page.getByRole('button', { name: /New document/ }).first().waitFor()
       await capture('empty-folder')
       if (baseline) { results.push({ width, baseline, errors }); continue }
+      // Vite's startup preamble is inline; enforce the hosted script policy
+      // after startup, before creating the iframe and loading its runtime.
+      await page.evaluate(() => {
+        const policy = document.createElement('meta')
+        policy.httpEquiv = 'Content-Security-Policy'; policy.content = "script-src 'self'"
+        document.head.append(policy)
+      })
       await page.getByRole('button', { name: 'New wireframe', exact: true }).first().click()
       const dialog = page.getByTestId('wireframe-create-dialog')
       await dialog.getByRole('textbox').fill('Website')
@@ -102,12 +113,14 @@ try {
         { exact: true }).waitFor()
 
       assert.deepEqual(errors, [])
+      assert.deepEqual(securityErrors, [])
       results.push({ width, navigation: true, sharedStyle: true, sharedComponent: true,
         conflictRecovery: true, reconnect: true, privateChat: true, errors })
     } catch (error) {
       await capture('failure').catch(() => {})
       await writeFile(resolve(output, `failure-${width}.json`), JSON.stringify({
-        error: String(error), errors, url: page.url(), body: await page.locator('body').innerText().catch(() => ''),
+        error: String(error), errors, securityErrors, url: page.url(),
+        body: await page.locator('body').innerText().catch(() => ''),
         frames: await Promise.all(page.frames().filter(frame => frame !== page.mainFrame())
           .map(async frame => ({ url: frame.url(), html: (await frame.content().catch(() => '')).slice(-20000) }))),
         server: server.output().slice(-8000),
