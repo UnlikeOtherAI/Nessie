@@ -8,7 +8,9 @@ import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
-import { BILLING_REGION_UNSET_PATH, postBillingRegion, type BillingRegionV1 } from '../billing/region'
+import {
+  BILLING_ORGANIZATION_CREATED_PATH, BILLING_REGION_UNSET_PATH, postBillingRegion, type BillingRegionV1,
+} from '../billing/region'
 
 /**
  * Creating an organisation or a team without leaving Nessie.
@@ -154,7 +156,8 @@ const useProvisionAndSwitch = (path: string) => {
         createApiClient(readCurrentToken()), region).then(() => true, () => false)
       // The new team may have an address of its own, and on a tenant host the
       // current one is certainly wrong (providers/useTeamSwitchNavigation.ts).
-      await landInTeam(created.externalTeamId, regionUnset ? BILLING_REGION_UNSET_PATH : undefined)
+      const billingPath = regionUnset ? BILLING_REGION_UNSET_PATH : BILLING_ORGANIZATION_CREATED_PATH
+      await landInTeam(created.externalTeamId, region === undefined ? undefined : billingPath)
       return created
     },
   })

@@ -66,6 +66,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
   // region comes first, under an alert saying why until it is chosen.
   const regionIntent = useConsumedIntent(BILLING_REGION_INTENT, { enabled: region })
   const regionFirst = region && regionIntent.value === 'unset'
+  const newOrganization = regionFirst || (region && regionIntent.value === 'created')
   // Once chosen, the region is no longer a section: its currency sits beside the balance.
   const regionView = useBillingRegion({ enabled: region }).data
   const billedIn = region && regionView?.region ? regionView.currency : null
@@ -137,12 +138,13 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
           {view === 'usage' ? (
             <>
               {regionFirst && regionSection}
+              {newOrganization && canReadStatement && <UoaBillingPlanSummary onboardingCurrency={billedIn} />}
               {/* The prototype's order: balance, then the plan and what is
                   subscribed, then where the credits went, then the paperwork. */}
               <UoaBillingCreditsPanel
                 afterBalance={(
                   <>
-                    {canReadStatement && <UoaBillingPlanSummary />}
+                    {canReadStatement && !newOrganization && <UoaBillingPlanSummary />}
                     <UoaBillingRecurringAddonsPanel />
                   </>
                 )}

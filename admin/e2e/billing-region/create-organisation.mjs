@@ -15,6 +15,7 @@ import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 const proofDir = process.env.NESSIE_BILLING_REGION_PROOF_DIR ?? join(homedir(), '.nessie/testing/billing-region')
 const packageRoot = new URL('../../../packages/billing-statement-protocol/', import.meta.url)
 const creditsFixture = JSON.parse(await readFile(new URL('fixtures/billing-credits-v1.example.json', packageRoot)))
+const statement = JSON.parse(await readFile(new URL('fixtures/billing-statement-v2.example.json', packageRoot)))
 const addonsFixture = JSON.parse(await readFile(new URL('fixtures/billing-recurring-addons-v1.example.json', packageRoot)))
 const created = { externalOrgId: 'uoa-org-acme', externalTeamId: 'uoa-team-acme' }
 const newOrg = { org: '33333333-3333-4333-8333-000000000500', team: '33333333-3333-4333-8333-000000000501',
@@ -85,9 +86,18 @@ try {
           return data({ url: null })
         }
         if (path === '/api/billing/capability' && owner(request)) return data({ canManageBilling: true,
-          canReadStatement: false, scope: { organisationId: newOrg.org, teamId: newOrg.team, tokenVersion: 3,
+          canReadStatement: true, scope: { organisationId: newOrg.org, teamId: newOrg.team, tokenVersion: 3,
             userId: ids.user } })
         if (path === '/api/billing/credits') return data(credits)
+        if (path === '/api/billing/statement' && owner(request)) return data({ ...statement,
+          subscription: null, plan: { ...statement.plan, monthly_subscription: {
+            amount: '2.99', amount_minor: '299', currency: 'EUR', display: '€2.99',
+            charge_basis: 'per_seat', seat_policy: 'automatic', seat_timing: 'prorated', amount_role: 'per_seat_unit',
+          } }, actions: statement.actions.map((action) => ({ ...action, enabled: true, disabled_reason: null })) })
+        if (path === '/api/billing/actions/upgrade' && owner(request)) {
+          steps.push('checkout as the new owner')
+          return route.fulfill({ status: 503, json: { error: { code: 'BILLING_UNAVAILABLE', message: 'Payment unavailable' } } })
+        }
         if (path === '/api/billing/recurring-addons') return data(addonsFixture.recurring_addons)
         return shell.respond(route)
       })
@@ -125,14 +135,13 @@ try {
         if (!refused) {
           // The switch remounts the shell under the dialog, so the landing is the flow's own last step.
           await until(() => steps.includes('land'), 'the landing in the new team')
-          await page.waitForURL((url) => url.pathname.startsWith('/channels'))
+          await page.waitForURL((url) => url.pathname === '/admin/billing')
           assert.deepEqual(steps, [
             'create {"name":"Acme Europe","slug":"acme-europe"}',
             `switch ${JSON.stringify({ organizationId: created.externalOrgId, teamId: created.externalTeamId })}`,
             'region EUROPE as the new owner',
             'land',
           ])
-          await shot('landed')
         } else {
           await page.waitForURL((url) => url.pathname === '/admin/billing' && !url.search.includes('billing_region'))
           assert.deepEqual(steps.slice(2), ['region EUROPE as the new owner', 'land'])
@@ -152,6 +161,12 @@ try {
           assert.deepEqual(steps.slice(-1), ['region EUROPE as the new owner'])
           await shot('set')
         }
+        const setup = page.getByRole('dialog', { name: 'Register a card for your organisation' })
+        await setup.getByText(/Each seat costs €2.99 per month, including yours/).waitFor()
+        await shot('register-card')
+        await setup.getByRole('button', { name: 'Register card with Stripe' }).click()
+        await until(() => steps.includes('checkout as the new owner'), 'the new owner’s checkout request')
+        await setup.getByRole('alert').waitFor()
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         assert.deepEqual(errors, [])
         console.log(`PASS ${viewport.name} ${refused ? 'refused set lands on Credits and billing' : 'created and set'}`)
