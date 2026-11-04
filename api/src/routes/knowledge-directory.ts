@@ -25,7 +25,7 @@ export const registerKnowledgeDirectoryRoutes = (
     if (!space) return reply
     const project = await prisma.project.findFirst({ where: {
       id: space.projectId, organizationId: actor.tenant.organizationId,
-    }, select: { name: true } })
+    }, select: { name: true, avatarEmoji: true, avatarAttachmentId: true } })
     const row = attachSpaceEnvelope(space, decision, viewer, actor)
     const home = buildKnowledgeHome({ spaceId: space.id, spaceName: space.name,
       spaceMetadata: space.metadata, ownerAgentId: space.ownerAgentId, projectId: space.projectId,
@@ -34,6 +34,10 @@ export const registerKnowledgeDirectoryRoutes = (
       root: { spaceId: space.id, name: space.name, canWrite: row.canWrite,
         canManageAccess: row.canManageAccess, visibility: space.visibility, writeRestricted: space.writeRestricted,
         ownerAgentId: space.ownerAgentId, projectId: space.projectId, projectName: home.projectName,
+        ...(home.rootKind === 'project' ? {
+          projectAvatarEmoji: project?.avatarEmoji ?? null,
+          projectAvatarAttachmentId: project?.avatarAttachmentId ?? null,
+        } : {}),
         updatedAt: space.updatedAt } }))
   })
   app.get('/api/knowledge-base/directory/pages/:id', async (request, reply) => {

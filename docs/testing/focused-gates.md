@@ -764,6 +764,14 @@ including JSON key reordering after PostgreSQL storage and channel-only replay w
 controlled HTTP and activity-WebSocket boundaries at desktop and phone widths;
 its evidence directory must live outside the worktree. No native build is needed.
 
+### Documents project identities
+
+`test:menu-loading` on `@nessie/knowledge` covers the root project identity projection;
+`test:live-directory` on API covers identity retention during exact space refreshes.
+The local headless `@nessie/admin test:e2e:docs-project-avatars` journey checks
+emoji, authenticated image loading and folder fallback in tree and columns at
+1280 and 390 px. Set `DOCS_AVATARS_EVIDENCE_DIR` outside the checkout.
+
 ### Documents live directory
 
 `test:live-directory` on API and admin includes knowledge metadata rollback,
