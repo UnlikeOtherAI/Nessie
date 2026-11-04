@@ -63,9 +63,11 @@ const EXPECTED = {
     member: { buttons: [], line: /^On for Sales 75 tools in 8 groups · synced .+$/u, link: null },
   },
   not_selected: {
-    owner: { buttons: [], line: /^DeepCRM could not be linked to this team\. DeepCRM connects automatically through Sales’s UnlikeOtherAI identity\.$/u,
+    owner: { buttons: [], line: new RegExp('^DeepCRM could not be linked to this team\\. '
+      + 'DeepCRM connects automatically through Sales’s UnlikeOtherAI identity\\.$', 'u'),
       link: ['Check DeepCRM connection', '/comms/crm-settings'] },
-    member: { buttons: [], line: /^DeepCRM could not be linked to this team\. DeepCRM connects automatically through Sales’s UnlikeOtherAI identity\.$/u, link: null,
+    member: { buttons: [], line: new RegExp('^DeepCRM could not be linked to this team\\. '
+      + 'DeepCRM connects automatically through Sales’s UnlikeOtherAI identity\\.$', 'u'), link: null,
       note: 'Ask a team owner or admin to check the connection.' },
   },
   not_synced: {

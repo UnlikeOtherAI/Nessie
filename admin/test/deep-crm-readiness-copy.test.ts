@@ -74,7 +74,7 @@ test('ready: on for the team, its tools and groups, when it was synced — Refre
   assert.deepEqual(copy.link, { href: '/admin/apps/deep-crm?tab=agents', label: 'Choose which tools each agent holds' })
 })
 
-test('not selected: the automatic connection's repair, or who to ask', () => {
+test('not selected: repair the automatic connection, or identify who to ask', () => {
   const owner = readinessCopy(readiness({ state: 'not_selected' }), context)
   assert.equal(owner.headline, "DeepCRM could not be linked to this team.")
   assert.deepEqual(owner.link, { href: '/comms/crm-settings', label: 'Check DeepCRM connection' })
