@@ -6,6 +6,7 @@ import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { createOutreachBatch } from '@nessie/team-admin'
 
 import { deliverApprovalEffect } from '../src/services/approval-effect-delivery.js'
+import { reviewBatch } from '../src/services/comms/outreach/batches.js'
 import { resolveApprovalRequest, sweepExpiredApprovals } from '../src/services/approvals.js'
 import { actorFor } from './comms-contacts-fixture.js'
 import { outreachWorld, type OutreachWorld } from './outreach-fixture.js'
@@ -17,6 +18,16 @@ import { outreachWorld, type OutreachWorld } from './outreach-fixture.js'
  * their send authority. Cancel and expiry end the proposal.
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+const reviewAsManager = async (f: OutreachWorld, batchId: string) => {
+  const actor = actorFor(f.seed.organizationId, f.seed.manager.id)
+  const scope = { organizationId: f.seed.organizationId, teamId: f.seed.teamA, userId: f.seed.manager.id }
+  for (let step = 0; step < 10; step += 1) {
+    const read = await reviewBatch(f.services, actor, scope, batchId, { restart: step === 0 })
+    if (read.preview) return { expectedRevision: read.batch.revision }
+  }
+  throw new Error('The bounded fixture audience was not reviewed')
+}
 
 /** A batch an agent proposed with no person live: only its definition is stored. */
 const proposal = async (f: OutreachWorld, input: { expiresAt?: Date } = {}) => {
@@ -48,8 +59,10 @@ dbTest('Send on the card admits the batch as the person who pressed it', async (
   const refused = await resolveApprovalRequest(f.prisma, approval.id, program as never, 'approved')
   assert.equal(refused && 'error' in refused ? refused.error : null, 'APPROVER_REQUIRED')
 
+  const review = await reviewAsManager(f, batch.id)
+  const readsBeforeSend = f.crm.calls.length
   const result = await resolveApprovalRequest(f.prisma, approval.id, actorFor(f.seed.organizationId, f.seed.manager.id),
-    'approved', undefined, undefined, { outreach: f.services })
+    'approved', undefined, undefined, { outreach: f.services }, review)
   assert.equal(result && 'approval' in result ? result.approval.status : null, 'approved')
   const stored = await f.prisma.outreachBatch.findUniqueOrThrow({ where: { id: batch.id },
     include: { currentAuthority: true } })
@@ -59,6 +72,7 @@ dbTest('Send on the card admits the batch as the person who pressed it', async (
   // The audience was read as the presser, from the CRM, and never as the agent.
   assert.equal((stored.audienceProgress as { byUserId: string }).byUserId, f.seed.manager.id)
   assert.equal(f.crm.calls.filter((call) => call.method === 'get').length, 2)
+  assert.equal(f.crm.calls.length, readsBeforeSend, 'Send must not read a new audience after the preview')
   const note = (await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })).resolutionNote
   assert.match(note ?? '', /effect: sending/u)
 })
@@ -67,7 +81,9 @@ dbTest('a press in a process without outreach is retried, and the retry sends it
   const f = await outreachWorld(t)
   f.person('r1', 'Jana Nováková'); f.person('r2', 'Marek Horák')
   const { approval, batch } = await proposal(f)
-  await resolveApprovalRequest(f.prisma, approval.id, actorFor(f.seed.organizationId, f.seed.manager.id), 'approved')
+  const review = await reviewAsManager(f, batch.id)
+  await resolveApprovalRequest(f.prisma, approval.id, actorFor(f.seed.organizationId, f.seed.manager.id),
+    'approved', undefined, undefined, {}, review)
   const waiting = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })
   assert.equal(waiting.effectCompletedAt, null)
   assert.match(waiting.resolutionNote ?? '', /effect failed: Outreach sending is not available/u)
@@ -80,6 +96,58 @@ dbTest('a press in a process without outreach is retried, and the retry sends it
   assert.equal(sent.status, 'sending')
   assert.equal(await f.prisma.outreachSendAuthorityEpoch.count({ where: { batchId: batch.id } }), 1)
   assert.ok((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })).effectCompletedAt)
+})
+
+dbTest('an unseen or changed outreach review leaves the approval pending', async (t) => {
+  const f = await outreachWorld(t)
+  f.person('r1', 'Jana Nováková'); f.person('r2', 'Marek Horák')
+  const { approval, batch } = await proposal(f)
+  const actor = actorFor(f.seed.organizationId, f.seed.manager.id)
+  const unseen = await resolveApprovalRequest(f.prisma, approval.id, actor, 'approved',
+    undefined, undefined, { outreach: f.services })
+  assert.equal(unseen && 'error' in unseen ? unseen.error : null, 'OUTREACH_RENDERING_STALE')
+  const review = await reviewAsManager(f, batch.id)
+  await f.prisma.outreachBatch.update({ where: { id: batch.id }, data: { revision: { increment: 1 },
+    body: 'Das ist ein anderer Text.' } })
+  const changed = await resolveApprovalRequest(f.prisma, approval.id, actor, 'approved',
+    undefined, undefined, { outreach: f.services }, review)
+  assert.equal(changed && 'error' in changed ? changed.error : null, 'OUTREACH_REVISION_CONFLICT')
+  assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })).status, 'pending')
+  assert.equal(await f.prisma.outreachSendAuthorityEpoch.count({ where: { batchId: batch.id } }), 0)
+})
+
+dbTest('a pinned approver who no longer manages the channel cannot approve the batch', async (t) => {
+  const f = await outreachWorld(t)
+  f.person('r1', 'Jana Nováková'); f.person('r2', 'Marek Horák')
+  const { approval, batch } = await proposal(f)
+  const review = await reviewAsManager(f, batch.id)
+  await f.prisma.commsEndpointGrant.update({ where: { endpointId_userId: {
+    endpointId: f.seed.endpoints.mail.id, userId: f.seed.manager.id } }, data: { role: 'responder' } })
+  const result = await resolveApprovalRequest(f.prisma, approval.id, actorFor(f.seed.organizationId, f.seed.manager.id),
+    'approved', undefined, undefined, { outreach: f.services }, review)
+  assert.equal(result && 'error' in result ? result.error : null, 'OUTREACH_NOT_AUTHORIZED')
+  assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })).status, 'pending')
+  assert.equal(await f.prisma.outreachSendAuthorityEpoch.count({ where: { batchId: batch.id } }), 0)
+})
+
+dbTest('a changed revision during a delayed approval effect sends nothing', async (t) => {
+  const f = await outreachWorld(t)
+  f.person('r1', 'Jana Nováková'); f.person('r2', 'Marek Horák')
+  const { approval, batch } = await proposal(f)
+  const review = await reviewAsManager(f, batch.id)
+  await resolveApprovalRequest(f.prisma, approval.id, actorFor(f.seed.organizationId, f.seed.manager.id),
+    'approved', undefined, undefined, {}, review)
+  await f.prisma.outreachBatch.update({ where: { id: batch.id }, data: { revision: { increment: 1 },
+    body: 'Morgen wird ein anderer Text verschickt.' } })
+  const readsBeforeEffect = f.crm.calls.length
+  await f.prisma.approvalRequest.update({ where: { id: approval.id }, data: { effectRetryAt: new Date(0) } })
+  await deliverApprovalEffect(f.prisma, approval.id, undefined, { outreach: f.services })
+  assert.equal((await f.prisma.outreachBatch.findUniqueOrThrow({ where: { id: batch.id } })).status, 'proposed')
+  assert.equal(await f.prisma.outreachSendAuthorityEpoch.count({ where: { batchId: batch.id } }), 0)
+  assert.equal(f.crm.calls.length, readsBeforeEffect)
+  const result = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })
+  assert.ok(result.effectCompletedAt)
+  assert.match(result.resolutionNote ?? '', /OUTREACH_REVISION_CONFLICT/u)
 })
 
 dbTest('Cancel on the card, or a card nobody answered, ends the proposal and sends nothing', async (t) => {

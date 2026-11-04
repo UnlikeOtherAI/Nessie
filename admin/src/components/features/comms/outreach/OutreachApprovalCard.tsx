@@ -11,9 +11,11 @@ import { outreachBatchPath } from './outreach-model'
 import { useOutreachReview } from './useOutreachReview'
 
 /** The same review as the batch page, performed as the viewer before Send becomes available. */
-export const OutreachApprovalCard = ({ approval, active }: {
+export const OutreachApprovalCard = ({ approval, active, failed, onRetry }: {
   approval: ApprovalRequestRecord | undefined
   active: boolean
+  failed: boolean
+  onRetry: () => void
 }) => {
   const { t } = useTranslation('commsOutreach')
   const context = OutreachBatchApprovalContextSchema.safeParse(approval?.context)
@@ -36,6 +38,10 @@ export const OutreachApprovalCard = ({ approval, active }: {
 
   return (
     <section className="mt-2 grid gap-3" data-testid="outreach-approval-card">
+      {!approval ? <p className="text-sm text-[color:var(--tx2)]" role={failed ? 'alert' : 'status'}>
+        {t(failed ? 'review.failed' : 'review.starting')}
+        {failed ? <button className="ml-1 underline" onClick={onRetry} type="button">{t('actions.retry')}</button> : null}
+      </p> : null}
       {active ? <OutreachReviewReading onRetry={review.retry} state={review.state} /> : null}
       {preview ? <OutreachPreviewBlocks preview={preview} /> : null}
       {active && fresh ? <p className="text-sm text-[color:var(--tx2)]">

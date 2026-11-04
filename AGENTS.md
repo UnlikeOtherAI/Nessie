@@ -686,7 +686,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/newsletter.md`](docs/standards/newsletter.md)
   before writing code here.
 - **An outreach batch is one message on one Clients channel, approved once and sent as one conversation message
-  per recipient; an unknown outcome is never resent.** Read [`docs/standards/outreach.md`](docs/standards/outreach.md) first.
+  per recipient; an unknown outcome is never resent.** Read [`docs/standards/outreach.md`](docs/standards/outreach.md) first; its local headless journey is `test:e2e:outreach`.
 - **A contact form is a signup form's machinery with its own submissions, and its list requires consent.**
   Read [`docs/standards/contact-forms.md`](docs/standards/contact-forms.md)
   before writing code here.
