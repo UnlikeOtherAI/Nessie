@@ -43,7 +43,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   }, [body])
   const project = preview?.project
   const pageId = selected && project?.rendered.pages.has(selected)
-    ? selected : project?.rendered.pages.keys().next().value
+    ? selected : project?.defaultPage
   const path = pageId ? project?.paths.get(pageId) : undefined
   const html = useMemo(() => {
     if (!project || !pageId) return ''

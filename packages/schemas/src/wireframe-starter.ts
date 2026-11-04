@@ -17,12 +17,12 @@ export const starterWireframe = (
       ],
     } } },
     'components.yaml': { documentType: 'components', id: 'components', components: {
-      footer: { root: { id: 'footer', component: 'text', props: { label: labels.footer } } },
+      footer: { root: { id: 'footer', component: 'text', props: { text: labels.footer } } },
     } },
     ...Object.fromEntries(['home', 'about'].map((id, index) => [`pages/${id}.yaml`, {
       documentType: 'page', id, page: { id, template: 'main', viewport: { device: 'web', width: 960, height: 720 },
         slots: [{ slotId: 'main', content: [
-          { id: `${id}_heading`, component: 'heading', props: { label: index ? labels.about : labels.home, level: 1 } },
+          { id: `${id}_heading`, component: 'heading', props: { text: index ? labels.about : labels.home, level: 1 } },
           { id: `${id}_link`, component: 'button', props: { label: index ? labels.home : labels.about },
             interaction: [{ type: 'navigation', targetRoute: index ? 'home' : 'about' }] },
         ] }],

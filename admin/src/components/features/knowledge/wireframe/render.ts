@@ -12,10 +12,12 @@ export const renderWireframePackage = (body: string) => {
   const sitemap = object(parsed.documentMap.sitemap)
   const routes = object(sitemap.sitemap).routes ?? sitemap.routes
   const routePages = new Map<string, string>()
+  let defaultPage: string | undefined
   for (const route of Array.isArray(routes) ? routes : []) {
     const value = object(route)
     if (typeof value.id === 'string' && typeof value.page === 'string' && rendered.pages.has(value.page)) {
       routePages.set(value.id, value.page)
+      if (value.path === '/') defaultPage = value.page
     }
   }
   const paths = new Map<string, string>()
@@ -24,7 +26,8 @@ export const renderWireframePackage = (body: string) => {
     const pageId = parseProject({ [path]: source }).pageIds[0]
     if (pageId) paths.set(pageId, path)
   }
-  return { content, parsed, rendered, routePages, paths }
+  defaultPage ??= routePages.values().next().value ?? rendered.pages.keys().next().value
+  return { content, parsed, rendered, routePages, paths, defaultPage }
 }
 
 export type RenderedWireframe = ReturnType<typeof renderWireframePackage>

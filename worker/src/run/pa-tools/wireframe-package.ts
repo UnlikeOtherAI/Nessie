@@ -25,7 +25,7 @@ const GUIDE = [
   'pages/home.yaml: documentType: page; id: home; page: {id: home, template: main,',
   'viewport: {device: web}, slots: [{slotId: main, content: [nodes]}]}.',
   'Nodes have id, component, props; containers use children and layout.',
-  'Use component: heading with props: {label: "Title", level: 1}; paragraph/text/button use props.label.',
+  'Heading uses props: {text: "Title", level: 1}; paragraph/text use props.text; button uses props.label.',
   'A button links through interaction: [{type: navigation, targetRoute: route_id}].',
   'Layout examples: {type: stack, gap: 16, padding: 24} or {type: row, gap: 12}.',
   'components.yaml: documentType: components; components maps IDs to {root: reusable_node}.',
