@@ -283,7 +283,11 @@ export const buildLearnedContext = (
   const learned = [
     ...recall.entries.filter((entry) => !skip.has(entry.revisionId))
       .map((entry) => ({ id: entry.revisionId, reference: `[memory ${entry.revisionId}]`, text: entry.text.trim() })),
-    ...recall.descriptors.filter((descriptor) => !skip.has(descriptor.revisionId))
+    // This descriptor contract has neither cosine nor observed tool names.
+    // Learned documents enter only through a validated local index; explicit
+    // service search/read remains available through its own source gate.
+    ...recall.descriptors.filter((descriptor) => !['procedure', 'template', 'example'].includes(descriptor.role)
+      && !skip.has(descriptor.revisionId))
       .map((descriptor) => ({
         id: descriptor.revisionId,
         reference: `[memory ${descriptor.revisionId}]`,
