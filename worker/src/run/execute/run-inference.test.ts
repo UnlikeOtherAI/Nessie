@@ -240,6 +240,7 @@ test('a local-device pin cannot fall through to the Ledger provider resolver', a
 test('local image preparation follows the pinned endpoint capability', async () => {
   const { createRunInference } = await import('./run-inference.js')
   for (const supportsVision of [false, true]) {
+    localTechnicalBudget = { ...localTechnicalBudget, createdAt: new Date().toISOString(), reservations: [] }
     let prepared: boolean | undefined
     const inference = createRunInference(deps, payload, context, {
       budgetModelOverride: null,

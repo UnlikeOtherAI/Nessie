@@ -103,6 +103,8 @@ its compatible image encoder and projection weights. A text-only Strata process
 returns a named HTTP 400 refusal for image input. Verify the live server with
 an actual photograph; do not infer support from `/v1/models` alone.
 
+### Context and output limits
+
 The owner-declared served context and output ceiling are pinned at model
 consent and run admission. OpenAI hosts use that effective served window,
 bounded by the protocol's one-million-token maximum; Ollama retains its
