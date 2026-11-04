@@ -233,13 +233,21 @@ functions and no tables.
   could. Otherwise the row fails `CONVERSATION_HELD`, because that
   conversation belongs to someone else. A batch an agent proposed is sent as
   that agent, on its standing SMS grant (`smsAgentPrepaidAuthority`), with
-  the agent reply limits. A person's own batch is sent as them, through the
-  injected `personSmsPrepaid` port. The worker has no person billing session
-  today, so such a batch waits `senderUnavailable`. Email is always the
+  the agent reply limits. A person's own batch is sent as them and paid from
+  the team's prepaid credits on their own standing:
+  `personSmsPrepaidAuthority` (`@nessie/team-admin/uoa-billing`, the one UOA
+  billing boundary the API's own texts use) signs the billing actor for the
+  presser's re-admitted authority, so UOA rechecks the session epoch their
+  Send captured ([customer billing](customer-billing.md)). Email is always the
   presser's own first email, through `startCommsEmailConversation`
   (`@nessie/team-admin`, lifted from the API's
-  `startHumanEmailConversation`, which now calls it). WhatsApp has no sender
-  yet, and its rows wait.
+  `startHumanEmailConversation`, which now calls it). A marketing email ends
+  with the newsletter's plain-text footer (`newsletterFooterLines`) and
+  carries `List-Unsubscribe` with `List-Unsubscribe-Post:
+  List-Unsubscribe=One-Click`, both naming the recipient's own `o:` token
+  (`outreachEmailCompliance`); a service email carries neither. A
+  deployment without the public origins or the auth secret does not send
+  marketing email at all. WhatsApp has no sender yet, and its rows wait.
 - **Settle from the message the key left.** Both senders write the message
   under the send key in the claim that comes before any provider call. So
   `outreachSettlementForAnswer` reads that message to learn how far the send
@@ -274,10 +282,13 @@ functions and no tables.
 `DATABASE_URL` exported (an exclusive migrated database) covers pacing key
 collapse, pause and revive, unknown never resent (including a dead worker's
 claim), credit pause and Resume under a new epoch, three refusals, cancel
-mid-batch and a presser losing the channel. The settle-from-message table
-runs as a unit test. The STOP write is
-`packages/team-admin/test/outreach-stop-consent-db.test.ts`, in the
-team-admin `test:outreach`.
+mid-batch and a presser losing the channel, and a Czech and a German
+marketing email through the worker's own sender with their footers and
+headers (`outreach-email.test.ts`). The settle-from-message table and the
+person-paid text's seam run as unit tests. The STOP write, the `o:` token,
+the footer, the unsubscribe round trip and the mailbox's header are
+`packages/team-admin/test/outreach-{stop-consent,unsubscribe}-db.test.ts`,
+in the team-admin `test:outreach`.
 
 ## Consent, opt-out, STOP
 
@@ -285,6 +296,14 @@ team-admin `test:outreach`.
   CRM consent is `confirmed`: `declined` and `not_confirmed` are left out,
   and so is a plain address with no record (`outreachConsentSkip`).
   **Service** is held back only by the hard stops.
+- **Leaving from an email.** A marketing email's footer link and its
+  one-click header reach the newsletter's own unsubscribe page and
+  `/api/newsletter/unsubscribe/:token` route; a token marked `o:`
+  (`issueOutreachRecipientToken`) names an outreach recipient instead of a
+  newsletter one. Leaving adds the address to `NewsletterSuppression` with
+  scope `all`, which every later newsletter and outreach email reads, and
+  queues the `declined` consent write; Subscribe again lifts it and writes
+  `confirmed` (`unsubscribeOutreachRecipient`, `resubscribeOutreachRecipient`).
 - A **STOP** blocks that number for every purpose: the SMS stop list
   (`SmsOptOut`) is read for every batch. START restores SMS only and never
   touches CRM consent.

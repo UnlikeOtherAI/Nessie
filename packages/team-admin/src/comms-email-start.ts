@@ -18,6 +18,8 @@ export type CommsEmailStartInput = {
   /** The caller's own standing on the channel, asked again under the send's locks. */
   authorize: () => Promise<boolean>
   files?: readonly CommsReplyFile[]
+  /** A marketing email's one-click unsubscribe address; the body already carries its footer. */
+  listUnsubscribe?: { url: string }
 }
 
 /**

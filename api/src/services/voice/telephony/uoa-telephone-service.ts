@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime'
 import { createTelephoneSmsAdmission, type SmsDispatchBinding, type ResolveSmsAdmissionScope } from '@nessie/team-admin'
 export type { TelephoneSmsAdmission } from '@nessie/team-admin'
-import { signTelephoneServiceAssertion } from '../../uoa-billing-actor.js'
+import { signTelephoneServiceAssertion } from '@nessie/team-admin/telephone-call-admission'
 import { loadUoaTelephoneServiceSettings, invalidUoaBillingResponse,
   UoaBillingError } from '../../uoa-billing-client.js'
 import { readUoaBillingJson, uoaBillingRefusal } from '../../uoa-billing-errors.js'
