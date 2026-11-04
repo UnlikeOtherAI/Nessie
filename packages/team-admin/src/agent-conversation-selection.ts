@@ -1,10 +1,12 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   buildPage, decodeKeysetCursor, resolvePageLimit,
   type PaginationMeta, type UoaSessionIdentity, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { buildConversationSearchWhere, normalizeConversationSearch } from './agent-conversation-search.js'
-import { buildAgentConversationWhere, AGENT_CONVERSATION_CANDIDATE_LIMIT } from './agent-conversation-access.js'
+import {
+  buildAgentConversationArms, buildViewerThreadWhere, AGENT_CONVERSATION_CANDIDATE_LIMIT,
+} from './agent-conversation-access.js'
 import {
   conversationThreadSelect, type ConversationThreadRow,
 } from './agent-conversation-projection.js'
@@ -50,6 +52,32 @@ export type AgentConversationSelection = {
   meta: PaginationMeta
 }
 
+/**
+ * The first `AGENT_CONVERSATION_CANDIDATE_LIMIT` of the arms' union in the
+ * order each arm was read: `updated_at` descending, then id descending. A
+ * thread on two arms is one candidate. Ids compare by code unit, which for a
+ * lowercase uuid is Postgres's own uuid order.
+ */
+const newestCandidates = <Row extends { id: string; updatedAt: Date }>(rows: Row[]): Row[] =>
+  [...new Map(rows.map((row) => [row.id, row])).values()]
+    .sort((left, right) => right.updatedAt.getTime() - left.updatedAt.getTime()
+      || (left.id < right.id ? 1 : left.id > right.id ? -1 : 0))
+    .slice(0, AGENT_CONVERSATION_CANDIDATE_LIMIT)
+
+/** Foreign-agent visibility is checked on candidate keys and again on the hydrated page. */
+const filterVisibleConversationAgents = async <Row extends { agentId: string | null }>(
+  prisma: PrismaClient,
+  viewer: AgentConversationListInput & { liveEntitlements: LiveEntitlements },
+  rows: Row[],
+): Promise<Row[]> => {
+  const foreignIds = [...new Set(rows.flatMap(row =>
+    row.agentId && row.agentId !== viewer.agentId ? [row.agentId] : []))]
+  const visible = new Set((await Promise.all(foreignIds.map(async agentId =>
+    await isAgentVisibleForConversations(prisma, { ...viewer, agentId }) ? agentId : null)))
+    .filter((agentId): agentId is string => agentId !== null))
+  return rows.filter(row => !row.agentId || row.agentId === viewer.agentId || visible.has(row.agentId))
+}
+
 export const selectAgentConversationPage = async (
   prisma: PrismaClient,
   input: AgentConversationListInput,
@@ -75,21 +103,27 @@ export const selectAgentConversationPage = async (
   // clause is ANDed beside the list rule rather than spread into it, which
   // carries an OR of its own.
   const search = normalizeConversationSearch(input.search)
-  const found = await prisma.thread.findMany({
-    where: {
-      AND: [
-        buildAgentConversationWhere(input),
-        ...(input.channelId ? [{ channelId: input.channelId }] : []),
-        ...(search ? [buildConversationSearchWhere(search)] : []),
-        ...(search && input.publicSearchOnly ? [{ channel: {
-          systemChannelType: null, type: 'standard' as const, visibility: 'public' as const,
-        } }] : []),
-      ],
-    },
+  const narrowing: Prisma.ThreadWhereInput[] = [
+    ...(input.channelId ? [{ channelId: input.channelId }] : []),
+    ...(search ? [buildConversationSearchWhere(search)] : []),
+    ...(search && input.publicSearchOnly ? [{ channel: {
+      systemChannelType: null, type: 'standard' as const, visibility: 'public' as const,
+    } }] : []),
+  ]
+  // `buildAgentConversationWhere` is the viewer predicate AND an OR of three
+  // participation arms. One OR across a column, a binding and a JSON-path
+  // EXISTS cannot walk any index in `updated_at` order, so each arm is read on
+  // its own — the agent arm on `threads_agent_updated_idx` — and the union's
+  // newest candidates are the newest of each arm's newest.
+  const viewerWhere = buildViewerThreadWhere(input.userId, input.organizationId, input.teamId)
+  const participationArms = buildAgentConversationArms(input)
+  const arms = await Promise.all(participationArms.map((arm) => prisma.thread.findMany({
+    where: { AND: [viewerWhere, arm, ...narrowing] },
     orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
     take: AGENT_CONVERSATION_CANDIDATE_LIMIT,
-    select: conversationThreadSelect,
-  })
+    select: { id: true, agentId: true, createdAt: true, updatedAt: true },
+  })))
+  const found = newestCandidates(arms.flat())
 
   const lastActivityByThread = await loadLastMessageAtByThread(
     prisma,
@@ -108,22 +142,14 @@ export const selectAgentConversationPage = async (
   // would only be the room's name posing as a conversation. The list across
   // every room keeps a General row regardless, because there it stands for a
   // room the agent works in.
-  const reachableRows = await Promise.all(found.map(async (row) =>
-    row.agentId && row.agentId !== input.agentId
-      && !await isAgentVisibleForConversations(prisma, { ...viewer, agentId: row.agentId }) ? null : row))
-  const candidates = reachableRows.filter((row): row is NonNullable<typeof row> => row !== null)
+  // A conversation with another agent is listed only when that agent is
+  // visible to this person: asked once per distinct agent, not once per row.
+  const candidates = (await filterVisibleConversationAgents(prisma, viewer, found))
     .filter((row) => lastActivityByThread.has(row.id) || (row.agentId === null && !input.channelId))
-
-  // Nothing to list is an empty page for an agent this person can see — their
-  // own assistant's DM before anything is said in it included — and a 404 only
-  // for one they cannot.
-  if (candidates.length === 0 && !(await isAgentVisibleForConversations(prisma, viewer))) {
-    return null
-  }
 
   // A silent General row — the only row here with no activity — sorts by its
   // own creation. The record still reports `lastActivityAt: null`.
-  const sortKeyOf = (row: ConversationThreadRow): number =>
+  const sortKeyOf = (row: { id: string; createdAt: Date }): number =>
     new Date(lastActivityByThread.get(row.id) ?? row.createdAt.toISOString()).getTime()
 
   const ordered = [...candidates].sort(
@@ -150,7 +176,17 @@ export const selectAgentConversationPage = async (
       .map((row) => ({ id: row.id, createdAt: new Date(sortKeyOf(row)) })),
   })
 
-  const rowsById = new Map(candidates.map((row) => [row.id, row]))
+  // The candidates were chosen on their keys alone; only the page's rows carry
+  // their room, bindings and project into the record. Keys grant no access:
+  // repeat the complete resource predicate in case the room changed meanwhile.
+  const pageRows = await prisma.thread.findMany({
+    where: { id: { in: page.data.map((row) => row.id) },
+      AND: [viewerWhere, { OR: participationArms }, ...narrowing] },
+    select: conversationThreadSelect,
+  })
+  if (!(await isAgentVisibleForConversations(prisma, viewer))) return null
+  const visibleRows = await filterVisibleConversationAgents(prisma, viewer, pageRows)
+  const rowsById = new Map(visibleRows.map((row) => [row.id, row]))
   return {
     rows: page.data.flatMap((row) => {
       const original = rowsById.get(row.id)

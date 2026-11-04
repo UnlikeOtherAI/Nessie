@@ -55,6 +55,15 @@ sibling reply badges and Classic/Tree conversation lists on desktop and phone.
 
 ## Container threads as conversations
 
+The Threads inbox pages followed activity in SQL and hydrates message bodies
+only for that page. Private-message admission is bound to the preflight
+message's disclosure scopes, sources, agent and channel. A newly private reply
+or changed disclosure record cannot contribute a preview, reply count or
+unread count using earlier admission. Page hydration repeats the current room
+and disclosure checks using the request's admitted human authority. If a
+selected message loses access, the read retries once; continued changes return
+HTTP 409 so a later read can recover without exposing stale content.
+
 A `Thread` whose `agent_id` is set is a **conversation with that agent** — a
 second, isolated context inside the same room, with its own model window, its
 own run slot and its own title

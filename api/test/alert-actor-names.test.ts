@@ -13,8 +13,10 @@ const read = (
   }
   const prisma = { organization: { findUnique: async () => ({ externalOrgId: null }) }, userAlert: {
     count: async () => 1,
-    findMany: async ({ include }: { include: Record<string, unknown> }) => {
-      assert.deepEqual(include.message, { select: {
+    findMany: async ({ include, select }: { include?: Record<string, unknown>; select?: unknown }) => {
+      // The page's window of the reader's own rows, then the visible rows of that window.
+      if (select) return [{ id: row.id, createdAt: row.createdAt }]
+      assert.deepEqual(include?.message, { select: {
         id: true, rootMessageId: true, agentId: true, agent: { select: { name: true } },
       } })
       return [row]

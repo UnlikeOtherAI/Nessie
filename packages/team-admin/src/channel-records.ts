@@ -126,11 +126,16 @@ export const loadTeamProjectScope = async (
   }
 }
 
-// Last activity per thread: `MAX(created_at)` over the thread's messages, the
-// honest source for "when did this room last say anything". It is deliberately
-// a *separate* aggregate from loadUnreadCountsByThread: recency includes the
-// entire history while unread counts apply each root's cursor. Tombstoned
-// messages still count for recency: deletion does not undo activity.
+// Last activity per thread: the newest message's `created_at`, the honest
+// source for "when did this room last say anything". It is deliberately a
+// *separate* read from loadUnreadCountsByThread: recency includes the entire
+// history while unread counts apply each root's cursor. Tombstoned messages
+// still count for recency: deletion does not undo activity.
+//
+// One newest-first probe per thread on `messages_thread_id_created_at_id_keyset_idx`
+// (`LIMIT 1` inside a LATERAL), so the cost is the number of threads, never
+// the number of messages in them. Every channel-list load asks this for every
+// thread of every visible room.
 export const loadLastMessageAtByThread = async (
   prisma: PrismaClient,
   threadIds: string[],
@@ -140,12 +145,15 @@ export const loadLastMessageAtByThread = async (
   }
 
   const rows = await prisma.$queryRaw<ThreadLastMessageRow[]>(Prisma.sql`
-    SELECT
-      m.thread_id AS thread_id,
-      MAX(m.created_at) AS last_message_at
-    FROM "messages" m
-    WHERE m.thread_id IN (${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))})
-    GROUP BY m.thread_id
+    SELECT t.id AS thread_id, latest.created_at AS last_message_at
+    FROM unnest(ARRAY[${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))}]) AS t(id)
+    CROSS JOIN LATERAL (
+      SELECT m.created_at
+      FROM "messages" m
+      WHERE m.thread_id = t.id
+      ORDER BY m.created_at DESC, m.id DESC
+      LIMIT 1
+    ) latest
   `)
 
   const activity = new Map<string, string>()
