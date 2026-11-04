@@ -41,9 +41,11 @@ COPY gateway/package.json gateway/package.json
 # installs every other workspace package, although pnpm still resolves the
 # lockfile's pinned private Git entries during a frozen install.
 RUN --mount=type=secret,id=deep_agent_read_token,required=true \
+  --mount=type=secret,id=remember_read_token,required=true \
   corepack enable \
   && DEEP_AGENT_READ_TOKEN="$(cat /run/secrets/deep_agent_read_token)" \
-    scripts/with-deep-agent-token.sh pnpm install --frozen-lockfile --filter=@nessie/admin... --filter=@nessie/api
+    REMEMBER_READ_TOKEN="$(cat /run/secrets/remember_read_token)" \
+    scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile --filter=@nessie/admin... --filter=@nessie/api
 
 # The admin's runtime dependency graph includes @nessie/db. Generate its Prisma
 # client before Turbo compiles that graph, using the schema and CLI from the API

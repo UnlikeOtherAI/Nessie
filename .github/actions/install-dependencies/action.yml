@@ -1,8 +1,11 @@
 name: Install dependencies
-description: Install dependencies with the scoped Deep.Agent read token.
+description: Install dependencies with the scoped read tokens for the private Git dependencies.
 inputs:
   deep-agent-read-token:
     description: Fine-grained Contents:read token for UnlikeOtherAI/deep.agent.
+    required: true
+  remember-read-token:
+    description: Fine-grained Contents:read token for UnlikeOtherAI/remember.ninja.
     required: true
 runs:
   using: composite
@@ -10,11 +13,24 @@ runs:
     - shell: bash
       env:
         DEEP_AGENT_READ_TOKEN: ${{ inputs.deep-agent-read-token }}
+        REMEMBER_READ_TOKEN: ${{ inputs.remember-read-token }}
         # The pnpm version Deep.Agent's packages pin in their own
         # `packageManager` field. Keep it in step with that repository.
+        # remember.ninja pins this repository's own pnpm, so it needs no warm-up.
         DEEP_AGENT_PNPM_VERSION: "9.12.0"
       run: |
-        bash scripts/with-deep-agent-token.test.sh
+        # An unset repository secret reaches here as an empty string. Name it
+        # on the run summary instead of failing later inside a Git fetch.
+        missing=0
+        for secret in DEEP_AGENT_READ_TOKEN REMEMBER_READ_TOKEN; do
+          if [ -z "${!secret:-}" ]; then
+            echo "::error title=Missing $secret secret::The $secret repository secret is not set, so the private Git dependencies cannot be installed. See docs/standards/build-and-release.md#private-git-dependencies."
+            missing=1
+          fi
+        done
+        [ "$missing" = 0 ] || exit 1
+
+        bash scripts/with-private-package-tokens.test.sh
 
         # Deep.Agent is a git-hosted dependency, so pnpm prepares each of its
         # packages by running `pnpm install` inside it. Those packages pin an
@@ -31,4 +47,4 @@ runs:
         (cd "$warm_dir" && pnpm --version)
         rm -rf "$warm_dir"
 
-        scripts/with-deep-agent-token.sh pnpm install --frozen-lockfile
+        scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile

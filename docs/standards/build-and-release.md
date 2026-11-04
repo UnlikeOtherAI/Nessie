@@ -108,6 +108,40 @@ the first render, so the entry carries only what every screen needs:
 - GitHub Actions reads the app signing key from the `direct-download-release` environment, builds the APK on its own runner, and checks its SHA-256 certificate fingerprint before the emulator install. The app signing certificate is `B6:23:2D:20:5D:9B:19:1F:6A:94:74:CF:89:91:83:AA:31:3D:18:73:E8:9C:1D:DC:27:3A:13:06:FF:08:88:70`. Keep an owner-controlled backup of the keystore and password outside the repository; losing this key breaks updates to direct installs.
 - A separate Play upload key is reserved for future `.aab` uploads. The Play Console app exists, but no release has been uploaded. Before the first Play release, transfer an encrypted copy of the app signing key to Play App Signing, verify its displayed certificate matches the direct APK, then upload an AAB signed with the upload key. This keeps direct and Play installs update-compatible. See [mobile builds](../running-the-apps/mobile.md#android).
 
+## Private Git dependencies
+
+Two packages install from pinned commits of private repositories: `@deep/agent`
+(`UnlikeOtherAI/deep.agent`, in `@nessie/worker`) and
+`@remember-ninja/learning` (`UnlikeOtherAI/remember.ninja`, in `@nessie/worker`
+and `@nessie/memory`). Both build their `dist` in their own `prepare` script
+during the install. Locally your own SSH access fetches them. CI and Docker
+fetch them over HTTPS with one read token per repository:
+
+| Repository secret | Token | Reads |
+| --- | --- | --- |
+| `DEEP_AGENT_READ_TOKEN` | fine-grained, Contents: Read-only | `UnlikeOtherAI/deep.agent` only |
+| `REMEMBER_READ_TOKEN` | fine-grained, Contents: Read-only | `UnlikeOtherAI/remember.ninja` only |
+
+The owner mints each token (resource owner `UnlikeOtherAI`, "Only select
+repositories", 90-day expiry, rotated before it lapses) and stores it with
+`gh secret set <NAME> --repo UnlikeOtherAI/Nessie`, which prompts for the value.
+Never widen one token to the other repository, and never commit, log, persist
+in an image layer or expose a token at runtime.
+
+`scripts/with-private-package-tokens.sh` is the only place either token is
+used. It rewrites each repository's SSH URL to HTTPS and answers Git's password
+prompt per repository path (`credential.useHttpPath`), so each token reaches
+only its own repository; `scripts/with-private-package-tokens.test.sh` checks
+that. The `install-dependencies` action runs every CI install through it, and
+the three Dockerfiles mount both tokens as BuildKit secrets
+(`deep_agent_read_token`, `remember_read_token`) for the install step only;
+the CI image builds and Deploy pass both.
+
+A missing secret stops the install before any fetch: the action reports
+`Missing <NAME> secret` on the run summary, and the script exits naming the
+variable. A frozen install resolves every pinned Git entry in the lockfile, so
+every image needs both tokens even when its filter skips the packages.
+
 ## Lint gates and generation ordering
 
 The backend image pins Node 22's Debian Trixie slim variant for the local
