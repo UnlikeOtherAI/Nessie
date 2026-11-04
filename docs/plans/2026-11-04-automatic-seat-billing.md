@@ -65,8 +65,12 @@ authorization, running the CLI in the logged-in user's launch session succeeded.
 `stripe whoami` and authenticated API reads verified account
 `acct_1Sn2VoGer0cNi5R2`, `Unlike Other Agency sandbox`, in test mode.
 Credentials remain in the Mac's Keychain. This fixes CLI access, not the hosted
-server's expired API key. A replacement sandbox key was requested in the existing
-Secret Manager secret; it must not be pasted into chat or source.
+server's expired API key. The later database audit below identified the exact
+required account binding: a replacement **test-mode** key for
+`acct_1Sn2VfGY1l8e0vu2` belongs in the existing Secret Manager secret. The earlier
+request for the separate named sandbox's key was corrected. Do not switch the
+server to that separate account without an explicit data/cutover plan. No key
+may be pasted into chat or source.
 
 Before verification fixtures were created, the sandbox had **zero Products,
 Prices, subscriptions and webhook endpoints** (complete lists, no further pages).
@@ -76,10 +80,48 @@ across IdeasBox, SLA Support, Enterprise, Team, Starter and PO-Simulator, with
 no Nessie or UOA-branded catalog entry. The CLI was returned to the sandbox.
 No live-mode mutation has been made.
 
-EUR 3 is therefore a provisional verification price based on Nessie's advertised
-price, not an existing approved Stripe tariff. USD/GBP seat prices and final tax
-treatment remain unresolved. The tagged verification Products/Prices below are
-not the deployed UOA commercial catalog.
+EUR 3 was therefore a provisional verification price based on Nessie's advertised
+price. The subsequent UOA read found the stored EUR/GBP/USD tariffs below;
+their activation and tax treatment still need review. The tagged verification
+Products/Prices below are not the deployed UOA commercial catalog.
+
+### Hosted UOA commercial records
+
+Read-only Cloud Run execution `uoa-billing-audit-20261104-256th` completed on
+4 November at 19:23 UTC using the deployed UOA image `49425434153810ba82486e836dc7e979a77f4784`.
+Its database transaction explicitly set and verified `transaction_read_only=on`.
+It used the existing secret binding inside the runtime; no DSN was exported or
+printed, and no commercial record was changed.
+
+- UOA has one Stripe account binding: **test mode of `acct_1Sn2VfGY1l8e0vu2`**.
+  Ten customer projections reference it across the estate. This is distinct
+  from the empty named sandbox authenticated on the Mac.
+- Nessie's stored standard automatic/prorated, prepaid-usage tariffs are
+  `standard-eur` **EUR 2.99**, `standard-gbp` **GBP 2.99**, and `standard-usd`
+  **USD 3.99** per seat per month, all version 1 with Stripe collection.
+- None of those tariffs is the default or has an organisation/team assignment.
+  Nessie's default remains `at-cost` version 1: zero flat monthly amount,
+  PAYG usage and `collectionMode=NONE`. It does not collect customer payments.
+- Nessie has no Stripe subscription projections or seat subscriptions. Its
+  own purchased-seat enforcement therefore cannot explain the previous failed
+  invitation. The actual invitation failure still requires reproduction; this
+  does not rule out other UOA membership policies.
+- Active top-up policies exist in USD, EUR and GBP. Each offers 10, 25, 50, 100
+  and 1000, confirming the mismatch with the requested 5, 10, 20, 100 and 500.
+  The EUR/GBP offer's zero stored microcredits denotes live FX conversion at
+  checkout, not zero credits delivered to the customer.
+
+The original account's test-mode remote catalog remains unverified until its
+valid API credential is available. Inspecting that account in **live** mode did
+not inspect its historical test-mode objects.
+
+A second read-only execution, `uoa-billing-audit-20261104-75r8q`, completed at
+19:30 UTC. It confirmed the authoritative tariff history has just one Nessie
+event: service default `at-cost`, effective August 2026, with no contract service
+terms. There are no active fixed-seat subscriptions across UOA. Both temporary
+diagnostic jobs were removed after successful completion; their findings and
+sanitized local evidence are retained. The serving UOA revision and its
+configuration were not changed.
 
 ### Stripe provider verification
 
@@ -105,6 +147,42 @@ stopped at the decline fixture: the generic decline card refuses attachment.
 The harness now uses Stripe's documented `tok_chargeCustomerFail`, which can
 attach before declining payment. Full recovery and minimum-charge results are
 recorded only after the corrected run completes.
+
+The corrected complete run at Nessie `a6a6f4196b82274a2b54782e1a301263b981d7cf`
+passed on the Mac, using classic mode and the same API version. Run
+`nessie-seat-verification-c8900963-f141-4f41-ac6d-8aedbfd20ba6` owns clock
+`clock_1UY9h3Ger0cNi5R2BHK13RMx`, customer `cus_VZIHKIXLrXEmhQ`, Price
+`price_1UY9h7Ger0cNi5R2iMPk9iRy` and subscription
+`sub_1UY9hCGer0cNi5R2nLMmFZ1E`.
+
+| Simulated action | Observed result |
+| --- | --- |
+| Creator starts on January 31 | EUR 3 paid immediately; period ends February 28 |
+| Add one person February 14 | EUR 1.50 paid; replay returns the same invoice |
+| Remove, replace, remove and rejoin February 21 | Each new addition paid EUR 0.75; removals produced no invoice |
+| February 28 renewal | One remaining seat paid EUR 3; next anniversary March 31 |
+| March 16 addition with a declining saved card | EUR 1.50 invoice stayed open; quantity remained one with a pending update |
+| Restore working card and pay the same invoice | EUR 1.50 paid; pending update cleared and quantity became two |
+| Remove again, then add March 30 | EUR 0.09 invoice, EUR 0 collected, EUR 0.09 debit carried forward |
+| Remove before March 31 renewal | EUR 3.09 paid: one EUR 3 seat plus the carried EUR 0.09; balance returned to zero |
+
+The final customer has eight invoices; every associated charge has zero refunded
+amount. Classic mode rounds debit and credit lines separately: the one-day case
+was EUR 0.19 minus EUR 0.10, not a separately rounded EUR 0.10 increment.
+A deliberately wrong expected account was also refused before fixture creation.
+The no-argument invocation refuses to run, syntax validation passes, and the
+repository Markdown structure check passes. No application UI has changed.
+
+After the hosted audit found EUR 2.99, the complete probe was rerun at that
+exact stored amount from Nessie `575badcbd6`. It passed: EUR 2.99 initial and
+renewal charges, EUR 1.49 halfway addition/recovery, EUR 0.75 replacement and
+rejoin, and EUR 0.09 carried to a EUR 3.08 renewal with no refund and zero ending
+balance. These cent values follow Stripe's separate debit/credit line rounding.
+Run `nessie-seat-verification-e9983c78-b5ed-4018-85cc-4d694341eae4` owns clock
+`clock_1UY9pyGer0cNi5R2ya8oEIfa`, Price `price_1UY9q1Ger0cNi5R228pc0V5g`,
+customer `cus_VZIQXFoYUIpRfQ` and subscription `sub_1UY9q7Ger0cNi5R20H20QkUk`.
+This is a copy of the amount in the isolated named sandbox, not a migration
+or activation of UOA's original account binding. GBP/USD payments remain untested.
 
 Stripe's documented minimum-charge handling is a commercial constraint to
 review: a very small proration can be invoiced immediately but carried as an
@@ -144,8 +222,8 @@ reached and computer use was stopped again. No key or dashboard setting changed.
 
 | Term | Candidate / current evidence |
 | --- | --- |
-| EUR standard seat | EUR 3 per active human per subscription month; used only in isolated tests so far |
-| USD and GBP standard seats | No Nessie Prices exist in either inspected account; amounts need selection |
+| Standard seats stored in UOA | EUR 2.99 / GBP 2.99 / USD 3.99 per active human per month; currently neither default nor assigned |
+| Public advertised seat price | EUR 3; needs alignment with the selected stored tariff |
 | Initial charge | Every member, including the creator, charged when the paid subscription starts |
 | Addition and rejoin | Immediate prorated invoice for each new acceptance; no reusable balance of seats |
 | Removal | Immediate access removal; lower renewal quantity; no refund or credit |

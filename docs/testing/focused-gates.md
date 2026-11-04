@@ -4,7 +4,10 @@ Stripe seat-provider verification: `node scripts/verify-stripe-seat-lifecycle.mj
 acct_... --create-test-data` uses the authenticated Stripe CLI in the explicitly
 named sandbox, creates isolated tagged test-clock data, and checks immediate
 payment, anniversary renewal, prorated additions, replay and removal without
-credit. `STRIPE_CLI_PATH` can select the installed executable. It never runs in
+credit, declined-payment recovery and minimum-charge carry-forward. Classic
+billing is explicit; a final `flexible` argument reproduces the replacement-seat
+counterexample. `classic 299` verifies the stored EUR 2.99 tariff; omitting the
+amount uses the provisional EUR 3 test. `STRIPE_CLI_PATH` can select the installed executable. It never runs in
 CI, never passes `--live`, and retains failed fixtures for inspection. This is
 provider verification only, not the Nessie/UOA signup or invitation journey;
 see [automatic seat billing](../plans/2026-11-04-automatic-seat-billing.md).
