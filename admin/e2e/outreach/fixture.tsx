@@ -81,9 +81,7 @@ const Approval = () => {
 }
 
 const Setup = () => <><ScreenHeader title="Clients" /><PageBody>
-  <ClientsSetupGuide canAddChannel canConfigureRecords channels={[]}
-    mailboxesAvailable={false} onAddChannel={() => undefined} onUseNessieRecords={() => undefined}
-    records={{ canUseNessie: true, failure: null, pending: false, provider: null }} />
+  <ClientsSetupGuide canAddChannel channels={[]} mailboxesAvailable={false} onAddChannel={() => undefined} />
 </PageBody></>
 
 /** The admin's Clients column beside the page, so the Outreach section is seen where it lives. */

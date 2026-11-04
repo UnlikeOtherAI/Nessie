@@ -1,17 +1,11 @@
 import assert from 'node:assert/strict'
 
 /** Values entered on the batch page, through both a saved template and its own message. */
-export const walkBatchFields = async ({ open, shoot, tab, width }) => {
-  await open(tab, '/comms/outreach/templates/70000000-0000-4000-8000-000000000001')
-  await tab.getByRole('textbox', { name: 'Field name', exact: true }).fill('opening_time')
-  await tab.getByRole('button', { name: 'Add opening_time', exact: true }).click()
-  await tab.getByText('English', { exact: true }).click()
+export const walkBatchFields = async ({ open, press, shoot, tab, width }) => {
+  await open(tab, '/comms/outreach', 'state=batch-fields&help=0')
+  await tab.locator('main').getByText('Saturday closure', { exact: true }).first().waitFor()
+  await press('New batch')
   const dialog = tab.getByRole('dialog')
-  await dialog.getByRole('textbox', { name: /^Message/ }).fill('Hi {{first_name}}, open at {{opening_time}}!')
-  await dialog.getByRole('button', { name: 'Save', exact: true }).click()
-  await dialog.waitFor({ state: 'detached' })
-  await tab.getByRole('link', { name: 'Batches', exact: true }).click()
-  await tab.getByRole('button', { name: 'New batch', exact: true }).click()
   await dialog.getByRole('textbox', { name: /^Name/ }).fill('Opening time')
   await dialog.getByRole('combobox', { name: /^To/ }).selectOption({ label: 'Saturday bookings (42)' })
   await dialog.getByRole('combobox', { name: 'Template', exact: true })
