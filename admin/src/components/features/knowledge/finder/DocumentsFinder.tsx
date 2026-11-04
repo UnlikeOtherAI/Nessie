@@ -147,9 +147,9 @@ export const DocumentsFinder = ({
   const deepestKey = virtualColumnKey ?? levels.at(-1)?.key ?? agentsColumnKey ?? 'root'
   const [selection, dispatch] = useReducer(finderSelectionReducer, emptyFinderSelection(deepestKey))
 
-  // The column holding the selection, else the deepest open one — where a new
-  // folder or file lands.
-  const activeKey = selection.ids.length > 0 ? selection.columnKey : deepestKey
+  // Phones act on the visible folder even if Back left a selection in an
+  // underlay. Wider layouts can target the column holding the selection.
+  const activeKey = !single && selection.ids.length > 0 ? selection.columnKey : deepestKey
   const activeLevel = levels.find((level) => level.key === activeKey)
   const activeParentPageId = activeLevel?.parentPageId ?? null
   const rootColumnActive = activeKey === 'root'

@@ -38,3 +38,10 @@ mobile typechecks, changed-source ESLint and seven-locale translation lint passe
 The broader attachment-viewer journey passed at 1280 px but timed out waiting
 for the PDF scroll region at 768 px; it is not recorded as a complete pass.
 Native OS sheets have not been exercised on an installed device.
+
+The follow-up review inspected all ten settled screenshots and the updated
+bridge/hook and found no blocking issues. A separate focused synthetic PDF
+journey verified rendered PDF canvases and exact Share link payloads at 390
+and 1280 px. The folder journey also verifies New remains reachable after
+Back from a folder with a selected row; phone actions always target the visible
+folder, while desktop selection retains its existing column targeting.
