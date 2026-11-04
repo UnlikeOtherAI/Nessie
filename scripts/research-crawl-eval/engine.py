@@ -39,10 +39,10 @@ async def run(payload):
             return await loop.run_in_executor(executor, function)
 
         if name == "scrapling-http":
-            session = FetcherSession()
+            manager = FetcherSession()
         else:
-            session = StealthySession(headless=True, timeout=20000, disable_resources=True)
-        await in_thread(session.__enter__)
+            manager = StealthySession(headless=True, timeout=20000, disable_resources=True)
+        session = await in_thread(manager.__enter__)
         library_version = version("scrapling")
     emit({"kind": "startup", "engine": name, "seconds": time.perf_counter() - started,
           "version": library_version})
@@ -90,7 +90,7 @@ async def run(payload):
         if name.startswith("crawl4ai"):
             await crawler.close()
         else:
-            await in_thread(lambda: session.__exit__(None, None, None))
+            await in_thread(lambda: manager.__exit__(None, None, None))
             executor.shutdown()
 
 
