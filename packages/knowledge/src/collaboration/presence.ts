@@ -101,6 +101,12 @@ export type KnowledgePresenceService = ReturnType<typeof createKnowledgePresence
  */
 const SURFACE_RULES: Readonly<Record<CollabSurface, (frame: CollabPresenceFrame, canWrite: boolean) => void>> =
   Object.freeze({
+    wireframe: (frame) => {
+      if (frame.location.anchor && frame.location.anchor.kind !== 'file') {
+        throw invalidRequest('A wireframe location is a file or the whole package')
+      }
+      if (frame.detail) throw invalidRequest('A wireframe presence frame carries no detail')
+    },
     document: (frame) => {
       if (frame.location.anchor && frame.location.anchor.kind !== 'section') {
         throw invalidRequest('A document location is a section or the whole document')
@@ -218,6 +224,7 @@ export const collabSurfaceForPage = (
   },
 ): CollabSurface | null => {
   if (page.kind === 'spreadsheet') return 'spreadsheet'
+  if (page.kind === 'package') return 'wireframe'
   if (page.kind !== 'file') return 'document'
   return page.latestVersion?.sourceContentHash || isMarkdownFilename(page.title) ? 'document' : null
 }

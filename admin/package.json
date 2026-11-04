@@ -400,7 +400,8 @@
     "tailwindcss": "^4.2.2",
     "zod": "^3.25.76",
     "ajv": "^8.18.0",
-    "ajv-formats": "^3.0.1"
+    "ajv-formats": "^3.0.1",
+    "@nessie/wireframes": "workspace:*"
   },
   "devDependencies": {
     "@nessie/mock-llm": "workspace:*",

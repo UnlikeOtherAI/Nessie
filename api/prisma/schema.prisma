@@ -867,6 +867,7 @@ enum KnowledgePageKind {
   file
   spreadsheet
   folder
+  package
 }
 
 // What a person-to-person share lets the recipient do. `view`: read, download,

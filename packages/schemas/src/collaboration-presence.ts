@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { SpreadsheetSelectionSchema, formatA1Range } from './spreadsheet-address.js'
+import { PackagePathSchema } from './document-package.js'
 import type { SpreadsheetPresenceEvent } from './spreadsheet.js'
 
 // Collaboration presence: who is in a document or spreadsheet, and where.
@@ -60,7 +61,7 @@ export function presenceColorFor(actorId: string): string {
 
 // --------------------------------------------------------------- vocabulary
 
-export const COLLAB_SURFACES = ['document', 'spreadsheet'] as const
+export const COLLAB_SURFACES = ['document', 'spreadsheet', 'wireframe'] as const
 export const CollabSurfaceSchema = z.enum(COLLAB_SURFACES)
 export type CollabSurface = z.infer<typeof CollabSurfaceSchema>
 
@@ -105,6 +106,7 @@ export type CollabCellsAnchor = z.infer<typeof CollabCellsAnchorSchema>
 export const CollabAnchorSchema = z.discriminatedUnion('kind', [
   CollabSectionAnchorSchema,
   CollabCellsAnchorSchema,
+  z.object({ kind: z.literal('file'), path: PackagePathSchema }),
 ])
 export type CollabAnchor = z.infer<typeof CollabAnchorSchema>
 
@@ -236,6 +238,7 @@ export const spreadsheetFrameToCollab = (frame: SpreadsheetPresenceEvent): Colla
 }
 
 const anchorPhrase = (anchor: CollabAnchor): string => {
+  if (anchor.kind === 'file') return anchor.path
   if (anchor.kind === 'section') {
     const which = anchor.ordinal > 0 ? ` (occurrence ${anchor.ordinal + 1})` : ''
     return `“${anchor.headingText}”${which}`

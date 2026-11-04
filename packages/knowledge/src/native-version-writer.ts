@@ -1,6 +1,7 @@
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
+import { assertPackageContent } from './document-package.js'
 import { replaceLabels } from './native-labels.js'
 import { mapVersion, versionInclude } from './native-mappers.js'
 import { resolveLinksToPage } from './native-links.js'
@@ -101,6 +102,7 @@ export const restoreVersion = async (
       include: versionInclude,
     })
     if (!version) return null
+    assertPackageContent(page.kind, version, true)
     const current = await tx.knowledgePageVersion.findFirst({
       where: { pageId: input.pageId }, orderBy: { versionNumber: 'desc' }, include: versionInclude,
     })
@@ -129,7 +131,9 @@ export const restoreVersion = async (
     })
     await indexVersionChunks(tx, options, page, restored)
     await announceVersionCreated(tx, options, page, restored)
-    await tx.knowledgePage.update({ where: { id: input.pageId }, data: { openVersionId: null, status: 'draft' } })
+    await tx.knowledgePage.update({ where: { id: input.pageId }, data: {
+      openVersionId: null, status: 'draft', ...(page.kind === 'package' ? { revision: { increment: 1 } } : {}),
+    } })
     return fetchPage(tx, input.organizationId, input.pageId)
   }))
 
@@ -148,6 +152,7 @@ export const addFileVersion = async (
     return prisma.$transaction(async (tx) => {
       const page = await getMutablePage(tx, input.organizationId, input.pageId)
       if (!page) return null
+      assertPackageContent(page.kind, input)
       if (page.coreDocumentFor) {
         if (input.authorType !== 'user') {
           throw new KnowledgeConflictError('Only an authorized person may edit required agent instructions')
@@ -246,6 +251,10 @@ export const updatePage = async (
   withVersionNumberRetry(() => prisma.$transaction(async (tx) => {
     const existing = await getMutablePage(tx, input.organizationId, pageId)
     if (!existing) return null
+    assertPackageContent(existing.kind, input)
+    if (existing.kind === 'package' && input.body !== undefined && input.expectedRevision === undefined) {
+      throw new KnowledgeConflictError('Package edits require the revision that was read')
+    }
     if (existing.coreDocumentFor) {
       if (input.authorType !== 'user') {
         throw new KnowledgeConflictError('Only an authorized person may edit required agent instructions')

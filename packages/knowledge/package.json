@@ -13,7 +13,7 @@
     "test:knowledge-folders": "node --test --test-concurrency=1 --import tsx test/ensure-folder.test.ts test/native-create-policy-order.test.ts test/provider-version-writer.test.ts",
     "test:spreadsheet-publication": "node --test --test-concurrency=1 --import tsx test/spreadsheet-publication.test.ts test/spreadsheet-documents.test.ts test/spreadsheet-versions.test.ts test/provider-version-writer.test.ts",
     "test:collab-presence": "node --test --test-concurrency=1 --import tsx test/collaboration-presence.test.ts",
-    "test:agent-document-home":"node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/agent-core-source-recovery.test.ts test/provisioning.test.ts",
+    "test:agent-document-home": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/agent-core-source-recovery.test.ts test/provisioning.test.ts",
     "test:document-workflow": "node --test --test-concurrency=1 --import tsx test/indexing-status.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx test/spreadsheet-person-displays.test.ts test/spreadsheet-versions.test.ts test/spreadsheet-inference-origin.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/native-root-db.test.ts test/page-summaries-db.test.ts",
@@ -43,7 +43,8 @@
     "exceljs": "4.4.0",
     "markdown-it": "^14.2.0",
     "stream-json": "1.9.1",
-    "unzipper": "0.12.3"
+    "unzipper": "0.12.3",
+    "@nessie/wireframes": "workspace:*"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.1.2",
