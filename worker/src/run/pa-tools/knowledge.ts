@@ -247,8 +247,11 @@ export const runKbPageReadTool = async (
       return { toolName: 'kb_page_read', inputSummary: `pageId=${pageId} versionId=${version.id}`,
         outputPreview: [`pageId=${pageId} versionId=${version.id}`, ...lines].join('\n') }
     }
-  } else if (requestsDocumentSections(input)) {
-    return refused('Section research applies to uploaded files. Read this native document with its returned nextOffset.')
+  } else if (requestsDocumentSections({ ...input,
+    action: input.action === 'read' ? undefined : input.action })) {
+    throw new Error('Section controls apply to uploaded files. For this native document, call kb_page_read '
+      + `with pageId="${pageId}", versionId="${version.id}" and offset=0; omit action, section, query, `
+      + 'question, researchId and retry. Then follow the returned nextOffset.')
   }
 
   const plain = await versionPlainText(context, version, dependencies)

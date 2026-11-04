@@ -464,6 +464,17 @@
     "computerTook": "l’ordinateur l’a pris en charge après {{wait}}",
     "firstOutput": "premier résultat {{wait}} plus tard",
     "modelTime": "le modèle a travaillé pendant {{time}}",
-    "promptTokens": "environ {{tokens}} jetons de prompt"
+    "promptTokens": "environ {{tokens}} jetons de prompt",
+    "memory": {
+      "total": "Mémoire : environ {{tokens}} sur {{budget}} jetons prévus",
+      "section": {
+        "memory_cards": "Comment traiter la personne qui demande : {{tokens}}",
+        "memory_procedures": "Procédures : {{tokens}}",
+        "memory_thoughts": "Souvenirs rappelés : {{tokens}}",
+        "memory_learned": "Souvenirs appris : {{tokens}}",
+        "todo_facts": "Faits sur les tâches : {{tokens}}",
+        "admitted_checkpoint": "Note de reprise : {{tokens}}"
+      }
+    }
   }
 }

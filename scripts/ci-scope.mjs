@@ -91,7 +91,7 @@ const IMAGE_INPUTS = {
   admin: ['admin/', 'packages/', 'api/prisma/'],
   web: ['web/', 'packages/'],
 };
-const IMAGE_BUILD_FILES = ['.dockerignore', 'scripts/with-deep-agent-token.sh',
+const IMAGE_BUILD_FILES = ['.dockerignore', 'scripts/with-private-package-tokens.sh',
   'scripts/turbo-scoped.mjs', 'scripts/verify-billing-protocol-vendor.mjs'];
 const IMAGE_BUILD_PREFIXES = ['scripts/lint-', 'scripts/report-raw-ui-strings'];
 

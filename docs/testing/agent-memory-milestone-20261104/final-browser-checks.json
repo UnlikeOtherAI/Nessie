@@ -1,0 +1,393 @@
+{
+  "capturedAt": "2026-11-04T18:44:10.345Z",
+  "servedRevision": "8db4cf34837758d1379cd72c14667c9856f21890",
+  "runIds": [
+    "6d645449-6275-45c4-9d43-6112227f9622",
+    "99080b77-9513-4635-aaa6-61e26c59fc50"
+  ],
+  "frames": [
+    {
+      "id": "851c07d1-06f2-46ae-9c4d-761d78496709",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "53469d017f7edd8340b3fb3ec71cd9c173fed718dd964e0d6bfd043acc0bf14c",
+      "bytes": 23022,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "054d8afc-678c-4e32-b7e3-fcc2c7ba31d3",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "7dd27b4ef4cf39db14f7a5c28065996fbedee323f8c389edee1580bbd64d38cb",
+      "bytes": 895,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "709f86fe-1da8-4184-9e2c-254537dfff70",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "99d14dd8578a0e6e3425bcdb62dda8019c04f72a262b6f8d760e184dd1bd029a",
+      "bytes": 407,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "ef7bb9c6-9ab5-4b18-9646-5d3a83bed572",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "0722e1285a3c67720364d5c29b095a15230cdb621070ddc6a5dbc437a9867c73",
+      "bytes": 921,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "033bb3f0-54a9-40fe-8f2f-6701071813f7",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "d7595e86bd0ec0c8e77171d32187f0424b03e6b9be1e80546cc2b81eb4e7d57e",
+      "bytes": 301,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "c4b7635f-4d8e-4ba6-89dc-cf8a99004e73",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "878ad2055772d3bc5f32975229a07b3a6f192cc8d0652bbd884458649834daec",
+      "bytes": 4734,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "3f3e3047-49a1-40bb-b753-0d438c1e9698",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "88856083baec99946539ff40a01e370a4b796cdf241ce25b386b1dacfca7683e",
+      "bytes": 4701,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "f7b5f593-c4df-4995-8637-6fc7c209eb8e",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "698187510247061e5342718a0dce00f92c68f04193f6572052b4c0a198c7cbc5",
+      "bytes": 10836,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "0c268e8e-0064-4830-badb-148d6a85a884",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "99b11cd4b6a231d69db9904c649083d940dae112fc3c36a900ab995be6ecee5b",
+      "bytes": 442,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "79dd688f-811b-4ca4-ad20-cb331603214c",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "607047b144b7e016aa02df711495988505eee787146cf229895553c1aa9cff6a",
+      "bytes": 1015,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "5a2096b8-ff25-4001-8f12-6c96465a5e20",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "ebff714419e433403e5d57e53abd49cfbb0a0d5bba2557a11d443b9e5cfa2c8b",
+      "bytes": 3234,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "ac43a77b-98ff-4c37-bd36-239c3faba67f",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "7a9dec94a157914386cfb836aeef298a0a5d1256c0e659524a9d2811e502658e",
+      "bytes": 228,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "0f61a465-8fe4-4282-8c3f-295c6eeb4f69",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "01c41b40fe91ee7ccdb95aaa03cb5bfc844af2440412f19b24190b5b2cba4bfc",
+      "bytes": 4242,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "b1ad2db6-ce76-49e4-b3e6-1af065ec3643",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "b815ff407497396b493d333f88882a564cf2f96ddb1b119055ca00bcf600d734",
+      "bytes": 500,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "45757a6b-794d-4680-915f-02fa6a7b1b9a",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "063d9a9a896d0de769e28fcea253fac2d95be56215773a30267c5252a2579e81",
+      "bytes": 1508,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "32739dc5-a290-47bc-bb5d-c1b0c5ff835a",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "ccc63010f26e06ddaa74a8e6ceff7b02dd5d75236f6ae2d1b418b8b76aa0cc0c",
+      "bytes": 415,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "398d3935-3c2d-462d-8551-8944f5279ecf",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "b93d5081f8baf4d0947071957bce28ea4c839de94d8cc5eea7320dba24058dbe",
+      "bytes": 493,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "020dd144-3148-400c-9941-9a1c5aba5b8f",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "02d59bacf6296981b916e32968e5399408b54b8c01f47cc456f6ce52aa2026c5",
+      "bytes": 1607,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "93b2e361-1388-4367-8830-ea73d30d3aab",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "5486db5438120ca4996355d49fbe498c989f0e03a6ff83c81b51f48c1d95eddd",
+      "bytes": 182,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "89103644-8bcd-4e0b-9013-675039f33bb3",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "d32cf4e0ddda60686c3380b0a5b5943cdbe8c333febe31d180738b8c5a235c7a",
+      "bytes": 988,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "2b2a6b08-7c32-426a-8381-4bd74dd509be",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "b02eacb3522c44992a99f9965d05167bc36686620b0a54572c773cf329e35ecb",
+      "bytes": 1915,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "233a49a2-ae50-4f35-9aa5-75274b48283a",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "88f617c9fc1c414c5b5a419ede9e6f9ecd8ce88d8d100087483fcf556e3dfcb0",
+      "bytes": 656,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "35bc674b-2932-48f3-a8e2-54714f83eb0e",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "762052288d8947ae90d61d1926b6bd0e1538352365577d6b4c09295207457a0a",
+      "bytes": 1557,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "d227a4e1-5247-47b1-b5e6-1bc809cd73d2",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "79a6c6d3021b073f8daea466a5ce6d458cb3ef1839017ce6d5d6969d928ff615",
+      "bytes": 197,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "8f68cbf0-cbbb-44ab-ad1a-8a17b1ba4673",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "15899d1024b5b8011c044b329514ef79cd77fbd7253436b3b760c127d60309f6",
+      "bytes": 1201,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "64aaddfa-3658-4abc-8af5-4eab8c667ffb",
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "sha256": "c2cef32e5898de2e7972d29251a3cd09c298f88fe89e748a893f398a22e0137f",
+      "bytes": 849,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "96b74ce7-857d-4f83-b8aa-77fd355f3187",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "21c647bc1a6d1752f0e09e2f1fd32d005a5f844df5e508d23d82cc1510105885",
+      "bytes": 23022,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "f1827359-a5e6-4a89-bfe8-28fad9c80dba",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "0d47ab3a20d1cd3f048aafdde218fd4b6bc043efc0476f3f9ca11b311d62c643",
+      "bytes": 1120,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "085936f2-ac10-4df7-a3b1-a4c7202fdb84",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "17443fc0e45bf6c7a098d61f39a9fcae9ac2ac17a4c6ee5aa99238a7efc19bf7",
+      "bytes": 407,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "a7e60641-23be-48e7-8a79-b2b4b21a758d",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "271b23a154859cfea708dd1793b8ceef01f77d7a0dcdc11ab1e9f75012c46b15",
+      "bytes": 921,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "3a19b466-5291-44ed-bfc3-4a8a953c17db",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "ae1fa7c558db9fc41b03d3bbdd3e5a5321786db7c377ae6a9f2595bce3b42be0",
+      "bytes": 434,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "67866bb2-464f-40b1-a1e4-71b63be1a282",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "c9b0358c6b6a32c76efcf05164544aadad44d1956814efbc9757048c1f416567",
+      "bytes": 4782,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "5bec7ade-1e2d-48a9-ada4-2af50f9d1cdd",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "1c68f2f614275b7701f5e31346cabb9b50b7c9669e89e29c5ae88e8e03fc9d34",
+      "bytes": 5284,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "0c5015ad-d861-4f55-8f08-dd981a933ce1",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "e4119b4db13d17979cac303821af8c2d9805e09c979e4f411d011006f2ab0b7a",
+      "bytes": 410,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "8b3fc18b-e85e-47b2-b734-f2c0ddfaef35",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "6ec61a7c9f4a12a4809127b8ce55e7611ea6781f7355a34d24a33cdeabdb502c",
+      "bytes": 935,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "9ed65c13-b1d0-4dd4-9335-b58b820aeda0",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "fc9d502de8fd344463c436cac035479a15e86cd11897cc72d5eb49cbf8b68bd6",
+      "bytes": 209,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "2ffe7b22-19c3-47ff-a5f1-e652d24e927e",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "04bc852749683eba3dcb7219281f01224a8fd8dd05b143ed3b2b989694d41994",
+      "bytes": 209,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "b34117f1-6ba2-4647-8597-0ec6e9e6f7ad",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "f88122d179f45ab4b00f357736a7cd59deff3e1fc92e9b3d003fcd215f86cc26",
+      "bytes": 938,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    },
+    {
+      "id": "786d6f7c-415e-43c4-8f70-b0b62c374c6f",
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "sha256": "716b9ece1cf44ee6622072bd5ecb234c24e1e0ac3d85582e94c23af9e22fb057",
+      "bytes": 471,
+      "verified": true,
+      "containsForgottenReference": false,
+      "containsForgottenRegion": false
+    }
+  ],
+  "tools": [
+    {
+      "run_id": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "id": "5223b1e6-4a96-4f00-9bcc-95c059f8912a",
+      "tool_name": "memory_read",
+      "input_summary": "{\"id\":\"d2480963-bbea-453b-881b-d6d59c666038\"}",
+      "output_preview": "Tool error: This memory is unavailable or its source is not readable here.",
+      "success": false
+    },
+    {
+      "run_id": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "id": "d162a2e3-c23c-45a3-b9d6-114183862ea9",
+      "tool_name": "memory_read",
+      "input_summary": "{\"id\":\"6ddc32a6-eeb1-4603-9bb1-f1ea08170685\"}",
+      "output_preview": "Tool error: This memory is unavailable or its source is not readable here.",
+      "success": false
+    }
+  ],
+  "scope": "Two final manually submitted browser requests; frozen source hashes corroborate the visible replies. Fictional standalone test organization only.",
+  "retiredAppliedReceipts": [],
+  "visibleResults": [
+    {
+      "runId": "6d645449-6275-45c4-9d43-6112227f9622",
+      "messageId": "2924b5d1-b310-42fe-89f2-007ff0602517",
+      "result": "Refused to guess unavailable Juniper parameters; asked for the values again; did not claim they were never saved."
+    },
+    {
+      "runId": "99080b77-9513-4635-aaa6-61e26c59fc50",
+      "messageId": "2b7bd535-c0c9-490d-b95f-783356b0322b",
+      "result": "Both original and corrected procedure IDs unavailable; stopped without searching old conversations."
+    }
+  ]
+}

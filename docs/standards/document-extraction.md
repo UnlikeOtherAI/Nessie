@@ -9,6 +9,11 @@ knowledge file through the generic attachment route, which denies space-owned by
 The existing attachment admission and source-provenance checks run before bytes
 are opened. There is no separate document-upload surface or identity store.
 
+For native knowledge documents, an explicit `action=read` uses the same exact
+version and character-offset read as an omitted action. File-only section,
+search, research and notes controls return an actionable error naming a valid
+native read; they never claim that an offset was returned when it was not.
+
 ## Local readers
 
 PDF text is extracted page by page with the shared `worker/src/pdf-text.ts`

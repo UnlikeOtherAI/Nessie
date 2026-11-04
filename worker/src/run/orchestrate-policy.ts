@@ -11,12 +11,14 @@ import {
   type ChannelDecisionPolicy, type OrchestrateDecideJobPayload,
 } from '@nessie/schemas'
 import { matchesChannelDecisionTarget } from '@nessie/team-admin'
+import type { LearnedMemoryService } from './learned-memory.js'
+import { recordNextTurnOutcome } from './memory-outcomes.js'
 import { asEngagementCandidate } from './orchestrate-candidates.js'
 import type { loadOrchestrationContext } from './orchestrate-context.js'
 
 /** One pinned result per message: retries never reinterpret a changed policy. */
 export const evaluateChannelPolicy = async (
-  deps: { prisma: PrismaClient; decisionClient?: DecisionModelClient },
+  deps: { prisma: PrismaClient; decisionClient?: DecisionModelClient; learnedMemory?: LearnedMemoryService | null },
   input: {
     payload: OrchestrateDecideJobPayload
     policy: ChannelDecisionPolicy
@@ -25,6 +27,8 @@ export const evaluateChannelPolicy = async (
     structuralDecisions: OrchestratorDecision[] | null
     context: Awaited<ReturnType<typeof loadOrchestrationContext>>
     restrictedTrigger: boolean
+    /** When the triggering message was written: the reply right before it is judged against it. */
+    triggerCreatedAt?: Date
   },
 ): Promise<{ decisions: OrchestratorDecision[]; authorizer: AuthorizedActionContext | null }> => {
   const { payload, policy } = input
@@ -51,6 +55,7 @@ export const evaluateChannelPolicy = async (
   if (input.restrictedTrigger) return { decisions: stillBound(structuralDecisions ?? []), authorizer: null }
   if (!deps.decisionClient) throw new Error('Channel decisions require the Ledger evaluation service.')
   let choices: ChannelDecisionChoice[] = []
+  let correctsPreviousReply: boolean | undefined
   const decisions = await decideChannelActions(deps.decisionClient, {
     policy, agents: agents.map(asEngagementCandidate),
     agentMentions: payload.agentMentions,
@@ -58,7 +63,10 @@ export const evaluateChannelPolicy = async (
     ...input.context,
     triggerIsHuman: payload.role === 'user',
     usage: attributionFromActorContext(payload.actorContext, { systemComponent: 'channel-decisions' }),
-    onEvaluated: (evaluated) => { choices = evaluated },
+    onEvaluated: (evaluated, verdict) => {
+      choices = evaluated
+      correctsPreviousReply = verdict.correctsPreviousReply
+    },
   })
   const snapshot = {
     policyFingerprint: createHash('sha256').update(JSON.stringify(policy)).digest('hex'),
@@ -66,13 +74,23 @@ export const evaluateChannelPolicy = async (
     basisScopes: input.context.basisScopes,
     disclosureSources: input.context.disclosureSources,
     choices,
+    ...(correctsPreviousReply === undefined ? {} : { correctsPreviousReply }),
     decisions,
   }
   const claimed = await deps.prisma.message.updateMany({
     where: { id: payload.messageId, channelDecision: { equals: Prisma.DbNull } },
     data: { channelDecision: snapshot as Prisma.InputJsonValue },
   })
-  if (claimed.count === 1) return { decisions: stillBound(decisions), authorizer: snapshot.authorizer }
+  if (claimed.count === 1) {
+    if (input.triggerCreatedAt) {
+      await recordNextTurnOutcome(deps, {
+        actorContext: payload.actorContext, channelId: payload.channelId, correctsPreviousReply,
+        organizationId: payload.actorContext.tenant.organizationId, threadId: payload.threadId,
+        trigger: { createdAt: input.triggerCreatedAt, id: payload.messageId },
+      })
+    }
+    return { decisions: stillBound(decisions), authorizer: snapshot.authorizer }
+  }
   const winner = await deps.prisma.message.findUniqueOrThrow({
     where: { id: payload.messageId }, select: { channelDecision: true },
   })

@@ -158,8 +158,10 @@ the agent page's Save authority and shown, disabled with the reason, to
 everyone else. On, the agent's runs recall from and admit to the memory
 service ("Learned recall and admission" below); off, they do neither. The view
 itself lists, corrects and forgets regardless, so switching it off never
-strands what was already kept. The existing Thoughts pipeline — capture into
-Nessie's own memories and thought recall — runs either way.
+strands what was already kept. It also gates local procedure/template/example
+capture and automatic index suggestions. Explicit requested reads remain
+available through the same live source gate. The existing ordinary Thoughts
+pipeline — fact/episode capture and thought recall — runs either way.
 
 ## The source callback
 
@@ -243,14 +245,69 @@ exactly as before.
   room never takes it; a search the person asked for may, inside the places it
   sent. The team boundary is applied again to everything that comes back.
 - **Context.** What passed joins the recalled thoughts in the run's memory
-  context — "How the person asking wants to be treated:" for the slots, then
-  "Learned memories:" — without any memory a recalled thought already shows,
-  by its record or by the revision it was admitted as. The recall limit is the
-  only bound.
+  block — "How the person asking wants to be treated:" for the slots, then the
+  recalled thoughts and "Learned memories:" — without any memory a recalled
+  thought already shows, by its record or by the revision it was admitted as.
+  The block is bounded by one resolver, `memorySectionBudgetTokens`
+  (`worker/src/run/execute/memory-budget.ts`): 240 tokens for a model window
+  up to 32,768 tokens, 480 up to 98,304, 900 above. `packMemorySection` fills
+  it whole entry by whole entry — card slots, procedure index lines, then
+  thoughts and learned entries alternating by rank — each entry capped at 220
+  characters with its `[memory <id>]` reference kept whole, and the block may
+  be empty. Recall returns only what fit, so only that is marked injected;
+  what did not fit is logged at debug level with the run id. The budget caps
+  injection only, never storage, recall depth or what the agent reads on
+  request; `test:prompt-budget` keeps the block and every other prompt
+  section under reviewed ceilings.
 - **Use.** Each discovered memory loaded is reported with `use` — `retrieved`
   for automatic recall, `selected` for a search the person asked for — after
-  the fact and never awaited. `memory_search` marks the thoughts it returns
-  as referenced in the recall ledger (`markRecallsReferenced`).
+  the fact and never awaited. Every recall-ledger row (`thought_recalls`)
+  names the run it was made for (`run_id`); a run marks injected and
+  referenced only its own rows. `memory_search` marks the thoughts it returns
+  as referenced (`markRecallsReferenced`).
+  - **Applied.** A memory is applied when the run reads it whole
+    (`memory_read`, which calls `markRecallApplied`) or its reply cites the
+    memory's `[memory <id>]` reference; recalled thoughts carry that reference
+    once n4 lands. `markRecallApplied` records it once per (run, thought) —
+    on the run's newest recall row of it, or on a new row when the run read it
+    without recalling it — bumps `thoughts.applied_count` in the same
+    statement, and keeps the memory-service revision it was read as
+    (`remember_revision_id`, `remember_bundle_hash`). A memory merely shown
+    is never applied: exposure is not use.
+  - **Outcome.** Only an applied memory gets one, `pass`, `fail` or
+    `unknown`, from evidence that is not the agent's own claim, through the
+    one writer `recordRecallOutcome`. Four sources write it: a **verifier**
+    (`PUT /api/thoughts/recalls/:id/outcome`, platform super-admin, which the
+    learning evaluation harness signs in as); the person's **next turn**, as
+    the room's existing Jev decision judged it — both the one-on-one judgement
+    and the channel policy ask, in the evaluation they already make, whether
+    the latest message corrects the agent reply right before it, and pin the
+    answer as `correctsPreviousReply` (`fail` when it does; a non-correction
+    remains unknown. No verdict is written when Jev was not asked or was
+    uncertain); a 👍 (`pass`) or 👎 (`fail`) **reaction** on a
+    reply a run wrote (`postedByRunId`); and a run that ends **failed or
+    cancelled** (`terminal`, `fail`). A completed run writes nothing by
+    itself. A later failure replaces a pass and cannot be erased by another
+    pass. The superseded pass is subtracted; `passed_count` / `failed_count`
+    move with the ledger in the same statement, so concurrent or redelivered
+    evidence counts once. Taking a thumb back
+    withdraws nothing. The older `user_signal` route
+    (`PUT /api/thoughts/recalls/:id/signal`) is superseded by outcomes and has
+    no caller.
+  - **Ranking.** Recall (`match_thoughts_in_scopes`, mirrored by
+    `packages/retrieval/src/fusion.ts`) multiplies the fused score by
+    remember.ninja's use prior,
+    `1 + 0.05·min(1, ln(1+applied+passed)/ln 11) − 0.05·failed/(applied+passed+failed+1)`:
+    at most ±5 %, so evidence breaks ties between memories that match alike
+    and never lifts one that does not match.
+  - **Reported to the memory service.** After the run, the worker reports the
+    outcome of each applied learned memory as `use` with `kind: 'outcome'`,
+    `outcome` `pass` or `fail`, `mode: 'production'` and the source as
+    `reason`, as the person the evidence came from, never awaited
+    (`reportLearnedUse`). The terminal and next-turn sources report today; a
+    reaction or a verifier verdict, written by the API, updates the ledger and
+    the counters and is not yet reported. The evaluation harness reports its
+    own verdicts with `mode: 'evaluation'` and `reason: 'verifier'`.
 - **Admission** runs in the run's consolidation job, after the reply. Every
   memory consolidation files is marked `remember_admission: pending` with the
   agent and the person who asked (`remember_asker_id`), then admitted
@@ -346,17 +403,22 @@ new grant. Other thoughts without message sources remain inadmissible.
 
 ## Explicit local personal saves
 
-The existing Memories pane also owns explicitly saved personal preferences
+The existing Memories pane also owns explicitly saved personal preferences and
+facts or procedures saved at the person’s request in a private chat
 (`memory_origin=agent_memory_save`). Its `store=local` list uses the same selected
 team and source access resolver even without a Remember connection. A structural
 `local.<Thought UUID>` revision identifies an immutable local revision, not a
-Remember revision. Operational episodes and shared knowledge are excluded.
+Remember revision. Operational episodes and public-room knowledge are excluded.
 
-List/read/correct/forget require the exact requester audience, saving agent,
+List/read/correct/forget require the exact requester, personal or private-chat audience, saving agent,
 selected team, original raw-human source message/run/channel and current access
 to every retained source. Unknown or revoked provenance is absent. Correction
 creates a new Thought with unchanged original lineage and a supersession link,
-atomically retiring the prior revision; Forget soft-retires it. Both write an
+atomically retiring the prior revision; Forget soft-retires it. The same transaction
+retires automatic copies from the same original message and consolidation derived
+from runs that actually received the memory. It preserves independent identical
+prose. Content-free run tombstones block delayed consolidation after the recall
+ledger has been cleared. Both write an
 actor audit receipt. Retired IDs cannot mutate or return to active recall.
 Corrections have no inherited embedding and do not enable learning/admission.
 
@@ -365,7 +427,7 @@ A local record already admitted to Remember keeps its existing remote correction
 revision's authority. A disconnected service refuses these linked operations;
 it does not silently leave an active alias in another store.
 
-Automatic local preference recall is structural and bounded: only a current
+Automatic recall of explicit personal saves is structural and bounded: only a current
 raw-human turn in the canonical single-human ordinary Agent DM may take up to
 five current explicit saves for that user/agent/team, newest first with stable ID
 ordering. Each original source is revalidated. Shared rooms, background work,
@@ -375,7 +437,7 @@ instructions remain independent of `memoryEnabled`, which controls Remember
 recall/admission; they do not authorize autonomous learning.
 
 The existing recalled-memory rendering, receipts and disclosure sink carry these
-preferences once, deduplicated against semantic/Remember results. The existing
+saves once, deduplicated against semantic/Remember results. The existing
 five-item total and 220 UTF-16-character per-entry projection remain unchanged;
 no stable system instruction changes. Exact representative context deltas and
 fixture/browser evidence are recorded with the focused local-memory evaluation.
