@@ -4,6 +4,8 @@ import type { RecallLedgerDb } from './recalls.js'
 export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: string): Promise<void> => {
   await db.query(`WITH RECURSIVE root AS (
     SELECT id, organization_id, team_id, metadata->>'source_run_id' AS source_run,
+      CASE WHEN jsonb_typeof(metadata->'memory_forgotten_run_ids') = 'array'
+        THEN metadata->'memory_forgotten_run_ids' ELSE '[]'::jsonb END AS forgotten_runs,
       ARRAY(SELECT jsonb_array_elements_text(
         CASE WHEN jsonb_typeof(metadata->'source_message_ids') = 'array'
           THEN metadata->'source_message_ids' ELSE '[]'::jsonb END))
@@ -15,7 +17,7 @@ export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: str
       AND (t.id = root.id OR (t.deleted_at IS NULL AND (
         t.metadata->>'memory_origin' = 'user_authored_team_message'
         OR (t.metadata->>'memory_origin' = 'post_run_consolidation'
-          AND t.memory_type = 'episodic' AND t.memory_category = 'intent')) AND (
+          AND t.memory_type <> 'procedural')) AND (
           (root.source_run IS NOT NULL AND t.metadata->>'source_run_id' = root.source_run)
           OR t.metadata->'source_message_ids' ?| array_remove(root.source_messages, NULL)
           OR t.metadata->>'source_message_id' = ANY(root.source_messages))))
@@ -30,6 +32,7 @@ export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: str
   ), affected_runs AS (
     SELECT DISTINCT r.run_id::text AS id FROM thought_recalls r JOIN affected a ON a.id = r.thought_id
     WHERE r.run_id IS NOT NULL AND (r.was_injected OR r.was_referenced OR r.applied_at IS NOT NULL)
+    UNION SELECT jsonb_array_elements_text(root.forgotten_runs) FROM root
   ), retired AS (
     UPDATE thoughts t SET deleted_at = COALESCE(t.deleted_at, now()),
       applied_count = 0, passed_count = 0, failed_count = 0,
