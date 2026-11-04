@@ -220,3 +220,12 @@ export const withTaskBudgets = (verdict: TaskVerdict, input: {
     check('provider-call-output-budget', input.maxCallOutputTokens, input.outputCap)]
   return { ...verdict, verdicts, status: statusOf(verdicts) }
 }
+
+
+/** Failed acquisition cannot be presented as a passing learning comparison. */
+export const withAcquisitionEvidence = (verdict: TaskVerdict, failure: string | null): TaskVerdict => {
+  if (!failure) return verdict
+  const verdicts: AssertionResult[] = [...verdict.verdicts, { id: 'acquisition-evidence',
+    type: 'nessie_acquisition', verdict: 'UNSUPPORTED', detail: failure }]
+  return { ...verdict, verdicts, status: statusOf(verdicts) }
+}

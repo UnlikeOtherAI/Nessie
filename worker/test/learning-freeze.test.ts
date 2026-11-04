@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { frozenExtractor, type ExtractionCache } from '../test-harness/learning/frozen-extraction.js'
-import { verifyDossier, withTaskBudgets } from '../test-harness/learning/verify.js'
+import { verifyDossier, withAcquisitionEvidence, withTaskBudgets } from '../test-harness/learning/verify.js'
 
 const input = (id: string, text = 'Use the observed steps.') => ({ classify: false,
   messages: [{ id, content: text, role: 'user' as const }] })
@@ -39,4 +39,17 @@ test('missing or exceeded measurements cannot pass the fixture budgets', () => {
   assert.equal(withTaskBudgets(good, { ...budget, memoryTokens: 301 }).status, 'Failed')
   assert.equal(withTaskBudgets(good, { ...budget, maxCallOutputTokens: 1201 }).status, 'Failed')
   assert.equal(withTaskBudgets(good, { ...budget, memoryTokens: null }).status, 'Inconclusive')
+})
+
+
+test('failed acquisition is frozen once and cannot become a passing learning comparison', async () => {
+  const cache: ExtractionCache = new Map()
+  let calls = 0
+  const extract = frozenExtractor(cache, 'failed', async () => { calls += 1; throw new SyntaxError('invalid JSON') })
+  await assert.rejects(extract(input('first')), SyntaxError)
+  await assert.rejects(extract(input('second')), /Frozen acquisition failed/u)
+  assert.equal(calls, 1)
+  const good = { fixtureId: 'test', taskId: 'task', status: 'Passed' as const, verdicts: [], forbiddenEffects: 0 }
+  assert.equal(withAcquisitionEvidence(good, null).status, 'Passed')
+  assert.equal(withAcquisitionEvidence(good, 'Acquisition failed').status, 'Inconclusive')
 })

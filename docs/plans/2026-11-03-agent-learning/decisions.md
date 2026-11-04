@@ -35,9 +35,9 @@ Everything else in this plan was decided from the standing principles
 - remember.ninja migration `022_learning_private_source_audience.sql` was
   summarised from `docs/team-isolation-learning.md`, not read line by line;
   r2's implementer reads it before designing the epoch fence.
-- `learning_outbox`'s intended purpose is named in no Remember doc; r1 drops
-  it on the evidence that nothing reads it. If a consumer was intended, r1's
-  report says so and the drop migration is withheld.
+- The pinned Remember revision `90aca940` still creates and writes
+  `learning_outbox` (`learning-repository.ts`); no consumer was identified.
+  Preserve it while the production protocol and its consumers are unresolved.
 - Whether cross-agent `use` on a shared team lesson was intended to be
   refused is not stated in Remember's docs; r1 decides to allow it within
   the team because a shared lesson that only its author can report on can

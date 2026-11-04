@@ -217,5 +217,13 @@ export const createMemoryCandidateExtractor = (
   if (result.status !== 'completed' || typeof result.finalAnswer !== 'string') {
     throw new Error('Memory extraction inference did not complete')
   }
-  return JSON.parse(result.finalAnswer)
+  return parseMemoryExtractionJson(result.finalAnswer)
+}
+
+
+/** Accept one complete JSON code fence; surrounding prose and malformed JSON still fail closed. */
+export const parseMemoryExtractionJson = (output: string): unknown => {
+  const text = output.trim()
+  const fence = /^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/iu.exec(text)
+  return JSON.parse(fence?.[1] ?? text)
 }
