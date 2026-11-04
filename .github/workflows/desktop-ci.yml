@@ -79,6 +79,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Build Linux desktop packages
         if: steps.scope.outputs.desktop == '1'
@@ -181,6 +182,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       # Executor's dependency closure includes @nessie/db. Prisma's generated
       # client is intentionally absent after a clean install, so generate it

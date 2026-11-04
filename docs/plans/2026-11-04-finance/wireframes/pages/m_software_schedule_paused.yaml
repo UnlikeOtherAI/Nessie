@@ -1,0 +1,159 @@
+documentType: page
+specVersion: "1.1"
+id: m_software_schedule_paused
+page:
+  id: m_software_schedule_paused
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_12050
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_12048
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_failed
+            - id: icon_12049
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_12047
+              component: heading
+              props:
+                text: Software subscription · paused
+                level: 1
+              size:
+                width: 180
+            - id: button_12046
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_12058
+          component: divider
+          props: {}
+        - id: badge_1173
+          component: badge
+          props:
+            text: Paused
+            variant: outline
+        - id: paragraph_1174
+          component: paragraph
+          props:
+            text: No future entries will be created while paused. Existing entries remain.
+        - id: row_1177
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1175
+              component: button
+              props:
+                label: Review and resume
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_software_schedule_edit
+            - id: button_1176
+              component: button
+              props:
+                label: Back to schedules
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedules
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_12059
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_12051
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_12052
+          component: paragraph
+          props:
+            text: >-
+              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
+              currency and account before saving. Pausing leaves existing entries intact; missed entries
+              require an explicit decision.
+        - id: divider_12053
+          component: divider
+          props: {}
+        - id: heading_12054
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_12055
+          component: paragraph
+          props:
+            text: Software subscription · paused
+        - id: button_12045
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Software subscription · paused · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_12056
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

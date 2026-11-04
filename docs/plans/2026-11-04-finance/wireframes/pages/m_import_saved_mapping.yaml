@@ -1,0 +1,172 @@
+documentType: page
+specVersion: "1.1"
+id: m_import_saved_mapping
+page:
+  id: m_import_saved_mapping
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_12801
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_12799
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_mapping
+            - id: icon_12800
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_12798
+              component: heading
+              props:
+                text: Use a saved mapping
+                level: 1
+              size:
+                width: 180
+            - id: button_12797
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_12809
+          component: divider
+          props: {}
+        - id: section_2239
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_import_mapping
+          children:
+            - id: stack_2236
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2234
+                  component: text
+                  props:
+                    text: Main bank CSV
+                - id: text_2235
+                  component: text
+                  props:
+                    text: Booking date · Amount · Description · Reference · DD/MM/YYYY
+                    variant: meta
+            - id: text_2237
+              component: text
+              props:
+                text: Apply
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2238
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: paragraph_2240
+          component: paragraph
+          props:
+            text: Applying a template remaps the preview only. Review detected columns before importing.
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_12810
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_12802
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_12803
+          component: paragraph
+          props:
+            text: >-
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: divider_12804
+          component: divider
+          props: {}
+        - id: heading_12805
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_12806
+          component: paragraph
+          props:
+            text: Use a saved mapping
+        - id: button_12796
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Use a saved mapping · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_12807
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

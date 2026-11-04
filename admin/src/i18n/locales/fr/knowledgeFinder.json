@@ -378,6 +378,13 @@
   "folderWelcomeTitle": "Aucun fichier pour le moment",
   "folderWelcomeEmptyTouch": "Sélectionnez des fichiers sur votre appareil pour les ajouter à ce dossier.",
   "folderWelcomeRelease": "Relâchez les fichiers pour les importer dans ce dossier.",
+  "syncRequested": "Synchronisation demandée sur {{name}} — Autoriser",
+  "syncNeedsYou": "La synchronisation sur {{name}} vous attend",
+  "syncedToOne": "Synchronisé avec {{name}}",
+  "syncedTo": "Synchronisé avec {{count}} ordinateurs",
+  "syncedTo_one": "Synchronisé avec {{count}} ordinateur",
+  "syncedTo_other": "Synchronisé avec {{count}} ordinateurs",
+  "syncPaused": "Synchronisation en pause sur {{name}}",
   "newWireframe": "Nouveau wireframe",
   "wireframe": "Wireframe",
   "familyWireframe": "Wireframe"

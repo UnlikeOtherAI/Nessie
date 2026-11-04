@@ -68,6 +68,43 @@ const sleep = (ms: number): Promise<void> =>
 export const turnIndexForMessages = (messages: ProviderMessage[]): number =>
   messages.filter((message) => message.role === 'assistant').length
 
+/** A tool result's JSON object, or null when its content is not one. */
+const toolResultObject = (content: string): Record<string, unknown> | null => {
+  const start = content.indexOf('{')
+  const end = content.lastIndexOf('}')
+  if (start < 0 || end <= start) return null
+  try {
+    const value: unknown = JSON.parse(content.slice(start, end + 1))
+    return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null
+  } catch {
+    return null
+  }
+}
+
+/** A dotted path into a tool result (`mapping.item-7`); undefined when any step is missing. */
+const fieldAt = (result: Record<string, unknown>, path: string): unknown =>
+  path.split('.').reduce<unknown>((value, key) =>
+    (value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>)[key] : undefined),
+  result)
+
+/**
+ * Resolve each call's `toolResultEcho` against the tool results already in the
+ * conversation, newest first. Deterministic: it reads the request, never state.
+ */
+export const echoToolResults = (messages: ProviderMessage[], toolCalls: MockToolCall[]): MockToolCall[] => {
+  if (!toolCalls.some((call) => call.toolResultEcho)) return toolCalls
+  const results = messages.filter((message) => message.role === 'tool')
+    .map((message) => toolResultObject(message.content ?? '')).filter((value) => value !== null).reverse()
+  return toolCalls.map(({ toolResultEcho, ...call }) => {
+    if (!toolResultEcho) return call
+    const echoed = Object.fromEntries(Object.entries(toolResultEcho).flatMap(([argument, field]) => {
+      const value = results.map((result) => fieldAt(result, field)).find((candidate) => candidate !== undefined)
+      return value === undefined ? [] : [[argument, value]]
+    }))
+    return { ...call, arguments: { ...call.arguments, ...echoed } }
+  })
+}
+
 export type MockEngineStats = {
   requests: number
   turnCounts: Record<number, number>
@@ -120,7 +157,7 @@ export class MockLlmEngine {
       ...(turn.reasoning !== undefined ? { reasoning: turn.reasoning } : {}),
       ...(turn.stream !== undefined ? { stream: turn.stream } : {}),
       text: turn.text,
-      toolCalls: turn.toolCalls,
+      toolCalls: echoToolResults(messages, turn.toolCalls),
       usage: turn.usage,
     }
   }

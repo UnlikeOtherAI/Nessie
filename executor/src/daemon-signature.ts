@@ -16,6 +16,7 @@ export type ExecutorDaemonSignatureDomain =
   | 'chatgpt.disconnect'
   | 'poll'
   | 'receipt'
+  | 'sync'
 
 /** Signs a bounded executor control-plane request with the paired machine key. */
 export const signExecutorDaemonPayload = (

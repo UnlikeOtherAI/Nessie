@@ -464,6 +464,17 @@
     "computerTook": "the computer picked it up after {{wait}}",
     "firstOutput": "first output {{wait}} later",
     "modelTime": "the model worked for {{time}}",
-    "promptTokens": "about {{tokens}} prompt tokens"
+    "promptTokens": "about {{tokens}} prompt tokens",
+    "memory": {
+      "total": "Memory: about {{tokens}} of {{budget}} budgeted tokens",
+      "section": {
+        "memory_cards": "How to treat the person asking: {{tokens}}",
+        "memory_procedures": "Procedures: {{tokens}}",
+        "memory_thoughts": "Recalled memories: {{tokens}}",
+        "memory_learned": "Learned memories: {{tokens}}",
+        "todo_facts": "To-do facts: {{tokens}}",
+        "admitted_checkpoint": "Checkpoint note: {{tokens}}"
+      }
+    }
   }
 }

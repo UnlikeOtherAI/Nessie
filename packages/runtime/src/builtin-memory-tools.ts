@@ -2,6 +2,19 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 export const MEMORY_SEARCH_TOOL_ID = 'memory_search'
 export const MEMORY_SAVE_TOOL_ID = 'memory_save'
+export const MEMORY_READ_TOOL_ID = 'memory_read'
+
+export const MEMORY_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: MEMORY_READ_TOOL_ID, category: 'knowledge', label: 'Memory Read',
+  summary: 'Read a memory by its id and check its preconditions before applying it.',
+  description: 'Read a memory identified by an index line or memory_search. The current person, team and source '
+    + 'permissions are checked on every read and page. A candidate is unverified evidence. Check its applicability '
+    + 'and preconditions before using it. Reading does not prove successful use.',
+  parameters: { type: 'object', properties: {
+    id: { type: 'string', description: 'The exact memory id.' },
+    offset: { type: 'integer', minimum: 0, description: 'Character offset for the next page, default 0.' },
+  }, required: ['id'] }, safe: true,
+}
 
 /** The kinds `memory_save` files, and who each is for. */
 export const MEMORY_SAVE_KINDS = ['knowledge', 'procedure', 'preference'] as const
@@ -69,6 +82,7 @@ export const MEMORY_SAVE_TOOL_DEFINITION: BuiltinToolDefinition = {
 }
 
 export const MEMORY_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  MEMORY_READ_TOOL_DEFINITION,
   MEMORY_SEARCH_TOOL_DEFINITION,
   MEMORY_SAVE_TOOL_DEFINITION,
 ]

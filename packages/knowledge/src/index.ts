@@ -187,6 +187,7 @@ export type { ChunkKnowledgePageBodyOptions, KnowledgePageChunkDraft } from './c
 export { replaceKnowledgePageVersionChunks } from './native-chunks.js'
 export { knowledgeEmbeddingJobKey } from './embedding-job.js'
 export type { ChunkablePage } from './native-chunks.js'
+export * from './sync-projection/index.js'
 export {
   isMarkdownAttachment,
   isMarkdownFilename,
@@ -322,7 +323,11 @@ export type {
 export { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 export { canReadKnowledgePageVersion } from './version-disclosure-access.js'
 export { publishedPageProjection, knowledgeVersionCaption } from './published-page-projection.js'
-export { readableKnowledgePage, allKnowledgePageVersionsReadable } from './readable-page.js'
+export {
+  allKnowledgePageVersionsReadable,
+  readableKnowledgePage,
+  readableKnowledgePageFromVersions,
+} from './readable-page.js'
 export { readablePageTree } from './readable-page-tree.js'
 export { listNativePageSummaries } from './native-page-summaries.js'
 export type { ListPageSummariesInput } from './native-page-summaries.js'
@@ -371,6 +376,24 @@ export { lockNativePage } from './native-page-lock.js'
 export * from './project-body-disclosure.js'
 export { releasedPublishedPage, releasedProjectBodyProjection } from './project-body-projection.js'
 
+// Folder sync: the Documents change journal and archive operations.
+export * from './change-journal.js'
+export {
+  archivePage,
+  archivePageInTransaction,
+  KnowledgeArchiveSubtreeChangedError,
+  restoreArchivedPage,
+  type ArchivePageInTransactionOptions,
+  type RestoreArchivedPageOptions,
+} from './native-page-archive.js'
+export { movePageInTransaction } from './native-provider.js'
+export {
+  addFileVersionInTransaction,
+  markdownProjectionForAttachment,
+  updatePageInTransaction,
+  withVersionNumberRetry,
+} from './native-version-writer.js'
+export type { ArchivePageOptions, KnowledgeSpaceChangeOptions } from './types.js'
 export { readWorkbookPreview } from './workbook-preview.js'
 
 export { renderAnnotatedWorkbook } from './annotated-workbook.js'

@@ -99,6 +99,7 @@ export {
   MEMORY_SAVE_KINDS,
   MEMORY_SAVE_TOOL_ID,
   MEMORY_SEARCH_TOOL_ID,
+  MEMORY_READ_TOOL_ID,
   type MemorySaveKind,
 } from './builtin-memory-tools.js'
 

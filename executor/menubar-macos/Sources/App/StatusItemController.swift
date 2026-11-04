@@ -37,16 +37,25 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     private func render(_ model: MenuModel?) {
         guard let model, let button = statusItem.button else { return }
-        let icon = menuIcon(for: model)
+        let sync = folderSyncOverview()
+        let icon = menuIcon(for: model, syncNeedsYou: sync?.line.needsYou == true)
         button.image = StatusItemIcon.image(for: icon)
         button.imagePosition = .imageOnly
-        button.toolTip = menuHeader(for: model)
-        button.setAccessibilityLabel(menuHeader(for: model))
+        button.toolTip = menuToolTip(header: menuHeader(for: model), sync: sync)
+        button.setAccessibilityLabel(menuToolTip(header: menuHeader(for: model), sync: sync))
         statusItem.isVisible = true
-        rebuildMenu(model)
+        rebuildMenu(model, sync: sync)
     }
 
-    private func rebuildMenu(_ model: MenuModel) {
+    /// Sync is per team, so the line is about the team that most needs the
+    /// person, read from each connection's latest `describe`.
+    private func folderSyncOverview() -> FolderSyncOverview? {
+        FolderSyncOverview.mostDemanding(connections.controllers.compactMap { controller in
+            controller.model.description.map { (executorId: $0.executorId, summary: $0.folderSync) }
+        })
+    }
+
+    private func rebuildMenu(_ model: MenuModel, sync: FolderSyncOverview?) {
         guard let menu = statusItem.menu else { return }
         menu.removeAllItems()
         let header = NSMenuItem(title: menuHeader(for: model), action: nil, keyEquivalent: "")
@@ -79,18 +88,22 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(stop)
         menu.addItem(.separator())
 
-        // The three surfaces this app exists for. They are always offered, even
+        // The surfaces this app exists for. They are always offered, even
         // unpaired: "where it can reach" answering "nothing yet, pair this Mac"
         // is the answer a person came for, and a hidden menu line is a capability
-        // nobody can find. Each one opens the single window on that section.
+        // nobody can find. Each one opens the single window on that section; the
+        // Sync line shows its live status and opens the team that status is about.
         for section in ConsoleSection.allCases {
+            let isSync = section == .sync
             let item = NSMenuItem(
-                title: section.menuTitle,
+                title: isSync ? folderSyncMenuTitle(sync) : section.menuTitle,
                 action: #selector(openSection(_:)),
                 keyEquivalent: ""
             )
             item.target = self
-            item.representedObject = section.rawValue
+            // The line carries its own target, so the menu keeps no selection
+            // that could drift from what it shows.
+            item.representedObject = ConsoleTarget(section: section, executorId: isSync ? sync?.executorId : nil)
             menu.addItem(item)
         }
         menu.addItem(.separator())
@@ -125,10 +138,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     @objc private func stopDaemon() { controller.stopDaemon() }
 
     @objc private func openSection(_ sender: NSMenuItem) {
-        guard let raw = sender.representedObject as? String,
-              let section = ConsoleSection(rawValue: raw)
-        else { return }
-        console.show(section)
+        guard let target = sender.representedObject as? ConsoleTarget else { return }
+        console.show(target)
     }
 
     @objc private func openNessie() {

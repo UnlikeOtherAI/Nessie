@@ -7,18 +7,25 @@ import { chromium } from 'playwright-core'
 import { installRendererHost } from './renderer-host.mjs'
 import { verifyChatgptLocales } from './chatgpt-renderer.mjs'
 import { verifyPersonalPlanPairing } from './personal-pairing-renderer.mjs'
+import { verifySyncTab } from './sync-renderer.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..')
 const ui = join(root, 'packages/executor-console')
 const output = join(root, '.artifacts/executor-console')
 const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'chatgpt-words.js', 'chatgpt.js',
-  'teams.js', 'team-drafts.js', 'pairing-words.js', 'pairing.js', 'permissions.js']
+  'teams.js', 'team-drafts.js', 'pairing-words.js', 'pairing.js', 'permissions.js',
+  'sync-reasons-words.js', 'sync-words.js', 'sync.js']
 await mkdir(output, { recursive: true })
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
   ?? (process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : undefined)
 const browser = await chromium.launch({ executablePath, headless: true })
 const lastCall = (page, command) => page.evaluate((name) => window.calls.filter((call) => call.command === name).at(-1), command)
 try {
+  if (process.argv.includes('--sync-only')) {
+    await verifySyncTab(browser, ui, files, root)
+    process.exit(0)
+  }
+  await verifySyncTab(browser, ui, files, root)
   await verifyChatgptLocales(browser, ui, output, files)
   await verifyPersonalPlanPairing(browser, ui, output, files)
   for (const host of ['windows', 'macos']) {

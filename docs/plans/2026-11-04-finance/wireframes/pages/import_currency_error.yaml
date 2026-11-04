@@ -1,0 +1,248 @@
+documentType: page
+specVersion: "1.1"
+id: import_currency_error
+page:
+  id: import_currency_error
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_7844
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_7842
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: import_mapping
+            - id: icon_7843
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_7841
+              component: heading
+              props:
+                text: Check statement currency
+                level: 1
+            - id: button_7840
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_import_currency_error
+        - id: divider_7854
+          component: divider
+          props: {}
+        - id: split_7853
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_7852
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: alert_2253
+                  component: alert
+                  props:
+                    text: >-
+                      Row 4 is in EUR, but Main account is in GBP. Its amount cannot be relabelled or silently
+                      converted.
+                    variant: warning
+                - id: row_2256
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2254
+                      component: button
+                      props:
+                        label: Choose Euro account and restart preview
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_eur
+                    - id: button_2255
+                      component: button
+                      props:
+                        label: Exclude row from GBP preview
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: import_preview
+            - id: section_7851
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_import_currency_error
+                  collapsedKey: help_import_currency_error
+              children:
+                - id: heading_7845
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_7846
+                  component: paragraph
+                  props:
+                    text: >-
+                      Choose an account and source file, inspect interpreted dates and amounts, then confirm.
+                      Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
+                      after a lost response.
+                - id: divider_7847
+                  component: divider
+                  props: {}
+                - id: heading_7848
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_7849
+                  component: paragraph
+                  props:
+                    text: Check statement currency
+                - id: button_7839
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Check statement currency · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_7850
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_import_currency_error
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_7855
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_7856
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_7857
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: true
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

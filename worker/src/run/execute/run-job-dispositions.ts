@@ -4,6 +4,7 @@ import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import { shouldRetryRunWithoutTerminalizing, type QueueAttempt } from '../tool-execution-errors.js'
 import type { LoopResult } from '../agentic-loop.js'
 import { RunDrainedError } from '../loop-resume.js'
+import { settleUnsuccessfulRunLearning } from '../memory-outcomes.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
 import type { AgentPresenceRegistry } from '../pa-tools/collaboration-presence-registry.js'
 import { handBackRunExecutionForRetry, RunFencedError } from './lifecycle.js'
@@ -163,7 +164,7 @@ export const finishRunJob = async (
   deps: ExecutionDependencies,
   context: RunContext,
   state: RunJobState,
-  input: RunJobRecorders & { stageClock: RunStageClock; triggerMessageAt: Date },
+  input: RunJobRecorders & { payload: RunExecuteJobPayload; stageClock: RunStageClock; triggerMessageAt: Date },
 ): Promise<void> => {
   // The claim this executor no longer needs. (The fencing token itself needs
   // no cleanup: it lives in this job's async context and goes with it.)
@@ -193,5 +194,10 @@ export const finishRunJob = async (
       toolMs: state.loopResult?.toolMs ?? 0,
       triggerMessageAt: input.triggerMessageAt,
     })
+  }
+  // A run that failed or was cancelled here: `fail` for the memories it
+  // applied, and an episode of what it tried. Best effort inside.
+  if (state.terminalOutcome === 'failed' || state.terminalOutcome === 'cancelled') {
+    await settleUnsuccessfulRunLearning(deps, input.payload, context)
   }
 }

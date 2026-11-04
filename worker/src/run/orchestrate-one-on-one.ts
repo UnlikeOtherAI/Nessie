@@ -18,6 +18,8 @@ import {
 import { agentAnswersOnLocalModel } from './execute/private-builtin-choice.js'
 import { conversationTurnLineage } from './execute/private-conversation-lineage.js'
 import type { ChannelAgent } from './orchestrate-candidates.js'
+import type { LearnedMemoryService } from './learned-memory.js'
+import { recordNextTurnOutcome } from './memory-outcomes.js'
 import { claimCardWithTypedAnswer, loadAnswerableCard } from './orchestrate-card-answer.js'
 import { loadAttachmentAnnotator, resolveDecisionViewer } from './orchestrate-context.js'
 
@@ -191,6 +193,8 @@ const addressedTo = (agent: ChannelAgent, snapshot: unknown): OrchestratorDecisi
 export const decideOneOnOneTurn = async (
   deps: {
     decisionClient?: DecisionModelClient
+    /** The memory service, to hear how the previous reply's learned memories turned out. */
+    learnedMemory?: LearnedMemoryService | null
     prisma: PrismaClient
     realtimeTransport?: Pick<PgRealtimeTransport, 'publishWs'>
   },
@@ -258,6 +262,7 @@ export const decideOneOnOneTurn = async (
     authorizer: null,
     basisScopes: window.basisScopes,
     choices: judged.choices,
+    ...(judged.correctsPreviousReply === undefined ? {} : { correctsPreviousReply: judged.correctsPreviousReply }),
     decisions: decisionsFor(answeredCard ? { shape: 'reply' } : judged.judgement, agent, trigger),
     disclosureSources: window.disclosureSources,
   }
@@ -265,7 +270,17 @@ export const decideOneOnOneTurn = async (
     where: { id: trigger.id, channelDecision: { equals: Prisma.DbNull } },
     data: { channelDecision: snapshot as Prisma.InputJsonValue },
   })
-  if (claimed.count === 1) return snapshot.decisions
+  if (claimed.count === 1) {
+    // The pinned judgement is also the outcome of the memories the previous
+    // reply applied; only the delivery that pinned it writes that.
+    await recordNextTurnOutcome(deps, {
+      actorContext: payload.actorContext, channelId: payload.channelId,
+      correctsPreviousReply: judged.correctsPreviousReply,
+      organizationId: input.channel.organizationId, threadId: payload.threadId,
+      trigger: { createdAt: trigger.createdAt, id: trigger.id, rootMessageId: trigger.rootMessageId },
+    })
+    return snapshot.decisions
+  }
   // A concurrent delivery pinned its judgement first; that one is the answer.
   const winner = await deps.prisma.message.findUniqueOrThrow({
     where: { id: trigger.id },

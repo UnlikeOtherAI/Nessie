@@ -1,0 +1,250 @@
+documentType: page
+specVersion: "1.1"
+id: supplier_new
+page:
+  id: supplier_new
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5287
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5285
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: suppliers
+            - id: icon_5286
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5284
+              component: heading
+              props:
+                text: Supplier details
+                level: 1
+            - id: button_5283
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_supplier_new
+        - id: divider_5294
+          component: divider
+          props: {}
+        - id: split_5293
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_5292
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: input_1106
+                  component: input
+                  props:
+                    label: Supplier name
+                    value: OfficeLab
+                    inputType: text
+                - id: input_1107
+                  component: input
+                  props:
+                    label: Tax number
+                    value: ""
+                    inputType: text
+                - id: input_1108
+                  component: input
+                  props:
+                    label: Billing email
+                    value: billing@officelab.example
+                    inputType: text
+                - id: input_1109
+                  component: input
+                  props:
+                    label: Address
+                    value: London
+                    inputType: text
+                - id: row_1112
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_1110
+                      component: button
+                      props:
+                        label: Save supplier
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: supplier
+                    - id: button_1111
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: suppliers
+            - id: section_5291
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_supplier_new
+                  collapsedKey: help_supplier_new
+              children:
+                - id: heading_5288
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5289
+                  component: paragraph
+                  props:
+                    text: Supplier details
+                - id: button_5282
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Supplier details · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5290
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_supplier_new
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5295
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5296
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5297
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: true
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

@@ -1,0 +1,196 @@
+documentType: page
+specVersion: "1.1"
+id: m_transaction_calendar
+page:
+  id: m_transaction_calendar
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_9940
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_9938
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: icon_9939
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_9937
+              component: heading
+              props:
+                text: Transaction calendar
+                level: 1
+              size:
+                width: 180
+            - id: button_9936
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_9945
+          component: divider
+          props: {}
+        - id: tab_bar_673
+          component: tab_bar
+          props:
+            tabs:
+              - label: List
+                route: m_transactions
+                active: false
+              - label: Calendar
+                route: m_transaction_calendar
+                active: true
+              - label: Templates
+                route: m_templates
+                active: false
+        - id: paragraph_674
+          component: paragraph
+          props:
+            text: November 2026 · Main account · Europe/London
+        - id: grid_1786
+          component: grid
+          props:
+            columns: 1
+            gap: 20
+          children:
+            - id: button_1779
+              component: button
+              props:
+                label: 1 Nov · Oak +£450 · refund +£24.60
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: button_1780
+              component: button
+              props:
+                label: 2 November · OfficeLab −£120.00
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction
+            - id: button_1781
+              component: button
+              props:
+                label: 3 November
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: button_1782
+              component: button
+              props:
+                label: 4 November
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: button_1783
+              component: button
+              props:
+                label: 5 November
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: button_1784
+              component: button
+              props:
+                label: 6 November
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: button_1785
+              component: button
+              props:
+                label: 7 November
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_9946
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_9941
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9942
+          component: paragraph
+          props:
+            text: Transaction calendar
+        - id: button_9935
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Transaction calendar · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9943
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

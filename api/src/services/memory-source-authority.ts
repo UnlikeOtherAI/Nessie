@@ -255,14 +255,14 @@ export const decideMemorySources = async (
       agentId: binding.agentId,
       identity: uoaIdentity,
     }))
-  const admission = writable && (intent.kind === 'edit' || intent.kind === 'learn')
-    ? RememberAdmissionAuthoritySchema.safeParse(intent.kind === 'edit'
+  const admission = writable && (intent.kind === 'edit' || intent.kind === 'learn' || intent.kind === 'reliability')
+    ? RememberAdmissionAuthoritySchema.safeParse(intent.kind !== 'learn'
       ? {
         approvalRef: null,
         explicitSubjectInstruction: false,
         markdownHash: intent.markdownHash,
         // A person's correction is saved as a draft: unverified, never activated here.
-        mayActivate: false,
+        mayActivate: intent.kind === 'reliability',
         mayEdit: true,
         risk: intent.risk,
         role: intent.role,
@@ -273,8 +273,8 @@ export const decideMemorySources = async (
         // A person's stated preference is their own instruction about themselves.
         explicitSubjectInstruction: intent.role === 'preference' && request.cohort?.scope === 'personal',
         markdownHash: intent.markdownHash,
-        // Learned from the run's own conversation, which the person may open.
-        mayActivate: true,
+        // Learning a procedure is evidence, not a human reliability decision.
+        mayActivate: !['procedure', 'template', 'example'].includes(intent.role),
         mayEdit: true,
         risk: intent.risk,
         role: intent.role,

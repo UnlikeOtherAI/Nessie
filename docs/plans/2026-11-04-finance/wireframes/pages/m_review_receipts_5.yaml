@@ -1,0 +1,161 @@
+documentType: page
+specVersion: "1.1"
+id: m_review_receipts_5
+page:
+  id: m_review_receipts_5
+  template: review_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_13542
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_13540
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_review_map
+            - id: icon_13541
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_13539
+              component: heading
+              props:
+                text: Receipts · review 5
+                level: 1
+              size:
+                width: 180
+        - id: divider_13545
+          component: divider
+          props: {}
+        - id: button_2997
+          component: button
+          props:
+            label: Kuwait Supplies · amount review
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_kwd
+        - id: button_2998
+          component: button
+          props:
+            label: Kuwait Supplies · ready
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_kwd_ready
+        - id: button_2999
+          component: button
+          props:
+            label: Tokyo Stationery · amount review
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_jpy
+        - id: button_3000
+          component: button
+          props:
+            label: Tokyo Stationery · ready
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_jpy_ready
+        - id: button_3001
+          component: button
+          props:
+            label: Tokyo Stationery · check JPY amount
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_precision_error
+        - id: button_3002
+          component: button
+          props:
+            label: Studio Power · SP-224
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_bill
+        - id: button_3003
+          component: button
+          props:
+            label: Studio Power · reviewed invoice
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_bill_source
+        - id: button_3004
+          component: button
+          props:
+            label: Link payment · SP-224
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_pay
+        - id: button_3005
+          component: button
+          props:
+            label: Record supplier payment
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_pay_new
+        - id: button_3006
+          component: button
+          props:
+            label: Apply £140.00 to SP-224?
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_pay_confirm
+        - id: button_3007
+          component: button
+          props:
+            label: Studio Power · SP-224
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_bill_paid
+        - id: button_3008
+          component: button
+          props:
+            label: Supplier invoices to pay
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_payables

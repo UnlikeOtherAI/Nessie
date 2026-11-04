@@ -378,6 +378,13 @@
   "folderWelcomeTitle": "No files yet",
   "folderWelcomeEmptyTouch": "Choose files from your device to add them to this folder.",
   "folderWelcomeRelease": "Release to upload to this folder.",
+  "syncRequested": "Sync requested on {{name}} — Allow",
+  "syncNeedsYou": "Sync needs you on {{name}}",
+  "syncedToOne": "Synced to {{name}}",
+  "syncedTo": "Synced to {{count}} computers",
+  "syncedTo_one": "Synced to {{count}} computer",
+  "syncedTo_other": "Synced to {{count}} computers",
+  "syncPaused": "Sync paused on {{name}}",
   "newWireframe": "New wireframe",
   "wireframe": "Wireframe",
   "familyWireframe": "Wireframe"

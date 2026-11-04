@@ -137,6 +137,23 @@ test('kb_page_read pins an exact version and continues by character offset', asy
   assert.doesNotMatch(result.outputPreview, /new revision/)
 })
 
+test('an explicit read action opens a native page and keeps versioned character pagination', async () => {
+  const prisma = buildFakePrisma({
+    page: buildPageRow({ body: '<p>First stable text</p>' }),
+    space: buildSpaceRow({ visibility: 'organization' }),
+    agentBindings: [{ channelId: 'channel-1', channel: { teamId: 'team-1', projectId: 'project-1' } }],
+  })
+  const result = await runKbPageReadTool(makeContext(prisma), {
+    pageId: 'page-1', versionId: 'version-1', action: 'read', offset: 6, limit: 6,
+  })
+  assert.match(result.outputPreview, /versionId=version-1/)
+  assert.match(result.outputPreview, /characters=6-12 of 17 nextOffset=12/)
+  assert.match(result.outputPreview, /stable/)
+  await assert.rejects(runKbPageReadTool(makeContext(prisma), {
+    pageId: 'page-1', action: 'research', question: 'Summarize the whole file',
+  }), /offset=0; omit action, section/)
+})
+
 test('kb_page_read explains when a stored file has no readable extraction', async () => {
   const page = buildPageRow({ attachmentId: 'attachment-pdf', body: null })
   const prisma = buildFakePrisma({

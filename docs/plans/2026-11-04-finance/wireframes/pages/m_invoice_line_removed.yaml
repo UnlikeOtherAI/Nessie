@@ -1,0 +1,154 @@
+documentType: page
+specVersion: "1.1"
+id: m_invoice_line_removed
+page:
+  id: m_invoice_line_removed
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_12585
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_12583
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_lines
+            - id: icon_12584
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_12582
+              component: heading
+              props:
+                text: INV-015 · line removed
+                level: 1
+              size:
+                width: 180
+            - id: button_12581
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_12593
+          component: divider
+          props: {}
+        - id: paragraph_2100
+          component: paragraph
+          props:
+            text: Printed handbook · net £60.00 · zero rated · total £60.00
+        - id: row_2103
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2101
+              component: button
+              props:
+                label: Restore design services
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_lines
+            - id: button_2102
+              component: button
+              props:
+                label: Edit remaining line
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_lines
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_12594
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_12586
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_12587
+          component: paragraph
+          props:
+            text: >-
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: divider_12588
+          component: divider
+          props: {}
+        - id: heading_12589
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_12590
+          component: paragraph
+          props:
+            text: INV-015 · line removed
+        - id: button_12580
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: INV-015 · line removed · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_12591
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

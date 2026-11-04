@@ -15,12 +15,14 @@
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
     "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance.test.ts",
+    "test:memory-outcomes": "node --test --test-concurrency=1 --import tsx test/recalls.test.ts test/consolidate.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@nessie/retrieval": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
+    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#90aca940e34ba6701c3837c641870a26649c8d66&path:packages/learning",
     "pg": "^8.16.3"
   },
   "devDependencies": {

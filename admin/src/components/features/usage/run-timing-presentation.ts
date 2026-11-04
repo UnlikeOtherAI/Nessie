@@ -12,7 +12,26 @@ export type RunTimingLine = {
   id: string
   label: RunTimingText
   details: RunTimingText[]
+  /** A main call's bounded prompt sections: the memory block against its budget, then each section. */
+  group?: { label: RunTimingText; rows: RunTimingText[] }
   durationMs: number
+}
+
+/** The sections the run's memory budget touches, as the worker labels them (`PROMPT_SECTION_LABELS`). */
+const MEMORY_SECTIONS = ['memory_cards', 'memory_procedures', 'memory_thoughts', 'memory_learned'] as const
+const PROMPT_SECTIONS = [...MEMORY_SECTIONS, 'todo_facts', 'admitted_checkpoint'] as const
+
+const promptSectionGroup = (attempt: RunStageAttempt, format: RunTimingFormat): RunTimingLine['group'] => {
+  if (attempt.memoryBudgetTokens === undefined) return undefined
+  const tokens = attempt.promptTokensByAdapter ?? {}
+  const memory = MEMORY_SECTIONS.reduce((sum, section) => sum + (tokens[section] ?? 0), 0)
+  return {
+    label: { key: 'runTiming.memory.total',
+      values: { budget: format.count(attempt.memoryBudgetTokens), tokens: format.count(memory) } },
+    rows: PROMPT_SECTIONS.map((section) => ({
+      key: `runTiming.memory.section.${section}`, values: { tokens: format.count(tokens[section] ?? 0) },
+    })),
+  }
 }
 
 export type RunTimingFormat = {
@@ -56,6 +75,7 @@ const callLine = (attempt: RunStageAttempt, index: number, format: RunTimingForm
   if (promptTokens > 0) {
     details.push({ key: 'runTiming.promptTokens', values: { tokens: format.count(promptTokens) } })
   }
+  const group = promptSectionGroup(attempt, format)
   return {
     id: `call-${index}`,
     label: {
@@ -63,6 +83,7 @@ const callLine = (attempt: RunStageAttempt, index: number, format: RunTimingForm
       values: { lane: { key: `runTiming.lane.${attempt.lane}` } },
     },
     details,
+    ...(group ? { group } : {}),
     durationMs: span(attempt.dispatchedMs, attempt.resultMs),
   }
 }
