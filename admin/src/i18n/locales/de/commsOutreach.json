@@ -93,7 +93,8 @@
     "OUTREACH_TRANSLATION_UNAVAILABLE": "Für dieses Team ist keine Übersetzung eingerichtet. Richten Sie sie ein oder schalten Sie das Übersetzen aus.",
     "OUTREACH_VARIANT_NOT_FOUND": "Diese Fassung der Vorlage gibt es nicht mehr.",
     "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Diese Fassung kann gerade nicht zur Freigabe eingereicht werden.",
-    "notSaved": "Nicht gespeichert."
+    "notSaved": "Nicht gespeichert.",
+    "FORBIDDEN": "Sie sehen diese Aussendung, können sie aber nicht ändern oder senden. Fragen Sie einen Kanalverwalter."
   },
   "help": {
     "replies": {

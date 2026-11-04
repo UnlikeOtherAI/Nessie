@@ -93,7 +93,8 @@
     "OUTREACH_TRANSLATION_UNAVAILABLE": "La traducción no está configurada para este equipo. Configúrala o desactiva la traducción.",
     "OUTREACH_VARIANT_NOT_FOUND": "Esa versión de la plantilla ya no existe.",
     "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Esa versión no se puede enviar a aprobación ahora.",
-    "notSaved": "No guardado."
+    "notSaved": "No guardado.",
+    "FORBIDDEN": "Puedes ver este envío, pero no cambiarlo ni enviarlo. Pide ayuda a un responsable del canal."
   },
   "help": {
     "replies": {

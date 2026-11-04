@@ -367,6 +367,58 @@ moved, and a resume. The admin's `test:outreach` (unit, in CI) pins the menu
 section, the status sentences, the message checks over Czech, German, slang
 and misspelled bodies, the draft's save shapes and the recipient doorways.
 
+## API
+
+The routes live under `/api/comms/outreach` (`api/src/routes/comms/outreach*.ts`)
+and answer the caller's selected team while they are a live member of it.
+Every change comes from a permitted browser origin.
+
+| Route | Who |
+| --- | --- |
+| `GET batches`, `GET batches/:id`, `GET batches/:id/recipients`, `GET templates`, `GET templates/:id`, `GET settings` | any member |
+| `POST batches`, `PATCH batches/:id` | the channel's managers, organisation owners and admins |
+| `POST batches/:id/review`, `POST batches/:id/cancel` | the above, or a responder on the channel |
+| `POST batches/:id/send`, `POST batches/:id/resume` | whoever the core lets send: a responder or manager grant |
+| `POST templates`, `PATCH templates/:id`, `PUT templates/:id/variants`, `POST templates/:id/variants/translate`, `PATCH settings` | a manager of any channel of the team, organisation owners and admins |
+
+A member who may read but not write is answered `403 FORBIDDEN`. Every other
+refusal is the core's `OutreachError` code with its status.
+
+- **Review** (`OutreachBatchReviewResultSchema`) reads the audience as the
+  caller, a bounded slice a call, through the reader the Contacts pages use.
+  The admin asks again while `preview` is null. Once the audience is read, the
+  call renders every language and prices the batch once per reading. Then it
+  answers `outreachBatchPreview`, which the review dialog renders through
+  `outreachBatchCardBlocks`, as the approval card does. A template's
+  `crm:<attribute>` field is filled from the record as the Contacts pages show
+  it: `company`, `lifecycle`, `owner`, `email`, `phone`, `name`. An attribute
+  outside that set has no value, and its recipient is skipped `missing_field`.
+- **Send** admits only what its presser reviewed, at the revision they saw.
+- **Translation** is `translateCommsText` under the team's sendable policy,
+  charged as the caller (`createOutreachTranslator`). A team with no policy
+  has no port. A batch that translates is then refused
+  `OUTREACH_TRANSLATION_UNAVAILABLE`, and so is Translate variant.
+- **Price** comes from the provider, which names each number's country as it
+  does before every text is reserved. UOA then rates one outbound segment per
+  country as the caller (`createOutreachQuoter`). A price that cannot be had
+  shows as "priced when sent".
+- **The approval effect.** `clients.batch.send` carries
+  `OutreachBatchApprovalContextSchema` (`{ batchId, teamId }`). Its effect
+  (`runOutreachBatchSendEffect`) runs as the person who pressed Send. It reads
+  the audience as them for up to 20 seconds, renders and estimates the batch,
+  and admits it under their authority. When the list changed meanwhile, it
+  reads the audience again once.
+  - A press made with another team selected admits nothing.
+  - An audience still being read, or a CRM or translation that did not answer,
+    is retried by the effect sweep.
+  - Any other refusal is written on the approval's note.
+  - Only a person answers the card. A paired program is refused
+    `APPROVER_REQUIRED`.
+  - Cancel on the card, or expiry, rejects a proposed batch
+    (`rejectOutreachBatchForApproval`).
+  - The approval routes and the maintenance sweep hold no SMS runtime. A press
+    prices nothing new, so an agent's batch shows its texts as priced when sent.
+
 ## Verification
 
 `pnpm exec turbo run test:outreach --filter=@nessie/schemas --filter=@nessie/team-admin`
@@ -375,3 +427,10 @@ concurrency, the second look, the settle table, the stale horizon, cancel,
 pause and revive, audience skip reasons, the audience reader, admission, the
 epoch's immutability, and renderings for Czech, German, slang and misspelled
 bodies.
+
+`pnpm exec turbo run test:outreach --filter=@nessie/api`, with `DATABASE_URL`
+exported, covers the API. It checks the routes' access and refusal codes, the
+audience read as the caller, that the review's preview is the card's blocks,
+the Send, Cancel and recipients, templates and their WhatsApp revisions,
+Translate variant, and the approval effect as the presser, with its retry,
+cancel and expiry.

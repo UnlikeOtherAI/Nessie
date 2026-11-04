@@ -99,7 +99,8 @@
     "OUTREACH_TRANSLATION_UNAVAILABLE": "Tým nemá nastavený překlad. Nastavte ho, nebo překlad vypněte.",
     "OUTREACH_VARIANT_NOT_FOUND": "Toto znění šablony už neexistuje.",
     "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Toto znění teď nejde odeslat ke schválení.",
-    "notSaved": "Neuloženo."
+    "notSaved": "Neuloženo.",
+    "FORBIDDEN": "Tuto rozesílku vidíte, ale nemůžete ji měnit ani odeslat. Požádejte správce kanálu."
   },
   "help": {
     "replies": {
