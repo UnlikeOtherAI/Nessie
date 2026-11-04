@@ -4,7 +4,7 @@ import { PrismaClient, type Prisma } from '@prisma/client'
 import { captureActorAuthorityReference, type AuthorizedActionContext, type CrmWatchEvent } from '@nessie/schemas'
 import { checkCrmRecordWatch, type CrmRecordWatchDeps } from '../../src/control/crm-record-watch.js'
 import { judgeCrmRecordWatch } from '../../src/control/crm-record-watch-judge.js'
-import { runDatabaseTest } from './support.js'
+import { deleteThreadQueueJobs, runDatabaseTest } from './support.js'
 
 runDatabaseTest('record watches deliver once, retry intact, fence edits and report revoked access', async t => {
   const prisma = new PrismaClient()
@@ -12,10 +12,12 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   const user = await prisma.user.create({ data: {} })
   t.after(async () => {
     const messages = await prisma.message.findMany({ where: { thread: { channel: { organizationId: org.id } } },
-      select: { id: true } })
+      select: { id: true, threadId: true } })
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: messages.flatMap(message => [
       `scheduled-message:${message.id}`, `push:${message.id}`,
     ]) } } })
+    for (const threadId of new Set(messages.map(message => message.threadId)))
+      await deleteThreadQueueJobs(prisma, threadId)
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
