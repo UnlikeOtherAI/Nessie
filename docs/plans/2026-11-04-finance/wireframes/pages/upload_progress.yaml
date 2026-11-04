@@ -1,0 +1,216 @@
+documentType: page
+specVersion: "1.1"
+id: upload_progress
+page:
+  id: upload_progress
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2177
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2174
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipts
+            - id: icon_2175
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_2176
+              component: heading
+              props:
+                text: Uploading receipts
+                level: 1
+        - id: divider_2181
+          component: divider
+          props: {}
+        - id: row_2180
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2178
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Uploading receipts · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_2179
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: progress_257
+          component: progress
+          props:
+            value: 50
+            label: 1 of 2 files uploaded
+        - id: paragraph_258
+          component: paragraph
+          props:
+            text: You can leave this page. Completed uploads will continue processing.
+        - id: section_271
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_264
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_processing
+              children:
+                - id: stack_261
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_259
+                      component: text
+                      props:
+                        text: OfficeLab.pdf
+                    - id: text_260
+                      component: text
+                      props:
+                        text: Original stored · extraction queued
+                        variant: meta
+                - id: text_262
+                  component: text
+                  props:
+                    text: Uploaded
+                - id: icon_263
+                  component: icon
+                  props:
+                    name: chevron-right
+            - id: section_270
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: upload_partial
+              children:
+                - id: stack_267
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_265
+                      component: text
+                      props:
+                        text: Locked_invoice.pdf
+                    - id: text_266
+                      component: text
+                      props:
+                        text: Checking file
+                        variant: meta
+                - id: text_268
+                  component: text
+                  props:
+                    text: Uploading
+                - id: icon_269
+                  component: icon
+                  props:
+                    name: chevron-right
+        - id: button_272
+          component: button
+          props:
+            label: View upload result
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: upload_partial
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2182
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_2183
+          component: heading
+          props:
+            text: Uploading receipts
+            level: 2
+        - id: paragraph_2184
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_2185
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

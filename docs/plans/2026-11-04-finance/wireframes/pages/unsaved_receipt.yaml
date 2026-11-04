@@ -1,0 +1,155 @@
+documentType: page
+specVersion: "1.1"
+id: unsaved_receipt
+page:
+  id: unsaved_receipt
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2368
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2365
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_review
+            - id: icon_2366
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_2367
+              component: heading
+              props:
+                text: Keep your changes?
+                level: 1
+        - id: divider_2372
+          component: divider
+          props: {}
+        - id: row_2371
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2369
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Keep your changes? · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_2370
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_441
+          component: paragraph
+          props:
+            text: >-
+              You changed the receipt category and total. Save them before leaving, or discard only your
+              unsaved edits.
+        - id: row_445
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_442
+              component: button
+              props:
+                label: Save and leave
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_queue
+            - id: button_443
+              component: button
+              props:
+                label: Discard my edits
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_queue
+            - id: button_444
+              component: button
+              props:
+                label: Keep editing
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_review
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2373
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_2374
+          component: heading
+          props:
+            text: Keep your changes?
+            level: 2
+        - id: paragraph_2375
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_2376
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

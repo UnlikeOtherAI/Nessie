@@ -1,0 +1,255 @@
+documentType: page
+specVersion: "1.1"
+id: m_categories
+page:
+  id: m_categories
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5832
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5829
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_preferences
+            - id: icon_5830
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5831
+              component: heading
+              props:
+                text: Categories and tags
+                level: 1
+        - id: divider_5836
+          component: divider
+          props: {}
+        - id: row_5835
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5833
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Categories and tags · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5834
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: tab_bar_1474
+          component: tab_bar
+          props:
+            tabs:
+              - label: Categories
+                route: m_categories
+                active: true
+              - label: Tags
+                route: m_tags
+                active: false
+        - id: section_1493
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_1480
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_category_edit
+              children:
+                - id: stack_1477
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_1475
+                      component: text
+                      props:
+                        text: Expenses → Office supplies
+                    - id: text_1476
+                      component: text
+                      props:
+                        text: Used by OfficeLab and its refunds
+                        variant: meta
+                - id: text_1478
+                  component: text
+                  props:
+                    text: Edit
+                - id: icon_1479
+                  component: icon
+                  props:
+                    name: chevron-right
+            - id: section_1486
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_category_edit
+              children:
+                - id: stack_1483
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_1481
+                      component: text
+                      props:
+                        text: Expenses → Travel
+                    - id: text_1482
+                      component: text
+                      props:
+                        text: Rail, flights and accommodation
+                        variant: meta
+                - id: text_1484
+                  component: text
+                  props:
+                    text: Edit
+                - id: icon_1485
+                  component: icon
+                  props:
+                    name: chevron-right
+            - id: section_1492
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_category_edit
+              children:
+                - id: stack_1489
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_1487
+                      component: text
+                      props:
+                        text: Income → Client income
+                    - id: text_1488
+                      component: text
+                      props:
+                        text: Customer payments
+                        variant: meta
+                - id: text_1490
+                  component: text
+                  props:
+                    text: Edit
+                - id: icon_1491
+                  component: icon
+                  props:
+                    name: chevron-right
+        - id: button_1494
+          component: button
+          props:
+            label: New category
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_category_edit
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5837
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5838
+          component: heading
+          props:
+            text: Categories and tags
+            level: 2
+        - id: paragraph_5839
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5840
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

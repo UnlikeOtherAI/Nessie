@@ -1,0 +1,153 @@
+documentType: page
+specVersion: "1.1"
+id: m_accounts_archived
+page:
+  id: m_accounts_archived
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4970
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4967
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_accounts
+            - id: icon_4968
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_4969
+              component: heading
+              props:
+                text: Archived accounts
+                level: 1
+        - id: divider_4974
+          component: divider
+          props: {}
+        - id: row_4973
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4971
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Archived accounts · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_4972
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: section_817
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_account_restore
+          children:
+            - id: stack_814
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_812
+                  component: text
+                  props:
+                    text: Old cash box
+                - id: text_813
+                  component: text
+                  props:
+                    text: Archived 1 October · balance £0.00 · history retained
+                    variant: meta
+            - id: text_815
+              component: text
+              props:
+                text: Restore
+            - id: icon_816
+              component: icon
+              props:
+                name: chevron-right
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4975
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4976
+          component: heading
+          props:
+            text: Archived accounts
+            level: 2
+        - id: paragraph_4977
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4978
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

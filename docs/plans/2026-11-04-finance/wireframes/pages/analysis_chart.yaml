@@ -1,0 +1,190 @@
+documentType: page
+specVersion: "1.1"
+id: analysis_chart
+page:
+  id: analysis_chart
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_3572
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3569
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: analysis
+            - id: icon_3570
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_3571
+              component: heading
+              props:
+                text: Monthly travel by account
+                level: 1
+        - id: divider_3576
+          component: divider
+          props: {}
+        - id: row_3575
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3573
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Monthly travel by account · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_3574
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1384
+          component: paragraph
+          props:
+            text: Last 6 months · travel transactions · original currencies kept separate
+        - id: chart_1385
+          component: chart
+          props:
+            title: Travel · GBP
+            chartType: bar
+            height: 180
+            data:
+              - 32
+              - 48
+              - 36
+              - 61
+              - 43
+              - 55
+            axes: true
+        - id: chart_1386
+          component: chart
+          props:
+            title: Travel · EUR
+            chartType: line
+            height: 180
+            data:
+              - 32
+              - 48
+              - 36
+              - 61
+              - 43
+              - 55
+            axes: true
+        - id: row_1391
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1387
+              component: button
+              props:
+                label: Save analysis
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: analysis
+            - id: button_1388
+              component: button
+              props:
+                label: Edit analysis
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: analysis_new
+            - id: button_1389
+              component: button
+              props:
+                label: Inspect source transactions
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transactions
+            - id: button_1390
+              component: button
+              props:
+                label: Ask agent for another chart
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_chart
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_3577
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_3578
+          component: heading
+          props:
+            text: Monthly travel by account
+            level: 2
+        - id: paragraph_3579
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_3580
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -1,0 +1,165 @@
+documentType: page
+specVersion: "1.1"
+id: m_supplier_new
+page:
+  id: m_supplier_new
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5354
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5351
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_suppliers
+            - id: icon_5352
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5353
+              component: heading
+              props:
+                text: Supplier details
+                level: 1
+        - id: divider_5358
+          component: divider
+          props: {}
+        - id: row_5357
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5355
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Supplier details · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5356
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: input_1106
+          component: input
+          props:
+            label: Supplier name
+            value: OfficeLab
+            inputType: text
+        - id: input_1107
+          component: input
+          props:
+            label: Tax number
+            value: ""
+            inputType: text
+        - id: input_1108
+          component: input
+          props:
+            label: Billing email
+            value: billing@officelab.example
+            inputType: text
+        - id: input_1109
+          component: input
+          props:
+            label: Address
+            value: London
+            inputType: text
+        - id: row_1112
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1110
+              component: button
+              props:
+                label: Save supplier
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier
+            - id: button_1111
+              component: button
+              props:
+                label: Cancel
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_suppliers
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5359
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5360
+          component: heading
+          props:
+            text: Supplier details
+            level: 2
+        - id: paragraph_5361
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5362
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

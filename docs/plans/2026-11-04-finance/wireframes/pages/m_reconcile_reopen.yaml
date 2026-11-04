@@ -1,0 +1,153 @@
+documentType: page
+specVersion: "1.1"
+id: m_reconcile_reopen
+page:
+  id: m_reconcile_reopen
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5103
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5100
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_locked_transaction
+            - id: icon_5101
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5102
+              component: heading
+              props:
+                text: Reopen November statement?
+                level: 1
+        - id: divider_5107
+          component: divider
+          props: {}
+        - id: row_5106
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5104
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Reopen November statement? · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5105
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_901
+          component: paragraph
+          props:
+            text: >-
+              This marks the statement as needing reconciliation again. The previous closing balance and who
+              reopened it remain in history.
+        - id: input_902
+          component: input
+          props:
+            label: Reason
+            value: Correct the OfficeLab amount
+            inputType: text
+        - id: row_905
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_903
+              component: button
+              props:
+                label: Reopen statement
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_match
+            - id: button_904
+              component: button
+              props:
+                label: Keep reconciled
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_statement
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5108
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5109
+          component: heading
+          props:
+            text: Reopen November statement?
+            level: 2
+        - id: paragraph_5110
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5111
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

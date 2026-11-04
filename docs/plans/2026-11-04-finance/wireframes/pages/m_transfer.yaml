@@ -1,0 +1,176 @@
+documentType: page
+specVersion: "1.1"
+id: m_transfer
+page:
+  id: m_transfer
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4850
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4847
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: icon_4848
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_4849
+              component: heading
+              props:
+                text: Main → Euro account
+                level: 1
+        - id: divider_4854
+          component: divider
+          props: {}
+        - id: row_4853
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4851
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Main → Euro account · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_4852
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_693
+          component: badge
+          props:
+            text: Transfer · 31 October 2026
+            variant: outline
+        - id: table_694
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Account
+              - key: c1
+                label: Movement
+            rows:
+              - c0: Main account
+                c1: −£100.00 GBP
+              - c0: Euro account
+                c1: +€115.00 EUR
+              - c0: Fee on Main account
+                c1: −£2.50 GBP
+        - id: paragraph_695
+          component: paragraph
+          props:
+            text: >-
+              Actual received amount supplied by you. Effective rate: 1 GBP = 1.15 EUR. Transfer principal is
+              excluded from income and expense.
+        - id: row_699
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_696
+              component: button
+              props:
+                label: Edit linked transfer
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transfer_new
+            - id: button_697
+              component: button
+              props:
+                label: View Main account
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account
+            - id: button_698
+              component: button
+              props:
+                label: View Euro account
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_eur
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4855
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4856
+          component: heading
+          props:
+            text: Main → Euro account
+            level: 2
+        - id: paragraph_4857
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4858
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

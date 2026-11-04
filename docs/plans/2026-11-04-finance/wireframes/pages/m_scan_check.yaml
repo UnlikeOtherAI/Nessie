@@ -1,0 +1,155 @@
+documentType: page
+specVersion: "1.1"
+id: m_scan_check
+page:
+  id: m_scan_check
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4306
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4303
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_scan
+            - id: icon_4304
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_4305
+              component: heading
+              props:
+                text: Check your scan
+                level: 1
+        - id: divider_4310
+          component: divider
+          props: {}
+        - id: row_4309
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4307
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Check your scan · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_4308
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: image_252
+          component: image
+          props:
+            alt: Captured OfficeLab receipt, ready for review
+            ratio: "4:3"
+        - id: row_256
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_253
+              component: button
+              props:
+                label: Retake
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_scan
+            - id: button_254
+              component: button
+              props:
+                label: Add another page
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_scan
+            - id: button_255
+              component: button
+              props:
+                label: Use this scan
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_processing
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4311
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4312
+          component: heading
+          props:
+            text: Check your scan
+            level: 2
+        - id: paragraph_4313
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4314
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

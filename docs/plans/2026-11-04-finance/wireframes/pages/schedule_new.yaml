@@ -1,0 +1,205 @@
+documentType: page
+specVersion: "1.1"
+id: schedule_new
+page:
+  id: schedule_new
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_3297
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3294
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: schedules
+            - id: icon_3295
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_3296
+              component: heading
+              props:
+                text: Scheduled entry
+                level: 1
+        - id: divider_3301
+          component: divider
+          props: {}
+        - id: row_3300
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3298
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Scheduled entry · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_3299
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: input_1160
+          component: input
+          props:
+            label: Name
+            value: Studio rent
+            inputType: text
+        - id: grid_1163
+          component: grid
+          props:
+            columns: 2
+            gap: 20
+          children:
+            - id: input_1161
+              component: input
+              props:
+                label: Amount · GBP
+                value: "800.00"
+                inputType: text
+            - id: select_1162
+              component: select
+              props:
+                label: Account
+                options:
+                  - Main account · GBP
+                  - Euro account · EUR
+        - id: select_1164
+          component: select
+          props:
+            label: Category
+            options:
+              - Rent
+              - Software
+              - Other
+        - id: select_1165
+          component: select
+          props:
+            label: Repeats
+            options:
+              - Monthly
+              - Weekly
+              - Yearly
+              - Custom interval
+        - id: grid_1168
+          component: grid
+          props:
+            columns: 2
+            gap: 20
+          children:
+            - id: input_1166
+              component: input
+              props:
+                label: Day of month
+                value: "1"
+                inputType: text
+            - id: input_1167
+              component: input
+              props:
+                label: Start date
+                value: "2026-12-01"
+                inputType: date
+        - id: select_1169
+          component: select
+          props:
+            label: When the day is missing
+            options:
+              - Use the last day of the month
+              - Skip that month
+        - id: select_1170
+          component: select
+          props:
+            label: Timezone
+            options:
+              - Europe/London
+              - Europe/Prague
+              - UTC
+        - id: paragraph_1171
+          component: paragraph
+          props:
+            text: >-
+              Preview: 1 December, 1 January, 1 February. Existing missed dates are not created without
+              review.
+        - id: button_1172
+          component: button
+          props:
+            label: Save schedule
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: schedule
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_3302
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_3303
+          component: heading
+          props:
+            text: Scheduled entry
+            level: 2
+        - id: paragraph_3304
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_3305
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

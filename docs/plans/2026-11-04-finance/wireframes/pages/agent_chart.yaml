@@ -1,0 +1,137 @@
+documentType: page
+specVersion: "1.1"
+id: agent_chart
+page:
+  id: agent_chart
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4015
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4012
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: analysis
+            - id: icon_4013
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_4014
+              component: heading
+              props:
+                text: Build a chart with an agent
+                level: 1
+        - id: divider_4019
+          component: divider
+          props: {}
+        - id: row_4018
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4017
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1708
+          component: paragraph
+          props:
+            text: "You: Show travel spending by month for each account."
+        - id: paragraph_1709
+          component: paragraph
+          props:
+            text: >-
+              Finance assistant: I will use recorded travel transactions from the last six months and separate
+              currencies. You can inspect the source records and change the chart before saving.
+        - id: row_1712
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1710
+              component: button
+              props:
+                label: Preview chart
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: analysis_chart
+            - id: button_1711
+              component: button
+              props:
+                label: Change the request
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_request
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4020
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4021
+          component: heading
+          props:
+            text: Build a chart with an agent
+            level: 2
+        - id: paragraph_4022
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4023
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -1,0 +1,138 @@
+documentType: page
+specVersion: "1.1"
+id: m_agent_export_running
+page:
+  id: m_agent_export_running
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_6096
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_6093
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: icon_6094
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_6095
+              component: heading
+              props:
+                text: Creating your file
+                level: 1
+        - id: divider_6100
+          component: divider
+          props: {}
+        - id: row_6099
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_6098
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: progress_1678
+          component: progress
+          props:
+            kind: bar
+            indeterminate: true
+            label: Reading the selected records and preparing the workbook
+        - id: paragraph_1679
+          component: paragraph
+          props:
+            text: You can leave this conversation and return. The same request keeps its progress.
+        - id: row_1682
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1680
+              component: button
+              props:
+                label: Check result
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export_done
+            - id: button_1681
+              component: button
+              props:
+                label: Return to Finance
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_overview
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_6101
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_6102
+          component: heading
+          props:
+            text: Creating your file
+            level: 2
+        - id: paragraph_6103
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_6104
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

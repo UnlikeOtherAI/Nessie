@@ -1,0 +1,164 @@
+documentType: page
+specVersion: "1.1"
+id: receipt_empty
+page:
+  id: receipt_empty
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2129
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2126
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: overview_empty
+            - id: icon_2127
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_2128
+              component: heading
+              props:
+                text: Receipts
+                level: 1
+        - id: divider_2133
+          component: divider
+          props: {}
+        - id: row_2132
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2130
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Receipts · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_2131
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: tab_bar_222
+          component: tab_bar
+          props:
+            tabs:
+              - label: All
+                route: receipts
+                active: true
+              - label: Needs review
+                route: review_queue
+                active: false
+              - label: Ready
+                route: ready_queue
+                active: false
+              - label: Duplicates
+                route: duplicates
+                active: false
+              - label: Problems
+                route: problems
+                active: false
+        - id: empty_state_223
+          component: empty_state
+          props:
+            title: Add your first receipt
+            text: Upload a file, scan it on your phone, or set up the team inbox.
+        - id: row_226
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_224
+              component: button
+              props:
+                label: Add receipt
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: upload
+            - id: button_225
+              component: button
+              props:
+                label: Set up email intake
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: intake
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2134
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_2135
+          component: heading
+          props:
+            text: Receipts
+            level: 2
+        - id: paragraph_2136
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_2137
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

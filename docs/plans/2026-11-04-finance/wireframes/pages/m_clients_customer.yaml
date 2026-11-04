@@ -1,0 +1,166 @@
+documentType: page
+specVersion: "1.1"
+id: m_clients_customer
+page:
+  id: m_clients_customer
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_6024
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_6021
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_clients
+            - id: icon_6022
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_6023
+              component: heading
+              props:
+                text: Oak & Co
+                level: 1
+        - id: divider_6028
+          component: divider
+          props: {}
+        - id: row_6027
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_6025
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Oak & Co · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_6026
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1604
+          component: paragraph
+          props:
+            text: Existing customer record in Clients. Financial links remain scoped to the selected team.
+        - id: section_1610
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice
+          children:
+            - id: stack_1607
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_1605
+                  component: text
+                  props:
+                    text: INV-014
+                - id: text_1606
+                  component: text
+                  props:
+                    text: £1,200.00 GBP · £750.00 outstanding
+                    variant: meta
+            - id: text_1608
+              component: text
+              props:
+                text: Open invoice
+            - id: icon_1609
+              component: icon
+              props:
+                name: chevron-right
+        - id: button_1611
+          component: button
+          props:
+            label: Create invoice for this customer
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_new
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_6029
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_6030
+          component: heading
+          props:
+            text: Oak & Co
+            level: 2
+        - id: paragraph_6031
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_6032
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

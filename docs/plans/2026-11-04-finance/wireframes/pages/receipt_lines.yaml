@@ -1,0 +1,211 @@
+documentType: page
+specVersion: "1.1"
+id: receipt_lines
+page:
+  id: receipt_lines
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2225
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2222
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_review
+            - id: icon_2223
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_2224
+              component: heading
+              props:
+                text: OfficeLab · line items
+                level: 1
+        - id: divider_2229
+          component: divider
+          props: {}
+        - id: row_2228
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2226
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: OfficeLab · line items · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_2227
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: tab_bar_323
+          component: tab_bar
+          props:
+            tabs:
+              - label: Details
+                route: receipt_review
+                active: false
+              - label: Line items
+                route: receipt_lines
+                active: true
+              - label: History
+                route: receipt_history
+                active: false
+        - id: section_330
+          component: section
+          props:
+            title: Paper
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: grid_326
+              component: grid
+              props:
+                columns: 2
+                gap: 20
+              children:
+                - id: input_324
+                  component: input
+                  props:
+                    label: Quantity
+                    value: "2"
+                    inputType: text
+                - id: input_325
+                  component: input
+                  props:
+                    label: Unit price
+                    value: "50.00"
+                    inputType: text
+            - id: grid_329
+              component: grid
+              props:
+                columns: 2
+                gap: 20
+              children:
+                - id: input_327
+                  component: input
+                  props:
+                    label: Net amount
+                    value: "100.00"
+                    inputType: text
+                - id: input_328
+                  component: input
+                  props:
+                    label: Tax rate
+                    value: 20%
+                    inputType: text
+        - id: paragraph_331
+          component: paragraph
+          props:
+            text: "Line totals: net £100.00 + tax £20.00 = £120.00."
+        - id: row_335
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_332
+              component: button
+              props:
+                label: Save line items
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_review
+            - id: button_333
+              component: button
+              props:
+                label: Add line
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_line_new
+            - id: button_334
+              component: button
+              props:
+                label: Compare original
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_source
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2230
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_2231
+          component: heading
+          props:
+            text: OfficeLab · line items
+            level: 2
+        - id: paragraph_2232
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_2233
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

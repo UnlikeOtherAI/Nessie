@@ -1,0 +1,147 @@
+documentType: page
+specVersion: "1.1"
+id: locale_example
+page:
+  id: locale_example
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_3655
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3652
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: account_locale
+            - id: icon_3653
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_3654
+              component: heading
+              props:
+                text: Locale example · Czech
+                level: 1
+        - id: divider_3659
+          component: divider
+          props: {}
+        - id: row_3658
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3656
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Locale example · Czech · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_3657
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1454
+          component: paragraph
+          props:
+            text: Finance · Čeština
+        - id: table_1455
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Pole
+              - key: c1
+                label: Hodnota
+            rows:
+              - c0: Částka
+                c1: 1 234,50 GBP
+              - c0: Datum
+                c1: 4. 11. 2026
+              - c0: Měna účtu
+                c1: GBP
+        - id: paragraph_1456
+          component: paragraph
+          props:
+            text: The account still holds GBP. Locale changes its presentation, not its value.
+        - id: button_1457
+          component: button
+          props:
+            label: Return to language settings
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: account_locale
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_3660
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_3661
+          component: heading
+          props:
+            text: Locale example · Czech
+            level: 2
+        - id: paragraph_3662
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_3663
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

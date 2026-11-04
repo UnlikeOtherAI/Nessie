@@ -1,0 +1,1802 @@
+documentType: page
+specVersion: "1.1"
+id: m_review_map
+page:
+  id: m_review_map
+  template: review_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_6324
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: icon_6322
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_6323
+              component: heading
+              props:
+                text: Finance · review map
+                level: 1
+        - id: divider_6328
+          component: divider
+          props: {}
+        - id: alert_1787
+          component: alert
+          props:
+            text: >-
+              Clickable wireframes · fictional data · no live financial actions. Review the design before
+              production implementation.
+            variant: info
+        - id: row_1790
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1788
+              component: button
+              props:
+                label: Start with the overview
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_overview
+            - id: button_1789
+              component: button
+              props:
+                label: Start as a new team
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_overview_empty
+        - id: section_1834
+          component: section
+          props:
+            title: Receipts
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1791
+              component: button
+              props:
+                label: Receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+            - id: button_1792
+              component: button
+              props:
+                label: Receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts_page_2
+            - id: button_1793
+              component: button
+              props:
+                label: Filter receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_filters
+            - id: button_1794
+              component: button
+              props:
+                label: OfficeLab receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_filtered
+            - id: button_1795
+              component: button
+              props:
+                label: Needs review
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_review_queue
+            - id: button_1796
+              component: button
+              props:
+                label: Ready receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_ready_queue
+            - id: button_1797
+              component: button
+              props:
+                label: Receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_empty
+            - id: button_1798
+              component: button
+              props:
+                label: Add receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_upload
+            - id: button_1799
+              component: button
+              props:
+                label: Scan receipt
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_scan
+            - id: button_1800
+              component: button
+              props:
+                label: Check your scan
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_scan_check
+            - id: button_1801
+              component: button
+              props:
+                label: Uploading receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_upload_progress
+            - id: button_1802
+              component: button
+              props:
+                label: One file needs attention
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_upload_partial
+            - id: button_1803
+              component: button
+              props:
+                label: OfficeLab · OL-1082
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_review
+            - id: button_1804
+              component: button
+              props:
+                label: Enter receipt details
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_manual
+            - id: button_1805
+              component: button
+              props:
+                label: OfficeLab · line items
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_lines
+            - id: button_1806
+              component: button
+              props:
+                label: Add receipt line
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_line_new
+            - id: button_1807
+              component: button
+              props:
+                label: Receipt saved
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_saved
+            - id: button_1808
+              component: button
+              props:
+                label: OfficeLab · OL-1082
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_ready_unlinked
+            - id: button_1809
+              component: button
+              props:
+                label: Harbour Cafe · HC-018
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_ready
+            - id: button_1810
+              component: button
+              props:
+                label: Edit reviewed receipt
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_edit_ready
+            - id: button_1811
+              component: button
+              props:
+                label: Delete this receipt?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_delete
+            - id: button_1812
+              component: button
+              props:
+                label: Receipt deleted
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_deleted
+            - id: button_1813
+              component: button
+              props:
+                label: OfficeLab.pdf
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_processing
+            - id: button_1814
+              component: button
+              props:
+                label: Damaged_scan.pdf
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_failed
+            - id: button_1815
+              component: button
+              props:
+                label: Receipt problems
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_problems
+            - id: button_1816
+              component: button
+              props:
+                label: This receipt changed
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_conflict
+            - id: button_1817
+              component: button
+              props:
+                label: Keep your changes?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_unsaved_receipt
+            - id: button_1818
+              component: button
+              props:
+                label: Original receipt
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_source
+            - id: button_1819
+              component: button
+              props:
+                label: Original receipt · page 2
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_source_2
+            - id: button_1820
+              component: button
+              props:
+                label: Receipt history
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_history
+            - id: button_1821
+              component: button
+              props:
+                label: Duplicate receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_duplicates
+            - id: button_1822
+              component: button
+              props:
+                label: Compare duplicate receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_duplicate_compare
+            - id: button_1823
+              component: button
+              props:
+                label: Keep the first upload?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_duplicate_confirm
+            - id: button_1824
+              component: button
+              props:
+                label: Keep both receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_duplicate_separate
+            - id: button_1825
+              component: button
+              props:
+                label: OfficeLab · email copy
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_duplicate
+            - id: button_1826
+              component: button
+              props:
+                label: Duplicate decisions
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_duplicate_history
+            - id: button_1827
+              component: button
+              props:
+                label: Eurotrain · ET-432
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_fx
+            - id: button_1828
+              component: button
+              props:
+                label: OfficeLab · credit note
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_credit_note
+            - id: button_1829
+              component: button
+              props:
+                label: Match receipt to transaction
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_match
+            - id: button_1830
+              component: button
+              props:
+                label: Link this transaction?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_match_confirm
+            - id: button_1831
+              component: button
+              props:
+                label: Selected receipts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_bulk
+            - id: button_1832
+              component: button
+              props:
+                label: Change category
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_bulk_category
+            - id: button_1833
+              component: button
+              props:
+                label: 2 receipts updated
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_bulk_result
+        - id: section_1860
+          component: section
+          props:
+            title: Bookkeeping
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1835
+              component: button
+              props:
+                label: Transactions
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: button_1836
+              component: button
+              props:
+                label: Filter transactions
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_filters
+            - id: button_1837
+              component: button
+              props:
+                label: OfficeLab · £120.00
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction
+            - id: button_1838
+              component: button
+              props:
+                label: New transaction
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_new
+            - id: button_1839
+              component: button
+              props:
+                label: Edit OfficeLab transaction
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_edit
+            - id: button_1840
+              component: button
+              props:
+                label: Remove transaction?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_delete
+            - id: button_1841
+              component: button
+              props:
+                label: Split transaction
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_split
+            - id: button_1842
+              component: button
+              props:
+                label: Transaction location
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_location
+            - id: button_1843
+              component: button
+              props:
+                label: Transaction history
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_history
+            - id: button_1844
+              component: button
+              props:
+                label: Transaction calendar
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_calendar
+            - id: button_1845
+              component: button
+              props:
+                label: Transfer between accounts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transfer_new
+            - id: button_1846
+              component: button
+              props:
+                label: Record this transfer?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transfer_confirm
+            - id: button_1847
+              component: button
+              props:
+                label: Main → Euro account
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transfer
+            - id: button_1848
+              component: button
+              props:
+                label: Link refund
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_refund
+            - id: button_1849
+              component: button
+              props:
+                label: Accounts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_accounts
+            - id: button_1850
+              component: button
+              props:
+                label: New account
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_new
+            - id: button_1851
+              component: button
+              props:
+                label: Main account
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account
+            - id: button_1852
+              component: button
+              props:
+                label: Euro account
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_eur
+            - id: button_1853
+              component: button
+              props:
+                label: Company card
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_card
+            - id: button_1854
+              component: button
+              props:
+                label: Main account · balance history
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_history
+            - id: button_1855
+              component: button
+              props:
+                label: Edit Main account
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_edit
+            - id: button_1856
+              component: button
+              props:
+                label: Archive Main account?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_archive
+            - id: button_1857
+              component: button
+              props:
+                label: Archived accounts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_accounts_archived
+            - id: button_1858
+              component: button
+              props:
+                label: Restore Old cash box?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_restore
+            - id: button_1859
+              component: button
+              props:
+                label: Adjust recorded balance
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_balance_adjust
+        - id: section_1870
+          component: section
+          props:
+            title: Reconciliation
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1861
+              component: button
+              props:
+                label: Reconcile Main account
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile
+            - id: button_1862
+              component: button
+              props:
+                label: Match statement entries
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_match
+            - id: button_1863
+              component: button
+              props:
+                label: Resolve £24.60 difference
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_difference
+            - id: button_1864
+              component: button
+              props:
+                label: Reconciliation saved
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_paused
+            - id: button_1865
+              component: button
+              props:
+                label: Ready to reconcile
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_ready
+            - id: button_1866
+              component: button
+              props:
+                label: November statement
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_statement
+            - id: button_1867
+              component: button
+              props:
+                label: Main account · statements
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_statements
+            - id: button_1868
+              component: button
+              props:
+                label: Correct reconciled transaction
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_locked_transaction
+            - id: button_1869
+              component: button
+              props:
+                label: Reopen November statement?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_reopen
+        - id: section_1890
+          component: section
+          props:
+            title: Invoices
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1871
+              component: button
+              props:
+                label: Invoices
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices
+            - id: button_1872
+              component: button
+              props:
+                label: Filter invoices
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_filters
+            - id: button_1873
+              component: button
+              props:
+                label: New invoice
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_new
+            - id: button_1874
+              component: button
+              props:
+                label: Choose customer
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_customer_picker
+            - id: button_1875
+              component: button
+              props:
+                label: INV-015 · Oak & Co
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_draft
+            - id: button_1876
+              component: button
+              props:
+                label: Invoice preview
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_preview
+            - id: button_1877
+              component: button
+              props:
+                label: Issue INV-015?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_issue
+            - id: button_1878
+              component: button
+              props:
+                label: INV-015 · Oak & Co
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_issued
+            - id: button_1879
+              component: button
+              props:
+                label: INV-014 · Oak & Co
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice
+            - id: button_1880
+              component: button
+              props:
+                label: Record invoice payment
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_payment_new
+            - id: button_1881
+              component: button
+              props:
+                label: Invoice payment · £450.00
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_payment
+            - id: button_1882
+              component: button
+              props:
+                label: INV-014 · paid
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_paid
+            - id: button_1883
+              component: button
+              props:
+                label: Credit or cancel invoice
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_cancel
+            - id: button_1884
+              component: button
+              props:
+                label: Credit INV-014
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_credit
+            - id: button_1885
+              component: button
+              props:
+                label: INV-014 · history
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_history
+            - id: button_1886
+              component: button
+              props:
+                label: Record payment · INV-015
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_payment_new_015
+            - id: button_1887
+              component: button
+              props:
+                label: INV-015 · paid
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_015_paid
+            - id: button_1888
+              component: button
+              props:
+                label: Credit note · INV-014
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_credit_review
+            - id: button_1889
+              component: button
+              props:
+                label: INV-014 · credited
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_credited
+        - id: section_1894
+          component: section
+          props:
+            title: Overview
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1891
+              component: button
+              props:
+                label: Finance
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_overview
+            - id: button_1892
+              component: button
+              props:
+                label: Finance
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_overview_empty
+            - id: button_1893
+              component: button
+              props:
+                label: Choose your overview
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_overview_customise
+        - id: section_1902
+          component: section
+          props:
+            title: Suppliers
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1895
+              component: button
+              props:
+                label: Suppliers
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_suppliers
+            - id: button_1896
+              component: button
+              props:
+                label: OfficeLab
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier
+            - id: button_1897
+              component: button
+              props:
+                label: Supplier details
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_new
+            - id: button_1898
+              component: button
+              props:
+                label: Choose supplier
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_picker
+            - id: button_1899
+              component: button
+              props:
+                label: OfficeLab · defaults
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_defaults
+            - id: button_1900
+              component: button
+              props:
+                label: Merge supplier records
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_merge
+            - id: button_1901
+              component: button
+              props:
+                label: Confirm supplier merge
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_merge_confirm
+        - id: section_1911
+          component: section
+          props:
+            title: Schedules
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1903
+              component: button
+              props:
+                label: Scheduled entries
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedules
+            - id: button_1904
+              component: button
+              props:
+                label: Studio rent
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule
+            - id: button_1905
+              component: button
+              props:
+                label: Scheduled entry
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_new
+            - id: button_1906
+              component: button
+              props:
+                label: Studio rent · paused
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_paused
+            - id: button_1907
+              component: button
+              props:
+                label: Resume Studio rent
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_resume
+            - id: button_1908
+              component: button
+              props:
+                label: Software subscription · needs attention
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_failed
+            - id: button_1909
+              component: button
+              props:
+                label: Transaction templates
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_templates
+            - id: button_1910
+              component: button
+              props:
+                label: Transaction template
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_template_edit
+        - id: section_1923
+          component: section
+          props:
+            title: Imports
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1912
+              component: button
+              props:
+                label: Import transactions
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_upload
+            - id: button_1913
+              component: button
+              props:
+                label: Map statement fields
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_mapping
+            - id: button_1914
+              component: button
+              props:
+                label: Save import mapping
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_template
+            - id: button_1915
+              component: button
+              props:
+                label: Review statement import
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_preview
+            - id: button_1916
+              component: button
+              props:
+                label: Fix import row
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_errors
+            - id: button_1917
+              component: button
+              props:
+                label: Already imported entries
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_duplicates
+            - id: button_1918
+              component: button
+              props:
+                label: Import 5 transactions?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_confirm
+            - id: button_1919
+              component: button
+              props:
+                label: Statement imported
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_result
+            - id: button_1920
+              component: button
+              props:
+                label: Checking import result
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_uncertain
+            - id: button_1921
+              component: button
+              props:
+                label: Undo statement import
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_undo
+            - id: button_1922
+              component: button
+              props:
+                label: Import partly undone
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_undo_result
+        - id: section_1934
+          component: section
+          props:
+            title: Reports
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1924
+              component: button
+              props:
+                label: Reports
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reports
+            - id: button_1925
+              component: button
+              props:
+                label: Income and spending
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_report_income
+            - id: button_1926
+              component: button
+              props:
+                label: Spending by category
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_report_categories
+            - id: button_1927
+              component: button
+              props:
+                label: Account balances
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_report_balances
+            - id: button_1928
+              component: button
+              props:
+                label: Custom analysis
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_analysis
+            - id: button_1929
+              component: button
+              props:
+                label: Build an analysis
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_analysis_new
+            - id: button_1930
+              component: button
+              props:
+                label: Monthly travel by account
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_analysis_chart
+            - id: button_1931
+              component: button
+              props:
+                label: No matching transactions
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_report_empty
+            - id: button_1932
+              component: button
+              props:
+                label: Report unavailable
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_report_failed
+            - id: button_1933
+              component: button
+              props:
+                label: Loading report
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_report_loading
+        - id: section_1950
+          component: section
+          props:
+            title: Preferences
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1935
+              component: button
+              props:
+                label: Finance preferences
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_preferences
+            - id: button_1936
+              component: button
+              props:
+                label: Reporting and locale
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reporting_preferences
+            - id: button_1937
+              component: button
+              props:
+                label: Locale example · Czech
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_locale_example
+            - id: button_1938
+              component: button
+              props:
+                label: Exchange rates
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_exchange_rates
+            - id: button_1939
+              component: button
+              props:
+                label: Dated exchange rate
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_exchange_rate_edit
+            - id: button_1940
+              component: button
+              props:
+                label: Categories and tags
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_categories
+            - id: button_1941
+              component: button
+              props:
+                label: Category
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_category_edit
+            - id: button_1942
+              component: button
+              props:
+                label: Archive Office supplies?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_category_archive
+            - id: button_1943
+              component: button
+              props:
+                label: Tags
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_tags
+            - id: button_1944
+              component: button
+              props:
+                label: Tag saved
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_tags_saved
+            - id: button_1945
+              component: button
+              props:
+                label: Receipt review defaults
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_review_defaults
+            - id: button_1946
+              component: button
+              props:
+                label: Receipt intake
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_intake
+            - id: button_1947
+              component: button
+              props:
+                label: Team receipt address
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_intake_copied
+            - id: button_1948
+              component: button
+              props:
+                label: Receipt forwarding rule
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_intake_rule
+            - id: button_1949
+              component: button
+              props:
+                label: Forwarding rule saved
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_intake_rule_saved
+        - id: section_1960
+          component: section
+          props:
+            title: Existing Nessie
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1951
+              component: button
+              props:
+                label: Your settings · language
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_locale
+            - id: button_1952
+              component: button
+              props:
+                label: Apps and connections
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_connections
+            - id: button_1953
+              component: button
+              props:
+                label: Xero · Northstar Studio
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_connection_xero
+            - id: button_1954
+              component: button
+              props:
+                label: Xero access checked
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_connection_checked
+            - id: button_1955
+              component: button
+              props:
+                label: Reconnect Studio mailbox
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_connection_reconnect
+            - id: button_1956
+              component: button
+              props:
+                label: Check restored connection
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_connection_return
+            - id: button_1957
+              component: button
+              props:
+                label: Clients
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_clients
+            - id: button_1958
+              component: button
+              props:
+                label: Oak & Co
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_clients_customer
+            - id: button_1959
+              component: button
+              props:
+                label: Finance assistant · tool access
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_access
+        - id: section_1975
+          component: section
+          props:
+            title: Agents
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1961
+              component: button
+              props:
+                label: Finance assistant
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_1962
+              component: button
+              props:
+                label: What the agent can do
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_capabilities
+            - id: button_1963
+              component: button
+              props:
+                label: Review receipt suggestions
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_review
+            - id: button_1964
+              component: button
+              props:
+                label: Category changes applied
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_result
+            - id: button_1965
+              component: button
+              props:
+                label: Ask for a file
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export
+            - id: button_1966
+              component: button
+              props:
+                label: Creating your file
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export_running
+            - id: button_1967
+              component: button
+              props:
+                label: Your file is ready
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export_done
+            - id: button_1968
+              component: button
+              props:
+                label: Attachment preview
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_file
+            - id: button_1969
+              component: button
+              props:
+                label: Sample file
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_file_downloaded
+            - id: button_1970
+              component: button
+              props:
+                label: File creation needs attention
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export_failed
+            - id: button_1971
+              component: button
+              props:
+                label: Build a chart with an agent
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_chart
+            - id: button_1972
+              component: button
+              props:
+                label: Send invoice to Oak & Co
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_send
+            - id: button_1973
+              component: button
+              props:
+                label: Invoice message sent
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_sent
+            - id: button_1974
+              component: button
+              props:
+                label: The agent cannot access this
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_denied
+        - id: section_1982
+          component: section
+          props:
+            title: Access
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_1976
+              component: button
+              props:
+                label: Finance is unavailable
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_finance_off
+            - id: button_1977
+              component: button
+              props:
+                label: Your access changed
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_access_lost
+            - id: button_1978
+              component: button
+              props:
+                label: Switch team
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_team_switch
+            - id: button_1979
+              component: button
+              props:
+                label: Finance · Retail team
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_team_other
+            - id: button_1980
+              component: button
+              props:
+                label: You are offline
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_offline
+            - id: button_1981
+              component: button
+              props:
+                label: Receipt · view only
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_permission_readonly

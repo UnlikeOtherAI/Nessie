@@ -1,0 +1,170 @@
+documentType: page
+specVersion: "1.1"
+id: intake_rule
+page:
+  id: intake_rule
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_3787
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3784
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: intake
+            - id: icon_3785
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_3786
+              component: heading
+              props:
+                text: Receipt forwarding rule
+                level: 1
+        - id: divider_3791
+          component: divider
+          props: {}
+        - id: row_3790
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3788
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Receipt forwarding rule · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_3789
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: select_1550
+          component: select
+          props:
+            label: Connected mailbox
+            options:
+              - Studio billing mailbox
+              - Connect a mailbox in Apps
+        - id: input_1551
+          component: input
+          props:
+            label: Sender
+            value: billing@officelab.example
+            inputType: text
+        - id: input_1552
+          component: input
+          props:
+            label: Subject contains
+            value: Your receipt
+            inputType: text
+        - id: checkbox_1553
+          component: checkbox
+          props:
+            label: Include PDF and image attachments only
+            checked: true
+        - id: paragraph_1554
+          component: paragraph
+          props:
+            text: >-
+              This explicit mailbox rule is chosen by you. An agent may help configure it using the mailbox
+              permissions you grant.
+        - id: row_1557
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1555
+              component: button
+              props:
+                label: Review and save rule
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: intake_rule_saved
+            - id: button_1556
+              component: button
+              props:
+                label: Open mailbox connection
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: connections
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_3792
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_3793
+          component: heading
+          props:
+            text: Receipt forwarding rule
+            level: 2
+        - id: paragraph_3794
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_3795
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -1,0 +1,185 @@
+documentType: page
+specVersion: "1.1"
+id: m_import_undo
+page:
+  id: m_import_undo
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5618
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5615
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_result
+            - id: icon_5616
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5617
+              component: heading
+              props:
+                text: Undo statement import
+                level: 1
+        - id: divider_5622
+          component: divider
+          props: {}
+        - id: row_5621
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5619
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Undo statement import · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5620
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: alert_1287
+          component: alert
+          props:
+            text: >-
+              4 imported entries are unchanged and can be removed. One entry has since been reconciled and
+              will remain.
+            variant: warning
+        - id: section_1293
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_locked_transaction
+          children:
+            - id: stack_1290
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_1288
+                  component: text
+                  props:
+                    text: OfficeLab
+                - id: text_1289
+                  component: text
+                  props:
+                    text: Reconciled after import · cannot remove automatically
+                    variant: meta
+            - id: text_1291
+              component: text
+              props:
+                text: Review separately
+            - id: icon_1292
+              component: icon
+              props:
+                name: chevron-right
+        - id: row_1296
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1294
+              component: button
+              props:
+                label: Remove 4 unchanged entries
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_undo_result
+            - id: button_1295
+              component: button
+              props:
+                label: Keep all entries
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_result
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5623
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5624
+          component: heading
+          props:
+            text: Undo statement import
+            level: 2
+        - id: paragraph_5625
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5626
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

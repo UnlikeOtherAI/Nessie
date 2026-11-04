@@ -1,0 +1,186 @@
+documentType: page
+specVersion: "1.1"
+id: reconcile_match
+page:
+  id: reconcile_match
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2877
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2874
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: reconcile
+            - id: icon_2875
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_2876
+              component: heading
+              props:
+                text: Match statement entries
+                level: 1
+        - id: divider_2881
+          component: divider
+          props: {}
+        - id: row_2880
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2878
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Match statement entries · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_2879
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: row_840
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: stat_837
+              component: stat
+              props:
+                label: Statement balance
+                value: £12,345.67
+            - id: stat_838
+              component: stat
+              props:
+                label: Matched balance
+                value: £12,321.07
+            - id: stat_839
+              component: stat
+              props:
+                label: Difference
+                value: £24.60
+        - id: checkbox_841
+          component: checkbox
+          props:
+            label: OfficeLab · −£120.00 · 2 Nov
+            checked: true
+        - id: checkbox_842
+          component: checkbox
+          props:
+            label: Oak & Co · +£450.00 · 1 Nov
+            checked: true
+        - id: checkbox_843
+          component: checkbox
+          props:
+            label: Harbour Cafe · −£24.60 · 1 Nov
+            checked: false
+        - id: row_847
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_844
+              component: button
+              props:
+                label: Match remaining entry
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: reconcile_ready
+            - id: button_845
+              component: button
+              props:
+                label: Save and finish later
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: reconcile_paused
+            - id: button_846
+              component: button
+              props:
+                label: Investigate difference
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: reconcile_difference
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2882
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_2883
+          component: heading
+          props:
+            text: Match statement entries
+            level: 2
+        - id: paragraph_2884
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_2885
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

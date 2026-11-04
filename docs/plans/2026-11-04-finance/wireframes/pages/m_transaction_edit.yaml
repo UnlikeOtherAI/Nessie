@@ -1,0 +1,195 @@
+documentType: page
+specVersion: "1.1"
+id: m_transaction_edit
+page:
+  id: m_transaction_edit
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4754
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4751
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction
+            - id: icon_4752
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_4753
+              component: heading
+              props:
+                text: Edit OfficeLab transaction
+                level: 1
+        - id: divider_4758
+          component: divider
+          props: {}
+        - id: row_4757
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4755
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Edit OfficeLab transaction · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_4756
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: grid_640
+          component: grid
+          props:
+            columns: 1
+            gap: 20
+          children:
+            - id: input_638
+              component: input
+              props:
+                label: Amount · GBP
+                value: "120.00"
+                inputType: text
+            - id: input_639
+              component: input
+              props:
+                label: Date
+                value: "2026-11-02"
+                inputType: date
+        - id: select_641
+          component: select
+          props:
+            label: Category
+            options:
+              - Office supplies
+              - Software
+              - Travel
+        - id: select_642
+          component: select
+          props:
+            label: Account
+            options:
+              - Main account · GBP
+              - Company card · GBP
+        - id: input_643
+          component: input
+          props:
+            label: Note
+            value: Paper for studio
+            inputType: text
+        - id: input_644
+          component: input
+          props:
+            label: Tags
+            value: November
+            inputType: text
+        - id: row_648
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_645
+              component: button
+              props:
+                label: Save changes
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction
+            - id: button_646
+              component: button
+              props:
+                label: Cancel
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction
+            - id: button_647
+              component: button
+              props:
+                label: Remove transaction
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_delete
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4759
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4760
+          component: heading
+          props:
+            text: Edit OfficeLab transaction
+            level: 2
+        - id: paragraph_4761
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4762
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

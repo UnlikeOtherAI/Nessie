@@ -1,0 +1,163 @@
+documentType: page
+specVersion: "1.1"
+id: m_report_balances
+page:
+  id: m_report_balances
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5677
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5674
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reports
+            - id: icon_5675
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5676
+              component: heading
+              props:
+                text: Account balances
+                level: 1
+        - id: divider_5681
+          component: divider
+          props: {}
+        - id: row_5680
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5678
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Account balances · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5679
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: chart_1362
+          component: chart
+          props:
+            title: Balance trend
+            chartType: line
+            height: 180
+            data:
+              - 32
+              - 48
+              - 36
+              - 61
+              - 43
+              - 55
+            axes: true
+        - id: table_1363
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Account
+              - key: c1
+                label: Currency
+              - key: c2
+                label: Recorded balance
+            rows:
+              - c0: Main account
+                c1: GBP
+                c2: £12,345.67
+              - c0: Company card
+                c1: GBP
+                c2: −£685.20
+              - c0: Euro account
+                c1: EUR
+                c2: €2,300.00
+        - id: paragraph_1364
+          component: paragraph
+          props:
+            text: Balances are grouped by currency. A converted total requires a rate for the selected date.
+        - id: button_1365
+          component: button
+          props:
+            label: Review rates
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_exchange_rates
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5682
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5683
+          component: heading
+          props:
+            text: Account balances
+            level: 2
+        - id: paragraph_5684
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5685
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

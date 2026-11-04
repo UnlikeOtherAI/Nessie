@@ -1,0 +1,148 @@
+documentType: page
+specVersion: "1.1"
+id: m_connection_reconnect
+page:
+  id: m_connection_reconnect
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5988
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5985
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_connections
+            - id: icon_5986
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5987
+              component: heading
+              props:
+                text: Reconnect Studio mailbox
+                level: 1
+        - id: divider_5992
+          component: divider
+          props: {}
+        - id: row_5991
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5989
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Reconnect Studio mailbox · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5990
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: alert_1586
+          component: alert
+          props:
+            text: >-
+              The mailbox sign-in expired. Receipt intake from this connection is paused; existing receipts
+              are retained.
+            variant: warning
+        - id: row_1589
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1587
+              component: button
+              props:
+                label: Reconnect account
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_connection_return
+            - id: button_1588
+              component: button
+              props:
+                label: Return to Finance
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_preferences
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5993
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5994
+          component: heading
+          props:
+            text: Reconnect Studio mailbox
+            level: 2
+        - id: paragraph_5995
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5996
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

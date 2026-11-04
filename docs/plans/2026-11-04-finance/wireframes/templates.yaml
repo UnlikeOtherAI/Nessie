@@ -1,0 +1,365 @@
+documentType: templates
+specVersion: "1.1"
+id: templates
+templates:
+  finance_desktop:
+    layout:
+      type: stack
+    regions:
+      - id: prototype
+        kind: persistent
+        layout:
+          type: row
+          justify: space-between
+          padding: 10
+          gap: 10
+        children:
+          - id: text_2038
+            component: text
+            props:
+              text: WIREFRAME · sample data
+          - id: button_2039
+            component: button
+            props:
+              label: Review map
+              variant: link
+              size: lg
+            interaction:
+              - type: navigation
+                targetRoute: review_map
+      - id: team
+        kind: persistent
+        layout:
+          type: row
+          padding: 12
+          gap: 10
+          align: center
+        children:
+          - id: text_2040
+            component: text
+            props:
+              text: Nessie
+          - id: team_label
+            injectable: true
+          - id: button_2041
+            component: button
+            props:
+              label: Switch team
+              variant: link
+              size: lg
+            interaction:
+              - type: navigation
+                targetRoute: team_switch
+      - id: navigation
+        kind: persistent
+        role: sidebar
+        size:
+          width: 210
+        layout:
+          type: stack
+          gap: 12
+          padding: 16
+        children:
+          - id: nav_2042
+            component: nav
+            props:
+              items:
+                - label: Channels
+                  icon: comments
+                - label: Clients
+                  icon: address-book
+                  route: clients
+                - label: Finance
+                  icon: wallet
+                  route: overview
+                - label: Projects
+                  icon: folder
+                - label: Knowledge
+                  icon: book
+                - label: Admin
+                  icon: gear
+          - id: divider_2043
+            component: divider
+            props: {}
+          - id: nav_2044
+            component: nav
+            props:
+              items:
+                - group: Finance
+                - label: Overview
+                  route: overview
+                  icon: chart-line
+                - label: Receipts
+                  route: receipts
+                  icon: receipt
+                - label: Transactions
+                  route: transactions
+                  icon: list
+                - label: Accounts
+                  route: accounts
+                  icon: building-columns
+                - label: Invoices
+                  route: invoices
+                  icon: file-invoice
+                - label: Suppliers
+                  route: suppliers
+                  icon: store
+                - label: Scheduled entries
+                  route: schedules
+                  icon: calendar
+                - label: Reports
+                  route: reports
+                  icon: chart-pie
+                - label: Preferences
+                  route: preferences
+                  icon: sliders
+      - id: main
+        kind: slot
+        role: main
+        size:
+          width: 100%
+        layout:
+          type: stack
+          gap: 20
+          padding: 24
+  restricted_desktop:
+    layout:
+      type: stack
+    regions:
+      - id: prototype
+        kind: persistent
+        layout:
+          type: row
+          justify: space-between
+          padding: 10
+          gap: 10
+        children:
+          - id: text_2038
+            component: text
+            props:
+              text: WIREFRAME · sample data
+          - id: button_2039
+            component: button
+            props:
+              label: Review map
+              variant: link
+              size: lg
+            interaction:
+              - type: navigation
+                targetRoute: review_map
+      - id: restricted_nav
+        kind: persistent
+        children:
+          - id: nav_2045
+            component: nav
+            props:
+              items:
+                - label: Channels
+                  icon: comments
+                - label: Clients
+                  icon: address-book
+                  route: clients
+                - label: Projects
+                  icon: folder
+                - label: Knowledge
+                  icon: book
+                - label: Admin
+                  icon: gear
+      - id: main
+        kind: slot
+        role: main
+        size:
+          width: 100%
+        layout:
+          type: stack
+          gap: 20
+          padding: 24
+  review_desktop:
+    layout:
+      type: stack
+    regions:
+      - id: prototype
+        kind: persistent
+        layout:
+          type: row
+          justify: space-between
+          padding: 10
+          gap: 10
+        children:
+          - id: text_2038
+            component: text
+            props:
+              text: WIREFRAME · sample data
+          - id: button_2039
+            component: button
+            props:
+              label: Review map
+              variant: link
+              size: lg
+            interaction:
+              - type: navigation
+                targetRoute: review_map
+      - id: main
+        kind: slot
+        role: main
+        size:
+          width: 100%
+        layout:
+          type: stack
+          gap: 20
+          padding: 24
+  finance_mobile:
+    layout:
+      type: stack
+    regions:
+      - id: prototype
+        kind: persistent
+        layout:
+          type: row
+          justify: space-between
+          padding: 10
+          gap: 10
+        children:
+          - id: text_2046
+            component: text
+            props:
+              text: WIREFRAME · sample data
+          - id: button_2047
+            component: button
+            props:
+              label: Review map
+              variant: link
+              size: lg
+            interaction:
+              - type: navigation
+                targetRoute: m_review_map
+      - id: team
+        kind: persistent
+        layout:
+          type: row
+          padding: 12
+          gap: 10
+          align: center
+        children:
+          - id: text_2048
+            component: text
+            props:
+              text: Nessie
+          - id: team_label
+            injectable: true
+          - id: button_2049
+            component: button
+            props:
+              label: Switch team
+              variant: link
+              size: lg
+            interaction:
+              - type: navigation
+                targetRoute: m_team_switch
+      - id: mobile_menu
+        kind: persistent
+        children:
+          - id: button_2053
+            component: button
+            props:
+              label: Finance menu
+              variant: link
+              size: lg
+            interaction:
+              - type: navigation
+                targetRoute: m_finance_menu
+      - id: main
+        kind: slot
+        role: main
+        size:
+          width: 100%
+        layout:
+          type: stack
+          gap: 20
+          padding: 16
+  restricted_mobile:
+    layout:
+      type: stack
+    regions:
+      - id: prototype
+        kind: persistent
+        layout:
+          type: row
+          justify: space-between
+          padding: 10
+          gap: 10
+        children:
+          - id: text_2046
+            component: text
+            props:
+              text: WIREFRAME · sample data
+          - id: button_2047
+            component: button
+            props:
+              label: Review map
+              variant: link
+              size: lg
+            interaction:
+              - type: navigation
+                targetRoute: m_review_map
+      - id: restricted_nav
+        kind: persistent
+        children:
+          - id: nav_2054
+            component: nav
+            props:
+              items:
+                - label: Channels
+                  icon: comments
+                - label: Clients
+                  icon: address-book
+                  route: m_clients
+                - label: Projects
+                  icon: folder
+                - label: Knowledge
+                  icon: book
+                - label: Admin
+                  icon: gear
+      - id: main
+        kind: slot
+        role: main
+        size:
+          width: 100%
+        layout:
+          type: stack
+          gap: 20
+          padding: 16
+  review_mobile:
+    layout:
+      type: stack
+    regions:
+      - id: prototype
+        kind: persistent
+        layout:
+          type: row
+          justify: space-between
+          padding: 10
+          gap: 10
+        children:
+          - id: text_2046
+            component: text
+            props:
+              text: WIREFRAME · sample data
+          - id: button_2047
+            component: button
+            props:
+              label: Review map
+              variant: link
+              size: lg
+            interaction:
+              - type: navigation
+                targetRoute: m_review_map
+      - id: main
+        kind: slot
+        role: main
+        size:
+          width: 100%
+        layout:
+          type: stack
+          gap: 20
+          padding: 16

@@ -1,0 +1,160 @@
+documentType: page
+specVersion: "1.1"
+id: upload_partial
+page:
+  id: upload_partial
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2189
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2186
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipts
+            - id: icon_2187
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_2188
+              component: heading
+              props:
+                text: One file needs attention
+                level: 1
+        - id: divider_2193
+          component: divider
+          props: {}
+        - id: row_2192
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2190
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: One file needs attention · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_2191
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: alert_273
+          component: alert
+          props:
+            text: >-
+              OfficeLab.pdf was uploaded. Locked_invoice.pdf could not be read because it is
+              password-protected.
+            variant: warning
+        - id: row_277
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_274
+              component: button
+              props:
+                label: Open uploaded receipt
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_processing
+            - id: button_275
+              component: button
+              props:
+                label: Choose an unlocked copy
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: upload
+            - id: button_276
+              component: button
+              props:
+                label: Enter details manually
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_manual
+        - id: paragraph_278
+          component: paragraph
+          props:
+            text: Retry only the failed file. The successful upload is already retained.
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2194
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_2195
+          component: heading
+          props:
+            text: One file needs attention
+            level: 2
+        - id: paragraph_2196
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_2197
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

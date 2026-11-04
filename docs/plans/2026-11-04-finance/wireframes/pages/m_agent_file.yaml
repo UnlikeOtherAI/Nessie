@@ -1,0 +1,155 @@
+documentType: page
+specVersion: "1.1"
+id: m_agent_file
+page:
+  id: m_agent_file
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_6120
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_6117
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export_done
+            - id: icon_6118
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_6119
+              component: heading
+              props:
+                text: Attachment preview
+                level: 1
+        - id: divider_6124
+          component: divider
+          props: {}
+        - id: row_6123
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_6122
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1694
+          component: paragraph
+          props:
+            text: ready-receipts-november.xlsx · prototype preview
+        - id: table_1695
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Supplier
+              - key: c1
+                label: Date
+              - key: c2
+                label: Total
+              - key: c3
+                label: Currency
+            rows:
+              - c0: Harbour Cafe
+                c1: 1 Nov 2026
+                c2: "24.60"
+                c3: GBP
+              - c0: OfficeLab
+                c1: 2 Nov 2026
+                c2: "120.00"
+                c3: GBP
+          size:
+            width: 100%
+        - id: row_1698
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1696
+              component: button
+              props:
+                label: Download sample file
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_file_downloaded
+            - id: button_1697
+              component: button
+              props:
+                label: Return to conversation
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export_done
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_6125
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_6126
+          component: heading
+          props:
+            text: Attachment preview
+            level: 2
+        - id: paragraph_6127
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_6128
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

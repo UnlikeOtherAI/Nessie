@@ -1,0 +1,254 @@
+documentType: page
+specVersion: "1.1"
+id: m_upload
+page:
+  id: m_upload
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4282
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4279
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+            - id: icon_4280
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_4281
+              component: heading
+              props:
+                text: Add receipts
+                level: 1
+        - id: divider_4286
+          component: divider
+          props: {}
+        - id: row_4285
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4283
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Add receipts · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_4284
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: upload_227
+          component: upload
+          props:
+            label: Choose files or drop them here
+            hint: PDF, JPEG, PNG or HEIC. Original files stay attached to each receipt.
+        - id: row_231
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_228
+              component: button
+              props:
+                label: Scan a receipt
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_scan
+            - id: button_229
+              component: button
+              props:
+                label: Use the team inbox
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_intake
+            - id: button_230
+              component: button
+              props:
+                label: Enter details manually
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_manual
+        - id: section_245
+          component: section
+          props:
+            title: Selected files
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: section_244
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 0
+                separators: between
+              children:
+                - id: section_237
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_upload_progress
+                  children:
+                    - id: stack_234
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_232
+                          component: text
+                          props:
+                            text: OfficeLab.pdf
+                        - id: text_233
+                          component: text
+                          props:
+                            text: 2 pages · PDF
+                            variant: meta
+                    - id: text_235
+                      component: text
+                      props:
+                        text: Ready to upload
+                    - id: icon_236
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: section_243
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_upload_partial
+                  children:
+                    - id: stack_240
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_238
+                          component: text
+                          props:
+                            text: Locked_invoice.pdf
+                        - id: text_239
+                          component: text
+                          props:
+                            text: Password-protected PDF
+                            variant: meta
+                    - id: text_241
+                      component: text
+                      props:
+                        text: Needs an unlocked copy
+                    - id: icon_242
+                      component: icon
+                      props:
+                        name: chevron-right
+        - id: button_246
+          component: button
+          props:
+            label: Upload 2 files
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_upload_progress
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4287
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4288
+          component: heading
+          props:
+            text: Add receipts
+            level: 2
+        - id: paragraph_4289
+          component: paragraph
+          props:
+            text: Review extraction before using the amounts. An upload is not a posted expense.
+        - id: button_4290
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

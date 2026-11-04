@@ -1,0 +1,202 @@
+documentType: page
+specVersion: "1.1"
+id: transaction_filters
+page:
+  id: transaction_filters
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2577
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2574
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transactions
+            - id: icon_2575
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_2576
+              component: heading
+              props:
+                text: Filter transactions
+                level: 1
+        - id: divider_2581
+          component: divider
+          props: {}
+        - id: row_2580
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2578
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Filter transactions · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_2579
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: select_591
+          component: select
+          props:
+            label: Account
+            options:
+              - All accounts
+              - Main account
+              - Company card
+              - Euro account
+        - id: select_592
+          component: select
+          props:
+            label: Type
+            options:
+              - All types
+              - Income
+              - Expense
+              - Transfer
+              - Balance adjustment
+        - id: select_593
+          component: select
+          props:
+            label: Category
+            options:
+              - All
+              - Office supplies
+              - Meals
+              - Travel
+        - id: input_594
+          component: input
+          props:
+            label: Tags
+            value: November
+            inputType: text
+        - id: grid_597
+          component: grid
+          props:
+            columns: 2
+            gap: 20
+          children:
+            - id: input_595
+              component: input
+              props:
+                label: From
+                value: "2026-11-01"
+                inputType: date
+            - id: input_596
+              component: input
+              props:
+                label: To
+                value: "2026-11-30"
+                inputType: date
+        - id: checkbox_598
+          component: checkbox
+          props:
+            label: Missing receipt
+            checked: false
+        - id: checkbox_599
+          component: checkbox
+          props:
+            label: Not reconciled
+            checked: false
+        - id: row_602
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_600
+              component: button
+              props:
+                label: Apply filters
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transactions
+            - id: button_601
+              component: button
+              props:
+                label: Clear filters
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transactions
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2582
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_2583
+          component: heading
+          props:
+            text: Filter transactions
+            level: 2
+        - id: paragraph_2584
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_2585
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

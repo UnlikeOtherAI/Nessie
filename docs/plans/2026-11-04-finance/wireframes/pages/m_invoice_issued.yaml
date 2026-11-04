@@ -1,0 +1,159 @@
+documentType: page
+specVersion: "1.1"
+id: m_invoice_issued
+page:
+  id: m_invoice_issued
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5199
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5196
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices
+            - id: icon_5197
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5198
+              component: heading
+              props:
+                text: INV-015 · Oak & Co
+                level: 1
+        - id: divider_5203
+          component: divider
+          props: {}
+        - id: row_5202
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5200
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: INV-015 · Oak & Co · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5201
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_972
+          component: badge
+          props:
+            text: Issued · not sent
+            variant: outline
+        - id: paragraph_973
+          component: paragraph
+          props:
+            text: £600.00 GBP outstanding · due 18 November
+        - id: row_977
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_974
+              component: button
+              props:
+                label: Ask agent to send invoice
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_send
+            - id: button_975
+              component: button
+              props:
+                label: Record payment
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_payment_new_015
+            - id: button_976
+              component: button
+              props:
+                label: Cancel invoice
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_cancel
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5204
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5205
+          component: heading
+          props:
+            text: INV-015 · Oak & Co
+            level: 2
+        - id: paragraph_5206
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5207
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

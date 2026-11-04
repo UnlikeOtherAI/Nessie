@@ -1,0 +1,167 @@
+documentType: page
+specVersion: "1.1"
+id: customer_picker
+page:
+  id: customer_picker
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_3010
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3007
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoice_new
+            - id: icon_3008
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_3009
+              component: heading
+              props:
+                text: Choose customer
+                level: 1
+        - id: divider_3014
+          component: divider
+          props: {}
+        - id: row_3013
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3011
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Choose customer · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_3012
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: input_945
+          component: input
+          props:
+            label: Search Clients
+            value: Oak
+            inputType: search
+        - id: section_951
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: invoice_new
+          children:
+            - id: stack_948
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_946
+                  component: text
+                  props:
+                    text: Oak & Co
+                - id: text_947
+                  component: text
+                  props:
+                    text: Existing customer · accounts@oak.example
+                    variant: meta
+            - id: text_949
+              component: text
+              props:
+                text: Select
+            - id: icon_950
+              component: icon
+              props:
+                name: chevron-right
+        - id: button_952
+          component: button
+          props:
+            label: Open Clients to add a customer
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: clients
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_3015
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_3016
+          component: heading
+          props:
+            text: Choose customer
+            level: 2
+        - id: paragraph_3017
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_3018
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

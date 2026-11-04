@@ -1,0 +1,196 @@
+documentType: page
+specVersion: "1.1"
+id: m_statement
+page:
+  id: m_statement
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5066
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5063
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_statements
+            - id: icon_5064
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5065
+              component: heading
+              props:
+                text: November statement
+                level: 1
+        - id: divider_5070
+          component: divider
+          props: {}
+        - id: row_5069
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5067
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: November statement · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5068
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_872
+          component: badge
+          props:
+            text: Reconciled
+            variant: outline
+        - id: paragraph_873
+          component: paragraph
+          props:
+            text: Main account · 30 November 2026 · closing balance £12,345.67
+        - id: section_880
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_879
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_locked_transaction
+              children:
+                - id: stack_876
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_874
+                      component: text
+                      props:
+                        text: OfficeLab
+                    - id: text_875
+                      component: text
+                      props:
+                        text: Matched in this statement
+                        variant: meta
+                - id: text_877
+                  component: text
+                  props:
+                    text: −£120.00
+                - id: icon_878
+                  component: icon
+                  props:
+                    name: chevron-right
+        - id: row_883
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_881
+              component: button
+              props:
+                label: Review matched entries
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_match
+            - id: button_882
+              component: button
+              props:
+                label: Correct a reconciled entry
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_locked_transaction
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5071
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5072
+          component: heading
+          props:
+            text: November statement
+            level: 2
+        - id: paragraph_5073
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5074
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

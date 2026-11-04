@@ -1,0 +1,270 @@
+documentType: page
+specVersion: "1.1"
+id: account
+page:
+  id: account
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2757
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2754
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: accounts
+            - id: icon_2755
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_2756
+              component: heading
+              props:
+                text: Main account
+                level: 1
+        - id: divider_2761
+          component: divider
+          props: {}
+        - id: row_2760
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2758
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Main account · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_2759
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_736
+          component: badge
+          props:
+            text: Bank · GBP
+            variant: outline
+        - id: row_739
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: stat_737
+              component: stat
+              props:
+                label: Recorded balance
+                value: £12,345.67
+            - id: stat_738
+              component: stat
+              props:
+                label: Not reconciled
+                value: "3"
+              interaction:
+                - type: navigation
+                  targetRoute: reconcile
+        - id: tab_bar_740
+          component: tab_bar
+          props:
+            tabs:
+              - label: Transactions
+                route: account
+                active: true
+              - label: Balance history
+                route: account_history
+                active: false
+              - label: Statements
+                route: statements
+                active: false
+        - id: section_765
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_746
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: transaction
+              children:
+                - id: stack_743
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_741
+                      component: text
+                      props:
+                        text: OfficeLab
+                    - id: text_742
+                      component: text
+                      props:
+                        text: 2 Nov · Main account · Office supplies
+                        variant: meta
+                - id: text_744
+                  component: text
+                  props:
+                    text: −£120.00
+                - id: icon_745
+                  component: icon
+                  props:
+                    name: chevron-right
+            - id: section_752
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: transaction_split
+              children:
+                - id: stack_749
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_747
+                      component: text
+                      props:
+                        text: Harbour Cafe
+                    - id: text_748
+                      component: text
+                      props:
+                        text: 1 Nov · Company card · Meals
+                        variant: meta
+                - id: text_750
+                  component: text
+                  props:
+                    text: −£24.60
+                - id: icon_751
+                  component: icon
+                  props:
+                    name: chevron-right
+        - id: row_769
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_766
+              component: button
+              props:
+                label: Reconcile account
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: reconcile
+            - id: button_767
+              component: button
+              props:
+                label: Import statement
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: import_upload
+            - id: button_768
+              component: button
+              props:
+                label: Edit account
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: account_edit
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2762
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_2763
+          component: heading
+          props:
+            text: Main account
+            level: 2
+        - id: paragraph_2764
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_2765
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help
