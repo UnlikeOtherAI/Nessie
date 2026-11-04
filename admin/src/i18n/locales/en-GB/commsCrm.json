@@ -1181,6 +1181,7 @@
       "custom": "Other interaction"
     },
     "moreFollowUps": "Open All follow-ups to see the remaining tasks.",
-    "moreRelationships": "No relationships on this page. Show more to continue."
+    "moreRelationships": "No relationships on this page. Show more to continue.",
+    "untitled": "Untitled entry"
   }
 }

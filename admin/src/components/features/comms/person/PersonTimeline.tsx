@@ -20,7 +20,7 @@ export const PersonTimelineEntry = ({ entry, compact = false }: { entry: CrmJour
       {t(`personJournal.kinds.${entry.kind === 'note' ? 'note' : known ? entry.activityKind : 'custom'}`)}
       {' · '}<time dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString()}</time>
     </p>
-    <h3 className="break-words font-medium">{entry.title ?? t('personJournal.restricted')}</h3>
+    <h3 className="break-words font-medium">{entry.title ?? t('personJournal.untitled')}</h3>
     {entry.body ? <p className={`whitespace-pre-wrap break-words text-sm text-[color:var(--tx2)] ${compact ? 'line-clamp-3' : ''}`}>
       {entry.body}</p> : null}
     {entry.redacted ? <p className="text-xs text-[color:var(--tx3)]">{t('personJournal.someRestricted')}</p> : null}
