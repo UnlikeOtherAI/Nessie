@@ -204,6 +204,22 @@ runDatabaseTest('B5 gold skills are inaccessible to every baseline and learned a
   } finally { await s.harness.cleanup(gold) }
 })
 
+runDatabaseTest('an empty model completion records a terminal blocked run instead of aborting the evaluation', async () => {
+  const s = await use()
+  const fixture = s.fixtures.fixtureById('NF-01')
+  const broken = { ...fixture, readers: { [fixture.heldOut[0]!.id]: {
+    informed: { steps: [], reply: '' }, naive: { steps: [], reply: '' }, historyQuery: 'packet' } } }
+  const arm = s.arms.armSpec('B0')
+  const prepared = await s.harness.prepare(broken, arm, 1)
+  try {
+    const [entry] = await s.harness.evaluate(broken, arm, prepared, OPTIONS)
+    assert.ok(entry)
+    assert.equal(entry.record.executionStatus, 'Blocked')
+    assert.equal((await s.harness.context.prisma.run.findUniqueOrThrow({
+      where: { id: entry.nessie.heldOutRunId } })).status, 'failed')
+  } finally { await s.harness.cleanup(prepared) }
+})
+
 runDatabaseTest('learning harness teardown', async () => {
   if (!started) return
   await started.harness.stop()

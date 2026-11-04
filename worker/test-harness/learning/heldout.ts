@@ -54,7 +54,12 @@ export const runHeldOut = async (context: HarnessContext, input: {
   }
   const started = Date.now()
   try {
-    await executeRunJob(context.deps, seeded.payload, { attempt: 1, maxAttempts: 1 })
+    try { await executeRunJob(context.deps, seeded.payload, { attempt: 1, maxAttempts: 1 }) }
+    catch (error) {
+      const failed = await context.prisma.run.findUnique({ where: { id: seeded.runId }, select: { status: true } })
+      // A model/agent failure is a measured outcome. Infrastructure faults with no terminal run still abort.
+      if (!failed || !['failed', 'cancelled'].includes(failed.status)) throw error
+    }
   } finally {
     context.model?.setPhase({ kind: 'idle' })
     context.worlds.release(org.scope.organizationId)
