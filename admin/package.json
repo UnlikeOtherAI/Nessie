@@ -328,6 +328,7 @@
     "test:live-identity-readers": "node scripts/run-tests.mjs unit test/comms-dashboard-format.test.ts",
     "test:e2e:comms-identity-labels": "node e2e/comms/identity-labels.mjs",
     "test:e2e:knowledge-live-directory": "node e2e/knowledge-live-directory/run.mjs",
+    "test:e2e:docs-project-avatars": "node e2e/docs-project-avatars/run.mjs",
     "test:e2e:knowledge-identity": "node e2e/knowledge-identity/run.mjs",
     "test:e2e:live-directory": "node e2e/live-directory/run.mjs",
     "test:live-directory": "node scripts/run-tests.mjs unit test/live-directory.test.ts test/person-directory.test.ts test/knowledge-directory.test.ts test/clients-directory.test.ts test/task-identity-directory.test.ts test/spreadsheet-directory.test.ts test/spreadsheet-live.test.ts",
