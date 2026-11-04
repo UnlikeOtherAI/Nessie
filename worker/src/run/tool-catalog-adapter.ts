@@ -11,6 +11,7 @@ import {
 } from '@nessie/runtime'
 import type { McpToolset } from './mcp-toolset.js'
 import type { LoopResumeState } from './loop-resume.js'
+import { WEB_GATHERING_BRIEF, webGatheringGuide, webOperationGroup } from './web-gathering-catalog.js'
 
 const categories = new Map(TOOL_CATEGORIES.map((category) => [category.id, category]))
 
@@ -26,7 +27,8 @@ export const builtinCatalogOperations = (
   return {
     capabilityId: category.id,
     capabilityLabel: category.label,
-    capabilityBrief: category.discoveryBrief,
+    capabilityBrief: category.id === 'web' ? WEB_GATHERING_BRIEF : category.discoveryBrief,
+    ...(category.id === 'web' ? webOperationGroup(tool.id) : {}),
     descriptor: { toolName: tool.id, description: tool.description, inputSchema: tool.parameters },
     summary: tool.summary,
   }
@@ -168,9 +170,19 @@ export const runCatalogMembers = (input: RunCatalogInput): {
     ? properties.server.enum.filter((item): item is string => typeof item === 'string') : []
   const computers = Array.isArray(properties?.executorId?.enum)
     ? properties.executorId.enum.filter((item): item is string => typeof item === 'string') : []
+  const operations = [
+    ...builtinCatalogOperations(input.builtins),
+    ...mcpCatalogOperations(input.mcpToolset),
+    ...executorCatalogOperations(input.executorDescriptors),
+  ].filter((operation) => !input.selectedOperationIds
+    || input.selectedOperationIds.has(operation.descriptor.toolName)
+    || operation.descriptor.toolName === 'system_tool_feedback')
+    .filter((operation) => !input.capabilityIds || input.capabilityIds.has(operation.capabilityId)
+      || operation.descriptor.toolName === 'worker_report'
+      || operation.descriptor.toolName === 'system_tool_feedback')
   const builtinCapabilities = new Set(input.builtins.map((tool) => tool.category))
   const guides: CatalogGuide[] = TOOL_CATEGORIES.filter((category) =>
-    builtinCapabilities.has(category.id)).map((category) => ({
+    category.id !== 'web' && builtinCapabilities.has(category.id)).map((category) => ({
     capabilityId: category.id,
     capabilityLabel: category.label,
     capabilityBrief: category.discoveryBrief,
@@ -195,19 +207,11 @@ export const runCatalogMembers = (input: RunCatalogInput): {
       })),
     ],
   })
+  guides.push(...webGatheringGuide(operations))
   guides.push(...deepCrmCatalogGuide(input.mcpToolset))
   guides.push(...(input.additionalGuides ?? []))
   return {
-    operations: [
-      ...builtinCatalogOperations(input.builtins),
-      ...mcpCatalogOperations(input.mcpToolset),
-      ...executorCatalogOperations(input.executorDescriptors),
-    ].filter((operation) => !input.selectedOperationIds
-      || input.selectedOperationIds.has(operation.descriptor.toolName)
-      || operation.descriptor.toolName === 'system_tool_feedback')
-      .filter((operation) => !input.capabilityIds || input.capabilityIds.has(operation.capabilityId)
-        || operation.descriptor.toolName === 'worker_report'
-        || operation.descriptor.toolName === 'system_tool_feedback'),
+    operations,
     guides: guides.filter((guide) => !input.capabilityIds || input.capabilityIds.has(guide.capabilityId)),
   }
 }

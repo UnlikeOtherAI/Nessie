@@ -102,7 +102,6 @@ export {
   runWebFetchTool,
   runWebSearchTool,
   shouldUseDocumentRead,
-  shouldUseWebFetch,
   shouldUseWebSearch,
 } from './content-tools.js'
 export {
@@ -407,7 +406,7 @@ const executeBuiltinToolUncorrected = async (
       )
     }
     case 'web_fetch':
-      return wrapTool(inputSummary, () => runWebFetchTool(String(args.url ?? '')))
+      return wrapTool(inputSummary, () => runWebFetchTool(String(args.url ?? ''), context.signal))
     case 'schedule_message':
       return wrapTool(inputSummary, () => runScheduleMessageTool(context, args))
     case 'schedule_task':

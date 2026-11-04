@@ -1,5 +1,11 @@
 # Focused verification gates
 
+Public web gathering: `turbo run test:web-gathering --filter=@nessie/worker
+--concurrency=1` with `DATABASE_URL` exported. This unit gate covers the shared
+reader adapter, existing original-output retention, grouped capability isolation,
+selected-operation filtering and research routing. It makes no provider or
+database calls; see [web gathering](web-gathering.md).
+
 Research retrieval comparison: the opt-in Python runner in
 `scripts/research-crawl-eval/` measures Crawl4AI and Scrapling on the same
 controlled and public live pages, without provider calls or product builds.

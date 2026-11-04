@@ -20,6 +20,8 @@ const facts = (over: Partial<ResearchRoutingFacts> = {}): ResearchRoutingFacts =
   researchTools: new Set(),
   hasCardPost: false,
   hasWebSearch: false,
+  hasWebFetch: false,
+  hasCapabilityUse: false,
   isHandoffTurn: false,
   ...over,
 })
@@ -111,4 +113,24 @@ test('exactly one block is produced for any combination of facts', () => {
       }
     }
   }
+})
+
+
+test('the smart gathering doorway uses only admitted methods and replaces competing delegation advice', () => {
+  for (const hasWebSearch of [false, true]) for (const hasWebFetch of [false, true]) {
+    const block = buildResearchRoutingBlock(facts({ hasCapabilityUse: true, hasDelegate: true,
+      hasWebSearch, hasWebFetch }))
+    if (!hasWebSearch && !hasWebFetch) { assert.equal(block, null); continue }
+    assert.match(block!, /capability_use/)
+    assert.match(block!, /groupId "gathering"/)
+    assert.doesNotMatch(block!, /Default to delegate|web_search directly/)
+  }
+  assert.doesNotMatch(buildResearchRoutingBlock(facts({ hasWebFetch: true }))!, /web_search|capability_use/)
+  const deep = buildResearchRoutingBlock(facts({ hasCapabilityUse: true, hasWebFetch: true,
+    researchTools: new Set(BRIEF_TOOLS) }))!
+  assert.match(deep, /go-ahead in this thread/)
+  assert.match(deep, /refused because this conversation is private, do not retry/)
+  assert.match(deep, /capability_use/)
+  assert.equal(buildResearchRoutingBlock(facts({ hasCapabilityUse: true, hasWebFetch: true,
+    isHandoffTurn: true })), null)
 })
