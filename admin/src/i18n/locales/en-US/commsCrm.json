@@ -44,10 +44,10 @@
   "settings": {
     "back": "Back",
     "title": "Customer records",
-    "subtitle": "DeepCRM stores this team’s customer records and connects automatically through your UnlikeOtherAI sign-in.",
+    "subtitle": "DeepCRM stores this team’s customer records and links automatically through UnlikeOtherAI.",
     "team": "Team",
-    "adminRequired": "A team owner or admin chooses where records are kept.",
-    "uoaRequired": "Finish linking this organisation and team before choosing Nessie records.",
+    "adminRequired": "Only a team owner or admin can change these field names.",
+    "uoaRequired": "This team needs to be linked to UnlikeOtherAI before DeepCRM can connect. Ask an organization owner or admin to finish linking the team.",
     "deepCrm": "Nessie records",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "Kept in Nessie and ready now; there is nothing to connect. Everyone in the team reaches them with their own sign-in.",

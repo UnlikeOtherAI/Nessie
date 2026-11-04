@@ -44,10 +44,10 @@
   "settings": {
     "back": "Zpět",
     "title": "Záznamy o zákaznících",
-    "subtitle": "DeepCRM ukládá zákaznické záznamy tohoto týmu a připojuje se automaticky přes vaše přihlášení UnlikeOtherAI.",
+    "subtitle": "DeepCRM ukládá zákaznické záznamy tohoto týmu a propojuje se automaticky přes UnlikeOtherAI.",
     "team": "Tým",
-    "adminRequired": "Kde se záznamy vedou, volí vlastník nebo správce týmu.",
-    "uoaRequired": "Před volbou záznamů Nessie dokončete propojení této organizace a týmu.",
+    "adminRequired": "Názvy těchto polí může měnit pouze vlastník nebo správce týmu.",
+    "uoaRequired": "Aby se DeepCRM mohlo připojit, musí být tento tým propojen s UnlikeOtherAI. Požádejte vlastníka nebo správce organizace o dokončení propojení týmu.",
     "deepCrm": "Záznamy Nessie",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "Vedené v Nessie a připravené hned; není co připojovat. Každý v týmu se k nim dostane svým vlastním přihlášením.",

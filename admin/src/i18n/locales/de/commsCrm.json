@@ -44,10 +44,10 @@
   "settings": {
     "back": "Zurück",
     "title": "Kundendaten",
-    "subtitle": "DeepCRM speichert die Kundendaten dieses Teams und verbindet sich automatisch über Ihre UnlikeOtherAI-Anmeldung.",
+    "subtitle": "DeepCRM speichert die Kundendaten dieses Teams und wird automatisch über UnlikeOtherAI verknüpft.",
     "team": "Team",
-    "adminRequired": "Wo die Daten geführt werden, wählt die Teaminhaberin, der Teaminhaber oder ein Admin.",
-    "uoaRequired": "Schließen Sie die Verknüpfung dieser Organisation und dieses Teams ab, bevor Sie Nessie-Daten wählen.",
+    "adminRequired": "Nur Teaminhaber oder Administratoren können diese Feldnamen ändern.",
+    "uoaRequired": "Dieses Team muss mit UnlikeOtherAI verknüpft sein, bevor DeepCRM eine Verbindung herstellen kann. Bitten Sie einen Organisationsinhaber oder Administrator, die Verknüpfung abzuschließen.",
     "deepCrm": "Nessie-Daten",
     "hubSpot": "HubSpot",
     "deepCrmDescription": "In Nessie geführt und sofort bereit; es gibt nichts zu verbinden. Jedes Teammitglied erreicht sie mit der eigenen Anmeldung.",

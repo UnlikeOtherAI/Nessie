@@ -5,7 +5,7 @@ import { DeepCrmSyncStateSchema, type IntegratedProductResponse } from '@nessie/
 import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
 import { deepCrmSyncNeedingReauthorization } from '../src/services/admin-overview.js'
-import type { CustomerProvider } from '@nessie/team-admin'
+import { DeepCrmMappingError, type CustomerProvider } from '@nessie/team-admin'
 import { DeepCrmSyncFailure } from '../src/services/deepcrm-sync.js'
 import {
   actorFor,
@@ -361,4 +361,24 @@ withDeepCrmSeed('automatic linking never borrows an administrator or binds anoth
   assert.equal(mismatched.statusCode, 200, mismatched.body)
   assert.deepEqual(mismatched.json().data.authorities, [])
   assert.equal(await s.prisma.commsCrmAuthority.count({ where: { teamId: s.teamId } }), 0)
+})
+
+withDeepCrmSeed('a mapping failure keeps the saved fields readable for correction', async (s) => {
+  const { app, deps } = routeApp(s, await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
+  const authority = await s.prisma.commsCrmAuthority.create({ data: {
+    organizationId: s.organizationId, teamId: s.teamId, externalOrgId: s.externalOrgId,
+    externalTeamId: s.externalTeamId, provider: 'deepcrm', connectionRef: 'deep-crm',
+    objectType: 'person', displayNameAttribute: 'missing_name',
+  } })
+  registerCommsCustomerAuthorityRoutes(app, deps, {
+    resolveProvider: async () => ({ ...await preparedProvider(), prepare: async () => {
+      throw new DeepCrmMappingError(['displayNameAttribute'], 'The mapped name attribute is missing')
+    } }),
+    readTools: scriptedProbe(async () => { throw new Error('Invalid mappings cannot project tools') }),
+  })
+  const response = await app.inject({ method: 'GET', url: '/api/comms/crm-authorities' })
+  assert.equal(response.statusCode, 200, response.body)
+  assert.equal(response.json().data.authorities[0]?.displayNameAttribute, 'missing_name')
+  assert.equal((await s.prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })).provider, 'deepcrm')
+  assert.equal(await instanceOf(s), null)
 })
