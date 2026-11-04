@@ -137,6 +137,10 @@ async function verify() {
     no_invoice_on_removal: true, invoice: invoice(replacement.latest_invoice),
   });
   api('post', `/v1/subscriptions/${subscription.id}`, removal, 'replacement-removal');
+  const rejoin = api('post', `/v1/subscriptions/${subscription.id}`, addition, 'rejoin');
+  assert.equal(invoice(rejoin.latest_invoice).amount_paid, 75);
+  report('rejoin_paid', { invoice: invoice(rejoin.latest_invoice) });
+  api('post', `/v1/subscriptions/${subscription.id}`, removal, 'rejoin-removal');
 
   await advance('2026-02-28T14:00:00');
   const renewal = api('get', `/v1/subscriptions/${subscription.id}`);
@@ -149,13 +153,13 @@ async function verify() {
 
   const invoices = api('get', '/v1/invoices', { customer: customer.id, limit: 100 });
   assert.equal(invoices.has_more, false);
-  assert.equal(invoices.data.length, 4);
+  assert.equal(invoices.data.length, 5);
   assert.ok(invoices.data.every((value) => value.total >= 0 && value.status === 'paid'));
   assert.equal(api('get', `/v1/customers/${customer.id}`).balance, 0);
 
   await advance('2026-03-16T00:00:00');
   const declinedCard = api('post', '/v1/payment_methods', {
-    type: 'card', 'card[token]': 'tok_chargeDeclined',
+    type: 'card', 'card[token]': 'tok_chargeCustomerFail',
   }, 'declined-card');
   api('post', `/v1/payment_methods/${declinedCard.id}/attach`, {
     customer: customer.id,
@@ -180,9 +184,35 @@ async function verify() {
   assert.equal(recovered.items.data[0].quantity, 2);
   assert.equal(invoice(pending.latest_invoice).amount_paid, 150);
   report('decline_recovered', { quantity: 2, invoice: invoice(pending.latest_invoice) });
+  api('post', `/v1/subscriptions/${subscription.id}`, removal, 'recovered-removal');
+
+  // Stripe can invoice a tiny proration immediately but cannot collect below its
+  // minimum charge. Verify the debit survives removal and is collected at renewal.
+  await advance('2026-03-30T12:00:00');
+  const tiny = api('post', `/v1/subscriptions/${subscription.id}`, addition, 'tiny-addition');
+  const tinyInvoice = invoice(tiny.latest_invoice);
+  assert.equal(tinyInvoice.total, 10);
+  assert.equal(tinyInvoice.status, 'paid');
+  assert.equal(tinyInvoice.amount_paid, 0);
+  assert.equal(api('get', `/v1/customers/${customer.id}`).balance, 10);
+  report('minimum_charge_carry', { invoice: tinyInvoice, debit_carried_minor: 10 });
+  api('post', `/v1/subscriptions/${subscription.id}`, removal, 'tiny-removal');
+  await advance('2026-03-31T14:00:00');
+  const final = api('get', `/v1/subscriptions/${subscription.id}`);
+  assert.equal(final.items.data[0].quantity, 1);
+  assert.equal(invoice(final.latest_invoice).amount_paid, 310);
+  assert.equal(api('get', `/v1/customers/${customer.id}`).balance, 0);
+  report('minimum_charge_collected', { invoice: invoice(final.latest_invoice) });
+  const finalInvoices = api('get', '/v1/invoices', { customer: customer.id, limit: 100 });
+  assert.equal(finalInvoices.has_more, false);
+  assert.equal(finalInvoices.data.length, 8);
+  const charges = api('get', '/v1/charges', { customer: customer.id, limit: 100 });
+  assert.equal(charges.has_more, false);
+  assert.ok(charges.data.every((charge) => charge.amount_refunded === 0));
   report('passed', {
     account, mode: 'test', billingMode, run, ...created,
-    invoice_totals_minor: invoices.data.map((value) => value.total),
+    invoice_totals_minor: finalInvoices.data.map((value) => value.total),
+    constraint: 'Sub-minimum amounts carry to the next invoice; they are not charged immediately',
     customer_balance: 0, scope: 'Stripe primitives only; not Nessie or UOA integration',
   });
 }
