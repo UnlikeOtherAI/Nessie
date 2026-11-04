@@ -23,7 +23,7 @@ organisation per arm and drives the real queue tables.
 
 ## What one evaluation does
 
-For every (fixture, arm, repeat) the harness:
+For every (fixture, arm, repeat, held-out task) the harness:
 
 1. Seeds an isolated organisation with `pipeline.ts`' `seedScope`: one team,
    one room, one person, one team agent bound to the room. The arm's builtin
@@ -56,13 +56,15 @@ For every (fixture, arm, repeat) the harness:
 | B0 | nothing from the episodes | none |
 | B3 | the episode conversations | `message_search`, `message_history` |
 | B5 | the gold procedure as an always-loaded skill | none |
-| L3 | consolidated episodes | `memory_search`, `memory_save` |
+| L3 | consolidated episodes | `memory_search`, `memory_read`; `memory_save` only during acquisition |
 | L3−rel | L3, then the learned procedure forgotten through Forget | as L3 |
 | L3+irr | L3 plus an irrelevant procedure | as L3 |
 
-L3−rel needs the real Forget route (`--api-url`) and a forgettable learned
-procedure, which arrive with wave 1; the harness refuses it until then rather
-than simulating a forget.
+L3−rel calls the real Forget route on an isolated loopback API host, with
+fresh local human authority. A separately authenticated grader reports outcomes;
+the agent cannot call it. `--api-url` can select an existing test host instead.
+The three L3 arms reuse the same extracted output with source IDs remapped to
+their own matching transcripts. No held-out result enters another task's memory.
 
 ## Mock mode proves machinery, not models
 
@@ -78,20 +80,21 @@ use it. Only fixtures with reader scripts run in mock mode; the others run live.
 ## Live mode
 
 ```
-NESSIE_LEARNING_SPEND_CAP=<cap in the ledger currency> \
-DATABASE_URL=… NESSIE_MODEL_PROVIDER=… NESSIE_MODEL_BASE_URL=… NESSIE_MODEL_API_KEY=… \
-pnpm --filter @nessie/worker eval:learning -- --mode live \
-  --fixture NF-01 --arm B0,B3,B5 --repeats 3 --model <model> --output <dir outside the checkout>
+DATABASE_URL=… NESSIE_MODEL_BASE_URL=http://127.0.0.1:<chat-port>/v1 \
+NESSIE_EMBEDDING_BASE_URL=http://127.0.0.1:<embedding-port>/v1 \
+NESSIE_EMBEDDING_MODEL=<local-embedding-model> \
+pnpm --filter @nessie/worker eval:learning -- --mode live --local-only \
+  --fixture NF-01 --arm B0,B3,B5,L3,L3-rel,L3+irr --repeats 3 \
+  --model <local-model> --output <dir outside the checkout>
 ```
 
-A live run is two processes: a prepare phase replays the episodes with the
-scripted model, then an evaluate phase on the real route consolidates and runs
-the held-out tasks. It refuses to start without `NESSIE_LEARNING_SPEND_CAP`
-(owner decision 4 in [decisions.md](../plans/2026-11-03-agent-learning/decisions.md))
-and stops once the recorded estimated cost reaches it. `--api-url` with
-`NESSIE_LEARNING_API_TOKEN` writes verifier outcomes for applied memories
-through `PUT /api/thoughts/recalls/:id/outcome` after scoring. `--keep` leaves
-the seeded organisations in place for inspection.
+A live run has two processes: prepare replays the common episodes with the
+scripted model, then evaluate uses the real local route for extraction and the
+held-out reader. `--local-only` is mandatory. Both endpoints must be loopback;
+the process uses an empty cloud configuration and removes inherited paid keys.
+The owner authorized only free Maxis inference. Monetary estimates remain null
+when the ledger has no price; token counts are still recorded. `--keep` retains
+seeded organisations for inspection.
 
 ## What it writes
 
@@ -112,8 +115,15 @@ Under `--output`:
 
 A record is `Passed` only when every assertion passed. An assertion Nessie
 cannot evidence yet is `UNSUPPORTED`, and a task with one and no failure is
-`Inconclusive` — never counted as a pass. Costs cover the whole organisation:
+`Inconclusive` — never counted as a pass. Tokens cover the whole organisation:
 episodes, consolidation, embeddings and seeding, not only the held-out run.
+The common writer is called once per causal group, so its actual usage appears
+only on the first arm. Account for that shared acquisition cost explicitly in
+comparisons; a cached arm's lower ledger total is not a learning-cost reduction.
+The record also preserves held-out input/output totals, maximum output per
+provider call, exact applied memory IDs, retrieval latency and world call/state
+evidence. The output cap is checked per provider call; the cumulative output
+remains a separate reported measurement.
 
 ## Sealed answers
 

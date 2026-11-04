@@ -23,8 +23,8 @@ test('buildMemoryContext formats retrieved memories for prompt injection', () =>
     context.text,
     [
       'Relevant long-term memories:',
-      '1. Phone verification is required for KYC compliance in regulated markets.',
-      '2. The deploy pipeline uses GitHub Actions for production releases.',
+      '1. Phone verification is required for KYC compliance in regulated markets. [memory thought-1]',
+      '2. The deploy pipeline uses GitHub Actions for production releases. [memory thought-2]',
     ].join('\n'),
   )
 })

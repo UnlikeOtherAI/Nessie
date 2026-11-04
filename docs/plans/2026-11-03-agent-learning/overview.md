@@ -29,6 +29,7 @@ learning cost the evaluation accounts for. Proven by the harness in
 | [overview.md](overview.md) | This file: verified state, what we adopt and reject, target architecture, waves |
 | [context-budget.md](context-budget.md) | The per-turn memory budget, selection, pull-on-demand, compaction, the size gate |
 | [evals.md](evals.md) | P0 catalogue mapping, the harness, the first fixtures, baselines, gates, CI vs opt-in |
+| [production-revocation-design.md](production-revocation-design.md) | Proposed production commit fence; rollout disabled |
 | [decisions.md](decisions.md) | Risks and the open decisions only the owner can make |
 | `n1-context-budget.md` … `n9-local-models.md` | Nessie tranches |
 | `r1-registry-lifecycle.md`, `r2-production-enablement.md` | remember.ninja tranches |

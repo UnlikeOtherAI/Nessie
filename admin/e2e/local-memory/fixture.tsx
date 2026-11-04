@@ -9,7 +9,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 const timing = new URLSearchParams(window.location.search).get('variant') === 'timing'
-const timingSession = { me: { user: { superAdmin: true, roleIds: [] } } } as AuthSessionContextValue
+const timingSession = { me: { user: { superAdmin: true, roleIds: [] } } } as unknown as AuthSessionContextValue
 const timingRow = { runId: 'memory-proof', stages: { version: 1,
   triggerMessageAt: '2026-11-04T12:00:00Z', runCreatedMs: 100, runClaimedMs: 1000, setupDoneMs: 2000,
   deliveredMs: 5500, attempts: [{ purpose: 'main', lane: 'cloud', dispatchedMs: 2000, resultMs: 5000,
