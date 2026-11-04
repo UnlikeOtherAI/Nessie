@@ -1,0 +1,258 @@
+documentType: page
+specVersion: "1.1"
+id: m_schedule
+page:
+  id: m_schedule
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_10675
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_10673
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedules
+            - id: icon_10674
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_10672
+              component: heading
+              props:
+                text: Studio rent
+                level: 1
+              size:
+                width: 180
+            - id: button_10671
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_10683
+          component: divider
+          props: {}
+        - id: badge_1153
+          component: badge
+          props:
+            text: Active
+            variant: outline
+        - id: table_1154
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_10686
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_10684
+                  component: paragraph
+                  props:
+                    text: "Setting: Amount"
+                - id: paragraph_10685
+                  component: paragraph
+                  props:
+                    text: "Value: £800.00 GBP"
+            - id: section_10689
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_10687
+                  component: paragraph
+                  props:
+                    text: "Setting: Account"
+                - id: paragraph_10688
+                  component: paragraph
+                  props:
+                    text: "Value: Main account"
+            - id: section_10692
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_10690
+                  component: paragraph
+                  props:
+                    text: "Setting: Category"
+                - id: paragraph_10691
+                  component: paragraph
+                  props:
+                    text: "Value: Rent"
+            - id: section_10695
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_10693
+                  component: paragraph
+                  props:
+                    text: "Setting: Repeats"
+                - id: paragraph_10694
+                  component: paragraph
+                  props:
+                    text: "Value: Monthly · day 1 · Europe/London"
+            - id: section_10698
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_10696
+                  component: paragraph
+                  props:
+                    text: "Setting: Next entry"
+                - id: paragraph_10697
+                  component: paragraph
+                  props:
+                    text: "Value: 1 December 2026"
+        - id: row_1158
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1155
+              component: button
+              props:
+                label: Edit schedule
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_new
+            - id: button_1156
+              component: button
+              props:
+                label: Pause schedule
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_paused
+            - id: button_1157
+              component: button
+              props:
+                label: View generated entries
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+        - id: paragraph_1159
+          component: paragraph
+          props:
+            text: The next generated entry is checked for duplicates before it is recorded.
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_10699
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_10676
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_10677
+          component: paragraph
+          props:
+            text: >-
+              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
+              currency and account before saving. Pausing leaves existing entries intact; missed entries
+              require an explicit decision.
+        - id: divider_10678
+          component: divider
+          props: {}
+        - id: heading_10679
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10680
+          component: paragraph
+          props:
+            text: Studio rent
+        - id: button_10670
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Studio rent · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10681
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

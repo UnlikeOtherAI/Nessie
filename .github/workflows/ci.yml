@@ -79,6 +79,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       # Root structure and migration lint still scan the whole repository.
       # Package lint follows the affected graph on branches and main.
@@ -130,6 +131,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Generate Prisma client
         if: steps.scope.outputs.code == '1'
@@ -203,6 +205,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       # Still the lint-gated root build, per AGENTS.md — the gate is inside
       # `pnpm build` and must not be swapped for a raw turbo invocation.
@@ -328,6 +331,7 @@ jobs:
             ${{ steps.turbo.outcome == 'success' && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
           secrets: |
             "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
+            "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
             ${{ steps.turbo.outcome == 'success' && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: ${{ github.ref == 'refs/heads/main' && format('type=gha,mode=max,scope={0}', matrix.name) || '' }}
@@ -428,6 +432,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Test deployment gate policy and root Turbo scope
         if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
@@ -587,6 +592,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Generate Prisma client
         if: steps.scope.outputs.upgrade == '1'
@@ -699,6 +705,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Generate Prisma client
         if: steps.scope.outputs.smoke == '1'
@@ -790,6 +797,7 @@ jobs:
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
+          remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Generate Prisma client
         if: steps.scope.outputs.smoke == '1'

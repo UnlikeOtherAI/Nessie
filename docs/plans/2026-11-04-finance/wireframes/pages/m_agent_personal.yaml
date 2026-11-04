@@ -1,0 +1,95 @@
+documentType: page
+specVersion: "1.1"
+id: m_agent_personal
+page:
+  id: m_agent_personal
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_13271
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_13269
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_overview
+            - id: icon_13270
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_13268
+              component: heading
+              props:
+                text: Personal assistant · conversation
+                level: 1
+              size:
+                width: 180
+        - id: divider_13274
+          component: divider
+          props: {}
+        - id: paragraph_2506
+          component: paragraph
+          props:
+            text: Studio team · current Finance page or explicit selection
+        - id: textarea_2507
+          component: textarea
+          props:
+            label: Message
+            placeholder: Describe what you want to do with Finance.
+            rows: 4
+        - id: row_2510
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2508
+              component: button
+              props:
+                label: Send message
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_received
+            - id: button_2509
+              component: button
+              props:
+                label: Change agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_picker
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_13275
+          component: text
+          props:
+            text: Northstar · Studio

@@ -873,11 +873,11 @@
     "documents": "Documents",
     "memories": "Memories",
     "title": "Memories",
-    "description": "What this agent has learned, kept by the memory service. You see only memories learned in places you can open.",
+    "description": "What this agent has learned. You see only memories from places you can open.",
     "switchLabel": "Keep memories for this agent",
     "switchOn": "On",
     "switchOff": "Off",
-    "switchDescription": "When on, this agent keeps what it learns. Turning it off keeps nothing new; what is already kept stays here to read and forget.",
+    "switchDescription": "When on, this agent learns reusable workflows and uses the memory service. Turning it off stops both. Existing memories stay available to read and forget.",
     "notConfigured": "The memory service is not connected on this Nessie yet.",
     "identityRequired": "Sign in with UnlikeOtherAI in this team to see memories.",
     "openSettings": "Open Memory settings",
@@ -906,6 +906,7 @@
     "forget": "Forget",
     "editTitle": "Correct this memory",
     "editGuidance": "Your correction is saved as a draft version. The version in use stays in use.",
+    "localCandidateEditGuidance": "Your correction replaces this memory with an unverified version. Check the corrected steps before relying on them.",
     "editLabel": "Memory text",
     "cancel": "Cancel",
     "saved": "Saved as a draft.",
@@ -959,11 +960,35 @@
       "MEMORY_UNCHANGED": "Nothing was changed.",
       "generic": "Something went wrong. Try again."
     },
-    "savedPreferences": "Saved preferences",
-    "localAvailable": "Preferences you ask this agent to save remain available when learned memory is off or disconnected.",
+    "savedPreferences": "Saved memories",
+    "localAvailable": "Memories you ask this agent to save remain available when learned memory is off or disconnected.",
     "personalEditGuidance": "Update what the agent should remember for you. The previous version will stop being used.",
-    "corrected": "Your saved preference was updated.",
+    "corrected": "Your saved memory was updated.",
     "proposeCorrection": "Propose correction",
-    "updatePreference": "Update preference"
+    "updatePreference": "Update memory",
+    "procedures": "Learned procedures",
+    "reliable": "Reliable",
+    "unverifiedProcedure": "Unverified procedure. Check its applicability and steps before using it.",
+    "lastSuccessfulRun": "Last successful run",
+    "learningStates": {
+      "candidate": "Candidate",
+      "suspended": "Suspended"
+    },
+    "reliableHelp": "Mark a procedure reliable after checking its steps and preconditions. Offline, only a person can mark it reliable.",
+    "evidence": "Uses: {{applied}} · Successes: {{passed}} · Failures: {{failed}}",
+    "stateReasons": {
+      "passed_in_runs": "Confirmed in later runs",
+      "failed_in_run": "Failed in a run",
+      "failed_trial": "Failed a trial",
+      "marked_reliable": "Marked reliable by a person",
+      "marked_unreliable": "Marked unreliable by a person",
+      "corrected": "Corrected; needs checking again",
+      "forgotten": "Forgotten"
+    },
+    "reliableBlocked": {
+      "requires_trials": "This procedure needs independent verification before it can be marked reliable.",
+      "write_denied": "You need permission to change this agent.",
+      "retired": "This version has been retired."
+    }
   }
 }

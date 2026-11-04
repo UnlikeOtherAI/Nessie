@@ -245,6 +245,7 @@ export const FileNodeViewer = ({
 
   return (
     <KnowledgePane
+        shareDocument={page ?? undefined}
       bottomActionLabel={t('fileActions')}
       bottomActions={detailActions}
       hideNavigation={hideNavigation}

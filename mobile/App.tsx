@@ -1,8 +1,10 @@
+import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, nativeLinkShareContent, parseLinkShareMessage } from './src/lib/native-link-share'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   AppState,
   Linking,
   Platform,
+  Share,
   View,
 } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -142,6 +144,11 @@ const Shell = (): React.JSX.Element => {
     (result) => runScript(fileExportResultScript(result)),
   ), [runScript])
   useEffect(() => () => fileExporter.retire(), [fileExporter])
+  const linkSharer = useMemo(() => createNativeLinkSharer(async message => {
+    const result = await Share.share(nativeLinkShareContent(message, Platform.OS))
+    return result.action === Share.dismissedAction ? 'dismissed' : 'opened'
+  }, (id, outcome) => runScript(linkShareResultScript(id, outcome))), [runScript])
+  useEffect(() => () => linkSharer.retire(), [linkSharer])
 
   // The call is native and survives a JS reload; the event stream does not.
   // Republishing the live state on every load is what stops a reload leaving
@@ -312,6 +319,13 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
+    const shareId = linkShareRequestId(msg, event.nativeEvent.url, ADMIN_URL)
+    if (shareId) {
+      const linkShare = parseLinkShareMessage(msg, event.nativeEvent.url, ADMIN_URL)
+      if (linkShare) void linkSharer.receive(linkShare)
+      else runScript(linkShareResultScript(shareId, 'failed'))
+      return
+    }
     receiveNativeLocale(msg)
     if (isFileExportMessage(msg)) {
       if (isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) void fileExporter.receive(msg)
@@ -414,6 +428,7 @@ const Shell = (): React.JSX.Element => {
           onLoadEnd={() => { flushExternalAuthDelivery(); bootRecovery.noteLoadEnd() }}
           onLoadStart={(url) => {
             fileExporter.retire()
+            linkSharer.retire()
             loadingUrl.current = url
             phoneBack.noteTransientMenu(false)
             dispatchScreenBar({ kind: 'document-start' })

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { renderProcedureMarkdown } from '@remember-ninja/learning'
 
 import {
   filingForKind,
@@ -45,16 +46,22 @@ test('any name, number, address or identifier taken from the source refuses the 
 })
 
 test('only a procedure, template or example is ever offered to the team', () => {
-  const procedure = { content: 'Export, reconcile, sign off.', kind: 'procedure' as const }
+  const body = (steps: string) => renderProcedureMarkdown({ applicability: 'Closing a quarter.', inputs: 'The ledger.',
+    preconditions: 'Access is granted.', steps, 'completion-checks': 'Reconciliation checked.',
+    recovery: 'Stop on mismatch.', 'evidence-and-limitations': 'Observed once.' })
+  const procedure = { content: body('Export, reconcile, sign off.'), kind: 'procedure' as const }
+  const generalised = body('Export then reconcile.')
   assert.equal(teamShareableText({ ...procedure, namesPrivate: false, usableInFrontOfOthers: true }), procedure.content)
   assert.equal(
-    teamShareableText({ ...procedure, generalised: 'Export then reconcile.', namesPrivate: true, usableInFrontOfOthers: false }),
-    'Export then reconcile.',
+    teamShareableText({ ...procedure, generalised, namesPrivate: true, usableInFrontOfOthers: false }),
+    generalised,
     'the generalised text, never the original',
   )
   assert.equal(teamShareableText({ ...procedure, namesPrivate: true, usableInFrontOfOthers: false }), null)
   // Any doubt — a missing answer included — stays with the source.
   assert.equal(teamShareableText(procedure), null)
+  assert.equal(teamShareableText({ ...procedure, content: 'Missing sections.', namesPrivate: false,
+    usableInFrontOfOthers: true }), null)
   assert.equal(teamShareableText({ content: 'Q3 was 1.2M.', kind: 'knowledge', namesPrivate: false, usableInFrontOfOthers: true }), null)
   assert.deepEqual(['procedure', 'template', 'example'].map((kind) => isWidenableKind(kind as never)), [true, true, true])
   assert.equal(isWidenableKind('preference'), false)

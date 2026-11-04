@@ -17,6 +17,7 @@ import {
   parseTeamId,
   parseThreadId,
   parseUserId,
+  MemoryConsolidationExtractionSchema,
   type AuthorizedActionContext,
   type MemoryConsolidationInferenceOrigin,
 } from '@nessie/schemas'
@@ -74,7 +75,22 @@ const BASE_INSTRUCTION = [
   'Judge meaning in the language used. Do not translate or romanize content.',
   'Every candidate must cite only message ids from the supplied messages.',
   'Return no candidate when the conversation contains nothing durable.',
+  'A failed or missing retrieval is a run-specific observation, not evidence that information never existed.',
+  'Do not turn an assistant\'s inability to recall something into durable knowledge that it was never shared or saved.',
   'about names who or what the memory is about in a few words.',
+  'At most one procedure. Procedures, templates and examples have content up to 1600 characters; other kinds 320.',
+  'For learned documents provide descriptor (200 chars), applicability (400 chars), uncertainty (0..1),',
+  'provenance (observed, explicitly-confirmed or inferred), supersedes (only ids in existing), and procedure.toolNames.',
+  'For other kinds omit descriptor, applicability, procedure, uncertainty, provenance and supersedes.',
+  'Use only exact tool names in tools; do not invent a tool or infer success from the agent claiming it.',
+  'Write content as anchored Markdown: <a id="applicability"></a>, ## Applicability, body;',
+  'then inputs/Inputs, preconditions/Preconditions, steps/Steps, completion-checks/Completion checks,',
+  'recovery/Recovery, evidence-and-limitations/Evidence and limitations, in that order.',
+  'Every anchor is on its own line immediately before its ## heading; every required section has a body.',
+  'A template or example requires applicability, steps and evidence-and-limitations only.',
+  'Steps contain exact backticked tool-call templates with named {parameter} slots and expected observations.',
+  'Never copy run-specific values into inputs or steps; evidence ids belong only in Evidence and limitations.',
+  'Preconditions say when to refuse; Recovery says when to stop. Generalised text must keep the same valid format.',
   'For a preference, subject says whether it is about the person or about how the agent works;',
   'a person\'s cardSlot is form_of_address, language, tone or answer_format when it is one of those, else null;',
   'an agent preference\'s agentDocument is personality for working style, instructions for standing instructions.',
@@ -85,13 +101,19 @@ const CANDIDATE_SCHEMA = {
   agentDocument: 'personality | instructions | null',
   cardSlot: 'form_of_address | language | tone | answer_format | null',
   content: 'string',
+  descriptor: 'string for procedure/template/example',
+  applicability: 'string for procedure/template/example',
+  uncertainty: 'number from 0 to 1',
+  provenance: 'observed | explicitly-confirmed | inferred',
+  supersedes: ['existing memory uuid'],
+  procedure: { toolNames: ['exact observed tool name'] },
   importance: 'number from 0 to 1',
   kind: 'preference | knowledge | experience | procedure | template | example | decision',
   sourceMessageIds: ['message uuid'],
   subject: 'person | agent | other',
 }
 
-const LIMITS = { candidates: 4, contentCharacters: 320, sourceMessageIdsPerCandidate: 12 }
+const LIMITS = { candidates: 4, contentCharacters: 320, procedureCharacters: 1600, sourceMessageIdsPerCandidate: 12 }
 
 /**
  * The fixed half of the one consolidation call, identical on every call of its
@@ -131,7 +153,8 @@ const FIXED_INSTRUCTIONS: Record<'classify' | 'plain', string> = {
 
 const extractionMessages = (input: ConsolidationExtractionInput) => [
   { content: FIXED_INSTRUCTIONS[input.classify ? 'classify' : 'plain'], role: 'system' as const },
-  { content: JSON.stringify({ messages: input.messages }), role: 'user' as const },
+  { content: JSON.stringify({ messages: input.messages, tools: input.tools ?? [], existing: input.existing ?? [] }),
+    role: 'user' as const },
 ]
 
 const loadExtractionModel = async (
@@ -188,8 +211,8 @@ export const createMemoryCandidateExtractor = (
     }),
   })
 
-  // Meter the provider result before parsing it. A malformed response is still
-  // real spend and the queue retry may make a later, separately-metered call.
+  // Meter even a refused result. Retrying transport failures is useful;
+  // repeating the same completed, invalid proposal is not a recovery strategy.
   await (deps.recordUsage ?? recordInferenceUsage)(deps.prisma, {
     attribution: input.origin,
     invocations: result.invocations,
@@ -197,5 +220,39 @@ export const createMemoryCandidateExtractor = (
   if (result.status !== 'completed' || typeof result.finalAnswer !== 'string') {
     throw new Error('Memory extraction inference did not complete')
   }
-  return JSON.parse(result.finalAnswer)
+  let parsed: unknown
+  try { parsed = parseMemoryExtractionJson(result.finalAnswer) } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error
+    console.warn('[worker.memory] Refused malformed extraction JSON', { sourceRunId: input.sourceRunId })
+    return { candidates: [] }
+  }
+  const validated = MemoryConsolidationExtractionSchema.safeParse(parsed)
+  if (!validated.success) {
+    console.warn('[worker.memory] Refused invalid extraction candidates', { sourceRunId: input.sourceRunId,
+      issues: validated.error.issues.slice(0, 4).map(issue => ({ code: issue.code, path: issue.path })) })
+    return { candidates: [] }
+  }
+  return validated.data
+}
+
+
+/** Accept one complete JSON code fence; surrounding prose and malformed JSON still fail closed. */
+export const parseMemoryExtractionJson = (output: string): unknown => {
+  const text = output.trim()
+  const fence = /^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/iu.exec(text)
+  const parsed: unknown = JSON.parse(fence?.[1] ?? text)
+  if (parsed && typeof parsed === 'object' && 'candidates' in parsed && Array.isArray(parsed.candidates)) {
+    for (const candidate of parsed.candidates) {
+      if (!candidate || typeof candidate !== 'object'
+        || ['procedure', 'template', 'example'].includes(candidate.kind)) continue
+      // Local writers sometimes fill the displayed learned-document fields with
+      // blanks even though the instructions say to omit them for plain facts.
+      // Required procedural fields keep their strict validation downstream.
+      for (const key of ['descriptor', 'applicability', 'procedure', 'uncertainty', 'provenance', 'supersedes']) {
+        if (candidate[key] === null) delete candidate[key]
+        if (typeof candidate[key] === 'string' && !candidate[key].trim()) delete candidate[key]
+      }
+    }
+  }
+  return parsed
 }

@@ -7,19 +7,14 @@ inline-only image transport, request digest/schema preservation and worker
 preparation. The real Maxis Strata photo check is separate acceptance; see
 [the endpoint contract](../plans/2026-10-09-executor-openai-endpoints.md#images).
 
-Tool-result bounds and retained originals: `pnpm exec turbo run test:tool-results
---filter=@nessie/worker --concurrency=1` with `DATABASE_URL` and `TZ=UTC` exported.
-This unit gate covers literal truncation notices, complete preview bounds,
-smaller downstream caps, redacted original retention and the actual loop input.
-It opens no database and makes no provider calls. Uncoached model recovery is
-a separate opt-in [context recovery evaluation](context-recovery-evaluation.md).
+Finance interface proposal (WF prototype only): run
+`node docs/plans/2026-11-04-finance/verify-prototype.cjs` against the local WF
+preview with the environment described in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview).
+It clicks desktop/phone routes and records screenshots; it does not run in CI,
+build Nessie applications, use a database or verify production Finance behavior.
 
-Research retrieval comparison: the opt-in Python runner in
-`scripts/research-crawl-eval/` measures Crawl4AI and Scrapling on the same
-controlled and public live pages, without provider calls or product builds.
-Run on Maxis with isolated Python/browser artifacts; see
-[research retrieval](research-crawler-evaluation.md). It is not a CI or native
-app gate and does not prove a production agent has an installed crawler.
+`test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
+`test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
 
 Request timing (`Server-Timing`, `Timing-Allow-Origin`, the slow-query log):
 `turbo run test:request-timing --filter=@nessie/api --filter=@nessie/runtime
@@ -345,6 +340,13 @@ Fenced takeover of abandoned root reservations and checkpoint recovery use
 `test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
 [run budgets](../standards/tech-and-run-budgets.md).
 
+The memory block budget, its packer and caps, the per-section prompt telemetry
+and the prompt-size gate run with `pnpm exec turbo run test:prompt-budget
+--filter=@nessie/worker` (no database). A failing ceiling names the adapter and
+its delta; raise it in `worker/test/fixtures/prompt-budget.json` only in the
+change that grows it. The Timing rows render in the admin's local
+`run-timing-section` UI test; see [run budgets](../standards/tech-and-run-budgets.md).
+
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](message-recovery.md); run `test:context-integration`
 through Turbo with `DATABASE_URL` exported.
@@ -453,11 +455,21 @@ Run Stop/Pause cancel dispatched executor commands through signed control checks
 the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
 Turbo gate are in [command cancellation](../executor-protocol/command-cancellation.md).
 
+## Folder sync
+
+Run the focused Turbo gate with an exclusive migrated DATABASE_URL and TZ=UTC.
+Package coverage, simulator replay, console checks and the headless desktop/phone
+journey are in [folder-sync verification](folder-sync-verification.md#focused-gates).
+
 ## Agents, conversations and boards
+
+- Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use".
 
 - Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.
 
 - Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
+
+- The agent-learning evaluation harness (fixture-world engine replay, the scripted-pipeline arms, and the no-import / no-leak rules) uses `DATABASE_URL=… pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1` against a dedicated database; the live `eval:learning` runner is request-only. See [learning evaluation](agent-learning-evaluation.md).
 
 DeepWater brief origins, actions, visibility and delivery use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
@@ -645,7 +657,7 @@ Received chat, mail and Clients file pills share the local headless
 `@nessie/admin test:e2e:attachment-viewer` journey for touch activation, inert
 text/code, PDF zoom, stable long-document scrolling in Docs and attachments,
 and header downloads; see [received file viewers](attachment-viewer.md).
-Admin preview units use `test:chat-attachments`; existing transfer controls and
+Document Share link and nested folder uploads use `test:document-link-share` and local `test:e2e:document-folder-upload`; see [mobile document actions](mobile-document-actions.md). Admin preview units use `test:chat-attachments`; existing transfer controls and
 preview lifetimes use local-only `test:ui:chat-attachments` through Turbo.
 
 `@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
@@ -931,3 +943,17 @@ CRM settings use `pnpm exec turbo run test:crm-storage --concurrency=2` with an
 isolated `DATABASE_URL`. Rendered checks use the local-only
 `pnpm --filter @nessie/admin test:e2e:crm-storage`; see
 [the verification contract](hubspot-sync.md). No native app inputs change.
+
+### Person overview and journal
+
+The person summary, DeepCRM journal and relationship context use the CRM schema,
+API and admin packages. Run `pnpm exec turbo run test:crm-journal --filter=@nessie/api` with
+the native employment-link policy check included (no mapping, protected direct
+field, hidden/derived references, required unlink and existing-employer refusal),
+`DATABASE_URL` exported, `pnpm lint:translations`, and
+`pnpm --filter @nessie/admin test:e2e:crm-person` headless. The journey enables
+`NESSIE_CRM_PERSON_E2E_FIXTURE=1` to read workspace sources in Vite and uses
+HTTP fixtures; the flag does not add a production route or an auth override. Manually create a note and interaction, reload, link a related record,
+create and reschedule a follow-up, observe its in-app reminder and reopen it,
+and switch teams to check isolation. Capture the changed desktop and phone
+states against the base revision; CI does not run this browser journey.

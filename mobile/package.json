@@ -16,7 +16,8 @@
     "test": "tsx --test src/**/*.test.ts",
     "test:custom-themes": "tsx --test src/lib/native-avatar-source.test.ts",
     "test:file-download": "tsx --test src/lib/native-file-export.test.ts src/lib/native-shell.test.ts src/lib/native-webview-script.test.ts",
-    "test:e2e:connection-recovery": "node test/connection-recovery/run.mjs"
+    "test:e2e:connection-recovery": "node test/connection-recovery/run.mjs",
+    "test:document-link-share": "tsx --test src/lib/native-link-share.test.ts src/lib/native-shell.test.ts src/lib/native-webview-script.test.ts"
   },
   "expo": {
     "install": {

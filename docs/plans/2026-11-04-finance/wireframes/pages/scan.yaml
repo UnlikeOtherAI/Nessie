@@ -1,0 +1,263 @@
+documentType: page
+specVersion: "1.1"
+id: scan
+page:
+  id: scan
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_3549
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3547
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: upload
+            - id: icon_3548
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_3546
+              component: heading
+              props:
+                text: Scan receipt
+                level: 1
+            - id: button_3545
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_scan
+        - id: divider_3563
+          component: divider
+          props: {}
+        - id: split_3562
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_3561
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: image_247
+                  component: image
+                  props:
+                    alt: Camera preview with receipt edges inside the frame
+                    ratio: "3:4"
+                - id: paragraph_248
+                  component: paragraph
+                  props:
+                    text: Keep all four corners visible. Check that the total and date are readable.
+                - id: row_251
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_249
+                      component: button
+                      props:
+                        label: Capture
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: scan_check
+                    - id: button_250
+                      component: button
+                      props:
+                        label: Choose a photo
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: upload
+            - id: section_3560
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_scan
+                  collapsedKey: help_scan
+              children:
+                - id: heading_3550
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_3551
+                  component: paragraph
+                  props:
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_3552
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_3553
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_3554
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_3555
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_3556
+                  component: divider
+                  props: {}
+                - id: heading_3557
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_3558
+                  component: paragraph
+                  props:
+                    text: Scan receipt
+                - id: button_3544
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Scan receipt · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_3559
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_scan
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_3564
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_3565
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_3566
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

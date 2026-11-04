@@ -1,0 +1,156 @@
+documentType: page
+specVersion: "1.1"
+id: m_receipt_jpy_ready
+page:
+  id: m_receipt_jpy_ready
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_12354
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_12352
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_jpy
+            - id: icon_12353
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_12351
+              component: heading
+              props:
+                text: Tokyo Stationery · ready
+                level: 1
+              size:
+                width: 180
+            - id: button_12350
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_12366
+          component: divider
+          props: {}
+        - id: badge_2019
+          component: badge
+          props:
+            text: Ready
+            variant: outline
+        - id: paragraph_2020
+          component: paragraph
+          props:
+            text: 1200 JPY · reviewed original amount · no transaction linked
+        - id: button_2021
+          component: button
+          props:
+            label: Back to receipts
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipts
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_12367
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_12355
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_12356
+          component: paragraph
+          props:
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_12357
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_12358
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_12359
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_12360
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_12361
+          component: divider
+          props: {}
+        - id: heading_12362
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_12363
+          component: paragraph
+          props:
+            text: Tokyo Stationery · ready
+        - id: button_12349
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Tokyo Stationery · ready · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_12364
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

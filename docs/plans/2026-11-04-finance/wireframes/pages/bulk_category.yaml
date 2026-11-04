@@ -1,0 +1,267 @@
+documentType: page
+specVersion: "1.1"
+id: bulk_category
+page:
+  id: bulk_category
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4305
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4303
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_bulk
+            - id: icon_4304
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_4302
+              component: heading
+              props:
+                text: Change category
+                level: 1
+            - id: button_4301
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_bulk_category
+        - id: divider_4319
+          component: divider
+          props: {}
+        - id: split_4318
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_4317
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_550
+                  component: paragraph
+                  props:
+                    text: Apply to the 3 selected receipts only.
+                - id: select_551
+                  component: select
+                  props:
+                    label: Category
+                    options:
+                      - Office supplies
+                      - Travel
+                      - Meals
+                    placeholder: Office supplies
+                - id: row_554
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_552
+                      component: button
+                      props:
+                        label: Apply category
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: bulk_result
+                    - id: button_553
+                      component: button
+                      props:
+                        label: Cancel
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: receipt_bulk
+            - id: section_4316
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_bulk_category
+                  collapsedKey: help_bulk_category
+              children:
+                - id: heading_4306
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_4307
+                  component: paragraph
+                  props:
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_4308
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_4309
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_4310
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_4311
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_4312
+                  component: divider
+                  props: {}
+                - id: heading_4313
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_4314
+                  component: paragraph
+                  props:
+                    text: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe
+                - id: button_4300
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_4315
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_bulk_category
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4320
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4321
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4322
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

@@ -18,6 +18,7 @@ export type NativeShellInfo = {
   connectorAuthorizationAcknowledgement?: boolean
   /** Bounded byte export to the operating system save/share sheet. */
   fileExport?: boolean
+  linkShare?: boolean
 }
 
 type NativeShellWindow = Window & {
