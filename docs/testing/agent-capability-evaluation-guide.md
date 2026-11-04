@@ -452,6 +452,10 @@ different results. Managed context alone is not evidence of background learning.
 - [ ] When learning is enabled and in scope, inspect candidate, promotion, version and rollback evidence.
 - [ ] Compare fresh before/after tasks for independently verified quality, regressions and total cost.
 
+The machine version of these checks is the [learning evaluation harness](agent-learning-evaluation.md):
+fixture worlds, sealed verifiers and paired arms through the real run pipeline. Its live mode is
+request-only like this checklist; its scripted tier runs in CI.
+
 ## Current-page site agents
 
 When requested, evaluate Nessie's Help/Chat drawer and an independently registered
