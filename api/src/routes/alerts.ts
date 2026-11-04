@@ -4,6 +4,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { parseChannelId, parseUserId, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   ListAlertsResponseSchema,
+  ListAlertsQuerySchema,
   AttentionSummarySchema,
   MarkAlertsReadBodySchema,
   MarkAlertsReadResponseSchema,
@@ -18,8 +19,6 @@ import { AnnouncementMembershipUnavailableError,
 import { organizationPersonNames } from '../services/organization-person-names.js'
 import { projectInvitationAlertDisplay, type InvitationAlertDisplayDeps } from '../services/invitation-alert-display.js'
 import type { RouteDeps } from './types.js'
-
-const isTrue = (value: string | undefined): boolean => value === 'true' || value === '1'
 
 // User alerts (#246): the durable alerts surface. Every read is pinned to the
 // caller's organization AND user id; `alert.read` realtime events fan out per
@@ -62,16 +61,8 @@ export const registerAlertRoutes = (
 
     reply.header('Cache-Control', 'private, no-store')
 
-    const query = request.query as Record<string, string | undefined>
-    let limit: number | undefined
-    if (query.limit !== undefined) {
-      const parsed = Number.parseInt(query.limit, 10)
-      if (!Number.isFinite(parsed) || parsed < 1) {
-        sendApiError(reply, 400, 'VALIDATION_ERROR', 'limit must be a positive integer', 'limit')
-        return reply
-      }
-      limit = parsed
-    }
+    const query = parseInput(ListAlertsQuerySchema, request.query, reply)
+    if (!query) return reply
 
     const reader = await admitBellReader(actorContext, reply)
     if (!reader) return reply
@@ -86,10 +77,10 @@ export const registerAlertRoutes = (
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
       cursor: query.cursor,
-      direction: query.direction === 'backward' ? 'backward' : 'forward',
-      limit,
-      unreadOnly: isTrue(query.unread),
-      includeTotal: isTrue(query.includeTotal),
+      direction: query.direction,
+      limit: query.limit,
+      unreadOnly: query.unread,
+      includeTotal: query.includeTotal,
     })
 
     const alerts = await projectInvitationAlertDisplay(prisma, actorContext, result.data, invitationDisplay)

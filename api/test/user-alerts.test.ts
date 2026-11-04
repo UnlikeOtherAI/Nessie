@@ -356,6 +356,19 @@ test('GET /api/alerts rejects a non-positive limit', async () => {
   await app.close()
 })
 
+test('GET /api/alerts validates its pagination and count query before reading', async () => {
+  const app = makeAlertsApp(new TenantStore())
+  try {
+    for (const query of ['includeTotal=perhaps', 'unread=perhaps', 'limit=1.5', 'limit=2x', 'direction=sideways']) {
+      const response = await app.inject({ method: 'GET', url: `/api/alerts?${query}` })
+      assert.equal(response.statusCode, 400, query)
+      assert.equal(response.json().error.code, 'VALIDATION_ERROR', query)
+    }
+  } finally {
+    await app.close()
+  }
+})
+
 test('POST /api/alerts/read requires ids or all', async () => {
   const store = new TenantStore()
   const app = makeAlertsApp(store)
