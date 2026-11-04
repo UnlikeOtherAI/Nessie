@@ -384,6 +384,15 @@ transaction through root SSH. No existing financial dates or records were
 rewritten. Simulated time advances use owned Stripe clocks and isolated SQL
 fixtures. Neither serving UOA configuration nor live Stripe settings changed.
 
+The repeatable hosted audit also ran against UOA revision
+`uoa-auth-00359-fv6`, image `5c52adcf`, in execution
+`uoa-nessie-readiness-20261104-2231-88ts5`. Its read-only snapshot still
+found zero Nessie subscriptions and zero seat contracts. The server's
+original test-account credential still returned `api_key_expired`, the
+default still did not collect paid seats, and all three currencies lacked
+requested denominations. Audit execution succeeded; hosted readiness was
+explicitly **blocked**.
+
 ## Implementation boundaries
 
 ### Commercial terms to review before live configuration
