@@ -961,3 +961,13 @@ CRM settings use `pnpm exec turbo run test:crm-storage --concurrency=2` with an
 isolated `DATABASE_URL`. Rendered checks use the local-only
 `pnpm --filter @nessie/admin test:e2e:crm-storage`; see
 [the verification contract](hubspot-sync.md). No native app inputs change.
+
+## Wireframe packages
+
+`pnpm exec turbo run test:wireframe-packages --filter=@nessie/schemas --filter=@nessie/knowledge --filter=@nessie/api --filter=@nessie/worker`
+checks atomic deltas, package paths, renderer compatibility, ZIP round trips and
+bounded decompression, plus private editor output provenance. Export `DATABASE_URL`
+for the run. Run the browser journey headlessly outside CI: create through
+Documents, navigate pages, change the shared style, use the private chat, observe
+a shared component edit from a second viewer, reconnect, and export/import
+`.wf.zip`. The live FullSend real-provider run is separate evidence.

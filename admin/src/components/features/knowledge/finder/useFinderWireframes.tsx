@@ -4,7 +4,7 @@ import { useCreateKnowledgePage, type KnowledgePageRecord } from '../../../../fa
 import { Dialog } from '../../../shared/Dialog'
 import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
-import { starterWireframe } from '../wireframe/starter'
+import { starterWireframe } from '@nessie/schemas'
 
 export const useFinderWireframes = (spaceId: string | undefined, onCreated: (page: KnowledgePageRecord) => void) => {
   const { t } = useTranslation('knowledgeContent')

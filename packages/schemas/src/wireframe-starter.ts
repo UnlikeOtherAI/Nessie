@@ -1,4 +1,4 @@
-import type { DocumentPackage } from '@nessie/schemas'
+import type { DocumentPackage } from './document-package.js'
 
 export const starterWireframe = (labels: { title: string; home: string; about: string; footer: string }): DocumentPackage => {
   const documents = {

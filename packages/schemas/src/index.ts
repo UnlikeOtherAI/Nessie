@@ -335,3 +335,5 @@ export * from './tool-group-evaluation.js'
 export * from './site-agent-host-conversation.js'
 
 export * from './site-agent-host-resource.js'
+
+export { starterWireframe } from './wireframe-starter.js'

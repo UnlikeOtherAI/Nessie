@@ -132,7 +132,7 @@ export const restoreVersion = async (
     await indexVersionChunks(tx, options, page, restored)
     await announceVersionCreated(tx, options, page, restored)
     await tx.knowledgePage.update({ where: { id: input.pageId }, data: {
-      openVersionId: null, status: 'draft', ...(page.kind === 'package' ? { revision: { increment: 1 } } : {}),
+      openVersionId: null, status: page.kind === 'package' ? 'published' : 'draft', ...(page.kind === 'package' ? { revision: { increment: 1 } } : {}),
     } })
     return fetchPage(tx, input.organizationId, input.pageId)
   }))
@@ -230,7 +230,7 @@ export const addFileVersion = async (
           openVersionId: intent === 'autosave' ? version.id : null,
           // A workbook snapshot seals the already-live content; it is not
           // a human publication approval or a change to disclosure grants.
-          ...(page.kind === 'spreadsheet' || page.kind === 'package' ? { status: 'published', publishedVersionId: version.id } : {}),
+          ...(page.kind === 'spreadsheet' ? { status: 'published', publishedVersionId: version.id } : {}),
         },
       })
       await indexVersionChunks(tx, options, page, version, input.inferenceOrigin)

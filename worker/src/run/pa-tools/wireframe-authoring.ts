@@ -5,6 +5,8 @@ import { type KnowledgePageRecord, type KnowledgeProvider } from '@nessie/knowle
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { resolveEffectiveUserId } from './access.js'
+import { knowledgeSpaceReadScope } from './knowledge-basis.js'
+import type { BasisScope, ConsumedSourceSink } from '../execute/disclosure-basis.js'
 
 /** A live editor send authorizes its own instructions as shared output, never its private transcript. */
 export const admitWireframeAuthoring = async (context: BuiltinToolRuntimeContext, pageId: string) => {
@@ -40,24 +42,14 @@ export const wireframeAuthoringProvider = async (
 ): Promise<KnowledgeProvider> => {
   const sink = context.consumedSources
   if (!sink) throw new Error('Wireframe authoring requires retained source provenance.')
-  const ownSource = (source: { sourceChannelId: string; sourceAuthorUserId: string | null }) =>
-    source.sourceChannelId === context.channel.id && source.sourceAuthorUserId === authoring.userId
-  // Unknown/foreign private authors cannot be released by this person's editor send.
-  if (sink.privateConversationSources().some(source => !ownSource(source))) {
-    throw new Error('This turn contains another private source and cannot publish shared package edits.')
-  }
-  const inherited = page.latestVersion?.basisScopes ?? []
-  const allowed = new Set(inherited.map(scope => `${scope.scopeType}:${scope.scopeId}`))
-  allowed.add(`organization:${page.organizationId}`)
-  allowed.add(`team:${authoring.teamId}`)
-  // A project space is narrower than the selected team. Its scope is retained below.
-  const space = await context.prisma.knowledgeSpace.findUnique({ where: { id: page.spaceId },
-    select: { projectId: true } })
-  if (space?.projectId) allowed.add(`project:${space.projectId}`)
-  const basisScopes = sink.list().filter(scope => !(scope.scopeType === 'channel' && scope.scopeId === context.channel.id))
-  if (basisScopes.some(scope => !allowed.has(`${scope.scopeType}:${scope.scopeId}`))) {
-    throw new Error('This turn contains sources outside this package. Shared edits cannot include those sources.')
-  }
+  const space = await context.prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: page.spaceId },
+    select: { organizationId: true, ownerAgentId: true, projectId: true, teamId: true,
+      channelId: true, userId: true, visibility: true } })
+  const basisScopes = sharedWireframeOutputBasis(sink, {
+    channelId: context.channel.id, userId: authoring.userId,
+    allowed: [...(page.latestVersion?.basisScopes ?? []), knowledgeSpaceReadScope(space),
+      { scopeType: 'organization', scopeId: page.organizationId }, { scopeType: 'team', scopeId: authoring.teamId }],
+  })
   // Record the explicit publication authority separately from audience restrictions.
   // The private run/message lineage is unchanged and remains available to authorized audit readers.
   await writeAuditEntry(context.prisma, {
@@ -70,4 +62,21 @@ export const wireframeAuthoringProvider = async (
   return createWorkerKnowledgeProvider({ ...context, consumedSources: {
     ...sink, list: () => basisScopes, privateConversationSources: () => [],
   } })
+}
+
+/** A package save can share the author's own editor instructions, with no other source release. */
+export const sharedWireframeOutputBasis = (
+  sink: Pick<ConsumedSourceSink, 'list' | 'privateConversationSources'>,
+  input: { channelId: string; userId: string; allowed: readonly BasisScope[] },
+): BasisScope[] => {
+  if (sink.privateConversationSources().some(source => source.sourceChannelId !== input.channelId
+    || source.sourceAuthorUserId !== input.userId)) {
+    throw new Error('This turn contains another private source and cannot publish shared package edits.')
+  }
+  const allowed = new Set(input.allowed.map(scope => `${scope.scopeType}:${scope.scopeId}`))
+  const basis = sink.list().filter(scope => !(scope.scopeType === 'channel' && scope.scopeId === input.channelId))
+  if (basis.some(scope => !allowed.has(`${scope.scopeType}:${scope.scopeId}`))) {
+    throw new Error('This turn contains sources outside this package. Shared edits cannot include those sources.')
+  }
+  return basis
 }
