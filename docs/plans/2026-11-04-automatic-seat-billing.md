@@ -32,8 +32,10 @@ The owner confirmed these terms on 4 November 2026:
   display-ready terms and relays its authorised actions.
 
 Seat prices and tax treatment must be read from the actual sandbox catalog and
-reviewed with the owner; the spoken EUR 3 estimate is not proof of a configured
-price. Do not migrate these settings into the live Stripe account before review.
+reviewed with the owner. Nessie's English public home and terms translations
+advertise EUR 3 per user per month (`web/src/i18n/locales/en-gb/home.json` and
+`terms.json`); that is not proof of a configured Stripe Price. Do not migrate
+these settings into the live Stripe account before review.
 
 ## Baseline evidence
 
@@ -57,9 +59,39 @@ Hosted UOA revision observed on 4 November: `uoa-auth-00357-r6v`, receiving
 that configured secret returned HTTP 401, `api_key_expired`. No secret contents
 are recorded here. A browser/dashboard login does not replace this server key.
 
-The CLI's old default credential also expired. A CLI refresh was requested;
-actual catalog amounts and successful payments remain unverified until a valid
-sandbox connection is available. No live-mode mutation has been made.
+The Minis CLI's old default credential also expired. The owner clarified that
+the authenticated CLI is on the Mac. Its executable is
+`/Users/dictator/.local/bin/stripe`; its saved profile names
+`Unlike Other Agency sandbox` and `acct_1Sn2VoGer0cNi5R2`. Over SSH, the CLI's
+OAuth credential lookup fails at macOS Keychain with exit 36 (interaction not
+allowed). The profile metadata does not establish an authenticated API session.
+The owner was asked to run `stripe whoami` on the Mac and approve/unlock its
+Keychain prompt. Credentials remain on that machine. Actual catalog amounts
+and successful payments remain unverified. No live-mode mutation has been made.
+
+### Baseline checks completed
+
+UOA revision `49425434153810ba82486e836dc7e979a77f4784`, Windows Maxis,
+dedicated worktree `D:\Worktrees\UnlikeOtherAuthenticator\billing-seat-onboarding-20261104`:
+
+- 78 unit tests passed across seat quoting, tariff validation, Stripe Checkout,
+  subscriptions, catalog provisioning, credit funding actions/webhooks,
+  entitlements and the seat-capacity HTTP error.
+- 18 PostgreSQL tests passed across `billing-seat-admission`,
+  `billing-stripe-seat-activation`, `billing-stripe-checkout-capacity`,
+  `billing-credit-region-top-up` and `billing-credit-funding-actions`.
+  The last two use the explicit `BILLING_FUNDING_DATABASE_TESTS=true` gate.
+- PostgreSQL used a separate task-owned cluster on loopback port 59432 and
+  isolated schemas, with `DATABASE_URL` set. Tests ran with one worker.
+  The first attempt failed because Windows ended the database process with its
+  SSH session; rerunning database startup, tests and shutdown in the same SSH
+  session passed all five files. The task-owned server is stopped.
+
+These tests verify the existing implementation, including its old commercial
+rules. They are not proof of anniversary billing, immediate seat charges, the
+requested denominations, card onboarding or a real Stripe Checkout. No browser
+payment journey has passed in this audit. Computer use remains stopped at the
+owner's request until needed for a user-facing check.
 
 ## Implementation boundaries
 
@@ -71,6 +103,29 @@ reconcile retries and out-of-order webhooks through durable UOA-owned evidence.
 Card/credit setup must be reachable from signup and invitations and recover
 after cancelled Checkout, declined payment, authentication challenges, reload
 and delayed webhook delivery.
+
+### Delivery dependencies
+
+1. Verify the exact sandbox account, current catalog, tariffs, subscriptions and
+   webhook destinations. Repair the hosted test API credential through its
+   existing secret store; a CLI OAuth login is not a server API key.
+2. Define prospective automatic-seat collection in UOA with immutable terms,
+   anniversary periods and durable membership-change delivery. Preserve old
+   financial evidence and prevent the old monthly seat collector from billing
+   the same seats again. Additions need idempotent immediate proration;
+   removals need a quantity reduction without a credit. A declined charge or
+   authentication challenge must have an explicit recovery state.
+3. Publish the UOA-owned onboarding and invitation payment states/actions in the
+   existing protocol. Nessie must render these from the selected team's
+   authority and reuse its billing surface. Do not add local seat balances,
+   tariff calculations or a parallel membership store.
+4. Configure Nessie's requested top-up offers without rewriting other
+   products' offers or existing automatic-reload consent. Card reuse must
+   preserve the separate opt-in for automatic credit reloads.
+5. Exercise the complete sandbox journeys below, review exact commercial terms
+   with the owner, then prepare the separately approved live setup.
+
+No functional billing changes have been implemented or deployed by this audit.
 
 ## Acceptance evidence still required
 
