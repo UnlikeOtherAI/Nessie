@@ -1,8 +1,7 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { verifySnsMessage, type CertificateFetch, type SnsVerificationFailure } from '@nessie/agent-mail'
 import { safeFetch } from '@nessie/runtime'
 import { MessageTemplateVariantResponseSchema, OutreachWhatsAppSubmitSchema } from '@nessie/schemas'
-import { OutreachError } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
@@ -14,6 +13,7 @@ import { whatsAppTemplateEvents } from '../../services/comms/whatsapp-templates/
 import { submitWhatsAppVariant } from '../../services/comms/whatsapp-templates/submit.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
+import { outreachRouteFailure } from './outreach-context.js'
 
 /**
  * WhatsApp template approval (docs/standards/outreach.md → "WhatsApp
@@ -46,13 +46,6 @@ const fetchCertificate = async (url: string) => {
   return { ok: response.ok, text: () => response.text() }
 }
 
-const fail = (reply: FastifyReply, error: unknown): FastifyReply => {
-  if (error instanceof OutreachError) {
-    return sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
-  }
-  throw error
-}
-
 export const registerOutreachWhatsAppTemplateRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
@@ -82,7 +75,7 @@ export const registerOutreachWhatsAppTemplateRoutes = (
         { actorContext: actor, organizationId: team.organizationId, teamId, userId: team.actorUserId }, actor,
         { category: body.category, endpointId: body.endpointId, templateId: params.id, variantId: params.variantId })
       return createApiResponse(MessageTemplateVariantResponseSchema.parse({ variant }))
-    } catch (error) { return fail(reply, error) }
+    } catch (error) { return outreachRouteFailure(reply, error) }
   })
 
   app.post(WHATSAPP_EVENTS_PATH, { config: { public: true } }, async (request, reply) => {

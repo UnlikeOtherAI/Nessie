@@ -1,4 +1,5 @@
 {
+  "cancelStopTitle": "Zastavit odesílání „{{name}}“?",
   "actions": {
     "cancel": "Zrušit",
     "cancelBatch": "Zrušit rozesílku",
@@ -335,6 +336,7 @@
     "too_recent": "Za posledních 24 hodin dostal(a) jinou rozesílku"
   },
   "status": {
+    "startedOn": "Odesílání zahájeno {{when}}",
     "approved": "Naplánováno",
     "cancelled": "Zrušeno",
     "cancelledSentence": "Nic se neodeslalo",
@@ -366,5 +368,11 @@
     "status": "Stav",
     "to": "Komu",
     "via": "{{channel}} · {{label}}"
+  },
+  "approval": {
+    "rejected": "Neschváleno. Nic se neodešle.",
+    "approved": "Schváleno. Průběh doručování najdete v dávce.",
+    "cancelled": "Zrušeno. Nic se neodešle.",
+    "expired": "Schválení vypršelo. Nic se neodešle."
   }
 }

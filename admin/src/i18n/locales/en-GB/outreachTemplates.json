@@ -105,6 +105,7 @@
     "failed": "The wording was not saved."
   },
   "submit": {
+    "noChannel": "No WhatsApp number is connected to this team.",
     "title": "Submit the {{language}} wording to Meta",
     "lead": "Meta reviews each WhatsApp wording before a business can send it outside the 24 hours after a client last wrote. The answer usually arrives within minutes and shows here by itself.",
     "category": "Kind of message",

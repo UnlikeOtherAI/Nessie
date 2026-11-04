@@ -11,6 +11,20 @@ import { canSubmit, type VariantCell } from './template-model'
 
 export type VariantAction = { kind: 'edit' | 'submit' | 'translate'; cell: VariantCell }
 
+const Wording = ({ cell }: { cell: VariantCell }) => {
+  const { t } = useTranslation('outreachTemplates')
+  return <div className="grid min-w-0 gap-1">
+    {cell.current.subject ? <span className="truncate font-medium">{cell.current.subject}</span> : null}
+    <span className="line-clamp-2 whitespace-pre-wrap break-words text-[color:var(--tx2)]">{cell.current.body}</span>
+    {cell.current.approvalState === 'rejected' && cell.current.rejectionReason ? (
+      <span className="text-xs text-[color:var(--danger-text)]">
+        {t('grid.rejected', { reason: cell.current.rejectionReason })}
+      </span>
+    ) : null}
+    {cell.sending ? <span className="text-xs text-[color:var(--tx3)]">{t('grid.stillSending')}</span> : null}
+  </div>
+}
+
 const RowMenu = ({ cell, canWrite, onAction, sourceLanguage }: {
   cell: VariantCell
   canWrite: boolean
@@ -67,30 +81,22 @@ export const VariantTable = ({ canWrite, cells, channel, onAction, sourceLanguag
   return (
     <DataTable
       columns={[
-        { header: t('grid.language'), key: 'language', width: '12rem', render: (cell: VariantCell) => (
+        { header: t('grid.language'), key: 'language', render: (cell: VariantCell) => (
           <div className="grid gap-1">
             <span className="font-medium">{languageName(cell.language, i18n.language)}</span>
             {channel === 'whatsapp' ? <span><ApprovalChip variant={cell.current} /></span> : null}
+            <div className="@3xl:hidden"><Wording cell={cell} /></div>
           </div>
         ) },
-        { header: t('grid.wording'), key: 'wording', render: (cell: VariantCell) => (
-          <div className="grid min-w-0 gap-1">
-            {cell.current.subject ? <span className="truncate font-medium">{cell.current.subject}</span> : null}
-            <span className="line-clamp-2 whitespace-pre-wrap text-[color:var(--tx2)]">{cell.current.body}</span>
-            {cell.current.approvalState === 'rejected' && cell.current.rejectionReason ? (
-              <span className="text-xs text-[color:var(--danger-text)]">
-                {t('grid.rejected', { reason: cell.current.rejectionReason })}
-              </span>
-            ) : null}
-            {cell.sending ? <span className="text-xs text-[color:var(--tx3)]">{t('grid.stillSending')}</span> : null}
-          </div>
-        ) },
+        { header: t('grid.wording'), hideWhenNarrow: true, key: 'wording',
+          render: (cell: VariantCell) => <Wording cell={cell} /> },
         { compact: true, header: t('grid.actions'), headerSrOnly: true, key: 'actions', width: '1px',
           render: (cell: VariantCell) => <RowMenu canWrite={canWrite} cell={cell} onAction={onAction}
             sourceLanguage={sourceLanguage} /> },
       ]}
       expandable={false}
       label={t('grid.label', { channel: t(`channels.${channel}`) })}
+      layout="fixed"
       onRowClick={(cell) => onAction({ cell, kind: 'edit' })}
       rowActionLabel={(cell) => t('grid.open', { language: languageName(cell.language, i18n.language) })}
       rowKey={(cell) => cell.current.id}

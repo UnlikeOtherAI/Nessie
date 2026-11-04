@@ -255,7 +255,8 @@ stays off.
   `budget` (or `no_result` when it never reported);
 - the run-scoped control signal also aborts inference and in-flight tools at
   the ten-minute deadline, measured from the durable original start even on
-  resume; terminal cleanup hands the request to a person;
+    resume; the execution claim preserves that original timestamp when a
+    worker takes over the service run. Terminal cleanup hands the request to a person;
 - a tool outside the capability is refused by name;
 - browser: only `session: "team"`; navigation (`browser_open`, `navigate`,
   `tab.goto`, `tabs.new`) only to a named origin; a live page found on another

@@ -556,6 +556,7 @@
     "noteLabel": "Poznámka · {{author}} · {{time}}"
   },
   "composer": {
+    "templateFields": "Před odesláním doplňte: {{fields}}.",
     "fromTo": "Od {{from}} → {{to}}",
     "chooseStream": "Odpovědět z: {{current}}",
     "savedReplies": "Uložené odpovědi",

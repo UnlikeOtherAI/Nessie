@@ -105,6 +105,7 @@
     "failed": "Der Wortlaut wurde nicht gespeichert."
   },
   "submit": {
+    "noChannel": "Mit diesem Team ist keine WhatsApp-Nummer verbunden.",
     "title": "Wortlaut auf {{language}} bei Meta einreichen",
     "lead": "Meta prüft jeden WhatsApp-Wortlaut, bevor ein Unternehmen ihn später als 24 Stunden nach der letzten Nachricht eines Kunden senden darf. Die Antwort kommt meist innerhalb von Minuten und erscheint hier von selbst.",
     "category": "Art der Nachricht",

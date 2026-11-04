@@ -28,12 +28,17 @@ const READ_ONLY = { agentName: '', disabled: true, onChoiceChange: () => undefin
   onSecretChange: () => undefined, onValueChange: () => undefined, ownAnswers: {}, providedSecretKeys: [],
   quickChoiceKey: null, secrets: {}, settled: true, values: {} }
 
-export const OutreachPreviewBlocks = ({ preview }: { preview: OutreachBatchPreview }) => {
+export const OutreachPreviewBlocks = ({ preview, recorded = false }: {
+  preview: OutreachBatchPreview
+  recorded?: boolean
+}) => {
   const { i18n } = useTranslation()
   const ui = UiLanguageSchema.safeParse(i18n.language)
   return (
     <div className="agent-card-body">
-      <AgentCardBlocks {...READ_ONLY} blocks={shown(outreachBatchCardBlocks(preview, ui.success ? ui.data : 'en-GB'))} />
+      <AgentCardBlocks {...READ_ONLY} blocks={shown(outreachBatchCardBlocks(preview,
+        ui.success ? ui.data : 'en-GB', { recorded }))}
+        detailsOpen />
     </div>
   )
 }

@@ -112,6 +112,11 @@ try {
         }
       }
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open && !screen.menu })
+      if (screen.name === 'home-batches') {
+        const doorway = tab.getByRole('button', { name: 'Open Saturday closure', exact: true })
+        const box = await doorway.boundingBox()
+        assert.ok(box && box.x >= 0 && box.x + box.width <= width, 'batch doorway fits the viewport')
+      }
     }
 
     if (flow !== '0' && flow !== 'templates') {
@@ -157,6 +162,16 @@ try {
       await tab.getByRole('dialog').getByRole('button', { name: 'Send to 40 people' }).click()
       await see(tab, 'Sent to 0 of 40')
 
+      // Another tab reviewed newer wording; the old Send must show it before another press.
+      await open(tab, DRAFT, 'state=review-replaced')
+      await see(tab, 'Ready to review.')
+      await press(tab, 'Review…')
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 40 people' }).click()
+      await inDialog(tab, 'these are the newly reviewed words')
+      await shoot(tab, `dialog-review-replaced-${width}.png`)
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 40 people' }).click()
+      await see(tab, 'Sent to 0 of 40')
+
       // A batch out of credit resumes when a person presses Resume.
       await open(tab, PAUSED)
       await see(tab, 'not enough SMS credit')
@@ -171,7 +186,7 @@ try {
       await tab.getByRole('searchbox', { name: 'Search recipients' }).fill('jonas')
       await see(tab, 'Jonas Müller')
     }
-    if (flow !== '0') await walkTemplateAndApproval({ open: (path, query) => open(tab, path, query), shoot, tab, width })
+    if (flow !== '0') await walkTemplateAndApproval({ open, shoot, tab, width })
     assert.deepEqual(errors, [], `page errors at ${width}px`)
     await context.close()
   }

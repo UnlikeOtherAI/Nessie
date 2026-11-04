@@ -105,6 +105,7 @@
     "failed": "Il testo non è stato salvato."
   },
   "submit": {
+    "noChannel": "Nessun numero WhatsApp è collegato a questo team.",
     "title": "Invia a Meta il testo in {{language}}",
     "lead": "Meta controlla ogni testo WhatsApp prima che un’azienda possa inviarlo oltre le 24 ore dall’ultimo messaggio di un cliente. Di solito la risposta arriva in pochi minuti e compare qui da sola.",
     "category": "Tipo di messaggio",

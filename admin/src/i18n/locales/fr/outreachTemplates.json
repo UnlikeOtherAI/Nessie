@@ -105,6 +105,7 @@
     "failed": "Le texte n’a pas été enregistré."
   },
   "submit": {
+    "noChannel": "Aucun numéro WhatsApp n’est connecté à cette équipe.",
     "title": "Soumettre le texte en {{language}} à Meta",
     "lead": "Meta vérifie chaque texte WhatsApp avant qu’une entreprise puisse l’envoyer plus de 24 heures après le dernier message d’un client. La réponse arrive en général en quelques minutes et s’affiche ici d’elle-même.",
     "category": "Type de message",

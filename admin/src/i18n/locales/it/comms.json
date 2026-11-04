@@ -545,6 +545,7 @@
     "noteLabel": "Nota · {{author}} · {{time}}"
   },
   "composer": {
+    "templateFields": "Compila {{fields}} prima di inviare.",
     "fromTo": "Da {{from}} → {{to}}",
     "chooseStream": "Rispondi da: {{current}}",
     "savedReplies": "Risposte salvate",

@@ -247,7 +247,12 @@ functions and no tables.
   List-Unsubscribe=One-Click`, both naming the recipient's own `o:` token
   (`outreachEmailCompliance`); a service email carries neither. A
   deployment without the public origins or the auth secret does not send
-  marketing email at all. WhatsApp has no sender yet, and its rows wait.
+  marketing email at all. WhatsApp transport is a separate, future channel
+  integration: this change prepares approved templates and batches but cannot
+  deliver a WhatsApp message. Its sender returns `REPLY_UNAVAILABLE`; the
+  batch pauses as `senderUnavailable` without offering a message to a provider.
+  Admission and every slice recheck the exact reviewed variant ids for approved
+  state and unchanged wording. A newer approved revision never replaces them.
 - **Settle from the message the key left.** Both senders write the message
   under the send key in the claim that comes before any provider call. So
   `outreachSettlementForAnswer` reads that message to learn how far the send
@@ -554,7 +559,8 @@ refusal is the core's `OutreachError` code with its status.
 - **The approval effect.** `clients.batch.send` carries
   `OutreachBatchApprovalContextSchema` (`{ batchId, teamId, reviewedRevision? }`).
   `OutreachApprovalCard` performs the same review as the batch dialog through
-  `useOutreachReview` and draws `OutreachPreviewBlocks`; Send stays disabled
+  `useOutreachReview` and draws `OutreachPreviewBlocks`, with the wording
+  disclosures open; Send stays disabled
   while that review is incomplete or nobody can be sent the message.
   `POST /api/approvals/:id/resolve` requires
   `outreachReview: { expectedRevision }` when approving a batch. The current
@@ -563,6 +569,9 @@ refusal is the core's `OutreachError` code with its status.
   `runOutreachBatchSendEffect` admits exactly that revision as the presser;
   admission rechecks the manager grant under the batch lock. It never starts
   a new audience read or translation after approval.
+  A resolved card names its approval result, retains the recorded wording and
+  links to the batch for delivery. It never labels an approval as a sent message
+  or continues to ask for Send after resolution.
   - A press made with another team selected admits nothing.
   - A missing review or a changed revision leaves the approval pending, with
     `OUTREACH_RENDERING_STALE` or `OUTREACH_REVISION_CONFLICT` respectively.
@@ -578,6 +587,12 @@ refusal is the core's `OutreachError` code with its status.
     to retry with the same reviewed revision. A retry never reviews new text.
 
 ## Verification
+
+The worker gate also runs `test/db/outreach-multi.test.ts`: two separate OS
+sender processes overlap on the same batch in Postgres while the first is held
+at the provider boundary. Every recipient produces exactly one message. The
+same scenario runs in `test:smoke:multi`; only UOA admission and the external
+channel provider are fixtures, while claims, send keys and settlements are real.
 
 `pnpm exec turbo run test:outreach --filter=@nessie/schemas --filter=@nessie/team-admin`
 with `DATABASE_URL` exported (a migrated database). It covers the claim under

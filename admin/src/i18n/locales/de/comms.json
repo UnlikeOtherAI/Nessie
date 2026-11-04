@@ -545,6 +545,7 @@
     "noteLabel": "Notiz · {{author}} · {{time}}"
   },
   "composer": {
+    "templateFields": "Ergänze vor dem Senden: {{fields}}.",
     "fromTo": "Von {{from}} → {{to}}",
     "chooseStream": "Antworten von: {{current}}",
     "savedReplies": "Gespeicherte Antworten",

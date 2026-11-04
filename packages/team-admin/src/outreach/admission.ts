@@ -9,7 +9,7 @@ import {
 import { outreachAudienceIsCurrent } from './audience.js'
 import { createOutreachSendAuthority, type OutreachAuthorityCapture } from './authority.js'
 import { OutreachError, type OutreachScope, type OutreachTeamScope } from './errors.js'
-import { outreachPendingLanguages } from './render.js'
+import { outreachPendingLanguages, outreachWhatsAppRenderingsCurrent } from './render.js'
 import { lockOutreachBatch, outreachAudienceProgress, type OutreachBatchRow } from './rows.js'
 
 /**
@@ -66,6 +66,9 @@ export const admitOutreachBatch = async (
       { revision: batch.revision })
   }
   if (!input.actorContext) throw new OutreachError('OUTREACH_NOT_AUTHORIZED', 'A person must authorize this send')
+  if (!await outreachWhatsAppRenderingsCurrent(tx, batch)) {
+    throw new OutreachError('OUTREACH_RENDERING_STALE', 'The reviewed WhatsApp wording is no longer approved')
+  }
   // The people are the CRM's answer to whoever asked: a send is admitted only on the audience its presser read.
   const progress = outreachAudienceProgress(batch)
   if (batch.audienceState !== 'ready' || progress?.byUserId !== scope.userId

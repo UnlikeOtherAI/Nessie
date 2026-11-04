@@ -130,6 +130,27 @@ dbTest('review reads the audience as the person asking, and its preview is the a
   assert.deepEqual([refused.statusCode, refused.json().error.code], [409, 'OUTREACH_TRANSLATION_UNAVAILABLE'])
 })
 
+dbTest('a second review by the same manager prevents an older tab from sending different wording', async (t) => {
+  const f = await outreachWorld(t)
+  f.person('r1', 'Jana Nováková')
+  const list = await f.list('Regulars', ['r1'])
+  const batch = await f.create({ audience: { kind: 'list', listId: list.id },
+    endpointId: f.seed.endpoints.mail.id, purpose: 'service', body: 'Hi {{first_name}}',
+    subject: 'Hello', sourceLanguage: 'en', translate: true })
+  const first = (await f.review(batch.id)).at(-1)!
+  assert.equal(first.preview?.languages[0]?.sample.body, 'Hi Jana')
+
+  await f.speaks('email', 'r1@example.test', 'cs')
+  const second = (await f.review(batch.id, true)).at(-1)!
+  assert.ok(second.batch.revision > first.batch.revision)
+  assert.equal(second.preview?.languages[0]?.sample.body, '[cs] Hi Jana')
+  const send = `${ROOT}/batches/${batch.id}/send`
+  assert.deepEqual(await refusal(f, 'POST', send, { expectedRevision: first.batch.revision }),
+    [409, 'OUTREACH_REVISION_CONFLICT'])
+  assert.equal(await f.prisma.outreachSendAuthorityEpoch.count({ where: { batchId: batch.id } }), 0)
+  assert.equal((await f.send('POST', send, { expectedRevision: second.batch.revision })).statusCode, 200)
+})
+
 dbTest('Send admits only the audience its presser read, once, and Cancel stops what is left', async (t) => {
   const f = await outreachWorld(t)
   f.person('r1', 'Jana Nováková', { phones: ['+420777123456'] })

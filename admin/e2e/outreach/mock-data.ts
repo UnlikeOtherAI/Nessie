@@ -46,7 +46,7 @@ export const LISTS: CommsContactList[] = [
 
 const template = (serial: number, name: string, channel: 'email' | 'sms' | 'whatsapp', body: string): MessageTemplate => ({
   archivedAt: null, createdAt: at(60 * 24 * 30), defaultLanguage: 'en', id: id('7', serial),
-  mergeFields: [{ key: 'first_name', label: 'First name', source: 'contact:first_name' }], name,
+  mergeFields: [], name,
   purpose: 'service', updatedAt: at(60 * 24 * 2),
   variants: [{ approvalState: channel === 'whatsapp' ? 'approved' : 'not_required', body, channel,
     decidedAt: null, id: id('8', serial), language: 'en', parameterOrder: [], providerCategory: null,
@@ -91,7 +91,7 @@ export const seedBatches = (): OutreachBatch[] => [
     proposedByAgentId: id('3', 1), purpose: 'marketing', sourceLanguage: 'en', status: 'proposed',
     subject: 'Winter menu is here' }),
   base(3, { body: 'Hey {{first_name}}! Black Friday = 2 for 1 on beans, sat only. no joke', counts: counts({
-    pending: 1204, recipients: 1204 }), name: 'Black Friday beans', purpose: 'marketing', scheduledFor: '2026-11-28T07:00:00.000Z',
+    pending: 42, recipients: 42 }), name: 'Black Friday beans', purpose: 'marketing', scheduledFor: '2026-11-28T07:00:00.000Z',
   sourceLanguage: 'en', status: 'approved' }),
   base(4, { body: 'Hallo {{first_name}}, ab Dezember haben wir sonntags geöffnet.', counts: counts({ pending: 80,
     recipients: 120, sent: 38, failed: 2 }), name: 'Christmas opening hours', sentAt: at(12), sourceLanguage: 'de',
@@ -111,23 +111,23 @@ const PEOPLE = [
   ['Emma Brown', 'en'], ['Tomáš Dvořák', 'cs'], ['Sophie Wagner', 'de'], ['Olivia Smith', 'en'],
 ] as const
 
-const STATES: OutreachRecipientState[] = ['sent', 'sent', 'sent', 'failed', 'unknown', 'skipped', 'sent', 'pending']
-
-/** A batch's recipients, the same rows on every run; the sending batch's tail still waits. */
+/** A batch's recipients match its counters, including each filtered report. */
 export const recipientsOf = (batch: OutreachBatch): OutreachRecipient[] => {
-  const total = Math.min(batch.counts.recipients, 120)
-  return Array.from({ length: total }, (_, index) => {
+  const ordered: OutreachRecipientState[] = ['sent', 'failed', 'unknown', 'skipped', 'pending']
+  const states = ordered.flatMap((state) => Array.from({ length: batch.counts[state] }, () => state))
+  const started = Date.parse(batch.sentAt ?? NOW_ISO)
+  const elapsed = Date.parse(batch.completedAt ?? NOW_ISO) - started
+  const interval = Math.max(0, elapsed) / Math.max(1, batch.counts.sent)
+  return states.map((state, index) => {
     const [name, language] = PEOPLE[index % PEOPLE.length]!
-    const state: OutreachRecipientState = batch.status === 'sent' && STATES[index % STATES.length] === 'pending'
-      ? 'sent' : batch.status === 'approved' ? 'pending' : STATES[index % STATES.length]!
     const email = batch.channel === 'email'
     return {
-      address: email ? `${name.split(' ')[0]!.toLowerCase()}.${index}@example.cz` : `+420 601 ${String(100000 + index)}`,
+      address: email ? name.split(' ')[0]!.toLowerCase() + '.' + index + '@example.cz' : '+420 601 ' + (100000 + index),
       contactId: index % 3 === 0 ? id('2', index + 1) : null,
       conversationId: state === 'sent' || state === 'unknown' ? id('9', index + 1) : null,
       failure: state === 'failed' ? 'TWILIO_30006' : null, id: id('b', batch.counts.recipients * 1000 + index),
       language, messageId: state === 'sent' ? id('c', index + 1) : null, name,
-      record: null, sentAt: state === 'sent' ? at(10 + index) : null,
+      record: null, sentAt: state === 'sent' ? new Date(started + index * interval).toISOString() : null,
       skipReason: state === 'skipped' ? (index % 2 === 0 ? 'opted_out' : 'too_recent') : null, state,
     }
   })

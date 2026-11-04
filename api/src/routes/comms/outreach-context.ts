@@ -24,6 +24,17 @@ import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read
 
 export const OUTREACH_ROOT = '/api/comms/outreach'
 
+/** One refusal mapper for batches, templates and WhatsApp submission. */
+export const outreachRouteFailure = (reply: FastifyReply, error: unknown): FastifyReply => {
+  if (error instanceof OutreachError) {
+    return sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
+  }
+  if (error instanceof OutreachForbiddenError) return sendApiError(reply, 403, 'FORBIDDEN', error.message)
+  if (error instanceof CommsTranslationError) return sendApiError(reply, error.status, error.code, error.message)
+  if (sendCustomerProviderError(reply, error)) return reply
+  throw error
+}
+
 export const OutreachIdParams = z.object({ id: z.string().uuid() }).strict()
 
 export type OutreachServiceOptions = {
@@ -106,15 +117,7 @@ export const createOutreachRouteContext = (deps: RouteDeps, services: OutreachSe
   }
   return {
     actorFor,
-    fail: (reply, error) => {
-      if (error instanceof OutreachError) {
-        return sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
-      }
-      if (error instanceof OutreachForbiddenError) return sendApiError(reply, 403, 'FORBIDDEN', error.message)
-      if (error instanceof CommsTranslationError) return sendApiError(reply, error.status, error.code, error.message)
-      if (sendCustomerProviderError(reply, error)) return reply
-      throw error
-    },
+    fail: outreachRouteFailure,
     mutatorFor: (request, reply, mutation = {}) => {
       const actor = actorFor(request, reply)
       return actor && requireMailMutationRequest(request, reply, deps, mutation) ? actor : null

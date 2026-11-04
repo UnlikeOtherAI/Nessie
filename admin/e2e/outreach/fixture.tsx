@@ -10,6 +10,7 @@ import { BatchScreen } from '../../src/components/features/comms/outreach/BatchS
 import { OutreachConversationChip } from '../../src/components/features/comms/outreach/OutreachConversationChip'
 import { OutreachHome } from '../../src/components/features/comms/outreach/OutreachHome'
 import { OutreachApprovalCard } from '../../src/components/features/comms/outreach/OutreachApprovalCard'
+import { ClientsSetupGuide } from '../../src/components/features/comms/setup/ClientsSetupGuide'
 import { useApprovalRequest } from '../../src/facades/approvals/hooks'
 import { CommsOutreachTemplatePage } from '../../src/pages/comms/CommsOutreachTemplatePage'
 import { OUTREACH_HOME_PATH, outreachBatchPath } from '../../src/components/features/comms/outreach/outreach-model'
@@ -79,6 +80,12 @@ const Approval = () => {
   </PageBody></>
 }
 
+const Setup = () => <><ScreenHeader title="Clients" /><PageBody>
+  <ClientsSetupGuide canAddChannel canConfigureRecords channels={[]}
+    mailboxesAvailable={false} onAddChannel={() => undefined} onUseNessieRecords={() => undefined}
+    records={{ canUseNessie: true, failure: null, pending: false, provider: null }} />
+</PageBody></>
+
 /** The admin's Clients column beside the page, so the Outreach section is seen where it lives. */
 const Shell = ({ children }: { children: React.ReactNode }) => {
   const { pathname, search } = useLocation()
@@ -103,6 +110,7 @@ const Fixture = () => (
   <Routes>
     <Route element={<Shell><CommsOutreachTemplatePage /></Shell>} path="/comms/outreach/templates/:templateId" />
     <Route element={<Shell><Approval /></Shell>} path="/fixture/approval" />
+    <Route element={<Shell><Setup /></Shell>} path="/fixture/setup" />
     <Route element={<Shell><Home /></Shell>} path="/comms/outreach" />
     <Route element={<Shell><Batch /></Shell>} path="/comms/outreach/batches/:batchId" />
     <Route element={<Shell><Conversation /></Shell>} path="/fixture/conversation" />

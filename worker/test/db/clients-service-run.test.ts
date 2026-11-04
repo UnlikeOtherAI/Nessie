@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { BUILTIN_TOOL_DEFINITIONS, BUILTIN_TOOL_IDS } from '@nessie/runtime'
+import { claimRunExecution } from '@nessie/db'
 
 import {
   AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, CLIENTS_SERVICE_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID,
@@ -87,6 +88,23 @@ const resultContext = (fixture: ClientsFixture, requestId: string, runId: string
 
 const cleanQueue = (fixture: ClientsFixture, requestId: string) =>
   fixture.prisma.queueJob.deleteMany({ where: { idempotencyKey: { contains: requestId } } })
+
+databaseTest('taking over a service run preserves the original start and its fixed deadline', async () => {
+  await withClients(async (fixture) => {
+    const setup = await requestFor(fixture, { text: CUSTOMER_TEXT.czech })
+    await startClientsServiceRequest(fixture.prisma, { requestId: setup.requestId, startedBy: 'grant' })
+    const request = await fixture.prisma.commsServiceRequest.findUniqueOrThrow({ where: { id: setup.requestId } })
+    assert.ok(request.runId)
+    const originalStart = new Date(Date.now() - 9 * 60_000)
+    await fixture.prisma.run.update({ where: { id: request.runId }, data: { status: 'running',
+      startedAt: originalStart, executorToken: randomUUID(), executorHeartbeatAt: new Date(0) } })
+    const claim = await claimRunExecution(fixture.prisma, request.runId, randomUUID())
+    assert.equal(claim.claimed, true)
+    const recovered = await fixture.prisma.run.findUniqueOrThrow({ where: { id: request.runId } })
+    assert.equal(recovered.startedAt?.getTime(), originalStart.getTime())
+    await cleanQueue(fixture, request.id)
+  })
+})
 
 databaseTest('a grant start runs the service as the agent for its grantor, in a thread of the request\'s own',
   async () => {

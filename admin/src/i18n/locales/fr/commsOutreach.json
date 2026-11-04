@@ -1,4 +1,5 @@
 {
+  "cancelStopTitle": "Arrêter l’envoi de « {{name}} » ?",
   "actions": {
     "cancel": "Annuler",
     "cancelBatch": "Annuler l’envoi groupé",
@@ -322,6 +323,7 @@
     "too_recent": "A reçu un autre envoi groupé ces dernières 24 heures"
   },
   "status": {
+    "startedOn": "Envoi commencé {{when}}",
     "approved": "Programmé",
     "cancelled": "Annulé",
     "cancelledSentence": "Rien n’a été envoyé",
@@ -352,5 +354,11 @@
     "status": "Statut",
     "to": "À",
     "via": "{{channel}} · {{label}}"
+  },
+  "approval": {
+    "rejected": "Non approuvé. Rien ne sera envoyé.",
+    "approved": "Approuvé. Ouvrez le lot pour vérifier la livraison.",
+    "cancelled": "Annulé. Rien ne sera envoyé.",
+    "expired": "L’approbation a expiré. Rien ne sera envoyé."
   }
 }

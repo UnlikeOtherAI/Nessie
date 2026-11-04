@@ -1,4 +1,5 @@
 {
+  "cancelStopTitle": "¿Detener el envío de «{{name}}»?",
   "actions": {
     "cancel": "Cancelar",
     "cancelBatch": "Cancelar el envío",
@@ -322,6 +323,7 @@
     "too_recent": "Recibió otro envío en las últimas 24 horas"
   },
   "status": {
+    "startedOn": "Envío iniciado {{when}}",
     "approved": "Programado",
     "cancelled": "Cancelado",
     "cancelledSentence": "No se envió nada",
@@ -352,5 +354,11 @@
     "status": "Estado",
     "to": "Para",
     "via": "{{channel}} · {{label}}"
+  },
+  "approval": {
+    "rejected": "No aprobado. No se enviará nada.",
+    "approved": "Aprobado. Abre el lote para comprobar la entrega.",
+    "cancelled": "Cancelado. No se enviará nada.",
+    "expired": "La aprobación ha caducado. No se enviará nada."
   }
 }

@@ -140,6 +140,21 @@ export const outreachTranslatedLanguages = async (db: OutreachDb, batch: Outreac
     row.variantId ? languageOf.get(row.variantId) ?? row.language : batch.sourceLanguage)).map((row) => row.language)
 }
 
+/** Recheck the exact immutable WhatsApp variants reviewed, without choosing newer wording. */
+export const outreachWhatsAppRenderingsCurrent = async (
+  db: OutreachDb, batch: Pick<OutreachBatchRow, 'channel' | 'templateId' | 'revision' | 'renderings'>,
+): Promise<boolean> => {
+  if (batch.channel !== 'whatsapp') return true
+  const renderings = batch.renderings.filter((row) => row.translatedFromRevision === batch.revision)
+  const ids = renderings.flatMap((row) => row.variantId ? [row.variantId] : [])
+  if (ids.length !== renderings.length) return false
+  const variants = await db.messageTemplateVariant.findMany({ where: { id: { in: ids } },
+    select: { id: true, templateId: true, approvalState: true, providerTemplateId: true, body: true, subject: true } })
+  return renderings.every((rendering) => variants.some((variant) => variant.id === rendering.variantId
+    && variant.templateId === batch.templateId && variant.approvalState === 'approved'
+    && Boolean(variant.providerTemplateId) && variant.body === rendering.body && variant.subject === rendering.subject))
+}
+
 export type OutreachMessage =
   | { ok: true; subject: string | null; body: string }
   | { ok: false; missing: string[] }

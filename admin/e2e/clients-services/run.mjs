@@ -155,7 +155,7 @@ const walkWebsiteChat = async (h) => {
   await section.getByText('Website visitors are anonymous, so this chat offers only services that anyone may use.')
     .waitFor()
   await section.scrollIntoViewIfNeeded()
-  await h.shot('website-chat', 'services', { target: section })
+  await h.shot('website-chat', 'services', { fullPage: false })
   await section.getByRole('button', { name: 'Add service', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Add a service' })
   await dialog.waitFor()
@@ -193,7 +193,17 @@ const walkInbox = async (h) => {
   assert(await editor.inputValue() === 'Hi Casey, your reference is {{reference}}.',
     'inserting an email template fills the known name and leaves the remaining field for the person')
   assert(fixture.sent('POST', '/reply').length === 0, 'inserting a template never sends it')
+  const send = page.getByRole('button', { name: 'Send', exact: true })
+  assert(await send.isDisabled(), 'an inserted template with an unresolved field cannot be sent')
+  await page.getByText('Fill in reference before sending.', { exact: true }).waitFor()
   await h.shot('inbox', 'template-inserted', { fullPage: false })
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => document.querySelector('textarea[aria-label="Reply"]')?.value
+    === 'Hi Casey, your reference is {{reference}}.')
+  assert(await send.isDisabled(), 'the unfinished template remains blocked after restoring the saved draft')
+  await editor.fill('Hi Casey, your reference is ABC123.')
+  assert(!await send.isDisabled(), 'filling the template’s remaining field enables Send')
+  await h.shot('inbox', 'template-filled', { fullPage: false })
 }
 
 const pass = async (browser, viewport) => {

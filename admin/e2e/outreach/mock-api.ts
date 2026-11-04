@@ -30,7 +30,7 @@ import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEAM, TEM
  * slice), list-moved (the first Send finds the audience moved), loading, failing.
  */
 
-export const SCENARIOS = ['empty', 'reading', 'list-moved', 'loading', 'failing'] as const
+export const SCENARIOS = ['empty', 'reading', 'list-moved', 'review-replaced', 'loading', 'failing'] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
 const ROOT = '/api/comms/outreach'
@@ -65,13 +65,14 @@ const summaryOf = (batch: OutreachBatch) => Object.fromEntries(Object.keys(Outre
 
 const previewOf = (batch: OutreachBatch): OutreachBatchPreview => {
   const languages = batch.translate ? ['cs', 'de', 'en'] : [batch.sourceLanguage]
-  const per = [28, 9, 3]
+  const per = batch.translate ? [28, 9, 3] : [40]
   const samples: Record<string, string> = {
     cs: 'Dobrý den Jano, v sobotu 8. 11. máme kvůli inventuře zavřeno. Děkujeme za pochopení!',
     de: 'Guten Tag Jonas, am Samstag, 8. 11., haben wir wegen Inventur geschlossen. Danke für Ihr Verständnis!',
     en: 'Hello Emma, we are closed on Saturday 8 November for stocktaking. Thank you for understanding!',
   }
-  const sample = (language: string) => samples[language] ?? batch.body.replace(/\{\{\s*first_name\s*\}\}/gu, 'Jana')
+  const sample = (language: string) => batch.translate && samples[language]
+    ? samples[language] : batch.body.replace(/\{\{\s*first_name\s*\}\}/gu, 'Jana')
   const recipients = languages.reduce((sum, _language, index) => sum + (per[index] ?? 1), 0)
   return {
     batchId: batch.id, channel: batch.channel, endpoint: { address: batch.endpoint?.address ?? '', label:
@@ -79,10 +80,10 @@ const previewOf = (batch: OutreachBatch): OutreachBatchPreview => {
     estimate: batch.channel === 'sms' ? { byCountry: [{ country: 'CZ', credits: 31.2, recipients, segments: 78 }],
       credits: 31.2, currency: 'CZK', recipients, segments: 78, translations: languages.length - 1 } : null,
     languages: languages.map((language, index) => ({ language, recipients: per[index] ?? 1,
-      sample: { body: batch.translate ? sample(language) : sample(language), subject: batch.subject } })),
+      sample: { body: sample(language), subject: batch.subject } })),
     name: batch.name, purpose: batch.purpose, recipients, scheduledFor: batch.scheduledFor,
-    skipped: { declined: 0, duplicate: 1, missingField: 1, noAddress: 0, noApprovedTemplate: 0, notConfirmed: 0,
-      optedOut: 2, restricted: 0, suppressed: 0, tooRecent: 0 },
+    skipped: { declined: 0, duplicate: 1, missingField: 0, noAddress: 0, noApprovedTemplate: 0, notConfirmed: 0,
+      optedOut: 1, restricted: 0, suppressed: 0, tooRecent: 0 },
   }
 }
 
@@ -111,6 +112,7 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
     expiresAt: '2026-12-01T10:00:00.000Z', createdAt: NOW_ISO, updatedAt: NOW_ISO })
   const reviews = new Map<string, number>()
   let moved = scenario.has('list-moved')
+  let replaced = scenario.has('review-replaced')
   const find = (batchId: string | undefined) => {
     const found = batches.find((row) => row.id === batchId)
     if (!found) throw new Refusal(404, 'OUTREACH_BATCH_NOT_FOUND')
@@ -119,6 +121,12 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
   const put = (next: OutreachBatch) => {
     batches = batches.map((row) => (row.id === next.id ? next : row))
     return next
+  }
+  const replaceReview = (batch: OutreachBatch) => {
+    if (!replaced) return batch
+    replaced = false
+    return put({ ...batch, revision: batch.revision + 1, sourceLanguage: 'en', translate: false,
+      body: 'Hi {{first_name}}, these are the newly reviewed words.' })
   }
   const routes: Route[] = [
     route('GET', new RegExp(`^${ROOT}/batches$`), ({ query }) => {
@@ -156,21 +164,22 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
     }),
     route('POST', new RegExp(`^${ROOT}/batches/([^/]+)/review$`), ({ body, params }) => {
       const input = parse(OutreachBatchReviewSchema, body, 'Review')
-      const batch = find(params[0])
+      let batch = find(params[0])
+      if (input.restart) batch = put({ ...batch, revision: batch.revision + 1 })
       const step = input.restart ? 1 : (reviews.get(batch.id) ?? 0) + 1
       reviews.set(batch.id, step)
       const malformed = outreachMergeKeys(batch.body).some((key) => key !== 'first_name')
       if (malformed) throw new Refusal(400, 'OUTREACH_MERGE_FIELD_INVALID')
       const ready = step >= 2 && !scenario.has('reading')
-      const skipped = { declined: 0, duplicate: 1, missingField: 1, noAddress: 0, noApprovedTemplate: 0,
-        notConfirmed: 0, optedOut: 2, restricted: 0, suppressed: 0, tooRecent: 0 }
+      const skipped = { declined: 0, duplicate: 1, missingField: 0, noAddress: 0, noApprovedTemplate: 0,
+        notConfirmed: 0, optedOut: 1, restricted: 0, suppressed: 0, tooRecent: 0 }
       const audienceProgress = { looked: ready ? 42 : 20, recipients: ready ? 40 : 0, skipped,
         state: ready ? 'ready' as const : 'resolving' as const, total: 42 }
       return { batch: put({ ...batch, audienceProgress }), preview: ready ? previewOf(batch) : null }
     }),
     route('POST', new RegExp(`^${ROOT}/batches/([^/]+)/send$`), ({ body, params }) => {
       const input = parse(OutreachBatchSendSchema, body, 'Send')
-      const batch = find(params[0])
+      const batch = replaceReview(find(params[0]))
       if (input.expectedRevision !== batch.revision) throw new Refusal(409, 'OUTREACH_RENDERING_STALE')
       if (moved) { moved = false; throw new Refusal(409, 'OUTREACH_AUDIENCE_NOT_READY') }
       const later = batch.scheduledFor !== null
@@ -190,8 +199,12 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
     route('GET', new RegExp(`^${ROOT}/batches/([^/]+)/recipients$`), ({ params, query }) => {
       const state = query.get('state')
       const q = (query.get('q') ?? '').toLocaleLowerCase()
-      return page(recipientsOf(find(params[0])).filter((row) => (!state || row.state === state)
-        && (!q || `${row.name} ${row.address}`.toLocaleLowerCase().includes(q))).slice(0, 50))
+      const selected = recipientsOf(find(params[0])).filter((row) => (!state || row.state === state)
+        && (!q || `${row.name} ${row.address}`.toLocaleLowerCase().includes(q)))
+      const offset = query.get('cursor') ? selected.findIndex((row) => row.id === query.get('cursor')) + 1 : 0
+      const rows = selected.slice(offset, offset + 50)
+      return { rows, meta: { total: selected.length, prevCursor: null, hasMore: offset + 50 < selected.length,
+        nextCursor: offset + 50 < selected.length ? rows.at(-1)?.id : null } }
     }),
     route('GET', new RegExp(`^${ROOT}/templates$`), ({ query }) => ({
       templates: templates.filter((row) => !query.get('channel')
@@ -237,7 +250,7 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
     route('GET', /^\/api\/approvals\/[^/]+$/, () => approval),
     route('POST', /^\/api\/approvals\/[^/]+\/resolve$/, ({ body }) => {
       const input = body as { resolution: string; outreachReview?: { expectedRevision: number } }
-      const batch = find(BATCH.proposed)
+      const batch = replaceReview(find(BATCH.proposed))
       if (input.resolution === 'approved') {
         if (!input.outreachReview || input.outreachReview.expectedRevision !== batch.revision) {
           throw new Refusal(409, 'OUTREACH_REVISION_CONFLICT')
@@ -249,7 +262,9 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
       approval = { ...approval, status: input.resolution, resolution: input.resolution }
       return approval
     }),
-    route('GET', /^\/api\/comms\/endpoints$/, () => ({ availableMailboxes: [], endpoints: ENDPOINTS.map((row) => ({
+    route('GET', /^\/api\/comms\/endpoints$/, () => ({ availableMailboxes: [], endpoints: ENDPOINTS
+      .filter((row) => new URLSearchParams(window.location.search).get('channels') !== 'none' || row.provider !== 'whatsapp')
+      .map((row) => ({
       ...row, canManage: new URLSearchParams(window.location.search).get('role') !== 'reader',
     })) })),
     route('GET', /^\/api\/comms\/contact-lists$/, () => ({ lists: LISTS })),

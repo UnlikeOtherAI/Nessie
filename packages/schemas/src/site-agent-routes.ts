@@ -76,6 +76,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/comms/newsletter/forms/:formId",
   "/comms/outreach",
   "/comms/outreach/batches/:batchId",
+  "/comms/outreach/templates/:templateId",
   "/comms/contact-forms",
   "/comms/contact-forms/:formId",
   "/mail",

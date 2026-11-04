@@ -62,8 +62,9 @@ export const FieldsSection = ({ canWrite, template }: { canWrite: boolean; templ
             <code className="rounded bg-[color:var(--overlay-weak)] px-1.5">{`{{${field.key}}}`}</code>
             <span>{field.label}</span>
             <span className="text-[color:var(--tx3)]">
-              {field.source.startsWith('crm:')
-                ? t('fields.fromCrm', { attribute: field.source.slice(4) }) : t('fields.perBatch')}
+              {field.source.startsWith('crm:') ? t('fields.fromCrm', { attribute: field.source.slice(4) })
+                : field.source === 'contact:first_name' ? t('fields.builtin.first_name')
+                  : field.source === 'contact:name' ? t('fields.builtin.name') : t('fields.perBatch')}
             </span>
             {canWrite ? (
               <button className="comms-text-button" disabled={update.isPending}

@@ -69,7 +69,8 @@ const languageName = (tag: string, ui: UiLanguage): string => {
 const SKIP_ORDER: Array<keyof OutreachSkipped> = ['optedOut', 'declined', 'notConfirmed', 'suppressed', 'noAddress',
   'duplicate', 'restricted', 'tooRecent', 'noApprovedTemplate', 'missingField']
 
-const summaryBlock = (preview: OutreachBatchPreview, words: OutreachCardWords, ui: UiLanguage): AgentCardBlock => ({
+const summaryBlock = (preview: OutreachBatchPreview, words: OutreachCardWords, ui: UiLanguage,
+  recorded: boolean): AgentCardBlock => ({
   type: 'fields',
   items: [
     { label: words.channel, value: clip(`${words.channels[preview.channel]} · ${preview.endpoint.label}`
@@ -77,10 +78,10 @@ const summaryBlock = (preview: OutreachBatchPreview, words: OutreachCardWords, u
         ? ` (${preview.endpoint.address})` : ''), 300) },
     { label: words.purpose, value: words.purposes[preview.purpose] },
     { label: words.recipients, value: preview.recipients.toLocaleString(ui) },
-    { label: words.schedule, value: preview.scheduledFor
+    ...(!recorded ? [{ label: words.schedule, value: preview.scheduledFor
       ? new Date(preview.scheduledFor).toLocaleString(ui, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })
         + ' UTC'
-      : words.now },
+      : words.now }] : []),
   ],
 })
 
@@ -136,9 +137,10 @@ const languageBlock = (
  * who is left out and why, the text per language and what it costs. The
  * card's actions are its Send and Cancel (`OUTREACH_CARD_ACTION_KEYS`).
  */
-export const outreachBatchCardBlocks = (preview: OutreachBatchPreview, ui: UiLanguage): AgentCardBlock[] => {
+export const outreachBatchCardBlocks = (preview: OutreachBatchPreview, ui: UiLanguage,
+  options: { recorded?: boolean } = {}): AgentCardBlock[] => {
   const words = OUTREACH_CARD_WORDS[ui]
-  const head = [summaryBlock(preview, words, ui), skippedBlock(preview, words, ui)]
+  const head = [summaryBlock(preview, words, ui, options.recorded ?? false), skippedBlock(preview, words, ui)]
     .filter((block): block is AgentCardBlock => block !== null)
   const tail = costBlock(preview, words, ui)
   const room = AGENT_CARD_MAX_BLOCKS - head.length - 1
