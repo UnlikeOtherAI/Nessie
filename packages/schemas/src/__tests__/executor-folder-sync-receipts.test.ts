@@ -169,9 +169,9 @@ test('preserved is an entry state, and up to date needs nothing pending or open'
   assert.equal(FolderSyncEntryStateSchema.parse('preserved'), 'preserved')
   const settled = { ...counts, pendingUploads: 0, pendingDownloads: 0, waiting: 0, openConflicts: 0 }
   assert.equal(folderSyncCountsAreSettled(settled), true)
-  // Errors, held deletes and skipped items are shown, but do not unsettle the state.
-  assert.equal(folderSyncCountsAreSettled({ ...settled, errors: 2, heldDeletes: 1, notSynced: 4 }), true)
-  for (const field of ['pendingUploads', 'pendingDownloads', 'waiting', 'openConflicts'] as const) {
+  // Errors and skipped items are shown, but do not unsettle the state.
+  assert.equal(folderSyncCountsAreSettled({ ...settled, errors: 2, notSynced: 4 }), true)
+  for (const field of ['pendingUploads', 'pendingDownloads', 'waiting', 'openConflicts', 'heldDeletes'] as const) {
     assert.equal(folderSyncCountsAreSettled({ ...settled, [field]: 1 }), false, field)
   }
 })
