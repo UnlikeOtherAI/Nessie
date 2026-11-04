@@ -255,14 +255,14 @@ export const decideMemorySources = async (
       agentId: binding.agentId,
       identity: uoaIdentity,
     }))
-  const admission = writable && (intent.kind === 'edit' || intent.kind === 'learn')
-    ? RememberAdmissionAuthoritySchema.safeParse(intent.kind === 'edit'
+  const admission = writable && (intent.kind === 'edit' || intent.kind === 'learn' || intent.kind === 'reliability')
+    ? RememberAdmissionAuthoritySchema.safeParse(intent.kind !== 'learn'
       ? {
         approvalRef: null,
         explicitSubjectInstruction: false,
         markdownHash: intent.markdownHash,
         // A person's correction is saved as a draft: unverified, never activated here.
-        mayActivate: false,
+        mayActivate: intent.kind === 'reliability',
         mayEdit: true,
         risk: intent.risk,
         role: intent.role,

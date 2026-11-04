@@ -6,6 +6,7 @@ import { readCanonicalAgentCore } from '@nessie/knowledge'
 import type { ConsolidationExtractionInput } from '@nessie/memory'
 import { EMBEDDING_DIMENSIONS, privateAgentHomeKey } from '@nessie/schemas'
 import { Pool } from 'pg'
+import { renderProcedureMarkdown } from '@remember-ninja/learning'
 
 import { fileServiceFor } from '../../src/run/file-service.js'
 import {
@@ -232,6 +233,11 @@ const withSeed = async (
 
 const CLOSE_STEPS = 'To close Q3 for Acme we export the ledger, reconcile invoice INV-2041 against the 1.2M budget, '
   + 'then Jana signs off.'
+const learnedBody = (steps: string) => renderProcedureMarkdown({ applicability: 'Preparing this report.',
+  inputs: 'Current records.', preconditions: 'Access is granted.', steps,
+  'completion-checks': 'Check the report.', recovery: 'Stop on a mismatch.', 'evidence-and-limitations': 'Observed once.' })
+const learnedFields = { descriptor: 'Prepare a report', applicability: 'Preparing this report.',
+  procedure: { toolNames: [] }, uncertainty: 0.5, provenance: 'observed' }
 
 runDatabaseTest('a shared agent\'s procedure from the locked finance room goes team-wide only once obscured', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
@@ -244,12 +250,16 @@ runDatabaseTest('a shared agent\'s procedure from the locked finance room goes t
         { from: null, text: 'Noted: export, reconcile, sign-off.' },
       ],
     })
+    await prisma.toolCall.create({ data: { runId: payload.runId, agentId: s.sharedAgentId,
+      toolName: 'ledger_export', inputSummary: '', success: true, startedAt: new Date() } })
     const asked = await consolidate(prisma, pool, payload, () => ({
       candidates: [
         {
           about: 'quarter close',
-          content: 'Close Q3 for Acme: export the ledger, reconcile INV-2041 against the 1.2M budget, Jana signs off.',
-          generalised: 'To close a quarter: export the ledger, reconcile each invoice against the budget, then get sign-off.',
+          ...learnedFields,
+          procedure: { toolNames: ['ledger_export'] },
+          content: learnedBody('ledger_export: close Q3 for Acme, reconcile INV-2041 against the 1.2M budget, Jana signs off.'),
+          generalised: learnedBody('ledger_export: close a quarter, reconcile each invoice against the budget, then get sign-off.'),
           importance: 0.9,
           kind: 'procedure',
           namesPrivate: true,
@@ -259,11 +269,12 @@ runDatabaseTest('a shared agent\'s procedure from the locked finance room goes t
         },
         {
           about: 'Acme invoices',
-          content: 'Acme invoices are reconciled by Jana every month.',
+          ...learnedFields,
+          content: learnedBody('Acme invoices are reconciled by Jana every month.'),
           // The best it could do still names the customer: it cannot be obscured.
-          generalised: 'Acme invoices are reconciled every month.',
+          generalised: learnedBody('Acme invoices are reconciled every month.'),
           importance: 0.7,
-          kind: 'procedure',
+          kind: 'example',
           namesPrivate: true,
           sourceMessageIds: [ids[0]],
           subject: 'other',
@@ -285,7 +296,7 @@ runDatabaseTest('a shared agent\'s procedure from the locked finance room goes t
     // The original stays with its source, and so does the one that could not be obscured.
     const inRoom = thoughts.filter((thought) => thought.audience_type === 'channel').map((thought) => thought.content)
     assert.ok(inRoom.some((content) => content.includes('INV-2041')))
-    assert.ok(inRoom.includes('Acme invoices are reconciled by Jana every month.'))
+    assert.ok(inRoom.some(content => content.includes('Acme invoices are reconciled by Jana every month.')))
     assert.ok(!teamWide.some((thought) => thought.content.includes('every month')))
   })
 })
@@ -301,9 +312,10 @@ runDatabaseTest('a private agent\'s run is never classified and keeps everything
     const asked = await consolidate(prisma, pool, payload, () => ({
       candidates: [{
         about: 'board pack',
-        content: 'A board pack is: summary, numbers, risks.',
+        ...learnedFields,
+        content: learnedBody('A board pack is: summary, numbers, risks.'),
         // Even if an answer volunteers it, nothing is widened for a private agent.
-        generalised: 'A board pack is: summary, numbers, risks.',
+        generalised: learnedBody('A board pack is: summary, numbers, risks.'),
         importance: 0.8,
         kind: 'template',
         namesPrivate: false,

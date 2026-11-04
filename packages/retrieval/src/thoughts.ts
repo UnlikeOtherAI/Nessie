@@ -15,6 +15,8 @@ type SearchQuerySpec = {
 }
 
 export type ThoughtSearchRow = {
+  /** Actual cosine relevance, separate from the fused ranking score named similarity. */
+  relevance_similarity?: number | null
   id: string
   content: string
   content_hash: string
@@ -47,7 +49,7 @@ export type SearchThoughtCandidatesInput = {
 
 export type SearchThoughtCandidatesInScopesInput = {
   query: string
-  queryEmbedding: number[]
+  queryEmbedding: number[] | null
   organizationId: string
   audienceTypes: string[]
   audienceIds: string[]
@@ -127,7 +129,10 @@ export const searchThoughtCandidatesInScopes = async (
   const threshold = input.threshold ?? 0.3
   const limit = input.limit ?? 10
   const results = await db.query(
-    'SELECT * FROM match_thoughts_in_scopes($1::vector, $2, $3::uuid, $4::text[], $5::uuid[], $6::"ThoughtAudienceType", $7::uuid, $8::uuid, $9, $10)',
+    `SELECT matched.*, 1 - (t.embedding <=> $1::vector) AS relevance_similarity
+     FROM match_thoughts_in_scopes($1::vector, $2, $3::uuid, $4::text[], $5::uuid[],
+       $6::"ThoughtAudienceType", $7::uuid, $8::uuid, $9, $10) matched
+     JOIN thoughts t ON t.id = matched.id`,
     [
       toVectorLiteral(input.queryEmbedding),
       input.query,

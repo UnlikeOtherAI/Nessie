@@ -9,6 +9,7 @@ import { validateProcedureMarkdown } from '@remember-ninja/learning'
 import type { AgentMemoriesDeps } from './agent-memories.js'
 import { AgentMemoryError } from './agent-memory-actor.js'
 import { resolveMemoryAgentAuthority, resolveMemoryReadableScopeKeys } from './memory-gate.js'
+import { memoryStateReason } from './agent-memory-learning-view.js'
 
 const PREFIX = 'learned.'
 export const isLearnedThoughtId = (id: string): boolean => id.startsWith(PREFIX)
@@ -43,7 +44,7 @@ const itemOf = (thought: Thought, canEdit: boolean): AgentMemoryItem => {
     state: learning.state, text: learning.descriptor,
     learning: { applied: thought.appliedCount, passed: thought.passedCount, failed: thought.failedCount,
       canSetReliable: canEdit, lastAppliedRunId: null,
-      stateReason: learning.stateReason?.code as NonNullable<AgentMemoryItem['learning']>['stateReason'] ?? null } }
+      stateReason: memoryStateReason(learning.stateReason?.code) } }
 }
 
 export const loadLearnedThought = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
@@ -53,8 +54,9 @@ export const loadLearnedThought = async (deps: AgentMemoriesDeps, actor: Authori
   const scope = await scopeOf(deps, actor, agentId)
   const thought = await deps.prisma.thought.findUnique({ where: { id } })
   if (!thought || !await readable(deps, thought, scope)) throw missing()
+  const linked = (thought.metadata as Record<string, unknown>)['remember_revision_id']
   return { thought, scope, item: itemOf(thought, scope.canEdit),
-    linked: (thought.metadata as Record<string, unknown>)['remember_revision_id'] as string | undefined }
+    linked: typeof linked === 'string' && linked ? linked : undefined }
 }
 
 export const listLearnedThoughts = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
@@ -102,7 +104,17 @@ export const setLearnedThoughtReliable = async (deps: AgentMemoriesDeps, actor: 
 }
 
 export const changeLearnedThought = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
-  agentId: string, revisionId: string, markdown: string | null): Promise<string | null> => {
+  agentId: string, revisionId: string, markdown: string | null, requestId?: string): Promise<string | null> => {
+  if (markdown !== null && requestId) {
+    const scope = await scopeOf(deps, actor, agentId)
+    const held = await deps.prisma.thought.findFirst({ where: { organizationId: scope.organizationId,
+      ownerId: agentId, metadata: { path: ['local_edit_request_id'], equals: requestId } } })
+    if (held && await readable(deps, held, scope)) {
+      if (held.content !== markdown || (held.metadata as Record<string, unknown>)['local_previous_revision_id']
+        !== revisionId.slice(PREFIX.length)) throw new AgentMemoryError(409, 'MEMORY_EDIT_CONFLICT', 'This edit request was already used.')
+      return `${PREFIX}${held.id}`
+    }
+  }
   const { thought, scope, linked } = await loadLearnedThought(deps, actor, agentId, revisionId)
   if (!scope.canEdit) throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
   if (linked) throw new AgentMemoryError(409, 'MEMORY_LINKED', 'Change the linked memory through the memory service.')
@@ -112,9 +124,12 @@ export const changeLearnedThought = async (deps: AgentMemoriesDeps, actor: Autho
   }
   return deps.prisma.$transaction(async tx => {
     const retired = await tx.thought.updateMany({ where: { id: thought.id, deletedAt: null,
-      metadata: { equals: thought.metadata as Prisma.InputJsonValue } }, data: { deletedAt: new Date() } })
+      metadata: { equals: thought.metadata as Prisma.InputJsonValue } }, data: { deletedAt: new Date(),
+      appliedCount: 0, passedCount: 0, failedCount: 0 } })
     if (retired.count !== 1) throw missing()
     await tx.thoughtRecall.deleteMany({ where: { thoughtId: thought.id } })
+    await tx.thoughtAuditLog.create({ data: { thoughtId: thought.id, actorType: 'user', actorId: scope.userId,
+      action: markdown === null ? 'forgotten' : 'corrected', diff: {} } })
     if (markdown === null) return null
     const next = await tx.thought.create({ data: { organizationId: thought.organizationId, teamId: thought.teamId,
       ownerId: thought.ownerId, ownerType: thought.ownerType, audienceId: thought.audienceId, audienceType: thought.audienceType,
@@ -123,12 +138,15 @@ export const changeLearnedThought = async (deps: AgentMemoriesDeps, actor: Autho
       memoryType: thought.memoryType, memoryCategory: thought.memoryCategory, importance: thought.importance,
       content: markdown, contentHash: computeFingerprint(markdown),
       metadata: { ...(thought.metadata as Prisma.InputJsonObject), supersedes: thought.id,
-        remember_asker_id: scope.userId, remember_admission: 'pending', learning: { ...learning, state: 'candidate' } },
+        local_previous_revision_id: thought.id, ...(requestId ? { local_edit_request_id: requestId } : {}),
+        remember_agent_id: scope.agentId, remember_asker_id: scope.userId, remember_admission: 'pending',
+        learning: { ...learning, state: 'candidate', stateReason: { code: 'corrected' }, stateAt: Date.now() } },
     } })
     const sources = await tx.thoughtDisclosureSource.findMany({ where: { thoughtId: thought.id } })
     if (sources.length) await tx.thoughtDisclosureSource.createMany({ data: sources.map(source => ({
       thoughtId: next.id, organizationId: source.organizationId,
       sourceChannelId: source.sourceChannelId, sourceAuthorUserId: source.sourceAuthorUserId })) })
+    await tx.thoughtLink.create({ data: { sourceId: next.id, targetId: thought.id, relation: 'supersedes' } })
     return `${PREFIX}${next.id}`
   })
 }

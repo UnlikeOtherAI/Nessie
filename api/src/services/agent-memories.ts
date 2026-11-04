@@ -31,6 +31,7 @@ import type {
 } from '@nessie/schemas'
 
 import { describeMemorySources } from './agent-memory-sources.js'
+import { learnedRevisionView } from './agent-memory-learning-view.js'
 import {
   loadMemoryAgent,
   memoryCohortWritable,
@@ -341,6 +342,7 @@ export const readAgentMemory = async (
   return {
     canEdit: changeable,
     canForget: canWrite,
+    learning: await learnedRevisionView(deps.prisma, revision, actor.tenant.organizationId, actor.tenant.teamId!, canWrite),
     createdAt: new Date(revision.createdAt).toISOString(),
     descriptor: revision.descriptor,
     markdown: revision.markdown,
@@ -369,9 +371,13 @@ export const editAgentMemory = async (
   expectedThoughtId?: string,
 ): Promise<AgentMemoryEditResult> => {
   if (isLearnedThoughtId(revisionId)) {
-    const { linked } = await loadLearnedThought(deps, actor, agentId, revisionId)
-    if (linked) return editAgentMemory(deps, actor, agentId, linked, input)
-    return { revisionId: await changeLearnedThought(deps, actor, agentId, revisionId, input.markdown), state: 'draft' }
+    const viewed = await loadLearnedThought(deps, actor, agentId, revisionId).catch(error => {
+      if (error instanceof AgentMemoryError && error.status === 404) return null
+      throw error
+    })
+    const { thought, linked } = viewed ?? { thought: null, linked: null }
+    if (linked && thought) return editAgentMemory(deps, actor, agentId, linked, input, thought.id)
+    return { revisionId: await changeLearnedThought(deps, actor, agentId, revisionId, input.markdown, input.requestId), state: 'draft' }
   }
   if (isLocalMemoryId(revisionId)) {
     const { thought } = await loadLocalMemory(deps, actor, agentId, revisionId)

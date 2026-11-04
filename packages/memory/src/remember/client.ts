@@ -15,7 +15,6 @@ import {
   RememberCardOutputSchema,
   RememberCohortSchema,
   RememberDiscoverOutputSchema,
-  RememberMaterialiseOutputSchema,
   RememberReceiptSchema,
   type AuthorizedActionContext,
   type MemoryConnectionFailure,
@@ -30,7 +29,22 @@ import { rememberRequestHash } from './hash.js'
  * use, with the delegated operation each one needs and the shape it answers.
  * Nothing else of Remember's contract is called from Nessie.
  */
-const ENDPOINTS = {
+type EndpointOutputs = {
+  activate: typeof LearningEndpoints.activate.output
+  suspend: typeof LearningEndpoints.suspend.output
+  admit: typeof RememberReceiptSchema
+  card: typeof RememberCardOutputSchema
+  discover: typeof RememberDiscoverOutputSchema
+  fence: typeof RememberAckSchema
+  forget: typeof RememberAckSchema
+  health: typeof RememberAckSchema
+  materialise: typeof LearningEndpoints.materialise.output
+  use: typeof LearningEndpoints.use.output
+  writeHealth: typeof RememberAckSchema
+}
+const ENDPOINTS: { [K in keyof EndpointOutputs]: {
+  operation: 'memory.read' | 'memory.write' | 'memory.maintain'; output: EndpointOutputs[K]
+} } = {
   activate: { operation: 'memory.write', output: LearningEndpoints.activate.output },
   suspend: { operation: 'memory.write', output: LearningEndpoints.suspend.output },
   admit: { operation: 'memory.write', output: RememberReceiptSchema },
@@ -39,7 +53,7 @@ const ENDPOINTS = {
   fence: { operation: 'memory.maintain', output: RememberAckSchema },
   forget: { operation: 'memory.write', output: RememberAckSchema },
   health: { operation: 'memory.read', output: RememberAckSchema },
-  materialise: { operation: 'memory.read', output: RememberMaterialiseOutputSchema },
+  materialise: { operation: 'memory.read', output: LearningEndpoints.materialise.output },
   /** What a run loaded and chose of a memory, for its ranking. */
   use: { operation: 'memory.write', output: LearningEndpoints.use.output },
   writeHealth: { operation: 'memory.write', output: RememberAckSchema },
@@ -88,6 +102,10 @@ export type RememberPerson = {
 export const memoryEditGrant = (input: { markdownHash: string; risk: string; role: string }): string =>
   `edit.${input.markdownHash}.${input.role}.${input.risk}.${randomUUID()}`
 
+/** A person's exact reliability decision is separate from correcting a draft or admitting run evidence. */
+export const memoryReliabilityGrant = (input: { markdownHash: string; risk: string; role: string }): string =>
+  `reliability.${input.markdownHash}.${input.role}.${input.risk}.${randomUUID()}`
+
 /** The source check answers `mayForget` for this request. */
 export const memoryForgetGrant = (): string => `forget.${randomUUID()}`
 
@@ -101,6 +119,7 @@ export const memoryLearnGrant = (input: { markdownHash: string; risk: string; ro
 export type MemoryGrantIntent =
   | { kind: 'edit'; markdownHash: string; risk: string; role: string }
   | { kind: 'learn'; markdownHash: string; risk: string; role: string }
+  | { kind: 'reliability'; markdownHash: string; risk: string; role: string }
   | { kind: 'forget' }
   | { kind: 'read' }
 
@@ -111,9 +130,9 @@ export const memoryGrantOriginalCredential = (grantId: string): string | null =>
 export const parseMemoryGrant = (boundGrantId: string): MemoryGrantIntent => {
   const original = memoryGrantOriginalCredential(boundGrantId)
   const grantId = original ? boundGrantId.slice(0, -('.uoa.'.length + original.length)) : boundGrantId
-  const write = /^(edit|learn)\.([a-f0-9]{64})\.([a-z_]+)\.([a-z_]+)\.[0-9a-f-]{36}$/.exec(grantId)
+  const write = /^(edit|learn|reliability)\.([a-f0-9]{64})\.([a-z_]+)\.([a-z_]+)\.[0-9a-f-]{36}$/.exec(grantId)
   if (write) {
-    return { kind: write[1] === 'learn' ? 'learn' : 'edit', markdownHash: write[2]!, risk: write[4]!, role: write[3]! }
+    return { kind: write[1] as 'edit' | 'learn' | 'reliability', markdownHash: write[2]!, risk: write[4]!, role: write[3]! }
   }
   if (/^forget\.[0-9a-f-]{36}$/.test(grantId)) return { kind: 'forget' }
   return { kind: 'read' }

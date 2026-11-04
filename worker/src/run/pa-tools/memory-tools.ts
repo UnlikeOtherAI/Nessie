@@ -77,7 +77,7 @@ export const runMemorySearchTool = async (
     {
       learnedMemory: context.learnedMemory ?? null,
       prisma: context.prisma,
-      searchConfig: { modelClient: capture.modelClient, pool: capture.pool },
+      searchConfig: { modelClient: capture.modelClient, pool: capture.pool, lexicalOnly: capture.lexicalOnly },
     },
     run,
     { actorContext: context.actorContext },

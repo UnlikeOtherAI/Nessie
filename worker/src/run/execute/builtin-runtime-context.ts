@@ -104,6 +104,7 @@ export const createBuiltinToolExecutor = ({
     ledgerIdentity: deps.ledgerIdentity ?? null,
     mcpSecrets: deps.mcpSecrets,
     memoryCaptureConfig: personal ? undefined : {
+      lexicalOnly: deps.searchConfig.lexicalOnly,
       modelClient: deps.modelClient,
       pool: deps.searchConfig.pool,
       ...(deps.decisionClient ? { decisionClient: deps.decisionClient } : {}),

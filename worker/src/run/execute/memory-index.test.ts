@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { memoryIndexParts } from './memory-index.js'
+import { packMemorySection } from './memory-budget.js'
+
+const memory = (state = 'candidate', relevanceSimilarity: number | null = 0.8) => ({
+  id: '00000000-0000-4000-8000-000000000001', content: 'Full procedure body must be read separately.',
+  similarity: 0.04, relevanceSimilarity, metadata: { learning: { kind: 'procedure', state,
+    descriptor: 'Export an existing document', applicability: 'A readable document has been selected.',
+    toolNames: ['document_export'], evidence: { runIds: ['run'], toolCallIds: ['call'] }, supersedes: [],
+    uncertainty: 0.5, provenance: 'observed' } },
+})
+
+test('procedure relevance uses cosine, separately from its small fused ranking score', () => {
+  const parts = memoryIndexParts([memory()], new Set(['document_export']))
+  const packed = packMemorySection({ ...parts, cards: [], learned: [], budgetTokens: 240 })
+  assert.equal(packed.selected.procedures.length, 1)
+  assert.match(packed.text!, /\[memory [\da-f-]+, candidate\]/u)
+  assert.ok(!packed.text!.includes('Full procedure body'))
+  const weak = packMemorySection({ ...memoryIndexParts([memory('candidate', 0.2)]),
+    cards: [], learned: [], budgetTokens: 240 })
+  assert.equal(weak.selected.procedures.length, 0)
+  assert.equal(weak.omitted[0]?.reason, 'floor')
+})
+
+test('retired states and procedures without an offered tool stay out of the automatic index', () => {
+  for (const state of ['suspended', 'stale', 'rejected', 'superseded', 'tombstoned']) {
+    assert.equal(memoryIndexParts([memory(state)]).procedures.length, 0)
+  }
+  assert.equal(memoryIndexParts([memory()], new Set(['another_tool'])).procedures.length, 0)
+  assert.equal(memoryIndexParts([memory('provisional')]).procedures[0]?.reference?.includes('candidate'), true)
+  assert.equal(memoryIndexParts([memory('active')]).procedures[0]?.reference?.includes('active'), true)
+})

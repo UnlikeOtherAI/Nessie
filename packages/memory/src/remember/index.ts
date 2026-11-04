@@ -1,6 +1,7 @@
 export {
   createRememberClient,
   memoryEditGrant,
+  memoryReliabilityGrant,
   memoryForgetGrant,
   memoryLearnGrant,
   memoryGrantOriginalCredential,

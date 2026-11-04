@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import type { ConsolidationExtractionInput } from '@nessie/memory'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { Pool } from 'pg'
+import { renderProcedureMarkdown } from '@remember-ninja/learning'
 
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { buildMemoryContext, recallMemories, retrieveRelevantMemories, retrieveRunRecall }
@@ -370,8 +371,13 @@ const consolidatedRun = async (
     taskId: task.id,
     threadId: thread.id,
   } as never)
+  const candidates = input.candidates(asked.id)
+  if (candidates.some(candidate => candidate['kind'] === 'procedure')) {
+    await prisma.toolCall.create({ data: { runId: run.id, agentId: s.a.agentId, toolName: 'deployment_status',
+      inputSummary: '', success: true, startedAt: new Date() } })
+  }
   await executeRunMemoryConsolidationJob({
-    candidateExtractor: async (_input: ConsolidationExtractionInput) => ({ candidates: input.candidates(asked.id) }),
+    candidateExtractor: async (_input: ConsolidationExtractionInput) => ({ candidates }),
     captureConfig: {
       modelClient: {
         embed: async (text: string) => vectorFor(text),
@@ -398,7 +404,13 @@ const ADDRESS = (messageId: string): Candidate => ({
   kind: 'preference', sourceMessageIds: [messageId], subject: 'person',
 })
 const DEPLOYS = (messageId: string): Candidate => ({
-  about: 'deploys', content: 'The developers deploy on Thursdays.', importance: 0.8, kind: 'procedure', namesPrivate: false,
+  about: 'deploys', content: renderProcedureMarkdown({ applicability: 'Checking the deployment schedule.', inputs: 'The service.',
+    preconditions: 'The service is readable.', steps: 'Use deployment_status to confirm the Thursday deployment window.',
+    'completion-checks': 'The current window is confirmed.', recovery: 'Stop if the service refuses access.',
+    'evidence-and-limitations': 'Observed once; the window may change.' }),
+  descriptor: 'Confirm the deployment window', applicability: 'Checking the deployment schedule.',
+  procedure: { toolNames: ['deployment_status'] }, uncertainty: 0.5, provenance: 'observed',
+  importance: 0.8, kind: 'procedure', namesPrivate: false,
   sourceMessageIds: [messageId], subject: 'other', usableInFrontOfOthers: true,
 })
 

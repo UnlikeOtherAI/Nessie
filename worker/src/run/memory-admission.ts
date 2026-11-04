@@ -9,8 +9,9 @@ import {
   type RememberPerson,
   learningMetadataOf,
   learningManifest,
+  mirrorRememberLearningState,
 } from '@nessie/memory'
-import type { RememberCohort, RememberRole, UoaSessionIdentity } from '@nessie/schemas'
+import type { RememberCohort, RememberEvidence, RememberRole, UoaSessionIdentity } from '@nessie/schemas'
 import type { Pool } from 'pg'
 
 import type { LearnedMemoryService } from './learned-memory.js'
@@ -104,7 +105,7 @@ export const admissionFor = (
   if (messageIds.length === 0 && (!seedItem || !seedVersion)) return null
   // Where it was learned, by reference: the place its audience names.
   const scopeKey = `${thought.audience_type}:${thought.audience_id}`
-  const evidence = messageIds.length === 0 ? [{
+  const evidence: RememberEvidence[] = messageIds.length === 0 ? [{
     relation: 'supports' as const,
     source: { epoch: 1, id: seedItem as string, kind: 'artifact' as const, revision: '1',
       rootId: seedVersion as string, scopeKey },
@@ -124,6 +125,14 @@ export const admissionFor = (
   const cardSlot = typeof thought.metadata['card_slot'] === 'string' ? thought.metadata['card_slot'] : null
   const about = typeof thought.metadata['about'] === 'string' ? thought.metadata['about'] : null
   const learning = learningMetadataOf(thought.metadata)
+  // Tool-call records do not yet carry a trusted effect classification. Unknown effects cannot earn auto-promotion.
+  const risk = learning?.toolNames.length ? 'consequential_write' : 'read_only'
+  if (learning) {
+    for (const id of learning.evidence.runIds) evidence.push({ relation: 'supports',
+      source: { epoch: 1, id, kind: 'run_event', revision: '1', rootId: id, scopeKey } })
+    for (const id of learning.evidence.toolCallIds) evidence.push({ relation: 'supports',
+      source: { epoch: 1, id, kind: 'tool_call', revision: '1', rootId: learning.evidence.runIds[0]!, scopeKey } })
+  }
   return {
     body: {
       cohort,
@@ -140,7 +149,7 @@ export const admissionFor = (
         markdown: thought.content,
         recordId: thoughtRecordId(thought.id),
         revalidateAfter: null,
-        risk: 'read_only',
+        risk,
         role,
       },
       reviewId,
@@ -149,13 +158,14 @@ export const admissionFor = (
     },
     cohort,
     fence: { cohort, epoch: 1, reviewId, window },
-    grantId: memoryLearnGrant({ markdownHash, risk: 'read_only', role }),
+    grantId: memoryLearnGrant({ markdownHash, risk, role }),
   }
 }
 
 const markThought = async (pool: Pool, thoughtId: string, patch: Record<string, unknown>): Promise<void> => {
   await pool.query(
-    `UPDATE thoughts SET metadata = COALESCE(metadata, '{}'::jsonb) || $2::jsonb, updated_at = now() WHERE id = $1::uuid`,
+    `UPDATE thoughts SET metadata = COALESCE(metadata, '{}'::jsonb) || $2::jsonb, updated_at = now()
+      WHERE id = $1::uuid AND deleted_at IS NULL`,
     [thoughtId, JSON.stringify(patch)],
   )
 }
@@ -203,6 +213,15 @@ export const admitWaitingMemories = async (
       await service.client.fence({ ...admission.fence, expiresAt: Date.now() + 60_000 })
       const receipt = await service.client.human('admit', admission.body, { ...input.person, grantId: admission.grantId })
       await markThought(pool, thought.id, { remember_admission: 'admitted', remember_revision_id: receipt.revisionId })
+      if (receipt.revisionId && learningMetadataOf(thought.metadata)) {
+        const current = await service.client.human('materialise', {
+          revisionId: receipt.revisionId, mode: 'inspection', maxTokens: 1_000_000,
+        }, input.person)
+        if (current.status !== 'materialised') throw new Error('The admitted lifecycle could not be read.')
+        await mirrorRememberLearningState(pool, { thoughtId: thought.id, revisionId: receipt.revisionId,
+          state: current.revision.state, stateReason: current.revision.stateReason ?? null,
+          stateAt: current.revision.stateAt ?? current.revision.createdAt })
+      }
       admitted += 1
     } catch (error) {
       failed += 1
