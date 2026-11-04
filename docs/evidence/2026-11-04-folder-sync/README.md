@@ -15,7 +15,8 @@ recovered after the server fix; the final client settled Off within 4.4 seconds.
 
 | Check | Host | Result |
 |---|---|---|
-| Full engine, matrix and simulator gate | Windows Minis; Maxis disk was saturated | Final `640118417f`: 297 passed, 0 skipped; 55 known seeds and 32 random runs |
+| Full engine, matrix and simulator gate | Windows Minis; Maxis disk was saturated | 304 passed, 0 skipped; 55 known seeds and 32 random runs |
+| Signed wire and conflict-choice contracts | Windows Minis | 37 passed, 0 skipped |
 | Move-dependency regressions | Windows Minis | 10 passed, including folder cycles, dirty children and colliding space names |
 | Knowledge journal and projections | Windows Maxis + dedicated Postgres | 46 passed, 0 skipped |
 | Sync management service | Windows Maxis + dedicated Postgres | 37 passed, 0 skipped |
@@ -28,7 +29,8 @@ recovered after the server fix; the final client settled Off within 4.4 seconds.
 | Shared native console | Headless Chromium on Windows Minis | 210 state screenshots across seven locales at 390/1280 px; action/dialog checks on both native bridges at both widths |
 | Translation lint | Windows Minis | en-GB, en-US, cs, de, fr, it and es passed |
 
-The final engine gate ran at `640118417f`. The initial expanded API gate ran
+The repeat engine run used `1c45297278` with the idle-test read/stop ordering
+correction described in the hands-on record. The initial expanded API gate ran
 at `629e0c05f5`; the later 15-suite compatibility gate passed 61 cases on
 Minis at `4818087d54`. Native Swift and
 Rust sources have not changed since the tested `b9fbc4fabd` revision. Their

@@ -38,6 +38,8 @@ dependency is the schemas package. They remain in the full gate too.
   against Postgres.
 - `@nessie/admin`: pure state, visibility and navigation decisions, including
   resolving rows that outlive a settled report. UI execution stays outside CI.
+  `test:live-directory` covers exact document-body refresh on a new version
+  while metadata-only updates retain the editor's contents.
 - `@nessie/api`: daemon/person routes, owner/admin permissions, transitions,
   stale refusals and bell alerts against Postgres, plus existing executor-route
   registration (including the existing lease, session, review and promotion

@@ -175,11 +175,11 @@ dbTest('an idle long-poll answers a pause within one fallback poll', async () =>
     const { cursors } = await snapshotFolderSync(prisma, world.deps, snapshotBody(world))
     const started = Date.now()
     // Nothing changes in Nessie, so only the pause can end this wait early.
-    const waiting = pullFolderSyncChanges(prisma, { ...world.deps, fallbackPollMs: 100 },
-      world.signed('changes', { cursors, wait: true }) as never)
+    const waiting = assert.rejects(pullFolderSyncChanges(prisma, { ...world.deps, fallbackPollMs: 100 },
+      world.signed('changes', { cursors, wait: true }) as never), code('EXECUTOR_FOLDER_SYNC_PAUSED'))
     await new Promise((resolve) => setTimeout(resolve, 300))
     await pauseFolderSync(prisma, world.owner, world.executorId)
-    await assert.rejects(waiting, code('EXECUTOR_FOLDER_SYNC_PAUSED'))
+    await waiting
     assert.ok(Date.now() - started < 10_000, 'well before the 25 s long-poll ends')
   } finally {
     await world.teardown()

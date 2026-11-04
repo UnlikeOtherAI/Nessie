@@ -59,3 +59,29 @@ Private traces and logs remain under
 `C:/Users/ondre/BuildArtifacts/Nessie/finish-folder-sync-live-20261104`.
 Only curated Sync screenshots are published; raw traces may contain the
 isolated local session and are not committed.
+
+## Review fixes and repeat run
+
+The repeat run used API/admin and executor source `1c45297278`, retaining the
+same paired computer and external test state. It published a new document,
+paused sync, made overlapping browser/local edits and resumed to a real
+conflict. After another pause, a newer canonical edit was saved locally and
+the supported CLI queued Keep mine before the next scan. Resuming preserved
+that edit in both files and reopened the row. The refreshed choice was then
+applied through the phone UI. Verification returned expected/present 2/2 with
+no missing, mismatched, extra or skipped files; the conflict copy was gone.
+
+This exposed a separate display problem: Documents retained its previously
+cached body until a normal browser refresh, which then showed the newest
+wording. The directory cache now invalidates only that document's body and
+history when its version changes, retaining bodies for metadata-only changes.
+
+The four data-loss regressions cover unreadable folders, a canonical edit
+arriving before a choice, a save during journal flushing and a child edited
+after the pull but before folder archive. The archive binds descendant ids
+and revisions through a constant-size hash checked under the page/tree locks.
+The updated engine gate passed 304 cases without skips; the schema gate
+passed 37 and the knowledge journal gate passed 46. Two test harness races
+were corrected: the idle-loop check now waits for its writer before reading
+Windows status, and the expected long-poll refusal has a rejection handler
+attached before the pause can arrive.

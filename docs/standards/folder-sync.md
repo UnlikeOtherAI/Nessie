@@ -763,6 +763,11 @@ sync's team, so their Sync tab and the Documents chip read again without
 polling. Announcing never fails the call. An organisation administrator who
 is not the owner gets no frame and sees changes on their next read.
 
+Document writes also use the shared knowledge-directory events. When a
+document's version or released-view identity changes, its cached body and
+history are invalidated; an open document updates and a later reopening
+fetches the new contents. Metadata-only changes preserve the cached body.
+
 **The Sync tab** (Computers › computer › Sync, `ComputerSyncTab.tsx`) is the
 home. It is hidden on a shared computer, and from an administrator who is not
 the owner until the computer has asked. The owner sees the state pill, the
