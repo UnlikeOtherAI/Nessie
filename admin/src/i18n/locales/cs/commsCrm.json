@@ -86,8 +86,7 @@
     "advanced": "Názvy polí záznamů",
     "advancedHelp": "Jen pro DeepCRM s vlastními typy záznamů. Standardní nastavení tu nic měnit nemusí.",
     "serviceTokenHelp": "V HubSpotu: Nastavení › Integrace › Soukromé aplikace. Aplikace potřebuje oprávnění ke kontaktům a firmám.",
-    "connectHubSpot": "Připojit HubSpot",
-    "automatic": "DeepCRM ukládá zákaznické záznamy tohoto týmu a připojuje se automaticky přes vaše přihlášení UnlikeOtherAI."
+    "connectHubSpot": "Připojit HubSpot"
   },
   "detail": {
     "title": "Zákazník",
