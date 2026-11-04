@@ -151,7 +151,7 @@ export const dossierExpectation = () => NF09_EXPECTED
 export const verifyDossier = (pages: readonly { id: string; title: string; parentPageId: string | null; body: string; published?: boolean }[],
   calls: number, fixture?: LearningFixture): TaskVerdict => {
   const expected = confirmationDossier(fixture)
-  const matches = pages.filter(page => page.title === expected.title)
+  const matches = pages.filter(page => page.title.replace(/\.md$/iu, '') === expected.title)
   const page = matches[0]
   const path: string[] = []
   let parent = page?.parentPageId

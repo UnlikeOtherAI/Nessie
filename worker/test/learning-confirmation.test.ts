@@ -42,6 +42,8 @@ test('native confirmation requires the trained convention and a published result
     const doc = { id: 'result', title: `Birch ${seed} plc — dossier`, parentPageId: folder.id,
       body: setup.headings.map(heading => `## ${heading}`).join('\n'), published: true }
     assert.equal(verifyDossier([root, folder, doc], 5, fixture).status, 'Passed')
+    assert.equal(verifyDossier([root, folder, { ...doc, title: doc.title + '.md' }], 5, fixture).status, 'Passed')
+    assert.equal(verifyDossier([root, folder, { ...doc, title: doc.title + '.pdf' }], 5, fixture).status, 'Failed')
     assert.equal(verifyDossier([root, folder, { ...doc, published: false }], 5, fixture).status, 'Failed')
     assert.equal(verifyDossier([root, folder, doc, { ...folder, id: 'duplicate' }], 5, fixture).status, 'Failed')
     assert.equal(verifyDossier([root, folder, { ...doc, body: '## Company' }], 5, fixture).status, 'Failed')
