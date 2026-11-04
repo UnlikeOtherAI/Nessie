@@ -968,6 +968,10 @@
     "reliable": "Reliable",
     "unverifiedProcedure": "Unverified procedure. Check its applicability and steps before using it.",
     "lastSuccessfulRun": "Last successful run",
+    "learningStates": {
+      "candidate": "Candidate",
+      "suspended": "Suspended"
+    },
     "reliableHelp": "Mark a procedure reliable after checking its steps and preconditions. Offline, only a person can mark it reliable.",
     "evidence": "Uses: {{applied}} · Successes: {{passed}} · Failures: {{failed}}",
     "stateReasons": {

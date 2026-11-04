@@ -8,7 +8,7 @@ import { Pill } from '../../primitives/Pill'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { LearningRevisionEditor } from './LearningRevisionEditor'
-import { memoryErrorText, memorySourceLabel } from './memory-labels'
+import { memoryErrorText, memorySourceLabel, memoryStateLabel } from './memory-labels'
 import { Switch } from '../../primitives/Switch'
 
 /**
@@ -27,6 +27,10 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
   const [editing, setEditing] = useState(false)
   const [forgetting, setForgetting] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
+  // Empty section anchors belong to the learned-document format, not its reading view.
+  const markdown = memory.learning
+    ? memory.markdown.replace(/^<a id="[a-z-]+"><\/a>[ \t]*\r?$/gmu, '')
+    : memory.markdown
 
   const forget = async () => {
     setFailure(null)
@@ -46,7 +50,7 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
         {memory.slot ? <Pill size="sm" tone="accent">{t(`memories.slots.${memory.slot}`)}</Pill> : null}
         <Pill size="sm" tone="outline">{t(`memories.roles.${memory.role}`)}</Pill>
         <Pill size="sm" tone={memory.state === 'active' ? 'success' : memory.state === 'candidate' ? 'warning' : 'muted'}>
-          {t(`memories.states.${memory.state}`)}
+          {memoryStateLabel(memory, t)}
         </Pill>
         <Pill size="sm" tone="muted">{t(memory.scope === 'shared' ? 'memories.shared' : 'memories.personal')}</Pill>
       </div>
@@ -78,7 +82,7 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
         </section>
       ) : null}
       <div className="min-w-0 break-words text-sm leading-6 text-[color:var(--tx)]">
-        <MessageMarkdown allowRemoteImages={false} renderInlineText={(text) => text}>{memory.markdown}</MessageMarkdown>
+        <MessageMarkdown allowRemoteImages={false} renderInlineText={(text) => text}>{markdown}</MessageMarkdown>
       </div>
       <section aria-labelledby={`memory-sources-${memory.revisionId}`} className="grid gap-1.5">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-[color:var(--tx3)]" id={`memory-sources-${memory.revisionId}`}>

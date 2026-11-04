@@ -17,7 +17,7 @@ import { Switch } from '../../primitives/Switch'
 import { TabBar } from '../../primitives/TabBar'
 import { EmptyState } from '../../shared/EmptyState'
 import { AgentMemoryDetail } from './AgentMemoryDetail'
-import { memoryErrorText } from './memory-labels'
+import { memoryErrorText, memoryStateLabel } from './memory-labels'
 
 /** Memory's own page in Apps › Integrations: the connection and Check connection. */
 export const MEMORY_SETTINGS_PATH = '/admin/apps/integrations/memory'
@@ -44,7 +44,7 @@ const MemoryRow = ({ item, onSelect, selected }: {
         {item.slot ? <span className="text-xs font-medium text-[color:var(--tx3)]">{t(`memories.slots.${item.slot}`)}</span> : null}
         <span className="line-clamp-3 text-sm text-[color:var(--tx)]">{item.text}</span>
         <span className="text-xs text-[color:var(--tx3)]">
-          {t(`memories.roles.${item.role}`)} · {t(`memories.states.${item.state}`)}
+          {t(`memories.roles.${item.role}`)} · {memoryStateLabel(item, t)}
           {item.otherAgent ? ` · ${t('memories.byAnotherAgent')}` : ''}
         </span>
       </button>
