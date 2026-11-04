@@ -1,0 +1,7 @@
+{
+  "label": "Kalbos pasiūlymas",
+  "question": "Ar norėtumėte skaityti šią svetainę kalba: {{language}}?",
+  "hint": "Kalbą galite pakeisti bet kada puslapio viršuje esančiame meniu.",
+  "accept": "Taip, perjungti kalbą: {{language}}",
+  "decline": "Ne, palikti kalbą: {{language}}"
+}

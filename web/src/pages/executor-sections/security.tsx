@@ -1,0 +1,44 @@
+// What contains an executor: the workspace root, drafts, the guest, credentials and grants.
+import { useCopy } from '../../i18n/catalog'
+import { Code, Para } from './parts'
+
+export const ExecutorSecurity = () => {
+  const { security } = useCopy('executors')
+  const { credentials, grants, guest, root, writes } = security
+  return (
+    <>
+      <h2>{security.heading}</h2>
+
+      <h3>{root.heading}</h3>
+      <p>{root.selection}</p>
+      <p>{root.paths}</p>
+
+      <h3>{writes.heading}</h3>
+      <Para text={writes.draft} />
+      <Para text={writes.promote} />
+      <p>{writes.apply}</p>
+
+      <h3>{guest.heading}</h3>
+      <p>{guest.isolation}</p>
+      <p>{guest.noNetwork}</p>
+      <p>{guest.origins}</p>
+
+      <h3>{credentials.heading}</h3>
+      <Para text={credentials.store} />
+      <p>{credentials.browser}</p>
+      <p>{credentials.persisted}</p>
+
+      <h3>{grants.heading}</h3>
+      <Para text={grants.exact} />
+      <Para text={grants.immediate} />
+      <p>{grants.password}</p>
+      <p>{grants.states}</p>
+      <Code>{`pending_pairing → online ↔ offline
+        │             ↓
+        └──────────→ draining → revoked
+                         ↓
+                       error`}</Code>
+      <Para text={grants.lifecycle} />
+    </>
+  )
+}

@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Kam: <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Atb.: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Gaida jūsu apstiprinājumu",
+    "approve": "Apstiprināt",
+    "approved": "Apstiprināts",
+    "decline": "Noraidīt"
+  },
+  "cost": {
+    "auditLog": "Audita žurnāls"
+  }
+}

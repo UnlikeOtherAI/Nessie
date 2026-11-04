@@ -1,0 +1,4 @@
+Flag emoji on Windows are drawn with the "Twemoji Country Flags" font from
+country-flag-emoji-polyfill (MIT, Copyright (c) 2022 TalkJS). The flag artwork
+comes from Twemoji, Copyright Twitter, Inc. and other contributors, licensed
+under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/

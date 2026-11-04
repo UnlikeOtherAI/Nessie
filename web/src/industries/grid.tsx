@@ -1,5 +1,7 @@
-import { Link } from 'react-router-dom'
-import { industries, industriesHome, industryIcon, industryPath } from './index'
+import { useCopy } from '../i18n/catalog'
+import { LocalLink } from '../i18n/paths'
+import { useIndustrySummaries } from './copy'
+import { industryIcon, industryPath } from './index'
 
 /**
  * The industry cards: icon, title, one line. The homepage shows all of them
@@ -7,17 +9,18 @@ import { industries, industriesHome, industryIcon, industryPath } from './index'
  * the bottom. One grid, so the two never drift.
  */
 export function IndustryGrid({ except }: { except?: string }) {
+  const industries = useIndustrySummaries()
   return (
     <ul className="n-ind-grid">
       {industries.filter((industry) => industry.id !== except).map((industry) => (
         <li key={industry.id}>
-          <Link className="n-ind-card" to={industryPath(industry)}>
+          <LocalLink className="n-ind-card" to={industryPath(industry)}>
             <img alt="" height={56} src={industryIcon(industry)} width={56} />
             <span>
               <strong>{industry.label}</strong>
               <span>{industry.subtitle}</span>
             </span>
-          </Link>
+          </LocalLink>
         </li>
       ))}
     </ul>
@@ -26,12 +29,13 @@ export function IndustryGrid({ except }: { except?: string }) {
 
 /** The homepage section. */
 export function Industries() {
+  const copy = useCopy('industryIndex').home
   return (
     <section className="n-section n-ind" id="industries">
       <div className="n-container">
-        <p className="n-kicker">{industriesHome.kicker}</p>
-        <h2 className="n-h2">{industriesHome.title}</h2>
-        <p className="n-lede">{industriesHome.text}</p>
+        <p className="n-kicker">{copy.kicker}</p>
+        <h2 className="n-h2">{copy.title}</h2>
+        <p className="n-lede">{copy.text}</p>
         <IndustryGrid />
       </div>
     </section>

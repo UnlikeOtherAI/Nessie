@@ -24,6 +24,9 @@ import {
   faUserPlus,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
+import { useMemo } from 'react'
+
+import { useCopy, type Catalogs } from '../i18n/catalog'
 
 // "What they do all day": one line of work per team, five short stages and
 // one sentence. `approve` marks where a person signs off; `rule` where rules
@@ -41,91 +44,95 @@ export type Team = {
   stages: Stage[]
 }
 
-export const teamsIntro = { kicker: 'What they do all day' }
+type StageShape = Pick<Stage, 'icon' | 'kind'>
+type TeamId = keyof Catalogs['hero']['departments']['teams']
 
-export const teams: Team[] = [
+// The structure of each line; the words live in the hero catalog, keyed by id.
+const structure: { id: TeamId; icon: IconDefinition; stages: StageShape[] }[] = [
   {
     id: 'sales',
-    label: 'Sales',
     icon: faHandshake,
-    title: 'Improve your sales.',
-    summary: 'From a form filled in at midnight to a booked demo. You only approve the reply.',
     stages: [
-      { label: 'Lead comes in', icon: faFileLines },
-      { label: 'Researches', icon: faMagnifyingGlassChart },
-      { label: 'Drafts the reply', icon: faEnvelope },
-      { label: 'You approve', icon: faUserCheck, kind: 'approve' },
-      { label: 'Meeting booked', icon: faCalendarCheck, kind: 'done' },
+      { icon: faFileLines },
+      { icon: faMagnifyingGlassChart },
+      { icon: faEnvelope },
+      { icon: faUserCheck, kind: 'approve' },
+      { icon: faCalendarCheck, kind: 'done' },
     ],
   },
   {
     id: 'marketing',
-    label: 'Marketing',
     icon: faBullhorn,
-    title: 'Keep the drum beating.',
-    summary: 'A release becomes a week of posts. You approve them once.',
     stages: [
-      { label: 'Release ships', icon: faBullhorn },
-      { label: 'Writes the posts', icon: faPenToSquare },
-      { label: 'Picks the visuals', icon: faImage },
-      { label: 'You approve', icon: faUserCheck, kind: 'approve' },
-      { label: 'Week scheduled', icon: faCalendarCheck, kind: 'done' },
+      { icon: faBullhorn },
+      { icon: faPenToSquare },
+      { icon: faImage },
+      { icon: faUserCheck, kind: 'approve' },
+      { icon: faCalendarCheck, kind: 'done' },
     ],
   },
   {
     id: 'support',
-    label: 'Support',
     icon: faHeadset,
-    title: 'Answers, from what you actually know.',
-    summary: 'Questions at 2 a.m. answered from your own knowledge base.',
     stages: [
-      { label: 'Customer writes', icon: faEnvelope },
-      { label: 'Reads the order', icon: faBoxesStacked },
-      { label: 'Checks your docs', icon: faBook },
-      { label: 'Within your rules', icon: faShieldHalved, kind: 'rule' },
-      { label: 'Answered', icon: faCheck, kind: 'done' },
+      { icon: faEnvelope },
+      { icon: faBoxesStacked },
+      { icon: faBook },
+      { icon: faShieldHalved, kind: 'rule' },
+      { icon: faCheck, kind: 'done' },
     ],
   },
   {
     id: 'finance',
-    label: 'Finance',
     icon: faCoins,
-    title: 'Close the books without the late nights.',
-    summary: 'Overdue invoices chased every week, in your tone.',
     stages: [
-      { label: 'Monday check', icon: faCalendarDays },
-      { label: 'Finds overdue', icon: faFileInvoice },
-      { label: 'Drafts reminders', icon: faEnvelope },
-      { label: 'You approve', icon: faUserCheck, kind: 'approve' },
-      { label: 'Money comes in', icon: faCoins, kind: 'done' },
+      { icon: faCalendarDays },
+      { icon: faFileInvoice },
+      { icon: faEnvelope },
+      { icon: faUserCheck, kind: 'approve' },
+      { icon: faCoins, kind: 'done' },
     ],
   },
   {
     id: 'operations',
-    label: 'Operations',
     icon: faTruck,
-    title: 'Keep things moving.',
-    summary: 'Customers hear about a delay before they have to ask.',
     stages: [
-      { label: 'Delay reported', icon: faTriangleExclamation },
-      { label: 'Finds the orders', icon: faBoxesStacked },
-      { label: 'Tells customers', icon: faEnvelope },
-      { label: 'Updates the board', icon: faTableColumns, kind: 'rule' },
-      { label: 'Nobody chases', icon: faCheck, kind: 'done' },
+      { icon: faTriangleExclamation },
+      { icon: faBoxesStacked },
+      { icon: faEnvelope },
+      { icon: faTableColumns, kind: 'rule' },
+      { icon: faCheck, kind: 'done' },
     ],
   },
   {
     id: 'hr',
-    label: 'HR',
     icon: faPeopleGroup,
-    title: 'Look after your people.',
-    summary: 'A new hire’s first day ready before they arrive.',
     stages: [
-      { label: 'Contract signed', icon: faUserPlus },
-      { label: 'Sets up accounts', icon: faKey },
-      { label: 'Sends the welcome', icon: faEnvelope },
-      { label: 'Manager confirms', icon: faUserCheck, kind: 'approve' },
-      { label: 'Day one ready', icon: faCalendarCheck, kind: 'done' },
+      { icon: faUserPlus },
+      { icon: faKey },
+      { icon: faEnvelope },
+      { icon: faUserCheck, kind: 'approve' },
+      { icon: faCalendarCheck, kind: 'done' },
     ],
   },
 ]
+
+/** The homepage's departments: the structure above joined with the catalog's words. */
+export const useTeams = (): Team[] => {
+  const { teams } = useCopy('hero').departments
+  return useMemo(
+    () =>
+      structure.map(({ id, icon, stages }) => {
+        const words = teams[id]
+        return {
+          id,
+          icon,
+          label: words.label,
+          title: words.title,
+          summary: words.summary,
+          stages: stages.map((stage, i) => ({ ...stage, label: words.stages[i] as string })),
+        }
+      }),
+    [teams],
+  )
+}

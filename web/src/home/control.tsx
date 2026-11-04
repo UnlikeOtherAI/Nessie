@@ -16,7 +16,11 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { control, type ControlId } from './content'
+import { fill, type Catalogs } from '../i18n/catalog'
+import { Rich } from '../i18n/rich'
+import { agentAddress, useControlCopy, type ControlId } from './content'
+
+type PanelCopy = Catalogs['home']['control']['panel']
 
 // "A bigger team. Full control.": the four promises on the left, one panel on
 // the right that replays the active one. The promises advance on their own
@@ -31,6 +35,7 @@ function prefersReducedMotion() {
 }
 
 export function Control() {
+  const control = useControlCopy()
   const [active, setActive] = useState(0)
   const [tick, setTick] = useState(0)
   const [auto, setAuto] = useState(true)
@@ -104,7 +109,7 @@ export function Control() {
           </ol>
           <div aria-hidden="true" className="n-control-stage">
             <div className="n-control-panel" key={item.id}>
-              <Panel id={item.id} tick={tick} />
+              <Panel copy={control.panel} id={item.id} tick={tick} />
             </div>
           </div>
         </div>
@@ -133,95 +138,93 @@ function Field({ label, value, typed }: { label: string; value: string; typed: b
   )
 }
 
-function Panel({ id, tick }: { id: ControlId; tick: number }) {
+function Panel({ copy, id, tick }: { copy: PanelCopy; id: ControlId; tick: number }) {
   switch (id) {
     case 'hire':
       return (
         <>
-          <Head icon={faUserPlus} sub="UnlikeOtherAI · Sales team" title="New AI employee" />
-          <Field label="Name" typed={tick >= 1} value="Finn" />
-          <Field label="Role" typed={tick >= 2} value="Sales agent" />
-          <Field label="Responsible person" typed={tick >= 3} value="Alex Morgan" />
+          <Head icon={faUserPlus} sub={copy.hire.sub} title={copy.hire.title} />
+          <Field label={copy.hire.name} typed={tick >= 1} value={copy.hire.agentName} />
+          <Field label={copy.hire.role} typed={tick >= 2} value={copy.hire.agentRole} />
+          <Field label={copy.hire.responsible} typed={tick >= 3} value={copy.hire.person} />
           <div className={on(tick >= 4, 'n-cp-note')}>
-            <FontAwesomeIcon icon={faEnvelope} /> Its own address: <b>finn@unlikeotherai.com</b>
+            <FontAwesomeIcon icon={faEnvelope} /> <Rich text={fill(copy.hire.address, { address: agentAddress })} />
           </div>
           <div className={on(tick >= 5, 'n-cp-result')}>
             <span className="n-cp-agent"><FontAwesomeIcon icon={faHandshake} /></span>
-            Finn joined the Sales team
+            {copy.hire.joined}
             <FontAwesomeIcon className="n-cp-ok" icon={faCheck} />
           </div>
         </>
       )
     case 'scope': {
-      const grants: [IconDefinition, string, boolean][] = [
-        [faHashtag, '#sales', true],
-        [faDatabase, 'CRM · contacts and deals', true],
-        [faFolderOpen, 'Docs › Sales playbook', true],
-        [faLock, '#leadership', false],
-        [faLock, 'Finance spreadsheets', false],
+      const grants: [IconDefinition, keyof PanelCopy['scope']['grants'], boolean][] = [
+        [faHashtag, 'sales', true],
+        [faDatabase, 'crm', true],
+        [faFolderOpen, 'playbook', true],
+        [faLock, 'leadership', false],
+        [faLock, 'finance', false],
       ]
       return (
         <>
-          <Head icon={faKey} sub="What Finn can see and use" title="Access" />
-          {grants.map(([icon, label, granted], i) => {
+          <Head icon={faKey} sub={copy.scope.sub} title={copy.scope.title} />
+          {grants.map(([icon, grant, granted], i) => {
             const decided = tick > i
             return (
-              <div className={granted ? 'n-cp-grant' : 'n-cp-grant n-cp-grant-closed'} key={label}>
+              <div className={granted ? 'n-cp-grant' : 'n-cp-grant n-cp-grant-closed'} key={grant}>
                 <FontAwesomeIcon icon={icon} />
-                <span>{label}</span>
+                <span>{copy.scope.grants[grant]}</span>
                 <span className={on(decided && granted, 'n-cp-switch')}><i /></span>
-                <em className={on(decided, 'n-cp-grant-state')}>{granted ? 'Granted' : 'Not granted'}</em>
+                <em className={on(decided, 'n-cp-grant-state')}>{granted ? copy.scope.granted : copy.scope.notGranted}</em>
               </div>
             )
           })}
         </>
       )
     }
-    case 'sso': {
-      const people = [['Alex Morgan', 'Leadership'], ['Emma Wilson', 'Sales'], ['Daniel Hart', 'Engineering']]
+    case 'sso':
       return (
         <>
-          <Head icon={faUsers} sub="Your identity provider" title="Single sign-on" />
+          <Head icon={faUsers} sub={copy.sso.sub} title={copy.sso.title} />
           <div className={on(tick >= 1, 'n-cp-sso')}>
             <span className="n-cp-sso-dot" />
-            {tick >= 1 ? 'Connected to your SSO · SAML' : 'Connecting…'}
+            {tick >= 1 ? copy.sso.connected : copy.sso.connecting}
           </div>
-          {people.map(([name, team], i) => (
+          {copy.sso.people.map(({ name, team }, i) => (
             <div className={on(tick >= i + 2, 'n-cp-person')} key={name}>
-              <span className="n-cp-face">{name?.split(' ').map((part) => part[0]).join('')}</span>
+              <span className="n-cp-face">{name.split(' ').map((part) => part[0]).join('')}</span>
               <b>{name}</b>
               <em>{team}</em>
             </div>
           ))}
           <div className={on(tick >= 5, 'n-cp-result')}>
-            Synced 48 people in 6 teams · no second copy
+            {copy.sso.synced}
             <FontAwesomeIcon className="n-cp-ok" icon={faCheck} />
           </div>
         </>
       )
-    }
     case 'host': {
-      const checks: [IconDefinition, string][] = [
-        [faDatabase, 'Database · your PostgreSQL'],
-        [faHardDrive, 'Files · your storage bucket'],
-        [faMicrochip, 'Models · your own AI accounts'],
+      const checks: [IconDefinition, keyof PanelCopy['host']['checks']][] = [
+        [faDatabase, 'database'],
+        [faHardDrive, 'files'],
+        [faMicrochip, 'models'],
       ]
       return (
         <>
-          <Head icon={faServer} sub="Frankfurt · EU" title="nessie.works" />
+          <Head icon={faServer} sub={copy.host.sub} title="nessie.works" />
           <div className={on(tick >= 1, 'n-cp-server')}>
             <span className="n-cp-lights"><i /><i /><i /></span>
-            Your servers · your data stays here
+            {copy.host.servers}
           </div>
-          {checks.map(([icon, label], i) => (
-            <div className={on(tick >= i + 2, 'n-cp-check')} key={label}>
+          {checks.map(([icon, check], i) => (
+            <div className={on(tick >= i + 2, 'n-cp-check')} key={check}>
               <FontAwesomeIcon icon={icon} />
-              {label}
+              {copy.host.checks[check]}
               <FontAwesomeIcon className="n-cp-ok" icon={faCheck} />
             </div>
           ))}
           <div className={on(tick >= 5, 'n-cp-result')}>
-            Free for your organisation’s internal use
+            {copy.host.free}
             <FontAwesomeIcon className="n-cp-ok" icon={faCheck} />
           </div>
         </>

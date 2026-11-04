@@ -1,0 +1,7 @@
+{
+  "label": "Taalvoorstel",
+  "question": "Wil je deze website lezen in de taal {{language}}?",
+  "hint": "Je kunt de taal altijd wijzigen via het menu bovenaan de pagina.",
+  "accept": "Ja, schakel over naar {{language}}",
+  "decline": "Nee, blijf bij {{language}}"
+}

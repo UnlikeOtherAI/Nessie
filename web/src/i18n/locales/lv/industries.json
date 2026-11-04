@@ -1,0 +1,1155 @@
+{
+  "page": {
+    "kicker": "Nozare · {{label}}",
+    "cta": "Pieprasīt ielūgumu",
+    "intro": "Situācija",
+    "day": "Dienas darbs",
+    "tabs": "Darba virzieni",
+    "next": {
+      "kicker": "Patstāvīgi",
+      "title": "Ko tas dara tālāk bez lūguma.",
+      "text": "Katra kartīte atskaņo vienu darbību, ko aģenti veic paši, bez lūguma šajā darba nozarē. Vārdi ir šīs nozares; mehānisms ir tas pats, ko izmanto katra Nessie komanda."
+    },
+    "together": {
+      "kicker": "Joprojām saziņas platforma",
+      "text": "Nessie pirmkārt ir tērzēšanas platforma: kanāli, pavedieni, privātās ziņas un zvani. Jūsu cilvēki un aģenti plāno vienās telpās, kopīgi lemj par stratēģiju un redz viens otra darbu. Neviens nepaliek ārpus procesa."
+    },
+    "suite": {
+      "title": "Uz ko šī lapa balstās",
+      "text": "Nessie daļas, uz kurām balstās šī lapa; katra no tām izskaidrota savā lapā."
+    }
+  },
+  "items": {
+    "breweries": {
+      "intro": [
+        "Alus darītavas pārdošanas problēma nav alus, bet darbs ar kontaktiem. Ir tūkstošiem krogu, katram vajadzīga pirmā ziņa, atkārtota ziņa, paraugs un zvans, bet cilvēki, kuriem vajadzētu liet alu degustācijās, tā vietā raksta e-pastus, uz kuriem neviens neatbild.",
+        "Nessie aģenti izpēta katru krogu valstī, kas pārdod amatniecisko alu, noskaidro, kuri der, un sāk sarunu tā, kā jūsu pārdevēji to izvēlas: vispirms īsziņa, pēc tam e-pasts ar piedāvājumu, kad krogs atbild. Katra atkārtotā ziņa tiek nosūtīta laikā. Pirms piedāvājuma nosūtīšanas aģents pārbauda jūsu krājumus, tāpēc nekad nesola mucu, kas vairs nav."
+      ],
+      "lines": {
+        "leads": {
+          "label": "Krogu meklēšana",
+          "title": "Katrs krogs valstī sarakstā līdz pirmdienai.",
+          "summary": "Aģents lasa katalogus, kartes un krogu pašu vietnes un sociālo tīklu lapas un sastāda sarakstu ar alu, ko katrs jau pārdod.",
+          "stages": [
+            "Jūs norādāt reģionu",
+            "Pēta krogus",
+            "Novērtē atbilstību",
+            "Pievieno CRM",
+            "Saraksts gatavs"
+          ]
+        },
+        "outreach": {
+          "label": "Pirmais kontakts",
+          "title": "Vispirms īsziņa, tad piedāvājums, tad atkārtota ziņa. Nekad neaizmirsts.",
+          "summary": "Jūsu pārdevējs reizi apstiprina stratēģiju. Aģents nosūta pirmo īsziņu, un, kad krodzinieks atbild „Labi, sūtiet”, seko e-pasts ar piedāvājumu.",
+          "stages": [
+            "Stratēģija apstiprināta",
+            "Nosūta īsziņu",
+            "Krodzinieks atbild",
+            "Nosūta piedāvājumu e-pastā",
+            "Atkārtota ziņa ieplānota"
+          ]
+        },
+        "stock": {
+          "label": "Krājumi",
+          "title": "Piedāvā tikai to, kas ir aukstajā noliktavā.",
+          "summary": "Pirms katra piedāvājuma aģents pārbauda krājumus. IPA, kas pagājušajā nedēļā izpārdota, sarakstā nav; jaunais pale ale, kas vakar ienāca, ir.",
+          "stages": [
+            "Pieprasīts piedāvājums",
+            "Pārbauda krājumus",
+            "Sagatavo piedāvājumu",
+            "Atbilst jūsu noteikumiem",
+            "Nosūtīts, precīzs"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Veido sarakstu, kamēr jūs brūvējat",
+          "text": "Katru nedēļu pārbaude notiek pār reģionu, ko jūs norādījāt. Jauni krogi un jauni īpašnieki parādās sarakstā ar to, ko viņi pārdod.",
+          "demo": {
+            "source": "Krogi · Jorkšīra",
+            "query": "amatniecisko alu krogi",
+            "found": [
+              "The Grey Horse, Līdsa · 8 amatniecisko alus krāni",
+              "Brewdog alternatīva: Northern Monk Refectory",
+              "The Fox, Harogeita · jauns īpašnieks"
+            ],
+            "chip": "142 krogi sarakstā · 19 jauni šonedēļ"
+          }
+        },
+        {
+          "title": "Sākas ar īsziņu, kā vienojāties",
+          "text": "Pirmā ziņa ir īsa un tiek nosūtīta īsziņā. Jūsu pārdevējs apstiprina partiju kanālā #pārdošana; atbilde pārceļ sarunu uz e-pastu, kur ir piedāvājums.",
+          "demo": {
+            "channel": "pārdošana",
+            "members": "2 cilvēki · 1 aģents",
+            "person": "Priya Shah",
+            "agent": "Scout",
+            "ask": "3. partija izskatās labi — sūtiet īsziņas.",
+            "reply": "Nosūtītas 40 īsziņas. 11 atbildēja jā; to piedāvājumi nosūtīti e-pastā, un atkārtotās ziņas ieplānotas.",
+            "chip": "11 siltas iespējas nodotas Priyai"
+          }
+        },
+        {
+          "title": "Pārbauda krājumus, pirms sola",
+          "text": "Krogam nosūtītais piedāvājums atbilst aukstajai noliktavai. Ja alus beidzas, aģents to aizstāj ar pieejamu.",
+          "demo": {
+            "system": "Krājumi · Aukstā noliktava",
+            "ask": "IPA palicis 4 kegas — piedāvāt pale ale?",
+            "chip": "Piedāvājums nosūtīts ar pale ale · IPA atturēts",
+            "items": [
+              "Pale ale (mucā)",
+              "IPA (kegā)",
+              "Stouts (mucā)"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Pārdevēji lemj par stratēģiju; aģenti veic darbu",
+        "text": "Stratēģiju — vispirms īsziņa, ko zvanīt, ko piedāvāt — vienojas jūsu pārdevēji un aģenti kanālā #pārdošana, un katra partija tiek nosūtīta tikai pēc cilvēka apstiprinājuma. Kad krogs piekrīt, aģents nodod to pārdevējam ar visu vēsturi. Jūsu komanda dienu pavada ar siltiem kontaktiem un degustācijām, nevis ar pirmajām ziņām.",
+        "points": [
+          "Pārdevējs apstiprina katru kontaktu partiju un katru piedāvājumu.",
+          "Siltu atbildi cilvēkam nodod ar visu sarakstes vēsturi.",
+          "Krājumi tiek nolasīti reāllaikā; aģents nekad nepārsola."
+        ]
+      }
+    },
+    "escapeRooms": {
+      "intro": [
+        "Neliela izbēgšanas istaba dzīvo no rezervācijām. Kontaktu veidlapa piepildās naktī, rezervāciju kalendārā ir tukšumi, ko neviens nepaspēj aizpildīt, un jaunumu vēstule tiek nosūtīta, kad kāds beidzot tam tiek pie. Tūristi raksta japāņu, spāņu un vācu valodā, un saņemtā atbilde ir novēlota vai nesaprotamā valodā.",
+        "Ar Nessie vietas aģenti izlasa katru veidlapu un katru e-pastu, atbild, pamatojoties uz to, ko jūs esat pastāstījis par savām istabām, uztur kalendāru un nosūta jaunumu vēstuli katram cilvēkam valodā, kurā viņš rakstīja. Kad istaba applūst un sestdiena jāpārceļ, aģents atrod visus, kas bija pierakstīti, un informē viņus, pirms viņi dodas ceļā."
+      ],
+      "lines": {
+        "bookings": {
+          "label": "Rezervācijas",
+          "title": "Katrs pieprasījums kļūst par rezervāciju vai skaidru atbildi.",
+          "summary": "Japāņu ģimene pusnaktī jautā par sestdienu. Līdz jūs pamostaties, viņi ir pierakstīti un saņēmuši norādes.",
+          "stages": [
+            "Veidlapa pusnaktī",
+            "Izlasa japāņu valodā",
+            "Pārbauda kalendāru",
+            "Atbilst jūsu noteikumiem",
+            "Rezervēts un apstiprināts"
+          ]
+        },
+        "incident": {
+          "label": "Incidents",
+          "title": "Kad sestdiena jāpārceļ, visi uzzina, pirms iziet no mājām.",
+          "summary": "Viena jūsu ziņa: „Faraona istaba šajā nedēļas nogalē ir slēgta.” Aģents atrod katru rezervāciju, sagatavo pārcelšanas piedāvājumu un nosūta to, kad jūs to apstiprināt.",
+          "stages": [
+            "Jūs ziņojat par to",
+            "Atrod rezervācijas",
+            "Sagatavo piedāvājumus",
+            "Jūs apstiprināt",
+            "Visi informēti"
+          ]
+        },
+        "newsletter": {
+          "label": "Jaunumu vēstule",
+          "title": "Viena jaunumu vēstule, uzrakstīta vienreiz, izlasīta divpadsmit valodās.",
+          "summary": "Jūs rakstāt ziņas par jauno istabu. Katrs abonents to saņem valodā, kurā pieteicās, un aģents atkārtoti sazinās ar tiem, kas to atvēra.",
+          "stages": [
+            "Jūs rakstāt ziņas",
+            "Tulko katram lasītājam",
+            "Jūs apstiprināt",
+            "Sūta sarakstam",
+            "Atkārtoti sazinās ar atvērējiem"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Atbild uz veidlapu, pirms jūs esat nomodā",
+          "text": "Katrs kontaktu veidlapas iesniegums tiek izlasīts, atbildēts, pamatojoties uz jūsu piezīmēm par istabām, un rezervēts, ja apmeklētājs lūdz laiku.",
+          "demo": {
+            "from": "Yuki Tanaka",
+            "ask": "土曜日の午後、4人で予約できますか？",
+            "slots": [
+              "Se 13:00",
+              "Se 14:30",
+              "Se 16:00",
+              "Se 17:30"
+            ],
+            "chip": "Rezervēts se 16:00 · apstiprināts japāņu valodā"
+          }
+        },
+        {
+          "title": "Informē rezervētos apmeklētājus par izmaiņām",
+          "text": "Incidents, slēgšana vai vēlāka atvēršana: aģents atrod, kam tas ietekmē, un katram nosūta vienu ziņu viņa valodā.",
+          "demo": {
+            "channel": "E-pasts · 14 rezervācijas šajā sestdienā",
+            "message": "Faraona istaba sestdien ir slēgta. Šeit ir divi jauni laiki vai pilna atmaksa.",
+            "languages": [
+              "Japāņu",
+              "Spāņu",
+              "Vācu"
+            ],
+            "chip": "Nosūtītas 14 · 9 pārrezervētas · 2 atmaksātas"
+          }
+        },
+        {
+          "title": "Uztur jaunumu vēstuli",
+          "text": "Saraksts aug no pierakstīšanās veidlapas jūsu vietnē. Aģents sagatavo mēneša e-pastu; jūs to apstiprināt; tas tiek nosūtīts, un aģents ziņo, kurš to atvēra.",
+          "demo": {
+            "when": "Pirmā pirmdiena · 09:00",
+            "chores": [
+              "Sagatavot šī mēneša jaunumu vēstuli",
+              "Tulkot 12 valodās",
+              "Ziņot par pagājušā mēneša atvēršanām"
+            ],
+            "chip": "Melnraksts gatavs jūsu apstiprinājumam"
+          }
+        }
+      ],
+      "together": {
+        "title": "Joprojām jūsu vieta, joprojām jūsu balss",
+        "text": "Aģenti strādā tajos pašos kanālos kā jūsu darbinieki. Jautājumu par grupu ar divdesmit cilvēkiem uzdod kanālā #rezervācijas, un to atbild maiņā esošais cilvēks; aģents dara pārējo. Apmeklētājiem nekas netiek nosūtīts bez jūsu apstiprinājuma, un, kad jūs reiz izlabojat atbildi, tā neatgriežas.",
+        "points": [
+          "Jūs apstiprināt katru ziņu par rezervācijas izmaiņām.",
+          "Darbinieki un aģenti plāno nedēļas nogali vienā kanālā.",
+          "Apmeklētājs, kurš dod priekšroku cilvēkam, to saņem: aģents nodod sarunu."
+        ]
+      }
+    },
+    "hotels": {
+      "intro": [
+        "Viesi uzdod tos pašus jautājumus jebkurā diennakts laikā: vai var ieiet agrāk, vai ir stāvvieta, cik tālu ir stacija, vai var nosūtīt rēķinu. Uzņemšanas darbinieks atbild uz tiem, uz ko var, pārējie gaida līdz rītam.",
+        "Nessie aģenti glabā visu, ko jūs zināt par īpašumu, un atbild no tā viesa dzimtajā valodā, kanālā, ko viesis izmantoja. Viņi pieņem viesnīcas rezervāciju pieprasījumus, nosūta ierašanās informāciju un ziņo par neparastām lietām jūsu komandai kanālā, kur jūs jau strādājat."
+      ],
+      "lines": {
+        "enquiry": {
+          "label": "Pieprasījumi",
+          "title": "Pieprasījums pulksten 2 naktī ir rezervācija līdz 2:05.",
+          "summary": "Viesis raksta vāciski, aģents pārbauda pieejamību un jūsu cenas un atbild vāciski ar rezervācijas saiti.",
+          "stages": [
+            "Viesis raksta",
+            "Pārbauda pieejamību",
+            "Piedāvā jūsu cenu",
+            "Atbilst jūsu noteikumiem",
+            "Rezervēts"
+          ]
+        },
+        "arrival": {
+          "label": "Ierašanās",
+          "title": "Katram viesim ir viss nepieciešamais, pirms viņš ierodas.",
+          "summary": "Trīs dienas pirms ierašanās katrs viesis saņem norādes, durvju kodu un vietējos padomus savā valodā, un aģents atbild uz atbildēm.",
+          "stages": [
+            "Trīs dienas pirms",
+            "Sagatavo sveicienu",
+            "Tulko katram viesim",
+            "Sūta WhatsApp",
+            "Atbild uz atbildēm"
+          ]
+        },
+        "phone": {
+          "label": "Telefons",
+          "title": "Uz tālruni atbild tad, kad neviens nesēž pie galda.",
+          "summary": "Aģents pieņem zvanu, atbild uz to, ko var, pamatojoties uz jūsu piezīmēm, un atstāj kopsavilkumu rīta maiņai par visu, ko nevarēja atrisināt.",
+          "stages": [
+            "Zvana tālrunis",
+            "Aģents atbild",
+            "Pārbauda jūsu piezīmes",
+            "Kopsavilkums uz #uzņemšana",
+            "Rīta maiņa turpina"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Atbild viesim viņa valodā",
+          "text": "Viesis raksta vāciski; aģents atbild vāciski, pamatojoties uz jūsu aprakstu par numuriem un iekšējiem noteikumiem.",
+          "demo": {
+            "from": "Lena Fischer",
+            "ask": "Können wir am Freitag schon um 11 Uhr einchecken?",
+            "working": "Pārbauda piektdienas izbraukšanas…",
+            "checked": "4. numurs ir brīvs no 10:00 piektdien",
+            "agent": "Uzņemšana",
+            "subject": "Früher Check-in",
+            "reply": "Ja, gern — Zimmer 4 ist ab 11 Uhr bereit.",
+            "chip": "Atbildēts vāciski 2 minūtēs"
+          }
+        },
+        {
+          "title": "Nosūta ierašanās informāciju visiem",
+          "text": "Viens sveiciena ziņojums, ko uzrakstījāt vienreiz jūs, sasniedz katru ierodošos viesi viņa dzimtajā valodā trīs dienas pirms ceļojuma.",
+          "demo": {
+            "channel": "WhatsApp · ierašanās šajā piektdienā",
+            "message": "Jūsu numurs ir gatavs no 15:00. Durvju kods un norādes ir zemāk.",
+            "languages": [
+              "Vācu",
+              "Franču",
+              "Itāļu"
+            ],
+            "chip": "Nosūtītas 11 · atbildēti 3 jautājumi"
+          }
+        },
+        {
+          "title": "Norāda to, ko nevar atrisināt",
+          "text": "Viesis vēlas vēlu izrakstīšanos pilnā dienā. Aģents jautā kanālā #uzņemšana, un maiņā esošais cilvēks lemj ar vienu pieskārienu.",
+          "demo": {
+            "channel": "uzņemšana",
+            "members": "3 cilvēki · 1 aģents",
+            "person": "Uzņemšanas aģents",
+            "agent": "Sam",
+            "ask": "Numurs 7 lūdz izrakstīšanos 14:00 svētdien — numuru atbrīvo 15:00. Atļaut?",
+            "reply": "Jā, atļaut. Pasakiet, ka 14:00 ir labi.",
+            "chip": "Viesis informēts 1 minūtē"
+          }
+        }
+      ],
+      "together": {
+        "title": "Jūsu komanda nosaka noteikumus; aģenti tos ievēro",
+        "text": "Mājas noteikumi, cenas un izņēmumi ir jūsu. Aģenti strādā to ietvaros un jautā, kad kaut kas neiekļaujas. Uzņemšana, istabu uzkopšana un aģenti kopīgi izmanto tos pašus kanālus, tāpēc vēlu ierašanos vai bojātu katlu visi redz vienā pavedienā.",
+        "points": [
+          "Cenas un atmaksas mainās tikai ar cilvēka apstiprinājumu.",
+          "Viesa sūdzība vienmēr nonāk pie cilvēka.",
+          "Istabu uzkopšana redz aģenta ierašanās sarakstu tajā pašā kanālā."
+        ]
+      }
+    },
+    "restaurants": {
+      "intro": [
+        "Restorāns darbojas uz desmitiem mazu lēmumu dienā, kam servisa laikā nav laika: piegādātāja pasūtījums, galds, kas divreiz rezervēts, atsauksme, kam vajadzīga atbilde, pastāvīgie apmeklētāji, kam vajadzētu zināt par piektdienas īpašo piedāvājumu.",
+        "Nessie aģenti piesakās jūsu krājumu sistēmā, jūsu rezervāciju grāmatā un sociālajos kontos. Viņi seko krājumiem un pamana, ka burgeru kotletes, vēžveidīgie un daži dārzeņi beigsies pirms sestdienas. Trešdien viņi jautā: „Vai vēlaties, lai veicu pasūtījumu, lai nedēļas nogalē nebūtu trūkuma?” Jūs sakāt jā, un tas ir izdarīts."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Krājumi",
+          "title": "Pasūtījums tiek veikts trešdien, nevis sestdienas rītā.",
+          "summary": "Aģents katru dienu lasa krājumu sistēmu. Kad redz, ka nedēļas nogale būs īsa, tas sagatavo piegādātāja pasūtījumu un jautā jums vienu reizi.",
+          "stages": [
+            "Lasa krājumus",
+            "Redz trūkumu",
+            "Sagatavo pasūtījumu",
+            "Jūs apstiprināt",
+            "Piegādāts piektdien"
+          ]
+        },
+        "reviews": {
+          "label": "Atsauksmes",
+          "title": "Katra atsauksme atbildēta jūsu tonī.",
+          "summary": "Atsauksme parādās Google vai Instagram. Aģents atbild tā, kā jūs to iemācījāt; sūdzība gaida cilvēku.",
+          "stages": [
+            "Atsauksme publicēta",
+            "Lasa rezervāciju",
+            "Sagatavo atbildi",
+            "Atbilst jūsu noteikumiem",
+            "Atbildēts"
+          ]
+        },
+        "regulars": {
+          "label": "Pastāvīgie klienti",
+          "title": "Pastāvīgie klienti uzzina par piektdienas īpašo piedāvājumu īsziņā.",
+          "summary": "Pavārs raksta īpašo piedāvājumu kanālā #virtuve. Aģents to pārvērš par WhatsApp vai īsziņu klientiem, kas teica, ka vēlas to dzirdēt, un reģistrē atbildes.",
+          "stages": [
+            "Pavārs publicē īpašo",
+            "Sagatavo ziņu",
+            "Jūs apstiprināt",
+            "Nosūtīts pastāvīgajiem",
+            "Atbildes reģistrētas"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Uzrauga krājumus jūsu vietā",
+          "text": "Pieslēgts jūsu krājumu pārvaldības sistēmai, aģents redz, kas gandrīz beidzas un ko nedēļas nogales rezervācijas prasīs.",
+          "demo": {
+            "system": "Krājumi · Virtuve",
+            "ask": "Vai vēlaties, lai pasūtu trešdien, lai nedēļas nogalē nebūtu trūkuma?",
+            "chip": "Pasūtījums apstiprināts · piegāde piektdien 07:00",
+            "items": [
+              "Burgeru kotletes",
+              "Vēžveidīgie",
+              "Dārzeņi"
+            ]
+          }
+        },
+        {
+          "title": "Atbild uz atsauksmi tā, kā atbildētu jūs",
+          "text": "Tas ir izlasījis jūsu iepriekšējās atbildes un rezervāciju, par ko ir atsauksme. Pateicība tiek nosūtīta uzreiz; sūdzība tiek sagatavota jums.",
+          "demo": {
+            "network": "Instagram · @thecornerbistro",
+            "post": "Piektdienas īpašais piedāvājums: meža sēņu tagliatelle. Rezervējiet galdu saitē.",
+            "person": "Marta Ruiz",
+            "comment": "Vai tas ir vegetārs? Ar māsu atnākam piektdien!",
+            "reply": "Ir — un mums ir galds diviem pulksten 19:30, ja tas der. Vai to paturēt?",
+            "chip": "Atbildēts 3 minūtēs · galds paturēts"
+          }
+        },
+        {
+          "title": "Pieņem rezervāciju no īsziņas",
+          "text": "Pastāvīgais klients raksta restorāna numuram. Aģents pārbauda grāmatu, piedāvā brīvos galdus un apstiprina to, ko viņš izvēlas.",
+          "demo": {
+            "from": "Daniel Kowalski",
+            "ask": "Galds sešiem sestdienas vakarā?",
+            "slots": [
+              "Se 18:00",
+              "Se 18:30",
+              "Se 20:00",
+              "Se 21:00"
+            ],
+            "chip": "Rezervēts se 20:00 · apstiprināts ar īsziņu"
+          }
+        }
+      ],
+      "together": {
+        "title": "Virtuve, zāle un aģenti vienā telpā",
+        "text": "Pavārs, vadītājs un aģenti izmanto vienus un tos pašus kanālus. Īpašo piedāvājumu kanālā #virtuve publicē cilvēks; aģents to pārvērš par īsziņu pastāvīgajiem klientiem. Piegādātāja pasūtījums gaida īpašnieka „jā”. Ja aģents reiz atbild nepareizi, jūs to pasakāt, un tas vairs nenotiek.",
+        "points": [
+          "Īpašnieks apstiprina katru piegādātāja pasūtījumu un katru atmaksu.",
+          "Sūdzību nekad nevar atbildēt tikai aģents.",
+          "Darbinieki redz, ko aģents nosūtījis un kam, tajā pašā pavedienā."
+        ]
+      }
+    },
+    "accountants": {
+      "intro": [
+        "Prakses laiks pazūd atgādinājumos: bankas izraksti, kas nav atnākuši, kvītis, ko klients pastāvīgi aizmirst, PVN deklarācija, kas jāiesniedz pēc deviņām dienām un vēl nav skaitļu. Partneris, kam vajadzētu konsultēt, raksta atgādinājuma e-pastus.",
+        "Nessie aģenti zina katra klienta termiņus un to, kas katram trūkst. Viņi pieklājīgi atgādina jūsu tonī tajā kanālā, ko klients izmanto, un stāsta, kuri klienti joprojām kavē. Jaunu klientu sagatavo aģents: sadarbības vēstuli, anketu, piekļuvi grāmatvedības sistēmai. Jūsu cilvēki sniedz konsultācijas."
+      ],
+      "lines": {
+        "chase": {
+          "label": "Atgādināšana",
+          "title": "Trūkstošos dokumentus katru nedēļu atgādina jūsu tonī.",
+          "summary": "Aģents zina, kas katram klientam trūkst, un to pieprasa. Kad tas atnāk, aģents to iereģistrē un atzīmē sarakstā. Jūs redzat, kas joprojām kavē.",
+          "stages": [
+            "Pirmdienas pārbaude",
+            "Atrod, kas trūkst",
+            "Atgādina katram klientam",
+            "Iereģistrē saņemto",
+            "Jūs redzat, kas kavē"
+          ]
+        },
+        "deadlines": {
+          "label": "Termiņi",
+          "title": "Katrs iesniegums ir dēlī ar savu datumu.",
+          "summary": "PVN, gada beigas, gada paziņojumi: aģents tos tur dēlī, pārvieto, kad darbs paveikts, un brīdina divas nedēļas iepriekš.",
+          "stages": [
+            "Termiņš iestatīts",
+            "Seko darbam",
+            "Brīdina divas nedēļas iepriekš",
+            "Partneris pārskata",
+            "Iesniegts"
+          ]
+        },
+        "onboarding": {
+          "label": "Jauni klienti",
+          "title": "Jaunais klients ir sagatavots pirms pirmās tikšanās.",
+          "summary": "Sadarbības vēstule nosūtīta, anketa atbildēta, piekļuve grāmatvedības sistēmai pieprasīta: aģents veic sagatavošanu un stāsta, ko uzzināja.",
+          "stages": [
+            "Klients piesakās",
+            "Nosūta vēstuli",
+            "Savāc atbildes",
+            "Partneris apstiprina",
+            "Gatavs konsultēt"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Atgādina par trūkstošo",
+          "text": "Katru pirmdienu aģents raksta klientiem, kas joprojām nav iesnieguši dokumentus, jūsu tonī, un ziņo, kas kavē.",
+          "demo": {
+            "when": "Katru pirmdienu · 08:00",
+            "chores": [
+              "Atgādināt 9 klientiem par izrakstiem",
+              "Iereģistrēt 4, kas atnāca",
+              "Ziņot, kas joprojām kavē"
+            ],
+            "chip": "3 klienti joprojām kavē · partneris informēts"
+          }
+        },
+        {
+          "title": "Atbild uz ceturkšņa jautājumiem",
+          "text": "„Vai to var atskaitīt?” „Kad jāmaksā PVN?” Aģents atbild no jūsu pašu norādēm; viss, kas ir padoms, gaida grāmatvedi.",
+          "demo": {
+            "from": "Tom Barker",
+            "ask": "Kad jāiesniedz mūsu PVN deklarācija un ko jums vēl vajag no manis?",
+            "working": "Pārbauda Tom termiņus un dokumentu sarakstu…",
+            "checked": "Termiņš 7. februāris · trūkst 2 banku izraksti",
+            "agent": "Ashdown",
+            "subject": "PVN deklarācija",
+            "reply": "Termiņš 7. februāris. Mums vēl vajag oktobra un novembra izrakstus.",
+            "chip": "Atbildēts 1 minūtē · padoms nav sniegts"
+          }
+        },
+        {
+          "title": "Uztur dēli pareizu",
+          "text": "Katrs termiņš ir uzdevums. Aģents to pārvieto, kad darbs notiek, un pirms iesniegšanas lūdz partneri to pārskatīt.",
+          "demo": {
+            "ask": "Iesniegt PVN deklarāciju uzņēmumam Barker Ltd · 4 120 £ jāmaksā",
+            "chip": "Pārskatījusi un iesniegusi Priya"
+          }
+        }
+      ],
+      "together": {
+        "title": "Aģenti atgādina; grāmatveži konsultē",
+        "text": "Prakse un tās aģenti katram klientam izmanto vienu kanālu. Aģents veic atgādināšanu, iesniegšanu un sagatavošanu; partneris pārskata katru iesniegumu un sniedz katru padomu. Aģents nekad nekonsultē, un, kad tas nav pārliecināts, tas jautā kanālā.",
+        "points": [
+          "Partneris pārskata katru iesniegumu pirms tā nosūtīšanas.",
+          "Padomu sniedz cilvēks; aģents atbild tikai uz faktiem no jūsu norādēm.",
+          "Klienti vienmēr var sazināties ar savu grāmatvedi, ne tikai ar aģentu."
+        ]
+      }
+    },
+    "charities": {
+      "intro": [
+        "Neliela labdarības organizācija ir ar vienu cilvēku, kas nodarbojas ar ziedojumu vākšanu, komunikāciju un brīvprātīgo dežūru grafiku, parasti vienlaikus. Dotācijas paliek nepieteiktas, jo neviens tās nepamanīja; ziedotājiem pateicas novēloti; brīvprātīgie par sestdienu uzzina piektdienas vakarā.",
+        "Nessie aģenti naktī izpēta dotācijas, uz kurām jūs varat pretendēt, un sagatavo pieteikumus no jūsu gada pārskata, politikām un iepriekšējiem pieteikumiem. Pieci ir gatavi jūsu apstiprinājumam no rīta, un aģents piedāvā meklēt atkal ik pēc divām nedēļām. Katrs ziedojums saņem pateicību jūsu balsī, un brīvprātīgie par sestdienu uzzina pirmdien."
+      ],
+      "lines": {
+        "grants": {
+          "label": "Dotācijas",
+          "title": "Katra dotācija, uz kuru jūs atbilstat, atrasta un sagatavota.",
+          "summary": "Fondi, pašvaldības, loterijas fondi: aģents salīdzina kritērijus ar to, ko jūs darāt, un sagatavo tos, kas der, no jūsu pašu dokumentiem.",
+          "stages": [
+            "Meklē naktī",
+            "Pārbauda atbilstību",
+            "Sagatavo no jūsu dokumentiem",
+            "Jūs apstiprināt",
+            "Iesniegts"
+          ]
+        },
+        "donors": {
+          "label": "Ziedotāji",
+          "title": "Katrs ziedotājs saņem pateicību tajā pašā dienā.",
+          "summary": "Ziedojums ienāk; aģents uzraksta pateicību tā, kā to darītu jūsu direktors, pievieno ziedotāju pareizajam sarakstam un atzīmē, kas viņam rūp.",
+          "stages": [
+            "Ziedojums ienāk",
+            "Sagatavo pateicību",
+            "Atbilst jūsu noteikumiem",
+            "Pievieno CRM",
+            "Pateikts"
+          ]
+        },
+        "volunteers": {
+          "label": "Brīvprātīgie",
+          "title": "Sestdienu organizē pirmdien.",
+          "summary": "Aģents jautā, kas var ierasties, aizpilda dežūru grafiku, nosūta informāciju WhatsApp katra brīvprātīgā valodā un pasaka koordinatoram, kam trūkst.",
+          "stages": [
+            "Pasākums dēlī",
+            "Jautā, kas var ierasties",
+            "Aizpilda grafiku",
+            "Koordinators pārbauda",
+            "Visi informēti"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Atrod dotācijas naktī",
+          "text": "Pajautājiet vienreiz. Aģents meklē, pārbauda kritērijus attiecībā pret jūsu labdarības organizāciju un atgriežas ar tām, ko var laimēt.",
+          "demo": {
+            "source": "Dotāciju devēji · Lielbritānija",
+            "query": "jaunatnes sports, zem 25 000 £",
+            "found": [
+              "Sport England · mazās dotācijas, 3 nedēļas",
+              "Community Fund · Awards for All",
+              "Apgabala fonds · jaunatnes programma"
+            ],
+            "chip": "5 pieteikumi sagatavoti apstiprinājumam"
+          }
+        },
+        {
+          "title": "Gaida jūsu apstiprinājumu iesniegšanai",
+          "text": "Katrs pieteikums ir sagatavots no jūsu pašu dokumentiem un gaida, kad atbildīgā persona to izlasīs un nospiedīs „Apstiprināt”.",
+          "demo": {
+            "ask": "Iesniegt Sport England mazo dotāciju · 9 800 £",
+            "chip": "Apstiprinājusi Hana · iesniegts"
+          }
+        },
+        {
+          "title": "Informē brīvprātīgos",
+          "text": "Viena ziņa par sestdienu sasniedz katru brīvprātīgo grafikā viņa dzimtajā valodā WhatsApp.",
+          "demo": {
+            "channel": "WhatsApp · sestdienas 18 brīvprātīgie",
+            "message": "Sestdien: sanāksim pie paviljona pulksten 09:00. Atstarojošās vestes un cimdi tiks nodrošināti; paņemiet ūdeni.",
+            "languages": [
+              "Angļu",
+              "Urdu",
+              "Poļu"
+            ],
+            "chip": "Nosūtītas 18 · apstiprinājuši 16 · 2 atgādināti"
+          }
+        }
+      ],
+      "together": {
+        "title": "Aģenti meklē; jūsu cilvēki izlemj, ko pieprasīt",
+        "text": "Direktors, ziedojumu vācējs un aģenti strādā vienos un tajos pašos kanālos. Aģents atnes dotācijas un melnrakstus; cilvēki izlemj, kuras iesniegt un ko labdarības organizācija apsolīs. Attiecības ar ziedotājiem paliek pie cilvēkiem; aģents nodrošina, ka neviens netiek aizmirsts.",
+        "points": [
+          "Cilvēks apstiprina katru pieteikumu un katru ziņojumu ziedotājam.",
+          "Aģents paskaidro, kāpēc dotācija atbilst, un mācās no tā, ko jūs noraidāt.",
+          "Brīvprātīgie un ziedotāji vienmēr var sazināties ar cilvēku."
+        ]
+      }
+    },
+    "clinics": {
+      "intro": [
+        "Ikviens, kas strādā ar pierakstiem, zina klusa tālruņa cenu: rezervācija, kas aizgāja uz salonu pāri ielai, jo neviens nepacēla klausuli; laiks, kas palika tukšs, jo atcelšana tika paziņota astoņos no rīta.",
+        "Nessie aģenti atbild uz tālruni, tīmekļa vietnes tērzēšanā, WhatsApp un e-pastā. Viņi ieraksta pierakstus jūsu kalendārā, divas dienas iepriekš nosūta atgādinājumu, un, kad kāds atceļ, piedāvā laiku gaidītāju sarakstam, pirms recepcijas darbiniece pat novilkusi mēteli. Jautājumus, uz kuriem jūs atbildat divdesmit reizes dienā, aģenti atbild no jūsu pašu piezīmēm."
+      ],
+      "lines": {
+        "booking": {
+          "label": "Pieraksti",
+          "title": "Pierakstīts tajā kanālā, ko viņi izmantoja.",
+          "summary": "Īsziņa, zvans, ziņa Instagram: aģents lasa kalendāru, piedāvā laikus un apstiprina to, ko viņi izvēlas.",
+          "stages": [
+            "Klients raksta vai zvana",
+            "Lasa kalendāru",
+            "Piedāvā brīvos laikus",
+            "Atbilst jūsu noteikumiem",
+            "Ierakstīts un atgādināts"
+          ]
+        },
+        "cancellation": {
+          "label": "Atcelšanas",
+          "title": "Atcelto laiku aizpilda, pirms tas jūs maksā.",
+          "summary": "Pulksten 10:00 pieraksts atcelts plkst. 08:10. Līdz 08:20 aģents to piedāvājis trim gaidītājiem, un pirmais, kas piekrīt, to saņem.",
+          "stages": [
+            "Atcelšana plkst. 08:10",
+            "Lasa gaidītāju sarakstu",
+            "Piedāvā laiku",
+            "Pirmais „jā” uzvar",
+            "Kalendārs atkal pilns"
+          ]
+        },
+        "questions": {
+          "label": "Jautājumi",
+          "title": "Divdesmit ikdienas jautājumi, atbildēti no jūsu piezīmēm.",
+          "summary": "Stāvvieta, cenas, ko ņemt līdzi, cik ilgs laiks: aģents atbild no tā, ko reiz uzrakstījāt. Viss, kas ir medicīnisks vai neparasts, nonāk pie cilvēka.",
+          "stages": [
+            "Jautājums ienāk",
+            "Pārbauda jūsu piezīmes",
+            "Atbild skaidri",
+            "Neparasts → cilvēks",
+            "Atbildēts"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Piesaka no īsziņas",
+          "text": "Klients raksta studijas numuram. Aģents lasa kalendāru un piedāvā brīvos laikus; pieraksts un atgādinājums tiek iestatīti uzreiz.",
+          "demo": {
+            "from": "Sofia Rossi",
+            "ask": "Vai ir iespēja ceturtdienas pēcpusdienā griezties un krāsoties?",
+            "slots": [
+              "Ce 13:00",
+              "Ce 14:30",
+              "Ce 16:00",
+              "Pk 10:00"
+            ],
+            "chip": "Ierakstīts ce 16:00 pie Leah · atgādinājums otrdien"
+          }
+        },
+        {
+          "title": "Aizpilda atcelto laiku",
+          "text": "Laiks tiek piedāvāts gaidītāju sarakstam, tiklīdz tas atbrīvojas, un katrs cilvēks saņem ziņu savā valodā.",
+          "demo": {
+            "channel": "Īsziņa · gaidītāju saraksts, 3 cilvēki",
+            "message": "10:00 laiks šodien tikko atbrīvojās. Pirmais, kas atbild, to saņem.",
+            "languages": [
+              "Angļu",
+              "Rumāņu",
+              "Spāņu"
+            ],
+            "chip": "Aizpildīts 6 minūtēs"
+          }
+        },
+        {
+          "title": "Katru dienu sūta atgādinājumus",
+          "text": "Divas dienas iepriekš katram pierakstam tiek nosūtīts atgādinājums. Atbildes, kurās vajadzīgas izmaiņas, tiek pārrezervētas; pārējie kalendārā tiek apstiprināti.",
+          "demo": {
+            "when": "Katru dienu · 09:00",
+            "chores": [
+              "Atgādināt ceturtdienas 14 klientiem",
+              "Pārrezervēt 2, kas atbildēja",
+              "Apstiprināt pārējos kalendārā"
+            ],
+            "chip": "Izdarīts · 1 neierašanās risks atzīmēts"
+          }
+        }
+      ],
+      "together": {
+        "title": "Jūsu reģistratūra, bez garlaicīgā darba",
+        "text": "Recepcijas darbinieks un aģenti strādā vienā kanālā. Aģents ieraksta un atgādina; recepcijas darbinieks runā ar klientu, kas vēlas parunāties, un reiz pasaka aģentam, ja kaut kas jādara citādi. Viss, kas ir medicīnisks, personīgs vai neparasts, ir cilvēka darbs.",
+        "points": [
+          "Cenas un atcelšanas maksas mainās tikai tad, kad jūs to pasakāt.",
+          "Viss medicīnisks vai personīgs vienmēr tiek nodots cilvēkam.",
+          "Darbinieki redz katru pierakstu, ko aģents izveidojis, kalendārā un kanālā."
+        ]
+      }
+    },
+    "recruiters": {
+      "intro": [
+        "Konsultanta apmaksājamā stunda ir tā, kas pavadīta ar kandidātu, kas der amatam, vai ar klientu, kas drīz nolems pieņemt darbā. Pārējā diena aiziet kandidātu meklēšanā, pirmajās atlasēs, laika saskaņošanā un sekošanā, kas netika veikta.",
+        "Nessie aģenti katrai lomai pārmeklē darba portālus un jūsu pašu datubāzi, nosūta pirmo ziņu, veic atlases jautājumus, ko jūsu konsultants sagatavojis, un ieraksta interviju abu kalendāros. Katrs kandidāts un klients saņem sekošanu laikā. Konsultants redz īso sarakstu, nevis kaudzi."
+      ],
+      "lines": {
+        "sourcing": {
+          "label": "Meklēšana",
+          "title": "Īsais saraksts katrai lomai no rīta.",
+          "summary": "Aģents naktī pārmeklē portālus un jūsu datubāzi, novērtē katru kandidātu pret uzdevumu, un konsultants sāk dienu ar desmit vārdiem.",
+          "stages": [
+            "Loma atvērta",
+            "Meklē naktī",
+            "Novērtē atbilstību",
+            "Konsultants izvēlas",
+            "Īsais saraksts: 10"
+          ]
+        },
+        "screening": {
+          "label": "Atlase",
+          "title": "Pirmo atlasi veic pats, ar jūsu jautājumiem.",
+          "summary": "Aģents raksta katram kandidātam, uzdod konsultanta jautājumus un ieraksta atbildes ierakstā. Alga, brīdinājuma termiņš, tiesības strādāt: nokārtots pirms zvana.",
+          "stages": [
+            "Raksta kandidātam",
+            "Uzdod jūsu jautājumus",
+            "Ieraksta atbildes",
+            "Atbilst jūsu noteikumiem",
+            "Gatavs zvanam"
+          ]
+        },
+        "interviews": {
+          "label": "Intervijas",
+          "title": "Intervijas ierakstītas bez laika saskaņošanas.",
+          "summary": "Aģents atrod laiku, kas der klientam un kandidātam, nosūta uzaicinājumus un sagatavošanās piezīmes, un pēc tam vāc atsauksmes.",
+          "stages": [
+            "Klients piekrīt",
+            "Atrod laiku",
+            "Nosūta uzaicinājumus",
+            "Vāc atsauksmes",
+            "Piedāvājuma posms"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Meklē naktī",
+          "text": "Darba portāli un jūsu pašu datubāze tiek lasīti katru nakti katrai atvērtai lomai. Tas, kas atbilst, tiek novērtēts un gaida no rīta.",
+          "demo": {
+            "source": "Portāli + datubāze · 6 atvērtas lomas",
+            "query": "Senior QS, Mančestra",
+            "found": [
+              "J. Okafor · QS, 7 gadi, brīdinājums 4 nedēļas",
+              "M. Lindqvist · senior QS, līgums",
+              "A. Byrne · QS, pārceļas uz Mančestru"
+            ],
+            "chip": "10 īsajā sarakstā Dan"
+          }
+        },
+        {
+          "title": "Veic pirmo atlasi",
+          "text": "Jūsu jautājumi, ko uzdod aģents, atbildes ierakstītas kandidāta ierakstā, pirms konsultants paceļ tālruni.",
+          "demo": {
+            "agents": [
+              "Meklē",
+              "Atlasa",
+              "Pieraksta"
+            ],
+            "chip": "Atlasīts un ierakstīts · viens pavediens katram kandidātam"
+          }
+        },
+        {
+          "title": "Ieraksta interviju",
+          "text": "Aģents atrod laiku, kas der abām pusēm, un nosūta uzaicinājumus, adresi un sagatavošanās piezīmes.",
+          "demo": {
+            "from": "Pieņemšanas vadītājs, Fairbank",
+            "ask": "Vai varam šonedēļ satikt J. Okafor?",
+            "slots": [
+              "Ot 10:00",
+              "Tr 14:00",
+              "Ce 11:00",
+              "Pk 09:30"
+            ],
+            "chip": "Ierakstīts ce 11:00 · abas puses uzaicinātas"
+          }
+        }
+      ],
+      "together": {
+        "title": "Konsultanti izvieto; aģenti uztur procesu kustībā",
+        "text": "Birojs un aģenti katrai lomai izmanto vienu kanālu. Aģents atnes īso sarakstu un tā iemeslus; konsultants izvēlas, ko zvanīt, un pasaka aģentam, ko meklēt nākamreiz. Piedāvājumus, algas un visu, ko klients varētu iebilst, veic cilvēki.",
+        "points": [
+          "Konsultants apstiprina katru īso sarakstu un katru ziņu klientam.",
+          "Aģents reiz iemācās biroja noteikumus un tos ievēro.",
+          "Kandidāti un klienti vienmēr var sazināties ar konsultantu, ne tikai ar aģentu."
+        ]
+      }
+    },
+    "architects": {
+      "intro": [
+        "Darbs, ko arhitektūras birojs vēlas, katru dienu tiek publicēts vairākās vietās: pašvaldības iepirkumu portālā, mājokļu asociācijas iepirkumu sarakstā, lielas kompānijas preses relīzē par jaunu objektu. Neviens astoņu cilvēku birojā nav laika lasīt visu, tāpēc birojs par darbu uzzina tad, kad to dabū konkurents.",
+        "Pastāstiet pētniecības aģentam, ko uzraudzīt — teiksim, visas Apvienotās Karalistes pašvaldības un 500 lielākos uzņēmumus —, un tas pats izveido sarakstu: atrod katru pašvaldību un tās iepirkumu portālu, sakārto tās pa reģioniem un pārbauda jūsu noteiktajā grafikā. Tas lasa uzņēmumu paziņojumus, meklējot visu, kam vajadzēs arhitektu. Kad kaut kas der, aģents izlasa uzdevumu, salīdzina to ar jūsu portfolio un sagatavo ieinteresētības paziņojumu. Jūs ierodaties pie četriem priekšlikumiem, izlasāt tos un apstiprināt tos, uz kuriem vērts pieteikties."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Iepirkumi",
+          "title": "Katrs jūsu prasītais pašvaldības portāls, izlasīts katru nakti.",
+          "summary": "Palūdziet katru valsts pašvaldību, un aģents atrod tās visas, sakārto katras portālu, izlasa tos naktī un paturē tos, kas der birojam.",
+          "stages": [
+            "Uzrauga katru pašvaldību",
+            "Lasa nosacījumus",
+            "Pārbauda atbilstību",
+            "Sagatavo piedāvājumu",
+            "Uz jūsu galda pulksten 8"
+          ]
+        },
+        "companies": {
+          "label": "Lieli klienti",
+          "title": "Kad liela kompānija plāno ēku, jūs uzzināt pirmie.",
+          "summary": "Jauna galvenā mītne, rūpnīcas paplašinājums, veikalu ķēde: aģents lasa paziņojumus un plānošanas pieteikumus un sagatavo pirmo kontaktu.",
+          "stages": [
+            "Kompānija paziņo",
+            "Lasa plānus",
+            "Sagatavo pieeju",
+            "Jūs apstiprināt",
+            "Tikšanās ieplānota"
+          ]
+        },
+        "bid": {
+          "label": "Piedāvājums",
+          "title": "Priekšlikums sagatavots no jūsu pašu iepriekšējā darba.",
+          "summary": "Aģents raksta no jūsu portfolio, jūsu honorāru skalām un dokumentiem. Jūsu arhitekti labo dizaina domu; aģents rūpējas par veidlapām, termiņiem un iesniegšanu.",
+          "stages": [
+            "Jūs izvēlaties konkursu",
+            "Sagatavo no jūsu dokumentiem",
+            "Arhitekti labo",
+            "Partneris apstiprina",
+            "Iesniegts laikā"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Naktī izlasa portālus",
+          "text": "Katra pašvaldība sarakstā, ko aģents jums izveidoja, jūsu noteiktajā grafikā. Tas, ko atrod, tiek salīdzināts ar jūsu portfolio, pirms jūs to redzat.",
+          "demo": {
+            "source": "Pašvaldību portāli · 317 uzraudzīti",
+            "query": "arhitektūras pakalpojumi",
+            "found": [
+              "Līdsas pilsētas dome · skolas paplašinājums",
+              "Bristoles pilsētas dome · bibliotēkas atjaunošana",
+              "Kentas apgabala dome · 40 māju ietvarlīgums"
+            ],
+            "chip": "4 priekšlikumi sagatavoti līdz 08:00"
+          }
+        },
+        {
+          "title": "Piedāvājumi gatavi jūsu jā",
+          "text": "Katrs melnraksts gaida partneri. Jūs to izlasāt pie kafijas un izlemjat: apstiprināt, nosūtīt atpakaļ ar piezīmēm vai atmest.",
+          "demo": {
+            "ask": "Iesniegt piedāvājumu: Bristoles bibliotēkas atjaunošana, 48 000 £ honorārs",
+            "chip": "Apstiprinājis Marek · iesniegts 09:12"
+          }
+        },
+        {
+          "title": "Nekad nepalaiž garām termiņu",
+          "text": "Katrs aktīvais piedāvājums ir dēlī ar savu termiņu. Aģents pieprasa dokumentus, kas vēl vajadzīgi no jūsu komandas, kanālā.",
+          "demo": {
+            "when": "Katru rītu · 07:30",
+            "chores": [
+              "Bristole: 6 dienas atlikušas, trūkst 2 dokumenti",
+              "Kentas ietvarlīgums: jautājumi atbildēti",
+              "Līdsa: iesniegts, gaida rezultātu"
+            ],
+            "chip": "Dēlis atjaunināts · 2 cilvēki informēti"
+          }
+        }
+      ],
+      "together": {
+        "title": "Aģenti atrod darbu; arhitekti izlemj, ko pieprasīt",
+        "text": "Kuros konkursos piedalīties ir saruna starp partneriem un aģentiem kanālā katru rītu. Aģents atnes īso sarakstu un tā iemeslus; partneri izvēlas. Dizaina domu saglabā arhitekti; veidlapas, termiņi un pieprasījumi nonāk aģentiem.",
+        "points": [
+          "Partneris apstiprina katru piedāvājumu pirms iesniegšanas.",
+          "Arhitekti labo priekšlikumu tajā pašā pavedienā, kurā aģents to sagatavoja.",
+          "Aģents paskaidro, kāpēc iepirkumu iekļāva sarakstā, un mācās no tā, ko jūs atmetat."
+        ]
+      }
+    },
+    "builders": {
+      "intro": [
+        "Būvfirma zaudē darbu divās vietās: iepirkumos, ko tā nekad neredzēja, un tāmēs, kas aizgāja nedēļu vēlāk, jo tāmētājs bija objektā. Tad tā zaudē labvēlību, kad klientam jāzvana, lai jautātu, kāpēc apmetējs neieradās.",
+        "Pastāstiet Nessie aģentiem, kurus iepirkumu portālus un mājokļu asociācijas uzraudzīt jūsu darbības zonās; tie izlasa katru pieprasījumu, kas nonāk firmas e-pastā, un sagatavo tāmi no jūsu pašu cenrāža. Darba laikā viņi pārvērš objekta vadītāja ziņu kanālā par atjauninājumu, ko klients saņem īsziņā, un pasūta materiālus, pirms kravas automašīna jāgaida."
+      ],
+      "lines": {
+        "tenders": {
+          "label": "Iepirkumi",
+          "title": "Katrs publiskais darbs jūsu apgabalā atrasts tajā dienā, kad tas publicēts.",
+          "summary": "Pašvaldības, mājokļu asociācijas un skolas publisko savus darbus. Aģents izlasa visu un paliek ar darbiem, ko jūsu firma var izpildīt.",
+          "stages": [
+            "Uzrauga portālus",
+            "Lasa darbu",
+            "Pārbauda kapacitāti",
+            "Sagatavo piedāvājumu",
+            "Jūs izlemjat"
+          ]
+        },
+        "quotes": {
+          "label": "Tāmes",
+          "title": "Tāme sagatavota no jūsu cenrāža tajā pašā dienā.",
+          "summary": "Mājas īpašnieks raksta e-pastu par piebūvi. Aģents uzdod jautājumus, ko jūs vienmēr uzdodat, sagatavo tāmi no jūsu tarifiem, un tāmētājs to pārbauda.",
+          "stages": [
+            "Ienāk pieprasījums",
+            "Uzdod jūsu jautājumus",
+            "Sagatavo no cenrāža",
+            "Tāmētājs apstiprina",
+            "Tāme nosūtīta"
+          ]
+        },
+        "site": {
+          "label": "Objektā",
+          "title": "Klients uzzina, pirms jāprasa.",
+          "summary": "Objekta vadītājs darba kanālā ieraksta „apmetējs pārcelts uz ceturtdienu”. Aģents informē klientu īsziņā un pārplāno piegādi.",
+          "stages": [
+            "Objekta vadītājs publicē",
+            "Informē klientu",
+            "Pārceļ piegādi",
+            "Atbilst jūsu noteikumiem",
+            "Nav jāzvana"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Atrod iepirkumus, ko var laimēt",
+          "text": "Aģents izlasa katru portālu jūsu apgabalā un atmet to, ko nevarat izpildīt: pārāk tālu, pārāk liels, nepareiza nozare.",
+          "demo": {
+            "source": "Iepirkumi · 64 km rādiusā",
+            "query": "būvdarbi",
+            "found": [
+              "Mājokļu asoc. · 12 virtuves atjaunošanas",
+              "Draudzes padome · zāles jumts",
+              "Akadēmijas trasts · klašu bloks"
+            ],
+            "chip": "3 atbilst · piedāvājumi sagatavoti priekšniekam"
+          }
+        },
+        {
+          "title": "Notur klientu informētu",
+          "text": "Viena rinda no objekta vadītāja kļūst par vienu īsziņu klientam firmas balsī, ar jauno datumu.",
+          "demo": {
+            "channel": "darbs-17-oakfield",
+            "members": "4 cilvēki · 1 aģents",
+            "person": "Gary Holt",
+            "agent": "Birojs",
+            "ask": "apmetējs tagad ir ceturtdien, nevis otrdien — paziņot klientam?",
+            "reply": "Patel kundzei pastāstīts īsziņā. Viņa piekrīt ceturtdienai. Ģipškartona piegāde pārcelta uz trešdienu.",
+            "chip": "Klients informēts · piegāde pārcelta"
+          }
+        },
+        {
+          "title": "Pasūta, pirms kravas automašīna gaida",
+          "text": "Pieslēgts jūsu tirgotāja kontam, tas redz, ko nākamais posms prasa, un jautā jums, pirms pasūta.",
+          "demo": {
+            "system": "Tirgotājs · Oakfield darbs",
+            "ask": "Ģipškartons beigsies pirms ceturtdienas — pasūtīt 40 loksnes trešdienai?",
+            "chip": "Pasūtījumu apstiprinājis Gary · trešdien 07:00",
+            "items": [
+              "Ģipškartons",
+              "Izolācija",
+              "Stiprinājumi"
+            ]
+          }
+        }
+      ],
+      "together": {
+        "title": "Objektu vada darbs; aģenti vada papīrus",
+        "text": "Objekta vadītājs, tāmētājs un aģenti vienam darbam izmanto vienu kanālu. Tāme tiek nosūtīta tikai tad, kad tāmētājs to apstiprina; piedāvājums — tikai tad, kad priekšnieks to saka. Aģents reiz iemācās jūsu tarifus un noteikumus un tos ievēro.",
+        "points": [
+          "Tāmētājs apstiprina katru tāmi; priekšnieks apstiprina katru piedāvājumu.",
+          "Klientu atjauninājumi nāk no tā, ko objekta vadītājs tiešām ierakstījis.",
+          "Materiālus pasūta ar cilvēka „jā”, no jūsu pašu tirgotāja konta."
+        ]
+      }
+    },
+    "estateAgents": {
+      "intro": [
+        "Nekustamo īpašumu aģentūras diena ir pieprasījumi: portāls nosūta četrdesmit, telefons zvana, katrs vēlas apskati, un katrai apskatei vajadzīga sekošana. Mākleri, kuriem vajadzētu slēgt darījumus, pēcpusdienu pavada, pārbīdot ceturtdienu.",
+        "Nessie aģenti atbild uz katru pieprasījumu pēc sludinājuma un jūsu piezīmēm, ieraksta apskati kalendārā, nosūta atgādinājumu un pēc tam seko ar jautājumu, ko jūs būtu uzdevis. Pārdevējs saņem nedēļas atjauninājumu, neviens to nerakstot. Jūsu mākleri runā ar pircējiem, kas ir gatavi."
+      ],
+      "lines": {
+        "enquiries": {
+          "label": "Pieprasījumi",
+          "title": "Četrdesmit portāla pieprasījumi atbildēti, pirms birojs atveras.",
+          "summary": "Katrs saņem atbildi no sludinājuma un izvēli no apskates laikiem. Tie, kas tiek rezervēti, ir kalendārā līdz deviņiem.",
+          "stages": [
+            "Portāla pieprasījums",
+            "Lasa sludinājumu",
+            "Piedāvā apskates laikus",
+            "Atbilst jūsu noteikumiem",
+            "Apskate rezervēta"
+          ]
+        },
+        "followup": {
+          "label": "Sekošana",
+          "title": "Katra apskate saņem sekošanu nākamajā rītā.",
+          "summary": "Aģents jautā, ko viņi domāja, ieraksta atbildi pircēja ierakstā un pasaka mākleram, kuri pircēji ir siltie.",
+          "stages": [
+            "Apskate notiek",
+            "Jautā nākamajā rītā",
+            "Ieraksta atbildi",
+            "Siltie → jums",
+            "Piedāvājums izteikts"
+          ]
+        },
+        "vendors": {
+          "label": "Pārdevēji",
+          "title": "Pārdevēja piektdienas atjauninājums raksta pats.",
+          "summary": "Apskates, atsauksmes, portāla skatījumi: aģents sagatavo nedēļas e-pastu katram pārdevējam no notikušā. Mākleris to apstiprina ar vienu pieskārienu.",
+          "stages": [
+            "Piektdiena 16:00",
+            "Apkopo nedēļu",
+            "Sagatavo katram pārdevējam",
+            "Jūs apstiprināt",
+            "Pārdevēji informēti"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Rezervē apskati no pieprasījuma",
+          "text": "Pircējs raksta caur portālu pulksten 23:40. Aģents atbild no sludinājuma un piedāvā laikus, ko jūsu mākleri atstāja brīvus.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Vai 14 Elm Road vēl ir pieejams? Vai varētu apskatīt šonedēļ?",
+            "slots": [
+              "Tr 17:30",
+              "Ce 12:00",
+              "Ce 18:00",
+              "Se 10:30"
+            ],
+            "chip": "Rezervēts ce 18:00 · atgādinājums iestatīts"
+          }
+        },
+        {
+          "title": "Seko nākamajā rītā",
+          "text": "Īsziņa nākamajā rītā aģentūras balsī. Atbilde nonāk pircēja ierakstā, un mākleris redz, kas ir siltie.",
+          "demo": {
+            "from": "Amira Haddad",
+            "ask": "Mums ļoti patika. Vai pārdevējs pieņemtu 5 000 £ zem cenas?",
+            "working": "Reģistrē atsauksmi un pārbauda pārdevēja piezīmes…",
+            "checked": "Pircējs atzīmēts kā silts · mākleris informēts",
+            "agent": "Hartley",
+            "subject": "14 Elm Road",
+            "reply": "Labi, ka patīk. Jo šodien jums piezvanīs par piedāvājumu.",
+            "chip": "Nodots Jo ar visu sarakstes vēsturi"
+          }
+        },
+        {
+          "title": "Raksta pārdevēja atjauninājumu",
+          "text": "Katru piektdienu katrs pārdevējs uzzina, kas noticis: apskates, atsauksmes un portāla interese, sagatavots mākleriem apstiprināšanai.",
+          "demo": {
+            "when": "Katru piektdienu · 16:00",
+            "chores": [
+              "14 Elm Road: 3 apskates, 1 silta",
+              "7 Mill Lane: ieteikta cenas pārskatīšana",
+              "Flat 2, The Maltings: piedāvājums gaida"
+            ],
+            "chip": "18 pārdevēju atjauninājumi gatavi apstiprināšanai"
+          }
+        }
+      ],
+      "together": {
+        "title": "Mākleri slēdz darījumus; aģenti vada kalendāru",
+        "text": "Komanda un aģenti katram īpašumam izmanto vienu kanālu. Aģents rezervē, atgādina un seko; mākleris izsauc, kad pircējs ir gatavs. Piedāvājumi, cenu izmaiņas un viss, ko pārdevējs varētu iebilst, tiek nosūtīts tikai tad, kad cilvēks to saka.",
+        "points": [
+          "Mākleris apstiprina katru pārdevēja atjauninājumu un katru cenu sarunu.",
+          "Siltais pircējs tiek nodots cilvēkam ar visu sarunu.",
+          "Īpašnieki un pārdevēji vienmēr var lūgt cilvēku, un viņi to saņem."
+        ]
+      }
+    },
+    "shops": {
+      "intro": [
+        "Veikala labākie klienti ir tie, kas jau pērk. Viņi vēlas zināt, kad nāk jaunā sezona, kad atkal ir viņu izmērs, kad ir pieprasītā lieta. Tos informēt prasa cilvēka dienu nedēļā, tāpēc tas nenotiek.",
+        "Nessie aģenti piesakās jūsu krājumu sistēmā un jūsu CRM. Kad piegāde ienāk, viņi informē klientus, kas jautāja, pa WhatsApp, īsziņu vai e-pastu klienta valodā. Viņi atbild uz jautājumu „kur ir mans pasūtījums” no pasūtījumu sistēmas, veic jūsu komandas apstiprinātu mēneša kampaņu un atbild uz komentāriem jūsu sociālo tīklu ierakstos jūsu balsī."
+      ],
+      "lines": {
+        "stock": {
+          "label": "Jaunas preces",
+          "title": "Piegāde ienāk, un pareizie klienti uzzina.",
+          "summary": "Četrdesmit cilvēku jautāja par ziemas mēteli. Kad tas ir plauktā, tiek nosūtītas četrdesmit ziņas, katra klienta valodā, katra jūsu apstiprināta vispirms.",
+          "stages": [
+            "Piegāde ieplānota",
+            "Atrod, kas jautāja",
+            "Sagatavo ziņu",
+            "Jūs apstiprināt",
+            "Klienti informēti"
+          ]
+        },
+        "support": {
+          "label": "Atbalsts",
+          "title": "„Kur ir mans pasūtījums?” atbildēts no paša pasūtījuma.",
+          "summary": "Aģents lasa pasūtījumu, kurjera izsekošanu un jūsu atgriešanas politiku un atbild. Atmaksa gaida cilvēku.",
+          "stages": [
+            "Klients raksta",
+            "Lasa pasūtījumu",
+            "Pārbauda jūsu politiku",
+            "Atbilst jūsu noteikumiem",
+            "Atbildēts"
+          ]
+        },
+        "campaign": {
+          "label": "Kampaņas",
+          "title": "Mēneša kampaņa ir sagatavota, nevis bailēs gaidīta.",
+          "summary": "Aģents sagatavo e-pastu un ierakstus no tā, kas ir jauns un kas pārdevās. Jūsu komanda rediģē un apstiprina; tā nosūta un izmēra rezultātus.",
+          "stages": [
+            "Mēnesis sākas",
+            "Sagatavo e-pastu un ierakstus",
+            "Komanda labo",
+            "Jūs apstiprināt",
+            "Nosūtīts un izmērīts"
+          ]
+        }
+      },
+      "next": [
+        {
+          "title": "Pastāvīgajiem klientiem pasaka, kas ir atpakaļ",
+          "text": "Viena ziņa par piegādi, nosūtīta tiem klientiem, kas to vēlējās, katram viņa valodā, kanālā, ko viņi dod priekšroku.",
+          "demo": {
+            "channel": "WhatsApp · 40 klienti, kas jautāja",
+            "message": "Vilnas mēteļi atkal ir visos izmēros. Vai lai paturam vienu jums?",
+            "languages": [
+              "Angļu",
+              "Poļu",
+              "Portugāļu"
+            ],
+            "chip": "Nosūtītas 40 · 12 paturētas · 9 pārdotas"
+          }
+        },
+        {
+          "title": "Atbild uz atbalsta jautājumiem no pasūtījuma",
+          "text": "Tas izlasa pasūtījumu un izsekošanu un pasaka klientam, ko redz. Atmaksa tiek sagatavota un gaida jūsu „jā”.",
+          "demo": {
+            "ask": "Atmaksāt 64,00 € pasūtījumam #2210 (atgriezts, saņemts)",
+            "chip": "Apstiprinājusi Nina · atmaksa nosūtīta"
+          }
+        },
+        {
+          "title": "Uztur sociālo kontu dzīvu",
+          "text": "Tas publicē to, ko jūs apstiprinājāt, un atbild uz zem tā esošajiem komentāriem, tā, kā jūs to iemācījāt.",
+          "demo": {
+            "network": "Facebook · Harbour Outfitters",
+            "post": "Vilnas mēteļi atkal ir. Visi izmēri, veikalā un tiešsaistē.",
+            "person": "Ola Nowak",
+            "comment": "Vai jums ir zaļš 12. izmērā?",
+            "reply": "Ir — divi palikuši zaļi, 12. izmērā. Vai lai paturu vienu jums līdz sestdienai?",
+            "chip": "Atbildēts 4 minūtēs · viens paturēts"
+          }
+        }
+      ],
+      "together": {
+        "title": "Veikala grīda un aģenti dalās ar leti",
+        "text": "Darbinieki un aģenti runā tajos pašos kanālos. Klienta jautājums, kam vajadzīgs cilvēks, saņem cilvēku; ziņa četrdesmit klientiem tiek nosūtīta tikai pēc tam, kad kāds komandā to apstiprina. Cenas, atmaksas un kampaņas paliek pie cilvēkiem.",
+        "points": [
+          "Katru ziņojumu klientiem pirms tā nosūtīšanas apstiprina cilvēks.",
+          "Atmaksas un cenu izmaiņas gaida jūsu „jā”.",
+          "Klients, kas lūdz cilvēku, tiek nodots ar visu sarunu."
+        ]
+      }
+    }
+  }
+}

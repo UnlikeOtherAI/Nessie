@@ -1,0 +1,84 @@
+{
+  "badge": "Privat beta · endast inbjudan",
+  "title": "Ditt team. Dina verktyg. Nya AI-medarbetare.",
+  "euTitle": "Ditt team. Nya AI-medarbetare. Byggt i Europa",
+  "text": "Nessie ger dig AI-medarbetare med namn, e-postadress, telefonnummer och en plats i dina kanaler. De gör förarbetet i försäljningen, svarar dina kunder på deras språk, driver dina kampanjer och håller koll på lagret – och frågar innan något spelar roll. Dina medarbetare kan ägna sig åt kunder och idéer. Ingen behöver förlora jobbet.",
+  "requestInvitation": "Begär en inbjudan",
+  "downloadAndroid": "Ladda ner för Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Research",
+      "title": "Den hittar det den behöver.",
+      "text": "Fråga om ditt företag följer EU:s AI-förordning. Den öppnar en webbläsare, läser din webbplats, dina dokument och din kod, och kommer tillbaka med vad som behöver åtgärdas."
+    },
+    "sales": {
+      "kicker": "En egen inkorg",
+      "title": "Mejlet kommer. Jobbet börjar.",
+      "text": "Varje agent har en egen adress. En lead skriver till sales@unlikeotherai.com, och säljagenten undersöker företaget, skriver ner hur väl det passar och förbereder svaret så att du kan godkänna det."
+    },
+    "grants": {
+      "kicker": "Alltid igång",
+      "title": "Fråga en gång. Den fortsätter leta.",
+      "text": "Den letar bidrag över natten, har fem ansökningar klara till morgonen som du kan godkänna, och erbjuder sig att söka igen varannan vecka – utan att någon behöver stå i beredskap."
+    },
+    "gatePlan": {
+      "kicker": "Överlämningar",
+      "title": "Överlämningar utan möten.",
+      "text": "En mening från vd:n: researchern gräver ner sig, produktchefen skriver ärendena på Huvudtavlan och planen kommer tillbaka för godkännande."
+    },
+    "gateBuild": {
+      "kicker": "Dina medarbetare",
+      "title": "Alla leder ett eget team.",
+      "text": "CTO:n bygger ärendena ett efter ett, testaren kör appen på en riktig Mac och lanseringen väntar på ett enda klick – en roll, resultatet av en hel avdelning."
+    }
+  },
+  "callouts": {
+    "compliance": ["Läser din webbplats", "Dokument och kod granskade", "3 åtgärder hittade · sparade i Dokument"],
+    "sales": ["Nytt mejl till sales@", "Lead analyserad", "Svar skickat"],
+    "grants": ["3 bidrag hittade", "5 ansökningar klara", "Kollar igen varannan vecka"],
+    "gatePlan": ["Research klar", "5 ärenden på Huvudtavlan", "Plan godkänd"],
+    "gateBuild": ["Alla 5 ärenden byggda", "Tester godkända på en riktig Mac", "Lanserade 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Vad de gör hela dagarna",
+    "tabsLabel": "Team",
+    "teams": {
+      "sales": {
+        "label": "Försäljning",
+        "title": "Sälj mer.",
+        "summary": "Från ett formulär som fylldes i vid midnatt till ett bokat demomöte. Du godkänner bara svaret.",
+        "stages": ["Lead kommer in", "Undersöker", "Skriver svaret", "Du godkänner", "Möte bokat"]
+      },
+      "marketing": {
+        "label": "Marknadsföring",
+        "title": "Håll trummorna igång.",
+        "summary": "En lansering blir en veckas inlägg. Du godkänner dem en gång.",
+        "stages": ["Lanseringen sker", "Skriver inläggen", "Väljer bilderna", "Du godkänner", "Veckan schemalagd"]
+      },
+      "support": {
+        "label": "Support",
+        "title": "Svar byggda på det du faktiskt vet.",
+        "summary": "Frågor klockan 02 på natten besvaras ur din egen kunskapsbas.",
+        "stages": ["Kunden skriver", "Läser ordern", "Kollar dina dokument", "Inom dina regler", "Besvarat"]
+      },
+      "finance": {
+        "label": "Ekonomi",
+        "title": "Bokslut utan sena kvällar.",
+        "summary": "Förfallna fakturor bevakas varje vecka, i din ton.",
+        "stages": ["Måndagskoll", "Hittar förfallna", "Skriver påminnelser", "Du godkänner", "Pengarna kommer in"]
+      },
+      "operations": {
+        "label": "Drift",
+        "title": "Håll hjulen i rullning.",
+        "summary": "Kunderna får veta om en försening innan de hinner fråga.",
+        "stages": ["Försening rapporteras", "Hittar ordrarna", "Informerar kunderna", "Uppdaterar tavlan", "Ingen behöver jaga"]
+      },
+      "hr": {
+        "label": "HR",
+        "title": "Ta hand om dina medarbetare.",
+        "summary": "Den nyanställdas första dag är förberedd redan innan hen kommer.",
+        "stages": ["Avtalet signerat", "Skapar konton", "Skickar välkomsthälsning", "Chefen bekräftar", "Första dagen redo"]
+      }
+    }
+  }
+}

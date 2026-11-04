@@ -1,0 +1,14 @@
+{
+  "label": "Prijava na e-novice",
+  "title": "Prejemajte novice o Nessie",
+  "description": "Novice o izdelku in posodobitve Nessie.",
+  "requiredNote": "označuje obvezno polje",
+  "emailLabel": "E-poštni naslov",
+  "submit": "Naročite se na e-novice",
+  "success": "Skoraj končano. Poslali smo vam e-sporočilo – naslov potrdite s klikom na povezavo v njem.",
+  "errors": {
+    "email": "Vnesite veljaven e-poštni naslov.",
+    "failed": "Nekaj je šlo narobe. Poskusite znova.",
+    "required": "To polje je obvezno."
+  }
+}

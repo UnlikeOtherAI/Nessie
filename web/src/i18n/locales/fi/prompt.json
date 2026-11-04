@@ -1,0 +1,7 @@
+{
+  "label": "Kielisuositus",
+  "question": "Haluatko lukea tämän sivuston seuraavalla kielellä: {{language}}?",
+  "hint": "Voit vaihtaa kieltä milloin tahansa sivun yläreunan valikosta.",
+  "accept": "Kyllä, vaihda kieleen: {{language}}",
+  "decline": "Ei, pysy kielessä: {{language}}"
+}
