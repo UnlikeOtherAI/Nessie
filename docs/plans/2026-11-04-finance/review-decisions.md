@@ -63,6 +63,29 @@ therefore show £450.00 income, £1,008.00 net spending and a −£558.00 differ
 The separate €29.00 cloud expense remains excluded without its dated rate.
 Import, adjustment and new-payment outcomes are alternate prototype scenarios.
 
+## Final correction review
+
+Sol's final source pass at `62a8a0e4e7` confirmed the ledger and report arithmetic.
+Its remaining corrections preserve Company-card edit/payment identity, remove
+the unrelated café split from the software entry, include the filtered OfficeLab
+credit note, keep newest-first order and explicitly review a new overdue payment.
+
+Opus then inspected 46 desktop/phone pairs (92 full-size images) and three
+contact sheets at `1231d39dcb`. It confirmed those flows and reported three
+remaining issues: the baseline statement appeared completed, the reminder body
+was invisible, and saving a missed scheduled entry had no distinct outcome.
+
+At `482627f66a`, Opus inspected all six corrected desktop/phone screenshots and
+their relevant source links. All three passed: November resumes an unfinished
+reconciliation, the reminder wording is visible before sending, and the saved
+software entry has its own dated result. The final focused browser run separately
+verified the links and both invoice/access-loss journeys.
+
+Minor renderer and presentation polish remains for the user's design review:
+occasional phone sign wrapping, repeated labels for alternative review states,
+and the shared production controls' spacing and placement. None of these reviews
+approves production implementation or establishes accounting/backend correctness.
+
 ## Prototype boundaries
 
 The retained sources are editable WF YAML plus SVG sample documents/charts. The upstream CLI is unmodified. Its controls render fixed scenario data; this review does not establish form validation, accounting correctness, OCR quality, authorization enforcement, live agents, real exports, persistence or external-provider delivery.

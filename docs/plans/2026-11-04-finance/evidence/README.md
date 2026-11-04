@@ -1,10 +1,10 @@
 # Wireframe evidence
 
 These are fictional Finance prototype screens, rendered from
-`1231d39dcbd958cf3ea7b849c6b584f3bd705692` with the unmodified WF CLI at
+`482627f66acc8bca45a3aba3024e85509e8f4859` with the unmodified WF CLI at
 `47aaeeec9a75afc6ad57d1d93aef6c2f9f9882bf`.
 
-All 658 desktop and phone routes appear in the 110 labelled contact sheets.
+All 660 desktop and phone routes appear in the 110 labelled contact sheets.
 `index.json` maps each route to its sheet. Desktop uses 1280×900; phone uses
 390×844. Full-page captures preserve content below the initial viewport.
 `overview.jpg` and `phone-overview.jpg` are full-size opening screens.
