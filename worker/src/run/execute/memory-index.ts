@@ -12,7 +12,8 @@ export const memoryIndexEntry = (memory: RecalledThought): MemoryEntry => {
     text: learning ? `${learning.descriptor} (applies: ${learning.applicability.slice(0, 120)})` : memory.content.trim(),
     reference: learning ? `[memory ${memory.id}, ${learning.state === 'active' ? 'active' : 'candidate'}]`
       : `[memory ${memory.id}]`,
-    ...(learning ? (memory.relevanceSimilarity == null ? {} : { score: memory.relevanceSimilarity })
+    ...(learning ? { score: typeof memory.relevanceSimilarity === 'number'
+      && Number.isFinite(memory.relevanceSimilarity) ? memory.relevanceSimilarity : 0 }
       : Number.isFinite(memory.similarity) ? { score: memory.similarity } : {}),
   }
 }
