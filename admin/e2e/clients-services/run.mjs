@@ -182,6 +182,18 @@ const walkInbox = async (h) => {
     `a request with a run opens its thread: ${links}`)
   await lines.scrollIntoViewIfNeeded()
   await h.shot('inbox', 'requests', { fullPage: false })
+  const replyTab = page.getByRole('tab', { name: 'Reply', exact: true })
+  if (await replyTab.count()) await replyTab.click()
+  const insert = page.getByRole('button', { name: 'Insert template', exact: true })
+  await insert.click()
+  await page.getByRole('button', { name: /Service update/ }).waitFor()
+  await h.shot('inbox', 'insert-template', { fullPage: false })
+  await page.getByRole('button', { name: /Service update/ }).click()
+  const editor = page.getByRole('textbox', { name: 'Reply', exact: true })
+  assert(await editor.inputValue() === 'Hi Casey, your reference is {{reference}}.',
+    'inserting an email template fills the known name and leaves the remaining field for the person')
+  assert(fixture.sent('POST', '/reply').length === 0, 'inserting a template never sends it')
+  await h.shot('inbox', 'template-inserted', { fullPage: false })
 }
 
 const pass = async (browser, viewport) => {

@@ -27,7 +27,9 @@ const admitAsPresser = async (
   approvalId: string, expectedRevision: number,
 ): Promise<OutreachEffectResult> => {
   const { prisma } = services
-  const admitted = await admitOutreachBatch(prisma, scope, { actorContext: actor, approvalId, batchId, expectedRevision })
+  const admitted = await admitOutreachBatch(prisma, scope, {
+    actorContext: actor, approvalId, batchId, expectedRevision,
+  })
   await emitAuditEvent(prisma, {
     action: admitted.status === 'approved' ? 'comms.outreach.batch_scheduled' : 'comms.outreach.batch_sent',
     actorContext: actor, metadata: { approvalId, recipients: admitted.recipientCount, teamId: scope.teamId },

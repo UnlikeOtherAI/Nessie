@@ -509,10 +509,10 @@ refreshes the list, the batch and every doorway together.
   answers `OutreachBatchReviewResultSchema`, the batch with its audience
   progress and, once ready, the preview.
 
-The fixture suite `pnpm --filter @nessie/admin test:e2e:outreach-batches`
+The fixture suite `pnpm --filter @nessie/admin test:e2e:outreach`
 (local and headless, never in CI) pictures every state at 1280 and 390 px
 over a mocked API and walks a new batch, a review and send, a send whose list
-moved, and a resume. The admin's `test:outreach` (unit, in CI) pins the menu
+moved, and a resume. The journey also opens the mounted Templates home, reads SMS and email wording as a reader, edits wording, translates and submits WhatsApp wording, and resolves the approval card only after its review is ready. The admin's `test:outreach` (unit, in CI) pins the menu
 section, the status sentences, the message checks over Czech, German, slang
 and misspelled bodies, the draft's save shapes and the recipient doorways.
 
@@ -542,7 +542,7 @@ refusal is the core's `OutreachError` code with its status.
   `crm:<attribute>` field is filled from the record as the Contacts pages show
   it: `company`, `lifecycle`, `owner`, `email`, `phone`, `name`. An attribute
   outside that set has no value, and its recipient is skipped `missing_field`.
-- **Send** admits only what its presser reviewed, at the revision they saw.
+- **Send** admits only what its presser reviewed, at the revision they saw. Starting an audience read advances that revision, including a re-read by the same person with the same batch definition. An in-flight audience step cannot write into a newer reading. Review returns the batch and its preview under one batch lock. SMS marketing renderings already contain the opt-out wording; later settings changes cannot alter a reviewed message.
 - **Translation** is `translateCommsText` under the team's sendable policy,
   charged as the caller (`createOutreachTranslator`). A team with no policy
   has no port. A batch that translates is then refused
@@ -606,4 +606,4 @@ positional fields in several languages, submission and who may submit,
 signed and foreign events, the poll's ten-minute claim, an edit keeping the
 approved wording sending, and Insert template's choice of wording. The
 admin's part is unit-only; the template page's pictures are taken headless,
-by hand, outside CI.
+by the local headless outreach journey, outside CI.

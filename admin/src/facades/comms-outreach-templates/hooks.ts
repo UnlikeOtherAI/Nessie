@@ -11,6 +11,7 @@ import {
   type OutreachWhatsAppSubmit,
 } from '@nessie/schemas'
 
+import { customerCommsKeys } from '../comms/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 
@@ -23,12 +24,6 @@ import { useMutation } from '../../providers/useContentMutation'
 export const OUTREACH_TEMPLATES_ROOT = '/api/comms/outreach/templates'
 const templatePath = (id: string) => `${OUTREACH_TEMPLATES_ROOT}/${encodeURIComponent(id)}`
 const variantPath = (id: string, variantId: string) => `${templatePath(id)}/variants/${encodeURIComponent(variantId)}`
-
-export const outreachTemplateKeys = {
-  root: () => ['comms-outreach-templates'] as const,
-  list: (channel: OutreachChannel | 'all') => ['comms-outreach-templates', 'list', channel] as const,
-  one: (id: string) => ['comms-outreach-templates', 'one', id] as const,
-}
 
 /** A WhatsApp variant waiting on the provider changes by itself; a minute is soon enough to see it. */
 const WAITING_POLL_MS = 60_000
@@ -47,7 +42,7 @@ export const useOutreachTemplates = (options: { channel?: OutreachChannel; enabl
     enabled: options.enabled ?? true,
     placeholderData: keepPreviousData,
     queryFn: async () => MessageTemplatesResponseSchema.parse(await api.get(`${OUTREACH_TEMPLATES_ROOT}${query}`)).templates,
-    queryKey: outreachTemplateKeys.list(options.channel ?? 'all'),
+    queryKey: customerCommsKeys.outreachTemplates(options.channel ?? 'all'),
   })
 }
 
@@ -56,7 +51,7 @@ export const useOutreachTemplate = (id: string) => {
   return useQuery<MessageTemplate>({
     enabled: Boolean(id),
     queryFn: async () => MessageTemplateResponseSchema.parse(await api.get(templatePath(id))).template,
-    queryKey: outreachTemplateKeys.one(id),
+    queryKey: customerCommsKeys.outreachTemplate(id),
     refetchInterval: (query) => (waitingOnProvider(query.state.data) ? WAITING_POLL_MS : false),
   })
 }
@@ -65,8 +60,8 @@ export const useOutreachTemplate = (id: string) => {
 const useSettle = () => {
   const client = useQueryClient()
   return {
-    keep: (template: MessageTemplate) => client.setQueryData(outreachTemplateKeys.one(template.id), template),
-    refresh: () => client.invalidateQueries({ queryKey: outreachTemplateKeys.root() }),
+    keep: (template: MessageTemplate) => client.setQueryData(customerCommsKeys.outreachTemplate(template.id), template),
+    refresh: () => client.invalidateQueries({ queryKey: customerCommsKeys.outreach }),
   }
 }
 
@@ -137,6 +132,6 @@ export const useSubmitWhatsAppVariant = () => {
     mutationFn: async ({ id, input, variantId }: { id: string; input: OutreachWhatsAppSubmit; variantId: string }) =>
       MessageTemplateVariantResponseSchema.parse(await api.post(`${variantPath(id, variantId)}/submit`, input)).variant,
     onError: quiet,
-    onSettled: () => client.invalidateQueries({ queryKey: outreachTemplateKeys.root() }),
+    onSettled: () => client.invalidateQueries({ queryKey: customerCommsKeys.outreach }),
   })
 }

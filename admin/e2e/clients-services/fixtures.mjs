@@ -86,6 +86,17 @@ export const createServicesFixtures = () => {
     const method = request.method()
     const body = request.postData()
     if (pathname.startsWith('/api/comms/')) calls.push({ method, pathname, body })
+    if (pathname === '/api/comms/outreach/batches' && method === 'GET') {
+      return json(route, { rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } })
+    }
+    if (pathname === '/api/comms/outreach/templates' && method === 'GET') {
+      return json(route, { templates: [{ id: svcIds.book, name: 'Service update', purpose: 'service',
+        defaultLanguage: 'en', mergeFields: [{ key: 'reference', label: 'Reference', source: 'custom' }],
+        archivedAt: null, createdAt: NOW, updatedAt: NOW, variants: [{ id: svcIds.order, channel: 'email',
+          language: 'en', subject: 'Your booking', body: 'Hi {{first_name}}, your reference is {{reference}}.',
+          revision: 1, approvalState: 'not_required', providerTemplateId: null, providerCategory: null,
+          parameterOrder: [], submittedAt: null, decidedAt: null, rejectionReason: null, updatedAt: NOW }] }] })
+    }
     if (pathname === '/api/comms/endpoints' && method === 'GET') {
       const answer = await capture(web, request)
       return json(route, { ...answer.data, endpoints: answer.data.endpoints.map((endpoint) => endpoint.id === emailId

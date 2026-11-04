@@ -71,7 +71,7 @@
     "wording": "Texte",
     "actions": "Actions",
     "actionsFor": "Actions pour {{language}}",
-    "open": "Modifier le texte en {{language}}",
+    "open": "Ouvrir le texte en {{language}}",
     "edit": "Modifier",
     "translate": "Traduire…",
     "submit": "Soumettre pour validation",

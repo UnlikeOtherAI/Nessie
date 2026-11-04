@@ -12,7 +12,6 @@ import { smsOutboundSegments } from '../sms-prepaid.js'
 import type { OutreachDb, OutreachScope, OutreachTeamScope } from './errors.js'
 import { outreachMessageFor, outreachTranslatedLanguages } from './render.js'
 import { loadOutreachBatch, outreachAudienceProgress, type OutreachBatchRow } from './rows.js'
-import { readOutreachSettings } from './settings.js'
 
 /**
  * What a person sees before Send: the text per language with its first
@@ -45,13 +44,12 @@ const currentRenderings = (batch: OutreachBatchRow) => new Map(batch.renderings
   .filter((row) => row.translatedFromRevision === batch.revision).map((row) => [row.language, row]))
 
 /** Every waiting recipient's message, merged: the segments the card prices are the texts that will go. */
-const mergedMessages = async (db: OutreachDb, scope: OutreachTeamScope, batch: OutreachBatchRow) => {
+const mergedMessages = async (db: OutreachDb, batch: OutreachBatchRow) => {
   const renderings = currentRenderings(batch)
-  const { smsOptOutLine } = await readOutreachSettings(db, scope)
   return (await pendingOf(db, batch.id)).map((recipient) => {
     const rendering = renderings.get(recipient.language)
-    return { message: rendering ? outreachMessageFor(batch, rendering, outreachRecipientValues(recipient.fields),
-      { language: recipient.language, lines: smsOptOutLine }) : null, recipient }
+    return { message: rendering ? outreachMessageFor(rendering, outreachRecipientValues(recipient.fields)) : null,
+      recipient }
   })
 }
 
@@ -60,7 +58,7 @@ export const estimateOutreachBatch = async (
   prisma: PrismaClient, scope: OutreachScope, batchId: string, deps: { quote?: OutreachQuotePort },
 ): Promise<OutreachEstimate> => {
   const batch = await loadOutreachBatch(prisma, scope, batchId)
-  const messages = (await mergedMessages(prisma, scope, batch))
+  const messages = (await mergedMessages(prisma, batch))
     .flatMap(({ message, recipient }) => message?.ok ? [{ address: recipient.address, body: message.body }] : [])
   const sms = batch.channel === 'sms'
   const priced = sms ? messages.map((entry) => ({ address: entry.address,
@@ -86,7 +84,7 @@ export const outreachBatchPreview = async (
   const skipped = { ...progress?.skipped ?? emptyOutreachSkipped() }
   const languages = new Map<string, OutreachBatchPreview['languages'][number]>()
   let recipients = 0
-  for (const { message, recipient } of await mergedMessages(db, scope, batch)) {
+  for (const { message, recipient } of await mergedMessages(db, batch)) {
     // WhatsApp with no approved template in their language: admission skips them.
     if (!message) { skipped.noApprovedTemplate += 1; continue }
     recipients += 1

@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { walkTemplateAndApproval } from './template-flow.mjs'
 
 /**
  * Pictures of Clients › Outreach over a mocked API at 1280 and 390 px — the
@@ -56,7 +57,7 @@ const SCREENS = [
 
 const only = process.env.OUTREACH_ONLY?.split(',').map((name) => name.trim()).filter(Boolean) ?? []
 const screens = only.length > 0 ? SCREENS.filter((screen) => only.includes(screen.name)) : SCREENS
-const flow = process.env.OUTREACH_FLOW !== '0'
+const flow = process.env.OUTREACH_FLOW ?? 'all'
 const widths = (process.env.OUTREACH_WIDTHS ?? '1280,390').split(',').map(Number)
 const FIRST_LOAD_MS = Number(process.env.OUTREACH_FIRST_LOAD_MS ?? 900_000)
 await assertFreshServersAvailable()
@@ -113,7 +114,7 @@ try {
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open && !screen.menu })
     }
 
-    if (flow) {
+    if (flow !== '0' && flow !== 'templates') {
       // A first batch from the home: name, list and words, then its page.
       await open(tab, HOME, 'help=0')
       await see(tab, 'Saturday closure')
@@ -170,6 +171,7 @@ try {
       await tab.getByRole('searchbox', { name: 'Search recipients' }).fill('jonas')
       await see(tab, 'Jonas Müller')
     }
+    if (flow !== '0') await walkTemplateAndApproval({ open: (path, query) => open(tab, path, query), shoot, tab, width })
     assert.deepEqual(errors, [], `page errors at ${width}px`)
     await context.close()
   }

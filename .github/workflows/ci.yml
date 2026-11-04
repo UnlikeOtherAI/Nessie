@@ -136,8 +136,8 @@ jobs:
         run: pnpm --filter @nessie/api prisma:generate
 
       # Through Turbo rather than pnpm so the result is cached like every other
-      # build. These three are the only packages whose dist the typecheck graph
-      # can need ahead of time.
+      # build. The API typecheck task also builds its complete declaration
+      # prerequisites through its ^build edge before checking the API.
       - name: Build shared packages
         if: steps.scope.outputs.code == '1'
         run: pnpm exec turbo run build --concurrency=2 --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime

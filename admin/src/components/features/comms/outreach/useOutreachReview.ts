@@ -39,12 +39,16 @@ export const useOutreachReview = (batchId: string | null): {
   useEffect(() => {
     if (!batchId) return undefined
     let live = true
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let release: (() => void) | undefined
     setState({ audience: null, phase: 'reading' })
     void (async () => {
       try {
         let step = await review.current({ id: batchId, restart: true })
         while (live && !step.preview) {
           setState({ audience: step.batch.audienceProgress, phase: 'reading' })
+          await new Promise<void>((resolve) => { release = resolve; timer = setTimeout(resolve, 250) })
+          if (!live) return
           step = await review.current({ id: batchId })
         }
         if (live && step.preview) {
@@ -55,7 +59,7 @@ export const useOutreachReview = (batchId: string | null): {
         if (live) setState({ error, phase: 'failed' })
       }
     })()
-    return () => { live = false }
+    return () => { live = false; clearTimeout(timer); release?.() }
   }, [attempt, batchId])
 
   const retry = () => { setState({ audience: null, phase: 'reading' }); setAttempt((count) => count + 1) }

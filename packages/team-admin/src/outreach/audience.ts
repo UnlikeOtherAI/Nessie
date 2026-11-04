@@ -88,7 +88,7 @@ export const beginOutreachAudience = async (
       : audience.items.length,
   }
   await tx.outreachBatch.update({ where: { id: batch.id },
-    data: { audienceProgress: progress, audienceState: 'resolving' } })
+    data: { audienceProgress: progress, audienceState: 'resolving', revision: { increment: 1 } } })
   return lockOutreachBatch(tx, scope, batchId)
 })
 
@@ -202,13 +202,14 @@ export const commitOutreachAudienceStep = async (
   prisma: PrismaClient,
   scope: OutreachScope,
   batchId: string,
-  expected: OutreachAudiencePosition,
+  expected: OutreachAudiencePosition & { revision: number },
   outcome: OutreachAudienceOutcome,
   now: Date = new Date(),
 ): Promise<OutreachBatchRow> => prisma.$transaction(async (tx) => {
   const batch = await lockOutreachBatch(tx, scope, batchId)
   const progress = outreachAudienceProgress(batch)
-  if (!EDITABLE_AUDIENCE.includes(batch.status) || batch.audienceState !== 'resolving' || !progress
+  if (batch.revision !== expected.revision || !EDITABLE_AUDIENCE.includes(batch.status)
+    || batch.audienceState !== 'resolving' || !progress
     || progress.byUserId !== scope.userId || !samePosition(progress, expected)) return batch
 
   const channel = batch.channel as OutreachChannel

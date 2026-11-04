@@ -1,4 +1,10 @@
 import {
+  ApprovalRequestRecordSchema,
+  MessageTemplateCreateSchema,
+  MessageTemplateUpdateSchema,
+  MessageTemplateVariantTranslateSchema,
+  MessageTemplateVariantWriteSchema,
+  OutreachWhatsAppSubmitSchema,
   OutreachBatchCreateSchema,
   OutreachBatchReviewSchema,
   OutreachBatchSendSchema,
@@ -10,7 +16,7 @@ import {
   type OutreachErrorCode,
 } from '@nessie/schemas'
 
-import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEMPLATES, id, recipientsOf, seedBatches }
+import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEAM, TEMPLATES, id, recipientsOf, seedBatches }
   from './mock-data'
 
 /**
@@ -88,6 +94,21 @@ const never = new Promise<Response>(() => undefined)
 
 export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
   let batches = scenario.has('empty') ? [] : seedBatches()
+  const templates = structuredClone(TEMPLATES)
+  const whatsapp = templates[1]!
+  whatsapp.variants.unshift({ ...whatsapp.variants[0]!, id: id('8', 50), revision: 2, approvalState: 'draft',
+    body: 'Hi {{first_name}}, your table is ready. Come to reception.' })
+  const template = (templateId: string | undefined) => {
+    const found = templates.find((row) => row.id === templateId)
+    if (!found) throw new Refusal(404, 'OUTREACH_TEMPLATE_NOT_FOUND')
+    return found
+  }
+  let approval = ApprovalRequestRecordSchema.parse({ id: id('a', 1), organizationId: id('1', 1), teamId: TEAM.id,
+    projectId: null, channelId: null, taskId: null, runId: null, agentId: id('3', 1), agentAccessCredentialId: null,
+    requesterId: id('3', 1), action: 'clients.batch.send', reason: 'Review the winter menu before sending.',
+    context: { batchId: BATCH.proposed, teamId: TEAM.id, preview: null }, status: 'pending', resolverId: null,
+    resolvedAt: null, resolution: null, resolutionNote: null, requiredApproverRole: null, toolName: null,
+    expiresAt: '2026-12-01T10:00:00.000Z', createdAt: NOW_ISO, updatedAt: NOW_ISO })
   const reviews = new Map<string, number>()
   let moved = scenario.has('list-moved')
   const find = (batchId: string | undefined) => {
@@ -173,9 +194,64 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
         && (!q || `${row.name} ${row.address}`.toLocaleLowerCase().includes(q))).slice(0, 50))
     }),
     route('GET', new RegExp(`^${ROOT}/templates$`), ({ query }) => ({
-      templates: TEMPLATES.filter((row) => row.variants.some((variant) => variant.channel === query.get('channel'))),
+      templates: templates.filter((row) => !query.get('channel')
+        || row.variants.some((variant) => variant.channel === query.get('channel'))),
     })),
-    route('GET', /^\/api\/comms\/endpoints$/, () => ({ availableMailboxes: [], endpoints: ENDPOINTS })),
+    route('POST', new RegExp(`^${ROOT}/templates$`), ({ body }) => {
+      const input = parse(MessageTemplateCreateSchema, body, 'Create template')
+      const row = { ...templates[0]!, ...input, variants: [], id: id('7', 100 + templates.length) }
+      templates.push(row)
+      return { template: row }
+    }),
+    route('GET', new RegExp(`^${ROOT}/templates/([^/]+)$`), ({ params }) => ({ template: template(params[0]) })),
+    route('PATCH', new RegExp(`^${ROOT}/templates/([^/]+)$`), ({ body, params }) => {
+      Object.assign(template(params[0]), parse(MessageTemplateUpdateSchema, body, 'Update template'))
+      return { template: template(params[0]) }
+    }),
+    route('PUT', new RegExp(`^${ROOT}/templates/([^/]+)/variants$`), ({ body, params }) => {
+      const input = parse(MessageTemplateVariantWriteSchema, body, 'Write variant')
+      const row = template(params[0])
+      const previous = row.variants.find((variant) => variant.channel === input.channel
+        && variant.language === input.language)
+      row.variants.unshift({ ...TEMPLATES[0]!.variants[0]!, ...input, id: id('8', 100 + row.variants.length),
+        revision: (previous?.revision ?? 0) + 1, subject: input.subject ?? null, providerTemplateId: null,
+        approvalState: input.channel === 'whatsapp' ? 'draft' : 'not_required', submittedAt: null, decidedAt: null })
+      return { template: row }
+    }),
+    route('POST', new RegExp(`^${ROOT}/templates/([^/]+)/variants/translate$`), ({ body, params }) => {
+      const input = parse(MessageTemplateVariantTranslateSchema, body, 'Translate variant')
+      const row = template(params[0])
+      const source = row.variants.find((variant) => variant.channel === input.channel)!
+      row.variants.push({ ...source, language: input.language, id: id('8', 200 + row.variants.length), revision: 1,
+        body: 'Ahoj {{first_name}}, váš stůl je připravený.', providerTemplateId: null,
+        approvalState: input.channel === 'whatsapp' ? 'draft' : 'not_required' })
+      return { template: row }
+    }),
+    route('POST', new RegExp(`^${ROOT}/templates/([^/]+)/variants/([^/]+)/submit$`), ({ body, params }) => {
+      parse(OutreachWhatsAppSubmitSchema, body, 'Submit variant')
+      const row = template(params[0]).variants.find((variant) => variant.id === params[1])!
+      row.approvalState = 'submitted'
+      row.submittedAt = NOW_ISO
+      return { variant: row }
+    }),
+    route('GET', /^\/api\/approvals\/[^/]+$/, () => approval),
+    route('POST', /^\/api\/approvals\/[^/]+\/resolve$/, ({ body }) => {
+      const input = body as { resolution: string; outreachReview?: { expectedRevision: number } }
+      const batch = find(BATCH.proposed)
+      if (input.resolution === 'approved') {
+        if (!input.outreachReview || input.outreachReview.expectedRevision !== batch.revision) {
+          throw new Refusal(409, 'OUTREACH_REVISION_CONFLICT')
+        }
+        if ((reviews.get(batch.id) ?? 0) < 2) throw new Refusal(409, 'OUTREACH_RENDERING_STALE')
+        approval = { ...approval, context: { ...approval.context, preview: previewOf(batch),
+          reviewedRevision: batch.revision } }
+      }
+      approval = { ...approval, status: input.resolution, resolution: input.resolution }
+      return approval
+    }),
+    route('GET', /^\/api\/comms\/endpoints$/, () => ({ availableMailboxes: [], endpoints: ENDPOINTS.map((row) => ({
+      ...row, canManage: new URLSearchParams(window.location.search).get('role') !== 'reader',
+    })) })),
     route('GET', /^\/api\/comms\/contact-lists$/, () => ({ lists: LISTS })),
     route('GET', /^\/api\/comms\/newsletter\/records\/([^/]+)$/, () => ({
       consent: { at: NOW_ISO, source: 'manual', state: 'confirmed' }, recent: [], skipped: [] })),

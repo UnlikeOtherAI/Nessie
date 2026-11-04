@@ -27,7 +27,7 @@
     "lint:local-state-paths": "node scripts/lint-local-state-paths.mjs",
     "lint:migrations": "node scripts/lint-migrations.mjs",
     "prisma:generate": "pnpm --filter @nessie/api prisma:generate",
-    "typecheck": "pnpm --filter @unlikeotherai/billing-statement-protocol build && pnpm prisma:generate && node scripts/turbo-scoped.mjs typecheck --only --filter=!@nessie/cli --filter=!@unlikeotherai/billing-statement-protocol && pnpm --filter @nessie/cli typecheck:prepared",
+    "typecheck": "pnpm --filter @unlikeotherai/billing-statement-protocol build && pnpm prisma:generate && node scripts/turbo-scoped.mjs typecheck --filter=!@nessie/cli --filter=!@unlikeotherai/billing-statement-protocol && pnpm --filter @nessie/cli typecheck:prepared",
     "build": "pnpm lint && pnpm prisma:generate && node scripts/turbo-scoped.mjs build --filter=!@nessie/cli && pnpm --filter @nessie/cli build:prepared",
     "test": "node scripts/turbo-scoped.mjs test --continue",
     "macos:project": "xcodegen generate --spec macos/project.yml",

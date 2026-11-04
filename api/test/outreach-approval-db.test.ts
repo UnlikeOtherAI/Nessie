@@ -150,6 +150,23 @@ dbTest('a changed revision during a delayed approval effect sends nothing', asyn
   assert.match(result.resolutionNote ?? '', /OUTREACH_REVISION_CONFLICT/u)
 })
 
+dbTest('a new CRM reading invalidates an earlier Send even when the batch definition is unchanged', async (t) => {
+  const f = await outreachWorld(t)
+  f.person('r1', 'Jana Nováková'); f.person('r2', 'Marek Horák')
+  const { approval, batch } = await proposal(f)
+  const review = await reviewAsManager(f, batch.id)
+  await resolveApprovalRequest(f.prisma, approval.id, actorFor(f.seed.organizationId, f.seed.manager.id),
+    'approved', undefined, undefined, {}, review)
+  f.person('r1', 'Different merge value')
+  const reread = await reviewAsManager(f, batch.id)
+  assert.ok(reread.expectedRevision > review.expectedRevision)
+  await f.prisma.approvalRequest.update({ where: { id: approval.id }, data: { effectRetryAt: new Date(0) } })
+  await deliverApprovalEffect(f.prisma, approval.id, undefined, { outreach: f.services })
+  assert.equal(await f.prisma.outreachSendAuthorityEpoch.count({ where: { batchId: batch.id } }), 0)
+  const result = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })
+  assert.match(result.resolutionNote ?? '', /OUTREACH_REVISION_CONFLICT/u)
+})
+
 dbTest('Cancel on the card, or a card nobody answered, ends the proposal and sends nothing', async (t) => {
   const f = await outreachWorld(t)
   f.person('r1', 'Jana Nováková'); f.person('r2', 'Marek Horák')

@@ -15,6 +15,8 @@ import {
   createOutreachBatch,
   estimateOutreachBatch,
   loadOutreachBatch,
+  lockOutreachBatch,
+  OutreachError,
   outreachBatchPreview,
   outreachBatchView,
   outreachRecipientView,
@@ -96,10 +98,13 @@ export const reviewBatch = async (
     { translate: await services.translatorFor(actor, scope.teamId) })
   // Priced once per reading: a new revision or a new reading forgets the estimate.
   if (!batch.estimate) await estimateOutreachBatch(prisma, scope, id, { quote: services.quoteFor(actor) })
-  return {
-    batch: outreachBatchView(await loadOutreachBatch(prisma, scope, id)),
-    preview: await outreachBatchPreview(prisma, scope, id),
-  }
+  return prisma.$transaction(async (tx) => {
+    const reviewed = await lockOutreachBatch(tx, scope, id)
+    if (reviewed.revision !== batch.revision || reviewed.audienceState !== 'ready') {
+      throw new OutreachError('OUTREACH_REVISION_CONFLICT', 'The batch changed while its preview was prepared')
+    }
+    return { batch: outreachBatchView(reviewed), preview: await outreachBatchPreview(tx, scope, id) }
+  })
 }
 
 /** A person's own Send of the batch they reviewed, at the revision they saw. */

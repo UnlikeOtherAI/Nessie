@@ -1,11 +1,9 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  MessageTemplatesResponseSchema,
   OutreachBatchPageSchema,
   OutreachBatchSchema,
   OutreachBatchReviewResultSchema,
   OutreachRecipientPageSchema,
-  type MessageTemplate,
   type OutreachBatch,
   type OutreachBatchCreate,
   type OutreachBatchPage,
@@ -20,6 +18,7 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { customerCommsKeys } from './keys'
+import { useOutreachTemplates as useTemplates } from '../comms-outreach-templates/hooks'
 
 /**
  * Clients › Outreach (docs/standards/outreach.md). The server answers the team
@@ -94,15 +93,8 @@ export const useOutreachRecipients = (id: string, state: OutreachRecipientState 
 }
 
 /** The team's templates that have wording for one channel: what a batch on it may be sent as. */
-export const useOutreachTemplates = (channel: OutreachChannel | null) => {
-  const api = useApiClient()
-  return useQuery<MessageTemplate[]>({
-    enabled: channel !== null,
-    queryKey: customerCommsKeys.outreachTemplates(channel ?? ''),
-    queryFn: async () => MessageTemplatesResponseSchema.parse(
-      await api.get(`${ROOT}/templates?channel=${encodeURIComponent(channel ?? '')}`)).templates,
-  })
-}
+export const useOutreachTemplates = (channel: OutreachChannel | null) =>
+  useTemplates({ channel: channel ?? undefined, enabled: channel !== null })
 
 /** After any write: the answer is the batch as it stands, and everything that names batches reads again. */
 const useSettle = () => {
