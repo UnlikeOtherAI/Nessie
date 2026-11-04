@@ -47,6 +47,7 @@ export const wireframeAuthoringProvider = async (
       channelId: true, userId: true, visibility: true } })
   const basisScopes = sharedWireframeOutputBasis(sink, {
     channelId: context.channel.id, userId: authoring.userId,
+    preserve: page.latestVersion?.basisScopes ?? [],
     allowed: [...(page.latestVersion?.basisScopes ?? []), knowledgeSpaceReadScope(space),
       { scopeType: 'organization', scopeId: page.organizationId }, { scopeType: 'team', scopeId: authoring.teamId }],
   })
@@ -67,7 +68,7 @@ export const wireframeAuthoringProvider = async (
 /** A package save can share the author's own editor instructions, with no other source release. */
 export const sharedWireframeOutputBasis = (
   sink: Pick<ConsumedSourceSink, 'list' | 'privateConversationSources'>,
-  input: { channelId: string; userId: string; allowed: readonly BasisScope[] },
+  input: { channelId: string; userId: string; allowed: readonly BasisScope[]; preserve: readonly BasisScope[] },
 ): BasisScope[] => {
   if (sink.privateConversationSources().some(source => source.sourceChannelId !== input.channelId
     || source.sourceAuthorUserId !== input.userId)) {
@@ -78,5 +79,9 @@ export const sharedWireframeOutputBasis = (
   if (basis.some(scope => !allowed.has(`${scope.scopeType}:${scope.scopeId}`))) {
     throw new Error('This turn contains sources outside this package. Shared edits cannot include those sources.')
   }
-  return basis
+  // Reading this same package does not publish it into a new audience: its
+  // page entitlement and retained version provenance already govern that.
+  // Preserve every pre-existing source restriction; do not make an edit-share
+  // recipient inherit the owner's private-space access scope as a new source.
+  return [...input.preserve]
 }

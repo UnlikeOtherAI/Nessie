@@ -86,3 +86,10 @@ a committed save. The private editor excludes connector/computer tools and file
 attachments; its durable composer preserves the original package/page intent on
 an uncertain resend. Packages participate in Latest, Get Info, and sharing through
 the same page-kind contract as other documents.
+
+Edit-share recipients use the same current team and page grant as the document
+API. A dedicated editor save preserves the package’s retained source restrictions;
+reading its own storage home does not add a new audience restriction to the saved
+version. Foreign private sources still refuse shared output. Browser verification
+has a dedicated headless journey; its screenshots and real-provider results remain
+pending until executed successfully.

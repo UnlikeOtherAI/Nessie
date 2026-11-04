@@ -310,7 +310,7 @@
     "card": "Karten",
     "line": "Linien",
     "sharedStyle": "Dieser Stil gilt für alle, die das Wireframe ansehen.",
-    "actionError": "Die Aktion ist fehlgeschlagen. Die zuletzt gespeicherte Version wurde geladen; versuche es erneut.",
+    "actionError": "Die Aktion ist fehlgeschlagen. Versuche es erneut.",
     "preview": "Anklickbares Wireframe",
     "new": "Neues Wireframe",
     "home": "Startseite",

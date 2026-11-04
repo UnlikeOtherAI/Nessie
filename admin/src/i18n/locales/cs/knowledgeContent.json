@@ -310,7 +310,7 @@
     "card": "Karty",
     "line": "Čáry",
     "sharedStyle": "Tento styl platí pro všechny, kdo model prohlížejí.",
-    "actionError": "Akce se nezdařila. Načetla se poslední uložená verze; zkuste to znovu.",
+    "actionError": "Akce se nezdařila. Zkuste to znovu.",
     "preview": "Klikatelný drátěný model",
     "new": "Nový drátěný model",
     "home": "Domů",

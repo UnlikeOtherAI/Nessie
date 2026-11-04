@@ -310,7 +310,7 @@
     "card": "Cartes",
     "line": "Lignes",
     "sharedStyle": "Ce style s’applique à toutes les personnes qui consultent le wireframe.",
-    "actionError": "L’action a échoué. La dernière version enregistrée a été chargée ; réessayez.",
+    "actionError": "L’action a échoué. Réessayez.",
     "preview": "Wireframe cliquable",
     "new": "Nouveau wireframe",
     "home": "Accueil",

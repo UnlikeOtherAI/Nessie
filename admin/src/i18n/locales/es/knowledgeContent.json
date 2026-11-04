@@ -310,7 +310,7 @@
     "card": "Tarjetas",
     "line": "Líneas",
     "sharedStyle": "Este estilo se aplica a todas las personas que ven el wireframe.",
-    "actionError": "La acción falló. Se ha cargado la última versión guardada; inténtalo de nuevo.",
+    "actionError": "La acción falló. Inténtalo de nuevo.",
     "preview": "Wireframe interactivo",
     "new": "Nuevo wireframe",
     "home": "Inicio",
