@@ -164,7 +164,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       const membership = await deps.prisma.organizationMember.findUnique({ where: { organizationId_userId: {
         organizationId: verification.claims.org, userId: verification.claims.sub,
       } }, select: { role: true, deactivatedAt: true } })
-      if (!membership) return reject(403, 'NOT_A_MEMBER', 'Your access to this organisation is not active.')
+      if (!membership?.role) return reject(403, 'NOT_A_MEMBER', 'Your access to this organisation is not active.')
       if (membership.deactivatedAt) return reject(403, 'ACCOUNT_DEACTIVATED',
         'Your access to this organisation has been deactivated')
       localRole = membership.role
