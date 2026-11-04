@@ -12,9 +12,10 @@ dbTest('watch settings admit exact records, fence concurrent edits and resume fr
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: 'Watch settings' } })
   const user = await prisma.user.create({ data: {} })
+  const other = await prisma.user.create({ data: {} })
   t.after(async () => {
     await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.user.deleteMany({ where: { id: { in: [user.id, other.id] } } })
     await prisma.$disconnect()
   })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Watch settings' } })
@@ -68,6 +69,13 @@ dbTest('watch settings admit exact records, fence concurrent edits and resume fr
   schemaVersion = 1
   const saved = (await service.save(actor, scope, input)).watch!
   assert.equal(saved.revision, 1)
+  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: other.id, role: 'owner' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: other.id, role: 'owner' } })
+  const owner = { ...actor, actor: { ...actor.actor, actorId: other.id, roles: ['owner'] } }
+  assert.equal((await service.get(owner, scope)).watch, null, 'an owner cannot read another person’s watch')
+  await assert.rejects(service.save(owner, scope, { ...input, enabled: false, expectedRevision: 1 }),
+    /CRM_WATCH_CHANGED/)
+
   let row = await prisma.commsCrmRecordWatch.findUniqueOrThrow({ where: { id: saved.id } })
   assert.equal(row.cursor, '10')
   assert.equal(JSON.stringify(row.authorizerOrigin).includes('member'), false)

@@ -27,7 +27,8 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'member' } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'member' } })
   await prisma.agent.create({ data: { organizationId: org.id, name: 'Personal Assistant',
-    agentKind: 'personal_assistant', systemManaged: true, visibility: 'team' } })
+    agentKind: 'personal_assistant', systemManaged: true, visibility: 'team',
+    surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user' } })
   const authority = await prisma.commsCrmAuthority.create({ data: { organizationId: org.id, teamId: team.id,
     provider: 'deepcrm', connectionRef: 'watch-fixture', externalOrgId: 'fixture-org', externalTeamId: 'fixture-team',
     objectType: 'company', displayNameAttribute: 'name' } })
