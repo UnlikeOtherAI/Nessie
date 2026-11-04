@@ -197,7 +197,7 @@ export const prepareRunExecution = async (
       privateTodoScope,
     })
     const injectedRecallIds = recalled.memories.flatMap((memory) => memory.recallId ? [memory.recallId] : [])
-    if (injectedRecallIds.length > 0) await markRecallsInjected(injectedRecallIds, deps.searchConfig.pool)
+    if (injectedRecallIds.length > 0) await markRecallsInjected(injectedRecallIds, context.run.id, deps.searchConfig.pool)
     return recalled
   }
   // The checkpoint and approval reads are pure, so they wait beside recall.
