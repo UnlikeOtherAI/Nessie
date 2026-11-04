@@ -32,3 +32,12 @@ test('retired states and procedures without an offered tool stay out of the auto
   assert.equal(memoryIndexParts([memory('provisional')]).procedures[0]?.reference?.includes('candidate'), true)
   assert.equal(memoryIndexParts([memory('active')]).procedures[0]?.reference?.includes('active'), true)
 })
+
+test('an unknown or invalid cosine cannot satisfy the automatic procedure floor', () => {
+  for (const relevanceSimilarity of [null, Number.NaN]) {
+    const packed = packMemorySection({ ...memoryIndexParts([memory('candidate', relevanceSimilarity)]),
+      cards: [], learned: [], budgetTokens: 900 })
+    assert.equal(packed.selected.procedures.length, 0)
+    assert.equal(packed.omitted[0]?.reason, 'floor')
+  }
+})
