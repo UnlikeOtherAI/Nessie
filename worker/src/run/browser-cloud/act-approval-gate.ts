@@ -1,5 +1,5 @@
 import { attachedPageChannel, currentPageUrl, findLiveSessionsForRun, liveTabs } from '@nessie/browser-cloud'
-import { BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID } from '@nessie/runtime'
+import { BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID, BROWSER_OBSERVE_TOOL_ID, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { ExecutorBrowserActArgumentsSchema } from '@nessie/schemas'
 
@@ -103,3 +103,96 @@ export const buildBrowserActApprovalHook = (
       requiredApproverUserId: context.run.principalUserId ?? null,
     }
   }
+
+/*
+ * A customer service's browser (docs/standards/clients-services.md → "The
+ * service run"). There is no live person to ask and a stranger's data must not
+ * be typed anywhere but the named system, so on a `clients.service` run every
+ * case the hook above would escalate is a refusal instead, and the run leaves
+ * its service's origins only by refusal: only the team's signed-in session,
+ * no navigation to another origin, and a page found on another origin (a
+ * redirect) ends the request. Reads stay free on the allowed origins.
+ */
+
+const originOfUrl = (value: unknown): string | null => {
+  if (typeof value !== 'string') return null
+  try {
+    return new URL(value).origin
+  } catch {
+    return null
+  }
+}
+
+/** Where a call would navigate to, if it navigates: `browser_open`, `navigate`, `tabs.new`, `tab.goto`. */
+const navigationTarget = (toolName: string, args: Record<string, unknown>): string | null | undefined => {
+  if (toolName === BROWSER_OPEN_TOOL_ID) return typeof args.url === 'string' ? args.url : null
+  if (toolName === BROWSER_ACT_TOOL_ID) {
+    if (args.action !== 'navigate') return undefined
+    return typeof args.url === 'string' ? args.url : null
+  }
+  if (toolName !== BROWSER_CONTROL_TOOL_ID) return undefined
+  const request = commonBrowserRequest(args)
+  if (request?.method === 'tabs.new') return request.params.url ?? undefined
+  if (request?.method === 'tab.goto') return request.params.url
+  return undefined
+}
+
+export type ClientsServiceBrowserRefusal = {
+  message: string
+  /** The page the browser is on already left the service's origins: the request ends `failed`. */
+  offOrigin: boolean
+}
+
+export const clientsServiceBrowserRefusal = async (
+  prisma: PrismaClient,
+  context: Pick<RunContext, 'run'>,
+  input: { origins: readonly string[]; toolName: string; args: Record<string, unknown> },
+): Promise<ClientsServiceBrowserRefusal | null> => {
+  const allowed = new Set(input.origins)
+  const named = `This service may only use ${input.origins.join(', ')}`
+  const session = input.args.session
+  if (input.toolName === BROWSER_OPEN_TOOL_ID ? session !== 'team' : session !== undefined && session !== 'team') {
+    return { offOrigin: false, message: 'A customer service uses only the team\'s signed-in browser: '
+      + 'pass session "team".' }
+  }
+  const target = navigationTarget(input.toolName, input.args)
+  if (target !== undefined && !allowed.has(originOfUrl(target) ?? '')) {
+    return { offOrigin: false, message: `${named}; it cannot go to another site.` }
+  }
+  if (input.toolName !== BROWSER_ACT_TOOL_ID && input.toolName !== BROWSER_CONTROL_TOOL_ID
+    && input.toolName !== BROWSER_OBSERVE_TOOL_ID) return null
+
+  const open = await findLiveSessionsForRun(prisma, context.run.id, 'team')
+  const live = open.length === 1 ? open[0] : null
+  // No browser to drive: dispatch refuses the call itself.
+  if (!live) return null
+  const pool = { prisma }
+  const gate = await originGateFor(pool, live.id)
+  if (!gate) return { offOrigin: false, message: 'This browser\'s safety state could not be read, so it cannot be '
+    + 'used for a customer service. Open it again with browser_open.' }
+  const common = input.toolName === BROWSER_CONTROL_TOOL_ID ? commonBrowserRequest(input.args) : null
+  const cdp = await acquireCdp(pool, live.id).catch(() => null)
+  if (common?.tabId && cdp) {
+    const tabs = await liveTabs(prisma, { cdp, sessionId: live.id })
+    // A missing or nonselected tab is refused by dispatch before any gesture.
+    if (!tabs.find((candidate) => candidate.handle === common.tabId)?.selected) return null
+  }
+  const liveUrl = cdp ? await currentPageUrl(attachedPageChannel(cdp)) : null
+  const url = liveUrl ?? gate.currentUrl
+  if (liveUrl) {
+    noteVisitedOrigin(gate, liveUrl)
+    await saveOriginGate(pool, live.id, gate)
+  }
+  if (!url || url === 'about:blank') return null
+  if (!allowed.has(originOfUrl(url) ?? '')) {
+    return { offOrigin: true, message: `The page left the sites this service may use (${input.origins.join(', ')}), `
+      + 'so the request has been handed to a person. Stop now.' }
+  }
+  if (input.toolName === BROWSER_OBSERVE_TOOL_ID) return null
+  let action
+  try { action = common ? commonBrowserAction(common) : verbArguments(input.args) } catch { return null }
+  const parsed = ExecutorBrowserActArgumentsSchema.safeParse(action)
+  if (!parsed.success) return null
+  const verdict = evaluateOriginGate(gate, url, parsed.data)
+  return verdict.allowed ? null : { offOrigin: false, message: verdict.reason }
+}

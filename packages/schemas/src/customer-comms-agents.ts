@@ -21,6 +21,8 @@ export const CommsAgentWakeJobPayloadSchema = z.object({
   conversationId: z.string().uuid(),
   /** Server-created Share answer wake; ordinary resume requests never supply this. */
   questionAnswerId: z.string().uuid().optional(),
+  /** Server-created customer-service result wake (docs/standards/clients-services.md). */
+  serviceRequestId: z.string().uuid().optional(),
 })
 export type CommsAgentWakeJobPayload = z.infer<typeof CommsAgentWakeJobPayloadSchema>
 
