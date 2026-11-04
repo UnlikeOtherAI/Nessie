@@ -8,6 +8,8 @@ import { HELDOUT_LANGUAGES } from '../src/evaluation/tool-groups/heldout/types.j
 import { probeGroup } from '../src/evaluation/tool-groups/probe.js'
 import { HTTP_DISCOVERY_CASE, HTTP_HELDOUT_CASE, HTTP_HELDOUT_FIXTURE,
   HTTP_FIXTURE_URL } from './fixtures/web-http-discovery.js'
+import { RUN_UPDATE_DISCOVERY_CASE, RUN_UPDATE_HELDOUT_CASE, RUN_UPDATE_HELDOUT_FIXTURE,
+  UPDATE_FIXTURE_RUN_ID } from './fixtures/web-run-update-discovery.js'
 
 test('supplemental HTTP questions cover current discovery without changing the frozen campaign banks', () => {
   assert.equal(CASES.length, 26)
@@ -61,4 +63,43 @@ test('withholding HTTP removes its operations and guide while public gathering s
   assert.equal(catalog.hasOperation('web_fetch'), true)
   assert.equal(catalog.hasOperation('http_fetch'), false)
   assert.equal(catalog.execute({ action: 'load', operationIds: ['http_fetch'] }).success, false)
+})
+
+test('supplemental run-update questions select the real root operation with every effect intercepted', async () => {
+  assert(!CASES.some(scenario => scenario.id === RUN_UPDATE_DISCOVERY_CASE.id))
+  assert(!HELDOUT_CASES.some(scenario => scenario.id === RUN_UPDATE_HELDOUT_CASE.id))
+  assert.equal(RUN_UPDATE_DISCOVERY_CASE.variants.length, 6)
+  assert.deepEqual(RUN_UPDATE_HELDOUT_CASE.variants.map(variant => variant.language), HELDOUT_LANGUAGES)
+  const prompts = new Set([...CASES, ...HELDOUT_CASES, HTTP_DISCOVERY_CASE, HTTP_HELDOUT_CASE]
+    .flatMap(scenario => scenario.variants.map(variant => variant.prompt)))
+  for (const variant of [...RUN_UPDATE_DISCOVERY_CASE.variants, ...RUN_UPDATE_HELDOUT_CASE.variants]) {
+    assert(!prompts.has(variant.prompt))
+    prompts.add(variant.prompt)
+    for (const literal of RUN_UPDATE_HELDOUT_FIXTURE.literals) assert(variant.prompt.includes(literal))
+    for (const member of discoveryMembers()) assert(!variant.prompt.includes(member.descriptor.toolName))
+    let turn = 0
+    const result = await probeGroup({ scenario: RUN_UPDATE_DISCOVERY_CASE, variant, infer: async request => {
+      const toolCallId = `update-${++turn}`
+      if (turn === 1) return answer({ toolCallId, toolName: 'tool_catalog',
+        arguments: { action: 'open', capabilityId: 'web' } })
+      if (turn === 2) return answer({ toolCallId, toolName: 'tool_catalog',
+        arguments: { action: 'load', operationIds: ['deep_water_run_update'] } })
+      assert(request.tools?.some(tool => tool.toolName === 'deep_water_run_update'))
+      return answer({ toolCallId, toolName: 'deep_water_run_update',
+        arguments: { runId: UPDATE_FIXTURE_RUN_ID, status: 'running' } })
+    } })
+    assert.equal(result.groupOpened, true)
+    assert.equal(result.targetSchemaOffered, true)
+    assert.equal(result.targetOperationSelected, true)
+    assert.equal(result.selectedGroupId, null)
+    assert.equal(result.taskExecution, 'NOT_RUN')
+  }
+})
+
+test('withholding root Web operations preserves public gathering and HTTP', () => {
+  const catalog = discoveryCatalog({ capabilityId: 'web', groupIds: [undefined] })
+  assert.equal(catalog.hasOperation('deep_water_run_update'), false)
+  assert.equal(catalog.hasOperation('web_fetch'), true)
+  assert.equal(catalog.hasOperation('http_fetch'), true)
+  assert.equal(catalog.execute({ action: 'load', operationIds: ['deep_water_run_update'] }).success, false)
 })

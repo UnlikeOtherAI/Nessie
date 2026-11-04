@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { TOOL_CATEGORIES } from '@nessie/schemas'
 import type { InferenceResult, ProviderToolCall } from '@nessie/runtime'
 import { HTTP_DISCOVERY_CASE } from './fixtures/web-http-discovery.js'
+import { RUN_UPDATE_DISCOVERY_CASE } from './fixtures/web-run-update-discovery.js'
 import { CASES } from '../src/evaluation/tool-groups/cases.js'
 import { discoveryCatalog, discoveryInventory,
   discoveryMembers } from '../src/evaluation/tool-groups/catalog.js'
@@ -30,7 +31,7 @@ test('frozen and supplemental fixtures cover every current catalog group across 
   for (const category of TOOL_CATEGORIES) assert.ok(cases.has(category.id), `Missing category ${category.id}`)
   assert.equal(new Set(CASES.map(scenario => scenario.id)).size, CASES.length)
   const covered = new Set<string>()
-  const coverage = [...CASES, HTTP_DISCOVERY_CASE]
+  const coverage = [...CASES, HTTP_DISCOVERY_CASE, RUN_UPDATE_DISCOVERY_CASE]
   assert.equal(new Set(coverage.map(scenario => scenario.id)).size, coverage.length)
   for (const scenario of coverage) {
     assert.ok(scenario.operationIds.length)

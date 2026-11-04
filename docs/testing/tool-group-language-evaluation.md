@@ -19,10 +19,13 @@ definitions. Category membership comes from
 used by the run catalog adapter. Adding a category must leave structural
 coverage incomplete until a corresponding case exists.
 
-Current-catalog unit coverage also includes a separate HTTP `HEAD` fixture:
-six multilingual variants and four held-out wordings in
-`worker/test/fixtures/web-http-discovery.ts`. It covers the new `web/http` group
-without entering either frozen campaign bank, suite selector or manifest.
+Current-catalog unit coverage also includes separate HTTP `HEAD` and legacy
+DeepWater run-record update fixtures in `worker/test/fixtures/web-http-discovery.ts`
+and `worker/test/fixtures/web-run-update-discovery.ts`. Each has six multilingual
+variants and four held-out wordings. They cover `web/http` and the real ungrouped
+Web update operation without entering either frozen campaign bank, suite selector
+or manifest. The record-update fixture uses a fictional full UUID; it grants no
+production access and never writes a run.
 The original 26-case banks, prompt counts and case-bank hashes remain unchanged.
 Catalog and complete-bank identities still change when operations or guides change.
 These supplemental checks intercept every operation and do not establish model quality.

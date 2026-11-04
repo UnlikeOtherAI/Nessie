@@ -53,8 +53,8 @@ Run `pnpm exec turbo run test:web-gathering --filter=@nessie/worker
 adapter previews and original retention, exact group discovery, removal of
 unselected operations, worker isolation and routing while preserving DeepWater
 consent, private-conversation refusal and launch-turn suppression. Persona
-inventories follow returned group doorways. The separate multilingual HTTP
-fixture covers current discovery while keeping frozen campaign banks unchanged. It does not
+inventories follow returned group doorways. Separate multilingual HTTP and DeepWater run-record update fixtures cover
+current discovery while keeping frozen campaign banks unchanged. It does not
 open a database or claim production-agent choice quality. Rebuild the worker
 after changes to this code.
 
