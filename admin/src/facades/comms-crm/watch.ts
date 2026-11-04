@@ -5,6 +5,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { claimError } from '../../lib/claimed-errors'
 import { useCrmIdentity } from './records'
 import { crmProfilesBase } from './profiles'
+import { commsCrmKeys } from './keys'
 
 const path = (schema: CrmObject, recordId: string) =>
   `${crmProfilesBase(schema)}/objects/${encodeURIComponent(schema.objectId)}/records/${encodeURIComponent(recordId)}/watch`
@@ -12,13 +13,12 @@ export const useCrmRecordWatch = (schema: CrmObject | null, recordId: string) =>
   const api = useApiClient()
   const identity = useCrmIdentity()
   const client = useQueryClient()
-  const key = ['comms-crm', 'watch', identity, schema?.authorityId, schema?.authorityVersion,
-    schema?.objectId, recordId] as const
+  const key = commsCrmKeys.watch(identity, schema, recordId)
   const query = useQuery({ queryKey: key, enabled: Boolean(schema && recordId && schema.provider === 'deepcrm'),
     queryFn: async () => CrmRecordWatchResponseSchema.parse(await api.get(path(schema!, recordId))),
     refetchInterval: 30_000,
   })
-  const targets = useQuery({ queryKey: [...key, 'targets'],
+  const targets = useQuery({ queryKey: commsCrmKeys.watch(identity, schema, recordId, 'targets'),
     enabled: Boolean(schema && recordId && schema.provider === 'deepcrm'),
     queryFn: async () => z.object({ agentIds: z.array(z.string().uuid()) }).parse(
       await api.get(`${path(schema!, recordId)}/targets`)),
