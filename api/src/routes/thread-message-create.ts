@@ -10,6 +10,7 @@ import {
   parseAgentId,
   parseUserId,
   PERSON_MESSAGE_AUTHORSHIP,
+  WireframeAuthoringContextSchema,
 } from '@nessie/schemas'
 import {
   canPostInTicketWorkThread,
@@ -246,7 +247,14 @@ export const registerCreateThreadMessageRoute = (
       }
       const originalWireframe = typeof originalMetadata === 'object' && originalMetadata !== null
         && !Array.isArray(originalMetadata) ? originalMetadata.wireframeContext : undefined
-      if (JSON.stringify(originalWireframe ?? null) !== JSON.stringify(body.wireframeContext ?? null)) {
+      const originalIntent = WireframeAuthoringContextSchema.safeParse(originalWireframe)
+      const nextIntent = body.wireframeContext
+      const sameWireframeIntent = originalWireframe === undefined && nextIntent === undefined
+        || originalIntent.success && nextIntent !== undefined
+          && originalIntent.data.pageId === nextIntent.pageId
+          && originalIntent.data.path === nextIntent.path
+          && originalIntent.data.shareEdits === nextIntent.shareEdits
+      if (!sameWireframeIntent) {
         sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT', 'This send already exists with a different wireframe page.')
         return reply
       }

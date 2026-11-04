@@ -40,17 +40,22 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
     catch { return { project: null, error: true } }
   }, [body])
   const project = preview?.project
-  const pageId = selected && project?.rendered.pages.has(selected) ? selected : project?.rendered.pages.keys().next().value
+  const pageId = selected && project?.rendered.pages.has(selected)
+    ? selected : project?.rendered.pages.keys().next().value
   const path = pageId ? project?.paths.get(pageId) : undefined
   const html = useMemo(() => {
     if (!project || !pageId) return ''
     try { return wireframePreviewHtml(project, pageId) } catch { return '' }
   }, [project, pageId])
   const presence = useCollaborationPresence({ resourceId: present ? page.id : undefined, surface: 'wireframe',
-    canWrite, location: { mode: chatOpen ? 'editing' : 'viewing', anchor: path ? { kind: 'file', path } : null }, lane: 'external', laneStatus })
+    canWrite, location: { mode: chatOpen ? 'editing' : 'viewing', anchor: path ? { kind: 'file', path } : null },
+    lane: 'external', laneStatus })
   useDocumentLiveLane({ clientId: presence.clientId, enabled: present, pageId: page.id,
     onClose: () => setLaneStatus('offline'),
-    onOpen: () => { setLaneStatus('live'); presence.rejoin(); void cache.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) }) },
+    onOpen: () => {
+      setLaneStatus('live'); presence.rejoin()
+      void cache.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) })
+    },
     onEvent: event => {
       presence.feed(event)
       if (event.event === 'package.changed') void cache.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) })
@@ -80,7 +85,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
       <KnowledgePane title={page.title} screen={screen} hideNavigation={hideNavigation} onBack={onBack}
         titleAside={<PresenceStrip presence={presence} />}
         actions={[
-          ...(canWrite ? [{ id: 'wireframe-edit', label: t('wireframe.edit'), icon: 'comment' as const,
+          ...(canWrite ? [{ id: 'wireframe-edit', label: t('wireframe.edit'), icon: 'message' as const,
             onSelect: () => setChatOpen(true), priority: 0 }] : []),
           { id: 'wireframe-download', label: t('wireframe.download'), icon: 'download', onSelect: () => {
             setActionError(false)

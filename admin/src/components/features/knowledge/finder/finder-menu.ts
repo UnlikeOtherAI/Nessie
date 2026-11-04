@@ -32,7 +32,7 @@ import { finderText } from './finder-text'
  *    control nobody can explain.
  */
 
-export type FinderMenuKind = 'folder' | 'document' | 'file' | 'spreadsheet'
+export type FinderMenuKind = 'folder' | 'document' | 'file' | 'spreadsheet' | 'package'
 
 /** The facts a row contributes; everything else comes from the column. */
 export type FinderMenuPage = {

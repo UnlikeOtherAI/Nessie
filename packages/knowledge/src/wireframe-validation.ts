@@ -15,7 +15,9 @@ const assertBoundedTree = (value: unknown, ancestors: Set<object>, budget: { lef
 }
 
 /** Bound component expansion before the renderer materializes reused trees. */
-const assertBoundedExpansion = (roots: unknown[], componentsDocument: Record<string, unknown> | null, pages: number) => {
+const assertBoundedExpansion = (
+  roots: unknown[], componentsDocument: Record<string, unknown> | null, pages: number,
+) => {
   const components = componentsDocument?.components
   const definitions = components && typeof components === 'object' && !Array.isArray(components)
     ? components as Record<string, unknown> : {}
