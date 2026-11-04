@@ -61,7 +61,7 @@ const flow = process.env.OUTREACH_FLOW ?? 'all'
 const widths = (process.env.OUTREACH_WIDTHS ?? '1280,390').split(',').map(Number)
 const FIRST_LOAD_MS = Number(process.env.OUTREACH_FIRST_LOAD_MS ?? 900_000)
 await assertFreshServersAvailable()
-const admin = await startAdmin({ reuseExisting: false })
+const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_UI_CATALOG_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 let shots = 0
 const shoot = async (tab, name, options = {}) => {
@@ -191,6 +191,9 @@ try {
     await context.close()
   }
   console.log(`Outreach suite passed: ${shots} pictures in ${output}`)
+} catch (error) {
+  console.error(admin.output().slice(-4000))
+  throw error
 } finally {
   await browser.close()
   await stopProcess(admin)

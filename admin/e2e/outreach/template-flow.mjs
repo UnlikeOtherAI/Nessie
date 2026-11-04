@@ -27,6 +27,7 @@ export const walkTemplateAndApproval = async ({ open, shoot, tab, width }) => {
   await dialog.getByRole('button', { name: 'Submit', exact: true }).click()
   await dialog.waitFor({ state: 'detached' })
   await tab.getByText('Waiting for Meta', { exact: true }).waitFor()
+  await tab.getByRole('heading', { name: 'Table ready', exact: true }).waitFor()
   await picture('template-submitted')
   await tab.getByRole('button', { name: 'Actions for English' }).click()
   await tab.getByRole('menuitem', { name: 'Translate…', exact: true }).click()

@@ -182,7 +182,7 @@ export const startApi = async ({ reuseExisting = true } = {}) => {
   return server
 }
 
-export const startAdmin = async ({ reuseExisting = true } = {}) => {
+export const startAdmin = async ({ reuseExisting = true, env = {} } = {}) => {
   if (await alreadyRunning(ADMIN_URL)) {
     if (!reuseExisting) {
       throw new Error(
@@ -206,7 +206,7 @@ export const startAdmin = async ({ reuseExisting = true } = {}) => {
     ].filter(Boolean),
     command: nodeBin,
     cwd: ADMIN_ROOT,
-    env: { NESSIE_API_PORT: String(API_PORT) },
+    env: { ...env, NESSIE_API_PORT: String(API_PORT) },
     label: 'admin',
   })
   try {
