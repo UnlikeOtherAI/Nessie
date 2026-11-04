@@ -378,4 +378,3 @@ test('C27: Markdown is sent as written; the server renders it (nothing refused h
   const [upload] = ofType(run(world), 'upload')
   assert.equal(upload!.kind, 'document')
 })
-

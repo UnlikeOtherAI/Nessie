@@ -131,19 +131,22 @@ dbTest('human publication requires the known revision and exact version; replay 
   const publish = (revision: number, versionId: string) => app.inject({ method: 'POST',
     url: `/api/knowledge-base/pages/${page.id}/publish`, headers: { 'if-match': String(revision) },
     payload: { expectedVersionId: versionId } })
-  assert.equal((await publish(0, page.latestVersion.id)).statusCode, 200)
-  assert.equal((await publish(0, page.latestVersion.id)).statusCode, 200)
+  const published = await publish(0, page.latestVersion.id)
+  assert.equal(published.statusCode, 200, published.body)
+  assert.equal(published.json().data.revision, 1)
+  assert.equal((await publish(0, page.latestVersion.id)).statusCode, 409)
+  assert.equal((await publish(1, page.latestVersion.id)).statusCode, 200)
   assert.equal(publications, 1)
-  assert.equal((await provider.getPage(org.id, page.id))!.revision, 0)
+  assert.equal((await provider.getPage(org.id, page.id))!.revision, 1)
   const changed = await provider.updatePage(page.id, {
-    organizationId: org.id, authorId: user.id, authorType: 'user', body: '<p>New author</p>', expectedRevision: 0,
+    organizationId: org.id, authorId: user.id, authorType: 'user', body: '<p>New author</p>', expectedRevision: 1,
   })
   const stale = await publish(0, page.latestVersion.id)
   assert.equal(stale.statusCode, 409, stale.body)
   assert.equal(stale.json().error.code, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')
-  assert.equal(stale.json().error.details.currentRevision, 1)
-  assert.equal((await publish(1, page.latestVersion.id)).statusCode, 409)
-  assert.equal((await publish(1, changed!.latestVersion!.id)).statusCode, 200)
+  assert.equal(stale.json().error.details.currentRevision, 2)
+  assert.equal((await publish(2, page.latestVersion.id)).statusCode, 409)
+  assert.equal((await publish(2, changed!.latestVersion!.id)).statusCode, 200)
   assert.equal(publications, 2)
   markSuccessful()
 })

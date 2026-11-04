@@ -129,9 +129,11 @@ export const verifySyncTab = async (browser, ui, files, root) => {
     }
   }
 
-  for (const host of ['windows', 'macos']) {
+  const hosts = ['windows', 'macos'].flatMap((host) => [390, 1280].map((width) => ({ host, width })))
+  for (const { host, width } of hosts) {
     const fixture = syncCases(host)[0].state
-    const { context, page, errors } = await openConsole(browser, ui, files, { host, locale: 'en-GB', width: 640, fixture })
+    const { context, page, errors } = await openConsole(browser, ui, files, { host, locale: 'en-GB', width, fixture })
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 800 })
     await statusIs(page, 'Off')
     assert.match(await page.locator('#sync-folder').textContent(), /Documents.Nessie \(suggested\)$/)
     // Turning sync on in a folder that already has files asks first, then asks Nessie.
@@ -142,7 +144,7 @@ export const verifySyncTab = async (browser, ui, files, root) => {
       'This folder already has 14 files. They will be added to Nessie for UnlikeOtherAI / Platform.')
     assert.equal(await page.locator('#sync-enabled').isChecked(), false, 'nothing turned on before the person agrees')
     await assertFits(page, `${host} existing files dialog`)
-    await page.screenshot({ path: join(output, `${host}-sync-existing-files.png`), fullPage: true, animations: 'disabled' })
+    await page.screenshot({ path: join(output, `${host}-sync-existing-files-${width}.png`), fullPage: true, animations: 'disabled' })
     await page.evaluate(() => { window.syncExistingFiles = 0 })
     await page.getByRole('button', { name: 'Add and sync' }).click()
     await statusIs(page, 'Waiting for you to allow it in Nessie')
@@ -158,7 +160,7 @@ export const verifySyncTab = async (browser, ui, files, root) => {
     await page.locator('#sync-open-nessie').click()
     await page.waitForFunction(() => window.calls.some((call) => call.command === 'executor_sync_open_nessie'))
     assert.deepEqual((await lastCall(page, 'executor_sync_open_nessie')), { command: 'executor_sync_open_nessie', args: { executorId: 'team-0' } })
-    await page.screenshot({ path: join(output, `${host}-sync-allow-in-nessie.png`), fullPage: true, animations: 'disabled' })
+    await page.screenshot({ path: join(output, `${host}-sync-allow-in-nessie-${width}.png`), fullPage: true, animations: 'disabled' })
 
     // A folder choice and the switch wait in one queue; the switch carries the folder as it is when its turn comes.
     await show(page, syncState(host))
@@ -198,7 +200,7 @@ export const verifySyncTab = async (browser, ui, files, root) => {
     assert.deepEqual(await page.locator('.sync-conflict').nth(0).getByRole('button').allTextContents(), ['Use my version', 'Use Nessie’s version', 'Show in folder'])
     assert.deepEqual(await page.locator('.sync-conflict').nth(1).getByRole('button').allTextContents(), ['Use Nessie’s version', 'Keep both', 'Show in folder'])
     assert.deepEqual(await page.locator('.sync-conflict').nth(2).getByRole('button').allTextContents(), ['Show in folder', 'Dismiss'])
-    await page.screenshot({ path: join(output, `${host}-sync-conflicts.png`), fullPage: true, animations: 'disabled' })
+    await page.screenshot({ path: join(output, `${host}-sync-conflicts-${width}.png`), fullPage: true, animations: 'disabled' })
     await page.locator('.sync-conflict').nth(0).getByRole('button', { name: 'Show in folder' }).click()
     await page.waitForFunction((relPath) => window.calls.some((call) => call.command === 'executor_open_path' && call.args.relPath === relPath), first.relPath)
     assert.deepEqual((await lastCall(page, 'executor_open_path')).args, { executorId: 'team-0', location: 'file', relPath: first.relPath })
@@ -227,7 +229,7 @@ export const verifySyncTab = async (browser, ui, files, root) => {
     await page.getByRole('button', { name: 'Deleted files…' }).click()
     await page.getByRole('button', { name: 'Restore · Product/Old plan.md' }).waitFor()
     await assertFits(page, `${host} deleted files`)
-    await page.screenshot({ path: join(output, `${host}-sync-deleted-files.png`), fullPage: true, animations: 'disabled' })
+    await page.screenshot({ path: join(output, `${host}-sync-deleted-files-${width}.png`), fullPage: true, animations: 'disabled' })
     await page.getByRole('button', { name: 'Restore · Product/Old plan.md' }).click()
     await page.waitForFunction(() => document.querySelectorAll('#sync-deleted-list .folder-row').length === 1)
     assert.deepEqual((await lastCall(page, 'executor_sync_trash_restore')).args,
@@ -249,7 +251,7 @@ export const verifySyncTab = async (browser, ui, files, root) => {
     await context.close()
   }
   await verifyTrayDoorway(browser, ui, files)
-  process.stdout.write(`Sync tab: ${shots} state screenshots in 7 locales at 390 and 1280 px, actions and the tray's Sync line on both hosts. Screenshots: ${output}\n`)
+  process.stdout.write(`Sync tab: ${shots} state screenshots in 7 locales at 390 and 1280 px, actions/dialogs at both widths and the tray's Sync line on both hosts. Screenshots: ${output}\n`)
 }
 
 /**
