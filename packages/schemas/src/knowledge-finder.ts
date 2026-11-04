@@ -302,6 +302,8 @@ export const KnowledgeRootSpaceSchema = z.object({
   ownerAgentId: UuidSchema.nullable(),
   projectId: UuidSchema,
   projectName: z.string().nullable(),
+  projectAvatarEmoji: z.string().nullable().optional(),
+  projectAvatarAttachmentId: UuidSchema.nullable().optional(),
   updatedAt: NonEmptyStringSchema,
 })
 export type KnowledgeRootSpace = z.infer<typeof KnowledgeRootSpaceSchema>
