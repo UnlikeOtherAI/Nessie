@@ -60,6 +60,13 @@ export const OutreachRecipientsTab = ({ batchId, counts, onOpen }: {
   }, [draft, query, setParams])
 
   const recipients = useOutreachRecipients(batchId, recipientFilterState(show), query)
+  const { refetch } = recipients
+  useEffect(() => {
+    // The batch's live counts can settle before this independently cached
+    // report. Refresh its rows on progress, including the final settlement.
+    void refetch()
+  }, [batchId, counts.failed, counts.pending, counts.recipients, counts.replied,
+    counts.sent, counts.skipped, counts.unknown, refetch])
   const rows = recipients.data?.pages.flatMap((page) => page.rows) ?? []
   const total = recipients.data?.pages[0]?.meta.total
   const loaded = recipients.data !== undefined

@@ -485,12 +485,17 @@ refreshes the list, the batch and every doorway together.
 - **Batch** (`/comms/outreach/batches/:id`, `BatchScreen`): a draft or a
   proposed batch is its setup rows, which save as they change through one
   autosave queue at the revision the last answer gave (`useBatchDraft`), so
-  two quick edits never refuse each other. **Review…** waits until the page
+  two quick edits never refuse each other. Values for this batch exposes the
+  message's custom fields, whether it uses a template or its own wording;
+  names and CRM-backed fields retain their per-person sources. Each value
+  saves through the same queue and survives reload. **Review…** waits until the page
   holds what the server holds, then opens `BatchReviewDialog`, which asks
   `POST …/review` until it answers a preview and draws
   `outreachBatchCardBlocks(preview, ui language)` with `AgentCardBlocks` — the
   approval card's own renderer — and the one Send. A Send refused
   `OUTREACH_AUDIENCE_NOT_READY` reads the audience again instead of stopping.
+  Overlapping reviews reuse renderings already frozen for the same revision
+  under the batch lock, including when both prepared a translation concurrently.
   A scheduled batch is read-only with a line that says so; Cancel is in More.
   From Send on, the page is the delivery: `DeliveryProgress`, the pause notice
   with Resume for `credits` and `authorization`, the batch's own counts, and

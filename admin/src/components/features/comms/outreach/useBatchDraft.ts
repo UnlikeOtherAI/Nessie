@@ -9,6 +9,7 @@ type Patch = Omit<OutreachBatchUpdate, 'expectedRevision'>
 
 /** The fields of a batch a person edits on its page, as the page holds them. */
 export type BatchDraft = {
+  fields: Record<string, string>
   listId: string | null
   message: MessageValue
   name: string
@@ -19,6 +20,7 @@ export type BatchDraft = {
 }
 
 export const draftOf = (batch: OutreachBatch): BatchDraft => ({
+  fields: { ...batch.fields },
   listId: batch.audience.kind === 'list' ? batch.audience.listId : null,
   message: { body: batch.templateId ? '' : batch.body, subject: batch.subject ?? '', templateId: batch.templateId },
   name: batch.name,
@@ -34,9 +36,11 @@ const sameMessage = (left: MessageValue, right: MessageValue) => left.templateId
 /** Whether what the page holds is what the server holds: Review waits until it is. */
 export const draftMatches = (draft: BatchDraft, batch: OutreachBatch): boolean => {
   const stored = draftOf(batch)
+  const fieldsMatch = Object.keys(draft.fields).length === Object.keys(stored.fields).length
+    && Object.entries(draft.fields).every(([key, value]) => stored.fields[key] === value)
   return draft.name.trim() === stored.name && draft.purpose === stored.purpose && draft.listId === stored.listId
     && draft.translate === stored.translate && draft.sourceLanguage === stored.sourceLanguage
-    && draft.scheduledFor === stored.scheduledFor && sameMessage(draft.message, stored.message)
+    && draft.scheduledFor === stored.scheduledFor && fieldsMatch && sameMessage(draft.message, stored.message)
 }
 
 /** The wording as a patch: a template, or the batch's own words (and a subject only for an email). */

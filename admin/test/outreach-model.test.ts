@@ -101,6 +101,11 @@ test('the page holds the batch as the server does until a person edits it, and s
   const draft = draftOf(stored)
   assert.equal(draftMatches(draft, stored), true)
   assert.equal(draftMatches({ ...draft, translate: true }, stored), false)
+  assert.equal(draftMatches({ ...draft, fields: { opening_time: '09:00' } }, stored), false,
+    'Review waits for a batch value to save')
+  const withFields = batch({ fields: { opening_time: '09:00', location: 'Praha' } })
+  assert.equal(draftMatches({ ...draftOf(withFields), fields: { location: 'Praha', opening_time: '09:00' } },
+    withFields), true, 'PostgreSQL object key ordering does not leave Review waiting')
   assert.equal(draftMatches({ ...draft, name: ' Saturday closure ' }, stored), true, 'outer spaces are not a change')
   assert.deepEqual(messagePatch({ body: 'Hi', subject: 'Ignored', templateId: null }, false),
     { body: 'Hi', subject: null, templateId: null }, 'only an email has a subject')

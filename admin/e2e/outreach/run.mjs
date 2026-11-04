@@ -5,6 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { walkTemplateAndApproval } from './template-flow.mjs'
+import { walkBatchFields } from './batch-fields-flow.mjs'
 
 /**
  * Pictures of Clients › Outreach over a mocked API at 1280 and 390 px — the
@@ -119,7 +120,7 @@ try {
       }
     }
 
-    if (flow !== '0' && flow !== 'templates') {
+    if (flow !== '0' && flow !== 'templates' && flow !== 'fields') {
       // A first batch from the home: name, list and words, then its page.
       await open(tab, HOME, 'help=0')
       await see(tab, 'Saturday closure')
@@ -185,8 +186,18 @@ try {
       await see(tab, 'Unconfirmed means')
       await tab.getByRole('searchbox', { name: 'Search recipients' }).fill('jonas')
       await see(tab, 'Jonas Müller')
+
+      // The batch can finish between its own poll and the report's first read.
+      await open(tab, SENDING, 'state=recipient-progress')
+      await see(tab, 'Sent to 0 of 2')
+      await see(tab, '2 sent')
+      await tab.getByRole('table', { name: 'Recipients', exact: true }).getByText('Sent', { exact: true })
+        .locator('visible=true').first().waitFor()
+      assert.equal(await tab.getByRole('table', { name: 'Recipients', exact: true })
+        .getByText('Waiting', { exact: true }).count(), 0, 'settled rows follow the live batch counts')
     }
-    if (flow !== '0') await walkTemplateAndApproval({ open, shoot, tab, width })
+    if (flow !== '0' && flow !== 'fields') await walkTemplateAndApproval({ open, shoot, tab, width })
+    if (flow !== '0') await walkBatchFields({ open, shoot, tab, width })
     assert.deepEqual(errors, [], `page errors at ${width}px`)
     await context.close()
   }

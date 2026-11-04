@@ -269,6 +269,8 @@
     "title": "Controlla e invia"
   },
   "setup": {
+    "fields": "Valori per questo invio",
+    "fieldsHelp": "Questi valori sono usati per tutti i destinatari di questo invio. Il nome e i campi del CRM vengono compilati separatamente per ogni persona.",
     "channel": "Invia da",
     "channelHelp": "Scelto alla creazione. Le risposte arrivano qui.",
     "language": "Lingua",

@@ -30,7 +30,8 @@ import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEAM, TEM
  * slice), list-moved (the first Send finds the audience moved), loading, failing.
  */
 
-export const SCENARIOS = ['empty', 'reading', 'list-moved', 'review-replaced', 'loading', 'failing'] as const
+export const SCENARIOS = ['empty', 'reading', 'list-moved', 'review-replaced', 'recipient-progress',
+  'loading', 'failing'] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
 const ROOT = '/api/comms/outreach'
@@ -111,6 +112,7 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
     resolvedAt: null, resolution: null, resolutionNote: null, requiredApproverRole: null, toolName: null,
     expiresAt: '2026-12-01T10:00:00.000Z', createdAt: NOW_ISO, updatedAt: NOW_ISO })
   const reviews = new Map<string, number>()
+  let progressReads = 0
   let moved = scenario.has('list-moved')
   let replaced = scenario.has('review-replaced')
   const find = (batchId: string | undefined) => {
@@ -150,7 +152,14 @@ export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
       batches = [batch, ...batches]
       return json(batch, 201)
     }),
-    route('GET', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ params }) => find(params[0])),
+    route('GET', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ params }) => {
+      const batch = find(params[0])
+      if (!scenario.has('recipient-progress') || batch.id !== BATCH.sending) return batch
+      progressReads += 1
+      return put({ ...batch, status: progressReads > 1 ? 'sent' : 'sending', counts: { ...batch.counts,
+        failed: 0, pending: progressReads > 1 ? 0 : 2, recipients: 2, sent: progressReads > 1 ? 2 : 0,
+        skipped: 0, unknown: 0 } })
+    }),
     route('PATCH', new RegExp(`^${ROOT}/batches/([^/]+)$`), ({ body, params }) => {
       const { expectedRevision, ...changes } = parse(OutreachBatchUpdateSchema, body, 'Batch update')
       const batch = find(params[0])
