@@ -66,20 +66,15 @@ try {
     }
     try {
       await page.goto(`${adminUrl}/comms/crm-settings`)
-      await page.getByText('Record field names', { exact: true }).waitFor()
-      await page.getByTestId('deep-crm-team-controls').waitFor()
-      if (!before) {
+      if (before) {
+        await page.getByText('Record field names', { exact: true }).waitFor()
+        await shot('crm-settings')
+      } else {
+        await page.waitForURL('**/admin/apps/deep-crm')
         assert.equal(await page.getByRole('radio', { name: 'HubSpot', exact: true }).count(), 0)
-        assert.equal(await page.getByRole('button', { name: 'Connect HubSpot', exact: true }).count(), 0)
-        await page.getByText(/DeepCRM stores this team/).first().waitFor()
+        assert.equal(await page.getByRole('textbox', { name: 'Email attribute (optional)', exact: true }).count(), 0)
         assert.equal(f.writes.filter((call) => call.path.includes('crm-authorities')).length, 0)
       }
-      await shot('crm-settings')
-      if (!await page.getByRole('textbox', { name: 'Email attribute (optional)', exact: true }).isVisible()) {
-        await page.getByText('Record field names', { exact: true }).click()
-      }
-      assert.equal(await page.getByRole('textbox', { name: 'Email attribute (optional)', exact: true }).inputValue(), 'emails')
-      await shot('crm-mapping')
       await page.goto(`${adminUrl}${device === 'phone' ? '/settings' : '/settings/accounts?tab=apps'}`)
       await page.getByRole('navigation').first().waitFor()
       if (device === 'desktop') await page.getByRole('heading', { name: 'Connected accounts', exact: true }).waitFor()
@@ -100,10 +95,11 @@ try {
       const variant = await createCommsPage(browser, fixture(false, mode), width, height)
       try {
         await variant.page.goto(`${adminUrl}/comms/crm-settings`)
-        if (before && mode === 'unbound') await variant.page.locator('input[value="deepcrm"]').check()
-        await variant.page.getByText('Record field names', { exact: true }).waitFor()
-        if (mode !== 'unbound') await variant.page.getByTestId('deep-crm-team-controls').waitFor()
-        await shot(`crm-settings-${mode}`, variant.page)
+        if (before) {
+          if (mode === 'unbound') await variant.page.locator('input[value="deepcrm"]').check()
+          await variant.page.getByText('Record field names', { exact: true }).waitFor()
+          await shot(`crm-settings-${mode}`, variant.page)
+        } else await variant.page.waitForURL('**/admin/apps/deep-crm')
       } finally { await variant.context.close() }
     }
 

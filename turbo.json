@@ -858,6 +858,12 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "test:crm-journal": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "test:crm-profiles": {
       "dependsOn": ["^build"],
       "cache": false,
