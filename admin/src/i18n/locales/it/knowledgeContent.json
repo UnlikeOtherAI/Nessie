@@ -293,5 +293,9 @@
     "matchCount": "Corrispondenze: {{count}}",
     "openPart": "Leggi la parte {{number}}",
     "partPosition": "Parte {{number}} di {{count}}"
-  }
+  },
+  "shareLink": "Condividi link",
+  "shareLinkCopied": "Link copiato. Solo chi ha accesso può aprirlo.",
+  "shareLinkUpdateApp": "Aggiorna l’app Nessie per condividere i link oppure apri questo documento nel browser.",
+  "shareLinkFailed": "Impossibile condividere il link. Riprova."
 }
