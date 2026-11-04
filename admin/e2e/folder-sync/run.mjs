@@ -29,7 +29,8 @@ import { ADMIN_URL, API_URL, REPO_ROOT, databaseUrl } from '../navigation/lib/co
 import { call, seedKnowledgeNavigation, seedTeam } from '../navigation/lib/seed.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
-const OUT = resolve(REPO_ROOT, '.artifacts', 'folder-sync')
+const OUT = resolve(process.env.FOLDER_SYNC_ARTIFACTS_DIR ?? resolve(REPO_ROOT, '.artifacts', 'folder-sync'))
+const BASE_ADMIN_URL = process.env.FOLDER_SYNC_BASE_ADMIN_URL?.replace(/\/$/, '')
 
 if (!databaseUrl()) {
   console.error('folder-sync e2e: set DATABASE_URL to a fresh, migrated database of this run’s own.')
@@ -116,20 +117,33 @@ try {
   for (const viewport of ['desktop', 'phone']) {
     // The page body scrolls inside its own container, so a full-page picture
     // is taken by growing the viewport to that container's height first.
-    const shot = async (page, name) => {
+    const shot = async (page, name, fixed = false) => {
       const size = page.viewportSize()
       const extra = await page.evaluate(() => {
         const body = document.querySelector('.admin-page-body')
         return body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0
       })
-      if (size && extra > 0) await page.setViewportSize({ width: size.width, height: size.height + extra })
-      await page.screenshot({ path: resolve(OUT, `${viewport}-${name}.png`) })
-      if (size && extra > 0) await page.setViewportSize(size)
+      if (!fixed && size && extra > 0) await page.setViewportSize({ width: size.width, height: size.height + extra })
+      await page.screenshot({ path: resolve(OUT, `${viewport}-${name}.png`), animations: 'disabled' })
+      if (!fixed && size && extra > 0) await page.setViewportSize(size)
     }
     const pc = await computer(viewport === 'desktop' ? 'Studio PC' : 'Ondrej’s Laptop with a long name')
     await pc.machine.handshake()
     const context = await openViewportContext(browser, { name: viewport, token: seed.token })
     const { errors, page } = await context.newPage()
+    // The actual base UI reads the same isolated fixture API and signed-in owner.
+    // Existing pages are captured at identical viewports; the Sync tab itself is new.
+    const before = async (path, name, readyText) => {
+      if (!BASE_ADMIN_URL) return
+      const { page: basePage, errors: baseErrors } = await context.newPage()
+      try {
+        await basePage.goto(`${BASE_ADMIN_URL}${path}`)
+        await basePage.getByText(readyText, { exact: true }).first().waitFor()
+        await basePage.evaluate(() => document.fonts.ready)
+        await shot(basePage, `before-${name}`, true)
+        assert.deepEqual(baseErrors, [])
+      } finally { await basePage.close() }
+    }
     const pill = page.getByTestId('folder-sync-state')
     // Every refused API call is named, so a stray failure is never just a toast in a picture.
     const refused = []
@@ -144,7 +158,8 @@ try {
       await page.goto(`${ADMIN_URL}/admin/computers/${pc.id}`)
       const banner = page.locator('[data-folder-sync-request]')
       await banner.waitFor()
-      await shot(page, '01-overview-request')
+      await before(`/admin/computers/${pc.id}`, '01-overview-request', pc.label)
+      await shot(page, '01-overview-request', true)
 
       // 2. Documents points at it too (the strip shows on a wide screen only).
       if (viewport === 'desktop') {
@@ -152,7 +167,8 @@ try {
         const chip = page.locator('[data-folder-sync-chip]')
         await chip.waitFor()
         assert.match(await chip.innerText(), /Studio PC/)
-        await shot(page, '02-documents-chip-request')
+        await before('/knowledge-base', '02-documents-chip-request', 'My Documents')
+        await shot(page, '02-documents-chip-request', true)
         await chip.click()
         await page.waitForURL(/\/admin\/computers\/.+\?tab=sync/)
         await page.goto(`${ADMIN_URL}/admin/computers/${pc.id}`)
@@ -275,10 +291,11 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-testid="folder-sync-state"]')?.textContent === 'Up to date',
         undefined, { timeout: 30_000 })
       await shot(page, '10-up-to-date')
+      await page.goto(`${ADMIN_URL}/admin/computers`)
+      await page.locator('[data-computer-syncing]').first().waitFor()
+      await before('/admin/computers', '11-computers-list', pc.label)
+      await shot(page, '11-computers-list', true)
       if (viewport === 'desktop') {
-        await page.goto(`${ADMIN_URL}/admin/computers`)
-        await page.locator('[data-computer-syncing]').first().waitFor()
-        await shot(page, '11-computers-list')
         // The admin follows the person's own theme, not the OS: switch it for one picture.
         const theme = me.preferences?.theme ?? 'system'
         await call('/api/auth/me/preferences', { body: { theme: 'midnight' }, method: 'PATCH', token: seed.token })
@@ -286,6 +303,10 @@ try {
         await pill.waitFor()
         await shot(page, '12-up-to-date-dark')
         await call('/api/auth/me/preferences', { body: { theme }, method: 'PATCH', token: seed.token })
+        await page.goto(`${ADMIN_URL}/admin/computers/${pc.id}?tab=sync`)
+        await pill.waitFor()
+      }
+      if (viewport === 'phone') {
         await page.goto(`${ADMIN_URL}/admin/computers/${pc.id}?tab=sync`)
         await pill.waitFor()
       }

@@ -63,6 +63,13 @@ off at 1280 and 390 px. Screenshots go to `.artifacts/folder-sync/`.
 Local-mode alerts return 503, so that bell step reports a skip; the API gate
 covers the bell. Exit codes: 0 passed, 1 failed, 2 missing prerequisite.
 
+Set `FOLDER_SYNC_ARTIFACTS_DIR` outside a disposable worktree to preserve the
+screenshots. For PR comparisons, serve the actual base admin source on its own
+port against this same isolated fixture API and pass its URL as
+`FOLDER_SYNC_BASE_ADMIN_URL`. The journey captures matched before/after
+Overview, desktop Documents footer, and desktop/phone Computers-list images.
+The Sync tab and its dialogs are new states with no base equivalent.
+
 ## Preconditions
 
 Confirm each; do not assume them.
