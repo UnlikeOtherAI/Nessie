@@ -265,10 +265,11 @@ runDatabaseTest('NF-09 starts every arm in the same agent documents home without
         for (const tool of ['message_search', 'message_history', 'history_lookup', 'memory_search', 'memory_read']) {
           assert.equal(policy[tool], false, `${id}: ${tool} stays denied`)
         }
-        const [entry] = await s.harness.evaluate(fixture, arm, prepared, OPTIONS)
-        assert.ok(entry)
-        assert.equal(entry.record.executionStatus, 'Failed', 'the mock reader did not create a dossier')
-        const request = JSON.stringify(s.model.requests[0] ?? [])
+        const { runHeldOut } = await import('../../test-harness/learning/heldout.js')
+        const run = await runHeldOut(s.harness.context, { org: prepared.org, fixture, arm, task, markers: [] })
+        assert.equal(run.status, 'completed')
+        assert.ok(run.requests.length, 'inspect the actual admitted main request')
+        const request = JSON.stringify(run.requests[0])
         for (const episode of source.episodes) {
           assert.ok(!request.includes(episode.reply), 'the fresh request does not include the reference transcript')
           assert.ok(!request.includes(episode.feedback), 'the fresh request does not include feedback')
