@@ -201,6 +201,10 @@ The stack settles a slide, never mid-slide (`navigation/settle.ts`):
   reveals the focused control after a focus or Visual Viewport resize, so the
   active field remains above the keyboard.
   `admin/test/app-viewport.test.ts` covers viewport lifecycle and zoom;
+  Inside the iOS app `useAppViewport` does nothing at all: the native frame
+  owns the height, and a floating iPad keyboard leaves that frame full height
+  while WebKit still shrinks and pans the visual viewport for it, which
+  lifted the whole shell above a keyboard covering none of it.
   `test:e2e:overlay-layer` drives three keyboard open/pan/close cycles on the
   real composer and shell CSS at tablet and phone widths, checking focus,
   draft retention, navigation bounds, and independent history scrolling.
