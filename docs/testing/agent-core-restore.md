@@ -31,7 +31,10 @@ job, holds recovery while either the source page or its home is unavailable
 (including a helper's parent source), readmits the original run once, rechecks
 current authority and fails missing nonempty instructions visibly before any
 provider call. A real row-lock barrier verifies that Stop wins a waiting
-recovery.
+recovery. The same fixture carries a mismatched ambient project and an original
+credit cap beside a later tighter agent default: readmission normalizes only the
+execution project, keeps the original job and cap, and skips an invalid retained
+agent without blocking the valid request.
 
 ## Headless browser journey
 

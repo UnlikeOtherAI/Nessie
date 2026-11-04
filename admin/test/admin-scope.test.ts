@@ -220,6 +220,29 @@ test('nothing is resolved before the teams are known, and nothing usable is a re
   assert.equal(refused.status, 'refused')
 })
 
+test('the organisation opens before the teams arrive; a team or a landing waits for them', () => {
+  // People's organisation choice needs only the organisation summary, so its
+  // roster starts without the team list, which is a provider read per team.
+  const administrator = peopleScopeOptions({ administration: 'allowed', bound: true, isOrganizationAdmin: true }, [])
+  const organisation = resolveAdminScope({ complete: false, options: administrator, requested: null })
+  assert.deepEqual(organisation.status === 'ready' ? organisation.scope : null, { kind: 'organisation' })
+  assert.equal(
+    resolveAdminScope({ complete: false, options: administrator, requested: ORGANISATION_SCOPE }).status,
+    'ready',
+  )
+
+  // A team the address names is not "unknown" merely because the list is not in yet.
+  assert.equal(
+    resolveAdminScope({ complete: false, options: administrator, requested: teamScopeValue(SALES.id) }).status,
+    'loading',
+  )
+
+  // Somebody the organisation is not open to lands on a team, which needs the
+  // list; it is never a refusal while the teams are still loading.
+  const member = peopleScopeOptions({ administration: 'forbidden', bound: true, isOrganizationAdmin: false }, [])
+  assert.equal(resolveAdminScope({ complete: false, options: member, requested: null }).status, 'loading')
+})
+
 test('a team’s doorway into a scoped page names the team in the address', () => {
   assert.equal(
     teamScopedPath('/admin/models', DESIGN.id),

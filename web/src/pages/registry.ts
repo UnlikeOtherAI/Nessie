@@ -9,126 +9,187 @@
 
 import type { ComponentType } from 'react'
 
+import type { Catalogs, CopyGetter, Namespace } from '../i18n/catalog'
+
+import { industryPath, industryStructures } from '../industries'
+import { industryComponent } from '../industries/UseCasePage'
 import { ApiPage } from './api'
+import { BrowsersPage } from './browsers'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
+import { CrmPage } from './crm'
+import { EmployeesPage } from './employees'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
 import { ExecutorSetupPage } from './executor-setup'
 import { InstallationPage } from './installation'
 import { McpPage } from './mcp'
 import { PrivacyPage } from './privacy'
+import { SalesPage } from './sales'
 import { SiteAgentsPage } from './site-agents'
 import { TermsPage } from './terms'
 
 /**
  * Which header menu a page hangs under. `none` keeps a page out of the top
  * nav entirely — the legal pages live in the footer, where people look for
- * them, and cluttering the main nav with them helps nobody.
+ * them, and cluttering the main nav with them helps nobody. `industries`
+ * pages are reached from the homepage grid and from each other.
  */
-export type PageGroup = 'resources' | 'why' | 'none'
+export type PageGroup = 'solutions' | 'industries' | 'resources' | 'why' | 'none'
 
-export type Page = {
+/** A page's words about itself, in the reader's language. */
+export type PageCopy = {
   /** Rendered as the `<h1>` and the browser tab title. */
   title: string
-  /** URL path, always absolute and without a trailing slash. */
-  path: string
   /** One sentence under the title, and the `<meta name="description">`. */
   summary: string
+  /** Shown in the header menus, the docs sidebar and the footer. */
+  navLabel: string
+}
+
+export type Page = {
+  /**
+   * The English URL path, always absolute and without a trailing slash. It
+   * names the page in code; each language serves it at its own translated
+   * address (`i18n/paths.tsx`).
+   */
+  path: string
   group: PageGroup
-  /** Shown in the docs sidebar and the footer; defaults to `title`. */
-  navLabel?: string
+  /** Catalogs the page reads beyond `common`, loaded before it renders. */
+  namespaces: Namespace[]
+  copy: (get: CopyGetter) => PageCopy
+  /** A legal text: other languages say the English version is the one that applies. */
+  legal?: boolean
+  /**
+   * A wide page owns its whole body, sections and all, including its `<h1>`;
+   * the shell gives it the header, the footer and the tab title only.
+   */
+  wide?: boolean
   Component: ComponentType
 }
 
+/** A page whose title, summary and nav label live in `common.pages`. */
+const commonCopy = (key: keyof Catalogs['common']['pages']) =>
+  (get: CopyGetter): PageCopy => get('common').pages[key]
+
 export const pages: Page[] = [
   {
+    Component: SalesPage,
+    copy: commonCopy('sales'),
+    group: 'solutions',
+    namespaces: ['demos', 'sales', 'scenes'],
+    path: '/sales',
+  },
+  {
+    Component: CrmPage,
+    copy: commonCopy('crm'),
+    group: 'solutions',
+    namespaces: ['crm', 'demos'],
+    path: '/crm',
+  },
+  {
+    Component: EmployeesPage,
+    copy: commonCopy('employees'),
+    group: 'solutions',
+    namespaces: ['demos', 'employees'],
+    path: '/employees',
+  },
+  {
+    Component: BrowsersPage,
+    copy: commonCopy('browsers'),
+    group: 'solutions',
+    namespaces: ['browsers', 'demos'],
+    path: '/browsers',
+  },
+  ...industryStructures.map((industry): Page => ({
+    Component: industryComponent(industry),
+    copy: (get) => {
+      const { label, summary, title } = get('industryIndex').items[industry.key]
+      return { navLabel: label, summary, title }
+    },
+    group: 'industries',
+    namespaces: ['demos', 'industries', 'industryIndex'],
+    path: industryPath(industry),
+    wide: true,
+  })),
+  {
     Component: SiteAgentsPage,
+    copy: commonCopy('siteAgents'),
     group: 'why',
-    navLabel: 'Site agents',
+    namespaces: ['siteAgents'],
     path: '/site-agents',
-    summary: 'Connect a dedicated Nessie agent to each web product your team uses.',
-    title: 'Site Agent Toolbox',
   },
   {
     Component: InstallationPage,
+    copy: commonCopy('installation'),
     group: 'resources',
-    navLabel: 'Installation',
+    namespaces: ['installation'],
     path: '/docs/installation',
-    summary: 'Run Nessie on infrastructure you choose, from a single machine to a managed cloud.',
-    title: 'Installing Nessie',
   },
   {
     Component: ApiPage,
+    copy: commonCopy('api'),
     group: 'resources',
-    navLabel: 'API',
+    namespaces: ['api'],
     path: '/docs/api',
-    summary: 'The HTTP API behind every Nessie client, and how to authenticate against it.',
-    title: 'API',
   },
   {
     Component: ConnectPage,
+    copy: commonCopy('connect'),
     group: 'resources',
-    navLabel: 'Connect ChatGPT and Claude',
+    namespaces: ['connect'],
     path: '/docs/connect',
-    summary: 'Add Nessie to ChatGPT, Claude, Claude Code or any MCP client, and choose what it may do as you.',
-    title: 'Connect ChatGPT, Claude and other AI apps',
   },
   {
     Component: McpPage,
+    copy: commonCopy('mcp'),
     group: 'resources',
-    navLabel: 'MCP',
+    namespaces: ['mcp'],
     path: '/docs/mcp',
-    summary: 'Connect Nessie to MCP servers, and pair an outside agent so it can work in Nessie as you.',
-    title: 'MCP and connected tools',
   },
   {
     Component: ExecutorsPage,
+    copy: commonCopy('executors'),
     group: 'resources',
-    navLabel: 'Remote executors',
+    namespaces: ['executors'],
     path: '/docs/executors',
-    summary: 'Give an agent a real computer to work on — on Linux, macOS or Windows.',
-    title: 'Remote executors',
   },
   {
     Component: ExecutorSetupPage,
+    copy: commonCopy('executorSetup'),
     group: 'resources',
-    navLabel: 'Install an executor',
+    namespaces: ['executorSetup'],
     path: '/docs/executor-setup',
-    summary: 'Install, pair and manage a computer that works with Nessie agents.',
-    title: 'Set up a remote executor',
   },
   {
     Component: EuPage,
+    copy: commonCopy('eu'),
     group: 'why',
-    navLabel: 'EU made and data residency',
+    namespaces: ['eu'],
     path: '/eu',
-    summary: 'Where Nessie is built, where your data lives, and what you control when you host it yourself.',
-    title: 'EU made, and where your data lives',
   },
   {
     Component: ContactPage,
+    copy: commonCopy('contact'),
     group: 'none',
-    navLabel: 'Contact',
+    namespaces: ['contact'],
     path: '/contact',
-    summary: 'Ask us anything about Nessie, from a first look to running it for your whole company.',
-    title: 'Contact us',
   },
   {
     Component: TermsPage,
+    copy: commonCopy('terms'),
     group: 'none',
-    navLabel: 'Terms',
+    legal: true,
+    namespaces: ['terms'],
     path: '/terms',
-    summary: 'The terms you agree to when you use Nessie Cloud.',
-    title: 'Terms and conditions',
   },
   {
     Component: PrivacyPage,
+    copy: commonCopy('privacy'),
     group: 'none',
-    navLabel: 'Privacy',
+    legal: true,
+    namespaces: ['privacy'],
     path: '/privacy',
-    summary: 'What personal data Nessie processes, why, and what you can ask us to do with it.',
-    title: 'Privacy policy',
   },
 ]
 

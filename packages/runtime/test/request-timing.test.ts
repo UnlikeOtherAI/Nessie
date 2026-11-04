@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import {
+  createDatabaseOperationObserver,
+  createRequestTiming,
+  currentRequestTiming,
+  runWithRequestTiming,
+  type SlowDatabaseOperation,
+} from '../src/request-timing.js'
+import { requestUoaOrganization } from '../src/uoa-org-request.js'
+import { safeFetch, type PinnedFetch } from '../src/url-safety.js'
+
+const settings = { authBaseUrl: 'https://uoa.test', clientSecret: 'synthetic-client-secret',
+  configUrl: 'https://nessie.test/config', sourceDomain: 'nessie.test' }
+const transport = { resolveHost: async () => ['93.184.216.34'] }
+const answer: PinnedFetch = async () => new Response(JSON.stringify({ ok: true }), { status: 200 })
+const timingFor = (route = '/api/channels/:id') =>
+  createRequestTiming({ uoaOrigin: 'https://uoa.test', route, method: 'GET' })
+
+test('every UOA organisation call made inside a request is counted in its uoa span', async () => {
+  const timing = timingFor()
+  await runWithRequestTiming(timing, async () => {
+    await requestUoaOrganization(settings, '/org/me', { method: 'GET' }, { ...transport, fetchImpl: answer })
+    await requestUoaOrganization(settings, '/org/assurance/validate', { method: 'POST', body: {} },
+      { ...transport, fetchImpl: answer })
+  })
+  assert.equal(timing.uoa.count, 2)
+  assert.ok(timing.uoa.durationMs >= 0)
+})
+
+test('a retried UOA read counts each attempt it sent', async () => {
+  let calls = 0
+  const timing = timingFor()
+  await runWithRequestTiming(timing, () => requestUoaOrganization(settings, '/org/me', { method: 'GET' }, {
+    ...transport,
+    wait: async () => {},
+    fetchImpl: async () => {
+      calls += 1
+      return calls === 1 ? new Response('{}', { status: 503 }) : new Response('{}', { status: 200 })
+    },
+  }))
+  assert.equal(timing.uoa.count, 2)
+})
+
+test('a call to any other origin, or made outside a request, is not counted as uoa', async () => {
+  const timing = timingFor()
+  await runWithRequestTiming(timing, () => safeFetch('https://ledger.test/v1/x', {}, { ...transport,
+    fetchImpl: answer }))
+  assert.equal(timing.uoa.count, 0)
+
+  await requestUoaOrganization(settings, '/org/me', { method: 'GET' }, { ...transport, fetchImpl: answer })
+  assert.equal(currentRequestTiming(), undefined)
+  assert.equal(timing.uoa.count, 0)
+})
+
+test('database operations sum into the request and only slow ones are logged, without arguments', async () => {
+  const logged: SlowDatabaseOperation[] = []
+  const observe = createDatabaseOperationObserver({ slowQueryMs: 250, log: entry => logged.push(entry) })
+  const timing = timingFor('/api/people')
+  runWithRequestTiming(timing, () => {
+    observe({ model: 'User', operation: 'findMany', durationMs: 12 })
+    observe({ model: undefined, operation: '$queryRaw', durationMs: 300.4 })
+  })
+  assert.equal(timing.db.count, 2)
+  assert.equal(Math.round(timing.db.durationMs), 312)
+  assert.deepEqual(logged, [
+    { model: null, operation: '$queryRaw', durationMs: 300, route: '/api/people', method: 'GET' },
+  ])
+
+  // Outside a request the log still fires, with no route; nothing sums anywhere.
+  observe({ model: 'Message', operation: 'count', durationMs: 900 })
+  assert.deepEqual(logged.at(-1), { model: 'Message', operation: 'count', durationMs: 900, route: null,
+    method: null })
+})
+
+test('a zero threshold turns the slow-query log off', () => {
+  const logged: SlowDatabaseOperation[] = []
+  const observe = createDatabaseOperationObserver({ slowQueryMs: 0, log: entry => logged.push(entry) })
+  observe({ model: 'User', operation: 'findMany', durationMs: 5_000 })
+  assert.deepEqual(logged, [])
+})

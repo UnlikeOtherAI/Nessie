@@ -70,6 +70,11 @@ The service id also selects the connector's reasoning dialect: Ledger's
 service (Alibaba Cloud Model Studio, DashScope) in DashScope's, while every
 other service takes OpenAI's `reasoning_effort` alone — see
 [docs/standards/inference-reasoning.md](../standards/inference-reasoning.md).
+Ledger's `openai` service is spoken to over the Responses API, because current
+GPT models refuse function tools on chat/completions; the Ledger key therefore
+needs `responses` (and the models) in its OpenAI grant for any OpenAI model to
+appear in the agent model picker — see
+[model availability](../standards/inference-model-availability.md#the-list-is-ledgers-not-nessies).
 Ledger renamed that service from `qwen` to `alibaba`; migration
 `20260922080000_rename_qwen_provider_to_alibaba` moves the agents, provider
 rows and budget degrade targets that still named the old id. Ledger likewise

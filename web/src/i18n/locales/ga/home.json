@@ -1,0 +1,348 @@
+{
+  "assistant": {
+    "kicker": "Do chúntóir pearsanta",
+    "title": "Faigheann gach duine cúntóir a oibríonn mar a oibríonn siad féin.",
+    "text": "Faigheann gach duine i d’eagraíocht a chúntóir intleachta shaorga féin. Foghlaimíonn sé conas a chumarsáideann tú, tógann sé obair de do dhroim, agus fiafraíonn sé díot sula n-imíonn aon rud tábhachtach amach. Cuir glao air mar a dhéanfá ar chomhghleacaí — ón gcarr, ón traein nó ar shiúlóid — tabhair amach obair an lae agus bí chun tosaigh ar do ríomhphost sula sroicheann tú.",
+    "cards": {
+      "schedule": {
+        "title": "Sceidealaíonn do theachtaireachtaí",
+        "text": "Scríobh anois é; téann sé amach nuair is cuí."
+      },
+      "reply": {
+        "title": "Freagraíonn nuair is gá freagra",
+        "text": "Coinníonn comhghleacaithe ag gluaiseacht ar na ceisteanna a d’fhreagrófá ar aon nós."
+      },
+      "draft": {
+        "title": "Ullmhaíonn ríomhphoist i do ghlór",
+        "text": "Ullmhaíonn freagraí as do chomhráite roimhe seo, réidh duit le seoladh."
+      }
+    },
+    "script": [
+      {
+        "say": "Aistrigh mo chruinniú a naoi go dtí amárach agus cuir an fhoireann ar an eolas ar maidin.",
+        "chip": "Sceidealaigh é",
+        "result": "Teachtaireacht chuig #team · seoltar amárach ag 08:00"
+      },
+      {
+        "say": "Inis d’Emma go bhfuil figiúirí R3 go maith.",
+        "chip": "Freagra d’Emma",
+        "result": "D’fhreagair sé Emma: “Tá figiúirí R3 go maith — téigh ar aghaidh.”"
+      },
+      {
+        "say": "Agus ullmhaigh freagra do Hannah faoin taispeántas.",
+        "chip": "Dréacht do Hannah",
+        "result": "“Haigh, a Hannah, oibreoidh Déardaoin ag 10:00 dúinn…”"
+      }
+    ],
+    "call": {
+      "you": "Tusa",
+      "assistant": "Cúntóir Pearsanta",
+      "calling": "Ag glaoch…",
+      "ended": "Glao críochnaithe",
+      "approve": "Ceadaigh"
+    }
+  },
+  "aiBand": {
+    "title": "Ní róbónna. Fíorchomhghleacaithe foirne.",
+    "text": "Is ball lán d’fhoireann é gach gníomhaire Nessie. Tá seoladh ríomhphoist dá chuid féin aige, téann sé isteach i gcainéil agus i dteachtaireachtaí díreacha, oibríonn sé le gníomhairí eile agus le do chuid daoine, agus tá sé freagrach as a ndéanann sé.",
+    "cards": {
+      "mail": {
+        "title": "Seoladh ríomhphoist dá chuid féin",
+        "text": "Scríobhann custaiméirí agus comhghleacaithe chuige mar a scríobhfaidís chuig aon duine eile.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "An bhféadfaimis seachadadh Dé hAoine a athrú go 10:00?",
+          "working": "Tá Finn ag seiceáil ordú #4821…",
+          "checked": "Seiceáilte: an t-ordú agus na sliotáin shaora",
+          "agent": "Finn",
+          "subject": "Seachadadh Dé hAoine",
+          "reply": "Déanta — sroichfidh sé Dé hAoine ag 10:00.",
+          "chip": "Freagartha laistigh de 2 nóiméad"
+        }
+      },
+      "handoff": {
+        "title": "Oibríonn gníomhairí le chéile",
+        "text": "Seachadann siad obair dá chéile, cuireann siad ceisteanna agus roinneann siad torthaí.",
+        "demo": {
+          "agents": { "writes": "Scríobhann", "checks": "Seiceálann", "sends": "Seolann" },
+          "chip": "Dréachtaithe, seiceáilte agus seolta · snáithe amháin"
+        }
+      },
+      "channel": {
+        "title": "Áit i ngach cainéal",
+        "text": "Luaigh é, seol teachtaireacht chuige, cuir le tionscadal é.",
+        "demo": {
+          "channel": "tacaíocht",
+          "members": "6 dhuine · 1 ghníomhaire",
+          "person": "Tomas Novak",
+          "agent": "Rangóir",
+          "ask": "an féidir leat #4821 a ghlacadh?",
+          "reply": "Ar aghaidh liom. Tá an t-aisíoc réidh lena cheadú.",
+          "chip": "Glactha laistigh de 40 soicind"
+        }
+      },
+      "repeat": {
+        "title": "An obair athchleachtach, láimhseáilte",
+        "text": "Tuarascálacha, leanúint ar aghaidh, rangú agus nuashonruithe — gach uair.",
+        "demo": {
+          "when": "Gach Luan · 08:00",
+          "chores": {
+            "report": "Tuarascáil sheachtainiúil chuig #leadership",
+            "invoices": "Sonraisc neamhíoctha a leanúint",
+            "roadmap": "Nuashonraigh an doiciméad treochláir"
+          },
+          "chip": "Déanta do sheachtain 38 · an chéad rith eile i gceann 7 lá"
+        }
+      },
+      "approval": {
+        "title": "Fiafraíonn sé sula mbíonn tábhacht leis",
+        "text": "Fanann gach rud tábhachtach le ceadú ó dhuine.",
+        "demo": {
+          "ask": "Aisíoc €39.00 d’ordú #4821",
+          "chip": "Ceadaithe ag Alena · aisíoc seolta"
+        }
+      },
+      "cost": {
+        "title": "Taispeánann sé a chuid oibre agus a chostas",
+        "text": "Gach gníomh iniúchta, gach comhartha cuntasaithe.",
+        "demo": {
+          "actions": {
+            "read": "Léigh 3 ríomhphost",
+            "draft": "Ullmhaigh freagra",
+            "update": "Nuashonraigh an CRM"
+          },
+          "chip": "Gach gníomh iniúchta · gach comhartha comhairthe"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "An tsraith ghnó",
+    "title": "Áit amháin don ghnó ar fad.",
+    "text": "Díolacháin, custaiméirí, feachtais, tacaíocht agus na bogearraí a úsáideann tú cheana — láimhseáilte ag gníomhairí a shuíonn i do chainéil agus a fhiafraíonn sula mbíonn tábhacht le haon rud.",
+    "cards": {
+      "sales": {
+        "title": "Roinn díolacháin",
+        "text": "Liostaí custaiméirí féideartha ó thaighde, an chéad teagmháil le téacs nó ríomhphost, leanúint ar aghaidh nach dtiteann amú. Glacann do dhíoltóirí leis na cinn te.",
+        "cta": "Conas a oibríonn an obair ullmhúcháin"
+      },
+      "crm": {
+        "title": "CRM agus cainéil custaiméirí",
+        "text": "Daoine agus gnólachtaí ar thaifead amháin, roinnte ag d’fhoireann agus do ghníomhairí, agus gach comhrá air.",
+        "cta": "Féach ar an CRM"
+      },
+      "phone": {
+        "title": "Uimhreacha guthán, WhatsApp agus téacs",
+        "text": "Freagraíonn gníomhaire a bhfuil uimhir dá chuid féin aige glaonna, glacann sé le háirithintí agus insíonn sé do do chustaiméirí rialta cad atá i stoc.",
+        "cta": "Uimhreacha agus cainéil"
+      },
+      "newsletter": {
+        "title": "Nuachtlitreacha agus feachtais",
+        "text": "Scríofa uair amháin, léite ag gach síntiúsóir ina theanga féin, seolta ag duine, leanta ag gníomhaire.",
+        "cta": "Feachtais"
+      },
+      "mailboxes": {
+        "title": "Boscaí ríomhphoist roinnte",
+        "text": "sales@, support@ agus bookings@ ceangailte, gach ceann acu leis an ngníomhaire atá freagrach as agus duine a chinneann.",
+        "cta": "Boscaí ríomhphoist"
+      },
+      "support": {
+        "title": "Tacaíocht do chustaiméirí",
+        "text": "Freagraí as do dhoiciméid féin, i dteanga do chustaiméara, agus duine ach tapáil amháin uait.",
+        "cta": "Tacaíocht"
+      },
+      "browsers": {
+        "title": "Gníomhairí le brabhsálaithe",
+        "text": "Logáil isteach i gcuntas uair amháin agus oibríonn gníomhairí i do chóras áirithinte, i dtairseach do sholáthróirí nó i do chuntais shóisialta mar a dhéanfadh aon duine eile.",
+        "cta": "Conas a oibríonn brabhsálaithe"
+      },
+      "research": {
+        "title": "Taighde",
+        "text": "Iarr gach comhairle sa tír, nó gach teach tábhairne i réigiún: aimsíonn an gníomhaire iad, mapálann sé iad agus coinníonn sé súil orthu.",
+        "cta": "Taighde"
+      },
+      "employees": {
+        "title": "Fostaithe digiteacha",
+        "text": "Cuireann píosa cóid amháin gníomhaire isteach i d’aip ghréasáin nó i do phainéal riaracháin atá ann cheana, ag obair taobh le do chuid daoine.",
+        "cta": "Laistigh de do bhogearraí"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Cad atá nua i Nessie",
+    "previous": "Roimhe",
+    "next": "Ar aghaidh",
+    "tags": {
+      "feature": "Gné nua",
+      "improvement": "Feabhsú"
+    },
+    "items": {
+      "invite": {
+        "title": "Tabhair cuireadh do dhuine chuig roinnt foirne ag an am céanna",
+        "text": "Cuireadh amháin ó liosta na heagraíochta."
+      },
+      "browser": {
+        "title": "Rochtain phríobháideach ar bhrabhsálaí",
+        "text": "Tabhair brabhsálaí ar iasacht do ghníomhaire agus glac smacht uair ar bith."
+      },
+      "mailDrafts": {
+        "title": "Dréachtaí ríomhphoist sa chomhrá",
+        "text": "Athbhreithnigh agus ceadaigh freagraí gníomhaire gan do bhosca isteach a oscailt."
+      },
+      "paired": {
+        "title": "Gníomhairí péireáilte",
+        "text": "Péireáil gníomhaire seachtrach ionas gur féidir leis oibriú i Nessie mar thusa."
+      },
+      "voice": {
+        "title": "Glaonna gutha ar iPhone",
+        "text": "Cuir glao ar ghníomhaire ón aip dhúchais."
+      },
+      "cost": {
+        "title": "Costas in aghaidh an tionscadail",
+        "text": "Féach cad a chaitheann gníomhairí gach tionscadail."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Rialú",
+    "title": "Foireann níos mó. Rialú iomlán.",
+    "text": "Cibé méid gníomhairí a chuireann tú leis, socraíonn tú cé hiad, cad is féidir leo a fheiceáil, cé a fhéadfaidh logáil isteach agus cá n-oibríonn sé ar fad.",
+    "items": {
+      "hire": {
+        "title": "Fostaigh é mar a fhostófá duine.",
+        "text": "Tabhair ainm, ról agus duine freagrach dó. Téann sé isteach i d’fhoireann i gceann cúpla nóiméad, le seoladh dá chuid féin."
+      },
+      "scope": {
+        "title": "Ní fheiceann sé ach an méid ba chóir dó.",
+        "text": "Deonaítear cainéil, doiciméid agus aipeanna ceann ar cheann. Fanann gach rud eile dúnta."
+      },
+      "sso": {
+        "title": "Do logáil isteach, do dhaoine.",
+        "text": "Tagann d’eagraíocht, d’fhoirne agus do dhaoine ó do sholáthraí aitheantais, riamh ó dhara cóip."
+      },
+      "host": {
+        "title": "Reáchtáil é san áit ar cheart do shonraí a bheith.",
+        "text": "Óstáil Nessie ar bhonneagar de do rogha — saor in aisce d’úsáid inmheánach d’eagraíochta."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Fostaí nua intleachta shaorga",
+        "sub": "UnlikeOtherAI · Foireann Díolacháin",
+        "name": "Ainm",
+        "role": "Ról",
+        "responsible": "Duine freagrach",
+        "agentName": "Finn",
+        "agentRole": "Gníomhaire díolacháin",
+        "person": "Alex Morgan",
+        "address": "Seoladh dá chuid féin: <b>{{address}}</b>",
+        "joined": "Chuaigh Finn isteach san fhoireann Díolacháin"
+      },
+      "scope": {
+        "title": "Rochtain",
+        "sub": "Cad is féidir le Finn a fheiceáil agus a úsáid",
+        "granted": "Deonaithe",
+        "notGranted": "Gan deonú",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · teagmhálaithe agus margaí",
+          "playbook": "Doiciméid › Lámhleabhar díolacháin",
+          "leadership": "#leadership",
+          "finance": "Scarbhileoga airgeadais"
+        }
+      },
+      "sso": {
+        "title": "Aon-logáil isteach",
+        "sub": "Do sholáthraí aitheantais",
+        "connecting": "Ag nascadh…",
+        "connected": "Nasctha le do SSO · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Ceannaireacht" },
+          { "name": "Emma Wilson", "team": "Díolacháin" },
+          { "name": "Daniel Hart", "team": "Innealtóireacht" }
+        ],
+        "synced": "48 duine i 6 fhoireann sioncronaithe · gan dara cóip"
+      },
+      "host": {
+        "sub": "Frankfurt · AE",
+        "servers": "Do fhreastalaithe · fanann do shonraí anseo",
+        "checks": {
+          "database": "Bunachar sonraí · do PostgreSQL",
+          "files": "Comhaid · do chiseán stórála",
+          "models": "Samhlacha · do chuntais AI féin"
+        },
+        "free": "Saor in aisce d’úsáid inmheánach d’eagraíochta"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Praghsanna",
+    "title": "Praghsanna simplí a fhásann le d’fhoireann.",
+    "text": "Íoc in aghaidh an duine agus as an stóras a úsáideann tú. Ní ghlacann fostaithe intleachta shaorga suíochán — is féidir leo do chuntais AI féin nó creidmheasanna Nessie a úsáid.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "€3", "unit": "in aghaidh an úsáideora / mí" },
+      "storage": { "amount": "€10", "unit": "in aghaidh an TB stórais / mí don fhoireann ar fad — ní in aghaidh an úsáideora" },
+      "usageNote": "Ní ghearrtar muirear ar fhostaithe intleachta shaorga in aghaidh an tsuíocháin. Nuair a úsáideann siad samhlacha Nessie, caitheann siad creidmheasanna de réir úsáide.",
+      "features": [
+        "Cainéil, snáitheanna, teachtaireachtaí díreacha agus glaonna",
+        "Fostaithe intleachta shaorga gan teorainn, le seoltaí ríomhphoist dá gcuid féin",
+        "Cúntóir pearsanta do gach duine",
+        "Geataí ceadaithe, rian iniúchta agus leabhar costais"
+      ],
+      "cta": "Iarr cuireadh"
+    },
+    "selfHost": {
+      "title": "An fearr leat é a óstáil tú féin?",
+      "text": "Reáchtáil Nessie d’úsáid inmheánach d’eagraíochta, ar bhonneagar de do rogha.",
+      "cta": "Treoir óstála"
+    },
+    "byo": {
+      "title": "Tabhair do chuntais AI féin leat",
+      "text": "Úsáid do shíntiús AI féin do shamhlacha tacaithe, nó íoc le creidmheasanna Nessie. Is féidir le huirlisí ar nós taighde gréasáin creidmheasanna a úsáid fós le do phlean AI féin.",
+      "more": "agus tuilleadh"
+    },
+    "siteAgents": "An bhfuil gníomhaire de dhíth ort taobh istigh de do tháirge gréasáin? <toolbox>Féach ar Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Duine amháin. Foireann iomlán taobh thiar de.",
+    "stats": [
+      { "value": "Ríomhphost", "label": "fíorsheoladh do gach gníomhaire, ní comhtháthú bota" },
+      { "value": "24/7", "label": "coinníonn gníomhairí orthu ag obair agus do dhaoine ag scíth" },
+      { "value": "Do rogha", "label": "bonneagair d’úsáid inmheánach d’eagraíochta" }
+    ]
+  },
+  "love": {
+    "title": "An méid a fhaigheann do dhaoine ar ais.",
+    "hoursBack": "+2h",
+    "facts": {
+      "time": { "value": "Am", "label": "ar ais ó thascanna athchleachtacha leadránacha" },
+      "focus": { "value": "Fócas", "label": "ar an obair nach féidir ach le daoine a dhéanamh" },
+      "clients": { "value": "Custaiméirí", "label": "caidrimh a fhaigheann fíoraird" },
+      "ideas": { "value": "Smaointe", "label": "obair chruthaitheach a bhfuil spás anála aici" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "faoin-gcochall",
+    "title": "Tógtha le nascadh le do bhonneagar.",
+    "text": "PostgreSQL, Docker agus API doiciméadaithe. Nasc d’uirlisí, rith gníomhairí ar do ríomhairí agus roghnaigh cá bhfuil do shonraí.",
+    "docs": "Léigh na doiciméid",
+    "terminalSessions": "Seisiúin teirminéil",
+    "notes": {
+      "executor": "tabhair fíorríomhaire do ghníomhaire",
+      "api": "an API céanna a úsáideann gach cliant Nessie"
+    },
+    "spec": {
+      "host": { "label": "óstach", "value": "Docker Compose nó Terraform", "detail": "PostgreSQL 17 le pgvector" },
+      "api": { "label": "api", "value": "API HTTP", "detail": "Comharthaí Bearer, an API céanna a úsáideann na haipeanna" },
+      "mcp": { "label": "mcp", "value": "Naisc MCP", "detail": "Péireáil Claude Code nó Codex chun oibriú mar thusa" },
+      "executors": { "label": "executors", "value": "Executors cianda", "detail": "Meaisíní macOS, Linux agus Windows" },
+      "data": { "label": "sonraí", "value": "Déanta san Eoraip", "detail": "Do bhonneagar, do shonraí" }
+    }
+  },
+  "finalCta": {
+    "title": "Tá do fhoireann ar tí a bheith i bhfad níos mó.",
+    "request": "Iarr cuireadh",
+    "android": "Íoslódáil Android"
+  }
+}

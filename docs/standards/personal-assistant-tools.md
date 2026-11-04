@@ -482,6 +482,13 @@ records those functions return (`ChannelRecord`, `AgentRecord`,
 `AgentTriggerRecord`, `CreateAgentTriggerBody`) moved to `@nessie/schemas` for
 the same reason; `api/src/contracts` re-exports them.
 
+**Knowledge: `kb_page_presence`** mirrors the participant strip a person sees
+at the top of a document or spreadsheet — the same `collab.presence` lane,
+read by the same collector `GET /api/knowledge-base/pages/:pageId/presence`
+uses, under `kb_page_read`'s admission. Every agent holds it where it holds `kb_page_read`;
+a shared-channel PA presence does not (`PA_PRESENCE_PRIVATE_READ_TOOL_IDS`). See
+[collaboration presence](collaboration-presence.md#agents).
+
 ## The Personal Assistant's own triggers
 
 The Personal Assistant holds triggers like any other agent: a schedule, an

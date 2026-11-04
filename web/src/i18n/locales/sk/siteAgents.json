@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Dajte každému produktu vlastného agenta pre web",
+    "text": "Site Agent Toolbox pripojí agenta k webovému produktu, ktorý váš tím používa. V Nessie Admin vytvoríte inštaláciu pre daný produkt, nastavíte jeho pripojenie a skopírujete jeho vlastný úryvok do webu. Pre ďalší produkt môžete pridať ďalšiu inštaláciu bez toho, aby sa zdieľalo jej pripojenie, poznámky k nastaveniu alebo prístup na web."
+  },
+  "can": {
+    "title": "Čo agent dokáže",
+    "inspect": "Ak je človek prihlásený na pripojenom webe a má oprávnenie konať, agent dokáže prezrieť aktuálnu stránku, nasledovať viditeľný odkaz, vyplniť formulár a použiť jeho ovládacie prvky. Vidí stránku, na ktorej človek je, a používa existujúce oprávnenia webu. Chat zostáva v aktuálnej relácii prehliadača. Nessie neukladá prepis ani históriu behov pre tohto asistenta stránky.",
+    "teach": "Administrátor inštalácie môže z chatu naučiť opakovateľný postup pre stránku. Jev kontroluje každý navrhnutý záznam do pamäte. Informácie špecifické pre osobu alebo tím sa odstránia a pred uložením postupu sa znova skontrolujú. Záznamy z učenia opisujú ovládacie prvky a kroky stránky, nie zákazníkov ani obsah tímu."
+  },
+  "pays": {
+    "title": "Za využitie AI platí váš prihlásený tím",
+    "signIn": "Ľudia sa prihlasujú cez UnlikeOtherAI v chate Nessie a vyberú tím, ktorý platí za inferenciu. Využitie sa riadi existujúcimi pravidlami modelov a kreditov tohto tímu. Inštalácia neaktivuje predplatné ani skúšobnú dobu; opakované poplatky za inštaláciu a skúšobné doby zatiaľ nie sú k dispozícii.",
+    "frame": "Web dostane pripojenie nástrojov stránky. Rám Nessie ponecháva prihlásenie, výber tímu a požiadavky na inferenciu na origine Nessie."
+  },
+  "start": {
+    "title": "Ako začať",
+    "text": "V Nessie Admin otvorte Agentov pre web pre vybraný tím, zaregistrujte presný zabezpečený origin webu a skopírujte jeho inštalačný skript. Pridajte tento jeden skript do webu a zobrazí sa chat. Nessie používa tú istú integráciu vo svojom paneli Pomocník, kde sa dá prepínať medzi pomocou k stránke a Chatom.",
+    "setUp": "Nastaviť agenta pre web"
+  }
+}

@@ -223,6 +223,9 @@ export const NessieConfigSchema = z.object({
     url: z.string().min(1),
     poolMin: z.number().int().nonnegative().default(2),
     poolMax: z.number().int().positive().default(10),
+    // A Prisma operation at or over this many milliseconds is logged as
+    // `[db.slow-query]`, without its arguments. 0 turns the log off.
+    slowQueryMs: z.number().int().nonnegative().default(250),
   }),
   storage: z.object({
     provider: StorageProviderSchema,

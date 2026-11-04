@@ -9,6 +9,7 @@ import type { KnowledgeProvider } from './types.js'
 import type { TaskSetArtifactDestination } from './task-set-access.js'
 import { renderTaskSetArtifact, type TaskSetArtifactFormat, type TaskSetArtifactRow } from './task-set-output-render.js'
 import { TaskSetSourceError, taskSetHash } from './task-set-records.js'
+import { renderAnnotatedTaskSetWorkbook, type TaskSetOriginalWorkbook } from './task-set-annotated-workbook.js'
 
 export type TaskSetArtifactReceipt = {
   attachmentId: string
@@ -26,6 +27,7 @@ export type TaskSetArtifactDeps = {
   authorizeDestination: () => Promise<TaskSetArtifactDestination>
   /** Persist before page creation; replay supplies this receipt instead of rendering again. */
   recordReceipt: (receipt: TaskSetArtifactReceipt) => Promise<void>
+  openOriginalWorkbook?: () => Promise<TaskSetOriginalWorkbook>
 }
 
 export const taskSetArtifactPageId = (organizationId: string, operationKey: string): string => {
@@ -73,9 +75,13 @@ export const finalizeTaskSetArtifact = async (
     const directory = await mkdtemp(join(tmpdir(), 'nessie-task-output-'))
     try {
       const path = join(directory, 'result')
-      const rendered = await renderTaskSetArtifact(
-        path, input.output, input.rows, deps.authorizeDestination, input.disclosure,
-      )
+      if (input.output.kind === 'spreadsheet' && input.output.appendToSource && !deps.openOriginalWorkbook) {
+        throw new TaskSetSourceError('invalid_output', 'The pinned original workbook is required for this output.')
+      }
+      const rendered = input.output.kind === 'spreadsheet' && input.output.appendToSource
+        ? await renderAnnotatedTaskSetWorkbook(path, input.output, input.rows, await deps.openOriginalWorkbook!(),
+            deps.authorizeDestination, input.disclosure ?? { classified: true, basisScopes: [], disclosureSources: [] })
+        : await renderTaskSetArtifact(path, input.output, input.rows, deps.authorizeDestination, input.disclosure)
       await deps.authorizeDestination()
       const name = input.title.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').slice(0, 160) || 'Results'
       const filename = `${name}.${rendered.extension}`

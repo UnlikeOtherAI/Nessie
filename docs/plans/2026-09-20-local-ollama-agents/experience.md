@@ -95,7 +95,10 @@ details rather than the main flow.
 | Policy/custodian identity revoked | “Access needs to be restored.” Only the entitled administrator/custodian gets the exact repair; signing in alone does not resume. |
 | Prompt source denied | “This computer isn't allowed to process this conversation's context.” An editor may explicitly choose their own eligible host/model; do not reveal the withheld source or offer a bypass. |
 | Viewer realtime disconnected | “Connection lost”; no stale online dot. Restore from the normal reconnect path. |
+| Saved selection's original proof refused (its sign-in ended, it was saved in another team, a forced sign-out) | “Local model needs choosing again.” The owner's Agent Designer → Model shows “Choose again”, which prepares and saves a new binding under their current session; signing in alone does not resume. |
 | UOA authority unavailable | “Availability can't be verified right now.” Show Unknown, wait/retry; do not claim revocation or green availability. |
+| Teammate on a computer not shared with the team | “Local model not shared with your team.” A refused run says to ask the owner to share that computer with everyone in the team; nothing falls back to cloud. |
+| Teammate on a shared computer whose slot is full | “Local model busy — new messages wait their turn.” Still online; the message queues behind the current generation under the ordinary pickup deadline. |
 
 “Install/help” opens official documentation; this feature does not execute an
 installer. “Open Ollama” launches only a platform package-verified fixed target
@@ -116,6 +119,8 @@ computer; **admin** has live organisation management authority.
 | Designer / Local Ollama option and current unavailable selection | Editor | Choose or repair this agent's inference lane | This is the capability's existing home | Unified model-options facade and selection DTO | Feature exists but cannot be selected or repaired |
 | Designer / computer selector, only when choices differ | Owner/editor | Pick which of the agent owner's paired computers processes prompts | Two own computers imply different uptime; V1 never lists another person's host | Owner-matched hosts plus unexpired server lease | The app would silently pick a computer |
 | Designer / installed model selector | Editor | Choose model quality/capability from what is installed | Existing agent needs an explicit usable model | Host inventory names/digests/capabilities | The app would infer a model choice |
+| Designer / team share line under a local model on a team agent | Owner | Whether teammates can talk to this agent on that computer, and the doorway to share it | The share is the only way a teammate reaches the model; without it the agent looks broken to them | Host list `sharedWithTeam` from `ExecutorTeamAccess` | The owner cannot tell why teammates are refused or where to fix it |
+| Agent header / availability “Runs on {computer}, shared with your team” | Teammate | Know their prompt goes to that computer before sending | Inference-locality disclosure for a computer that is not theirs | Availability `inference.sharedWithTeam` and computer label | A teammate sends content to someone's computer without being told |
 | Designer / incompatible reason beside a model | Editor | Choose a compatible model or edit tools | Prevents saving a choice that cannot run | Capability intersection and smoke result | Runtime fails after apparently valid setup |
 | Designer / “Find Ollama on this computer” | Local desktop user | Permit local discovery once | Marks when native local observation begins | Native permission and server eligibility | Discovery would occur without local consent |
 | Setup / bounded progress and Cancel | Person performing setup | Wait briefly or abandon setup | Discovery/test can take seconds | Native task state and hard deadline | A stopped app looks hung; Cancel must abort work and revoke pending preparation |

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
-import { ProviderHttpError } from '@nessie/runtime'
+import { ProviderHttpError, type HumanAuthorityAdmission, type HumanAuthorityScope } from '@nessie/runtime'
+import { HumanAuthorityDeferredError } from '../src/run/human-authority.js'
 import { noteSubscriptionFailure } from '../src/run/execute/subscription-health.js'
 import { resolveStageProviderConfig } from '../src/run/inference-provider.js'
 import { applyBudgetGate, createBudgetBlockedProbe } from '../src/run/execute/budget-gate.js'
@@ -382,4 +383,80 @@ test('a private Ledger choice the run’s team switched off leaves the built-in 
     privateLedgerDeps([{ provider: 'alibaba', model: 'glm-5.2' }]), context)
   assert.equal(resolution.kind, 'ledger')
   assert.deepEqual([context.agent.provider, context.agent.model], ['openrouter', 'shared-model'])
+})
+
+const ownerIdentity = { subject: 'uoa-user-1', organizationId: 'uoa-org', teamId: 'uoa-team',
+  tokenVersion: 3, assuranceCredentialId: '22222222-2222-4222-8222-222222222222' }
+
+/** A UOA-bound organisation: an identity-less entitlement read there is always a denial. */
+const uoaOwnerLane = async (t: { after: (fn: () => void) => void }, requesterUserId: string,
+  decision: Awaited<ReturnType<HumanAuthorityAdmission>>) => {
+  const deps = depsWith({ subscription: { credentialEpoch: 2, id: '11111111-1111-4111-8111-111111111111',
+    organizationId: 'org-1', provider: 'glm', status: 'active', userId: 'user-1' } })
+  const secrets = createInMemorySubscriptionSecretStore()
+  await secrets.write({ name: 'test-only', bundle: { accessToken: 'test-only-key' } })
+  deps.subscriptionSecrets = secrets
+  Object.assign(deps.prisma, {
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
+    modelSubscriptionCredential: { findUnique: async () => ({ vaultSecretName: 'test-only' }) },
+    modelSubscriptionModelRestriction: { findMany: async () => [] },
+  })
+  const scopes: HumanAuthorityScope[] = []
+  deps.humanAuthorityAdmission = (async (scope: HumanAuthorityScope) => {
+    scopes.push(scope)
+    return decision
+  }) as HumanAuthorityAdmission
+  const adapter = requireSubscriptionAdapter('glm')
+  const original = adapter.discoverModels
+  adapter.discoverModels = async () => [{ model: 'glm-4.6', displayName: 'glm-4.6', availability: 'listed' }]
+  t.after(() => { adapter.discoverModels = original })
+  const context = baseContext({ modelSubscriptionId: '11111111-1111-4111-8111-111111111111',
+    provider: 'subscription/glm' })
+  Object.assign(context.channel, { teamId: 'team-1', owningTeamId: 'team-1' })
+  context.originalHumanActor = {
+    actor: { actorType: 'user', actorId: requesterUserId, roles: ['member'] },
+    tenant: { organizationId: 'org-1', teamId: 'team-1' },
+    actionContext: { requestId: 'request-1', ...(requesterUserId === 'user-1' ? { uoaIdentity: ownerIdentity } : {}) },
+  } as RunContext['originalHumanActor']
+  return { deps, context, scopes }
+}
+
+const ownerAllowed = { status: 'allowed', recheckBy: null, entitlements: { kind: 'uoa', organizationId: 'org-1',
+  userId: 'user-1', organizationRole: 'member', teamIds: ['team-1'], teamRoles: { 'uoa-team': 'member' } } } as const
+
+test('in a UOA organisation the plan owner’s own run proves their standing with its captured sign-in', async (t) => {
+  const { deps, context, scopes } = await uoaOwnerLane(t, 'user-1', ownerAllowed)
+  const resolution = await resolveRunSubscriptionBinding(deps, context)
+  assert.equal(resolution.kind, 'subscription')
+  assert.deepEqual(scopes[0], { organizationId: 'org-1', teamId: 'team-1', userId: 'user-1',
+    uoaIdentity: ownerIdentity })
+  if (resolution.kind !== 'subscription') return
+  // Every dispatch rechecks the same proof around the credential read.
+  const before = scopes.length
+  await resolveStageProviderConfig(deps.prisma, { modelConfig: {} as never, organizationId: 'org-1',
+    providerKey: 'subscription/glm', requestedModel: 'glm-4.6', routeSource: 'direct',
+    subscription: { subscriptionId: resolution.binding.subscriptionId, ownerUserId: 'user-1', epoch: 2,
+      secretStore: deps.subscriptionSecrets ?? null,
+      funding: { pin: resolution.binding.fundingPin, ownerAuthority: resolution.binding.ownerAuthority } } })
+  assert.equal(scopes.length, before + 2)
+})
+
+test('a run somebody else started cannot stand in for the plan owner, and says who can fix it', async (t) => {
+  const { deps, context, scopes } = await uoaOwnerLane(t, 'user-2', { status: 'denied', interactionRequired: true })
+  const resolution = await resolveRunSubscriptionBinding(deps, context)
+  assert.equal(scopes[0]?.uoaIdentity, undefined, 'the requester’s sign-in never stands in for the owner')
+  assert.equal(resolution.kind, 'unavailable')
+  if (resolution.kind !== 'unavailable') return
+  assert.equal(resolution.remedy, 'owner_access')
+  const owner = subscriptionUnavailableNotice({ reason: resolution.reason, isOwnerViewing: true,
+    remedy: resolution.remedy })
+  assert.match(owner, /could not be confirmed\. Sign out and back in/)
+  assert.doesNotMatch(owner, /Reconnect/)
+  assert.match(subscriptionUnavailableNotice({ reason: resolution.reason, isOwnerViewing: false,
+    ownerName: 'Ondrej', remedy: resolution.remedy }), /Choose your own model for this agent, or ask Ondrej/)
+})
+
+test('a UOA outage retries the run instead of refusing it', async (t) => {
+  const { deps, context } = await uoaOwnerLane(t, 'user-1', { status: 'unavailable' })
+  await assert.rejects(resolveRunSubscriptionBinding(deps, context), HumanAuthorityDeferredError)
 })

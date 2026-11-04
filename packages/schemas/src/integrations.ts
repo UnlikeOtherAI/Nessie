@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { DeepWaterResearchReadinessSchema } from './deep-water-briefs.js'
 import { DeepCrmReadinessSchema } from './deepcrm.js'
+import { ProductSurfaceSchema } from './integration-plugin.js'
 import {
   McpServerLifecycleStateSchema,
   McpServerScopeTypeSchema,
@@ -211,6 +212,13 @@ export const IntegratedProductResponseSchema = z.object({
   slug: NonEmptyStringSchema,
   sortOrder: z.number().int(),
   summary: z.string(),
+  /**
+   * The surfaces this product's plugin manifest weaves into the app, gated
+   * client-side by each surface's `requires`. Carried here so the shell can
+   * place them from this one read instead of fetching every manifest; a
+   * product with no manifest declares none.
+   */
+  surfaces: z.array(ProductSurfaceSchema),
   teamEnablement: ProductTeamEnablementRecordSchema.nullable(),
   updatedAt: TimestampSchema,
   /**

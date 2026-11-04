@@ -65,9 +65,8 @@ export const registerAgentConversationRoutes = (
   } = deps
 
   for (const summary of [false, true]) {
-  app.get(summary ? '/api/agents/:agentId/conversation-summaries' : '/api/agents/:agentId/conversations', {
-    config: { reuseUoaRead: true },
-  }, async (request, reply) => {
+  app.get(summary ? '/api/agents/:agentId/conversation-summaries' : '/api/agents/:agentId/conversations',
+    async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -85,6 +84,7 @@ export const registerAgentConversationRoutes = (
     const page = await read(prisma, {
       uoaReadScope: requestUoaReadOf(actorContext),
       uoaReadDeps: deps.uoaReadDeps,
+      sourceActor: actorContext,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       agentId,
       channelId: query.channelId,
@@ -168,6 +168,7 @@ export const registerAgentConversationRoutes = (
       message: body.message,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
+      sourceActor: actorContext,
       startedByUserId: actorContext.actor.actorId,
       title: body.title,
     })
@@ -220,6 +221,7 @@ export const registerAgentConversationRoutes = (
     }
 
     const conversation = await loadConversationForUser(prisma, {
+      sourceActor: actorContext,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -293,6 +295,7 @@ export const registerAgentConversationRoutes = (
     }
 
     const conversation = await loadConversationForUser(prisma, {
+      sourceActor: actorContext,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -377,6 +380,7 @@ export const registerAgentConversationRoutes = (
     }
 
     const conversation = await loadConversationForUser(prisma, {
+      sourceActor: actorContext,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),

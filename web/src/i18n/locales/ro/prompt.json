@@ -1,0 +1,7 @@
+{
+  "label": "Sugestie de limbă",
+  "question": "Doriți să citiți acest site în limba: {{language}}?",
+  "hint": "Puteți schimba limba oricând din meniul din partea de sus a paginii.",
+  "accept": "Da, schimbați limba: {{language}}",
+  "decline": "Nu, rămâneți în limba: {{language}}"
+}

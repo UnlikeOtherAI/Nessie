@@ -16,6 +16,8 @@ export type LocalInferenceHost = {
   lastSeenAt: string | null
   models: Array<{ manifestDigest: string; name: string }>
   paused: boolean
+  /** A local-weights computer shared for use with everyone in the selected team. */
+  sharedWithTeam?: boolean
   status: 'needs_rebinding' | 'pending' | 'revoked' | 'active' | 'unconfigured'
   transport: 'desktop' | 'executor'
   resource?: {
@@ -27,7 +29,7 @@ export type LocalInferenceHost = {
   }
 }
 
-type HostList = { hosts: LocalInferenceHost[]; meta: { total: number } }
+type HostList = { chatgptAvailable: boolean; hosts: LocalInferenceHost[]; meta: { total: number } }
 
 export const useLocalInferenceHosts = () => {
   const apiClient = useApiClient()

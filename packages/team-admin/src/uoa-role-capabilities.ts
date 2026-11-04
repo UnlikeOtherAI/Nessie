@@ -21,6 +21,12 @@ export type UoaOrganizationRoleContext = {
   role: string
   teamRoles: Record<string, string>
   teamIds?: string[]
+  /**
+   * Display names of this organisation's teams, by UOA team id, from the same
+   * answer's `team_directory`. Labels only: which teams the caller holds is
+   * `teamIds`, never this map, and a team missing here is read on its own.
+   */
+  teamNames: Record<string, string>
 }
 
 const asRecord = (value: unknown): Record<string, unknown> | null =>
@@ -103,8 +109,17 @@ export const readUoaOrganizationRoleContext = async (
       return role ? [[teamId, role]] : []
     }),
   )
+  // `team_directory` spans every organisation the person is in; only this
+  // organisation's rows name its teams.
+  const directory = org?.team_directory
+  const teamNames = Object.fromEntries((Array.isArray(directory) ? directory : []).flatMap((value) => {
+    const entry = asRecord(value)
+    const teamId = text(entry?.teamId)
+    const name = text(entry?.name)
+    return teamId && name && text(entry?.orgId) === resolvedOrganizationId ? [[teamId, name]] : []
+  }))
   const teams = org?.teams
-  return { organizationId: resolvedOrganizationId, role, teamRoles,
+  return { organizationId: resolvedOrganizationId, role, teamRoles, teamNames,
     ...(Array.isArray(teams) && teams.every((team) => typeof team === 'string')
       ? { teamIds: teams as string[] } : {}),
   }

@@ -1,0 +1,192 @@
+{
+  "draft": "<strong>Þetta er uppkast.</strong> Það lýsir því hvað hugbúnaðurinn gerir í raun í dag, en lögfræðingur hefur ekki farið yfir það og Nessie hefur ekki enn verið sett á markað.",
+  "forms": {
+    "heading": "1. Sjálfhýst eða Nessie Cloud — þetta skiptir mestu máli fyrst",
+    "intro": "Nessie fæst í tveimur myndum og þær eru gjörólíkar út frá persónuvernd. Gerðu þér grein fyrir um hvora þeirra þú ert að lesa áður en þú lest nokkuð annað.",
+    "items": [
+      "<strong>Sjálfhýst.</strong> Þú rekur Nessie á þínum eigin innviðum. Stofnun þín er ábyrgðaraðili alls sem í því er. UnlikeOtherAI hefur engan aðgang að uppsetningu þinni, fær ekkert frá henni og vinnur engar persónuupplýsingar fyrir þína hönd. Þessi stefna lýsir hegðun hugbúnaðarins svo þú getir samið þína eigin; hún gerir okkur ekki að vinnsluaðila fyrir þig.",
+      "<strong>Nessie Cloud.</strong> Við rekum það. Fyrir þær persónuupplýsingar sem stofnun þín setur inn í það störfum við sem <strong>vinnsluaðili</strong>, samkvæmt fyrirmælum hennar; stofnun þín er ábyrgðaraðili. Fyrir þau fáu gögn sem við meðhöndlum í eigin nafni — umsýslu aðganga, reikningagerð, samskipti vegna þjónustu og þessa vefsíðu — erum við ábyrgðaraðili. Afgangur þessarar stefnu fjallar um Nessie Cloud."
+    ],
+    "caveat": "Einn fyrirvari um sjálfhýsta tilvikið. Nessie er hugbúnaður sem talar við aðra þjónustu, þannig að uppsetning þín mun hafa samband við hvað sem þú stillir hana á að ná til: líkanaþjónustuveitanda, póstþjónustuveitanda, leitar- eða vafraþjónustu. Þau tengsl eru þín, og þau eru utan okkar valdsviðs og utan þessarar stefnu."
+  },
+  "who": {
+    "heading": "2. Hver við erum",
+    "company": "<strong>UnlikeOtherAI s.r.o.</strong>, fyrirtæki skráð í Tékklandi. Hafðu samband við okkur um allt sem stendur á þessari síðu á <contact>{{email}}</contact>."
+  },
+  "data": {
+    "heading": "3. Hvaða persónuupplýsingar við vinnum og hvaðan þær koma",
+    "identity": {
+      "heading": "Auðkenni, sem kemur frá UnlikeOtherAI SSO",
+      "sso": "Nessie Cloud er hvorki með lykilorð né nýskráningarform. Þú skráir þig inn með <strong>UnlikeOtherAI SSO</strong>, sem er yfirvaldið um það hver þú ert, hvaða stofnun þú tilheyrir og í hvaða teymum þú ert. Nessie stofnar ekki aðganga, leyfir þér ekki að setja lykilorð og hafnar beiðni um að breyta prófílmyndinni þinni, því að myndin þín er geymd hjá UnlikeOtherAI. Nafni þínu, netfangi og prófíl er breytt þar.",
+      "mirror": "<strong>Nessie geymir afrit af hluta þess, og við viljum frekar segja það en halda öðru fram.</strong> Gagnagrunnur þess geymir þitt fasta UnlikeOtherAI-auðkenni (subject) og við hlið þess skyndiminnisspegil af netfangi þínu, birtingarnafni og slóð á mynd, svo hundrað línur af spjalli geti birt nafn án hundrað uppflettinga. Þessi spegill er afdráttarlaust ekki yfirvald: ekkert býr til gildi, ekkert skrifar breytingar þínar til baka í hann og hann er samstilltur upp á nýtt við staðfestar fullyrðingar (claims) auðkenningarveitunnar í hvert sinn sem þú skráir þig inn, skiptir um teymi eða endurnýjar lotuna þína. Lifandi mannskrá stofnunar þinnar er lesin úr UnlikeOtherAI á þeirri stundu sem hún er sýnd, í gegnum skammlíf skyndiminni sem mega aldrei ráða því hver má sjá hvað. Að fjarlægja speglaða dálka alveg er fyrirhuguð vinna, ekki eitthvað sem þegar er gert.",
+      "durable": "Við geymum einnig til langframa: UnlikeOtherAI-auðkenni stofnunar þinnar og teyma hennar, aðild þína og hlutverk innan þeirra, og dulkóðað UnlikeOtherAI-endurnýjunarskilríki ásamt staðbundnum lotuskrám, svo innskráning þín haldist og svo útskráning geti afturkallað öll útistandandi tóken í einu."
+    },
+    "content": {
+      "heading": "Það sem þú og samstarfsfólk þitt setjið inn í Nessie",
+      "body": "Skilaboð, þræðir og bein skilaboð; skrár og viðhengi; skjöl í þekkingargrunni; verkefni, verkefnasvæði og rásir; heiti, hlutverk og leiðbeiningar fulltrúa; staða þín og stillingar. Hvað sem er af þessu getur innihaldið persónuupplýsingar um þig, samstarfsfólk þitt eða þriðju aðila eins og viðskiptavini þína — það er alfarið undir því komið hvað stofnun þín skrifar."
+    },
+    "encountered": {
+      "heading": "Gögn sem fulltrúar þínir rekast á við vinnu sína",
+      "intro": "Þetta er sá hluti sem á skilið mesta athygli, því fulltrúi nær lengra en spjallforrit.",
+      "items": [
+        "<strong>Tengd pósthólf.</strong> Ef einhver tengir pósthólf — sitt eigið eða sameiginlegt netfang teymis — getur fulltrúi lesið það og sent úr því fyrir hönd viðkomandi. Póstur úr tengdum aðgangi er lesinn <em>í beinni</em> frá þjónustuveitanda þínum: Nessie geymir skilríkin og skráningu í rekjanleikaskrá, flytur ekki skilaboðin inn og skilur engin afrituð samskipti eftir þegar þú aftengir. Undantekningin er pósthólf sem þú tengir við Clients-pósthólfið, eins og <code>sales@</code> eða <code>support@</code>: þar ertu að biðja um að samtölin séu geymd með skrá hvers viðskiptavinar, og því afritar Nessie skilaboð þess pósthólfs inn, ásamt afmörkuðu magni eldri sögu. Í báðum tilvikum er efni skilaboðanna í Nessie á meðan fulltrúi vinnur með þau og er sent til líkans. Allir sem skrifa í það pósthólf verða fyrir þessu og þeir samþykktu það aldrei.",
+        "<strong>Hýst pósthólf fulltrúa.</strong> Uppsetning getur í staðinn gefið fulltrúa sitt eigið netfang. Póstur til þess netfangs <em>er</em> geymdur í Nessie: skilaboðin eru þáttuð, viðhengin eru geymd og upprunalega hráa eintakið er eytt úr innhólfsgeymslunni að liðnum stillanlegum tíma (30 dögum nema rekstraraðili breyti því).",
+        "<strong>Vefurinn og vafrar.</strong> Fulltrúar geta sótt síður, framkvæmt leitir og stýrt raunverulegri vafralotu. Einstaklingur getur lánað fulltrúa einkavafra sem er afmarkaður við tilgreindar vefsíður í mesta lagi fimmtán mínútur. Nessie geymir einnig litla skjámynd af hverjum flipa sem vafri fulltrúa var skilinn eftir á, svo varan geti sýnt hann — sem þýðir að þessar myndir geta innihaldið efni innskráðrar síðu.",
+        "<strong>Tengd verkfæri.</strong> MCP-þjónar, dagatöl og aðrar samþættingar sem þú tengir skila gögnum inn í samhengi fulltrúans og þau gögn fara til líkansins með öllu öðru."
+      ]
+    },
+    "records": {
+      "heading": "Skrár sem Nessie heldur um það sem gerðist",
+      "items": [
+        "<strong>Rekjanleikaskrá.</strong> Hver aðgerð í stjórnlagi er skráð með því hver gerði hana (einstaklingur, fulltrúi eða þjónusta), hvað var gert, við hvað, hvort það tókst eða var hafnað og hvers vegna, beiðniauðkenni og — þegar það er tiltækt — IP-tölu og notandaauðkenni vafra (user-agent). Hún er einungis viðbótarskrá (append-only) og tengd í kjötkássakeðju fyrir hverja stofnun, svo hægt sé að greina ef átt er við hana. Leyndarmál, auðkennisgögn og heilir beiðnitextar eru vísvitandi höfð utan hennar.",
+        "<strong>Kostnaðarbók tókena.</strong> Hvert líkanakall er skráð með þjónustuveitanda, líkani, fjölda tókena og áætluðum kostnaði og rakið til stofnunar, teymis, verkefnis, rásar, fulltrúa og einstaklings.",
+        "<strong>Bókhald geymslurýmis</strong>, svo notkun geymslurýmis á hverja stofnun og hvern einstakling sé alltaf þekkt.",
+        "<strong>Lotu- og tækjaskrár</strong>: kjötkássaðar lotur og endurnýjunartóken, gildislok, gerð biðlara og notandaauðkenni vafra og — ef þú notar farsíma- eða skjáborðsforritin — ýtitóken (push token).",
+        "<strong>Villugreining.</strong> Hýsta forritið tilkynnir um óhöndlaðar JavaScript-villur með venjulegum villuflokki og hnitum í smíðaskrá. Það sendir ekki villuboðin, innihald kallstafla, vefslóð síðunnar, efni samtala né auðkenni Nessie-notanda eða -stofnunar. iOS- og Android-útgáfur nota einnig innbyggða hrunskýrslugerð, sem safnar hrunslóðum og lýsigögnum um tæki og uppsetningu."
+      ]
+    },
+    "derived": {
+      "heading": "Gögn sem eru leidd af efni þínu",
+      "body": "Til að fulltrúar geti munað hluti og til að leit virki breytir Nessie texta í tölulega vigra (embeddings) og geymir þá í gagnagrunni sínum. Þetta nær til minnis fulltrúa, efnis í þekkingargrunni og <em>leitarfyrirspurna þinna sjálfra</em>. Til að búa til vigur þarf að senda textann til veitanda vigra (embedding provider). Ef enginn slíkur veitandi er stilltur falla munaleit og leit aftur á einfalda leitarorðasamsvörun."
+    },
+    "website": {
+      "heading": "Þessi vefsíða",
+      "body": "Sjá 9. kafla um stillingakökur, greiningu og staðbundna landauppflettingu sem notuð er fyrir fyrirsögn heimasíðunnar."
+    }
+  },
+  "basis": {
+    "heading": "4. Hvers vegna við vinnum þær og á hvaða lagastoð",
+    "table": {
+      "columns": {
+        "why": "Hvers vegna",
+        "basis": "Lagastoð"
+      },
+      "rows": [
+        {
+          "why": "Rekstur Nessie Cloud fyrir stofnun þína — geymsla og afhending efnis, keyrsla fulltrúa",
+          "basis": "Efndir samnings okkar við stofnun þína. Við störfum samkvæmt fyrirmælum hennar."
+        },
+        {
+          "why": "Að skrá þig inn og halda innskráningu þinni virkri",
+          "basis": "Efndir samningsins."
+        },
+        {
+          "why": "Rekjanleikaskráin, samþykkishlið og einangrun leigjenda",
+          "basis": "Lögmætir hagsmunir okkar og stofnunar þinnar af öruggri og ábyrgri þjónustu."
+        },
+        {
+          "why": "Greining á villum og hruni í forritum",
+          "basis": "Lögmætir hagsmunir okkar af því að viðhalda virkri og öruggri þjónustu."
+        },
+        {
+          "why": "Bækur yfir tóken og geymslurými, og reikningagerð",
+          "basis": "Efndir samningsins og lagaskylda okkar til að halda bókhaldsgögn."
+        },
+        {
+          "why": "Þjónusta sem þú biður okkur um",
+          "basis": "Efndir samningsins, eða lögmætir hagsmunir okkar af því að svara þér."
+        },
+        {
+          "why": "Greiningarkökur á þessari vefsíðu",
+          "basis": "Samþykki þitt, sem þú veitir eða hafnar í kökustikunni og getur breytt hvenær sem er."
+        }
+      ]
+    },
+    "controller": "Þar sem stofnun þín er ábyrgðaraðili er það hennar, ekki okkar, að sýna fram á lagastoð þess að setja upplýsingar um tiltekinn einstakling inn í Nessie — til dæmis tölvupóst viðskiptavinar.",
+    "noSale": "<strong>Við seljum ekki persónuupplýsingar</strong> og við notum ekki efni þitt til að auglýsa fyrir þér."
+  },
+  "sharing": {
+    "heading": "5. Hverjir aðrir sjá þær",
+    "models": {
+      "heading": "Líkanaþjónustuveitendur — sá mikilvægasti",
+      "leaves": "Þegar fulltrúi keyrir fer efni samtalsins til mállíkans. Það þýðir að skilaboðin, viðeigandi skrár, pósturinn sem hann vinnur með og niðurstöður verkfæranna sem hann kallaði á fara út úr Nessie og til þess líkanaþjónustuveitanda sem uppsetning þín er stillt á. Það er engin leið að keyra fulltrúa án þess að þetta gerist.",
+      "which": "Hvaða veitandi það er fer eftir uppsetningu. Nessie getur talað við lítið, fast safn veitenda sem nefndir eru í kóða þess, eða við hvaða OpenAI-samhæfðan endapunkt sem rekstraraðili tilgreinir, og einstaklingar geta tengt sínar eigin gervigreindaráskriftir svo fulltrúar þeirra keyri á aðgangi sem þeir greiða þegar fyrir. Í Nessie Cloud fara köll í gegnum gátt sem UnlikeOtherAI rekur, sem sendir þau áfram til veitandans ásamt undirrituðum upplýsingum sem auðkenna stofnunina, teymið, einstaklinginn, fulltrúann og keyrsluna sem kallið kom frá. Vefleit og djúpar rannsóknir fara í gegnum sömu gátt.",
+      "providers": "Nessie Cloud notar nokkrar ályktunarveitur, bæði fyrir spjall og vigra, og velur á milli þeirra eftir kostnaði og gæðum. Sumar þeirra eru utan ESB. Stofnun mun geta valið í stjórnborðinu hvaða veitur fulltrúar hennar mega nota: aðeins vestrænar veitur, aðeins evrópskar veitur, aðeins kínverskar veitur, eða engin ósk, og þá velur Nessie hagkvæmustu veituna fyrir hvert verk."
+    },
+    "others": {
+      "heading": "Aðrir sem við treystum á",
+      "items": [
+        "<strong>Hýsing</strong> — evrópskir hýsingaraðilar eins og Scaleway og Hetzner, valdir eftir þjónustu. Sjá 6. kafla.",
+        "<strong>Auðkenning</strong> — UnlikeOtherAI SSO, sem geymir aðgang þinn, prófíl og aðild að stofnun.",
+        "<strong>Greiðslur</strong> — áskrift þín og yfirlit eru í umsjá UnlikeOtherAI og kortagreiðslur eru afgreiddar af Stripe. Nessie sjálft geymir engar kortaupplýsingar, áskrift né reikninga.",
+        "<strong>Þjónusta sem eiginleiki þarfnast.</strong> Hýst pósthólf fulltrúa senda og taka á móti í gegnum Amazon SES. Símanúmer fulltrúa, símtöl og textaskilaboð fara um Twilio. Skilaboð og athugasemdir á Facebook og Instagram berast í gegnum opinbert API Meta. Skýjavafralotur keyra hjá Browserbase. Raddsímtöl við aðstoðarmann þinn í forritinu opna beina hljóðtengingu milli tækis þíns og Google; skilaboð sem eru töluð inn eru umrituð af Google Speech-to-Text í gegnum gáttina okkar. Minni fulltrúa er vistað hjá remember.ninja, minnisþjónustu sem við rekum sjálf. Fundartenglar eru búnir til hjá þeim veitanda sem stofnun þín valdi — Google Meet, Jitsi eða Microsoft Teams. Tilkynningar í farsíma fara í gegnum ýtiþjónustur Apple og Google og bera innri tilvísun frekar en efni skilaboða.",
+        "<strong>Villutilkynningar.</strong> Hreinsaðar JavaScript-villur úr hýsta forritinu fara til gagnasvæðis Sentry í ESB. Hrunskýrslur úr innbyggðum iOS- og Android-forritum fara til Google Firebase Crashlytics. Þessir veitendur kunna að vinna net- og tækjalýsigögn sem þarf til að koma skýrslum til skila og flokka þær. Við tengjum ekki vísvitandi efni Nessie-samtala við þessar skýrslur.",
+        "<strong>Notkunarmælingar.</strong> Nessie-forritin telja á dag hvaða svæði eru opnuð og hvort nokkrar aðgerðir heppnast, án nokkurs efnis; landið er lesið úr tengingunni og því hent, og dagleg samtala fer til Google Analytics. Þú getur slökkt á þessu undir Þínar stillingar → Prófíll → Hjálpaðu til við að bæta Nessie. Til að velja tungumál við fyrstu heimsókn spyr forritið GeoJS um landið sem tengingin er frá.",
+        "<strong>Allt sem þú tengir upp á eigin spýtur</strong> — póstþjónustuveitandi þinn, MCP-þjónar þínir, þínir eigin gervigreindaraðgangar og þjónusta eins og HubSpot, Mailchimp, LinkedIn eða Xero. Þau tengsl eru þín og stefnur veitenda þinna gilda."
+      ],
+      "disclosure": "Við miðlum einnig persónuupplýsingum þar sem lög krefjast þess, og til faglegra ráðgjafa sem eru bundnir trúnaðarskyldu."
+    }
+  },
+  "location": {
+    "heading": "6. Hvar gögnin þín eru og flutningur út fyrir ESB",
+    "hosting": "Nessie Cloud keyrir hjá <strong>evrópskum hýsingaraðilum</strong> — Scaleway, Hetzner og fleirum. Við veljum bestu þjónustuna hjá hverjum þeirra, þannig að mismunandi hlutar vörunnar geta keyrt hjá mismunandi aðilum, allir í Evrópu.",
+    "outside": "Efni þitt helst ekki innan þessara marka í einu mikilvægu tilviki: þegar fulltrúi keyrir fer beiðnin til líkanaþjónustuveitanda og sá veitandi kann að vinna hana utan ESB. Hið sama á við um leit, vafralotur, raddsímtöl og allt sem þú tengir upp á eigin spýtur. Sjálfhýsing setur geymsluna undir þína stjórn en breytir þessu ekki ein og sér — líkanakallið fer samt út úr húsi hjá þér."
+  },
+  "retention": {
+    "heading": "7. Hversu lengi við geymum þær",
+    "honest": "Í fullri hreinskilni: <strong>Nessie hefur enga sjálfvirka varðveislu- eða eyðingaráætlun.</strong> Efni helst þar til einhver eyðir því. Rekjanleikaskráin er vísvitandi einungis viðbótarskrá og henni er alls ekki eytt í dag, því að tilgangur skrár sem sýnir ef átt er við hana er einmitt sá að færslur geti ekki horfið í kyrrþey. Í vörunni er ekkert sjálfsafgreitt gagnaútflutningstól og engin sjálfsafgreidd eyðing stofnunar; þegar þú biður okkur um að flytja út eða eyða gerum við það í höndunum.",
+    "exceptions": "Undantekningarnar sem við getum bent á í kóðanum:",
+    "items": [
+      "Hráum innkomnum tölvupósti fyrir hýst pósthólf fulltrúa er eytt úr geymslufötunni að liðnum stillanlegum tíma, 30 dögum að sjálfgefnu, eftir að skilaboðin hafa verið flutt inn.",
+      "Tímabundin heimild til einkavafra rennur út að hámarki eftir fimmtán mínútur.",
+      "Auðkennisskyndiminni eru aðeins geymd í minni og renna út á sekúndum eða mínútum; þau eru aldrei varanleg geymsla.",
+      "Firebase segir að Crashlytics geymi hrunslóðir og tilheyrandi uppsetningarauðkenni í 90 daga áður en fjarlæging hefst. Varðveisla atburða hjá Sentry fer eftir þeirri áskriftarleið sem stillt er fyrir ESB-stofnun okkar.",
+      "Þegar tengt pósthólf er aftengt eru engin afrituð samskipti eftir, því engin voru geymd. Póstur úr pósthólfi sem er tengt við Clients-pósthólfið helst sem samtalasaga þar til honum er eytt."
+    ]
+  },
+  "protection": {
+    "heading": "8. Hvernig þær eru verndaðar",
+    "intro": "Nákvæmlega, og aðeins það sem er til í kóðanum:",
+    "items": [
+      "<strong>Leyndarmál liggja aldrei ódulkóðuð í gagnagrunninum.</strong> Leyndarmál viðskiptavina fara í sérstaka hvelfingu; sé engin hvelfing stillt neitar Nessie að vista leyndarmál frekar en að falla aftur á ódulkóðaðan texta. Skilríki fyrir persónulegar gervigreindaráskriftir fara í aðra, aðskilda hvelfingu, svo auðkenni sem afmarkast við aðra þeirra getur ekki lesið hina. Endurnýjunarskilríki, tóken tenginga og ýtilyklar eru geymd sem AES-256-GCM-umslög undir útgáfustýrðum lyklahring sem hægt er að snúa.",
+      "<strong>Leynigögn eru höfð fjarri líkönum.</strong> Fulltrúi má vita að leyndarmál er til og fá að nota það, en gildið má aldrei rata inn í fyrirmæli (prompt), röksemd verkfæris, niðurstöðu verkfæris, minni, vigra (embeddings), annála eða tilkynningu. Fulltrúa verður aldrei veitt heimild til að birta slíkt.",
+      "<strong>Skanni hafnar skilaboðum sem innihalda auðkennisgögn</strong> bæði í ritlinum og aftur á þjóninum, og getur eftir á hreinsað auðkennisgögn sem þegar hafa verið birt — þar með talið úr minni fulltrúa sem tekið var úr þeim skilaboðum.",
+      "<strong>Rekjanleikaskráin sýnir ef átt er við hana</strong>, keðjuð fyrir hverja stofnun með SHA-256 og sannreynanleg eftir á.",
+      "<strong>Fulltrúar sjá aðeins það sem þeim var gefið</strong>, og það sem fulltrúi las takmarkar hverjir mega lesa svar hans, svo efni úr lokuðum heimildum verði ekki þvegið inn í opið rými.",
+      "<strong>Útleiðandi beiðnir eru IP-festar</strong> og sannreyndar upp á nýtt við hverja tilvísun, svo heimilisfang frá líkani eða notanda verði ekki sent á innri innviði.",
+      "<strong>Staðsetningarlýsigögn eru fjarlægð úr innsendum ljósmyndum</strong> (EXIF og GPS) á þeim eina stað þar sem skrár eru vistaðar, nema stofnun slökkvi á því.",
+      "Allt er dulkóðað í flutningi og aðgangur er afmarkaður eftir hlutverki á stigi stofnunar, teymis og verkefnis."
+    ],
+    "report": "Engin öryggisvernd er fullkomin. Ef þú finnur vandamál, láttu okkur vita á <contact>{{email}}</contact>."
+  },
+  "cookies": {
+    "heading": "9. Kökur og þessi vefsíða",
+    "geolocation": "Til að velja fyrirsögn heimasíðunnar athugar þjónn okkar landið sem IP-tala tengingar þinnar tilheyrir, með staðbundnum gagnagrunni. Engin IP-tala er send til ytri staðsetningarþjónustu. Niðurstaða uppflettingarinnar er ekki geymd í vafranum þínum. Þessi vara inniheldur GeoLite2-gögn sem MaxMind bjó til, fáanleg frá <maxmind>MaxMind</maxmind>, samkvæmt <licence>CC BY-SA 4.0 leyfinu</licence>.",
+    "wholeOfIt": "Þetta er allt og sumt:",
+    "items": [
+      "<strong>Val þitt um kökur</strong> er geymt í fyrstaaðila-köku sem heitir <code>nessie-cookie-consent</code>, sett til eins árs á <code>nessie.works</code> og undirlén þess svo nóg sé að svara einu sinni. Hún geymir eitt gildi — hvort þú leyfðir greiningu — og ekkert auðkenni. Afrit er einnig geymt í staðbundinni geymslu vafrans þíns ef kökur eru lokaðar. Enginn þjónn les hvorugt.",
+      "<strong>Stillingaka</strong>, <code>nessie-device-colour</code>, man hvaða lit þú valdir fyrir tölvuna á heimasíðunni. Hún er frá fyrsta aðila, gildir í eitt ár og inniheldur litaheiti.",
+      "<strong>Greining er slökkt nema þú kveikir á henni.</strong> Stikan býður valið, við munum svar þitt og það kostar þig ekkert að hafna. Greiningartólið okkar er Google Analytics og á þessari vefsíðu keyrir það aðeins eftir að þú leyfir það."
+    ],
+    "noTracking": "Án leyfis þíns er engin rekjuskrifta, enginn auglýsingapixill og ekkert þriðju aðila-merki af neinu tagi. Þú getur opnað stikuna aftur og skipt um skoðun með kökutenglinum í fætinum. Notkunartölurnar sem Nessie-forritin senda eru lýstar í 5. kafla.",
+    "signIn": "Þegar þú skráir þig inn í vöruna eru settar kökur og vistuð tóken sem eru bráðnauðsynleg til að halda innskráningu þinni virkri. Þau eru ekki valkvæð og þau eru ekki notuð til rakningar."
+  },
+  "rights": {
+    "heading": "10. Réttindi þín",
+    "intro": "Ef persónuverndarreglugerð ESB (GDPR) gildir um þig getur þú beðið okkur um að:",
+    "items": [
+      "<strong>veita þér upplýsingar</strong> um hvaða persónuupplýsingar við geymum um þig og láta þig fá afrit;",
+      "<strong>leiðrétta</strong> allt sem er rangt;",
+      "<strong>eyða</strong> þeim;",
+      "<strong>takmarka</strong> vinnslu þeirra eða <strong>andmæla</strong> henni, þar með talið öllu sem við gerum á grundvelli lögmætra hagsmuna;",
+      "<strong>flytja</strong> þær til annarrar þjónustu á véllæsilegu sniði;",
+      "<strong>afturkalla samþykki</strong> þar sem við byggðum á því, sem hjá okkur þýðir greiningarkökur."
+    ],
+    "write": "Skrifaðu til <contact>{{email}}</contact>. Við svörum innan eins mánaðar.",
+    "caveats": "Tveir heiðarlegir fyrirvarar. Í fyrsta lagi, ef stofnun þín notar Nessie Cloud er hún ábyrgðaraðili þess sem þar er inni — þannig að vegna skilaboða þinna og skráa munum við venjulega framsenda beiðni þína til hennar og fara eftir hennar fyrirmælum. Ef þú spyrð hana beint færðu svar fyrr. Í öðru lagi býr aðgangur þinn sjálfur í UnlikeOtherAI SSO, svo beiðni um nafn þitt, netfang eða prófíl er í raun beiðni til þeirrar þjónustu; við vísum þér þangað.",
+    "automated": "Nessie tekur ekki sjálfvirkar ákvarðanir um þig sem hafa réttaráhrif eða sambærileg veruleg áhrif. Fulltrúar skila drögum, tillögum og aðgerðum; hvað fulltrúi má gera án þess að einstaklingur samþykki það er stilling sem stofnun þín stjórnar.",
+    "complaint": "Þú getur einnig kvartað til eftirlitsyfirvalds á sviði persónuverndar — í Tékklandi er það Úřad pro ochranu osobních údajů (tékkneska persónuverndarstofnunin), eða yfirvaldið í því ESB-landi þar sem þú býrð eða starfar. Við viljum helst að þú leitir til okkar fyrst."
+  },
+  "children": {
+    "heading": "11. Börn",
+    "body": "Nessie er tæki fyrir stofnanir og er ekki ætlað börnum. Við vinnum ekki vísvitandi persónuupplýsingar neins undir 16 ára aldri í gegnum það og við beinum engum hluta þess að börnum. Ef þú telur að upplýsingar um barn hafi ratað inn í Nessie Cloud, láttu okkur vita og við fjarlægjum þær."
+  },
+  "changes": {
+    "heading": "12. Breytingar á þessari stefnu",
+    "body": "Við uppfærum þessa síðu eftir því sem varan breytist — og hún mun breytast, því nokkrir kaflar hér að ofan segja berum orðum að eitthvað vanti. Þegar breyting hefur umtalsverð áhrif á þig munum við segja frá því frekar en að breyta síðunni í kyrrþey, og uppfærða útgáfan mun bera dagsetningu sína."
+  },
+  "contact": {
+    "heading": "13. Hafa samband",
+    "body": "<contact>{{email}}</contact>, vegna spurninga um persónuvernd, beiðna um réttindi og allt annað á þessari síðu."
+  }
+}

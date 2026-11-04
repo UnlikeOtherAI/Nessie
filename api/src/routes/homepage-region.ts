@@ -13,6 +13,6 @@ export const registerHomepageRegionRoutes = (
     reply.removeHeader('Access-Control-Allow-Credentials')
     const origin = request.headers.origin
     if (origin && landingOrigins.has(origin)) reply.header('Access-Control-Allow-Origin', origin)
-    return { data: { region: await homepageRegionForIp(request.ip) } }
+    return { data: await homepageRegionForIp(request.ip) }
   })
 }

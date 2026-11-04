@@ -10,6 +10,7 @@ import {
   ExecutorAccessChangeDialog, ExecutorPromotionDialog,
 } from '../components/features/executors/ExecutorReviewDialogs'
 import { ExecutorStandingAccessPanel } from '../components/features/executors/ExecutorStandingAccessPanel'
+import { ComputerOwnerConfirmation } from '../components/features/executors/home/ComputerOwnerConfirmation'
 import { ComputerPage } from '../components/features/executors/home/ComputerPage'
 
 import type { ComputerPageActions } from '../components/features/executors/home/computer-page-model'
@@ -138,6 +139,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
         slots={{
           activity: computer.canManage && data.record?.scope.kind === 'private'
             ? <ExecutorStandingAccessPanel executorId={executorId} /> : undefined,
+          notice: <ComputerOwnerConfirmation executorId={executorId} owner={data.record?.pairedByViewer === true} />,
           overview: computer.canManage && data.access
             ? <ExecutorLocalMcpPanel descriptorRevisions={data.access.descriptorRevisions ?? []}
               localMcp={data.access.localMcp} /> : undefined,

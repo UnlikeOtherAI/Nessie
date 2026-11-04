@@ -185,6 +185,19 @@ export type DbClientOptions = {
   connectionLimit?: number
   /** Prisma log levels. Defaults to warnings + errors. */
   log?: Prisma.LogLevel[]
+  /**
+   * Told about every operation once it settles: model, operation and wall
+   * time including any wait for a pooled connection. Never the arguments,
+   * which hold user data. The API and the worker pass `@nessie/runtime`'s
+   * `createDatabaseOperationObserver` (Server-Timing `db`, slow-query log).
+   */
+  onOperation?: (operation: DbOperation) => void
+}
+
+export type DbOperation = {
+  model: string | undefined
+  operation: string
+  durationMs: number
 }
 
 let client: PrismaClient | null = null
@@ -193,6 +206,48 @@ const withConnectionLimit = (url: string, limit: number): string => {
   const parsed = new URL(url)
   parsed.searchParams.set('connection_limit', String(limit))
   return parsed.toString()
+}
+
+type AllOperationsExtension = {
+  query: {
+    $allOperations: (input: {
+      model?: string
+      operation: string
+      args: unknown
+      query: (args: unknown) => Promise<unknown>
+    }) => Promise<unknown>
+  }
+}
+
+/**
+ * The client with every operation — model calls, raw queries, and those inside
+ * a transaction — timed. A query extension runs in the caller's async context,
+ * which is what lets the observer attribute a query to the request that made
+ * it; Prisma's own `query` log events arrive from the engine outside it.
+ *
+ * `$extends` is called through a deliberately loose signature and the result
+ * typed back as the default client: inferring the extended client's type
+ * costs every program that checks this file what the comment in
+ * `getPrismaClient` describes. The extension only observes, so the runtime
+ * shape is the default client's.
+ */
+const observeOperations = (
+  base: PrismaClient,
+  onOperation: (operation: DbOperation) => void,
+): PrismaClient => {
+  const extend = base.$extends as unknown as (extension: AllOperationsExtension) => unknown
+  return extend.call(base, {
+    query: {
+      $allOperations: async ({ model, operation, args, query }) => {
+        const startedAt = performance.now()
+        try {
+          return await query(args)
+        } finally {
+          onOperation({ model, operation, durationMs: performance.now() - startedAt })
+        }
+      },
+    },
+  }) as PrismaClient
 }
 
 export const getPrismaClient = (options: DbClientOptions = {}): PrismaClient => {
@@ -212,7 +267,8 @@ export const getPrismaClient = (options: DbClientOptions = {}): PrismaClient => 
       ? { datasources: { db: { url: withConnectionLimit(url, options.connectionLimit) } } }
       : {}),
   }
-  client = new PrismaClient(clientOptions)
+  const base = new PrismaClient(clientOptions)
+  client = options.onOperation ? observeOperations(base, options.onOperation) : base
   return client
 }
 
@@ -238,4 +294,5 @@ export { admitKnowledgeEmbeddingSourceInTransaction, lockKnowledgePageSourcePoli
 
 export { lockAttachmentOwnershipInTransaction, type AttachmentOwnershipRow } from './attachment-ownership.js'
 
-export { captureRunAuthorityOrigin, readRunAuthorityOrigin } from './run-authority.js'
+export { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecutionOrigin,
+  RunAuthorityOriginError } from './run-authority.js'

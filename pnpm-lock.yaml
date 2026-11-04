@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  exceljs@4.4.0:
+    hash: 097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f
+    path: packages/knowledge/patches/exceljs@4.4.0.patch
+
 importers:
 
   .:
@@ -923,7 +928,7 @@ importers:
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       exceljs:
         specifier: 4.4.0
-        version: 4.4.0
+        version: 4.4.0(patch_hash=097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f)
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -999,7 +1004,7 @@ importers:
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       exceljs:
         specifier: 4.4.0
-        version: 4.4.0
+        version: 4.4.0(patch_hash=097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f)
       jszip:
         specifier: 3.10.1
         version: 3.10.1
@@ -1295,7 +1300,7 @@ importers:
     devDependencies:
       exceljs:
         specifier: 4.4.0
-        version: 4.4.0
+        version: 4.4.0(patch_hash=097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f)
 
   packages/team-admin:
     dependencies:
@@ -1446,6 +1451,9 @@ importers:
       '@nessie/website-chat':
         specifier: workspace:*
         version: link:../packages/website-chat
+      country-flag-emoji-polyfill:
+        specifier: 0.1.10
+        version: 0.1.10
       react:
         specifier: ^19.2.0
         version: 19.2.4
@@ -6023,6 +6031,9 @@ packages:
 
   countries-list@3.4.1:
     resolution: {integrity: sha512-sKLGAZD5EAdzQwQ19vOp/9u33MTjmZ0CkdXPYtp/An6cyIlJ/E8TwGf2FcPe1AnzHO+h7nbTfoHyXIi58Hpa+Q==}
+
+  country-flag-emoji-polyfill@0.1.10:
+    resolution: {integrity: sha512-5O50p2mq/d8+4AfHz3monRQaBA4TIQ0XcKqJUhCYR6SMsLqlO4m8f87og6R1D68Z1sNXGkjLkcEccuzC6T9i5g==}
 
   crc-32@1.2.2:
     resolution: {integrity: sha512-ROmzCKrTnOwybPcJApAA6WBWij23HVfGVNKqqrZpuyZOHqK2CwHSvpGuyt/UNNvaIjEd8X5IFGp4Mh+Ie1IHJQ==}
@@ -15163,6 +15174,8 @@ snapshots:
 
   countries-list@3.4.1: {}
 
+  country-flag-emoji-polyfill@0.1.10: {}
+
   crc-32@1.2.2: {}
 
   crc32-stream@4.0.3:
@@ -15747,7 +15760,7 @@ snapshots:
     dependencies:
       eventsource-parser: 3.0.8
 
-  exceljs@4.4.0:
+  exceljs@4.4.0(patch_hash=097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f):
     dependencies:
       archiver: 5.3.2
       dayjs: 1.11.23

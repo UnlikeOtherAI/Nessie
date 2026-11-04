@@ -1,5 +1,12 @@
 import { z } from 'zod'
 
+import { CollabParticipantSchema } from './collaboration-presence.js'
+import {
+  SPREADSHEET_MAX_COLUMNS,
+  SPREADSHEET_MAX_ROWS,
+  SpreadsheetSelectionSchema,
+} from './spreadsheet-address.js'
+
 // The shared contract every spreadsheet surface codes against: the admin pane,
 // the API write door, the worker's builtin tools and the MCP server. IronCalc
 // addresses cells 1-based (row 1, column 1 = A) and sheets by index; this
@@ -39,110 +46,14 @@ export const SPREADSHEET_LIMITS = {
   maxCsvImportBytes: 32 * 1024 * 1024,
 } as const
 
-export const SPREADSHEET_MAX_ROWS = 1_048_576
-export const SPREADSHEET_MAX_COLUMNS = 16_384
-
-// ---------------------------------------------------------------- A1 helpers
-
-const COLUMN_LABEL = /^[A-Z]{1,3}$/
-
-export function columnIndexToLabel(index: number): string {
-  if (!Number.isInteger(index) || index < 1 || index > SPREADSHEET_MAX_COLUMNS) {
-    throw new Error(`column index out of range: ${index}`)
-  }
-  let label = ''
-  let remaining = index
-  while (remaining > 0) {
-    const rest = (remaining - 1) % 26
-    label = String.fromCharCode(65 + rest) + label
-    remaining = Math.floor((remaining - 1) / 26)
-  }
-  return label
-}
-
-export function columnLabelToIndex(label: string): number {
-  const upper = label.toUpperCase()
-  if (!COLUMN_LABEL.test(upper)) throw new Error(`not a column label: ${label}`)
-  let index = 0
-  for (const char of upper) index = index * 26 + (char.charCodeAt(0) - 64)
-  if (index > SPREADSHEET_MAX_COLUMNS) throw new Error(`column out of range: ${label}`)
-  return index
-}
-
-/** `{ r0, c0, r1, c1 }`, 1-based and inclusive, normalised so r0 <= r1. */
-export const SpreadsheetSelectionSchema = z
-  .object({
-    r0: z.number().int().min(1).max(SPREADSHEET_MAX_ROWS),
-    c0: z.number().int().min(1).max(SPREADSHEET_MAX_COLUMNS),
-    r1: z.number().int().min(1).max(SPREADSHEET_MAX_ROWS),
-    c1: z.number().int().min(1).max(SPREADSHEET_MAX_COLUMNS),
-  })
-  .refine((r) => r.r0 <= r.r1 && r.c0 <= r.c1, {
-    message: 'selection must be normalised (r0 <= r1, c0 <= c1)',
-  })
-export type SpreadsheetSelection = z.infer<typeof SpreadsheetSelectionSchema>
-
-const A1_CELL = /^\$?([A-Za-z]{1,3})\$?([1-9][0-9]{0,6})$/
-
-export const A1Schema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(64)
-  .regex(/^\$?[A-Za-z]{1,3}\$?[1-9][0-9]{0,6}(:\$?[A-Za-z]{1,3}\$?[1-9][0-9]{0,6})?$/, {
-    message: 'expected an A1 cell or range, e.g. B2 or B2:D40',
-  })
-
-/** `"B2"` or `"B2:D40"` → a normalised selection. Sheet prefixes are not accepted;
- *  every tool and route takes the sheet separately so a range can never disagree
- *  with the sheet it was addressed to. */
-export function parseA1Range(a1: string): SpreadsheetSelection {
-  const [start, end] = A1Schema.parse(a1).split(':')
-  const first = start ? A1_CELL.exec(start) : null
-  if (!first?.[1] || !first[2]) throw new Error(`not an A1 reference: ${a1}`)
-  const last = end ? A1_CELL.exec(end) : first
-  if (!last?.[1] || !last[2]) throw new Error(`not an A1 reference: ${a1}`)
-  const rows = [Number(first[2]), Number(last[2])]
-  const cols = [columnLabelToIndex(first[1]), columnLabelToIndex(last[1])]
-  const selection = {
-    r0: Math.min(...rows),
-    c0: Math.min(...cols),
-    r1: Math.max(...rows),
-    c1: Math.max(...cols),
-  }
-  return SpreadsheetSelectionSchema.parse(selection)
-}
-
-export function formatA1Range(selection: SpreadsheetSelection): string {
-  const { r0, c0, r1, c1 } = SpreadsheetSelectionSchema.parse(selection)
-  const start = `${columnIndexToLabel(c0)}${r0}`
-  return r0 === r1 && c0 === c1 ? start : `${start}:${columnIndexToLabel(c1)}${r1}`
-}
-
-export function selectionCellCount(selection: SpreadsheetSelection): number {
-  return (selection.r1 - selection.r0 + 1) * (selection.c1 - selection.c0 + 1)
-}
+export * from './spreadsheet-address.js'
 
 // ------------------------------------------------------------------- actors
 
-export const PRESENCE_PALETTE = [
-  '#2563eb',
-  '#db2777',
-  '#16a34a',
-  '#ea580c',
-  '#7c3aed',
-  '#0891b2',
-  '#ca8a04',
-  '#dc2626',
-] as const
+/** Moved to `collaboration-presence.ts`; re-exported here for one release. */
+export { PRESENCE_PALETTE, presenceColorFor } from './collaboration-presence.js'
 
-/** Stable per actor so a person keeps their colour across sessions and replicas. */
-export function presenceColorFor(actorId: string): string {
-  let hash = 0
-  for (let i = 0; i < actorId.length; i++) hash = (hash * 31 + actorId.charCodeAt(i)) >>> 0
-  return PRESENCE_PALETTE[hash % PRESENCE_PALETTE.length]!
-}
-
+/** The writer of a journal batch (`sheet.ops`). Presence uses `CollabParticipant`. */
 export const SpreadsheetActorSchema = z.object({
   type: z.enum(['user', 'agent']),
   id: z.string().min(1).max(200),
@@ -386,6 +297,12 @@ export type SpreadsheetFilterModel = z.infer<typeof SpreadsheetFilterModelSchema
 
 // ------------------------------------------------------------------ presence
 
+/**
+ * @deprecated The pre-collab `sheet.presence` wire. Kept for one release so
+ * the admin reader can adapt an old replica's frame through
+ * `spreadsheetFrameToCollab`; nothing writes it any more. New code uses
+ * `CollabPresenceFrameSchema` (`collaboration-presence.ts`).
+ */
 export const SpreadsheetPresenceFrameSchema = z.object({
   clientId: z.string().min(1).max(64),
   sheet: z.number().int().min(0),
@@ -402,6 +319,7 @@ export const SpreadsheetPresenceFrameSchema = z.object({
 })
 export type SpreadsheetPresenceFrame = z.infer<typeof SpreadsheetPresenceFrameSchema>
 
+/** @deprecated See `SpreadsheetPresenceFrameSchema`. */
 export const SpreadsheetPresenceEventSchema = SpreadsheetPresenceFrameSchema.extend({
   pageId: z.string().uuid(),
   actor: SpreadsheetActorSchema,
@@ -430,7 +348,8 @@ export const SpreadsheetBootstrapSchema = z.object({
   sheets: z.array(SpreadsheetSheetInfoSchema),
   viewer: z.object({
     canWrite: z.boolean(),
-    actor: SpreadsheetActorSchema,
+    /** The viewer as collaboration presence names them. */
+    actor: CollabParticipantSchema,
   }),
 })
 export type SpreadsheetBootstrap = z.infer<typeof SpreadsheetBootstrapSchema>

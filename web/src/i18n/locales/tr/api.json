@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "API nedir",
+    "oneApi": "Nessie’nin tek bir HTTP API’si vardır. Yönetici web uygulaması, macOS ve iOS istemcileri ile uzak executor daemon’ı bunun sıradan istemcileridir ve yapabildikleri hiçbir şeye başka bir yoldan erişilemez. Fastify sunucusu üzerinde çalışan bir JSON API’dir, GraphQL değildir ve ayrı bir “genel” alt kümesi yoktur: kendi betiklerinizin çağırdığı yüzey, ürünün çağırdığı yüzeydir.",
+    "versioning": "Yolda bir sürüm bölümü yoktur. Gelen MCP uç noktası <code>POST /mcp</code> ve birkaç <code>/.well-known/</code> keşif belgesi dışında her rota <code>/api</code> altında yer alır. Uyumluluk yalnızca alan eklenerek sağlanır; bu nedenle tanımadığı alanları yok sayan bir istemci çalışmaya devam eder."
+  },
+  "baseUrl": {
+    "heading": "Temel URL",
+    "origin": "Nessie kendi sunucunuzda barındırılır; bu nedenle temel URL, dağıtımınızın API’yi sunduğu origin’dir. İşletici bunu <code>NESSIE_API_PUBLIC_URL</code> olarak ayarlar ve API kendi mutlak URL’sini üretmesi gerektiğinde aynı değeri kullanır. Bizim çalıştırdığımız örnekte bu <code>https://api.nessie.works</code>’tür; <code>pnpm dev</code> ile başlatılan bir geliştirme örneği <code>http://localhost:5454</code> adresinde yanıt verir.",
+    "cors": "Yönetici web uygulaması API’den farklı bir origin’dedir; bu nedenle tarayıcı istemcileri bir CORS izin listesine (<code>NESSIE_CORS_ORIGINS</code>) tabidir. Bir betikten ya da sunucudan gelen istekler kontrol edilecek bir origin taşımaz ve bundan etkilenmez."
+  },
+  "auth": {
+    "heading": "Kimlik doğrulama",
+    "intro": "Bilerek herkese açık tutulan küçük bir rota kümesi dışındaki her istek, standart başlıkta bir erişim token’ı taşır:",
+    "token": "Token, API tarafından üretilen imzalı bir JWT’dir. Kısa ömürlüdür — varsayılan olarak otuz dakikadır (<code>NESSIE_AUTH_TOKEN_TTL</code>) — ve sıradan bir istemcinin sunduğu tek kimlik bilgisidir. <strong>Nessie’nin uzun ömürlü kişisel API anahtarı yoktur.</strong> Bir betiğin API’yi çağırmasını istiyorsanız, betik bir kişinin tarayıcısının yaptığı gibi oturum açar ve çalışırken token’ını yeniler.",
+    "getting": {
+      "heading": "Token alma",
+      "session": "<code>POST /api/auth/session</code> bir oturum oluşturur. Erişim token’ını ve çağıranın kimliğini yanıtlar; yenileme token’ını ayrı bir, yalnızca HTTP çerezi olarak ayarlar.",
+      "modes": "Kimliğinizi nasıl kanıtladığınız, örneğin nasıl dağıtıldığına bağlıdır. <code>local</code> modunda çalışan bir örnek e-posta ve parolayı kabul eder. <code>hosted</code> ya da <code>selfHosted</code> bir örnekte parolayla oturum açma doğrudan <code>403 PASSWORD_AUTH_DISABLED</code> ile reddedilir ve tek giriş yolu yapılandırılmış kimlik sağlayıcıdır; böylece bir hesap yanında ikinci, daha zayıf bir kimlik yolu oluşturamaz."
+    },
+    "sso": {
+      "heading": "Bir kimlik sağlayıcı üzerinden oturum açma",
+      "intro": "Tek oturum açma (SSO), PKCE ile üç adımda gerçekleşen bir OAuth yetkilendirme kodu değişimidir. Nessie’nin kendi kimlik sağlayıcısı, bir örneğin yansıttığı kuruluş ve ekip yapısına da sahip olan UnlikeOtherAI’dir; aşağıdaki değişim, yapılandırılmış herhangi bir sağlayıcı için aynı biçimdedir.",
+      "providers": "<code>GET /api/auth/providers</code>, bu örneğin kabul ettiği sağlayıcıları listeler; her birinin bir <code>providerId</code>’si, bir etiketi ve oturum açma sayfasının onlara otomatik olarak yönlendirip yönlendirmeyeceği bilgisi vardır.",
+      "authorize": "<code>codeChallenge</code>, <code>redirectUri</code> ve <code>state</code> sorgu parametreleriyle yapılan <code>GET /api/auth/providers/:providerId/authorize</code> çağrısı <code>{{authorizeResponse}}</code> ile yanıt verir. Kişiyi oraya gönderin.",
+      "exchange": "Sağlayıcı, kişiyi bir kodla birlikte <code>redirectUri</code> adresinize geri gönderir. Bu kodu <code>{{sessionBody}}</code> ile birlikte <code>POST /api/auth/session</code> adresine geri gönderin — dört değerin tamamı birlikte gereklidir; eksik bir küme <code>400 EXTERNAL_AUTH_INCOMPLETE</code> hatası verir."
+    },
+    "renewing": {
+      "heading": "Oturumu yenileme",
+      "cookie": "Yenileme token’ı hiçbir zaman yanıt gövdesinde bulunmaz. <code>nessie_refresh</code> adıyla, <code>/api/auth</code> yoluna kapsamlı ve varsayılan olarak otuz günlük ömrü olan (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>) yalnızca HTTP çerezi olarak ayarlanır. Bu çerezle <code>POST /api/auth/refresh</code> çağrıldığında çerez tüketilir, yeni bir erişim token’ı verilir ve yerine yeni bir çerez ayarlanır. Token’lar döner; bu nedenle çalınmış bir token, gerçek istemci bir sonraki yenilemesini yapana kadar geçerlidir.",
+      "slots": "Birden fazla hesaba oturum açmış bir tarayıcı, her oturum açma için <slotCookie/> adında böyle bir çerez tutar ve bir isteğin hangisiyle ilgili olduğunu <code>x-nessie-account-slot</code> başlığıyla belirtir. Bu başlığı göndermeyen bir istemci <code>nessie_refresh</code> çerezini kullanır; komut satırı istemcisinin ihtiyacı olan tek şey budur.",
+      "cookieJar": "Bu nedenle komut satırı istemcisinin bir çerez deposuna (cookie jar) ihtiyacı vardır. <code>curl</code> ile bu, oturum açma çağrısında <code>--cookie-jar</code>, yenilemede ise <code>--cookie</code> kullanmak demektir; aşağıdaki örnekte de böyledir."
+    },
+    "checked": {
+      "heading": "Her istekte neler denetlenir",
+      "body": "Kimlik doğrulama yalnızca imza denetimi değildir. Bir işleyici çalışmadan önce API; token’ın imzasını ve son kullanma tarihini doğrular, oturumun iptal edilmediğini onaylar (hem kullanıcı genelindeki token sürümüne hem de tekil oturum kimliğine göre) ve token’ın adını verdiği kuruluştaki çağıranın üyeliğini yükler. Devre dışı bırakılmış bir üyelik <code>403</code> döner. Kuruluş harici bir kimlik sağlayıcıya dayandığında çağıranın güncel durumu token’dan okunmak yerine istekte o sağlayıcıya karşı yeniden denetlenir; böylece üst sistemde kaldırılan erişim, bir sonraki son kullanma tarihini beklemeden hemen durur."
+    },
+    "other": {
+      "heading": "Oturum token’ı olmayan kimlik bilgileri",
+      "body": "Başka iki taşıyıcı (bearer) kimlik bilgisi vardır ve bunlardan hiçbiri genel amaçlı bir anahtar değildir. Bir ses cihazı kimlik bilgisi yalnızca ses çağrısı rotalarında kabul edilir; bir ajan erişim kimlik bilgisi yalnızca MCP uç noktasında kabul edilir. Bunlardan birini başka bir yerde sunmak, kimlik bilgisinin adını belirten bir <code>403</code> ile reddedilir; daha zayıf bir oturum olarak yeniden denenmez. Ajan kimlik bilgisinin nasıl verildiğini görmek için bkz. <mcp>MCP ve bağlı araçlar</mcp>."
+    }
+  },
+  "envelope": {
+    "heading": "Yanıt zarfı",
+    "success": "Her başarılı yanıt, <code>data</code> anahtarı olan bir nesnedir. Kökte çıplak bir dizi ya da üst düzey bir yük yoktur; bu nedenle bir istemcinin yapıya göre ayrım yapması hiçbir zaman gerekmez:",
+    "lists": "Liste uç noktaları yanlarına bir <code>meta</code> nesnesi ekler. Üst düzeye başka hiçbir şey eklenmez.",
+    "failures": "Hatalar da nedenleri ne olursa olsun tek bir yapı kullanır:",
+    "fields": "<code>code</code>, makine tarafından okunabilen kısımdır ve koşullu işlemlerinizi buna göre yapmanız gereken alandır; <code>message</code> ise insanlara yöneliktir. <code>field</code> ve <code>details</code>, hata yeri belirlenecek kadar özelse bulunur. İşlenmeyen bir sunucu hatası her zaman sabit bir mesajla <code>500 INTERNAL_ERROR</code> döner — temel hata metni günlüğe yazılır, hiçbir zaman döndürülmez; çünkü dışarı çıkarken istek verisini içermiş olabilir.",
+    "errors": {
+      "heading": "Önce karşılaşacağınız hata kodları",
+      "columns": {
+        "status": "Durum",
+        "code": "Kod",
+        "meaning": "Anlam"
+      },
+      "meanings": {
+        "accountDeactivated": "Bu kuruluştaki üyeliğiniz devre dışı bırakılmış.",
+        "authRequired": "Taşıyıcı token yok ya da başlık hatalı biçimde.",
+        "internalError": "İşlenmeyen bir sunucu hatası; bilinçli olarak ayrıntısız.",
+        "notFound": "Böyle bir rota yok ya da bu çağıran için görünür böyle bir kayıt yok.",
+        "rateLimited": "Bir istek kotası dolmuş. <code>Retry-After</code> değerini okuyun.",
+        "tokenExpired": "Erişim token’ının süresi dolmuş. Yenileyin ve yeniden deneyin.",
+        "tokenRevoked": "Oturum kapatılmış ya da tüm oturumlar zorla sonlandırılmış.",
+        "validationError": "İstek gövdesi ya da sorgusu şemaya uymadı."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Sayfalama",
+    "keyset": "Liste uç noktaları bir offset değil, opak bir keyset imleci (cursor) ile sayfalanır; çünkü biri okurken satırlar eklenir ve offset kullanıldığında ikinci sayfa, ilk sayfanın zaten gösterdiği bir kaydı sessizce tekrarlar.",
+    "parameters": "Üç sorgu parametresi kabul edilir: <code>cursor</code>, <code>limit</code> ve <code>direction</code> (<code>forward</code> veya <code>backward</code>). Varsayılan sayfa boyutu 25, üst sınır ise 100’dür; daha büyük bir değer reddedilmek yerine sınırlandırılır. Sıralama ya da filtreleme yapan uç noktalar ayrıca <code>sort</code>, <code>order</code> ve serbest metin <code>q</code> parametrelerini ekler.",
+    "meta": "Sayfanın <code>meta</code> bölümü nerede olduğunuzu gösterir:",
+    "cursors": "<code>nextCursor</code> ve <code>prevCursor</code> ikisi de gerçektir: Önceki ve Sonraki, bir kişinin beklediği iki denetimdir. Opaktırlar — sunucu kendi sıralama anahtarını bunlara kodlar; bunları ayrıştıran ya da oluşturan bir istemci, bir listenin sıralama biçimi değiştiği anda bozulur. <code>total</code> çoğu listede bulunur; sıralı arama sonuçları gibi sayımın anlamlı olmadığı yerlerde ise yer almaz."
+  },
+  "rateLimits": {
+    "heading": "Hız sınırları",
+    "window": "Sınırlar sabit zaman pencereleri başınadır ve istek gövdesi okunmadan önce uygulanır. Reddedilen bir istek <code>429</code> döner; kodu <code>RATE_LIMITED</code> ve saniye cinsinden bir <code>Retry-After</code> başlığı içerir.",
+    "buckets": "Çoğu kova istemci IP’sine göre anahtarlanır. Kimlik bilgisine duyarlı olanlar — oturum açma, yenileme, parola yeniden doğrulama, MCP kimlik bilgisi yazmaları — ayrıca hesap başına bir sayaç tutar ve <em>iki sayaçtan biri</em> aşıldığında reddeder. Böylece tek bir adresin birçok hesabı taramasıyla, tek bir hesabın da birçok adresten saldırıya uğramasıyla karşılaşılır. Oturum açma, on dakika içinde IP başına 10, e-posta adresi başına 5 deneme olarak varsayılan ayarlıdır; bir mesaj göndermek dakikada 60 olarak, <code>/api/agents</code> altındaki yazmalar da dakikada 60 olarak varsayılandır. Her eşik dağıtım bazında yapılandırılabilir; bu nedenle bunları bir sözleşme değil, sevk edilen varsayılanlar olarak değerlendirin. Sağlık denetimleri ve gerçek zamanlı akışlar muaftır."
+  },
+  "realtime": {
+    "heading": "Gerçek zamanlı",
+    "intro": "Bir konuşmayı takip etmek için bir listeyi sürekli sorgulamak yanlış bir yöntemdir. Bunun yerine üç akış uç noktası vardır:",
+    "events": "<code>GET /api/events/stream</code> — oturum açmış kişinin görebildiği her şey için sunucu gönderimli olaylar.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — tek bir ileti dizisi için sunucu gönderimli olaylar. <code>Last-Event-ID</code> değerine uyar; bu nedenle yeniden bağlanma baştan başlamak yerine kaldığı yerden devam eder.",
+    "activity": "<code>GET /api/activity</code> — etkinlik akışını taşıyan bir WebSocket.",
+    "token": "Tarayıcılar bir WebSocket el sıkışmasında başlık ayarlayamaz; bu nedenle WebSocket rotası erişim token’ını <code>?token=</code> sorgu parametresi olarak da kabul eder. Token’ın bir URL’de yer alabileceği tek yer burasıdır; diğer her rota token’ı başlıkta bekler."
+  },
+  "families": {
+    "heading": "Kaynak aileleri",
+    "intro": "Bin küsurdan çok uç nokta vardır; hepsini listelemek için çok fazla. Bunlar ailelere ayrılır; bir ailenin önekini bildiğinizde tekil rotalar öngörülebilir olur — önekte bir koleksiyon, altında bir kayıt ve <code>POST</code> alt yollarında adlandırılmış eylemler.",
+    "columns": {
+      "family": "Aile",
+      "prefix": "Önek",
+      "covers": "Kapsam"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Ajan tanımları, kanal bağlamaları, konuşmalar, yapılacaklar ve durum.",
+        "family": "Ajanlar"
+      },
+      "approvals": {
+        "covers": "Bir ajanın tek başına yapamayacağı eylemlerin kuyruğu ve bunları çözen tek çağrı.",
+        "family": "Onaylar"
+      },
+      "audit": {
+        "covers": "Kuruluşun hash zincirli denetim izi ve bir doğrulama uç noktası. Owner ve Admin rolleri.",
+        "family": "Denetim"
+      },
+      "auth": {
+        "covers": "Oturum açma, yenileme, oturum kapatma, mevcut kimlik ve bir kişinin kendi oturumları.",
+        "family": "Kimlik doğrulama"
+      },
+      "calls": {
+        "covers": "Kanal içi arama ve sesli asistanın oturumu, metni ve cihaz token’ları.",
+        "family": "Aramalar ve ses"
+      },
+      "channels": {
+        "covers": "Konuşma modeli: kanallar ileti dizilerini, ileti dizileri mesajları tutar; yanıtlar bir kökün altında iç içe yer alır.",
+        "family": "Kanallar ve ileti dizileri"
+      },
+      "connectedTools": {
+        "covers": "Bu örneğin çağırdığı MCP sunucuları. Bkz. <mcp>MCP ve bağlı araçlar</mcp>.",
+        "family": "Bağlı araçlar"
+      },
+      "cost": {
+        "covers": "Token ve maliyet hesabı, bütçeler ve çalışma süreleri; ayrıca krediler ve bakiye yüklemeleri. Owner ve Admin rolleri.",
+        "family": "Maliyet ve kullanım"
+      },
+      "executors": {
+        "covers": "Ajanların üzerinde çalıştığı makineler, ortamları ve daemon eşleştirme kanalı.",
+        "family": "Executor’lar"
+      },
+      "health": {
+        "covers": "Canlılık ve hazırlık, ikisi de herkese açık. <code>/api/health/ready</code> ayrıca veritabanını denetler.",
+        "family": "Sağlık"
+      },
+      "knowledge": {
+        "covers": "Yorumlar, geri bağlantılar ve aramayla birlikte sürümlü sayfa ve dosya alanları.",
+        "family": "Bilgi"
+      },
+      "mail": {
+        "covers": "Bağlı posta kutuları, ajan posta kutuları ve bir kişinin onaylaması için bir ajanın yazdığı taslaklar.",
+        "family": "E-posta"
+      },
+      "organisation": {
+        "covers": "Kiracı, ekip ve üyelik yönetimi; davetler dahil.",
+        "family": "Kuruluş ve ekipler"
+      },
+      "projects": {
+        "covers": "İş takibi: bir proje altındaki panolar ve sütunlar, üzerlerindeki görevler, bunların iterasyonları.",
+        "family": "Projeler ve panolar"
+      },
+      "runs": {
+        "covers": "Canlı ajan çalışmaları: iptal etme, devam ettirme, yeniden başlatma, bir executor’a bağlama.",
+        "family": "Çalışmalar"
+      },
+      "search": {
+        "covers": "Mesaj araması; kuruluş genelinde ya da tek bir kanalla sınırlı.",
+        "family": "Arama"
+      },
+      "secrets": {
+        "covers": "Açık izinlerle yalnızca yazılabilen kimlik bilgisi depolama ve katmanlı yapılandırma değerleri.",
+        "family": "Gizli bilgiler ve ayarlar"
+      },
+      "triggers": {
+        "covers": "Ajan işlerini başlatan zamanlamalar ve webhook’lar, tetiklenme geçmişleriyle birlikte.",
+        "family": "Tetikleyiciler"
+      },
+      "uploads": {
+        "covers": "Önce bir dosya yükleyin, ardından dönen kimliği bir mesaja bağlayın.",
+        "family": "Yüklemeler"
+      }
+    },
+    "rights": "Yetkiler aile bazında değil, rota bazında uygulanır. Genel olarak: denetim günlüğü, maliyet defteri, politika kuralları ve çıkarım (inference) kontrol düzlemi kuruluşun Owner ve Admin rollerine yönelik yüzeylerdir; konuşmalar, projeler, bilgi ve onaylar ise her üyeye açıktır ve o üyenin gerçekte görebildiklerine göre daraltılır."
+  },
+  "examples": {
+    "heading": "Uygulamalı örnekler",
+    "signIn": {
+      "heading": "Oturum açın ve yenileme çerezini saklayın",
+      "intro": "Parolayla, <code>local</code> modundaki bir örnekte. Erişim token’ı gövdede döner; yenileme token’ı çerez deposuna düşer.",
+      "refresh": "Token’ın süresi dolduğunda çerezi yenisiyle değiştirin:",
+      "refreshed": "Yanıt aynı <code>{{shape}}</code> yapısındadır ve çerez deposu artık döndürülmüş yenileme token’ını tutar."
+    },
+    "channels": {
+      "heading": "Görebildiğiniz kanalları listeleyin",
+      "filters": "Tek bir ekibe daraltmak için <code>?teamId=…</code>, arşivlenmiş kanalları da dahil etmek için <code>?includeArchived=true</code> ekleyin. <code>defaultThreadId</code>, bir sonraki gönderinizin gideceği yerdir."
+    },
+    "post": {
+      "heading": "Bir mesaj gönderin",
+      "intro": "Bir mesajın ya bir miktar <code>content</code> ya da en az bir yüklenmiş ek dosyası olmalıdır. Bir <code>Idempotency-Key</code> gönderin; yeniden denenen bir istek, ikinci bir kopya göndermek yerine ilk denemenin oluşturduğu mesaja karşılık gelir.",
+      "created": "Yeni bir mesaj <code>201</code> döner:",
+      "replay": "Aynı idempotency anahtarıyla yapılan yeniden gönderim, orijinal mesajı ve boş bir <code>pendingAgentInvites</code> ile birlikte <code>200</code> yanıtı verir; çünkü ilk deneme, dizinin tarif ettiği uyarı ve iletimi zaten yapmıştır.",
+      "refusals": "Bu rotadaki iki reddi ayrıca ele almaya değer. Sohbet uzunluk sınırını aşan içerik <code>413 MESSAGE_TOO_LARGE</code> ile döner; doğru yanıt, metni bunun yerine dosya olarak yüklemektir. Yapısal olarak bir kimlik bilgisine benzeyen içerik <code>422 SECRET_INTERCEPTED</code> ile döner — sunucu mesajı saklamadan, iletmeden ya da günlüğe yazmadan reddeder ve kimlik bilgisi <code>/api/secrets</code> içinde olmalıdır."
+    }
+  }
+}

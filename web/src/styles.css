@@ -70,8 +70,8 @@ button {
 }
 
 .n-center {
-  margin-right: auto;
-  margin-left: auto;
+  margin-inline-end: auto;
+  margin-inline-start: auto;
   text-align: center;
 }
 
@@ -221,8 +221,8 @@ button {
 .n-wave-hang {
   position: absolute;
   top: calc(100% - 1px);
-  right: 0;
-  left: 0;
+  inset-inline-end: 0;
+  inset-inline-start: 0;
   line-height: 0;
   pointer-events: none;
 }
@@ -444,7 +444,7 @@ button {
 .n-assistant-line {
   display: grid;
   margin-top: 8px;
-  padding-left: 42px;
+  padding-inline-start: 42px;
 }
 
 .n-assistant-line > p {
@@ -602,7 +602,7 @@ button {
 .n-call-wire i {
   position: absolute;
   top: -2px;
-  left: 0;
+  inset-inline-start: 0;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -618,9 +618,9 @@ button {
 .n-call-link-on .n-call-wire i:nth-child(3) { animation-delay: 1060ms; }
 
 @keyframes n-call-signal {
-  0% { left: 0; opacity: 0; }
+  0% { inset-inline-start: 0; opacity: 0; }
   15%, 85% { opacity: 1; }
-  100% { left: calc(100% - 6px); opacity: 0; }
+  100% { inset-inline-start: calc(100% - 6px); opacity: 0; }
 }
 
 .n-call-sketch {
@@ -670,7 +670,7 @@ button {
   align-items: center;
   gap: 3px;
   height: 22px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .n-call-wave i {
@@ -733,7 +733,7 @@ button {
   display: inline-block;
   width: 1.5px;
   height: 15px;
-  margin-left: 1px;
+  margin-inline-start: 1px;
   vertical-align: -2px;
   background: var(--n-ink);
   animation: n-win-caret 1s steps(1) infinite;
@@ -742,7 +742,7 @@ button {
 .n-call-flyer {
   position: absolute;
   top: 0;
-  left: 0;
+  inset-inline-start: 0;
   z-index: 5;
   display: inline-flex;
   align-items: center;
@@ -810,8 +810,8 @@ button {
 
 .n-ai .n-h2,
 .n-ai .n-lede {
-  margin-right: auto;
-  margin-left: auto;
+  margin-inline-end: auto;
+  margin-inline-start: auto;
 }
 
 .n-ai .n-lede {
@@ -823,7 +823,7 @@ button {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   margin-top: 56px;
-  text-align: left;
+  text-align: start;
 }
 
 .n-ai-card {
@@ -967,8 +967,8 @@ button {
 
 .n-pricing-head .n-h2,
 .n-pricing-head .n-lede {
-  margin-right: auto;
-  margin-left: auto;
+  margin-inline-end: auto;
+  margin-inline-start: auto;
 }
 
 .n-pricing-head .n-h2 {
@@ -1373,9 +1373,9 @@ button {
 .n-cookie {
   position: fixed;
   /* Stops short of the chat bubble in the corner (56px plus its 24px offset), so Accept all is never under it. */
-  right: 104px;
+  inset-inline-end: 104px;
   bottom: 16px;
-  left: 16px;
+  inset-inline-start: 16px;
   z-index: 100;
   display: flex;
   gap: 24px;
@@ -1419,7 +1419,7 @@ button {
 }
 
 .n-cookie-prefs strong {
-  margin-right: 6px;
+  margin-inline-end: 6px;
 }
 
 .n-cookie-actions {
@@ -1457,8 +1457,8 @@ button {
   .n-nav-open {
     position: absolute;
     top: 80px;
-    right: 0;
-    left: 0;
+    inset-inline-end: 0;
+    inset-inline-start: 0;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -1472,7 +1472,7 @@ button {
     justify-content: space-between;
   }
 
-  .n-header-actions > .n-icon-btn:first-child {
+  .n-header-actions > button.n-icon-btn:first-of-type {
     display: none;
   }
 
@@ -1559,8 +1559,8 @@ button {
   margin: 0 auto;
   /* The rule's own left edge is what lines up with the hero, so the gap to the
      cards is padding inside it rather than a narrower block. */
-  padding-left: 28px;
-  border-left: 4px solid var(--n-sun);
+  padding-inline-start: 28px;
+  border-inline-start: 4px solid var(--n-sun);
 }
 
 .n-teams-title {
@@ -1674,7 +1674,7 @@ button {
 }
 
 .n-teams-current {
-  margin-left: auto;
+  margin-inline-start: auto;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--n-foam);
@@ -1685,7 +1685,7 @@ button {
 
 .n-teams-chevron {
   flex: none;
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--n-muted);
   font-size: 12px;
 }
@@ -1693,7 +1693,7 @@ button {
 /* With a "Current" pill present, the chevron is no longer the last thing on
    the row, so it must not claim the free space a second time. */
 .n-teams-current + .n-teams-chevron {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 /* ------------------------------------------------------- header menus ---
@@ -1733,7 +1733,7 @@ button {
   position: absolute;
   z-index: 40;
   top: calc(100% + var(--nav-panel-gap));
-  left: -16px;
+  inset-inline-start: -16px;
   display: grid;
   width: max-content;
   max-width: min(420px, calc(100vw - 32px));
@@ -1753,9 +1753,9 @@ button {
 @media (min-width: 901px) {
   .n-nav-panel::before {
     position: absolute;
-    right: 0;
+    inset-inline-end: 0;
     bottom: 100%;
-    left: 0;
+    inset-inline-start: 0;
     height: calc(var(--nav-panel-gap) + 1px);
     content: "";
   }
@@ -1864,7 +1864,7 @@ button {
 .n-doc-side-link {
   display: block;
   padding: 7px 12px;
-  border-left: 2px solid var(--n-line);
+  border-inline-start: 2px solid var(--n-line);
   color: var(--n-muted);
   font-size: 14.5px;
   text-decoration: none;
@@ -1875,7 +1875,7 @@ button {
 }
 
 .n-doc-side-link-on {
-  border-left-color: var(--n-sea);
+  border-inline-start-color: var(--n-sea);
   color: var(--n-sea);
   font-weight: 600;
 }
@@ -1944,7 +1944,7 @@ button {
 .n-prose ul,
 .n-prose ol {
   margin: 0 0 18px;
-  padding-left: 22px;
+  padding-inline-start: 22px;
 }
 
 .n-prose li {
@@ -2011,7 +2011,7 @@ button {
 .n-prose td {
   padding: 9px 12px;
   border-bottom: 1px solid var(--n-line);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
 }
 
@@ -2027,7 +2027,7 @@ button {
 .n-prose blockquote {
   margin: 0 0 20px;
   padding: 2px 0 2px 18px;
-  border-left: 3px solid var(--n-sea);
+  border-inline-start: 3px solid var(--n-sea);
   color: var(--n-muted);
 }
 
@@ -2119,8 +2119,8 @@ button {
 .n-pipe-track {
   position: absolute;
   top: 27px;
-  right: 10%;
-  left: 10%;
+  inset-inline-end: 10%;
+  inset-inline-start: 10%;
   height: 3px;
   border-radius: 2px;
   background: var(--n-line);
@@ -2239,8 +2239,8 @@ button {
   .n-pipe-track {
     top: 28px;
     bottom: 28px;
-    left: 27px;
-    right: auto;
+    inset-inline-start: 27px;
+    inset-inline-end: auto;
     width: 3px;
     height: auto;
   }
@@ -2263,7 +2263,7 @@ button {
   .n-pipe-node {
     flex-direction: row;
     gap: 16px;
-    text-align: left;
+    text-align: start;
   }
 
   .n-pipe-label {
@@ -2273,7 +2273,7 @@ button {
   .n-pipe-summary {
     margin-top: 32px;
     font-size: 18px;
-    text-align: left;
+    text-align: start;
   }
 }
 
@@ -2347,7 +2347,7 @@ button {
   display: flex;
   align-items: center;
   height: calc(100svh - 100px);
-  margin-left: -0.06em;
+  margin-inline-start: -0.06em;
   color: rgba(11, 23, 42, 0.05);
   font-size: clamp(220px, 26vw, 400px);
   font-variant-numeric: tabular-nums;
@@ -2397,7 +2397,7 @@ button {
 .n-tour-bignum-static {
   position: absolute;
   top: -0.32em;
-  left: -0.06em;
+  inset-inline-start: -0.06em;
   z-index: -1;
   color: rgba(11, 23, 42, 0.05);
   font-size: 180px;
@@ -2462,19 +2462,19 @@ button {
 /* Three places around the window, taken in turn. */
 .n-tour-callout-1 {
   top: 16%;
-  left: 0;
+  inset-inline-start: 0;
   --callout-x: -30%;
 }
 
 .n-tour-callout-2 {
   top: 48%;
-  right: 0;
+  inset-inline-end: 0;
   --callout-x: 22%;
 }
 
 .n-tour-callout-0 {
   bottom: 12%;
-  left: 0;
+  inset-inline-start: 0;
   --callout-x: -22%;
 }
 
@@ -2482,12 +2482,12 @@ button {
 @media (max-width: 1100px) {
   .n-tour-callout-0,
   .n-tour-callout-1 {
-    left: 10px;
+    inset-inline-start: 10px;
     --callout-x: 0;
   }
 
   .n-tour-callout-2 {
-    right: 10px;
+    inset-inline-end: 10px;
     --callout-x: 0;
   }
 }
@@ -2603,7 +2603,7 @@ button {
 
 /* ------------------------------------------------------------ ai demos ---
    "Not bots. Real teammates.": each card's 16:9 picture is a small replay
-   (home/ai-demos.tsx), and a few streaks of the logo's colours wander
+   (demos/), and a few streaks of the logo's colours wander
    behind the cards and splash where they hit (home/streaks.tsx). */
 .n-streaks {
   position: absolute;
@@ -2634,7 +2634,7 @@ button {
   color: #101010;
   font-size: 11.5px;
   line-height: 1.35;
-  text-align: left;
+  text-align: start;
 }
 
 .n-demo-glow-blue { --demo-tint: #03a9ff; }
@@ -2662,7 +2662,7 @@ button {
 }
 
 .n-demo-head em {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: #929292;
   font-style: normal;
   font-weight: 500;
@@ -2763,7 +2763,7 @@ button {
 }
 
 .n-demo-reply {
-  margin-left: 22px;
+  margin-inline-start: 22px;
   background: #f0fbf5;
 }
 
@@ -2799,7 +2799,7 @@ button {
 }
 
 .n-demo-chip > svg:first-child {
-  margin-left: 5px;
+  margin-inline-start: 5px;
   color: #22a55a;
 }
 
@@ -2847,8 +2847,8 @@ button {
 .n-demo-track {
   position: absolute;
   top: 26px;
-  right: 22px;
-  left: 22px;
+  inset-inline-end: 22px;
+  inset-inline-start: 22px;
   height: 2px;
   background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 6px, transparent 6px 12px);
 }
@@ -3042,7 +3042,7 @@ button {
 .n-demo-cursor {
   position: absolute;
   top: 58%;
-  left: 36%;
+  inset-inline-start: 36%;
   z-index: 2;
   width: 20px;
   height: 20px;
@@ -3064,7 +3064,7 @@ button {
 
 /* Cost */
 .n-demo-total {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: #101010;
   font-variant-numeric: tabular-nums;
   animation: n-win-pop 350ms var(--easing-standard);
@@ -3076,7 +3076,7 @@ button {
 }
 
 .n-demo-cost {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: #16a34a;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -3130,7 +3130,7 @@ button {
   background: none;
   color: var(--n-muted);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition: background 250ms ease, border-color 250ms ease, box-shadow 250ms ease, color 250ms ease;
 }
 
@@ -3197,9 +3197,9 @@ button {
 
 .n-control-timer {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
-  left: 0;
+  inset-inline-start: 0;
   height: 3px;
   background: var(--n-sea);
   transform-origin: left;
@@ -3331,7 +3331,7 @@ button {
 }
 
 .n-cp-ok {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: #22a55a;
 }
 
@@ -3370,7 +3370,7 @@ button {
 .n-cp-switch i {
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -3392,7 +3392,7 @@ button {
   color: #929292;
   font-size: 12px;
   font-style: normal;
-  text-align: right;
+  text-align: end;
   opacity: 0;
   transition: opacity 300ms ease;
 }
@@ -3437,7 +3437,7 @@ button {
 
 .n-cp-person em,
 .n-cp-check em {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: #929292;
   font-size: 12.5px;
   font-style: normal;
@@ -3512,11 +3512,11 @@ button {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  text-align: right;
+  text-align: end;
 }
 
 .n-pb-side-right {
-  text-align: left;
+  text-align: start;
 }
 
 .n-pb-fact {
@@ -3541,9 +3541,9 @@ button {
 /* A highlighter swipe behind the gain being pointed out. */
 .n-pb-mark {
   position: absolute;
-  right: -6px;
+  inset-inline-end: -6px;
   bottom: 6px;
-  left: -6px;
+  inset-inline-start: -6px;
   z-index: -1;
   height: 38%;
   border-radius: 6px 14px 8px 12px;
@@ -3570,14 +3570,14 @@ button {
   display: block;
   max-width: 240px;
   margin-top: 6px;
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 16px;
   line-height: 1.5;
 }
 
 .n-pb-side-right .n-pb-fact > span {
-  margin-right: auto;
-  margin-left: 0;
+  margin-inline-end: auto;
+  margin-inline-start: 0;
 }
 
 .n-pb-art {
@@ -3781,8 +3781,8 @@ button {
 
   .n-pb-fact > span,
   .n-pb-side-right .n-pb-fact > span {
-    margin-right: auto;
-    margin-left: auto;
+    margin-inline-end: auto;
+    margin-inline-start: auto;
   }
 }
 
@@ -3880,8 +3880,8 @@ button {
 .n-term::before {
   position: absolute;
   top: 0;
-  right: 0;
-  left: 0;
+  inset-inline-end: 0;
+  inset-inline-start: 0;
   height: 2px;
   background: linear-gradient(90deg, #3ff0b2, #03a9ff, #0266fa, #ff2e8b, #fcc503);
   content: '';
@@ -3936,7 +3936,7 @@ button {
 }
 
 .n-term-host {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: #4b5570;
   font-family: var(--hood-mono);
   font-size: 12px;
@@ -3977,7 +3977,7 @@ button {
   display: inline-block;
   width: 8px;
   height: 16px;
-  margin-left: 2px;
+  margin-inline-start: 2px;
   vertical-align: -3px;
   background: #3ff0b2;
   animation: n-win-caret 1s steps(1) infinite;
@@ -4085,4 +4085,382 @@ button {
 .n-newsletter .n-embed {
   width: 100%;
   max-width: 640px;
+}
+
+/* ----------------------------------------------------------- industries ---
+   "What industry are you in?": icon, title, one line, each card a page
+   (industries/grid.tsx). The same grid closes every industry page. */
+.n-ind-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.n-ind-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--n-line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--n-text);
+  text-decoration: none;
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.n-ind-card:hover,
+.n-ind-card:focus-visible {
+  border-color: var(--n-sea);
+  box-shadow: 0 12px 30px rgba(2, 102, 250, 0.12);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.n-ind-card img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.n-ind-card > span {
+  min-width: 0;
+}
+
+.n-ind-card strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.n-ind-card span span {
+  display: block;
+  margin-top: 4px;
+  color: var(--n-muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+@media (max-width: 1024px) {
+  .n-ind-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .n-ind-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* An industry page (industries/UseCasePage.tsx): the icon and the promise
+   centred at the top, then the homepage's own sections in the trade's words. */
+.n-page-wide {
+  background: #fff;
+}
+
+.n-case-head {
+  padding: 72px 24px 32px;
+  text-align: center;
+}
+
+.n-case-icon {
+  display: block;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 28px;
+  filter: drop-shadow(0 14px 30px rgba(2, 102, 250, 0.16));
+}
+
+.n-case-head h1 {
+  max-width: 860px;
+  margin: 12px auto 0;
+  font-size: clamp(34px, 4.6vw, 54px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.n-case-head .n-lede {
+  margin: 20px auto 0;
+}
+
+.n-case-head .n-actions {
+  justify-content: center;
+  margin-top: 28px;
+}
+
+.n-case-intro {
+  padding: 24px 0 0;
+}
+
+.n-case-prose {
+  max-width: 760px;
+}
+
+.n-case-prose .n-kicker {
+  margin-bottom: 14px;
+}
+
+.n-case-prose p + p {
+  margin-top: 18px;
+}
+
+.n-case-prose p:not(.n-kicker) {
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.n-together-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.n-together-points li {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--n-foam);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.n-together-note {
+  max-width: 760px;
+  margin-top: 28px;
+  color: var(--n-muted);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.n-suite h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.n-suite > .n-container > p {
+  margin-top: 8px;
+  color: var(--n-muted);
+}
+
+.n-suite-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.n-suite-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--n-line);
+  border-radius: 999px;
+  color: var(--n-text);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+
+.n-suite-chip:hover {
+  border-color: var(--n-sea);
+  color: var(--n-sea);
+}
+
+/* The homepage's "One place for the whole business" (home/suite.tsx). */
+.n-suite-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 48px;
+}
+
+.n-suite-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--n-line);
+  border-radius: 16px;
+  color: var(--n-text);
+  text-decoration: none;
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.n-suite-card:hover {
+  border-color: var(--n-sea);
+  box-shadow: 0 12px 30px rgba(2, 102, 250, 0.12);
+  transform: translateY(-2px);
+}
+
+.n-suite-card strong {
+  margin-top: 6px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.n-suite-card > span:not(.n-assistant-icon) {
+  color: var(--n-muted);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.n-suite-card em {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--n-sea);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* A replay or a scene inside a prose page's column. */
+.n-prose-demo {
+  margin: 24px 0 36px;
+}
+
+.n-prose-demo .n-demo {
+  font-size: 12.5px;
+}
+
+.n-case-scene {
+  margin: 32px 0 40px;
+}
+
+@media (max-width: 900px) {
+  .n-together-points,
+  .n-suite-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The replays of work in a business (demos/operations.tsx). */
+.n-demo-yellow { background: #fef3c7; color: #b45309; }
+
+.n-demo-chat .n-demo-msg {
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.n-demo-stock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+.n-demo-stock > span:first-child {
+  flex: none;
+  width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.n-demo-bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #eceef2;
+}
+
+.n-demo-bar i {
+  display: block;
+  height: 100%;
+  background: #16a34a;
+  transform-origin: left;
+  transition: transform 900ms ease, background 400ms ease;
+}
+
+.n-demo-bar i.n-demo-bar-low {
+  background: #e11d48;
+}
+
+.n-demo-stock-ask {
+  align-items: flex-start;
+  white-space: normal;
+  font-size: 11px;
+}
+
+.n-demo-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 9px 9px;
+}
+
+.n-demo-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #e3efff;
+  color: #2563eb;
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 300ms ease, transform 400ms var(--easing-standard);
+}
+
+.n-demo-lang.n-demo-on {
+  opacity: 1;
+  transform: none;
+}
+
+.n-demo-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px 9px 9px;
+}
+
+.n-demo-slot {
+  padding: 5px 8px;
+  border: 1px solid #e5e6e9;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: center;
+  transition: background 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+
+.n-demo-slot-booked {
+  border-color: #22a55a;
+  background: #22a55a;
+  color: #fff;
+}
+
+/* The browser replay (demos/browser.tsx): a long address shortens, the sign-in label never wraps. */
+.n-demo-browser .n-demo-url {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.n-demo-browser .n-demo-head em {
+  flex-shrink: 0;
+  white-space: nowrap;
 }

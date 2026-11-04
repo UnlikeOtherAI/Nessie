@@ -21,6 +21,7 @@ import { openReadablePage, loadReadableVersion } from './knowledge-page-gate.js'
 import { recordKnowledgeVersionRead } from './knowledge-basis.js'
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
+import { writingInPage } from './collaboration-presence.js'
 
 const MAX_BODY_CHARS = 200_000
 const MAX_LABELS = 16
@@ -138,7 +139,8 @@ export const runKbDraftWriteTool = async (
   }
 
   if (existingPage) {
-    const updated = await provider.updatePage(existingPage.id, {
+    // Writing the whole page, in the room while the version is saved.
+    const updated = await writingInPage(context, existingPage, null, () => provider.updatePage(existingPage.id, {
       organizationId,
       authorId: author.authorId,
       authorType: author.authorType,
@@ -148,7 +150,7 @@ export const runKbDraftWriteTool = async (
       ...(input.labels !== undefined ? { labels: input.labels } : {}),
       ...(input.title !== undefined ? { title: input.title } : {}),
       ...(input.changeComment !== undefined ? { changeComment: input.changeComment } : {}),
-    })
+    }))
     if (!updated || !updated.latestVersion) {
       throw new Error(`Knowledge page not found: ${existingPage.id}`)
     }

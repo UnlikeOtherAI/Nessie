@@ -1,5 +1,10 @@
 # Focused verification gates
 
+Request timing (`Server-Timing`, `Timing-Allow-Origin`, the slow-query log):
+`turbo run test:request-timing --filter=@nessie/api --filter=@nessie/runtime
+--filter=@nessie/db --concurrency=1` with `DATABASE_URL` exported; only the db
+leg opens Postgres, read-only. See [request timing](../deployment/request-timing.md).
+
 Private checklist source admission: `turbo run test:todo-source-admission
 --filter=@nessie/worker --concurrency=1` with an exclusive migrated `DATABASE_URL`
 and the hosted test encryption ring exported. This gate covers the exact agent
@@ -49,6 +54,32 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Worker receipts
+
+Worker report evidence and strict completion-review repair use
+`pnpm exec turbo run test:worker-receipts --filter=@nessie/worker --concurrency=2`
+with an exclusive migrated `DATABASE_URL` and the hosted test encryption ring.
+This includes the real worker/delegation pipeline: the model fixture reads a
+successful persisted tool id from its actual transcript, returns that receipt,
+and the parent receives it beside the verified fixture effect. It also checks
+foreign-evidence refusal and content-free schema diagnostics. These fixtures
+do not replace the signed-in direct-provider journey.
+
+## Documents folders for agents
+
+With an exclusive migrated `DATABASE_URL` and `TZ=UTC`, run `pnpm exec turbo run
+test:knowledge-folders --filter=@nessie/knowledge --filter=@nessie/worker
+--concurrency=2`. The real PostgreSQL cases cover concurrent exact-folder reuse,
+native published/no-version properties, team/private/restricted and collision
+refusals, plus worker dispatch, discoverability and original-admission custody. The
+gate also interleaves a real transfer with folder creation, checks changed audiences
+and refuses private-source publication in versionless titles, including former
+project members who still own a space, inherited folder shares and public-project
+readers outside its membership. Agent-source fixtures distinguish public-channel
+reach from an unbound visibility flag. Existing ticket publication, canonical
+creation lock-order and version-writer tests run in the same gate. No browser or
+native build is needed for this machine-only adapter.
+
 ## Sidebar name resizing
 
 Run `pnpm --filter @nessie/admin test:e2e:sidebar-resize` locally and headless
@@ -78,6 +109,16 @@ website's render-free cookie, link, embed and landing-response unit tests.
 React rendering tests use `pnpm --filter @nessie/web test:ui` locally; the
 ordinary `test` command includes only `*.test.ts`, while `test:ui` includes
 `*.test.tsx`. Keep these suites separate so rendering never enters CI.
+
+## Website languages
+
+`pnpm lint:translations` holds every website language to the British English
+catalogs (keys, array lengths, placeholders, markup tags, address slugs), and
+`pnpm audit:translations` adds the English-left-behind check.
+`pnpm --filter @nessie/web build` prerenders every page in every language and
+fails on any component that touches the browser during render;
+`NESSIE_PRERENDER_LOCALES=en-gb,ar,ja` limits a local check to a few languages.
+See [website localisation](../standards/website-localisation.md).
 
 Run `pnpm --filter @nessie/web test:e2e:team-links` locally and headless for
 changes to the signed-in team cards or adjacent hero geometry. It checks every
@@ -412,6 +453,23 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 - Spreadsheet live publication and legacy draft repair use
   `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:spreadsheet-publication --filter=@nessie/knowledge --concurrency=2`.
   Use an isolated migrated test database; see [spreadsheets](../standards/spreadsheets.md#publication-is-the-live-workbook).
+
+- **Collaboration presence** (documents and spreadsheets;
+  [standard](../standards/collaboration-presence.md)):
+  `DATABASE_URL=… pnpm exec turbo run test:collab-presence --filter=@nessie/schemas --filter=@nessie/knowledge --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/admin --concurrency=2`
+  — the wire schemas and helpers; the publish door and the snapshot collector;
+  the lane, ingress and snapshot routes through the route fixture; the
+  two-replica case (`api/test/knowledge-multi-instance.test.ts`, which needs an
+  exclusive migrated database); the worker publisher, run registry,
+  `sectionAtOffset` and `kb_page_presence` against Postgres and a real
+  LISTEN/NOTIFY lane; the admin store, renderer and anchor walk. Local only:
+  `pnpm --filter @nessie/admin test:ui:collab-presence` for the strip's states,
+  `pnpm --filter @nessie/admin test:e2e:collab-presence` for the fixture states
+  (with `COLLAB_PRESENCE_EVIDENCE_DIR` outside the checkout),
+  `test:e2e:collab-presence-journey` for the real two-person-plus-agent
+  journey on a fresh database, and the existing `test:e2e:spreadsheets`
+  `two-browsers` and `agent-presence` cases. See
+  [collaboration presence verification](collab-presence.md).
 
 - Floating spreadsheet controls use local headless `@nessie/admin test:e2e:spreadsheet-shell`
   and local UI `node scripts/run-tests.mjs ui test/spreadsheet-pane.test.tsx` from `admin/`.
@@ -917,6 +975,45 @@ test:agent-document-home --filter=@nessie/knowledge --filter=@nessie/api
 encryption ring. Run the corresponding local headless
 `test:e2e:agent-document-names` for directory, Tree and instruction recovery
 evidence; see [browser suites](browser-suites.md).
+
+## Conversation project billing scope
+
+Run `test:run-billing-origin` through Turbo on `@nessie/db`, `@nessie/runtime`,
+`@nessie/worker` and `@nessie/api` with an exclusive migrated `DATABASE_URL`,
+`TZ=UTC` and the hosted test encryption ring. The database admission cases
+distinguish session, agent and conversation projects, cover uncapped and capped
+admissions and project-free Clients rooms, and refuse five first-admission
+scope mismatches. Home admission cases compare the SQL guard with the canonical
+owning-team resolver for explicit project owners, legacy anchors and tied anchor
+creation times; hidden placement and sibling teams are refused without capture.
+They preserve actor/UOA authority and restart roots. Pending
+drain and steering cases retain the selected team, scope queued execution to
+the conversation project, and keep ticket, reminder and Clients wakes separate
+from human messages and capped turns. Worker
+cases cover orchestration, continuations and agent conversation launches with
+the full admission-scope fixture. The preclaim instruction-recovery case retains
+its original job, actor and cap while normalizing an ambient project, skips a
+mismatched source, and keeps terminal requests excluded. Runtime cases refuse organization, team,
+project, UOA-team and owner mismatches and prove immutable physical/root origins.
+API cases exercise the existing Restart doorway with an ambient session project
+and retain the failed run; this is new admission, never a replay or rewrite of
+the terminal queue job. The home-team regressions also exercise private/global
+agent handoffs and drains, dashboard and outcome workers, email reply delivery,
+knowledge amendments and body release, CFO document homes, scheduled delivery
+retry, API webhook/manual pending drains, board manager briefs, access-wait
+resume, Designer Continue in chat, manual-fire dedupe namespaces and delegated
+card continuation. Internal-event and document-trigger wakes in a team's shared
+room admit with the room's owning team, never the channel root's hidden
+`Channel.teamId`; the newsletter follow-up and document-trigger suites cover them. Ordinary retry fixtures record their
+agent's actual project/team; a missing selected team is never inferred at drain.
+
+The home-admission checks above do not establish complete financial-origin or
+run-budget capture for homes. The existing financial-origin trigger still joins
+the physical `Channel.teamId`; a hidden placement team without the matching UOA
+binding can therefore leave that origin absent. This admission correction does
+not change that trigger, backfill historical proof or claim physical/root budget
+coverage for those homes. Existing captured origins remain immutable and paid
+dispatch still rejects a mismatch.
 
 ## Sign-in action hierarchy
 

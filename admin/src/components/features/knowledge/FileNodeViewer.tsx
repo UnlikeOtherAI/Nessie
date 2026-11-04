@@ -4,15 +4,20 @@ import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../lib/uploads'
 import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
+import { useCollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { EmptyState } from '../../shared/EmptyState'
+import { PresenceStrip, hasPresenceToShow } from '../../shared/presence/PresenceStrip'
+import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
+import { useDocumentAnchor } from './presence/useDocumentAnchor'
 import { RetryableTextFilePreview } from '../../shared/TextFilePreview'
 import { PdfPreview } from '../../shared/PdfPreview'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CommentsSection } from './comments/CommentsSection'
 import { isArchiveFilename, isMarkdownFilename, isSpreadsheetSourceFilename, previewKindForFilename } from '../../shared/file-icons'
 import { KnowledgePane } from './KnowledgePane'
+import { useWorkbookFilePreview } from './WorkbookFilePreview'
 import { MarkdownFileEditorDialog } from './MarkdownFileEditorDialog'
 import { ArchiveContentsDialog } from './ArchiveContentsDialog'
 import { AttachmentsDrawer } from './AttachmentsDrawer'
@@ -67,13 +72,18 @@ export const FileNodeViewer = ({
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const version = page.latestVersion
+  const workbookFile = /\.xlsx$/i.test(page.title) && !version?.sourceContentHash
+  const workbookPreview = useWorkbookFilePreview(workbookFile ? page.id : undefined,
+    workbookFile ? version?.id : undefined, { page, canWrite })
   const titlePreviewKind = previewKindForFilename(page.title)
   // A verified canonical projection is authoritative even after the display
   // title is renamed to another extension (or has no extension).
   const previewKind = version?.sourceContentHash ? 'text' : titlePreviewKind
   const documentKind = classifyUpload(page.title, 'application/octet-stream')
-  const documentPreview = !version?.sourceContentHash && (documentKind === 'docx' || documentKind === 'document'
-    || previewKind === null && !isArchiveFilename(page.title))
+  // An original workbook has its own sheet preview; the readable-text pager is for everything else.
+  const documentPreview = !workbookFile && !version?.sourceContentHash
+    && (documentKind === 'docx' || documentKind === 'document'
+      || previewKind === null && !isArchiveFilename(page.title))
   const readableFile = useDocumentContentController(page.id, version?.id, documentPreview)
   // A `.md` file node is a document that happens to be stored as a file — a
   // streamed document saves exactly this way — so it renders as markdown
@@ -82,6 +92,17 @@ export const FileNodeViewer = ({
   const markdownPreview = previewKind === 'text'
     && (Boolean(version?.sourceContentHash) || isMarkdownFilename(page.title))
   const htmlPreview = /\.html?$/i.test(page.title) && !version?.sourceContentHash
+  // A markdown file node is a document surface for presence too: it is the
+  // page `kb_document_edit` writes into, so the agent's section and the
+  // people reading it show here as on any document (collaboration-presence.md).
+  const [markdownBody, setMarkdownBody] = useState<HTMLDivElement | null>(null)
+  const presence = useCollaborationPresence({
+    canWrite,
+    lane: 'own',
+    location: useDocumentAnchor({ container: markdownBody, mode: 'viewing' }),
+    resourceId: markdownPreview ? page.id : undefined,
+    surface: 'document',
+  })
   const [htmlPreviewOpen, setHtmlPreviewOpen] = useState(false)
   const [markdownEditorOpen, setMarkdownEditorOpen] = useState(false)
   const [archiveOpen, setArchiveOpen] = useState(() => isArchiveFilename(page.title))
@@ -184,7 +205,16 @@ export const FileNodeViewer = ({
           title: t('editTextFile'),
         } satisfies PageHeaderAction]
       : []),
-    ...(version && taskSetSourceFormat(page.title)
+    ...(version && workbookFile
+      ? [{
+          icon: 'spreadsheet',
+          id: 'process-workbook',
+          label: t('workbook.process'),
+          onSelect: () => navigate(taskSetCreatePath({ pageId: page.id, versionId: version.id, format: 'xlsx' })),
+          priority: 90,
+        } satisfies PageHeaderAction]
+      : []),
+    ...(version && !workbookFile && taskSetSourceFormat(page.title)
       ? [{
           compact: true,
           icon: 'ellipsis',
@@ -215,13 +245,15 @@ export const FileNodeViewer = ({
 
   return (
     <KnowledgePane
-      footer={documentPreview ? <ReadableFilePagination controller={readableFile} /> : undefined}
       bottomActionLabel={t('fileActions')}
       bottomActions={detailActions}
       hideNavigation={hideNavigation}
+      footer={workbookFile ? workbookPreview.footer
+        : documentPreview ? <ReadableFilePagination controller={readableFile} /> : undefined}
       onBack={onBack}
       screen={screen}
       title={page.title}
+      titleAside={hasPresenceToShow(presence) ? <PresenceStrip presence={presence} /> : undefined}
     >
       <>
         {/* A PDF is read, not glanced at: it takes the whole pane rather than
@@ -232,7 +264,7 @@ export const FileNodeViewer = ({
             <PdfPreview title={page.title} url={previewUrl} />
           </div>
         ) : (
-        <div className="mx-auto my-8 w-full max-w-4xl px-4">
+        <div className={`mx-auto my-8 w-full px-4 ${workbookFile ? '' : 'max-w-4xl'}`}>
         {version ? (
           <p className="mb-4 text-xs text-[color:var(--tx3)]">{t('versionNumber', { number: version.versionNumber })}</p>
         ) : null}
@@ -240,7 +272,7 @@ export const FileNodeViewer = ({
         <div className="mt-6">
           {!version?.attachmentId ? (
             <EmptyState>{t('fileNoContent')}</EmptyState>
-          ) : documentPreview ? (
+          ) : workbookFile ? workbookPreview.body : documentPreview ? (
             <ReadableFilePreview controller={readableFile} fallback={unavailablePreview} />
           ) : previewKind === 'image' && previewUrl ? (
             <img
@@ -281,9 +313,16 @@ export const FileNodeViewer = ({
                   className="max-h-[70vh] overflow-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--sb)] p-4"
                   data-testid="markdown-file-preview"
                 >
-                  <MessageMarkdown allowRemoteImages={false} renderInlineText={(inline) => inline}>
-                    {text}
-                  </MessageMarkdown>
+                  <div className="relative" ref={setMarkdownBody}>
+                    <MessageMarkdown allowRemoteImages={false} renderInlineText={(inline) => inline}>
+                      {text}
+                    </MessageMarkdown>
+                    <DocumentPresenceMarks
+                      container={markdownBody}
+                      participants={presence.participants}
+                      registerScrollTo={presence.registerScrollTo}
+                    />
+                  </div>
                   {truncated ? (
                     <p className="mt-3 text-xs text-[color:var(--tx3)]">
                       {t('previewTruncated')}

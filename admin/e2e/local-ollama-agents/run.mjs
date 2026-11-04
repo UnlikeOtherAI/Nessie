@@ -81,6 +81,18 @@ try {
     { localInferenceBindingId: 'binding-exact' })
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'binding-save-direct.png') })
 
+  // On a team agent the picker says whether teammates can use this computer,
+  // and the doorway to share it is the computer's own People tab.
+  const teamShare = designer.getByTestId('local-model-team-share')
+  await teamShare.getByText('Only you can talk to this agent on Paired computer.', { exact: false }).waitFor()
+  assert.equal(await teamShare.getByRole('link', { name: 'Share Paired computer', exact: true }).getAttribute('href'),
+    '/unlikeotherai/admin/computers/executor-ollama?tab=people')
+  await teamShare.screenshot({ path: resolve(screenshots, 'team-share-picker-not-shared.png') })
+  await designer.getByRole('button', { name: 'Share the computer with the team', exact: true }).click()
+  await teamShare.getByText('Paired computer is shared with everyone in this team', { exact: false }).waitFor()
+  assert.equal(await teamShare.getByRole('link').count(), 0)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'team-share-picker-shared.png') })
+
   // An owner-configured OpenAI-compatible model on the same computer saves the
   // same way, with a fresh binding for its own manifest.
   await designer.getByRole('combobox').fill('Qwen')
@@ -107,7 +119,7 @@ try {
   assert.equal(await designer.getByText(/opaque-profile|Ollama|local models never/i).count(), 0)
   assert.equal(await designer.getByRole('combobox').inputValue(), 'GPT-6.1 Sol')
   assert.equal(await designer.getByRole('link', { name: 'Study computer', exact: true }).getAttribute('href'),
-    '/admin/computers/executor-chatgpt')
+    '/unlikeotherai/admin/computers/executor-chatgpt')
   await save.click()
   await designer.getByText('Saved on binding-chatgpt', { exact: true }).waitFor()
   const personalCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
@@ -118,6 +130,25 @@ try {
   assert.deepEqual(personalCalls.filter((call) => call.method === 'PATCH').at(-1)?.body,
     { localInferenceBindingId: 'binding-chatgpt' })
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'chatgpt-computer-binding-desktop.png') })
+
+  // A saved choice whose original proof was refused says so in the Model
+  // field, and Choose again prepares a new binding for the same model.
+  await designer.getByRole('button', { name: 'End the saving sign-in', exact: true }).click()
+  const reselect = designer.getByTestId('local-model-reselect')
+  await reselect.getByText('The agent can’t answer on this model until you choose it again.', { exact: true }).waitFor()
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-choose-again-desktop.png') })
+  const preparesBefore = (await page.evaluate(() => window.localOllamaFixtureCalls))
+    .filter((call) => call.path.endsWith('/local-inference/prepare')).length
+  await reselect.getByRole('button', { name: 'Choose again', exact: true }).click()
+  await designer.getByText('Saved on binding-chatgpt', { exact: true }).waitFor()
+  assert.equal(await designer.getByTestId('local-model-reselect').count(), 0)
+  const reselectCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
+  const prepares = reselectCalls.filter((call) => call.path.endsWith('/local-inference/prepare'))
+  assert.equal(prepares.length, preparesBefore + 1)
+  assert.deepEqual(prepares.at(-1)?.body, {
+    hostId: '00000000-0000-4000-8000-0000000000f2', manifestDigest: 'd'.repeat(64),
+    modelName: 'chatgpt:opaque-profile:gpt-6.1-sol',
+  })
 
   const personalComputer = page.getByTestId('personal-computer')
   await personalComputer.getByText('Study computer · Online', { exact: true }).waitFor()
@@ -172,9 +203,53 @@ try {
     await surfaces.getByRole('button', { name: `Set model ${mode}`, exact: true }).click()
     await assertMarkers('unknown')
   }
+  await surfaces.getByRole('button', { name: 'Set model reselect', exact: true }).click()
+  await assertMarkers('offline')
+  await surfaces.getByText('Local model needs choosing again', { exact: true }).first().waitFor({ state: 'attached' })
+  await page.getByTestId('agent-list').getByText('Local model needs choosing again').first().waitFor()
+  await page.getByTestId('agent-list').getByText('ChatGPT needs choosing again').first().waitFor()
+  // A built-in's local model is the reader's own choice: its row offers Repair, straight to Settings → Model.
+  const paRow = page.getByTestId('agent-list').locator('p', { hasText: 'Private PA choice' })
+  assert.equal(await paRow.getByRole('link', { name: 'Repair', exact: true }).getAttribute('href'),
+    '/unlikeotherai/admin/agents/00000000-0000-4000-8000-0000000000a4?tab=settings')
+
+  // In the PA conversation itself, under the team path: the header's status
+  // and the refusal both open the PA's Settings → Model in the same tab.
+  const pa = page.getByTestId('pa-conversation')
+  const settings = '/admin/agents/00000000-0000-4000-8000-0000000000a4?tab=settings'
+  const headerRepair = pa.getByRole('link', { name: 'Repair', exact: true })
+  assert.equal(await headerRepair.getAttribute('href'), `/unlikeotherai${settings}`)
+  const refusalLink = pa.getByTestId('pa-refusal').getByRole('link', { name: 'Settings → Model', exact: true })
+  assert.equal(await refusalLink.getAttribute('href'), `/unlikeotherai${settings}`)
+  assert.equal(await refusalLink.getAttribute('target'), null)
+  await pa.screenshot({ path: resolve(screenshots, 'pa-conversation-repair-doorways.png') })
+  await refusalLink.click()
+  await pa.getByTestId('router-location').getByText(settings, { exact: true }).waitFor()
+  assert.equal(context.pages().length, 1)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-needs-choosing-again.png') })
   await surfaces.getByRole('button', { name: 'Set model short-lived', exact: true }).click()
   await assertMarkers('online')
   await assertMarkers('unknown')
+  await surfaces.getByRole('button', { name: 'Set model online', exact: true }).click()
+  await assertMarkers('online')
+
+  // A teammate is told where a shared computer runs the model, when it is not
+  // shared with them, and when its one slot is busy.
+  const agentList = page.getByTestId('agent-list')
+  await surfaces.getByRole('button', { name: 'Set model shared', exact: true }).click()
+  await assertMarkers('online')
+  await agentList.getByText('Runs on Maxis, shared with your team').first().waitFor()
+  assert.equal(await surfaces.locator('[title="Runs on Maxis, shared with your team"]').count() > 0, true)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'teammate-shared-computer.png') })
+  await surfaces.getByRole('button', { name: 'Set model busy', exact: true }).click()
+  await assertMarkers('online')
+  await agentList.getByText('Local model busy — new messages wait their turn').first().waitFor()
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'teammate-shared-computer-busy.png') })
+  await surfaces.getByRole('button', { name: 'Set model not-shared', exact: true }).click()
+  await assertMarkers('offline')
+  await agentList.getByText('Local model not shared with your team').first().waitFor()
+  assert.equal(await agentList.locator('p', { hasText: 'Online local agent' }).getByRole('link', { name: 'Repair' }).count(), 0)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'teammate-computer-not-shared.png') })
   await surfaces.getByRole('button', { name: 'Set model online', exact: true }).click()
   await assertMarkers('online')
 

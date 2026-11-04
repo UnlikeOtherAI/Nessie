@@ -5,7 +5,7 @@ import { admitRunFunding } from './run-funding-admission.js'
 import { executeClaimedRun } from './claimed-run-execution.js'
 import { admitReplyCheckpoint } from './reply-checkpoint-admission.js'
 import { completeModelReplacementProbe } from './model-replacement-probe.js'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { parseProjectId, type RunExecuteJobPayload } from '@nessie/schemas'
 import {
   createDeepWaterHandoffGuard,
   DeepWaterHandoffInvariantError,
@@ -74,6 +74,13 @@ const runJobUnderFence = async (
   const admitted = await admitRunJob(deps, payload, queueAttempt)
   if (!admitted) return
   const { context, message } = admitted
+  // Project routes this physical turn; it is not part of the human authority
+  // receipt. Keep the actor (and its opaque receipt) while replacing only the
+  // ambient session project before funding, provider headers and usage writes.
+  payload.actorContext.tenant = {
+    ...payload.actorContext.tenant,
+    projectId: context.channel.projectId ? parseProjectId(context.channel.projectId) : undefined,
+  }
   context.assertHumanAuthority = assertHumanAuthority
   context.uoaAssuranceResolver = deps.uoaAssuranceResolver
 
@@ -91,7 +98,7 @@ const runJobUnderFence = async (
   // Both live recorders, created before the `try` and closed in its `finally`:
   // they must exist before the first provider chunk, and every exit path —
   // completion, classified stop, crash, drain — has to settle them.
-  const { documentStream, executionDeps, thinkingRecorder } = createRunRecorders(
+  const { documentStream, executionDeps, presence, thinkingRecorder } = createRunRecorders(
     deps,
     context,
     payload.actorContext,
@@ -207,17 +214,17 @@ const runJobUnderFence = async (
       claimToken: claim.token, resumeState,
       recoverDurableView: claim.priorStatus === 'running' && !resumeState,
       ...(options.signal ? { signal: options.signal } : {}),
-      invocations, streamStarted: state.streamStarted, documentStream, executionDeps, thinkingRecorder,
+      invocations, streamStarted: state.streamStarted, documentStream, executionDeps, presence, thinkingRecorder,
       steeringRequesterUserId: claim.steeringRequesterUserId,
       onLoopResult: (result) => { state.loopResult = result }, onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {
     await settleRunJobError(deps, payload, context, state, {
-      caughtError, documentStream, handoffLocator, invocations, queueAttempt, thinkingRecorder,
+      caughtError, documentStream, handoffLocator, invocations, presence, queueAttempt, thinkingRecorder,
     })
   } finally {
     await finishRunJob(deps, context, state, {
-      documentStream, stageClock, thinkingRecorder, triggerMessageAt: message.createdAt,
+      documentStream, presence, stageClock, thinkingRecorder, triggerMessageAt: message.createdAt,
     })
   }
 }

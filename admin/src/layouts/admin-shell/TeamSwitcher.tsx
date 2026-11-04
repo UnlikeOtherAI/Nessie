@@ -51,7 +51,6 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const phoneLayout = usePhoneLayout()
   const nativeTablet = variant === 'native-bridge' && !phoneLayout
   const { me, refreshSession, sessionMode, token } = useAuthSession()
-  const { data: providers = [] } = useAuthProviders()
   const { data: organization } = useCurrentOrganization()
   const avatarRevision = useTeamAvatarRevision()
   const { signInTheme, brand } = useTheme()
@@ -71,7 +70,11 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     select: handleSelect,
     setError: setSwitchError,
   } = useTeamSelect({ activeTeamId, onDone: close })
-  const signedInAccounts = useSignedInAccounts({ enabled: Boolean(me) })
+  // The other accounts' teams and the sign-in providers fill the open menu;
+  // the trigger draws from `me` alone, so neither is read until the menu has
+  // been opened once.
+  const [menuOpened, setMenuOpened] = useState(false)
+  const signedInAccounts = useSignedInAccounts({ enabled: Boolean(me) && menuOpened })
 
   const ownTeams = useMemo(() => teamsFromMe(me), [me])
   const teams = useMemo(
@@ -79,6 +82,11 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     [me, signedInAccounts.data],
   )
   const invitations = me?.uoaPendingInvites ?? []
+  // With no team and no invitation, the providers decide whether the trigger
+  // exists at all, so that one case still reads them up front.
+  const { data: providers = [] } = useAuthProviders({
+    enabled: menuOpened || (ownTeams.length === 0 && invitations.length === 0),
+  })
   const active = ownTeams.find(
     (team) => team.active || team.teamId === activeTeamId,
   )
@@ -167,8 +175,11 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
     if (refreshedForOpenRef.current) return
     refreshedForOpenRef.current = true
     void refreshSession()
-    void refetchSignedInAccounts()
-  }, [open, refetchSignedInAccounts, refreshSession])
+    // The first open enables the accounts read, which fetches it; a later
+    // open re-reads what the first one loaded.
+    if (menuOpened) void refetchSignedInAccounts()
+    else setMenuOpened(true)
+  }, [menuOpened, open, refetchSignedInAccounts, refreshSession])
 
   useEffect(() => {
     if (variant !== 'native-bridge' || !isReactNativeWebView()) return undefined

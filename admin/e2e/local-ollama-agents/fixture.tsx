@@ -1,7 +1,7 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { useState } from 'react'
 import { initializeLocalization } from '../../src/i18n/i18n'
 
@@ -18,6 +18,8 @@ import { LocalOllamaSection } from '../../src/components/features/local-inferenc
 import { PersonalChatgptSection } from '../../src/components/features/local-inference/PersonalChatgptSection'
 import { AgentPersonalPlanUsage } from '../../src/components/features/local-inference/AgentPersonalPlanUsage'
 import { AgentModelChip } from '../../src/components/features/model-tiers/AgentModelChip'
+import { MessageMarkdown } from '../../src/components/shared/MessageMarkdown'
+import type { ChannelRecord } from '../../src/lib/api-client'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { usePrepareLocalInferenceBinding, type LocalInferenceHost } from '../../src/facades/local-inference/hooks'
 import type { AgentModelOption } from '../../src/lib/api-client'
@@ -93,16 +95,28 @@ const personalOption: AgentModelOption = {
 
 let teamEnabled = false
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-type AvailabilityMode = 'online' | 'offline' | 'unknown' | 'expired' | 'short-lived' | 'unavailable'
+type AvailabilityMode = 'online' | 'offline' | 'unknown' | 'expired' | 'short-lived' | 'unavailable' | 'reselect'
+  | 'shared' | 'not-shared' | 'busy'
 let availabilityMode: AvailabilityMode = 'online'
 const calls: Array<{ body?: unknown; method: string; path: string }> = []
 
 const availability = (agentId: string) => ({
   availability: agentId === AGENT_ONLINE || agentId === AGENT_BUILTIN
-    ? ['expired', 'short-lived', 'unavailable'].includes(availabilityMode) ? 'online' : availabilityMode
+    ? ['expired', 'short-lived', 'unavailable', 'shared', 'busy'].includes(availabilityMode) ? 'online'
+      : availabilityMode === 'reselect' || availabilityMode === 'not-shared' ? 'offline' : availabilityMode
     : agentId === AGENT_OFFLINE ? 'offline' : 'unknown',
-  reason: agentId === AGENT_ONLINE ? 'ready' : agentId === AGENT_OFFLINE ? 'host_offline' : 'authority_unavailable',
+  // A saved choice whose original proof was refused is chosen again, not shown as unknown.
+  reason: (agentId === AGENT_ONLINE || agentId === AGENT_BUILTIN) && availabilityMode === 'reselect'
+    ? 'needs_reauthorization'
+    : agentId === AGENT_ONLINE && availabilityMode === 'not-shared' ? 'not_shared'
+    : agentId === AGENT_ONLINE && availabilityMode === 'busy' ? 'busy'
+    : agentId === AGENT_ONLINE ? 'ready' : agentId === AGENT_OFFLINE ? 'host_offline' : 'authority_unavailable',
   revision: 1,
+  // A teammate's view of a team agent on its owner's computer shared with the team.
+  ...(agentId === AGENT_ONLINE && (availabilityMode === 'shared' || availabilityMode === 'busy') ? { inference: {
+    provider: 'local/ollama', source: { kind: 'local_weights' }, hostId: HOST_EXECUTOR, executorId: 'executor-ollama',
+    computerLabel: 'Maxis', modelName: localOption.model, sharedWithTeam: true,
+  } } : {}),
   ...(agentId === AGENT_BUILTIN ? { inference: {
     provider: 'executor/chatgpt', source: personalOption.inferenceSource, hostId: HOST_CHATGPT,
     executorId: 'executor-chatgpt', computerLabel: 'Study computer', modelName: personalOption.model,
@@ -176,11 +190,12 @@ window.localOllamaFixtureCalls = calls
 const Designer = () => {
   const [savedBinding, setSavedBinding] = useState<string | null>(null)
   const [selected, setSelected] = useState<AgentModelOption>(localOption)
+  const [needsReselect, setNeedsReselect] = useState(false)
   const prepare = usePrepareLocalInferenceBinding()
-  const save = async () => {
+  const save = async (option = selected) => {
     const prepared = await prepare.mutateAsync({
-      agentId: 'agent-exact', hostId: selected.localInferenceHostId ?? '',
-      manifestDigest: selected.localManifestDigest ?? '', modelName: selected.model,
+      agentId: 'agent-exact', hostId: option.localInferenceHostId ?? '',
+      manifestDigest: option.localManifestDigest ?? '', modelName: option.model,
     })
     await client.patch('/api/agents/agent-exact', { localInferenceBindingId: prepared.bindingId })
     setSavedBinding(prepared.bindingId)
@@ -194,14 +209,33 @@ const Designer = () => {
         error={undefined}
         loading={false}
         model={selected.model}
-        onSelect={(option) => { setSavedBinding(null); setSelected(option) }}
+        needsReselect={needsReselect}
+        onSelect={(option) => {
+          setSavedBinding(null)
+          setSelected(option)
+          // Choosing the stored model again is itself the Save that prepares a new binding.
+          if (needsReselect) {
+            setNeedsReselect(false)
+            void save(option)
+          }
+        }}
         options={[localOption, openAiOption, personalOption]}
         provider={selected.provider}
         selected={selected}
         streaming={false}
+        teamAgent
       />
       <button className="admin-button admin-button-primary w-fit" onClick={() => void save()} type="button">
         Save agent
+      </button>
+      <button className="admin-button admin-button-secondary w-fit" onClick={() => setNeedsReselect(true)} type="button">
+        End the saving sign-in
+      </button>
+      <button className="admin-button admin-button-secondary w-fit" type="button" onClick={() => {
+        hosts[1]!.sharedWithTeam = true
+        void queryClient.invalidateQueries()
+      }}>
+        Share the computer with the team
       </button>
       {savedBinding ? <p>Saved on {savedBinding}</p> : null}
     </section>
@@ -251,10 +285,43 @@ const AvailabilitySurfaces = () => {
     <div className="w-72" data-testid="local-channels-menu"><SidebarMenu expansion={nothingFolds}
       model={{ frame: 'aside', id: 'channels', label: 'Channels', groups: [{ id: 'dms', items: { status: 'ready', items: [row] } }] }}
     /></div>
-    <div className="flex flex-wrap gap-2">{(['online', 'offline', 'unknown', 'expired', 'short-lived', 'unavailable'] as const)
+    <div className="flex flex-wrap gap-2">{(['online', 'offline', 'unknown', 'expired', 'short-lived', 'unavailable',
+      'reselect', 'shared', 'not-shared', 'busy'] as const)
       .map(mode => <button className="admin-button admin-button-secondary" key={mode} type="button"
         onClick={() => { availabilityMode = mode; void queryClient.invalidateQueries() }}>
         Set model {mode}</button>)}</div>
+  </section>
+}
+
+const personalAssistant = {
+  id: AGENT_BUILTIN, name: 'Personal Assistant', role: 'assistant', provider: 'openrouter',
+  systemManaged: true, agentKind: 'personal_assistant', channelIds: ['pa-chat'],
+} as AgentRecord
+// The worker's own words (localInferenceUnavailableNotice), as the chat renders them.
+const REFUSAL = '⚠️ The original local model authority cannot be verified. Press Choose again in this agent’s '
+  + `[Settings → Model](/admin/agents/${AGENT_BUILTIN}?tab=settings). If that is refused, sign out and back in `
+  + 'first. — this request was not run.'
+const paChannel = { id: 'pa-chat', type: 'dm', isGroupDm: false, label: 'Personal Assistant' } as unknown as ChannelRecord
+
+/** What a person sees in their PA conversation when its saved local model needs choosing again. */
+const PersonalAssistantConversation = () => {
+  const location = useLocation()
+  return <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] p-4" data-testid="pa-conversation">
+    <ChannelHeader
+      activeCall={false} activeChannel={paChannel} boundAgents={[personalAssistant]}
+      chatToolAgents={[personalAssistant]}
+      callEligible={false} callMeetingUri={null} callStarting={false} channelUsers={[]}
+      hideConversations conversation={{ eyebrow: 'Personal Assistant', title: 'New conversation' }}
+      conversationRename={null} externalAgentIdentity={null} isExternalAgentConversation={false}
+      isPersonalAssistantConversation personalAssistantPresenceCount={0} joinPending={false}
+      onCallButton={() => undefined} onJoin={() => undefined} onOpenChatTool={() => undefined}
+      onOpenDetails={() => undefined} onOpenMembers={() => undefined} onToggleSearch={() => undefined}
+      searchOpen={false} titleFavorite={null} voiceCallActive={false} voiceCallSupported={false}
+    />
+    <div className="admin-message-markdown" data-testid="pa-refusal">
+      <MessageMarkdown renderInlineText={(text) => text}>{REFUSAL}</MessageMarkdown>
+    </div>
+    <p data-testid="router-location">{location.pathname}{location.search}</p>
   </section>
 }
 
@@ -283,6 +350,7 @@ const Fixture = () => (
     </section>
     <Presence />
     <AvailabilitySurfaces />
+    <PersonalAssistantConversation />
     <section className="grid gap-5 rounded-xl border border-[color:var(--sep)] p-4" data-testid="policy">
       <h2 className="text-lg font-semibold">Models · Local Ollama policy</h2>
       <LocalInferenceEnablement scope="team" teamId="team-design" />
@@ -298,7 +366,10 @@ activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'fixture-owner'
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}>
-      <MemoryRouter><Fixture /></MemoryRouter>
+      {/* The team path is the router's basename, exactly as on a tenant host. */}
+      <MemoryRouter basename="/unlikeotherai" initialEntries={['/unlikeotherai/admin/channels/pa-chat']}>
+        <Fixture />
+      </MemoryRouter>
     </ApiClientProvider>
   </QueryClientProvider>,
 )

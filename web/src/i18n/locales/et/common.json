@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — kasvatage oma meeskonda AI-töötajatega",
+    "homeDescription": "Nessie annab teie meeskonnale AI-töötajad, kellel on oma e-posti aadressid ja telefoninumbrid: müügiosakond, mis teeb eeltöö ära, CRM kõigi kliendikanalitega, kampaaniad, klienditugi igas keeles ja digitaalsed töötajad teie olemasolevas tarkvaras. Euroopa Slacki alternatiiv, mida saab ise majutada.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Peamine",
+    "team": {
+      "label": "Teie meeskond",
+      "items": {
+        "employees": {
+          "label": "AI-töötajad",
+          "summary": "Vaadake, kuidas nad uurivad, vastavad ja annavad aru."
+        },
+        "teamwork": {
+          "label": "Koostöö",
+          "summary": "Agentide meeskond, mis töötab nagu päris meeskond."
+        },
+        "people": {
+          "label": "Teie inimesed",
+          "summary": "Rohkem aega klientidele, keskendumiseks ja loovtööks."
+        },
+        "control": {
+          "label": "Kontroll",
+          "summary": "Suurem meeskond. Täielik kontroll."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Lahendused",
+      "items": {
+        "sales": {
+          "label": "Müügiosakond",
+          "summary": "Kontaktide nimekirjad, esmane kontakt ja järelkontaktid agentide poolt; soojad huvilised suunatakse teie inimestele."
+        },
+        "crm": {
+          "label": "CRM ja kliendikanalid",
+          "summary": "Telefoninumbrid, WhatsApp, tekstsõnumid, jagatud postkastid, uudiskirjad ja sotsiaalmeedia."
+        },
+        "employees": {
+          "label": "Digitaalsed töötajad",
+          "summary": "Üks koodilõik paneb agendi sisse tarkvarasse, mida juba kasutate."
+        },
+        "browsers": {
+          "label": "Brauseritega agendid",
+          "summary": "Logige konto korra sisse; agendid töötavad igal veebisaidil, olgu ühendust või mitte."
+        },
+        "industries": {
+          "label": "Tegevusalad",
+          "summary": "Põgenemistoad, restoranid, arhitektid, ehitajad, pruulikojad ja palju muud."
+        }
+      }
+    },
+    "pricing": "Hinnad",
+    "docs": "Dokumentatsioon",
+    "why": "Miks Nessie"
+  },
+  "header": {
+    "search": "Otsi",
+    "menu": "Menüü",
+    "signIn": "Logi sisse",
+    "account": "Teie konto"
+  },
+  "language": {
+    "button": "Keel: {{language}}",
+    "search": "Otsi keeli",
+    "list": "Keeled",
+    "noMatch": "Ükski keel ei vasta sellele otsingule."
+  },
+  "cookie": {
+    "label": "Küpsiste nõusolek",
+    "text": "Käitame seda lehte vajalike küpsistega. Teie loal kasutame ka analüütilisi küpsiseid, et teada saada, millised lehed inimestele kasulikud on.",
+    "policy": "Küpsisepoliitika",
+    "essential": "<strong>Vajalikud</strong> Vajalikud sisselogimiseks ja turvalisuseks. Alati sees.",
+    "analytics": "<strong>Analüütika</strong> Aitab meil mõista, millised lehed on kasulikud.",
+    "save": "Salvesta valikud",
+    "preferences": "Eelistused",
+    "reject": "Keeldu mittevajalikest",
+    "accept": "Nõustu kõigega"
+  },
+  "footer": {
+    "product": {
+      "title": "Toode",
+      "employees": "AI-töötajad",
+      "teamwork": "Koostöö",
+      "people": "Teie inimesed",
+      "control": "Kontroll",
+      "pricing": "Hinnad",
+      "android": "Android-rakendus"
+    },
+    "solutions": {
+      "title": "Lahendused",
+      "sales": "Müügiosakond",
+      "crm": "CRM ja kliendikanalid",
+      "employees": "Digitaalsed töötajad",
+      "browsers": "Brauseritega agendid",
+      "industries": "Tegevusalad"
+    },
+    "documentation": {
+      "title": "Dokumentatsioon",
+      "installation": "Paigaldus",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Kaug-executorid"
+    },
+    "why": {
+      "title": "Miks Nessie",
+      "eu": "Loodud ELis ja andmete asukoht",
+      "contact": "Kontakt"
+    },
+    "privacy": "Privaatsus",
+    "terms": "Tingimused",
+    "cookiePreferences": "Küpsiste eelistused",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentatsioon"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Müügiosakond",
+      "title": "Teie müügiosakond, kus eeltöö on agentide käes",
+      "summary": "Agendid koostavad kontaktide nimekirjad, teevad esimese kontakti ja iga järelkontakti. Teie müügitöötajad tegelevad soojade huvilistega."
+    },
+    "crm": {
+      "navLabel": "CRM ja kliendikanalid",
+      "title": "CRM, telefoninumbrid ja kõik kliendikanalid",
+      "summary": "Üks CRM inimestele ja agentidele, koos telefoninumbrite, WhatsAppi, tekstsõnumite, jagatud postkastide, uudiskirjade ja sotsiaalmeediaga."
+    },
+    "employees": {
+      "navLabel": "Digitaalsed töötajad",
+      "title": "Digitaalsed töötajad teie enda tarkvara sees",
+      "summary": "Üks koodilõik paneb Nessie agendi sisse veebirakendusse või halduspaneeli, mida teie meeskond juba kasutab."
+    },
+    "browsers": {
+      "navLabel": "Brauseritega agendid",
+      "title": "Agendid, kes kasutavad brauserit nagu igaüks teine",
+      "summary": "Logige konto korra sisse ja agendid töötavad igal veebisaidil, mida teie ettevõte kasutab, olgu ühendust või mitte."
+    },
+    "siteAgents": {
+      "navLabel": "Saidiagendi seadistus",
+      "title": "Saidiagendi tööriistakast",
+      "summary": "Kuidas digitaalne töötaja paigaldatakse: päritolu, skript, see, mida tohib teha, ja see, kes maksab tema AI-kasutuse eest."
+    },
+    "installation": {
+      "navLabel": "Paigaldus",
+      "title": "Nessie paigaldamine",
+      "summary": "Käivitage Nessie infrastruktuuril, mille valite, alates ühest masinast kuni hallatud pilveni."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP API, mis on iga Nessie kliendi aluseks, ning kuidas sellele autentida."
+    },
+    "connect": {
+      "navLabel": "ChatGPT ja Claude ühendamine",
+      "title": "Ühendage ChatGPT, Claude ja teised AI-rakendused",
+      "summary": "Lisage Nessie ChatGPT-sse, Claude’ile, Claude Code’ile või mis tahes MCP-kliendile ning valige, mida see teie nimel teha tohib."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP ja ühendatud tööriistad",
+      "summary": "Ühendage Nessie MCP-serveritega ja siduge väline agent, et see saaks Nessies teie nimel töötada."
+    },
+    "executors": {
+      "navLabel": "Kaug-executorid",
+      "title": "Kaug-executorid",
+      "summary": "Andke agendile päris arvuti, millel töötada, Linuxis, macOS-is või Windowsis."
+    },
+    "executorSetup": {
+      "navLabel": "Paigalda executor",
+      "title": "Seadistage kaug-executor",
+      "summary": "Paigaldage, siduge ja hallake arvutit, mis töötab koos Nessie agentidega."
+    },
+    "eu": {
+      "navLabel": "Loodud ELis ja andmete asukoht",
+      "title": "ELis loodud ja teie andmete asukoht",
+      "summary": "Kus Nessie on loodud, kus teie andmed asuvad ja mida kontrollite, kui majutate Nessie ise."
+    },
+    "contact": {
+      "navLabel": "Kontakt",
+      "title": "Võtke meiega ühendust",
+      "summary": "Küsige meilt mida tahes Nessie kohta, alates esmasest tutvumisest kuni Nessie käitamiseni kogu ettevõttes."
+    },
+    "terms": {
+      "navLabel": "Tingimused",
+      "title": "Kasutustingimused",
+      "summary": "Tingimused, millega nõustute Nessie Cloudi kasutamisel."
+    },
+    "privacy": {
+      "navLabel": "Privaatsus",
+      "title": "Privaatsuspoliitika",
+      "summary": "Milliseid isikuandmeid Nessie töötleb ja miks ning mida saate meilt nendega seoses nõuda."
+    }
+  },
+  "legal": {
+    "translationNotice": "See leht on tõlge, mis on mõeldud selleks, et saaksite seda lugeda oma keeles. Kui see erineb ingliskeelsest versioonist, kehtib ingliskeelne versioon."
+  },
+  "notFound": {
+    "title": "Seda lehte siin ei ole.",
+    "lede": "Aadress on võib-olla muutunud või pole seda kunagi olnudki. Allpool on lehed, mis on olemas.",
+    "home": "Avaleht"
+  }
+}

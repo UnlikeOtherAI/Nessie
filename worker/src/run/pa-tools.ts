@@ -82,8 +82,11 @@ export {
   runKbSearchTool,
 } from './pa-tools/knowledge.js'
 export { runKbPageDiffTool } from './pa-tools/knowledge-diff.js'
+export { runKbWorkbookReadTool } from './pa-tools/knowledge-workbook.js'
 export { runKbDocumentComposeTool } from './pa-tools/knowledge-compose.js'
 export { runKbDocumentEditTool } from './pa-tools/knowledge-edit.js'
+export { runKbPagePresenceTool } from './pa-tools/knowledge-presence.js'
+export { runKbFolderCreateTool } from './pa-tools/knowledge-folder.js'
 export {
   runKbDraftWriteTool,
   runKbFileTool,

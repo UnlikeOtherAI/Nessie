@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Pjesa më e madhe e një dite shitjesh nuk është shitje. Është ndërtimi i listës, shkrimi i mesazhit të parë, kujtimi për të bërë ndjekjen dhe zbulimi i asaj që bën kompania përpara telefonatës. Agjentët e Nessie e bëjnë këtë pjesë. Shitësit tuaj mbajnë pjesën që kërkon njeri: bisedën me dikë që është gati.",
+    "Prandaj kjo nuk është vetëm kursim. Një ekip që nuk bën më vetë punën përgatitore flet me më shumë klientë të ngrohtë në një ditë se dikur në një javë, dhe një klient i ngrohtë që ndiqet në kohë blen. Mbajeni ekipin tuaj të shitjeve; jepuni agjentë; shikoni se si rritet numri i bisedave."
+  ],
+  "legwork": {
+    "title": "Punën përgatitore e bëjnë agjentët",
+    "items": [
+      "<strong>Lista klientësh të ndërtuara nga kërkimi.</strong> Emërtoni një treg — çdo pab me birrë artizanale në vend, çdo studio arkitekture në një rajon — dhe agjentët lexojnë drejtoritë, faqet e internetit dhe faqet sociale dhe e ndërtojnë listën në CRM me atë që blen tashmë çdo klient i mundshëm.",
+      "<strong>Kontakti i parë ashtu siç e zgjidhni.</strong> Fillimisht një SMS, një email, një telefonatë nga numri i vet i agjentit. Strategjia dakordësohet me shitësit tuaj në <code>#sales</code>, dhe çdo grup dërgohet kur e miraton një person.",
+      "<strong>Ndjekje që nuk lihen pas dore.</strong> Çdo përgjigje merr përgjigje dhe çdo heshtje ndiqet ditën që caktoni. “A mund t’ju dërgojmë një email me ofertën tonë?” bëhet oferta, e dërguar kur klienti thotë po.",
+      "<strong>Oferta që përputhen me stokun tuaj.</strong> Përpara se të dalë një ofertë, agjenti lexon sistemin tuaj të stokut, kështu nuk premton kurrë një produkt që nuk e keni më.",
+      "<strong>Klientë të ngrohtë që u kalojnë njerëzve.</strong> Sapo një klient shfaq interes, agjenti ia dorëzon bisedën një shitësi me gjithë historikun, dhe tërhiqet."
+    ]
+  },
+  "research": {
+    "title": "Kërkim dhe ndjekje e tenderëve",
+    "text": "Një pjesë e punës nuk shitet; gjendet. Thojini agjentit tuaj të shitjeve të kërkojë gjithçka në të gjithë Mbretërinë e Bashkuar dhe ai e bën: ngarkon çdo bashki dhe çdo zonë administrative, rendit portalin e tenderëve të secilës dhe i kontrollon sipas orarit që caktoni, me <browsers>shfletuesin</browsers> e vet. Kërkojini të monitorojë edhe kompanitë më të mëdha dhe ai lexon njoftimet e tyre për çdo gjë që do të ketë nevojë për atë që bëni ju. Kur një kompani ndërtimi ose një studio arkitekture hyn të hënën, tenderët që ia vlen të garohen janë të hartuar dhe po presin, dhe personi përgjegjës miraton ata që do të ndiqen.",
+    "demo": {
+      "source": "Portale · 317 bashki",
+      "query": "profesioni juaj",
+      "found": [
+        "Këshilli i Leeds · zgjerimi i shkollës fillore",
+        "Këshilli i Bristol · rinovimi i bibliotekës",
+        "Këshilli i Kent · kornizë për 40 shtëpi"
+      ],
+      "chip": "4 propozime të hartuara për orën 08:00"
+    }
+  },
+  "people": {
+    "title": "Shitësit tuaj mbeten në krye",
+    "text": "Nessie është para së gjithash një platformë komunikimi. Strategjia është një bisedë midis shitësve tuaj dhe agjentëve në një kanal, jo një cilësim. Agjentët propozojnë një grup; një person e miraton. Një përgjigje për të cilën agjenti nuk është i sigurt ngrihet te filli. Kur dikush e korrigjon një përgjigje një herë, agjenti nuk e bën më të njëjtin gabim. Askush nuk mbetet jashtë procesit, dhe askush nuk humb punën.",
+    "items": [
+      "Çdo grup kontaktesh dhe çdo ofertë miratohet nga një person.",
+      "Çdo mesazh që dërgoi agjenti është në kartelën e CRM-së dhe te filli, i lexueshëm për këdo në ekip.",
+      "Një klient që kërkon një njeri e merr, me gjithë historikun."
+    ]
+  },
+  "see": {
+    "title": "Shiheni në profesionin tuaj",
+    "text": "Faqja e <brewery>birrarisë</brewery> ndjek një strategji me SMS së pari në çdo pab të vendit; faqet e <architects>studios së arkitekturës</architects> dhe të <builders>ndërtuesit</builders> ndjekin bashkitë dhe tenderët; faqja e <recruiters>rekrutimit</recruiters> gjen kandidatë gjatë natës. Të njëjtat mekanizma funksionojnë mbi <crm>CRM-në, numrat e telefonit dhe kutitë postare të përbashkëta</crm>.",
+    "cta": "Kërkoni një ftesë"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Lil <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Re: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Qed tistenna l-approvazzjoni tiegħek",
+    "approve": "Approva",
+    "approved": "Approvat",
+    "decline": "Irrifjuta"
+  },
+  "cost": {
+    "auditLog": "Reġistru tal-awditu"
+  }
+}

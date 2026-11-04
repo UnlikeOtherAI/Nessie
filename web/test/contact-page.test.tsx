@@ -5,6 +5,7 @@ import { ContactFormPublicSchema, renderContactFormEmbedCode } from '@nessie/sch
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { ContactPage } from '../src/pages/contact'
+import './support/catalogs'
 
 const ORIGINS = { admin: 'https://app.nessie.works', api: 'https://api.nessie.works' }
 const form = ContactFormPublicSchema.parse({

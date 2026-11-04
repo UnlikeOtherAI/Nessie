@@ -8,6 +8,11 @@
   "modelsDialog": "Modely AI na tomto počítači",
   "modelsNone": "Tento počítač nespouští žádné vlastní modely AI.",
   "deviceDialog": "Na tomto zařízení",
+  "ownerConfirmation": {
+    "body": "Nessie nemůže ověřit, že tento počítač stále patří vám, takže nezobrazí jeho tým ani nepoužije vaše osobní plány AI. Potvrďte ho a bude to v pořádku.",
+    "action": "Potvrdit, že je můj",
+    "failed": "Počítač se nepodařilo potvrdit."
+  },
   "lifecycle": {
     "menu": "Vypnout nebo odebrat",
     "pause": "Prozatím vypnout",

@@ -11,6 +11,9 @@
 !packages
 !packages/push
 !packages/push/**
+!packages/knowledge
+!packages/knowledge/patches
+!packages/knowledge/patches/**
 
 !gateway
 !gateway/**

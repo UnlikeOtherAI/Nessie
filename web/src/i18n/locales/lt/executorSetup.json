@@ -1,0 +1,48 @@
+{
+  "intro": "Vykdytojas prijungia jūsų valdomą kompiuterį prie Nessie. Įdiekite jį tos OS paskyros vardu, kurios failus ir programas jis turi naudoti. Node.js ar šaltinio kodo kopijos nereikia.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI reikia macOS 15 ar naujesnės versijos su Apple Silicon:",
+    "apps": "Pilnai Nessie darbalaukio programai arba savarankiškam vykdytojui su vietiniu leidimų langu:",
+    "choose": "Pasirinkite norimą sąsają. Kiekvienam susiejimui paleiskite po vieną prižiūrėtoją. Vykdytojo programoje <strong>Settings → Open Nessie Executor when I log in</strong> valdomas automatinis paleidimas."
+  },
+  "debian": {
+    "heading": "Debian ir Ubuntu",
+    "intro": "Naudokite pasirašytą APT saugyklą x86_64 Debian 12+ ar Ubuntu 22.04+ sistemoms:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux ir AlmaLinux",
+    "intro": "Naudokite pasirašytą RPM saugyklą x86_64 Fedora ar Rocky Linux / AlmaLinux 9+ sistemoms:",
+    "services": "Linux fono paslaugoms reikia systemd. Paketuose yra ir vykdymo aplinka; APT ar DNF kartu įdiegia Git ir tmux kaip priklausomybes."
+  },
+  "windows": {
+    "heading": "Windows vykdytojas",
+    "intro": "Įdiekite pasirašytą savarankišką vykdytoją naudodami WinGet:",
+    "open": "Atidarykite <strong>Nessie Executor</strong> iš Pradžios meniu ar sistemos dėklo. Naujos komandų jungtys veikia jūsų prisijungusios Windows paskyros vardu. Įdiegiklis taip pat pateikia atskirą paslaugų paskyros prižiūrėtoją. Interaktyvios terminalo programos veikia tik naudotojo sesijos jungtyje, kur pasiekiami jų prisijungimo duomenys."
+  },
+  "pair": {
+    "heading": "Susiekite komandą",
+    "intro": "Paleiskite CLI kaip įprastą paskyrą, be sudo:",
+    "ownServer": "Savo Nessie serveriui pakeiskite <code>nessie</code> į jo HTTPS API URL. Darbalaukio vykdytojo <strong>Add team</strong> pradeda tą patį procesą.",
+    "steps": [
+      "Nukopijuokite aštuonženklį kodą, rodomą kompiuteryje.",
+      "Nessie atidarykite <strong>Administravimas › Kompiuteriai › Pridėti kompiuterį</strong>. Įklijuokite kodą, pasirinkite organizaciją, komandą ir prieigos apimtį bei peržiūrėkite pirštų atspaudą.",
+      "Kompiuteryje patvirtinkite nurodytą organizaciją ir komandą.",
+      "Patikrinkite, ar vykdytojas prisijungęs, peržiūrėkite jo galimybes Nessie ir suteikite prieigą norimiems agentams."
+    ],
+    "another": "Kodai galioja dešimt minučių ir veikia tik vieną kartą. Pakartokite <code>login</code> arba <strong>Add team</strong>, kad susietumėte kitą komandą. Kiekviena jungtis turi savo mašinos raktą, aplankus, komandų taisykles ir paleidimo paslaugą.",
+    "permissions": "Visos komandos leidžiamos pagal numatytuosius nustatymus, su sąlyga, kad praeina struktūrinius saugumo patikrinimus; vietinis draudžiamasis sąrašas nugali leidžiamąjį. Aplankų ir komandų leidimai saugomi tik šiame kompiuteryje ir negali būti keičiami per Nessie. Nessie valdo, kurie žmonės ir agentai gali naudoti jungtį savo komandoje. Prieš keisdami leidimus sustabdykite vietinį fono procesą, o paskui paleiskite iš naujo.",
+    "terminal": "Agentai taip pat gali paleisti Codex, Gemini, Claude, apvalkalą ar bet kurią kitą įdiegtą programą interaktyviame terminale šiame kompiuteryje, kiek leidžia šios komandų taisyklės; nieko kito nesukonfigūruota. Tokios programos turi būti jau įdiegtos ir prisijungusios su ta pačia paskyra, o macOS ir Linux reikia tmux. Terminalo programa turi OS paskyros prieigą, o jos aplankas nėra smėlio dėžė. Smėlio dėžės režimo <code>command.run</code> atskirai reikia <executors>svečio vykdymo aplinkos</executors>."
+  },
+  "startup": {
+    "heading": "Paleidimas, būsena ir atnaujinimai",
+    "autostart": "Interaktyvus <code>login</code> įjungia automatinį paleidimą, kai patvirtinate susiejimą. macOS sistemoje launchd agentas paleidžia tą komandą, kai prisijungiate. Linux sistemoje systemd naudotojo paslauga ir systemd lingering režimas palaiko ryšį per atsijungimą ir perkrovimą.",
+    "foreground": "<code>disable</code> sustabdo paslaugą, neištrindamas jos susiejimo ar leidimų. Priekinio plano sesijai pirmiausia išjunkite jos paslaugą, tada naudokite <daemonCommand/>. Susiejimai, sukurti su aiškiu <code>--state-dir</code>, prižiūrimi priekinio plano režimu.",
+    "logs": "macOS CLI žurnalai yra <macLog/>. Linux žurnalus galima peržiūrėti su <linuxLog/>.",
+    "upgrade": "Atnaujinkite savo paketų tvarkykle:",
+    "windowsUpgrade": "Windows sistemoje naudokite <wingetUpgrade/>. Atnaujinę kiekvieną CLI paslaugą paleiskite iš naujo: pirmiausia <code>disable</code>, tada <code>enable</code>. CLI susiejimo raktai ir vietiniai leidimai laikomi <stateDir/>. Darbalaukio programos savo būseną saugo paskyros programos duomenų aplanke. Abi vietos yra įdiegto paketo išorėje, todėl atnaujinimai jas palieka."
+    ,
+    "remove": "Norėdami pašalinti programinę įrangą, išjunkite kiekvieną CLI paslaugą arba išjunkite programos prisijungimo nustatymą ir ją uždarykite, tada pašalinkite per tą pačią paketų tvarkyklę. Pašalinimas išsaugo susiejimo būseną. <strong>Atjunkite</strong> arba <strong>Ištrinkite</strong> vykdytoją Nessie, kad panaikintumėte prieigą; vien vietinių failų ištrynimas serverio įrašo nepanaikina.",
+    "details": "Vietinių nustatymų informacijos rasite skyriuje <executors>vietiniai valdikliai</executors>."
+  }
+}

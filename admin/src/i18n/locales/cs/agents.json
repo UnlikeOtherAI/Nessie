@@ -3,12 +3,17 @@
     "chatgpt": {
       "online": "ChatGPT je připravený",
       "offline": "Počítač pro ChatGPT je offline",
-      "unknown": "Dostupnost ChatGPT není známá"
+      "unknown": "Dostupnost ChatGPT není známá",
+      "reselect": "ChatGPT je potřeba vybrat znovu"
     },
     "online": "Místní model je online",
     "offline": "Místní model je offline",
     "unknown": "Dostupnost místního modelu není známa",
-    "repair": "Opravit"
+    "repair": "Opravit",
+    "reselect": "Místní model je potřeba vybrat znovu",
+    "busy": "Lokální model je obsazený — nové zprávy počkají, až na ně přijde řada",
+    "shared": "Běží na počítači {{computer}}, sdíleném s vaším týmem",
+    "notShared": "Lokální model není sdílený s vaším týmem"
   },
   "ownership": {
     "providedByNessie": "Poskytuje Nessie",
@@ -471,7 +476,9 @@
         "model": "Pro vytvoření agenta vyberte model."
       }
     },
-    "localOllamaPrefix": "Chcete-li tohoto agenta spouštět místně, připojte Ollamu na svém počítači v části"
+    "localOllamaPrefix": "Chcete-li tohoto agenta spouštět místně, připojte Ollamu na svém počítači v části",
+    "localReselect": "Agent na tomto modelu neodpoví, dokud ho znovu nevyberete.",
+    "localReselectAction": "Vybrat znovu"
   },
   "email": {
     "loading": "Načítání e-mailu…",

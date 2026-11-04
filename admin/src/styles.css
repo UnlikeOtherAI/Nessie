@@ -8597,7 +8597,8 @@ select.admin-input.admin-input-compact {
 /* The pinned closing row owns the native floor; its rows scroller spends no
    second dock or home-indicator clearance. */
 .admin-page-footer {
-  padding-bottom: calc(var(--nessie-native-dock-clearance, 0px) + var(--nessie-native-home-clearance, 0px));
+  padding-bottom: calc(var(--page-footer-extra-clearance, 0px)
+    + var(--nessie-native-dock-clearance, 0px) + var(--nessie-native-home-clearance, 0px));
 }
 .admin-frame.has-native-android-shell .admin-page-body:has(~ .admin-page-footer),
 .admin-frame.has-native-ipad-shell .admin-page-body:has(~ .admin-page-footer) {

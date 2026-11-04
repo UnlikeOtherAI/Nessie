@@ -30,7 +30,7 @@ export const registerAuthMeRoute = (app: FastifyInstance, deps: AuthMeDeps): voi
     if (authenticatedState.authority === 'organization' && !authenticatedState.selectedTeamAdmitted) {
       return sendApiError(reply, 401, 'REFRESH_REAUTH_REQUIRED', 'Renew your session to verify your current team access.')
     }
-    const me = authenticatedState.me ?? await buildMeResponse(
+    const me = await buildMeResponse(
       prisma, authenticatedState.user, authenticatedState.claims, config,
       { assuranceResolver: deps.uoaAssuranceResolver,
         admittedActor: authenticatedState.actorContext },

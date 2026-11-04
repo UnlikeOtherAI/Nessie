@@ -1,0 +1,14 @@
+{
+  "label": "Přihlášení k newsletteru",
+  "title": "Odebírejte novinky z Nessie",
+  "description": "Produktové novinky a aktuality z Nessie.",
+  "requiredNote": "označuje povinné pole",
+  "emailLabel": "E-mailová adresa",
+  "submit": "Odebírat newsletter",
+  "success": "Skoro hotovo. Poslali jsme vám e-mail – potvrďte prosím svou adresu kliknutím na odkaz v něm.",
+  "errors": {
+    "email": "Zadejte prosím platnou e-mailovou adresu.",
+    "failed": "Něco se nepovedlo. Zkuste to prosím znovu.",
+    "required": "Toto pole je povinné."
+  }
+}

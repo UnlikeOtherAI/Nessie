@@ -828,16 +828,11 @@ materialises a durable member or hierarchy projection. Stable UOA references
 and Nessie-owned extension data may remain; the no-IdP organisation keeps its
 local membership model.
 
-### Live entitlement readers
+### Live entitlement readers and the team directory read
 
-Disclosure, memory recall and agent-edit checks resolve one fresh `GET /org/me`
-response through `@nessie/runtime` at their boundary. The response's exact
-`org_id`, active `teams` and role are translated to existing local IDs only for
-that decision; `team_directory`, retained membership rows and session context
-are not authority. A UOA-bound read without a current request identity fails
-closed, except for an intentional background recheck of the same user's linked
-subject and epoch. The result is bound to that local user and organisation and
-is never a reusable authorization token or a roster/profile write.
+Disclosure, memory recall, agent-edit checks and `GET /api/teams` read UOA's
+live `/org/me` answer, taking authority only from its `teams` and role, never
+from `team_directory`: see [reading UOA's live answer](team-model/uoa-reads.md).
 
 ### Which door creates a team, and who may write membership locally
 
@@ -916,7 +911,8 @@ answers is the organisation's binding, as everywhere else in this document:
   `organization-roster-access.ts`), a team's with no local gate in front, so
   the provider decides whether this person may read that exact team. The
   provider's organisation roster carries no teams, so each person's teams are
-  the organisation's team rosters read with the same assertion
+  the organisation's team rosters read as the same person, each assertion built
+  from the route's own relay deps, assurance resolver included
   (`uoa-team-memberships.ts`); a team the caller may not read adds nothing
   rather than failing the rest, and an outage fails the read rather than
   answering with fewer teams. That map is held in process memory only, in the

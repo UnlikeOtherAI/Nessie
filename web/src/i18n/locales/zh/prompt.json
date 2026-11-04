@@ -1,0 +1,7 @@
+{
+  "label": "语言建议",
+  "question": "要用{{language}}阅读本网站吗？",
+  "hint": "你可以随时通过页面顶部的菜单更改语言。",
+  "accept": "是，切换到{{language}}",
+  "decline": "否，保持{{language}}"
+}

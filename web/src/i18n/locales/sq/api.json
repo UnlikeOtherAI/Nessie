@@ -1,0 +1,196 @@
+{
+  "what": {
+    "heading": "Çfarë është API-ja",
+    "oneApi": "Nessie ka një API të vetme HTTP. Aplikacioni web i administratorit, klientët për macOS dhe iOS dhe daemon-i i ekzekutuesit në distancë janë klientë të zakonshëm të saj, dhe asgjë që ata mund të bëjnë nuk arrihet në ndonjë mënyrë tjetër. Është një API JSON mbi një server Fastify, nuk është GraphQL, dhe nuk ka një nëngrup të veçantë “publik”: sipërfaqja që thërrasin skriptet tuaja është sipërfaqja që thërret vetë produkti.",
+    "versioning": "Nuk ka segment versioni në shteg. Çdo rrugë gjendet nën <code>/api</code>, përveç endpoint-it hyrës MCP <code>POST /mcp</code> dhe disa dokumenteve zbulimi <code>/.well-known/</code>. Përputhshmëria ruhet duke shtuar vetëm fusha të reja, kështu që një klient që injoron atë që nuk e njeh vazhdon të funksionojë."
+  },
+  "baseUrl": {
+    "heading": "URL baze",
+    "origin": "Nessie është i vetë-hostuar, kështu që URL baza është çdo origjinë ku shërben API-n vendosja juaj; operatori e vendos si <code>NESSIE_API_PUBLIC_URL</code>, dhe e njëjta vlerë është ajo që API përdor kur duhet të krijojë një URL absolute të vetën. Në instancën që ne e drejtojmë, kjo është <code>https://api.nessie.works</code>; një instancë zhvillimi e nisur me <code>pnpm dev</code> përgjigjet te <code>http://localhost:5454</code>.",
+    "cors": "Aplikacioni web i administratorit është një origjinë tjetër nga API, kështu që klientët në shfletues i nënshtrohen një liste të lejuar CORS (<code>NESSIE_CORS_ORIGINS</code>). Kërkesat nga një skript ose server nuk kanë origjinë për t’u kontrolluar dhe nuk preken."
+  },
+  "auth": {
+    "heading": "Autentikimi",
+    "intro": "Çdo kërkesë jashtë një grupi të vogël rrugësh me qëllim publik mbart një token aksesi në header-in standard:",
+    "token": "Token-i është një JWT i nënshkruar, i krijuar nga API. Ka jetë të shkurtër — tridhjetë minuta si parazgjedhje (<code>NESSIE_AUTH_TOKEN_TTL</code>) — dhe është e vetmja kredencial që paraqet një thirrës i zakonshëm. <strong>Nessie nuk ka çelësa personalë API me jetë të gjatë.</strong> Nëse dëshironi që një skript të thërrasë API-n, ai hyn në të njëjtën mënyrë si shfletuesi i një personi dhe e rinovon token-in sipas nevojës.",
+    "getting": {
+      "heading": "Marrja e një token-i",
+      "session": "<code>POST /api/auth/session</code> krijon një sesion. Përgjigjet me token-in e aksesit dhe identitetin e thirrësit, dhe vendos token-in e rinovimit si një cookie të veçantë HTTP-only.",
+      "modes": "Mënyra si provoni kush jeni varet nga mënyra si është vendosur instanca. Një instancë që funksionon në modalitetin <code>local</code> pranon një email dhe fjalëkalim. Te një instancë <code>hosted</code> ose <code>selfHosted</code>, hyrja me fjalëkalim refuzohet plotësisht me <code>403 PASSWORD_AUTH_DISABLED</code>, dhe e vetmja rrugë hyrjeje është ofruesi i konfiguruar i identitetit — kështu që llogaria nuk mund të krijojë kurrë një rrugë të dytë, më të dobët identiteti pranë tij."
+    },
+    "sso": {
+      "heading": "Hyrja përmes një ofruesi identiteti",
+      "intro": "Hyrja e vetme (SSO) është një shkëmbim kodi autorizimi OAuth me PKCE, në tre hapa. Ofruesi i identitetit të Nessie është UnlikeOtherAI, i cili zotëron gjithashtu strukturën e organizatës dhe të ekipeve që pasqyron një instancë; shkëmbimi më poshtë ka të njëjtën formë për çdo ofrues të konfiguruar.",
+      "providers": "<code>GET /api/auth/providers</code> liston çfarë pranon kjo instancë, secili me një <code>providerId</code>, një etiketë dhe nëse faqja e hyrjes duhet ta drejtojë automatikisht.",
+      "authorize": "<code>GET /api/auth/providers/:providerId/authorize</code>, me <code>codeChallenge</code>, <code>redirectUri</code> dhe <code>state</code> si parametra query, përgjigjet me <code>{{authorizeResponse}}</code>. Dërgojeni personin atje.",
+      "exchange": "Ofruesi e kthen në <code>redirectUri</code> tuaj me një kod. Dërgojeni prapa si <code>POST /api/auth/session</code> me <code>{{sessionBody}}</code> — të katër janë të detyrueshme së bashku, dhe një grup i paplotë është <code>400 EXTERNAL_AUTH_INCOMPLETE</code>."
+    },
+    "renewing": {
+      "heading": "Rinovimi i një sesioni",
+      "cookie": "Token-i i rinovimit nuk gjendet kurrë në trupin e përgjigjes. Vendoset si një cookie HTTP-only me emrin <code>nessie_refresh</code>, e kufizuar te shtegu <code>/api/auth</code>, me jetë tridhjetëditore si parazgjedhje (<code>NESSIE_AUTH_REFRESH_TOKEN_TTL</code>). Thirrja e <code>POST /api/auth/refresh</code> me atë cookie e konsumon, nxjerr një token aksesi të ri dhe vendos një cookie të re në vend të së vjetrës — token-at rrotullohen, kështu që një token i vjedhur është i përdorshëm vetëm deri në rifreskimin e radhës të klientit të vërtetë.",
+      "slots": "Një shfletues që ka hyrë në disa llogari mban një cookie të tillë për çdo hyrje, të emëruar <slotCookie/>, dhe tregon për cilën është kërkesa me header-in <code>x-nessie-account-slot</code>. Një klient që nuk dërgon një header të tillë kërkon për <code>nessie_refresh</code>, që është gjithçka që i nevojitet një klienti me rresht komandash.",
+      "cookieJar": "Një klient me rresht komandash ka, pra, nevojë për një kavanoz cookie-sh (cookie jar). Me <code>curl</code> kjo është <code>--cookie-jar</code> te thirrja e hyrjes dhe <code>--cookie</code> te rifreskimi, si në shembullin e punuar më poshtë."
+    },
+    "checked": {
+      "heading": "Çfarë kontrollohet në çdo kërkesë",
+      "body": "Autentikimi nuk është vetëm një kontroll nënshkrimi. Përpara se të ekzekutohet një handler, API verifikon nënshkrimin dhe skadimin e token-it, konfirmon që sesioni nuk është shfuqizuar (si me versionin e token-it në nivel përdoruesi, ashtu edhe me ID-në individuale të sesionit), dhe ngarkon anëtarësimin e thirrësit në organizatën që emëron token-i. Një anëtarësim i çaktivizuar është <code>403</code>. Kur organizata mbështetet nga një ofrues i jashtëm identiteti, gjendja aktuale e thirrësit rikontrollohet te ai ofrues në vetë kërkesën, jo lexohet nga token-i, kështu që aksesi i hequr andej ndalon menjëherë, jo në skadimin e radhës."
+    },
+    "other": {
+      "heading": "Kredenciale që nuk janë token-a sesioni",
+      "body": "Ekzistojnë dy kredenciale të tjera bearer, dhe asnjëra nuk është çelës i përgjithshëm. Një kredencial i pajisjes së zërit pranohet vetëm te rrugët e thirrjeve me zë; një kredencial aksesi agjenti pranohet vetëm te adresa hyrëse MCP. Paraqitja e njërës prej tyre gjetkë refuzohet me një <code>403</code> që e emëron kredencialin, dhe nuk riprovohet si një sesion më i dobët — shihni <mcp>MCP dhe mjetet e lidhura</mcp> për mënyrën se si lëshohet kredenciali i agjentit."
+    }
+  },
+  "envelope": {
+    "heading": "Mbështjella e përgjigjes",
+    "success": "Çdo përgjigje e suksesshme është një objekt me një çelës <code>data</code>. Nuk ka një varg të thjeshtë dhe as një ngarkesë në nivelin e lartë në rrënjë, kështu që një klient nuk duhet kurrë të dallojë sipas formës:",
+    "lists": "Rrugët e listave shtojnë një objekt <code>meta</code> pranë tij. Asgjë tjetër nuk shtohet kurrë në nivelin e lartë.",
+    "failures": "Dështimet përdorin edhe ato një formë të vetme, pavarësisht nga çfarë i shkaktoi:",
+    "fields": "<code>code</code> është pjesa e lexueshme nga makina dhe është ajo sipas së cilës duhet të veproni; <code>message</code> është për një person. <code>field</code> dhe <code>details</code> janë të pranishme kur dështimi është mjaft specifik për t’u gjetur. Një gabim i patrajtuar i serverit është gjithmonë <code>500 INTERNAL_ERROR</code> me një mesazh fiks — teksti themelor i gabimit regjistrohet, por nuk kthehet kurrë, sepse mund të ketë marrë të dhëna kërkese gjatë rrugës.",
+    "errors": {
+      "heading": "Kodet e gabimeve që do të hasni së pari",
+      "columns": {
+        "status": "Statusi",
+        "code": "Kodi",
+        "meaning": "Kuptimi"
+      },
+      "meanings": {
+        "accountDeactivated": "Anëtarësimi në këtë organizatë është çaktivizuar.",
+        "authRequired": "Nuk ka bearer token, ose header-i ishte i gabuar.",
+        "internalError": "Një gabim i patrajtuar i serverit, qëllimisht pa detaje.",
+        "notFound": "Nuk ka një rrugë të tillë, ose nuk ka një regjistrim të tillë të dukshëm për thirrësin.",
+        "rateLimited": "Një kovë është e plotë. Lexoni <code>Retry-After</code>.",
+        "tokenExpired": "Token-i i aksesit ka kaluar skadimin. Rifreskoni dhe provoni përsëri.",
+        "tokenRevoked": "Sesioni u mbyll me dalje nga llogaria, ose të gjitha sesionet u detyruan të mbyllen.",
+        "validationError": "Trupi ose query-ja nuk përputhen me skemën."
+      }
+    }
+  },
+  "pagination": {
+    "heading": "Faqëzimi",
+    "keyset": "Listat e adresave faqëzohen me një kursor keyset të pazbërthyeshëm, jo me offset — rreshtat futen ndërkohë që dikush lexon, dhe me një offset faqja e dytë përsëritet pa u njoftuar me një regjistrim që faqja e parë e tregoi tashmë.",
+    "parameters": "Pranohen tre parametra query: <code>cursor</code>, <code>limit</code> dhe <code>direction</code> (<code>forward</code> ose <code>backward</code>). Faqja e parazgjedhur ka 25 rreshta dhe kufiri është 100; një vlerë më e madhe kufizohet, nuk refuzohet. Adresat që renditin ose filtrojnë shtojnë edhe <code>sort</code>, <code>order</code> dhe një <code>q</code> tekst të lirë.",
+    "meta": "<code>meta</code> e faqes ju tregon ku jeni:",
+    "cursors": "<code>nextCursor</code> dhe <code>prevCursor</code> janë të dyja reale: “E mëparshmja” dhe “Tjetra” janë të dy kontrolle që pret çdo person. Ato janë të pazbërthyeshme — serveri kodon brenda tyre çelësin e vet të renditjes, dhe një klient që i analizon ose i ndërton do të prishet sapo një listë të ndryshojë renditjen. <code>total</code> është e pranishme në shumicën e listave dhe mungon aty ku numërimi nuk ka kuptim, si te rezultatet e renditura të kërkimit."
+  },
+  "rateLimits": {
+    "heading": "Kufijtë e kërkesave",
+    "window": "Kufijtë janë për dritare fikse dhe zbatohen përpara se të lexohet trupi i kërkesës. Një kërkesë e refuzuar është <code>429</code> me kodin <code>RATE_LIMITED</code> dhe një header <code>Retry-After</code> në sekonda.",
+    "buckets": "Shumica e kovave lidhen me IP-në e klientit; ato të ndjeshme ndaj kredencialeve — hyrja, rifreskimi, rikonfirmimi i fjalëkalimit, shkrimet e kredencialeve MCP — mbajnë edhe një numërues për llogari dhe refuzojnë kur <em>cilido</em> prej tyre kalon kufirin, kështu që një adresë që provon shumë llogari dhe një llogari e sulmuar nga shumë adresa ndeshen me një mur. Hyrja ka si parazgjedhje 10 përpjekje për IP dhe 5 për adresë emaili çdo dhjetë minuta; postimi i një mesazhi ka si parazgjedhje 60 në minutë; shkrimet nën <code>/api/agents</code> 60 në minutë. Çdo prag është i konfigurueshëm për çdo vendosje, prandaj i merrni këto si vlerat e dërguara, jo si kontratë. Kontrollet e shëndetit dhe rrjedhat në kohë reale janë të përjashtuara."
+  },
+  "realtime": {
+    "heading": "Në kohë reale",
+    "intro": "Të pyesësh vazhdimisht një listë (polling) është mënyra e gabuar për të ndjekur një bisedë. Ekzistojnë në vend tre adresa transmetimi:",
+    "events": "<code>GET /api/events/stream</code> — ngjarjet e dërguara nga serveri (server-sent events) për gjithçka që mund ta shohë personi që ka hyrë.",
+    "thread": "<code>GET /api/threads/:threadId/stream</code> — server-sent events për një fill të vetëm. Respekton <code>Last-Event-ID</code>, kështu që një rilidhje vazhdon, nuk fillon nga e para.",
+    "activity": "<code>GET /api/activity</code> — një WebSocket që mbart feed-in e aktivitetit.",
+    "token": "Shfletuesit nuk mund të vendosin header-a në dorëzimin e WebSocket-it, kështu që rruga WebSocket pranon edhe token-in e aksesit si parametër query <code>?token=</code>. Ky është i vetmi vend ku një token i përket një URL-je; çdo rrugë tjetër e merr në header."
+  },
+  "families": {
+    "heading": "Familjet e burimeve",
+    "intro": "Ka mbi një mijë adresa, shumë më tepër sesa mund të listohen. Ato grupohen në familje, dhe kur e dini prefiksin e një familjeje, rrugët individuale janë të parashikueshme — një koleksion te prefiksi, një regjistrim nën të, dhe veprimet e emëruara si nënshtigje <code>POST</code>.",
+    "columns": {
+      "family": "Familja",
+      "prefix": "Prefiksi",
+      "covers": "Çfarë mbulon"
+    },
+    "rows": {
+      "agents": {
+        "covers": "Përkufizimet e agjentëve, lidhjet e kanaleve të tyre, bisedat, detyrat dhe statusi.",
+        "family": "Agjentët"
+      },
+      "approvals": {
+        "covers": "Radha e veprimeve që një agjent nuk mund t’i kryejë vetvetiu, dhe thirrja e vetme që i zgjidh ato.",
+        "family": "Miratimet"
+      },
+      "audit": {
+        "covers": "Gjurma e auditimit e organizatës, e lidhur me hash, me një adresë verifikimi. Pronarët dhe administratorët.",
+        "family": "Auditimi"
+      },
+      "auth": {
+        "covers": "Hyrja, rinovimi, dalja, identiteti aktual, sesionet e vetë personit.",
+        "family": "Autentikimi"
+      },
+      "calls": {
+        "covers": "Thirrjet brenda kanalit, dhe sesioni i asistentit zanor, transkriptimi dhe token-at e pajisjes.",
+        "family": "Thirrjet dhe zëri"
+      },
+      "channels": {
+        "covers": "Modeli i bisedës: kanalet mbajnë fijet, fijet mbajnë mesazhet, përgjigjet futen nën një rrënjë.",
+        "family": "Kanalet dhe fijet"
+      },
+      "connectedTools": {
+        "covers": "Serverat MCP që kjo instancë thërret jashtë. Shihni <mcp>MCP dhe mjetet e lidhura</mcp>.",
+        "family": "Mjetet e lidhura"
+      },
+      "cost": {
+        "covers": "Kontabiliteti i token-ave dhe i kostove, buxhetet dhe kohët e ekzekutimit; veçmas, kreditet dhe mbushjet. Pronarët dhe administratorët.",
+        "family": "Kostoja dhe përdorimi"
+      },
+      "executors": {
+        "covers": "Kompjuterët ku punojnë agjentët, mjediset e tyre, dhe kanali i lidhjes së daemon-it.",
+        "family": "Ekzekutuesit"
+      },
+      "health": {
+        "covers": "Gjallësia dhe gatishmëria, të dyja publike. <code>/api/health/ready</code> kontrollon edhe bazën e të dhënave.",
+        "family": "Shëndeti"
+      },
+      "knowledge": {
+        "covers": "Hapësira faqesh dhe skedarësh të versionuar, me komente, lidhje prapa dhe kërkim.",
+        "family": "Njohuria"
+      },
+      "mail": {
+        "covers": "Kutitë postare të lidhura, kutitë postare të agjentëve, dhe skicat që një agjent shkroi për t’u miratuar nga një person.",
+        "family": "Posta"
+      },
+      "organisation": {
+        "covers": "Administrimi i qiramarrësit, i ekipit dhe i anëtarësimit, përfshirë ftesat.",
+        "family": "Organizata dhe ekipet"
+      },
+      "projects": {
+        "covers": "Ndjekja e punës: tabelat dhe kolonat nën një projekt, detyrat mbi to, iteracionet mbi ato.",
+        "family": "Projektet dhe tabelat"
+      },
+      "runs": {
+        "covers": "Ekzekutimet e drejtpërdrejta të agjentëve: anulim, vazhdim, rinisje, lidhje me një ekzekutues.",
+        "family": "Ekzekutimet"
+      },
+      "search": {
+        "covers": "Kërkimi i mesazheve, në gjithë organizatën ose i kufizuar në një kanal.",
+        "family": "Kërkimi"
+      },
+      "secrets": {
+        "covers": "Ruajtje kredencialesh vetëm për shkrim, me leje të qarta, dhe vlera konfigurimi të shtresuara.",
+        "family": "Sekretet dhe cilësimet"
+      },
+      "triggers": {
+        "covers": "Orare dhe webhook-e që nisin punën e agjentëve, me historikun e tyre të ekzekutimit.",
+        "family": "Trigerat"
+      },
+      "uploads": {
+        "covers": "Ngarkoni një skedar së pari, pastaj lidhni ID-në e kthyer me një mesazh.",
+        "family": "Ngarkimet"
+      }
+    },
+    "rights": "Të drejtat zbatohen për çdo rrugë, jo për çdo familje. Në përgjithësi: regjistri i auditimit, libri i kostove, rregullat e politikave dhe kontrolli i inferencës janë sipërfaqe për pronarët dhe administratorët e organizatës, ndërsa bisedat, projektet, njohuria dhe miratimet janë të hapura për çdo anëtar dhe ngushtohen sipas asaj që ai anëtar mund të shohë realisht."
+  },
+  "examples": {
+    "heading": "Shembuj të punuar",
+    "signIn": {
+      "heading": "Hyrja dhe mbajtja e cookie-t të rinovimit",
+      "intro": "Në një instancë me modalitetin <code>local</code>, me fjalëkalim. Token-i i aksesit kthehet në trup; token-i i rinovimit zbret në kavanozin e cookie-ve.",
+      "refresh": "Kur token-i skadon, shkëmbeni cookie-n për një të ri:",
+      "refreshed": "Përgjigjja është e njëjta formë <code>{{shape}}</code>, dhe kavanozi i cookie-ve tani mban token-in e rinovimit të rrotulluar."
+    },
+    "channels": {
+      "heading": "Listoni kanalet që mund t’i shihni",
+      "filters": "Shtoni <code>?teamId=…</code> për ta ngushtuar në një ekip, ose <code>?includeArchived=true</code> për të përfshirë kanalet e arkivuara. <code>defaultThreadId</code> është ai ku postoni tjetrën."
+    },
+    "post": {
+      "heading": "Postoni një mesazh",
+      "intro": "Një mesazh ka nevojë ose për pak <code>content</code>, ose për të paktën një bashkëngjitje të ngarkuar. Dërgoni një <code>Idempotency-Key</code> dhe një kërkesë e riprovuar zgjidhet në mesazhin që krijoi tentativa e parë, në vend që të postojë një kopje të dytë.",
+      "created": "Një mesazh i ri është <code>201</code>:",
+      "replay": "Një riprovim me të njëjtin çelës idempotence përgjigjet me <code>200</code> dhe mesazhin origjinal me një <code>pendingAgentInvites</code> bosh, sepse tentativa e parë e ka bërë tashmë njoftimin dhe dërgimin që përshkruan vargu.",
+      "refusals": "Dy refuzime te kjo rrugë meritojnë trajtim të qartë. Përmbajtja mbi kufirin e gjatësisë së bisedës është <code>413 MESSAGE_TOO_LARGE</code>, dhe përgjigja e duhur është të ngarkoni tekstin si skedar. Përmbajtja që duket strukturisht si kredencial është <code>422 SECRET_INTERCEPTED</code> — serveri refuzon përpara se mesazhi të ruhet, dërgohet ose regjistrohet, dhe kredenciali i përket <code>/api/secrets</code>."
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Dak li għandek bżonn qabel tibda",
+    "intro": "Nessie huwa monorepo ta’ pnpm b’servizzi Node u żewġ bundles statiċi. Kif tħaddem, hemm erba’ affarijiet li jridu jeżistu l-ewwel.",
+    "items": [
+      "<strong>PostgreSQL bil-<code>pgvector</code>.</strong> Mhux fakultattiv, u ma jistax jiġi sostitwit — il-migrazzjonijiet iħaddmu <code>CREATE EXTENSION vector</code> u joħolqu kolonni <code>vector(1024)</code>. Il-produzzjoni tuża <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 u pnpm.</strong> Kull Dockerfile f’<code>infrastructure/docker/</code> jinbena fuq <code>node:22-slim</code>, u r-repożitorju jiffissa l-maniġer tal-pakketti tiegħu fil-<code>package.json</code> tal-għeruq (<code>pnpm@10.22.0</code>).",
+      "<strong>Endpoint tal-mudell kompatibbli ma’ OpenAI u ċavetta għalih.</strong> L-aġenti u l-embeddings kollha jgħaddu minnu. Ara “Il-konfigurazzjoni tal-inferenza” hawn taħt.",
+      "<strong>Ħażna tal-oġġetti kompatibbli ma’ S3</strong>, għal kull deployment li mhuwiex l-installazzjoni lokali għall-iżvilupp. Uploads fuq disk lokali jiġu rrifjutati barra l-modalità <code>local</code>, u dak ir-rifjut huwa falliment fl-istart u mhux bootjar iddegradat — ara “Magna waħda jew cloud ġestit”."
+    ],
+    "tooling": "Docker u reverse proxy huma meħtieġa għat-triq tal-kontenituri deskritta aktar ’il quddiem, u dominju u TLS għal kull ħaġa li tintlaħaq mill-internet.",
+    "sizingGap": "Id-dimensjonament tal-hardware — il-minimu ta’ CPU, memorja u disk għal għadd partikolari ta’ nies — mhuwiex imsemmi xejn fir-repożitorju, għalhekk din il-paġna wkoll ma tgħidx."
+  },
+  "components": {
+    "heading": "Il-komponenti, u kif jaqblu ma’ xulxin",
+    "columns": {
+      "component": "Komponent",
+      "whatItIs": "X’inhu",
+      "ingress": "Ingress"
+    },
+    "yes": "Iva",
+    "no": "Le",
+    "objectStorageName": "Ħażna tal-oġġetti",
+    "rows": {
+      "admin": "L-interface tal-prodott — bundle statiku mibni b’Vite u mqassam minn nginx.",
+      "api": "L-API tal-HTTP/WebSocket b’Fastify. Kull klijent jitkellem ma’ dan u ma’ xejn ieħor.",
+      "gateway": "Relay fakultattiv tal-push għal APNs u FCM. Mitfi sakemm tattivah b’mod deliberat.",
+      "objectStorage": "Attachments, avatars u fajls tal-knowledge base. Kompatibbli ma’ S3; MinIO fil-produzzjoni.",
+      "postgres": "Id-database, il-kju tax-xogħlijiet u l-bus tal-ħin reali, it-tlieta flimkien.",
+      "web": "Is-sit pubbliku. Statiku, fakultattiv, u m’huwiex marbut mat-tħaddim tal-prodott.",
+      "worker": "Orkestrazzjoni tal-aġenti u eżekuzzjonijiet fl-isfond. Jistaqsi l-kju tax-xogħlijiet; ma jorbot ebda port."
+    },
+    "oneImage": "L-API u l-worker huma <strong>immaġni waħda</strong>. Iż-żewġ pakketti huma marbuta ħafna, għalhekk <code>Dockerfile.app</code> jibni l-proġett kollu darba, u l-kontenitur tal-worker jibdel il-kmand għal <code>node worker/dist/index.js</code>. Fil-modalità <code>local</code> ma hemm l-ebda kontenitur tal-worker: l-API tħaddem il-worker ġewwa l-proċess tagħha stess.",
+    "noRedis": "<strong>M’hemm l-ebda Redis.</strong> Il-kju tax-xogħlijiet u t-transport tal-ħin reali huma t-tnejn mibnija fuq Postgres, b’deċiżjoni u mhux b’nuqqas ta’ ħsieb — il-kodiċi tal-Google Cloud jneħħi l-modules tal-Pub/Sub u tar-Redis għall-istess raġuni.",
+    "ports": {
+      "heading": "Portijiet",
+      "local": "Fl-iżvilupp lokali l-API hija fuq <code>5454</code> u l-admin fuq <code>5455</code> bħala default. Checkout jista’ jieħu par tiegħu billi jissettja <code>NESSIE_API_PORT</code> u <code>NESSIE_ADMIN_PORT</code>, fl-ambjent jew fil-<code>.env</code> tar-repożitorju; kull għodda fir-repożitorju, inklużi s-suites tat-test tal-browser, taqra l-istess żewġ valuri. Agħżel il-par qabel tibda u żommu: jekk tmexxi servizz li jkun diġà qed jaħdem lejn port ieħor, l-admin jibqa’ jkellem l-API ħażina.",
+      "production": "Il-produzzjoni hija differenti u ma tinbidilx b’din ir-regola. Il-kontenitur tal-API jisma’ internament fuq <code>5554</code> (imwaħħal b’<code>NESSIE_API_PORT</code>) u r-relay tal-push fuq <code>5556</code>, it-tnejn wara l-reverse proxy."
+    }
+  },
+  "development": {
+    "heading": "Il-ħidma fuq magna waħda, għall-iżvilupp",
+    "intro": "Ir-repożitorju jibgħat fajl Compose b’database biss fih, u dak huwa kollu li jeħtieġ il-ħidma lokali.",
+    "afterInstall": "Dak il-kontenitur jippubblika Postgres fuq <code>55432</code> bl-utent, il-password u d-database kollha msemmija <code>nessie</code>. Poġġi l-connection string f’<code>.env</code> fil-għeruq tar-repożitorju — l-iskrittura tal-iżvilupp tal-API taqrah — imbagħad applika l-migrazzjonijiet u ibni l-worker darba, għax fil-modalità lokali l-API tgħabbi l-worker mill-<code>dist</code> mibni tiegħu:",
+    "afterEnv": "<code>pnpm dev</code> iħaddem l-API u l-admin flimkien b’hot reload, fuq 5454 u 5455. Iċċekkja li l-API weġbet għal <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres, u l-ħtieġa tal-pgvector",
+    "extensions": "Tliet estensjonijiet jinħolqu mill-migrazzjonijiet infushom — <code>vector</code>, <code>pg_trgm</code> u <code>pgcrypto</code> — għalhekk ir-rwol li jħaddimhom irid ikun jista’ joħloq estensjonijiet. Fuq Postgres ġestit din hija l-ewwel ħaġa li għandek tiċċekkja.",
+    "vectorWidth": "Il-wisa’ tal-vector hija parti mill-iskema, mhux settaġġ. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> u <code>knowledge_page_chunks.embedding</code> huma kolonni <code>vector(N)</code>, u <code>N</code> huwa stabbilit darba bħala <code>EMBEDDING_DIMENSIONS</code> f’<code>packages/schemas/src/embedding.ts</code> — bħalissa 1024, il-wisa’ nattiva tal-mudell tal-embeddings li l-produzzjoni tuża. Kull talba ta’ embedding tibgħat dik il-wisa’, għalhekk provider li jweġib b’wisa’ oħra jfalli b’mod ċar minflok ma jikteb vectors li d-database tiċħad. Li tmur għal mudell tal-embeddings b’wisa’ differenti tfisser li tibdel dik il-kostanti, tikteb migrazzjoni li terġa’ tiddefinixxi t-tliet kolonni, u terġa’ tagħmel l-embeddings kollha: vectors ta’ wisa’ differenti ma jinqalbux, għalhekk il-migrazzjoni tħallihom null minflok tqattagħhom.",
+    "sharedNetwork": "Jekk tħaddem Nessie flimkien ma’ applikazzjonijiet oħra fuq network Docker kondiviż, agħti lill-kontenitur tad-database isem differenti. Is-service ta’ Compose tal-proġett jismu <code>nessie-postgres</code> u qatt <code>postgres</code>, għax l-isem tas-service isir alias tad-DNS fuq in-network kondiviż, u kollizzjoni tagħmel li <code>postgres:5432</code> jalterna bejn żewġ databases."
+  },
+  "configuration": {
+    "heading": "Konfigurazzjoni",
+    "layers": "Il-konfigurazzjoni tal-ħin tal-eżekuzzjoni hija f’saffi: fajl <code>nessie.config.json</code> imqiegħed read-only fl-API u fil-worker, bl-environment variables fuqu. Il-mappa bejniethom hija <code>ConfigEnvMap</code> f’<code>packages/config</code>, u hija l-lista awtoritattiva.",
+    "mode": "<code>NESSIE_MODE</code> jagħżel il-forma tad-deployment: <code>local</code> (id-default, u t-triq tal-iżviluppatur), <code>hosted</code>, jew <code>selfHosted</code> — dak li jissettja installazzjoni self-hosted. Jiddiżattiva l-dev login u jeħtieġ allowlist tal-CORS.",
+    "tableIntro": "Dawn huma s-settaġġi li deployment <code>selfHosted</code> ma jibdiex, jew ma jaħdimx, mingħajrhom:",
+    "columns": {
+      "variable": "Varjabbli",
+      "why": "Għaliex"
+    },
+    "rows": {
+      "authSecret": "32 bytes bil-hex (<code>openssl rand -hex 32</code>). Jiffirma s-sessjonijiet u t-tokens tal-bootstrap. L-istart jitfa’ eċċezzjoni mingħajrha barra mill-modalità <code>local</code>, u trid tkun l-istess valur fuq kull replika u matul id-deployments kollha, inkella s-sessjonijiet kollha jintemmu f’kull rilaxx.",
+      "cors": "L-origin tal-admin. L-admin u l-API huma origins separati, u l-API trid tkun allowlist għall-origin li tservi.",
+      "database": "Is-connection string tal-Postgres.",
+      "keyRing": "Key ring f’JSON u t-tikketta li tagħżel ir-root attiv, meħtieġa barra mill-modalità <code>local</code>. Dan huwa root <em>separat</em> mis-sigriet tal-iffirmar — il-key ring jiċċifra kull sigriet durabbli li Nessie taħżen. Tużax wieħed bħala l-ieħor.",
+      "model": "Fejn tmur l-inferenza. Araw hawn taħt.",
+      "publicUrls": "Jintuża biex jinħolqu redirect URIs tal-OAuth barra minn talba HTTP. L-API jitfa’ eċċezzjoni fil-ħin tat-talba mingħajr l-ewwel wieħed.",
+      "storage": "Trid tkun <code>s3</code>. <code>filesystem</code> hija d-default u tiġi rrifjutata fil-modalitajiet <code>hosted</code> u <code>selfHosted</code>, għalhekk deployment li ma jsettja xejn hawnhekk jieqaf milli jibda, minflok ma jikteb uploads fuq disk li ebda kontenitur ieħor ma jista’ jaqra."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> fih il-forma eżatta tagħhom kollha, bil-blokki fakultattivi — ħażna tal-oġġetti, vault tas-sigrieti, SSO, posta konnessa — imkommentati fejn jinsabu. Il-lista sħiħa, inklużi s-settaġġi fakultattivi kollha, hija <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Id-deployment b’Docker Compose",
+    "intro": "Ikopja <code>.env.prod.example</code> bħala <code>.env</code> ħdejn <code>docker-compose.prod.yml</code> u imlih, imbagħad ġib d-database fuq, ibni, applika l-migrazzjonijiet u ħaddem is-servizzi. L-ordni hija importanti: il-migrazzjonijiet u s-seeds jaħdmu kontra database li diġà tkun qed tiffunzjona, qabel ma xi servizz jibda jservi.",
+    "lint": "Id-Dockerfiles tal-produzzjoni jħaddmu l-lint ta’ kull pakkett qabel ma jinbena, għalhekk falliment tal-lint huwa falliment tal-bini.",
+    "reconcile": {
+      "heading": "Il-pass tar-reconcile mhux fakultattiv",
+      "body": "<code>reconcile</code> jiżra’ r-regoli tal-politika default għal kull organizzazzjoni u jimla lura l-permessi tal-għodod tal-MCP protett u dawk tal-Personal Assistant. L-API kien jagħmel dan waqt il-bootjar fuq kull replika; issa jikkonnettja, jisma’, u ma jagħmel xejn ieħor, għalhekk <strong>mingħajr dan il-pass l-ewwel organizzazzjoni ma jkollha l-ebda regola tal-politika u kull rbit ta’ aġent jiġi miċħud</strong>. Huwa idempotenti, għalhekk it-tħaddim tiegħu f’kull deployment ma jagħmel l-ebda ħsara — u l-aġġornament magħmul b’idejn irid jgħaddi minn dan il-pass wkoll."
+    }
+  },
+  "firstOwner": {
+    "heading": "L-ewwel kont tas-sid",
+    "intro": "Installazzjoni <code>selfHosted</code> ġdida m’għandha l-ebda utent, għalhekk l-API joħloq token ta’ bootstrap għal darba waħda u jikteb link tal-issettjar fil-log. It-token jgħix fil-Postgres mhux f’proċess, għalhekk kull replika taqbel dwaru.",
+    "open": "Iftaħ <bootstrapUrl/> u oħloq il-kont tas-sid. It-token jiskadi wara 15-il minuta; erġa’ ħaddem is-servizz tal-API biex joħloq wieħed ġdid.",
+    "sso": "<strong>Jekk tikkonfigura SSO, m’hemm l-ebda pass ta’ bootstrap.</strong> Il-modalità bootstrap titwaqqaf fl-istess ħin li jiġi attivat provider estern tal-awtentikazzjoni — inkella tieħu f’idejha l-iskrin tad-dħul — u l-ewwel persuna li tidħol permezz tal-SSO tibbootstrapja t-tim default u ssir is-sid tiegħu."
+  },
+  "inference": {
+    "heading": "Il-konfigurazzjoni tal-inferenza",
+    "chat": "Il-chat hija kompatibbli ma’ OpenAI. <code>NESSIE_MODEL_BASE_URL</code> huwa l-endpoint, <code>NESSIE_MODEL_API_KEY</code> il-bearer, u <code>NESSIE_MODEL_PROVIDER</code> isemmi l-adapter — Nessie jikkompila adapters għal <code>openai</code>, <code>kimi</code> u <code>deepseek</code>, u jilħaq kull ħaġa oħra permezz tal-konnettur ġenerali kompatibbli ma’ OpenAI. <code>NESSIE_MODEL_NAME</code> jistabbilixxi l-mudell default tad-deployment, li l-għażla individwali tal-mudell ta’ aġent tibqa’ tegħlbu.",
+    "embeddings": "<strong>L-embeddings jiġu rrutati separatament</strong>, għax il-provider tal-chat jista’ ma jservi xejn minnhom — DeepSeek, per eżempju, m’għandux endpoint tal-embeddings. Kull field <code>NESSIE_EMBEDDING_*</code> mhux issettjat jieħu mill-provider tal-chat, għalhekk deployment li ma jsettja xejn minnhom jagħmel l-embeddings permezz tal-endpoint tal-chat. Settja <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> u, fuq proxy li jgħaddi skont is-service, is-segment tas-service, meta l-provider tal-chat ma jistax jagħmel embeddings. Jekk dan isir ħażin, jiġri fil-moħbi u mhux b’mod ċar: il-memorja tal-recall u t-tfittxija tal-knowledge base jaqgħu għal kanal lessikali u jkomplu, filwaqt li jiktbu <code>kb_search: query embedding failed</code> fil-log.",
+    "accounting": "Il-kontabilità tal-ispiża ta’ Nessie stess — il-ledger tat-token għal kull organizzazzjoni u l-gate tal-budget — ma tinbidilx skont liema endpoint tindikalu, u taħdem bl-istess mod kemm jekk l-attribuzzjoni ffirmata għal kull sejħa tkun ikkonfigurata kif ukoll jekk le."
+  },
+  "signIn": {
+    "heading": "Id-dħul",
+    "intro": "Nessie jawtentika lin-nies permezz ta’ UnlikeOtherAI, li jamministra wkoll l-istruttura tal-organizzazzjoni u tat-tim. Il-paġna tad-dħul tal-admin turi buttuna waħda “Login / Register”.",
+    "flow": "L-integrazzjoni hija fluss config-JWT u mhux OIDC standard: l-API jservi dokument ta’ konfigurazzjoni ffirmat b’RS256 fuq <code>GET /api/auth/sso/config</code>, u l-JWKS korrispondenti fuq <code>GET /.well-known/jwks.json</code>, it-tnejn fuq l-host tal-API. Biex tistabbilixxi dan, hemm sekwenza waħda li ssir darba: iġġenera par ta’ ċwievet RSA-2048 u settja <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> u <code>UOA_CONTACT_EMAIL</code>; ikklikkja l-buttuna darba, li tiftaħ talba għall-integrazzjoni; ħalluh jiġi approvat, u dan jibgħat link għal darba fl-indirizz tal-kuntatt, li fih is-sigriet tal-klijent; settja <code>UOA_CLIENT_SECRET</code> u erġa’ ħaddem l-API. Il-<code>kid</code> trid tkun unika għal kull dominju."
+  },
+  "domain": {
+    "heading": "Wara dominju, b’TLS",
+    "origins": "Deployment jservi tliet ismijiet: is-sit pubbliku, l-admin u l-API. <strong>L-origins tal-admin u tal-API mhumiex intercambjabbli.</strong> <code>Dockerfile.admin</code> jinkorpora <code>VITE_API_BASE_URL</code> fil-bundle waqt il-bini, għalhekk kull artifact tal-admin mibni — inkluż kull bini tad-desktop li jġorrah — irid jinbena kontra l-origin tal-API. Jekk tibnih kontra l-origin tal-admin innifsu, <code>/api/auth/providers</code> jirrisolvi għall-qafas HTML tal-admin, u l-login jibqa’ mwaħħal fuq “Loading providers...”.",
+    "proxy": "Il-produzzjoni ttemm it-TLS f’Caddy, li jikseb ċertifikati għal kull isem ospitanti permezz ta’ HTTP-01 u ma jeħtieġx plugin tal-fornitur tad-DNS għal dan. Indika l-proxy lill-kontenituri tal-admin u tas-sit fuq il-port 80 u lill-API fuq il-port intern tiegħu.",
+    "hops": "Settja <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> għall-għadd ta’ proxies quddiem l-API — 1 meta jkun hemm reverse proxy wieħed. Id-default huwa <code>0</code>, li jinjora <code>X-Forwarded-For</code> kompletament. Din hija deċiżjoni waħda b’żewġ konsegwenzi: hija wkoll dik li tiffissa l-limiti tar-rata tal-awtentikazzjoni, għalhekk jekk tkun baxxa wisq kull klijent jaqsam il-bucket tal-proxy, u jekk tkun għolja wisq klijent jista’ jiffalsifika l-indirizz tiegħu stess. Ibda baxx u kejjel.",
+    "subdomains": "Li jservi kull organizzazzjoni u tim fuq is-subdominju tagħha stess huwa possibbli, iżda mhux attivat b’mod default. Jiġi kkontrollat minn <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; jekk ma jkunx issettjat, it-tenanti ma jiġux instradati skont l-isem tal-ospitant, u l-gate taċ-ċertifikati <code>NESSIE_TLS_CHECK_KEY</code> jiċħad kollox waqt li jkun vojt — u dan huwa d-default tajjeb għal deployment li ma jużax din il-karatteristika.",
+    "health": {
+      "heading": "Kontrolli tas-saħħa",
+      "columns": {
+        "endpoint": "Endpoint",
+        "question": "Mistoqsija li twieġeb"
+      },
+      "rows": {
+        "alive": "Dan il-proċess għadu ħaj? Jonqos biss ladarba jibda d-draining.",
+        "ops": "Kif qed tmur id-deployment? Rapport għal persuna — sinjali ta’ ħajja tal-worker, profondità tal-kju, xogħlijiet mejta — mhux probe.",
+        "ready": "Jista’ din ir-replika tilqa’ talbiet ġodda? Dan huwa l-endpoint li għandek tindika lill-load balancer tiegħek."
+      },
+      "drain": "Meta jasal <code>SIGTERM</code>, l-API jagħmel id-draining minflok ma jmut fejn jinsab. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> jillimita dak id-draining u d-default huwa 25 sekonda; żommha taħt kull perjodu ta’ grazzja li l-orchestrator tiegħek jagħti lill-kontenitur, inkella r-runtime jtemm il-proċess qabel, u d-draining ma jibqax jiswa xejn."
+    }
+  },
+  "upgrading": {
+    "heading": "L-aġġornament",
+    "steps": "Aġġornament huwa <code>prisma migrate deploy</code> kontra d-database eżistenti, imbagħad is-seeds, imbagħad <code>reconcile</code>. L-istess erba’ kmandi tal-ewwel deployment.",
+    "tested": "It-triq hija ttestjata għar-rotta li tassew tieħu installazzjoni self-hosted, mhux kontra database ġdida: CI jirrestawra snapshot meħud għoxrin migrazzjoni wara, jgħaddih sal-aħħar migrazzjoni, jivvalida l-iskema u jagħmel smoke check fuq it-tabelli ewlenin. Kull rilaxx f’dik it-tieqa ta’ wara huwa sors ta’ aġġornament ippruvat. Il-folders tal-migrazzjonijiet huma immutabbli ladarba jiġu kkummessi, u step tal-lint jfalli l-bini jekk wieħed jiġi rrinominat, innumerat mill-ġdid, imħassar jew modifikat, għax dawk kollha jkissru <code>migrate deploy</code> għal database li diġà rreġistrat l-ringiela l-qadima.",
+    "parked": "<strong>Migrazzjoni waħda li tfalli żżomm kull deployment wara din.</strong> <code>migrate deploy</code> jieqaf fl-ewwel falliment u jirrifjuta kull migrazzjoni sussegwenti b’<code>P3009</code>, għalhekk l-installazzjoni tibqa’ fuq ir-rilaxx il-qadim sakemm xi ħadd ineħħiha manwalment. Id-deployment tal-produzzjoni tal-proġett innifsu qatta’ ġurnata jirrifjuta kull deployment b’dan il-mod. Biex tneħħi waħda minnhom, ikkonferma li l-migrazzjoni li fallet verament għamlet rollback — l-ebda oġġett li tipproduċi m’għandu jeżisti, u dak kollu li tbiddel għandu jibqa’ fil-forma oriġinali tiegħu — u mbagħad issolvieha bħala rolled back. Migrazzjoni applikata għal nofs mhijiex kandidata.",
+    "backupGap": "Il-backup u r-restore għad-deployment self-hosted bil-Compose mhumiex iddokumentati fir-repożitorju, għalhekk din il-paġna ma tiddeskrivix proċedura għalihom."
+  },
+  "scaling": {
+    "heading": "Magna waħda, jew cloud ġestit",
+    "proven": "It-triq single-host bil-Docker Compose hija dik provata: hija dik li tħaddem il-produzzjoni tal-proġett innifsu, fuq server wieħed, bid-database, il-ħażna tal-oġġetti, l-API, il-worker, l-admin u s-sit bħala kontenituri wara reverse proxy kondiviż.",
+    "enforced": "Li tiskala lil hinn minn magna waħda tbiddel tliet affarijiet, u kollha huma mharsa, mhux biss mogħtija bħala parir. Barra mill-modalità <code>local</code>, Nessie iħaddem l-API u l-worker bħala proċessi separati, u bħala kopji multipli ta’ kull wieħed, għalhekk kull kapaċità li tassumi li proċess wieħed jikkontrolla d-disk tal-magna tiġi rrifjutata: ħażna tal-oġġetti fuq fajls (falliment fl-istart), mudelli tal-ambjent tal-eżekuzzjoni bil-provider <code>docker</code> (inerti, u l-provisioning jfalli b’mod ċar), u l-għodod tal-builtin <code>file_read</code>, <code>file_write</code> u <code>file_glob</code> (riżultat ta’ għodda li jfalli, li l-aġent jista’ jaqra). Kull rifjut isemmi s-settaġġ, il-modalità, u x’għandek tuża minflok.",
+    "cloud": "Għal cloud ġestit, ir-repożitorju fih il-kodiċi Terraform f’<code>infrastructure/terraform/</code> immirat lejn Google Cloud: l-API bħala Cloud Run service b’minimu ta’ istanza waħda — għax iżomm klijent persistenti tal-Postgres <code>LISTEN</code> u jħaddem sweeps ta’ manutenzjoni, għalhekk li tnaqqasha għal żero twaqqaf il-kunsinna f’ħin reali — il-worker bħala worker pool ta’ Cloud Run, għax ma jorbot ebda port u Service qatt ma jsir lest, job tal-migrazzjoni li kull rollout jgħaddi minnu qabel, Cloud SQL għal PostgreSQL 17, u bucket ta’ GCS li jintlaħaq permezz tal-backend kompatibbli ma’ S3.",
+    "unwalked": "<strong>Dik it-triq hija miktuba, mhux ittestjata fil-prattika.</strong> Ir-repożitorju jgħid dan b’mod ċar, u hekk ukoll din il-paġna: m’hemm l-ebda proġett tal-Google Cloud għaliha, xejn fil-kodiċi ma ġie ppjanat jew applikat kontra proġett reali, il-path tal-multipart upload għal GCS ma ġiex ittestjat kontra bucket reali, it-tip tar-riżors tal-worker pool mhux ivvalidat, u l-għadd ta’ hops tal-trusted proxy fiha huwa placeholder li għandu jitkejjel, mhux kejl li sar. L-admin u s-sit pubbliku m’humiex immudellati hemm xejn. Ħudha bħala bidu li trid tivverifika, mhux bħala deployment appoġġjat.",
+    "dataPage": "Fejn jgħix id-dejta ta’ deployment, x’iżżomm is-software u x’deliberatament ma jiżżommx, hija paġna separata: <eu>Magħmul fl-UE, u fejn tgħix id-dejta tiegħek</eu>."
+  }
+}

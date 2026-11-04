@@ -1,8 +1,27 @@
-import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot, TeamMembershipSnapshotError } from '@nessie/team-admin'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot,
+  TeamMembershipSnapshotError, isAgentAccessibleToActor } from '@nessie/team-admin'
+import { parseOrganizationId, parseTeamId } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { HumanAuthorityDeferredError } from '../human-authority.js'
 
 export type PublicationReader = { userId: string; role: string; uoaMembershipVerified: boolean }
+
+/** Every actual destination reader must have canonical reach to an agent source. */
+export const publicationAudienceCanReadAgent = async (
+  context: Pick<BuiltinToolRuntimeContext, 'prisma'>,
+  input: { organizationId: string; teamId: string; agentId: string; readers: readonly PublicationReader[] },
+): Promise<boolean> => {
+  const visible = await Promise.all(input.readers.map(async ({ role, userId, uoaMembershipVerified }) => (
+    isAgentAccessibleToActor(context.prisma, {
+      actor: { actorType: 'user', actorId: userId, roles: [role] },
+      tenant: { organizationId: parseOrganizationId(input.organizationId), teamId: parseTeamId(input.teamId) },
+      actionContext: { requestId: 'publication-audience-read' },
+    }, input.agentId, uoaMembershipVerified ? { kind: 'uoa', organizationId: input.organizationId,
+      userId, organizationRole: role, teamIds: [input.teamId], teamRoles: {} }
+      : { kind: 'local', organizationId: input.organizationId, userId })
+  )))
+  return !visible.includes(false)
+}
 
 /** Read audience facts as the actual author; never sign as a prospective reader. */
 export const readPublicationTeamAudience = async (

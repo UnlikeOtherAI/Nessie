@@ -156,12 +156,14 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, modelFiel
       error={form.modelOptionsError}
       loading={form.modelsLoading}
       model={form.state.model}
+      needsReselect={form.localNeedsReselect}
       onSelect={form.onModelSelect}
       options={form.modelOptions}
       profiles={form.modelProfiles}
       provider={form.state.provider}
       selected={form.selectedModel}
       streaming={form.state.streamingField === 'model'}
+      teamAgent={!form.modelOnly && form.state.visibility === 'team'}
       tiers={form.modelTiers}
     /> : null}
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>

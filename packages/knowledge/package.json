@@ -10,13 +10,15 @@
     }
   },
   "scripts": {
+    "test:knowledge-folders": "node --test --test-concurrency=1 --import tsx test/ensure-folder.test.ts test/native-create-policy-order.test.ts test/provider-version-writer.test.ts",
     "test:spreadsheet-publication": "node --test --test-concurrency=1 --import tsx test/spreadsheet-publication.test.ts test/spreadsheet-documents.test.ts test/spreadsheet-versions.test.ts test/provider-version-writer.test.ts",
-    "test:agent-document-home": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/agent-core-source-recovery.test.ts test/provisioning.test.ts",
+    "test:collab-presence": "node --test --test-concurrency=1 --import tsx test/collaboration-presence.test.ts",
+    "test:agent-document-home":"node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/agent-core-source-recovery.test.ts test/provisioning.test.ts",
     "test:document-workflow": "node --test --test-concurrency=1 --import tsx test/indexing-status.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx test/spreadsheet-person-displays.test.ts test/spreadsheet-versions.test.ts test/spreadsheet-inference-origin.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/native-root-db.test.ts test/page-summaries-db.test.ts",
     "test:documents-provider-fixture": "node --test --test-concurrency=1 --import tsx test/provider.test.ts",
-    "test:documents-recovery": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/native-create-policy-order.test.ts test/native-page-lock.test.ts test/provider-version-writer.test.ts test/version-events-db.test.ts",
+    "test:documents-recovery": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/native-create-policy-order.test.ts test/native-page-lock.test.ts test/provider-version-writer.test.ts test/version-events-db.test.ts test/workbook-preview.test.ts test/workbook-progress.test.ts test/task-set-workbooks.test.ts",
     "test:source-provenance": "node --test --test-concurrency=1 --import tsx test/native-search-hybrid.test.ts test/version-disclosure.test.ts test/version-disclosure-where.test.ts",
     "test:sync-projection": "node --test --import tsx test/sync-projection.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
@@ -26,7 +28,9 @@
     "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/platform-skills.test.ts test/platform-skill-catalogue.test.ts test/agent-skill-policy.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:agent-store": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/agent-core-source-recovery.test.ts test/provisioning.test.ts",
-    "test:folder-sync": "node --test --test-concurrency=1 --import tsx test/change-journal.test.ts test/sync-projection.test.ts"
+    "test:folder-sync": "node --test --test-concurrency=1 --import tsx test/change-journal.test.ts test/sync-projection.test.ts",
+    "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-sources.test.ts test/task-set-workbooks.test.ts test/task-set-artifacts.test.ts test/task-set-annotated-workbook.test.ts test/workbook-preview.test.ts test/workbook-progress.test.ts",
+    "test:workbook-file": "node --import tsx test/workbook-file-check.ts"
   },
   "dependencies": {
     "@chonkiejs/core": "0.0.11",

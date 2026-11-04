@@ -36,7 +36,9 @@ export type ComputerPageProps = {
    * Controls that read their own data and have no place in the page's model;
    * `saveStatus` is the line that says how a rename went.
    */
-  slots?: { activity?: ReactNode; overview?: ReactNode; saveStatus?: ReactNode; sessionsFooter?: ReactNode }
+  slots?: {
+    activity?: ReactNode; notice?: ReactNode; overview?: ReactNode; saveStatus?: ReactNode; sessionsFooter?: ReactNode
+  }
   teamName: string
   users: UserRecord[]
 }
@@ -95,6 +97,7 @@ export const ComputerPage = ({
             </span>
             {slots.saveStatus}
           </div>
+          {slots.notice}
           <TabBar
             ariaLabel={t('tabs.label')}
             collapse="never"

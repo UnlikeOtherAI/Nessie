@@ -154,7 +154,8 @@ export const roomFixture = (options: {
       findFirst: async () => null,
       create: async ({ data }: { data: { replyPlacement: string | null } }) => {
         runs.push({ replyPlacement: data.replyPlacement })
-        authority.register('00000000-0000-4000-8000-0000000000d1')
+        authority.register('00000000-0000-4000-8000-0000000000d1', { agentId: AGENT_ID, threadId: THREAD_ID, channelId: DM_ID,
+          principalUserId: null, replyPlacement: null })
         return { agentId: AGENT_ID, id: '00000000-0000-4000-8000-0000000000d1', status: 'pending', threadId: THREAD_ID }
       },
     },

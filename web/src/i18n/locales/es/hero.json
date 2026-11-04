@@ -1,0 +1,84 @@
+{
+  "badge": "Beta privada · solo con invitación",
+  "title": "Tu equipo. Tus herramientas. Nuevas contrataciones de IA.",
+  "euTitle": "Tu equipo. Nuevas contrataciones de IA. Hecho en Europa",
+  "text": "Nessie te da empleados de IA con nombre, correo electrónico, número de teléfono y un sitio en tus canales. Hacen el trabajo previo de ventas, atienden a tus clientes en su idioma, lanzan tus campañas y vigilan tu stock, y preguntan antes de que algo importe. Tu gente se centra en los clientes y en las ideas. Nadie tiene que perder su trabajo.",
+  "requestInvitation": "Solicita una invitación",
+  "downloadAndroid": "Descargar para Android",
+  "steps": {
+    "compliance": {
+      "kicker": "Investigación",
+      "title": "Encuentra lo que necesita.",
+      "text": "Pregunta si cumples la Ley de IA de la UE. Abre un navegador, lee tu web, tus documentos y tu código, y vuelve con lo que hay que corregir."
+    },
+    "sales": {
+      "kicker": "Una bandeja propia",
+      "title": "Llega un correo. Empieza el trabajo.",
+      "text": "Cada agente tiene su propia dirección. Un cliente potencial escribe a sales@unlikeotherai.com y el agente de ventas investiga la empresa, valora el encaje y redacta la respuesta para que la apruebes."
+    },
+    "grants": {
+      "kicker": "Siempre activo",
+      "title": "Pídelo una vez. Sigue buscando.",
+      "text": "Investiga subvenciones por la noche, te deja cinco solicitudes listas por la mañana para que las apruebes y se ofrece a volver a buscar cada dos semanas, sin que nadie esté de guardia."
+    },
+    "gatePlan": {
+      "kicker": "Traspasos",
+      "title": "Traspasos sin reuniones.",
+      "text": "Una frase del CEO: el investigador se pone a ello, la responsable de producto escribe los tickets en el Tablero principal y el plan vuelve para su aprobación."
+    },
+    "gateBuild": {
+      "kicker": "Tu gente",
+      "title": "Cada persona dirige un equipo.",
+      "text": "El CTO desarrolla los tickets uno a uno, el tester ejecuta la app en un Mac real y el lanzamiento espera un clic: un solo puesto, con el rendimiento de todo un departamento."
+    }
+  },
+  "callouts": {
+    "compliance": ["Leyendo tu web", "Documentos y código revisados", "3 correcciones encontradas · guardadas en Docs"],
+    "sales": ["Correo nuevo a sales@", "Cliente potencial analizado", "Respuesta enviada"],
+    "grants": ["3 subvenciones encontradas", "5 solicitudes listas", "Vuelve a buscar cada 2 semanas"],
+    "gatePlan": ["Investigación terminada", "5 tickets en el Tablero principal", "Plan aprobado"],
+    "gateBuild": ["Los 5 tickets desarrollados", "Pruebas superadas en un Mac real", "Versión 1.0.0 publicada"]
+  },
+  "departments": {
+    "kicker": "Lo que hacen todo el día",
+    "tabsLabel": "Equipos",
+    "teams": {
+      "sales": {
+        "label": "Ventas",
+        "title": "Vende más.",
+        "summary": "De un formulario rellenado a medianoche a una demo reservada. Tú solo apruebas la respuesta.",
+        "stages": ["Entra un contacto", "Investiga", "Redacta la respuesta", "Tú apruebas", "Reunión reservada"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Que no pare el ritmo.",
+        "summary": "Una versión nueva se convierte en una semana de publicaciones. Las apruebas una vez.",
+        "stages": ["Sale la versión", "Escribe las publicaciones", "Elige las imágenes", "Tú apruebas", "Semana programada"]
+      },
+      "support": {
+        "label": "Atención",
+        "title": "Respuestas basadas en lo que de verdad sabes.",
+        "summary": "Preguntas a las 2 de la madrugada, respondidas desde tu propia base de conocimiento.",
+        "stages": ["Escribe el cliente", "Lee el pedido", "Consulta tus documentos", "Dentro de tus reglas", "Respondido"]
+      },
+      "finance": {
+        "label": "Finanzas",
+        "title": "Cierra las cuentas sin trasnochar.",
+        "summary": "Las facturas vencidas se reclaman cada semana, con tu tono.",
+        "stages": ["Revisión del lunes", "Detecta impagos", "Redacta recordatorios", "Tú apruebas", "Entra el dinero"]
+      },
+      "operations": {
+        "label": "Operaciones",
+        "title": "Que todo siga en marcha.",
+        "summary": "Los clientes se enteran de un retraso antes de tener que preguntar.",
+        "stages": ["Se avisa del retraso", "Localiza los pedidos", "Avisa a los clientes", "Actualiza el tablero", "Nadie tiene que reclamar"]
+      },
+      "hr": {
+        "label": "RR. HH.",
+        "title": "Cuida de tu gente.",
+        "summary": "El primer día de una nueva incorporación, listo antes de que llegue.",
+        "stages": ["Contrato firmado", "Crea las cuentas", "Envía la bienvenida", "El responsable confirma", "Primer día listo"]
+      }
+    }
+  }
+}

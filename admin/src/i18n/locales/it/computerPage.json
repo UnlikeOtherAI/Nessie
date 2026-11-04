@@ -8,6 +8,11 @@
   "modelsDialog": "Modelli di IA su questo computer",
   "modelsNone": "Questo computer non esegue modelli di IA propri.",
   "deviceDialog": "Su questo dispositivo",
+  "ownerConfirmation": {
+    "body": "Nessie non può confermare che questo computer sia ancora tuo, quindi non mostra il suo team e non può usare i tuoi piani di IA personali. Confermalo per risolvere.",
+    "action": "Conferma che è mio",
+    "failed": "Impossibile confermare questo computer."
+  },
   "lifecycle": {
     "menu": "Spegni o rimuovi",
     "pause": "Spegni per ora",

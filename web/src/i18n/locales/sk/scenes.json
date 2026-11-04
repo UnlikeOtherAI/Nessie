@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agent",
+    "agentNames": {
+      "assistant": "Asistent",
+      "compliance": "Compliance",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Výskumník",
+      "sales": "Obchodník",
+      "tester": "Tester"
+    },
+    "handoff": "Odovzdané od {{from}} pre {{to}} · {{what}}",
+    "rail": {
+      "admin": "Správca",
+      "channels": "Kanály",
+      "clients": "Klienti",
+      "docs": "Dokumenty",
+      "projects": "Projekty"
+    },
+    "search": "Hľadať v UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Projekty",
+      "starred": "Obľúbené",
+      "threads": "Vlákna",
+      "unread": "Neprečítané správy"
+    },
+    "tabs": {
+      "agent": "Agent",
+      "board": "Tabuľa",
+      "docs": "Dokumenty",
+      "files": "Súbory",
+      "messages": "Správy",
+      "triggers": "Spúšťače"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agent prehliada",
+    "approval": {
+      "approve": "Schváliť",
+      "approved": "Schválené: {{name}}",
+      "askForChanges": "Požiadať o úpravy",
+      "waiting": "Čaká sa na {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Hotovo",
+        "progress": "Prebieha",
+        "testing": "Testovanie",
+        "todo": "Na spracovanie"
+      },
+      "name": "Hlavná tabuľa",
+      "summary": "{{name}} · tikety: {{count}}",
+      "ticketPill": "Hlavná tabuľa · Na spracovanie"
+    },
+    "draft": {
+      "approveAndSend": "Schváliť a odoslať",
+      "approveAndSendAll": "Schváliť a odoslať všetko",
+      "draft": "Koncept",
+      "edit": "Upraviť",
+      "sent": "Odoslané"
+    },
+    "mailTo": "Komu",
+    "research": {
+      "done": "Hotovo · zdroje: {{sources}}",
+      "reading": "Prečítané zdroje: {{sources}}",
+      "title": "Výskum DeepWater"
+    },
+    "severity": {
+      "high": "Vysoká",
+      "low": "Nízka",
+      "medium": "Stredná"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · pripravené na kontrolu",
+    "composer": "Napíšte CTO",
+    "hint": "Opýtajte sa na čokoľvek. Pracuje na pozadí a ozve sa vám, keď bude hotový.",
+    "history": [
+      "Spustite nočné testy na kancelárskom Macu",
+      "Skontrolujte pull requesty pre Smart Gate",
+      "Ktoré tikety zostávajú v tomto sprinte?"
+    ],
+    "loadMore": "Načítať ďalšie",
+    "newConversation": "Nová konverzácia",
+    "newConversationWith": "Nová konverzácia s CTO",
+    "reply": "Hotovo. Refaktor z utorka zaokrúhľoval DPH po riadkoch, nie po objednávke. Chyba je opravená, pridaný regresný test a PR #128 je otvorený na vašu kontrolu.",
+    "request": "Testy pokladne padajú na vetve main. Viete zistiť, prečo, opraviť to a otvoriť PR?",
+    "status": "pracuje",
+    "toast": "Hotovo – PR #128 je pripravený na kontrolu",
+    "toastTitle": "CTO · Upozornenie",
+    "work": [
+      "Prečítané posledných 12 commitov na vetve main",
+      "Testy pokladne spustené – 3 zlyhávajú",
+      "Opravené zaokrúhľovanie DPH v cart/total.ts",
+      "Všetkých 214 testov prešlo · PR #128 otvorený"
+    ]
+  },
+  "compliance": {
+    "ask": "Spĺňame požiadavky EU AI Act? Skontrolujte náš web, dokumenty a kód.",
+    "composer": "Napíšte Compliance",
+    "findings": [
+      "Jasne uviesť, kedy e-mail zákazníkovi napísal agent",
+      "Zaznamenávať, aký model a dáta používa každý agent",
+      "Pridať do chatu na webe upozornenie o umelej inteligencii"
+    ],
+    "pageTitles": [
+      "Nessie – AI zamestnanci pre váš tím",
+      "Ochrana súkromia a informácie o AI",
+      "Nariadenie (EÚ) 2024/1689 – povinnosti transparentnosti"
+    ],
+    "reading": [
+      "Prečítané stránky na unlikeotherai.com: 23",
+      "Prečítané pravidlá transparentnosti z AI Act",
+      "Prečítané dokumenty v sekcii Dokumenty: 14",
+      "Prehľadané súbory v repozitári nessie: 1 284"
+    ],
+    "saved": "Uložené do Dokumentov · kontrola AI Act",
+    "status": "kontroluje",
+    "sub": "Zásady, zmluvy a predpisy",
+    "summary": "Väčšinou v poriadku. Tri veci na opravu, od najdôležitejšej:",
+    "toast": "Kontrola AI Act je hotová – 3 odporúčania",
+    "toastTitle": "Compliance · Upozornenie"
+  },
+  "grants": {
+    "ack": "Nič sa nedeje. Pozriem sa na to a dám vám vedieť.",
+    "applications": [
+      "ZIM kooperačný projekt · žiadosť",
+      "KMU-innovativ osnova · Smart Gate",
+      "Krátka žiadosť do EIC Accelerator",
+      "List o zámere · výskumný partner",
+      "Žiadosť o potvrdenie spolufinancovania"
+    ],
+    "ask": "Existujú v Nemecku nejaké granty, ktoré by sme mohli využiť?",
+    "clock": "Ut 08:30",
+    "composer": "Napíšte asistentovi",
+    "day": "utorok",
+    "found": [
+      "ZIM – Centrálny inovačný program pre MSP",
+      "KMU-innovativ: informačné a komunikačné technológie",
+      "EIC Accelerator – Horizont Európa"
+    ],
+    "no": "Teraz nie",
+    "question": "Mám hľadať nové granty každé dva týždne?",
+    "ready": "Päť žiadostí je pripravených a napísaných podľa projektových dokumentov. Schváľte ich a odošlem ich.",
+    "researchQuestion": "Granty pre firmu s AI softvérom v Nemecku a ako získať tie najvhodnejšie",
+    "researching": "skúma",
+    "sub": "Váš osobný asistent",
+    "toast": "Odoslaných 5 žiadostí – o dva týždne skontrolujem znova",
+    "toastTitle": "Asistent · Upozornenie",
+    "trigger": "Spúšťač vytvorený · každý druhý pondelok, 08:00",
+    "writing": [
+      "Prečítané pravidlá financovania pre tri najlepšie možnosti",
+      "Načítaný plán a rozpočet z Dokumentov",
+      "Píšem päť žiadostí"
+    ],
+    "writingStatus": "píše žiadosti",
+    "yes": "Áno, každé dva týždne"
+  },
+  "gate": {
+    "build": {
+      "handoff": "Všetkých päť tiketov je hotových. Odovzdávam GATE-5 testerovi.",
+      "machine": "Kancelársky Mac · emulátor Androidu",
+      "released": "Vydaná verzia 1.0.0 na Google Play",
+      "releaseDetail": "Aplikácia Smart Gate 1.0.0 prešla všetkými testami na Macu. Vydať ju na Google Play?",
+      "releaseTitle": "Vydanie na schválenie",
+      "testLines": [
+        "Pripojené ku kancelárskemu Macu · macOS 15",
+        "Spustený emulátor Android Automotive",
+        "Nainštalovaná verzia Smart Gate 1.0.0 (zostava 42)",
+        "Spustených 18 UI testov · brána sa otvorila za 1,4 s"
+      ],
+      "testing": "testuje",
+      "toast": "Aplikácia Smart Gate 1.0.0 je dostupná",
+      "toastTitle": "CTO · Upozornenie"
+    },
+    "composer": "Napíšte do #general",
+    "plan": {
+      "approvalDetail": "Päť tiketov, asi dva týždne. CTO stavia, Tester kontroluje na skutočnom Macu.",
+      "approvalTitle": "Plán na schválenie",
+      "ask": "@Výskumník @PM potrebujeme, aby sa domáce brány otvárali automaticky z infotainmentu auta, keď prichádzame autom.",
+      "findings": [
+        "Ovládače Came, Nice a FAAC sa dajú ovládať cez Wi-Fi modul",
+        "Android Automotive umožňuje jedným klepnutím spustiť akciu, keď auto vstúpi do geofencingovej zóny"
+      ],
+      "handoff": "napísať tikety",
+      "researchQuestion": "Ktoré systémy brán sú najbežnejšie a ako ich dokáže auto otvoriť?",
+      "researching": "skúma",
+      "toast": "Plán schválený – 5 tiketov v hlavnej tabuli",
+      "toastTitle": "PM · Upozornenie",
+      "wroteOne": "Do hlavnej tabule bol zapísaný {{count}} tiket.",
+      "wroteOther": "Do hlavnej tabule boli zapísané tikety: {{count}}."
+    },
+    "sub": "Smart Gate · 3 členovia · 4 agenti",
+    "tickets": [
+      "Geofence pri vjazde",
+      "Prepojenie ovládača brány",
+      "Obrazovka brány v aute",
+      "Spárovanie auta a brány",
+      "Test hlavnej jednotky"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Zhoda",
+      "fitValue": "Vysoká",
+      "need": "Potreba",
+      "needValue": "E-maily od dopravcov a plánovanie výjazdov",
+      "next": "Ďalší krok",
+      "nextValue": "Ukážkový hovor tento týždeň",
+      "plan": "Tarif",
+      "planValue": "Nessie Cloud · 40 miest · 120 € mesačne"
+    },
+    "composer": "Napíšte do #sales",
+    "draftSubject": "Re: AI agenti pre náš dispečing? · dva termíny ukážky",
+    "lookups": [
+      "Vyhľadané Nordlicht Logistics: 320 ľudí, tri depá, Hamburg",
+      "Prečítaná ich stránka kariéry: prijímajú šesť dispečerov",
+      "Skontrolované CRM: žiadny predchádzajúci kontakt"
+    ],
+    "mailSnippet": "Máme 40 dispečerov na troch depách a pol dňa odpovedáme na rovnaké e-maily od dopravcov. Dokážu vaši agenti pomôcť?",
+    "mailSubject": "AI agenti pre náš dispečing?",
+    "morning": "Ranný prehľad predaja: 12 otvorených obchodov, 2 čakajú na našu odpoveď.",
+    "replied": "Odpovedané · záujemca pridaný do CRM",
+    "status": "analyzuje",
+    "sub": "4 členovia · 1 agent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: AI agenti pre náš dispečing?",
+      "ping": "Odpoveď od Nordlicht Logistics – ponúknuté termíny ukážky",
+      "pingTitle": "Obchodník · Upozornenie"
+    },
+    "verdict": "Silný záujemca. Tu je zhrnutie a návrh odpovede na schválenie."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "label": "Språkförslag",
+  "question": "Vill du läsa den här webbplatsen på {{language}}?",
+  "hint": "Du kan byta språk när som helst från menyn högst upp på sidan.",
+  "accept": "Ja, byt till {{language}}",
+  "decline": "Nej, behåll {{language}}"
+}

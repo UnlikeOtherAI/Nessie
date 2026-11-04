@@ -1,0 +1,25 @@
+{
+  "formLabel": "Kontaktivorm",
+  "writeTo": "Kirjutage aadressile <mail>{{email}}</mail> ja vastame ühe tööpäeva jooksul.",
+  "next": {
+    "title": "Mis edasi saab",
+    "text": "Iga sõnumi loeb läbi Nessie meeskonna liige ja vastab e-kirjaga. Kui soovite uudiseid, saate esmalt ühe e-kirja aadressi kinnitamiseks ning enne kinnitamist rohkem midagi.",
+    "direct": "Võite kirjutada ka otse aadressile <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Võtke meiega ühendust",
+    "description": "Öelge, kuidas saame aidata. Vastame e-kirjaga.",
+    "required": "tähistab kohustuslikku välja",
+    "email": "E-posti aadress",
+    "firstName": "Eesnimi",
+    "lastName": "Perekonnanimi",
+    "message": "Sõnum",
+    "marketing": "Saatke mulle e-kirjaga uudiseid ja pakkumisi. Võin igal ajal tellimuse lõpetada.",
+    "send": "Saada sõnum",
+    "success": "Aitäh! Teie sõnum on saadetud.",
+    "invalidEmail": "Sisestage kehtiv e-posti aadress.",
+    "failed": "Teie sõnumit ei õnnestunud saata. Proovige hetke pärast uuesti.",
+    "requiredField": "See väli on kohustuslik.",
+    "tooLong": "See on liiga pikk."
+  }
+}

@@ -5,7 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { RunExecuteJobPayloadSchema, parseProjectId, parseAgentId } from '@nessie/schemas'
 import { createNativeKnowledgeProvider, ensureCanonicalAgentCore, restoreArchivedAgentCoreDocument } from '@nessie/knowledge'
 import { runDatabaseTest } from './support.js'
 
@@ -49,8 +49,12 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     await files.delete(emptyVersion.attachmentId!, scope.organizationId, attribution)
     const pending = await seedRun(prisma, scope, 'Finish the original authorized request.')
     runIds.push(pending.runId)
+    // Legacy queues carried the session project beside the conversation's authority.
+    pending.payload.actorContext.tenant.projectId = parseProjectId(randomUUID())
+    pending.payload.creditBudgetIntent = { limitCredits: '3.25' }
     const oldJob = await prisma.queueJob.create({ data: { topic: 'run.execute', payload: pending.payload,
       status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
+    await prisma.agent.update({ where: { id: scope.agentId }, data: { defaultRunCreditCap: '0.25' } })
     await prisma.knowledgePage.update({ where: { id: empty.pageId }, data: { status: 'archived' } })
     const child = await prisma.agent.create({ data: { name: 'Source-borrowing worker',
       organizationId: scope.organizationId, projectId: scope.projectId, teamId: scope.teamId,
@@ -100,6 +104,13 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
         status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
       if (condition.live) await prisma.queueJob.create({ data: { topic: 'run.execute', payload: other.payload } })
     }
+    const mismatched = await seedRun(prisma, scope, 'A mismatched retained agent cannot poison recovery.')
+    runIds.push(mismatched.runId)
+    excluded.push(mismatched.runId)
+    const malformed = structuredClone(mismatched.payload)
+    malformed.agentId = parseAgentId(randomUUID())
+    await prisma.queueJob.create({ data: { topic: 'run.execute', payload: malformed,
+      status: 'dead', attempt: 3, maxAttempts: 3, errorMessage: 'Markdown attachment bytes not found' } })
     await Promise.all([sweepPendingThreadMessages(prisma), sweepPendingThreadMessages(prisma)])
     const recovered = await prisma.queueJob.findMany({ where: {
       idempotencyKey: `run-core-source-recovery:${pending.runId}`,
@@ -108,7 +119,12 @@ runDatabaseTest('an abandoned preclaim core read repairs and resumes once; a non
     for (const id of excluded) assert.equal(await prisma.queueJob.count({ where: {
       idempotencyKey: `run-core-source-recovery:${id}`,
     } }), 0, 'a live, started, admitted, stopping or terminal request cannot be replayed')
-    assert.deepEqual(recovered[0]!.payload, oldJob.payload)
+    const expected = RunExecuteJobPayloadSchema.parse(oldJob.payload)
+    expected.actorContext.tenant.projectId = parseProjectId(scope.projectId)
+    assert.deepEqual(recovered[0]!.payload, expected, 'only execution project routing is normalized')
+    assert.equal(expected.creditBudgetIntent?.limitCredits, '3.25', 'the original cap survives a tighter agent default')
+    assert.deepEqual((await prisma.queueJob.findUniqueOrThrow({ where: { id: oldJob.id } })).payload, oldJob.payload)
+    await prisma.agent.update({ where: { id: scope.agentId }, data: { defaultRunCreditCap: null } })
     assert.equal(requests(), 0, 'the sweep never performs research or inference')
     assert.equal((await prisma.queueJob.findUniqueOrThrow({ where: { id: oldJob.id } })).status, 'dead')
     await recoverUnstartedCoreRuns(prisma)

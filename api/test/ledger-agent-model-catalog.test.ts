@@ -105,7 +105,7 @@ test('lists on the Ledger API key alone when no signer is configured', async () 
   assert.deepEqual(models.map((option) => option.model), ['deepseek-v4-flash'])
 })
 
-test('lists only token-authorized chat-completions models from Ledger', async () => {
+test('lists only models whose agent endpoint the token grants', async () => {
   let requestedUrl: string | undefined
   let authorization: string | null | undefined
   let nessieContext: string | null | undefined
@@ -126,7 +126,14 @@ test('lists only token-authorized chat-completions models from Ledger', async ()
             display_name: 'GPT-5 mini',
             description: 'Fast chat model.',
             service: { id: 'openai', name: 'OpenAI' },
-            endpoints: ['chat/completions', 'embeddings'],
+            endpoints: ['chat/completions', 'responses', 'embeddings'],
+          },
+          {
+            // OpenAI agent turns are Responses calls; chat alone cannot carry them.
+            id: 'gpt-chat-only',
+            kind: 'service',
+            service: { id: 'openai', name: 'OpenAI' },
+            endpoints: ['chat/completions'],
           },
           {
             id: 'mistral-embed',

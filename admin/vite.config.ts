@@ -20,6 +20,56 @@ const apiProxy = {
   },
 }
 
+// The libraries every screen boots on ship as one `vendor` chunk. It changes
+// only when these packages change (or the admin starts using another part of
+// them), so an ordinary merge leaves it cached in every browser.
+const VENDOR_PACKAGES = new Set([
+  'react', 'react-dom', 'scheduler',
+  'react-router', 'react-router-dom', 'cookie', 'set-cookie-parser',
+  '@tanstack/react-query', '@tanstack/query-core',
+  'i18next', 'react-i18next', 'html-parse-stringify', 'void-elements', 'use-sync-external-store',
+  'zod',
+])
+const PACKAGE_NAME = /.*[\\/]node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)/
+
+const vendorChunk = (id: string): 'vendor' | undefined => {
+  // Rollup's CommonJS interop helpers are shared by React and every other
+  // CommonJS package; keeping them here stops the vendor chunk importing the entry.
+  if (id.startsWith('\0commonjsHelpers')) return 'vendor'
+  const name = PACKAGE_NAME.exec(id)?.[1]?.replace('\\', '/')
+  return name && VENDOR_PACKAGES.has(name) ? 'vendor' : undefined
+}
+
+// Each language's catalog is its own lazy chunk (src/i18n/catalogs.ts); name
+// it after its language so a network log says which one a browser fetched.
+const LOCALE_CATALOG = /[\\/]i18n[\\/]locales[\\/]([^\\/]+)[\\/]catalog\.ts$/
+const LOCALE_NAMESPACE = /[\\/]i18n[\\/]locales[\\/]([^\\/]+)[\\/]([^\\/]+)\.json$/
+
+type ModuleInfoLookup = { getModuleInfo: (id: string) => { importers: readonly string[] } | null }
+
+// A few helpers import an en-GB namespace directly as default copy. Left to
+// Rollup, those JSON modules land in the entry chunk and the en-GB catalog
+// chunk imports the entry — which is still awaiting that very catalog in
+// main.tsx's top-level await, so the page never renders. Each such namespace
+// gets a chunk of its own that both import instead, so a helper on a lazy
+// screen still loads its copy only with that screen.
+// scripts/check-bundle-budget.mjs fails the build if a locale chunk imports the entry again.
+const bundleChunk = (id: string, { getModuleInfo }: ModuleInfoLookup): string | undefined => {
+  const [, locale, namespace] = LOCALE_NAMESPACE.exec(id) ?? []
+  if (namespace && getModuleInfo(id)?.importers.some((importer) => !LOCALE_CATALOG.test(importer))) {
+    return `i18n-${locale}-${namespace}`
+  }
+  return vendorChunk(id)
+}
+
+const bundleOutput = {
+  manualChunks: bundleChunk,
+  chunkFileNames: ({ facadeModuleId }: { facadeModuleId: string | null }) => {
+    const locale = facadeModuleId ? LOCALE_CATALOG.exec(facadeModuleId)?.[1] : undefined
+    return `admin-assets/${locale ? `locale-${locale}` : '[name]'}-[hash].js`
+  },
+}
+
 // Browser traffic may use the Vite `/api` proxy. An executor runs outside that
 // browser, so it receives this direct API origin in its pairing invitation.
 export const resolveExecutorApiPublicUrl = (
@@ -86,8 +136,29 @@ export default defineConfig(({ command, mode }) => {
         ),
       },
     } : {}),
-  plugins: [react(), tailwindcss()],
-  build: { assetsDir: 'admin-assets' },
+  plugins: [react(), tailwindcss(), ...(includeAttachmentViewerFixture ? [{
+    name: 'attachment-workbook-download-fixture',
+    configureServer(server: import('vite').ViteDevServer) {
+      server.middlewares.use((request, response, next) => {
+        const path = '/api/knowledge-base/pages/10000000-0000-4000-8000-000000000020'
+          + '/versions/10000000-0000-4000-8000-000000000022/workbook-progress/download'
+        if (request.method !== 'GET' || request.url?.split('?')[0] !== path
+          || request.headers.authorization !== 'Bearer attachment-viewer-fixture') return next()
+        const referer = new URL(request.headers.referer ?? '/', 'http://fixture.invalid')
+        const scene = referer.searchParams.get('scene')
+        if (!referer.pathname.endsWith('/e2e/attachment-viewer/index.html')
+          || !['download-pending', 'download-error'].includes(scene ?? '')) return next()
+        const timer = setTimeout(() => {
+          response.writeHead(503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+          response.end(JSON.stringify({ error: {
+            code: 'FIXTURE_DOWNLOAD_REFUSED', message: 'Fixture download refusal',
+          } }))
+        }, scene === 'download-pending' ? 10_000 : 0)
+        response.once('close', () => clearTimeout(timer))
+      })
+    },
+  }] : [])],
+  build: { assetsDir: 'admin-assets', rollupOptions: { output: bundleOutput } },
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
   ...(includeUiCatalogFixture ? { optimizeDeps: { entries: ['e2e/ui-catalog/index.html'] } } : {}),
@@ -138,6 +209,7 @@ export default defineConfig(({ command, mode }) => {
     build: {
       assetsDir: 'admin-assets',
       rollupOptions: {
+        output: bundleOutput,
         input: {
           app: resolve(__dirname, 'index.html'),
           ...(includeMemberManagementFixture ? {
