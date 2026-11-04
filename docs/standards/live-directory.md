@@ -75,8 +75,9 @@ including their direct storage writes. Notifications contain only resource ids;
 titles, bodies and access lists never cross the team notification lane. The team
 comes from the space owner's agent, or the non-root owning project, matching
 `knowledgeSpaceInTeamWhere`. A cross-team transfer notifies both owning teams.
-A rollback delivers nothing. Autosaves that only advance version pointers do
-not notify the directory.
+A rollback delivers nothing. Inserting a new document/file version or changing
+the published version publishes the same id-only hint. Same-version autosaves
+and open-version marker changes stay quiet.
 
 The shared team-query activity bridge coalesces listeners into one exact
 `GET /api/knowledge-base/directory/pages/:id` or `spaces/:id` metadata read.
@@ -84,6 +85,11 @@ These presenters retain selected-team, live space/share access and retained
 version-source checks. Page responses reuse the body-free summary projection;
 space responses provide one viewer-specific Finder root row. No full tree,
 space catalogue or database reload is used.
+
+A changed latest-version id, published-version id or published-only projection
+invalidates that document's cached body and history. An open view reads the
+new content; a cached inactive view is stale before its next opening.
+Metadata-only changes retain the body and do not reset an editor's contents.
 
 The adapter repairs loaded Finder trees, parent child ids, the project Docs
 projection, space/root rows, Get Info titles, project Recent documents and
