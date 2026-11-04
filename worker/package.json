@@ -153,7 +153,7 @@
     "test:web-gathering": "node --test --test-concurrency=1 --import tsx src/run/web-page-reader.test.ts src/run/web-gathering-catalog.test.ts src/run/tool-catalog-adapter.test.ts src/run/capability-worker.test.ts src/run/execute/research-routing.test.ts src/run/execute/prompt.test.ts"
   },
   "dependencies": {
-    "@deep/agent": "github:UnlikeOtherAI/deep.agent#d2e8f562b0218613af0f2738abdb06bbbfee7714&path:packages/agent",
+    "@deep/agent": "github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent",
     "@kreuzberg/node": "4.10.2",
     "@nessie/agent-mail": "workspace:*",
     "@nessie/board-source-providers": "workspace:*",
