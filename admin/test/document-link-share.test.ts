@@ -44,6 +44,11 @@ test('native sharing requires capability and matching successful acknowledgement
       detail: { id: JSON.parse(data).id, outcome: 'failed' },
     }))
     await assert.rejects(shareDocumentLink('Document', 'https://nessie.works/document'), DocumentLinkShareError)
+    host.ReactNativeWebView.postMessage = () => undefined
+    const controller = new AbortController()
+    const pending = shareDocumentLink('Document', 'https://nessie.works/document', controller.signal)
+    controller.abort()
+    await assert.rejects(pending, { name: 'AbortError' })
   } finally {
     if (previous) Object.defineProperty(globalThis, 'window', previous)
     else Reflect.deleteProperty(globalThis, 'window')
