@@ -106,6 +106,11 @@ database is needed. Each label must return to its original text and width.
 capture, `SIDEBAR_RESIZE_BASELINE=1` records the stuck names and requires the
 regression to reproduce. This browser suite stays outside CI.
 
+## Page loading
+
+Channel recency, unread DMs, agent activity and conversation lists, background
+suggestions, and alert reads use the [page-loading gates](page-loading.md).
+
 ## Optional product counts
 
 `pnpm exec turbo run test:product-usage --filter=@nessie/admin --concurrency=2`
