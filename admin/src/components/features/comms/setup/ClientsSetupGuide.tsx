@@ -101,6 +101,7 @@ export const ClientsSetupGuide = ({
 
       <SetupStep number={2} testId="clients-setup-answer" title={t('setup.guide.answer.title')}>
         <p className="text-sm text-[color:var(--tx2)]">{t('setup.guide.answer.body')}</p>
+        <p className="text-sm text-[color:var(--tx2)]">{t('setup.guide.answer.services')}</p>
         <div className="flex flex-wrap items-center gap-2">
           {first ? (
             <Link className="admin-button admin-button-primary" to={`/comms/accounts/${encodeURIComponent(first.id)}`}>

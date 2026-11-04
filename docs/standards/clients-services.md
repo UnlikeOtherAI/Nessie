@@ -288,6 +288,11 @@ with a structural note (`commsServiceHandoverReason`). Each settlement writes
 one `service_request` activity and one `clients.service.settled` audit entry
 with ids, status and reason, never field values.
 
+Calendar credentials are pinned through `connectionId` to the service's
+configured account before they are opened. Free/busy queries that service's
+named calendar. A missing account or scope fails the service; it never opens
+a new connection or permission card from the confined run.
+
 ## Admin surface
 
 - **Home.** `admin/src/components/features/comms/services/ChannelServicesSection.tsx`

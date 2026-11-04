@@ -752,7 +752,8 @@
         "open": "Wählen, wer auf {{channel}} antwortet",
         "docs": "Aufschreiben, was Agenten wissen sollen",
         "replies": "Gespeicherte Antworten",
-        "perChannel": "Das wählen Sie auf jedem Kanal, sobald er verbunden ist."
+        "perChannel": "Das wählen Sie auf jedem Kanal, sobald er verbunden ist.",
+        "services": "Legen Sie im Kanal Dienste an, wenn der Agent eine Bestellung prüfen oder eine Buchung vornehmen soll. Jeder Dienst darf nur die von Ihnen gewählte App, den Teambrowser oder den Kalender verwenden."
       },
       "records": {
         "title": "Kundendaten führen",

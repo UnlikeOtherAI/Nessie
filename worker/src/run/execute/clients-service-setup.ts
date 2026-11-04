@@ -126,6 +126,19 @@ export const loadClientsServiceRun = async (
   return { request: rest, service: { ...service, capability: capability.data } }
 }
 
+/** The account and calendar pinned to this service, rechecked before a credential is opened. */
+export const clientsServiceCalendarFor = async (context: {
+  prisma: PrismaClient; run: { id: string }; actorContext: ActorLike
+}): Promise<Extract<CommsServiceCapability, { kind: 'calendar' }> | null> => {
+  if (!isClientsServiceRun(context.actorContext)) return null
+  const requestId = clientsServiceRequestIdOf(context.actorContext)
+  const state = requestId ? await loadClientsServiceRun(context.prisma, { requestId, runId: context.run.id }) : null
+  if (!state || state.request.status !== 'running' || state.service.pausedAt
+    || state.service.revision !== state.request.serviceRevision) throw new Error(CLIENTS_SERVICE_ENDED)
+  if (state.service.capability.kind !== 'calendar') throw new Error(CLIENTS_SERVICE_RUN_REFUSAL)
+  return state.service.capability
+}
+
 /** Whether the run has spent its fixed bound: calls it has made, or time since it started. */
 export const clientsServiceBudgetSpent = async (
   prisma: PrismaClient,

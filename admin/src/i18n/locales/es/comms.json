@@ -752,7 +752,8 @@
         "open": "Elegir quién responde en {{channel}}",
         "docs": "Escribir lo que los agentes deben saber",
         "replies": "Respuestas guardadas",
-        "perChannel": "Esto lo eliges en cada canal una vez conectado."
+        "perChannel": "Esto lo eliges en cada canal una vez conectado.",
+        "services": "Configure servicios en el canal para que el agente consulte un pedido o haga una reserva. Cada servicio solo puede usar la aplicación, el navegador del equipo o el calendario que elija."
       },
       "records": {
         "title": "Guarda las fichas de clientes",

@@ -28,15 +28,17 @@ export const BatchReviewDialog = ({ batch, onClose, onSent }: {
   const { changed, reread, retry, state } = useOutreachReview(batch.id)
   const send = useSendOutreachBatch()
   const [error, setError] = useState('')
-  const preview: OutreachBatchPreview | null = state.phase === 'ready' ? state.preview : null
+  const preview: OutreachBatchPreview | null = state.phase === 'ready' && state.preview.batchId === batch.id
+    ? state.preview : null
   const count = preview?.recipients ?? 0
   const scheduled = Boolean(preview?.scheduledFor)
   const press = () => {
-    if (!preview || count === 0) return
+    if (!preview || count === 0 || state.phase !== 'ready') return
     setError('')
-    send.mutateAsync({ expectedRevision: batch.revision, id: batch.id }).then(onSent).catch((failure: unknown) => {
+    send.mutateAsync({ expectedRevision: state.revision, id: batch.id }).then(onSent).catch((failure: unknown) => {
       // The audience moved under the dialog: the number on the button is no longer the truth, so it reads again.
-      if (outreachErrorCode(failure) === 'OUTREACH_AUDIENCE_NOT_READY') reread()
+      if (['OUTREACH_AUDIENCE_NOT_READY', 'OUTREACH_REVISION_CONFLICT', 'OUTREACH_RENDERING_STALE']
+        .includes(outreachErrorCode(failure) ?? '')) reread()
       else setError(refusal(failure, t('review.sendFailed')))
     })
   }

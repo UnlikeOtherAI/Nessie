@@ -752,7 +752,8 @@
         "open": "Scegli chi risponde su {{channel}}",
         "docs": "Scrivi cosa devono sapere gli agenti",
         "replies": "Risposte salvate",
-        "perChannel": "Lo scegli su ogni canale una volta collegato."
+        "perChannel": "Lo scegli su ogni canale una volta collegato.",
+        "services": "Definisca i servizi sul canale quando l’agente deve controllare un ordine o effettuare una prenotazione. Ogni servizio usa solo l’app, il browser del team o il calendario che sceglie."
       },
       "records": {
         "title": "Tieni le schede clienti",
