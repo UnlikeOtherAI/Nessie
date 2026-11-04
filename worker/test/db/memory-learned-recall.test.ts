@@ -485,7 +485,25 @@ runDatabaseTest('a failed admission waits with its thought, and the asker\'s nex
   })
 })
 
-runDatabaseTest('without NESSIE_REMEMBER_URL, or with the agent\'s memory off, everything is as it was', async (t) => {
+runDatabaseTest('switching memory off hides local procedure indexes while ordinary recall stays available', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const lesson = await insertRoomThought(pool, s, s.a, 'A reusable read-only document check.')
+    const fact = await insertRoomThought(pool, s, s.a, 'Stand-ups are at nine.')
+    await prisma.thought.update({ where: { id: lesson }, data: { memoryType: 'procedural', metadata: {
+      learning: { kind: 'procedure', state: 'candidate', descriptor: 'Read-only document check',
+        applicability: 'Checking a document.', toolNames: [], evidence: { runIds: [], toolCallIds: [] },
+        supersedes: [], uncertainty: 0.5, provenance: 'observed' },
+    } } })
+    const before = await recallIn(prisma, pool, s, { team: s.a, userId: s.devId })
+    assert.ok(before.memories.some(row => row.id === lesson))
+    await prisma.agent.update({ where: { id: s.a.agentId }, data: { memoryEnabled: false } })
+    const off = await recallIn(prisma, pool, s, { team: s.a, userId: s.devId })
+    assert.ok(!off.memories.some(row => row.id === lesson))
+    assert.ok(off.memories.some(row => row.id === fact))
+  })
+})
+
+runDatabaseTest('without NESSIE_REMEMBER_URL, or with the agent\'s memory off, ordinary recall is as it was', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
     assert.equal(loadLearnedMemoryService(prisma, { env: {} }), null)
     const thoughtId = await insertRoomThought(pool, s, s.a, 'Stand-ups are at nine.')

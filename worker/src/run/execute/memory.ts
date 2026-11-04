@@ -3,6 +3,7 @@ import {
   constrainScopesToDestination,
   constrainScopesToProjectWrite,
   loadThoughtDisclosureLineage,
+  learningMetadataOf,
   logRecalls,
   resolveAccessibleScopes,
   searchAndLogThoughtsInScopes,
@@ -24,7 +25,7 @@ import type { RunContext } from './types.js'
 import type { RequestedReadAsker } from './disclosure-basis.js'
 import { type PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
-import { buildLearnedContext, type LearnedContext, type LearnedRecall } from '../learned-memory.js'
+import { agentMemoryEnabled, buildLearnedContext, type LearnedContext, type LearnedRecall } from '../learned-memory.js'
 import { learnedRecallFor, learnedShownByThoughts, type RecallDeps } from './learned-recall.js'
 import { memorySectionBudgetTokens, packMemorySection, renderMemorySection,
   type RenderedMemorySection } from './memory-budget.js'
@@ -318,8 +319,12 @@ export const recallMemories = async (
     // recalled, an organisation- or person-wide audience included.
     const inTeam = await thoughtIdsInTeam(db, found.map((result) => result.id),
       resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }))
+    const allowDocuments = Boolean(requestedBy || options.exactMemoryId)
+      || !found.some(result => learningMetadataOf(result.metadata))
+      || await agentMemoryEnabled(deps.prisma, context.agent.id)
     const retained = found.filter((result) => inTeam.has(result.id)
-      && !personalIds.has(result.id) && !isSuppressedMemory(result.metadata))
+      && !personalIds.has(result.id) && !isSuppressedMemory(result.metadata)
+      && (allowDocuments || !learningMetadataOf(result.metadata)))
     if (retained.length === 0) return retained
     const loaded = await loadThoughtDisclosureLineage(db, retained.map((result) => result.id))
     const lineages = loaded.filter((lineage) => thoughtWithinReach(lineage, reachableScopes)

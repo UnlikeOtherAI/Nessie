@@ -119,6 +119,8 @@ export type ConsolidateRunMemoriesInput = RunMemoryConsolidateJobPayload & {
 
 export type ConsolidationConfig = CaptureConfig & {
   extractCandidates: ConsolidationCandidateExtractor
+  /** The agent switch controls learned documents; ordinary facts and run episodes retain their existing policy. */
+  learnedDocumentsEnabled?: boolean
   /** The agent-document writer; without it an agent preference stays personal. */
   applyAgentPreference?: AgentPreferenceWrite
   /**
@@ -333,7 +335,7 @@ export const consolidateRunMemories = async (
   const shared = isSharedAgent(run)
   // A failed or cancelled run files only its deterministic episode: no
   // extraction call learns from it in this wave.
-  const candidates = unsuccessful
+  const selected = unsuccessful
     ? [buildUnsuccessfulRunEpisode(run, messages, await loadUnsuccessfulRunFacts(config.pool, run))]
     : selectConsolidationCandidates(run, messages, await extractConsolidationCandidates({
       classify: shared,
@@ -341,6 +343,8 @@ export const consolidateRunMemories = async (
       evidence: await loadLearningCaptureEvidence(config.pool, run.run_id),
       messages,
     }))
+  const candidates = config.learnedDocumentsEnabled === false
+    ? selected.filter(candidate => !candidate.learning) : selected
   const teamId = run.owning_team_id ?? run.team_id
   const names = shared ? await sourceNames(config, run, messages) : null
   const identifiers = names

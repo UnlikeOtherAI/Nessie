@@ -77,11 +77,12 @@ const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
   const financeRoom = await room('finance', [ceo.id, cfo.id])
   const notesRoom = await room('petra-notes', [ceo.id])
   const sharedAgent = await prisma.agent.create({
-    data: { name: 'Docs', organizationId: organization.id, teamId: team.id, visibility: 'team' },
+    data: { memoryEnabled: true, name: 'Docs', organizationId: organization.id, teamId: team.id, visibility: 'team' },
   })
   const privateAgent = await prisma.agent.create({
     data: {
       name: 'Petra Helper',
+      memoryEnabled: true,
       organizationId: organization.id,
       ownerUserId: ceo.id,
       projectId: project.id,
@@ -248,6 +249,27 @@ const learnedBody = (steps: string) => renderProcedureMarkdown({ applicability: 
   'completion-checks': 'Check the report.', recovery: 'Stop on a mismatch.', 'evidence-and-limitations': 'Observed once.' })
 const learnedFields = { descriptor: 'Prepare a report', applicability: 'Preparing this report.',
   procedure: { toolNames: [] }, uncertainty: 0.5, provenance: 'observed' }
+
+runDatabaseTest('the memory switch stops learned-document capture without changing ordinary fact capture', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    for (const enabled of [false, true]) {
+      await prisma.agent.update({ where: { id: s.sharedAgentId }, data: { memoryEnabled: enabled } })
+      const { ids, payload } = await completedRun(prisma, s, { agentId: s.sharedAgentId, askedBy: s.ceoId,
+        channelId: s.financeRoomId, turns: [{ from: s.ceoId, text: 'Read the report, then check its totals.' },
+          { from: null, text: 'The report totals agree.' }] })
+      await prisma.toolCall.create({ data: { runId: payload.runId, agentId: s.sharedAgentId,
+        toolName: 'ledger_export', inputSummary: '', success: true, startedAt: new Date() } })
+      await consolidate(prisma, pool, payload, () => ({ candidates: [
+        { ...learnedFields, kind: 'procedure', content: learnedBody('Use ledger_export to read the report.'),
+          procedure: { toolNames: ['ledger_export'] }, importance: 0.8, sourceMessageIds: [ids[0]] },
+        { kind: 'knowledge', content: 'The report totals agree.', importance: 0.7, sourceMessageIds: [ids[0]] },
+      ] }))
+      const rows = await thoughtsOf(pool, s.organizationId)
+      assert.equal(rows.some(row => row.metadata?.['learning']), enabled)
+      assert.ok(rows.some(row => row.content === 'The report totals agree.'))
+    }
+  })
+})
 
 runDatabaseTest('a shared agent\'s procedure from the locked finance room goes team-wide only once obscured', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
