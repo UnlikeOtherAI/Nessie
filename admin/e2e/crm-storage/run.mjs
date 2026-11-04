@@ -80,7 +80,7 @@ try {
       await shot('crm-mapping')
       await page.goto(`${adminUrl}/settings/accounts`)
       await page.getByRole('navigation').first().waitFor()
-      await page.getByRole('heading', { name: 'Your connections', exact: true }).waitFor()
+      await page.getByRole('heading', { name: 'Connected accounts', exact: true }).waitFor()
       if (!before) assert.equal(await page.locator('a[href="/settings/hubspot"]').count(), 0)
       await shot('your-settings')
       await page.goto(`${adminUrl}/admin/apps`)
