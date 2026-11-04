@@ -1085,7 +1085,7 @@
     "linkFailed": "Added to your CRM, but {{contact}} could not be linked to them. Choose them here to finish."
   },
   "person": {
-    "notReached": "Not reached yet",
+    "notReached": "No linked channel activity yet",
     "lastActive": "last active {{time}}",
     "duplicate": "{{name}} is linked to this person too, and may be the same contact.",
     "noIdentities": "No emails or numbers are linked to this person yet.",

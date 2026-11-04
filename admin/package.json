@@ -341,6 +341,7 @@
     "test:tool-groups": "node scripts/run-tests.mjs unit test/tool-group-evaluation-webmcp.test.ts",
     "test:e2e:login-hierarchy": "node e2e/login-hierarchy/verify.mjs",
     "test:crm-storage": "node --import tsx --test test/admin-menu-model.test.ts test/add-contacts-model.test.ts test/comms-crm-setup-errors.test.ts test/personal-settings-navigation.test.ts test/deep-crm-readiness-copy.test.ts",
+    "test:e2e:crm-person": "node e2e/crm-person/run.mjs",
     "test:e2e:crm-storage": "node e2e/crm-storage/run.mjs"
   },
   "dependencies": {

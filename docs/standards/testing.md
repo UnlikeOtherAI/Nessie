@@ -27,6 +27,10 @@ applies to package tests and their workspace dependencies.
 The Site Agent route catalog and chat contract in
 `packages/schemas/src/site-agent-{routes,chat}.ts` belong to the API and admin;
 `packages/schemas/src/landing-teams.ts` belongs to the API and public website.
+`packages/schemas/src/{clients-profile-model,crm-journal}.ts` belong to the API
+and admin. Changes limited to exports of these audited browser contracts in
+the schema barrel also skip native packaging. Other barrel changes remain
+native inputs.
 These browser-only contracts skip native packaging and edge publication. The native-input
 regression gate checks their actual exported identifiers and import paths in
 native sources and runtime dependencies. A consumer of those contracts requires

@@ -174,7 +174,7 @@ const walk = async (browser, provider, width) => {
     await page.goto(recordPath('person', 'person-1'))
     // A person's record is the page about them, at the generic address too:
     // who they are in Clients sits under their CRM fields.
-    await page.getByTestId('person-reach').getByText('Not reached yet', { exact: true }).waitFor()
+    await page.getByTestId('person-reach').getByText('No linked channel activity yet', { exact: true }).waitFor()
     await page.getByRole('heading', { name: 'Emails and numbers', exact: true }).waitFor()
     assert.equal(await page.getByRole('tab', { name: 'Conversations', exact: true }).count(), 0,
       'A person nobody has reached showed an empty Conversations tab')
