@@ -16,6 +16,7 @@ import {
 
 import { useEffect, useRef } from 'react'
 import { decodeJwtPayload } from '@nessie/client-core'
+import { accessTokenTiming } from '../../lib/access-token-timing'
 import { getBaseUrl } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -234,7 +235,9 @@ export const useEventStream = (input: {
       forgetEventStreamPosition()
       return
     }
-    if (!input.enabled || content.key === null) {
+    // A bearer already past its `exp` is refused; the startup or return
+    // renewal replaces it, and the new token opens the connection.
+    if (!input.enabled || content.key === null || accessTokenTiming(token) === 'expired') {
       return
     }
 

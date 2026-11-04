@@ -19,11 +19,13 @@ export const alertReaderWhere = (input: UserAlertVisibilityInput): Prisma.UserAl
   const current = input.currentAuthority
   if (current) return current.organizationId === input.organizationId && current.userId === input.userId
     && current.teamId === input.teamId
-    ? { organization: { is: { externalOrgId: { not: null } } } }
+    ? { organization: { is: { id: input.organizationId, externalOrgId: { not: null } } } }
     : { id: { in: [] } }
+  // The row's organisation and recipient are already these; naming them here
+  // keeps each subquery to one organisation and one person.
   return {
-    organization: { is: { externalOrgId: null } },
-    user: { uoaSub: null, organizationMembers: { some: {
+    organization: { is: { id: input.organizationId, externalOrgId: null } },
+    user: { id: input.userId, uoaSub: null, organizationMembers: { some: {
       deactivatedAt: null, organizationId: input.organizationId,
     } } },
   }
@@ -31,6 +33,6 @@ export const alertReaderWhere = (input: UserAlertVisibilityInput): Prisma.UserAl
 
 export const alertAdministratorWhere = (input: UserAlertVisibilityInput): Prisma.UserAlertWhereInput =>
   input.currentAuthority ? isAdminRole(input.currentAuthority.organizationRole) ? {} : { id: { in: [] } }
-    : { user: { organizationMembers: { some: {
+    : { user: { id: input.userId, organizationMembers: { some: {
       deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] },
     } } } }

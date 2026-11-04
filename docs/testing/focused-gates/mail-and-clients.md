@@ -60,6 +60,8 @@ Outreach batches and message templates follow [outreach](../../standards/outreac
 review-before-Send, loss of the manager grant, same-manager replacement reviews
 (including a newly observed contact language), and changes before a delayed approval effect.
 The team-admin gate rechecks exact approved WhatsApp revisions at admission.
+`test:alerts` on `@nessie/db` also verifies service-health alerts stay in the
+channel's tenant/team and disappear through service recovery without deleting their rows.
 The worker gate includes two OS sender processes overlapping on one batch; the
 same fixture runs before the full worker replicas start in `test:smoke:multi`.
 The local headless admin journey is `test:e2e:outreach`; customer services uses

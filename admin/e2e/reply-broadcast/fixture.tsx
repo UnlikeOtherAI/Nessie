@@ -26,12 +26,12 @@ const channel = ChannelRecordSchema.parse({
   viewerCanPost: true, viewerCanManage: true, viewerCanManageAgents: true, viewerIsMember: true,
   createdAt: '2026-10-23T09:00:00Z', updatedAt: '2026-10-23T09:00:00Z',
 })
-const root = {
+const root: ThreadMessageRecord = {
   id: id(7), threadId: id(2), userId: viewer.id, role: 'user',
   content: 'The shared controls are ready for review. Can you check the reply flow?',
   createdAt: '2026-10-23T09:00:00Z', reactions: [], attachmentCount: 0, metadata: {},
   author: { id: viewer.id, displayName: viewer.displayName },
-} satisfies ThreadMessageRecord
+}
 const reply = { ...root, id: id(8), rootMessageId: root.id,
   content: 'I will check both the inbox and the channel thread.', createdAt: '2026-10-23T09:01:00Z' }
 const activity: ThreadActivity = {
@@ -42,19 +42,32 @@ const activity: ThreadActivity = {
 }
 const delivered: ThreadMessageRecord[] = [reply]
 const requests: Array<Record<string, unknown>> = []
+const reactionRequests: Array<{ messageId: string; emoji: string }> = []
 let release: (() => void) | undefined
 let reject: (() => void) | undefined
 Object.assign(window, { __replyBroadcast: {
-  requests, release: () => release?.(), fail: () => reject?.(),
+  requests, reactionRequests, release: () => release?.(), fail: () => reject?.(),
 } })
 const client = {
   get: async (path: string) => {
-    if (path.includes('/messages/')) return { message: root }
+    if (path.includes('/messages/')) return { message: structuredClone(root) }
     if (path === '/api/users') return [viewer]
     return []
   },
-  getPage: async () => ({ data: [...delivered], meta: { hasMore: false, nextCursor: null } }),
+  getPage: async () => ({ data: structuredClone(delivered), meta: { hasMore: false, nextCursor: null } }),
   post: async (path: string, body: Record<string, unknown>) => {
+    if (path.endsWith('/reactions')) {
+      const messageId = path.split('/').at(-2)
+      const message = [root, ...delivered].find(entry => entry.id === messageId)
+      if (!message) throw new Error('Unknown reaction target')
+      const emoji = String(body.emoji)
+      reactionRequests.push({ messageId: message.id, emoji })
+      const existing = message.reactions?.find(entry => entry.emoji === emoji && entry.userId === viewer.id)
+      message.reactions = existing ? message.reactions!.filter(entry => entry.id !== existing.id)
+        : [...(message.reactions ?? []), { id: id(50), messageId: message.id, emoji, userId: viewer.id,
+          agentId: null, onBehalfOfUserId: null, createdAt: '2026-10-23T10:00:00Z' }]
+      return { ok: true }
+    }
     if (!path.endsWith('/messages')) return {}
     requests.push(body)
     await new Promise<void>((resolve, refuse) => {

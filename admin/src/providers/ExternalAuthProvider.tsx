@@ -11,6 +11,7 @@ import type { AuthSessionState } from '@nessie/client-core'
 import { ExternalAuthNotice } from '../components/overlays/ExternalAuthNotice'
 import i18n from '../i18n/i18n'
 import { completeExternalAuthCallback, type ExternalAuthCompletionResult } from '../lib/external-auth-completion'
+import { browserHandoffTarget } from '../lib/browser-handoff'
 import { completedExternalAuthCallbackCache, readPendingExternalAuth } from '../lib/pkce'
 import { isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
@@ -67,6 +68,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
     return createExternalAuthCallbackHub(async (envelope) => {
       const result = await completeExternalAuthCallback({
         addAccount: (value) => addAccountRef.current(value),
+        browserHandoffTarget: browserHandoffTarget(),
         envelope,
         login: (value) => loginRef.current(value),
         recoveryExchange: (value, target, sourceUserId) => recoveryRef.current(value, target, sourceUserId),
@@ -86,7 +88,14 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         }
         return false
       }
-      if (result.outcome === 'completed') {
+      if (result.outcome === 'completed' && result.tenantHandoffUrl) {
+        // The session already carries its verified destination. The return
+        // is consumed here, once, and the spent callback URL is replaced so
+        // Back cannot land on it; the waiting card stays up until the
+        // document leaves.
+        forgetTenantReturn()
+        window.location.replace(result.tenantHandoffUrl)
+      } else if (result.outcome === 'completed') {
         navigateRef.current(result.returnPath)
       } else {
         publishTerminalResult(

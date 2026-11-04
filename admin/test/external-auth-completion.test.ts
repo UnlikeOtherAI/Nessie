@@ -54,12 +54,14 @@ const envelope = (code: string, state: string | null) => ({
 const complete = (input: {
   callback: ReturnType<typeof envelope>['callback'] | { kind: 'cancelled'; state: string | null }
     | { error: string; kind: 'provider-error'; state: string | null }
-  addAccount?: () => Promise<void>
-  login?: () => Promise<void>
-  recovery?: () => Promise<SessionPayload>
+  addAccount?: (value: Record<string, unknown>) => Promise<void>
+  browserHandoffTarget?: string | null
+  login?: (value: Record<string, unknown>) => Promise<SessionPayload | void>
+  recovery?: (value: Record<string, unknown>) => Promise<SessionPayload>
   ready?: () => Promise<AuthSessionState>
 }) => completeExternalAuthCallback({
   addAccount: input.addAccount ?? (async () => undefined),
+  browserHandoffTarget: input.browserHandoffTarget ?? null,
   envelope: { callback: input.callback, redirectUri: 'nessie://auth/callback' },
   login: input.login ?? (async () => undefined),
   recoveryExchange: input.recovery ?? (async () => payload()),
@@ -101,6 +103,71 @@ test('ordinary callback uses login and returns the clean login landing', async (
   })
   assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' })
   assert.equal(logins, 1)
+})
+
+const TENANT_RETURN = 'https://acme.nessie.example/design/channels'
+const HANDOFF = 'https://acme.nessie.example/design/channels#nessie-handoff=proof'
+
+test('a sign-in from a team address asks for its handoff and leaves straight for it', async () => {
+  const state = await seedPending({})
+  const sent: Record<string, unknown>[] = []
+  const result = await complete({
+    browserHandoffTarget: TENANT_RETURN,
+    callback: envelope('code', state).callback,
+    login: async (value) => {
+      sent.push(value)
+      return { ...payload(), tenantHandoff: { url: HANDOFF } } as SessionPayload
+    },
+  })
+  assert.deepEqual(sent.map((value) => value.browserHandoff), [{ targetUrl: TENANT_RETURN }])
+  assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels', tenantHandoffUrl: HANDOFF })
+})
+
+test('an exchange without a usable handoff keeps the existing leaving path', async () => {
+  for (const tenantHandoff of [undefined, { url: 'https://elsewhere.example/#nessie-handoff=proof' },
+    { url: 'http://acme.nessie.example/#nessie-handoff=proof' }, { url: 'https://acme.nessie.example/design' }]) {
+    const state = await seedPending({})
+    const result = await complete({
+      browserHandoffTarget: TENANT_RETURN,
+      callback: envelope('code', state).callback,
+      login: async () => ({ ...payload(), ...(tenantHandoff ? { tenantHandoff } : {}) }) as SessionPayload,
+    })
+    assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' })
+  }
+})
+
+test('a sign-in without a validated return asks for no handoff', async () => {
+  const state = await seedPending({})
+  const sent: Record<string, unknown>[] = []
+  await complete({ callback: envelope('code', state).callback, login: async (value) => { sent.push(value) } })
+  assert.equal('browserHandoff' in (sent[0] ?? {}), false)
+})
+
+test('a targeted reauthorization carries the return into its guarded exchange', async () => {
+  const state = await seedPending({ targetTeam: { organizationId: 'org', teamId: 'team' } })
+  const sent: Record<string, unknown>[] = []
+  const result = await complete({
+    browserHandoffTarget: TENANT_RETURN,
+    callback: envelope('code', state).callback,
+    recovery: async (value) => {
+      sent.push(value)
+      return { ...payload(), tenantHandoff: { url: HANDOFF } } as SessionPayload
+    },
+  })
+  assert.deepEqual(sent[0]?.browserHandoff, { targetUrl: TENANT_RETURN })
+  assert.equal(result.outcome === 'completed' ? result.tenantHandoffUrl : null, HANDOFF)
+})
+
+test('an added account never carries the previous team address', async () => {
+  const state = await seedPending({ addAccount: true })
+  const sent: Record<string, unknown>[] = []
+  const result = await complete({
+    addAccount: async (value) => { sent.push(value) },
+    browserHandoffTarget: TENANT_RETURN,
+    callback: envelope('code', state).callback,
+  })
+  assert.equal('browserHandoff' in (sent[0] ?? {}), false)
+  assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' })
 })
 
 test('a completed switch lands on the home every team has', async () => {

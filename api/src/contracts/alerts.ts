@@ -27,6 +27,17 @@ export {
 export const ListAlertsResponseSchema = z.array(UserAlertRecordSchema)
 export type ListAlertsResponse = z.infer<typeof ListAlertsResponseSchema>
 
+const AlertQueryBooleanSchema = z.enum(['true', 'false', '1', '0']).optional()
+  .transform(value => value === 'true' || value === '1')
+
+export const ListAlertsQuerySchema = z.object({
+  cursor: z.string().optional(),
+  direction: z.enum(['forward', 'backward']).default('forward'),
+  includeTotal: AlertQueryBooleanSchema,
+  limit: z.coerce.number().int().positive().optional(),
+  unread: AlertQueryBooleanSchema,
+})
+
 export const AttentionSummarySchema = z.object({
   assignedWork: z.object({
     projects: z.record(z.string().uuid(), z.number().int().nonnegative()),
