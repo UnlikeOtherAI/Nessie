@@ -417,6 +417,9 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 
 ## Documents and knowledge
 
+- [Wireframe package verification](wireframe-packages.md) covers the focused Turbo
+  gate, folder-sync boundary, desktop/phone browser journey and real FullSend edits.
+
 - Spreadsheet live publication and legacy draft repair use
   `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:spreadsheet-publication --filter=@nessie/knowledge --concurrency=2`.
   Use an isolated migrated test database; see [spreadsheets](../standards/spreadsheets.md#publication-is-the-live-workbook).
@@ -989,8 +992,3 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 
 [Person overview and journal verification](crm-person.md) covers the CRM gate,
 employment-link policy, local browser journey and manual follow-up checks.
-
-## Wireframe packages
-
-[Wireframe package verification](wireframe-packages.md) covers the focused Turbo
-gate, folder-sync boundary, desktop/phone browser journey and real FullSend edits.
