@@ -89,15 +89,15 @@ access within the team. [Installation](running-the-apps/executor-cli.md) and
 ## Current SSO identity invariant
 
 For every deployment that uses UnlikeOtherAI (UOA) SSO, UOA is the sole
-authority and durable store for human identity, authentication factors,
+authority and durable server-side store for human identity, authentication factors,
 profiles, organisation and team membership, and invitations.
 
 - Nessie must use the SSO API to read team directories and to create, resend,
   revoke, approve, decline, and accept invitations. Team matching is by the
   UOA subject and the UOA organisation/team identifiers returned by that API.
 - Nessie must not create local-password accounts or persist duplicate UOA
-  emails, display names, avatars, profiles, memberships, or invitation state.
-  It may retain only the stable UOA subject/reference, genuinely
+  emails, display names, avatars, profiles, memberships, or invitation state
+  on its servers. It may retain server-side only the stable UOA subject/reference, genuinely
   product-specific extension data, and an encrypted scoped rotating UOA
   refresh token or opaque session handle when required as an OAuth relying
   party. That material is not a local credential or identity authority.
@@ -108,18 +108,24 @@ profiles, organisation and team membership, and invitations.
   own and live inside a team
   ([standards/team-model.md](standards/team-model.md)). Flattening
   several UOA organisations into one local container — or keeping any second
-  local copy of the org hierarchy — is the same violation as duplicating
+  server-side copy of the org hierarchy — is the same violation as duplicating
   identity rows, and gets the same remedy: an API-backed refactor and a data
   migration, never a compatibility copy. A local install with no IdP keeps one
   unbound organisation (`externalOrgId` null). Model and migration:
   [plans/2026-08-15-uoa-org-tenancy.md](./plans/2026-08-15-uoa-org-tenancy.md).
-- A bounded in-memory cache of SSO responses is permitted only as a
+- Server-side reuse of SSO responses is limited to a bounded in-memory,
   non-authoritative performance cache; it must honour SSO revocation and
   freshness requirements.
+- Client-side persistence on the person's computer is allowed, including
+  localStorage snapshots of UOA-owned profiles, organisation/team information
+  and memberships for startup display or other client caching. These snapshots
+  are non-authoritative, must reconcile with UOA-backed responses, and must
+  never grant access or override revocation. The prohibition concerns duplicate
+  identity stores between servers, not client-side caching.
 - UOA owns the ecosystem-wide `global.locale` user setting for SSO accounts.
   Nessie reads and writes it through the UOA settings API and keeps no durable
-  local copy; see [localization](standards/localization.md).
-- Any agent that finds a duplicate identity path, local membership authority,
+  server-side copy; see [localization](standards/localization.md).
+- Any agent that finds a duplicate server-side identity store, local membership authority,
   or proposed compatibility copy must flag it to the developer and plan an
   API-backed refactor and migration instead of extending the duplicate store.
 
