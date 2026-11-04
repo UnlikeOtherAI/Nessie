@@ -1,3 +1,4 @@
+import { WIREFRAME_DESIGNER_SLUG } from '@nessie/team-admin'
 import { createWorkerPersonReader } from '../person-displays.js'
 import { loadRunAlwaysSkills } from './run-skill-admission.js'
 import { loadRunSkillIndex } from './run-skill-index.js'
@@ -163,7 +164,9 @@ export const prepareRunExecution = async (
   // recalling another assignment or the specialist's private DM defeats that isolation.
   // A customer's wake, and any untrusted event's wake, recalls nothing either:
   // what it answers from is what it reads through the tools it is allowed.
-  const recall = !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
+  // Package editing has its own private thread and checkpoint; unrelated recall must not enter shared authoring.
+  const packageAuthoring = context.agent.systemManaged && context.agent.systemSlug === WIREFRAME_DESIGNER_SLUG
+  const recall = !packageAuthoring && !ticketWorkRecallSkipped(payload.actorContext) && !context.run.delegationInvocationId
     && !admission.clientsReply && !admission.confined && !context.emailTriggerReply
   const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds, context.agent)
   // Mail is not a Message row, so a run woken by email would otherwise see only

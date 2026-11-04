@@ -73,3 +73,9 @@ The instruction budget is approximately 300 tokens plus 700–1,000 tokens of
 tool definitions. The guide and selected YAML files are read on demand; the
 ordinary runtime owns conversation compaction. The configured model identifier
 is `deepseek-flash`, the current Flash alias in DeepSeek's API documentation.
+
+Package content is read through its explicit file tools, not embedded as raw
+container JSON into document search. Package conversations do not automatically
+recall unrelated memory; their own thread and checkpoint retain prior decisions.
+Uploads through the existing Documents picker recognize `.wf.zip` and import an
+editable package directly, without storing the ZIP as a server attachment.
