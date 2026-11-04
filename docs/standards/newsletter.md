@@ -810,7 +810,7 @@ fingerprint while the seven semantic definitions remain stable.
   `worker/test/db/newsletter-signup-confirmation.test.ts` (sent once, a lost
   acknowledgement, a resend's count, every retry and refusal, two workers, the
   sweep), `newsletter-consent-write.test.ts` (DeepCRM through to `added`, an
-  unsubscribe, every refusal, the retry, HubSpot, a team without a CRM), and
+  unsubscribe, every refusal, the retry, refusal of legacy HubSpot writes, a team without a CRM), and
   the API's `newsletter-embed-*.test.ts` — the served (minified) script in
   `jsdom` on a page with the snippet, solving real `altcha-lib` challenges that
   `verifySolution` then accepts, Workers included, and the route's headers —

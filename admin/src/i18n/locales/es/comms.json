@@ -723,14 +723,14 @@
       },
       "records": {
         "title": "Con quién hablas",
-        "body": "Contactos, empresas y en qué fase está cada uno, guardados en Nessie o en tu HubSpot."
+        "body": "Contactos, empresas y etapas del proceso comercial, guardados en DeepCRM y vinculados automáticamente a tu equipo."
       },
       "trial": "Probar Clientes gratis durante un mes",
       "back": "Volver",
       "trialNote": "El primer mes es gratis. No se cobra nada hasta que elijas un plan."
     },
     "guide": {
-      "lead": "Tres pasos y Clientes está en marcha.",
+      "lead": "Conecta un canal y decide quién responde.",
       "channel": {
         "title": "Conecta un canal",
         "body": "Un canal es una dirección a la que escriben los clientes: un buzón compartido, tu página de Facebook y tu cuenta de Instagram, un número de SMS o un número de WhatsApp. Sus mensajes llegan a la Bandeja.",
@@ -748,21 +748,6 @@
         "docs": "Escribir lo que los agentes deben saber",
         "replies": "Respuestas guardadas",
         "perChannel": "Esto lo eliges en cada canal una vez conectado."
-      },
-      "records": {
-        "title": "Guarda las fichas de clientes",
-        "body": "Nessie guarda por ti contactos, empresas y fases del ciclo de vida. ¿Ya usas HubSpot? Conéctalo en su lugar.",
-        "useNessie": "Usar las fichas de Nessie",
-        "useHubSpot": "Conectar HubSpot",
-        "saving": "Configurando…",
-        "ready": "Fichas: {{provider}}",
-        "providers": {
-          "nessie": "Nessie",
-          "hubspot": "HubSpot"
-        },
-        "open": "Fichas de clientes",
-        "failed": "No se pudieron configurar las fichas.",
-        "askAdmin": "Dónde se guardan las fichas lo elige el propietario o un administrador del equipo."
       }
     },
     "help": {
@@ -772,7 +757,7 @@
       },
       "who": {
         "title": "Quién hace qué",
-        "body": "Los administradores conectan canales y eligen dónde se guardan las fichas. Cualquiera del equipo responde, asigna y resuelve conversaciones. Un agente actúa dentro del rol fijado en cada canal."
+        "body": "Los administradores conectan canales. DeepCRM guarda los registros de clientes del equipo. Los miembros responden, asignan y resuelven conversaciones; los agentes usan los permisos de cada canal."
       },
       "terms": {
         "title": "Qué significan las palabras",

@@ -236,14 +236,14 @@ export const accessNotSetUp = async (browser, viewport) => {
     const doorway = page.getByTestId('agent-access-deep-crm-doorway')
     await doorway.waitFor()
     assert.equal(await deepCrmSection(page).count(), 0, 'no DeepCRM section')
-    const link = doorway.getByRole('link', { name: 'Choose it as the team\'s CRM in Clients › CRM settings.' })
+    const link = doorway.getByRole('link', { name: 'Check the team’s DeepCRM connection in Customer records.' })
     assert.equal(await link.getAttribute('href'), '/comms/crm-settings')
     assert.match(await doorway.innerText(), /^DeepCRM is not on for Sales\./)
     await doorway.scrollIntoViewIfNeeded()
     await shoot(page, 'access-not-set-up-owner', viewport, { fullPage: false })
     await link.click()
-    // Clients › CRM settings names DeepCRM "Nessie records" to the people choosing it.
-    await page.getByRole('radio', { name: /^Nessie records/ }).waitFor()
+    await page.getByText('Record field names', { exact: true }).waitFor()
+    assert.equal(await page.getByRole('radio', { name: /^Nessie records/ }).count(), 0)
     await close('access-not-set-up-owner')
   }
   {
@@ -253,7 +253,7 @@ export const accessNotSetUp = async (browser, viewport) => {
     await doorway.waitFor()
     assert.equal(await doorway.getByRole('link').count(), 0, 'a member is told who can, not given a link')
     assert.equal(await doorway.innerText(),
-      'DeepCRM is not on for Sales. Ask a team owner or admin to choose DeepCRM as the team\'s CRM.')
+      'DeepCRM is not on for Sales. Ask a team owner or admin to check the connection.')
     await doorway.scrollIntoViewIfNeeded()
     await shoot(page, 'access-not-set-up-member', viewport, { fullPage: false })
     await close('access-not-set-up-member')
