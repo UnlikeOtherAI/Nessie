@@ -68,6 +68,8 @@ node scripts/verify-stripe-calendar-renewal.mjs acct_EXPECTED --create-test-data
 node scripts/verify-stripe-authentication-recovery.mjs acct_EXPECTED --create-test-data
 node scripts/verify-stripe-checkout-browser.mjs acct_EXPECTED --create-test-data NEW_ABSOLUTE_DIRECTORY
 node scripts/verify-stripe-checkout-browser.mjs acct_EXPECTED --create-test-data NEW_ABSOLUTE_DIRECTORY --decline-first
+node scripts/verify-stripe-checkout-browser.mjs acct_EXPECTED --create-test-data NEW_ABSOLUTE_DIRECTORY --authenticate
+node scripts/verify-stripe-top-up-matrix.mjs acct_EXPECTED --create-test-data NEW_ABSOLUTE_DIRECTORY
 ```
 
 Set `NESSIE_BILLING_EVAL_OUTPUT` to a new ignored JSONL file. Every request checks
@@ -89,12 +91,28 @@ card, checks the future-payment notice, and verifies the paid PaymentIntent,
 exact customer, attached card and one successful charge. `--decline-first`
 first proves zero collection and an unpaid open Checkout, then changes the
 card in that same page. It creates no UOA credits or automatic-reload consent.
+The `--authenticate` scenario uses Stripe's documented test-bank challenge
+and proves the charge has an authenticated 3-D Secure result. The matrix
+makes 15 sequential purchases: 5, 10, 20, 100 and 500 in EUR, GBP and USD.
+Each purchase retains its own provider IDs and evidence. The matrix stops at
+the first failure, and its summary records how many cases actually completed.
+Neither a completed Checkout nor a matrix pass proves published UOA offers.
 The proposed card-retention parameter is not proof of a deployed Nessie flow.
 Append `--inspect` to stop before card entry. A failed open session can be
 continued with `--resume-test-data PRIOR_MANIFEST NEW_ABSOLUTE_DIRECTORY`;
 the script verifies the original customer and Checkout tags before using it.
 Artifacts omit payment client secrets and retain earlier failures. Do not
 bypass a browser security challenge or run this eval in CI.
+
+UOA's `billing-requested-top-ups.persistence.test.ts` checks the same 15
+denominations with real PostgreSQL and controlled Stripe/FX/actor inputs.
+It verifies balances and invoice sources before payment, after a refused
+short payment, and after duplicate delivery of the successful payment.
+To inspect the actual synthetic invoice PDF, set `BILLING_COLLECTION_PROOF_DIR`
+to a new absolute evidence directory and run UOA's existing
+`billing-credit-payment-invoice.persistence.test.ts` with the evaluation
+database. Inspect the generated `prepaid-payment-invoice.pdf`, rather than
+using the browser suite's mock download bytes as invoice-content evidence.
 
 If the transport failed after `renewal_recovered`, keep that JSONL and resume the
 same tagged customer with `resume-stripe-cancellation-eval.mjs acct_EXPECTED

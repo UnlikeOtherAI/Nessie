@@ -326,8 +326,9 @@ rejecting one still valid for ten minutes in Kathmandu. Cancellation expiry
 also shifted with the session timezone. UOA `f98739cb` adds a migration that
 scopes those four financial guards to UTC. All **60 focused database cases**
 pass across UTC, London, New York and Kathmandu, including the already-correct
-payment-action guard's expiry after lock contention. A full database rerun is
-in progress. No existing financial records were rewritten.
+payment-action guard's expiry after lock contention. The full PostgreSQL run
+at that revision passed **296 cases in 61 files**, with no skips. No existing
+financial records were rewritten.
 
 Nessie `d1d9adde71` completed a real headless Stripe Checkout on the Mac in the
 named sandbox. Customer `cus_VZKvKg8CsRK2M3` paid EUR 5 once; PaymentIntent
@@ -338,10 +339,45 @@ credit grant or automatic-reload consent. Its initial browser-loader failure
 and the subsequent same-session recovery are retained.
 
 UOA `7c13f4d5` applies that card-retention parameter to new Nessie credit
-Checkouts. The 25 focused Checkout/funding tests and API typecheck pass.
+Checkouts. The 25 focused Checkout/funding tests, API typecheck and full
+**787-case unit run across 134 files** pass, with no skips.
 Other products keep their existing policy; saved-card retention does not
 activate automatic reload. This change remains on the task branch and does
 not establish the separate signup subscription or hosted onboarding flow.
+
+### Credit purchases, recovery and invoices
+
+On the Mac, Nessie `5b26110001` continued the original declined Checkout for
+customer `cus_VZL3ScL2VC2bM9`. Stripe retained the contact email as read-only
+when the browser reopened it. Two rejected attempts collected zero; correcting
+the card on the same Checkout paid PaymentIntent `pi_3UYCNTGer0cNi5R21ixdWjN7`
+once for EUR 5. The earlier failed evaluations remain beside the passing one.
+
+Nessie `23085b1f2f` completed the test bank's 3-D Secure challenge in the
+browser. PaymentIntent `pi_3UYCW6Ger0cNi5R20reybpZX` first required action
+with zero received. Its single successful EUR 5 charge then carried Stripe's
+authenticated result. This proves the one-time purchase challenge, not SCA
+completion for hosted subscription onboarding.
+
+All **15 real Checkout purchases** passed at the same revision: 5, 10, 20,
+100 and 500 each in EUR, GBP and USD. Each had its own test customer, one
+successful charge for the selected amount, no refund, and an attached card.
+The matrix used inline evaluation Prices, not the deployed UOA catalog.
+
+Separately, UOA `fa458d65` passed **15 PostgreSQL purchase cases** on Minis.
+Each exercised offer selection, Checkout creation, zero grant before payment,
+refusal of an amount short by one minor unit, and duplicate delivery of the
+correct payment. Every case produced exactly one credit entry, one invoice
+source in the purchase currency, and the expected balance increase without
+changing existing reload consent. Actor, provider and FX inputs were fixtures;
+these were not deliveries from the real Stripe Checkouts above.
+
+UOA's invoice fixture at `7c13f4d5` also emitted an A4 PDF through its real
+renderer. The page visibly showed a USD 5.00 prepaid credit purchase, 4.17
+subtotal, 0.83 included tax, 5.00 paid and 0.00 outstanding. It distinguishes
+the 31 August payment date from the 1 September issue date. The issuer, buyer
+and tax policy were synthetic. This verifies the rendered fixture and its
+arithmetic, not the hosted tax setup or a particular jurisdiction's compliance.
 
 The staging Nessie database was inspected inside a verified read-only
 transaction through root SSH. No existing financial dates or records were
@@ -400,8 +436,8 @@ and delayed webhook delivery.
 5. Exercise the complete sandbox journeys below, review exact commercial terms
    with the owner, then prepare the separately approved live setup.
 
-UOA invoice-boundary, wallet, budget and scheduler corrections are being
-implemented and verified on the task branches. They are not deployed. The
+UOA invoice-boundary, wallet, budget, expiry and scheduler corrections are
+implemented and verified on the pushed task branches. They are not deployed. The
 requested anniversary-seat contract, onboarding/invitation recovery flow and
 new top-up denominations are still outstanding; provider passes above do not
 establish that those application capabilities work.
