@@ -30,7 +30,7 @@ import { BATCH, CONVERSATION_ID, ENDPOINTS, LISTS, NOW_ISO, RECORD_ID, TEAM, TEM
  * slice), list-moved (the first Send finds the audience moved), loading, failing.
  */
 
-export const SCENARIOS = ['empty', 'reading', 'list-moved', 'review-replaced', 'recipient-progress',
+export const SCENARIOS = ['empty', 'reading', 'list-moved', 'review-replaced', 'recipient-progress', 'batch-fields',
   'loading', 'failing'] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
@@ -97,6 +97,10 @@ const never = new Promise<Response>(() => undefined)
 export const installOutreachApi = (scenario: ReadonlySet<Scenario>): void => {
   let batches = scenario.has('empty') ? [] : seedBatches()
   const templates = structuredClone(TEMPLATES)
+  if (scenario.has('batch-fields')) {
+    templates[0]!.mergeFields = [{ key: 'opening_time', label: 'opening_time', source: 'custom' }]
+    templates[0]!.variants[0]!.body = 'Hi {{first_name}}, open at {{opening_time}}!'
+  }
   const whatsapp = templates[1]!
   whatsapp.variants.unshift({ ...whatsapp.variants[0]!, id: id('8', 50), revision: 2, approvalState: 'draft',
     body: 'Hi {{first_name}}, your table is ready. Come to reception.' })
