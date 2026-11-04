@@ -22,7 +22,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const SECRET = 'tenant-handoff-redemption-secret'
-const TARGET = 'https://design.acme.nessie.test'
+const TARGET = 'https://acme.nessie.test'
 const SLOT = '0123456789abcdef'
 const TEAM = { externalOrgId: 'uoa-org-acme', externalTeamId: 'uoa-team-design' }
 
@@ -70,7 +70,7 @@ dbTest('a redeemed handoff answers the team it was verified for, and only for it
   const b = await person.issue()
   const proofFor = (session: typeof a, team?: typeof TEAM) => issueTenantSessionHandoff({ accountSlot: SLOT,
     familyId: session.familyId, sessionId: session.sessionId, tokenVersion: 0, userId: person.user.id,
-    targetOrigin: TARGET, ...(team ? { team, teamPath: null } : {}) }, SECRET)
+    targetOrigin: TARGET, ...(team ? { team, teamPath: '/design' } : {}) }, SECRET)
   const redeem = (handoff: string, rawToken: string) => app.inject({ method: 'POST', url: '/api/auth/refresh',
     headers: { origin: TARGET, cookie: `nessie_refresh_${SLOT}=${rawToken}` }, payload: { handoff } })
 
@@ -81,7 +81,7 @@ dbTest('a redeemed handoff answers the team it was verified for, and only for it
   const redeemed = await redeem(proofFor(a, TEAM), a.rawToken)
   assert.equal(redeemed.statusCode, 200, redeemed.body)
   assert.deepEqual(redeemed.json().data.tenantTeam, TEAM)
-  assert.equal(redeemed.json().data.tenantTeamPath, null)
+  assert.equal(redeemed.json().data.tenantTeamPath, '/design')
   assert.equal(redeemed.json().data.accountSlot, SLOT)
 
   const portal = await redeem(proofFor(b), b.rawToken)

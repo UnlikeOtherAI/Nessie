@@ -203,7 +203,8 @@ and fragment cleanup before screenshots. No proof is written to screenshots
 or diagnostic output. Server cryptography and live UOA authority remain the
 server gate's responsibility; the browser fixture makes no live provider call.
 
-The `first-paint`, `direct-handoff`, `direct-handoff-host-race` and `switch-handoff` cases
+The `first-paint`, `direct-handoff`, `direct-handoff-host-race`,
+`direct-handoff-path-mismatch` and `switch-handoff` cases
 (`direct-handoff-flow.mjs`) cover the sign-in chain carrying its destination.
 `first-paint` serves the entry stylesheet without the app and checks the static
 card in `index.html`. `direct-handoff` starts signed out at
@@ -219,6 +220,8 @@ The host-race case holds destination host resolution until after redemption,
 proving the seed does not depend on router bootstrap. The incoming-restoration
 unit case starts with no configured basename and refuses mismatched path,
 organisation-root and unbound hints; those use the normal address lookup.
+The path-mismatch browser case changes `/design` to `/research` on the same
+origin, requires the latter's authoritative lookup and never renders Design.
 
 The two renewal-refusal cases begin with a stale bearer on both origins and
 an API `403 UOA_SESSION_REQUIRED` or `SSO_TEAM_REAUTH_REQUIRED`. Each origin
