@@ -7,6 +7,17 @@ and actual prices are in [the billing audit](../plans/2026-11-04-automatic-seat-
 
 ## Repeatable commands
 
+`node scripts/eval-billing-ui.mjs NEW_ABSOLUTE_EVIDENCE_DIRECTORY` runs the
+existing billing recovery, invoice, budget, privacy, region, organisation
+creation, credit-offer and attention journeys sequentially in headless Chromium.
+Set this worktree's unused `NESSIE_API_PORT` / `NESSIE_ADMIN_PORT` pair and,
+if needed, `CHROMIUM_PATH`. Prepare the admin's workspace dependencies first;
+use Vite's dev server rather than building the admin bundle. The evidence
+directory must be new and outside the checkout. A failed suite is retained
+and later suites still run. These are rendered UI flows with synthetic HTTP
+boundaries, not hosted signup, real UOA membership or payment verification.
+This manual command must never run in CI.
+
 Run portable checks on Maxis. Use a dedicated PostgreSQL cluster and database,
 with `DATABASE_URL` exported. Start the cluster, confirm `pg_isready` on its
 explicit port, run the suite, then stop it within the same SSH session. A default
