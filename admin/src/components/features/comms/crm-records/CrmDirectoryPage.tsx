@@ -116,7 +116,7 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
     <EmptyState
       action={
         authorities.data?.teams.some((team) => team.canConfigure) ? (
-          <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/crm-settings">
+          <Link className="admin-button admin-button-primary admin-button-compact" to="/admin/apps/deep-crm">
             {t('create.configure')}
           </Link>
         ) : undefined

@@ -28,7 +28,7 @@ export const CrmMutationFeedback = ({
         <Notice role="alert" tone="danger">
           {t(`fields.errors.${action.error}`, { defaultValue: t('fields.failed') })}
           {action.error === 'CRM_UNAUTHORIZED' ? (
-            <Link className="ml-2 underline" to="/comms/crm-settings">
+            <Link className="ml-2 underline" to="/admin/apps/deep-crm">
               {t('fields.reconnect')}
             </Link>
           ) : null}

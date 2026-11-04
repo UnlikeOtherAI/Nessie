@@ -1145,5 +1145,40 @@
     "timezone": "Heures affichées dans le fuseau {{timezone}}",
     "reminderTime": "Heure du rappel",
     "loading": "Chargement des tâches…"
+  },
+  "personJournal": {
+    "overview": "Vue d’ensemble",
+    "timeline": "Chronologie",
+    "about": "À propos",
+    "editDetails": "Modifier les informations",
+    "followUps": "Suivis",
+    "addFollowUp": "Ajouter un suivi",
+    "noFollowUps": "Aucun suivi en cours.",
+    "allFollowUps": "Tous les suivis",
+    "latest": "Dernière note ou interaction",
+    "openTimeline": "Ouvrir la chronologie",
+    "relationships": "Relations",
+    "noRelationships": "Aucune relation liée pour le moment.",
+    "manageRelationships": "Gérer les relations",
+    "relationshipsFailed": "Impossible de charger les relations.",
+    "addNote": "Ajouter une note",
+    "logInteraction": "Consigner une interaction",
+    "kind": "Type",
+    "title": "Résumé",
+    "body": "Notes",
+    "when": "Date et heure",
+    "save": "Enregistrer",
+    "empty": "Aucune note ni interaction consignée pour le moment.",
+    "loadFailed": "Impossible de charger la chronologie.",
+    "restricted": "Entrée à accès restreint",
+    "someRestricted": "Certaines informations sont masquées en raison de vos droits d’accès.",
+    "kinds": {
+      "note": "Note",
+      "call": "Appel",
+      "meeting": "Réunion",
+      "email": "E-mail",
+      "message": "Message",
+      "custom": "Autre interaction"
+    }
   }
 }

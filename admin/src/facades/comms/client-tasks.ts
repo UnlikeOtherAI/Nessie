@@ -8,6 +8,17 @@ import { taskKeys } from '../tasks/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { claimError } from '../../lib/claimed-errors'
 import { useCrmIdentity } from '../comms-crm/records'
+import type { ClientTaskReference } from '@nessie/schemas'
+
+/** A person's next actions must not inherit another tab's filters or cursor. */
+export const useClientTaskPreview = (reference: ClientTaskReference) => {
+  const api = useApiClient()
+  const identity = useCrmIdentity()
+  const query = new URLSearchParams({ provider: reference.provider, objectId: reference.objectId,
+    recordId: reference.recordId, assignee: 'all', state: 'open', limit: '3' })
+  return useQuery({ queryKey: [...clientTaskKeys.list(identity, query.toString()), 'preview'],
+    queryFn: () => api.get<{ items: ClientTaskItem[]; meta: PaginationMeta }>(`/api/comms/tasks?${query}`) })
+}
 
 export type ClientTaskItem = { task: TaskRecord; clientLabel: string;
   history: { id: string; eventType: string; payload: Record<string, unknown>; createdAt: string }[] }

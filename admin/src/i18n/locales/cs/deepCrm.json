@@ -16,7 +16,7 @@
     "chooseTools": "Vybrat, které nástroje má který agent",
     "notSelected": "DeepCRM se nepodařilo propojit s tímto týmem.",
     "notSelectedDetail": "DeepCRM se připojuje automaticky přes identitu týmu {{team}} v UnlikeOtherAI.",
-    "chooseInSettings": "Zkontrolovat připojení DeepCRM",
+    "chooseInSettings": "Otevřít kontakty",
     "askAdminToChoose": "Požádejte vlastníka nebo správce týmu o kontrolu připojení.",
     "notSynced": "DeepCRM je CRM týmu {{team}}, ale jeho nástroje ještě nebyly načteny.",
     "syncAsMeNote": "Seznam se bude udržovat aktuální vaším jménem.",

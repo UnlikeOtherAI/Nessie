@@ -15,7 +15,7 @@
     "chooseTools": "Scegli quali strumenti ha ogni agente",
     "notSelected": "Non è stato possibile collegare DeepCRM a questo team.",
     "notSelectedDetail": "DeepCRM si collega automaticamente tramite l’identità UnlikeOtherAI di {{team}}.",
-    "chooseInSettings": "Verifica connessione DeepCRM",
+    "chooseInSettings": "Apri contatti",
     "askAdminToChoose": "Chiedi a un proprietario o amministratore del team di verificare la connessione.",
     "notSynced": "DeepCRM è il CRM di {{team}}, ma i suoi strumenti non sono ancora stati letti.",
     "syncAsMeNote": "L’elenco verrà mantenuto aggiornato a tuo nome.",

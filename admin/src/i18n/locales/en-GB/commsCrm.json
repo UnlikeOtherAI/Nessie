@@ -1145,5 +1145,40 @@
     "timezone": "Times shown in {{timezone}}",
     "reminderTime": "Reminder time",
     "loading": "Loading tasks…"
+  },
+  "personJournal": {
+    "overview": "Overview",
+    "timeline": "Timeline",
+    "about": "About",
+    "editDetails": "Edit details",
+    "followUps": "Follow-ups",
+    "addFollowUp": "Add follow-up",
+    "noFollowUps": "No open follow-ups.",
+    "allFollowUps": "All follow-ups",
+    "latest": "Latest note or interaction",
+    "openTimeline": "Open timeline",
+    "relationships": "Relationships",
+    "noRelationships": "No relationships linked yet.",
+    "manageRelationships": "Manage relationships",
+    "relationshipsFailed": "Relationships could not be loaded.",
+    "addNote": "Add note",
+    "logInteraction": "Log interaction",
+    "kind": "Type",
+    "title": "Summary",
+    "body": "Notes",
+    "when": "When it happened",
+    "save": "Save entry",
+    "empty": "No notes or interactions recorded yet.",
+    "loadFailed": "The timeline could not be loaded.",
+    "restricted": "Restricted entry",
+    "someRestricted": "Some details are hidden by your access permissions.",
+    "kinds": {
+      "note": "Note",
+      "call": "Call",
+      "meeting": "Meeting",
+      "email": "Email",
+      "message": "Message",
+      "custom": "Other interaction"
+    }
   }
 }

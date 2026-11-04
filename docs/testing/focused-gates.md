@@ -973,3 +973,13 @@ CRM settings use `pnpm exec turbo run test:crm-storage --concurrency=2` with an
 isolated `DATABASE_URL`. Rendered checks use the local-only
 `pnpm --filter @nessie/admin test:e2e:crm-storage`; see
 [the verification contract](hubspot-sync.md). No native app inputs change.
+
+### Person overview and journal
+
+The person summary, DeepCRM journal and relationship context use the CRM schema,
+API and admin packages. Run the scoped CRM journal API gate through Turbo with
+`DATABASE_URL` exported, translation lint, and the headless person-experience
+journey. Manually create a note and interaction, reload, link a related record,
+create and reschedule a follow-up, observe its in-app reminder and reopen it,
+and switch teams to check isolation. Capture the changed desktop and phone
+states against the base revision; CI does not run this browser journey.
