@@ -33,13 +33,15 @@ duplicate setup/history fixtures are omitted from the manifest.
 The [MCP and photo report](mcp-and-photo.md) records the normally paired HTTP
 client, ordinary UI readback and the live Full Send source-disclosure refusal.
 The photo-to-CRM criterion remains open.
+The follow-up [Maxis vision report](strata-vision.md) records the disabled
+Strata encoder, its repair and successful real API/browser image reads.
 
 The separate [hands-on report](hands-on.md) records ordinary UI use against the
 real API, PostgreSQL, embedded worker and TLS mail server: two personalized
 messages and an Inbox reply were delivered and read back over IMAP. It names
 the exact revisions and controlled provider boundary. The final DeepCRM-backed
-journey remains open: the user's signed-in Full Send deployment still renders
-the older CRM screens and has no Outreach entry. These screenshots do not close
+journey remains open: the user's signed-in Full Send check rendered
+the older CRM screens and had no Outreach entry. These screenshots do not close
 that acceptance gap.
 
 | Capability | Home and in-context entry point | Verification |
