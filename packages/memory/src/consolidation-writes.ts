@@ -205,6 +205,7 @@ export const memoryMetadata = (
 ): Record<string, unknown> => ({
   memory_origin: 'post_run_consolidation',
   kind: write.candidate.kind,
+  ...(write.candidate.learning ? { learning: write.candidate.learning } : {}),
   ...(write.candidate.about ? { about: write.candidate.about } : {}),
   ...(write.candidate.subject ? { subject: write.candidate.subject } : {}),
   ...(audience.cardSlot ? { card_slot: audience.cardSlot } : {}),

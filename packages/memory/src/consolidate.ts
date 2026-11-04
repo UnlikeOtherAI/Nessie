@@ -35,6 +35,7 @@ import {
   type MemoryWrite,
 } from './consolidation-writes.js'
 import type { PrivateConversationSource } from './disclosure-sources.js'
+import { loadLearningCaptureEvidence } from './learning-evidence.js'
 import {
   buildEpisodicCandidate,
   buildUnsuccessfulRunEpisode,
@@ -331,6 +332,7 @@ export const consolidateRunMemories = async (
     : selectConsolidationCandidates(run, messages, await extractConsolidationCandidates({
       classify: shared,
       extract: config.extractCandidates,
+      evidence: await loadLearningCaptureEvidence(config.pool, run.run_id),
       messages,
     }))
   const teamId = run.owning_team_id ?? run.team_id
@@ -382,6 +384,7 @@ export const consolidateRunMemories = async (
       embeddingModel: config.modelClient.embeddingModel,
       kind: write.candidate.kind,
       organizationId: run.organization_id,
+      supersedes: write.candidate.learning?.supersedes,
       teamId,
     })
     if (merge.action === 'update') {

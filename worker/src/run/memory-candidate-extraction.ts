@@ -75,6 +75,19 @@ const BASE_INSTRUCTION = [
   'Every candidate must cite only message ids from the supplied messages.',
   'Return no candidate when the conversation contains nothing durable.',
   'about names who or what the memory is about in a few words.',
+  'At most one procedure. Procedures, templates and examples have content up to 1600 characters; other kinds 320.',
+  'For learned documents provide descriptor (200 chars), applicability (400 chars), uncertainty (0..1),',
+  'provenance (observed, explicitly-confirmed or inferred), supersedes (only ids in existing), and procedure.toolNames.',
+  'For other kinds omit descriptor, applicability, procedure, uncertainty, provenance and supersedes.',
+  'Use only exact tool names in tools; do not invent a tool or infer success from the agent claiming it.',
+  'Write content as anchored Markdown: <a id="applicability"></a>, ## Applicability, body;',
+  'then inputs/Inputs, preconditions/Preconditions, steps/Steps, completion-checks/Completion checks,',
+  'recovery/Recovery, evidence-and-limitations/Evidence and limitations, in that order.',
+  'Every anchor is on its own line immediately before its ## heading; every required section has a body.',
+  'A template or example requires applicability, steps and evidence-and-limitations only.',
+  'Steps contain exact backticked tool-call templates with named {parameter} slots and expected observations.',
+  'Never copy run-specific values into inputs or steps; evidence ids belong only in Evidence and limitations.',
+  'Preconditions say when to refuse; Recovery says when to stop. Generalised text must keep the same valid format.',
   'For a preference, subject says whether it is about the person or about how the agent works;',
   'a person\'s cardSlot is form_of_address, language, tone or answer_format when it is one of those, else null;',
   'an agent preference\'s agentDocument is personality for working style, instructions for standing instructions.',
@@ -85,13 +98,19 @@ const CANDIDATE_SCHEMA = {
   agentDocument: 'personality | instructions | null',
   cardSlot: 'form_of_address | language | tone | answer_format | null',
   content: 'string',
+  descriptor: 'string for procedure/template/example',
+  applicability: 'string for procedure/template/example',
+  uncertainty: 'number from 0 to 1',
+  provenance: 'observed | explicitly-confirmed | inferred',
+  supersedes: ['existing memory uuid'],
+  procedure: { toolNames: ['exact observed tool name'] },
   importance: 'number from 0 to 1',
   kind: 'preference | knowledge | experience | procedure | template | example | decision',
   sourceMessageIds: ['message uuid'],
   subject: 'person | agent | other',
 }
 
-const LIMITS = { candidates: 4, contentCharacters: 320, sourceMessageIdsPerCandidate: 12 }
+const LIMITS = { candidates: 4, contentCharacters: 320, procedureCharacters: 1600, sourceMessageIdsPerCandidate: 12 }
 
 /**
  * The fixed half of the one consolidation call, identical on every call of its
@@ -131,7 +150,8 @@ const FIXED_INSTRUCTIONS: Record<'classify' | 'plain', string> = {
 
 const extractionMessages = (input: ConsolidationExtractionInput) => [
   { content: FIXED_INSTRUCTIONS[input.classify ? 'classify' : 'plain'], role: 'system' as const },
-  { content: JSON.stringify({ messages: input.messages }), role: 'user' as const },
+  { content: JSON.stringify({ messages: input.messages, tools: input.tools ?? [], existing: input.existing ?? [] }),
+    role: 'user' as const },
 ]
 
 const loadExtractionModel = async (
