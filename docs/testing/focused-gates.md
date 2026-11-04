@@ -92,6 +92,18 @@ database is needed. Each label must return to its original text and width.
 capture, `SIDEBAR_RESIZE_BASELINE=1` records the stuck names and requires the
 regression to reproduce. This browser suite stays outside CI.
 
+## Page-load channel, unread and agent reads
+
+`pnpm exec turbo run test:boot-queries --filter=@nessie/api --filter=@nessie/team-admin --concurrency=1`
+with `DATABASE_URL` exported (a database migrated through
+`20261104090000_runs_agent_created_at_index`). `boot-queries-db.test.ts`
+compares the bounded channel-list recency, unread direct-message inbox and agent
+list (latest visible message, run and tool call per agent) with the previous
+statements as oracles, over messages older than the read cursor, reply
+threads, a private room, another team's DM and another person's Personal
+Assistant DM. The team-admin leg keeps the agent entitlement and team-boundary
+suites beside it.
+
 ## Optional product counts
 
 `pnpm exec turbo run test:product-usage --filter=@nessie/admin --concurrency=2`
