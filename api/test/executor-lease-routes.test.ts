@@ -110,6 +110,7 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   const published: Published[] = []
   const app = Fastify()
   registerExecutorRoutes(app, {
+    config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     buildChannelRealtimeScopes: ({ channelId }: { channelId: string }) => [{ kind: 'channel', channelId }],
     prisma,
     realtimeHub: {

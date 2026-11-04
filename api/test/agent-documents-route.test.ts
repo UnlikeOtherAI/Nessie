@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from '@nessie/knowledge'
 import { isAgentAccessibleToActor } from '@nessie/runtime'
@@ -182,6 +182,7 @@ const makeApp = (input: {
 }) => {
   let lookupCount = 0
   let createCount = 0
+  const journalWrites: string[] = []
   let homeExists = input.hasSpace
   const requestActor = {
     ...actorContext,
@@ -197,6 +198,14 @@ const makeApp = (input: {
   }
   const prisma = {
     $executeRaw: async () => 0,
+    $queryRaw: async (query: Prisma.Sql) => {
+      assert.ok(query.sql.includes('INSERT INTO knowledge_change_journal'))
+      assert.equal(query.values[0], organizationId)
+      assert.equal(query.values[1], spaceId)
+      assert.equal(query.values[3], 'space_updated')
+      journalWrites.push('space_updated')
+      return [{ organizationId, spaceId, seq: BigInt(journalWrites.length) }]
+    },
     $transaction: async <T>(action: (tx: unknown) => Promise<T>) => action(prisma),
     agent: {
       count: async ({ where }: { where: unknown }) => matchesVisibilityWhere(audienceRow, where) ? 1 : 0,
@@ -291,7 +300,7 @@ const makeApp = (input: {
     prisma,
     requireActorContext: () => requestActor,
   } as unknown as Parameters<typeof registerAgentDocumentRoutes>[1])
-  return { app, createCount: () => createCount, lookupCount: () => lookupCount }
+  return { app, createCount: () => createCount, lookupCount: () => lookupCount, journalWrites: () => [...journalWrites] }
 }
 
 test('GET agent docs returns the readable agent home reference without recomputing write access', async () => {
@@ -424,7 +433,7 @@ test('GET agent docs admits ordinary agents but refuses guessed installation age
 })
 
 test('GET agent docs provisions required files for a legacy agent with no project field', async () => {
-  const { app, createCount } = makeApp({
+  const { app, createCount, journalWrites } = makeApp({
     accessible: true,
     agentProjectId: null,
     hasSpace: false,
@@ -434,18 +443,22 @@ test('GET agent docs provisions required files for a legacy agent with no projec
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
     assert.equal(createCount(), 1)
+    assert.deepEqual(journalWrites(), ['space_updated'])
   } finally {
     await app.close()
   }
 })
 
 test('GET agent docs provisions a missing agent home once when the tab is opened', async () => {
-  const { app, createCount } = makeApp({ accessible: true, hasSpace: false })
+  const { app, createCount, journalWrites } = makeApp({ accessible: true, hasSpace: false })
   try {
     const response = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
     assert.equal(response.statusCode, 200)
     assert.deepEqual(response.json().data, readableHome)
+    const repeated = await app.inject({ method: 'GET', url: `/api/agents/${agentId}/docs` })
+    assert.equal(repeated.statusCode, 200)
     assert.equal(createCount(), 1)
+    assert.deepEqual(journalWrites(), ['space_updated'])
   } finally {
     await app.close()
   }
