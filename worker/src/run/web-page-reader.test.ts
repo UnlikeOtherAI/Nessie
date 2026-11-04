@@ -32,3 +32,8 @@ test('short and response-clipped sources report their distinct completeness flag
   assert.equal(preview.responseTruncated, true)
   assert.equal(preview.previewTruncated, false)
 })
+
+test('oversized source metadata fails before the final cap can break JSON or alter its URL', () => {
+  assert.throws(() => previewWebPage({ ...page('fact'), url: 'https://example.com/?q=' + 'x'.repeat(40_000) }),
+    /metadata exceeds/)
+})
