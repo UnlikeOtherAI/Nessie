@@ -29,6 +29,25 @@ export const createPersonFixture = () => {
     setRefuseWrite: value => { refuseWrite = value }, setConfirmation: value => { confirmation = value },
     async respond(route, request) {
       const url = new URL(request.url())
+      if (url.pathname === '/api/apps/deep-crm') return json(route, {
+        agentsWithAccess: [], aliases: [], appSource: 'nessie', authMethod: 'bearer', canEditTransport: false,
+        capabilities: { tools: [] }, categories: ['crm_sales'], connectionCount: 1,
+        connections: [{ canDisconnect: false, canReconnect: false, canRefreshCapabilities: false,
+          displayName: 'Support', errorMessage: null, id: base.ids.endpoint,
+          lastConnectedAt: '2026-11-04T10:00:00Z', scopeId: base.ids.team, scopeType: 'team', status: 'connected' }],
+        displayName: 'DeepCRM', distribution: 'builtin', documentationUrl: null, featured: false, featuredOrder: null,
+        iconUrl: null, id: base.ids.endpoint, locked: false, longDescription: 'Customer records for the selected team.',
+        managedByIntegration: true, name: 'deep-crm', primaryCategory: 'crm_sales', promptCount: null,
+        repositoryUrl: null, resourceCount: null, setupSurface: null, shortDescription: 'Customer records.',
+        slug: 'deep-crm', state: 'connected', tags: [], toolCount: 75, trustLevel: 'nessie', vendor: 'UnlikeOtherAI',
+        websiteUrl: null, locks: [], lockScopes: [], canLock: false,
+      })
+      if (url.pathname === '/api/integrations/products') return json(route, [{
+        slug: 'deep-crm', name: 'DeepCRM', surfaces: [], crm: { state: 'ready', toolCount: 75,
+          crmSettingsPath: '/comms/crm-settings', explicitCount: 28, groupCount: 8,
+          health: { at: '2026-11-04T10:00:00Z', reason: null, state: 'ok' }, lastSyncedAt: '2026-11-04T10:00:00Z',
+          viewer: { canConfigure: true, role: 'owner', signedIn: true } },
+      }])
       if (url.pathname.endsWith('/setup')) return json(route, null)
       if (!url.pathname.includes('/journal')) return base.respond(route, request)
       if (unavailable || (request.method() === 'POST' && refuseWrite)) return route.fulfill({
