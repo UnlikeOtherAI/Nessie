@@ -8,7 +8,7 @@ import { createAdminProxy } from './admin-proxy.mjs'
 // address at once, and the redeemed proof's `tenantTeam` answers the
 // destination's team read. Neither journey may ask /api/hosts/team,
 // /api/hosts/address or /api/auth/tenant-handoff.
-export const DIRECT_HANDOFF_SCENARIOS = ['first-paint', 'direct-handoff', 'switch-handoff']
+export const DIRECT_HANDOFF_SCENARIOS = ['first-paint', 'direct-handoff', 'direct-handoff-host-race', 'switch-handoff']
 
 const APP = 'https://nessie.test'
 const TENANT = 'https://acme.nessie.test'
@@ -26,6 +26,8 @@ const TOKEN_SOURCE = token('source')
 const TOKEN_TARGET = token('target')
 
 export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
+  const holdTenantHost = scenario === 'direct-handoff-host-race'
+  if (holdTenantHost) scenario = 'direct-handoff'
   const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'en-GB' })
   let serverTeam = scenario === 'switch-handoff' ? 'source' : 'target'
   const session = (me) => ({
@@ -40,6 +42,8 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
   const validation = new Promise((done) => { releaseValidation = done })
   let releaseExchange
   const exchangeGate = new Promise((done) => { releaseExchange = done })
+  let releaseTenantHost
+  const tenantHostGate = new Promise((done) => { releaseTenantHost = done })
   let closing = false
   let exchangedSlot = SLOT
   const proxy = createAdminProxy(context)
@@ -111,10 +115,13 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
         assert.equal(request.headers().origin, TENANT)
         assert.equal(body.handoff, scenario === 'switch-handoff' ? 'switch-proof' : 'direct-proof')
         assert.equal(new URL(request.frame().url()).hash, '', 'the proof leaves the address before redemption')
-        return json(route, { me: fixture.me(), token: TOKEN_TARGET, accountSlot: exchangedSlot,
-          tenantTeam: { externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId } })
+        const answer = await json(route, { me: fixture.me(), token: TOKEN_TARGET, accountSlot: exchangedSlot,
+          tenantTeam: { externalOrgId: TARGET.organizationId, externalTeamId: TARGET.teamId }, tenantTeamPath: '/design' })
+        if (holdTenantHost) setTimeout(releaseTenantHost, 250)
+        return answer
       }
       if (path === '/api/hosts/resolve') {
+        if (holdTenantHost && request.headers().origin === TENANT) await tenantHostGate
         if (scenario === 'direct-handoff' && request.headers().origin === APP
           && url.searchParams.get('host') === 'acme.nessie.test') await validation
         return json(route, url.searchParams.get('host') === 'nessie.test'
@@ -217,6 +224,7 @@ export const runDirectHandoffFlow = async (browser, scenario, width, shots) => {
     closing = true
     releaseValidation()
     releaseExchange()
+    releaseTenantHost()
     await context.unrouteAll({ behavior: 'ignoreErrors' })
     await context.close()
   }

@@ -155,9 +155,16 @@ admitted request learning what the server already knows. One service
 - The proof names the team it was verified for (`team`, absent for a portal or
   an origin-only request on an organisation's address). Redeeming it, or a
   landing entry, through `POST /api/auth/refresh` answers
-  `tenantTeam: { externalOrgId, externalTeamId }`, which seeds the tenant's team
+  `tenantTeam: { externalOrgId, externalTeamId }`. A direct handoff also signs
+  `teamPath` and returns it as `tenantTeamPath`: the exact organisation-path
+  prefix, an empty string for its root, or `null` for a team-specific hostname.
+  Only a hint matching the incoming path seeds the tenant's team
   read instead of a second `GET /api/hosts/team`. Admission on the tenant is
   unchanged: the app still renders only once the session is on that team.
+  The seed is keyed from the signed prefix, not the router's mutable bootstrap
+  state. Missing bindings and a changed path use ordinary `/api/hosts/team`
+  resolution. Origin-only proofs and canonical landing entries cannot seed an
+  unrelated organisation path.
 
 The browser side (`admin/src/lib/browser-handoff.ts`):
 

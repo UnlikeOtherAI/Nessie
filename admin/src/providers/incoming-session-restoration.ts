@@ -3,7 +3,6 @@ import type { QueryClient } from '@tanstack/react-query'
 
 import { tenantHostKeys } from '../facades/team/keys'
 import { readRedeemedTenantTeam } from '../lib/browser-handoff'
-import { currentTeamPath } from '../lib/team-path'
 import {
   redeemLandingEntry, redeemTenantHandoff, renewTenantHandoff, type IncomingTenantSession,
 } from '../lib/tenant-session-handoff'
@@ -23,11 +22,17 @@ export type RestoreHost = {
  * where `useTenantTeam` reads — before the session applies — lets the
  * destination mount without asking `GET /api/hosts/team` the same question.
  */
-const seedRedeemedTeam = (host: RestoreHost, payload: SessionPayload): SessionPayload => {
+const seedRedeemedTeam = (host: RestoreHost, payload: SessionPayload, cleanPath: string): SessionPayload => {
   const team = readRedeemedTenantTeam(payload)
-  if (team) {
+  const prefix = payload.tenantTeamPath
+  // An origin-only proof cannot answer an organisation's path lookup. Bind
+  // the seed to the issuer's verified prefix, before router bootstrap exists.
+  if (team && (typeof prefix === 'string' || prefix === null)) {
+    const pathname = new URL(cleanPath, window.location.origin).pathname
+    const segment = pathname.split('/')[1] ?? ''
+    if (prefix !== null && prefix !== (segment ? `/${segment}` : '')) return payload
     host.queryClient.setQueryData(
-      tenantHostKeys.team(window.location.hostname, currentTeamPath().slice(1) || null), { team },
+      tenantHostKeys.team(window.location.hostname, prefix?.slice(1) || null), { team },
     )
   }
   return payload
@@ -54,7 +59,7 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
           await host.onConsumed(incoming.cleanPath)
           await applyExplicitSignIn(host, async () => seedRedeemedTeam(host, incoming.kind === 'handoff'
             ? await redeemTenantHandoff(incoming.proof)
-            : await redeemLandingEntry(incoming.selector, incoming.target)))
+            : await redeemLandingEntry(incoming.selector, incoming.target), incoming.cleanPath))
           pending = false
         } catch (error) {
           if (error instanceof AuthSessionApiError && error.status === 429) throttled = true

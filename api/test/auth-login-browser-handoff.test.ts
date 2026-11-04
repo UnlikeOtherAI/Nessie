@@ -53,6 +53,7 @@ test('an exchange whose directory holds the named team answers the address with 
   assert.equal(proof.accountSlot, SLOT)
   assert.equal(proof.tokenVersion, claims.claims.tv)
   assert.deepEqual(proof.team, { externalOrgId: ORG, externalTeamId: TEAM })
+  assert.equal(proof.teamPath, '/design')
   assert.equal(data.tenantTeam, undefined, 'tenantTeam is answered by the redemption, not the exchange')
 })
 

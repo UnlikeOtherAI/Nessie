@@ -160,18 +160,21 @@ test('a throttled short tenant handoff still returns to its source for a fresh p
   }
 })
 
-test('a proof verified for this team answers the destination team read before the session applies', async t => {
+test('a path-bound team hint seeds before router bootstrap and refuses a different team path', async t => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
   Object.defineProperty(globalThis, 'window', { configurable: true, value: {
     location: { origin: 'https://acme.nessie.works', hostname: 'acme.nessie.works' },
   } })
   const { configureTeamPath } = await import('../src/lib/team-path')
-  configureTeamPath('/design', null)
+  configureTeamPath('/', null)
   try {
     const tenantTeam = { externalOrgId: 'external-org', externalTeamId: 'design-team' }
     for (const [answer, expected] of [
-      [{ ...payload, tenantTeam }, [{ key: ['tenant-host', 'acme.nessie.works', 'team', 'design'],
+      [{ ...payload, tenantTeam, tenantTeamPath: '/design' }, [{ key: ['tenant-host', 'acme.nessie.works', 'team', 'design'],
         value: { team: tenantTeam }, appliedBefore: 0 }]],
+      [{ ...payload, tenantTeam, tenantTeamPath: '/research' }, []],
+      [{ ...payload, tenantTeam, tenantTeamPath: '' }, []],
+      [{ ...payload, tenantTeam }, []],
       [payload, []],
       [{ ...payload, tenantTeam: { externalOrgId: 'external-org' } }, []],
     ] as const) {

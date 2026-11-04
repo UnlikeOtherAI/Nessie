@@ -105,6 +105,8 @@ export type SessionPayload = {
   tenantHandoff?: { url: string }
   /** The team a redeemed handoff or landing entry was verified for; seeds the tenant team read. */
   tenantTeam?: { externalOrgId: string; externalTeamId: string }
+  /** Signed organisation-path prefix, or null for a team-specific hostname. */
+  tenantTeamPath?: string | null
 }
 
 /**
