@@ -613,6 +613,12 @@ Audit `kb.page.reindexed`.
 
 ## 7. The root — `GET /api/knowledge-base/root`
 
+Project rows carry their current emoji and image attachment from the same
+selected-team project query. Both the tree and columns pass these to the shared
+`ProjectAvatar`, matching Channels (image, then emoji, then folder). Other root
+spaces omit these project-only identity fields. Exact directory-space refreshes
+carry the same fields so a metadata update does not replace the icon with a folder.
+
 ```ts
 export const KnowledgeRootSpaceSchema = z.object({
   spaceId: UuidSchema,
@@ -624,6 +630,8 @@ export const KnowledgeRootSpaceSchema = z.object({
   ownerAgentId: UuidSchema.nullable(),
   projectId: UuidSchema,
   projectName: z.string().nullable(),
+  projectAvatarEmoji: z.string().nullable().optional(),
+  projectAvatarAttachmentId: UuidSchema.nullable().optional(),
   updatedAt: NonEmptyStringSchema,
 })
 

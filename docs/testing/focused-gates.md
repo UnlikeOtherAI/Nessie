@@ -751,7 +751,7 @@ its evidence directory must live outside the worktree. No native build is needed
 
 `test:live-directory` on API and admin includes knowledge metadata rollback,
 PostgreSQL listener and exact entitlement reads, plus cache-row and retired-team
-regressions. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
+regressions. Project emoji/image projection uses knowledge `test:menu-loading` and API `test:live-directory`; the local headless admin `test:e2e:docs-project-avatars` covers both views at 1280/390 px. Set `DOCS_AVATARS_EVIDENCE_DIR` outside the checkout. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
 `@nessie/worker` covers injected spreadsheet human labels and selected-team
 mention candidates. Run it through Turbo with a dedicated migrated `DATABASE_URL`.
 The API leg also covers private-room invite previews against the current team
