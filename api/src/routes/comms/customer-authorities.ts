@@ -10,6 +10,8 @@ import { z } from 'zod'
 
 import { DEEPCRM_CATALOG_ID } from '../../db/seed-connectors.js'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import { sendPersonDisplayError } from '../../lib/person-display-errors.js'
+import { readRequestTeamName } from '../../services/request-team-name.js'
 import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'
 import { withCustomerAuthorityLock } from '@nessie/team-admin'
@@ -103,10 +105,21 @@ export const registerCommsCustomerAuthorityRoutes = (
       select: { id: true, name: true, externalOrgId: true, externalTeamId: true },
       orderBy: { name: 'asc' },
     })
+    let namedTeams
+    try {
+      namedTeams = await Promise.all(teams.map(async (team) => ({
+        ...team, name: await readRequestTeamName(deps.prisma, actor, team.id, {
+          assuranceResolver: deps.uoaAssuranceResolver, ...deps.deepCrmRosterTransport,
+        }),
+      })))
+    } catch (error) {
+      if (sendPersonDisplayError(reply, error)) return reply
+      throw error
+    }
     return createApiResponse(CommsCustomerAuthoritiesSchema.parse({
       catalogEntryId: DEEPCRM_CATALOG_ID,
       deepCrmAvailable: Boolean(deps.deepCrmMcpIdentity),
-      teams: teams.map((team) => ({
+      teams: namedTeams.map((team) => ({
         id: team.id,
         name: team.name,
         externalOrgId: team.externalOrgId,
