@@ -39,7 +39,7 @@ const sourceReference = (lineage: ThoughtDisclosureLineage | undefined): string 
   }
 }
 
-const requireRun = (context: BuiltinToolRuntimeContext, tool: string) => {
+export const requireMemoryRun = (context: BuiltinToolRuntimeContext, tool: string) => {
   if (context.runContext?.run.personalInferenceSnapshot != null) {
     throw new Error(`${tool} requires source-aware memory inference that this ChatGPT route does not support. `
       + 'Choose a supported source before requesting this memory capability.')
@@ -69,7 +69,7 @@ export const runMemorySearchTool = async (
   context: BuiltinToolRuntimeContext,
   input: { limit?: unknown; query: string },
 ): Promise<string> => {
-  const { capture, run } = requireRun(context, 'memory_search')
+  const { capture, run } = requireMemoryRun(context, 'memory_search')
   const query = redactDetectedSecrets(input.query).trim()
   if (!query) throw new Error('memory_search needs a query.')
   const asker = run.consumedSources.requester()
@@ -150,7 +150,7 @@ export const runMemorySaveTool = async (
   context: BuiltinToolRuntimeContext,
   input: { content: string; kind?: unknown },
 ): Promise<string> => {
-  const { capture, run } = requireRun(context, 'memory_save')
+  const { capture, run } = requireMemoryRun(context, 'memory_save')
   const content = redactDetectedSecrets(input.content).trim()
   if (!content) throw new Error('memory_save needs the memory\'s content.')
   const kind = saveKind(input.kind)

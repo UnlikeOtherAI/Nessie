@@ -1,6 +1,6 @@
 import {
   BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID, HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID,
-  MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, TODO_TOOL_DEFINITIONS,
+  MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID, TODO_TOOL_DEFINITIONS,
 } from '@nessie/runtime'
 import { TICKET_WORK_PURPOSE, ticketChecklistPolicyValue, type InternalEventDefinition } from '@nessie/schemas'
 import { withheldForInternalEvent } from './internal-event-run-setup.js'
@@ -18,7 +18,9 @@ const TODO_TOOL_IDS = new Set(TODO_TOOL_DEFINITIONS.map((tool) => tool.id))
  * (a customer's wake, an untrusted event): such a run recalls nothing, and what
  * it was handed must not be able to search, or write, the team's memory.
  */
-export const CONFINED_RUN_MEMORY_TOOL_IDS: readonly string[] = [MEMORY_SEARCH_TOOL_ID, MEMORY_SAVE_TOOL_ID]
+export const CONFINED_RUN_MEMORY_TOOL_IDS: readonly string[] = [
+  MEMORY_SEARCH_TOOL_ID, MEMORY_SAVE_TOOL_ID, MEMORY_READ_TOOL_ID,
+]
 /** A private ticket receives only its filtered work window, never its owner's other conversations. */
 export const PRIVATE_TICKET_HISTORY_TOOL_IDS: ReadonlySet<string> = new Set([
   ...CONFINED_RUN_MEMORY_TOOL_IDS, HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID, 'message_search',

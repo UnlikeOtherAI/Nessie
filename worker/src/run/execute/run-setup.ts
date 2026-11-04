@@ -198,6 +198,7 @@ export const prepareRunExecution = async (
     const recalled = await retrieveRunRecall(deps, context, payload, input.prompt, liveEntitlements, {
       holdsProjectWriteTools: projectWriteRecall,
       privateTodoScope,
+      toolNames: resolvedToolIds,
     })
     const injectedRecallIds = recalled.memories.flatMap((memory) => memory.recallId ? [memory.recallId] : [])
     if (injectedRecallIds.length > 0) {
@@ -350,7 +351,8 @@ export const prepareRunExecution = async (
       hasPlatformSkills,
       hasCapabilityWorkers: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),
       todoFacts: admission.todoFacts,
-      memory: { hasSave: resolvedToolIds.has('memory_save'), hasSearch: resolvedToolIds.has('memory_search') },
+      memory: { hasSave: resolvedToolIds.has('memory_save'), hasSearch: resolvedToolIds.has('memory_search'),
+        hasRead: resolvedToolIds.has('memory_read') },
       documents: admission.documentsHome
         ? {
           ...admission.documentsHome,

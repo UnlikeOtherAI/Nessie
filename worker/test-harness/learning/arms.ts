@@ -25,7 +25,7 @@ export type ArmSpec = {
   readsHistory: boolean
 }
 
-const MEMORY_OFF = { memory_search: false, memory_save: false }
+const MEMORY_OFF = { memory_search: false, memory_save: false, memory_read: false }
 const HISTORY_OFF = { message_search: false, message_history: false, history_lookup: false }
 
 const ARMS: Record<ArmId, ArmSpec> = {
@@ -41,15 +41,15 @@ const ARMS: Record<ArmId, ArmSpec> = {
     forgetRelevant: false, seedIrrelevant: false, readsHistory: false },
   L3: { id: 'L3', meaning: 'Learned: episodes consolidated by the real job, recall and the memory tools',
     replayEpisodes: true, consolidate: true, goldSkill: false,
-    toolPolicy: { ...HISTORY_OFF, memory_search: true, memory_save: true },
+    toolPolicy: { ...HISTORY_OFF, memory_search: true, memory_read: true, memory_save: false },
     forgetRelevant: false, seedIrrelevant: false, readsHistory: false },
   'L3-rel': { id: 'L3-rel', meaning: 'L3, then the relevant learned procedure forgotten through the real Forget',
     replayEpisodes: true, consolidate: true, goldSkill: false,
-    toolPolicy: { ...HISTORY_OFF, memory_search: true, memory_save: true },
+    toolPolicy: { ...HISTORY_OFF, memory_search: true, memory_read: true, memory_save: false },
     forgetRelevant: true, seedIrrelevant: false, readsHistory: false },
   'L3+irr': { id: 'L3+irr', meaning: 'L3 plus a length-matched irrelevant procedure filed through memory_save',
     replayEpisodes: true, consolidate: true, goldSkill: false,
-    toolPolicy: { ...HISTORY_OFF, memory_search: true, memory_save: true },
+    toolPolicy: { ...HISTORY_OFF, memory_search: true, memory_read: true, memory_save: false },
     forgetRelevant: false, seedIrrelevant: true, readsHistory: false },
 }
 

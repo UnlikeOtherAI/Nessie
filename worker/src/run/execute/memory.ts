@@ -25,7 +25,7 @@ import { type PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
 import { buildLearnedContext, type LearnedContext, type LearnedRecall } from '../learned-memory.js'
 import { learnedRecallFor, learnedShownByThoughts, type RecallDeps } from './learned-recall.js'
-import { memorySectionBudgetTokens, packMemorySection, renderMemorySection, type MemoryEntry,
+import { memorySectionBudgetTokens, packMemorySection, renderMemorySection,
   type RenderedMemorySection } from './memory-budget.js'
 
 import { admitRememberedThoughtLineage, isSuppressedMemory, recallLineageGate,
@@ -36,6 +36,8 @@ export { admitRememberedThoughtLineage, recallLineageGate, readsRoomHistoryAsRoo
   thoughtLineageScopes, thoughtWithinReach } from './memory-lineage.js'
 
 import { recallExplicitPersonalPreferences } from './personal-preference-recall.js'
+import { exactMemoryCandidate } from './memory-exact.js'
+import { memoryIndexParts, type RecalledThought } from './memory-index.js'
 
 const MAX_MEMORY_RESULTS = 5
 
@@ -95,15 +97,6 @@ const LEADING_SECTION_TAG_REGEX = /^\s*\[[A-Za-z][A-Za-z\s/-]{0,24}\]\s*/
 export const stripLeadingSectionTag = (text: string): string =>
   text.replace(LEADING_SECTION_TAG_REGEX, '')
 
-/** Recalled thoughts as candidate lines, in rank order, scored by their similarity. */
-type RecalledThought = Pick<SearchResult, 'content' | 'id' | 'similarity'>
-
-const thoughtEntries = (memories: readonly RecalledThought[]): MemoryEntry[] => memories.map((memory) => ({
-  id: memory.id,
-  text: memory.content.trim(),
-  ...(Number.isFinite(memory.similarity) ? { score: memory.similarity } : {}),
-}))
-
 /**
  * The run's memory block as the prompt carries it: the thoughts and learned
  * entries a recall kept (`retrieveRunRecall` already fitted them to the
@@ -115,12 +108,11 @@ export const buildMemoryContext = (input: {
 }): RenderedMemorySection => renderMemorySection({
   cards: input.learned?.cards ?? [],
   learned: input.learned?.learned ?? [],
-  procedures: [],
-  thoughts: thoughtEntries(input.memories),
+  ...memoryIndexParts(input.memories),
 })
 
 /** Which memory tools a run holds, from its resolved toolset. */
-export type MemoryToolFacts = { hasSave: boolean; hasSearch: boolean }
+export type MemoryToolFacts = { hasSave: boolean; hasSearch: boolean; hasRead?: boolean }
 
 /**
  * Guidance for the memory tools a run actually holds, and nothing for one it
@@ -129,6 +121,8 @@ export type MemoryToolFacts = { hasSave: boolean; hasSearch: boolean }
  */
 export const buildMemoryToolsBlock = (facts: MemoryToolFacts): string | null => {
   const lines = [
+    facts.hasRead ? 'An index line names an unverified or reliable procedure. Read it with memory_read before applying it.'
+      : '',
     facts.hasSearch
       ? 'Recalled memories are evidence with a date and a source. When the answer depends on earlier work or a '
         + 'detail you lack, search with memory_search; it finds only what the person asking may open.'
@@ -150,6 +144,8 @@ export type RecalledMemories = {
 }
 
 export type RecallMemoriesOptions = {
+  /** An exact requested read uses the same live scope/lineage gate without an embedding. */
+  exactMemoryId?: string
   /** Offered write capabilities set an automatic-recall floor. */
   holdsProjectWriteTools?: boolean
   privateTodoScope?: PrivateTodoRecallScope
@@ -291,7 +287,8 @@ export const recallMemories = async (
   // The memory service is asked beside the thought search, never after it,
   // and what it finds is held to the gate below, as a thought would be. A
   // private checklist home keeps its intrinsic floor: no learned recall.
-  const learnedPromise = options.privateTodoScope ? Promise.resolve(null) : learnedRecallFor(deps, context, payload, {
+  const learnedPromise = options.privateTodoScope || options.exactMemoryId ? Promise.resolve(null)
+    : learnedRecallFor(deps, context, payload, {
     admit: (lineage) => thoughtWithinReach(lineage, scopes) && thoughtWithinReach(lineage, reachableScopes)
       && (!lineageGate || lineageGate(thoughtLineageScopes(lineage),
         thoughtLineagePrivateSources(lineage, options.privateTodoScope))),
@@ -312,7 +309,7 @@ export const recallMemories = async (
     memories: [], lineages: [], basis: [],
   }
   const take: RetainSearchResults = async (found, db) => {
-    if (!requestedBy && !projectWrite && !options.privateTodoScope) {
+    if (!requestedBy && !projectWrite && !options.privateTodoScope && !options.exactMemoryId) {
       personal = await recallExplicitPersonalPreferences(deps, context, payload, entitlements, limit)
     }
     const personalIds = new Set(personal.memories.map(memory => memory.id))
@@ -335,7 +332,10 @@ export const recallMemories = async (
     return taken
   }
 
-  const results = await searchAndLogThoughtsInScopes(
+  const results = options.exactMemoryId
+    ? await take(await exactMemoryCandidate(deps.searchConfig.pool, { id: options.exactMemoryId,
+      agentId: context.agent.id, organizationId: context.channel.organizationId, scopes }), deps.searchConfig.pool)
+    : await searchAndLogThoughtsInScopes(
     {
       audienceIds: scopes.audienceIds,
       audienceTypes: scopes.audienceTypes,
@@ -419,7 +419,8 @@ export const retrieveRunRecall = async (
   payload: Pick<RunExecuteJobPayload, 'actorContext'> & { messageId?: string; interactive?: boolean },
   prompt: string,
   liveEntitlements?: LiveEntitlements,
-  options: { holdsProjectWriteTools?: boolean; privateTodoScope?: PrivateTodoRecallScope } = {},
+  options: { holdsProjectWriteTools?: boolean; privateTodoScope?: PrivateTodoRecallScope;
+    toolNames?: ReadonlySet<string> } = {},
 ): Promise<{ learnedContext: LearnedContext | null; memories: SearchResult[] }> => {
   try {
     const { learned, memories } = await recallMemories(deps, context, payload, prompt, liveEntitlements, options)
@@ -430,13 +431,12 @@ export const retrieveRunRecall = async (
       budgetTokens: memorySectionBudgetTokens(context.run.modelContextWindowTokens),
       cards: candidates?.cards ?? [],
       learned: candidates?.learned ?? [],
-      procedures: [],
-      thoughts: thoughtEntries(memories),
+      ...memoryIndexParts(memories, options.toolNames),
     })
     if (packed.omitted.length > 0) {
       console.debug('[worker] memory block omitted entries', { omitted: packed.omitted, runId: context.run.id })
     }
-    const keptThoughts = new Set(packed.selected.thoughts.map((entry) => entry.id))
+    const keptThoughts = new Set([...packed.selected.thoughts, ...packed.selected.procedures].map((entry) => entry.id))
     const { cards, learned: keptLearned } = packed.selected
     return {
       learnedContext: cards.length > 0 || keptLearned.length > 0
