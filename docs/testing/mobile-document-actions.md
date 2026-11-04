@@ -33,11 +33,13 @@ clipboard write. Existing Download icon wording was outside this change.
 
 The focused browser journey passed for populated nested folders, exact upload
 bytes and destination, document/file share payloads, native acknowledgements
-and older-app guidance at 390/1280 px. Bridge tests passed 20 cases. Admin and
+and older-app guidance at 390/1280 px. Bridge tests passed 21 cases. Admin and
 mobile typechecks, changed-source ESLint and seven-locale translation lint passed.
 The broader attachment-viewer journey passed at 1280 px but timed out waiting
 for the PDF scroll region at 768 px; it is not recorded as a complete pass.
-Native OS sheets have not been exercised on an installed device.
+Platform payload tests retain the document title on iOS through `message`
+(the installed React Native source ignores `content.title` there) and on
+Android through its shared message and title. Native OS sheets have not been exercised on an installed device.
 
 The follow-up review inspected all ten settled screenshots and the updated
 bridge/hook and found no blocking issues. A separate focused synthetic PDF

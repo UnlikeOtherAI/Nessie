@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, parseLinkShareMessage } from './native-link-share'
+import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, nativeLinkShareContent, parseLinkShareMessage } from './native-link-share'
 
 const origin = 'https://app.nessie.works'
 const message = { type: 'nessie:share-link', id: 'request-1', title: 'Smlouva.pdf',
@@ -52,4 +52,11 @@ test('retired documents receive no stale acknowledgement', async () => {
     class { constructor(readonly type: string, readonly detail: unknown) {} },
   )
   assert.equal(events.length, 1)
+})
+
+test('native share payload preserves the document name on both operating systems', () => {
+  assert.deepEqual(nativeLinkShareContent(message, 'ios'), { message: message.title, url: message.url })
+  assert.deepEqual(nativeLinkShareContent(message, 'android'), {
+    title: message.title, message: `${message.title}\n${message.url}`,
+  })
 })

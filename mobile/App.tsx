@@ -1,4 +1,4 @@
-import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, parseLinkShareMessage } from './src/lib/native-link-share'
+import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, nativeLinkShareContent, parseLinkShareMessage } from './src/lib/native-link-share'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
   AppState,
@@ -145,9 +145,7 @@ const Shell = (): React.JSX.Element => {
   ), [runScript])
   useEffect(() => () => fileExporter.retire(), [fileExporter])
   const linkSharer = useMemo(() => createNativeLinkSharer(async message => {
-    const result = await Share.share(Platform.OS === 'ios'
-      ? { title: message.title, url: message.url }
-      : { title: message.title, message: `${message.title}\n${message.url}` })
+    const result = await Share.share(nativeLinkShareContent(message, Platform.OS))
     return result.action === Share.dismissedAction ? 'dismissed' : 'opened'
   }, (id, outcome) => runScript(linkShareResultScript(id, outcome))), [runScript])
   useEffect(() => () => linkSharer.retire(), [linkSharer])

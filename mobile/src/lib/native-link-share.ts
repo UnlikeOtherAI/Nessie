@@ -6,6 +6,14 @@ export type LinkShareMessage = {
 }
 export type LinkShareOutcome = 'opened' | 'dismissed' | 'failed'
 
+/** iOS ignores content.title; supply the document name as its shared message. */
+export const nativeLinkShareContent = (message: LinkShareMessage, platform: string): {
+  message: string; title?: string; url?: string
+} => platform === 'ios'
+  ? { message: message.title, url: message.url }
+  : { title: message.title, message: `${message.title}\n${message.url}` }
+
+
 /** Only the trusted web document can receive a correlated response. */
 export const linkShareRequestId = (value: unknown, source: string, adminUrl: string): string | null => {
   if (!value || typeof value !== 'object') return null
