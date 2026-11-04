@@ -1,5 +1,8 @@
 # Research retrieval: Crawl4AI and Scrapling
 
+The [4 November findings](research-crawler-evaluation/2026-11-04/findings.md)
+record six configurations, 288 attempts and the recommended unified reader.
+
 ## Proposed product contract
 
 Expose one agent operation, `web_read`, for a page, an explicit list of URLs,
