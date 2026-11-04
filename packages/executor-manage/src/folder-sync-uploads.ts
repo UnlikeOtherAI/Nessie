@@ -384,6 +384,9 @@ const completeSession = async (
   // that session's bytes: this session's copy is linked to nothing.
   let replayed = false
   try {
+    // The store hashed the bytes as it wrote them: keep that digest, so the
+    // answer below and every later snapshot describe the file without reading it.
+    await prisma.attachment.update({ where: { id: attachmentId }, data: { storedSha256: stored.storedDigest } })
     const projection = await markdownProjectionForAttachment(
       prisma, deps.knowledgeOptions, organizationId, attachmentId,
     )

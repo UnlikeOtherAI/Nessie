@@ -152,8 +152,17 @@ exactly spreadsheets are `oneway`; a `lossy` page is a document, read-only for
 `head.contentHash` is the hash of the exact bytes the download route serves
 for that version: the Markdown rendition of a document, the canonical xlsx of
 a spreadsheet version (memoised per version), a file's stored bytes (its
-`sourceContentHash` when Nessie keeps one, otherwise a digest of the stored
-object, cached per replica). Images are re-encoded on upload when the
+`sourceContentHash` when Nessie keeps one, otherwise `Attachment.storedSha256`).
+Stored bytes never change, so their digest is kept beside them: a sync upload
+writes the digest the store computed while writing the bytes, and any other
+file is hashed once, the first time a snapshot or change pull describes it
+outside a write transaction, and kept (`updateMany … where storedSha256 is
+null`, so two replicas hashing at once agree). There is no blocking backfill
+and no per-replica cache: a restart or a new replica reads the column, and a
+large team's first snapshot after the column shipped reads each file once,
+ever. A describe made inside a write transaction hashes an unkept file
+without keeping it, because the row lock would come after the journal lock
+(see "The change journal"). Images are re-encoded on upload when the
 organisation strips metadata, so the stored bytes can differ from the sent
 ones; the client always takes the server's head as its new base. When the
 head it gets back differs from what it sent (a re-encoded photo without its

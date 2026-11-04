@@ -9745,6 +9745,11 @@ model Attachment {
   /// what is stored after metadata stripping re-encoded them.
   contentDigest      String?   @map("content_digest")
   contentByteLength  Int?      @map("content_byte_length")
+  /// `sha256:<hex>` of the bytes exactly as stored under `storageKey`, which
+  /// never change. Written by a folder-sync upload, which hashed them while
+  /// storing, and otherwise the first time folder sync describes the file
+  /// (docs/standards/folder-sync.md → "Kind mapping"); null until then.
+  storedSha256       String?   @map("stored_sha256")
   kind               String
   mime               String
   filename           String

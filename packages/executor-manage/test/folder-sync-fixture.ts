@@ -18,7 +18,6 @@ import {
 } from '@nessie/schemas'
 
 import { createKnowledgePageWithReceiptInTransaction } from '../../../api/src/services/knowledge-page-creations.js'
-import { createFolderSyncDigestCache } from '../src/folder-sync-projection.js'
 import type { FolderSyncUploadDeps } from '../src/folder-sync-uploads.js'
 
 /**
@@ -110,7 +109,6 @@ export const seedSyncWorld = async (prisma: PrismaClient, options: { scopeKind?:
     knowledgeOptions,
     createPageWithReceipt: (tx, actor, key, body, input, onCreated) =>
       createKnowledgePageWithReceiptInTransaction(tx, provider, actor, key, body, input, onCreated),
-    digests: createFolderSyncDigestCache(),
     maxUploadBytes: 64 * 1024 * 1024,
     renderSpreadsheet: async () => { throw new Error('no spreadsheet in this fixture') },
   }

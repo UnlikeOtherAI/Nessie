@@ -262,10 +262,8 @@ export {
   transitionFolderSyncHealthInTransaction,
 } from './folder-sync-health.js'
 export {
-  createFolderSyncDigestCache,
   effectiveIncludeSensitive,
   FOLDER_SYNC_INCLUDE_SENSITIVE_SETTING,
-  type FolderSyncDigestCache,
   type FolderSyncSpreadsheetRenderer,
 } from './folder-sync-projection.js'
 export { folderSyncManageUrl, handshakeFolderSync, type FolderSyncHandshakeDeps } from './folder-sync-record.js'
