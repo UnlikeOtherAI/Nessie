@@ -86,6 +86,10 @@ Keep the service boundary in [external tool integration](../external-tool-integr
 Do not import either Python library into the API or embedded worker. A future
 unified operation should dispatch to the crawler service through that boundary
 and reuse existing selected-team admission, credentials, grants and revocation.
+Changing a single-page tool into a site crawler must not silently broaden an
+existing grant. Version and review the changed descriptor through the existing
+grant path. Before changing agent descriptors or context, measure their token
+delta against the current installed tool set.
 
 ## Reproducible comparison
 
@@ -148,6 +152,9 @@ provider's billed tokens. RSS samples include Python and descendant browsers
 at 50 ms intervals; they can miss short peaks. CPU sums positive sampled tree
 counter deltas and is a lower bound, not exact CPU billing. No wire-bandwidth
 measurement or concurrency/saturation benchmark is claimed.
+This compares the pinned libraries, not an audited production deployment of
+Crawl4AI. It measures page retrieval across a corpus; native spider scheduling,
+site-discovery yield and concurrent site-crawl throughput remain unmeasured.
 
 Judge speed and cleanliness alongside retained facts. A fast empty page or a
 short output missing a table must not win. Report HTTP/text success separately
