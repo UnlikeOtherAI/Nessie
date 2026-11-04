@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10634
+        - id: row_11669
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10632
+            - id: button_11667
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_eur
-            - id: icon_10633
+            - id: icon_11668
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10631
+            - id: heading_11666
               component: heading
               props:
                 text: Euro account · ready to reconcile
                 level: 1
               size:
                 width: 180
-            - id: button_10630
+            - id: button_11665
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10639
+        - id: divider_11674
           component: divider
           props: {}
         - id: paragraph_1848
@@ -76,7 +76,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10640
+        - id: text_11675
           component: text
           props:
             text: Northstar · Studio
@@ -90,16 +90,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10635
+        - id: heading_11670
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10636
+        - id: paragraph_11671
           component: paragraph
           props:
             text: Euro account · ready to reconcile
-        - id: button_10629
+        - id: button_11664
           component: button
           props:
             label: Ask agent
@@ -112,7 +112,7 @@ page:
               value: Euro account · ready to reconcile · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10637
+        - id: button_11672
           component: button
           props:
             label: Close panel

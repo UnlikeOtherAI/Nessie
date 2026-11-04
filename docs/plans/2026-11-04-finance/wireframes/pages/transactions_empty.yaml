@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7479
+        - id: row_7855
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7477
+            - id: button_7853
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview_empty
-            - id: icon_7478
+            - id: icon_7854
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7476
+            - id: heading_7852
               component: heading
               props:
                 text: Transactions
                 level: 1
-            - id: button_7475
+            - id: button_7851
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_empty
-        - id: divider_7486
+        - id: divider_7862
           component: divider
           props: {}
-        - id: split_7485
+        - id: split_7861
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7484
+            - id: stack_7860
               component: stack
               props:
                 gap: 20
@@ -90,7 +90,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: import_upload
-            - id: section_7483
+            - id: section_7859
               component: section
               props: {}
               surface: false
@@ -111,16 +111,16 @@ page:
                   sizeKey: help_size_transactions_empty
                   collapsedKey: help_transactions_empty
               children:
-                - id: heading_7480
+                - id: heading_7856
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7481
+                - id: paragraph_7857
                   component: paragraph
                   props:
                     text: Transactions
-                - id: button_7474
+                - id: button_7850
                   component: button
                   props:
                     label: Ask agent
@@ -133,7 +133,7 @@ page:
                       value: Transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7482
+                - id: button_7858
                   component: button
                   props:
                     label: Close panel
@@ -147,13 +147,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7487
+        - id: text_7863
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7488
+        - id: nav_7864
           component: nav
           props:
             items:
@@ -179,7 +179,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7489
+        - id: nav_7865
           component: nav
           props:
             items:
@@ -188,7 +188,7 @@ page:
               - label: Overview
                 route: overview
                 icon: chart-line
-                active: true
+                active: false
               - label: Receipts
                 route: receipts
                 icon: receipt
@@ -196,7 +196,7 @@ page:
               - label: Transactions
                 route: transactions
                 icon: list
-                active: false
+                active: true
               - label: Accounts
                 route: accounts
                 icon: building-columns

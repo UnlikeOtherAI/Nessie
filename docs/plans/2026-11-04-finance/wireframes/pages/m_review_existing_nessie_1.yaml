@@ -1,0 +1,143 @@
+documentType: page
+specVersion: "1.1"
+id: m_review_existing_nessie_1
+page:
+  id: m_review_existing_nessie_1
+  template: review_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_13493
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_13491
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_review_map
+            - id: icon_13492
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_13490
+              component: heading
+              props:
+                text: Existing Nessie · review 1
+                level: 1
+              size:
+                width: 180
+        - id: divider_13496
+          component: divider
+          props: {}
+        - id: button_3163
+          component: button
+          props:
+            label: Your settings · language
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_account_locale
+        - id: button_3164
+          component: button
+          props:
+            label: Apps and connections
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_connections
+        - id: button_3165
+          component: button
+          props:
+            label: Xero · Northstar Studio
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_connection_xero
+        - id: button_3166
+          component: button
+          props:
+            label: Xero access checked
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_connection_checked
+        - id: button_3167
+          component: button
+          props:
+            label: Reconnect Studio mailbox
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_connection_reconnect
+        - id: button_3168
+          component: button
+          props:
+            label: Check restored connection
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_connection_return
+        - id: button_3169
+          component: button
+          props:
+            label: Clients
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_clients
+        - id: button_3170
+          component: button
+          props:
+            label: Oak & Co
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_clients_customer
+        - id: button_3171
+          component: button
+          props:
+            label: CFO · tool access
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_access
+        - id: button_3172
+          component: button
+          props:
+            label: Choose an agent
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_picker

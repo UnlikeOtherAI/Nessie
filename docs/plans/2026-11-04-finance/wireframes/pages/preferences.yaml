@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5464
+        - id: row_5840
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5463
+            - id: icon_5839
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5462
+            - id: heading_5838
               component: heading
               props:
                 text: Finance preferences
                 level: 1
-            - id: button_5461
+            - id: button_5837
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_preferences
-        - id: divider_5474
+        - id: divider_5850
           component: divider
           props: {}
-        - id: split_5473
+        - id: split_5849
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5472
+            - id: stack_5848
               component: stack
               props:
                 gap: 20
@@ -322,12 +322,12 @@ page:
                     - id: text_2486
                       component: text
                       props:
-                        text: ""
+                        text: Open
                     - id: icon_2487
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_5471
+            - id: section_5847
               component: section
               props: {}
               surface: false
@@ -348,30 +348,30 @@ page:
                   sizeKey: help_size_preferences
                   collapsedKey: help_preferences
               children:
-                - id: heading_5465
+                - id: heading_5841
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5466
+                - id: paragraph_5842
                   component: paragraph
                   props:
                     text: >-
                       These settings affect this team’s financial records. Your UI language comes from your
                       existing Nessie account preference.
-                - id: divider_5467
+                - id: divider_5843
                   component: divider
                   props: {}
-                - id: heading_5468
+                - id: heading_5844
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5469
+                - id: paragraph_5845
                   component: paragraph
                   props:
                     text: Finance preferences
-                - id: button_5460
+                - id: button_5836
                   component: button
                   props:
                     label: Ask agent
@@ -384,7 +384,7 @@ page:
                       value: Finance preferences · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5470
+                - id: button_5846
                   component: button
                   props:
                     label: Close panel
@@ -398,13 +398,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5475
+        - id: text_5851
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5476
+        - id: nav_5852
           component: nav
           props:
             items:
@@ -430,7 +430,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5477
+        - id: nav_5853
           component: nav
           props:
             items:

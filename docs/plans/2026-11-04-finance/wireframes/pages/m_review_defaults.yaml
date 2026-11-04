@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10147
+        - id: row_11139
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10145
+            - id: button_11137
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_10146
+            - id: icon_11138
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10144
+            - id: heading_11136
               component: heading
               props:
                 text: Receipt review defaults
                 level: 1
               size:
                 width: 180
-            - id: button_10143
+            - id: button_11135
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10152
+        - id: divider_11144
           component: divider
           props: {}
         - id: checkbox_1527
@@ -102,7 +102,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10153
+        - id: text_11145
           component: text
           props:
             text: Northstar · Studio
@@ -116,16 +116,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10148
+        - id: heading_11140
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10149
+        - id: paragraph_11141
           component: paragraph
           props:
             text: Receipt review defaults
-        - id: button_10142
+        - id: button_11134
           component: button
           props:
             label: Ask agent
@@ -138,7 +138,7 @@ page:
               value: Receipt review defaults · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10150
+        - id: button_11142
           component: button
           props:
             label: Close panel

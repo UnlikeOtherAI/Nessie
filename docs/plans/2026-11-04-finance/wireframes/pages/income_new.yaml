@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7298
+        - id: row_7674
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7296
+            - id: button_7672
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: templates
-            - id: icon_7297
+            - id: icon_7673
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7295
+            - id: heading_7671
               component: heading
               props:
                 text: Record consulting income
                 level: 1
-            - id: button_7294
+            - id: button_7670
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_income_new
-        - id: divider_7305
+        - id: divider_7681
           component: divider
           props: {}
-        - id: split_7304
+        - id: split_7680
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7303
+            - id: stack_7679
               component: stack
               props:
                 gap: 20
@@ -72,7 +72,7 @@ page:
                   component: input
                   props:
                     label: Payer
-                    value: Oak & Co
+                    value: Harbour Studio
                     inputType: text
                 - id: input_2205
                   component: input
@@ -84,7 +84,7 @@ page:
                   component: input
                   props:
                     label: Date
-                    value: "2026-11-04"
+                    value: "2026-10-28"
                     inputType: date
                 - id: paragraph_2207
                   component: paragraph
@@ -101,7 +101,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: income_saved
-            - id: section_7302
+            - id: section_7678
               component: section
               props: {}
               surface: false
@@ -122,16 +122,16 @@ page:
                   sizeKey: help_size_income_new
                   collapsedKey: help_income_new
               children:
-                - id: heading_7299
+                - id: heading_7675
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7300
+                - id: paragraph_7676
                   component: paragraph
                   props:
                     text: Record consulting income
-                - id: button_7293
+                - id: button_7669
                   component: button
                   props:
                     label: Ask agent
@@ -144,7 +144,7 @@ page:
                       value: Record consulting income · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7301
+                - id: button_7677
                   component: button
                   props:
                     label: Close panel
@@ -158,13 +158,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7306
+        - id: text_7682
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7307
+        - id: nav_7683
           component: nav
           props:
             items:
@@ -190,7 +190,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7308
+        - id: nav_7684
           component: nav
           props:
             items:

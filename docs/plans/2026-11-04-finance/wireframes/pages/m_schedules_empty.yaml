@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11645
+        - id: row_12790
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11643
+            - id: button_12788
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview_empty
-            - id: icon_11644
+            - id: icon_12789
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11642
+            - id: heading_12787
               component: heading
               props:
                 text: Scheduled entries
                 level: 1
               size:
                 width: 180
-            - id: button_11641
+            - id: button_12786
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11650
+        - id: divider_12795
           component: divider
           props: {}
         - id: paragraph_2270
@@ -76,7 +76,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11651
+        - id: text_12796
           component: text
           props:
             text: Northstar · Studio
@@ -90,16 +90,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11646
+        - id: heading_12791
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11647
+        - id: paragraph_12792
           component: paragraph
           props:
             text: Scheduled entries
-        - id: button_11640
+        - id: button_12785
           component: button
           props:
             label: Ask agent
@@ -112,7 +112,7 @@ page:
               value: Scheduled entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11648
+        - id: button_12793
           component: button
           props:
             label: Close panel

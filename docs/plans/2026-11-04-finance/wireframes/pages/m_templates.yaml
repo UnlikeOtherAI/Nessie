@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9686
+        - id: row_10613
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9683
+            - id: button_10610
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_9684
+            - id: icon_10611
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9682
+            - id: heading_10609
               component: heading
               props:
                 text: Transaction templates
                 level: 1
               size:
                 width: 180
-            - id: button_9685
+            - id: button_10612
               component: button
               props:
                 label: New template
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_template_edit
-            - id: button_9681
+            - id: button_10608
               component: button
               props:
                 label: Help / chat
@@ -66,7 +66,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9694
+        - id: divider_10621
           component: divider
           props: {}
         - id: tab_bar_2434
@@ -214,7 +214,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9695
+        - id: text_10622
           component: text
           props:
             text: Northstar · Studio
@@ -228,30 +228,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9687
+        - id: heading_10614
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9688
+        - id: paragraph_10615
           component: paragraph
           props:
             text: >-
               A template remembers common transaction details. Review the actual date, amount and currency
               before saving a new entry. Templates do not create entries on a schedule.
-        - id: divider_9689
+        - id: divider_10616
           component: divider
           props: {}
-        - id: heading_9690
+        - id: heading_10617
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9691
+        - id: paragraph_10618
           component: paragraph
           props:
             text: Transaction templates
-        - id: button_9680
+        - id: button_10607
           component: button
           props:
             label: Ask agent
@@ -264,7 +264,7 @@ page:
               value: Transaction templates · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9692
+        - id: button_10619
           component: button
           props:
             label: Close panel

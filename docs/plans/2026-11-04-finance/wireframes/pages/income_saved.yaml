@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7314
+        - id: row_7690
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7312
+            - id: button_7688
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_7313
+            - id: icon_7689
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7311
+            - id: heading_7687
               component: heading
               props:
                 text: Consulting income · £300.00
                 level: 1
-            - id: button_7310
+            - id: button_7686
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_income_saved
-        - id: divider_7321
+        - id: divider_7697
           component: divider
           props: {}
-        - id: split_7320
+        - id: split_7696
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7319
+            - id: stack_7695
               component: stack
               props:
                 gap: 20
@@ -71,7 +71,7 @@ page:
                 - id: paragraph_2209
                   component: paragraph
                   props:
-                    text: Main account · incoming £300.00 GBP · 4 November 2026
+                    text: Main account · incoming £300.00 GBP · 28 October 2026 · Harbour Studio
                 - id: button_2210
                   component: button
                   props:
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions
-            - id: section_7318
+            - id: section_7694
               component: section
               props: {}
               surface: false
@@ -102,16 +102,16 @@ page:
                   sizeKey: help_size_income_saved
                   collapsedKey: help_income_saved
               children:
-                - id: heading_7315
+                - id: heading_7691
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7316
+                - id: paragraph_7692
                   component: paragraph
                   props:
                     text: Consulting income · £300.00
-                - id: button_7309
+                - id: button_7685
                   component: button
                   props:
                     label: Ask agent
@@ -124,7 +124,7 @@ page:
                       value: Consulting income · £300.00 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7317
+                - id: button_7693
                   component: button
                   props:
                     label: Close panel
@@ -138,13 +138,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7322
+        - id: text_7698
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7323
+        - id: nav_7699
           component: nav
           props:
             items:
@@ -170,7 +170,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7324
+        - id: nav_7700
           component: nav
           props:
             items:

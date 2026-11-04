@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11789
+        - id: row_12934
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11787
+            - id: button_12932
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_eur
-            - id: icon_11788
+            - id: icon_12933
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11786
+            - id: heading_12931
               component: heading
               props:
                 text: Euro cloud services · €29.00
                 level: 1
               size:
                 width: 180
-            - id: button_11785
+            - id: button_12930
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11794
+        - id: divider_12939
           component: divider
           props: {}
         - id: paragraph_2328
@@ -82,7 +82,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11795
+        - id: text_12940
           component: text
           props:
             text: Northstar · Studio
@@ -96,16 +96,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11790
+        - id: heading_12935
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11791
+        - id: paragraph_12936
           component: paragraph
           props:
             text: Euro cloud services · €29.00
-        - id: button_11784
+        - id: button_12929
           component: button
           props:
             label: Ask agent
@@ -118,7 +118,7 @@ page:
               value: Euro cloud services · €29.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11792
+        - id: button_12937
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5284
+        - id: row_5660
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5282
+            - id: button_5658
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5283
+            - id: icon_5659
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5281
+            - id: heading_5657
               component: heading
               props:
                 text: Import partly undone
                 level: 1
-            - id: button_5280
+            - id: button_5656
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_undo_result
-        - id: divider_5294
+        - id: divider_5670
           component: divider
           props: {}
-        - id: split_5293
+        - id: split_5669
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5292
+            - id: stack_5668
               component: stack
               props:
                 gap: 20
@@ -72,8 +72,8 @@ page:
                   component: paragraph
                   props:
                     text: >-
-                      4 unchanged entries were removed. The reconciled OfficeLab entry remains. No later edits
-                      were discarded.
+                      4 unchanged entries were removed. The reconciled Studio Cleaners entry remains. No later
+                      edits were discarded.
                 - id: row_1300
                   component: row
                   props:
@@ -89,7 +89,7 @@ page:
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: locked_transaction
+                          targetRoute: imported_cleaner_locked
                     - id: button_1299
                       component: button
                       props:
@@ -99,7 +99,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transactions
-            - id: section_5291
+            - id: section_5667
               component: section
               props: {}
               surface: false
@@ -120,31 +120,31 @@ page:
                   sizeKey: help_size_import_undo_result
                   collapsedKey: help_import_undo_result
               children:
-                - id: heading_5285
+                - id: heading_5661
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5286
+                - id: paragraph_5662
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_5287
+                - id: divider_5663
                   component: divider
                   props: {}
-                - id: heading_5288
+                - id: heading_5664
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5289
+                - id: paragraph_5665
                   component: paragraph
                   props:
                     text: Import partly undone
-                - id: button_5279
+                - id: button_5655
                   component: button
                   props:
                     label: Ask agent
@@ -157,7 +157,7 @@ page:
                       value: Import partly undone · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5290
+                - id: button_5666
                   component: button
                   props:
                     label: Close panel
@@ -171,13 +171,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5295
+        - id: text_5671
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5296
+        - id: nav_5672
           component: nav
           props:
             items:
@@ -203,7 +203,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5297
+        - id: nav_5673
           component: nav
           props:
             items:

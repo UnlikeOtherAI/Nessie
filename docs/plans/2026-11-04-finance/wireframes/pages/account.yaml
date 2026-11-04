@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4182
+        - id: row_4558
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4180
+            - id: button_4556
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_4181
+            - id: icon_4557
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4179
+            - id: heading_4555
               component: heading
               props:
                 text: Main account
                 level: 1
-            - id: button_4178
+            - id: button_4554
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_account
-        - id: divider_4189
+        - id: divider_4565
           component: divider
           props: {}
-        - id: split_4188
+        - id: split_4564
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4187
+            - id: stack_4563
               component: stack
               props:
                 gap: 20
@@ -89,7 +89,7 @@ page:
                       component: stat
                       props:
                         label: Not reconciled
-                        value: "3"
+                        value: "6"
                       interaction:
                         - type: navigation
                           targetRoute: reconcile
@@ -106,7 +106,7 @@ page:
                       - label: Statements
                         route: statements
                         active: false
-                - id: section_1829
+                - id: section_2598
                   component: section
                   props: {}
                   surface: false
@@ -115,7 +115,7 @@ page:
                     gap: 0
                     separators: between
                   children:
-                    - id: section_1816
+                    - id: section_2567
                       component: section
                       props: {}
                       surface: false
@@ -126,33 +126,33 @@ page:
                         align: center
                       interaction:
                         - type: navigation
-                          targetRoute: transaction
+                          targetRoute: rent_transaction
                       children:
-                        - id: stack_1813
+                        - id: stack_2564
                           component: stack
                           props:
                             gap: 4
                           size:
                             width: 100%
                           children:
-                            - id: text_1811
+                            - id: text_2562
                               component: text
                               props:
-                                text: OfficeLab
-                            - id: text_1812
+                                text: Studio rent
+                            - id: text_2563
                               component: text
                               props:
-                                text: 2 Nov · Main account · Office supplies
+                                text: 1 Nov · Main account · Rent
                                 variant: meta
-                        - id: text_1814
+                        - id: text_2565
                           component: text
                           props:
-                            text: −£120.00
-                        - id: icon_1815
+                            text: −£800.00
+                        - id: icon_2566
                           component: icon
                           props:
                             name: chevron-right
-                    - id: section_1822
+                    - id: section_2573
                       component: section
                       props: {}
                       surface: false
@@ -165,31 +165,31 @@ page:
                         - type: navigation
                           targetRoute: invoice_payment
                       children:
-                        - id: stack_1819
+                        - id: stack_2570
                           component: stack
                           props:
                             gap: 4
                           size:
                             width: 100%
                           children:
-                            - id: text_1817
+                            - id: text_2568
                               component: text
                               props:
-                                text: Oak & Co
-                            - id: text_1818
+                                text: Oak & Co · INV-014
+                            - id: text_2569
                               component: text
                               props:
-                                text: 1 Nov · invoice payment
+                                text: 1 Nov · Main account · invoice payment
                                 variant: meta
-                        - id: text_1820
+                        - id: text_2571
                           component: text
                           props:
                             text: +£450.00
-                        - id: icon_1821
+                        - id: icon_2572
                           component: icon
                           props:
                             name: chevron-right
-                    - id: section_1828
+                    - id: section_2579
                       component: section
                       props: {}
                       surface: false
@@ -202,27 +202,138 @@ page:
                         - type: navigation
                           targetRoute: main_refund
                       children:
-                        - id: stack_1825
+                        - id: stack_2576
                           component: stack
                           props:
                             gap: 4
                           size:
                             width: 100%
                           children:
-                            - id: text_1823
+                            - id: text_2574
                               component: text
                               props:
                                 text: Paper Depot refund
-                            - id: text_1824
+                            - id: text_2575
                               component: text
                               props:
-                                text: 1 Nov · Main account · received credit
+                                text: 1 Nov · Main account · Office supplies
                                 variant: meta
-                        - id: text_1826
+                        - id: text_2577
                           component: text
                           props:
                             text: +£24.60
-                        - id: icon_1827
+                        - id: icon_2578
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_2585
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: transaction
+                      children:
+                        - id: stack_2582
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2580
+                              component: text
+                              props:
+                                text: OfficeLab · OL-1082
+                            - id: text_2581
+                              component: text
+                              props:
+                                text: 2 Nov · Main account · Office supplies
+                                variant: meta
+                        - id: text_2583
+                          component: text
+                          props:
+                            text: −£120.00
+                        - id: icon_2584
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_2591
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: refund
+                      children:
+                        - id: stack_2588
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2586
+                              component: text
+                              props:
+                                text: OfficeLab refund
+                            - id: text_2587
+                              component: text
+                              props:
+                                text: 3 Nov · Main account · Office supplies
+                                variant: meta
+                        - id: text_2589
+                          component: text
+                          props:
+                            text: +£12.00
+                        - id: icon_2590
+                          component: icon
+                          props:
+                            name: chevron-right
+                    - id: section_2597
+                      component: section
+                      props: {}
+                      surface: false
+                      layout:
+                        type: row
+                        gap: 12
+                        padding: 14
+                        align: center
+                      interaction:
+                        - type: navigation
+                          targetRoute: power_payment
+                      children:
+                        - id: stack_2594
+                          component: stack
+                          props:
+                            gap: 4
+                          size:
+                            width: 100%
+                          children:
+                            - id: text_2592
+                              component: text
+                              props:
+                                text: Studio Power · SP224A
+                            - id: text_2593
+                              component: text
+                              props:
+                                text: 3 Nov · Main account · Utilities
+                                variant: meta
+                        - id: text_2595
+                          component: text
+                          props:
+                            text: −£100.00
+                        - id: icon_2596
                           component: icon
                           props:
                             name: chevron-right
@@ -260,7 +371,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: account_edit
-            - id: section_4186
+            - id: section_4562
               component: section
               props: {}
               surface: false
@@ -281,16 +392,16 @@ page:
                   sizeKey: help_size_account
                   collapsedKey: help_account
               children:
-                - id: heading_4183
+                - id: heading_4559
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4184
+                - id: paragraph_4560
                   component: paragraph
                   props:
                     text: Main account
-                - id: button_4177
+                - id: button_4553
                   component: button
                   props:
                     label: Ask agent
@@ -303,7 +414,7 @@ page:
                       value: Main account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4185
+                - id: button_4561
                   component: button
                   props:
                     label: Close panel
@@ -317,13 +428,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4190
+        - id: text_4566
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4191
+        - id: nav_4567
           component: nav
           props:
             items:
@@ -349,7 +460,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4192
+        - id: nav_4568
           component: nav
           props:
             items:

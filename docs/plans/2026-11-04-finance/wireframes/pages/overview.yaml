@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4760
+        - id: row_5136
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_4758
+            - id: icon_5134
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4757
+            - id: heading_5133
               component: heading
               props:
                 text: Finance
                 level: 1
-            - id: button_4759
+            - id: button_5135
               component: button
               props:
                 label: Add receipt
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload
-            - id: button_4756
+            - id: button_5132
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_overview
-        - id: divider_4770
+        - id: divider_5146
           component: divider
           props: {}
-        - id: split_4769
+        - id: split_5145
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4768
+            - id: stack_5144
               component: stack
               props:
                 gap: 20
@@ -71,7 +71,7 @@ page:
                 - id: paragraph_1030
                   component: paragraph
                   props:
-                    text: Northstar · Studio team · November 2026 · reporting in GBP
+                    text: Northstar · Studio team · Recorded to 4 Nov 2026 · reporting in GBP
                 - id: row_1034
                   component: row
                   props:
@@ -91,7 +91,7 @@ page:
                       component: stat
                       props:
                         label: To reconcile
-                        value: 3 entries
+                        value: 6 entries
                       interaction:
                         - type: navigation
                           targetRoute: reconcile
@@ -243,7 +243,7 @@ page:
                                 - id: text_1049
                                   component: text
                                   props:
-                                    text: Main account · 3 entries
+                                    text: Main account · 6 entries
                                     variant: meta
                             - id: text_1051
                               component: text
@@ -253,7 +253,7 @@ page:
                               component: icon
                               props:
                                 name: chevron-right
-            - id: section_4767
+            - id: section_5143
               component: section
               props: {}
               surface: false
@@ -274,30 +274,30 @@ page:
                   sizeKey: help_size_overview
                   collapsedKey: help_overview
               children:
-                - id: heading_4761
+                - id: heading_5137
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4762
+                - id: paragraph_5138
                   component: paragraph
                   props:
                     text: >-
                       Reports count each transaction once. Receipts and invoices are evidence or amounts due;
                       linking them adds no money movement. Transfers are excluded from income and spending.
-                - id: divider_4763
+                - id: divider_5139
                   component: divider
                   props: {}
-                - id: heading_4764
+                - id: heading_5140
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4765
+                - id: paragraph_5141
                   component: paragraph
                   props:
                     text: Finance
-                - id: button_4755
+                - id: button_5131
                   component: button
                   props:
                     label: Ask agent
@@ -310,7 +310,7 @@ page:
                       value: Finance · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4766
+                - id: button_5142
                   component: button
                   props:
                     label: Close panel
@@ -324,13 +324,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4771
+        - id: text_5147
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4772
+        - id: nav_5148
           component: nav
           props:
             items:
@@ -356,7 +356,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4773
+        - id: nav_5149
           component: nav
           props:
             items:

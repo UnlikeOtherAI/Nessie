@@ -1,0 +1,158 @@
+documentType: page
+specVersion: "1.1"
+id: review_agents_1
+page:
+  id: review_agents_1
+  template: review_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8735
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8733
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_map
+            - id: icon_8734
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8732
+              component: heading
+              props:
+                text: Agents · review 1
+                level: 1
+        - id: divider_8738
+          component: divider
+          props: {}
+        - id: button_3175
+          component: button
+          props:
+            label: CFO · conversation
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_request
+        - id: button_3176
+          component: button
+          props:
+            label: What the agent can do
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_capabilities
+        - id: button_3177
+          component: button
+          props:
+            label: Review receipt suggestions
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_review
+        - id: button_3178
+          component: button
+          props:
+            label: Category changes applied
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_result
+        - id: button_3179
+          component: button
+          props:
+            label: Ask for a file
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_export
+        - id: button_3180
+          component: button
+          props:
+            label: Creating your file
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_export_running
+        - id: button_3181
+          component: button
+          props:
+            label: Your file is ready
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_export_done
+        - id: button_3182
+          component: button
+          props:
+            label: Attachment preview
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_file
+        - id: button_3183
+          component: button
+          props:
+            label: Sample file
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_file_downloaded
+        - id: button_3184
+          component: button
+          props:
+            label: File creation needs attention
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_export_failed
+        - id: button_3185
+          component: button
+          props:
+            label: Build a chart with an agent
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_chart
+        - id: button_3186
+          component: button
+          props:
+            label: Send invoice to Oak & Co
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_send

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8921
+        - id: row_9782
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8919
+            - id: button_9780
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_8920
+            - id: icon_9781
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8918
+            - id: heading_9779
               component: heading
               props:
                 text: Transaction calendar
                 level: 1
               size:
                 width: 180
-            - id: button_8917
+            - id: button_9778
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8926
+        - id: divider_9787
           component: divider
           props: {}
         - id: tab_bar_673
@@ -149,7 +149,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8927
+        - id: text_9788
           component: text
           props:
             text: Northstar · Studio
@@ -163,16 +163,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8922
+        - id: heading_9783
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8923
+        - id: paragraph_9784
           component: paragraph
           props:
             text: Transaction calendar
-        - id: button_8916
+        - id: button_9777
           component: button
           props:
             label: Ask agent
@@ -185,7 +185,7 @@ page:
               value: Transaction calendar · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8924
+        - id: button_9785
           component: button
           props:
             label: Close panel

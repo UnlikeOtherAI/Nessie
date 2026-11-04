@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11420
+        - id: row_12559
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11418
+            - id: button_12557
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_11419
+            - id: icon_12558
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11417
+            - id: heading_12556
               component: heading
               props:
                 text: Custom interval · active
                 level: 1
               size:
                 width: 180
-            - id: button_11416
+            - id: button_12555
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11428
+        - id: divider_12567
           component: divider
           props: {}
         - id: badge_2185
@@ -97,7 +97,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11429
+        - id: text_12568
           component: text
           props:
             text: Northstar · Studio
@@ -111,31 +111,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_11421
+        - id: heading_12560
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_11422
+        - id: paragraph_12561
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_11423
+        - id: divider_12562
           component: divider
           props: {}
-        - id: heading_11424
+        - id: heading_12563
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11425
+        - id: paragraph_12564
           component: paragraph
           props:
             text: Custom interval · active
-        - id: button_11415
+        - id: button_12554
           component: button
           props:
             label: Ask agent
@@ -148,7 +148,7 @@ page:
               value: Custom interval · active · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11426
+        - id: button_12565
           component: button
           props:
             label: Close panel

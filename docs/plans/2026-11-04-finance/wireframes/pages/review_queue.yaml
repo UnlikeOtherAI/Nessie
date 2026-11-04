@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3020
+        - id: row_3396
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3018
+            - id: icon_3394
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3017
+            - id: heading_3393
               component: heading
               props:
                 text: Needs review
                 level: 1
-            - id: button_3019
+            - id: button_3395
               component: button
               props:
                 label: Review next receipt
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: button_3016
+            - id: button_3392
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_review_queue
-        - id: divider_3034
+        - id: divider_3410
           component: divider
           props: {}
-        - id: split_3033
+        - id: split_3409
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3032
+            - id: stack_3408
               component: stack
               props:
                 gap: 20
@@ -176,15 +176,6 @@ page:
                           component: icon
                           props:
                             name: chevron-right
-                - id: button_205
-                  component: button
-                  props:
-                    label: Ask an agent to review these 4
-                    variant: secondary
-                    size: lg
-                  interaction:
-                    - type: navigation
-                      targetRoute: agent_review
                 - id: section_2366
                   component: section
                   props: {}
@@ -259,7 +250,16 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_3031
+                - id: button_205
+                  component: button
+                  props:
+                    label: Ask an agent to review these 4
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: agent_review
+            - id: section_3407
               component: section
               props: {}
               surface: false
@@ -280,44 +280,44 @@ page:
                   sizeKey: help_size_review_queue
                   collapsedKey: help_review_queue
               children:
-                - id: heading_3021
+                - id: heading_3397
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3022
+                - id: paragraph_3398
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3023
+                - id: paragraph_3399
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3024
+                - id: paragraph_3400
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3025
+                - id: paragraph_3401
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3026
+                - id: paragraph_3402
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3027
+                - id: divider_3403
                   component: divider
                   props: {}
-                - id: heading_3028
+                - id: heading_3404
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3029
+                - id: paragraph_3405
                   component: paragraph
                   props:
                     text: Needs review
-                - id: button_3015
+                - id: button_3391
                   component: button
                   props:
                     label: Ask agent
@@ -330,7 +330,7 @@ page:
                       value: Needs review · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3030
+                - id: button_3406
                   component: button
                   props:
                     label: Close panel
@@ -344,13 +344,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3035
+        - id: text_3411
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_3036
+        - id: nav_3412
           component: nav
           props:
             items:
@@ -376,7 +376,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3037
+        - id: nav_3413
           component: nav
           props:
             items:

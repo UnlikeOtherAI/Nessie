@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6068
+        - id: row_6444
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6066
+            - id: button_6442
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_6067
+            - id: icon_6443
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6065
+            - id: heading_6441
               component: heading
               props:
                 text: OfficeLab · changes not saved
                 level: 1
-        - id: divider_6071
+        - id: divider_6447
           component: divider
           props: {}
         - id: alert_2406
@@ -94,13 +94,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6072
+        - id: text_6448
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6073
+        - id: nav_6449
           component: nav
           props:
             items:
@@ -126,7 +126,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6074
+        - id: nav_6450
           component: nav
           props:
             items:
@@ -135,11 +135,11 @@ page:
               - label: Overview
                 route: overview
                 icon: chart-line
-                active: true
+                active: false
               - label: Receipts
                 route: receipts
                 icon: receipt
-                active: false
+                active: true
               - label: Transactions
                 route: transactions
                 icon: list

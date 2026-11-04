@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5053
+        - id: row_5429
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5050
+            - id: button_5426
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_5051
+            - id: icon_5427
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5049
+            - id: heading_5425
               component: heading
               props:
                 text: Transaction templates
                 level: 1
-            - id: button_5052
+            - id: button_5428
               component: button
               props:
                 label: New template
@@ -54,7 +54,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: template_edit
-            - id: button_5048
+            - id: button_5424
               component: button
               props:
                 label: Help / chat
@@ -64,15 +64,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_templates
-        - id: divider_5063
+        - id: divider_5439
           component: divider
           props: {}
-        - id: split_5062
+        - id: split_5438
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5061
+            - id: stack_5437
               component: stack
               props:
                 gap: 20
@@ -201,7 +201,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_5060
+            - id: section_5436
               component: section
               props: {}
               surface: false
@@ -222,30 +222,30 @@ page:
                   sizeKey: help_size_templates
                   collapsedKey: help_templates
               children:
-                - id: heading_5054
+                - id: heading_5430
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5055
+                - id: paragraph_5431
                   component: paragraph
                   props:
                     text: >-
                       A template remembers common transaction details. Review the actual date, amount and
                       currency before saving a new entry. Templates do not create entries on a schedule.
-                - id: divider_5056
+                - id: divider_5432
                   component: divider
                   props: {}
-                - id: heading_5057
+                - id: heading_5433
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5058
+                - id: paragraph_5434
                   component: paragraph
                   props:
                     text: Transaction templates
-                - id: button_5047
+                - id: button_5423
                   component: button
                   props:
                     label: Ask agent
@@ -258,7 +258,7 @@ page:
                       value: Transaction templates · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5059
+                - id: button_5435
                   component: button
                   props:
                     label: Close panel
@@ -272,13 +272,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5064
+        - id: text_5440
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5065
+        - id: nav_5441
           component: nav
           props:
             items:
@@ -304,7 +304,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5066
+        - id: nav_5442
           component: nav
           props:
             items:

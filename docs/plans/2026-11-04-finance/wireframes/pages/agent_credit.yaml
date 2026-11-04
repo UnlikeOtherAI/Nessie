@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6453
+        - id: row_6829
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6451
+            - id: button_6827
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_credit
-            - id: icon_6452
+            - id: icon_6828
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6450
+            - id: heading_6826
               component: heading
               props:
                 text: Prepare credit note · INV-014
                 level: 1
-        - id: divider_6456
+        - id: divider_6832
           component: divider
           props: {}
         - id: paragraph_1902
@@ -86,13 +86,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6457
+        - id: text_6833
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6458
+        - id: nav_6834
           component: nav
           props:
             items:
@@ -118,7 +118,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6459
+        - id: nav_6835
           component: nav
           props:
             items:

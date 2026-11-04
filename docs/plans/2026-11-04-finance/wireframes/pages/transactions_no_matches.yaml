@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7546
+        - id: row_7922
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7544
+            - id: button_7920
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_7545
+            - id: icon_7921
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7543
+            - id: heading_7919
               component: heading
               props:
                 text: No matching transactions
                 level: 1
-            - id: button_7542
+            - id: button_7918
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transactions_no_matches
-        - id: divider_7553
+        - id: divider_7929
           component: divider
           props: {}
-        - id: split_7552
+        - id: split_7928
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7551
+            - id: stack_7927
               component: stack
               props:
                 gap: 20
@@ -87,7 +87,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions
-            - id: section_7550
+            - id: section_7926
               component: section
               props: {}
               surface: false
@@ -108,16 +108,16 @@ page:
                   sizeKey: help_size_transactions_no_matches
                   collapsedKey: help_transactions_no_matches
               children:
-                - id: heading_7547
+                - id: heading_7923
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7548
+                - id: paragraph_7924
                   component: paragraph
                   props:
                     text: No matching transactions
-                - id: button_7541
+                - id: button_7917
                   component: button
                   props:
                     label: Ask agent
@@ -130,7 +130,7 @@ page:
                       value: No matching transactions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7549
+                - id: button_7925
                   component: button
                   props:
                     label: Close panel
@@ -144,13 +144,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7554
+        - id: text_7930
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7555
+        - id: nav_7931
           component: nav
           props:
             items:
@@ -176,7 +176,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7556
+        - id: nav_7932
           component: nav
           props:
             items:
@@ -185,7 +185,7 @@ page:
               - label: Overview
                 route: overview
                 icon: chart-line
-                active: true
+                active: false
               - label: Receipts
                 route: receipts
                 icon: receipt
@@ -193,7 +193,7 @@ page:
               - label: Transactions
                 route: transactions
                 icon: list
-                active: false
+                active: true
               - label: Accounts
                 route: accounts
                 icon: building-columns

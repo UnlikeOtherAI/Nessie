@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7867
+        - id: row_8243
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7865
+            - id: button_8241
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_overdue
-            - id: icon_7866
+            - id: icon_8242
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7864
+            - id: heading_8240
               component: heading
               props:
                 text: Review reminder · INV-013
                 level: 1
-        - id: divider_7870
+        - id: divider_8246
           component: divider
           props: {}
         - id: paragraph_2458
@@ -59,13 +59,14 @@ page:
             value: "Reminder: invoice INV-013"
             inputType: text
         - id: input_2460
-          component: input
+          component: textarea
           props:
             label: Message
             value: >-
               Invoice INV-013 for £300.00 was due on 30 October. Please let us know when we can expect
               payment.
             inputType: text
+            rows: 5
         - id: paragraph_2461
           component: paragraph
           props:
@@ -98,13 +99,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7871
+        - id: text_8247
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7872
+        - id: nav_8248
           component: nav
           props:
             items:
@@ -130,7 +131,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7873
+        - id: nav_8249
           component: nav
           props:
             items:

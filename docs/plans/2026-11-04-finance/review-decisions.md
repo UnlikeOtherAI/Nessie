@@ -19,8 +19,6 @@ Accepted corrections:
 - Show the selected invoice customer, resolved agent context, readable sample originals and labelled account-series charts.
 - Keep phone row amounts and chevrons beside their records; keep help/chat in the shared header with a right rail on desktop and a drawer on phone.
 
-## Prototype boundaries
-
 ## Opus first-time-user review
 
 Opus received all 534 screenshots from `8f0f2b8ec7` and inspected 136 of them.
@@ -43,6 +41,27 @@ the ambiguity with the café transaction. The duplicate chooser is a single
 select rather than two independent checkboxes. Renderer-only differences from
 Nessie's shared controls remain prototype limitations, not requests to replace
 the production design system.
+
+## Full contact-sheet review
+
+Opus inspected all 94 contact sheets at `610a72cb04`, covering 564 desktop and
+phone routes, and opened 15 full-size screenshots. The long review map was
+unreadable at that scale; its other sheet companions were opened separately.
+This was a visual review, independent of the successful 5,264-click run.
+
+Accepted: one consistent Main-account ledger across transactions, balances,
+statements and reconciliation; reports recorded only through 4 November;
+October travel sources; payment entry for overdue invoices; complete customer
+invoice links; reserve and archived accounts; corrected software recurrence
+fields; consistent import and upload examples; readable phone values; and
+correct list navigation. The review index is now split into short groups.
+
+The illustrated Main account opens November at £12,879.07. Its six movements
+are −£800.00, +£450.00, +£24.60, −£120.00, +£12.00 and −£100.00, closing at
+£12,345.67. The Company-card café expense adds £24.60 spending. GBP reports
+therefore show £450.00 income, £1,008.00 net spending and a −£558.00 difference.
+The separate €29.00 cloud expense remains excluded without its dated rate.
+Import, adjustment and new-payment outcomes are alternate prototype scenarios.
 
 ## Prototype boundaries
 

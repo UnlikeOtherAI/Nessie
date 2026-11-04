@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9044
+        - id: row_9923
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9042
+            - id: button_9921
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_9043
+            - id: icon_9922
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9041
+            - id: heading_9920
               component: heading
               props:
                 text: Main account · balance history
                 level: 1
               size:
                 width: 180
-            - id: button_9040
+            - id: button_9919
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9049
+        - id: divider_9928
           component: divider
           props: {}
         - id: chart_797
@@ -66,21 +66,79 @@ page:
             src: balance.svg
             alt: Recorded GBP balance
             ratio: "62:33"
-        - id: table_798
-          component: table
+        - id: table_2599
+          component: stack
           props:
-            columns:
-              - key: c0
-                label: Date
-              - key: c1
-                label: Balance
-            rows:
-              - c0: 2 Nov 2026
-                c1: £12,345.67
-              - c0: 1 Nov 2026
-                c1: £12,465.67
-              - c0: 31 Oct 2026
-                c1: £12,040.27
+            gap: 16
+          children:
+            - id: section_9931
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_9929
+                  component: paragraph
+                  props:
+                    text: "Date: 3 Nov 2026"
+                - id: paragraph_9930
+                  component: paragraph
+                  props:
+                    text: "Closing balance: £12,345.67"
+            - id: section_9934
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_9932
+                  component: paragraph
+                  props:
+                    text: "Date: 2 Nov 2026"
+                - id: paragraph_9933
+                  component: paragraph
+                  props:
+                    text: "Closing balance: £12,433.67"
+            - id: section_9937
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_9935
+                  component: paragraph
+                  props:
+                    text: "Date: 1 Nov 2026"
+                - id: paragraph_9936
+                  component: paragraph
+                  props:
+                    text: "Closing balance: £12,553.67"
+            - id: section_9940
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_9938
+                  component: paragraph
+                  props:
+                    text: "Date: 31 Oct 2026"
+                - id: paragraph_9939
+                  component: paragraph
+                  props:
+                    text: "Closing balance: £12,879.07"
         - id: button_799
           component: button
           props:
@@ -93,7 +151,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9050
+        - id: text_9941
           component: text
           props:
             text: Northstar · Studio
@@ -107,16 +165,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9045
+        - id: heading_9924
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9046
+        - id: paragraph_9925
           component: paragraph
           props:
             text: Main account · balance history
-        - id: button_9039
+        - id: button_9918
           component: button
           props:
             label: Ask agent
@@ -129,7 +187,7 @@ page:
               value: Main account · balance history · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9047
+        - id: button_9926
           component: button
           props:
             label: Close panel

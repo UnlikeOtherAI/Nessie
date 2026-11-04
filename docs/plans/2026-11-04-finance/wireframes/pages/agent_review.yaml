@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5866
+        - id: row_6242
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5864
+            - id: button_6240
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_bulk
-            - id: icon_5865
+            - id: icon_6241
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5863
+            - id: heading_6239
               component: heading
               props:
                 text: Review receipt suggestions
                 level: 1
-        - id: divider_5869
+        - id: divider_6245
           component: divider
           props: {}
         - id: paragraph_1654
@@ -125,13 +125,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5870
+        - id: text_6246
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5871
+        - id: nav_6247
           component: nav
           props:
             items:
@@ -157,7 +157,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5872
+        - id: nav_6248
           component: nav
           props:
             items:

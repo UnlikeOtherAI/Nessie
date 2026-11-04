@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8803
+        - id: row_9649
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8801
+            - id: icon_9647
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8800
+            - id: heading_9646
               component: heading
               props:
                 text: Transactions
                 level: 1
               size:
                 width: 240
-            - id: button_8802
+            - id: button_9648
               component: button
               props:
                 label: New transaction
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_new
-            - id: button_8799
+            - id: button_9645
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8811
+        - id: divider_9657
           component: divider
           props: {}
         - id: row_561
@@ -96,7 +96,7 @@ page:
               - label: Templates
                 route: m_templates
                 active: false
-        - id: section_587
+        - id: section_2704
           component: section
           props: {}
           surface: false
@@ -105,7 +105,93 @@ page:
             gap: 0
             separators: between
           children:
-            - id: section_568
+            - id: section_2661
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_power_payment
+              children:
+                - id: stack_2658
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_2656
+                      component: text
+                      props:
+                        text: Studio Power · SP224A
+                    - id: text_2657
+                      component: text
+                      props:
+                        text: 3 Nov · Main account · Utilities
+                        variant: meta
+                - id: text_2659
+                  component: text
+                  props:
+                    text: −£100.00
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_2660
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_2667
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_refund
+              children:
+                - id: stack_2664
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_2662
+                      component: text
+                      props:
+                        text: OfficeLab refund
+                    - id: text_2663
+                      component: text
+                      props:
+                        text: 3 Nov · Main account · Office supplies
+                        variant: meta
+                - id: text_2665
+                  component: text
+                  props:
+                    text: +£12.00
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_2666
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_2673
               component: section
               props: {}
               surface: false
@@ -118,37 +204,37 @@ page:
                 - type: navigation
                   targetRoute: m_transaction
               children:
-                - id: stack_565
+                - id: stack_2670
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_563
+                    - id: text_2668
                       component: text
                       props:
-                        text: OfficeLab
-                    - id: text_564
+                        text: OfficeLab · OL-1082
+                    - id: text_2669
                       component: text
                       props:
-                        text: 2 Nov · Main account · Office supplies · Receipt linked · Not reconciled
+                        text: 2 Nov · Main account · Office supplies
                         variant: meta
-                - id: text_566
+                - id: text_2671
                   component: text
                   props:
                     text: −£120.00
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_567
+                - id: icon_2672
                   component: icon
                   props:
                     name: chevron-right
                   size:
                     width: 16
                     minWidth: 16
-            - id: section_574
+            - id: section_2679
               component: section
               props: {}
               surface: false
@@ -159,39 +245,82 @@ page:
                 align: center
               interaction:
                 - type: navigation
-                  targetRoute: m_transaction_split
+                  targetRoute: m_eur_cloud_transaction
               children:
-                - id: stack_571
+                - id: stack_2676
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_569
+                    - id: text_2674
                       component: text
                       props:
-                        text: Harbour Cafe
-                    - id: text_570
+                        text: Euro cloud services
+                    - id: text_2675
                       component: text
                       props:
-                        text: 1 Nov · Company card · Meals
+                        text: 2 Nov · Euro account · Software
                         variant: meta
-                - id: text_572
+                - id: text_2677
                   component: text
                   props:
-                    text: −£24.60
+                    text: −€29.00
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_573
+                - id: icon_2678
                   component: icon
                   props:
                     name: chevron-right
                   size:
                     width: 16
                     minWidth: 16
-            - id: section_580
+            - id: section_2685
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_rent_transaction
+              children:
+                - id: stack_2682
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_2680
+                      component: text
+                      props:
+                        text: Studio rent
+                    - id: text_2681
+                      component: text
+                      props:
+                        text: 1 Nov · Main account · Rent
+                        variant: meta
+                - id: text_2683
+                  component: text
+                  props:
+                    text: −£800.00
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_2684
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_2691
               component: section
               props: {}
               surface: false
@@ -204,37 +333,37 @@ page:
                 - type: navigation
                   targetRoute: m_invoice_payment
               children:
-                - id: stack_577
+                - id: stack_2688
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_575
+                    - id: text_2686
                       component: text
                       props:
-                        text: Oak & Co · invoice payment
-                    - id: text_576
+                        text: Oak & Co · INV-014
+                    - id: text_2687
                       component: text
                       props:
-                        text: 1 Nov · Main account · linked to INV-014
+                        text: 1 Nov · Main account · invoice payment
                         variant: meta
-                - id: text_578
+                - id: text_2689
                   component: text
                   props:
                     text: +£450.00
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_579
+                - id: icon_2690
                   component: icon
                   props:
                     name: chevron-right
                   size:
                     width: 16
                     minWidth: 16
-            - id: section_586
+            - id: section_2697
               component: section
               props: {}
               surface: false
@@ -245,38 +374,85 @@ page:
                 align: center
               interaction:
                 - type: navigation
-                  targetRoute: m_transfer
+                  targetRoute: m_main_refund
               children:
-                - id: stack_583
+                - id: stack_2694
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_581
+                    - id: text_2692
                       component: text
                       props:
-                        text: Main → Euro account
-                    - id: text_582
+                        text: Paper Depot refund
+                    - id: text_2693
                       component: text
                       props:
-                        text: 31 Oct · transfer · fee £2.50
+                        text: 1 Nov · Main account · Office supplies
                         variant: meta
-                - id: text_584
+                - id: text_2695
                   component: text
                   props:
-                    text: −£100.00 / +€115.00
+                    text: +£24.60
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_585
+                - id: icon_2696
                   component: icon
                   props:
                     name: chevron-right
                   size:
                     width: 16
                     minWidth: 16
+            - id: section_2703
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_split
+              children:
+                - id: stack_2700
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_2698
+                      component: text
+                      props:
+                        text: Harbour Cafe
+                    - id: text_2699
+                      component: text
+                      props:
+                        text: 1 Nov · Company card · Meals
+                        variant: meta
+                - id: text_2701
+                  component: text
+                  props:
+                    text: −£24.60
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_2702
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+        - id: paragraph_2705
+          component: paragraph
+          props:
+            text: 1–8 of 10 matching entries · newest dates first
         - id: row_590
           component: row
           props:
@@ -311,10 +487,10 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_transaction_bulk
-        - id: divider_8812
+        - id: divider_9658
           component: divider
           props: {}
-        - id: section_8815
+        - id: section_9661
           component: section
           props:
             title: "Prototype only: show another state"
@@ -323,7 +499,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_8813
+            - id: button_9659
               component: button
               props:
                 label: No search matches
@@ -332,7 +508,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions_no_matches
-            - id: button_8814
+            - id: button_9660
               component: button
               props:
                 label: Another list page
@@ -344,7 +520,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8816
+        - id: text_9662
           component: text
           props:
             text: Northstar · Studio
@@ -358,30 +534,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8804
+        - id: heading_9650
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8805
+        - id: paragraph_9651
           component: paragraph
           props:
             text: >-
               Transactions record money in and out. Transfers move money between your accounts and do not
               count as income or spending.
-        - id: divider_8806
+        - id: divider_9652
           component: divider
           props: {}
-        - id: heading_8807
+        - id: heading_9653
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8808
+        - id: paragraph_9654
           component: paragraph
           props:
             text: Transactions
-        - id: button_8798
+        - id: button_9644
           component: button
           props:
             label: Ask agent
@@ -394,7 +570,7 @@ page:
               value: Transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8809
+        - id: button_9655
           component: button
           props:
             label: Close panel

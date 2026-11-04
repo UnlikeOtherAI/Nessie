@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10313
+        - id: row_11305
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10311
+            - id: button_11303
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_bulk
-            - id: icon_10312
+            - id: icon_11304
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10310
+            - id: heading_11302
               component: heading
               props:
                 text: Review receipt suggestions
                 level: 1
               size:
                 width: 180
-        - id: divider_10316
+        - id: divider_11308
           component: divider
           props: {}
         - id: paragraph_1654
@@ -71,22 +71,52 @@ page:
                   OfficeLab → Office supplies. Eurotrain → Travel. Harbour Cafe is already ready; I will leave
                   it unchanged.
             - id: table_1656
-              component: table
+              component: stack
               props:
-                columns:
-                  - key: c0
-                    label: Receipt
-                  - key: c1
-                    label: Current
-                  - key: c2
-                    label: Proposed
-                rows:
-                  - c0: OfficeLab
-                    c1: Uncategorised
-                    c2: Office supplies
-                  - c0: Eurotrain
-                    c1: Uncategorised
-                    c2: Travel
+                gap: 16
+              children:
+                - id: section_11312
+                  component: section
+                  props:
+                    title: ""
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_11309
+                      component: paragraph
+                      props:
+                        text: "Receipt: OfficeLab"
+                    - id: paragraph_11310
+                      component: paragraph
+                      props:
+                        text: "Current: Uncategorised"
+                    - id: paragraph_11311
+                      component: paragraph
+                      props:
+                        text: "Proposed: Office supplies"
+                - id: section_11316
+                  component: section
+                  props:
+                    title: ""
+                  surface: false
+                  layout:
+                    type: stack
+                    gap: 12
+                  children:
+                    - id: paragraph_11313
+                      component: paragraph
+                      props:
+                        text: "Receipt: Eurotrain"
+                    - id: paragraph_11314
+                      component: paragraph
+                      props:
+                        text: "Current: Uncategorised"
+                    - id: paragraph_11315
+                      component: paragraph
+                      props:
+                        text: "Proposed: Travel"
             - id: paragraph_1657
               component: paragraph
               props:
@@ -128,7 +158,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10317
+        - id: text_11317
           component: text
           props:
             text: Northstar · Studio

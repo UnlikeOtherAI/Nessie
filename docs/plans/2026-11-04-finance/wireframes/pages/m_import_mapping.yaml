@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9734
+        - id: row_10661
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9732
+            - id: button_10659
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_upload
-            - id: icon_9733
+            - id: icon_10660
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9731
+            - id: heading_10658
               component: heading
               props:
                 text: Map statement fields
                 level: 1
               size:
                 width: 180
-            - id: button_9730
+            - id: button_10657
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9742
+        - id: divider_10669
           component: divider
           props: {}
         - id: stepper_1208
@@ -137,19 +137,31 @@ page:
                   - Transaction ID
                 placeholder: Reference
         - id: table_1218
-          component: table
+          component: stack
           props:
-            columns:
-              - key: c0
-                label: Sample date
-              - key: c1
-                label: Sample amount
-              - key: c2
-                label: Interpreted
-            rows:
-              - c0: 02/11/2026
-                c1: "-120.00"
-                c2: 2 Nov 2026 · expense £120.00
+            gap: 16
+          children:
+            - id: section_10673
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_10670
+                  component: paragraph
+                  props:
+                    text: "Sample date: 02/11/2026"
+                - id: paragraph_10671
+                  component: paragraph
+                  props:
+                    text: "Sample amount: -120.00"
+                - id: paragraph_10672
+                  component: paragraph
+                  props:
+                    text: "Interpreted: 2 Nov 2026 · expense £120.00"
         - id: row_1221
           component: row
           props:
@@ -203,7 +215,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9743
+        - id: text_10674
           component: text
           props:
             text: Northstar · Studio
@@ -217,31 +229,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_9735
+        - id: heading_10662
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9736
+        - id: paragraph_10663
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_9737
+        - id: divider_10664
           component: divider
           props: {}
-        - id: heading_9738
+        - id: heading_10665
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9739
+        - id: paragraph_10666
           component: paragraph
           props:
             text: Map statement fields
-        - id: button_9729
+        - id: button_10656
           component: button
           props:
             label: Ask agent
@@ -254,7 +266,7 @@ page:
               value: Map statement fields · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9740
+        - id: button_10667
           component: button
           props:
             label: Close panel

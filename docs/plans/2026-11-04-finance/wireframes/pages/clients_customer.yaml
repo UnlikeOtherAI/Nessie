@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5822
+        - id: row_6198
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5820
+            - id: button_6196
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: clients
-            - id: icon_5821
+            - id: icon_6197
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5819
+            - id: heading_6195
               component: heading
               props:
                 text: Oak & Co
                 level: 1
-            - id: button_5818
+            - id: button_6194
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_clients_customer
-        - id: divider_5829
+        - id: divider_6205
           component: divider
           props: {}
-        - id: split_5828
+        - id: split_6204
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5827
+            - id: stack_6203
               component: stack
               props:
                 gap: 20
@@ -109,6 +109,80 @@ page:
                       component: icon
                       props:
                         name: chevron-right
+                - id: section_2783
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_overdue
+                  children:
+                    - id: stack_2780
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_2778
+                          component: text
+                          props:
+                            text: INV-013
+                        - id: text_2779
+                          component: text
+                          props:
+                            text: Overdue · due 30 Oct
+                            variant: meta
+                    - id: text_2781
+                      component: text
+                      props:
+                        text: £300.00 remaining
+                    - id: icon_2782
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: section_2789
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_draft
+                  children:
+                    - id: stack_2786
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_2784
+                          component: text
+                          props:
+                            text: INV-015
+                        - id: text_2785
+                          component: text
+                          props:
+                            text: Draft · consulting
+                            variant: meta
+                    - id: text_2787
+                      component: text
+                      props:
+                        text: £600.00
+                    - id: icon_2788
+                      component: icon
+                      props:
+                        name: chevron-right
                 - id: button_1611
                   component: button
                   props:
@@ -118,7 +192,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: invoice_new
-            - id: section_5826
+            - id: section_6202
               component: section
               props: {}
               surface: false
@@ -139,16 +213,16 @@ page:
                   sizeKey: help_size_clients_customer
                   collapsedKey: help_clients_customer
               children:
-                - id: heading_5823
+                - id: heading_6199
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5824
+                - id: paragraph_6200
                   component: paragraph
                   props:
                     text: Oak & Co
-                - id: button_5817
+                - id: button_6193
                   component: button
                   props:
                     label: Ask agent
@@ -161,7 +235,7 @@ page:
                       value: Oak & Co · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5825
+                - id: button_6201
                   component: button
                   props:
                     label: Close panel
@@ -175,13 +249,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5830
+        - id: text_6206
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5831
+        - id: nav_6207
           component: nav
           props:
             items:
@@ -207,7 +281,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5832
+        - id: nav_6208
           component: nav
           props:
             items:

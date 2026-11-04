@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5302
+        - id: row_5678
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5301
+            - id: icon_5677
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5300
+            - id: heading_5676
               component: heading
               props:
                 text: Reports
                 level: 1
-            - id: button_5299
+            - id: button_5675
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_reports
-        - id: divider_5312
+        - id: divider_5688
           component: divider
           props: {}
-        - id: split_5311
+        - id: split_5687
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5310
+            - id: stack_5686
               component: stack
               props:
                 gap: 20
@@ -126,7 +126,7 @@ page:
                             - id: text_1307
                               component: text
                               props:
-                                text: Totals, savings rate and trends
+                                text: Totals, difference and trends
                                 variant: meta
                         - id: text_1309
                           component: text
@@ -265,7 +265,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: report_activity
-            - id: section_5309
+            - id: section_5685
               component: section
               props: {}
               surface: false
@@ -286,30 +286,30 @@ page:
                   sizeKey: help_size_reports
                   collapsedKey: help_reports
               children:
-                - id: heading_5303
+                - id: heading_5679
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5304
+                - id: paragraph_5680
                   component: paragraph
                   props:
                     text: >-
                       Reports name their date basis, source records and exclusions. Cash movement and invoice
                       amounts are not added together.
-                - id: divider_5305
+                - id: divider_5681
                   component: divider
                   props: {}
-                - id: heading_5306
+                - id: heading_5682
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5307
+                - id: paragraph_5683
                   component: paragraph
                   props:
                     text: Reports
-                - id: button_5298
+                - id: button_5674
                   component: button
                   props:
                     label: Ask agent
@@ -322,7 +322,7 @@ page:
                       value: Reports · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5308
+                - id: button_5684
                   component: button
                   props:
                     label: Close panel
@@ -336,13 +336,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5313
+        - id: text_5689
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5314
+        - id: nav_5690
           component: nav
           props:
             items:
@@ -368,7 +368,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5315
+        - id: nav_5691
           component: nav
           props:
             items:

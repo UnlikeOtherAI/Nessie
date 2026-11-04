@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9958
+        - id: row_10905
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9956
+            - id: button_10903
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis
-            - id: icon_9957
+            - id: icon_10904
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9955
+            - id: heading_10902
               component: heading
               props:
                 text: Monthly travel by account
                 level: 1
               size:
                 width: 180
-            - id: button_9954
+            - id: button_10901
               component: button
               props:
                 label: Chat
@@ -57,13 +57,13 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9963
+        - id: divider_10910
           component: divider
           props: {}
         - id: paragraph_2120
           component: paragraph
           props:
-            text: June–November 2026 · Travel · Main account and Company card · GBP · transaction dates
+            text: June–October 2026 · Travel · Main account and Company card · GBP · transaction dates
         - id: chart_2121
           component: image
           props:
@@ -71,34 +71,115 @@ page:
             alt: Monthly travel · GBP
             ratio: "62:33"
         - id: table_2123
-          component: table
+          component: stack
           props:
-            columns:
-              - key: c0
-                label: Month
-              - key: c1
-                label: Main account
-              - key: c2
-                label: Company card
-            rows:
-              - c0: June
-                c1: £32.00
-                c2: £12.00
-              - c0: July
-                c1: £48.00
-                c2: £18.00
-              - c0: August
-                c1: £36.00
-                c2: £20.00
-              - c0: September
-                c1: £61.00
-                c2: £22.00
-              - c0: October
-                c1: £43.00
-                c2: £14.00
-              - c0: November
-                c1: £55.00
-                c2: £24.00
+            gap: 16
+          children:
+            - id: section_10914
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_10911
+                  component: paragraph
+                  props:
+                    text: "Month: June"
+                - id: paragraph_10912
+                  component: paragraph
+                  props:
+                    text: "Main account: £32.00"
+                - id: paragraph_10913
+                  component: paragraph
+                  props:
+                    text: "Company card: £12.00"
+            - id: section_10918
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_10915
+                  component: paragraph
+                  props:
+                    text: "Month: July"
+                - id: paragraph_10916
+                  component: paragraph
+                  props:
+                    text: "Main account: £48.00"
+                - id: paragraph_10917
+                  component: paragraph
+                  props:
+                    text: "Company card: £18.00"
+            - id: section_10922
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_10919
+                  component: paragraph
+                  props:
+                    text: "Month: August"
+                - id: paragraph_10920
+                  component: paragraph
+                  props:
+                    text: "Main account: £36.00"
+                - id: paragraph_10921
+                  component: paragraph
+                  props:
+                    text: "Company card: £20.00"
+            - id: section_10926
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_10923
+                  component: paragraph
+                  props:
+                    text: "Month: September"
+                - id: paragraph_10924
+                  component: paragraph
+                  props:
+                    text: "Main account: £61.00"
+                - id: paragraph_10925
+                  component: paragraph
+                  props:
+                    text: "Company card: £22.00"
+            - id: section_10930
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_10927
+                  component: paragraph
+                  props:
+                    text: "Month: October"
+                - id: paragraph_10928
+                  component: paragraph
+                  props:
+                    text: "Main account: £43.00"
+                - id: paragraph_10929
+                  component: paragraph
+                  props:
+                    text: "Company card: £14.00"
         - id: row_2127
           component: row
           props:
@@ -127,7 +208,7 @@ page:
             - id: button_2126
               component: button
               props:
-                label: Inspect November sources
+                label: Inspect October sources
                 variant: secondary
                 size: lg
               interaction:
@@ -136,7 +217,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9964
+        - id: text_10931
           component: text
           props:
             text: Northstar · Studio
@@ -150,16 +231,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9959
+        - id: heading_10906
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9960
+        - id: paragraph_10907
           component: paragraph
           props:
             text: Monthly travel by account
-        - id: button_9953
+        - id: button_10900
           component: button
           props:
             label: Ask agent
@@ -172,7 +253,7 @@ page:
               value: Monthly travel by account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9961
+        - id: button_10908
           component: button
           props:
             label: Close panel

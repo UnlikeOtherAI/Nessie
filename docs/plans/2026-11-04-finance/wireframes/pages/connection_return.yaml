@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5790
+        - id: row_6166
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5788
+            - id: button_6164
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: connection_reconnect
-            - id: icon_5789
+            - id: icon_6165
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5787
+            - id: heading_6163
               component: heading
               props:
                 text: Check restored connection
                 level: 1
-            - id: button_5786
+            - id: button_6162
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_connection_return
-        - id: divider_5797
+        - id: divider_6173
           component: divider
           props: {}
-        - id: split_5796
+        - id: split_6172
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5795
+            - id: stack_6171
               component: stack
               props:
                 gap: 20
@@ -97,7 +97,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: connection_reconnect
-            - id: section_5794
+            - id: section_6170
               component: section
               props: {}
               surface: false
@@ -118,16 +118,16 @@ page:
                   sizeKey: help_size_connection_return
                   collapsedKey: help_connection_return
               children:
-                - id: heading_5791
+                - id: heading_6167
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5792
+                - id: paragraph_6168
                   component: paragraph
                   props:
                     text: Check restored connection
-                - id: button_5785
+                - id: button_6161
                   component: button
                   props:
                     label: Ask agent
@@ -140,7 +140,7 @@ page:
                       value: Check restored connection · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5793
+                - id: button_6169
                   component: button
                   props:
                     label: Close panel
@@ -154,13 +154,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5798
+        - id: text_6174
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5799
+        - id: nav_6175
           component: nav
           props:
             items:
@@ -186,7 +186,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5800
+        - id: nav_6176
           component: nav
           props:
             items:
@@ -195,7 +195,7 @@ page:
               - label: Overview
                 route: overview
                 icon: chart-line
-                active: true
+                active: false
               - label: Receipts
                 route: receipts
                 icon: receipt
@@ -227,4 +227,4 @@ page:
               - label: Preferences
                 route: preferences
                 icon: sliders
-                active: false
+                active: true

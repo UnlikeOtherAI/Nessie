@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5189
+        - id: row_5565
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5187
+            - id: button_5563
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_preview
-            - id: icon_5188
+            - id: icon_5564
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5186
+            - id: heading_5562
               component: heading
               props:
                 text: Already imported entries
                 level: 1
-            - id: button_5185
+            - id: button_5561
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_import_duplicates
-        - id: divider_5199
+        - id: divider_5575
           component: divider
           props: {}
-        - id: split_5198
+        - id: split_5574
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5197
+            - id: stack_5573
               component: stack
               props:
                 gap: 20
@@ -101,13 +101,50 @@ page:
                         - id: text_1261
                           component: text
                           props:
-                            text: 1 Nov · identical amount
+                            text: 2 Nov · identical amount
                             variant: meta
                     - id: text_1263
                       component: text
                       props:
                         text: £120.00
                     - id: icon_1264
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: section_2843
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_payment
+                  children:
+                    - id: stack_2840
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_2838
+                          component: text
+                          props:
+                            text: Oak & Co · bank reference INV-014
+                        - id: text_2839
+                          component: text
+                          props:
+                            text: 1 Nov · identical amount
+                            variant: meta
+                    - id: text_2841
+                      component: text
+                      props:
+                        text: £450.00
+                    - id: icon_2842
                       component: icon
                       props:
                         name: chevron-right
@@ -144,7 +181,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: import_preview
-            - id: section_5196
+            - id: section_5572
               component: section
               props: {}
               surface: false
@@ -165,31 +202,31 @@ page:
                   sizeKey: help_size_import_duplicates
                   collapsedKey: help_import_duplicates
               children:
-                - id: heading_5190
+                - id: heading_5566
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5191
+                - id: paragraph_5567
                   component: paragraph
                   props:
                     text: >-
                       Choose an account and source file, inspect interpreted dates and amounts, then confirm.
                       Invalid and duplicate rows stay excluded until reviewed. Retry the same import reference
                       after a lost response.
-                - id: divider_5192
+                - id: divider_5568
                   component: divider
                   props: {}
-                - id: heading_5193
+                - id: heading_5569
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5194
+                - id: paragraph_5570
                   component: paragraph
                   props:
                     text: Already imported entries
-                - id: button_5184
+                - id: button_5560
                   component: button
                   props:
                     label: Ask agent
@@ -202,7 +239,7 @@ page:
                       value: Already imported entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5195
+                - id: button_5571
                   component: button
                   props:
                     label: Close panel
@@ -216,13 +253,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5200
+        - id: text_5576
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5201
+        - id: nav_5577
           component: nav
           props:
             items:
@@ -248,7 +285,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5202
+        - id: nav_5578
           component: nav
           props:
             items:

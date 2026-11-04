@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6923
+        - id: row_7299
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6921
+            - id: button_7297
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_bill
-            - id: icon_6922
+            - id: icon_7298
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6920
+            - id: heading_7296
               component: heading
               props:
                 text: Studio Power · reviewed invoice
                 level: 1
-            - id: button_6919
+            - id: button_7295
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_bill_source
-        - id: divider_6937
+        - id: divider_7313
           component: divider
           props: {}
-        - id: split_6936
+        - id: split_7312
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6935
+            - id: stack_7311
               component: stack
               props:
                 gap: 20
@@ -110,7 +110,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: supplier_bill
-            - id: section_6934
+            - id: section_7310
               component: section
               props: {}
               surface: false
@@ -131,44 +131,44 @@ page:
                   sizeKey: help_size_supplier_bill_source
                   collapsedKey: help_supplier_bill_source
               children:
-                - id: heading_6924
+                - id: heading_7300
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6925
+                - id: paragraph_7301
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_6926
+                - id: paragraph_7302
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_6927
+                - id: paragraph_7303
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_6928
+                - id: paragraph_7304
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_6929
+                - id: paragraph_7305
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_6930
+                - id: divider_7306
                   component: divider
                   props: {}
-                - id: heading_6931
+                - id: heading_7307
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6932
+                - id: paragraph_7308
                   component: paragraph
                   props:
                     text: Studio Power · reviewed invoice
-                - id: button_6918
+                - id: button_7294
                   component: button
                   props:
                     label: Ask agent
@@ -181,7 +181,7 @@ page:
                       value: Studio Power · reviewed invoice · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6933
+                - id: button_7309
                   component: button
                   props:
                     label: Close panel
@@ -195,13 +195,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6938
+        - id: text_7314
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6939
+        - id: nav_7315
           component: nav
           props:
             items:
@@ -227,7 +227,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6940
+        - id: nav_7316
           component: nav
           props:
             items:
@@ -240,7 +240,7 @@ page:
               - label: Receipts
                 route: receipts
                 icon: receipt
-                active: true
+                active: false
               - label: Transactions
                 route: transactions
                 icon: list
@@ -256,7 +256,7 @@ page:
               - label: Suppliers
                 route: suppliers
                 icon: store
-                active: false
+                active: true
               - label: Scheduled entries
                 route: schedules
                 icon: calendar

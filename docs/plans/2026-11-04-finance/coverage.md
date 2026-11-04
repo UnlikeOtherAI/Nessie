@@ -234,7 +234,7 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Invoices | INV-015 · two-line draft | invoice_multiline_draft |
 | Invoices | INV-015 · line removed | invoice_line_removed |
 | Invoices | Check invoice line | invoice_line_invalid |
-| Reports | November travel · source entries | analysis_sources |
+| Reports | October travel · source entries | analysis_sources |
 | Schedules | Weekly entry | schedule_weekly |
 | Schedules | Weekly entry · active | schedule_weekly_saved |
 | Schedules | Yearly entry | schedule_yearly |
@@ -284,5 +284,47 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Agents | Personal assistant · conversation | agent_personal |
 | Agents | Prepare OfficeLab draft bill | agent_xero |
 | Receipts | OfficeLab · Xero draft created | receipt_xero_sent |
+| Bookkeeping | Studio rent · £800.00 | rent_transaction |
+| Bookkeeping | Studio Power · £100.00 payment | power_payment |
+| Reconciliation | October statement | statement_october |
+| Invoices | Record payment · INV-013 | payment_new_013 |
+| Invoices | INV-013 · paid | invoice_013_paid |
+| Bookkeeping | Reserve bank | account_reserve |
+| Bookkeeping | Old Euro account | account_old_eur |
+| Imports | Studio Cleaners · reconciled entry | imported_cleaner_locked |
+| Invoices | INV-012 · paid | invoice_012 |
+| Suppliers | Harbour Cafe | supplier_cafe |
+| Review | Receipts · review 1 | review_receipts_1 |
+| Review | Receipts · review 2 | review_receipts_2 |
+| Review | Receipts · review 3 | review_receipts_3 |
+| Review | Receipts · review 4 | review_receipts_4 |
+| Review | Receipts · review 5 | review_receipts_5 |
+| Review | Receipts · review 6 | review_receipts_6 |
+| Review | Bookkeeping · review 1 | review_bookkeeping_1 |
+| Review | Bookkeeping · review 2 | review_bookkeeping_2 |
+| Review | Bookkeeping · review 3 | review_bookkeeping_3 |
+| Review | Bookkeeping · review 4 | review_bookkeeping_4 |
+| Review | Reconciliation · review 1 | review_reconciliation_1 |
+| Review | Reconciliation · review 2 | review_reconciliation_2 |
+| Review | Invoices · review 1 | review_invoices_1 |
+| Review | Invoices · review 2 | review_invoices_2 |
+| Review | Invoices · review 3 | review_invoices_3 |
+| Review | Invoices · review 4 | review_invoices_4 |
+| Review | Overview · review 1 | review_overview_1 |
+| Review | Suppliers · review 1 | review_suppliers_1 |
+| Review | Schedules · review 1 | review_schedules_1 |
+| Review | Schedules · review 2 | review_schedules_2 |
+| Review | Imports · review 1 | review_imports_1 |
+| Review | Imports · review 2 | review_imports_2 |
+| Review | Reports · review 1 | review_reports_1 |
+| Review | Preferences · review 1 | review_preferences_1 |
+| Review | Preferences · review 2 | review_preferences_2 |
+| Review | Existing Nessie · review 1 | review_existing_nessie_1 |
+| Review | Agents · review 1 | review_agents_1 |
+| Review | Agents · review 2 | review_agents_2 |
+| Review | Access · review 1 | review_access_1 |
+| Review | First use · review 1 | review_first_use_1 |
+| Review | List states · review 1 | review_list_states_1 |
+| Review | Rollout review · review 1 | review_rollout_review_1 |
 | Review | Finance · review map | review_map |
 | Review | Finance menu | finance_menu |

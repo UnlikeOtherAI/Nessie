@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11801
+        - id: row_12946
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11799
+            - id: button_12944
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_11800
+            - id: icon_12945
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_11798
+            - id: heading_12943
               component: heading
               props:
                 text: Supplier invoices to pay
                 level: 1
               size:
                 width: 180
-            - id: button_11797
+            - id: button_12942
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11809
+        - id: divider_12954
           component: divider
           props: {}
         - id: tab_bar_2331
@@ -129,7 +129,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11810
+        - id: text_12955
           component: text
           props:
             text: Northstar · Studio
@@ -143,30 +143,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_11802
+        - id: heading_12947
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_11803
+        - id: paragraph_12948
           component: paragraph
           props:
             text: >-
               Use this list to see supplier obligations. Link a payment already present in an account before
               recording another one.
-        - id: divider_11804
+        - id: divider_12949
           component: divider
           props: {}
-        - id: heading_11805
+        - id: heading_12950
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11806
+        - id: paragraph_12951
           component: paragraph
           props:
             text: Supplier invoices to pay
-        - id: button_11796
+        - id: button_12941
           component: button
           props:
             label: Ask agent
@@ -179,7 +179,7 @@ page:
               value: Supplier invoices to pay · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11807
+        - id: button_12952
           component: button
           props:
             label: Close panel

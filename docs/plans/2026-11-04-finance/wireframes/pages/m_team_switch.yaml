@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10466
+        - id: row_11489
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10464
+            - id: button_11487
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_10465
+            - id: icon_11488
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10463
+            - id: heading_11486
               component: heading
               props:
                 text: Switch team
                 level: 1
               size:
                 width: 180
-        - id: divider_10469
+        - id: divider_11492
           component: divider
           props: {}
         - id: paragraph_1745
@@ -66,7 +66,7 @@ page:
               component: button
               props:
                 label: Keep editing in Studio
-                variant: primary
+                variant: secondary
                 size: lg
               interaction:
                 - type: navigation
@@ -92,7 +92,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10470
+        - id: text_11493
           component: text
           props:
             text: Northstar · Studio

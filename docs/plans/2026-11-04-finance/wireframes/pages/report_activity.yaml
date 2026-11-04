@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6675
+        - id: row_7051
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6673
+            - id: button_7049
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_6674
+            - id: icon_7050
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6672
+            - id: heading_7048
               component: heading
               props:
                 text: Transaction activity
                 level: 1
-            - id: button_6671
+            - id: button_7047
               component: button
               props:
                 label: Chat
@@ -55,30 +55,89 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_activity
-        - id: divider_6682
+        - id: divider_7058
           component: divider
           props: {}
-        - id: split_6681
+        - id: split_7057
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6680
+            - id: stack_7056
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_1951
+                - id: paragraph_2864
                   component: paragraph
                   props:
-                    text: November 2026 · transaction count by day · selected team only
-                - id: chart_1952
-                  component: chart
+                    text: November 2026 · recorded to 4 November · transaction count by day
+                - id: table_2865
+                  component: table
                   props:
-                    chartType: heatmap
-                    title: Activity by day
-                    height: 180
-                - id: button_1953
+                    columns:
+                      - key: c0
+                        label: Mon
+                      - key: c1
+                        label: Tue
+                      - key: c2
+                        label: Wed
+                      - key: c3
+                        label: Thu
+                      - key: c4
+                        label: Fri
+                      - key: c5
+                        label: Sat
+                      - key: c6
+                        label: Sun
+                    rows:
+                      - c0: ""
+                        c1: ""
+                        c2: ""
+                        c3: ""
+                        c4: ""
+                        c5: ""
+                        c6: 1 · 4 entries
+                      - c0: 2 · 2 entries
+                        c1: 3 · 2 entries
+                        c2: 4 · 0 entries
+                        c3: "5"
+                        c4: "6"
+                        c5: "7"
+                        c6: "8"
+                      - c0: "9"
+                        c1: "10"
+                        c2: "11"
+                        c3: "12"
+                        c4: "13"
+                        c5: "14"
+                        c6: "15"
+                      - c0: "16"
+                        c1: "17"
+                        c2: "18"
+                        c3: "19"
+                        c4: "20"
+                        c5: "21"
+                        c6: "22"
+                      - c0: "23"
+                        c1: "24"
+                        c2: "25"
+                        c3: "26"
+                        c4: "27"
+                        c5: "28"
+                        c6: "29"
+                      - c0: "30"
+                        c1: ""
+                        c2: ""
+                        c3: ""
+                        c4: ""
+                        c5: ""
+                        c6: ""
+                - id: paragraph_2866
+                  component: paragraph
+                  props:
+                    text: Future days have no recorded count.
+                - id: button_2867
                   component: button
                   props:
                     label: Inspect transactions
@@ -87,7 +146,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: transactions
-            - id: section_6679
+            - id: section_7055
               component: section
               props: {}
               surface: false
@@ -108,16 +167,16 @@ page:
                   sizeKey: help_size_report_activity
                   collapsedKey: help_report_activity
               children:
-                - id: heading_6676
+                - id: heading_7052
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6677
+                - id: paragraph_7053
                   component: paragraph
                   props:
                     text: Transaction activity
-                - id: button_6670
+                - id: button_7046
                   component: button
                   props:
                     label: Ask agent
@@ -130,7 +189,7 @@ page:
                       value: Transaction activity · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6678
+                - id: button_7054
                   component: button
                   props:
                     label: Close panel
@@ -144,13 +203,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6683
+        - id: text_7059
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6684
+        - id: nav_7060
           component: nav
           props:
             items:
@@ -176,7 +235,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6685
+        - id: nav_7061
           component: nav
           props:
             items:

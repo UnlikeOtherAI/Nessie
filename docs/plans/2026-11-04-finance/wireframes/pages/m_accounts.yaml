@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8981
+        - id: row_9860
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_8979
+            - id: icon_9858
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8978
+            - id: heading_9857
               component: heading
               props:
                 text: Accounts
                 level: 1
               size:
                 width: 240
-            - id: button_8980
+            - id: button_9859
               component: button
               props:
                 label: New account
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_new
-            - id: button_8977
+            - id: button_9856
               component: button
               props:
                 label: Help / chat
@@ -57,10 +57,10 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8989
+        - id: divider_9868
           component: divider
           props: {}
-        - id: section_723
+        - id: section_2814
           component: section
           props: {}
           surface: false
@@ -69,7 +69,7 @@ page:
             gap: 0
             separators: between
           children:
-            - id: section_710
+            - id: section_2795
               component: section
               props: {}
               surface: false
@@ -82,37 +82,37 @@ page:
                 - type: navigation
                   targetRoute: m_account
               children:
-                - id: stack_707
+                - id: stack_2792
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_705
+                    - id: text_2790
                       component: text
                       props:
                         text: Main account
-                    - id: text_706
+                    - id: text_2791
                       component: text
                       props:
-                        text: Bank · GBP · £12,345.67
+                        text: Bank · GBP · 6 not reconciled
                         variant: meta
-                - id: text_708
+                - id: text_2793
                   component: text
                   props:
-                    text: 3 not reconciled
+                    text: £12,345.67
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_709
+                - id: icon_2794
                   component: icon
                   props:
                     name: chevron-right
                   size:
                     width: 16
                     minWidth: 16
-            - id: section_716
+            - id: section_2801
               component: section
               props: {}
               surface: false
@@ -125,37 +125,37 @@ page:
                 - type: navigation
                   targetRoute: m_account_card
               children:
-                - id: stack_713
+                - id: stack_2798
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_711
+                    - id: text_2796
                       component: text
                       props:
                         text: Company card
-                    - id: text_712
+                    - id: text_2797
                       component: text
                       props:
-                        text: Credit card · GBP · balance −£685.20
+                        text: Credit card · GBP · due 15 Nov
                         variant: meta
-                - id: text_714
+                - id: text_2799
                   component: text
                   props:
-                    text: Statement due 15 Nov
+                    text: −£685.20
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_715
+                - id: icon_2800
                   component: icon
                   props:
                     name: chevron-right
                   size:
                     width: 16
                     minWidth: 16
-            - id: section_722
+            - id: section_2807
               component: section
               props: {}
               surface: false
@@ -168,30 +168,73 @@ page:
                 - type: navigation
                   targetRoute: m_account_eur
               children:
-                - id: stack_719
+                - id: stack_2804
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_717
+                    - id: text_2802
                       component: text
                       props:
                         text: Euro account
-                    - id: text_718
+                    - id: text_2803
                       component: text
                       props:
                         text: Bank · EUR
                         variant: meta
-                - id: text_720
+                - id: text_2805
                   component: text
                   props:
                     text: €2,300.00
                   size:
                     width: 98
                     minWidth: 86
-                - id: icon_721
+                - id: icon_2806
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_2813
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_reserve
+              children:
+                - id: stack_2810
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_2808
+                      component: text
+                      props:
+                        text: Reserve bank
+                    - id: text_2809
+                      component: text
+                      props:
+                        text: Bank · GBP
+                        variant: meta
+                - id: text_2811
+                  component: text
+                  props:
+                    text: £0.00
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_2812
                   component: icon
                   props:
                     name: chevron-right
@@ -226,7 +269,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8990
+        - id: text_9869
           component: text
           props:
             text: Northstar · Studio
@@ -240,30 +283,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_8982
+        - id: heading_9861
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8983
+        - id: paragraph_9862
           component: paragraph
           props:
             text: >-
               Accounts hold one currency each. Cash, bank, credit, debt, receivable, investment and savings
               accounts share the same transaction controls.
-        - id: divider_8984
+        - id: divider_9863
           component: divider
           props: {}
-        - id: heading_8985
+        - id: heading_9864
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8986
+        - id: paragraph_9865
           component: paragraph
           props:
             text: Accounts
-        - id: button_8976
+        - id: button_9855
           component: button
           props:
             label: Ask agent
@@ -276,7 +319,7 @@ page:
               value: Accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8987
+        - id: button_9866
           component: button
           props:
             label: Close panel

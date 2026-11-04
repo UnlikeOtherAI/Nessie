@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5321
+        - id: row_5697
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5319
+            - id: button_5695
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_5320
+            - id: icon_5696
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5318
+            - id: heading_5694
               component: heading
               props:
                 text: Income and spending
                 level: 1
-            - id: button_5317
+            - id: button_5693
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_report_income
-        - id: divider_5328
+        - id: divider_5704
           component: divider
           props: {}
-        - id: split_5327
+        - id: split_5703
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5326
+            - id: stack_5702
               component: stack
               props:
                 gap: 20
@@ -71,7 +71,7 @@ page:
                 - id: paragraph_1332
                   component: paragraph
                   props:
-                    text: 1–30 November 2026 · GBP · transaction date · Europe/London
+                    text: 1–4 Recorded to 4 Nov 2026 · GBP · transaction date · Europe/London
                 - id: row_1336
                   component: row
                   props:
@@ -83,17 +83,17 @@ page:
                       component: stat
                       props:
                         label: Income
-                        value: £2,400.00
+                        value: £450.00
                     - id: stat_1334
                       component: stat
                       props:
                         label: Spending
-                        value: £1,250.00
+                        value: £1,008.00
                     - id: stat_1335
                       component: stat
                       props:
                         label: Difference
-                        value: £1,150.00
+                        value: −£558.00
                 - id: chart_1337
                   component: image
                   props:
@@ -103,7 +103,7 @@ page:
                 - id: paragraph_1338
                   component: paragraph
                   props:
-                    text: The difference is 47.9% of recorded income. This is not statutory profit or tax due.
+                    text: Spending is £558.00 more than income. This is not statutory profit or tax due.
                 - id: alert_1339
                   component: alert
                   props:
@@ -145,7 +145,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: agent_export
-            - id: section_5325
+            - id: section_5701
               component: section
               props: {}
               surface: false
@@ -166,16 +166,16 @@ page:
                   sizeKey: help_size_report_income
                   collapsedKey: help_report_income
               children:
-                - id: heading_5322
+                - id: heading_5698
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5323
+                - id: paragraph_5699
                   component: paragraph
                   props:
                     text: Income and spending
-                - id: button_5316
+                - id: button_5692
                   component: button
                   props:
                     label: Ask agent
@@ -188,7 +188,7 @@ page:
                       value: Income and spending · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5324
+                - id: button_5700
                   component: button
                   props:
                     label: Close panel
@@ -202,13 +202,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5329
+        - id: text_5705
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5330
+        - id: nav_5706
           component: nav
           props:
             items:
@@ -234,7 +234,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5331
+        - id: nav_5707
           component: nav
           props:
             items:

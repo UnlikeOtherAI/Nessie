@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11286
+        - id: row_12402
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11284
+            - id: button_12400
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_11285
+            - id: icon_12401
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11283
+            - id: heading_12399
               component: heading
               props:
                 text: INV-015 · two-line draft
                 level: 1
               size:
                 width: 180
-            - id: button_11282
+            - id: button_12398
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11294
+        - id: divider_12410
           component: divider
           props: {}
         - id: badge_2094
@@ -70,40 +70,56 @@ page:
           props:
             gap: 16
           children:
-            - id: table_11295
-              component: table
+            - id: section_12415
+              component: section
               props:
-                columns:
-                  - key: c0
-                    label: Field
-                  - key: c1
-                    label: Value
-                rows:
-                  - c0: Line
-                    c1: Design services
-                  - c0: Net
-                    c1: £450.00
-                  - c0: Tax
-                    c1: £90.00
-                  - c0: Total
-                    c1: £540.00
-            - id: table_11296
-              component: table
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12411
+                  component: paragraph
+                  props:
+                    text: "Line: Design services"
+                - id: paragraph_12412
+                  component: paragraph
+                  props:
+                    text: "Net: £450.00"
+                - id: paragraph_12413
+                  component: paragraph
+                  props:
+                    text: "Tax: £90.00"
+                - id: paragraph_12414
+                  component: paragraph
+                  props:
+                    text: "Total: £540.00"
+            - id: section_12420
+              component: section
               props:
-                columns:
-                  - key: c0
-                    label: Field
-                  - key: c1
-                    label: Value
-                rows:
-                  - c0: Line
-                    c1: Printed handbook
-                  - c0: Net
-                    c1: £60.00
-                  - c0: Tax
-                    c1: £0.00
-                  - c0: Total
-                    c1: £60.00
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12416
+                  component: paragraph
+                  props:
+                    text: "Line: Printed handbook"
+                - id: paragraph_12417
+                  component: paragraph
+                  props:
+                    text: "Net: £60.00"
+                - id: paragraph_12418
+                  component: paragraph
+                  props:
+                    text: "Tax: £0.00"
+                - id: paragraph_12419
+                  component: paragraph
+                  props:
+                    text: "Total: £60.00"
         - id: paragraph_2096
           component: paragraph
           props:
@@ -136,7 +152,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11297
+        - id: text_12421
           component: text
           props:
             text: Northstar · Studio
@@ -150,31 +166,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_11287
+        - id: heading_12403
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_11288
+        - id: paragraph_12404
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_11289
+        - id: divider_12405
           component: divider
           props: {}
-        - id: heading_11290
+        - id: heading_12406
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11291
+        - id: paragraph_12407
           component: paragraph
           props:
             text: INV-015 · two-line draft
-        - id: button_11281
+        - id: button_12397
           component: button
           props:
             label: Ask agent
@@ -187,7 +203,7 @@ page:
               value: INV-015 · two-line draft · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11292
+        - id: button_12408
           component: button
           props:
             label: Close panel

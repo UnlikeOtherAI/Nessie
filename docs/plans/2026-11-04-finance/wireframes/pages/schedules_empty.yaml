@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7530
+        - id: row_7906
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7528
+            - id: button_7904
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview_empty
-            - id: icon_7529
+            - id: icon_7905
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7527
+            - id: heading_7903
               component: heading
               props:
                 text: Scheduled entries
                 level: 1
-            - id: button_7526
+            - id: button_7902
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedules_empty
-        - id: divider_7537
+        - id: divider_7913
           component: divider
           props: {}
-        - id: split_7536
+        - id: split_7912
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7535
+            - id: stack_7911
               component: stack
               props:
                 gap: 20
@@ -81,7 +81,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: schedule_new
-            - id: section_7534
+            - id: section_7910
               component: section
               props: {}
               surface: false
@@ -102,16 +102,16 @@ page:
                   sizeKey: help_size_schedules_empty
                   collapsedKey: help_schedules_empty
               children:
-                - id: heading_7531
+                - id: heading_7907
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7532
+                - id: paragraph_7908
                   component: paragraph
                   props:
                     text: Scheduled entries
-                - id: button_7525
+                - id: button_7901
                   component: button
                   props:
                     label: Ask agent
@@ -124,7 +124,7 @@ page:
                       value: Scheduled entries · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7533
+                - id: button_7909
                   component: button
                   props:
                     label: Close panel
@@ -138,13 +138,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7538
+        - id: text_7914
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_7539
+        - id: nav_7915
           component: nav
           props:
             items:
@@ -170,7 +170,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_7540
+        - id: nav_7916
           component: nav
           props:
             items:
@@ -179,7 +179,7 @@ page:
               - label: Overview
                 route: overview
                 icon: chart-line
-                active: true
+                active: false
               - label: Receipts
                 route: receipts
                 icon: receipt
@@ -203,7 +203,7 @@ page:
               - label: Scheduled entries
                 route: schedules
                 icon: calendar
-                active: false
+                active: true
               - label: Reports
                 route: reports
                 icon: chart-pie

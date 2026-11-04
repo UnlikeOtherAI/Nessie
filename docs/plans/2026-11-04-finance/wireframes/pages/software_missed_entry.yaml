@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6550
+        - id: row_6926
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6548
+            - id: button_6924
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_failed
-            - id: icon_6549
+            - id: icon_6925
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6547
+            - id: heading_6923
               component: heading
               props:
                 text: Software subscription · missed entry
                 level: 1
-            - id: button_6546
+            - id: button_6922
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_software_missed_entry
-        - id: divider_6557
+        - id: divider_6933
           component: divider
           props: {}
-        - id: split_6556
+        - id: split_6932
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6555
+            - id: stack_6931
               component: stack
               props:
                 gap: 20
@@ -116,23 +116,22 @@ page:
                       component: input
                       props:
                         label: Date
-                        value: "2026-11-02"
+                        value: "2026-11-01"
                         inputType: date
                 - id: select_624
                   component: select
                   props:
                     label: Category
                     options:
+                      - Software
                       - Office supplies
-                      - Meals
                       - Travel
-                      - Client income
-                    placeholder: Office supplies
+                    placeholder: Software
                 - id: input_625
                   component: input
                   props:
                     label: Reference
-                    value: OL-1082
+                    value: ""
                     inputType: text
                 - id: input_626
                   component: input
@@ -146,43 +145,6 @@ page:
                     label: Tags
                     value: November
                     inputType: text
-                - id: section_633
-                  component: section
-                  props: {}
-                  surface: false
-                  layout:
-                    type: row
-                    gap: 12
-                    padding: 14
-                    align: center
-                  interaction:
-                    - type: navigation
-                      targetRoute: receipt_ready_unlinked
-                  children:
-                    - id: stack_630
-                      component: stack
-                      props:
-                        gap: 4
-                      size:
-                        width: 100%
-                      children:
-                        - id: text_628
-                          component: text
-                          props:
-                            text: "Receipt selected: Software supplier"
-                        - id: text_629
-                          component: text
-                          props:
-                            text: £29.00 · Ready
-                            variant: meta
-                    - id: text_631
-                      component: text
-                      props:
-                        text: Review
-                    - id: icon_632
-                      component: icon
-                      props:
-                        name: chevron-right
                 - id: row_637
                   component: row
                   props:
@@ -217,7 +179,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transaction_split
-            - id: section_6554
+            - id: section_6930
               component: section
               props: {}
               surface: false
@@ -238,16 +200,16 @@ page:
                   sizeKey: help_size_software_missed_entry
                   collapsedKey: help_software_missed_entry
               children:
-                - id: heading_6551
+                - id: heading_6927
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6552
+                - id: paragraph_6928
                   component: paragraph
                   props:
                     text: Software subscription · missed entry
-                - id: button_6545
+                - id: button_6921
                   component: button
                   props:
                     label: Ask agent
@@ -260,7 +222,7 @@ page:
                       value: Software subscription · missed entry · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6553
+                - id: button_6929
                   component: button
                   props:
                     label: Close panel
@@ -274,13 +236,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6558
+        - id: text_6934
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6559
+        - id: nav_6935
           component: nav
           props:
             items:
@@ -306,7 +268,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6560
+        - id: nav_6936
           component: nav
           props:
             items:
@@ -323,7 +285,7 @@ page:
               - label: Transactions
                 route: transactions
                 icon: list
-                active: true
+                active: false
               - label: Accounts
                 route: accounts
                 icon: building-columns
@@ -339,7 +301,7 @@ page:
               - label: Scheduled entries
                 route: schedules
                 icon: calendar
-                active: false
+                active: true
               - label: Reports
                 route: reports
                 icon: chart-pie

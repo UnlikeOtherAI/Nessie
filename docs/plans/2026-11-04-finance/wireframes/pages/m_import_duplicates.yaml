@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9794
+        - id: row_10725
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9792
+            - id: button_10723
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_preview
-            - id: icon_9793
+            - id: icon_10724
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9791
+            - id: heading_10722
               component: heading
               props:
                 text: Already imported entries
                 level: 1
               size:
                 width: 180
-            - id: button_9790
+            - id: button_10721
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9802
+        - id: divider_10733
           component: divider
           props: {}
         - id: paragraph_1259
@@ -91,7 +91,7 @@ page:
                 - id: text_1261
                   component: text
                   props:
-                    text: 1 Nov · identical amount
+                    text: 2 Nov · identical amount
                     variant: meta
             - id: text_1263
               component: text
@@ -101,6 +101,49 @@ page:
                 width: 98
                 minWidth: 86
             - id: icon_1264
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: section_2843
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_payment
+          children:
+            - id: stack_2840
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2838
+                  component: text
+                  props:
+                    text: Oak & Co · bank reference INV-014
+                - id: text_2839
+                  component: text
+                  props:
+                    text: 1 Nov · identical amount
+                    variant: meta
+            - id: text_2841
+              component: text
+              props:
+                text: £450.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2842
               component: icon
               props:
                 name: chevron-right
@@ -143,7 +186,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9803
+        - id: text_10734
           component: text
           props:
             text: Northstar · Studio
@@ -157,31 +200,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_9795
+        - id: heading_10726
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9796
+        - id: paragraph_10727
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_9797
+        - id: divider_10728
           component: divider
           props: {}
-        - id: heading_9798
+        - id: heading_10729
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9799
+        - id: paragraph_10730
           component: paragraph
           props:
             text: Already imported entries
-        - id: button_9789
+        - id: button_10720
           component: button
           props:
             label: Ask agent
@@ -194,7 +237,7 @@ page:
               value: Already imported entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9800
+        - id: button_10731
           component: button
           props:
             label: Close panel

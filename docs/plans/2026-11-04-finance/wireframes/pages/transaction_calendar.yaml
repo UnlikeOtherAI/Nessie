@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4067
+        - id: row_4443
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4065
+            - id: button_4441
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_4066
+            - id: icon_4442
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4064
+            - id: heading_4440
               component: heading
               props:
                 text: Transaction calendar
                 level: 1
-            - id: button_4063
+            - id: button_4439
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_transaction_calendar
-        - id: divider_4074
+        - id: divider_4450
           component: divider
           props: {}
-        - id: split_4073
+        - id: split_4449
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4072
+            - id: stack_4448
               component: stack
               props:
                 gap: 20
@@ -154,7 +154,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transactions
-            - id: section_4071
+            - id: section_4447
               component: section
               props: {}
               surface: false
@@ -175,16 +175,16 @@ page:
                   sizeKey: help_size_transaction_calendar
                   collapsedKey: help_transaction_calendar
               children:
-                - id: heading_4068
+                - id: heading_4444
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4069
+                - id: paragraph_4445
                   component: paragraph
                   props:
                     text: Transaction calendar
-                - id: button_4062
+                - id: button_4438
                   component: button
                   props:
                     label: Ask agent
@@ -197,7 +197,7 @@ page:
                       value: Transaction calendar · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4070
+                - id: button_4446
                   component: button
                   props:
                     label: Close panel
@@ -211,13 +211,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4075
+        - id: text_4451
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4076
+        - id: nav_4452
           component: nav
           props:
             items:
@@ -243,7 +243,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4077
+        - id: nav_4453
           component: nav
           props:
             items:

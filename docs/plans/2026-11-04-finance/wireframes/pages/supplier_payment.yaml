@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6946
+        - id: row_7322
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6944
+            - id: button_7320
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_bill
-            - id: icon_6945
+            - id: icon_7321
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6943
+            - id: heading_7319
               component: heading
               props:
                 text: Studio Power · payment
                 level: 1
-            - id: button_6942
+            - id: button_7318
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_payment
-        - id: divider_6953
+        - id: divider_7329
           component: divider
           props: {}
-        - id: split_6952
+        - id: split_7328
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6951
+            - id: stack_7327
               component: stack
               props:
                 gap: 20
@@ -109,7 +109,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_6950
+            - id: section_7326
               component: section
               props: {}
               surface: false
@@ -130,16 +130,16 @@ page:
                   sizeKey: help_size_supplier_payment
                   collapsedKey: help_supplier_payment
               children:
-                - id: heading_6947
+                - id: heading_7323
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6948
+                - id: paragraph_7324
                   component: paragraph
                   props:
                     text: Studio Power · payment
-                - id: button_6941
+                - id: button_7317
                   component: button
                   props:
                     label: Ask agent
@@ -152,7 +152,7 @@ page:
                       value: Studio Power · payment · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6949
+                - id: button_7325
                   component: button
                   props:
                     label: Close panel
@@ -166,13 +166,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6954
+        - id: text_7330
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_6955
+        - id: nav_7331
           component: nav
           props:
             items:
@@ -198,7 +198,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_6956
+        - id: nav_7332
           component: nav
           props:
             items:
@@ -215,7 +215,7 @@ page:
               - label: Transactions
                 route: transactions
                 icon: list
-                active: true
+                active: false
               - label: Accounts
                 route: accounts
                 icon: building-columns
@@ -227,7 +227,7 @@ page:
               - label: Suppliers
                 route: suppliers
                 icon: store
-                active: false
+                active: true
               - label: Scheduled entries
                 route: schedules
                 icon: calendar

@@ -1,0 +1,158 @@
+documentType: page
+specVersion: "1.1"
+id: review_schedules_1
+page:
+  id: review_schedules_1
+  template: review_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8663
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8661
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_map
+            - id: icon_8662
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8660
+              component: heading
+              props:
+                text: Schedules · review 1
+                level: 1
+        - id: divider_8666
+          component: divider
+          props: {}
+        - id: button_3086
+          component: button
+          props:
+            label: Scheduled entries
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: schedules
+        - id: button_3087
+          component: button
+          props:
+            label: Studio rent
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: schedule
+        - id: button_3088
+          component: button
+          props:
+            label: Scheduled entry
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: schedule_new
+        - id: button_3089
+          component: button
+          props:
+            label: Studio rent · paused
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: schedule_paused
+        - id: button_3090
+          component: button
+          props:
+            label: Resume Studio rent
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: schedule_resume
+        - id: button_3091
+          component: button
+          props:
+            label: Software subscription · needs attention
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: schedule_failed
+        - id: button_3092
+          component: button
+          props:
+            label: Transaction templates
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: templates
+        - id: button_3093
+          component: button
+          props:
+            label: Transaction template
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: template_edit
+        - id: button_3094
+          component: button
+          props:
+            label: Software subscription
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: software_schedule_edit
+        - id: button_3095
+          component: button
+          props:
+            label: Software subscription · paused
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: software_schedule_paused
+        - id: button_3096
+          component: button
+          props:
+            label: Software subscription · active
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: software_schedule_fixed
+        - id: button_3097
+          component: button
+          props:
+            label: Weekly entry
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: schedule_weekly

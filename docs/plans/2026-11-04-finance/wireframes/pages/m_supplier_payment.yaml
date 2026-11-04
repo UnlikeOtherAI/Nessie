@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11183
+        - id: row_12293
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11181
+            - id: button_12291
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_bill
-            - id: icon_11182
+            - id: icon_12292
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11180
+            - id: heading_12290
               component: heading
               props:
                 text: Studio Power · payment
                 level: 1
               size:
                 width: 180
-            - id: button_11179
+            - id: button_12289
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11188
+        - id: divider_12298
           component: divider
           props: {}
         - id: paragraph_2045
@@ -110,7 +110,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11189
+        - id: text_12299
           component: text
           props:
             text: Northstar · Studio
@@ -124,16 +124,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11184
+        - id: heading_12294
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11185
+        - id: paragraph_12295
           component: paragraph
           props:
             text: Studio Power · payment
-        - id: button_11178
+        - id: button_12288
           component: button
           props:
             label: Ask agent
@@ -146,7 +146,7 @@ page:
               value: Studio Power · payment · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11186
+        - id: button_12296
           component: button
           props:
             label: Close panel
