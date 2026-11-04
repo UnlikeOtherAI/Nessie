@@ -17,6 +17,9 @@ records and links requires a separate reviewed migration. Do not point existing
 HubSpot record IDs at DeepCRM. A read-only production inspection on 2026-11-04
 found three authorities, all DeepCRM, and one legacy HubSpot sync connection/run.
 That observation is deployment evidence, not a universal migration assumption.
+The same read-only inspection confirmed published public HubSpot entries in the
+ordinary MCP catalogue. Connector authentication and real data transfer were not
+exercised or changed.
 
 The [retired design](done/2026-11-04-hubspot-sync.md) and
 [retired checks](done/2026-11-04-hubspot-sync-testing.md) preserve the old
