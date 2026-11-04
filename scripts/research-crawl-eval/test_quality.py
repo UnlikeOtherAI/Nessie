@@ -1,6 +1,5 @@
 """Guard the evaluator against rewarding empty pages and lossy cleanup."""
 
-from dataclasses import replace
 import unittest
 
 from corpus import Case

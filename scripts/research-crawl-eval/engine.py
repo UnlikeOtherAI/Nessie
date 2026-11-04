@@ -27,7 +27,7 @@ async def run(payload):
         from crawl4ai.content_filter_strategy import PruningContentFilter
         from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
 
-        crawler = AsyncWebCrawler(config=BrowserConfig(headless=True, verbose=False))
+        crawler = AsyncWebCrawler(config=BrowserConfig(headless=True, verbose=False, text_mode=True))
         await crawler.start()
         library_version = version("crawl4ai")
     else:
@@ -73,8 +73,8 @@ async def run(payload):
                     else:
                         options = {"wait_selector": trial["ready"]} if trial.get("ready") else {}
                         page = await in_thread(lambda: session.fetch(trial["url"], **options))
-                    text = await in_thread(lambda: scrapling_extract(page))
                     status, final_url, html = page.status, page.url, page.html_content
+                    text = await in_thread(lambda: scrapling_extract(page))
                     error = None
                 row.update(status=status, final_url=final_url, text=text, html=html,
                            success=bool(status and 200 <= status < 300 and text.strip() and not error),
