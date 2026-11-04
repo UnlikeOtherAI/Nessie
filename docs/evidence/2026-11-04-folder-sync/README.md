@@ -29,6 +29,9 @@ Rust sources have not changed since the tested `b9fbc4fabd` revision. Their
 shared console assets were checked again after the copy correction.
 The final browser journey ran at `b862c1b2c9`, including the pending-choice
 acknowledgment, stale-choice refusal, deletion brake and pause/disable flows.
+The permanent API gate also includes the existing executor lease, session,
+review and promotion routes, agent-home provisioning, and publication/move
+revision regressions. The PR checks record the final full API result.
 
 The archived plan proposed 2,000 virtual-filesystem simulator runs in under
 60 seconds. That performance target was not demonstrated. The implemented

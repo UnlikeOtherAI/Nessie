@@ -234,7 +234,8 @@ dbTest('the conversation read answers only the viewer’s own lease, and End is 
       (await world.app.inject({ method: 'POST', url: `/api/executor-leases/${randomUUID()}/end` })).statusCode,
       404,
     )
-    assert.equal((await world.prisma.executorConversationLease.findUniqueOrThrow({ where: { id: leaseId } })).endedAt, null)
+    const unchangedLease = await world.prisma.executorConversationLease.findUniqueOrThrow({ where: { id: leaseId } })
+    assert.equal(unchangedLease.endedAt, null)
 
     const noticesBefore = leaseNotices(world).length
     world.as(world.holderId)
