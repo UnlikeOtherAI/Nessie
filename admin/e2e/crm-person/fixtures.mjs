@@ -1,4 +1,5 @@
 import { createClientTaskFixture } from '../client-tasks/fixtures.mjs'
+import { DEEP_CRM_GROUPS } from '../deepcrm-tools/fixture-tools.ts'
 
 const json = (route, data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
 export const createPersonFixture = () => {
@@ -52,7 +53,12 @@ export const createPersonFixture = () => {
           health: { at: '2026-11-04T10:00:00Z', reason: null, state: 'ok' }, lastSyncedAt: '2026-11-04T10:00:00Z',
           viewer: { canConfigure: true, role: 'owner', signedIn: true } },
       }])
-      if (url.pathname.endsWith('/deep-crm/tool-groups')) return json(route, { team: null })
+      if (url.pathname.endsWith('/deep-crm/tool-groups')) return json(route, { team: {
+        teamId: base.ids.team, teamName: 'Support', lastSyncedAt: '2026-11-04T10:00:00Z',
+        counts: { tools: 75, explicit: 28 },
+        groups: DEEP_CRM_GROUPS.map((group, index) => ({ id: group.id, label: group.label, order: index + 1,
+          counts: { tools: group.tools.length, explicit: group.tools.filter(([, access]) => access === 'explicit').length } })),
+      } })
       if (url.pathname.endsWith('/setup')) return json(route, null)
       if (!url.pathname.includes('/journal')) return base.respond(route, request)
       if (unavailable || (request.method() === 'POST' && refuseWrite)) return route.fulfill({
