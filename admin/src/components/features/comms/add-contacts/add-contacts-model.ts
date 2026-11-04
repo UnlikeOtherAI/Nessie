@@ -25,10 +25,8 @@ export const offeredWays = (sources: CommsImportSources | null): AddWay[] =>
 
 /**
  * The sources a person is offered. A file always, and LinkedIn with it, since
- * LinkedIn's own export is a file. Mailchimp needs the server's app. HubSpot is
- * drawn where it has something to say: connected, the team's CRM already, or
- * connected but not this person's to read — and, not connected, only to
- * somebody who can reach the page that connects it.
+ * LinkedIn's own export is a file. Mailchimp needs the server's app. HubSpot
+ * is never offered here: agents own transfers through its connector.
  */
 export const offeredSources = (sources: CommsImportSources | null, _canConnectHubSpot: boolean): ImportSource[] =>
   IMPORT_SOURCES.filter((source) => {
