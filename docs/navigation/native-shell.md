@@ -658,3 +658,24 @@ for the lifecycle and local headless verification.
 Web action presentation may carry a button ref for an anchored popover. This stays
 in the web renderer and never enters the published screen-bar descriptor; floating
 spreadsheet controls use it for Find and Filter.
+
+### Document link sharing
+
+The shared document header offers **Share link** for existing files, documents
+and spreadsheets. It shares a stable, selected-team document address with the
+current title; it grants no access and sends no token or file bytes. Recipients
+must sign in and already have access. Browser hosts use Web Share when available,
+otherwise copy the link with an explicit confirmation.
+
+Mobile advertises `linkShare: true`. `nessie:share-link { id, title, url }` opens
+React Native's system Share sheet after validating the source origin and a
+bounded, credential-free same-origin document URL. Its matching
+`nessie:native-link-share-result` reports `opened`, `dismissed` or `failed`;
+`opened` does not claim delivery to a recipient. Only one sheet opens at a time.
+A new WebView document retires old acknowledgements. Older installed builds
+receive an update/browser instruction from the hosted UI rather than a success
+claim. This capability needs an updated mobile build; the folder upload fix is
+hosted UI and uses the existing system file input.
+
+Focused bridge and local browser checks are in
+[mobile document actions](../testing/mobile-document-actions.md).

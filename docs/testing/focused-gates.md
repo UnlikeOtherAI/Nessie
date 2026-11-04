@@ -993,3 +993,17 @@ Human reply-panel reactions use the existing local-only
 `test:e2e:reply-broadcast --reactions-only` journey. It checks successful toggle
 requests and visible add/remove results for the root and reply at 1280/390 px
 without realtime delivery; see [reply-panel reactions](reply-broadcast.md#human-reactions-in-the-reply-panel).
+
+### Nested folder upload doorway
+
+Run local headless `@nessie/admin test:e2e:document-folder-upload` with
+`DOCUMENT_UPLOAD_EVIDENCE_DIR` outside the checkout. It opens populated nested
+folders in Documents and project Docs at 390 and 1280 px, opens the real file
+picker from New, and verifies uploaded bytes and the exact destination folder.
+The controlled upload refusal proves retry visibility without writing live data.
+This browser journey never runs in CI and does not establish native picker behavior.
+
+Document link sharing also uses `test:document-link-share` on admin and mobile
+through Turbo with `DATABASE_URL` exported; see
+[mobile document actions](mobile-document-actions.md) for bridge validation and
+the shared local browser journey.

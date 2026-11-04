@@ -947,3 +947,5 @@ recovery and current acceptance gaps follow
 [agent telephone voice](docs/plans/2026-10-20-agent-telephone-voice.md#protocol-2-telephone-runtime-implementation-not-live-acceptance).
 
 Telephone transfer, participant-scoped output history and the focused database concurrency gate follow [telephone lifecycle](docs/testing/telephone-lifecycle.md).
+
+Document link sharing and phone folder uploads follow [mobile document actions](docs/testing/mobile-document-actions.md), including native bridge and local headless checks.

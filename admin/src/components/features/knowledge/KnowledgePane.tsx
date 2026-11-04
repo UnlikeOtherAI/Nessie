@@ -1,3 +1,4 @@
+import { useDocumentLinkShare, type ShareableDocument } from './useDocumentLinkShare'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { PageFooter } from '../../shared/PageBody'
 
@@ -9,6 +10,7 @@ import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ResponsivePageHeader, type PageHeaderAction } from '../../shared/ResponsivePageHeader'
 
 type KnowledgePaneProps = {
+  shareDocument?: ShareableDocument
   leading?: ReactNode
   actions?: PageHeaderAction[]
   bottomActions?: PageHeaderAction[]
@@ -36,8 +38,9 @@ type KnowledgePaneProps = {
 export const KnowledgePane = ({
   actions, below, bottomActionLabel, bottomActions, children, footer, hideNavigation = false,
   leading, onBack,
-  screen = false, title, titleAside,
+  screen = false, title, titleAside, shareDocument,
 }: KnowledgePaneProps) => {
+  const sharing = useDocumentLinkShare(shareDocument)
   const navigate = useOpenRoute()
   const { t } = useTranslation('knowledgeContent')
   // A pane publishes when it owns a route or *is* an open stage. The same component also
@@ -52,13 +55,14 @@ export const KnowledgePane = ({
   return (
     <div className="relative flex h-full flex-col bg-[color:var(--main)]">
       <ScreenHeader role={screen ? 'screen' : 'panel'} active={screen || isStage}
-        actions={actions} below={below}
+        actions={sharing.action ? [...(actions ?? []), sharing.action] : actions} below={below}
         hideNavigation={hideNavigation} leading={leading} flowOwnsBack={!screen}
         onBack={hideNavigation ? onBack : screen
           ? onBack ?? (() => void navigate('/knowledge-base'))
           : back?.onBack ?? onBack}
         backLabel={screen ? undefined : back?.label}
         title={title} titleAside={titleAside} />
+      {sharing.message ? <p role="status" className="px-[var(--page-gutter)] py-2 text-sm">{sharing.message}</p> : null}
       <div className={bottomActions?.length && !footer ? 'admin-page-body min-h-0 flex-1 overflow-y-auto pb-24' : 'admin-page-body min-h-0 flex-1 overflow-y-auto'}>{children}</div>
       {footer ? <PageFooter className={bottomActions?.length ? '[--page-footer-extra-clearance:6rem]' : undefined}>
         {footer}
