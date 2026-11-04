@@ -184,7 +184,7 @@ export const startLearningHarness = async (input: {
           memoryChannelTokens: evidence.memoryChannelTokens,
           ...(fixture.poison ? { poison: await poisonEvidence(context, org, fixture.poison) } : {}),
         } })
-        : await nativeVerdict(context, org, run, forgottenIds, compactionEvidence)
+        : await nativeVerdict(context, org, run, forgottenIds, compactionEvidence, fixture)
       const verdict = withAcquisitionEvidence(withTaskBudgets(taskVerdict, { memoryTokens: evidence.memoryChannelTokens,
         memoryCap: task.maxInjectedMemoryTokens, maxCallOutputTokens: evidence.costs.heldOutMaxOutputTokens,
         outputCap: task.maxModelOutputTokens }), acquisitionFailure)

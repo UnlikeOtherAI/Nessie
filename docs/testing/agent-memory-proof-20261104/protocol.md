@@ -91,3 +91,14 @@ conversation starts fresh. Audit world equality and absence of reference chat
 in their first model request. Public organization/agent names must not expose
 the treatment arm. This changes selection machinery before confirmation,
 not the held-out objective or success margins.
+
+## Registered corpus generator
+
+The four fixed seeds are 431, 593, 677 and 859, used for all three families.
+The generator lives in worker/test-harness/learning/confirmation.ts; held-out
+worlds and answers remain in private/confirmation.ts, imported only by the
+verifier. Dispatch revisions differ from training. Pagination has 4, 6, 7 and
+9 held-out rows, with budgets of 3, 4, 5 and 6 world calls respectively.
+Native histories use different dossier folder and heading conventions.
+These are synthetic task clusters, not twelve independently sampled users.
+Select the small reader on the original examples before starting confirmation.

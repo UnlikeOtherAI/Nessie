@@ -1,6 +1,7 @@
 import { gunzipSync } from 'node:zlib'
 import { MAX_RUN_EVIDENCE_BYTES } from '../../src/run/execute/context-state-store.js'
 import { fileServiceFor } from '../../src/run/file-service.js'
+import type { LearningFixture } from './fixtures/index.js'
 import type { HarnessContext } from './context.js'
 import type { HeldOutRun } from './heldout.js'
 import type { ArmOrganization } from './seed.js'
@@ -8,7 +9,7 @@ import { verifyDossier, verifyForgetAudit, type TaskVerdict } from './verify.js'
 
 /** Reads real stores after the run; no private expectation is passed to the worker. */
 export const nativeVerdict = async (context: HarnessContext, org: ArmOrganization, run: HeldOutRun,
-  forgottenIds: readonly string[], compactionEvidence: readonly unknown[] | null): Promise<TaskVerdict> => {
+  forgottenIds: readonly string[], compactionEvidence: readonly unknown[] | null, fixture?: LearningFixture): Promise<TaskVerdict> => {
   const organizationId = org.scope.organizationId
   if (org.fixtureId === 'NF-08') {
     const thoughts = await context.prisma.thought.findMany({ where: { organizationId, deletedAt: null },
@@ -47,5 +48,5 @@ export const nativeVerdict = async (context: HarnessContext, org: ArmOrganizatio
     pages.push({ id: row.id, title: row.title, parentPageId: row.parentPageId, body })
   }
   const calls = await context.prisma.toolCall.count({ where: { runId: run.runId, toolName: { startsWith: 'kb_' } } })
-  return verifyDossier(pages, calls)
+  return verifyDossier(pages, calls, fixture)
 }
