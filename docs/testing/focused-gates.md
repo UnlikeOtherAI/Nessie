@@ -451,6 +451,8 @@ and 390 ([browser suites](browser-suites.md)).
 Contact forms follow [contact forms](../standards/contact-forms.md#verification):
 `test:contact-forms` through Turbo on `@nessie/api` and `@nessie/worker` with
 `DATABASE_URL` exported; the shared signup machinery stays under `test:newsletter`.
+Outreach batches and message templates follow [outreach](../standards/outreach.md#verification):
+`test:outreach` through Turbo on `@nessie/schemas`, `@nessie/team-admin` and `@nessie/api` with `DATABASE_URL` exported.
 
 ## Documents and knowledge
 

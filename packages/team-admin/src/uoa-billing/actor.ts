@@ -1,6 +1,6 @@
 import { resolveUoaAssuranceReference, UoaAssuranceUnavailableError, type UoaAssuranceResolver } from '@nessie/runtime'
 import { sign as signBytes, type KeyObject } from 'node:crypto'
-import type { UoaBillingSubject } from './uoa-billing-client.js'
+import type { UoaBillingSubject } from './client.js'
 
 export type BillingActorSettings = {
   assuranceResolver?: UoaAssuranceResolver
@@ -55,7 +55,3 @@ export const signBillingActor = async (
   ).toString('base64url')
   return `${signingInput}.${signature}`
 }
-
-export { signTelephoneServiceAssertion } from '@nessie/team-admin/telephone-call-admission'
-
-export { signTelephoneSmsServiceAssertion } from '@nessie/team-admin'

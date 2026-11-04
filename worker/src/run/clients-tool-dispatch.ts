@@ -16,8 +16,10 @@ import {
   CLIENTS_ASK_TOOL_ID,
   CLIENTS_TASKS_TOOL_ID,
 } from '@nessie/runtime'
-import { CLIENTS_SERVICE_REQUEST_TOOL_ID, CLIENTS_SERVICES_TOOL_ID } from '@nessie/schemas'
+import { CLIENTS_BATCH_PROPOSE_TOOL_ID, CLIENTS_SERVICE_REQUEST_TOOL_ID,
+  CLIENTS_SERVICES_TOOL_ID, CLIENTS_TEMPLATE_LIST_TOOL_ID } from '@nessie/schemas'
 
+import { runClientsBatchProposeTool, runClientsTemplateListTool } from './pa-tools/clients-batch-tool.js'
 import {
   runClientsHandoverTool,
   runClientsListTool,
@@ -59,6 +61,10 @@ export const dispatchClientsTool = (
       return wrapTool(inputSummary, () => runClientsHandoverTool(context, args))
     case CLIENTS_TEXT_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsTextTool(context, args))
+    case CLIENTS_BATCH_PROPOSE_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsBatchProposeTool(context, args))
+    case CLIENTS_TEMPLATE_LIST_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsTemplateListTool(context, args))
     case CLIENTS_TASKS_TOOL_ID:
     case CLIENTS_IDENTITY_LOOKUP_TOOL_ID:
     case CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID:

@@ -26,6 +26,7 @@ import { buildMailboxSendApprovalHook } from './mailbox-send-gate.js'
 import { buildClientsReplyApprovalHook } from './clients-send-gate.js'
 import { buildClientsTextApprovalHook } from './clients-text-gate.js'
 import { buildClientsServiceApprovalHook, runMaySuspend } from './clients-service-setup.js'
+import { buildClientsBatchApprovalHook } from './clients-batch-gate.js'
 import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
@@ -193,6 +194,7 @@ export const runExecutionAgentLoop = async (
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
             teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
           }),
+          buildClientsBatchApprovalHook(),
         ]),
         maySuspendForApproval: options.maySuspendForApproval
           ?? runMaySuspend(payload.actorContext, input.isHandoffTurn),
