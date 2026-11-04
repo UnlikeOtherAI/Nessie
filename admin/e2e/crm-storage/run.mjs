@@ -60,6 +60,11 @@ try {
         assert.equal(f.writes.filter((call) => call.path.includes('crm-authorities')).length, 0)
       }
       await shot('crm-settings')
+      if (!await page.getByRole('textbox', { name: 'Email attribute (optional)', exact: true }).isVisible()) {
+        await page.getByText('Record field names', { exact: true }).click()
+      }
+      assert.equal(await page.getByRole('textbox', { name: 'Email attribute (optional)', exact: true }).inputValue(), 'emails')
+      await shot('crm-mapping')
       await page.goto(`${adminUrl}/settings`)
       await page.getByRole('navigation').first().waitFor()
       if (!before) assert.equal(await page.locator('a[href="/settings/hubspot"]').count(), 0)
@@ -80,6 +85,9 @@ try {
       await setup.page.getByTestId('clients-setup-guide').waitFor()
       if (!before) assert.equal(await setup.page.getByTestId('clients-setup-records').count(), 0)
       await shot('clients-setup', setup.page)
+      await setup.page.getByRole('button', { name: 'Show help', exact: true }).click()
+      await setup.page.getByText('Who does what', { exact: true }).waitFor()
+      await shot('clients-help', setup.page)
     } finally { await setup.context.close() }
 
     const imp = await createCommsPage(browser, clientImportFixture(createCommsFixtures), width, height)
@@ -90,6 +98,27 @@ try {
       if (!before) assert.equal(await dialog.getByRole('radio', { name: 'HubSpot', exact: true }).count(), 0)
       await shot('contact-import', imp.page)
     } finally { await imp.context.close() }
+
+    for (const scenario of ['app', 'access']) {
+      for (const viewer of ['owner', 'member']) {
+        const fixtureContext = await browser.newContext({ locale: 'en-GB', viewport: { width, height } })
+        try {
+          await fixtureContext.route('**/api/**', (route) => route.fulfill({
+            status: 404, contentType: 'application/json', body: '{"error":{"message":"Unexpected fixture request"}}',
+          }))
+          const fixturePage = await fixtureContext.newPage()
+          await fixturePage.goto(`${adminUrl}/e2e/deepcrm-tools/index.html?scenario=${scenario}&viewer=${viewer}`
+            + '&state=not_selected&teams=0', { timeout: 180_000 })
+          await fixturePage.locator('[data-ready="true"]').waitFor({ timeout: 60_000 })
+          const target = fixturePage.getByTestId(scenario === 'app'
+            ? 'deep-crm-team-controls' : 'agent-access-deep-crm-doorway')
+          await target.waitFor()
+          await target.scrollIntoViewIfNeeded()
+          if (!before) assert.match(await target.innerText(), /check.*connection/i)
+          await shot(`deepcrm-${scenario}-${viewer}`, fixturePage)
+        } finally { await fixtureContext.close() }
+      }
+    }
 
     const legacy = await createCommsPage(browser, createSyncFixture(), width, height)
     try {

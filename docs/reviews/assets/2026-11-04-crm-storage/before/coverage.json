@@ -1,0 +1,72 @@
+[
+  {
+    "name": "crm-settings",
+    "device": "desktop",
+    "revision": "before"
+  },
+  {
+    "name": "your-settings",
+    "device": "desktop",
+    "revision": "before"
+  },
+  {
+    "name": "apps-navigation",
+    "device": "desktop",
+    "revision": "before"
+  },
+  {
+    "name": "clients-intro",
+    "device": "desktop",
+    "revision": "before"
+  },
+  {
+    "name": "clients-setup",
+    "device": "desktop",
+    "revision": "before"
+  },
+  {
+    "name": "contact-import",
+    "device": "desktop",
+    "revision": "before"
+  },
+  {
+    "name": "legacy-hubspot-address",
+    "device": "desktop",
+    "revision": "before"
+  },
+  {
+    "name": "crm-settings",
+    "device": "phone",
+    "revision": "before"
+  },
+  {
+    "name": "your-settings",
+    "device": "phone",
+    "revision": "before"
+  },
+  {
+    "name": "apps-navigation",
+    "device": "phone",
+    "revision": "before"
+  },
+  {
+    "name": "clients-intro",
+    "device": "phone",
+    "revision": "before"
+  },
+  {
+    "name": "clients-setup",
+    "device": "phone",
+    "revision": "before"
+  },
+  {
+    "name": "contact-import",
+    "device": "phone",
+    "revision": "before"
+  },
+  {
+    "name": "legacy-hubspot-address",
+    "device": "phone",
+    "revision": "before"
+  }
+]

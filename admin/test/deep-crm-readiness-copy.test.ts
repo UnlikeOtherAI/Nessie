@@ -74,13 +74,13 @@ test('ready: on for the team, its tools and groups, when it was synced — Refre
   assert.deepEqual(copy.link, { href: '/admin/apps/deep-crm?tab=agents', label: 'Choose which tools each agent holds' })
 })
 
-test('not selected: the way to the one switch, or who to ask', () => {
+test('not selected: the automatic connection's repair, or who to ask', () => {
   const owner = readinessCopy(readiness({ state: 'not_selected' }), context)
-  assert.equal(owner.headline, "Not this team's CRM.")
-  assert.deepEqual(owner.link, { href: '/comms/crm-settings', label: 'Choose DeepCRM in Clients › CRM settings' })
+  assert.equal(owner.headline, "DeepCRM could not be linked to this team.")
+  assert.deepEqual(owner.link, { href: '/comms/crm-settings', label: 'Check DeepCRM connection' })
   const asked = readinessCopy(readiness({ state: 'not_selected', viewer: member }), context)
   assert.equal(asked.link, null)
-  assert.equal(asked.note, "Ask a team owner or admin to choose DeepCRM as the team's CRM.")
+  assert.equal(asked.note, "Ask a team owner or admin to check the connection.")
 })
 
 test('not synced and needs reauthorization offer Sync as me, and say it keeps the list current as you', () => {

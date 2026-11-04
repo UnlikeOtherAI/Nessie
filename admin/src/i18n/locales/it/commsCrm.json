@@ -56,7 +56,7 @@
     "displayNameAttribute": "Attributo del nome visualizzato",
     "displayNameAttributeHelp": "L'attributo che contiene il nome del cliente. Il modello standard usa name.",
     "emailAttribute": "Attributo email (facoltativo)",
-    "emailAttributeHelp": "Lascia vuoto a meno che il tuo oggetto cliente non abbia un solo attributo email.",
+    "emailAttributeHelp": "L’attributo email di DeepCRM. Il modello CRM standard usa emails.",
     "deepCrmConnected": "In uso. Tutti in questo team raggiungono le schede con il proprio accesso.",
     "hubSpotDescription": "Continua a usare il tuo HubSpot. Incolla un token di servizio di un portale dedicato a questo team.",
     "serviceToken": "Token dell’app privata HubSpot",

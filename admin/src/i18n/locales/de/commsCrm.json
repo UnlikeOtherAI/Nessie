@@ -56,7 +56,7 @@
     "displayNameAttribute": "Attribut für den Anzeigenamen",
     "displayNameAttributeHelp": "Das Attribut mit dem Namen des Kunden. Die Standardvorlage verwendet name.",
     "emailAttribute": "E-Mail-Attribut (optional)",
-    "emailAttributeHelp": "Leer lassen, sofern Ihr Kundenobjekt nicht genau ein E-Mail-Attribut hat.",
+    "emailAttributeHelp": "Das E-Mail-Attribut in DeepCRM. Die Standardvorlage für CRM verwendet emails.",
     "deepCrmConnected": "In Gebrauch. Jedes Mitglied dieses Teams erreicht die Daten mit der eigenen Anmeldung.",
     "hubSpotDescription": "Nutzen Sie weiter Ihr HubSpot. Fügen Sie ein Service-Token für ein diesem Team vorbehaltenes Portal ein.",
     "serviceToken": "HubSpot-Token der privaten App",
