@@ -9,13 +9,14 @@ const evidence = process.env.REPLY_BROADCAST_EVIDENCE_DIR
 assert.ok(evidence, 'Set REPLY_BROADCAST_EVIDENCE_DIR outside the checkout')
 assert.ok(isAbsolute(evidence), 'Evidence directory must be absolute')
 assert.ok(relative(REPO_ROOT, resolve(evidence)).startsWith('..'), 'Evidence must live outside the checkout')
+const reactionsOnly = process.argv.includes('--reactions-only')
 const phase = process.env.REPLY_BROADCAST_PHASE ?? 'after'
 const admin = await startAdmin({ reuseExisting: process.env.REPLY_BROADCAST_REUSE === '1' })
 const browser = await launchBrowser()
 const errors = []
 try {
   await mkdir(evidence, { recursive: true })
-  for (const width of [1280, 390]) for (const surface of ['inbox', 'panel']) {
+  for (const width of [1280, 390]) for (const surface of reactionsOnly ? ['panel'] : ['inbox', 'panel']) {
     const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height: width === 390 ? 844 : 900 }, hasTouch: width === 390 })
     const page = await context.newPage()
     await page.clock.setFixedTime(new Date('2026-10-23T10:00:00Z'))
@@ -30,6 +31,34 @@ try {
     const shot = async state => page.screenshot({
       path: resolve(evidence, `${phase}-${surface}-${width}-${state}.png`), fullPage: true, animations: 'disabled', caret: 'hide',
     })
+    if (reactionsOnly) {
+      for (const [target, suffix] of [['root', '7'], ['reply', '8']]) {
+        const row = page.locator(`[data-message-id="10000000-0000-4000-8000-00000000000${suffix}"]`)
+        await row.focus()
+        await row.press('Shift+F10')
+        await row.getByRole('button', { name: 'Add emoji reaction', exact: true }).click()
+        await page.getByPlaceholder('Search emoji').fill('grinning face')
+        await page.locator('button[data-unified="1f600"]').first().press('Enter')
+        await page.waitForFunction(messageId => window.__replyBroadcast.reactionRequests.some(entry =>
+          entry.messageId === messageId && entry.emoji === '😀'), await row.getAttribute('data-message-id'))
+        const pill = row.locator('.reaction-pill')
+        if (phase === 'before') {
+          await page.waitForTimeout(750)
+          assert.equal(await pill.count(), 0, 'base leaves the panel stale after a successful reaction')
+          await shot(`${target}-missing`)
+        } else {
+          await pill.waitFor()
+          assert.equal(await pill.getAttribute('aria-pressed'), 'true')
+          assert.equal((await pill.innerText()).trim(), '😀')
+          await shot(`${target}-added`)
+          await pill.click()
+          await pill.waitFor({ state: 'detached' })
+          await shot(`${target}-removed`)
+        }
+      }
+      await context.close()
+      continue
+    }
     await shot('unchecked')
     await checkbox.focus()
     await page.keyboard.press('Space')
@@ -69,7 +98,7 @@ try {
     await context.close()
   }
   assert.deepEqual(errors, [], 'no uncaught browser errors')
-  console.log('Reply broadcast: both production consumers, desktop/phone, toggle, routing, pending and unresolved retry passed.')
+  console.log(reactionsOnly ? `Reply reactions (${phase}): root and reply assertions passed at desktop and phone widths.` : 'Reply broadcast: both production consumers, desktop/phone, toggle, routing, pending and unresolved retry passed.')
 } finally {
   await browser.close()
   await stopProcess(admin)
