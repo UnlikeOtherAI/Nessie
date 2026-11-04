@@ -599,6 +599,10 @@
       "cache": false,
       "env": ["DATABASE_URL"]
     },
+    "test:prompt-budget": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
     "test:local-memory": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],

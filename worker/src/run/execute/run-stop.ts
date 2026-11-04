@@ -12,6 +12,7 @@ import {
 } from './budget-stop.js'
 import {
   buildCheckpointNotePrompt,
+  CHECKPOINT_NOTE_OUTPUT_TOKENS,
   mechanicalCheckpointNote,
   parseCheckpointNote,
 } from './checkpoint-note.js'
@@ -64,6 +65,8 @@ export const generateCheckpointNote = async (
         role: 'user',
       }],
       [],
+      // The note is injected whole into the next run, so its size is bounded here.
+      { maxOutputTokens: CHECKPOINT_NOTE_OUTPUT_TOKENS },
     )
     invocationSink.push(...result.invocations)
     const raw = result.outputText?.trim()

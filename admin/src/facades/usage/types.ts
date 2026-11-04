@@ -156,6 +156,8 @@ export type RunStageAttempt = {
   /** Local: the host's own model time, from its receipt. */
   generationMs?: number
   promptTokensByAdapter?: Record<string, number>
+  /** Main calls: the memory block's budget for the run's model window. */
+  memoryBudgetTokens?: number
 }
 
 /** Where one run's time went, stage by stage (`GET /api/ledger/runs/timing`). */
