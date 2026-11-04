@@ -16,7 +16,7 @@ export const useClientTaskPreview = (reference: ClientTaskReference) => {
   const identity = useCrmIdentity()
   const query = new URLSearchParams({ provider: reference.provider, objectId: reference.objectId,
     recordId: reference.recordId, assignee: 'all', state: 'open', limit: '3' })
-  return useQuery({ queryKey: [...clientTaskKeys.list(identity, query.toString()), 'preview'],
+  return useQuery({ queryKey: clientTaskKeys.preview(identity, query.toString()),
     queryFn: () => api.get<{ items: ClientTaskItem[]; meta: PaginationMeta }>(`/api/comms/tasks?${query}`) })
 }
 
