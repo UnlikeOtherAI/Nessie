@@ -4,11 +4,11 @@
 -- client's first snapshot is its baseline.
 
 -- Which archive took a page: one archivePage call stamps one operation id on
--- every page of its subtree, so a restore brings back exactly those.
+-- every page of its subtree, so a restore brings back exactly those. Both
+-- columns are nullable with no default: catalog-only, no rewrite. Their index
+-- is built CONCURRENTLY in `20261104090000_knowledge_pages_archive_operation_index`.
 ALTER TABLE "knowledge_pages" ADD COLUMN "archive_operation_id" UUID,
 ADD COLUMN "archived_at" TIMESTAMP(3);
-
-CREATE INDEX "knowledge_pages_archive_operation_id_idx" ON "knowledge_pages"("archive_operation_id");
 
 -- The change journal. One row per canonical Documents write, inserted in the
 -- writer's own transaction under the space's journal advisory lock, so within
