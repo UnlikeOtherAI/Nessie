@@ -1,0 +1,132 @@
+documentType: page
+specVersion: "1.1"
+id: m_transactions_empty
+page:
+  id: m_transactions_empty
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_12909
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_12907
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_overview_empty
+            - id: icon_12908
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_12906
+              component: heading
+              props:
+                text: Transactions
+                level: 1
+              size:
+                width: 180
+            - id: button_12905
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_12914
+          component: divider
+          props: {}
+        - id: paragraph_2263
+          component: paragraph
+          props:
+            text: No transactions in this team yet.
+        - id: button_2264
+          component: button
+          props:
+            label: Record a transaction
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_transaction_new
+        - id: button_2265
+          component: button
+          props:
+            label: Import a statement
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_upload
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_12915
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_12910
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_12911
+          component: paragraph
+          props:
+            text: Transactions
+        - id: button_12904
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Transactions · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_12912
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

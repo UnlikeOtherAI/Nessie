@@ -57,7 +57,7 @@ export const PeopleEmpty = ({ canAddChannel, canConfigureCrm, onAdd, peopleHref,
     case 'noAuthority':
       return (
         <EmptyState action={canConfigureCrm
-          ? <Link className={primary} to="/comms/crm-settings">{tComms('dashboard.lifecycle.setUp')}</Link> : undefined}>
+          ? <Link className={primary} to="/admin/apps/deep-crm">{tComms('dashboard.lifecycle.setUp')}</Link> : undefined}>
           {canConfigureCrm
             ? tComms('dashboard.lifecycle.notConfigured')
             : `${tComms('dashboard.lifecycle.notConfigured')} ${tComms('dashboard.lifecycle.askAdmin')}`}
@@ -76,7 +76,7 @@ export const PeopleEmpty = ({ canAddChannel, canConfigureCrm, onAdd, peopleHref,
         <EmptyState action={add(t('add.title'))}>{t('contacts.empty')}</EmptyState>
       ) : (
         <EmptyState action={canConfigureCrm ? (
-          <Link className={primary} to="/comms/crm-settings">{t('create.configure')}</Link>
+          <Link className={primary} to="/admin/apps/deep-crm">{t('create.configure')}</Link>
         ) : canAddChannel ? (
           <Link className={primary} to="/comms/dashboard">{t('contacts.connectChannel')}</Link>
         ) : undefined}>

@@ -76,6 +76,21 @@ test('an operator reads each step of the run in plain words, with its length', (
   assert.match(lines[6] ?? '', /^Saving and sending the reply900ms$/)
 })
 
+test('an operator reads the memory block against its budget and each bounded section of the prompt', () => {
+  const attempts = greeting!.attempts.map((attempt, index) => index === 0 ? { ...attempt, memoryBudgetTokens: 480,
+    promptTokensByAdapter: { ...attempt.promptTokensByAdapter, memory_cards: 30, memory_learned: 70,
+      memory_thoughts: 160, todo_facts: 170, admitted_checkpoint: 310 } } : attempt)
+  const document = render(true, row({ ...greeting!, attempts }))
+  const groups = [...document.querySelectorAll('[data-testid="run-timing-memory"]')]
+  assert.equal(groups.length, 1)
+  const group = groups[0]!
+  assert.match(group.textContent ?? '', /^Memory: about 260 of 480 budgeted tokens/)
+  assert.deepEqual([...group.querySelectorAll('li')].map((item) => item.textContent), [
+    'How to treat the person asking: 30', 'Procedures: 0', 'Recalled memories: 160', 'Learned memories: 70',
+    'To-do facts: 170', 'Checkpoint note: 310',
+  ])
+})
+
 test('a run without a stage record says when one appears', () => {
   const document = render(true, row(null))
   assert.match(document.body.textContent ?? '', /No timing has been recorded for this run yet\./)

@@ -1,3 +1,4 @@
+import { initialState, learningTransition, ManifestSchema, PROCEDURE_ANCHORS, RevisionSchema, type MemoryRevision } from '@remember-ninja/learning'
 import { createHash, createPublicKey, generateKeyPairSync, randomUUID, sign, verify, type KeyObject } from 'node:crypto'
 
 import type { FastifyInstance } from 'fastify'
@@ -100,8 +101,10 @@ export const revisionOf = (input: {
   role?: RememberRevision['role']
   scopeKeys: (string | undefined)[]
   state?: RememberRevision['state']
-}): RememberRevision => ({
+}): MemoryRevision => RevisionSchema.parse({
   applicability: 'When it applies.',
+  execution: ['procedure', 'template', 'example'].includes(input.role ?? '') ? 'untested' : 'not_required',
+  bundleHash: sha256(input.markdown), approvalRef: null,
   canonicalHash: sha256(input.markdown),
   ...(input.cardSlot ? { cardSlot: input.cardSlot } : {}),
   cohort: input.cohort,
@@ -220,7 +223,7 @@ export const createRememberStub = (input: {
     }
     const delegation = headers.get('x-uoa-delegation')
     requests.push({ binding, body, delegation, endpoint })
-    const operation = ['admit', 'forget', 'writeHealth'].includes(endpoint) ? 'memory.write' : 'memory.read'
+    const operation = ['admit', 'forget', 'activate', 'suspend', 'writeHealth'].includes(endpoint) ? 'memory.write' : 'memory.read'
     if (binding.bodyHash !== bodyHash || binding.operation !== operation || delegation !== `uoa.${operation}`) {
       return fail(403, 'learning_authority_denied')
     }
@@ -244,8 +247,8 @@ export const createRememberStub = (input: {
         return ok({
           descriptors: found.slice(Number(body.offset ?? 0), Number(body.offset ?? 0) + Number(body.limit ?? 25))
             .map((revision) => ({
-            applicability: revision.applicability, bundleHash: sha256('bundle'), canonicalHash: revision.canonicalHash,
-            cohort: revision.cohort, descriptor: revision.descriptor, estimatedTokens: 10, execution: 'not_required',
+            applicability: revision.applicability, bundleHash: revision.bundleHash, canonicalHash: revision.canonicalHash,
+            cohort: revision.cohort, descriptor: revision.descriptor, estimatedTokens: 10, estimatedBytes: 40, execution: 'not_required',
             recordId: revision.recordId, revisionId: revision.revisionId, risk: revision.risk, role: revision.role,
             state: revision.state, support: revision.support, teamId: revision.teamId,
           })),
@@ -287,7 +290,9 @@ export const createRememberStub = (input: {
         })
         if (!result.decision) return fail(result.status, 'source_authority_denied')
         if (!result.decision.allowedRevisionIds.includes(revision.revisionId)) return fail(403, 'source_denied')
-        return ok({ dependencies: [], estimatedTokens: 10, revision, sourceGraph: [], status: 'materialised' })
+        return ok({ dependencies: [], estimatedTokens: 10, estimatedBytes: Buffer.byteLength(JSON.stringify(revision)),
+          revision, sourceGraph: [{ revisionId: revision.revisionId, cohort: revision.cohort,
+            sources: revision.evidence.map(evidence => evidence.source) }], status: 'materialised' })
       }
       case 'admit': {
         if (!fences.has(fenceKey(body))) return fail(409, 'admission_fence_lost')
@@ -315,6 +320,10 @@ export const createRememberStub = (input: {
         if (!authority?.mayEdit || authority.markdownHash !== sha256(proposal.markdown)
           || authority.role !== proposal.role || authority.risk !== proposal.risk) return fail(403, 'revision_not_authorized')
         if (!result.decision.mayProcess) return fail(403, 'processor_not_consented')
+        const manifest = ManifestSchema.safeParse(proposal.manifest)
+        const completeManifest = manifest.success
+          && manifest.data.applicabilityHash === sha256(String(proposal.applicability))
+          && PROCEDURE_ANCHORS.every(anchor => manifest.data.requiredSections.includes(anchor))
         // A new record is the one the proposal names, learned from what it cites.
         const draft: RememberRevision = {
           ...(base ?? {
@@ -324,9 +333,13 @@ export const createRememberStub = (input: {
             }),
             evidence: proposal.evidence,
           }),
-          canonicalHash: sha256(proposal.markdown), createdAt: Date.now(), markdown: proposal.markdown,
+          bundleHash: sha256(proposal.markdown), canonicalHash: sha256(proposal.markdown), createdAt: Date.now(), markdown: proposal.markdown,
           parentRevisionId: base?.revisionId ?? null, revisionId: randomUUID(),
-          state: authority.mayActivate ? 'active' : 'candidate', support: authority.support,
+          state: initialState({ scope: (body.cohort as RememberCohort).scope,
+            role: proposal.role, risk: authority.risk, support: authority.support,
+            hasManifest: proposal.manifest != null, completeManifest,
+            explicitSubjectInstruction: authority.explicitSubjectInstruction, mayActivate: authority.mayActivate }),
+          support: authority.support,
         }
         revisions.push(draft)
         return ok({
@@ -334,6 +347,27 @@ export const createRememberStub = (input: {
           idempotencyKey: body.idempotencyKey, reviewId: body.reviewId, revisionId: draft.revisionId,
           window: body.window,
         })
+      }
+      case 'activate':
+      case 'suspend': {
+        const revision = revisions.find(value => value.revisionId === body.revisionId && inTeam(value))
+        if (!revision || forgotten.has(revision.recordId)) return fail(403, 'memory_unavailable')
+        const result = await callback(binding, { cohort: revision.cohort, processorId: null, sources: [],
+          revisionSources: [{ cohort: revision.cohort, revisionId: revision.revisionId,
+            sources: revision.evidence.map(evidence => evidence.source) }] })
+        const authority = result.decision?.admission
+        if (!result.decision?.allowedRevisionIds.includes(revision.revisionId) || !authority?.mayActivate
+          || authority.markdownHash !== revision.canonicalHash || authority.role !== revision.role
+          || authority.risk !== revision.risk) return fail(403, 'revision_not_authorized')
+        if (endpoint === 'activate' && body.bundleHash !== revision.bundleHash) return fail(409, 'bundle_changed')
+        const next = learningTransition({ state: revision.state, reason: revision.stateReason ?? null,
+          role: revision.role, risk: revision.risk, passedRunIds: [] },
+        { type: 'person', reliable: endpoint === 'activate' })
+        if (endpoint === 'activate' && next.state !== 'active') return fail(409, 'trial_required')
+        Object.assign(revision, { state: next.state, stateReason: next.reason,
+          stateAt: Math.max(Date.now(), (revision.stateAt ?? revision.createdAt) + 1) })
+        return ok({ acknowledged: true, revisionId: revision.revisionId, state: revision.state,
+          stateReason: revision.stateReason })
       }
       case 'forget': {
         const record = latest().find((value) => value.recordId === body.recordId)

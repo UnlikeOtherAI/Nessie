@@ -1,0 +1,89 @@
+{
+  "plan": {
+    "sourceRevision": "5ebd4824216a29e0b61cd20785d736728acd12d9",
+    "baselineRevision": "1dfce02dafbf221bda99b118fd26db2a5fa8efa3",
+    "model": "qwen3.8-flash-next-gsq-rco-iq3_s",
+    "repeats": 3,
+    "fixture": "20 pre-authorized personal card entries; one relevant first, nineteen 320-char archival preferences",
+    "budgetTokens": 240,
+    "memoryCharacters": {
+      "before": 6717,
+      "after": 764
+    },
+    "retainedCode": true,
+    "inputHash": "19a08422ab2a8b57bc2bbb3f3ee1a80835cc75f876a329837ba0542ad3cef924",
+    "promptHashes": {
+      "before": "ca22228c707871867fa0a0f3ef5b44dd1edb6e6e1e25c6083357523bdcf2a942",
+      "after": "5039652a1f5e7d0088bbc0827f3e75f283619e1e6b9368aef5ee7e9cc5528dd2"
+    },
+    "scope": "Direct one-call rendering/cost probe; excludes retrieval, tool execution and learning quality."
+  },
+  "samples": [
+    {
+      "arm": "before",
+      "repeat": 1,
+      "model": "qwen3.8-flash-next-gsq-rco-iq3_s",
+      "passed": true,
+      "answer": "K7",
+      "inputTokens": 1309,
+      "outputTokens": 57,
+      "totalTokens": 1366,
+      "latencyMs": 3133
+    },
+    {
+      "arm": "after",
+      "repeat": 1,
+      "model": "qwen3.8-flash-next-gsq-rco-iq3_s",
+      "passed": true,
+      "answer": "K7",
+      "inputTokens": 237,
+      "outputTokens": 65,
+      "totalTokens": 302,
+      "latencyMs": 2012
+    },
+    {
+      "arm": "before",
+      "repeat": 2,
+      "model": "qwen3.8-flash-next-gsq-rco-iq3_s",
+      "passed": true,
+      "answer": "K7",
+      "inputTokens": 1309,
+      "outputTokens": 57,
+      "totalTokens": 1366,
+      "latencyMs": 833
+    },
+    {
+      "arm": "after",
+      "repeat": 2,
+      "model": "qwen3.8-flash-next-gsq-rco-iq3_s",
+      "passed": true,
+      "answer": "K7",
+      "inputTokens": 237,
+      "outputTokens": 65,
+      "totalTokens": 302,
+      "latencyMs": 895
+    },
+    {
+      "arm": "before",
+      "repeat": 3,
+      "model": "qwen3.8-flash-next-gsq-rco-iq3_s",
+      "passed": true,
+      "answer": "K7",
+      "inputTokens": 1309,
+      "outputTokens": 57,
+      "totalTokens": 1366,
+      "latencyMs": 783
+    },
+    {
+      "arm": "after",
+      "repeat": 3,
+      "model": "qwen3.8-flash-next-gsq-rco-iq3_s",
+      "passed": true,
+      "answer": "K7",
+      "inputTokens": 237,
+      "outputTokens": 65,
+      "totalTokens": 302,
+      "latencyMs": 826
+    }
+  ]
+}

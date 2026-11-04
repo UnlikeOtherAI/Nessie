@@ -31,6 +31,7 @@ import type {
 } from '@nessie/schemas'
 
 import { describeMemorySources } from './agent-memory-sources.js'
+import { learnedRevisionView } from './agent-memory-learning-view.js'
 import {
   loadMemoryAgent,
   memoryCohortWritable,
@@ -42,6 +43,8 @@ import {
 
 import { changeLocalMemory, isLocalMemoryId, linkedMemoryRevision, listLocalMemories,
   loadLocalMemory, readLocalMemory } from './agent-local-memories.js'
+import { changeLearnedThought, isLearnedThoughtId, listLearnedThoughts, loadLearnedThought,
+  readLearnedThought } from './agent-learned-thoughts.js'
 
 /**
  * The Memories view (docs/standards/agent-memories.md): what an agent learned,
@@ -240,9 +243,11 @@ export const listAgentMemories = async (
   deps: AgentMemoriesDeps,
   actor: AuthorizedActionContext,
   agentId: string,
-  input: { offset?: number; query?: string; limit?: number; scope: AgentMemoryScope; store?: 'local' | 'remember' },
+  input: { offset?: number; query?: string; limit?: number; scope: AgentMemoryScope;
+    store?: 'local' | 'remember' | 'learned' },
 ): Promise<AgentMemoryList> => {
   if (input.store === 'local') return listLocalMemories(deps, actor, agentId, input)
+  if (input.store === 'learned') return listLearnedThoughts(deps, actor, agentId, input)
   const client = requireClient(deps)
   const viewer = viewerOf(actor)
   const keys = await readable(deps, viewer, agentId)
@@ -323,6 +328,10 @@ export const readAgentMemory = async (
   agentId: string,
   revisionId: string,
 ): Promise<AgentMemoryDetail> => {
+  if (isLearnedThoughtId(revisionId)) {
+    const { linked } = await loadLearnedThought(deps, actor, agentId, revisionId)
+    return linked ? readAgentMemory(deps, actor, agentId, linked) : readLearnedThought(deps, actor, agentId, revisionId)
+  }
   if (isLocalMemoryId(revisionId)) return readLocalMemory(deps, actor, agentId, revisionId)
   const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
   const [canWrite, sources] = await Promise.all([
@@ -333,6 +342,8 @@ export const readAgentMemory = async (
   return {
     canEdit: changeable,
     canForget: canWrite,
+    learning: await learnedRevisionView(deps.prisma, revision,
+      actor.tenant.organizationId, actor.tenant.teamId!, canWrite, new Set(await readable(deps, viewer, agentId))),
     createdAt: new Date(revision.createdAt).toISOString(),
     descriptor: revision.descriptor,
     markdown: revision.markdown,
@@ -360,6 +371,15 @@ export const editAgentMemory = async (
   input: { markdown: string; requestId: string },
   expectedThoughtId?: string,
 ): Promise<AgentMemoryEditResult> => {
+  if (isLearnedThoughtId(revisionId)) {
+    const viewed = await loadLearnedThought(deps, actor, agentId, revisionId).catch(error => {
+      if (error instanceof AgentMemoryError && error.status === 404) return null
+      throw error
+    })
+    const { thought, linked } = viewed ?? { thought: null, linked: null }
+    if (linked && thought) return editAgentMemory(deps, actor, agentId, linked, input, thought.id)
+    return { revisionId: await changeLearnedThought(deps, actor, agentId, revisionId, input.markdown, input.requestId), state: 'draft' }
+  }
   if (isLocalMemoryId(revisionId)) {
     const { thought } = await loadLocalMemory(deps, actor, agentId, revisionId)
     const linked = linkedMemoryRevision(thought)
@@ -433,6 +453,12 @@ export const forgetAgentMemory = async (
   revisionId: string,
   expectedThoughtId?: string,
 ): Promise<{ forgotten: true }> => {
+  if (isLearnedThoughtId(revisionId)) {
+    const { thought, linked } = await loadLearnedThought(deps, actor, agentId, revisionId)
+    if (linked) return forgetAgentMemory(deps, actor, agentId, linked, thought.id)
+    await changeLearnedThought(deps, actor, agentId, revisionId, null)
+    return { forgotten: true }
+  }
   if (isLocalMemoryId(revisionId)) {
     const { thought } = await loadLocalMemory(deps, actor, agentId, revisionId, true)
     const linked = linkedMemoryRevision(thought)

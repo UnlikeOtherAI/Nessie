@@ -100,6 +100,8 @@
     "test:e2e:executor-pairing": "node e2e/executor-pairing/run.mjs",
     "test:e2e:epics": "node e2e/project-usability/epics.mjs",
     "test:e2e:computers-home": "node e2e/computers-home/run.mjs",
+    "test:folder-sync": "node scripts/run-tests.mjs unit test/folder-sync-surfaces.test.ts",
+    "test:e2e:folder-sync": "node e2e/folder-sync/run.mjs",
     "test:e2e:newsletter": "node e2e/newsletter/run.mjs",
     "test:e2e:computer-access": "node e2e/computers-home/access-control.mjs",
     "test:e2e:executor-detail": "node e2e/executor-detail/run.mjs",
@@ -338,7 +340,10 @@
     "test:e2e:helper-availability": "node e2e/help-header/availability.mjs",
     "test:tool-groups": "node scripts/run-tests.mjs unit test/tool-group-evaluation-webmcp.test.ts",
     "test:e2e:login-hierarchy": "node e2e/login-hierarchy/verify.mjs",
+    "test:e2e:document-folder-upload": "node e2e/document-folder-upload/run.mjs",
+    "test:document-link-share": "node scripts/run-tests.mjs unit test/document-link-share.test.ts",
     "test:crm-storage": "node --import tsx --test test/admin-menu-model.test.ts test/add-contacts-model.test.ts test/comms-crm-setup-errors.test.ts test/personal-settings-navigation.test.ts test/deep-crm-readiness-copy.test.ts",
+    "test:e2e:crm-person": "node e2e/crm-person/run.mjs",
     "test:e2e:crm-storage": "node e2e/crm-storage/run.mjs"
   },
   "dependencies": {

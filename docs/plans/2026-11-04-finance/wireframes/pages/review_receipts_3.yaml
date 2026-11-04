@@ -1,0 +1,158 @@
+documentType: page
+specVersion: "1.1"
+id: review_receipts_3
+page:
+  id: review_receipts_3
+  template: review_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8677
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8675
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: review_map
+            - id: icon_8676
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8674
+              component: heading
+              props:
+                text: Receipts · review 3
+                level: 1
+        - id: divider_8680
+          component: divider
+          props: {}
+        - id: button_2971
+          component: button
+          props:
+            label: Receipt problems
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: problems
+        - id: button_2972
+          component: button
+          props:
+            label: OfficeLab · OL-1082 changed
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: receipt_conflict
+        - id: button_2973
+          component: button
+          props:
+            label: Keep your OfficeLab changes?
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: unsaved_receipt
+        - id: button_2974
+          component: button
+          props:
+            label: Original receipt
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: receipt_source
+        - id: button_2975
+          component: button
+          props:
+            label: Original receipt · page 2
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: receipt_source_2
+        - id: button_2976
+          component: button
+          props:
+            label: Receipt history
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: receipt_history
+        - id: button_2977
+          component: button
+          props:
+            label: Duplicate receipts
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: duplicates
+        - id: button_2978
+          component: button
+          props:
+            label: Compare duplicate receipts
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: duplicate_compare
+        - id: button_2979
+          component: button
+          props:
+            label: Keep the first upload?
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: duplicate_confirm
+        - id: button_2980
+          component: button
+          props:
+            label: Keep both receipts
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: duplicate_separate
+        - id: button_2981
+          component: button
+          props:
+            label: OfficeLab · email copy
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: receipt_duplicate
+        - id: button_2982
+          component: button
+          props:
+            label: Duplicate decisions
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: duplicate_history

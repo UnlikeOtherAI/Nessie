@@ -178,6 +178,7 @@ export {
 // the same client instance.
 
 export type DbClientOptions = {
+  transactionOptions?: { maxWait?: number; timeout?: number }
   /**
    * Max Prisma connection-pool size. Appended to the connection string as
    * `connection_limit`; without it Prisma defaults to `num_cpus * 2 + 1`.
@@ -263,6 +264,7 @@ export const getPrismaClient = (options: DbClientOptions = {}): PrismaClient => 
   // over a million types in every program that checks this file.
   const clientOptions: Prisma.PrismaClientOptions = {
     log: options.log ?? ['warn', 'error'],
+    ...(options.transactionOptions ? { transactionOptions: options.transactionOptions } : {}),
     ...(url && options.connectionLimit
       ? { datasources: { db: { url: withConnectionLimit(url, options.connectionLimit) } } }
       : {}),

@@ -1,0 +1,49 @@
+import type { RecallLedgerDb } from './recalls.js'
+
+/** Called after authorized retirement, in its transaction. Source atoms, never matching prose, name derivatives. */
+export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: string): Promise<void> => {
+  await db.query(`WITH RECURSIVE root AS (
+    SELECT id, organization_id, team_id, metadata->>'source_run_id' AS source_run,
+      CASE WHEN jsonb_typeof(metadata->'memory_forgotten_run_ids') = 'array'
+        THEN metadata->'memory_forgotten_run_ids' ELSE '[]'::jsonb END AS forgotten_runs,
+      ARRAY(SELECT jsonb_array_elements_text(
+        CASE WHEN jsonb_typeof(metadata->'source_message_ids') = 'array'
+          THEN metadata->'source_message_ids' ELSE '[]'::jsonb END))
+        || ARRAY[metadata->>'source_message_id'] AS source_messages
+    FROM thoughts WHERE id = $1::uuid AND deleted_at IS NOT NULL FOR UPDATE
+  ), affected(id) AS (
+    SELECT t.id FROM thoughts t CROSS JOIN root
+    WHERE t.organization_id = root.organization_id AND t.team_id IS NOT DISTINCT FROM root.team_id
+      AND (t.id = root.id OR (t.deleted_at IS NULL AND (
+        t.metadata->>'memory_origin' = 'user_authored_team_message'
+        OR (t.metadata->>'memory_origin' = 'post_run_consolidation'
+          AND t.memory_type <> 'procedural')) AND (
+          (root.source_run IS NOT NULL AND t.metadata->>'source_run_id' = root.source_run)
+          OR t.metadata->'source_message_ids' ?| array_remove(root.source_messages, NULL)
+          OR t.metadata->>'source_message_id' = ANY(root.source_messages))))
+    UNION
+    SELECT t.id FROM affected a
+      JOIN thought_recalls r ON r.thought_id = a.id
+        AND (r.was_injected OR r.was_referenced OR r.applied_at IS NOT NULL)
+      JOIN thoughts t ON t.metadata->>'source_run_id' = r.run_id::text
+      CROSS JOIN root
+    WHERE t.organization_id = root.organization_id AND t.team_id IS NOT DISTINCT FROM root.team_id
+      AND t.metadata->>'memory_origin' = 'post_run_consolidation'
+  ), affected_runs AS (
+    SELECT DISTINCT r.run_id::text AS id FROM thought_recalls r JOIN affected a ON a.id = r.thought_id
+    WHERE r.run_id IS NOT NULL AND (r.was_injected OR r.was_referenced OR r.applied_at IS NOT NULL)
+    UNION SELECT jsonb_array_elements_text(root.forgotten_runs) FROM root
+  ), retired AS (
+    UPDATE thoughts t SET deleted_at = COALESCE(t.deleted_at, now()),
+      applied_count = 0, passed_count = 0, failed_count = 0,
+      metadata = COALESCE(t.metadata, '{}'::jsonb)
+        || '{"remember_admission":"forgotten","memory_source_forgotten":true}'::jsonb
+        || CASE WHEN t.id = root.id THEN jsonb_build_object('memory_forgotten_run_ids',
+          COALESCE((SELECT jsonb_agg(id) FROM affected_runs), '[]'::jsonb)) ELSE '{}'::jsonb END,
+      updated_at = now()
+    FROM root WHERE t.id IN (SELECT id FROM affected)
+    RETURNING t.id
+  ), cleared AS (
+    DELETE FROM thought_recalls WHERE thought_id IN (SELECT id FROM retired) RETURNING id
+  ) SELECT count(*) FROM retired`, [thoughtId])
+}

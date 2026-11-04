@@ -12,7 +12,7 @@ import {
 } from '@nessie/spreadsheet/xlsx-warnings'
 
 import { spreadsheetClientOpId } from './agent-tools.js'
-import { writeSpreadsheetHead } from './create.js'
+import { discardHeadlessSpreadsheetPage, writeSpreadsheetHead } from './create.js'
 import {
   createEmptyWorkbook,
   engineVersion,
@@ -194,9 +194,7 @@ export const stageSpreadsheetImport = async (
   } catch (error) {
     // Admission may refuse this import after the placeholder page was made;
     // do not leave an openable spreadsheet with no head.
-    await deps.prisma.knowledgePage.update({
-      where: { id: page.id }, data: { deletedAt: new Date() },
-    }).catch(() => undefined)
+    await discardHeadlessSpreadsheetPage(deps.prisma, input.organizationId, page.id).catch(() => undefined)
     throw error
   }
 

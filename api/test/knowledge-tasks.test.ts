@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import Fastify from 'fastify'
 import multipart from '@fastify/multipart'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { ReferencedAttachmentError, type FileService } from '@nessie/runtime'
 import {
@@ -105,6 +105,7 @@ const makeApp = (options: MakeAppOptions = {}) => {
   const createPageCalls: CreatePageInput[] = []
   const spaceCreateCalls: Array<Record<string, unknown>> = []
   const ticketPageQueries: Array<Record<string, unknown>> = []
+  const journalWrites: Array<{ organizationId: unknown; spaceId: unknown; kind: unknown }> = []
 
   const defaultCreatePage: KnowledgeProvider['createPage'] = async (input) => {
     createPageCalls.push(input)
@@ -117,6 +118,12 @@ const makeApp = (options: MakeAppOptions = {}) => {
   const txPrisma = {
     user: localUser,
     $executeRaw: async () => 0,
+    $queryRaw: async (query: Prisma.Sql) => {
+      assert.ok(query.sql.includes('INSERT INTO knowledge_change_journal'))
+      const row = { organizationId: query.values[0], spaceId: query.values[1], kind: query.values[3] }
+      journalWrites.push(row)
+      return [{ ...row, seq: BigInt(journalWrites.length) }]
+    },
     // My Documents are filed under a project of the selected team.
     project: { findMany: async () => [{ id: projectId }] },
     auditLog: {
@@ -252,7 +259,7 @@ const makeApp = (options: MakeAppOptions = {}) => {
     requireActorContext: () => options.actorContextOverride ?? actorContext,
   } as unknown as Parameters<typeof registerKnowledgeTaskRoutes>[1])
 
-  return { app, auditLogs, createPageCalls, spaceCreateCalls, ticketPageQueries }
+  return { app, auditLogs, createPageCalls, spaceCreateCalls, ticketPageQueries, journalWrites }
 }
 
 test('POST /my-docs rejects a non-user actor', async () => {
@@ -271,12 +278,13 @@ test('POST /my-docs rejects a non-user actor', async () => {
 })
 
 test('POST /my-docs provisions a new personal space and audits its creation', async () => {
-  const { app, auditLogs, spaceCreateCalls } = makeApp({ existingMyDocsSpaceId: null })
+  const { app, auditLogs, spaceCreateCalls, journalWrites } = makeApp({ existingMyDocsSpaceId: null })
   const response = await app.inject({ method: 'POST', url: '/api/knowledge-base/my-docs' })
 
   assert.equal(response.statusCode, 200)
   const payload = response.json() as { data: { spaceId: string } }
   assert.equal(payload.data.spaceId, docsSpaceId)
+  assert.deepEqual(journalWrites, [{ organizationId, spaceId: docsSpaceId, kind: 'space_updated' }])
   assert.equal(spaceCreateCalls.length, 1)
   assert.equal(spaceCreateCalls[0]?.['userId'], userId)
   assert.equal(spaceCreateCalls[0]?.['visibility'], 'private')

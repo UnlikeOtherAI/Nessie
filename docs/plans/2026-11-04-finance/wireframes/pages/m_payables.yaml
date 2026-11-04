@@ -1,0 +1,190 @@
+documentType: page
+specVersion: "1.1"
+id: m_payables
+page:
+  id: m_payables
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_13104
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_13102
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+            - id: icon_13103
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_13101
+              component: heading
+              props:
+                text: Supplier invoices to pay
+                level: 1
+              size:
+                width: 180
+            - id: button_13100
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_13112
+          component: divider
+          props: {}
+        - id: tab_bar_2331
+          component: tab_bar
+          props:
+            tabs:
+              - label: All documents
+                route: m_receipts
+                active: false
+              - label: To pay
+                route: m_payables
+                active: true
+        - id: select_2332
+          component: select
+          props:
+            label: Due
+            options:
+              - All unpaid
+              - Overdue
+              - Due this week
+            placeholder: All unpaid
+        - id: section_2338
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_bill
+          children:
+            - id: stack_2335
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2333
+                  component: text
+                  props:
+                    text: Studio Power · SP-224
+                - id: text_2334
+                  component: text
+                  props:
+                    text: Due 15 Nov · Ready · partially paid
+                    variant: meta
+            - id: text_2336
+              component: text
+              props:
+                text: £140.00 of £240.00 left
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2337
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: paragraph_2339
+          component: paragraph
+          props:
+            text: Document review and payment status are separate. Recording a payment does not send money.
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_13113
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_13105
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_13106
+          component: paragraph
+          props:
+            text: >-
+              Use this list to see supplier obligations. Link a payment already present in an account before
+              recording another one.
+        - id: divider_13107
+          component: divider
+          props: {}
+        - id: heading_13108
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_13109
+          component: paragraph
+          props:
+            text: Supplier invoices to pay
+        - id: button_13099
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Supplier invoices to pay · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_13110
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -43,6 +43,7 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
   })
   const app = Fastify()
   registerExecutorRoutes(app, {
+    config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     prisma, requireActorContext: () => actor, requireUserActor: () => true,
   } as unknown as RouteDeps)
   try {
@@ -194,6 +195,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
   })
   const app = Fastify()
   registerExecutorRoutes(app, {
+    config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     prisma, requireActorContext: () => actor, requireUserActor: () => true,
   } as unknown as RouteDeps)
   const prepare = (state: 'allowed' | 'denied') => prepareExecutorAccessChange(prisma, actor, {

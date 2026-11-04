@@ -1,0 +1,200 @@
+documentType: page
+specVersion: "1.1"
+id: m_supplier_bill_paid
+page:
+  id: m_supplier_bill_paid
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_12520
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_12518
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+            - id: icon_12519
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_12517
+              component: heading
+              props:
+                text: Studio Power · SP-224
+                level: 1
+              size:
+                width: 180
+            - id: button_12516
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_12532
+          component: divider
+          props: {}
+        - id: badge_2069
+          component: badge
+          props:
+            text: "Document: Ready"
+            variant: outline
+        - id: badge_2070
+          component: badge
+          props:
+            text: "Payment: Paid"
+            variant: outline
+        - id: paragraph_2071
+          component: paragraph
+          props:
+            text: £240.00 paid · £0.00 due
+        - id: table_2072
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_12535
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12533
+                  component: paragraph
+                  props:
+                    text: "Payment: 3 November · SP224A"
+                - id: paragraph_12534
+                  component: paragraph
+                  props:
+                    text: "GBP: 100.00"
+            - id: section_12538
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12536
+                  component: paragraph
+                  props:
+                    text: "Payment: 4 November · SP224B"
+                - id: paragraph_12537
+                  component: paragraph
+                  props:
+                    text: "GBP: 140.00"
+        - id: button_2073
+          component: button
+          props:
+            label: View reviewed document
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_bill_source
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_12539
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_12521
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_12522
+          component: paragraph
+          props:
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_12523
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_12524
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_12525
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_12526
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_12527
+          component: divider
+          props: {}
+        - id: heading_12528
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_12529
+          component: paragraph
+          props:
+            text: Studio Power · SP-224
+        - id: button_12515
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Studio Power · SP-224 · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_12530
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

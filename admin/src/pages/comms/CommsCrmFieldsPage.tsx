@@ -14,7 +14,7 @@ import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { SettingsGroup, SettingsLinkRow } from '../../components/shared/SettingsRows'
 import { Notice } from '../../components/primitives/Notice'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
-import { crmObjectsPath, crmProfilePath, useCrmCatalog } from '../../facades/comms-crm/profiles'
+import { crmObjectsPath, useCrmCatalog } from '../../facades/comms-crm/profiles'
 import { useCrmIdentity, useCrmRecordSchema } from '../../facades/comms-crm/records'
 
 const CommsCrmFieldsBody = () => {
@@ -123,7 +123,7 @@ const CommsCrmFieldsBody = () => {
               {!authority || (kind === 'objects' && !objectId) ? (
                 <EmptyState
                   action={
-                    <Link className="admin-button admin-button-secondary" to="/comms/crm-settings">
+                    <Link className="admin-button admin-button-secondary" to="/admin/apps/deep-crm">
                       {t('create.configure')}
                     </Link>
                   }
@@ -181,8 +181,7 @@ const CommsCrmFieldsBody = () => {
                           <EmptyState>{t('fields.empty')}</EmptyState>
                         )}
                         {schema.canConfigure ? (
-                          <SettingsGroup title={t('settings.title')}>
-                            <SettingsLinkRow title={t('profiles.setup.title')} to={crmProfilePath(schema)} />
+                          <SettingsGroup title={t('fields.customData')}>
                             <SettingsLinkRow title={t('profiles.objects')} to={crmObjectsPath(schema)} />
                           </SettingsGroup>
                         ) : null}
