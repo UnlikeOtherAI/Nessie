@@ -15,7 +15,8 @@ import { exposedToolName, type EpisodeCall, type LearningFixture, type ReaderScr
 export type MockPhase =
   | { kind: 'idle' }
   | { kind: 'episode'; scenario: MockScenario }
-  | { kind: 'reader'; informed: MockScenario; naive: MockScenario; markers: readonly string[] }
+  | { kind: 'reader'; informed: MockScenario; naive: MockScenario; markers: readonly string[];
+    indexed?: { descriptor: string; read: (id: string) => MockScenario } }
 
 export type MockModel = {
   url: string
@@ -81,7 +82,20 @@ export const startMockModel = async (): Promise<MockModel> => {
     mainScenarioResolver: ({ messages, isMain }) => {
       if (isMain) requests.push([...messages])
       if (phase.kind === 'episode') return phase.scenario
-      if (phase.kind === 'reader') return contains(messages, phase.markers) ? phase.informed : phase.naive
+      if (phase.kind === 'reader') {
+        if (phase.indexed) {
+          const indexLine = messages.flatMap(message => (message.content ?? '').split('\n'))
+            .find(line => line.includes(phase.kind === 'reader' ? phase.indexed?.descriptor ?? '\0' : '\0')
+              && /\[memory [0-9a-f-]{36}, (?:candidate|active)\]/u.test(line))
+          const id = indexLine?.match(/\[memory ([0-9a-f-]{36}),/u)?.[1]
+          if (id) {
+            const read = phase.indexed.read(id)
+            phase = { ...phase, indexed: undefined, informed: read, naive: read }
+            return read
+          }
+        }
+        return contains(messages, phase.markers) ? phase.informed : phase.naive
+      }
       return undefined
     },
     utilityResponder: () => utility ?? undefined,

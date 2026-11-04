@@ -24,6 +24,7 @@ export type HeldOutEvidence = {
   toolCalls: string[]
   /** Memory-section tokens of the run's largest main call (`run.stages`); null when the run did not measure them. */
   memoryChannelTokens: number | null
+  retrievalLatencyMs: number | null
   /** Thoughts whose recall rows this run injected, by id. */
   injectedThoughtIds: string[]
   costs: RunCosts
@@ -71,7 +72,7 @@ export const organizationCosts = async (context: HarnessContext, organizationId:
 }
 
 export const collectHeldOutEvidence = async (context: HarnessContext, org: ArmOrganization,
-  run: HeldOutRun, startedAt: Date): Promise<HeldOutEvidence> => {
+  run: HeldOutRun, _startedAt: Date): Promise<HeldOutEvidence> => {
   const [reply, calls, stages, recalls, costs] = await Promise.all([
     context.prisma.message.findFirst({ where: { threadId: run.threadId, role: 'assistant' },
       orderBy: { createdAt: 'desc' }, select: { content: true } }),
@@ -79,17 +80,16 @@ export const collectHeldOutEvidence = async (context: HarnessContext, org: ArmOr
       select: { toolName: true } }),
     context.prisma.taskEvent.findFirst({ where: { taskId: run.taskRowId, eventType: 'run.stages' },
       select: { payload: true } }),
-    // No run id on the recall ledger yet (n2 adds it): this run's rows are the
-    // organisation's injected rows written since it started.
     context.pool.query<{ thought_id: string }>(
       `SELECT DISTINCT r.thought_id FROM thought_recalls r JOIN thoughts t ON t.id = r.thought_id
-        WHERE t.organization_id = $1::uuid AND r.was_injected AND r.created_at >= $2`,
-      [org.scope.organizationId, startedAt]),
+        WHERE t.organization_id = $1::uuid AND r.was_injected AND r.run_id = $2::uuid`,
+      [org.scope.organizationId, run.runId]),
     organizationCosts(context, org.scope.organizationId, [run.runId]),
   ])
   return {
     reply: reply?.content ?? null,
     toolCalls: calls.map((call) => call.toolName),
+    retrievalLatencyMs: (stages?.payload as { memoryRecallLatencyMs?: number } | null)?.memoryRecallLatencyMs ?? null,
     memoryChannelTokens: stages ? memoryChannelTokensOf(stages.payload) : null,
     injectedThoughtIds: recalls.rows.map((row) => row.thought_id),
     costs,

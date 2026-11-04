@@ -10,6 +10,7 @@ import type { WorldRegistry } from './world-connector.js'
 export type HarnessMode = 'mock' | 'live'
 
 export type HarnessContext = {
+  lexicalOnly: boolean
   mode: HarnessMode
   prisma: PrismaClient
   pool: ReturnType<typeof createPgPool>

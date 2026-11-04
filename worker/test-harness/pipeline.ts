@@ -202,12 +202,15 @@ export type MockPipeline = {
 // subscribers — the same table-claim loop separate worker replicas run — so
 // the load mode exposes queue-claim and row-lock contention.
 export const startMockPipeline = async (
-  input: { workers?: number; systemComponent?: string; subscriptionSecrets?: SubscriptionSecretStore } = {},
+  input: { workers?: number; systemComponent?: string; subscriptionSecrets?: SubscriptionSecretStore;
+    useConfiguredEmbedding?: boolean } = {},
 ): Promise<MockPipeline> => {
   const config = loadConfig()
   const databaseUrl = process.env.DATABASE_URL ?? config.database.url
   const pool = createPgPool(databaseUrl, { max: config.database.poolMax, min: 0 })
-  const prisma = getPrismaClient({ connectionLimit: config.database.poolMax })
+  const prisma = getPrismaClient({ connectionLimit: config.database.poolMax,
+    // This test-only driver also runs over development-host tunnels and slow disposable disks.
+    transactionOptions: { maxWait: 60_000, timeout: 60_000 } })
   // The same wake-up wiring a worker process has: one LISTEN connection for
   // queue claims and attempt facts, and an in-process frame relay standing in
   // for the API channel a standalone worker would open.
@@ -216,6 +219,7 @@ export const startMockPipeline = async (
   const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
   const modelClient = createModelClient(config.model, {
     systemComponent: input.systemComponent ?? 'mock-llm-harness',
+    ...(input.useConfiguredEmbedding ? { embedding: config.embedding } : {}),
   })
 
   const deps: ExecutionDependencies = {

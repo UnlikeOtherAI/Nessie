@@ -47,6 +47,8 @@ export type RunStageTiming = {
   runClaimedMs: number
   /** Absent when the run ended before its setup finished. */
   setupDoneMs?: number
+  /** Automatic memory lookup and packing, measured even when it returned no entries. */
+  memoryRecallLatencyMs?: number
   attempts: RunStageAttempt[]
   deliveredMs: number
 }

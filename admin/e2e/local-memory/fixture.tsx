@@ -7,13 +7,20 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
 const agentId = '33333333-3333-4333-8333-333333333333'
-const id = 'local.22222222-2222-4222-8222-222222222222'
+const procedure = new URLSearchParams(window.location.search).get('variant') === 'procedure'
+const id = `${procedure ? 'learned' : 'local'}.22222222-2222-4222-8222-222222222222`
+let state: 'candidate' | 'active' | 'suspended' = 'candidate'
 let currentId = id
-let text = 'At most three decisions, with uncertainty stated.'
+let text = procedure ? '# Report preparation\n\n## Preconditions\nConfirm access to the current records.\n\n## Steps\n1. Read the records.\n2. Check the totals.\n\n## Completion checks\nThe totals agree.'
+  : 'At most three decisions, with uncertainty stated.'
 let forgotten = false
 const calls: string[] = []
 const item = () => ({ revisionId: currentId, recordId: currentId, scope: 'personal', role: 'preference',
-  state: 'active', slot: null, otherAgent: false, text, store: 'local' })
+  state: procedure ? state : 'active', slot: null, otherAgent: false, text: procedure ? 'Prepare a checked report' : text,
+  store: 'local', ...(procedure ? { role: 'procedure', learning: { applied: 3, passed: 2, failed: 1,
+    canSetReliable: true, lastAppliedRunId: 'successful-run',
+    lastSuccessfulRunHref: '/channels/11111111-1111-4111-8111-111111111111',
+    stateReason: state === 'active' ? 'marked_reliable' : state === 'suspended' ? 'marked_unreliable' : null } } : {}) })
 const client = {
   get: async (path: string) => {
     calls.push(`GET ${path}`)
@@ -22,22 +29,29 @@ const client = {
     if (path.includes('/memories?')) {
       const params = new URL(path, 'https://fixture.invalid').searchParams
       if (params.get('store') === 'learned') return { card: null, nextOffset: null, scope: params.get('scope'),
-        retrieval: 'list', records: [] }
+        retrieval: 'list', records: procedure && !forgotten && params.get('scope') !== 'shared' ? [item()] : [] }
       if (params.get('store') !== 'local') throw new Error('Disconnected service must not be read')
       return { card: null, nextOffset: null, scope: params.get('scope'), retrieval: 'list',
-        records: forgotten || params.get('scope') === 'shared' ? [] : [item()] }
+        records: procedure || forgotten || params.get('scope') === 'shared' ? [] : [item()] }
     }
     if (path.endsWith(`/memories/${currentId}`)) return { ...item(), canEdit: true, canForget: true,
-      createdAt: '2026-10-08T01:00:00Z', descriptor: text, markdown: text, correctionState: 'active',
+      createdAt: '2026-10-08T01:00:00Z', descriptor: text, markdown: text, correctionState: procedure ? 'draft' : 'active',
       sources: [{ count: 1, href: '/channels/11111111-1111-4111-8111-111111111111', kind: 'channel', label: 'Notes chat' }] }
     throw new Error(`Unexpected GET: ${path}`)
+  },
+  put: async (path: string, payload: { reliable: boolean }) => {
+    calls.push(`PUT ${path}`)
+    if (!path.endsWith('/reliable')) throw new Error(`Unexpected PUT: ${path}`)
+    state = payload.reliable ? 'active' : 'suspended'
+    return { acknowledged: true }
   },
   post: async (path: string, payload: { markdown?: string }) => {
     calls.push(`POST ${path}`)
     if (path.endsWith('/revisions')) {
       text = payload.markdown ?? ''
-      currentId = 'local.44444444-4444-4444-8444-444444444444'
-      return { revisionId: currentId, state: 'active' }
+      currentId = `${procedure ? 'learned' : 'local'}.44444444-4444-4444-8444-444444444444`
+      state = 'candidate'
+      return { revisionId: currentId, state: procedure ? 'draft' : 'active' }
     }
     if (path.endsWith('/forget')) { forgotten = true; return { forgotten: true } }
     throw new Error(`Unexpected POST: ${path}`)

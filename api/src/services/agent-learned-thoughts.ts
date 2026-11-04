@@ -9,7 +9,7 @@ import { validateProcedureMarkdown } from '@remember-ninja/learning'
 import type { AgentMemoriesDeps } from './agent-memories.js'
 import { AgentMemoryError } from './agent-memory-actor.js'
 import { resolveMemoryAgentAuthority, resolveMemoryReadableScopeKeys } from './memory-gate.js'
-import { memoryStateReason } from './agent-memory-learning-view.js'
+import { memoryStateReason, lastSuccessfulMemoryRun } from './agent-memory-learning-view.js'
 
 const PREFIX = 'learned.'
 export const isLearnedThoughtId = (id: string): boolean => id.startsWith(PREFIX)
@@ -84,11 +84,11 @@ export const listLearnedThoughts = async (deps: AgentMemoriesDeps, actor: Author
 export const readLearnedThought = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
   agentId: string, revisionId: string): Promise<AgentMemoryDetail> => {
   const { thought, scope, item } = await loadLearnedThought(deps, actor, agentId, revisionId)
-  const last = await deps.prisma.thoughtRecall.findFirst({ where: { thoughtId: thought.id, appliedAt: { not: null } },
-    orderBy: { appliedAt: 'desc' }, select: { runId: true } })
+  const last = await lastSuccessfulMemoryRun(deps.prisma, thought.id, scope.allowed)
   return { ...item, canEdit: scope.canEdit, canForget: scope.canEdit, correctionState: 'draft',
     createdAt: thought.createdAt.toISOString(), descriptor: item.text, markdown: thought.content,
-    learning: { ...item.learning!, lastAppliedRunId: last?.runId ?? null },
+    learning: { ...item.learning!, lastAppliedRunId: last?.id ?? null,
+      lastSuccessfulRunHref: last?.href ?? null },
     sources: [{ count: 1, kind: 'channel', label: null,
       href: thought.channelId ? `/channels/${thought.channelId}` : null }] }
 }

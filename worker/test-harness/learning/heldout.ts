@@ -46,6 +46,9 @@ export const runHeldOut = async (context: HarnessContext, input: {
     const scripts = fixture.readers?.[task.id]
     if (!scripts) throw new Error(`${fixture.id} ${task.id} has no scripted reader; evaluate it with --mode live.`)
     context.model.setPhase({ kind: 'reader', ...readerScenarios(fixture, scripts, armPrefix(input.arm, scripts.historyQuery)),
+      ...(input.arm.consolidate && !input.arm.forgetRelevant ? { indexed: { descriptor: fixture.title,
+        read: (id: string) => readerScenarios(fixture, scripts,
+          [{ tool: 'memory_read', arguments: { id } }]).informed } } : {}),
       markers: input.markers })
     context.model.takeRequests()
   }

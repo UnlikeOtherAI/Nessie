@@ -966,6 +966,7 @@
     "updatePreference": "Update preference",
     "procedures": "Learned procedures",
     "reliable": "Reliable",
+    "lastSuccessfulRun": "Last successful run",
     "reliableHelp": "Mark a procedure reliable after checking its steps and preconditions. Offline, only a person can mark it reliable.",
     "evidence": "Applied {{applied}} times · {{passed}} successful outcomes · {{failed}} failed outcomes",
     "stateReasons": {

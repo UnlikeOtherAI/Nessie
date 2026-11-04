@@ -207,7 +207,7 @@ export const markRecallsReferenced = async (
   markRecallLedgerReferenced(THOUGHT_RECALL_LEDGER, recallIds, runId, db)
 
 // --- Applied memories and their outcomes ---
-// docs/standards/agent-memories.md â†’ "Use". Every write below is one SQL
+// docs/standards/agent-memories.md → "Use". Every write below is one SQL
 // statement, so the ledger row and the thought counter it justifies commit
 // together on any replica, and a redelivered or concurrent write counts once.
 
@@ -248,7 +248,7 @@ export type MarkRecallAppliedInput = {
 }
 
 /**
- * The run used this memory â€” read it whole (`memory_read`) or cited it â€” once
+ * The run used this memory — read it whole (`memory_read`) or cited it — once
  * per (run, thought). Marks the run's newest recall row of it, or records one
  * when the run reached the memory without a recall, and bumps
  * `thoughts.applied_count` in the same statement. Returns the row's id, with
@@ -332,7 +332,7 @@ export type RecordedRecallOutcome = {
 
 /**
  * The outcome of the memories a run applied, from evidence that is not the
- * agent's own claim. Only applied rows take one â€” a memory merely shown gets
+ * agent's own claim. Only applied rows take one — a memory merely shown gets
  * none. A later failure replaces a pass; a failure is never erased by a later
  * pass. Counters move with the ledger in the same statement, subtracting a
  * superseded pass, so concurrent or repeated evidence counts once. Returns

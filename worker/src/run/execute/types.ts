@@ -126,6 +126,7 @@ export type RunContext = {
   alwaysSkillDocuments?: Array<{ skillId: string; releaseId: string; versionId: string;
     contentHash: string; path: string; body: string }>
   /** Timing only: the sections run setup measured inside its prompt (`measurePromptSections`). */
+  memoryRecallLatencyMs?: number
   promptSections?: import('./run-timing-stages.js').PromptSectionLedger
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean

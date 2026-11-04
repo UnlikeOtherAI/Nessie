@@ -54,6 +54,8 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
         <section className="grid gap-2">
           <p className="text-sm text-[color:var(--tx2)]">{t('memories.evidence', memory.learning)}</p>
           <p className="text-xs text-[color:var(--tx3)]">{t('memories.reliableHelp')}</p>
+          {memory.learning.lastSuccessfulRunHref ? <Link className="text-sm text-[color:var(--lnk)] hover:underline"
+            to={memory.learning.lastSuccessfulRunHref}>{t('memories.lastSuccessfulRun')}</Link> : null}
           {memory.learning.stateReason ? <p className="text-xs text-[color:var(--tx3)]">
             {t(`memories.stateReasons.${memory.learning.stateReason}`)}
           </p> : null}

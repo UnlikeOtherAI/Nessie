@@ -1,3 +1,5 @@
+import { readContextView } from './context-state-store.js'
+import { authorizeContextSources } from './context-source-authority.js'
 import { createWorkerPersonReader } from '../person-displays.js'
 import { loadRunAlwaysSkills } from './run-skill-admission.js'
 import { loadRunSkillIndex } from './run-skill-index.js'
@@ -194,12 +196,16 @@ export const prepareRunExecution = async (
   // With the memory service set up for this agent, the person's card and what
   // was discovered join the same context (`retrieveRunRecall`).
   const recallAndMark = async () => {
+    context.memoryRecallLatencyMs = 0
     if (!recall) return { learnedContext: null, memories: [] }
+    const recallStarted = performance.now()
     const recalled = await retrieveRunRecall(deps, context, payload, input.prompt, liveEntitlements, {
       holdsProjectWriteTools: projectWriteRecall,
       privateTodoScope,
-      toolNames: resolvedToolIds,
+      toolNames: new Set([...resolvedToolIds, ...mcpToolset.entries.map(entry => entry.exposedName),
+        ...executorToolset.handledNames]),
     })
+    context.memoryRecallLatencyMs = performance.now() - recallStarted
     const injectedRecallIds = recalled.memories.flatMap((memory) => memory.recallId ? [memory.recallId] : [])
     if (injectedRecallIds.length > 0) {
       await markRecallsInjected(injectedRecallIds, context.run.id, deps.searchConfig.pool)
@@ -263,10 +269,24 @@ export const prepareRunExecution = async (
   // Withheld: the person resuming cannot reach the sources, so the run must not
   // answer them from it. Admitted: inherit, so the continuation's own reply is
   // restricted the way the interrupted one was.
-  const checkpoint = loadedCheckpoint
+  let checkpoint = loadedCheckpoint
     && !viewerSatisfiesBasis(loadedCheckpoint.basisScopes, viewer)
     ? null
     : loadedCheckpoint
+  if (checkpoint) {
+    // A narrative checkpoint may quote archived results as well as the current working view.
+    // Its old scope stamp alone cannot prove a forgotten memory is still readable.
+    const prior = await readContextView(deps.prisma, checkpoint.sourceRunId)
+    if (!prior) checkpoint = null
+    else {
+      try {
+        await authorizeContextSources(deps, payload, context, prior.sourceReceipts)
+        for (const receipt of prior.sourceReceipts) for (const version of receipt.versions) {
+          context.consumedSources.recordAdmittedVersion?.(version)
+        }
+      } catch { checkpoint = null }
+    }
+  }
   // Its note may also quote local program output, which its basis cannot say
   // (`loadCheckpointHostOutputScopes`); admitting it re-stamps that too.
   if (checkpoint) {
