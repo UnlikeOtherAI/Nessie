@@ -983,3 +983,6 @@ Lines/presence, and private-chat states; checks linked navigation, another open
 viewer, a shared component change, a revision conflict, and reconnect catch-up.
 A separate authenticated FullSend run must verify the deployed API/worker and
 real DeepSeek edits; a browser fixture is not evidence of that provider path.
+Run the focused Turbo gate before the browser journey so workspace dependencies
+are built from the current revision. Browser fixture initialization applies only
+to the top-level app; the wireframe iframe retains its opaque sandbox origin.

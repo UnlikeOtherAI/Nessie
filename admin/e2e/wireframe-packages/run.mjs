@@ -50,7 +50,7 @@ try {
       assert.equal(await page.getByTestId('wireframe-page-select').inputValue(), 'home')
       assert.equal(state.content.settings.mode, 'card')
       await capture('cards')
-      await preview(page).locator('[data-wf-route-target="about"]').click()
+      await preview(page).getByRole('button', { name: 'About', exact: true }).click()
       await page.waitForFunction(() => document.querySelector('[data-testid="wireframe-page-select"]')?.value === 'about')
       await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
       await observer.goto(`${ADMIN_URL}/documents/${spaceId}/${documentId}`)
@@ -108,6 +108,8 @@ try {
       await capture('failure').catch(() => {})
       await writeFile(resolve(output, `failure-${width}.json`), JSON.stringify({
         error: String(error), errors, url: page.url(), body: await page.locator('body').innerText().catch(() => ''),
+        frames: await Promise.all(page.frames().filter(frame => frame !== page.mainFrame())
+          .map(async frame => ({ url: frame.url(), html: (await frame.content().catch(() => '')).slice(-20000) }))),
         server: server.output().slice(-8000),
       }, null, 2))
       throw error

@@ -20,7 +20,7 @@ test('starter renders two linked pages and a shared component in both display mo
     for (const html of project.pages.values()) {
       assert.match(html, /Shared footer/)
       assert.match(html, new RegExp(`wf-mode-${mode}`))
-      assert.match(html, /data-wf-route-target/)
+      assert.match(html, /data-wf-interactions="[^\"]*navigation/)
     }
   }
 })
