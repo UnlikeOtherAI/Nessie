@@ -35,6 +35,9 @@ import {
 import { addedReplyRestriction } from './agent-message.js'
 import type { ConversationReader } from './conversation-arrivals.js'
 import { buildModelPrompt, loadConversation } from './prompt.js'
+import { buildAgentTodoFactsBlock } from './agent-todo-facts.js'
+import { measurePromptSections } from './run-timing-stages.js'
+import type { ProviderMessage } from '@nessie/runtime'
 import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
 import { viewerSatisfiesBasis } from '@nessie/runtime'
 import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
@@ -234,8 +237,16 @@ export const prepareRunExecution = async (
         : null)
       : Promise.resolve(null),
   )
-  const memoryContext = [buildMemoryContext(memories), learnedContext]
-    .filter((part): part is string => Boolean(part)).join('\n\n') || null
+  // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
+  const memorySection = buildMemoryContext({ learned: learnedContext, memories })
+  // Timing measures the sections the budget touches by their exact bytes, so
+  // the per-call split survives the working view relabelling the transcript.
+  const measured = (messages: ProviderMessage[]): ProviderMessage[] => {
+    context.promptSections = measurePromptSections(messages, {
+      memory: memorySection.sections, todoFacts: buildAgentTodoFactsBlock(admission.todoFacts ?? null),
+    })
+    return messages
+  }
 
   // A checkpoint gets exactly the treatment the transcript gets, and for the
   // same reason: it is a carry-forward channel for another run's words. The
@@ -275,8 +286,9 @@ export const prepareRunExecution = async (
     projectOperatorToolIds,
     liveRequester,
     executorToolset,
-    initialMessages: buildModelPrompt(conversation, context, context.emailTriggerReply
-      ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}` : input.prompt, memoryContext, {
+    initialMessages: measured(buildModelPrompt(conversation, context, context.emailTriggerReply
+      ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}` : input.prompt,
+    memorySection.text, {
       interactive: payload.interactive,
       explicitGoalIntent,
       trigger: input.trigger,
@@ -343,7 +355,7 @@ export const prepareRunExecution = async (
           toolIds: resolvedToolIds,
         }
         : undefined,
-    }),
+    })),
     mcpToolset,
     memories,
     resolvedToolIds,
