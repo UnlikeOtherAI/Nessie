@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test, { mock } from 'node:test'
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import { createApiClient } from '@nessie/client-core'
 import { KnowledgeItemInfoSchema, KnowledgePageSummarySchema, type KnowledgeDirectoryPage } from '@nessie/schemas'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context.js'
@@ -54,6 +54,38 @@ test('rename/create/move/delete repair only loaded tree rows and preserve editor
   assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.pageSummaries(id(2)))!.length, 3)
   assert.equal(cache.getQueryState(knowledgeKeys.pageSummaries(id(2)))?.isInvalidated, false)
 }))
+
+for (const changed of [false, true]) {
+  test(`a live directory event ${changed ? 'refreshes a changed document body' : 'preserves a body after metadata-only changes'}`,
+    () => withCache(async cache => {
+      const version = { id: id(10), pageId: page.id, versionNumber: 1, body: null, bodyRef: null,
+        attachmentId: null, sourceContentHash: null, authorType: 'user' as const, authorId: id(5),
+        changeComment: null, createdAt: time }
+      const summary = { ...page, kind: 'document' as const, latestVersion: version }
+      const nextVersion = changed ? { ...version, id: id(11), versionNumber: 2 } : version
+      const directory = { ...result, page: { ...summary, title: 'Current title', latestVersion: nextVersion } }
+      cache.setQueryData(knowledgeKeys.pageSummaries(page.spaceId), [summary])
+      cache.setQueryData(knowledgeKeys.page(page.id), { ...summary, latestVersion: { ...version, body: 'Cached body' } })
+      cache.setQueryData(knowledgeKeys.page(id(12)), page)
+      cache.setQueryData(knowledgeKeys.versions(page.id), [version])
+      let reads = 0
+      const observer = new QueryObserver(cache, { queryKey: knowledgeKeys.page(page.id), staleTime: Infinity,
+        queryFn: async () => { reads += 1; return { ...summary, latestVersion: { ...nextVersion, body: 'New body' } } } })
+      const unsubscribe = observer.subscribe(() => undefined)
+      mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ data: directory })))
+      try {
+        await refreshKnowledgeDirectory(cache, createApiClient({ baseUrl: 'http://localhost', token: 'test' }), {
+          kind: 'knowledge-page', id: page.id, spaceId: page.spaceId,
+        })
+        assert.equal(reads, changed ? 1 : 0)
+        assert.equal(cache.getQueryData<typeof summary>(knowledgeKeys.page(page.id))?.latestVersion?.body,
+          changed ? 'New body' : 'Cached body')
+        assert.equal(cache.getQueryState(knowledgeKeys.versions(page.id))?.isInvalidated, changed)
+        assert.equal(cache.getQueryState(knowledgeKeys.pageSummaries(page.spaceId))?.isInvalidated, false)
+        assert.equal(cache.getQueryState(knowledgeKeys.page(id(12)))?.isInvalidated, false)
+      } finally { unsubscribe() }
+    }))
+}
 
 test('a personal-page share cannot insert a row into an ordinary space or another shared subtree', () => withCache(cache => {
   cache.setQueryData(knowledgeKeys.pageSummaries(id(2)), [])

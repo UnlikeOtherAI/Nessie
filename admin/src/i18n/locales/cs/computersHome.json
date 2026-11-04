@@ -114,7 +114,8 @@
     "running_one": "{{count}} běží",
     "running_few": "{{count}} běží",
     "running_other": "{{count}} běží",
-    "open": "Otevřít {{name}}"
+    "open": "Otevřít {{name}}",
+    "syncing": "Drží vaše dokumenty ve složce"
   },
   "connectRow": {
     "body": "Na tom stroji otevřete <strong>Nessie Computer</strong> a zvolte <strong>Přidat tým</strong>. Až se zeptá na webovou adresu Nessie, zadejte <addr/>. Pak zobrazí osmimístný kód: tady stiskněte Přidat počítač a kód zadejte.",

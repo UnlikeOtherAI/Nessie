@@ -483,6 +483,12 @@ Run Stop/Pause cancel dispatched executor commands through signed control checks
 the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
 Turbo gate are in [command cancellation](../executor-protocol/command-cancellation.md).
 
+## Folder sync
+
+Run the focused Turbo gate with an exclusive migrated DATABASE_URL and TZ=UTC.
+Package coverage, simulator replay, console checks and the headless desktop/phone
+journey are in [folder-sync verification](folder-sync-verification.md#focused-gates).
+
 ## Agents, conversations and boards
 
 - Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.

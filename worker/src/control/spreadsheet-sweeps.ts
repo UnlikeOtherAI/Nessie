@@ -23,7 +23,8 @@ import type { SpreadsheetCompactDeps } from './spreadsheet-compact.js'
  *    alone never reaches that count, so its last edits would live only in the
  *    journal: no durable version to restore, and a search index that still
  *    describes the workbook as it was. This sweep closes that window at
- *    `compactAfterIdleMs`.
+ *    `compactAfterIdleMs`. It also gives a page created and never edited its
+ *    first version at once, since nothing else ever would.
  * 2. **Journal pruning.** Batches whose state is already folded into both the
  *    hot snapshot and a durable version are replay ballast. Past
  *    `opsRetentionDays` they go.
@@ -112,13 +113,17 @@ export const sweepIdleSpreadsheets = async (
     (options.now?.getTime() ?? Date.now()) - SPREADSHEET_LIMITS.compactAfterIdleMs,
   )
 
+  // A page created and never edited has no durable version at all — no xlsx
+  // of record, nothing folder sync can put on disk — and no batch would ever
+  // give it one. It needs no quiet window: there is nothing in flight.
   const rows = await prisma.$queryRaw<IdleHeadRow[]>(Prisma.sql`
     SELECT h.page_id, h.organization_id, h.head_seq
     FROM spreadsheet_heads h
     JOIN knowledge_pages p ON p.id = h.page_id
-    WHERE h.batches_since_snapshot > 0
-      AND h.last_op_at IS NOT NULL
-      AND h.last_op_at < ${idleBefore}
+    WHERE (
+        (h.batches_since_snapshot > 0 AND h.last_op_at IS NOT NULL AND h.last_op_at < ${idleBefore})
+        OR (h.snapshot_version_id IS NULL AND h.batches_since_snapshot = 0)
+      )
       AND h.engine_version = ${engineVersion()}
       AND p.deleted_at IS NULL
     ORDER BY h.last_op_at ASC
