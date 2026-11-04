@@ -3,7 +3,7 @@
 // filled in by the helpers at the end. Reason codes live in sync-reasons-words.js.
 const syncEnglish = {
   switchLabel: 'Sync documents',
-  intro: 'Keep a copy of this team’s documents in a folder on this computer. Changes made on either side reach the other.', folder: 'Folder',
+  intro: 'Keep a copy of this team’s documents in a folder on this computer. Editable files sync both ways; some documents are read-only here.', folder: 'Folder',
   suggested: '{path} (suggested)', choose: 'Choose folder…', pause: 'Pause', resume: 'Resume', openFolder: 'Open folder',
   deletedFiles: 'Deleted files…', openNessie: 'Open Nessie', checking: 'Checking…',
   state: {
@@ -46,7 +46,7 @@ const syncWordsByLocale = {
   'en-US': syncEnglish,
   'cs-CZ': {
     switchLabel: 'Synchronizovat dokumenty',
-    intro: 'Uchovávejte kopii dokumentů tohoto týmu ve složce na tomto počítači. Změny z jedné strany se propíšou na druhou.', folder: 'Složka',
+    intro: 'Uchovávejte kopii dokumentů tohoto týmu ve složce na tomto počítači. Upravitelné soubory se synchronizují oběma směry; některé dokumenty jsou zde jen pro čtení.', folder: 'Složka',
     suggested: '{path} (doporučeno)', choose: 'Vybrat složku…', pause: 'Pozastavit', resume: 'Pokračovat', openFolder: 'Otevřít složku',
     deletedFiles: 'Smazané soubory…', openNessie: 'Otevřít Nessie', checking: 'Kontrola…',
     state: {
@@ -92,7 +92,7 @@ const syncWordsByLocale = {
   },
   'de-DE': {
     switchLabel: 'Dokumente synchronisieren',
-    intro: 'Eine Kopie der Dokumente dieses Teams in einem Ordner auf diesem Computer behalten. Änderungen auf einer Seite erreichen die andere.',
+    intro: 'Eine Kopie der Dokumente dieses Teams in einem Ordner auf diesem Computer behalten. Bearbeitbare Dateien werden in beide Richtungen synchronisiert; manche Dokumente sind hier schreibgeschützt.',
     folder: 'Ordner', suggested: '{path} (Vorschlag)', choose: 'Ordner wählen…', pause: 'Pausieren', resume: 'Fortsetzen',
     openFolder: 'Ordner öffnen', deletedFiles: 'Gelöschte Dateien…', openNessie: 'Nessie öffnen', checking: 'Wird geprüft…',
     state: {
@@ -136,7 +136,7 @@ const syncWordsByLocale = {
   },
   'es-ES': {
     switchLabel: 'Sincronizar documentos',
-    intro: 'Guarda una copia de los documentos de este equipo en una carpeta de este ordenador. Los cambios hechos en un lado llegan al otro.',
+    intro: 'Guarda una copia de los documentos de este equipo en una carpeta de este ordenador. Los archivos editables se sincronizan en ambos sentidos; algunos documentos son de solo lectura aquí.',
     folder: 'Carpeta', suggested: '{path} (sugerida)', choose: 'Elegir carpeta…', pause: 'Pausar', resume: 'Reanudar', openFolder: 'Abrir carpeta',
     deletedFiles: 'Archivos eliminados…', openNessie: 'Abrir Nessie', checking: 'Comprobando…',
     state: {
@@ -179,7 +179,7 @@ const syncWordsByLocale = {
   },
   'fr-FR': {
     switchLabel: 'Synchroniser les documents',
-    intro: 'Gardez une copie des documents de cette équipe dans un dossier de cet ordinateur. Les modifications faites d’un côté arrivent de l’autre.',
+    intro: 'Gardez une copie des documents de cette équipe dans un dossier sur cet ordinateur. Les fichiers modifiables se synchronisent dans les deux sens ; certains documents sont en lecture seule ici.',
     folder: 'Dossier', suggested: '{path} (suggéré)', choose: 'Choisir un dossier…', pause: 'Mettre en pause', resume: 'Reprendre',
     openFolder: 'Ouvrir le dossier', deletedFiles: 'Fichiers supprimés…', openNessie: 'Ouvrir Nessie', checking: 'Vérification…',
     state: {
@@ -224,7 +224,7 @@ const syncWordsByLocale = {
   },
   'it-IT': {
     switchLabel: 'Sincronizza documenti',
-    intro: 'Tieni una copia dei documenti di questo team in una cartella di questo computer. Le modifiche fatte da una parte arrivano all’altra.',
+    intro: 'Conserva una copia dei documenti di questo team in una cartella su questo computer. I file modificabili si sincronizzano in entrambe le direzioni; alcuni documenti qui sono di sola lettura.',
     folder: 'Cartella', suggested: '{path} (consigliata)', choose: 'Scegli cartella…', pause: 'Metti in pausa', resume: 'Riprendi',
     openFolder: 'Apri cartella', deletedFiles: 'File eliminati…', openNessie: 'Apri Nessie', checking: 'Verifica…',
     state: {

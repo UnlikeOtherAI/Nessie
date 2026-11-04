@@ -50,8 +50,7 @@ export class LocalMovePlanner {
     // unless an edit keeps it there as a new page (C2, C5b): then wait a pass.
     if (holder && !holderMapped && this.keptInPlace(holder)) return cur
     if (holder && holderMapped && held && this.ctx.pages.get(holder.pageId)?.parentPageId === entry.pageId) {
-      const holderCur = this.ctx.current(held.relPath)
-      if (below(cur, holderCur)) return this.liftOutOf(entry, cur, want, expect, holder, held, holderMapped)
+      return this.liftOutOf(entry, cur, want, expect, holder, held, holderMapped)
     }
     // Into a path below its own name ("DOCS" into "Docs/DOCS" on a disk that ignores case): park it first.
     const intoItself = want.toLowerCase().startsWith(`${cur.toLowerCase()}/`)
@@ -98,8 +97,8 @@ export class LocalMovePlanner {
   }
 
   /**
-   * A nesting inversion: this folder sits inside `holder` here, while in
-   * Nessie `holder` sits inside it, at the place this one must take. The
+   * A parent takes its child's old path, either a nesting inversion or two
+   * separately placed folders. In Nessie `holder` now sits inside it. The
    * holder is parked beside where it is, this folder leaves it for its own
    * place, then the holder goes inside. The runner journals all three legs
    * before the first runs, so a crash finishes them.
@@ -115,10 +114,12 @@ export class LocalMovePlanner {
     const step = (pageId: string, fromRelPath: string, toRelPath: string, moveExpect: MoveExpect) =>
       ({ type: 'moveLocal' as const, pageId, fromRelPath, toRelPath, expect: moveExpect })
     this.planBuilder.add(PHASE.vacate, step(holder.pageId, holderCur, park, holderExpect), holderCur)
-    this.planBuilder.add(PHASE.localMoves, step(entry.pageId, `${park}${cur.slice(holderCur.length)}`, want, expect), want)
+    const from = below(cur, holderCur) ? `${park}${cur.slice(holderCur.length)}` : cur
+    this.planBuilder.add(PHASE.localMoves, step(entry.pageId, from, want, expect), want)
     this.planBuilder.add(PHASE.localMoves, step(holder.pageId, park, holderWant, holderExpect), holderWant)
-    this.ctx.movedLocally(holderCur, holderWant)
-    this.ctx.movedLocally(`${holderWant}${cur.slice(holderCur.length)}`, want)
+    this.ctx.movedLocally(holderCur, park)
+    this.ctx.movedLocally(from, want)
+    this.ctx.movedLocally(park, holderWant)
     return want
   }
 
