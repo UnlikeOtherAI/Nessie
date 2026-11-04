@@ -23,7 +23,36 @@ const procedure = new URLSearchParams(window.location.search).get('variant') ===
 const id = `${procedure ? 'learned' : 'local'}.22222222-2222-4222-8222-222222222222`
 let state: 'candidate' | 'active' | 'suspended' = 'candidate'
 let currentId = id
-let text = procedure ? '# Report preparation\n\n## Preconditions\nConfirm access to the current records.\n\n## Steps\n1. Read the records.\n2. Check the totals.\n\n## Completion checks\nThe totals agree.'
+let text = procedure ? [
+  "<a id=\"applicability\"></a>",
+  "## Applicability",
+  "Use for a read-only check of a report in the knowledge base.",
+  "",
+  "<a id=\"inputs\"></a>",
+  "## Inputs",
+  "{pageId}: the report to check.",
+  "",
+  "<a id=\"preconditions\"></a>",
+  "## Preconditions",
+  "Confirm access to the current records.",
+  "",
+  "<a id=\"steps\"></a>",
+  "## Steps",
+  "1. Read the report with `kb_page_read({pageId})`.",
+  "2. Check the totals in the returned content.",
+  "",
+  "<a id=\"completion-checks\"></a>",
+  "## Completion checks",
+  "The totals agree.",
+  "",
+  "<a id=\"recovery\"></a>",
+  "## Recovery",
+  "Stop if the report is unreadable or the totals disagree.",
+  "",
+  "<a id=\"evidence-and-limitations\"></a>",
+  "## Evidence and limitations",
+  "Observed on fictional reports only; check suitability for each new report.",
+].join('\n')
   : 'At most three decisions, with uncertainty stated.'
 let forgotten = false
 const calls: string[] = []
