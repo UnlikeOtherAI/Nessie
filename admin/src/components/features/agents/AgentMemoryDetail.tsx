@@ -52,6 +52,9 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
       </div>
       {memory.learning ? (
         <section className="grid gap-2">
+          {['candidate', 'provisional'].includes(memory.state) ? <Notice size="sm" tone="warning">
+            {t('memories.unverifiedProcedure')}
+          </Notice> : null}
           <p className="text-sm text-[color:var(--tx2)]">{t('memories.evidence', memory.learning)}</p>
           <p className="text-xs text-[color:var(--tx3)]">{t('memories.reliableHelp')}</p>
           {memory.learning.lastSuccessfulRunHref ? <Link className="text-sm text-[color:var(--lnk)] hover:underline"

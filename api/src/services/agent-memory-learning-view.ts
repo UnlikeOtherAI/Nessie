@@ -30,13 +30,14 @@ export const learnedRevisionView = async (prisma: PrismaClient,
 export const lastSuccessfulMemoryRun = async (
   prisma: PrismaClient, thoughtId: string, allowed: ReadonlySet<string>,
 ) => {
-  const rows = await prisma.thoughtRecall.findMany({
-    where: { thoughtId, outcome: 'pass', appliedAt: { not: null },
-    run: { status: 'completed' } }, orderBy: { appliedAt: 'desc' }, take: 20,
-    select: { run: { select: { id: true, triggerMessageId: true, replyRootMessageId: true,
-      threadId: true, thread: { select: { channelId: true, channel: { select: { deletedAt: true } } } } } } } })
-  const run = rows.map(row => row.run).find(row => row?.triggerMessageId && row.thread.channel?.deletedAt === null
-    && allowed.has(`channel:${row.thread.channelId}`))
+  const rows = await prisma.thoughtRecall.findMany({ where: { thoughtId, outcome: 'pass', appliedAt: { not: null },
+    runId: { not: null } }, orderBy: { appliedAt: 'desc' }, take: 20, select: { runId: true } })
+  const runs = await prisma.run.findMany({ where: { id: { in: rows.flatMap(row => row.runId ?? []) },
+    status: 'completed' }, select: { id: true, triggerMessageId: true, replyRootMessageId: true,
+    threadId: true, thread: { select: { channelId: true, channel: { select: { deletedAt: true } } } } } })
+  const run = rows.map(row => runs.find(candidate => candidate.id === row.runId))
+    .find(row => row?.triggerMessageId && row.thread.channel?.deletedAt === null
+      && allowed.has(`channel:${row.thread.channelId}`))
   return run?.triggerMessageId ? { id: run.id, href: buildChannelMessagePath({ channelId: run.thread.channelId,
     threadId: run.threadId, messageId: run.triggerMessageId, rootMessageId: run.replyRootMessageId }) } : null
 }

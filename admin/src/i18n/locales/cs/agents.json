@@ -970,9 +970,10 @@
     "updatePreference": "Aktualizovat předvolbu",
     "procedures": "Naučené postupy",
     "reliable": "Spolehlivý",
+    "unverifiedProcedure": "Neověřený postup. Před použitím zkontrolujte jeho vhodnost a kroky.",
     "lastSuccessfulRun": "Poslední úspěšné spuštění",
     "reliableHelp": "Postup označte jako spolehlivý po kontrole kroků a podmínek použití. Bez připojení to může udělat pouze člověk.",
-    "evidence": "Použito {{applied}}× · úspěšné výsledky: {{passed}} · neúspěšné výsledky: {{failed}}",
+    "evidence": "Použití: {{applied}} · Úspěchy: {{passed}} · Selhání: {{failed}}",
     "stateReasons": {
       "passed_in_runs": "Ověřeno v pozdějších bězích",
       "failed_in_run": "Selhalo při běhu",

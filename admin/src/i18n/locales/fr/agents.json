@@ -966,9 +966,10 @@
     "updatePreference": "Mettre à jour la préférence",
     "procedures": "Procédures apprises",
     "reliable": "Fiable",
+    "unverifiedProcedure": "Procédure non vérifiée. Vérifiez son applicabilité et ses étapes avant de l’utiliser.",
     "lastSuccessfulRun": "Dernière exécution réussie",
     "reliableHelp": "Marquez une procédure comme fiable après avoir vérifié ses étapes et ses conditions. Hors ligne, seule une personne peut le faire.",
-    "evidence": "Appliquée {{applied}} fois · {{passed}} résultats réussis · {{failed}} résultats échoués",
+    "evidence": "Utilisations : {{applied}} · Réussites : {{passed}} · Échecs : {{failed}}",
     "stateReasons": {
       "passed_in_runs": "Confirmée lors d’exécutions ultérieures",
       "failed_in_run": "Échec lors d’une exécution",
