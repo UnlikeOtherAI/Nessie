@@ -3,6 +3,7 @@ import { join } from 'node:path'
 
 import { FOLDER_SYNC_STABLE_MS } from '@nessie/schemas'
 
+import { isSyncMarkerName } from './config.js'
 import { isIgnoredName } from './ignore.js'
 import { FolderSyncFileBusyError, confinedPath, fsPath, hashFile, lstatOrNull, type LocalStat } from './local-fs.js'
 import { localUnchanged } from './reconcile-classify.js'
@@ -64,20 +65,22 @@ export class LocalScanner {
         return
       }
       if (found.type === 'directory') {
+        const names = ignored ? [] : await namesIn(relPath)
+        // Another sync's folder (another team on this computer) holds its marker:
+        // it is that team's mirror, never this team's content to send.
+        if (names?.some(isSyncMarkerName)) return
         items.push(this.item(relPath, 'directory', found, null, now, null))
-        if (!ignored) await walk(relPath)
+        if (names) await walk(relPath, names)
         return
       }
       items.push(await this.file(teamDir, relPath, found, byPath.get(relPath) ?? null, ignored, now))
     }
-    const walk = async (dirRel: string): Promise<void> => {
-      let names: string[]
-      try {
-        names = await readdir(fsPath(dirRel === '' ? teamDir : confinedPath(teamDir, dirRel)))
-      } catch {
-        return
-      }
-      for (const name of names.sort()) {
+    const namesIn = (dirRel: string): Promise<string[] | null> =>
+      readdir(fsPath(dirRel === '' ? teamDir : confinedPath(teamDir, dirRel))).catch(() => null)
+    const walk = async (dirRel: string, listed?: string[]): Promise<void> => {
+      const names = listed ?? await namesIn(dirRel)
+      if (!names) return
+      for (const name of [...names].sort()) {
         const relPath = dirRel === '' ? name : `${dirRel}/${name}`
         const found = await lstatOrNull(join(teamDir, ...relPath.split('/')))
         if (found) await visit(relPath, found, isIgnoredName(name))

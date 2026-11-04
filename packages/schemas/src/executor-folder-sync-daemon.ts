@@ -407,11 +407,13 @@ export const FolderSyncArchiveRequestSchema = signedRequest('archive', {
   pageId: FolderSyncPageIdSchema,
   baseRevision: BaseRevisionSchema,
   /**
-   * The live descendants the plan saw. The server counts them under the tree
-   * lock and answers 409 `subtree_changed` on a difference. Optional only so
-   * earlier bodies parse; the daemon always sends it.
+   * The live descendants the plan saw — the pages the mirror shows below it.
+   * The server refuses an archive that would reach a page the mirror does not
+   * show, and counts the rest under the tree lock (409 `subtree_changed` on a
+   * difference). Required: without it an archive could take pages no
+   * computer ever showed.
    */
-  descendantCount: z.number().int().nonnegative().optional(),
+  descendantCount: z.number().int().nonnegative(),
   /** Set when a person released this delete from a held batch (audited). */
   heldDeleteBatchId: z.string().uuid().nullable(),
 })

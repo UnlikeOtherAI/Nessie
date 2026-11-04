@@ -39,9 +39,12 @@ test('every receipted write carries an operation key, and bodies from before it 
   roundTrips(FolderSyncWriteDocumentRequestSchema, { ...writeDocument, operationKey: ids.operation })
   assert.equal(FolderSyncWriteDocumentRequestSchema.safeParse({ ...writeDocument, operationKey: 'k1' }).success, false)
 
-  roundTrips(FolderSyncArchiveRequestSchema, archive)
+  // An archive without the descendants its plan saw no longer parses: it could reach pages no mirror showed.
+  assert.equal(FolderSyncArchiveRequestSchema.safeParse(archive).success, false)
+  roundTrips(FolderSyncArchiveRequestSchema, { ...archive, descendantCount: 0 })
   roundTrips(FolderSyncArchiveRequestSchema, { ...archive, operationKey: ids.operation, descendantCount: 0 })
-  assert.equal(FolderSyncArchiveRequestSchema.safeParse({ ...archive, operationKey: 7 }).success, false)
+  const badKey = { ...archive, descendantCount: 0, operationKey: 7 }
+  assert.equal(FolderSyncArchiveRequestSchema.safeParse(badKey).success, false)
 
   const upload = {
     ...signed('upload_begin'), sessionKey: ids.key, filename: 'scan.pdf', mime: 'application/pdf',
@@ -169,9 +172,12 @@ test('preserved is an entry state, and up to date needs nothing pending or open'
   assert.equal(FolderSyncEntryStateSchema.parse('preserved'), 'preserved')
   const settled = { ...counts, pendingUploads: 0, pendingDownloads: 0, waiting: 0, openConflicts: 0 }
   assert.equal(folderSyncCountsAreSettled(settled), true)
-  // Errors, held deletes and skipped items are shown, but do not unsettle the state.
-  assert.equal(folderSyncCountsAreSettled({ ...settled, errors: 2, heldDeletes: 1, notSynced: 4 }), true)
-  for (const field of ['pendingUploads', 'pendingDownloads', 'waiting', 'openConflicts'] as const) {
+  // Skipped items are shown, but do not unsettle the state.
+  assert.equal(folderSyncCountsAreSettled({ ...settled, notSynced: 4 }), true)
+  // An entry resting in error holds a change that is in neither place, and a
+  // held deletion waits for a person: neither is up to date (the console,
+  // tray and menu bar already refuse both).
+  for (const field of ['pendingUploads', 'pendingDownloads', 'waiting', 'openConflicts', 'errors', 'heldDeletes'] as const) {
     assert.equal(folderSyncCountsAreSettled({ ...settled, [field]: 1 }), false, field)
   }
 })
