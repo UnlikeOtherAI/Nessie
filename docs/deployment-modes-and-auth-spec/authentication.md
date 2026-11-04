@@ -242,7 +242,49 @@ Claims:
 - alongside the access token, every minting route sets a **rotating refresh token** in an httpOnly cookie (`nessie_refresh`, or the sign-in's own `nessie_refresh_<slot>` — see "Multiple signed-in accounts" below — scoped to `/api/auth`); the client silently renews via `POST /api/auth/refresh` on app start, before the access JWT expires, when a request receives a 401, and when a resumed app is already within its renewal window
 - app startup, API 401 recovery and request-admission `403`s ([admission recovery](admission-recovery.md))
   use one in-process single-flight coordinator, because a rotating refresh cookie may be
-  consumed only once. Authenticated data queries mount only after session restoration completes
+  consumed only once. Authenticated data queries mount only after session restoration
+  completes, except on a return visit that paints from its session snapshot (below)
+- **startup restoration reads the bearer's own `exp` first** (`accessTokenTiming`,
+  `admin/src/lib/access-token-timing.ts`; never trusted as admission). An
+  expired bearer, or a renewable one inside the two-minute renewal leeway, goes
+  straight to `POST /api/auth/refresh` — the `/me` that was known to fail is
+  not sent. Expiry is not a refusal: nothing is withheld and the disk read
+  snapshot is not retired, so a renewal into the same entitlements opens on the
+  device's cached reads; the renewal's answer admits or ends the session. Only
+  a refusal — a `401` or `403` answer to a bearer that was sent — withholds and
+  retires. A fresh or opaque bearer is checked with `GET /api/auth/me`
+- **a return visit paints from its session snapshot.** After every applied
+  session and every admitted `/me`, the browser keeps that `me` in
+  `localStorage` (`nessie.admin.session-snapshot`,
+  `admin/src/lib/session-snapshot-storage.ts`), bound by a SHA-256 digest of
+  the API origin, account slot and bearer — the bearer itself is not copied —
+  and without the per-read `detectedCountry`. A mount whose stored renewable
+  bearer has a readable `exp`, is not behind the sign-out marker, and has a
+  snapshot for exactly that bearer, slot and origin starts `authenticated` on
+  it, activates its content generation and paints the shell and the device's
+  read cache at once — whether that bearer is fresh, due or expired. Behind it
+  the startup restore re-reads `/me` for a fresh bearer, or renews a due or
+  expired one through the coordinator while the data reads wait on that one
+  renewal (below) and then run with the new bearer: no loading screen and no
+  doomed `/me`. The renewal still decides: a definitive `401` ends the session
+  as always, and a transient failure keeps the retry ladder with the snapshot
+  still painted. A changed `me` replaces the snapshot through the same query
+  boundary as a renewal (a changed team or entitlement retires the painted
+  content); `unauthenticated` and `refused` answers withhold it and recover as
+  any startup does. The snapshot is a display hint, never admission: every
+  request is still admitted by the server, a withheld or refused session and
+  first-run setup drop it, it is cleared with the bearer (`clearStoredToken`:
+  sign-out, account removal, a peer tab's sign-out), an account switch
+  replaces it, and an imported session or a site-agent frame never keeps one
+- **a tab coming back renews before it asks.** Background timers are throttled
+  or frozen, so `useAccessTokenRenewal` re-checks the bearer on `focus`,
+  `visibilitychange`→visible, `pageshow` and `online` and renews at once when it
+  is due. Every API-client request asks first (`renewBeforeRequest`, client-core's
+  API client): a renewable bearer already past its `exp` waits for the
+  coordinator's one in-flight refresh and sends the renewed bearer, so the
+  refetches a return triggers (React Query's refetch on focus and reconnect)
+  never pay a `401` first. A bearer that is due but still valid is sent while
+  the renewal runs
 - a production Tauri window is pinned to the top-level hosted admin origin
   `https://app.nessie.works`, rather than an embedded `tauri://localhost`
   bundle. The latter makes the API refresh cookie third-party in macOS WebKit,
@@ -372,7 +414,8 @@ above). The contract is [multiple-accounts.md](multiple-accounts.md).
 
 - `proj` and `team` claims are the user's **active** project and team, not their only one
 - local/non-UOA project/team switching: `POST /api/auth/switch-context` with `{ organizationId, projectId, teamId }` → issues a new JWT with updated claims (and rotates the refresh cookie)
-- UOA team switching: `POST /api/auth/uoa/team` with external `{ organizationId, teamId }` → rescope-rotates the bound UOA/local refresh family and issues the corresponding JWT without leaving the app
+- UOA team switching: `POST /api/auth/uoa/team` with external `{ organizationId, teamId }` → rescope-rotates the bound UOA/local refresh family and issues the corresponding JWT without leaving the app; with `browserHandoff: true` a team that has a path address is answered as `tenantHandoff: { url }` (its `/channels`, carrying a proof for the rotated session), so the browser leaves without `GET /api/hosts/address` and `POST /api/auth/tenant-handoff`
+- redeeming a handoff or landing entry through `POST /api/auth/refresh` answers `tenantTeam: { externalOrgId, externalTeamId }` when the proof names the team its issuer verified
 - the active project/team determines the default scope for channel listing, agent discovery, and policy evaluation
 
 #### Server-side signing secret
@@ -399,14 +442,33 @@ below is unaffected and is the only way into a hosted or self-hosted install.
 
 For SSO providers, the flow is:
 1. frontend requests an authorize URL with PKCE and an explicit redirect URI
-2. web frontend navigates to the SSO provider and returns to `/login?code=...`
+2. web frontend navigates to the SSO provider and returns to `/login?code=...`,
+   where the callback completes in place: `LoginRoute` shows the one waiting card
+   (`TeamOpeningCard`) instead of the form while the callback is in the address,
+   and nothing redirects it to another route first
 3. Tauri desktop opens the authorize URL in the system browser and returns via
    `nessie://auth/callback?code=...`
-4. frontend calls `POST /api/auth/session` with `{ providerId, code, codeVerifier, redirectUri }`
+4. frontend calls `POST /api/auth/session` with `{ providerId, code, codeVerifier, redirectUri }`,
+   plus `browserHandoff: { targetUrl }` when a browser is returning to a team address
 5. API exchanges code for user info, creates or matches the user, issues JWT
+6. for a UOA exchange with `browserHandoff`, when the exchanged directory holds
+   the team the address names, the response also carries
+   `tenantHandoff: { url }` — the address with a handoff proof for the family
+   the exchange just issued — and the browser leaves for it directly. Otherwise
+   the field is absent and the browser resolves the address, switches team and
+   requests a handoff as before. The field never refuses a sign-in; the
+   `expectedTeam` recovery exchange answers it the same way.
+   [Team hostnames](../standards/team-hosts.md#the-selected-sign-in-follows-a-browser-across-origins)
+   owns the rules.
 
 The always-mounted callback owner handles web `/login`, Tauri deep links, and
 the iOS/Android WebView bridge through the same single-claim completion path.
+`ExternalAuthRouterBridge` hands the hub the location only when it is `/login`
+with a callback query, after it has registered the router navigator; native
+callbacks arrive through `hub.handleNativeUrl` and never touch a web route. A
+completion whose payload carries a `tenantHandoff` for the requested origin
+forgets the tenant return and replaces the document with it; any other
+completion navigates in-app as before.
 External authorization is single-flight until callback completion conclusively
 clears the pending intent. The intent survives an app or WebView reload, and a
 native callback is retained and redelivered until the SPA acknowledges completed

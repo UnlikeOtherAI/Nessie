@@ -127,8 +127,8 @@ test('the root route observes every sign-in path and completed callback', () => 
     readSource('../src/layouts/tenant/TenantReturnHandoff.tsx'),
     /history\.(?:replaceState|pushState)\(/,
   )
-  // Sign-in finishes on more than one screen — /login, /login/completing, and
-  // a desktop or mobile session import — so it must not live on any of them.
+  // Sign-in finishes on more than one path — the /login callback, a desktop
+  // or mobile deep link, and a session import — so it must not live on any of them.
   assert.doesNotMatch(readSource('../src/pages/LoginPage.tsx'), /TenantReturnHandoff/)
 })
 

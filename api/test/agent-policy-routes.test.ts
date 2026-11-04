@@ -63,6 +63,8 @@ test('owner agent listing never includes unbound agents from another org', async
             )
           : rows,
     },
+    // No visible room, so no activity query follows.
+    channel: { findMany: async () => [] },
   } as unknown as PrismaClient
 
   const agents = await listAgentsForUser(

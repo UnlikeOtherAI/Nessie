@@ -18,6 +18,7 @@
     }
   },
   "scripts": {
+    "test:tool-results": "node --test --test-concurrency=1 --import tsx src/run/tool-util.test.ts src/run/tool-original-output.test.ts src/run/builtin-handlers/http-fetch.test.ts src/run/agentic-loop.test.ts",
     "test:collab-presence": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/pa-tools/collaboration-presence.test.ts src/run/pa-tools/spreadsheet-presence.test.ts test/db/knowledge-presence-tool.test.ts test/db/spreadsheet-agent-run.test.ts",
     "test:worker-receipts": "node --test --test-concurrency=1 --import tsx src/run/worker-report-receipts.test.ts src/run/completion-review-diagnostics.test.ts src/run/generic-worker-result.test.ts src/run/generic-worker-persistence.test.ts src/run/follow-up-review.test.ts src/run/execute/run-inference.test.ts src/run/execute/completion-review-lanes.test.ts src/run/execute/prompt.test.ts test/db/generic-worker-pipeline.test.ts",
     "test:knowledge-folders": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/knowledge-folder.test.ts src/run/pa-tools/ticket-context.test.ts src/run/tool-catalog-adapter.test.ts",
@@ -25,7 +26,8 @@
     "test:client-tasks-chat": "tsx test-harness/client-tasks.ts",
     "test:client-tasks": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/clients-identity-tool.test.ts test/clients-reply-toolset.test.ts src/run/execute/operator-write-gate.test.ts src/run/project-operator-admission.test.ts",
     "test:agent-document-home": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/knowledge-compose.test.ts src/run/pa-tools/knowledge-edit.test.ts",
-    "test:document-workflow": "node --test --test-concurrency=1 --import tsx test/document-sections.test.ts test/db/document-workflow.test.ts",
+    "test:agent-page-queries": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/agent-conversation-isolation.test.ts test/db/agent-conversation-directory-authority.test.ts test/db/agent-conversation-updates.test.ts",
+    "test:document-workflow":"node --test --test-concurrency=1 --import tsx test/document-sections.test.ts test/db/document-workflow.test.ts",
     "test:document-extraction": "node --test --test-concurrency=1 --import tsx test/document-extraction.test.ts test/document-ocr.test.ts test/knowledge-document-reading.test.ts test/pdf-text.test.ts test/knowledge-extract.test.ts src/run/pa-tools/attachment-pdf.test.ts src/run/pa-tools/attachment-text.test.ts src/run/pa-tools/knowledge.test.ts",
     "test:live-directory": "node --test --test-concurrency=1 --import tsx src/run/mention-people.test.ts test/mention-alerts.test.ts test/db/run-completion-recovery.test.ts",
     "test:calls": "node --test --test-concurrency=1 --import tsx test/call-ring-dispatch.test.ts test/db/call-lifecycle.test.ts test/db/call-agent-tools.test.ts",
