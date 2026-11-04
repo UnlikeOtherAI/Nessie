@@ -49,20 +49,21 @@ const insideOrEqual = (root: string, candidate: string): boolean => {
 
 /**
  * The absolute path of `relPath` under `root`. Refuses an absolute path, an
- * empty, `.` or `..` segment, NUL, a backslash, a drive or stream colon, and
- * anything that would resolve outside `root`.
+ * empty, `.` or `..` segment, NUL, a backslash, a drive or stream colon on
+ * Windows, and anything that would resolve outside `root`. Absolute Windows
+ * paths are refused on every host; ordinary POSIX colons remain valid.
  */
 export const confinedPath = (root: string, relPath: string): string => {
   if (relPath === '') return resolve(root)
   const segments = relPath.split('/')
   for (const segment of segments) {
     if (segment === '' || segment === '.' || segment === '..' || /[\0\\]/u.test(segment)
-      || segment.includes(':')) {
+      || (process.platform === 'win32' && segment.includes(':'))) {
       throw new FolderSyncPathRefusedError(`Refused path segment in ${JSON.stringify(relPath)}.`)
     }
   }
   const absolute = resolve(root, ...segments)
-  if (isAbsolute(relPath) || !insideOrEqual(resolve(root), absolute)) {
+  if (isAbsolute(relPath) || win32.isAbsolute(relPath) || !insideOrEqual(resolve(root), absolute)) {
     throw new FolderSyncPathRefusedError(`${JSON.stringify(relPath)} leaves the sync folder.`)
   }
   return absolute

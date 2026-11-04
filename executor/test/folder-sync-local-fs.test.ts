@@ -39,8 +39,15 @@ const tempRoot = async (t: test.TestContext) => {
 test('confinement refuses climbing, absolute, empty and NUL segments', () => {
   const root = join(tmpdir(), 'team')
   assert.equal(confinedPath(root, 'Space/a.md'), join(root, 'Space', 'a.md'))
-  for (const bad of ['../x', 'a/../../x', '/etc/passwd', 'a//b', './a', 'a/\0b', 'a\\b', 'C:/x', 'C:x', 'a:stream', 'Space/a:stream']) {
+  for (const bad of ['../x', 'a/../../x', '/etc/passwd', 'a//b', './a', 'a/\0b', 'a\\b', 'C:/x', 'c:/x']) {
     assert.throws(() => confinedPath(root, bad), FolderSyncPathRefusedError, bad)
+  }
+  if (windows) {
+    for (const bad of ['C:x', 'a:stream', 'Space/a:stream']) {
+      assert.throws(() => confinedPath(root, bad), FolderSyncPathRefusedError, bad)
+    }
+  } else {
+    assert.equal(confinedPath(root, 'Space/a:stream'), join(root, 'Space', 'a:stream'))
   }
 })
 
