@@ -22,6 +22,14 @@ export const createCrmRecordWatchService = (deps: CrmProfileDeps) => {
     return { authority, where }
   }
   return {
+    async targets(actor: AuthorizedActionContext, scope: Scope) {
+      await ready(actor, scope)
+      const agents = await deps.prisma.agent.findMany({
+        where: crmRecordWatchAgentWhere(actor.tenant.organizationId, scope.teamId, actor.actor.actorId),
+        select: { id: true },
+      })
+      return { agentIds: agents.map(agent => agent.id) }
+    },
     async get(actor: AuthorizedActionContext, scope: Scope) {
       const { where } = await ready(actor, scope)
       const watch = await deps.prisma.commsCrmRecordWatch.findFirst({ where })

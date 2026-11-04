@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CrmRecordWatchResponseSchema, type CrmObject, type CrmWatchConfig } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -16,6 +17,11 @@ export const useCrmRecordWatch = (schema: CrmObject | null, recordId: string) =>
     queryFn: async () => CrmRecordWatchResponseSchema.parse(await api.get(path(schema!, recordId))),
     refetchInterval: 30_000,
   })
+  const targets = useQuery({ queryKey: [...key, 'targets'],
+    enabled: Boolean(schema && recordId && schema.provider === 'deepcrm'),
+    queryFn: async () => z.object({ agentIds: z.array(z.string().uuid()) }).parse(
+      await api.get(`${path(schema!, recordId)}/targets`)),
+  })
   const update = useMutation({
     mutationFn: async (input: CrmWatchConfig & { expectedRevision: number | null }) => {
       if (!schema) throw new Error('CRM_SCOPE_NOT_FOUND')
@@ -25,5 +31,5 @@ export const useCrmRecordWatch = (schema: CrmObject | null, recordId: string) =>
     },
     onSuccess: value => { client.setQueryData(key, value) },
   })
-  return { query, update }
+  return { query, update, targets }
 }

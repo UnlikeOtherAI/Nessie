@@ -86,10 +86,24 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
     target: 'me', agentId: null }, events: [{ ...event('13', 'unlink'), relation_type: 'task_about' }],
     actor, requestId: randomUUID() })
   assert.equal(judged.match, false)
+  const target = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id,
+    projectId: project.id, name: 'Account watcher', agentKind: 'shared', visibility: 'team' } })
+  await prisma.commsCrmRecordWatch.update({ where: { id: watch.id }, data: { cursor: '10',
+    revision: { increment: 1 }, level: 'any', target: 'agent', agentId: target.id } })
+  events = [{ ...event('11'), group_id: randomUUID() }]
+  await checkCrmRecordWatch(deps, await load())
+  const agentReceipt = await prisma.commsCrmWatchDelivery.findFirstOrThrow({
+    where: { watchId: watch.id }, orderBy: { createdAt: 'desc' } })
+  const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: agentReceipt.id } })
+  assert.equal(kickoff.role, 'system')
+  assert.equal(kickoff.content.includes('PRIVATE HUMAN VALUE'), false)
+  assert.match(kickoff.content, new RegExp(watch.recordId))
+  assert.equal(await prisma.run.count({ where: { agentId: target.id, threadId: kickoff.threadId } }), 1)
+  assert.equal(await count(), 3)
   await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: user.id } })
   const revoked = await load()
   await checkCrmRecordWatch(deps, revoked)
   await checkCrmRecordWatch(deps, revoked)
   assert.equal((await load()).health, 'needs_sign_in')
-  assert.equal(await count(), 3, 'one actionable health notice, even on replay')
+  assert.equal(await count(), 4, 'one actionable health notice, even on replay')
 })

@@ -14,6 +14,7 @@ export const createWatchFixture = () => {
     setHealth: health => { watch = { ...watch, health } },
     async respond(route, request) {
       const path = new URL(request.url()).pathname
+      if (path.endsWith('/watch/targets')) return json(route, { agentIds: [agentId] })
       if (path.endsWith('/watch')) {
         if ((request.method() === 'GET' && readFailure) || (request.method() === 'PUT' && failure))
           return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({
@@ -32,7 +33,9 @@ export const createWatchFixture = () => {
       }
       if (path === '/api/agents') return json(route, [{ id: agentId, name: 'Account watcher',
         organizationId: base.ids.organization, teamId: base.ids.team, agentKind: 'shared', visibility: 'team',
-        executionMode: 'inference', systemManaged: false, systemType: null, deletedAt: null }])
+        role: 'Watch CRM updates', status: 'idle', lastActivityAt: '2026-11-04T12:00:00Z', todosEnabled: false,
+        createdAt: '2026-11-04T12:00:00Z', updatedAt: '2026-11-04T12:00:00Z', channelIds: [],
+        systemManaged: false }])
       return base.respond(route, request)
     },
   }

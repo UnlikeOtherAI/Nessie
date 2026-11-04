@@ -26,7 +26,8 @@ configuration revision is unchanged. Native failures retry without advancing.
 Changes to settings fence in-flight work, including an off/on sequence.
 
 Any change matches factual events directly. Structure matches link/unlink,
-merge/unmerge, delete/restore/erase and schema kinds. Significant/custom meaning
+merge/unmerge, delete/restore/erase and schema kinds. Links to notes, activities
+and follow-up tasks are excluded from the structural level. Significant/custom meaning
 is judged by the configured model; there are no phrase heuristics. The judgement
 uses about 200 fixed tokens, the explicit criteria and at most 8 KB of redacted
 event evidence, with a small JSON result. An incomplete trailing mutation is
