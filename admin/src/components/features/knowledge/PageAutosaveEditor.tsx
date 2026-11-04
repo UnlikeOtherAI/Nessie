@@ -197,6 +197,7 @@ export const PageAutosaveEditor = ({
   return (
     <div className="h-full">
       <KnowledgePane
+        shareDocument={page ?? undefined}
         bottomActions={actions}
         hideNavigation={hideNavigation}
         onBack={onBack}
