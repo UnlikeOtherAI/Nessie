@@ -269,7 +269,8 @@ test('one JSON fence from a local writer is formatting, while prose and multiple
 
 test('unused blank document fields do not kill factual capture, while incomplete procedures still fail', () => {
   const fact = { kind: 'knowledge', content: 'Retry allowance is three.', importance: 0.5,
-    sourceMessageIds: [ids[0]], descriptor: '', applicability: '  ' }
+    sourceMessageIds: [ids[0]], descriptor: '', applicability: '  ', procedure: null,
+    uncertainty: null, provenance: null, supersedes: null }
   const parsed = parseMemoryExtractionJson(JSON.stringify({ candidates: [fact] }))
   assert.ok(MemoryConsolidationExtractionSchema.safeParse(parsed).success)
   assert.deepEqual(parsed, { candidates: [{ kind: fact.kind, content: fact.content,

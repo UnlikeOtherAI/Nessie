@@ -17,6 +17,7 @@ import {
   parseTeamId,
   parseThreadId,
   parseUserId,
+  MemoryConsolidationExtractionSchema,
   type AuthorizedActionContext,
   type MemoryConsolidationInferenceOrigin,
 } from '@nessie/schemas'
@@ -208,8 +209,8 @@ export const createMemoryCandidateExtractor = (
     }),
   })
 
-  // Meter the provider result before parsing it. A malformed response is still
-  // real spend and the queue retry may make a later, separately-metered call.
+  // Meter even a refused result. Retrying transport failures is useful;
+  // repeating the same completed, invalid proposal is not a recovery strategy.
   await (deps.recordUsage ?? recordInferenceUsage)(deps.prisma, {
     attribution: input.origin,
     invocations: result.invocations,
@@ -217,7 +218,19 @@ export const createMemoryCandidateExtractor = (
   if (result.status !== 'completed' || typeof result.finalAnswer !== 'string') {
     throw new Error('Memory extraction inference did not complete')
   }
-  return parseMemoryExtractionJson(result.finalAnswer)
+  let parsed: unknown
+  try { parsed = parseMemoryExtractionJson(result.finalAnswer) } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error
+    console.warn('[worker.memory] Refused malformed extraction JSON', { sourceRunId: input.sourceRunId })
+    return { candidates: [] }
+  }
+  const validated = MemoryConsolidationExtractionSchema.safeParse(parsed)
+  if (!validated.success) {
+    console.warn('[worker.memory] Refused invalid extraction candidates', { sourceRunId: input.sourceRunId,
+      issues: validated.error.issues.slice(0, 4).map(issue => ({ code: issue.code, path: issue.path })) })
+    return { candidates: [] }
+  }
+  return validated.data
 }
 
 
@@ -233,7 +246,8 @@ export const parseMemoryExtractionJson = (output: string): unknown => {
       // Local writers sometimes fill the displayed learned-document fields with
       // blanks even though the instructions say to omit them for plain facts.
       // Required procedural fields keep their strict validation downstream.
-      for (const key of ['descriptor', 'applicability']) {
+      for (const key of ['descriptor', 'applicability', 'procedure', 'uncertainty', 'provenance', 'supersedes']) {
+        if (candidate[key] === null) delete candidate[key]
         if (typeof candidate[key] === 'string' && !candidate[key].trim()) delete candidate[key]
       }
     }
