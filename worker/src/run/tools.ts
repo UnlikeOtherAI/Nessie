@@ -1,9 +1,10 @@
 import { dispatchFileTool } from './file-tool-dispatch.js'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
-import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID } from '@nessie/runtime'
+import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID } from '@nessie/runtime'
 import { runNessieLink } from './nessie-link.js'
 import { runSystemToolFeedback } from './system-tool-feedback.js'
 import { runMemorySaveTool, runMemorySearchTool } from './pa-tools/memory-tools.js'
+import { runMemoryReadTool } from './pa-tools/memory-read.js'
 import { TASK_SET_TOOL_RUNNERS, runTaskSetTool } from './task-set-tools.js'
 import { resolveDashboardToolServices } from './pa-tools/dashboard-context.js'
 import { runDashboardTool } from './pa-tools/dashboards.js'
@@ -203,6 +204,10 @@ const executeBuiltinToolUncorrected = async (
     case MEMORY_SEARCH_TOOL_ID:
       return wrapTool(inputSummary, async () => ({
         outputPreview: await runMemorySearchTool(context, { limit: args.limit, query: String(args.query ?? '') }),
+      }))
+    case MEMORY_READ_TOOL_ID:
+      return wrapTool(inputSummary, async () => ({
+        outputPreview: await runMemoryReadTool(context, { id: String(args.id ?? ''), offset: args.offset }),
       }))
     case MEMORY_SAVE_TOOL_ID:
       return wrapTool(inputSummary, async () => ({

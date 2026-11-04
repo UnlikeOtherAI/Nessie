@@ -1,0 +1,29 @@
+import { learningMetadataOf, type SearchResult } from '@nessie/memory'
+
+import type { MemoryEntry } from './memory-budget.js'
+
+export type RecalledThought = Pick<SearchResult, 'content' | 'id' | 'similarity'> & { metadata?: unknown }
+
+export const memoryIndexEntry = (memory: RecalledThought): MemoryEntry => {
+  const learning = learningMetadataOf(memory.metadata)
+  return {
+    id: memory.id,
+    text: learning ? `${learning.descriptor} (applies: ${learning.applicability.slice(0, 120)})` : memory.content.trim(),
+    reference: learning ? `[memory ${memory.id}, ${learning.state === 'active' ? 'active' : 'candidate'}]`
+      : `[memory ${memory.id}]`,
+    ...(Number.isFinite(memory.similarity) ? { score: memory.similarity } : {}),
+  }
+}
+
+export const memoryIndexParts = (memories: readonly RecalledThought[], toolNames?: ReadonlySet<string>) => {
+  const procedures: MemoryEntry[] = []
+  const thoughts: MemoryEntry[] = []
+  for (const memory of memories) {
+    const learning = learningMetadataOf(memory.metadata)
+    if (!learning) { thoughts.push(memoryIndexEntry(memory)); continue }
+    if (!['candidate', 'provisional', 'active'].includes(learning.state)) continue
+    if (toolNames && learning.toolNames.length && !learning.toolNames.some(name => toolNames.has(name))) continue
+    procedures.push(memoryIndexEntry(memory))
+  }
+  return { procedures, thoughts }
+}
