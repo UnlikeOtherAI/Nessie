@@ -115,3 +115,9 @@ The harness may pin a verified serving context window through the existing
 run metadata using --context-window. The small aliases serve 32768 tokens;
 do not use their unknown-name 100000-token default for a retention claim.
 This configures the measured provider capacity and does not inject a summary.
+
+The native reference now exercises both idempotent kb_folder_create operations
+against the common-world folder setup. Its reply says it ensured the folder.
+This grounds the folder operation in actual tool evidence, alongside list and
+compose; an unsuccessful native reference aborts preparation and retains its
+run for inspection. No held-out result has been used to make this change.

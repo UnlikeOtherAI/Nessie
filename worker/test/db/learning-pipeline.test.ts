@@ -236,6 +236,9 @@ runDatabaseTest('NF-09 starts every arm in the same agent documents home without
     const prepared = await s.harness.prepare(fixture, arm, 1)
     const { organizationId, agentId } = prepared.org.scope
     try {
+      const folderCalls = await s.harness.context.prisma.toolCall.count({ where: {
+        runId: prepared.episodeRuns[0]!.runId, toolName: 'kb_folder_create', success: true } })
+      assert.equal(folderCalls, 2, 'the reference actually exercises both idempotent folder operations')
       const spaces = await s.harness.context.prisma.knowledgeSpace.findMany({
         where: { organizationId, deletedAt: null }, select: { ownerAgentId: true } })
       assert.deepEqual(spaces.map(space => space.ownerAgentId), [agentId], 'the reference is in the agent home')

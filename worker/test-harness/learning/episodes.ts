@@ -60,6 +60,15 @@ export const replayEpisode = async (context: HarnessContext, org: ArmOrganizatio
   if (fixture.world) context.worlds.activate(org.scope.organizationId, openWorld(fixture, episode.snapshot, 'learning'))
   try {
     const run = await scriptedTurn(context, org, fixture, episode)
+    if (fixture.id === 'NF-09') {
+      const calls = await context.prisma.toolCall.findMany({ where: { runId: run.runId,
+        toolName: { startsWith: 'kb_' } }, select: { toolName: true, success: true } })
+      const expected = ['kb_list', 'kb_folder_create', 'kb_folder_create', 'kb_document_compose'].sort()
+      if (calls.some(call => call.success !== true)
+        || JSON.stringify(calls.map(call => call.toolName).sort()) !== JSON.stringify(expected)) {
+        throw new Error(`Native reference tools did not all succeed; inspect run ${run.runId} in organisation ${org.scope.organizationId}.`)
+      }
+    }
     await context.prisma.message.create({ data: { threadId: run.threadId, role: 'user', content: episode.feedback,
       userId: org.scope.userId } })
     const messages = await context.prisma.message.findMany({ where: { threadId: run.threadId },
