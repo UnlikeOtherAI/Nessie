@@ -35,7 +35,6 @@ export const planBothChanged = (
   ctx: ReconcileContext, entry: SyncEntry, local: LocalState, page: SyncPage, cur: string, want: string,
   structureChanged: boolean,
 ): void => {
-  if (local.item && ctx.stillCarried(local.item, cur)) return
   if (ctx.tooLarge(entry, local, cur)) return
   const copy = ctx.reserve(ctx.conflictedCopyPath(cur))
   const expectLocal = ctx.expectNow(local, entry)

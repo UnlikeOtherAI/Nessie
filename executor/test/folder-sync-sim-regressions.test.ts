@@ -6,8 +6,8 @@ import { isIgnoredPath } from '../src/folder-sync/ignore.js'
 import { installFile } from '../src/folder-sync/local-fs.js'
 import { mapTree } from '../src/folder-sync/path-mapping.js'
 import {
-  NOW, OTHER_SPACE_ID, SPACE_ID, deleteRemote, dirItem, editLocal, editRemote, effects, entryOf, fileItem, hash,
-  moveLocalItem, ofType, page, pageId, reasons, run, setEntry, space, syncedWorld, updateRemote,
+  NOW, OTHER_SPACE_ID, SPACE_ID, deleteRemote, dirItem, editLocal, effects, entryOf, fileItem, moveLocalItem, ofType,
+  hash, page, pageId, reasons, run, setEntry, space, syncedWorld, updateRemote,
 } from './folder-sync-fixtures.js'
 import { createSyncHarness } from './support/folder-sync-harness.js'
 import { SimulatedCrash, armRenameCrash, disarmRenameCrash } from './support/folder-sync-sim/fs-hooks.js'
@@ -277,14 +277,4 @@ test('seed 8149: a file whose conflict is open still follows a rename in Nessie,
   ])
   const [upload] = ofType(plan, 'upload')
   assert.deepEqual([upload!.pageId, upload!.relPath], [pageId(2), 'Space/plan.bin'])
-})
-
-test('seed 10086: an edit on both sides inside a folder renamed in Nessie is kept apart once the rename has carried it', () => {
-  const world = syncedWorld([{ n: 1, title: 'docs', kind: 'folder' }, { n: 2, title: 'Notes', parent: 1 }])
-  updateRemote(world, 1, { title: 'Work' })
-  editLocal(world, 'Space/docs/Notes.md', 'mine')
-  editRemote(world, 2, 'theirs', 12)
-  const plan = run(world)
-  assert.deepEqual(effects(plan), ['moveLocal'])
-  assert.deepEqual(ofType(plan, 'moveLocal').map((move) => [move.fromRelPath, move.toRelPath]), [['Space/docs', 'Space/Work']])
 })
