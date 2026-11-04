@@ -19,12 +19,14 @@ import {
   runDelegatesToRequestingPerson,
   type DelegatedRunFacts,
 } from '../delegated-identity.js'
-import type { RetrievedMemory, RunContext } from './types.js'
+import type { RunContext } from './types.js'
 import type { RequestedReadAsker } from './disclosure-basis.js'
 import { type PrivateTodoRecallScope } from './agent-todo-disclosure.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
-import { buildLearnedContext, type LearnedRecall } from '../learned-memory.js'
+import { buildLearnedContext, type LearnedContext, type LearnedRecall } from '../learned-memory.js'
 import { learnedRecallFor, learnedShownByThoughts, type RecallDeps } from './learned-recall.js'
+import { memorySectionBudgetTokens, packMemorySection, renderMemorySection, type MemoryEntry,
+  type RenderedMemorySection } from './memory-budget.js'
 
 import { admitRememberedThoughtLineage, isSuppressedMemory, recallLineageGate,
   requiresMemoryDestinationContainment, requiresProjectWriteRecallContainment, retainThoughtsWithLineage,
@@ -36,7 +38,6 @@ export { admitRememberedThoughtLineage, recallLineageGate, readsRoomHistoryAsRoo
 import { recallExplicitPersonalPreferences } from './personal-preference-recall.js'
 
 const MAX_MEMORY_RESULTS = 5
-const MAX_MEMORY_CONTEXT_LENGTH = 220
 
 
 /**
@@ -89,26 +90,34 @@ export const runDelegationFacts = (context: {
  */
 export { requiresMemoryDestinationContainment } from './memory-lineage.js'
 
-const truncateForContext = (value: string, maxLength: number): string =>
-  value.length <= maxLength ? value : `${value.slice(0, maxLength - 3)}...`
-
 const LEADING_SECTION_TAG_REGEX = /^\s*\[[A-Za-z][A-Za-z\s/-]{0,24}\]\s*/
 
 export const stripLeadingSectionTag = (text: string): string =>
   text.replace(LEADING_SECTION_TAG_REGEX, '')
 
-export const buildMemoryContext = (memories: RetrievedMemory[]): string | null => {
-  if (memories.length === 0) {
-    return null
-  }
+/** Recalled thoughts as candidate lines, in rank order, scored by their similarity. */
+type RecalledThought = Pick<SearchResult, 'content' | 'id' | 'similarity'>
 
-  const lines = memories.map(
-    (memory, index) =>
-      `${index + 1}. ${truncateForContext(memory.content.trim(), MAX_MEMORY_CONTEXT_LENGTH)}`,
-  )
+const thoughtEntries = (memories: readonly RecalledThought[]): MemoryEntry[] => memories.map((memory) => ({
+  id: memory.id,
+  text: memory.content.trim(),
+  ...(Number.isFinite(memory.similarity) ? { score: memory.similarity } : {}),
+}))
 
-  return ['Relevant long-term memories:', ...lines].join('\n')
-}
+/**
+ * The run's memory block as the prompt carries it: the thoughts and learned
+ * entries a recall kept (`retrieveRunRecall` already fitted them to the
+ * budget), and the tokens each section costs, for Timing.
+ */
+export const buildMemoryContext = (input: {
+  memories: readonly RecalledThought[]
+  learned?: LearnedContext | null
+}): RenderedMemorySection => renderMemorySection({
+  cards: input.learned?.cards ?? [],
+  learned: input.learned?.learned ?? [],
+  procedures: [],
+  thoughts: thoughtEntries(input.memories),
+})
 
 /** Which memory tools a run holds, from its resolved toolset. */
 export type MemoryToolFacts = { hasSave: boolean; hasSearch: boolean }
@@ -398,8 +407,11 @@ export const recallMemories = async (
 /**
  * A run's whole recalled context at setup: its thoughts and, when the memory
  * service is set up for the agent, the person's card and what was discovered,
- * the learned half deduplicated against thoughts it was admitted from. A
- * failed search continues without memories.
+ * the learned half deduplicated against thoughts it was admitted from — fitted
+ * to the memory budget for the run's model window (`packMemorySection`). Only
+ * what fits comes back, so only what the model reads is marked injected; what
+ * was left out is logged with the run id. A failed search continues without
+ * memories.
  */
 export const retrieveRunRecall = async (
   deps: RecallDeps,
@@ -408,14 +420,29 @@ export const retrieveRunRecall = async (
   prompt: string,
   liveEntitlements?: LiveEntitlements,
   options: { holdsProjectWriteTools?: boolean; privateTodoScope?: PrivateTodoRecallScope } = {},
-): Promise<{ learnedContext: string | null; memories: SearchResult[] }> => {
+): Promise<{ learnedContext: LearnedContext | null; memories: SearchResult[] }> => {
   try {
     const { learned, memories } = await recallMemories(deps, context, payload, prompt, liveEntitlements, options)
+    const candidates = learned
+      ? buildLearnedContext(learned, { skipRevisionIds: learnedShownByThoughts(memories, learned) })
+      : null
+    const packed = packMemorySection({
+      budgetTokens: memorySectionBudgetTokens(context.run.modelContextWindowTokens),
+      cards: candidates?.cards ?? [],
+      learned: candidates?.learned ?? [],
+      procedures: [],
+      thoughts: thoughtEntries(memories),
+    })
+    if (packed.omitted.length > 0) {
+      console.debug('[worker] memory block omitted entries', { omitted: packed.omitted, runId: context.run.id })
+    }
+    const keptThoughts = new Set(packed.selected.thoughts.map((entry) => entry.id))
+    const { cards, learned: keptLearned } = packed.selected
     return {
-      learnedContext: learned
-        ? buildLearnedContext(learned, { skipRevisionIds: learnedShownByThoughts(memories, learned) })
+      learnedContext: cards.length > 0 || keptLearned.length > 0
+        ? { cards: [...cards], learned: [...keptLearned] }
         : null,
-      memories,
+      memories: memories.filter((memory) => keptThoughts.has(memory.id)),
     }
   } catch (error) {
     console.warn(

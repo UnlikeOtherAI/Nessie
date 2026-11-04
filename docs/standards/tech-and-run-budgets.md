@@ -164,6 +164,19 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     lasts minutes, so this pays in a live conversation and in a run's own
     calls, never in a once-a-day schedule. Only the verified instance operator
     may inspect cache-read telemetry; customer Usage and limits shows credits.
+    The recalled memory block is bounded by one resolver,
+    `memorySectionBudgetTokens` (`worker/src/run/execute/memory-budget.ts`:
+    240 / 480 / 900 tokens for windows up to 32,768 / up to 98,304 / larger),
+    filled whole entry by whole entry and allowed to be empty
+    ([agent memories](agent-memories.md) → "Context"). The checkpoint note's
+    generator is capped at 1,500 output tokens (`CHECKPOINT_NOTE_OUTPUT_TOKENS`,
+    passed as the utility call's `maxOutputTokens`; a personal subscription,
+    which cannot set a cap, keeps its natural capacity) and its mechanical
+    fallback at 4,000 characters. `test:prompt-budget` renders four
+    representative prompts through `buildModelPrompt` and
+    `withProductAwareness` and fails when any adapter passes its ceiling in
+    `worker/test/fixtures/prompt-budget.json`, or the memory block passes its
+    window's budget; a ceiling is raised only in the change that grows it.
   - Non-interactive continuations retain their original root, authority and
     usage. `delegate` and `history_lookup` inherit cancellation and share that
     root; their former iteration, token, call and duration ceilings are prompt
@@ -400,7 +413,16 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     a call a resumed run carried over from an earlier execution has no such
     instant and is left out. Main calls carry `promptTokensByAdapter`, the
     prompt estimated per provider-input source adapter (`length / 4`, tool
-    descriptors under `tool_schemas`). `GET /api/ledger/runs/timing`
+    descriptors under `tool_schemas`), with the sections the memory budget
+    touches under labels of their own — `memory_cards`, `memory_procedures`,
+    `memory_thoughts`, `memory_learned`, `todo_facts` and
+    `admitted_checkpoint` (`PROMPT_SECTION_LABELS`) — and `memoryBudgetTokens`,
+    the run's memory budget. Run setup measures those sections once
+    (`measurePromptSections`) keyed by their exact bytes, because the working
+    view re-admits every component as `managed_view`; a section compaction
+    removed is no longer counted. The Timing section shows them per main call
+    as one Memory group: the memory total beside its budget, then the six
+    rows. `GET /api/ledger/runs/timing`
     (super-admin, `?runId=` for one run) returns each row with its `stages`,
     and the Run details dialogs — the thought process opened from a reply, and
     a specialist assignment's Run details — show it as a **Timing** section to

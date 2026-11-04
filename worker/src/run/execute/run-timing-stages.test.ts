@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { InvocationRecord } from '@nessie/runtime'
+import type { InvocationRecord, ProviderMessage } from '@nessie/runtime'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import {
   buildRunStageAttempts,
   buildRunStageTiming,
   estimatePromptTokensByAdapter,
+  measurePromptSections,
   stagePurposeOf,
 } from './run-timing-stages.js'
 
@@ -40,6 +41,43 @@ test('prompt tokens are estimated per source adapter, tools on their own line', 
     unclassified: 8,
     tool_schemas: Math.ceil('tool_catalog: '.concat('d'.repeat(100), ' {}').length / 4),
   })
+})
+
+test('measured sections count under their own labels, also after the working view relabels the prompt', () => {
+  const anchor = `You are Aria.\n\nTo-do facts:\n${'t'.repeat(396)}`
+  const memory = 'Relevant long-term memories:\n1. a thought\n\nLearned memories:\n- a lesson [memory r]'
+  const note = 'Working notes from an earlier incomplete run'
+  const built = [
+    coverProviderInputComponent({ role: 'system', content: anchor }, 'prompt_system'),
+    coverProviderInputComponent({ role: 'user', content: 'Ahoj' }, 'conversation'),
+    coverProviderInputComponent({ role: 'system', content: memory }, 'memory'),
+    coverProviderInputComponent({ role: 'system', content: note }, 'admitted_checkpoint'),
+  ]
+  const ledger = measurePromptSections(built, {
+    memory: { memory_learned: 9, memory_thoughts: 12 }, todoFacts: `To-do facts:\n${'t'.repeat(396)}`,
+  })
+  const direct = estimatePromptTokensByAdapter(built, [], ledger)
+  // ceil(chars / 4) + 4 per message; what a section does not cover stays with its component.
+  assert.deepEqual(direct, {
+    admitted_checkpoint: 15, conversation: 5, memory: 4, memory_learned: 9, memory_thoughts: 12,
+    prompt_system: 7, todo_facts: 103,
+  })
+  // The working view re-admits the same bytes as `managed_view`, the memory block as a user turn.
+  const managed = built.map((message, index) => coverProviderInputComponent(
+    { ...message, ...(message.role === 'system' && index > 0 ? { role: 'user' as const } : {}) } as ProviderMessage,
+    'managed_view'))
+  assert.deepEqual(estimatePromptTokensByAdapter(managed, [], ledger), {
+    admitted_checkpoint: 15, managed_view: 7 + 5 + 4, memory_learned: 9, memory_thoughts: 12, todo_facts: 103,
+  })
+})
+
+test('a main call carries the memory budget its run was given', () => {
+  const [attempt] = buildRunStageAttempts({ origin, runLane: 'cloud', localAttempts: [],
+    calls: [{ invocation: call('main', 100, {
+      memoryBudgetTokens: 480, promptTokensByAdapter: { memory_thoughts: 70 },
+    }), recordedAt: at(500) }] })
+  assert.equal(attempt?.memoryBudgetTokens, 480)
+  assert.deepEqual(attempt?.promptTokensByAdapter, { memory_thoughts: 70 })
 })
 
 test('a local call is timed from its attempt row; a cloud call from its own latency', () => {

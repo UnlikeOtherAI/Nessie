@@ -7,6 +7,7 @@ import { AGENT_DESIGNER_SLUG } from '@nessie/team-admin'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import {
   admitRememberedThoughtLineage,
+  buildMemoryContext,
   buildMemoryToolsBlock,
   readsRoomHistoryAsRoom,
   recallLineageGate,
@@ -17,6 +18,7 @@ import {
   thoughtLineagePrivateSources,
   thoughtWithinReach,
 } from './memory.js'
+import { MEMORY_ENTRY_CHARS, memorySectionBudgetTokens, packMemorySection } from './memory-budget.js'
 
 /** The team a home is in: every home key names one. */
 const HOME_TEAM = '77777777-7777-4777-8777-777777777777'
@@ -295,4 +297,49 @@ test('memory guidance names only the memory tools the run holds', () => {
   assert.match(both, /memory_save/)
   assert.doesNotMatch(buildMemoryToolsBlock({ hasSave: false, hasSearch: true }) ?? '', /memory_save/)
   assert.doesNotMatch(buildMemoryToolsBlock({ hasSave: true, hasSearch: false }) ?? '', /memory_search/)
+})
+
+test('the memory budget is one of three tiers by model window', () => {
+  assert.equal(memorySectionBudgetTokens(8_192), 240)
+  assert.equal(memorySectionBudgetTokens(32_768), 240)
+  assert.equal(memorySectionBudgetTokens(65_536), 480)
+  assert.equal(memorySectionBudgetTokens(98_304), 480)
+  assert.equal(memorySectionBudgetTokens(200_000), 900)
+  assert.equal(memorySectionBudgetTokens(null), 900, 'an unknown window is the default 100k window')
+})
+
+test('recalled thoughts render capped at 220 characters and measure per section', () => {
+  const rendered = buildMemoryContext({ memories: [
+    { content: 'y'.repeat(400), id: 'thought-1', similarity: 0.7 },
+    { content: 'Short and whole.', id: 'thought-2', similarity: 0.6 },
+  ] })
+  const lines = rendered.text?.split('\n') ?? []
+  assert.equal(lines[0], 'Relevant long-term memories:')
+  assert.equal(lines[1], `1. ${'y'.repeat(MEMORY_ENTRY_CHARS - 3)}...`)
+  assert.equal(lines[2], '2. Short and whole.')
+  assert.deepEqual(Object.keys(rendered.sections), ['memory_thoughts'])
+  assert.equal(buildMemoryContext({ memories: [] }).text, null)
+})
+
+test('the packer fills cards, then procedures, then thoughts and learned entries by alternating rank', () => {
+  const line = (id: string, score?: number) => ({ id, text: `${id} ${'z'.repeat(80)}`,
+    ...(score === undefined ? {} : { score }) })
+  const packed = packMemorySection({
+    budgetTokens: 900,
+    cards: [line('card')],
+    learned: [line('learned-1'), line('learned-2')],
+    procedures: [line('p-1', 0.9), line('p-2', 0.8), line('p-3', 0.7), line('p-4', 0.95), line('p-low', 0.1)],
+    thoughts: [line('t-1'), line('t-2'), line('t-3')],
+  })
+  assert.deepEqual(packed.selected.procedures.map((entry) => entry.id), ['p-1', 'p-2', 'p-3'])
+  assert.deepEqual(packed.omitted.map((entry) => [entry.id, entry.reason]), [['p-4', 'budget'], ['p-low', 'floor']])
+  assert.deepEqual(packed.text?.split('\n\n').map((part) => part.split('\n')[0]), [
+    'How the person asking wants to be treated:', 'Procedures that may apply:', 'Relevant long-term memories:',
+    'Learned memories:',
+  ])
+  const tight = packMemorySection({ budgetTokens: 60, cards: [], learned: [line('learned-1'), line('learned-2')],
+    procedures: [], thoughts: [line('t-1'), line('t-2')] })
+  assert.deepEqual([...tight.selected.thoughts, ...tight.selected.learned].map((entry) => entry.id),
+    ['t-1', 'learned-1'], 'one of each before a second of either')
+  assert.ok(tight.tokens <= 60)
 })
