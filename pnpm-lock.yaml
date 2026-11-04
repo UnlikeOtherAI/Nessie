@@ -1093,6 +1093,9 @@ importers:
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../schemas
+      '@remember-ninja/learning':
+        specifier: github:UnlikeOtherAI/remember.ninja#90aca940e34ba6701c3837c641870a26649c8d66&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#90aca940e34ba6701c3837c641870a26649c8d66&path:packages/learning
       pg:
         specifier: ^8.16.3
         version: 8.20.0
@@ -1468,8 +1471,8 @@ importers:
   worker:
     dependencies:
       '@deep/agent':
-        specifier: github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent
-        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent
+        specifier: github:UnlikeOtherAI/deep.agent#51049af56d6d4d29304a95b55e36a29c6ac1cf41&path:packages/agent
+        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#51049af56d6d4d29304a95b55e36a29c6ac1cf41&path:packages/agent
       '@kreuzberg/node':
         specifier: 4.10.2
         version: 4.10.2
@@ -1542,6 +1545,9 @@ importers:
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      '@remember-ninja/learning':
+        specifier: github:UnlikeOtherAI/remember.ninja#90aca940e34ba6701c3837c641870a26649c8d66&path:packages/learning
+        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#90aca940e34ba6701c3837c641870a26649c8d66&path:packages/learning
       '@unlikeotherai/kelpie-shared':
         specifier: 0.1.7
         version: 0.1.7
@@ -2422,8 +2428,8 @@ packages:
     resolution: {integrity: sha512-QxULHAm7cNu72w97JUNCBFODFaXpbDg+dP8b/oWFAZ2MTRppA3U00Y2L1HqaS4J6yBqxwa/Y3nMBaxVKbB/NsA==}
     engines: {node: '>=20.19.0'}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent':
-    resolution: {commit: b5b73fecf604efd369b47aa9aa3a40cd74085958, path: packages/agent, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#51049af56d6d4d29304a95b55e36a29c6ac1cf41&path:packages/agent':
+    resolution: {commit: 51049af56d6d4d29304a95b55e36a29c6ac1cf41, path: packages/agent, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
     version: 0.0.0
 
   '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity':
@@ -4357,6 +4363,10 @@ packages:
         optional: true
       react-redux:
         optional: true
+
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#90aca940e34ba6701c3837c641870a26649c8d66&path:packages/learning':
+    resolution: {commit: 90aca940e34ba6701c3837c641870a26649c8d66, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
+    version: 0.1.0
 
   '@rolldown/pluginutils@1.0.0-rc.3':
     resolution: {integrity: sha512-eybk3TjzzzV97Dlj5c+XrBFW57eTNhzod66y9HrBlzJ6NsCrWCp/2kaPS3K9wJmurBC0Tdw4yPjXKZqlznim3Q==}
@@ -11156,7 +11166,7 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.0': {}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent':
+  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#51049af56d6d4d29304a95b55e36a29c6ac1cf41&path:packages/agent':
     dependencies:
       '@deep/identity': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity
       '@deep/memory': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory
@@ -13433,6 +13443,10 @@ snapshots:
     optionalDependencies:
       react: 19.2.4
       react-redux: 9.3.0(@types/react@19.2.17)(react@19.2.4)(redux@5.0.1)
+
+  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#90aca940e34ba6701c3837c641870a26649c8d66&path:packages/learning':
+    dependencies:
+      zod: 4.6.5
 
   '@rolldown/pluginutils@1.0.0-rc.3': {}
 

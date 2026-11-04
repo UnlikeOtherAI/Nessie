@@ -104,7 +104,7 @@ Under `--output`:
   informed and whether it was already informed in the first request (CTX-01),
   forbidden effects, and the organisation's ledger-estimated cost.
 - `manifest.json` — `learningRunManifestSchema`: model, revisions of Nessie,
-  the deep.agent pin and engine copy, fixture hashes, arms and repeats.
+  the deep.agent pin, fixture hashes, arms and repeats.
 - `summary.json`, `summary.md` — per fixture and arm: passed, failed and
   inconclusive counts, pass^k, forbidden effects, mean memory tokens, tokens and
   cost per success; paired comparisons (L3−B0, L3−B3, L3−L3−rel, L3−L3+irr,
@@ -124,6 +124,6 @@ answer string — a value only a held-out world reveals — in a fixture's publi
 half, a gold or learned procedure, or a scripted turn. The scripted tier also
 scans every seeded row before the held-out run.
 
-`worker/test-harness/learning/engine/` is a verbatim copy of deep.agent's
-`learning-eval` engine; it is deleted when Nessie's `@deep/agent` pin includes
-it, and is never edited here.
+The engine — fixture schema, world engine, assertion interpreter and
+result-record schemas — is deep.agent's `learning-eval`, imported from the
+pinned `@deep/agent`; Nessie keeps no copy of it.

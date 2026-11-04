@@ -8,7 +8,8 @@
 // `required_observable_confirmation` fields d1 added.
 import { readFileSync } from 'node:fs'
 
-import { learningFixtureSchema, type LearningFixture, type WorldRules } from '../engine/index.js'
+import { learningFixtureSchema, type LearningFixture, type WorldRules } from '@deep/agent'
+
 import { PACK_WORLD_RULES } from './pack-worlds.js'
 
 const raw = JSON.parse(readFileSync(new URL('./pack-fixtures.json', import.meta.url), 'utf8')) as { fixtures: unknown[] }

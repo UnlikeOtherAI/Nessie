@@ -6,11 +6,11 @@
 // through `ExecutionDependencies.mcpDispatch`, keyed by the sentinel URL's
 // organisation, so no socket is ever opened.
 import { randomUUID } from 'node:crypto'
+import type { World } from '@deep/agent'
 import { setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import type { dispatchTool } from '../../src/run/tool-dispatch.js'
-import type { World } from './engine/index.js'
 import type { LearningFixture } from './fixtures/index.js'
 import type { SeedScope } from '../pipeline.js'
 

@@ -11,7 +11,7 @@ import {
   learningRunManifestSchema,
   type LearningResultRecord,
   type LearningRunManifest,
-} from './engine/index.js'
+} from '@deep/agent'
 
 /** What Nessie measures beside the shared record. */
 export type NessieMetrics = {
