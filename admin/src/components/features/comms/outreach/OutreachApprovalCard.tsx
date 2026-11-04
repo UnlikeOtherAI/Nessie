@@ -29,6 +29,8 @@ export const OutreachApprovalCard = ({ approval, active, failed, onRetry }: {
     ? review.state : null
   const preview = active ? fresh?.preview : recorded.success ? recorded.data : null
   const ready = Boolean(fresh && fresh.preview.recipients > 0)
+  const resolvedStatus = approval && ['approved', 'rejected', 'expired', 'cancelled'].includes(approval.status)
+    ? approval.status : null
   const answer = (resolution: 'approved' | 'rejected') => {
     if (!approval || (resolution === 'approved' && !fresh)) return
     resolve.mutate({ id: approval.id, resolution,
@@ -43,7 +45,10 @@ export const OutreachApprovalCard = ({ approval, active, failed, onRetry }: {
         {failed ? <button className="ml-1 underline" onClick={onRetry} type="button">{t('actions.retry')}</button> : null}
       </p> : null}
       {active ? <OutreachReviewReading onRetry={review.retry} state={review.state} /> : null}
-      {preview ? <OutreachPreviewBlocks preview={preview} /> : null}
+      {!active && resolvedStatus ? <p role="status" className="text-sm">
+        {t(`approval.${resolvedStatus}`)}
+      </p> : null}
+      {preview ? <OutreachPreviewBlocks preview={preview} recorded={!active} /> : null}
       {active && fresh ? <p className="text-sm text-[color:var(--tx2)]">
         {t(fresh.preview.recipients > 0 ? 'review.irreversible' : 'review.nobody')}
       </p> : null}

@@ -1,4 +1,5 @@
 {
+  "cancelStopTitle": "Interrompere l’invio di «{{name}}»?",
   "actions": {
     "cancel": "Annulla",
     "cancelBatch": "Annulla l’invio",
@@ -322,6 +323,7 @@
     "too_recent": "Ha ricevuto un altro invio nelle ultime 24 ore"
   },
   "status": {
+    "startedOn": "Invio iniziato {{when}}",
     "approved": "Programmato",
     "cancelled": "Annullato",
     "cancelledSentence": "Non è stato inviato nulla",
@@ -352,5 +354,11 @@
     "status": "Stato",
     "to": "A",
     "via": "{{channel}} · {{label}}"
+  },
+  "approval": {
+    "rejected": "Non approvato. Non verrà inviato nulla.",
+    "approved": "Approvato. Apri il lotto per verificare la consegna.",
+    "cancelled": "Annullato. Non verrà inviato nulla.",
+    "expired": "L’approvazione è scaduta. Non verrà inviato nulla."
   }
 }

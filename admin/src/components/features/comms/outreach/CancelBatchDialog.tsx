@@ -43,7 +43,7 @@ export const CancelBatchDialog = ({ batch, onClose }: {
       }}
       open={batch !== null}
       pending={cancel.isPending}
-      title={t('cancel.title', { name: batch?.name ?? '' })}
+      title={t(going ? 'cancelStopTitle' : 'cancel.title', { name: batch?.name ?? '' })}
     />
   )
 }

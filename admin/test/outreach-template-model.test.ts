@@ -7,6 +7,7 @@ import {
   contactLanguageOf,
   fillKnownFields,
   missingLanguages,
+  unresolvedTemplateFields,
   outreachChannelOf,
   variantCells,
   variantForConversation,
@@ -117,4 +118,11 @@ test('a WhatsApp channel counts templates with approved wording and wordings sti
       archivedAt: '2026-11-01T00:00:00.000Z' },
   ])
   assert.deepEqual(standing, { approved: 2, waiting: 2 })
+})
+
+test('only the inserted template’s unresolved structural fields prevent sending', () => {
+  assert.deepEqual(unresolvedTemplateFields('Ahoj {{reference}}', ['reference']), ['reference'])
+  assert.deepEqual(unresolvedTemplateFields('Hallo {{ reference }}', ['reference']), ['reference'])
+  assert.deepEqual(unresolvedTemplateFields('Ciao ABC123', ['reference']), [])
+  assert.deepEqual(unresolvedTemplateFields('Quoted {{reference}} in an ordinary reply'), [])
 })

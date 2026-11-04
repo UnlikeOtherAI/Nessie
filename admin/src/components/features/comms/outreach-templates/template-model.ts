@@ -1,6 +1,7 @@
 import {
   OUTREACH_CHANNELS,
   currentTemplateVariants,
+  outreachMergeKeys,
   type MessageTemplate,
   type MessageTemplateVariant,
   type OutreachApprovalState,
@@ -103,6 +104,12 @@ export const fillKnownFields = (body: string, name: string | null): string => {
   if (!full) return body
   const values: Record<string, string> = { first_name: full.split(/\s+/u)[0]!, name: full }
   return body.replace(FIELD, (token, key: string) => values[key] ?? token)
+}
+
+/** Track only placeholders carried by an inserted template; ordinary quoted braces remain ordinary text. */
+export const unresolvedTemplateFields = (body: string, insertedFields: readonly string[] = []): string[] => {
+  const present = new Set(outreachMergeKeys(body))
+  return [...new Set(insertedFields)].filter((key) => present.has(key))
 }
 
 /** How a team's WhatsApp wording stands with Meta: templates with an approved wording, and wordings waiting. */

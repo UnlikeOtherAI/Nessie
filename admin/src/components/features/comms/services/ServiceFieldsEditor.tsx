@@ -63,8 +63,9 @@ export const ServiceFieldsEditor = ({ fields, issues, onChange }: {
               {field.type === 'text' ? (
                 <label className="flex flex-wrap items-center gap-2 text-xs text-[color:var(--tx3)]">
                   {t('services.dialog.fieldMaxLength')}
-                  <span className="w-24">
-                    <Input inputMode="numeric" onChange={(event) => update(field.key, { maxLength: event.target.value })}
+                  <span className="block w-24 min-w-0 shrink-0">
+                    <Input className="!w-full min-w-0" inputMode="numeric"
+                      onChange={(event) => update(field.key, { maxLength: event.target.value })}
                       size="compact" value={field.maxLength} />
                   </span>
                 </label>

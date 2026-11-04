@@ -1,4 +1,5 @@
 {
+  "cancelStopTitle": "Stop sending “{{name}}”?",
   "actions": {
     "cancel": "Cancel",
     "cancelBatch": "Cancel batch",
@@ -322,6 +323,7 @@
     "too_recent": "Got another batch in the last 24 hours"
   },
   "status": {
+    "startedOn": "Started sending {{when}}",
     "approved": "Scheduled",
     "cancelled": "Cancelled",
     "cancelledSentence": "Nothing was sent",
@@ -352,5 +354,11 @@
     "status": "Status",
     "to": "To",
     "via": "{{channel}} · {{label}}"
+  },
+  "approval": {
+    "rejected": "Not approved. Nothing will be sent.",
+    "approved": "Approved. Open the batch to check delivery.",
+    "cancelled": "Cancelled. Nothing will be sent.",
+    "expired": "Approval expired. Nothing will be sent."
   }
 }

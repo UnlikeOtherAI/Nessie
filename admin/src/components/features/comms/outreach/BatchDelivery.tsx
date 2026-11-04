@@ -94,7 +94,8 @@ export const BatchDelivery = ({ batch, onBack, onOpen }: {
       <PageBody className="gap-5">
         <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
           <BatchStatusPill status={batch.status} />
-          {batch.sentAt ? <span>{t('status.sentOn', { when: formatMoment(batch.sentAt, locale) })}</span> : null}
+          {batch.sentAt ? <span>{t(batch.status === 'sent' ? 'status.sentOn' : 'status.startedOn', {
+            when: formatMoment(batch.sentAt, locale) })}</span> : null}
         </div>
         {going ? (
           <DeliveryProgress label={label} share={deliveryShare(counts)}>

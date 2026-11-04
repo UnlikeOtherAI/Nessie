@@ -67,6 +67,7 @@ export const BatchesTable = ({ batches, loading = false, onOpen }: {
       ]}
       expandable={false}
       label={t('table.label')}
+      layout="fixed"
       loading={loading}
       onRowClick={(batch) => onOpen(batch.id)}
       rowActionLabel={(batch) => t('table.open', { name: batch.name })}

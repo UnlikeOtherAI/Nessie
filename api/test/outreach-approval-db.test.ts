@@ -23,7 +23,7 @@ const reviewAsManager = async (f: OutreachWorld, batchId: string) => {
   const actor = actorFor(f.seed.organizationId, f.seed.manager.id)
   const scope = { organizationId: f.seed.organizationId, teamId: f.seed.teamA, userId: f.seed.manager.id }
   for (let step = 0; step < 10; step += 1) {
-    const read = await reviewBatch(f.services, actor, scope, batchId, { restart: step === 0 })
+    const read = await reviewBatch(f.services(), actor, scope, batchId, { restart: step === 0 })
     if (read.preview) return { expectedRevision: read.batch.revision }
   }
   throw new Error('The bounded fixture audience was not reviewed')
@@ -165,6 +165,26 @@ dbTest('a new CRM reading invalidates an earlier Send even when the batch defini
   assert.equal(await f.prisma.outreachSendAuthorityEpoch.count({ where: { batchId: batch.id } }), 0)
   const result = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })
   assert.match(result.resolutionNote ?? '', /OUTREACH_REVISION_CONFLICT/u)
+})
+
+dbTest('an older tab cannot resolve Send after the same manager reviewed newer CRM values', async (t) => {
+  const f = await outreachWorld(t)
+  f.person('r1', 'Jana Nováková'); f.person('r2', 'Marek Horák')
+  const { approval, batch } = await proposal(f)
+  await f.prisma.outreachBatch.update({ where: { id: batch.id }, data: { translate: true } })
+  const reviewA = await reviewAsManager(f, batch.id)
+  f.person('r1', 'Different merge value')
+  await f.speaks('email', 'r1@example.test', 'cs')
+  const reviewB = await reviewAsManager(f, batch.id)
+  assert.ok(reviewB.expectedRevision > reviewA.expectedRevision)
+  assert.ok(await f.prisma.outreachRendering.findFirst({ where: { batchId: batch.id,
+    translatedFromRevision: reviewB.expectedRevision, language: 'cs' } }), 'the newer review includes different wording')
+  const refused = await resolveApprovalRequest(f.prisma, approval.id,
+    actorFor(f.seed.organizationId, f.seed.manager.id), 'approved', undefined, undefined,
+    { outreach: f.services }, reviewA)
+  assert.equal(refused && 'error' in refused ? refused.error : null, 'OUTREACH_REVISION_CONFLICT')
+  assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })).status, 'pending')
+  assert.equal(await f.prisma.outreachSendAuthorityEpoch.count({ where: { batchId: batch.id } }), 0)
 })
 
 dbTest('Cancel on the card, or a card nobody answered, ends the proposal and sends nothing', async (t) => {

@@ -43,9 +43,9 @@ export const SubmitForApprovalDialog = ({ onClose, template, variant }: {
 
   const send = (event: FormEvent) => {
     event.preventDefault()
+    if (!chosen) return
     setError('')
-    const through = channels.length > 1 && chosen ? { endpointId: chosen } : {}
-    submit.mutateAsync({ id: template.id, input: { category, ...through }, variantId: variant.id })
+    submit.mutateAsync({ id: template.id, input: { category, endpointId: chosen }, variantId: variant.id })
       .then(onClose)
       .catch((failure: unknown) => setError(refusal(failure, t('submit.failed'))))
   }
@@ -58,7 +58,8 @@ export const SubmitForApprovalDialog = ({ onClose, template, variant }: {
         <FormActions>
           <button className="admin-button admin-button-secondary" disabled={submit.isPending} onClick={onClose}
             type="button">{t('actions.cancel')}</button>
-          <button className="admin-button admin-button-primary" disabled={submit.isPending} form={formId} type="submit">
+          <button className="admin-button admin-button-primary" disabled={submit.isPending || !chosen}
+            form={formId} type="submit">
             {submit.isPending ? t('submit.sending') : t('submit.send')}
           </button>
         </FormActions>
@@ -87,6 +88,9 @@ export const SubmitForApprovalDialog = ({ onClose, template, variant }: {
             </Select>
           </FormField>
         ) : null}
+        {channels.length === 1 ? <p className="text-sm text-[color:var(--tx2)]">
+          {t('submit.channel')}: {channels[0]?.label} · {channels[0]?.address}
+        </p> : endpoints.data ? <p className="text-sm text-[color:var(--tx2)]">{t('submit.noChannel')}</p> : null}
         <FormError>{error}</FormError>
       </form>
     </Dialog>

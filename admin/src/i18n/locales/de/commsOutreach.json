@@ -1,4 +1,5 @@
 {
+  "cancelStopTitle": "Versand von „{{name}}“ stoppen?",
   "actions": {
     "cancel": "Abbrechen",
     "cancelBatch": "Aussendung abbrechen",
@@ -322,6 +323,7 @@
     "too_recent": "Hat in den letzten 24 Stunden eine andere Aussendung bekommen"
   },
   "status": {
+    "startedOn": "Versand gestartet {{when}}",
     "approved": "Geplant",
     "cancelled": "Abgebrochen",
     "cancelledSentence": "Nichts wurde gesendet",
@@ -352,5 +354,11 @@
     "status": "Status",
     "to": "An",
     "via": "{{channel}} · {{label}}"
+  },
+  "approval": {
+    "rejected": "Nicht genehmigt. Es wird nichts gesendet.",
+    "approved": "Genehmigt. Öffne den Versand, um die Zustellung zu prüfen.",
+    "cancelled": "Abgebrochen. Es wird nichts gesendet.",
+    "expired": "Die Genehmigung ist abgelaufen. Es wird nichts gesendet."
   }
 }

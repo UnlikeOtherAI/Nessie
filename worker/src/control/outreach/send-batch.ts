@@ -14,6 +14,7 @@ import {
   outreachMessageFor,
   outreachRecipientValues,
   outreachSecondLook,
+  outreachWhatsAppRenderingsCurrent,
   pauseOutreachBatch,
   releaseOutreachClaims,
   reviveOutreachBatch,
@@ -161,6 +162,10 @@ const deliverSlice = async (deps: OutreachSendDeps, slice: Slice, signal: AbortS
 const prepareSlice = async (deps: OutreachSendDeps, batch: Batch, epochId: string): Promise<Slice | null> => {
   const { prisma } = deps
   if (batch.endpoint.status !== 'active') {
+    await pauseBatch(prisma, batch, epochId, 'senderUnavailable', OUTREACH_LIMITS.senderRetryMs)
+    return null
+  }
+  if (!await outreachWhatsAppRenderingsCurrent(prisma, batch)) {
     await pauseBatch(prisma, batch, epochId, 'senderUnavailable', OUTREACH_LIMITS.senderRetryMs)
     return null
   }

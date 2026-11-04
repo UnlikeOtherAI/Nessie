@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { OutreachChannel } from '@nessie/schemas'
+import { outreachMergeKeys, type OutreachChannel } from '@nessie/schemas'
 
 import { useOutreachTemplates } from '../../../../facades/comms-outreach-templates/hooks'
 import { Popover } from '../../../overlays/Popover'
@@ -22,7 +22,7 @@ export const InsertTemplate = ({ channel, contactLanguage, contactName, disabled
   contactLanguage: string | null
   contactName: string | null
   disabled: boolean
-  onInsert: (text: string) => void
+  onInsert: (text: string, unresolvedFields: string[]) => void
 }) => {
   const { i18n, t } = useTranslation('outreachTemplates')
   const button = useRef<HTMLButtonElement | null>(null)
@@ -47,7 +47,10 @@ export const InsertTemplate = ({ channel, contactLanguage, contactName, disabled
             <div className="grid py-1">
               {offers.map(({ template, variant }) => (
                 <button className="comms-reply-option" key={template.id}
-                  onClick={() => { onInsert(fillKnownFields(variant.body, contactName)); setOpen(false) }}
+                  onClick={() => {
+                    const text = fillKnownFields(variant.body, contactName)
+                    onInsert(text, outreachMergeKeys(text)); setOpen(false)
+                  }}
                   onMouseDown={(event) => event.preventDefault()} type="button">
                   <span className="block truncate font-medium">{template.name}</span>
                   <span className="comms-reply-summary block truncate">

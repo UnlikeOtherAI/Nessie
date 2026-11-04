@@ -105,6 +105,7 @@
     "failed": "El texto no se guardó."
   },
   "submit": {
+    "noChannel": "No hay ningún número de WhatsApp conectado a este equipo.",
     "title": "Enviar a Meta el texto en {{language}}",
     "lead": "Meta revisa cada texto de WhatsApp antes de que una empresa pueda enviarlo pasadas 24 horas desde el último mensaje de un cliente. La respuesta suele llegar en unos minutos y aparece aquí sola.",
     "category": "Tipo de mensaje",

@@ -11,6 +11,8 @@ export type ReplyDraft = {
   /** Finished uploads staged for the reply; absent on a draft saved before files could be sent. */
   attachments?: StagedAttachment[]
   aiEmail?: CommsEmailDraft
+  /** Structural merge keys still to fill from a template inserted by this person. */
+  templateFields?: string[]
 }
 
 export const emptyReplyDraft = (): ReplyDraft => ({
@@ -26,7 +28,9 @@ export const reviveReplyDraft = (value: unknown): ReplyDraft | null => {
     || !('idempotencyKey' in value) || typeof value.idempotencyKey !== 'string'
     || !('submitted' in value)) return null
   const email = editableEmailSchema.safeParse('aiEmail' in value ? value.aiEmail : undefined)
-  return { ...value as ReplyDraft, aiEmail: email.success ? email.data : undefined }
+  const fields = z.array(z.string().max(40)).max(40).safeParse('templateFields' in value ? value.templateFields : undefined)
+  return { ...value as ReplyDraft, aiEmail: email.success ? email.data : undefined,
+    templateFields: fields.success ? fields.data : undefined }
 }
 
 export const beginReply = (draft: ReplyDraft, input: Omit<CommsReplyInput, 'idempotencyKey'>): ReplyDraft => ({

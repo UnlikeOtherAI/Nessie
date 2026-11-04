@@ -161,7 +161,7 @@ dbTest('who may submit, and what cannot be', async (t) => {
   f.as(f.seed.responder.id)
   const responder = await f.submit(draft.id)
   assert.equal(responder.statusCode, 403)
-  assert.equal(responder.json().error.code, 'OUTREACH_NOT_AUTHORIZED')
+  assert.equal(responder.json().error.code, 'FORBIDDEN')
   // Another team's template answers as a missing one.
   f.as(f.seed.outsider.id)
   assert.equal((await f.submit(draft.id)).json().error.code, 'OUTREACH_TEMPLATE_NOT_FOUND')

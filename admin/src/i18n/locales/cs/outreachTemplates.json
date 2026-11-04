@@ -107,6 +107,7 @@
     "failed": "Znění se neuložilo."
   },
   "submit": {
+    "noChannel": "K tomuto týmu není připojené žádné číslo WhatsApp.",
     "title": "Odeslat znění v jazyce {{language}} Metě",
     "lead": "Meta kontroluje každé znění pro WhatsApp, než ho firma smí poslat po uplynutí 24 hodin od poslední zprávy klienta. Odpověď obvykle přijde do pár minut a objeví se tu sama.",
     "category": "Druh zprávy",

@@ -27,6 +27,7 @@ import {
 } from './smoke-multi-runtime.js'
 import { assertSharedStorageReachable } from './smoke-multi-storage.js'
 import { createSmokeUoaFixture } from './smoke-multi-uoa.js'
+import { runOutreachMultiSmoke } from './outreach-multi.js'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CHAOS = process.argv.includes('--chaos')
@@ -460,6 +461,8 @@ const main = async (): Promise<void> => {
     check('answer readable through the proxy', JSON.stringify(listed.body).includes(EXPECTED_ANSWER),
       `HTTP ${listed.status}; one worker served both turns (${served.join(' / ')})`)
 
+    await runOutreachMultiSmoke(prisma)
+    check('two outreach sender processes offer every recipient exactly once', true, '3 messages, one batch')
     if (CHAOS) await runChaos()
     scenarioComplete = checks.every(entry => entry.ok)
   } finally {

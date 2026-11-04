@@ -32,7 +32,7 @@ import { useCustomerTyping } from './useCustomerTyping'
 import { SavedReplyPicker, type SavedReplyKeyboard } from './SavedReplyPicker'
 import { SaveAsReply } from './SaveAsReply'
 import { InsertTemplate } from './outreach-templates/InsertTemplate'
-import { contactLanguageOf, outreachChannelOf } from './outreach-templates/template-model'
+import { contactLanguageOf, outreachChannelOf, unresolvedTemplateFields } from './outreach-templates/template-model'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { activeSlashToken, replaceSlashToken, slashTokenAt, type SlashToken } from './slash-token'
 import {
@@ -164,6 +164,7 @@ export const CommsConversationComposer = ({
   const typing = useCustomerTyping(conversation.id,
     activeMode === 'reply' && !submitted && typingAllowed(selectedStream, now) ? selectedStream.id : null)
   const body = activeMode === 'reply' ? replyDraft.draft.body : noteDraft.draft
+  const templateFields = unresolvedTemplateFields(replyDraft.draft.body, replyDraft.draft.templateFields)
   // Files go out on email and Facebook only; elsewhere there is no paperclip.
   const sendsFiles = activeMode === 'reply' && providerSendsFiles(displayStream?.provider)
   const replyFiles = sendsFiles ? files.attachmentIds : []
@@ -206,18 +207,19 @@ export const CommsConversationComposer = ({
     setPicker(null)
     setSlash(null)
   }
-  const insertReply = (reply: string) => {
+  const insertReply = (reply: string, unresolvedFields: string[] = []) => {
     const current = replyDraft.draft
     if (current.submitted) return
+    const templateFields = [...new Set([...(current.templateFields ?? []), ...unresolvedFields])]
     if (picker === 'slash' && slash && current.body.slice(slash.token.start, slash.token.start + 1) === '/') {
       const next = replaceSlashToken(current.body, slash.token, reply)
-      replyDraft.setDraft({ ...current, body: next.text })
+      replyDraft.setDraft({ ...current, body: next.text, templateFields })
       window.requestAnimationFrame(() => {
         editor.current?.focus()
         editor.current?.setSelectionRange(next.caret, next.caret)
       })
     } else {
-      replyDraft.setDraft({ ...current, body: [current.body.trim(), reply].filter(Boolean).join('\n\n') })
+      replyDraft.setDraft({ ...current, body: [current.body.trim(), reply].filter(Boolean).join('\n\n'), templateFields })
       window.requestAnimationFrame(() => editor.current?.focus())
     }
     setPicker(null)
@@ -250,6 +252,7 @@ export const CommsConversationComposer = ({
       return
     }
     const written = aiEmail?.body ?? replyDraft.draft.body
+    if (unresolvedTemplateFields(written, replyDraft.draft.templateFields).length > 0) return
     if ((!written.trim() && replyFiles.length === 0) || filesNotReady || emailDraft.isPending
       || replyTranslation.translating) return
     if (!selectedStream || !replyTo || replyDraft.draft.submitted) return
@@ -355,8 +358,10 @@ export const CommsConversationComposer = ({
   const sendDisabled = activeMode === 'reply'
     ? (!replyDraft.draft.body.trim() && replyFiles.length === 0) || filesNotReady
       || !replyTo || replyBusy || Boolean(usage?.over)
+      || templateFields.length > 0
     : !noteDraft.draft.trim() || mutation.note.isPending
   const hint = activeMode === 'note' ? t('composer.noteHint')
+    : templateFields.length > 0 ? t('composer.templateFields', { fields: templateFields.join(', ') })
     : !displayStream ? t('reader.noReplyTarget')
       : replyTranslation.translating ? t('translation.translating')
         : emailDraft.isPending ? t('composer.drafting')
