@@ -51,7 +51,9 @@ continues to resolve through UOA.
 
 ## Current state
 
-Implementation in progress. No capability or verification is complete yet.
+Implementation and local verification are complete. Production deployment and
+the authorized FullSend real-provider journey are separate post-merge checks;
+their results are recorded in the delivery PR rather than inferred from fixtures.
 Reference checkouts are read-only: the wireframes primary checkout contains
 uncommitted rendering changes, and the mobile editing example is on its own
 `codex/interactive-designs-01a1a66a` branch.
@@ -102,8 +104,7 @@ Edit-share recipients use the same current team and page grant as the document
 API. A dedicated editor save preserves the package’s retained source restrictions;
 reading its own storage home does not add a new audience restriction to the saved
 version. Foreign private sources still refuse shared output. Browser verification
-has a dedicated headless journey; its screenshots and real-provider results remain
-pending until executed successfully.
+has a dedicated headless journey; its desktop and phone results are recorded below.
 
 The editing drawer is a browser capability for this release; native shells keep
 the package preview and download without offering the new chat action.
@@ -111,3 +112,28 @@ the package preview and download without offering the new chat action.
 The opaque preview iframe loads only the bundled upstream interaction runtime
 from the app's own origin. Page state travels as inert JSON. Package scripts and
 network resources remain blocked; the hosted admin's script policy stays intact.
+
+## Local verification, 4 November 2026
+
+Maxis ran the focused Turbo gate with an isolated PostgreSQL database and all
+712 migrations applied. Schema (17), knowledge (5), private conversation (2),
+and worker provenance (4) tests passed at `4f8952b8f7`. The final API (11) and
+admin (42) tests passed at `af88fa366c`, with zero skipped tests. The final API
+run includes the multilingual ZIP round trip and an actual symlink rejection.
+All seven translation catalogs pass.
+
+Headless Chrome on Maxis exercised production UI with fixture HTTP/live
+boundaries at 1440 × 900 and 390 × 900, revision `af88fa366c`. Both journeys
+created a package through Documents, followed page buttons, synchronized Lines
+and shared-footer edits with a second browser context, displayed another
+participant's file location, recovered from a stale revision and disconnected
+live lane, and sent/reopened the private editing chat. The preview ran under
+the hosted `script-src 'self'` restriction; no application exceptions or CSP
+violations occurred. The phone uses the existing More page actions menu.
+
+[Browser results and screenshots](../evidence/2026-11-04-wireframe-packages/)
+pair the actual base `1dfce02daf` with the final implementation in the same theme
+and viewport. The new viewer, creation dialog and chat have no base equivalent.
+These fixtures do not establish real DeepSeek edits, deployed cross-device
+behavior, or physical voice input. The authenticated FullSend journey covers
+the first two after deployment; no native source or installation changed.
