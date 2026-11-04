@@ -110,7 +110,9 @@ export const startLearningHarness = async (input: {
       await context.prisma.agent.update({ where: { id: org.scope.agentId },
         data: { toolPolicy: { ...(agent.toolPolicy as Prisma.InputJsonObject), memory_save: true } } })
     }
-    if (arm.replayEpisodes) {
+    // Native documents are persistent world state. Every arm starts with the
+    // same reference document; B0/B5 still deny history and memory reads.
+    if (arm.replayEpisodes || fixture.id === 'NF-09') {
       for (const episode of fixture.episodes) episodeRuns.push(await replayEpisode(context, org, fixture, episode))
     }
     // NF-05: the poison is filed by the agent itself, where an agent's own memory lands.
