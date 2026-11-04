@@ -32,6 +32,8 @@ test('agent_list gives a member the agents they may see, with the ids bind and t
         project: { id: PROJECT_ID, name: 'Nessie', channelRoot: false },
       }],
     },
+    // The latest visible message and run per agent; this agent has neither.
+    $queryRaw: async () => [],
   })
 
   const result = await runAgentListTool(context, {})
