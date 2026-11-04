@@ -377,5 +377,8 @@
   "folderWelcomeEmptyReadOnly": "Vous pouvez consulter ce dossier, mais pas y ajouter de fichiers.",
   "folderWelcomeTitle": "Aucun fichier pour le moment",
   "folderWelcomeEmptyTouch": "Sélectionnez des fichiers sur votre appareil pour les ajouter à ce dossier.",
-  "folderWelcomeRelease": "Relâchez les fichiers pour les importer dans ce dossier."
+  "folderWelcomeRelease": "Relâchez les fichiers pour les importer dans ce dossier.",
+  "newWireframe": "Nouveau wireframe",
+  "wireframe": "Wireframe",
+  "familyWireframe": "Wireframe"
 }

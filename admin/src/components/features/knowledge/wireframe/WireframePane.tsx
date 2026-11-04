@@ -1,0 +1,119 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
+import { useKnowledgePage, type KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
+import { knowledgeKeys } from '../../../../facades/knowledge/keys'
+import { useEditDocumentPackage } from '../../../../facades/knowledge/package-hooks'
+import { useDocumentLiveLane } from '../../../../facades/knowledge/presence-lane'
+import { useAuthSession } from '../../../../providers/AuthSessionProvider'
+import { downloadAuthedPath } from '../../../../lib/uploads'
+import { useLocalBack } from '../../../../navigation/LocalBackContext'
+import { TabBar } from '../../../primitives/TabBar'
+import { QueryState } from '../../../shared/QueryState'
+import { WorkspaceDrawer } from '../../../shared/WorkspaceDrawer'
+import { PresenceStrip } from '../../../shared/presence/PresenceStrip'
+import { useCollaborationPresence } from '../../../shared/presence/useCollaborationPresence'
+import { usePanePresent } from '../../../shared/presence/usePanePresent'
+import { KnowledgePane } from '../KnowledgePane'
+import { WireframeConversation } from './WireframeConversation'
+import { renderWireframePackage, wireframePreviewHtml } from './render'
+
+export default function WireframePane({ page, canWrite, screen, hideNavigation, onBack }: {
+  page: KnowledgePageRecord; canWrite: boolean; screen?: boolean; hideNavigation?: boolean; onBack?: () => void
+}) {
+  const { t } = useTranslation('knowledgeContent')
+  const { token } = useAuthSession()
+  const query = useKnowledgePage(page.id)
+  const cache = useQueryClient()
+  const [host, setHost] = useState<HTMLElement | null>(null)
+  const present = usePanePresent(host)
+  const [selected, setSelected] = useState<string>()
+  const [chatOpen, setChatOpen] = useState(false)
+  const [actionError, setActionError] = useState(false)
+  const [laneStatus, setLaneStatus] = useState<'connecting' | 'live' | 'offline'>('connecting')
+  const iframe = useRef<HTMLIFrameElement>(null)
+  const edit = useEditDocumentPackage(page.id)
+  const body = query.data?.latestVersion?.body
+  const preview = useMemo(() => {
+    if (!body) return null
+    try { return { project: renderWireframePackage(body), error: false } }
+    catch { return { project: null, error: true } }
+  }, [body])
+  const project = preview?.project
+  const pageId = selected && project?.rendered.pages.has(selected) ? selected : project?.rendered.pages.keys().next().value
+  const path = pageId ? project?.paths.get(pageId) : undefined
+  const html = useMemo(() => {
+    if (!project || !pageId) return ''
+    try { return wireframePreviewHtml(project, pageId) } catch { return '' }
+  }, [project, pageId])
+  const presence = useCollaborationPresence({ resourceId: present ? page.id : undefined, surface: 'wireframe',
+    canWrite, location: { mode: 'viewing', anchor: path ? { kind: 'file', path } : null }, lane: 'external', laneStatus })
+  useDocumentLiveLane({ clientId: presence.clientId, enabled: present, pageId: page.id,
+    onClose: () => setLaneStatus('offline'),
+    onOpen: () => { setLaneStatus('live'); presence.rejoin(); void cache.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) }) },
+    onEvent: event => {
+      presence.feed(event)
+      if (event.event === 'package.changed') void cache.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) })
+    },
+  })
+  const registerScrollTo = presence.registerScrollTo
+  useEffect(() => registerScrollTo(location => {
+    if (location.anchor?.kind !== 'file') return
+    const target = [...(project?.paths ?? [])].find(([, value]) => value === location.anchor?.path)?.[0]
+    if (target) setSelected(target)
+  }), [registerScrollTo, project])
+  useEffect(() => {
+    const navigate = (event: MessageEvent) => {
+      if (event.source !== iframe.current?.contentWindow || event.data?.type !== 'wf:navigate') return
+      const target = project?.routePages.get(event.data.routeId)
+      if (target) setSelected(target)
+    }
+    window.addEventListener('message', navigate)
+    return () => window.removeEventListener('message', navigate)
+  }, [project])
+  useLocalBack({ active: chatOpen, id: 'overlay:wireframe-editor', label: t('wireframe.back'),
+    onBack: () => setChatOpen(false), priority: 40 })
+  return <div ref={setHost} className="h-full min-h-0" data-testid="wireframe-pane">
+    <WorkspaceDrawer open={chatOpen && canWrite} onClose={() => setChatOpen(false)} title={t('wireframe.chat')}
+      drawer={chatOpen && canWrite ? <WireframeConversation pageId={page.id} path={path} onClose={() => setChatOpen(false)} /> : null}>
+      <KnowledgePane title={page.title} screen={screen} hideNavigation={hideNavigation} onBack={onBack}
+        titleAside={<PresenceStrip presence={presence} />}
+        actions={[
+          ...(canWrite ? [{ id: 'wireframe-edit', label: t('wireframe.edit'), icon: 'comment' as const,
+            onSelect: () => setChatOpen(true), priority: 0 }] : []),
+          { id: 'wireframe-download', label: t('wireframe.download'), icon: 'download', onSelect: () => {
+            setActionError(false)
+            void downloadAuthedPath(`/api/knowledge-base/pages/${page.id}/package/download`,
+              `${page.title.replace(/(?:\.wf)?\.zip$/iu, '')}.wf.zip`, token).catch(() => setActionError(true))
+          } },
+        ]}>
+        <QueryState query={query} loadingLabel={t('wireframe.opening')} errorLabel={t('wireframe.loadError')}>
+          {() => <div className="flex h-full min-h-0 flex-col">
+            {preview?.error || !html ? <p role="alert" className="p-4">{t('wireframe.invalid')}</p> : <>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--sep)] px-3 py-2">
+                <label className="flex items-center gap-2 text-sm">{t('wireframe.page')}
+                  <select value={pageId} onChange={event => setSelected(event.target.value)}
+                    className="admin-input max-w-56" data-testid="wireframe-page-select">
+                    {[...(project?.rendered.pages.keys() ?? [])].map(id => <option key={id} value={id}>{id}</option>)}
+                  </select>
+                </label>
+                <TabBar ariaLabel={t('wireframe.style')} role="radiogroup" value={project?.content.settings.mode ?? 'card'}
+                  items={(['card', 'line'] as const).map(mode => ({ value: mode, label: t(`wireframe.${mode}`),
+                    disabled: !canWrite || edit.isPending, title: t('wireframe.sharedStyle') }))}
+                  onChange={mode => {
+                    if (!query.data || !canWrite) return
+                    setActionError(false)
+                    edit.mutate({ revision: query.data.revision, operations: [{ type: 'set_mode', mode }] },
+                      { onError: () => setActionError(true) })
+                  }} />
+              </div>
+              {actionError ? <p role="alert" className="px-3 py-2 text-sm text-[color:var(--danger-text)]">{t('wireframe.actionError')}</p> : null}
+              <iframe ref={iframe} title={t('wireframe.preview')} srcDoc={html} sandbox="allow-scripts"
+                className="min-h-0 w-full flex-1 border-0 bg-white" data-testid="wireframe-preview" />
+            </>}
+          </div>}
+        </QueryState>
+      </KnowledgePane>
+    </WorkspaceDrawer>
+  </div>
+}

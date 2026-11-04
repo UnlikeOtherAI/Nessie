@@ -92,3 +92,11 @@ export const applyPackageDelta = (current: DocumentPackage, delta: PackageDelta)
   }
   return DocumentPackageSchema.parse(next)
 }
+
+/** The package editor's explicit shared-output intent, frozen with one composer send. */
+export const WireframeAuthoringContextSchema = z.object({
+  pageId: z.string().uuid(),
+  path: PackagePathSchema.optional(),
+  shareEdits: z.literal(true),
+}).strict()
+export type WireframeAuthoringContext = z.infer<typeof WireframeAuthoringContextSchema>

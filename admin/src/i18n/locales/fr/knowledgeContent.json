@@ -293,5 +293,32 @@
     "matchCount": "Résultats : {{count}}",
     "openPart": "Lire la partie {{number}}",
     "partPosition": "Partie {{number}} sur {{count}}"
+  },
+  "wireframe": {
+    "chat": "Discussion du wireframe",
+    "back": "Retour au wireframe",
+    "privacy": "Votre discussion est privée. Les modifications enregistrées sont partagées avec les personnes qui peuvent ouvrir ce wireframe.",
+    "openingChat": "Ouverture de votre discussion…",
+    "chatError": "Impossible d’ouvrir votre discussion. Réessayez.",
+    "edit": "Modifier avec l’agent",
+    "download": "Télécharger le .wf.zip",
+    "opening": "Ouverture du wireframe…",
+    "loadError": "Impossible de charger ce wireframe. Réessayez.",
+    "invalid": "Ce wireframe ne peut pas être affiché. Vérifiez ses fichiers YAML.",
+    "page": "Page",
+    "style": "Style du wireframe",
+    "card": "Cartes",
+    "line": "Lignes",
+    "sharedStyle": "Ce style s’applique à toutes les personnes qui consultent le wireframe.",
+    "actionError": "L’action a échoué. La dernière version enregistrée a été chargée ; réessayez.",
+    "preview": "Wireframe cliquable",
+    "new": "Nouveau wireframe",
+    "home": "Accueil",
+    "about": "À propos",
+    "footer": "Pied de page partagé",
+    "title": "Titre",
+    "createError": "Impossible de créer le wireframe. Réessayez.",
+    "cancel": "Annuler",
+    "create": "Créer"
   }
 }

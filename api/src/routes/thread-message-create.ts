@@ -1,3 +1,4 @@
+import { admitWireframeMessageContext } from './wireframe-message-context.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { KelpieError, listKelpieDevices, resolveKelpieOwner } from '@nessie/runtime/kelpie'
@@ -108,6 +109,13 @@ export const registerCreateThreadMessageRoute = (
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
     }
+    if (body.wireframeContext) {
+      if (body.rootMessageId || body.alsoSendToChannel || body.attachmentIds?.length) {
+        sendApiError(reply, 400, 'PACKAGE_AUTHORING_CONTEXT_INVALID', 'Send package edits directly in the editor conversation.')
+        return reply
+      }
+      if (!(await admitWireframeMessageContext(deps, actorContext, thread.id, body.wireframeContext, reply))) return reply
+    }
     if (body.kelpieDeviceId) {
       try {
         const owner = await resolveKelpieOwner(prisma, actorContext)
@@ -177,6 +185,7 @@ export const registerCreateThreadMessageRoute = (
       actorContext,
       ...(body.creditBudgetIntent ? { creditBudgetIntent: body.creditBudgetIntent } : {}),
       ...(body.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
+      ...(body.wireframeContext ? { wireframeContext: body.wireframeContext } : {}),
       ...(body.kelpieDeviceId ? { kelpieDeviceId: body.kelpieDeviceId } : {}),
       ...(workThread ? { ticketWorkSteer: true as const } : {}),
       content,
@@ -233,6 +242,12 @@ export const registerCreateThreadMessageRoute = (
       if (originalKelpieDevice !== body.kelpieDeviceId) {
         sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT',
           'This send already exists with a different Kelpie browser. Check the conversation before sending again.')
+        return reply
+      }
+      const originalWireframe = typeof originalMetadata === 'object' && originalMetadata !== null
+        && !Array.isArray(originalMetadata) ? originalMetadata.wireframeContext : undefined
+      if (JSON.stringify(originalWireframe ?? null) !== JSON.stringify(body.wireframeContext ?? null)) {
+        sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT', 'This send already exists with a different wireframe page.')
         return reply
       }
       const originalGoalIntent = typeof originalMetadata === 'object' && originalMetadata !== null

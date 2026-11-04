@@ -1,10 +1,11 @@
+import { admitWireframeAuthoring, wireframeAuthoringProvider } from './wireframe-authoring.js'
 import { z } from 'zod'
 import { canWriteSpace, editDocumentPackage } from '@nessie/knowledge'
 import { PackageDeltaSchema, PackagePathSchema, parseDocumentPackage } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { openReadablePage, ACCESS_DENIED_MESSAGE, resolveKnowledgeAccessViewers } from './knowledge-page-gate.js'
 import { canReadPageVersions, recordPageVersionRead } from './knowledge.js'
-import { recordKnowledgeSpaceRead, versionDisclosureFromConsumedSources } from './knowledge-basis.js'
+import { recordKnowledgeSpaceRead } from './knowledge-basis.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { createAgentPresencePublisher, presencePublishFor, writingInPage } from './collaboration-presence.js'
 
@@ -35,6 +36,7 @@ export const runWireframePackageTool = async (
   args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const input = toolName === 'wireframe_package_read' ? ReadSchema.parse(args) : EditSchema.parse(args)
+  const authoring = await admitWireframeAuthoring(context, input.pageId)
   const access = await resolveKnowledgeAccessViewers(context)
   const opened = await openReadablePage(context, input.pageId, access)
   if ('refused' in opened) throw new Error(opened.refused)
@@ -63,9 +65,11 @@ export const runWireframePackageTool = async (
   const firstFile = delta.operations.find(operation => operation.type !== 'set_mode')
   return writingInPage(context, page, firstFile && 'path' in firstFile ? { kind: 'file', path: firstFile.path } : null,
     async () => {
-      const updated = await editDocumentPackage(createWorkerKnowledgeProvider(context), page, {
+      const provider = authoring ? await wireframeAuthoringProvider(context, page, authoring)
+        : createWorkerKnowledgeProvider(context)
+      const updated = await editDocumentPackage(provider, page, {
         authorId: context.agentId, authorType: 'agent', delta,
-        ...versionDisclosureFromConsumedSources(context), publish: presencePublishFor(context).publish,
+        publish: presencePublishFor(context).publish,
       })
       return result({ pageId: page.id, revision: updated.revision, saved: true })
     })

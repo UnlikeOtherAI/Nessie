@@ -251,6 +251,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   }
 
   const messageSurface = useChannelMessageSurface({
+    wireframeContext: scope?.wireframeContext,
     activeChannel,
     activeThreadId,
     agents,

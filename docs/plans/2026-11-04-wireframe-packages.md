@@ -51,3 +51,25 @@ Implementation in progress. No capability or verification is complete yet.
 Reference checkouts are read-only: the wireframes primary checkout contains
 uncommitted rendering changes, and the mobile editing example is on its own
 `codex/interactive-designs-01a1a66a` branch.
+
+## Private authoring and shared output
+
+A private, server-bound thread belongs to one person and package. Each editor
+send captures the exact package, selected file and explicit shared-edit intent.
+The API validates that binding and current document write access; the worker
+rechecks live access before each tool. The dedicated agent cannot read or edit
+another package through these tools.
+
+The ordinary run retains its full private provenance, including checkpoints
+and summaries. Only a package save projects the requesting person's own editor
+instructions into shared output. It requires an interactive, authenticated
+editor turn, the exact owned thread and all batched messages' matching intents.
+Foreign or unknown private authors and unrelated source scopes refuse the save.
+The version retains every inherited package restriction and all other admitted
+scopes. An audit event records the author, package, revision, run and authorizing
+messages. No private transcript, summary or run is published by this projection.
+
+The instruction budget is approximately 300 tokens plus 700–1,000 tokens of
+tool definitions. The guide and selected YAML files are read on demand; the
+ordinary runtime owns conversation compaction. The configured model identifier
+is `deepseek-flash`, the current Flash alias in DeepSeek's API documentation.

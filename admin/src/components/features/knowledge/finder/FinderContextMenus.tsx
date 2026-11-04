@@ -72,6 +72,7 @@ export const useFinderMenus = ({
   onUnarchive,
   onConvertToSpreadsheet,
   onCreateRootFolder,
+  onCreateWireframe,
   onCreateSpreadsheet,
   onImportSpreadsheet,
   onNewFolderIn,
@@ -256,6 +257,7 @@ export const useFinderMenus = ({
       },
       newFileTypeContext: {
         openCreate: (target) => knowledge.openCreate(target),
+        openWireframeCreate: onCreateWireframe,
         openSpreadsheetCreate: onCreateSpreadsheet,
         openSpreadsheetImport: onImportSpreadsheet,
         openUploadPicker: (target) => onUploadFiles?.(target),
@@ -355,7 +357,7 @@ export const useFinderMenus = ({
     }
   }, [
     active, documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
-    onCreateRootFolder, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
+    onCreateRootFolder, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
     onRefresh, onUploadFiles,
     openDocument, openSharing, pushToast, t,
     queryClient, reindex, removeShare, renderMoveTo, space, targetPages, onUnarchive,
