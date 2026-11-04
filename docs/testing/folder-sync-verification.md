@@ -34,6 +34,8 @@ dependency is the schemas package. They remain in the full gate too.
   including a two-writer race, uploads, reports and retention against Postgres.
 - `@nessie/runtime`: `FileService` multipart storage, assembly and digests
   against Postgres.
+- `@nessie/admin`: pure state, visibility and navigation decisions, including
+  resolving rows that outlive a settled report. UI execution stays outside CI.
 - `@nessie/api`: daemon/person routes, owner/admin permissions, transitions,
   stale refusals and bell alerts against Postgres, plus existing executor-route
   registration, space provisioning and human-publication CAS compatibility.
@@ -57,11 +59,14 @@ locales at 390/1280 px, with actions and dialogs at 390×844 and 1280×800 on
 both native hosts. Run the
 admin journey with an exclusive migrated `DATABASE_URL` and
 `pnpm --filter @nessie/admin test:e2e:folder-sync`, headless and outside CI.
-It starts its own API/admin on the worktree's dev ports (5454/5455 unless
+It allows a cold source API up to ten minutes to start, with five-second
+health probes; readiness returns immediately when it responds. It starts its
+own API/admin on the worktree's dev ports (5454/5455 unless
 `NESSIE_API_PORT`/`NESSIE_ADMIN_PORT` or
 `NAV_E2E_API_PORT`/`NAV_E2E_ADMIN_PORT` move them). It signs a private
 computer's handshake/reports and walks request → banner/chip → allow →
-conflicts → resolve → stale refusal → held deletions → pause/resume → turn
+conflicts → resolve → stale refusal → held deletions → resolution acknowledgment
+→ pause/resume → turn
 off at 1280 and 390 px. Screenshots go to `.artifacts/folder-sync/`.
 Local-mode alert reads return 503 without UOA authority. In that mode the
 journey renders a schema-checked projection of its persisted alert, checks
@@ -174,6 +179,10 @@ Confirm each; do not assume them.
 8. **Re-run `verify`** after the edits settle; the gate still holds.
 
 ## Evidence
+
+Implementation verification is recorded in [delivery evidence](../evidence/2026-11-04-folder-sync/README.md).
+The table below is for the signed-in owner’s production run. This change did
+not enable a mirror of real documents or supply that owner approval.
 
 Record for the final run: the commit SHAs of the server and the executor, the
 computer, `status.json`, `verify.json` (with its exit code), screenshots of

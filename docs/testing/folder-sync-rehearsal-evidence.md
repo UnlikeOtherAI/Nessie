@@ -4,8 +4,9 @@ The first run of the real executor engine against the real API, Postgres and
 `FileService` (plan §8.6, rehearsed locally before the hosted run). Every
 earlier test ran the engine against a fake server, or the server against direct
 calls. This page records what was run, what passed, and what the rehearsal
-found and fixed. It belongs in `folder-sync-verification.md` once that exists;
-the branch it was written on did not have it yet.
+found and fixed. The current procedure is the
+[verification runbook](folder-sync-verification.md); final automated results
+are in [delivery evidence](../evidence/2026-11-04-folder-sync/README.md).
 
 ## Stack
 

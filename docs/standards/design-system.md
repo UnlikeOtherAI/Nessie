@@ -682,14 +682,12 @@ rules.
   (the theme strip) under the row's words. A row that leads to another page is
   `SettingsLinkRow`: the whole row is the link and ends in a chevron. A home's
   child destinations are one group of those rows, never a button per row.
-A `Row` may opt into `wrapTitle` when a complete filename or path is needed
-to make a decision. Other titles retain their single-line truncation.
-
 - **A record with something to change** is a `Row` in a `RowList` whose
   `trailing` holds the control — People shows each person's role as the
   dropdown that changes it. What is done rarely to a record (deactivate, hand
   over ownership) goes behind the row's one `ContextMenu` button beside the
-  value, not as more buttons.
+  value, not as more buttons. `wrapTitle` shows a complete filename or path
+  when it is needed for a decision; other titles keep single-line truncation.
 - **Whose version of a page is showing is a `ScopeSelect`** — one labelled
   dropdown at the right end of the header's navigation row, for Personal /
   Team / Organisation. The Agents list uses a segmented `TabBar`
