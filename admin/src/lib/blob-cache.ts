@@ -116,6 +116,31 @@ export const releaseBlobUrl = (key: string): void => {
   evictIfOverCapacity()
 }
 
+// One network read per key at a time. Without it, a face that mounts in three
+// places on one cold screen (sidebar, header, message row) missed three times
+// and fetched three times, because the bytes land in `entries` only once a read
+// finishes. The read is bound to the team-content signal, never to one mount,
+// so one component unmounting cannot abort the read the others are waiting on.
+const pending = new Map<string, Promise<Blob>>()
+
+/**
+ * Join the read already in flight for `key`, or start `read` as that read.
+ * Each waiter still stores its own object URL through `storeBlobUrl`, which
+ * keeps one live URL per key.
+ */
+export const readBlobOnce = (key: string, read: () => Promise<Blob>): Promise<Blob> => {
+  const existing = pending.get(key)
+  if (existing) return existing
+  const request = read().finally(() => {
+    if (pending.get(key) === request) pending.delete(key)
+  })
+  pending.set(key, request)
+  return request
+}
+
+/** Test-only: how many reads are in flight. */
+export const pendingBlobReadCount = (): number => pending.size
+
 /**
  * Revoke and forget everything. Called when the signed-in session ends: the
  * cached bytes were fetched with that session's token and must not outlive it.
@@ -123,6 +148,7 @@ export const releaseBlobUrl = (key: string): void => {
 export const clearBlobCache = (): void => {
   for (const entry of entries.values()) revoke(entry.url)
   entries.clear()
+  pending.clear()
 }
 
 /** Test-only view of the cache's contents. */
