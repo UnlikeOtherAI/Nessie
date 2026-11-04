@@ -259,8 +259,52 @@ exactly as before.
   section under reviewed ceilings.
 - **Use.** Each discovered memory loaded is reported with `use` — `retrieved`
   for automatic recall, `selected` for a search the person asked for — after
-  the fact and never awaited. `memory_search` marks the thoughts it returns
-  as referenced in the recall ledger (`markRecallsReferenced`).
+  the fact and never awaited. Every recall-ledger row (`thought_recalls`)
+  names the run it was made for (`run_id`); a run marks injected and
+  referenced only its own rows. `memory_search` marks the thoughts it returns
+  as referenced (`markRecallsReferenced`).
+  - **Applied.** A memory is applied when the run reads it whole
+    (`memory_read`, which calls `markRecallApplied`) or its reply cites the
+    memory's `[memory <id>]` reference; recalled thoughts carry that reference
+    once n4 lands. `markRecallApplied` records it once per (run, thought) —
+    on the run's newest recall row of it, or on a new row when the run read it
+    without recalling it — bumps `thoughts.applied_count` in the same
+    statement, and keeps the memory-service revision it was read as
+    (`remember_revision_id`, `remember_bundle_hash`). A memory merely shown
+    is never applied: exposure is not use.
+  - **Outcome.** Only an applied memory gets one, `pass`, `fail` or
+    `unknown`, from evidence that is not the agent's own claim, through the
+    one writer `recordRecallOutcome`. Four sources write it: a **verifier**
+    (`PUT /api/thoughts/recalls/:id/outcome`, platform super-admin, which the
+    learning evaluation harness signs in as); the person's **next turn**, as
+    the room's existing Jev decision judged it — both the one-on-one judgement
+    and the channel policy ask, in the evaluation they already make, whether
+    the latest message corrects the agent reply right before it, and pin the
+    answer as `correctsPreviousReply` (`fail` when it does, `pass` when it
+    does not; nothing when Jev was not asked or not sure, or the room's
+    decision does not ask Jev); a 👍 (`pass`) or 👎 (`fail`) **reaction** on a
+    reply a run wrote (`postedByRunId`); and a run that ends **failed or
+    cancelled** (`terminal`, `fail`). A completed run writes nothing by
+    itself. The first source to decide wins and a later one overwrites only
+    `unknown`; `passed_count` / `failed_count` move in the same statement,
+    once per row, so a redelivered verdict counts once. Taking a thumb back
+    withdraws nothing. The older `user_signal` route
+    (`PUT /api/thoughts/recalls/:id/signal`) is superseded by outcomes and has
+    no caller.
+  - **Ranking.** Recall (`match_thoughts_in_scopes`, mirrored by
+    `packages/retrieval/src/fusion.ts`) multiplies the fused score by
+    remember.ninja's use prior,
+    `1 + 0.05·min(1, ln(1+applied+passed)/ln 11) − 0.05·failed/(applied+passed+failed+1)`:
+    at most ±5 %, so evidence breaks ties between memories that match alike
+    and never lifts one that does not match.
+  - **Reported to the memory service.** After the run, the worker reports the
+    outcome of each applied learned memory as `use` with `kind: 'outcome'`,
+    `outcome` `pass` or `fail`, `mode: 'production'` and the source as
+    `reason`, as the person the evidence came from, never awaited
+    (`reportLearnedUse`). The terminal and next-turn sources report today; a
+    reaction or a verifier verdict, written by the API, updates the ledger and
+    the counters and is not yet reported. The evaluation harness reports its
+    own verdicts with `mode: 'evaluation'` and `reason: 'verifier'`.
 - **Admission** runs in the run's consolidation job, after the reply. Every
   memory consolidation files is marked `remember_admission: pending` with the
   agent and the person who asked (`remember_asker_id`), then admitted

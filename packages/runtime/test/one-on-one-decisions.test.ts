@@ -178,3 +178,27 @@ test('without an offer nothing about cards is asked', async () => {
   assert.equal(seen[0]!.questions.offer_answer, undefined)
   assert.equal(judged.offerAnswer, undefined)
 })
+
+test('after the agent’s reply Jev is also asked whether the latest message corrects it', async () => {
+  const afterReply = [{ role: 'user', content: 'kdy je ta schuzka' }, { role: 'assistant', content: 'Ve čtvrtek v 10.' }]
+  for (const [content, picked, probability, expected] of [
+    ['ne ne, rikal jsem v utery!!', 'corrects', 0.92, true],
+    ['super dik', 'accepts', 0.88, false],
+    ['hmm', 'corrects', 0.55, undefined],
+  ] as const) {
+    const { client, seen } = stub({ response: ['reply', 0.9], previous_reply: [picked, probability] })
+    const result = await judgeOneOnOneTurn(client, {
+      agent, content, earlierMessages: [], recentMessages: afterReply, usage,
+    })
+    assert.deepEqual(Object.keys(seen[0]!.questions), ['response', 'reaction', 'previous_reply'])
+    assert.equal(result.correctsPreviousReply, expected)
+  }
+  // After the person's own turn there is no reply to judge.
+  const { client, seen } = stub({})
+  const result = await judgeOneOnOneTurn(client, {
+    agent, content: 'a jeste', earlierMessages: [], recentMessages: [...afterReply, { role: 'user', content: 'diky' }],
+    usage,
+  })
+  assert.equal('previous_reply' in seen[0]!.questions, false)
+  assert.equal(result.correctsPreviousReply, undefined)
+})
