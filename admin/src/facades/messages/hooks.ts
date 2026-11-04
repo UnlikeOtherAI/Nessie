@@ -187,8 +187,12 @@ export const useAddMessageReaction = (threadId?: string) => {
         `/api/threads/${threadId}/messages/${input.messageId}/reactions`,
         { emoji: input.emoji },
       ),
-    onSuccess: () => {
+    onSuccess: (_response, input) => {
+      // The same message is also read separately by the reply panel. Human
+      // reactions publish over WebSocket, not the thread's agent SSE stream.
       void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+      void queryClient.invalidateQueries({ queryKey: threadKeys.replies(threadId) })
+      void queryClient.invalidateQueries({ queryKey: threadKeys.message(threadId, input.messageId) })
     },
   })
 }
