@@ -18,13 +18,18 @@ data migration was performed.
 Portable checks ran on Windows Maxis in the task's isolated worktree. PostgreSQL
 used a separate database and a data directory outside the checkout.
 
-- `pnpm exec turbo run test:crm-storage --concurrency=2 --continue`: 50 passed,
+- Initial `pnpm exec turbo run test:crm-storage --concurrency=2 --continue`: 50 passed,
   none skipped (API 15, worker 7, admin 27, team-admin 1). The worker build
   completed through the same Turbo dependency graph.
 - `pnpm lint:translations`: passed for en-GB, en-US, cs, de, es, fr and it.
 - `pnpm lint:navigation-surfaces`: passed, including seven guard tests.
 - Headless `admin/e2e/crm-storage/run.mjs`: 28 captures and assertions passed
   on each revision, using HTTP fixtures and no real customer mutations.
+
+The final focused gate also includes the eight contact-form job tests, covering
+the same shared DeepCRM-only writer. Its result is recorded in the PR alongside
+the required CI checks. Legacy contact-form fixtures now assert preservation
+and normal retry/block behavior without any credential read or HubSpot call.
 
 One initial API fixture setup exceeded Prisma's default connection timeout.
 The isolated database's disk checkpoints were slow; the complete rerun passed
