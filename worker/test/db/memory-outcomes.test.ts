@@ -100,7 +100,7 @@ const insertThought = async (pool: Pool, s: Seed, content: string, createdAt = n
     `INSERT INTO thoughts (
        id, content, content_hash, owner_id, owner_type, audience_type, audience_id, organization_id, project_id,
        team_id, visibility, sensitivity_tier, importance, metadata, created_at, updated_at, last_accessed_at
-     ) VALUES ($1, $2, $3, $4, 'agent', 'channel', $5, $6, $7, $8, 'channel', 'normal', 0.5, '{}'::jsonb, $9, $9, $9)`,
+     ) VALUES ($1, $2, $3, $4, 'agent', 'channel', $5, $6, $7, $8, 'channel', 'normal', 0.5, '{}'::jsonb, $9::timestamptz, $9::timestamptz, $9::timestamptz)`,
     [id, content, `hash-${id}`, s.agentId, s.roomId, s.organizationId, s.projectId, s.teamId, createdAt],
   )
   return id

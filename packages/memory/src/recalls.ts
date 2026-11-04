@@ -253,12 +253,13 @@ export const markRecallApplied = async (
   db: RecallLedgerDb,
 ): Promise<{ fresh: boolean; recallId: string } | null> => {
   const { rows } = await db.query(
-    `WITH existing AS (
+    `WITH live AS (
+       SELECT id FROM thoughts WHERE id = $2::uuid AND organization_id = $3::uuid AND deleted_at IS NULL
+     ),
+     existing AS (
        SELECT id FROM thought_recalls
        WHERE run_id = $1::uuid AND thought_id = $2::uuid AND applied_at IS NOT NULL
-     ),
-     live AS (
-       SELECT id FROM thoughts WHERE id = $2::uuid AND organization_id = $3::uuid AND deleted_at IS NULL
+         AND EXISTS (SELECT 1 FROM live)
      ),
      target AS (
        SELECT tr.id FROM thought_recalls tr
