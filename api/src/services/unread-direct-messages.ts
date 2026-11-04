@@ -7,9 +7,9 @@ import {
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { resolveDisclosureViewer } from '@nessie/runtime'
-import { messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
+import { loadUnreadCountsByThread, messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
 
-import { listChannelsForUser } from './channels.js'
+import { buildChannelListWhere } from './channels.js'
 import { evaluateMessageReadAccess } from './message-read-access.js'
 
 type UnreadMessageRow = {
@@ -34,36 +34,71 @@ const findLatestUnreadMessageByThread = async (
 ): Promise<Map<string, string>> => {
   if (input.threadIds.length === 0) return new Map()
 
+  // Newest first per thread on the thread keyset index, stopping at the first
+  // unread row, instead of sorting every message of every thread.
   const rows = await prisma.$queryRaw<UnreadMessageRow[]>(Prisma.sql`
-    SELECT DISTINCT ON (m.thread_id)
-      m.id AS message_id,
-      m.thread_id
-    FROM "messages" m
-    ${messageReadStateJoins(input.userId)}
-    WHERE m.thread_id IN (${Prisma.join(input.threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))})
-      AND ${unreadMessagePredicate(input.userId)}
-    ORDER BY m.thread_id, m.created_at DESC, m.id DESC
+    SELECT t.id AS thread_id, latest.message_id
+    FROM unnest(ARRAY[${Prisma.join(input.threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))}]) AS t(id)
+    CROSS JOIN LATERAL (
+      SELECT m.id AS message_id
+      FROM "messages" m
+      ${messageReadStateJoins(input.userId)}
+      WHERE m.thread_id = t.id
+        AND ${unreadMessagePredicate(input.userId)}
+      ORDER BY m.created_at DESC, m.id DESC
+      LIMIT 1
+    ) latest
   `)
 
   return new Map(rows.map((row) => [row.thread_id, row.message_id]))
+}
+
+/**
+ * The direct messages of the channel list (`buildChannelListWhere`), with
+ * their General thread and every thread's unread count — and nothing else the
+ * list assembles. This endpoint polls, so it must not rebuild the whole
+ * sidebar (every room's unread, recency, PA presences and team names) to
+ * answer a question about DMs.
+ */
+const listUnreadDirectMessageChannels = async (
+  prisma: PrismaClient,
+  input: { organizationId: string; teamId: string; userId: string },
+) => {
+  const channels = await prisma.channel.findMany({
+    where: {
+      AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.teamId })],
+      type: 'dm',
+    },
+    orderBy: { createdAt: 'asc' },
+    select: {
+      id: true,
+      label: true,
+      threads: { orderBy: { createdAt: 'asc' }, select: { agentId: true, id: true } },
+    },
+  })
+  const unreadByThread = await loadUnreadCountsByThread(
+    prisma,
+    channels.flatMap((channel) => channel.threads.map((thread) => thread.id)),
+    input.userId,
+  )
+  return channels.flatMap((channel) => {
+    // The room's General thread, as the channel list resolves it. A DM
+    // without one has nothing in its feed to preview.
+    const defaultThreadId = channel.threads.find((thread) => !thread.agentId)?.id
+    // The badge is the room's, across every thread, as in the channel list.
+    const unreadCount = channel.threads.reduce(
+      (total, thread) => total + (unreadByThread.get(thread.id) ?? 0), 0)
+    return defaultThreadId && unreadCount > 0
+      ? [{ defaultThreadId, id: channel.id, label: channel.label, unreadCount }]
+      : []
+  })
 }
 
 export const listUnreadDirectMessages = async (
   prisma: PrismaClient,
   input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity; userId: string },
 ): Promise<UnreadDirectMessageRecord[]> => {
-  const channels = await listChannelsForUser(
-    prisma,
-    input.userId,
-    input.organizationId,
-    { selectedTeamId: input.teamId },
-  )
-  // `listChannelsForUser` always fills `unreadCount`; the field is optional on
-  // the schema only because an admin's non-member management record omits it,
-  // and such a record is never a DM. Absent therefore means nothing unread.
-  const unreadChannels = channels.filter(
-    (channel) => channel.type === 'dm' && (channel.unreadCount ?? 0) > 0,
-  )
+  const unreadChannels = await listUnreadDirectMessageChannels(prisma, input)
   const latestMessageIdByThread = await findLatestUnreadMessageByThread(prisma, {
     threadIds: unreadChannels.map((channel) => channel.defaultThreadId),
     userId: input.userId,

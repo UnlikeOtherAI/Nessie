@@ -28,6 +28,11 @@ retained source permissions. An administrator does not bypass a private
 conversation's audience. A cursor grants nothing. Revocation applies again on
 the next read, including a direct link previously opened by the person.
 
+Conversation lists select candidate keys before hydrating the page. Hydration
+repeats the selected-team, room, participation and explicit search predicates;
+the requested and foreign agents' visibility is checked again before returning
+metadata. Candidate keys never preserve access revoked between those reads.
+
 The old `/api/mailbox` read, claim and deliver routes retain their administrative
 gate and also apply conversation, selected-team and source access. Unbound or
 malformed records fail closed.

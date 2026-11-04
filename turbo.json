@@ -9,7 +9,10 @@
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
     "test:document-link-share": { "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:tool-results": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:spreadsheet-publication": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:folder-sync": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"], "passThroughEnv": ["SEED", "SIM_RUNS", "SIM_STEPS", "SIM_START", "SIM_KEEP", "SIM_LONG", "SIM_SERIAL", "SIM_KNOWN", "SIM_TRACE"] },
+    "test:folder-sync-moves": { "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:collab-presence": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:client-tasks-chat": { "dependsOn": ["^build"], "cache": false, "inputs": ["$TURBO_DEFAULT$", "../../api/src/**"], "env": ["DATABASE_URL", "NESSIE_DB_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:client-tasks": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
@@ -70,6 +73,7 @@
     "test:ui:admin-architecture": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:request-authority": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:request-timing": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:alerts": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:selected-team-admission": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:menu-loading": {
       "dependsOn": ["^build"], "cache": false, "outputs": [],
@@ -86,6 +90,7 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:mcp-team-admission": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:mcp-oauth": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:voice-authority": {
       "dependsOn": ["^build"], "cache": false,
@@ -123,6 +128,7 @@
     "test:documents-publication-lock": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:documents-provider-fixture": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:documents-menu-loading": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:boot-queries": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:documents-menu-loading": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:documents-draft-identity": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:documents-publication-cas": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
@@ -193,6 +199,8 @@
     "test:ui:team-reauthorization": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:tenant-paths": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:tenant-handoff": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
+    "test:startup-snapshot": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:ui:startup-snapshot": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-pairing": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:auth-refresh": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/runtime#test:queue-notify": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -628,6 +636,10 @@
       "dependsOn": ["^build"], "cache": false, "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:web-gathering": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:tool-groups": {
       "dependsOn": ["^build"], "cache": false, "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
@@ -784,6 +796,18 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "@nessie/api#test:crm-storage": {
+      "dependsOn": ["^build", "@nessie/worker#test:crm-storage"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:crm-storage": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:hubspot-sync": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -801,6 +825,10 @@
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:agent-page-queries": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "test:agent-suggestions": {
       "dependsOn": ["^build"],

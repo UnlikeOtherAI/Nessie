@@ -178,6 +178,8 @@ export type RowProps = {
   selected?: boolean
   subtitle?: ReactNode
   title: ReactNode
+  /** Wrap a record title when its complete value is needed for a decision. */
+  wrapTitle?: boolean
 }
 
 const bodyClass = [
@@ -241,6 +243,7 @@ export const Row = ({
   tabIndex,
   title,
   trailing,
+  wrapTitle = false,
 }: RowProps) => {
   const interactive = Boolean(href || onClick)
   const finder = size === 'finder' || selectionStyle === 'pill'
@@ -263,7 +266,9 @@ export const Row = ({
         <span className="finder-row-icon flex shrink-0 items-center">{leading}</span>
       ) : null}
       <span className="min-w-0 flex-1">
-        <span className="finder-row-title block truncate text-[color:var(--tx)]">
+        <span className={[
+          'finder-row-title block text-[color:var(--tx)]', wrapTitle ? 'whitespace-normal break-words' : 'truncate',
+        ].join(' ')}>
           {title}
         </span>
         {subtitle ? (

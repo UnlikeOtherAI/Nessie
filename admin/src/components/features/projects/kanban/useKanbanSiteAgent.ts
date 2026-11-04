@@ -26,7 +26,7 @@ export const useKanbanSiteAgent = (root: RefObject<HTMLDivElement | null>, input
   })
   useSiteAgentCapabilities(root, [
     definition('kanban_inspect', 'Inspect only currently visible board columns, ticket cards and epic groups. '
-      + 'Returns temporary move references; scroll or expand the board to inspect additional items.', schema({}, []), () => {
+      + 'Returns temporary move references that expire when board data refreshes. Scroll or expand to inspect additional items.', schema({}, []), () => {
       const element = root.current
       if (!element) return { status: 'failed', error: 'kanban_unavailable' }
       const columns = [...element.querySelectorAll<HTMLElement>('[data-kanban-column]')]
@@ -48,8 +48,10 @@ export const useKanbanSiteAgent = (root: RefObject<HTMLDivElement | null>, input
       return { status: 'observed', readOnly: input.readOnly, columns, tickets, groups }
     }, true),
     ...(input.readOnly ? [] : [definition('kanban_move', 'Move an inspected visible ticket before or after an inspected '
-      + 'ticket/group, to the end of a visible column, or inside a visible ticket/group. Uses the existing board '
-      + 'movement and grouping rules. Inspect again afterwards; dispatch alone does not prove the final visible state.',
+      + 'ticket/group, or inside a visible ticket/group. For a column target, use after to append to that column; '
+      + 'inside is only for ticket/group targets. An epic group source can only reorder within its current column; '
+      + 'move the epic ticket across columns through ticket details or the ticket API. Uses existing board rules. '
+      + 'Inspect again after the board refreshes; dispatch alone does not prove the final visible state.',
     schema({ ref, targetRef: ref, placement: { enum: ['before', 'after', 'inside'] } }, ['ref', 'targetRef', 'placement']),
     async (args, options) => {
       const source = refs.current.resolve(root.current, args.ref, 'data-kanban-card')

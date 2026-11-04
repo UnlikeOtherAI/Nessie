@@ -1,0 +1,176 @@
+documentType: page
+specVersion: "1.1"
+id: m_import_errors
+page:
+  id: m_import_errors
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_10868
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_10866
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_preview
+            - id: icon_10867
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_10865
+              component: heading
+              props:
+                text: Fix import row
+                level: 1
+              size:
+                width: 180
+            - id: button_10864
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_10876
+          component: divider
+          props: {}
+        - id: alert_1252
+          component: alert
+          props:
+            text: Row 8 has an invalid date. Nothing from this row has been saved.
+            variant: warning
+        - id: input_1253
+          component: input
+          props:
+            label: Source value
+            value: 32/11/2026
+            inputType: text
+        - id: input_1254
+          component: input
+          props:
+            label: Correct date
+            value: "2026-11-03"
+            inputType: date
+        - id: row_1258
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1255
+              component: button
+              props:
+                label: Apply correction to preview
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_preview
+            - id: button_1256
+              component: button
+              props:
+                label: Exclude this row
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_preview
+            - id: button_1257
+              component: button
+              props:
+                label: Return to mapping
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_mapping
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_10877
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_10869
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_10870
+          component: paragraph
+          props:
+            text: >-
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: divider_10871
+          component: divider
+          props: {}
+        - id: heading_10872
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10873
+          component: paragraph
+          props:
+            text: Fix import row
+        - id: button_10863
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Fix import row · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10874
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

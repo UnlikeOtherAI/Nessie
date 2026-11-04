@@ -109,6 +109,15 @@
       "unknown": "La facturación del equipo requiere atención"
     },
     "billingFundingRequest": "Un miembro del equipo pidió al responsable de facturación que revisara los pagos",
-    "taskDue": "Ha llegado un recordatorio de tarea"
+    "taskDue": "Ha llegado un recordatorio de tarea",
+    "folderSyncConflict": "Un archivo sincronizado cambió en dos sitios y espera tu decisión.",
+    "folderSyncAttention": "La sincronización de documentos en uno de tus ordenadores necesita atención.",
+    "folderSyncHealth": {
+      "needs_reauthorization": "La sincronización de documentos se detuvo en uno de tus ordenadores. Permítela de nuevo.",
+      "root_missing": "Uno de tus ordenadores ya no encuentra su carpeta de sincronización.",
+      "disk_full": "Uno de tus ordenadores se quedó sin espacio para los documentos sincronizados.",
+      "held_deletes": "Uno de tus ordenadores retiene eliminaciones hasta que decidas.",
+      "engine_error": "La sincronización de documentos tuvo un problema en uno de tus ordenadores."
+    }
   }
 }

@@ -1,0 +1,258 @@
+documentType: page
+specVersion: "1.1"
+id: m_ready_queue
+page:
+  id: m_ready_queue
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_9060
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: icon_9059
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_9058
+              component: heading
+              props:
+                text: Ready receipts
+                level: 1
+              size:
+                width: 240
+            - id: button_9057
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_9072
+          component: divider
+          props: {}
+        - id: tab_bar_206
+          component: tab_bar
+          props:
+            tabs:
+              - label: All
+                route: m_receipts
+                active: false
+              - label: Needs review
+                route: m_review_queue
+                active: false
+              - label: Ready
+                route: m_ready_queue
+                active: true
+              - label: Duplicates
+                route: m_duplicates
+                active: false
+              - label: Problems
+                route: m_problems
+                active: false
+              - label: To pay
+                route: m_payables
+        - id: paragraph_207
+          component: paragraph
+          props:
+            text: Reviewed documents. Ready does not mean paid or reconciled.
+        - id: section_220
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_213
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_ready
+              children:
+                - id: stack_210
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_208
+                      component: text
+                      props:
+                        text: Harbour Cafe
+                    - id: text_209
+                      component: text
+                      props:
+                        text: 1 Nov · £24.60 · linked to Company card transaction
+                        variant: meta
+                - id: text_211
+                  component: text
+                  props:
+                    text: Ready
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_212
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_219
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_ready_unlinked
+              children:
+                - id: stack_216
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_214
+                      component: text
+                      props:
+                        text: OfficeLab
+                    - id: text_215
+                      component: text
+                      props:
+                        text: 2 Nov · £120.00 · no transaction linked yet
+                        variant: meta
+                - id: text_217
+                  component: text
+                  props:
+                    text: Ready
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_218
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+        - id: button_221
+          component: button
+          props:
+            label: Ask an agent for a spreadsheet
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_export
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_9073
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_9061
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_9062
+          component: paragraph
+          props:
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_9063
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_9064
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_9065
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_9066
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_9067
+          component: divider
+          props: {}
+        - id: heading_9068
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9069
+          component: paragraph
+          props:
+            text: Ready receipts
+        - id: button_9056
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Ready receipts · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9070
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -16,7 +16,6 @@ import {
 } from '../contact/submission-record.js'
 import { consentIdempotencyKey, type ConsentAnswer, type ConsentWrite } from './consent-crm.js'
 import { writeDeepCrmConsent, type DeepCrmSubjectCallFor } from './consent-deepcrm.js'
-import { writeHubSpotConsent } from './consent-hubspot.js'
 import { newsletterSignupRetryMs } from './pacing.js'
 import { signupRecordValues } from './signup-record-values.js'
 
@@ -43,7 +42,7 @@ export type ConsentWriteDeps = {
   prisma: PrismaClient
   /** DeepCRM's subject-attested call for a team (`consent-deepcrm.ts`). */
   deepCrmCall: DeepCrmSubjectCallFor
-  /** The team's HubSpot token from its CRM authority's connection reference. */
+  /** Historical adapter seam; automatic CRM writes never read HubSpot credentials. */
   resolveSecret: (ref: string) => Promise<string | null>
   hubSpotFetch?: typeof safeFetch
 }
@@ -101,16 +100,14 @@ const readSignup = async (prisma: PrismaClient, job: NewsletterConsentWriteJob):
   }
 }
 
-/** One write to the team's CRM, whichever it is: DeepCRM's subject-attested call, or HubSpot's token. */
+/** Write through DeepCRM's subject-attested call; legacy HubSpot authorities refuse. */
 export const writeCrmConsent = async (
   deps: Pick<ConsentWriteDeps, 'deepCrmCall' | 'hubSpotFetch' | 'resolveSecret'>,
   authority: ConsentAuthority,
   write: ConsentWrite,
 ): Promise<ConsentAnswer> => {
   if (authority.provider === 'deepcrm') return writeDeepCrmConsent(deps.deepCrmCall, authority, write)
-  const token = await deps.resolveSecret(authority.connectionRef)
-  if (!token) return { kind: 'unavailable', reason: 'the HubSpot connection holds no token' }
-  return writeHubSpotConsent({ fetchImpl: deps.hubSpotFetch, token }, write)
+  return { kind: 'unavailable', reason: 'HubSpot is an agent connector, not CRM storage' }
 }
 
 const recordRef = (authorityId: string, recordId: string | null) =>

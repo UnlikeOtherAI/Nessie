@@ -1,0 +1,328 @@
+documentType: page
+specVersion: "1.1"
+id: m_invoices
+page:
+  id: m_invoices
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_10274
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: icon_10272
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_10271
+              component: heading
+              props:
+                text: Invoices
+                level: 1
+              size:
+                width: 240
+            - id: button_10273
+              component: button
+              props:
+                label: New invoice
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_new
+            - id: button_10270
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_10282
+          component: divider
+          props: {}
+        - id: row_908
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: input_906
+              component: input
+              props:
+                label: Search invoices
+                value: ""
+                inputType: search
+                help: Customer or reference
+            - id: button_907
+              component: button
+              props:
+                label: Filters
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_filters
+        - id: section_1969
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_1962
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice
+              children:
+                - id: stack_1959
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_1957
+                      component: text
+                      props:
+                        text: INV-014 · Oak & Co
+                    - id: text_1958
+                      component: text
+                      props:
+                        text: Issued 1 Nov · due 15 Nov
+                        variant: meta
+                - id: text_1960
+                  component: text
+                  props:
+                    text: "{{appState.invoice_014_summary}}"
+                  stateBindings:
+                    text: "{{appState.invoice_014_summary}}"
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_1961
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_1968
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_015_current
+              children:
+                - id: stack_1965
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_1963
+                      component: text
+                      props:
+                        text: INV-015 · Oak & Co
+                    - id: text_1964
+                      component: text
+                      props:
+                        text: £600.00 GBP · due 18 Nov
+                        variant: meta
+                - id: text_1966
+                  component: text
+                  props:
+                    text: "{{appState.invoice_015_summary}}"
+                  stateBindings:
+                    text: "{{appState.invoice_015_summary}}"
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_1967
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+        - id: section_2472
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_overdue
+          children:
+            - id: stack_2469
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2467
+                  component: text
+                  props:
+                    text: INV-013 · Oak & Co
+                - id: text_2468
+                  component: text
+                  props:
+                    text: Due 30 Oct · overdue by 5 days
+                    variant: meta
+            - id: text_2470
+              component: text
+              props:
+                text: £300.00 remaining
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2471
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: button_1970
+          component: button
+          props:
+            label: Open customers in Clients
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_clients
+        - id: divider_10283
+          component: divider
+          props: {}
+        - id: section_10286
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_10284
+              component: button
+              props:
+                label: No search matches
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices_no_matches
+            - id: button_10285
+              component: button
+              props:
+                label: Another list page
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices_page_2
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_10287
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_10275
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_10276
+          component: paragraph
+          props:
+            text: >-
+              Invoices track what customers owe. Issuing is distinct from sending. Recorded payments link to
+              account transactions.
+        - id: divider_10277
+          component: divider
+          props: {}
+        - id: heading_10278
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_10279
+          component: paragraph
+          props:
+            text: Invoices
+        - id: button_10269
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Invoices · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_10280
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help
