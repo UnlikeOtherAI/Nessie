@@ -20,34 +20,34 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6241
+        - id: row_7873
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6239
+            - id: icon_7871
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6240
+            - id: heading_7872
               component: heading
               props:
                 text: Finance · Retail team
                 level: 1
-        - id: divider_6245
+        - id: divider_7877
           component: divider
           props: {}
-        - id: row_6244
+        - id: row_7876
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6243
+            - id: button_7875
               component: button
               props:
                 label: Help
@@ -85,11 +85,11 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_overview_empty
+                  targetRoute: m_retail_empty
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6246
+        - id: text_7878
           component: text
           props:
             text: Northstar · Retail
@@ -103,18 +103,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_6247
+        - id: heading_7879
           component: heading
           props:
             text: Finance · Retail team
             level: 2
-        - id: paragraph_6248
+        - id: paragraph_7880
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6249
+        - id: button_7881
           component: button
           props:
             label: Close help

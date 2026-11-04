@@ -1,0 +1,198 @@
+documentType: page
+specVersion: "1.1"
+id: office_split
+page:
+  id: office_split
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4814
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4811
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transactions
+            - id: icon_4812
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_4813
+              component: heading
+              props:
+                text: Split OfficeLab transaction
+                level: 1
+        - id: divider_4818
+          component: divider
+          props: {}
+        - id: row_4817
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4815
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Split OfficeLab transaction · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_4816
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_653
+          component: paragraph
+          props:
+            text: OfficeLab · Main account · £120.00 total
+        - id: grid_660
+          component: grid
+          props:
+            columns: 2
+            gap: 20
+          children:
+            - id: section_656
+              component: section
+              props:
+                title: Line 1
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: input_654
+                  component: input
+                  props:
+                    label: Amount · GBP
+                    value: "100.00"
+                    inputType: text
+                - id: select_655
+                  component: select
+                  props:
+                    label: Category
+                    options:
+                      - Meals
+                      - Travel
+            - id: section_659
+              component: section
+              props:
+                title: Line 2
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: input_657
+                  component: input
+                  props:
+                    label: Amount · GBP
+                    value: "20.00"
+                    inputType: text
+                - id: select_658
+                  component: select
+                  props:
+                    label: Category
+                    options:
+                      - Meals
+                      - Tips
+        - id: paragraph_661
+          component: paragraph
+          props:
+            text: Allocated £120.00 of £120.00. Remaining £0.00.
+        - id: row_664
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_662
+              component: button
+              props:
+                label: Save split
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transaction
+            - id: button_663
+              component: button
+              props:
+                label: Attach receipt
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_ready_linked
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4819
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4820
+          component: heading
+          props:
+            text: Split OfficeLab transaction
+            level: 2
+        - id: paragraph_4821
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4822
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

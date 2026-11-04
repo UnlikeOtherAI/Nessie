@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3429
+        - id: row_4047
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3426
+            - id: button_4044
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_preview
-            - id: icon_3427
+            - id: icon_4045
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3428
+            - id: heading_4046
               component: heading
               props:
                 text: Already imported entries
                 level: 1
-        - id: divider_3433
+        - id: divider_4051
           component: divider
           props: {}
-        - id: row_3432
+        - id: row_4050
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3430
+            - id: button_4048
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Already imported entries · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3431
+            - id: button_4049
               component: button
               props:
                 label: Help
@@ -92,7 +92,7 @@ page:
             align: center
           interaction:
             - type: navigation
-              targetRoute: transaction_split
+              targetRoute: transaction
           children:
             - id: stack_1262
               component: stack
@@ -104,7 +104,7 @@ page:
                 - id: text_1260
                   component: text
                   props:
-                    text: Harbour Cafe · bank reference HC-018
+                    text: OfficeLab · bank reference OL-1082
                 - id: text_1261
                   component: text
                   props:
@@ -113,7 +113,7 @@ page:
             - id: text_1263
               component: text
               props:
-                text: £24.60
+                text: £120.00
             - id: icon_1264
               component: icon
               props:
@@ -153,7 +153,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3434
+        - id: text_4052
           component: text
           props:
             text: Northstar · Studio
@@ -167,18 +167,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3435
+        - id: heading_4053
           component: heading
           props:
             text: Already imported entries
             level: 2
-        - id: paragraph_3436
+        - id: paragraph_4054
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3437
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: button_4055
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3285
+        - id: row_3903
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3282
+            - id: button_3900
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_3283
+            - id: icon_3901
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3284
+            - id: heading_3902
               component: heading
               props:
                 text: Studio rent
                 level: 1
-        - id: divider_3289
+        - id: divider_3907
           component: divider
           props: {}
-        - id: row_3288
+        - id: row_3906
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3286
+            - id: button_3904
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Studio rent · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3287
+            - id: button_3905
               component: button
               props:
                 label: Help
@@ -142,7 +142,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3290
+        - id: text_3908
           component: text
           props:
             text: Northstar · Studio
@@ -156,18 +156,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3291
+        - id: heading_3909
           component: heading
           props:
             text: Studio rent
             level: 2
-        - id: paragraph_3292
+        - id: paragraph_3910
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3293
+              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
+              currency and account before saving. Pausing leaves existing entries intact; missed entries
+              require an explicit decision.
+        - id: button_3911
           component: button
           props:
             label: Close help

@@ -1,0 +1,186 @@
+documentType: page
+specVersion: "1.1"
+id: invoice_015_current
+page:
+  id: invoice_015_current
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5168
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5165
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoices
+            - id: icon_5166
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5167
+              component: heading
+              props:
+                text: INV-015 · Oak & Co
+                level: 1
+        - id: divider_5172
+          component: divider
+          props: {}
+        - id: row_5171
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5169
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: INV-015 · Oak & Co · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_5170
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1971
+          component: paragraph
+          props:
+            text: "£600.00 GBP · current prototype state:"
+        - id: text_1972
+          component: text
+          props:
+            text: "{{appState.invoice_015_summary}}"
+          stateBindings:
+            text: "{{appState.invoice_015_summary}}"
+        - id: button_1973
+          component: button
+          props:
+            label: Open draft
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: invoice_draft
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_status
+              equals: draft
+        - id: button_1974
+          component: button
+          props:
+            label: Open issued invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: invoice_issued
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_status
+              equals: issued
+        - id: button_1975
+          component: button
+          props:
+            label: Open paid invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: invoice_015_paid
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_status
+              equals: paid
+        - id: button_1976
+          component: button
+          props:
+            label: Open cancelled invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: invoice_015_cancelled
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_status
+              equals: cancelled
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5173
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5174
+          component: heading
+          props:
+            text: INV-015 · Oak & Co
+            level: 2
+        - id: paragraph_5175
+          component: paragraph
+          props:
+            text: >-
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_5176
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

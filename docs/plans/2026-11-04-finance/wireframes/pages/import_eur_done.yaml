@@ -1,0 +1,129 @@
+documentType: page
+specVersion: "1.1"
+id: import_eur_done
+page:
+  id: import_eur_done
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5612
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5609
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: account_eur
+            - id: icon_5610
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5611
+              component: heading
+              props:
+                text: Euro statement imported
+                level: 1
+        - id: divider_5616
+          component: divider
+          props: {}
+        - id: row_5615
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5613
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Euro statement imported · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_5614
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_2259
+          component: paragraph
+          props:
+            text: 1 transaction recorded in Euro account · original EUR amount retained
+        - id: button_2260
+          component: button
+          props:
+            label: Open Euro account
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: account_eur
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5617
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5618
+          component: heading
+          props:
+            text: Euro statement imported
+            level: 2
+        - id: paragraph_5619
+          component: paragraph
+          props:
+            text: >-
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: button_5620
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

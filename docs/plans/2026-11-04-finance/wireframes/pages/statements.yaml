@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2938
+        - id: row_3556
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2934
+            - id: button_3552
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_2935
+            - id: icon_3553
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2936
+            - id: heading_3554
               component: heading
               props:
                 text: Main account · statements
                 level: 1
-            - id: button_2937
+            - id: button_3555
               component: button
               props:
                 label: Reconcile another statement
@@ -54,17 +54,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile
-        - id: divider_2942
+        - id: divider_3560
           component: divider
           props: {}
-        - id: row_2941
+        - id: row_3559
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2939
+            - id: button_3557
               component: button
               props:
                 label: Ask agent
@@ -77,7 +77,7 @@ page:
                   value: Main account · statements · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2940
+            - id: button_3558
               component: button
               props:
                 label: Help
@@ -163,7 +163,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2943
+        - id: text_3561
           component: text
           props:
             text: Northstar · Studio
@@ -177,18 +177,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2944
+        - id: heading_3562
           component: heading
           props:
             text: Main account · statements
             level: 2
-        - id: paragraph_2945
+        - id: paragraph_3563
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2946
+        - id: button_3564
           component: button
           props:
             label: Close help

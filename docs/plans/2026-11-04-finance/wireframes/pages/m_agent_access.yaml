@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6192
+        - id: row_7824
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6189
+            - id: button_7821
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_6190
+            - id: icon_7822
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6191
+            - id: heading_7823
               component: heading
               props:
                 text: Finance assistant · tool access
                 level: 1
-        - id: divider_6196
+        - id: divider_7828
           component: divider
           props: {}
-        - id: row_6195
+        - id: row_7827
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6193
+            - id: button_7825
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Finance assistant · tool access · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_6194
+            - id: button_7826
               component: button
               props:
                 label: Help
@@ -137,7 +137,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6197
+        - id: text_7829
           component: text
           props:
             text: Northstar · Studio
@@ -151,18 +151,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_6198
+        - id: heading_7830
           component: heading
           props:
             text: Finance assistant · tool access
             level: 2
-        - id: paragraph_6199
+        - id: paragraph_7831
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6200
+        - id: button_7832
           component: button
           props:
             label: Close help

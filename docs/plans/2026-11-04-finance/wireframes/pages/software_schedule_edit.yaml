@@ -1,0 +1,206 @@
+documentType: page
+specVersion: "1.1"
+id: software_schedule_edit
+page:
+  id: software_schedule_edit
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5048
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5045
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: schedule_failed
+            - id: icon_5046
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5047
+              component: heading
+              props:
+                text: Software subscription
+                level: 1
+        - id: divider_5052
+          component: divider
+          props: {}
+        - id: row_5051
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5049
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Software subscription · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_5050
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: input_1160
+          component: input
+          props:
+            label: Name
+            value: Software subscription
+            inputType: text
+        - id: grid_1163
+          component: grid
+          props:
+            columns: 2
+            gap: 20
+          children:
+            - id: input_1161
+              component: input
+              props:
+                label: Amount · EUR
+                value: "29.00"
+                inputType: text
+            - id: select_1162
+              component: select
+              props:
+                label: Account
+                options:
+                  - Main account · GBP
+                  - Euro account · EUR
+        - id: select_1164
+          component: select
+          props:
+            label: Category
+            options:
+              - Rent
+              - Software
+              - Other
+        - id: select_1165
+          component: select
+          props:
+            label: Repeats
+            options:
+              - Monthly
+              - Weekly
+              - Yearly
+              - Custom interval
+        - id: grid_1168
+          component: grid
+          props:
+            columns: 2
+            gap: 20
+          children:
+            - id: input_1166
+              component: input
+              props:
+                label: Day of month
+                value: "1"
+                inputType: text
+            - id: input_1167
+              component: input
+              props:
+                label: Start date
+                value: "2026-12-01"
+                inputType: date
+        - id: select_1169
+          component: select
+          props:
+            label: When the day is missing
+            options:
+              - Use the last day of the month
+              - Skip that month
+        - id: select_1170
+          component: select
+          props:
+            label: Timezone
+            options:
+              - Europe/London
+              - Europe/Prague
+              - UTC
+        - id: paragraph_1171
+          component: paragraph
+          props:
+            text: >-
+              Preview: 1 December, 1 January, 1 February. Existing missed dates are not created without
+              review.
+        - id: button_1172
+          component: button
+          props:
+            label: Save schedule
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: software_schedule_fixed
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5053
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5054
+          component: heading
+          props:
+            text: Software subscription
+            level: 2
+        - id: paragraph_5055
+          component: paragraph
+          props:
+            text: >-
+              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
+              currency and account before saving. Pausing leaves existing entries intact; missed entries
+              require an explicit decision.
+        - id: button_5056
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

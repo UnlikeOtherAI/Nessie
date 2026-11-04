@@ -19,34 +19,34 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3165
+        - id: row_3783
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3163
+            - id: icon_3781
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3164
+            - id: heading_3782
               component: heading
               props:
                 text: Finance
                 level: 1
-        - id: divider_3169
+        - id: divider_3787
           component: divider
           props: {}
-        - id: row_3168
+        - id: row_3786
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3166
+            - id: button_3784
               component: button
               props:
                 label: Ask agent
@@ -59,7 +59,7 @@ page:
                   value: Finance · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3167
+            - id: button_3785
               component: button
               props:
                 label: Help
@@ -110,7 +110,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3170
+        - id: text_3788
           component: text
           props:
             text: Northstar · Studio
@@ -124,16 +124,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_3171
+        - id: heading_3789
           component: heading
           props:
             text: Finance
             level: 2
-        - id: paragraph_3172
+        - id: paragraph_3790
           component: paragraph
           props:
             text: You are viewing the Studio team. Changing teams shows a separate Finance workspace.
-        - id: button_3173
+        - id: button_3791
           component: button
           props:
             label: Close help

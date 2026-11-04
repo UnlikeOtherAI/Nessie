@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5354
+        - id: row_6986
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5351
+            - id: button_6983
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers
-            - id: icon_5352
+            - id: icon_6984
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5353
+            - id: heading_6985
               component: heading
               props:
                 text: Supplier details
                 level: 1
-        - id: divider_5358
+        - id: divider_6990
           component: divider
           props: {}
-        - id: row_5357
+        - id: row_6989
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5355
+            - id: button_6987
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Supplier details · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5356
+            - id: button_6988
               component: button
               props:
                 label: Help
@@ -130,7 +130,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5359
+        - id: text_6991
           component: text
           props:
             text: Northstar · Studio
@@ -144,18 +144,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5360
+        - id: heading_6992
           component: heading
           props:
             text: Supplier details
             level: 2
-        - id: paragraph_5361
+        - id: paragraph_6993
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5362
+        - id: button_6994
           component: button
           props:
             label: Close help

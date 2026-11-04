@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3835
+        - id: row_4453
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3832
+            - id: button_4450
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: connection_xero
-            - id: icon_3833
+            - id: icon_4451
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3834
+            - id: heading_4452
               component: heading
               props:
                 text: Xero access checked
                 level: 1
-        - id: divider_3839
+        - id: divider_4457
           component: divider
           props: {}
-        - id: row_3838
+        - id: row_4456
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3836
+            - id: button_4454
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Xero access checked · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3837
+            - id: button_4455
               component: button
               props:
                 label: Help
@@ -98,7 +98,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3840
+        - id: text_4458
           component: text
           props:
             text: Northstar · Studio
@@ -112,18 +112,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3841
+        - id: heading_4459
           component: heading
           props:
             text: Xero access checked
             level: 2
-        - id: paragraph_3842
+        - id: paragraph_4460
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3843
+        - id: button_4461
           component: button
           props:
             label: Close help

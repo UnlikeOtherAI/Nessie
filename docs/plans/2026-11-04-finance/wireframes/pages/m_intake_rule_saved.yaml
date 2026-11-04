@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5940
+        - id: row_7572
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5937
+            - id: button_7569
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: icon_5938
+            - id: icon_7570
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5939
+            - id: heading_7571
               component: heading
               props:
                 text: Forwarding rule saved
                 level: 1
-        - id: divider_5944
+        - id: divider_7576
           component: divider
           props: {}
-        - id: row_5943
+        - id: row_7575
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5941
+            - id: button_7573
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Forwarding rule saved · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5942
+            - id: button_7574
               component: button
               props:
                 label: Help
@@ -113,7 +113,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5945
+        - id: text_7577
           component: text
           props:
             text: Northstar · Studio
@@ -127,18 +127,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5946
+        - id: heading_7578
           component: heading
           props:
             text: Forwarding rule saved
             level: 2
-        - id: paragraph_5947
+        - id: paragraph_7579
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5948
+        - id: button_7580
           component: button
           props:
             label: Close help

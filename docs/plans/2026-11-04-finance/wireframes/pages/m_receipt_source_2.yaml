@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4530
+        - id: row_6162
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4527
+            - id: button_6159
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_source
-            - id: icon_4528
+            - id: icon_6160
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4529
+            - id: heading_6161
               component: heading
               props:
                 text: Original receipt · page 2
                 level: 1
-        - id: divider_4534
+        - id: divider_6166
           component: divider
           props: {}
-        - id: row_4533
+        - id: row_6165
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4531
+            - id: button_6163
               component: button
               props:
                 label: Ask agent
@@ -102,7 +102,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4535
+        - id: text_6167
           component: text
           props:
             text: Northstar · Studio

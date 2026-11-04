@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5498
+        - id: row_7130
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5495
+            - id: button_7127
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_templates
-            - id: icon_5496
+            - id: icon_7128
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5497
+            - id: heading_7129
               component: heading
               props:
                 text: Transaction template
                 level: 1
-        - id: divider_5502
+        - id: divider_7134
           component: divider
           props: {}
-        - id: row_5501
+        - id: row_7133
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5499
+            - id: button_7131
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Transaction template · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5500
+            - id: button_7132
               component: button
               props:
                 label: Help
@@ -78,6 +78,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: select_2192
+          component: select
+          props:
+            label: Type
+            options:
+              - Expense
+              - Income
+              - Transfer
         - id: input_1195
           component: input
           props:
@@ -136,10 +144,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_new
+        - id: row_2195
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2193
+              component: button
+              props:
+                label: Income template
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_template_income
+            - id: button_2194
+              component: button
+              props:
+                label: Transfer template
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_template_transfer
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5503
+        - id: text_7135
           component: text
           props:
             text: Northstar · Studio
@@ -153,18 +186,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_5504
+        - id: heading_7136
           component: heading
           props:
             text: Transaction template
             level: 2
-        - id: paragraph_5505
+        - id: paragraph_7137
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5506
+              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
+              currency and account before saving. Pausing leaves existing entries intact; missed entries
+              require an explicit decision.
+        - id: button_7138
           component: button
           props:
             label: Close help

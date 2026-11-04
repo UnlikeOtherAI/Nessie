@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5151
+        - id: row_6783
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5148
+            - id: button_6780
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_new
-            - id: icon_5149
+            - id: icon_6781
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5150
+            - id: heading_6782
               component: heading
               props:
                 text: Choose customer
                 level: 1
-        - id: divider_5155
+        - id: divider_6787
           component: divider
           props: {}
-        - id: row_5154
+        - id: row_6786
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5152
+            - id: button_6784
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Choose customer · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5153
+            - id: button_6785
               component: button
               props:
                 label: Help
@@ -133,7 +133,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5156
+        - id: text_6788
           component: text
           props:
             text: Northstar · Studio
@@ -147,18 +147,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_5157
+        - id: heading_6789
           component: heading
           props:
             text: Choose customer
             level: 2
-        - id: paragraph_5158
+        - id: paragraph_6790
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5159
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_6791
           component: button
           props:
             label: Close help

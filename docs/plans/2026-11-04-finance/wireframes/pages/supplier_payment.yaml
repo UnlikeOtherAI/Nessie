@@ -1,0 +1,156 @@
+documentType: page
+specVersion: "1.1"
+id: supplier_payment
+page:
+  id: supplier_payment
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5300
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5297
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: supplier_bill
+            - id: icon_5298
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5299
+              component: heading
+              props:
+                text: Studio Power · payment
+                level: 1
+        - id: divider_5304
+          component: divider
+          props: {}
+        - id: row_5303
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5301
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Studio Power · payment · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_5302
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_2045
+          component: paragraph
+          props:
+            text: Main account · expense · 3 November 2026 · −£100.00 GBP
+        - id: section_2051
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: supplier_bill
+          children:
+            - id: stack_2048
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2046
+                  component: text
+                  props:
+                    text: Allocated to SP-224
+                - id: text_2047
+                  component: text
+                  props:
+                    text: Supplier invoice total £240.00 · £140.00 still due
+                    variant: meta
+            - id: text_2049
+              component: text
+              props:
+                text: Open invoice
+            - id: icon_2050
+              component: icon
+              props:
+                name: chevron-right
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5305
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5306
+          component: heading
+          props:
+            text: Studio Power · payment
+            level: 2
+        - id: paragraph_5307
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5308
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

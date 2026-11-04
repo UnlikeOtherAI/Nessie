@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5510
+        - id: row_7142
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5507
+            - id: button_7139
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_5508
+            - id: icon_7140
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5509
+            - id: heading_7141
               component: heading
               props:
                 text: Import transactions
                 level: 1
-        - id: divider_5514
+        - id: divider_7146
           component: divider
           props: {}
-        - id: row_5513
+        - id: row_7145
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5511
+            - id: button_7143
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Import transactions · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5512
+            - id: button_7144
               component: button
               props:
                 label: Help
@@ -119,10 +119,19 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_mapping
+        - id: button_2233
+          component: button
+          props:
+            label: Choose an Excel worksheet
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_sheet
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5515
+        - id: text_7147
           component: text
           props:
             text: Northstar · Studio
@@ -136,18 +145,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_5516
+        - id: heading_7148
           component: heading
           props:
             text: Import transactions
             level: 2
-        - id: paragraph_5517
+        - id: paragraph_7149
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5518
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: button_7150
           component: button
           props:
             label: Close help

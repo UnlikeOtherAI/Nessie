@@ -1,0 +1,158 @@
+documentType: page
+specVersion: "1.1"
+id: supplier_bill_source
+page:
+  id: supplier_bill_source
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5288
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5285
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: supplier_bill
+            - id: icon_5286
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_5287
+              component: heading
+              props:
+                text: Studio Power · reviewed invoice
+                level: 1
+        - id: divider_5292
+          component: divider
+          props: {}
+        - id: row_5291
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5289
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Studio Power · reviewed invoice · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_5290
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_2040
+          component: badge
+          props:
+            text: Ready
+            variant: outline
+        - id: paragraph_2041
+          component: paragraph
+          props:
+            text: SP-224 · 1 November 2026 · due 15 November
+        - id: table_2042
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Field
+              - key: c1
+                label: Value
+            rows:
+              - c0: Net
+                c1: £200.00
+              - c0: Tax
+                c1: £40.00
+              - c0: Total
+                c1: £240.00
+              - c0: Category
+                c1: Utilities
+        - id: image_2043
+          component: image
+          props:
+            kind: image
+            ratio: "4:3"
+            alt: Studio Power supplier invoice SP-224 · £240.00 GBP
+        - id: button_2044
+          component: button
+          props:
+            label: View payment status
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: supplier_bill
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5293
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5294
+          component: heading
+          props:
+            text: Studio Power · reviewed invoice
+            level: 2
+        - id: paragraph_5295
+          component: paragraph
+          props:
+            text: >-
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_5296
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

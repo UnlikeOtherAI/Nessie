@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3763
+        - id: row_4381
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3760
+            - id: button_4378
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_3761
+            - id: icon_4379
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3762
+            - id: heading_4380
               component: heading
               props:
                 text: Receipt intake
                 level: 1
-        - id: divider_3767
+        - id: divider_4385
           component: divider
           props: {}
-        - id: row_3766
+        - id: row_4384
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3764
+            - id: button_4382
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Receipt intake · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3765
+            - id: button_4383
               component: button
               props:
                 label: Help
@@ -183,7 +183,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3768
+        - id: text_4386
           component: text
           props:
             text: Northstar · Studio
@@ -197,18 +197,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3769
+        - id: heading_4387
           component: heading
           props:
             text: Receipt intake
             level: 2
-        - id: paragraph_3770
+        - id: paragraph_4388
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3771
+        - id: button_4389
           component: button
           props:
             label: Close help

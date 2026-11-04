@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3883
+        - id: row_4501
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3880
+            - id: button_4498
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: clients
-            - id: icon_3881
+            - id: icon_4499
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3882
+            - id: heading_4500
               component: heading
               props:
                 text: Oak & Co
                 level: 1
-        - id: divider_3887
+        - id: divider_4505
           component: divider
           props: {}
-        - id: row_3886
+        - id: row_4504
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3884
+            - id: button_4502
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Oak & Co · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3885
+            - id: button_4503
               component: button
               props:
                 label: Help
@@ -130,7 +130,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3888
+        - id: text_4506
           component: text
           props:
             text: Northstar · Studio
@@ -144,18 +144,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3889
+        - id: heading_4507
           component: heading
           props:
             text: Oak & Co
             level: 2
-        - id: paragraph_3890
+        - id: paragraph_4508
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3891
+        - id: button_4509
           component: button
           props:
             label: Close help

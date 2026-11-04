@@ -1,0 +1,131 @@
+documentType: page
+specVersion: "1.1"
+id: m_transactions_page_2
+page:
+  id: m_transactions_page_2
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8851
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8848
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: icon_8849
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8850
+              component: heading
+              props:
+                text: Transactions · next page
+                level: 1
+        - id: divider_8855
+          component: divider
+          props: {}
+        - id: row_8854
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8852
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Transactions · next page · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_8853
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_2275
+          component: paragraph
+          props:
+            text: >-
+              Page 2 of 2 · no more records in this demonstration set. Selection is limited to explicitly
+              selected records; changing pages does not select unseen rows.
+        - id: button_2276
+          component: button
+          props:
+            label: Previous page
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_transactions
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8856
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_8857
+          component: heading
+          props:
+            text: Transactions · next page
+            level: 2
+        - id: paragraph_8858
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_8859
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

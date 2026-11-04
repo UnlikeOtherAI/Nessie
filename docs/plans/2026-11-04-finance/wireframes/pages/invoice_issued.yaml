@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3058
+        - id: row_3676
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3055
+            - id: button_3673
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_3056
+            - id: icon_3674
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3057
+            - id: heading_3675
               component: heading
               props:
                 text: INV-015 · Oak & Co
                 level: 1
-        - id: divider_3062
+        - id: divider_3680
           component: divider
           props: {}
-        - id: row_3061
+        - id: row_3679
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3059
+            - id: button_3677
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: INV-015 · Oak & Co · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3060
+            - id: button_3678
               component: button
               props:
                 label: Help
@@ -77,11 +77,28 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: badge_972
+        - id: badge_1955
           component: badge
           props:
             text: Issued · not sent
             variant: outline
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_sent
+              equals: false
+        - id: badge_1956
+          component: badge
+          props:
+            text: Issued · sent to customer
+            variant: outline
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_015_sent
+              equals: true
         - id: paragraph_973
           component: paragraph
           props:
@@ -119,11 +136,11 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: invoice_cancel
+                  targetRoute: invoice_015_cancel
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3063
+        - id: text_3681
           component: text
           props:
             text: Northstar · Studio
@@ -137,18 +154,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3064
+        - id: heading_3682
           component: heading
           props:
             text: INV-015 · Oak & Co
             level: 2
-        - id: paragraph_3065
+        - id: paragraph_3683
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3066
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_3684
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2950
+        - id: row_3568
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2947
+            - id: button_3565
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: statement
-            - id: icon_2948
+            - id: icon_3566
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2949
+            - id: heading_3567
               component: heading
               props:
                 text: Correct reconciled transaction
                 level: 1
-        - id: divider_2954
+        - id: divider_3572
           component: divider
           props: {}
-        - id: row_2953
+        - id: row_3571
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2951
+            - id: button_3569
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Correct reconciled transaction · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2952
+            - id: button_3570
               component: button
               props:
                 label: Help
@@ -121,7 +121,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2955
+        - id: text_3573
           component: text
           props:
             text: Northstar · Studio
@@ -135,18 +135,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2956
+        - id: heading_3574
           component: heading
           props:
             text: Correct reconciled transaction
             level: 2
-        - id: paragraph_2957
+        - id: paragraph_3575
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2958
+        - id: button_3576
           component: button
           props:
             label: Close help

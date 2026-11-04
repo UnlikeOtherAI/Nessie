@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6132
+        - id: row_7764
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6129
+            - id: button_7761
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_file
-            - id: icon_6130
+            - id: icon_7762
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6131
+            - id: heading_7763
               component: heading
               props:
                 text: Sample file
                 level: 1
-        - id: divider_6136
+        - id: divider_7768
           component: divider
           props: {}
-        - id: row_6135
+        - id: row_7767
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6134
+            - id: button_7766
               component: button
               props:
                 label: Help
@@ -99,7 +99,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6137
+        - id: text_7769
           component: text
           props:
             text: Northstar · Studio
@@ -113,18 +113,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_6138
+        - id: heading_7770
           component: heading
           props:
             text: Sample file
             level: 2
-        - id: paragraph_6139
+        - id: paragraph_7771
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6140
+        - id: button_7772
           component: button
           props:
             label: Close help

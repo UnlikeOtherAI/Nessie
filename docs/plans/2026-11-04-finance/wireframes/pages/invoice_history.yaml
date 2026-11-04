@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3142
+        - id: row_3760
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3139
+            - id: button_3757
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice
-            - id: icon_3140
+            - id: icon_3758
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3141
+            - id: heading_3759
               component: heading
               props:
                 text: INV-014 · history
                 level: 1
-        - id: divider_3146
+        - id: divider_3764
           component: divider
           props: {}
-        - id: row_3145
+        - id: row_3763
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3143
+            - id: button_3761
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: INV-014 · history · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3144
+            - id: button_3762
               component: button
               props:
                 label: Help
@@ -77,6 +77,16 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: paragraph_1982
+          component: paragraph
+          props:
+            text: 4 November · £750.00 GBP payment linked · remaining £0.00
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_paid
+              equals: true
         - id: list_1029
           component: list
           props:
@@ -91,7 +101,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3147
+        - id: text_3765
           component: text
           props:
             text: Northstar · Studio
@@ -105,18 +115,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3148
+        - id: heading_3766
           component: heading
           props:
             text: INV-014 · history
             level: 2
-        - id: paragraph_3149
+        - id: paragraph_3767
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3150
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_3768
           component: button
           props:
             label: Close help

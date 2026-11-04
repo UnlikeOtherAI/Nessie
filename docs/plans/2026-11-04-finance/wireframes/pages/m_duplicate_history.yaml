@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4610
+        - id: row_6242
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4607
+            - id: button_6239
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_4608
+            - id: icon_6240
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4609
+            - id: heading_6241
               component: heading
               props:
                 text: Duplicate decisions
                 level: 1
-        - id: divider_4614
+        - id: divider_6246
           component: divider
           props: {}
-        - id: row_4613
+        - id: row_6245
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4611
+            - id: button_6243
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Duplicate decisions · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4612
+            - id: button_6244
               component: button
               props:
                 label: Help
@@ -164,7 +164,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4615
+        - id: text_6247
           component: text
           props:
             text: Northstar · Studio
@@ -178,18 +178,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_4616
+        - id: heading_6248
           component: heading
           props:
             text: Duplicate decisions
             level: 2
-        - id: paragraph_4617
+        - id: paragraph_6249
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4618
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_6250
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3249
+        - id: row_3867
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3246
+            - id: button_3864
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier
-            - id: icon_3247
+            - id: icon_3865
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3248
+            - id: heading_3866
               component: heading
               props:
                 text: Merge supplier records
                 level: 1
-        - id: divider_3253
+        - id: divider_3871
           component: divider
           props: {}
-        - id: row_3252
+        - id: row_3870
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3250
+            - id: button_3868
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Merge supplier records · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3251
+            - id: button_3869
               component: button
               props:
                 label: Help
@@ -121,7 +121,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3254
+        - id: text_3872
           component: text
           props:
             text: Northstar · Studio
@@ -135,18 +135,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3255
+        - id: heading_3873
           component: heading
           props:
             text: Merge supplier records
             level: 2
-        - id: paragraph_3256
+        - id: paragraph_3874
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3257
+        - id: button_3875
           component: button
           props:
             label: Close help

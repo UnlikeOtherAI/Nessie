@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3321
+        - id: row_3939
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3318
+            - id: button_3936
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_paused
-            - id: icon_3319
+            - id: icon_3937
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3320
+            - id: heading_3938
               component: heading
               props:
                 text: Resume Studio rent
                 level: 1
-        - id: divider_3325
+        - id: divider_3943
           component: divider
           props: {}
-        - id: row_3324
+        - id: row_3942
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3322
+            - id: button_3940
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Resume Studio rent · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3323
+            - id: button_3941
               component: button
               props:
                 label: Help
@@ -116,7 +116,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3326
+        - id: text_3944
           component: text
           props:
             text: Northstar · Studio
@@ -130,18 +130,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3327
+        - id: heading_3945
           component: heading
           props:
             text: Resume Studio rent
             level: 2
-        - id: paragraph_3328
+        - id: paragraph_3946
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3329
+              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
+              currency and account before saving. Pausing leaves existing entries intact; missed entries
+              require an explicit decision.
+        - id: button_3947
           component: button
           props:
             label: Close help

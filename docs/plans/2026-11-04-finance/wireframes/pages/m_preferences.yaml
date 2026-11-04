@@ -20,34 +20,34 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5760
+        - id: row_7392
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5758
+            - id: icon_7390
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5759
+            - id: heading_7391
               component: heading
               props:
                 text: Finance preferences
                 level: 1
-        - id: divider_5764
+        - id: divider_7396
           component: divider
           props: {}
-        - id: row_5763
+        - id: row_7395
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5761
+            - id: button_7393
               component: button
               props:
                 label: Ask agent
@@ -60,7 +60,7 @@ page:
                   value: Finance preferences · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5762
+            - id: button_7394
               component: button
               props:
                 label: Help
@@ -303,7 +303,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5765
+        - id: text_7397
           component: text
           props:
             text: Northstar · Studio
@@ -317,18 +317,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5766
+        - id: heading_7398
           component: heading
           props:
             text: Finance preferences
             level: 2
-        - id: paragraph_5767
+        - id: paragraph_7399
           component: paragraph
           props:
             text: >-
               These settings affect this team’s financial records. Your UI language comes from your existing
               Nessie account preference.
-        - id: button_5768
+        - id: button_7400
           component: button
           props:
             label: Close help

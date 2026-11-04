@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3715
+        - id: row_4333
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3712
+            - id: button_4330
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: category_edit
-            - id: icon_3713
+            - id: icon_4331
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3714
+            - id: heading_4332
               component: heading
               props:
                 text: Archive Office supplies?
                 level: 1
-        - id: divider_3719
+        - id: divider_4337
           component: divider
           props: {}
-        - id: row_3718
+        - id: row_4336
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3716
+            - id: button_4334
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Archive Office supplies? · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3717
+            - id: button_4335
               component: button
               props:
                 label: Help
@@ -116,7 +116,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3720
+        - id: text_4338
           component: text
           props:
             text: Northstar · Studio
@@ -130,18 +130,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3721
+        - id: heading_4339
           component: heading
           props:
             text: Archive Office supplies?
             level: 2
-        - id: paragraph_3722
+        - id: paragraph_4340
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3723
+        - id: button_4341
           component: button
           props:
             label: Close help

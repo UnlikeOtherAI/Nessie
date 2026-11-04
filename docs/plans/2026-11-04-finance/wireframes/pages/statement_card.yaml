@@ -1,0 +1,133 @@
+documentType: page
+specVersion: "1.1"
+id: statement_card
+page:
+  id: statement_card
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4910
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4907
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: account_card
+            - id: icon_4908
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_4909
+              component: heading
+              props:
+                text: Company card · November statement
+                level: 1
+        - id: divider_4914
+          component: divider
+          props: {}
+        - id: row_4913
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4911
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Company card · November statement · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_4912
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_1859
+          component: badge
+          props:
+            text: Reconciled
+            variant: outline
+        - id: paragraph_1860
+          component: paragraph
+          props:
+            text: Closing balance -685.20 GBP · 30 November 2026
+        - id: button_1861
+          component: button
+          props:
+            label: Back to account
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: account_card
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4915
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4916
+          component: heading
+          props:
+            text: Company card · November statement
+            level: 2
+        - id: paragraph_4917
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4918
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

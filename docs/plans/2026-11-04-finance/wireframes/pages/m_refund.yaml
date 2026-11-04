@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4862
+        - id: row_6494
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4859
+            - id: button_6491
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_credit_note
-            - id: icon_4860
+            - id: icon_6492
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4861
+            - id: heading_6493
               component: heading
               props:
                 text: Link refund
                 level: 1
-        - id: divider_4866
+        - id: divider_6498
           component: divider
           props: {}
-        - id: row_4865
+        - id: row_6497
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4863
+            - id: button_6495
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Link refund · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4864
+            - id: button_6496
               component: button
               props:
                 label: Help
@@ -110,7 +110,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4867
+        - id: text_6499
           component: text
           props:
             text: Northstar · Studio
@@ -124,18 +124,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_4868
+        - id: heading_6500
           component: heading
           props:
             text: Link refund
             level: 2
-        - id: paragraph_4869
+        - id: paragraph_6501
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4870
+        - id: button_6502
           component: button
           props:
             label: Close help

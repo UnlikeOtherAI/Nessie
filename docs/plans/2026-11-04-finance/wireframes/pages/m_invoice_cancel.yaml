@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5259
+        - id: row_6891
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5256
+            - id: button_6888
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice
-            - id: icon_5257
+            - id: icon_6889
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5258
+            - id: heading_6890
               component: heading
               props:
                 text: Credit or cancel invoice
                 level: 1
-        - id: divider_5263
+        - id: divider_6895
           component: divider
           props: {}
-        - id: row_5262
+        - id: row_6894
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5260
+            - id: button_6892
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Credit or cancel invoice · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5261
+            - id: button_6893
               component: button
               props:
                 label: Help
@@ -113,7 +113,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5264
+        - id: text_6896
           component: text
           props:
             text: Northstar · Studio
@@ -127,18 +127,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_5265
+        - id: heading_6897
           component: heading
           props:
             text: Credit or cancel invoice
             level: 2
-        - id: paragraph_5266
+        - id: paragraph_6898
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5267
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_6899
           component: button
           props:
             label: Close help

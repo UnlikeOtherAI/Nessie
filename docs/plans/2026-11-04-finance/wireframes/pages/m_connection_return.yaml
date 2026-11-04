@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6000
+        - id: row_7632
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5997
+            - id: button_7629
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connection_reconnect
-            - id: icon_5998
+            - id: icon_7630
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5999
+            - id: heading_7631
               component: heading
               props:
                 text: Check restored connection
                 level: 1
-        - id: divider_6004
+        - id: divider_7636
           component: divider
           props: {}
-        - id: row_6003
+        - id: row_7635
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6001
+            - id: button_7633
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Check restored connection · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_6002
+            - id: button_7634
               component: button
               props:
                 label: Help
@@ -110,7 +110,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6005
+        - id: text_7637
           component: text
           props:
             text: Northstar · Studio
@@ -124,18 +124,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_6006
+        - id: heading_7638
           component: heading
           props:
             text: Check restored connection
             level: 2
-        - id: paragraph_6007
+        - id: paragraph_7639
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6008
+        - id: button_7640
           component: button
           props:
             label: Close help

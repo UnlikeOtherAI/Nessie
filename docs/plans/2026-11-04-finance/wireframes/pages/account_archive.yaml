@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2817
+        - id: row_3435
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2814
+            - id: button_3432
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_edit
-            - id: icon_2815
+            - id: icon_3433
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2816
+            - id: heading_3434
               component: heading
               props:
                 text: Archive Main account?
                 level: 1
-        - id: divider_2821
+        - id: divider_3439
           component: divider
           props: {}
-        - id: row_2820
+        - id: row_3438
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2818
+            - id: button_3436
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Archive Main account? · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2819
+            - id: button_3437
               component: button
               props:
                 label: Help
@@ -113,10 +113,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
+        - id: button_2304
+          component: button
+          props:
+            label: Choose replacement for Studio rent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: account_archive_replace
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2822
+        - id: text_3440
           component: text
           props:
             text: Northstar · Studio
@@ -130,18 +139,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2823
+        - id: heading_3441
           component: heading
           props:
             text: Archive Main account?
             level: 2
-        - id: paragraph_2824
+        - id: paragraph_3442
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2825
+        - id: button_3443
           component: button
           props:
             label: Close help

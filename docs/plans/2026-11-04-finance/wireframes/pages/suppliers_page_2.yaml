@@ -1,0 +1,130 @@
+documentType: page
+specVersion: "1.1"
+id: suppliers_page_2
+page:
+  id: suppliers_page_2
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5744
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5741
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: suppliers
+            - id: icon_5742
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5743
+              component: heading
+              props:
+                text: Suppliers · next page
+                level: 1
+        - id: divider_5748
+          component: divider
+          props: {}
+        - id: row_5747
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5745
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Suppliers · next page · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_5746
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_2291
+          component: paragraph
+          props:
+            text: >-
+              Page 2 of 2 · no more records in this demonstration set. Selection is limited to explicitly
+              selected records; changing pages does not select unseen rows.
+        - id: button_2292
+          component: button
+          props:
+            label: Previous page
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: suppliers
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5749
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5750
+          component: heading
+          props:
+            text: Suppliers · next page
+            level: 2
+        - id: paragraph_5751
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5752
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

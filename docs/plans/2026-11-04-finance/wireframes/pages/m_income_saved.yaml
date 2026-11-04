@@ -1,0 +1,129 @@
+documentType: page
+specVersion: "1.1"
+id: m_income_saved
+page:
+  id: m_income_saved
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8683
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8680
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: icon_8681
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8682
+              component: heading
+              props:
+                text: Consulting income · £300.00
+                level: 1
+        - id: divider_8687
+          component: divider
+          props: {}
+        - id: row_8686
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8684
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Consulting income · £300.00 · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_8685
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_2209
+          component: paragraph
+          props:
+            text: Main account · incoming £300.00 GBP · 4 November 2026
+        - id: button_2210
+          component: button
+          props:
+            label: Back to transactions
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_transactions
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8688
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_8689
+          component: heading
+          props:
+            text: Consulting income · £300.00
+            level: 2
+        - id: paragraph_8690
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_8691
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

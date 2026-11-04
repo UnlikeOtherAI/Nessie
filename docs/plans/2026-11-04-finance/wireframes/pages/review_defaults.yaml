@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3751
+        - id: row_4369
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3748
+            - id: button_4366
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_3749
+            - id: icon_4367
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3750
+            - id: heading_4368
               component: heading
               props:
                 text: Receipt review defaults
                 level: 1
-        - id: divider_3755
+        - id: divider_4373
           component: divider
           props: {}
-        - id: row_3754
+        - id: row_4372
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3752
+            - id: button_4370
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Receipt review defaults · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3753
+            - id: button_4371
               component: button
               props:
                 label: Help
@@ -114,7 +114,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3756
+        - id: text_4374
           component: text
           props:
             text: Northstar · Studio
@@ -128,18 +128,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3757
+        - id: heading_4375
           component: heading
           props:
             text: Receipt review defaults
             level: 2
-        - id: paragraph_3758
+        - id: paragraph_4376
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3759
+        - id: button_4377
           component: button
           props:
             label: Close help

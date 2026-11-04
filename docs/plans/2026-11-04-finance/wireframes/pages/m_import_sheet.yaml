@@ -1,0 +1,146 @@
+documentType: page
+specVersion: "1.1"
+id: m_import_sheet
+page:
+  id: m_import_sheet
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8731
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8728
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_upload
+            - id: icon_8729
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8730
+              component: heading
+              props:
+                text: Choose statement worksheet
+                level: 1
+        - id: divider_8735
+          component: divider
+          props: {}
+        - id: row_8734
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8732
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Choose statement worksheet · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_8733
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: select_2249
+          component: select
+          props:
+            label: Worksheet
+            options:
+              - November GBP
+              - October GBP
+              - EUR account
+        - id: select_2250
+          component: select
+          props:
+            label: Header row
+            options:
+              - "1"
+              - "2"
+              - "3"
+        - id: paragraph_2251
+          component: paragraph
+          props:
+            text: "Preview: November GBP · 8 rows · destination Main account · GBP"
+        - id: button_2252
+          component: button
+          props:
+            label: Use this worksheet
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_mapping
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8736
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_8737
+          component: heading
+          props:
+            text: Choose statement worksheet
+            level: 2
+        - id: paragraph_8738
+          component: paragraph
+          props:
+            text: >-
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: button_8739
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

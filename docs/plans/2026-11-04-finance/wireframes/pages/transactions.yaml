@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2565
+        - id: row_3183
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_2562
+            - id: icon_3180
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2563
+            - id: heading_3181
               component: heading
               props:
                 text: Transactions
                 level: 1
-            - id: button_2564
+            - id: button_3182
               component: button
               props:
                 label: New transaction
@@ -45,17 +45,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_new
-        - id: divider_2569
+        - id: divider_3187
           component: divider
           props: {}
-        - id: row_2568
+        - id: row_3186
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2566
+            - id: button_3184
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Transactions · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2567
+            - id: button_3185
               component: button
               props:
                 label: Help
@@ -295,10 +295,44 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transfer_new
+        - id: button_1950
+          component: button
+          props:
+            label: Select transactions
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: transaction_bulk
+        - id: row_2279
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2277
+              component: button
+              props:
+                label: Next page
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transactions_page_2
+            - id: button_2278
+              component: button
+              props:
+                label: Search no-match example
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: transactions_no_matches
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2570
+        - id: text_3188
           component: text
           props:
             text: Northstar · Studio
@@ -312,18 +346,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2571
+        - id: heading_3189
           component: heading
           props:
             text: Transactions
             level: 2
-        - id: paragraph_2572
+        - id: paragraph_3190
           component: paragraph
           props:
             text: >-
               Transactions record money in and out. Transfers move money between your accounts and do not
               count as income or spending.
-        - id: button_2573
+        - id: button_3191
           component: button
           props:
             label: Close help

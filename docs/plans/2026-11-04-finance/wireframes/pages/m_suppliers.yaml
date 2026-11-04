@@ -20,24 +20,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5330
+        - id: row_6962
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5327
+            - id: icon_6959
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5328
+            - id: heading_6960
               component: heading
               props:
                 text: Suppliers
                 level: 1
-            - id: button_5329
+            - id: button_6961
               component: button
               props:
                 label: New supplier
@@ -46,17 +46,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_new
-        - id: divider_5334
+        - id: divider_6966
           component: divider
           props: {}
-        - id: row_5333
+        - id: row_6965
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5331
+            - id: button_6963
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Suppliers · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5332
+            - id: button_6964
               component: button
               props:
                 label: Help
@@ -120,12 +120,12 @@ page:
                     - id: text_1075
                       component: text
                       props:
-                        text: Office supplies · 3 documents
+                        text: £120 purchase − £12 credit · duplicate excluded
                         variant: meta
                 - id: text_1077
                   component: text
                   props:
-                    text: £132.00 GBP
+                    text: £108.00 net documents
                 - id: icon_1078
                   component: icon
                   props:
@@ -171,12 +171,37 @@ page:
           component: paragraph
           props:
             text: >-
-              Totals stay grouped by currency. Supplier details are financial counterparty data, not SSO
-              profiles.
+              Reviewed document totals stay grouped by currency; these are not cash-spend totals. Supplier
+              details are financial counterparty data, not SSO profiles.
+        - id: row_2295
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2293
+              component: button
+              props:
+                label: Next page
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_suppliers_page_2
+            - id: button_2294
+              component: button
+              props:
+                label: Search no-match example
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_suppliers_no_matches
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5335
+        - id: text_6967
           component: text
           props:
             text: Northstar · Studio
@@ -190,18 +215,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5336
+        - id: heading_6968
           component: heading
           props:
             text: Suppliers
             level: 2
-        - id: paragraph_5337
+        - id: paragraph_6969
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5338
+        - id: button_6970
           component: button
           props:
             label: Close help

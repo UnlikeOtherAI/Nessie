@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4318
+        - id: row_5950
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4315
+            - id: button_5947
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_4316
+            - id: icon_5948
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4317
+            - id: heading_5949
               component: heading
               props:
                 text: Uploading receipts
                 level: 1
-        - id: divider_4322
+        - id: divider_5954
           component: divider
           props: {}
-        - id: row_4321
+        - id: row_5953
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4319
+            - id: button_5951
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Uploading receipts · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4320
+            - id: button_5952
               component: button
               props:
                 label: Help
@@ -182,7 +182,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4323
+        - id: text_5955
           component: text
           props:
             text: Northstar · Studio
@@ -196,18 +196,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_4324
+        - id: heading_5956
           component: heading
           props:
             text: Uploading receipts
             level: 2
-        - id: paragraph_4325
+        - id: paragraph_5957
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4326
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_5958
           component: button
           props:
             label: Close help

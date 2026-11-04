@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3895
+        - id: row_4513
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3892
+            - id: button_4510
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: overview
-            - id: icon_3893
+            - id: icon_4511
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3894
+            - id: heading_4512
               component: heading
               props:
                 text: Finance assistant
                 level: 1
-        - id: divider_3899
+        - id: divider_4517
           component: divider
           props: {}
-        - id: row_3898
+        - id: row_4516
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3897
+            - id: button_4515
               component: button
               props:
                 label: Help
@@ -69,7 +69,7 @@ page:
           props:
             text: "Context: {{appState.finance_context}}"
           stateBindings:
-            text: "{{appState.finance_context}}"
+            text: "Context: {{appState.finance_context}}"
         - id: badge_1613
           component: badge
           props:
@@ -87,6 +87,15 @@ page:
             label: Message
             placeholder: "For example: review these receipts, or create a spreadsheet for my accountant."
             rows: 4
+        - id: button_1914
+          component: button
+          props:
+            label: Send message
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: agent_received
         - id: row_1620
           component: row
           props:
@@ -133,7 +142,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3900
+        - id: text_4518
           component: text
           props:
             text: Northstar · Studio
@@ -147,18 +156,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3901
+        - id: heading_4519
           component: heading
           props:
             text: Finance assistant
             level: 2
-        - id: paragraph_3902
+        - id: paragraph_4520
           component: paragraph
           props:
             text: >-
               This is the existing Nessie conversation surface, opened with the current page or selected
               records. It does not create a second Finance chat system.
-        - id: button_3903
+        - id: button_4521
           component: button
           props:
             label: Close help

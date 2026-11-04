@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5808
+        - id: row_7440
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5805
+            - id: button_7437
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_5806
+            - id: icon_7438
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5807
+            - id: heading_7439
               component: heading
               props:
                 text: Exchange rates
                 level: 1
-        - id: divider_5812
+        - id: divider_7444
           component: divider
           props: {}
-        - id: row_5811
+        - id: row_7443
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5809
+            - id: button_7441
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Exchange rates · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5810
+            - id: button_7442
               component: button
               props:
                 label: Help
@@ -143,7 +143,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5813
+        - id: text_7445
           component: text
           props:
             text: Northstar · Studio
@@ -157,18 +157,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5814
+        - id: heading_7446
           component: heading
           props:
             text: Exchange rates
             level: 2
-        - id: paragraph_5815
+        - id: paragraph_7447
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5816
+        - id: button_7448
           component: button
           props:
             label: Close help

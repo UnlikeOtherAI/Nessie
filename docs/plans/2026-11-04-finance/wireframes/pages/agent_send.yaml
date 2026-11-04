@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4027
+        - id: row_4645
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4024
+            - id: button_4642
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_issued
-            - id: icon_4025
+            - id: icon_4643
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4026
+            - id: heading_4644
               component: heading
               props:
                 text: Send invoice to Oak & Co
                 level: 1
-        - id: divider_4031
+        - id: divider_4649
           component: divider
           props: {}
-        - id: row_4030
+        - id: row_4648
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4029
+            - id: button_4647
               component: button
               props:
                 label: Help
@@ -107,6 +107,10 @@ page:
                 variant: primary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_015_sent
+                  value: true
                 - type: navigation
                   targetRoute: agent_sent
             - id: button_1718
@@ -130,7 +134,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4032
+        - id: text_4650
           component: text
           props:
             text: Northstar · Studio
@@ -144,18 +148,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_4033
+        - id: heading_4651
           component: heading
           props:
             text: Send invoice to Oak & Co
             level: 2
-        - id: paragraph_4034
+        - id: paragraph_4652
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4035
+        - id: button_4653
           component: button
           props:
             label: Close help

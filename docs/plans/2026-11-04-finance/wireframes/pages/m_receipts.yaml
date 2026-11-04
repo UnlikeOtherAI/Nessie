@@ -20,24 +20,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4199
+        - id: row_5831
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_4196
+            - id: icon_5828
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4197
+            - id: heading_5829
               component: heading
               props:
                 text: Receipts
                 level: 1
-            - id: button_4198
+            - id: button_5830
               component: button
               props:
                 label: Add receipts
@@ -46,17 +46,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-        - id: divider_4203
+        - id: divider_5835
           component: divider
           props: {}
-        - id: row_4202
+        - id: row_5834
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4200
+            - id: button_5832
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Receipts · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4201
+            - id: button_5833
               component: button
               props:
                 label: Help
@@ -352,10 +352,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts_page_2
+        - id: button_2074
+          component: button
+          props:
+            label: Supplier invoice awaiting payment
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_bill
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4204
+        - id: text_5836
           component: text
           props:
             text: Northstar · Studio
@@ -369,18 +378,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_4205
+        - id: heading_5837
           component: heading
           props:
             text: Receipts
             level: 2
-        - id: paragraph_4206
+        - id: paragraph_5838
           component: paragraph
           props:
             text: >-
-              Receipts are source documents. Processing, review and duplicate decisions do not mark a payment
-              as made.
-        - id: button_4207
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_5839
           component: button
           props:
             label: Close help

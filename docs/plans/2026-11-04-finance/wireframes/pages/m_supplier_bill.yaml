@@ -1,0 +1,209 @@
+documentType: page
+specVersion: "1.1"
+id: m_supplier_bill
+page:
+  id: m_supplier_bill
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8431
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8428
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+            - id: icon_8429
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_8430
+              component: heading
+              props:
+                text: Studio Power · SP-224
+                level: 1
+        - id: divider_8435
+          component: divider
+          props: {}
+        - id: row_8434
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8432
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Studio Power · SP-224 · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_8433
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_2027
+          component: badge
+          props:
+            text: "Document: Ready"
+            variant: outline
+        - id: badge_2028
+          component: badge
+          props:
+            text: "Payment: Partially paid"
+            variant: outline
+        - id: paragraph_2029
+          component: paragraph
+          props:
+            text: Supplier invoice · issued 1 November · due 15 November 2026
+        - id: table_2030
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Amount
+              - key: c1
+                label: GBP
+            rows:
+              - c0: Invoice total
+                c1: "240.00"
+              - c0: Paid
+                c1: "100.00"
+              - c0: Still due
+                c1: "140.00"
+        - id: section_2036
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_supplier_payment
+          children:
+            - id: stack_2033
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2031
+                  component: text
+                  props:
+                    text: Payment · Main account
+                - id: text_2032
+                  component: text
+                  props:
+                    text: 3 Nov · SP224A · linked existing bank transaction
+                    variant: meta
+            - id: text_2034
+              component: text
+              props:
+                text: −£100.00
+            - id: icon_2035
+              component: icon
+              props:
+                name: chevron-right
+        - id: row_2039
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2037
+              component: button
+              props:
+                label: Record or link payment
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_pay
+            - id: button_2038
+              component: button
+              props:
+                label: Original and reviewed fields
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_bill_source
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8436
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_8437
+          component: heading
+          props:
+            text: Studio Power · SP-224
+            level: 2
+        - id: paragraph_8438
+          component: paragraph
+          props:
+            text: >-
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_8439
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

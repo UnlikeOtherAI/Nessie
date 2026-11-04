@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4574
+        - id: row_6206
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4571
+            - id: button_6203
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicate_compare
-            - id: icon_4572
+            - id: icon_6204
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4573
+            - id: heading_6205
               component: heading
               props:
                 text: Keep the first upload?
                 level: 1
-        - id: divider_4578
+        - id: divider_6210
           component: divider
           props: {}
-        - id: row_4577
+        - id: row_6209
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4575
+            - id: button_6207
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Keep the first upload? · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4576
+            - id: button_6208
               component: button
               props:
                 label: Help
@@ -112,7 +112,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4579
+        - id: text_6211
           component: text
           props:
             text: Northstar · Studio
@@ -126,18 +126,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_4580
+        - id: heading_6212
           component: heading
           props:
             text: Keep the first upload?
             level: 2
-        - id: paragraph_4581
+        - id: paragraph_6213
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4582
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_6214
           component: button
           props:
             label: Close help

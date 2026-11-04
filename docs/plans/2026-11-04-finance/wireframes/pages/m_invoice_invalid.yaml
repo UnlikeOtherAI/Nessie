@@ -1,0 +1,131 @@
+documentType: page
+specVersion: "1.1"
+id: m_invoice_invalid
+page:
+  id: m_invoice_invalid
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8263
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8260
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_new
+            - id: icon_8261
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8262
+              component: heading
+              props:
+                text: Complete invoice details
+                level: 1
+        - id: divider_8267
+          component: divider
+          props: {}
+        - id: row_8266
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8264
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Complete invoice details · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_8265
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: alert_1933
+          component: alert
+          props:
+            text: Choose a customer and a valid due date before issuing. Your draft is retained.
+            variant: warning
+        - id: button_1934
+          component: button
+          props:
+            label: Return to draft
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_new
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8268
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_8269
+          component: heading
+          props:
+            text: Complete invoice details
+            level: 2
+        - id: paragraph_8270
+          component: paragraph
+          props:
+            text: >-
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_8271
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

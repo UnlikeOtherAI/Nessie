@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5066
+        - id: row_6698
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5063
+            - id: button_6695
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statements
-            - id: icon_5064
+            - id: icon_6696
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5065
+            - id: heading_6697
               component: heading
               props:
                 text: November statement
                 level: 1
-        - id: divider_5070
+        - id: divider_6702
           component: divider
           props: {}
-        - id: row_5069
+        - id: row_6701
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5067
+            - id: button_6699
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: November statement · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5068
+            - id: button_6700
               component: button
               props:
                 label: Help
@@ -161,7 +161,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5071
+        - id: text_6703
           component: text
           props:
             text: Northstar · Studio
@@ -175,18 +175,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5072
+        - id: heading_6704
           component: heading
           props:
             text: November statement
             level: 2
-        - id: paragraph_5073
+        - id: paragraph_6705
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5074
+        - id: button_6706
           component: button
           props:
             label: Close help

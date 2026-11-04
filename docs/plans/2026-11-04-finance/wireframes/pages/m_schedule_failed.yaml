@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5474
+        - id: row_7106
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5471
+            - id: button_7103
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_5472
+            - id: icon_7104
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5473
+            - id: heading_7105
               component: heading
               props:
                 text: Software subscription · needs attention
                 level: 1
-        - id: divider_5478
+        - id: divider_7110
           component: divider
           props: {}
-        - id: row_5477
+        - id: row_7109
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5475
+            - id: button_7107
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Software subscription · needs attention · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5476
+            - id: button_7108
               component: button
               props:
                 label: Help
@@ -98,7 +98,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_schedule_new
+                  targetRoute: m_software_schedule_edit
             - id: button_1185
               component: button
               props:
@@ -107,7 +107,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_transaction_new
+                  targetRoute: m_software_missed_entry
             - id: button_1186
               component: button
               props:
@@ -116,11 +116,11 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_schedule_paused
+                  targetRoute: m_software_schedule_paused
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5479
+        - id: text_7111
           component: text
           props:
             text: Northstar · Studio
@@ -134,18 +134,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_5480
+        - id: heading_7112
           component: heading
           props:
             text: Software subscription · needs attention
             level: 2
-        - id: paragraph_5481
+        - id: paragraph_7113
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5482
+              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
+              currency and account before saving. Pausing leaves existing entries intact; missed entries
+              require an explicit decision.
+        - id: button_7114
           component: button
           props:
             label: Close help

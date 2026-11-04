@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2106
+        - id: row_2724
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_2103
+            - id: icon_2721
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2104
+            - id: heading_2722
               component: heading
               props:
                 text: Needs review
                 level: 1
-            - id: button_2105
+            - id: button_2723
               component: button
               props:
                 label: Review next receipt
@@ -45,17 +45,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-        - id: divider_2110
+        - id: divider_2728
           component: divider
           props: {}
-        - id: row_2109
+        - id: row_2727
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2107
+            - id: button_2725
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Needs review · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2108
+            - id: button_2726
               component: button
               props:
                 label: Help
@@ -195,7 +195,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2111
+        - id: text_2729
           component: text
           props:
             text: Northstar · Studio
@@ -209,18 +209,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_2112
+        - id: heading_2730
           component: heading
           props:
             text: Needs review
             level: 2
-        - id: paragraph_2113
+        - id: paragraph_2731
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2114
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_2732
           component: button
           props:
             label: Close help

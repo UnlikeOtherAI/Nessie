@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4414
+        - id: row_6046
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4411
+            - id: button_6043
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_ready_queue
-            - id: icon_4412
+            - id: icon_6044
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4413
+            - id: heading_6045
               component: heading
               props:
                 text: Harbour Cafe · HC-018
                 level: 1
-        - id: divider_4418
+        - id: divider_6050
           component: divider
           props: {}
-        - id: row_4417
+        - id: row_6049
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4415
+            - id: button_6047
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Harbour Cafe · HC-018 · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4416
+            - id: button_6048
               component: button
               props:
                 label: Help
@@ -107,7 +107,7 @@ page:
                 align: center
               interaction:
                 - type: navigation
-                  targetRoute: m_transaction_split
+                  targetRoute: m_harbour_transaction
               children:
                 - id: stack_364
                   component: stack
@@ -152,7 +152,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_receipt_source
+                  targetRoute: m_harbour_source
             - id: button_371
               component: button
               props:
@@ -161,11 +161,11 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_receipt_history
+                  targetRoute: m_harbour_history
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4419
+        - id: text_6051
           component: text
           props:
             text: Northstar · Studio
@@ -179,18 +179,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_4420
+        - id: heading_6052
           component: heading
           props:
             text: Harbour Cafe · HC-018
             level: 2
-        - id: paragraph_4421
+        - id: paragraph_6053
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4422
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_6054
           component: button
           props:
             label: Close help
