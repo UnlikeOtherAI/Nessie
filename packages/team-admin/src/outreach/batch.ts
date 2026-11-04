@@ -114,11 +114,13 @@ const checkAudience = async (db: OutreachDb, scope: OutreachTeamScope, audience:
 /**
  * A new batch. A person's is a draft; an agent's is proposed, waiting for the
  * one card a person presses. Its audience is worked out separately, as a person
- * (`beginOutreachAudience`).
+ * (`beginOutreachAudience`). An agent's run with nobody live in it proposes
+ * with no person (`userId: null`): the definition is stored and the approver's
+ * press reads it.
  */
 export const createOutreachBatch = async (
   prisma: PrismaClient,
-  scope: OutreachScope,
+  scope: OutreachTeamScope & { userId: string | null },
   input: OutreachBatchInput,
   origin: OutreachBatchOrigin,
   now: Date = new Date(),
