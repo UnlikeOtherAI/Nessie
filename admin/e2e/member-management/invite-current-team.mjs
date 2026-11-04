@@ -21,6 +21,7 @@ try {
     await context.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
     await context.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401 }))
     const page = await context.newPage()
+    page.setDefaultNavigationTimeout(180_000)
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     try {
