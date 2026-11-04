@@ -55,6 +55,8 @@ export type CreatePageWithReceiptInTransaction = (
 export type FolderSyncWriteDeps = FolderSyncReadDeps & {
   /** The API's native provider options: the hooks every canonical writer runs. */
   knowledgeOptions: NativeKnowledgeProviderOptions
+  /** Scope canonical writer hooks to the freshly admitted owner's user and team. */
+  withActorContext: <T>(actor: AuthorizedActionContext, operation: () => Promise<T>) => Promise<T>
   createPageWithReceipt: CreatePageWithReceiptInTransaction
 }
 

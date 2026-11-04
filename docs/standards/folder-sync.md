@@ -941,6 +941,12 @@ once and is unchanged.
 
 ## Verification
 
+Canonical sync writers run their hooks inside the freshly admitted owner's
+actor context. Indexing uses that person's selected team and captured identity;
+it never infers the team from a personal page's nullable storage column.
+Document edits, page creation, file creation and new file versions share this
+context through the API's existing inference-origin boundary.
+
 A choice remains pending in the admin until the computer acknowledges it.
 A settled report cannot override a visible resolving row; the tab says Syncing
 and waits for that acknowledgment. Decision rows wrap their complete paths.

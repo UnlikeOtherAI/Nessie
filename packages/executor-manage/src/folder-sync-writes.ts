@@ -136,41 +136,43 @@ export const writeFolderSyncDocument = async (
   const submitted = new Set([sha256(body.markdown), hashOfBody(html)])
   const organizationId = admission.executor.organizationId
   try {
-    return answerOf(await runReceiptedWrite(prisma, key, async (tx) => {
-      await lockNativePage(tx, organizationId, body.pageId, 'update')
-      const row = await tx.knowledgePage.findFirst({
-        where: { id: body.pageId, organizationId, deletedAt: null },
-        select: { status: true, revision: true },
-      })
-      if (!row || row.status === 'archived') throw new PageGone()
-      const latest = await tx.knowledgePageVersion.findFirst({
-        where: { pageId: body.pageId }, orderBy: { versionNumber: 'desc' }, select: { id: true, body: true },
-      })
-      let outcome: FolderSyncWriteOutcome
-      if (latest && submitted.has(hashOfBody(latest.body))) {
-        outcome = 'already_current'
-      } else {
-        const base = body.baseVersionId
-          ? await tx.knowledgePageVersion.findFirst({
-            where: { id: body.baseVersionId, pageId: body.pageId }, select: { id: true, body: true },
-          })
-          : null
-        if (body.baseVersionId && !base) throw new BaseUnknown()
-        if (base && latest && latest.id !== base.id && submitted.has(hashOfBody(base.body))) {
-          outcome = 'remote_only'
+    const result = await deps.withActorContext(admission.actorContext, () =>
+      runReceiptedWrite(prisma, key, async (tx) => {
+        await lockNativePage(tx, organizationId, body.pageId, 'update')
+        const row = await tx.knowledgePage.findFirst({
+          where: { id: body.pageId, organizationId, deletedAt: null },
+          select: { status: true, revision: true },
+        })
+        if (!row || row.status === 'archived') throw new PageGone()
+        const latest = await tx.knowledgePageVersion.findFirst({
+          where: { pageId: body.pageId }, orderBy: { versionNumber: 'desc' }, select: { id: true, body: true },
+        })
+        let outcome: FolderSyncWriteOutcome
+        if (latest && submitted.has(hashOfBody(latest.body))) {
+          outcome = 'already_current'
         } else {
-          if (row.revision !== body.baseRevision) throw new KnowledgePageRevisionConflictError(row.revision)
-          await updatePageInTransaction(tx, deps.knowledgeOptions, body.pageId, {
-            organizationId, body: html, changeComment: body.changeComment, expectedRevision: body.baseRevision,
-            authorType: 'user', authorId: admission.sync.ownerUserId, actorExecutorId: admission.executor.id,
-          })
-          outcome = 'written'
+          const base = body.baseVersionId
+            ? await tx.knowledgePageVersion.findFirst({
+              where: { id: body.baseVersionId, pageId: body.pageId }, select: { id: true, body: true },
+            })
+            : null
+          if (body.baseVersionId && !base) throw new BaseUnknown()
+          if (base && latest && latest.id !== base.id && submitted.has(hashOfBody(base.body))) {
+            outcome = 'remote_only'
+          } else {
+            if (row.revision !== body.baseRevision) throw new KnowledgePageRevisionConflictError(row.revision)
+            await updatePageInTransaction(tx, deps.knowledgeOptions, body.pageId, {
+              organizationId, body: html, changeComment: body.changeComment, expectedRevision: body.baseRevision,
+              authorType: 'user', authorId: admission.sync.ownerUserId, actorExecutorId: admission.executor.id,
+            })
+            outcome = 'written'
+          }
         }
-      }
-      const page = await readMirroredPage(tx, deps, admission, target.mirrored, body.pageId)
-      if (!page) throw new PageGone()
-      return { response: { outcome, page: page.described } }
-    }))
+        const page = await readMirroredPage(tx, deps, admission, target.mirrored, body.pageId)
+        if (!page) throw new PageGone()
+        return { response: { outcome, page: page.described } }
+      }))
+    return answerOf(result)
   } catch (error) {
     return mapWriterError(prisma, deps, admission, body.pageId, body.baseRevision, error)
   }
@@ -205,8 +207,8 @@ export const createFolderSyncPage = async (
     authorType: 'user' as const, authorId: admission.sync.ownerUserId, createdBy: admission.sync.ownerUserId,
     actorExecutorId: admission.executor.id,
   }
-  const created = await writeTransaction(prisma, (tx) =>
-    deps.createPageWithReceipt(tx, admission.actorContext, body.pageKey, request, input, async () => undefined))
+  const created = await deps.withActorContext(admission.actorContext, () => writeTransaction(prisma, (tx) =>
+    deps.createPageWithReceipt(tx, admission.actorContext, body.pageKey, request, input, async () => undefined)))
   if (created.kind === 'conflict') throw folderSyncError('OPERATION_MISMATCH', 'This page key names another request.')
   const pageId = created.receipt.pageId
   const mirroredNow = await loadMirrored(prisma, admission)
@@ -266,7 +268,7 @@ export const moveFolderSyncPage = async (
     }
     let revision = stored && 'pending' in stored ? stored.pending.revision : body.baseRevision
     if (renames) {
-      stored = await runReceiptedWrite(prisma, key, async (tx) => {
+      stored = await deps.withActorContext(admission.actorContext, () => runReceiptedWrite(prisma, key, async (tx) => {
         const renamed = await updatePageInTransaction(tx, deps.knowledgeOptions, body.pageId, {
           organizationId, title: body.title, expectedRevision: body.baseRevision,
           authorType: 'user', authorId: admission.sync.ownerUserId, actorExecutorId: admission.executor.id,
@@ -274,7 +276,7 @@ export const moveFolderSyncPage = async (
         if (!renamed) throw new PageGone()
         if (!moves) return answer(tx, 'written')
         return { pending: { stage: 'renamed' as const, revision: renamed.revision } }
-      })
+      }))
       if ('response' in stored) return stored.response as FolderSyncPageResponse
       revision = stored.pending.revision
     }
