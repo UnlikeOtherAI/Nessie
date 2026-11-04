@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import test from 'node:test'
 import { TOOL_CATEGORIES } from '@nessie/schemas'
 import type { InferenceResult } from '@nessie/runtime'
+import { HTTP_HELDOUT_CASE } from './fixtures/web-http-discovery.js'
 import { CASES } from '../src/evaluation/tool-groups/cases.js'
 import { discoveryInventory, discoveryMembers } from '../src/evaluation/tool-groups/catalog.js'
 import { getToolGroupFixtureSetup } from '../src/evaluation/tool-groups/fixture-setup.js'
@@ -11,7 +12,7 @@ import { HELDOUT_CASES, HELDOUT_CASE_BANK_VERSION, HELDOUT_FIXTURES,
 import { HELDOUT_LANGUAGES } from '../src/evaluation/tool-groups/heldout/types.js'
 import { probeGroup } from '../src/evaluation/tool-groups/probe.js'
 
-test('held-out fixtures pair every frozen case and every declared catalog group exactly once', () => {
+test('frozen held-out pairing stays exact while supplemental coverage includes new catalog groups', () => {
   assert.equal(HELDOUT_CASE_BANK_VERSION, 1)
   assert.equal(HELDOUT_CASES.length, 26)
   assert.equal(HELDOUT_FIXTURES.length, 26)
@@ -32,6 +33,13 @@ test('held-out fixtures pair every frozen case and every declared catalog group 
       assert.equal(member.capabilityId, scenario.capabilityId)
       covered.add(JSON.stringify([member.capabilityId, member.groupId ?? null]))
     }
+  }
+  assert.ok(!HELDOUT_CASES.some(scenario => scenario.id === HTTP_HELDOUT_CASE.id))
+  for (const id of HTTP_HELDOUT_CASE.operationIds) {
+    const member = members.find(operation => operation.descriptor.toolName === id)
+    assert.ok(member)
+    assert.equal(member.capabilityId, HTTP_HELDOUT_CASE.capabilityId)
+    covered.add(JSON.stringify([member.capabilityId, member.groupId ?? null]))
   }
   for (const group of discoveryInventory().groups) {
     assert.ok(covered.has(JSON.stringify([group.capabilityId, group.groupId ?? null])),

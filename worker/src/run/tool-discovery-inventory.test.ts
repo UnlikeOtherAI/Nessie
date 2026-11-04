@@ -56,13 +56,27 @@ for (const persona of personas) test(`${persona.name}: every model-facing builti
     assert.ok(page.nextCursor === null || page.nextCursor > cursor)
     cursor = page.nextCursor
   }
-  for (const capabilityId of capabilities) {
+  const scopes: Array<{ capabilityId: string; groupId?: string }> = capabilities.map(capabilityId => ({ capabilityId }))
+  const visited = new Set<string>()
+  while (scopes.length) {
+    const scope = scopes.shift()!
+    const key = JSON.stringify(scope)
+    if (visited.has(key)) continue
+    visited.add(key)
     cursor = 0
     while (cursor !== null) {
-      const answer = catalog.execute({ action: 'open', capabilityId, cursor })
+      const answer = catalog.execute({ action: 'open', ...scope, cursor })
       assert.equal(answer.success, true)
-      const page = JSON.parse(answer.output)
-      for (const entry of page.operations) if (entry.kind === 'operation') seen.add(entry.id)
+      const page = JSON.parse(answer.output) as {
+        operations: Array<{ kind: string; id: string; groupId?: string }>; nextCursor: number | null
+      }
+      for (const entry of page.operations) {
+        if (entry.kind === 'operation') seen.add(entry.id)
+        if (entry.kind === 'group') {
+          assert.ok(entry.groupId)
+          scopes.push({ capabilityId: scope.capabilityId, groupId: entry.groupId })
+        }
+      }
       assert.ok(page.nextCursor === null || page.nextCursor > cursor)
       cursor = page.nextCursor
     }
