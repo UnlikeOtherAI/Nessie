@@ -21,7 +21,7 @@ export type AlertReader = {
   /** The teams whose announcements the reader may see now: the selected team, or none. */
   currentTeamIds: string[]
   /** Every team the reader's current UOA entitlement names, for announcement backfill. */
-  uoaTeamIds?: string[]
+  uoaTeamIds?: readonly string[]
 }
 
 /** Raised when the reader's current membership could not be checked; the route answers 503. */
