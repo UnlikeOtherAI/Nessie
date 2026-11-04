@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict'
+import { generateKeyPairSync } from 'node:crypto'
+import test from 'node:test'
+import Fastify from 'fastify'
+import type { PrismaClient } from '@prisma/client'
+import { UoaAssuranceUnavailableError, UoaOrgRequestRejectedError, type PinnedFetch } from '@nessie/runtime'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+
+import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
+import type { RouteDeps } from '../src/routes/types.js'
+import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
+
+const ORG = '71000000-0000-4000-8000-000000000001'
+const PROJECT = '71000000-0000-4000-8000-000000000002'
+const HOME = '71000000-0000-4000-8000-000000000003'
+const OTHER = '71000000-0000-4000-8000-000000000004'
+const USER = '71000000-0000-4000-8000-000000000005'
+const identityFor = (teamId: string): UoaSessionIdentity => ({ subject: 'caller', organizationId: 'uoa-org',
+  teamId: `uoa-${teamId}`, tokenVersion: 7, assuranceCredentialId: `proof-${teamId}` })
+const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
+  format: 'pem', type: 'pkcs8',
+})
+Object.assign(process.env, {
+  UOA_BASE_URL: 'https://uoa.test', UOA_CLIENT_SECRET: 'synthetic-client-secret',
+  UOA_CONFIG_JWT_KID: 'test-key', UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(privateKey).toString('base64'),
+  UOA_CONFIG_URL: 'https://nessie.test/uoa/config.jwt', UOA_DOMAIN: 'nessie.test',
+  UOA_JWKS_URL: 'https://nessie.test/.well-known/jwks.json', UOA_REDIRECT_URL: 'https://nessie.test/auth/callback',
+})
+
+const fixture = async (multipleTeams = false) => {
+  let custody: 'available' | 'unavailable' | 'revoked' = 'available'
+  const custodyReads: string[] = []
+  const upstreamReads: string[] = []
+  const admitted: AuthorizedActionContext[] = []
+  const teamRow = (id: string) => ({ id, externalOrgId: 'uoa-org', externalTeamId: identityFor(id).teamId,
+    project: { deletedAt: null, organizationId: ORG } })
+  const prisma = {
+    agentAccessCredentialTeam: { findMany: async () => multipleTeams
+      ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER) }] : [] },
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
+    team: {
+      findMany: async () => [{ id: HOME, name: 'Home' }, ...(multipleTeams ? [{ id: OTHER, name: 'Other' }] : [])],
+      findUnique: async ({ where }: { where: { id: string } }) => teamRow(where.id),
+      findFirst: async ({ where }: { where: { id: string } }) => teamRow(where.id),
+    },
+    teamMember: { findUnique: async () => null },
+    projectMember: { findUnique: async () => null },
+  } as unknown as PrismaClient
+  const actor: AuthorizedActionContext = {
+    actionContext: { requestId: 'mcp-admission', agentCredentialId: 'credential', uoaIdentity: identityFor(HOME) },
+    actor: { actorType: 'user', actorId: USER, roles: ['owner'] },
+    tenant: { organizationId: ORG, projectId: PROJECT, teamId: HOME },
+  }
+  const authorizeUoa: RouteDeps['authorizeUoa'] = (org, identity) => authorizeUoaRequest(org, identity, {
+    assuranceResolver: async scope => {
+      custodyReads.push(scope.assuranceCredentialId!)
+      assert.equal(scope.assuranceCredentialId, `proof-${scope.teamId.slice(4)}`)
+      assert.equal(scope.subject, 'caller')
+      assert.equal(scope.organizationId, 'uoa-org')
+      assert.equal(scope.tokenVersion, 7)
+      if (custody === 'unavailable') throw new UoaAssuranceUnavailableError('custody temporarily unavailable')
+      if (custody === 'revoked') throw new UoaOrgRequestRejectedError('proof revoked', 403, 'SSO_TEAM_REAUTH_REQUIRED')
+      return `synthetic-${scope.teamId}`
+    },
+    resolveHost: async () => ['93.184.216.34'],
+    fetchImpl: (async (_url, init) => {
+      const assertion = new Headers(init?.headers).get('x-uoa-subject-assertion')!
+      const payload = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
+      assert.equal(payload.assurance_ref, `synthetic-${identity!.teamId}`)
+      upstreamReads.push(identity!.teamId!)
+      return new Response(JSON.stringify({ org: { org_id: 'uoa-org', org_role: 'member',
+        teams: [identity!.teamId], team_roles: { [identity!.teamId!]: 'member' } } }),
+      { headers: { 'content-type': 'application/json' } })
+    }) as PinnedFetch,
+  })
+  const app = Fastify()
+  app.addHook('preHandler', async request => {
+    // The credential gate already admitted initialize/tools/list in the live failure.
+    request.actorContext = actor
+    request.agentCredential = { id: 'credential', projectId: PROJECT, teamId: HOME,
+      uoaIdentity: identityFor(HOME), scopes: ['boards_read'] } as never
+  })
+  registerMcpEndpointRoutes(app, {
+    prisma, authorizeUoa,
+    isProjectAccessibleToActor: async context => { admitted.push(context); return false },
+  } as RouteDeps)
+  await app.ready()
+  const call = async (teamId?: string) => {
+    const response = await app.inject({ method: 'POST', url: '/mcp',
+      headers: { accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-06-18' },
+      payload: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: {
+        name: 'nessie_board_list', arguments: { projectId: PROJECT, ...(teamId ? { teamId } : {}) },
+      } },
+    })
+    assert.equal(response.statusCode, 200)
+    const data = response.body.split('\n').find(line => line.startsWith('data: '))
+    assert.ok(data, response.body)
+    const envelope = JSON.parse(data.slice(6))
+    return JSON.parse(envelope.result.content[0].text) as { code?: string; error?: string }
+  }
+  return { app, call, custodyReads, upstreamReads, admitted,
+    setCustody: (value: typeof custody) => { custody = value } }
+}
+
+test('MCP tool admission uses instance custody and recovers without reconnecting while revocation stays denied', async t => {
+  const f = await fixture()
+  t.after(() => f.app.close())
+  f.setCustody('unavailable')
+  assert.equal((await f.call()).code, 'UOA_AUTHORIZATION_UNAVAILABLE')
+  assert.equal(f.admitted.length, 0)
+  assert.equal(f.upstreamReads.length, 0)
+
+  f.setCustody('available')
+  assert.equal((await f.call()).error, 'Project not found, or not one this account can reach.')
+  assert.equal(f.admitted.length, 1, 'The recovered request reaches the ordinary project access check')
+  assert.deepEqual(f.admitted[0]!.actor.roles, ['member'], 'The live role replaces the credential-era owner role')
+  assert.deepEqual(f.admitted[0]!.actionContext.uoaIdentity, identityFor(HOME))
+  assert.deepEqual(f.upstreamReads, [identityFor(HOME).teamId])
+
+  f.setCustody('revoked')
+  assert.equal((await f.call()).code, 'AGENT_TEAM_REVOKED')
+  assert.equal(f.admitted.length, 1)
+  assert.equal(f.upstreamReads.length, 1, 'Revoked custody cannot use the earlier successful admission')
+  assert.equal(f.custodyReads.length, 3)
+})
+
+test('a multi-team MCP call resolves the selected team proof instead of borrowing the home team proof', async t => {
+  const f = await fixture(true)
+  t.after(() => f.app.close())
+  assert.equal((await f.call(OTHER)).error, 'Project not found, or not one this account can reach.')
+  assert.deepEqual(f.custodyReads, [identityFor(OTHER).assuranceCredentialId])
+  assert.deepEqual(f.upstreamReads, [identityFor(OTHER).teamId])
+  assert.equal(f.admitted[0]!.tenant.teamId, OTHER)
+  assert.deepEqual(f.admitted[0]!.actionContext.uoaIdentity, identityFor(OTHER))
+})
