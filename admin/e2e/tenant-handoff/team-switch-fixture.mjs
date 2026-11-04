@@ -110,7 +110,11 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
       }
       if (path === '/api/auth/uoa/team') {
         sourceRequest(headers)
-        assert.deepEqual(request.postDataJSON(), { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+        // The switcher asks for the team's address and handoff in the same
+        // request (browserHandoff); the tenant gate's own switch asks for none.
+        const { browserHandoff, ...target } = request.postDataJSON()
+        assert.deepEqual(target, { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+        assert.ok(browserHandoff === undefined || browserHandoff === true, 'browserHandoff is a flag or absent')
         if (headers.origin === APP) counters.canonicalSwitches++
         else { counters.sourceSwitches++; await hold('switch') }
         return refuse(route)

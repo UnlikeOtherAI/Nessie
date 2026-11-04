@@ -30,8 +30,10 @@ export const AlertsPage = () => {
   // under `alertKeys.all` deliberately, so `useMarkAlertsRead`'s invalidation
   // of that root reaches this page's list too.
   const cacheKey = [...alertKeys.all, 'page']
+  // The total is opt-in on this route: the bell polls without one, and this
+  // page's "26–50 of 134" asks for it.
   const rows = usePagedList<UserAlertRecord>({ preferenceKey: 'alerts',
-    params: { unread: unreadOnly ? 'true' : undefined },
+    params: { includeTotal: 'true', unread: unreadOnly ? 'true' : undefined },
     path: '/api/alerts',
     queryKey: cacheKey,
   })
