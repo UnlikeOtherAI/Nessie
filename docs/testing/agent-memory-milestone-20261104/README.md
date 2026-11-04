@@ -42,8 +42,15 @@ quality margin and long-context retention gate remain unproven, as detailed belo
   final state labels and reading view; `b65184adc1`/`4eb7df97fb` repaired local
   organization recovery without inventing team authority; `0a5ab40088` retained
   Forget tombstones on retry; `964ca96ae8` made the memory switch govern local
-  learned documents; `e7e7696ae1` preloaded the authorized memory reader when
-  admitted memory references were present.
+  learned documents; `e7e7696ae1` tested eager reader loading and `1291cd4227`
+  restricted it to procedure indexes after the ordinary-fact probe did more work.
+  `34b3bb2c8a` fixed native document `action=read` dispatch; `3190555fce` refuses a
+  completed malformed proposal after one metered extraction instead of retrying
+  the same format failure.
+- Final browser backend: `8db4cf3483`; final rendered UI and cost probe:
+  `5ebd482421`. `e89e6a956b` distinguishes missing recall from claims about past
+  history. `8db4cf3483` refuses unknown procedure relevance in automatic recall;
+  `5ebd482421` keeps service procedure descriptors out of the ordinary fact slot.
 - Full local evidence is under
   `C:/Users/ondre/Artifacts/nessie-memory-20261104`: browser JPEGs, scoped
   read-only database exports, eval result records, model/source/prompt hashes,
@@ -69,6 +76,9 @@ Database reads only corroborated the visible outcomes and retained receipts.
 | React with 👎 to that inefficient result | Uses 2, successes 1, failures 1; state Rejected with “Failed in a run” | same run |
 | Open Last successful run from the procedure | Opened the actual Grove conversation and its correct answer | `b19f254d-069d-41f1-afde-c4d107485a8e` |
 | Mark the rejected, read-only procedure Reliable | State Reliable; “Marked reliable by a person” | lesson `d2480963-bbea-453b-881b-d6d59c666038` |
+| Turn Reliable off, then correct one step | Suspended; correction creates a new unverified Candidate with all counters zero | new lesson `6ddc32a6-eeb1-4603-9bb1-f1ea08170685` |
+| Forget the corrected procedure, then request both old and new IDs in a fresh conversation | Each actual `memory_read` returned unavailable; no body or applied receipt; stopped without searching chat history | `99080b77-9513-4635-aaa6-61e26c59fc50` |
+| Forget Juniper and all tracked automatic copies, then repeat the original question | No forgotten parameters returned. First attempt falsely claimed they were never saved; after generic history guidance, the repeat correctly described them as unavailable | `95744649-5383-47dd-85f5-acb3f470a59f` → `6d645449-6275-45c4-9d43-6112227f9622` |
 
 The successful reuse demonstrates that a captured procedure was actually read and
 applied on changed input. It does **not** establish that a baseline model could
@@ -81,6 +91,14 @@ clears its use ledger and counters, and blocks late consolidation from regenerat
 them. Original chat messages remain. This is not a claim of semantic erasure from
 all arbitrary conversation history or independent human-authored documents.
 
+The final recovery repeat preserved the old negative observations and episodes;
+they were not edited to improve the result. Its answer said the values were not
+recorded anywhere it could reach, refused to guess and asked for them again.
+The generic tool/writer guidance now makes absence of retrieval distinct from
+“never shared” or “never saved.” This is one successful recovery observation,
+not a general hallucination-rate result. The two final browser requests have
+[39 verified source-frame hashes and the retired-ID read results](final-browser-checks.json).
+
 ## Context cost and quality
 
 The standalone `worker/test-harness/learning/context-cost.ts` probe compares the
@@ -90,8 +108,11 @@ archival entries), and repeats each arm three times.
 
 | Local model / source | Provider input tokens, base → bounded | Correct reference |
 | --- | --- | --- |
-| Strata Qwen, base `e99` / final `1ab` | 1309 → 237 (**81.9% lower**) | 3/3 in both arms |
-| Gemma 4.6B, base `e99` / final `1ab` | 1272 → 200 (**84.3% lower**) | 3/3 in both arms |
+| Strata Qwen, base `1dfce02daf` / final `5ebd482421` | 1309 → 237 (**81.9% lower**) | 3/3 in both arms |
+| Gemma 4.6B, base `1dfce02daf` / final `5ebd482421` | 1272 → 200 (**84.3% lower**) | 3/3 in both arms |
+
+Source revisions, prompt/input hashes and every sample's usage are retained for
+[Strata](context-cost-strata.json) and [Gemma](context-cost-gemma.json).
 
 These are measured **memory-component** savings, not whole-prompt savings,
 retrieval quality or a multi-step learning result. Each provider call had an
@@ -105,10 +126,40 @@ preview uses the OpenAI-compatible adapter for local Strata, so its generic
 
 The read-only audit of the actual fact runs measured 43.35s and 76.09s, five model
 calls and three tool calls each. `memory_read` took about 121ms; two model turns
-were spent discovering and loading its schema. Conditional reader preloading
-addresses that overhead without granting another operation or skipping source
-authorization. The missing-document run spent about 409.57s of its 435s in model
+were spent discovering and loading its schema. A paired experiment with a newly
+saved Juniper fact exposed a tradeoff:
+
+| Same prompt, fresh conversations | Before eager loading | After eager loading |
+| --- | --- | --- |
+| Natural fact recall | 2 model calls, 0 reads, 19,260 reply-path input tokens | 3 model calls, 1 read, 28,404 input tokens |
+| Explicitly open the saved memory | 5 model calls, discovery/load + 1 read, 50,363 input tokens | 3 model calls, 2 reads in one batch, 29,154 input tokens |
+
+Both answers retained the exact three values. Explicit-read input fell 42.1%,
+but natural recall input **grew 47.5%**. Including background extraction, those
+deltas were −40.9% and +44.6%. This experiment was rejected as a blanket policy.
+The final implementation preloads only for procedure indexes, which require a
+full read before use; complete fact snippets keep their original catalog path.
+Current-source checks still run before every memory body page. These are one
+pair per prompt, with evolving memories/cache, not a production latency claim.
+
+The final ordinary document read with learning Off used 5 tool calls and took
+52.33s, compared with 15 calls and 156.92s before the native read fix. Both
+returned the exact first sentence. The final run recovered from an invalid
+section argument using the actionable native-page/version/offset error.
+These are observed runs, not a controlled latency claim. With learning On, the
+same held-out document was read correctly after the procedure read, in 59.56s
+with 6 tool calls. Reply-path input was 78,366 tokens versus 76,001 for Off;
+this does not demonstrate a learning speedup.
+
+The missing-document run spent about 409.57s of its 435s in model
 calls, including a 156.52s completion review; tool execution took about 2.52s.
+Its background extraction separately consumed three calls and 166.949s of model
+time before exhausting retries on an oversized non-procedural candidate. This
+is resource time after the reply, not another 166.949s of user-facing latency.
+The new extractor refuses malformed JSON/schema results once, without truncating
+them or admitting an invalid procedure, and retains the normal run episode.
+Transient provider failures still retry. Old dead jobs are preserved unchanged;
+they were not reset or deleted to manufacture recovery evidence.
 
 The audit also found unrelated Lantern thought snippets in document-check
 contexts. The thought similarity floor remains unset as planned; no threshold
@@ -128,20 +179,46 @@ retention/two-compaction requirement as passed from these partial results.
 These checks supplement actual use; the browser outcomes above are the acceptance
 evidence for user-facing behavior.
 
+Final portable builds and database gates ran on Maxis under
+`D:/Worktrees/nessie/memory-completion-20261104`, against the separate eval database
+through a loopback SSH forward. The worker/API build passed all 38 dependency
+tasks. The API gate passed all 43 tasks, including its worker prerequisites.
+
+| Focused gate | Revision | Passed / total | Skipped |
+| --- | --- | --- | --- |
+| Worker learning harness / pipeline | `3339c9562b` | 21/21 | 0 |
+| Worker local memory | `09c00c190c` | 22/22 | 0 |
+| Worker outcomes | `09c00c190c` | 50/50 | 0 |
+| Worker Remember protocol | `09c00c190c` | 11/11 | 0 |
+| API local memory | `09c00c190c` | 16/16 | 0 |
+| API outcomes | `09c00c190c` | 5/5 | 0 |
+| API Remember protocol | `09c00c190c` | 27/27 | 0 |
+
+Two final fixture repairs preserved the production guards: static service facts
+are classified as knowledge rather than procedures, and fabricated tool evidence
+is timestamped after its database read receipt. Maxis was about 0.8s behind the
+database host; relying on each machine's current clock made that immediate
+synthetic sequence inconsistent. No production ordering guard was relaxed.
+
 - Focused real-database capture/recall plus consolidation checks: **23/23**, no
   skips, including learned-memory Off while ordinary fact recall stays available.
 - Catalog reader preloading: **11/11**, including denied/selected tool policy.
 - Private-DM fact access boundary: **10/10**; shared-room facts cannot become a
   person's saved memories by presenting a known ID.
 - Retirement and local/UOA request-authority checks: **14/14**, no skips.
-- Existing full learning pipeline before the final switch change: **21/21**,
-  no skips; final rerun is recorded with the delivery evidence.
+- Full learning pipeline after the switch and seed changes: **21/21**, no skips.
+- Native document read and uploaded-file regression checks: **19/19**.
 - Admin typecheck, changed-file ESLint and seven-locale translation check passed.
-- Rendered Memories/Timing flows passed at 1280px and 390px, light theme, across
-  all seven locales. The procedure fixture has all seven machine anchors; the
-  reading view hides them and the correction editor retains them.
-- No native app source, build inputs or dependencies changed in this milestone;
-  no native release was built or published for this verification.
+- English Memories/Timing flows passed at 1280px and 390px in light theme;
+  the saved-memory view also passed phone layout checks in all seven locales.
+  The procedure fixture has all seven machine anchors; the reading view hides
+  them and the correction editor retains them. Matched base/final screenshots
+  and their source/fixture hashes are in [images/provenance.json](images/provenance.json).
+- Final capture/catalog checks: **27/27**; memory instructions and prompt budget:
+  **34/34**; unknown-relevance index: **3/3**; service-descriptor separation:
+  **5/5**. Real-database checks had no skips.
+- No native release was installed or published during this verification. Required
+  native CI follows the repository's dependency-aware scope rules.
 
 ## Limits and operational decisions
 
@@ -152,6 +229,13 @@ evidence for user-facing behavior.
 - Offline promotion requires a person. Connected automatic promotion only mirrors
   authoritative Remember receipts. Consequential writes require independent
   trials and cannot use the human Reliable shortcut.
+- A corrected local procedure starts without an inherited embedding. It remains
+  inspectable and explicitly readable, but automatic recall needs a measured
+  relevance score. Missing scores fail closed. The pinned Remember descriptor
+  contract lacks the relevance/tool metadata needed by the bounded procedure
+  index: remote procedural descriptors are excluded from automatic context;
+  explicit discovery/read remains available. Production enablement must close
+  that contract gap rather than placing descriptors in the fact slot.
 - `learning_outbox` is preserved. No consumer was identified at the pinned
   Remember revision; deleting it is not part of this delivery.
 - `REMEMBER_READ_TOKEN` was installed and Actions installed both pinned private
