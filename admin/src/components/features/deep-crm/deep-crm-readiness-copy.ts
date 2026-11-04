@@ -2,7 +2,6 @@ import { ApiClientError } from '@nessie/client-core'
 import type { DeepCrmReadiness, DeepCrmReadinessState, DeepCrmSyncHealthReason } from '@nessie/schemas'
 import i18n from '../../../i18n/i18n'
 import enGB from '../../../i18n/locales/en-GB/deepCrm.json'
-import { CRM_SETTINGS_PATH } from '../../../facades/integrations/deep-crm-hooks'
 
 /**
  * What every DeepCRM surface says about the team's DeepCRM, from the products
@@ -111,7 +110,7 @@ export const readinessCopy = (
         detail: deepCrmText('readiness.notSelectedDetail', { team }),
         headline: deepCrmText('readiness.notSelected'),
         link: configure
-          ? { href: CRM_SETTINGS_PATH, label: deepCrmText('readiness.chooseInSettings') }
+          ? { href: '/comms/customers', label: deepCrmText('readiness.chooseInSettings') }
           : null,
         note: configure ? null : deepCrmText('readiness.askAdminToChoose'),
       }

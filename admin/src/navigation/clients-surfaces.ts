@@ -238,8 +238,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     // empty states too, so Back pops to whichever screen opened them.
     fillsViewport: true,
     depth: 1,
-    // The Clients home's "Connect HubSpot" opens Customer records with that
-    // choice made (`?provider=hubspot`), once.
+    // Retired storage-selection bookmarks redirect to the DeepCRM app.
     intent: { consume: ['provider'] },
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),

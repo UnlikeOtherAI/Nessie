@@ -1145,5 +1145,40 @@
     "timezone": "Zeiten in {{timezone}}",
     "reminderTime": "Erinnerungszeit",
     "loading": "Aufgaben werden geladen…"
+  },
+  "personJournal": {
+    "overview": "Übersicht",
+    "timeline": "Verlauf",
+    "about": "Zur Person",
+    "editDetails": "Angaben bearbeiten",
+    "followUps": "Nachfassaufgaben",
+    "addFollowUp": "Nachfassaufgabe hinzufügen",
+    "noFollowUps": "Keine offenen Nachfassaufgaben.",
+    "allFollowUps": "Alle Nachfassaufgaben",
+    "latest": "Letzte Notiz oder Interaktion",
+    "openTimeline": "Verlauf öffnen",
+    "relationships": "Beziehungen",
+    "noRelationships": "Noch keine Beziehungen verknüpft.",
+    "manageRelationships": "Beziehungen verwalten",
+    "relationshipsFailed": "Die Beziehungen konnten nicht geladen werden.",
+    "addNote": "Notiz hinzufügen",
+    "logInteraction": "Interaktion erfassen",
+    "kind": "Typ",
+    "title": "Zusammenfassung",
+    "body": "Notizen",
+    "when": "Zeitpunkt",
+    "save": "Eintrag speichern",
+    "empty": "Noch keine Notizen oder Interaktionen erfasst.",
+    "loadFailed": "Der Verlauf konnte nicht geladen werden.",
+    "restricted": "Eintrag mit eingeschränktem Zugriff",
+    "someRestricted": "Einige Angaben sind aufgrund Ihrer Zugriffsrechte ausgeblendet.",
+    "kinds": {
+      "note": "Notiz",
+      "call": "Anruf",
+      "meeting": "Besprechung",
+      "email": "E-Mail",
+      "message": "Nachricht",
+      "custom": "Andere Interaktion"
+    }
   }
 }

@@ -124,9 +124,8 @@ Locations panels offer creation of those records; unrelated creation actions
 belong to Relationships. Every related row and typed
 reference opens the same owning detail. The Locations directory and
 `/comms/objects/:provider/:teamId/:objectId` are additional doorways; generic
-details use `/comms/records/:provider/:teamId/:objectId/:recordId`. Fields and
-Client profile setup are available from directories and detail. Record types
-are reachable from both surfaces. Native custom objects use the same directory,
+details use `/comms/records/:provider/:teamId/:objectId/:recordId`. Fields are available from directories and detail. Record types
+are reachable from the Fields screen and record detail. Native custom objects use the same directory,
 form, authorization and field editor.
 
 Profile roles map person, business, location, affiliation, address, financial
@@ -210,9 +209,9 @@ that same business; it never picks the latest-written row or aggregates
 currencies, venues or businesses. Socials and labelled addresses are additional
 native related records.
 
-## Additive profile setup
+## Advanced profile definitions
 
-Client profile setup reads the live catalogue and offers a reviewable proposal
+The machine-only profile setup API reads the live catalogue and offers a reviewable proposal
 for native objects, fields, typed relations and presentation choices. Approval
 of that proposal is explicit. Conflicts stay visible; setup never overwrites a
 conflicting definition or deletes objects that may hold records. Mapping checks
@@ -295,3 +294,41 @@ doorway. Transient stage failures distinguish a failed refresh from a cold read.
 Operational next steps and their person assignments, optional reminders, history,
 Tasks home and per-record doorway follow [client next steps](client-next-steps.md).
 CRM record values remain provider-owned.
+
+## Person overview and timeline
+
+Contacts opens each person's Overview by default. It shows permitted contact
+fields, job title and lifecycle stage, the latest DeepCRM note or interaction,
+open follow-ups with their due and reminder times, and current typed relationships.
+Overview links to Details, Timeline, Next steps and Relationships on this same
+record. Generic records whose native type is `person` reuse the same surface.
+
+Timeline reads `crm_record_timeline` with `hops: 0` and activity/note kinds only.
+Add note and Log interaction write through `crm_note_add`/`crm_activity_log`;
+logging an email records an interaction and does not send mail. DeepCRM remains
+the only durable store for these values. Its native policy filters every read
+and mutation; attribute redaction is retained and never filled from a display
+name or another source. Pages follow upstream cursors and cannot imply that an
+inaccessible or failed read is empty. Nessie conversations remain in their
+existing Conversations tab; this is not a claim to ingest every channel.
+
+The journal facade binds the current UOA caller, selected team, authority, native
+object and record. Writes recheck the authority and schema revision, re-read the
+anchor record, and use an idempotency key. Native confirmation is sealed to that
+caller, team, record, authority and schema with a fourteen-minute expiry; a
+confirmation reauthorizes before replay. No CRM contents are copied into Nessie
+identity or task records. Relationship context uses native directional labels,
+visible linked records and cursor pagination; standard person/company links
+work without installing a second profile model.
+
+Follow-ups reuse [client tasks](client-next-steps.md), including their recipient-
+private in-app reminders. The preview has its own record-scoped query and never
+inherits another tab's filters. Add follow-up opens the existing task editor;
+completion, rescheduling and reminder history remain in that one task surface.
+
+There is no CRM storage or profile-model onboarding screen. The standard schema
+and exact UOA team link are automatic. Old `/comms/crm-settings` bookmarks redirect
+to `/admin/apps/deep-crm` for connection repair; old profile-model bookmarks redirect
+to Contacts. Fields still edits native custom data definitions. Advanced profile
+installation APIs remain for deliberate machine-only schema administration, not
+as a prerequisite for reading or creating people.

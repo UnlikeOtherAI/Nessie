@@ -1159,5 +1159,40 @@
     "timezone": "Časy jsou uvedeny v pásmu {{timezone}}",
     "reminderTime": "Čas připomínky",
     "loading": "Načítání úkolů…"
+  },
+  "personJournal": {
+    "overview": "Přehled",
+    "timeline": "Časová osa",
+    "about": "O osobě",
+    "editDetails": "Upravit údaje",
+    "followUps": "Další kroky",
+    "addFollowUp": "Přidat další krok",
+    "noFollowUps": "Žádné otevřené další kroky.",
+    "allFollowUps": "Všechny další kroky",
+    "latest": "Poslední poznámka nebo kontakt",
+    "openTimeline": "Otevřít časovou osu",
+    "relationships": "Vztahy",
+    "noRelationships": "Zatím nejsou propojené žádné vztahy.",
+    "manageRelationships": "Spravovat vztahy",
+    "relationshipsFailed": "Vztahy se nepodařilo načíst.",
+    "addNote": "Přidat poznámku",
+    "logInteraction": "Zaznamenat kontakt",
+    "kind": "Typ",
+    "title": "Shrnutí",
+    "body": "Poznámky",
+    "when": "Kdy se to stalo",
+    "save": "Uložit záznam",
+    "empty": "Zatím nejsou zaznamenané žádné poznámky ani kontakty.",
+    "loadFailed": "Časovou osu se nepodařilo načíst.",
+    "restricted": "Záznam s omezeným přístupem",
+    "someRestricted": "Některé údaje jsou skryté podle vašich přístupových oprávnění.",
+    "kinds": {
+      "note": "Poznámka",
+      "call": "Hovor",
+      "meeting": "Schůzka",
+      "email": "E-mail",
+      "message": "Zpráva",
+      "custom": "Jiný kontakt"
+    }
   }
 }

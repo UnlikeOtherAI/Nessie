@@ -1145,5 +1145,40 @@
     "timezone": "Horas en {{timezone}}",
     "reminderTime": "Hora del recordatorio",
     "loading": "Cargando tareas…"
+  },
+  "personJournal": {
+    "overview": "Resumen",
+    "timeline": "Cronología",
+    "about": "Acerca de la persona",
+    "editDetails": "Editar datos",
+    "followUps": "Seguimientos",
+    "addFollowUp": "Añadir seguimiento",
+    "noFollowUps": "No hay seguimientos pendientes.",
+    "allFollowUps": "Todos los seguimientos",
+    "latest": "Última nota o interacción",
+    "openTimeline": "Abrir cronología",
+    "relationships": "Relaciones",
+    "noRelationships": "Aún no hay relaciones vinculadas.",
+    "manageRelationships": "Gestionar relaciones",
+    "relationshipsFailed": "No se pudieron cargar las relaciones.",
+    "addNote": "Añadir nota",
+    "logInteraction": "Registrar interacción",
+    "kind": "Tipo",
+    "title": "Resumen",
+    "body": "Notas",
+    "when": "Cuándo ocurrió",
+    "save": "Guardar entrada",
+    "empty": "Aún no se han registrado notas ni interacciones.",
+    "loadFailed": "No se pudo cargar la cronología.",
+    "restricted": "Entrada con acceso restringido",
+    "someRestricted": "Algunos datos están ocultos por tus permisos de acceso.",
+    "kinds": {
+      "note": "Nota",
+      "call": "Llamada",
+      "meeting": "Reunión",
+      "email": "Correo electrónico",
+      "message": "Mensaje",
+      "custom": "Otra interacción"
+    }
   }
 }
