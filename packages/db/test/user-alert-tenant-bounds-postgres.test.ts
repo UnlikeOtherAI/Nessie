@@ -148,10 +148,11 @@ runDatabaseTest('approval alerts stay in their own team and organisation', async
   await withWorld(async (world) => {
     const { prisma } = world
     await assertBoundedArm(world, async (scope) => {
+      const agent = await agentIn(prisma, scope)
       const approval = await prisma.approvalRequest.create({ data: {
-        action: 'tool.invoke', channelId: scope.channelId, continuationToken: randomUUID(),
+        action: 'tool.invoke', agentId: agent.id, channelId: scope.channelId, continuationToken: randomUUID(),
         expiresAt: new Date(Date.now() + 3_600_000), organizationId: scope.organizationId,
-        reason: 'Needs a person.', requesterId: scope.userId,
+        reason: 'Needs a person.', requesterId: agent.id,
       } })
       return alert(prisma, scope, { kind: 'approval_requested', approvalRequestId: approval.id, channelId: scope.channelId })
     })
