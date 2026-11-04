@@ -20,7 +20,7 @@ const results = [];
 const screenshots = [];
 const smokePages = ['overview', 'receipts', 'receipt_review', 'transaction', 'invoice_new', 'analysis_chart', 'agent_request', 'preferences'];
 const urlFor = id => `${base}/${id.startsWith('m_') ? 'mobile/' + id + '_mobile' : 'web/' + id}.html`;
-const failure = (id, error) => errors.push({ id, message: String(error.message || error) });
+const failure = (id, error) => { const finding = { id, message: String(error.message || error) }; errors.push(finding); console.log(JSON.stringify(finding)); };
 fs.mkdirSync(out, { recursive: true });
 
 async function open(page, id, reset = false) {
@@ -124,14 +124,13 @@ async function journeys(browser, mobile) {
   const context = await browser.newContext({ viewport: { width: mobile ? 390 : 1280, height: mobile ? 844 : 900 } });
   const page = await context.newPage();
   const click = async (name, target) => {
-    await page.getByRole('button', { name, exact: true }).click();
+    await page.getByText(name, { exact: true }).click();
     await page.waitForFunction(expected => window.WF_RUNTIME_CONTEXT?.routeId === expected, prefix + target);
   };
   try {
     await open(page, prefix + 'invoice_issue', true);
     await click('Issue invoice', 'invoice_issued');
     await click('Ask agent to send invoice', 'agent_send');
-    const send = page.locator('[data-wf-interactions]').filter({ hasText: /Send/ });
     const sendButton = await edges(page);
     const sendEdge = sendButton.find(e => e.target === prefix + 'agent_sent');
     assert(sendEdge, 'Send confirmation missing');
@@ -140,7 +139,7 @@ async function journeys(browser, mobile) {
     await click('Return to invoice', 'invoice_issued');
     assert(await page.getByText('Issued · sent to customer', { exact: true }).isVisible(), 'Sent state was lost');
     await click('Record payment', 'payment_new_015');
-    await page.getByLabel('Amount received · GBP').fill('600.00');
+    await page.locator('.wf-field').filter({ has: page.getByText('Amount received · GBP', { exact: true }) }).locator('input').fill('600.00');
     await click('Record £600.00 payment', 'invoice_015_paid');
     await click('Back to invoices', 'invoices');
     assert(await page.getByText('Paid · £0.00 outstanding', { exact: true }).isVisible(), 'Paid state was lost');
