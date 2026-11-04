@@ -45,12 +45,18 @@ async def run(payload):
         async def in_thread(function):
             return await loop.run_in_executor(executor, function)
 
-        if name == "scrapling-http":
+        if name.startswith("scrapling-http"):
             manager = FetcherSession()
         else:
             manager = StealthySession(headless=True, timeout=20000, disable_resources=True)
         session = await in_thread(manager.__enter__)
         library_version = version("scrapling")
+        if name == "scrapling-http-pruned":
+            from crawl4ai.content_scraping_strategy import LXMLWebScrapingStrategy
+            from crawl4ai.content_filter_strategy_lxml import PruningContentFilterLXML
+            from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
+            scraper = LXMLWebScrapingStrategy()
+            generator = DefaultMarkdownGenerator(content_filter=PruningContentFilterLXML())
     emit({"kind": "startup", "engine": name, "seconds": time.perf_counter() - started,
           "version": library_version})
     try:
@@ -75,13 +81,17 @@ async def run(payload):
                     status, final_url, html = page.status_code, page.url, page.html or ""
                     error = page.error_message if not page.success else None
                 else:
-                    if name == "scrapling-http":
+                    if name.startswith("scrapling-http"):
                         page = await in_thread(lambda: session.get(trial["url"], timeout=20, retries=0))
                     else:
                         options = {"wait_selector": trial["ready"]} if trial.get("ready") else {}
                         page = await in_thread(lambda: session.fetch(trial["url"], **options))
                     status, final_url, html = page.status, page.url, page.html_content
-                    text = await in_thread(lambda: scrapling_extract(page))
+                    if name == "scrapling-http-pruned":
+                        cleaned = scraper.scrap(final_url, html)
+                        text = generator.generate_markdown(cleaned.cleaned_html, base_url=final_url).fit_markdown
+                    else:
+                        text = await in_thread(lambda: scrapling_extract(page))
                     error = None
                 row.update(status=status, final_url=final_url, text=text, html=html,
                            success=bool(status and 200 <= status < 300 and text.strip() and not error),
