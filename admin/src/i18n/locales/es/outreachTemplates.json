@@ -1,0 +1,185 @@
+{
+  "actions": {
+    "cancel": "Cancelar"
+  },
+  "channels": {
+    "sms": "SMS",
+    "email": "Correo",
+    "whatsapp": "WhatsApp"
+  },
+  "purpose": {
+    "marketing": "Marketing",
+    "service": "Servicio"
+  },
+  "approval": {
+    "not_required": "No necesita aprobación",
+    "draft": "Sin enviar",
+    "submitted": "Esperando a Meta",
+    "approved": "Aprobada",
+    "rejected": "Rechazada",
+    "paused": "Pausada por Meta",
+    "disabled": "Desactivada por Meta"
+  },
+  "list": {
+    "label": "Plantillas",
+    "name": "Plantilla",
+    "wording": "Texto",
+    "noWording": "Aún sin texto",
+    "waiting": "{{count, number}} esperando a Meta",
+    "waiting_one": "{{count, number}} esperando a Meta",
+    "waiting_other": "{{count, number}} esperando a Meta",
+    "open": "Abrir {{name}}",
+    "loading": "Cargando plantillas…",
+    "loadFailed": "No se pudieron cargar las plantillas.",
+    "new": "Nueva plantilla",
+    "firstTime": {
+      "title": "Escribe un mensaje una vez y envíalo muchas",
+      "body": "Una plantilla es un mensaje corto que tu equipo reutiliza, en un envío masivo o en una sola conversación. Puede tener texto para SMS, correo y WhatsApp, en cada idioma que leen tus clientes."
+    }
+  },
+  "new": {
+    "title": "Nueva plantilla",
+    "lead": "Ponle un nombre y di para qué sirve. El texto lo escribes en la página siguiente.",
+    "name": "Nombre",
+    "nameHelp": "Solo tu equipo ve el nombre.",
+    "purpose": "Para qué sirve",
+    "purposeHelp": {
+      "marketing": "Ofertas y novedades. Solo la reciben los clientes que aceptaron el marketing.",
+      "service": "Reservas, cambios y cierres. La reciben todos los clientes que no se dieron de baja."
+    },
+    "language": "Escrita primero en",
+    "languageHelp": "Los demás idiomas se pueden traducir desde este.",
+    "create": "Crear plantilla",
+    "failed": "No se pudo crear la plantilla."
+  },
+  "page": {
+    "fallbackTitle": "Plantilla",
+    "loading": "Cargando la plantilla…",
+    "loadFailed": "No se pudo cargar la plantilla.",
+    "notFound": "Esta plantilla no es de tu equipo.",
+    "rename": "Nombre de la plantilla",
+    "renameFailed": "El nuevo nombre no se guardó.",
+    "writtenIn": "Escrita primero en {{language}}",
+    "purposeLine": {
+      "marketing": "Se envía solo a los clientes que aceptaron el marketing",
+      "service": "Se envía a todos los clientes que no se dieron de baja"
+    }
+  },
+  "grid": {
+    "label": "Texto de {{channel}}",
+    "language": "Idioma",
+    "wording": "Texto",
+    "actions": "Acciones",
+    "actionsFor": "Acciones para {{language}}",
+    "open": "Editar el texto en {{language}}",
+    "edit": "Editar",
+    "translate": "Traducir…",
+    "submit": "Enviar para aprobación",
+    "write": "Escribir el texto de {{channel}}",
+    "addLanguage": "Añadir un idioma",
+    "none": "Aún no hay texto de {{channel}}.",
+    "rejected": "Meta dice: {{reason}}",
+    "stillSending": "El texto aprobado sigue saliendo hasta que este se apruebe.",
+    "waiting": "{{count, number}} texto espera a Meta. La respuesta suele llegar en unos minutos.",
+    "waiting_one": "{{count, number}} texto espera a Meta. La respuesta suele llegar en unos minutos.",
+    "waiting_other": "{{count, number}} textos esperan a Meta. La respuesta suele llegar en unos minutos.",
+    "lead": {
+      "sms": "Hasta 1600 caracteres. Un texto largo sale como varios mensajes.",
+      "email": "Un asunto y un mensaje.",
+      "whatsapp": "Meta aprueba cada texto antes de que pueda llegar a un cliente pasadas 24 horas desde su último mensaje."
+    }
+  },
+  "variant": {
+    "newTitle": "Escribir el texto de {{channel}}",
+    "editTitle": "Texto de {{channel}} en {{language}}",
+    "lead": "Lo que el cliente lee en {{channel}}.",
+    "language": "Idioma",
+    "subject": "Asunto",
+    "body": "Mensaje",
+    "fieldsHelp": "Puedes usar {{fields}}. Cada uno se rellena para cada cliente.",
+    "tooLong": "Como máximo {{max, number}} caracteres.",
+    "newRevision": "Meta ya tiene este texto. Al guardar se crea un borrador nuevo que hay que enviar de nuevo; mientras tanto sale el texto aprobado.",
+    "rejectedBecause": "Meta rechazó este texto: {{reason}}. Cámbialo y envíalo de nuevo.",
+    "save": "Guardar",
+    "saveNewDraft": "Guardar como borrador nuevo",
+    "failed": "El texto no se guardó."
+  },
+  "submit": {
+    "title": "Enviar a Meta el texto en {{language}}",
+    "lead": "Meta revisa cada texto de WhatsApp antes de que una empresa pueda enviarlo pasadas 24 horas desde el último mensaje de un cliente. La respuesta suele llegar en unos minutos y aparece aquí sola.",
+    "category": "Tipo de mensaje",
+    "categories": {
+      "utility": "Aviso de servicio",
+      "marketing": "Marketing",
+      "authentication": "Código de acceso"
+    },
+    "categoryHelp": {
+      "utility": "Sobre algo que el cliente pidió o reservó. Meta rechaza las promociones enviadas así.",
+      "marketing": "Ofertas, novedades e invitaciones. Meta cobra más por ellas.",
+      "authentication": "Un código de un solo uso y nada más."
+    },
+    "channel": "Número de WhatsApp",
+    "channelHelp": "Meta guarda la aprobación en la cuenta de empresa de este número.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "failed": "El texto no se envió para aprobación."
+  },
+  "translate": {
+    "title": "Traducir el texto en {{language}}",
+    "lead": "La traducción de tu equipo escribe el texto de {{channel}} en otro idioma a partir del texto en {{language}}. Los campos quedan como están. Léelo antes de usarlo.",
+    "into": "A",
+    "go": "Traducir",
+    "working": "Traduciendo…",
+    "failed": "El texto no se tradujo."
+  },
+  "fields": {
+    "title": "Campos",
+    "lead": "Valores que un texto puede nombrar. Cada cliente recibe los suyos.",
+    "builtin": {
+      "first_name": "El nombre del cliente",
+      "name": "El nombre completo del cliente"
+    },
+    "perBatch": "Se fija en cada envío",
+    "crm": "De un campo del CRM",
+    "fromCrm": "Del campo del CRM {{attribute}}",
+    "name": "Nombre del campo",
+    "source": "Se rellena desde",
+    "attribute": "Campo del CRM",
+    "add": "Añadir campo",
+    "addNamed": "Añadir {{key}}",
+    "remove": "Quitar",
+    "failed": "Los campos no se guardaron."
+  },
+  "composer": {
+    "insert": "Insertar plantilla",
+    "loading": "Cargando plantillas…",
+    "loadFailed": "No se pudieron cargar las plantillas.",
+    "empty": "Ninguna plantilla tiene aún texto de {{channel}}.",
+    "manage": "Escribir una"
+  },
+  "channelLine": {
+    "none": "Aún no hay plantillas de WhatsApp aprobadas. Pasadas 24 horas desde el último mensaje de un cliente, este número solo puede enviar plantillas aprobadas.",
+    "approved": "{{count, number}} plantilla de WhatsApp aprobada",
+    "approved_one": "{{count, number}} plantilla de WhatsApp aprobada",
+    "approved_other": "{{count, number}} plantillas de WhatsApp aprobadas",
+    "approvedAndWaiting": "{{approved}}, {{count, number}} esperando a Meta",
+    "approvedAndWaiting_one": "{{approved}}, {{count, number}} esperando a Meta",
+    "approvedAndWaiting_other": "{{approved}}, {{count, number}} esperando a Meta",
+    "open": "Plantillas"
+  },
+  "errors": {
+    "OUTREACH_TEMPLATE_NOT_FOUND": "Esta plantilla no es de tu equipo.",
+    "OUTREACH_TEMPLATE_NAME_TAKEN": "Tu equipo ya tiene una plantilla con este nombre.",
+    "OUTREACH_VARIANT_NOT_FOUND": "Este texto ya no existe. Vuelve a cargar la página.",
+    "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Solo se puede enviar un texto que Meta aún no ha visto. Al editarlo se crea un borrador nuevo.",
+    "OUTREACH_BODY_TOO_LONG": "El mensaje es demasiado largo para este canal.",
+    "OUTREACH_MERGE_FIELD_INVALID": "El texto nombra un campo que esta plantilla no tiene. Añádelo en Campos o corrige el texto entre las llaves.",
+    "OUTREACH_TRANSLATION_FIELDS_CHANGED": "La traducción perdió o cambió un campo, así que no se guardó. Inténtalo de nuevo.",
+    "OUTREACH_TRANSLATION_UNAVAILABLE": "Tu equipo no tiene la traducción configurada. Un administrador de la organización puede activarla en los ajustes de traducción.",
+    "OUTREACH_NOT_AUTHORIZED": "Solo los gestores del número de WhatsApp o un administrador de la organización pueden enviar sus plantillas.",
+    "OUTREACH_SENDER_UNAVAILABLE": "Tu equipo no tiene un número de WhatsApp conectado por el que enviar.",
+    "OUTREACH_WHATSAPP_UNAVAILABLE": "WhatsApp aún no está configurado en este Nessie.",
+    "OUTREACH_WHATSAPP_SUBMIT_FAILED": "Meta no aceptó el texto. Revísalo e inténtalo de nuevo.",
+    "OUTREACH_REVISION_CONFLICT": "Alguien cambió la plantilla mientras tanto. Vuelve a cargar la página."
+  }
+}

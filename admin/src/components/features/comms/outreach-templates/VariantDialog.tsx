@@ -1,0 +1,109 @@
+import { useId, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  OUTREACH_BODY_LIMITS,
+  OUTREACH_BUILTIN_MERGE_KEYS,
+  OUTREACH_LIMITS,
+  type MessageTemplate,
+  type OutreachChannel,
+} from '@nessie/schemas'
+
+import { useWriteOutreachVariant } from '../../../../facades/comms-outreach-templates/hooks'
+import { Notice } from '../../../primitives/Notice'
+import { Dialog } from '../../../shared/Dialog'
+import { FormActions, FormError } from '../../../shared/FormActions'
+import { Input, Select, Textarea } from '../../../shared/FormControls'
+import { FormField } from '../../../shared/FormField'
+import { CLIENT_LANGUAGE_CHOICES, languageName } from '../LanguagePicker'
+import { SmsSegmentEstimate } from '../SmsSegmentEstimate'
+import { useTemplateRefusal } from './template-errors'
+import { missingLanguages, variantCells, type VariantCell } from './template-model'
+
+/**
+ * One channel × language's wording, written or changed. For WhatsApp the
+ * dialog says what saving means once Meta has the wording: a new draft that
+ * needs approval again, while the approved words keep going out.
+ */
+export const VariantDialog = ({ cell, channel, onClose, template }: {
+  /** The wording being changed; absent, a new language is being written for `channel`. */
+  cell: VariantCell | null
+  channel: OutreachChannel
+  onClose: () => void
+  template: MessageTemplate
+}) => {
+  const { i18n, t } = useTranslation('outreachTemplates')
+  const refusal = useTemplateRefusal()
+  const write = useWriteOutreachVariant()
+  const formId = useId()
+  const free = missingLanguages(variantCells(template), channel, CLIENT_LANGUAGE_CHOICES)
+  const [language, setLanguage] = useState(cell?.language
+    ?? (free.includes(template.defaultLanguage) ? template.defaultLanguage : free[0] ?? template.defaultLanguage))
+  const [subject, setSubject] = useState(cell?.current.subject ?? '')
+  const [body, setBody] = useState(cell?.current.body ?? '')
+  const [error, setError] = useState('')
+  const limit = OUTREACH_BODY_LIMITS[channel]
+  const withMeta = channel === 'whatsapp' && cell !== null && cell.current.approvalState !== 'draft'
+  const fields = [...OUTREACH_BUILTIN_MERGE_KEYS, ...template.mergeFields.map((field) => field.key)]
+  const ready = Boolean(body.trim()) && body.length <= limit && (channel !== 'email' || Boolean(subject.trim()))
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!ready) return
+    setError('')
+    write.mutateAsync({ id: template.id, variant: { body: body.trim(), channel, language,
+      ...(channel === 'email' ? { subject: subject.trim() } : {}) } })
+      .then(onClose)
+      .catch((failure: unknown) => setError(refusal(failure, t('variant.failed'))))
+  }
+
+  return (
+    <Dialog
+      description={t('variant.lead', { channel: t(`channels.${channel}`) })}
+      dismissDisabled={write.isPending}
+      footer={(
+        <FormActions>
+          <button className="admin-button admin-button-secondary" disabled={write.isPending} onClick={onClose}
+            type="button">{t('actions.cancel')}</button>
+          <button className="admin-button admin-button-primary" disabled={write.isPending || !ready} form={formId}
+            type="submit">{withMeta ? t('variant.saveNewDraft') : t('variant.save')}</button>
+        </FormActions>
+      )}
+      onClose={onClose}
+      open
+      size="lg"
+      title={cell
+        ? t('variant.editTitle', { channel: t(`channels.${channel}`), language: languageName(cell.language, i18n.language) })
+        : t('variant.newTitle', { channel: t(`channels.${channel}`) })}
+    >
+      <form className="grid gap-4 pt-3" id={formId} noValidate onSubmit={submit}>
+        {withMeta ? <Notice tone="info">{t('variant.newRevision')}</Notice> : null}
+        {cell?.current.approvalState === 'rejected' && cell.current.rejectionReason ? (
+          <Notice tone="warning">
+            {t('variant.rejectedBecause', { reason: cell.current.rejectionReason })}
+          </Notice>
+        ) : null}
+        {cell ? null : (
+          <FormField label={t('variant.language')}>
+            <Select onChange={(event) => setLanguage(event.target.value)} value={language}>
+              {free.map((tag) => <option key={tag} value={tag}>{languageName(tag, i18n.language)}</option>)}
+            </Select>
+          </FormField>
+        )}
+        {channel === 'email' ? (
+          <FormField label={t('variant.subject')} required>
+            <Input maxLength={OUTREACH_LIMITS.subjectCharacters} onChange={(event) => setSubject(event.target.value)}
+              value={subject} />
+          </FormField>
+        ) : null}
+        <FormField error={body.length > limit ? t('variant.tooLong', { max: limit }) : undefined}
+          help={t('variant.fieldsHelp', { fields: fields.map((key) => `{{${key}}}`).join(', ') })}
+          label={t('variant.body')} required>
+          <Textarea autoFocus onChange={(event) => setBody(event.target.value)} rows={channel === 'email' ? 10 : 5}
+            value={body} />
+        </FormField>
+        {channel === 'sms' ? <SmsSegmentEstimate body={body} /> : null}
+        <FormError>{error}</FormError>
+      </form>
+    </Dialog>
+  )
+}

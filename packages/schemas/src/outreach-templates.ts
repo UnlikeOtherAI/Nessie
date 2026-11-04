@@ -114,11 +114,19 @@ export const MessageTemplateVariantTranslateSchema = z.object({
 }).strict()
 export type MessageTemplateVariantTranslate = z.infer<typeof MessageTemplateVariantTranslateSchema>
 
-/** Submit for approval: the category the provider is asked to approve the variant under. */
-export const OutreachWhatsAppSubmitSchema = z.object({ category: OutreachProviderCategorySchema }).strict()
+/**
+ * Submit for approval: the category the provider is asked to approve the
+ * variant under, and the WhatsApp channel whose business account holds it —
+ * needed only when the team has more than one.
+ */
+export const OutreachWhatsAppSubmitSchema = z.object({
+  category: OutreachProviderCategorySchema,
+  endpointId: z.string().uuid().optional(),
+}).strict()
 export type OutreachWhatsAppSubmit = z.infer<typeof OutreachWhatsAppSubmitSchema>
 
 export const MessageTemplateResponseSchema = z.object({ template: MessageTemplateSchema }).strict()
+export const MessageTemplateVariantResponseSchema = z.object({ variant: MessageTemplateVariantSchema }).strict()
 export const MessageTemplatesResponseSchema = z.object({ templates: z.array(MessageTemplateSchema) }).strict()
 
 /** The agent tools (docs/plans/2026-11-03-outreach-batches-and-templates.md §5). */

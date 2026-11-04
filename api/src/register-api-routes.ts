@@ -82,6 +82,8 @@ import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-
 import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
 import { resolveCommsSmsRuntime } from './routes/comms/sms-runtime.js'
+import { registerOutreachWhatsAppTemplateRoutes } from './routes/comms/outreach-templates-whatsapp.js'
+import { resolveWhatsAppTemplateRuntime } from './services/comms/whatsapp-templates/aws-client.js'
 import { createUoaSmsRuntime } from '@nessie/team-admin'
 import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
@@ -324,6 +326,9 @@ export const registerApiRoutes = (
   registerMcpEndpointRoutes(app, deps, spreadsheetContext,
     createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages }))
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
+  // WhatsApp template approval: the AWS End User Messaging Social client is read once, here.
+  registerOutreachWhatsAppTemplateRoutes(app, deps,
+    resolveWhatsAppTemplateRuntime(process.env, { warn: (message) => app.log.warn(message) }))
   registerCustomerCommsDispositionRoutes(app, deps)
   registerCustomerCommsMessageRoutes(app, deps)
   registerCommsCrmMessageSuggestionRoutes(app, deps)

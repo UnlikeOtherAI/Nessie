@@ -95,6 +95,9 @@ export const NewsletterUnsubscribePage = lazy(() =>
 export const CommsNewsletterFormPage = lazy(() =>
   import('./pages/comms/CommsNewsletterFormPage').then((m) => ({ default: m.CommsNewsletterFormPage })),
 )
+export const CommsOutreachTemplatePage = lazy(() =>
+  import('./pages/comms/CommsOutreachTemplatePage').then((m) => ({ default: m.CommsOutreachTemplatePage })),
+)
 export const CommsContactFormsPage = lazy(() =>
   import('./pages/comms/CommsContactFormsPage').then((m) => ({ default: m.CommsContactFormsPage })),
 )

@@ -1,0 +1,189 @@
+{
+  "actions": {
+    "cancel": "Zrušit"
+  },
+  "channels": {
+    "sms": "SMS",
+    "email": "E-mail",
+    "whatsapp": "WhatsApp"
+  },
+  "purpose": {
+    "marketing": "Marketing",
+    "service": "Servisní"
+  },
+  "approval": {
+    "not_required": "Schválení není potřeba",
+    "draft": "Neodesláno ke schválení",
+    "submitted": "Čeká na Metu",
+    "approved": "Schváleno",
+    "rejected": "Zamítnuto",
+    "paused": "Pozastaveno Metou",
+    "disabled": "Vypnuto Metou"
+  },
+  "list": {
+    "label": "Šablony",
+    "name": "Šablona",
+    "wording": "Znění",
+    "noWording": "Zatím bez znění",
+    "waiting": "{{count, number}} čeká na Metu",
+    "waiting_one": "{{count, number}} čeká na Metu",
+    "waiting_few": "{{count, number}} čekají na Metu",
+    "waiting_other": "{{count, number}} čeká na Metu",
+    "open": "Otevřít {{name}}",
+    "loading": "Načítají se šablony…",
+    "loadFailed": "Šablony se nepodařilo načíst.",
+    "new": "Nová šablona",
+    "firstTime": {
+      "title": "Zprávu napíšete jednou a posíláte ji mnohokrát",
+      "body": "Šablona je krátká zpráva, kterou tým používá opakovaně, v hromadném rozeslání i v jednotlivé konverzaci. Může mít znění pro SMS, e-mail a WhatsApp v každém jazyce, kterým vaši klienti mluví."
+    }
+  },
+  "new": {
+    "title": "Nová šablona",
+    "lead": "Pojmenujte ji a řekněte, k čemu slouží. Samotný text napíšete na další stránce.",
+    "name": "Název",
+    "nameHelp": "Název vidí jen váš tým.",
+    "purpose": "K čemu slouží",
+    "purposeHelp": {
+      "marketing": "Nabídky a novinky. Dostanou ji jen klienti, kteří s marketingem souhlasili.",
+      "service": "Rezervace, změny a uzavírky. Dostanou ji všichni klienti, kteří se neodhlásili."
+    },
+    "language": "Nejdřív napsáno v jazyce",
+    "languageHelp": "Další jazyky lze z tohoto přeložit.",
+    "create": "Vytvořit šablonu",
+    "failed": "Šablonu se nepodařilo vytvořit."
+  },
+  "page": {
+    "fallbackTitle": "Šablona",
+    "loading": "Načítá se šablona…",
+    "loadFailed": "Šablonu se nepodařilo načíst.",
+    "notFound": "Tato šablona ve vašem týmu není.",
+    "rename": "Název šablony",
+    "renameFailed": "Nový název se neuložil.",
+    "writtenIn": "Nejdřív napsáno v jazyce: {{language}}",
+    "purposeLine": {
+      "marketing": "Posílá se jen klientům, kteří s marketingem souhlasili",
+      "service": "Posílá se všem klientům, kteří se neodhlásili"
+    }
+  },
+  "grid": {
+    "label": "Znění pro {{channel}}",
+    "language": "Jazyk",
+    "wording": "Znění",
+    "actions": "Akce",
+    "actionsFor": "Akce pro jazyk {{language}}",
+    "open": "Upravit znění v jazyce {{language}}",
+    "edit": "Upravit",
+    "translate": "Přeložit…",
+    "submit": "Odeslat ke schválení",
+    "write": "Napsat znění pro {{channel}}",
+    "addLanguage": "Přidat jazyk",
+    "none": "Zatím žádné znění pro {{channel}}.",
+    "rejected": "Meta napsala: {{reason}}",
+    "stillSending": "Dokud nebude toto znění schválené, posílá se to schválené.",
+    "waiting": "Na Metu čeká {{count, number}} znění. Odpověď obvykle přijde do pár minut.",
+    "waiting_one": "Na Metu čeká {{count, number}} znění. Odpověď obvykle přijde do pár minut.",
+    "waiting_few": "Na Metu čekají {{count, number}} znění. Odpověď obvykle přijde do pár minut.",
+    "waiting_other": "Na Metu čeká {{count, number}} znění. Odpověď obvykle přijde do pár minut.",
+    "lead": {
+      "sms": "Nejvýš 1 600 znaků. Delší text odejde jako několik zpráv.",
+      "email": "Předmět a zpráva.",
+      "whatsapp": "Meta schvaluje každé znění, než ho lze poslat klientovi po uplynutí 24 hodin od jeho poslední zprávy."
+    }
+  },
+  "variant": {
+    "newTitle": "Napsat znění pro {{channel}}",
+    "editTitle": "Znění pro {{channel}} v jazyce {{language}}",
+    "lead": "Co si klient přečte na kanálu {{channel}}.",
+    "language": "Jazyk",
+    "subject": "Předmět",
+    "body": "Zpráva",
+    "fieldsHelp": "Můžete použít {{fields}}. Každé pole se doplní pro každého klienta zvlášť.",
+    "tooLong": "Nejvýš {{max, number}} znaků.",
+    "newRevision": "Meta toto znění už má. Uložením vznikne nový koncept, který je třeba odeslat znovu; do té doby se posílá schválené znění.",
+    "rejectedBecause": "Meta toto znění zamítla: {{reason}}. Upravte ho a odešlete znovu.",
+    "save": "Uložit",
+    "saveNewDraft": "Uložit jako nový koncept",
+    "failed": "Znění se neuložilo."
+  },
+  "submit": {
+    "title": "Odeslat znění v jazyce {{language}} Metě",
+    "lead": "Meta kontroluje každé znění pro WhatsApp, než ho firma smí poslat po uplynutí 24 hodin od poslední zprávy klienta. Odpověď obvykle přijde do pár minut a objeví se tu sama.",
+    "category": "Druh zprávy",
+    "categories": {
+      "utility": "Servisní oznámení",
+      "marketing": "Marketing",
+      "authentication": "Přihlašovací kód"
+    },
+    "categoryHelp": {
+      "utility": "Týká se něčeho, o co klient požádal nebo co si rezervoval. Propagaci odeslanou takto Meta zamítne.",
+      "marketing": "Nabídky, novinky a pozvánky. Meta si za ně účtuje víc.",
+      "authentication": "Jednorázový kód a nic jiného."
+    },
+    "channel": "Číslo WhatsApp",
+    "channelHelp": "Meta vede schválení u firemního účtu tohoto čísla.",
+    "send": "Odeslat",
+    "sending": "Odesílá se…",
+    "failed": "Znění se nepodařilo odeslat ke schválení."
+  },
+  "translate": {
+    "title": "Přeložit znění v jazyce {{language}}",
+    "lead": "Překlad vašeho týmu napíše znění pro {{channel}} v dalším jazyce podle toho v jazyce {{language}}. Pole zůstanou, jak jsou. Než ho použijete, přečtěte si ho.",
+    "into": "Do jazyka",
+    "go": "Přeložit",
+    "working": "Překládá se…",
+    "failed": "Znění se nepodařilo přeložit."
+  },
+  "fields": {
+    "title": "Pole",
+    "lead": "Hodnoty, které může znění obsahovat. Každý klient dostane svoje.",
+    "builtin": {
+      "first_name": "Křestní jméno klienta",
+      "name": "Celé jméno klienta"
+    },
+    "perBatch": "Zadává se u každého rozeslání",
+    "crm": "Z pole v CRM",
+    "fromCrm": "Z pole CRM {{attribute}}",
+    "name": "Název pole",
+    "source": "Doplňuje se z",
+    "attribute": "Pole v CRM",
+    "add": "Přidat pole",
+    "addNamed": "Přidat {{key}}",
+    "remove": "Odebrat",
+    "failed": "Pole se neuložila."
+  },
+  "composer": {
+    "insert": "Vložit šablonu",
+    "loading": "Načítají se šablony…",
+    "loadFailed": "Šablony se nepodařilo načíst.",
+    "empty": "Zatím žádná šablona nemá znění pro {{channel}}.",
+    "manage": "Napsat šablonu"
+  },
+  "channelLine": {
+    "none": "Zatím žádné schválené šablony WhatsApp. Po uplynutí 24 hodin od poslední zprávy klienta může toto číslo posílat jen schválené.",
+    "approved": "{{count, number}} schválená šablona WhatsApp",
+    "approved_one": "{{count, number}} schválená šablona WhatsApp",
+    "approved_few": "{{count, number}} schválené šablony WhatsApp",
+    "approved_other": "{{count, number}} schválených šablon WhatsApp",
+    "approvedAndWaiting": "{{approved}}, na Metu čeká {{count, number}}",
+    "approvedAndWaiting_one": "{{approved}}, na Metu čeká {{count, number}}",
+    "approvedAndWaiting_few": "{{approved}}, na Metu čekají {{count, number}}",
+    "approvedAndWaiting_other": "{{approved}}, na Metu čeká {{count, number}}",
+    "open": "Šablony"
+  },
+  "errors": {
+    "OUTREACH_TEMPLATE_NOT_FOUND": "Tato šablona ve vašem týmu není.",
+    "OUTREACH_TEMPLATE_NAME_TAKEN": "Váš tým už šablonu s tímto názvem má.",
+    "OUTREACH_VARIANT_NOT_FOUND": "Toto znění už neexistuje. Načtěte stránku znovu.",
+    "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Odeslat lze jen znění, které Meta ještě neviděla. Úpravou vznikne nový koncept.",
+    "OUTREACH_BODY_TOO_LONG": "Zpráva je pro tento kanál příliš dlouhá.",
+    "OUTREACH_MERGE_FIELD_INVALID": "Znění obsahuje pole, které šablona nemá. Přidejte ho v části Pole, nebo opravte text mezi závorkami.",
+    "OUTREACH_TRANSLATION_FIELDS_CHANGED": "Překlad ztratil nebo změnil některé pole, proto se neuložil. Zkuste to znovu.",
+    "OUTREACH_TRANSLATION_UNAVAILABLE": "Váš tým nemá nastavený překlad. Administrátor organizace ho zapne v nastavení překladu.",
+    "OUTREACH_NOT_AUTHORIZED": "Šablony čísla WhatsApp mohou odesílat jen jeho správci nebo administrátor organizace.",
+    "OUTREACH_SENDER_UNAVAILABLE": "Váš tým nemá připojené číslo WhatsApp, přes které by šlo šablonu odeslat.",
+    "OUTREACH_WHATSAPP_UNAVAILABLE": "WhatsApp zatím v tomto Nessie není nastavený.",
+    "OUTREACH_WHATSAPP_SUBMIT_FAILED": "Meta znění nepřijala. Zkontrolujte ho a zkuste to znovu.",
+    "OUTREACH_REVISION_CONFLICT": "Někdo mezitím šablonu změnil. Načtěte stránku znovu."
+  }
+}
