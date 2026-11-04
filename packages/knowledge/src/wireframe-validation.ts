@@ -50,6 +50,22 @@ const assertBoundedExpansion = (
 
 export const validateWireframePackage = (content: DocumentPackage): void => {
   const files = Object.fromEntries(Object.entries(content.files).map(([path, body]) => [path.slice(8), body]))
+  const identities = new Set<string>()
+  for (const [path, body] of Object.entries(files)) {
+    const { documentMap: single } = parseProject({ [path]: body })
+    const keys = [
+      ...(['manifest', 'sitemap', 'templates', 'components'] as const).filter(kind => single[kind]),
+      ...[...single.pages.keys()].map(id => `page:${id}`),
+      ...[...single.datasets.keys()].map(id => `dataset:${id}`),
+    ]
+    const key = keys[0]
+    if (keys.length !== 1 || !key) throw new Error(`Unrecognized wireframe document: ${path}`)
+    if (path.startsWith('pages/') !== (single.pages.size === 1)) {
+      throw new Error('Page documents must live under content/pages/')
+    }
+    if (identities.has(key)) throw new Error(`Duplicate wireframe document: ${key}`)
+    identities.add(key)
+  }
   const parsed = parseProject(files)
   const { documentMap } = parsed
   const pages = Object.keys(files).filter((path) => path.startsWith('pages/'))
