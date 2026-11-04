@@ -55,3 +55,5 @@ user profile.
 The event producer is [DeepCRM PR 9](https://github.com/UnlikeOtherAI/deepcrm.live/pull/9).
 Nessie must not be released before that native `record_ids` contract is deployed.
 No external website or company-register monitoring is included.
+
+Focused database and headless browser journeys: [watch verification](../testing/crm-record-watches.md).

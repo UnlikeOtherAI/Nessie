@@ -34,8 +34,10 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   const origin = captureActorAuthorityReference(actor)
   const watch = await prisma.commsCrmRecordWatch.create({ data: { organizationId: org.id, teamId: team.id,
     userId: user.id, authorityId: authority.id, objectId: randomUUID(), recordId: randomUUID(),
-    enabled: true, level: 'any', target: 'me', criteria: '', cursor: '10', authorizerOrigin: origin as unknown as Prisma.InputJsonValue } })
-  const load = () => prisma.commsCrmRecordWatch.findUniqueOrThrow({ where: { id: watch.id }, include: { authority: true } })
+    enabled: true, level: 'any', target: 'me', criteria: '', cursor: '10',
+    authorizerOrigin: origin as unknown as Prisma.InputJsonValue } })
+  const load = () => prisma.commsCrmRecordWatch.findUniqueOrThrow({ where: { id: watch.id },
+    include: { authority: true } })
   const group = randomUUID()
   const event = (seq: string, kind: CrmWatchEvent['kind'] = 'set'): CrmWatchEvent => ({ id: randomUUID(), seq,
     group_id: group, kind, attribute: 'name', relation_type: null, occurred_at: new Date().toISOString(),

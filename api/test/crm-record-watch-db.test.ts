@@ -70,7 +70,7 @@ dbTest('watch settings admit exact records, fence concurrent edits and resume fr
   assert.equal(saved.revision, 1)
   let row = await prisma.commsCrmRecordWatch.findUniqueOrThrow({ where: { id: saved.id } })
   assert.equal(row.cursor, '10')
-  assert.equal(JSON.stringify(row.authorizerOrigin).includes('roles'), false)
+  assert.equal(JSON.stringify(row.authorizerOrigin).includes('member'), false)
   await assert.rejects(service.save(actor, scope, input), /CRM_WATCH_CHANGED/)
   outage = true
   assert.equal((await service.get(actor, scope)).watch?.id, saved.id)
