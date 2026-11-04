@@ -458,7 +458,8 @@
     "descriptionHelp": "Se muestra bajo el campo al rellenarlo. Opcional.",
     "technical": "Detalles técnicos",
     "optionKeys": "Guardado como: {{keys}}",
-    "targetObjectsHelp": "A qué tipos de registro puede apuntar este campo."
+    "targetObjectsHelp": "A qué tipos de registro puede apuntar este campo.",
+    "customData": "Datos personalizados"
   },
   "import": {
     "documentSearch": "Buscar una hoja de cálculo guardada",
@@ -1184,7 +1185,8 @@
     "untitled": "Entrada sin título",
     "saveNote": "Guardar nota",
     "saveInteraction": "Guardar interacción",
-    "saveFailed": "No se confirmó el guardado. Tu borrador sigue aquí. Puedes volver a intentarlo.",
-    "atDueTime": "En la fecha de vencimiento"
+    "saveFailed": "No se confirmó el guardado. Tu borrador sigue aquí. Pulsa {{action}} para intentarlo de nuevo.",
+    "atDueTime": "En la fecha de vencimiento",
+    "addRelationship": "Añadir relación"
   }
 }

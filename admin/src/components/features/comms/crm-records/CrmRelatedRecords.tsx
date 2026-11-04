@@ -111,7 +111,8 @@ export const CrmRelatedRecords = ({
     !mapped?.relations.affiliation_person?.includes(selected.relation.id) &&
     !mapped?.relations.affiliation_business?.includes(selected.relation.id) &&
     !mapped?.relations.affiliation_location?.includes(selected.relation.id) &&
-    !(parentField?.readOnly && !isParent && !isTurnover) &&
+    !(parentField && (record.redactedKeys.includes(parentField.key)
+      || (parentField.readOnly && parentField.config?.nativeRelationWritable !== true && !isParent && !isTurnover))) &&
     !mapped?.relations.observation_entity?.includes(selected.relation.id),
   )
   const write = (

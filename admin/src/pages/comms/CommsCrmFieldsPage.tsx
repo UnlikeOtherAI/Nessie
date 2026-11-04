@@ -181,7 +181,7 @@ const CommsCrmFieldsBody = () => {
                           <EmptyState>{t('fields.empty')}</EmptyState>
                         )}
                         {schema.canConfigure ? (
-                          <SettingsGroup title={t('settings.title')}>
+                          <SettingsGroup title={t('fields.customData')}>
                             <SettingsLinkRow title={t('profiles.objects')} to={crmObjectsPath(schema)} />
                           </SettingsGroup>
                         ) : null}

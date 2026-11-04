@@ -56,14 +56,16 @@ const PersonJournalForm = ({ schema, recordId, initialKind, onClose }: {
       </Select></FormField>
       <FormField label={t('personJournal.title')}><Input required maxLength={300} value={title}
         onChange={event => setTitle(event.target.value)} /></FormField>
-      {kind !== 'note' ? <FormField label={t('personJournal.when')} help={Intl.DateTimeFormat().resolvedOptions().timeZone}>
+      {kind !== 'note' ? <FormField label={t('personJournal.when')}
+        help={`${t('profiles.hours.timeZone')}: ${Intl.DateTimeFormat().resolvedOptions().timeZone}`}>
         <Input required type="datetime-local" value={occurredAt}
           onChange={event => setOccurredAt(event.target.value)} /></FormField> : null}
       <FormField label={t('personJournal.body')}><Textarea required={kind === 'note'} maxLength={100000}
         rows={5} value={body} onChange={event => setBody(event.target.value)} /></FormField>
     </fieldset>
     <CrmMutationFeedback errorLabel={['CRM_UNAVAILABLE', 'CRM_UPSTREAM_ERROR', 'failed'].includes(action.error)
-      ? t('personJournal.saveFailed') : undefined} action={action} onDismiss={onClose} showSaved={false} />
+      ? t('personJournal.saveFailed', { action: t(kind === 'note' ? 'personJournal.saveNote' : 'personJournal.saveInteraction') })
+      : undefined} action={action} onDismiss={onClose} showSaved={false} />
     {action.result?.state !== 'confirmation' ? <div className="flex flex-wrap gap-2">
       <button className="admin-button admin-button-primary" disabled={action.pending
         || !title.trim() || (kind === 'note' && !body.trim())}>

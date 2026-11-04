@@ -13,6 +13,11 @@ export const createPersonFixture = () => {
     options: [{ value: 'customer', label: 'Customer' }] })
   const relationships = [{ linkId: 'works-at', objectId: 'obj-company', recordId: 'record-1',
     displayName: 'Harbour Workshop', relationship: 'works at' }]
+  const employment = { ...field('company', 'Company', 'reference'), readOnly: true,
+    config: { nativeRelationWritable: true }, relationId: 'employment', targetObjectIds: ['obj-company'] }
+  base.fields.contacts.push(employment)
+  const company = { objectId: 'obj-company', recordId: 'record-1', displayName: 'Harbour Workshop' }
+  base.records.contacts.values.company = company
   const entries = [{ id: 'note-1', kind: 'note', activityKind: null, title: 'A useful introduction',
     body: 'Casey leads partnerships. Prefers a short agenda before a call.',
     occurredAt: '2026-11-03T10:00:00Z', redacted: false }]
@@ -34,6 +39,27 @@ export const createPersonFixture = () => {
     setRefuseWrite: value => { refuseWrite = value }, setConfirmation: value => { confirmation = value },
     async respond(route, request) {
       const url = new URL(request.url())
+      if (url.pathname.startsWith('/api/comms/crm-profiles/') && url.pathname.endsWith('/catalog'))
+        return json(route, { provider: 'deepcrm', teamId: base.ids.team, authorityId: 'fixture-authority',
+          authorityVersion: base.records.contacts.version, schemaVersion: base.records.contacts.version,
+          canConfigure: true, mapping: null,
+          objects: [{ id: 'obj-person', key: 'person', label: 'People', nameField: 'name' },
+            { id: 'obj-company', key: 'company', label: 'Companies', nameField: 'name' }],
+          relations: [{ id: 'employment', key: 'person_works_at', label: 'works at', inverseLabel: 'employs',
+            fromObjectId: 'obj-person', toObjectId: 'obj-company', cardinality: 'many_to_one' }],
+          capabilities: { records: { state: 'ready' }, objectDefinition: { state: 'ready' },
+            associationMetadata: { state: 'ready' }, associationWrite: { state: 'ready' } },
+        })
+      if (url.pathname.startsWith('/api/comms/crm-profiles/') && url.pathname.endsWith('/relations')) {
+        if (request.method() === 'GET') return json(route, { records: relationships.map(item => ({
+          ...item, relationId: 'employment', direction: 'from', history: false,
+        })), nextCursor: null })
+        const input = request.postDataJSON()
+        if (input.operation === 'unlink') relationships.splice(0)
+        else relationships.push({ linkId: 'works-at', ...company, relationship: 'works at' })
+        base.changeElsewhere('contacts', { company: relationships.length ? company : null })
+        return json(route, { state: 'done' })
+      }
       if (url.pathname === '/api/apps/deep-crm') return json(route, {
         agentsWithAccess: [], aliases: [], appSource: 'nessie', authMethod: 'bearer', canEditTransport: false,
         capabilities: { tools: [] }, categories: ['crm_sales'], connectionCount: 1,

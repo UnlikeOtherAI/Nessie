@@ -458,7 +458,8 @@
     "descriptionHelp": "Mostrato sotto il campo durante la compilazione. Facoltativo.",
     "technical": "Dettagli tecnici",
     "optionKeys": "Salvato come: {{keys}}",
-    "targetObjectsHelp": "A quali tipi di record può puntare questo campo."
+    "targetObjectsHelp": "A quali tipi di record può puntare questo campo.",
+    "customData": "Dati personalizzati"
   },
   "import": {
     "documentSearch": "Trova un foglio di calcolo salvato",
@@ -1184,7 +1185,8 @@
     "untitled": "Voce senza titolo",
     "saveNote": "Salva nota",
     "saveInteraction": "Salva interazione",
-    "saveFailed": "Il salvataggio non è stato confermato. La bozza è ancora qui. Puoi riprovare.",
-    "atDueTime": "Alla scadenza"
+    "saveFailed": "Il salvataggio non è stato confermato. La bozza è ancora qui. Premi {{action}} per riprovare.",
+    "atDueTime": "Alla scadenza",
+    "addRelationship": "Aggiungi relazione"
   }
 }

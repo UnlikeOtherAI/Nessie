@@ -462,7 +462,8 @@
     "descriptionHelp": "Zobrazí se pod polem při vyplňování. Nepovinné.",
     "technical": "Technické detaily",
     "optionKeys": "Uloženo jako: {{keys}}",
-    "targetObjectsHelp": "Na jaké typy záznamů může toto pole odkazovat."
+    "targetObjectsHelp": "Na jaké typy záznamů může toto pole odkazovat.",
+    "customData": "Vlastní data"
   },
   "import": {
     "documentSearch": "Najít uloženou tabulku",
@@ -1198,7 +1199,8 @@
     "untitled": "Záznam bez názvu",
     "saveNote": "Uložit poznámku",
     "saveInteraction": "Uložit interakci",
-    "saveFailed": "Uložení nebylo potvrzeno. Návrh je stále zde. Můžete to zkusit znovu.",
-    "atDueTime": "V čase termínu"
+    "saveFailed": "Uložení nebylo potvrzeno. Rozepsaný obsah zůstal zachovaný. Zkuste to znovu tlačítkem {{action}}.",
+    "atDueTime": "V čase termínu",
+    "addRelationship": "Přidat vztah"
   }
 }
