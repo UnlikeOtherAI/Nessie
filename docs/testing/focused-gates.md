@@ -966,7 +966,9 @@ isolated `DATABASE_URL`. Rendered checks use the local-only
 
 `pnpm exec turbo run test:wireframe-packages --filter=@nessie/schemas --filter=@nessie/knowledge --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/team-admin --filter=@nessie/admin --concurrency=2`
 checks atomic deltas, package paths, renderer compatibility, ZIP round trips and
-bounded decompression, plus private editor output provenance. Export `DATABASE_URL`
+bounded decompression, plus private editor output provenance. Its API route journey
+covers read-only and excluded callers, private conversation ownership, stale edits,
+live invalidation and download/import without stored archive attachments. Export `DATABASE_URL`
 for the run. Run the browser journey headlessly outside CI: create through
 Documents, navigate pages, change the shared style, use the private chat, observe
 a shared component edit from a second viewer, reconnect, and export/import
