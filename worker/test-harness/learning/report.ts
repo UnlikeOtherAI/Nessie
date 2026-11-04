@@ -55,6 +55,8 @@ export type ResultSink = { write: (record: HarnessRecord) => Promise<void>; dire
 export const openResultSink = async (directory: string): Promise<ResultSink> => {
   await mkdir(directory, { recursive: true })
   const file = join(directory, 'results.jsonl')
+  // A rerun must not silently append to an earlier study.
+  await writeFile(file, '', { encoding: 'utf8', flag: 'wx' })
   return {
     directory,
     write: (entry) => appendFile(file,

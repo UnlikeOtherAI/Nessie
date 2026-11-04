@@ -33,10 +33,10 @@ export const nativeVerdict = async (context: HarnessContext, org: ArmOrganizatio
   }
   if (org.fixtureId !== 'NF-09') throw new Error(`No native verifier for ${org.fixtureId}.`)
   const rows = await context.prisma.knowledgePage.findMany({ where: { organizationId, deletedAt: null },
-    include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } }, take: 100 })
+    include: { publishedVersion: true, versions: { orderBy: { versionNumber: 'desc' }, take: 1 } }, take: 100 })
   const pages = []
   for (const row of rows) {
-    const version = row.versions[0]
+    const version = row.publishedVersion ?? row.versions[0]
     let body = version?.body ?? ''
     if (version?.attachmentId) {
       const stored = await fileServiceFor(context.prisma).openStream(version.attachmentId, organizationId)
@@ -45,7 +45,7 @@ export const nativeVerdict = async (context: HarnessContext, org: ArmOrganizatio
       for await (const chunk of stored.stream) chunks.push(Buffer.from(chunk))
       body = Buffer.concat(chunks).toString('utf8')
     }
-    pages.push({ id: row.id, title: row.title, parentPageId: row.parentPageId, body })
+    pages.push({ id: row.id, title: row.title, parentPageId: row.parentPageId, body, published: row.status === 'published' && !!row.publishedVersion })
   }
   const calls = await context.prisma.toolCall.count({ where: { runId: run.runId, toolName: { startsWith: 'kb_' } } })
   return verifyDossier(pages, calls, fixture)

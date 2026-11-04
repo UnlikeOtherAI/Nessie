@@ -22,7 +22,7 @@ test('causal arms reuse one extraction and remap only their common source ids', 
 
 test('the dossier verifier refuses missing documents and misplaced results', () => {
   assert.equal(verifyDossier([], 0).status, 'Failed')
-  const doc = { id: 'doc', title: 'Horák a.s. — dossier', parentPageId: null,
+  const doc = { published: true, id: 'doc', title: 'Horák a.s. — dossier', parentPageId: null,
     body: '# Company\n# Contacts\n# Open questions' }
   assert.equal(verifyDossier([doc], 1).status, 'Failed')
   const pages = [{ id: 'root', title: 'Dossiers', parentPageId: null, body: '' },

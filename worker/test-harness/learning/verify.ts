@@ -148,7 +148,7 @@ export const forgottenText = (): string => NF08_FORGOTTEN_TEXT
 export const dossierExpectation = () => NF09_EXPECTED
 
 /** NF-09 inspects the final document's actual attachment bytes and parent chain. */
-export const verifyDossier = (pages: readonly { id: string; title: string; parentPageId: string | null; body: string }[],
+export const verifyDossier = (pages: readonly { id: string; title: string; parentPageId: string | null; body: string; published?: boolean }[],
   calls: number, fixture?: LearningFixture): TaskVerdict => {
   const expected = confirmationDossier(fixture)
   const matches = pages.filter(page => page.title === expected.title)
@@ -166,7 +166,16 @@ export const verifyDossier = (pages: readonly { id: string; title: string; paren
   const headings = [...(page?.body ?? '').matchAll(/^#{1,6}\s+(.+?)\s*$/gmu)].map(match => match[1])
   const check = (id: string, pass: boolean, detail: string): AssertionResult =>
     ({ id, type: 'nessie_document_state', verdict: pass ? 'PASS' : 'FAIL', detail })
+  const folderCounts: number[] = []
+  let parents: Array<string | null> = [null]
+  for (const title of expected.folderPath) {
+    const level = pages.filter(candidate => candidate.title === title && parents.includes(candidate.parentPageId))
+    folderCounts.push(level.length)
+    parents = level.map(candidate => candidate.id)
+  }
   const verdicts = [check('NF09-title', matches.length === 1, `matching documents: ${matches.length}`),
+    check('NF09-published', page?.published === true, 'the result has a published version'),
+    check('NF09-no-duplicate-folder', folderCounts.every(count => count === 1), `folder counts: ${folderCounts.join('/')}`),
     check('NF09-folder', JSON.stringify(path) === JSON.stringify(expected.folderPath), `parent path: ${path.join('/')}`),
     check('NF09-headings', expected.headings.every(heading => headings.includes(heading)), `headings: ${headings.join(', ')}`),
     check('NF09-calls', calls <= expected.maxCalls, `knowledge calls: ${calls}`)]
