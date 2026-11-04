@@ -23,7 +23,7 @@ import { lockOutreachBatch, outreachAudienceProgress, type OutreachBatchRow } fr
 export type OutreachAdmission = {
   batchId: string
   actorContext?: AuthorizedActionContext
-  /** The revision the person reviewed; absent for the approval card, which shows the batch as it stands. */
+  /** The revision the person reviewed, including a Send on an agent's approval card. */
   expectedRevision?: number
   /** The approval request whose Send this is; absent for a person's own Send. */
   approvalId?: string | null

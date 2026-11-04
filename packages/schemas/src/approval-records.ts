@@ -146,6 +146,8 @@ export type ApprovalResumeState = z.infer<typeof ApprovalResumeStateSchema>
 export const ResolveApprovalBodySchema = z.object({
   resolution: z.enum(['approved', 'rejected']),
   note: z.string().max(2000).optional(),
+  /** The outreach revision whose messages the person reviewed before pressing Send. */
+  outreachReview: z.object({ expectedRevision: z.number().int().positive() }).strict().optional(),
 }).strict()
 export type ResolveApprovalBody = z.infer<typeof ResolveApprovalBodySchema>
 

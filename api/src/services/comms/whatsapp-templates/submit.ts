@@ -1,11 +1,9 @@
 import type { MessageTemplateVariant as VariantRow, PrismaClient } from '@prisma/client'
-import { OutreachError, type OutreachScope } from '@nessie/team-admin'
+import { messageTemplateVariantView, OutreachError, type OutreachScope } from '@nessie/team-admin'
 import {
-  isAdminActor,
   outreachMergeKeys,
   type AuthorizedActionContext,
   type MessageTemplateVariant,
-  type OutreachApprovalState,
   type OutreachMergeField,
   type OutreachProviderCategory,
 } from '@nessie/schemas'
@@ -13,6 +11,7 @@ import {
 import type { WhatsAppTemplateClient, WhatsAppTemplateDefinition } from './client.js'
 import { moveVariantStanding } from './standing.js'
 import { approvalStateForProvider, providerTemplateRef } from './status.js'
+import { requireOutreachWriter } from '../outreach/authority.js'
 
 /**
  * Submit for approval (docs/standards/outreach.md → "WhatsApp approval"): one
@@ -59,23 +58,6 @@ export const whatsAppTemplateDefinition = (
   }
 }
 
-export const messageTemplateVariantView = (row: VariantRow): MessageTemplateVariant => ({
-  approvalState: row.approvalState as OutreachApprovalState,
-  body: row.body,
-  channel: row.channel as MessageTemplateVariant['channel'],
-  decidedAt: row.decidedAt?.toISOString() ?? null,
-  id: row.id,
-  language: row.language,
-  parameterOrder: row.parameterOrder,
-  providerCategory: row.providerCategory as OutreachProviderCategory | null,
-  providerTemplateId: row.providerTemplateId,
-  rejectionReason: row.rejectionReason,
-  revision: row.revision,
-  subject: row.subject,
-  submittedAt: row.submittedAt?.toISOString() ?? null,
-  updatedAt: row.updatedAt.toISOString(),
-})
-
 /**
  * The WhatsApp channel a submission goes through: the one named, or the
  * team's only one. Submitting registers the wording with the channel's
@@ -88,8 +70,7 @@ const submissionChannel = async (
   const channels = await prisma.commsEndpoint.findMany({
     where: { organizationId: scope.organizationId, provider: 'whatsapp', status: 'active', teamId: scope.teamId,
       ...(endpointId ? { id: endpointId } : {}) },
-    select: { externalAccountId: true, id: true,
-      grants: { where: { role: 'manager', userId: scope.userId }, select: { id: true } } },
+    select: { externalAccountId: true, id: true },
   })
   if (channels.length === 0) {
     throw new OutreachError('OUTREACH_SENDER_UNAVAILABLE', 'The team has no WhatsApp channel to submit through')
@@ -99,9 +80,7 @@ const submissionChannel = async (
       { endpointIds: channels.map((channel) => channel.id) })
   }
   const channel = channels[0]!
-  if (!isAdminActor(actor) && channel.grants.length === 0) {
-    throw new OutreachError('OUTREACH_NOT_AUTHORIZED', 'Only the channel’s managers can submit templates for it')
-  }
+  await requireOutreachWriter(prisma, actor, scope, channel.id)
   return channel
 }
 

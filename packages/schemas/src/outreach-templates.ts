@@ -46,6 +46,28 @@ export const MessageTemplateVariantSchema = z.object({
 }).strict()
 export type MessageTemplateVariant = z.infer<typeof MessageTemplateVariantSchema>
 
+/** The newest wording per channel and language, plus the older approved wording still sending. */
+export const currentTemplateVariants = <T extends {
+  approvalState: string; channel: string; language: string; revision: number
+}>(rows: readonly T[]): T[] => {
+  const newest = new Set<string>()
+  const approved = new Set<string>()
+  const shown: T[] = []
+  for (const row of [...rows].sort((left, right) => right.revision - left.revision)) {
+    const key = `${row.channel}:${row.language}`
+    if (!newest.has(key)) {
+      newest.add(key)
+      shown.push(row)
+      if (row.approvalState === 'approved') approved.add(key)
+    } else if (row.approvalState === 'approved' && !approved.has(key)) {
+      approved.add(key)
+      shown.push(row)
+    }
+  }
+  return shown.sort((left, right) => left.channel.localeCompare(right.channel)
+    || left.language.localeCompare(right.language) || right.revision - left.revision)
+}
+
 export const MessageTemplateSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),

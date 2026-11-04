@@ -18,6 +18,7 @@ import { assertTicketPublicationApprovable, mapApprovalRequest, settleCommsServi
 import { deliverApprovalEffect } from './approval-effect-delivery.js'
 import type { ApprovalEffectServices } from './approval-effects.js'
 import { rejectOutreachBatchForApproval } from './comms/outreach/effect.js'
+import { prepareOutreachApprovalReview } from './comms/outreach/approval-review.js'
 import {
   drainTerminalizedRun,
   PARKED_RUN_APPROVAL_ACTIONS,
@@ -140,6 +141,7 @@ export const resolveApprovalRequest = async (
   note?: string,
   humanAuthority?: HumanAuthorityAdmission,
   services: ApprovalEffectServices = {},
+  outreachReview?: { expectedRevision: number },
 ) => {
   const approval = await prisma.approvalRequest.findFirst({
     where: {
@@ -246,6 +248,13 @@ export const resolveApprovalRequest = async (
     } catch { return { error: 'PUBLICATION_CHANGED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) } }
   }
 
+  let reviewedContext: Prisma.InputJsonObject | undefined
+  if (resolution === 'approved' && approval.action === APPROVAL_ACTIONS.clientsBatchSend) {
+    const reviewed = await prepareOutreachApprovalReview(prisma, approval.context, actorContext, outreachReview)
+    if ('error' in reviewed) return { error: reviewed.error, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
+    reviewedContext = reviewed.context
+  }
+
   // Atomic claim: only the first resolver of a still-`pending` request wins.
   // A tool gate cannot be resolved until its worker has committed the durable
   // checkpoint and entered `waiting_approval`; otherwise a fast approver could
@@ -264,6 +273,7 @@ export const resolveApprovalRequest = async (
     where: resolutionWhere,
     data: {
       status: resolution,
+      ...(reviewedContext ? { context: reviewedContext } : {}),
       effectActorContext: actorContext as Prisma.InputJsonValue,
       effectRetryAt: new Date(),
       resolution,
