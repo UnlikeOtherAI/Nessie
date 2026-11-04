@@ -10,7 +10,7 @@ import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'
 import { CustomerProviderError } from '@nessie/team-admin'
 import {
-  customerViewer, resolveCustomerProvider, type DeepCrmConnection,
+  customerViewer, deepCrmConnectionFor, resolveCustomerProvider,
 } from '../../services/comms/customer-provider-resolution.js'
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
@@ -43,11 +43,7 @@ export const sendCustomerProviderError = (reply: FastifyReply, error: unknown): 
   return true
 }
 
-/** This instance's DeepCRM endpoint and the caller identity built at startup. */
-export const deepCrmConnectionFor = (deps: RouteDeps): DeepCrmConnection => ({
-  mcpUrl: deps.config.integrations.deepCrmMcpUrl,
-  identity: deps.deepCrmMcpIdentity ?? null,
-})
+export { deepCrmConnectionFor } from '../../services/comms/customer-provider-resolution.js'
 
 export const registerCommsCustomerReadRoutes = (app: FastifyInstance, deps: RouteDeps,
   resolveProvider: typeof resolveCustomerProvider = resolveCustomerProvider): void => {

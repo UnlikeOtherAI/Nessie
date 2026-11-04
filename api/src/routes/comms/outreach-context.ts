@@ -1,20 +1,16 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { OutreachError, type CommsSmsRuntime, type OutreachScope } from '@nessie/team-admin'
+import { OutreachError, type OutreachScope } from '@nessie/team-admin'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 import { sendApiError } from '../../lib/api.js'
-import { createContactServiceDeps } from '../../services/comms/contacts/deps.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
-import type { resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
 import { OutreachForbiddenError } from '../../services/comms/outreach/authority.js'
-import { createOutreachQuoter } from '../../services/comms/outreach/quote.js'
-import type { OutreachAudienceLimits, OutreachServices } from '../../services/comms/outreach/services.js'
-import { createOutreachTranslator } from '../../services/comms/outreach/translate.js'
+import type { OutreachServices } from '../../services/comms/outreach/services.js'
 import { CommsTranslationError } from '../../services/comms/translation.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
-import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
+import { sendCustomerProviderError } from './customer-read.js'
 
 /**
  * What every outreach route starts from (docs/standards/outreach.md → "Who
@@ -36,57 +32,6 @@ export const outreachRouteFailure = (reply: FastifyReply, error: unknown): Fasti
 }
 
 export const OutreachIdParams = z.object({ id: z.string().uuid() }).strict()
-
-export type OutreachServiceOptions = {
-  /** Tests bound a call's reading so an audience takes several. */
-  audienceLimits?: Partial<OutreachAudienceLimits>
-  /** Tests put a stub CRM here. */
-  resolveProvider?: typeof resolveCustomerProvider
-  /** Tests answer for the team's translation here. */
-  translatorFor?: OutreachServices['translatorFor']
-  /** Tests answer for the SMS price here. */
-  quoteFor?: OutreachServices['quoteFor']
-}
-
-/**
- * The outreach services over the API's own dependencies. The routes, the
- * approval routes and the maintenance sweep each build one: the CRM reader's
- * cache is per instance, and `sms` is the SMS runtime when the caller has it.
- */
-export const createOutreachServices = (
-  deps: RouteDeps,
-  input: { sms: CommsSmsRuntime | null; logger: { warn: (bindings: unknown, message: string) => void } },
-  options: OutreachServiceOptions = {},
-): OutreachServices => ({
-  audienceLimits: options.audienceLimits ?? {},
-  contacts: createContactServiceDeps({
-    deepCrm: deepCrmConnectionFor(deps),
-    embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
-    encryptionKeyRing: deps.encryptionKeyRing,
-    personDisplays: deps.personDisplays,
-    prisma: deps.prisma,
-    ...(options.resolveProvider ? { resolveProvider: options.resolveProvider } : {}),
-  }),
-  prisma: deps.prisma,
-  quoteFor: options.quoteFor ?? createOutreachQuoter({ assuranceResolver: deps.uoaAssuranceResolver,
-    logger: input.logger, prisma: deps.prisma, sms: input.sms }),
-  translatorFor: options.translatorFor ?? createOutreachTranslator({ config: deps.config.model,
-    ledgerIdentity: deps.ledgerIdentity, logger: input.logger, prisma: deps.prisma }),
-})
-
-/**
- * The same services, made the first time an approval effect asks for them:
- * the approval routes and the maintenance sweep need them only for an
- * outreach batch's Send, and build nothing until one is pressed.
- */
-export const lazyOutreachServices = (
-  deps: RouteDeps,
-  input: Parameters<typeof createOutreachServices>[1],
-  options: OutreachServiceOptions = {},
-): (() => OutreachServices) => {
-  let services: OutreachServices | undefined
-  return () => (services ??= createOutreachServices(deps, input, options))
-}
 
 export type OutreachRouteContext = {
   /** A signed-in person, or null with the reply already sent. */

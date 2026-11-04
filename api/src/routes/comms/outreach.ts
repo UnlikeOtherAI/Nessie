@@ -24,11 +24,10 @@ import { updateSettings } from '../../services/comms/outreach/templates.js'
 import type { RouteDeps } from '../types.js'
 import {
   createOutreachRouteContext,
-  createOutreachServices,
   OUTREACH_ROOT,
   OutreachIdParams,
-  type OutreachServiceOptions,
 } from './outreach-context.js'
+import { createOutreachServices, type OutreachServiceOptions } from '../../services/comms/outreach/create-services.js'
 import { registerCommsOutreachSendingRoutes } from './outreach-sending.js'
 import { registerCommsOutreachTemplateRoutes } from './outreach-templates.js'
 

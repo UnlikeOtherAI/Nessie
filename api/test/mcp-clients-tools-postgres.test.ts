@@ -131,7 +131,7 @@ test('newsletters are prepared, never sent, from a program', () => {
 
 test('every message to a customer needs clients_send, and nothing else does', async () => {
   // Every tool, run with every scope but that one: exactly the three ways of
-  // messaging a customer stop on it. The rest fail later, on the empty context.
+  // messaging a customer or continuing an outgoing batch stop on it. Other tools fail later on the empty context.
   const held = (['boards_read', 'boards_write', 'documents_read', 'documents_write', 'clients_read',
     'clients_write'] as AgentAccessScope[])
   const needSend: string[] = []
@@ -143,7 +143,8 @@ test('every message to a customer needs clients_send, and nothing else does', as
     }
   }
   assert.deepEqual(needSend.sort(),
-    ['nessie_clients_email_start', 'nessie_clients_reply_send', 'nessie_clients_sms_start'])
+    ['nessie_clients_email_start', 'nessie_clients_outreach_resume', 'nessie_clients_outreach_send',
+      'nessie_clients_reply_send', 'nessie_clients_sms_start'])
 })
 
 test('a program is never Meta’s human agent', () => {

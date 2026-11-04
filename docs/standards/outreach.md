@@ -593,6 +593,17 @@ refusal is the core's `OutreachError` code with its status.
   - A process without outreach services leaves its effect for another process
     to retry with the same reviewed revision. A retry never reviews new text.
 
+## Paired MCP programs
+
+Nessie's `/mcp` exposes batch list/get/create/update/review/send/cancel/resume,
+recipient reports and settings as `nessie_clients_outreach_*`. Template
+list/get/create/update, variant save/translation and WhatsApp submission are
+`nessie_clients_template_*`. These call the API screen's own services and carry
+the credential's human, selected team and audit attribution. Reading needs
+`clients_read`; preparation and Review need `clients_write`; Send and Resume
+need the separately granted `clients_send`. A stale review refuses exactly as
+it does from the screen. MCP cannot approve a human-only approval card.
+
 ## Verification
 
 The worker gate also runs `test/db/outreach-multi.test.ts`: two separate OS

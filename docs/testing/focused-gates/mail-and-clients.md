@@ -36,6 +36,9 @@ all writes are intercepted and no message is sent.
 
 The service calendar transport fixture owns and restores its synthetic encryption
 ring, so the focused service gate does not require CI encryption settings.
+Clients MCP parity and the requested photo-to-hours user journey follow
+[photo and MCP verification](../clients-mcp-photo.md); the API outreach gate
+includes the MCP SDK/PostgreSQL authority and UI-readback cases.
 
 - Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../../standards/clients-translation.md).
 
