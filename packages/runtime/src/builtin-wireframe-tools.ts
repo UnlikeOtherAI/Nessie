@@ -15,7 +15,7 @@ export const WIREFRAME_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: true,
     parameters: { type: 'object', properties: {
       pageId: { type: 'string', description: 'Knowledge document ID of the package.' }, path,
-    }, required: ['pageId'], additionalProperties: false },
+    }, required: ['pageId'] },
   },
   {
     id: 'wireframe_package_edit', category: 'knowledge', label: 'Edit wireframe',
@@ -34,6 +34,6 @@ export const WIREFRAME_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         operation('delete_file', { path }, ['path']),
         operation('set_mode', { mode: { type: 'string', enum: ['card', 'line'] } }, ['mode']),
       ] } },
-    }, required: ['pageId', 'revision', 'operations'], additionalProperties: false },
+    }, required: ['pageId', 'revision', 'operations'] },
   },
 ]
