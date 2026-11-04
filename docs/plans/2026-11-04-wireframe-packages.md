@@ -117,15 +117,17 @@ network resources remain blocked; the hosted admin's script policy stays intact.
 
 ## Local verification, 4 November 2026
 
-Maxis ran the focused Turbo gate with an isolated PostgreSQL database and all
-712 migrations applied. Schema (17), knowledge (5), private conversation (2),
-and worker provenance (4) tests passed at `4f8952b8f7`. The final API (11) and
-admin (42) tests passed at `af88fa366c`, with zero skipped tests. The final API
-run includes the multilingual ZIP round trip and an actual symlink rejection.
+Maxis ran the focused Turbo gate at `2ec5b3f8ab` with an isolated PostgreSQL
+database and all 721 migrations applied. Schema (17), knowledge (5), private
+conversation (2), worker provenance (4), API (11) and admin (42) tests passed,
+with zero skipped tests. The API run includes the multilingual ZIP round trip
+and an actual symlink rejection. The folder-sync gate also passed: knowledge
+(46) and executor-manage (38), including exclusion of packages from native
+snapshots while ordinary documents remain available.
 All seven translation catalogs pass.
 
 Headless Chrome on Maxis exercised production UI with fixture HTTP/live
-boundaries at 1440 × 900 and 390 × 900, revision `af88fa366c`. Both journeys
+boundaries at 1440 × 900 and 390 × 900, revision `2ec5b3f8ab`. Both journeys
 created a package through Documents, followed page buttons, synchronized Lines
 and shared-footer edits with a second browser context, displayed another
 participant's file location, recovered from a stale revision and disconnected
@@ -134,7 +136,7 @@ the hosted `script-src 'self'` restriction; no application exceptions or CSP
 violations occurred. The phone uses the existing More page actions menu.
 
 [Browser results and screenshots](../evidence/2026-11-04-wireframe-packages/)
-pair the actual base `1dfce02daf` with the final implementation in the same theme
+pair the actual base `5e44feb1a2` with the final implementation in the same theme
 and viewport. The new viewer, creation dialog and chat have no base equivalent.
 These fixtures do not establish real DeepSeek edits, deployed cross-device
 behavior, or physical voice input. The authenticated FullSend journey covers
