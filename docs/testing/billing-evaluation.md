@@ -29,6 +29,7 @@ Use the authenticated Mac Stripe CLI for actual provider requests:
 node scripts/verify-stripe-seat-lifecycle.mjs acct_EXPECTED --create-test-data classic 299 eur
 node scripts/verify-stripe-seat-lifecycle.mjs acct_EXPECTED --create-test-data classic 299 gbp
 node scripts/verify-stripe-seat-lifecycle.mjs acct_EXPECTED --create-test-data classic 399 usd
+node scripts/verify-stripe-billing-matrix.mjs acct_EXPECTED --create-test-data NEW_OUTPUT_DIRECTORY
 ```
 
 Set `NESSIE_BILLING_EVAL_OUTPUT` to a new ignored JSONL file. Every request checks
@@ -36,6 +37,13 @@ the exact account and test mode. Each run creates tagged, isolated customers,
 Prices and clocks and retains them for inspection. It does not alter product
 defaults, existing customers or live settings. `flexible` is a negative control:
 it previously failed the requirement to charge a replacement after removal.
+
+If the transport failed after `renewal_recovered`, keep that JSONL and resume the
+same tagged customer with `resume-stripe-cancellation-eval.mjs acct_EXPECTED
+--resume-test-data PRIOR_JSONL`. Use a new output file. The resumed report proves
+the cancellation segment only and links to the original run; it never rewrites
+a failure as a pass. The script checks customer/subscription tags and their clock
+before canceling or advancing anything.
 
 ## Required scenarios and evidence
 
