@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11717
+        - id: row_11845
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11715
+            - id: button_11843
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: icon_11716
+            - id: icon_11844
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11714
+            - id: heading_11842
               component: heading
               props:
                 text: Company card · Statement to 3 November
                 level: 1
               size:
                 width: 180
-            - id: button_11713
+            - id: button_11841
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11722
+        - id: divider_11850
           component: divider
           props: {}
         - id: badge_1859
@@ -81,7 +81,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11723
+        - id: text_11851
           component: text
           props:
             text: Northstar · Studio
@@ -95,16 +95,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_11718
+        - id: heading_11846
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_11719
+        - id: paragraph_11847
           component: paragraph
           props:
             text: Company card · Statement to 3 November
-        - id: button_11712
+        - id: button_11840
           component: button
           props:
             label: Ask agent
@@ -117,7 +117,7 @@ page:
               value: Company card · Statement to 3 November · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_11720
+        - id: button_11848
           component: button
           props:
             label: Close panel

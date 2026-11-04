@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10643
+        - id: row_10771
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10641
+            - id: button_10769
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_10642
+            - id: icon_10770
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10640
+            - id: heading_10768
               component: heading
               props:
                 text: Import transactions
                 level: 1
               size:
                 width: 180
-            - id: button_10639
+            - id: button_10767
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10651
+        - id: divider_10779
           component: divider
           props: {}
         - id: stepper_1203
@@ -103,10 +103,10 @@ page:
           interaction:
             - type: navigation
               targetRoute: m_import_mapping
-        - id: divider_10652
+        - id: divider_10780
           component: divider
           props: {}
-        - id: section_10654
+        - id: section_10782
           component: section
           props:
             title: "Prototype only: show another state"
@@ -115,7 +115,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_10653
+            - id: button_10781
               component: button
               props:
                 label: Excel worksheet choice
@@ -127,7 +127,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10655
+        - id: text_10783
           component: text
           props:
             text: Northstar · Studio
@@ -141,31 +141,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10644
+        - id: heading_10772
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10645
+        - id: paragraph_10773
           component: paragraph
           props:
             text: >-
               Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
               and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
               response.
-        - id: divider_10646
+        - id: divider_10774
           component: divider
           props: {}
-        - id: heading_10647
+        - id: heading_10775
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10648
+        - id: paragraph_10776
           component: paragraph
           props:
             text: Import transactions
-        - id: button_10638
+        - id: button_10766
           component: button
           props:
             label: Ask agent
@@ -178,7 +178,7 @@ page:
               value: Import transactions · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10649
+        - id: button_10777
           component: button
           props:
             label: Close panel

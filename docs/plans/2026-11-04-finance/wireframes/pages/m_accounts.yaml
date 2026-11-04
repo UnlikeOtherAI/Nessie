@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9860
+        - id: row_9988
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_9858
+            - id: icon_9986
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9857
+            - id: heading_9985
               component: heading
               props:
                 text: Accounts
                 level: 1
               size:
                 width: 240
-            - id: button_9859
+            - id: button_9987
               component: button
               props:
                 label: New account
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_new
-            - id: button_9856
+            - id: button_9984
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9868
+        - id: divider_9996
           component: divider
           props: {}
         - id: section_2814
@@ -269,7 +269,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9869
+        - id: text_9997
           component: text
           props:
             text: Northstar · Studio
@@ -283,30 +283,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_9861
+        - id: heading_9989
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9862
+        - id: paragraph_9990
           component: paragraph
           props:
             text: >-
               Accounts hold one currency each. Cash, bank, credit, debt, receivable, investment and savings
               accounts share the same transaction controls.
-        - id: divider_9863
+        - id: divider_9991
           component: divider
           props: {}
-        - id: heading_9864
+        - id: heading_9992
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9865
+        - id: paragraph_9993
           component: paragraph
           props:
             text: Accounts
-        - id: button_9855
+        - id: button_9983
           component: button
           props:
             label: Ask agent
@@ -319,7 +319,7 @@ page:
               value: Accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9866
+        - id: button_9994
           component: button
           props:
             label: Close panel

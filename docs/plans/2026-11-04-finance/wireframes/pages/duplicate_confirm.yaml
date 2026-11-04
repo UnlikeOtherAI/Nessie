@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4036
+        - id: row_4084
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4034
+            - id: button_4082
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicate_compare
-            - id: icon_4035
+            - id: icon_4083
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4033
+            - id: heading_4081
               component: heading
               props:
                 text: Keep the first upload?
                 level: 1
-            - id: button_4032
+            - id: button_4080
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_duplicate_confirm
-        - id: divider_4050
+        - id: divider_4098
           component: divider
           props: {}
-        - id: split_4049
+        - id: split_4097
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4048
+            - id: stack_4096
               component: stack
               props:
                 gap: 20
@@ -99,7 +99,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: duplicate_compare
-            - id: section_4047
+            - id: section_4095
               component: section
               props: {}
               surface: false
@@ -120,44 +120,44 @@ page:
                   sizeKey: help_size_duplicate_confirm
                   collapsedKey: help_duplicate_confirm
               children:
-                - id: heading_4037
+                - id: heading_4085
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4038
+                - id: paragraph_4086
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4039
+                - id: paragraph_4087
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4040
+                - id: paragraph_4088
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4041
+                - id: paragraph_4089
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4042
+                - id: paragraph_4090
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4043
+                - id: divider_4091
                   component: divider
                   props: {}
-                - id: heading_4044
+                - id: heading_4092
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4045
+                - id: paragraph_4093
                   component: paragraph
                   props:
                     text: Keep the first upload?
-                - id: button_4031
+                - id: button_4079
                   component: button
                   props:
                     label: Ask agent
@@ -170,7 +170,7 @@ page:
                       value: Keep the first upload? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4046
+                - id: button_4094
                   component: button
                   props:
                     label: Close panel
@@ -184,13 +184,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4051
+        - id: text_4099
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4052
+        - id: nav_4100
           component: nav
           props:
             items:
@@ -216,7 +216,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4053
+        - id: nav_4101
           component: nav
           props:
             items:

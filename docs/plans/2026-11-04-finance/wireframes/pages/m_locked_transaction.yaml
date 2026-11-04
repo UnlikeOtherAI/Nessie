@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10092
+        - id: row_10220
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10090
+            - id: button_10218
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statement
-            - id: icon_10091
+            - id: icon_10219
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10089
+            - id: heading_10217
               component: heading
               props:
                 text: Correct reconciled transaction
                 level: 1
               size:
                 width: 180
-            - id: button_10088
+            - id: button_10216
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10097
+        - id: divider_10225
           component: divider
           props: {}
         - id: alert_896
@@ -104,7 +104,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10098
+        - id: text_10226
           component: text
           props:
             text: Northstar · Studio
@@ -118,16 +118,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10093
+        - id: heading_10221
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10094
+        - id: paragraph_10222
           component: paragraph
           props:
             text: Correct reconciled transaction
-        - id: button_10087
+        - id: button_10215
           component: button
           props:
             label: Ask agent
@@ -140,7 +140,7 @@ page:
               value: Correct reconciled transaction · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10095
+        - id: button_10223
           component: button
           props:
             label: Close panel

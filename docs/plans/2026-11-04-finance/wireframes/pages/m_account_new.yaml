@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9875
+        - id: row_10003
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9873
+            - id: button_10001
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_9874
+            - id: icon_10002
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9872
+            - id: heading_10000
               component: heading
               props:
                 text: New account
                 level: 1
               size:
                 width: 180
-            - id: button_9871
+            - id: button_9999
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9880
+        - id: divider_10008
           component: divider
           props: {}
         - id: input_727
@@ -134,7 +134,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9881
+        - id: text_10009
           component: text
           props:
             text: Northstar · Studio
@@ -148,16 +148,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9876
+        - id: heading_10004
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9877
+        - id: paragraph_10005
           component: paragraph
           props:
             text: New account
-        - id: button_9870
+        - id: button_9998
           component: button
           props:
             label: Ask agent
@@ -170,7 +170,7 @@ page:
               value: New account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9878
+        - id: button_10006
           component: button
           props:
             label: Close panel

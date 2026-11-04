@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11283
+        - id: row_11411
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11281
+            - id: button_11409
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-            - id: icon_11282
+            - id: icon_11410
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11280
+            - id: heading_11408
               component: heading
               props:
                 text: CFO · conversation
                 level: 1
               size:
                 width: 180
-            - id: button_11279
+            - id: button_11407
               component: button
               props:
                 label: Help
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_11288
+        - id: divider_11416
           component: divider
           props: {}
         - id: button_2505
@@ -145,7 +145,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11289
+        - id: text_11417
           component: text
           props:
             text: Northstar · Studio
@@ -159,18 +159,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_11284
+        - id: heading_11412
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_11285
+        - id: paragraph_11413
           component: paragraph
           props:
             text: >-
               Your existing CFO conversation receives the current page or selected records. The agent uses
               your current team access and granted tools.
-        - id: button_11286
+        - id: button_11414
           component: button
           props:
             label: Close panel

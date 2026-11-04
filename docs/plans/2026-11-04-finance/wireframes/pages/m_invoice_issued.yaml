@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10239
+        - id: row_10367
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10237
+            - id: button_10365
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_10238
+            - id: icon_10366
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10236
+            - id: heading_10364
               component: heading
               props:
                 text: INV-015 · Oak & Co
                 level: 1
               size:
                 width: 180
-            - id: button_10235
+            - id: button_10363
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10247
+        - id: divider_10375
           component: divider
           props: {}
         - id: badge_1955
@@ -125,7 +125,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_10252
+            - id: section_10380
               component: section
               props:
                 title: ""
@@ -134,19 +134,19 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10248
+                - id: paragraph_10376
                   component: paragraph
                   props:
                     text: "Line: Design services"
-                - id: paragraph_10249
+                - id: paragraph_10377
                   component: paragraph
                   props:
                     text: "Net: £500.00"
-                - id: paragraph_10250
+                - id: paragraph_10378
                   component: paragraph
                   props:
                     text: "Tax: £100.00"
-                - id: paragraph_10251
+                - id: paragraph_10379
                   component: paragraph
                   props:
                     text: "Total: £600.00"
@@ -178,7 +178,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10253
+        - id: text_10381
           component: text
           props:
             text: Northstar · Studio
@@ -192,31 +192,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10240
+        - id: heading_10368
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10241
+        - id: paragraph_10369
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_10242
+        - id: divider_10370
           component: divider
           props: {}
-        - id: heading_10243
+        - id: heading_10371
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10244
+        - id: paragraph_10372
           component: paragraph
           props:
             text: INV-015 · Oak & Co
-        - id: button_10234
+        - id: button_10362
           component: button
           props:
             label: Ask agent
@@ -229,7 +229,7 @@ page:
               value: INV-015 · Oak & Co · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10245
+        - id: button_10373
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4082
+        - id: row_4130
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4080
+            - id: button_4128
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicates
-            - id: icon_4081
+            - id: icon_4129
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4079
+            - id: heading_4127
               component: heading
               props:
                 text: OfficeLab · email copy
                 level: 1
-            - id: button_4078
+            - id: button_4126
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_duplicate
-        - id: divider_4096
+        - id: divider_4144
           component: divider
           props: {}
-        - id: split_4095
+        - id: split_4143
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4094
+            - id: stack_4142
               component: stack
               props:
                 gap: 20
@@ -113,7 +113,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: duplicate_history
-            - id: section_4093
+            - id: section_4141
               component: section
               props: {}
               surface: false
@@ -134,44 +134,44 @@ page:
                   sizeKey: help_size_receipt_duplicate
                   collapsedKey: help_receipt_duplicate
               children:
-                - id: heading_4083
+                - id: heading_4131
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4084
+                - id: paragraph_4132
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4085
+                - id: paragraph_4133
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4086
+                - id: paragraph_4134
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4087
+                - id: paragraph_4135
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4088
+                - id: paragraph_4136
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4089
+                - id: divider_4137
                   component: divider
                   props: {}
-                - id: heading_4090
+                - id: heading_4138
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4091
+                - id: paragraph_4139
                   component: paragraph
                   props:
                     text: OfficeLab · email copy
-                - id: button_4077
+                - id: button_4125
                   component: button
                   props:
                     label: Ask agent
@@ -184,7 +184,7 @@ page:
                       value: OfficeLab · email copy · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4092
+                - id: button_4140
                   component: button
                   props:
                     label: Close panel
@@ -198,13 +198,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4097
+        - id: text_4145
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4098
+        - id: nav_4146
           component: nav
           props:
             items:
@@ -230,7 +230,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4099
+        - id: nav_4147
           component: nav
           props:
             items:

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_11343
+        - id: row_11471
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_11341
+            - id: button_11469
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_11342
+            - id: icon_11470
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_11340
+            - id: heading_11468
               component: heading
               props:
                 text: Creating your file
                 level: 1
               size:
                 width: 180
-        - id: divider_11346
+        - id: divider_11474
           component: divider
           props: {}
         - id: progress_1678
@@ -77,10 +77,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-        - id: divider_11347
+        - id: divider_11475
           component: divider
           props: {}
-        - id: section_11349
+        - id: section_11477
           component: section
           props:
             title: "Prototype only: show another state"
@@ -89,7 +89,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_11348
+            - id: button_11476
               component: button
               props:
                 label: File ready
@@ -101,7 +101,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_11350
+        - id: text_11478
           component: text
           props:
             text: Northstar · Studio

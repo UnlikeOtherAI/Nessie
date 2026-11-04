@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5289
+        - id: row_5337
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5287
+            - id: button_5335
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier_merge
-            - id: icon_5288
+            - id: icon_5336
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5286
+            - id: heading_5334
               component: heading
               props:
                 text: Confirm supplier merge
                 level: 1
-            - id: button_5285
+            - id: button_5333
               component: button
               props:
                 label: Chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_merge_confirm
-        - id: divider_5296
+        - id: divider_5344
           component: divider
           props: {}
-        - id: split_5295
+        - id: split_5343
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5294
+            - id: stack_5342
               component: stack
               props:
                 gap: 20
@@ -99,7 +99,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: suppliers
-            - id: section_5293
+            - id: section_5341
               component: section
               props: {}
               surface: false
@@ -120,16 +120,16 @@ page:
                   sizeKey: help_size_supplier_merge_confirm
                   collapsedKey: help_supplier_merge_confirm
               children:
-                - id: heading_5290
+                - id: heading_5338
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5291
+                - id: paragraph_5339
                   component: paragraph
                   props:
                     text: Confirm supplier merge
-                - id: button_5284
+                - id: button_5332
                   component: button
                   props:
                     label: Ask agent
@@ -142,7 +142,7 @@ page:
                       value: Confirm supplier merge · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5292
+                - id: button_5340
                   component: button
                   props:
                     label: Close panel
@@ -156,13 +156,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5297
+        - id: text_5345
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_5298
+        - id: nav_5346
           component: nav
           props:
             items:
@@ -188,7 +188,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_5299
+        - id: nav_5347
           component: nav
           props:
             items:

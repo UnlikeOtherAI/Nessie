@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8717
+        - id: row_8845
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8715
+            - id: button_8843
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8716
+            - id: icon_8844
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8714
+            - id: heading_8842
               component: heading
               props:
                 text: Preferences · review 2
                 level: 1
-        - id: divider_8720
+        - id: divider_8848
           component: divider
           props: {}
-        - id: button_3157
+        - id: button_3205
           component: button
           props:
             label: Team receipt address
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_copied
-        - id: button_3158
+        - id: button_3206
           component: button
           props:
             label: Receipt forwarding rule
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_rule
-        - id: button_3159
+        - id: button_3207
           component: button
           props:
             label: Forwarding rule saved
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: intake_rule_saved
-        - id: button_3160
+        - id: button_3208
           component: button
           props:
             label: Invoice details

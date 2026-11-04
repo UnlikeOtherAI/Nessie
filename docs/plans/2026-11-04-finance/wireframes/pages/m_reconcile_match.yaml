@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10019
+        - id: row_10147
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10017
+            - id: button_10145
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile
-            - id: icon_10018
+            - id: icon_10146
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10016
+            - id: heading_10144
               component: heading
               props:
                 text: Match statement entries
                 level: 1
               size:
                 width: 180
-            - id: button_10015
+            - id: button_10143
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10024
+        - id: divider_10152
           component: divider
           props: {}
         - id: row_2645
@@ -159,7 +159,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10025
+        - id: text_10153
           component: text
           props:
             text: Northstar · Studio
@@ -173,16 +173,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10020
+        - id: heading_10148
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10021
+        - id: paragraph_10149
           component: paragraph
           props:
             text: Match statement entries
-        - id: button_10014
+        - id: button_10142
           component: button
           props:
             label: Ask agent
@@ -195,7 +195,7 @@ page:
               value: Match statement entries · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10022
+        - id: button_10150
           component: button
           props:
             label: Close panel

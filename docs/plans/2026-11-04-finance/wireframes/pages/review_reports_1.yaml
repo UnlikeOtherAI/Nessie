@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8699
+        - id: row_8827
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8697
+            - id: button_8825
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8698
+            - id: icon_8826
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8696
+            - id: heading_8824
               component: heading
               props:
                 text: Reports · review 1
                 level: 1
-        - id: divider_8702
+        - id: divider_8830
           component: divider
           props: {}
-        - id: button_3130
+        - id: button_3178
           component: button
           props:
             label: Reports
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: reports
-        - id: button_3131
+        - id: button_3179
           component: button
           props:
             label: Income and spending
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: report_income
-        - id: button_3132
+        - id: button_3180
           component: button
           props:
             label: Spending by category
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: report_categories
-        - id: button_3133
+        - id: button_3181
           component: button
           props:
             label: Account balances
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: report_balances
-        - id: button_3134
+        - id: button_3182
           component: button
           props:
             label: Custom analysis
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: analysis
-        - id: button_3135
+        - id: button_3183
           component: button
           props:
             label: Build an analysis
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: analysis_new
-        - id: button_3136
+        - id: button_3184
           component: button
           props:
             label: Monthly travel by account
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: analysis_chart
-        - id: button_3137
+        - id: button_3185
           component: button
           props:
             label: No matching transactions
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: report_empty
-        - id: button_3138
+        - id: button_3186
           component: button
           props:
             label: Income and spending did not load
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: report_failed
-        - id: button_3139
+        - id: button_3187
           component: button
           props:
             label: Loading report
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: report_loading
-        - id: button_3140
+        - id: button_3188
           component: button
           props:
             label: Transaction activity
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: report_activity
-        - id: button_3141
+        - id: button_3189
           component: button
           props:
             label: October travel · source entries

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8627
+        - id: row_8755
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8625
+            - id: button_8753
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8626
+            - id: icon_8754
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8624
+            - id: heading_8752
               component: heading
               props:
                 text: Invoices · review 3
                 level: 1
-        - id: divider_8630
+        - id: divider_8758
           component: divider
           props: {}
-        - id: button_3052
+        - id: button_3099
           component: button
           props:
             label: Check payment amount
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: payment_invalid
-        - id: button_3053
+        - id: button_3100
           component: button
           props:
             label: Complete invoice details
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_invalid
-        - id: button_3054
+        - id: button_3101
           component: button
           props:
             label: INV-015 · Oak & Co
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_015_current
-        - id: button_3055
+        - id: button_3102
           component: button
           props:
             label: INV-015 · invoice lines
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_lines
-        - id: button_3056
+        - id: button_3103
           component: button
           props:
             label: INV-015 · two-line draft
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_multiline_draft
-        - id: button_3057
+        - id: button_3104
           component: button
           props:
             label: INV-015 · line removed
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_line_removed
-        - id: button_3058
+        - id: button_3105
           component: button
           props:
             label: Check invoice line
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_line_invalid
-        - id: button_3059
+        - id: button_3106
           component: button
           props:
             label: Invoices
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoices_empty
-        - id: button_3060
+        - id: button_3107
           component: button
           props:
             label: Record refund · INV-014
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: customer_refund
-        - id: button_3061
+        - id: button_3108
           component: button
           props:
             label: INV-014 · refund recorded
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: customer_refund_done
-        - id: button_3062
+        - id: button_3109
           component: button
           props:
             label: INV-013 · overdue
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: invoice_overdue
-        - id: button_3063
+        - id: button_3110
           component: button
           props:
             label: Record payment · INV-013

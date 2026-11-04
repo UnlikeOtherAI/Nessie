@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9794
+        - id: row_9922
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9792
+            - id: button_9920
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_9793
+            - id: icon_9921
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9791
+            - id: heading_9919
               component: heading
               props:
                 text: Transfer between accounts
                 level: 1
               size:
                 width: 180
-            - id: button_9790
+            - id: button_9918
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9799
+        - id: divider_9927
           component: divider
           props: {}
         - id: grid_679
@@ -135,7 +135,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9800
+        - id: text_9928
           component: text
           props:
             text: Northstar · Studio
@@ -149,16 +149,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9795
+        - id: heading_9923
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9796
+        - id: paragraph_9924
           component: paragraph
           props:
             text: Transfer between accounts
-        - id: button_9789
+        - id: button_9917
           component: button
           props:
             label: Ask agent
@@ -171,7 +171,7 @@ page:
               value: Transfer between accounts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9797
+        - id: button_9925
           component: button
           props:
             label: Close panel

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8310
+        - id: row_8358
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8308
+            - id: button_8356
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_ready_linked
-            - id: icon_8309
+            - id: icon_8357
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8307
+            - id: heading_8355
               component: heading
               props:
                 text: Prepare OfficeLab draft bill
                 level: 1
-        - id: divider_8313
+        - id: divider_8361
           component: divider
           props: {}
         - id: paragraph_2515
@@ -86,13 +86,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8314
+        - id: text_8362
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_8315
+        - id: nav_8363
           component: nav
           props:
             items:
@@ -118,7 +118,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_8316
+        - id: nav_8364
           component: nav
           props:
             items:

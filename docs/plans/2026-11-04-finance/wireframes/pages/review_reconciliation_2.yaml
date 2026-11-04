@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8600
+        - id: row_8728
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8598
+            - id: button_8726
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8599
+            - id: icon_8727
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8597
+            - id: heading_8725
               component: heading
               props:
                 text: Reconciliation · review 2
                 level: 1
-        - id: divider_8603
+        - id: divider_8731
           component: divider
           props: {}
-        - id: button_3020
+        - id: button_3067
           component: button
           props:
             label: Reconcile Company card
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: reconcile_card
-        - id: button_3021
+        - id: button_3068
           component: button
           props:
             label: Company card · ready to reconcile
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: reconcile_card_ready
-        - id: button_3022
+        - id: button_3069
           component: button
           props:
             label: Company card · Statement to 3 November
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: statement_card
-        - id: button_3023
+        - id: button_3070
           component: button
           props:
             label: October statement

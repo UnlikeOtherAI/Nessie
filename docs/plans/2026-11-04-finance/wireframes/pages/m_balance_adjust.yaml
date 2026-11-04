@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9995
+        - id: row_10123
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9993
+            - id: button_10121
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_edit
-            - id: icon_9994
+            - id: icon_10122
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9992
+            - id: heading_10120
               component: heading
               props:
                 text: Adjust recorded balance
                 level: 1
               size:
                 width: 180
-            - id: button_9991
+            - id: button_10119
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10000
+        - id: divider_10128
           component: divider
           props: {}
         - id: paragraph_822
@@ -108,7 +108,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10001
+        - id: text_10129
           component: text
           props:
             text: Northstar · Studio
@@ -122,16 +122,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9996
+        - id: heading_10124
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9997
+        - id: paragraph_10125
           component: paragraph
           props:
             text: Adjust recorded balance
-        - id: button_9990
+        - id: button_10118
           component: button
           props:
             label: Ask agent
@@ -144,7 +144,7 @@ page:
               value: Adjust recorded balance · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9998
+        - id: button_10126
           component: button
           props:
             label: Close panel

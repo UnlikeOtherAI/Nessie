@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_12814
+        - id: row_12942
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_12812
+            - id: button_12940
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_12813
+            - id: icon_12941
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_12811
+            - id: heading_12939
               component: heading
               props:
                 text: Transactions · next page
                 level: 1
               size:
                 width: 180
-            - id: button_12810
+            - id: button_12938
               component: button
               props:
                 label: Chat
@@ -57,56 +57,13 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_12819
+        - id: divider_12947
           component: divider
           props: {}
         - id: paragraph_2526
           component: paragraph
           props:
             text: Older matching records · selection includes only the rows you explicitly choose.
-        - id: section_2711
-          component: section
-          props: {}
-          surface: false
-          layout:
-            type: row
-            gap: 8
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: m_income_saved
-          children:
-            - id: stack_2708
-              component: stack
-              props:
-                gap: 4
-              size:
-                width: 100%
-              children:
-                - id: text_2706
-                  component: text
-                  props:
-                    text: Harbour Studio
-                - id: text_2707
-                  component: text
-                  props:
-                    text: 28 Oct · Main account · Client income
-                    variant: meta
-            - id: text_2709
-              component: text
-              props:
-                text: +£300.00
-              size:
-                width: 98
-                minWidth: 86
-            - id: icon_2710
-              component: icon
-              props:
-                name: chevron-right
-              size:
-                width: 16
-                minWidth: 16
         - id: section_2717
           component: section
           props: {}
@@ -150,6 +107,49 @@ page:
               size:
                 width: 16
                 minWidth: 16
+        - id: section_2711
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_income_saved
+          children:
+            - id: stack_2708
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2706
+                  component: text
+                  props:
+                    text: Harbour Studio
+                - id: text_2707
+                  component: text
+                  props:
+                    text: 28 Oct · Main account · Client income
+                    variant: meta
+            - id: text_2709
+              component: text
+              props:
+                text: +£300.00
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2710
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
         - id: button_2276
           component: button
           props:
@@ -162,7 +162,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_12820
+        - id: text_12948
           component: text
           props:
             text: Northstar · Studio
@@ -176,16 +176,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_12815
+        - id: heading_12943
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_12816
+        - id: paragraph_12944
           component: paragraph
           props:
             text: Transactions · next page
-        - id: button_12809
+        - id: button_12937
           component: button
           props:
             label: Ask agent
@@ -198,7 +198,7 @@ page:
               value: Transactions · next page · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_12817
+        - id: button_12945
           component: button
           props:
             label: Close panel

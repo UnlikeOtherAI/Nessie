@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10829
+        - id: row_10957
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10827
+            - id: button_10955
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_10828
+            - id: icon_10956
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10826
+            - id: heading_10954
               component: heading
               props:
                 text: Income and spending
                 level: 1
               size:
                 width: 180
-            - id: button_10825
+            - id: button_10953
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10834
+        - id: divider_10962
           component: divider
           props: {}
         - id: paragraph_1332
@@ -140,7 +140,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10835
+        - id: text_10963
           component: text
           props:
             text: Northstar · Studio
@@ -154,16 +154,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10830
+        - id: heading_10958
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10831
+        - id: paragraph_10959
           component: paragraph
           props:
             text: Income and spending
-        - id: button_10824
+        - id: button_10952
           component: button
           props:
             label: Ask agent
@@ -176,7 +176,7 @@ page:
               value: Income and spending · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10832
+        - id: button_10960
           component: button
           props:
             label: Close panel

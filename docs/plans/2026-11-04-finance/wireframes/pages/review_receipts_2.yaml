@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8510
+        - id: row_8638
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8508
+            - id: button_8636
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8509
+            - id: icon_8637
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8507
+            - id: heading_8635
               component: heading
               props:
                 text: Receipts · review 2
                 level: 1
-        - id: divider_8513
+        - id: divider_8641
           component: divider
           props: {}
-        - id: button_2902
+        - id: button_2945
           component: button
           props:
             label: OfficeLab · OL-1082
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_review
-        - id: button_2903
+        - id: button_2946
           component: button
           props:
             label: Enter receipt details
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_manual
-        - id: button_2904
+        - id: button_2947
           component: button
           props:
             label: OfficeLab · line items
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_lines
-        - id: button_2905
+        - id: button_2948
           component: button
           props:
             label: Add receipt line
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_line_new
-        - id: button_2906
+        - id: button_2949
           component: button
           props:
             label: OfficeLab · OL-1082 saved
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_saved
-        - id: button_2907
+        - id: button_2950
           component: button
           props:
             label: OfficeLab · OL-1082
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_ready_unlinked
-        - id: button_2908
+        - id: button_2951
           component: button
           props:
             label: Harbour Cafe · HC-018
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_ready
-        - id: button_2909
+        - id: button_2952
           component: button
           props:
             label: Edit reviewed receipt
@@ -120,7 +120,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_edit_ready
-        - id: button_2910
+        - id: button_2953
           component: button
           props:
             label: Delete this receipt?
@@ -129,7 +129,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_delete
-        - id: button_2911
+        - id: button_2954
           component: button
           props:
             label: Receipt deleted
@@ -138,7 +138,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_deleted
-        - id: button_2912
+        - id: button_2955
           component: button
           props:
             label: OfficeLab.pdf
@@ -147,7 +147,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: receipt_processing
-        - id: button_2913
+        - id: button_2956
           component: button
           props:
             label: Damaged_scan.pdf

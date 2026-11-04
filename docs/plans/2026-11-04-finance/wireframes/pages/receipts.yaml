@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3304
+        - id: row_3352
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3302
+            - id: icon_3350
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3301
+            - id: heading_3349
               component: heading
               props:
                 text: Receipts
                 level: 1
-            - id: button_3303
+            - id: button_3351
               component: button
               props:
                 label: Add receipts
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload
-            - id: button_3300
+            - id: button_3348
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipts
-        - id: divider_3318
+        - id: divider_3366
           component: divider
           props: {}
-        - id: split_3317
+        - id: split_3365
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3316
+            - id: stack_3364
               component: stack
               props:
                 gap: 20
@@ -344,7 +344,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipts_page_2
-            - id: section_3315
+            - id: section_3363
               component: section
               props: {}
               surface: false
@@ -365,44 +365,44 @@ page:
                   sizeKey: help_size_receipts
                   collapsedKey: help_receipts
               children:
-                - id: heading_3305
+                - id: heading_3353
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3306
+                - id: paragraph_3354
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3307
+                - id: paragraph_3355
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3308
+                - id: paragraph_3356
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3309
+                - id: paragraph_3357
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3310
+                - id: paragraph_3358
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3311
+                - id: divider_3359
                   component: divider
                   props: {}
-                - id: heading_3312
+                - id: heading_3360
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3313
+                - id: paragraph_3361
                   component: paragraph
                   props:
                     text: Receipts
-                - id: button_3299
+                - id: button_3347
                   component: button
                   props:
                     label: Ask agent
@@ -415,7 +415,7 @@ page:
                       value: Receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3314
+                - id: button_3362
                   component: button
                   props:
                     label: Close panel
@@ -429,13 +429,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3319
+        - id: text_3367
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_3320
+        - id: nav_3368
           component: nav
           props:
             items:
@@ -461,7 +461,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3321
+        - id: nav_3369
           component: nav
           props:
             items:

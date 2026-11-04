@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8744
+        - id: row_8872
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8742
+            - id: button_8870
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8743
+            - id: icon_8871
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8741
+            - id: heading_8869
               component: heading
               props:
                 text: Agents · review 2
                 level: 1
-        - id: divider_8747
+        - id: divider_8875
           component: divider
           props: {}
-        - id: button_3188
+        - id: button_3236
           component: button
           props:
             label: Invoice message sent
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_sent
-        - id: button_3189
+        - id: button_3237
           component: button
           props:
             label: The agent cannot access this
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_denied
-        - id: button_3190
+        - id: button_3238
           component: button
           props:
             label: Prepare credit note · INV-014
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_credit
-        - id: button_3191
+        - id: button_3239
           component: button
           props:
             label: CFO · request received
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_received
-        - id: button_3192
+        - id: button_3240
           component: button
           props:
             label: Review reminder · INV-013
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_reminder
-        - id: button_3193
+        - id: button_3241
           component: button
           props:
             label: INV-013 · reminder sent
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: reminder_sent
-        - id: button_3194
+        - id: button_3242
           component: button
           props:
             label: Personal assistant · conversation
@@ -111,7 +111,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: agent_personal
-        - id: button_3195
+        - id: button_3243
           component: button
           props:
             label: Prepare OfficeLab draft bill

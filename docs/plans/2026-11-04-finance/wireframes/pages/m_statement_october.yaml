@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13172
+        - id: row_13300
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13170
+            - id: button_13298
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statements
-            - id: icon_13171
+            - id: icon_13299
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13169
+            - id: heading_13297
               component: heading
               props:
                 text: October statement
                 level: 1
               size:
                 width: 180
-            - id: button_13168
+            - id: button_13296
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13177
+        - id: divider_13305
           component: divider
           props: {}
         - id: badge_2719
@@ -158,7 +158,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13178
+        - id: text_13306
           component: text
           props:
             text: Northstar · Studio
@@ -172,16 +172,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13173
+        - id: heading_13301
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13174
+        - id: paragraph_13302
           component: paragraph
           props:
             text: October statement
-        - id: button_13167
+        - id: button_13295
           component: button
           props:
             label: Ask agent
@@ -194,7 +194,7 @@ page:
               value: October statement · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13175
+        - id: button_13303
           component: button
           props:
             label: Close panel

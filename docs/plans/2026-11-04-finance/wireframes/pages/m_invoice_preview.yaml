@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10204
+        - id: row_10332
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10202
+            - id: button_10330
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_draft
-            - id: icon_10203
+            - id: icon_10331
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10201
+            - id: heading_10329
               component: heading
               props:
                 text: Invoice preview
                 level: 1
               size:
                 width: 180
-            - id: button_10200
+            - id: button_10328
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10212
+        - id: divider_10340
           component: divider
           props: {}
         - id: paragraph_2489
@@ -86,7 +86,7 @@ page:
               props:
                 gap: 16
               children:
-                - id: section_10217
+                - id: section_10345
                   component: section
                   props:
                     title: ""
@@ -95,19 +95,19 @@ page:
                     type: stack
                     gap: 12
                   children:
-                    - id: paragraph_10213
+                    - id: paragraph_10341
                       component: paragraph
                       props:
                         text: "Line: Design services"
-                    - id: paragraph_10214
+                    - id: paragraph_10342
                       component: paragraph
                       props:
                         text: "Net: £500.00"
-                    - id: paragraph_10215
+                    - id: paragraph_10343
                       component: paragraph
                       props:
                         text: "Tax: £100.00"
-                    - id: paragraph_10216
+                    - id: paragraph_10344
                       component: paragraph
                       props:
                         text: "Total: £600.00"
@@ -152,7 +152,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10218
+        - id: text_10346
           component: text
           props:
             text: Northstar · Studio
@@ -166,31 +166,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10205
+        - id: heading_10333
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10206
+        - id: paragraph_10334
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_10207
+        - id: divider_10335
           component: divider
           props: {}
-        - id: heading_10208
+        - id: heading_10336
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10209
+        - id: paragraph_10337
           component: paragraph
           props:
             text: Invoice preview
-        - id: button_10199
+        - id: button_10327
           component: button
           props:
             label: Ask agent
@@ -203,7 +203,7 @@ page:
               value: Invoice preview · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10210
+        - id: button_10338
           component: button
           props:
             label: Close panel

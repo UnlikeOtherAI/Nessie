@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_13184
+        - id: row_13312
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_13182
+            - id: button_13310
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_overdue
-            - id: icon_13183
+            - id: icon_13311
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_13181
+            - id: heading_13309
               component: heading
               props:
                 text: Record payment · INV-013
                 level: 1
               size:
                 width: 180
-            - id: button_13180
+            - id: button_13308
               component: button
               props:
                 label: Chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_13189
+        - id: divider_13317
           component: divider
           props: {}
         - id: paragraph_2769
@@ -83,6 +83,15 @@ page:
             options:
               - Main account · GBP
             placeholder: Main account · GBP
+        - id: button_2926
+          component: button
+          props:
+            label: Inspect existing incoming transactions
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_transactions
         - id: paragraph_2773
           component: paragraph
           props:
@@ -92,16 +101,16 @@ page:
         - id: button_2774
           component: button
           props:
-            label: Record £300.00 payment
+            label: Review new £300.00 entry
             variant: primary
             size: lg
           interaction:
             - type: navigation
-              targetRoute: m_invoice_013_paid
+              targetRoute: m_payment_review_013
   injectables:
     - injectableId: team_label
       content:
-        - id: text_13190
+        - id: text_13318
           component: text
           props:
             text: Northstar · Studio
@@ -115,16 +124,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_13185
+        - id: heading_13313
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_13186
+        - id: paragraph_13314
           component: paragraph
           props:
             text: Record payment · INV-013
-        - id: button_13179
+        - id: button_13307
           component: button
           props:
             label: Ask agent
@@ -137,7 +146,7 @@ page:
               value: Record payment · INV-013 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_13187
+        - id: button_13315
           component: button
           props:
             label: Close panel

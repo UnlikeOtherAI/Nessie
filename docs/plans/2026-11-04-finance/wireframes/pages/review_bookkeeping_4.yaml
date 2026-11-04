@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8582
+        - id: row_8710
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8580
+            - id: button_8708
               component: button
               props:
                 label: Back
@@ -35,20 +35,20 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_map
-            - id: icon_8581
+            - id: icon_8709
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8579
+            - id: heading_8707
               component: heading
               props:
                 text: Bookkeeping · review 4
                 level: 1
-        - id: divider_8585
+        - id: divider_8713
           component: divider
           props: {}
-        - id: button_2998
+        - id: button_3041
           component: button
           props:
             label: Archive Main account?
@@ -57,7 +57,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: account_archive_confirm
-        - id: button_2999
+        - id: button_3042
           component: button
           props:
             label: Main account · archived
@@ -66,7 +66,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: account_archived_done
-        - id: button_3000
+        - id: button_3043
           component: button
           props:
             label: Euro cloud services · €29.00
@@ -75,7 +75,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: eur_cloud_transaction
-        - id: button_3001
+        - id: button_3044
           component: button
           props:
             label: Studio rent · £800.00
@@ -84,7 +84,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: rent_transaction
-        - id: button_3002
+        - id: button_3045
           component: button
           props:
             label: Studio Power · £100.00 payment
@@ -93,7 +93,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: power_payment
-        - id: button_3003
+        - id: button_3046
           component: button
           props:
             label: Reserve bank
@@ -102,7 +102,7 @@ page:
           interaction:
             - type: navigation
               targetRoute: account_reserve
-        - id: button_3004
+        - id: button_3047
           component: button
           props:
             label: Old Euro account
@@ -111,3 +111,39 @@ page:
           interaction:
             - type: navigation
               targetRoute: account_old_eur
+        - id: button_3048
+          component: button
+          props:
+            label: Edit Company card
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: account_card_edit
+        - id: button_3049
+          component: button
+          props:
+            label: Record Company card payment
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: card_payment
+        - id: button_3050
+          component: button
+          props:
+            label: Review Company card payment
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: card_payment_review
+        - id: button_3051
+          component: button
+          props:
+            label: Company card payment recorded
+            variant: link
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: card_payment_recorded

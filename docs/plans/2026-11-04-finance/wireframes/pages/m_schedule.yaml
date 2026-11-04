@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10517
+        - id: row_10645
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10515
+            - id: button_10643
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: icon_10516
+            - id: icon_10644
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10514
+            - id: heading_10642
               component: heading
               props:
                 text: Studio rent
                 level: 1
               size:
                 width: 180
-            - id: button_10513
+            - id: button_10641
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10525
+        - id: divider_10653
           component: divider
           props: {}
         - id: badge_1153
@@ -70,7 +70,7 @@ page:
           props:
             gap: 16
           children:
-            - id: section_10528
+            - id: section_10656
               component: section
               props:
                 title: ""
@@ -79,15 +79,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10526
+                - id: paragraph_10654
                   component: paragraph
                   props:
                     text: "Setting: Amount"
-                - id: paragraph_10527
+                - id: paragraph_10655
                   component: paragraph
                   props:
                     text: "Value: £800.00 GBP"
-            - id: section_10531
+            - id: section_10659
               component: section
               props:
                 title: ""
@@ -96,15 +96,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10529
+                - id: paragraph_10657
                   component: paragraph
                   props:
                     text: "Setting: Account"
-                - id: paragraph_10530
+                - id: paragraph_10658
                   component: paragraph
                   props:
                     text: "Value: Main account"
-            - id: section_10534
+            - id: section_10662
               component: section
               props:
                 title: ""
@@ -113,15 +113,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10532
+                - id: paragraph_10660
                   component: paragraph
                   props:
                     text: "Setting: Category"
-                - id: paragraph_10533
+                - id: paragraph_10661
                   component: paragraph
                   props:
                     text: "Value: Rent"
-            - id: section_10537
+            - id: section_10665
               component: section
               props:
                 title: ""
@@ -130,15 +130,15 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10535
+                - id: paragraph_10663
                   component: paragraph
                   props:
                     text: "Setting: Repeats"
-                - id: paragraph_10536
+                - id: paragraph_10664
                   component: paragraph
                   props:
                     text: "Value: Monthly · day 1 · Europe/London"
-            - id: section_10540
+            - id: section_10668
               component: section
               props:
                 title: ""
@@ -147,11 +147,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_10538
+                - id: paragraph_10666
                   component: paragraph
                   props:
                     text: "Setting: Next entry"
-                - id: paragraph_10539
+                - id: paragraph_10667
                   component: paragraph
                   props:
                     text: "Value: 1 December 2026"
@@ -196,7 +196,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10541
+        - id: text_10669
           component: text
           props:
             text: Northstar · Studio
@@ -210,31 +210,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_10518
+        - id: heading_10646
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10519
+        - id: paragraph_10647
           component: paragraph
           props:
             text: >-
               Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
               currency and account before saving. Pausing leaves existing entries intact; missed entries
               require an explicit decision.
-        - id: divider_10520
+        - id: divider_10648
           component: divider
           props: {}
-        - id: heading_10521
+        - id: heading_10649
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10522
+        - id: paragraph_10650
           component: paragraph
           props:
             text: Studio rent
-        - id: button_10512
+        - id: button_10640
           component: button
           props:
             label: Ask agent
@@ -247,7 +247,7 @@ page:
               value: Studio rent · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10523
+        - id: button_10651
           component: button
           props:
             label: Close panel

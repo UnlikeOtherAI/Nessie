@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3510
+        - id: row_3558
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3508
+            - id: button_3556
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: scan
-            - id: icon_3509
+            - id: icon_3557
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3507
+            - id: heading_3555
               component: heading
               props:
                 text: Check your scan
                 level: 1
-            - id: button_3506
+            - id: button_3554
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_scan_check
-        - id: divider_3524
+        - id: divider_3572
           component: divider
           props: {}
-        - id: split_3523
+        - id: split_3571
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3522
+            - id: stack_3570
               component: stack
               props:
                 gap: 20
@@ -108,7 +108,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_processing
-            - id: section_3521
+            - id: section_3569
               component: section
               props: {}
               surface: false
@@ -129,44 +129,44 @@ page:
                   sizeKey: help_size_scan_check
                   collapsedKey: help_scan_check
               children:
-                - id: heading_3511
+                - id: heading_3559
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3512
+                - id: paragraph_3560
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_3513
+                - id: paragraph_3561
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_3514
+                - id: paragraph_3562
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_3515
+                - id: paragraph_3563
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_3516
+                - id: paragraph_3564
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_3517
+                - id: divider_3565
                   component: divider
                   props: {}
-                - id: heading_3518
+                - id: heading_3566
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3519
+                - id: paragraph_3567
                   component: paragraph
                   props:
                     text: Check your scan
-                - id: button_3505
+                - id: button_3553
                   component: button
                   props:
                     label: Ask agent
@@ -179,7 +179,7 @@ page:
                       value: Check your scan · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3520
+                - id: button_3568
                   component: button
                   props:
                     label: Close panel
@@ -193,13 +193,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3525
+        - id: text_3573
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_3526
+        - id: nav_3574
           component: nav
           props:
             items:
@@ -225,7 +225,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_3527
+        - id: nav_3575
           component: nav
           props:
             items:

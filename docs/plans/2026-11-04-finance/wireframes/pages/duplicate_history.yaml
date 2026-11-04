@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4105
+        - id: row_4153
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4103
+            - id: button_4151
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicates
-            - id: icon_4104
+            - id: icon_4152
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4102
+            - id: heading_4150
               component: heading
               props:
                 text: Duplicate decisions
                 level: 1
-            - id: button_4101
+            - id: button_4149
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_duplicate_history
-        - id: divider_4119
+        - id: divider_4167
           component: divider
           props: {}
-        - id: split_4118
+        - id: split_4166
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4117
+            - id: stack_4165
               component: stack
               props:
                 gap: 20
@@ -151,7 +151,7 @@ page:
                           component: icon
                           props:
                             name: chevron-right
-            - id: section_4116
+            - id: section_4164
               component: section
               props: {}
               surface: false
@@ -172,44 +172,44 @@ page:
                   sizeKey: help_size_duplicate_history
                   collapsedKey: help_duplicate_history
               children:
-                - id: heading_4106
+                - id: heading_4154
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4107
+                - id: paragraph_4155
                   component: paragraph
                   props:
                     text: "Processing: the original is saved; extraction is running."
-                - id: paragraph_4108
+                - id: paragraph_4156
                   component: paragraph
                   props:
                     text: "Needs review: check flagged fields."
-                - id: paragraph_4109
+                - id: paragraph_4157
                   component: paragraph
                   props:
                     text: "Ready: reviewed; not necessarily paid or reconciled."
-                - id: paragraph_4110
+                - id: paragraph_4158
                   component: paragraph
                   props:
                     text: "Duplicate: retained alternate, not another purchase."
-                - id: paragraph_4111
+                - id: paragraph_4159
                   component: paragraph
                   props:
                     text: "Failed: original retained; retry or enter details."
-                - id: divider_4112
+                - id: divider_4160
                   component: divider
                   props: {}
-                - id: heading_4113
+                - id: heading_4161
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4114
+                - id: paragraph_4162
                   component: paragraph
                   props:
                     text: Duplicate decisions
-                - id: button_4100
+                - id: button_4148
                   component: button
                   props:
                     label: Ask agent
@@ -222,7 +222,7 @@ page:
                       value: Duplicate decisions · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4115
+                - id: button_4163
                   component: button
                   props:
                     label: Close panel
@@ -236,13 +236,13 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4120
+        - id: text_4168
           component: text
           props:
             text: Northstar · Studio
     - injectableId: global_navigation
       content:
-        - id: nav_4121
+        - id: nav_4169
           component: nav
           props:
             items:
@@ -268,7 +268,7 @@ page:
                 active: false
     - injectableId: finance_navigation
       content:
-        - id: nav_4122
+        - id: nav_4170
           component: nav
           props:
             items:
