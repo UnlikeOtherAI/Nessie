@@ -6,11 +6,16 @@ import { setTimeout } from 'node:timers/promises';
 // Opt-in provider verification, never a production billing implementation or CI task.
 const account = process.argv[2];
 const billingMode = process.argv[4] ?? 'classic';
+const seatMinor = Number(process.argv[5] ?? 300);
 if (!/^acct_[A-Za-z0-9]+$/.test(account ?? '') || process.argv[3] !== '--create-test-data') {
-  console.error('Usage: node scripts/verify-stripe-seat-lifecycle.mjs acct_... --create-test-data [classic|flexible]');
+  console.error('Usage: node scripts/verify-stripe-seat-lifecycle.mjs acct_... --create-test-data [classic|flexible] [EUR cents]');
   process.exit(2);
 }
 assert.ok(['classic', 'flexible'].includes(billingMode), 'Unknown billing mode');
+assert.ok([299, 300].includes(seatMinor), 'Use the audited EUR 2.99 or provisional EUR 3 price');
+const halfAddition = seatMinor - Math.round(seatMinor / 2);
+const quarterAddition = Math.round(seatMinor / 2) - Math.round(seatMinor / 4);
+const tinyAddition = Math.round(2 * seatMinor / 31) - Math.round(seatMinor / 31);
 const cli = process.env.STRIPE_CLI_PATH || 'stripe';
 const env = { ...process.env };
 delete env.STRIPE_API_KEY;
@@ -78,14 +83,14 @@ async function verify() {
     frozen_time: timestamp('2026-01-31T12:00:00'), name: run,
   }, 'clock');
   created.clock = clock.id;
-  report('started', { account, mode: 'test', billingMode, run, version, ...created });
+  report('started', { account, mode: 'test', billingMode, seatMinor, run, version, ...created });
   const product = api('post', '/v1/products', {
-    name: 'Nessie verification only - provisional EUR 3 seat',
+    name: `Nessie verification only - EUR ${(seatMinor / 100).toFixed(2)} seat`,
     'metadata[verification_run]': run,
   }, 'product');
   created.product = product.id;
   const price = api('post', '/v1/prices', {
-    product: product.id, currency: 'eur', unit_amount: 300,
+    product: product.id, currency: 'eur', unit_amount: seatMinor,
     'recurring[interval]': 'month', 'metadata[verification_run]': run,
   }, 'price');
   created.price = price.id;
@@ -106,7 +111,7 @@ async function verify() {
   created.subscription = subscription.id;
   const item = subscription.items.data[0];
   const initial = invoice(subscription.latest_invoice);
-  assert.equal(initial.amount_paid, 300);
+  assert.equal(initial.amount_paid, seatMinor);
   assert.equal(item.current_period_start, timestamp('2026-01-31T12:00:00'));
   assert.equal(item.current_period_end, timestamp('2026-02-28T12:00:00'));
   report('creator_paid', { ...created, invoice: initial });
@@ -119,7 +124,7 @@ async function verify() {
   const accepted = api('post', `/v1/subscriptions/${subscription.id}`, addition, 'acceptance');
   const replay = api('post', `/v1/subscriptions/${subscription.id}`, addition, 'acceptance');
   assert.equal(replay.latest_invoice, accepted.latest_invoice);
-  assert.equal(invoice(accepted.latest_invoice).amount_paid, 150);
+  assert.equal(invoice(accepted.latest_invoice).amount_paid, halfAddition);
   report('halfway_acceptance_paid', {
     invoice: invoice(accepted.latest_invoice), replay_uses_same_invoice: true,
   });
@@ -132,13 +137,13 @@ async function verify() {
   assert.equal(removed.latest_invoice, accepted.latest_invoice);
   assert.equal(removed.items.data[0].quantity, 1);
   const replacement = api('post', `/v1/subscriptions/${subscription.id}`, addition, 'replacement');
-  assert.equal(invoice(replacement.latest_invoice).amount_paid, 75);
+  assert.equal(invoice(replacement.latest_invoice).amount_paid, quarterAddition);
   report('replacement_paid', {
     no_invoice_on_removal: true, invoice: invoice(replacement.latest_invoice),
   });
   api('post', `/v1/subscriptions/${subscription.id}`, removal, 'replacement-removal');
   const rejoin = api('post', `/v1/subscriptions/${subscription.id}`, addition, 'rejoin');
-  assert.equal(invoice(rejoin.latest_invoice).amount_paid, 75);
+  assert.equal(invoice(rejoin.latest_invoice).amount_paid, quarterAddition);
   report('rejoin_paid', { invoice: invoice(rejoin.latest_invoice) });
   api('post', `/v1/subscriptions/${subscription.id}`, removal, 'rejoin-removal');
 
@@ -148,7 +153,7 @@ async function verify() {
   assert.equal(renewedItem.quantity, 1);
   assert.equal(renewedItem.current_period_end, timestamp('2026-03-31T12:00:00'));
   const renewalInvoice = invoice(renewal.latest_invoice);
-  assert.equal(renewalInvoice.amount_paid, 300);
+  assert.equal(renewalInvoice.amount_paid, seatMinor);
   report('renewed', { invoice: renewalInvoice, next_period_end: renewedItem.current_period_end });
 
   const invoices = api('get', '/v1/invoices', { customer: customer.id, limit: 100 });
@@ -172,7 +177,7 @@ async function verify() {
   assert.equal(pending.items.data[0].quantity, 1);
   const unpaid = invoice(pending.latest_invoice);
   assert.equal(unpaid.status, 'open');
-  assert.equal(unpaid.amount_due, 150);
+  assert.equal(unpaid.amount_due, halfAddition);
   assert.equal(unpaid.amount_paid, 0);
   report('decline_held', { quantity: 1, invoice: unpaid });
   api('post', `/v1/customers/${customer.id}`, {
@@ -182,7 +187,7 @@ async function verify() {
   const recovered = api('get', `/v1/subscriptions/${subscription.id}`);
   assert.equal(recovered.pending_update, null);
   assert.equal(recovered.items.data[0].quantity, 2);
-  assert.equal(invoice(pending.latest_invoice).amount_paid, 150);
+  assert.equal(invoice(pending.latest_invoice).amount_paid, halfAddition);
   report('decline_recovered', { quantity: 2, invoice: invoice(pending.latest_invoice) });
   api('post', `/v1/subscriptions/${subscription.id}`, removal, 'recovered-removal');
 
@@ -192,17 +197,17 @@ async function verify() {
   const tiny = api('post', `/v1/subscriptions/${subscription.id}`, addition, 'tiny-addition');
   const tinyInvoice = invoice(tiny.latest_invoice);
   // Classic mode rounds its debit and credit lines separately:
-  // round(600 / 31) - round(300 / 31) = 19 - 10 = 9 cents.
-  assert.equal(tinyInvoice.total, 9);
+  // For EUR 3: round(600 / 31) - round(300 / 31) = 19 - 10 = 9 cents.
+  assert.equal(tinyInvoice.total, tinyAddition);
   assert.equal(tinyInvoice.status, 'paid');
   assert.equal(tinyInvoice.amount_paid, 0);
-  assert.equal(api('get', `/v1/customers/${customer.id}`).balance, 9);
-  report('minimum_charge_carry', { invoice: tinyInvoice, debit_carried_minor: 9 });
+  assert.equal(api('get', `/v1/customers/${customer.id}`).balance, tinyAddition);
+  report('minimum_charge_carry', { invoice: tinyInvoice, debit_carried_minor: tinyAddition });
   api('post', `/v1/subscriptions/${subscription.id}`, removal, 'tiny-removal');
   await advance('2026-03-31T14:00:00');
   const final = api('get', `/v1/subscriptions/${subscription.id}`);
   assert.equal(final.items.data[0].quantity, 1);
-  assert.equal(invoice(final.latest_invoice).amount_paid, 309);
+  assert.equal(invoice(final.latest_invoice).amount_paid, seatMinor + tinyAddition);
   assert.equal(api('get', `/v1/customers/${customer.id}`).balance, 0);
   report('minimum_charge_collected', { invoice: invoice(final.latest_invoice) });
   const finalInvoices = api('get', '/v1/invoices', { customer: customer.id, limit: 100 });
@@ -212,7 +217,7 @@ async function verify() {
   assert.equal(charges.has_more, false);
   assert.ok(charges.data.every((charge) => charge.amount_refunded === 0));
   report('passed', {
-    account, mode: 'test', billingMode, run, ...created,
+    account, mode: 'test', billingMode, seatMinor, run, ...created,
     invoice_totals_minor: finalInvoices.data.map((value) => value.total),
     constraint: 'Sub-minimum amounts carry to the next invoice; they are not charged immediately',
     customer_balance: 0, scope: 'Stripe primitives only; not Nessie or UOA integration',
