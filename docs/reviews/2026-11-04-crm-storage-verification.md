@@ -26,8 +26,8 @@ used a separate database and a data directory outside the checkout.
 - Headless `admin/e2e/crm-storage/run.mjs`: 28 captures and assertions passed
   on each revision, using HTTP fixtures and no real customer mutations.
 
-The final focused gate also includes the eight contact-form job tests, covering
-the same shared DeepCRM-only writer. Its result is recorded in the PR alongside
+The final focused gate also includes the settings-menu tests and eight contact-form
+job tests covering the same shared DeepCRM-only writer. Its result is recorded in the PR alongside
 the required CI checks. Legacy contact-form fixtures now assert preservation
 and normal retry/block behavior without any credential read or HubSpot call.
 
