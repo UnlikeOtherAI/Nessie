@@ -225,5 +225,18 @@ export const createMemoryCandidateExtractor = (
 export const parseMemoryExtractionJson = (output: string): unknown => {
   const text = output.trim()
   const fence = /^```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n```$/iu.exec(text)
-  return JSON.parse(fence?.[1] ?? text)
+  const parsed: unknown = JSON.parse(fence?.[1] ?? text)
+  if (parsed && typeof parsed === 'object' && 'candidates' in parsed && Array.isArray(parsed.candidates)) {
+    for (const candidate of parsed.candidates) {
+      if (!candidate || typeof candidate !== 'object'
+        || ['procedure', 'template', 'example'].includes(candidate.kind)) continue
+      // Local writers sometimes fill the displayed learned-document fields with
+      // blanks even though the instructions say to omit them for plain facts.
+      // Required procedural fields keep their strict validation downstream.
+      for (const key of ['descriptor', 'applicability']) {
+        if (typeof candidate[key] === 'string' && !candidate[key].trim()) delete candidate[key]
+      }
+    }
+  }
+  return parsed
 }
