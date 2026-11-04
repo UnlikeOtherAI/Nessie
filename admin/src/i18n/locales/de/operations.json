@@ -464,6 +464,17 @@
     "computerTook": "der Computer hat ihn nach {{wait}} übernommen",
     "firstOutput": "erste Ausgabe {{wait}} später",
     "modelTime": "das Modell arbeitete {{time}}",
-    "promptTokens": "etwa {{tokens}} Prompt-Tokens"
+    "promptTokens": "etwa {{tokens}} Prompt-Tokens",
+    "memory": {
+      "total": "Gedächtnis: etwa {{tokens}} von {{budget}} vorgesehenen Tokens",
+      "section": {
+        "memory_cards": "Umgang mit der fragenden Person: {{tokens}}",
+        "memory_procedures": "Abläufe: {{tokens}}",
+        "memory_thoughts": "Abgerufene Erinnerungen: {{tokens}}",
+        "memory_learned": "Gelernte Erinnerungen: {{tokens}}",
+        "todo_facts": "To-do-Fakten: {{tokens}}",
+        "admitted_checkpoint": "Notiz zum Fortsetzen: {{tokens}}"
+      }
+    }
   }
 }
