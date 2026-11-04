@@ -539,6 +539,36 @@ appState:
   help_size_account_archived_done: 250
   help_eur_cloud_transaction: false
   help_size_eur_cloud_transaction: 250
+  help_payables: false
+  help_size_payables: 250
+  help_supplier_power: false
+  help_size_supplier_power: 250
+  help_internet_review: false
+  help_size_internet_review: 250
+  help_internet_ready: false
+  help_size_internet_ready: 250
+  help_customer_refund: false
+  help_size_customer_refund: 250
+  help_customer_refund_done: false
+  help_size_customer_refund_done: 250
+  help_rollout_review: false
+  help_size_rollout_review: 250
+  help_invoice_overdue: false
+  help_size_invoice_overdue: 250
+  help_agent_reminder: false
+  help_size_agent_reminder: 250
+  help_reminder_sent: false
+  help_size_reminder_sent: 250
+  help_invoice_settings: false
+  help_size_invoice_settings: 250
+  help_agent_picker: false
+  help_size_agent_picker: 250
+  help_agent_personal: false
+  help_size_agent_personal: 250
+  help_agent_xero: false
+  help_size_agent_xero: 250
+  help_receipt_xero_sent: false
+  help_size_receipt_xero_sent: 250
   help_review_map: false
   help_size_review_map: 250
   help_finance_menu: false
@@ -1609,6 +1639,66 @@ routes:
     path: /eur-cloud-transaction
     page: eur_cloud_transaction
     template: finance_desktop
+  - id: payables
+    path: /payables
+    page: payables
+    template: finance_desktop
+  - id: supplier_power
+    path: /supplier-power
+    page: supplier_power
+    template: finance_desktop
+  - id: internet_review
+    path: /internet-review
+    page: internet_review
+    template: finance_desktop
+  - id: internet_ready
+    path: /internet-ready
+    page: internet_ready
+    template: finance_desktop
+  - id: customer_refund
+    path: /customer-refund
+    page: customer_refund
+    template: finance_desktop
+  - id: customer_refund_done
+    path: /customer-refund-done
+    page: customer_refund_done
+    template: finance_desktop
+  - id: rollout_review
+    path: /rollout-review
+    page: rollout_review
+    template: review_desktop
+  - id: invoice_overdue
+    path: /invoice-overdue
+    page: invoice_overdue
+    template: finance_desktop
+  - id: agent_reminder
+    path: /agent-reminder
+    page: agent_reminder
+    template: finance_desktop
+  - id: reminder_sent
+    path: /reminder-sent
+    page: reminder_sent
+    template: finance_desktop
+  - id: invoice_settings
+    path: /invoice-settings
+    page: invoice_settings
+    template: finance_desktop
+  - id: agent_picker
+    path: /agent-picker
+    page: agent_picker
+    template: finance_desktop
+  - id: agent_personal
+    path: /agent-personal
+    page: agent_personal
+    template: finance_desktop
+  - id: agent_xero
+    path: /agent-xero
+    page: agent_xero
+    template: finance_desktop
+  - id: receipt_xero_sent
+    path: /receipt-xero-sent
+    page: receipt_xero_sent
+    template: finance_desktop
   - id: review_map
     path: /review-map
     page: review_map
@@ -2676,6 +2766,66 @@ routes:
   - id: m_eur_cloud_transaction
     path: /phone/eur-cloud-transaction
     page: m_eur_cloud_transaction
+    template: finance_mobile
+  - id: m_payables
+    path: /phone/payables
+    page: m_payables
+    template: finance_mobile
+  - id: m_supplier_power
+    path: /phone/supplier-power
+    page: m_supplier_power
+    template: finance_mobile
+  - id: m_internet_review
+    path: /phone/internet-review
+    page: m_internet_review
+    template: finance_mobile
+  - id: m_internet_ready
+    path: /phone/internet-ready
+    page: m_internet_ready
+    template: finance_mobile
+  - id: m_customer_refund
+    path: /phone/customer-refund
+    page: m_customer_refund
+    template: finance_mobile
+  - id: m_customer_refund_done
+    path: /phone/customer-refund-done
+    page: m_customer_refund_done
+    template: finance_mobile
+  - id: m_rollout_review
+    path: /phone/rollout-review
+    page: m_rollout_review
+    template: review_mobile
+  - id: m_invoice_overdue
+    path: /phone/invoice-overdue
+    page: m_invoice_overdue
+    template: finance_mobile
+  - id: m_agent_reminder
+    path: /phone/agent-reminder
+    page: m_agent_reminder
+    template: finance_mobile
+  - id: m_reminder_sent
+    path: /phone/reminder-sent
+    page: m_reminder_sent
+    template: finance_mobile
+  - id: m_invoice_settings
+    path: /phone/invoice-settings
+    page: m_invoice_settings
+    template: finance_mobile
+  - id: m_agent_picker
+    path: /phone/agent-picker
+    page: m_agent_picker
+    template: finance_mobile
+  - id: m_agent_personal
+    path: /phone/agent-personal
+    page: m_agent_personal
+    template: finance_mobile
+  - id: m_agent_xero
+    path: /phone/agent-xero
+    page: m_agent_xero
+    template: finance_mobile
+  - id: m_receipt_xero_sent
+    path: /phone/receipt-xero-sent
+    page: m_receipt_xero_sent
     template: finance_mobile
   - id: m_review_map
     path: /phone/review-map

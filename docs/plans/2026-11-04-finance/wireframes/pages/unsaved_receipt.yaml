@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3132
+        - id: row_3527
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3130
+            - id: button_3525
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_3131
+            - id: icon_3526
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3129
+            - id: heading_3524
               component: heading
               props:
-                text: Keep your changes?
+                text: Keep your OfficeLab changes?
                 level: 1
-            - id: button_3128
+            - id: button_3523
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_unsaved_receipt
-        - id: divider_3142
+        - id: divider_3541
           component: divider
           props: {}
-        - id: split_3141
+        - id: split_3540
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3140
+            - id: stack_3539
               component: stack
               props:
                 gap: 20
@@ -108,7 +108,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_review
-            - id: section_3139
+            - id: section_3538
               component: section
               props: {}
               surface: false
@@ -129,32 +129,44 @@ page:
                   sizeKey: help_size_unsaved_receipt
                   collapsedKey: help_unsaved_receipt
               children:
-                - id: heading_3133
+                - id: heading_3528
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3134
+                - id: paragraph_3529
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_3135
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_3530
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_3531
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_3532
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_3533
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_3534
                   component: divider
                   props: {}
-                - id: heading_3136
+                - id: heading_3535
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3137
+                - id: paragraph_3536
                   component: paragraph
                   props:
-                    text: Keep your changes?
-                - id: button_3127
+                    text: OfficeLab · OL-1082
+                - id: button_3522
                   component: button
                   props:
                     label: Ask agent
@@ -164,13 +176,13 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Keep your changes? · Studio team
+                      value: OfficeLab · OL-1082 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3138
+                - id: button_3537
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -181,7 +193,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3143
+        - id: text_3542
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_3543
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_3544
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

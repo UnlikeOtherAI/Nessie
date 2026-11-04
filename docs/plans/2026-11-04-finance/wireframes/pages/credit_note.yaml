@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3314
+        - id: row_3775
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3312
+            - id: button_3773
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts_page_2
-            - id: icon_3313
+            - id: icon_3774
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3311
+            - id: heading_3772
               component: heading
               props:
                 text: OfficeLab · credit note
                 level: 1
-            - id: button_3310
+            - id: button_3771
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_credit_note
-        - id: divider_3324
+        - id: divider_3789
           component: divider
           props: {}
-        - id: split_3323
+        - id: split_3788
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3322
+            - id: stack_3787
               component: stack
               props:
                 gap: 20
@@ -139,7 +139,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_source
-            - id: section_3321
+            - id: section_3786
               component: section
               props: {}
               surface: false
@@ -160,32 +160,44 @@ page:
                   sizeKey: help_size_credit_note
                   collapsedKey: help_credit_note
               children:
-                - id: heading_3315
+                - id: heading_3776
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3316
+                - id: paragraph_3777
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_3317
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_3778
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_3779
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_3780
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_3781
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_3782
                   component: divider
                   props: {}
-                - id: heading_3318
+                - id: heading_3783
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3319
+                - id: paragraph_3784
                   component: paragraph
                   props:
                     text: OfficeLab · credit note
-                - id: button_3309
+                - id: button_3770
                   component: button
                   props:
                     label: Ask agent
@@ -198,10 +210,10 @@ page:
                       value: OfficeLab · credit note · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3320
+                - id: button_3785
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -212,7 +224,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3325
+        - id: text_3790
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_3791
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_3792
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

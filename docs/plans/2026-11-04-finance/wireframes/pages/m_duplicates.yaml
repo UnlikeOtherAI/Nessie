@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7572
+        - id: row_8556
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7571
+            - id: icon_8555
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7570
+            - id: heading_8554
               component: heading
               props:
                 text: Duplicate receipts
                 level: 1
               size:
                 width: 240
-            - id: button_7569
+            - id: button_8553
               component: button
               props:
                 label: Help / chat
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7580
+        - id: divider_8568
           component: divider
           props: {}
         - id: tab_bar_458
@@ -70,6 +70,8 @@ page:
               - label: Problems
                 route: m_problems
                 active: false
+              - label: To pay
+                route: m_payables
         - id: paragraph_459
           component: paragraph
           props:
@@ -138,7 +140,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7581
+        - id: text_8569
           component: text
           props:
             text: Northstar · Studio
@@ -152,32 +154,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7573
+        - id: heading_8557
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7574
+        - id: paragraph_8558
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7575
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8559
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8560
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8561
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8562
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8563
           component: divider
           props: {}
-        - id: heading_7576
+        - id: heading_8564
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7577
+        - id: paragraph_8565
           component: paragraph
           props:
             text: Duplicate receipts
-        - id: button_7568
+        - id: button_8552
           component: button
           props:
             label: Ask agent
@@ -190,10 +204,10 @@ page:
               value: Duplicate receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7578
+        - id: button_8566
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

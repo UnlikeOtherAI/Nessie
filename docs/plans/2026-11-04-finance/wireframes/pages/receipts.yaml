@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2692
+        - id: row_2928
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_2690
+            - id: icon_2926
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2689
+            - id: heading_2925
               component: heading
               props:
                 text: Receipts
                 level: 1
-            - id: button_2691
+            - id: button_2927
               component: button
               props:
                 label: Add receipts
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: upload
-            - id: button_2688
+            - id: button_2924
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipts
-        - id: divider_2702
+        - id: divider_2942
           component: divider
           props: {}
-        - id: split_2701
+        - id: split_2941
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2700
+            - id: stack_2940
               component: stack
               props:
                 gap: 20
@@ -87,6 +87,8 @@ page:
                       - label: Problems
                         route: problems
                         active: false
+                      - label: To pay
+                        route: payables
                 - id: row_5
                   component: row
                   props:
@@ -155,7 +157,7 @@ page:
                             - id: text_7
                               component: text
                               props:
-                                text: 2 Nov 2026 · uploaded by you · category missing
+                                text: 2 Nov 2026 · uploaded by you · category suggestion to confirm
                                 variant: meta
                         - id: text_9
                           component: text
@@ -262,7 +264,7 @@ page:
                             - id: text_24
                               component: text
                               props:
-                                text: Scan_004.pdf
+                                text: OfficeLab.pdf
                             - id: text_25
                               component: text
                               props:
@@ -287,7 +289,7 @@ page:
                         align: center
                       interaction:
                         - type: navigation
-                          targetRoute: receipt_duplicate
+                          targetRoute: duplicate_compare
                       children:
                         - id: stack_32
                           component: stack
@@ -299,7 +301,7 @@ page:
                             - id: text_30
                               component: text
                               props:
-                                text: OfficeLab · second copy
+                                text: OfficeLab · Email copy
                             - id: text_31
                               component: text
                               props:
@@ -308,7 +310,7 @@ page:
                         - id: text_33
                           component: text
                           props:
-                            text: £120.00 · Duplicate
+                            text: £120.00 · Needs review
                         - id: icon_34
                           component: icon
                           props:
@@ -332,7 +334,7 @@ page:
                     - id: text_38
                       component: text
                       props:
-                        text: 1–5 of 8 documents
+                        text: 1–5 of 9 documents
                     - id: button_39
                       component: button
                       props:
@@ -342,16 +344,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipts_page_2
-                - id: button_2074
-                  component: button
-                  props:
-                    label: Supplier invoice awaiting payment
-                    variant: secondary
-                    size: lg
-                  interaction:
-                    - type: navigation
-                      targetRoute: supplier_bill
-            - id: section_2699
+            - id: section_2939
               component: section
               props: {}
               surface: false
@@ -372,32 +365,44 @@ page:
                   sizeKey: help_size_receipts
                   collapsedKey: help_receipts
               children:
-                - id: heading_2693
+                - id: heading_2929
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2694
+                - id: paragraph_2930
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_2695
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_2931
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_2932
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_2933
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_2934
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_2935
                   component: divider
                   props: {}
-                - id: heading_2696
+                - id: heading_2936
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2697
+                - id: paragraph_2937
                   component: paragraph
                   props:
                     text: Receipts
-                - id: button_2687
+                - id: button_2923
                   component: button
                   props:
                     label: Ask agent
@@ -410,10 +415,10 @@ page:
                       value: Receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2698
+                - id: button_2938
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -424,7 +429,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2703
+        - id: text_2943
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_2944
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_2945
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

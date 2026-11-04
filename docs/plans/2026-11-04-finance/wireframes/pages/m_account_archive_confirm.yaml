@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10970
+        - id: row_11765
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10968
+            - id: button_11763
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_archive_replace
-            - id: icon_10969
+            - id: icon_11764
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_10967
+            - id: heading_11762
               component: heading
               props:
                 text: Archive Main account?
                 level: 1
               size:
                 width: 180
-            - id: button_10966
+            - id: button_11761
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10978
+        - id: divider_11770
           component: divider
           props: {}
         - id: paragraph_2309
@@ -94,7 +94,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10979
+        - id: text_11771
           component: text
           props:
             text: Northstar · Studio
@@ -108,30 +108,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_10971
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_10972
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_10973
-          component: divider
-          props: {}
-        - id: heading_10974
+        - id: heading_11766
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10975
+        - id: paragraph_11767
           component: paragraph
           props:
             text: Archive Main account?
-        - id: button_10965
+        - id: button_11760
           component: button
           props:
             label: Ask agent
@@ -144,10 +130,10 @@ page:
               value: Archive Main account? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10976
+        - id: button_11768
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

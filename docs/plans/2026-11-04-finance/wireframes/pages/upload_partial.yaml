@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2878
+        - id: row_3180
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2876
+            - id: button_3178
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_2877
+            - id: icon_3179
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2875
+            - id: heading_3177
               component: heading
               props:
                 text: One file needs attention
                 level: 1
-            - id: button_2874
+            - id: button_3176
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_upload_partial
-        - id: divider_2888
+        - id: divider_3194
           component: divider
           props: {}
-        - id: split_2887
+        - id: split_3193
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2886
+            - id: stack_3192
               component: stack
               props:
                 gap: 20
@@ -113,7 +113,7 @@ page:
                   component: paragraph
                   props:
                     text: Retry only the failed file. The successful upload is already retained.
-            - id: section_2885
+            - id: section_3191
               component: section
               props: {}
               surface: false
@@ -134,32 +134,44 @@ page:
                   sizeKey: help_size_upload_partial
                   collapsedKey: help_upload_partial
               children:
-                - id: heading_2879
+                - id: heading_3181
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2880
+                - id: paragraph_3182
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_2881
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_3183
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_3184
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_3185
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_3186
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_3187
                   component: divider
                   props: {}
-                - id: heading_2882
+                - id: heading_3188
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2883
+                - id: paragraph_3189
                   component: paragraph
                   props:
                     text: One file needs attention
-                - id: button_2873
+                - id: button_3175
                   component: button
                   props:
                     label: Ask agent
@@ -172,10 +184,10 @@ page:
                       value: One file needs attention · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2884
+                - id: button_3190
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -186,7 +198,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2889
+        - id: text_3195
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_3196
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_3197
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

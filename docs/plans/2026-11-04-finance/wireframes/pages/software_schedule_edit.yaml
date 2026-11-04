@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5997
+        - id: row_6512
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5995
+            - id: button_6510
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_failed
-            - id: icon_5996
+            - id: icon_6511
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5994
+            - id: heading_6509
               component: heading
               props:
                 text: Software subscription
                 level: 1
-            - id: button_5993
+            - id: button_6508
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_software_schedule_edit
-        - id: divider_6007
+        - id: divider_6522
           component: divider
           props: {}
-        - id: split_6006
+        - id: split_6521
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6005
+            - id: stack_6520
               component: stack
               props:
                 gap: 20
@@ -163,7 +163,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: software_schedule_fixed
-            - id: section_6004
+            - id: section_6519
               component: section
               props: {}
               surface: false
@@ -184,31 +184,31 @@ page:
                   sizeKey: help_size_software_schedule_edit
                   collapsedKey: help_software_schedule_edit
               children:
-                - id: heading_5998
+                - id: heading_6513
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5999
+                - id: paragraph_6514
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_6000
+                - id: divider_6515
                   component: divider
                   props: {}
-                - id: heading_6001
+                - id: heading_6516
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6002
+                - id: paragraph_6517
                   component: paragraph
                   props:
                     text: Software subscription
-                - id: button_5992
+                - id: button_6507
                   component: button
                   props:
                     label: Ask agent
@@ -221,10 +221,10 @@ page:
                       value: Software subscription · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6003
+                - id: button_6518
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -235,7 +235,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6008
+        - id: text_6523
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6524
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6525
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: true
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6320
+        - id: row_6900
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6318
+            - id: button_6898
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_6319
+            - id: icon_6899
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6317
+            - id: heading_6897
               component: heading
               props:
                 text: Studio Power · SP-224
                 level: 1
-            - id: button_6316
+            - id: button_6896
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_bill
-        - id: divider_6330
+        - id: divider_6914
           component: divider
           props: {}
-        - id: split_6329
+        - id: split_6913
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6328
+            - id: stack_6912
               component: stack
               props:
                 gap: 20
@@ -159,7 +159,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: supplier_bill_source
-            - id: section_6327
+            - id: section_6911
               component: section
               props: {}
               surface: false
@@ -180,32 +180,44 @@ page:
                   sizeKey: help_size_supplier_bill
                   collapsedKey: help_supplier_bill
               children:
-                - id: heading_6321
+                - id: heading_6901
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6322
+                - id: paragraph_6902
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_6323
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_6903
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_6904
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_6905
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_6906
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_6907
                   component: divider
                   props: {}
-                - id: heading_6324
+                - id: heading_6908
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6325
+                - id: paragraph_6909
                   component: paragraph
                   props:
                     text: Studio Power · SP-224
-                - id: button_6315
+                - id: button_6895
                   component: button
                   props:
                     label: Ask agent
@@ -218,10 +230,10 @@ page:
                       value: Studio Power · SP-224 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6326
+                - id: button_6910
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -232,7 +244,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6331
+        - id: text_6915
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6916
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6917
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7123
+        - id: row_7984
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7121
+            - id: icon_7982
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7120
+            - id: heading_7981
               component: heading
               props:
                 text: Receipts
                 level: 1
               size:
                 width: 240
-            - id: button_7122
+            - id: button_7983
               component: button
               props:
                 label: Add receipts
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: button_7119
+            - id: button_7980
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7131
+        - id: divider_7996
           component: divider
           props: {}
         - id: tab_bar_1
@@ -79,6 +79,8 @@ page:
               - label: Problems
                 route: m_problems
                 active: false
+              - label: To pay
+                route: m_payables
         - id: row_5
           component: row
           props:
@@ -147,7 +149,7 @@ page:
                     - id: text_7
                       component: text
                       props:
-                        text: 2 Nov 2026 · uploaded by you · category missing
+                        text: 2 Nov 2026 · uploaded by you · category suggestion to confirm
                         variant: meta
                 - id: text_9
                   component: text
@@ -272,7 +274,7 @@ page:
                     - id: text_24
                       component: text
                       props:
-                        text: Scan_004.pdf
+                        text: OfficeLab.pdf
                     - id: text_25
                       component: text
                       props:
@@ -303,7 +305,7 @@ page:
                 align: center
               interaction:
                 - type: navigation
-                  targetRoute: m_receipt_duplicate
+                  targetRoute: m_duplicate_compare
               children:
                 - id: stack_32
                   component: stack
@@ -315,7 +317,7 @@ page:
                     - id: text_30
                       component: text
                       props:
-                        text: OfficeLab · second copy
+                        text: OfficeLab · Email copy
                     - id: text_31
                       component: text
                       props:
@@ -324,7 +326,7 @@ page:
                 - id: text_33
                   component: text
                   props:
-                    text: £120.00 · Duplicate
+                    text: £120.00 · Needs review
                   size:
                     width: 98
                     minWidth: 86
@@ -354,7 +356,7 @@ page:
             - id: text_38
               component: text
               props:
-                text: 1–5 of 8 documents
+                text: 1–5 of 9 documents
             - id: button_39
               component: button
               props:
@@ -364,19 +366,10 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts_page_2
-        - id: button_2074
-          component: button
-          props:
-            label: Supplier invoice awaiting payment
-            variant: secondary
-            size: lg
-          interaction:
-            - type: navigation
-              targetRoute: m_supplier_bill
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7132
+        - id: text_7997
           component: text
           props:
             text: Northstar · Studio
@@ -390,32 +383,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7124
+        - id: heading_7985
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7125
+        - id: paragraph_7986
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7126
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_7987
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_7988
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_7989
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_7990
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_7991
           component: divider
           props: {}
-        - id: heading_7127
+        - id: heading_7992
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7128
+        - id: paragraph_7993
           component: paragraph
           props:
             text: Receipts
-        - id: button_7118
+        - id: button_7979
           component: button
           props:
             label: Ask agent
@@ -428,10 +433,10 @@ page:
               value: Receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7129
+        - id: button_7994
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

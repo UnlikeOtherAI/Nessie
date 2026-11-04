@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4487
+        - id: row_5014
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4485
+            - id: button_5012
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedule_paused
-            - id: icon_4486
+            - id: icon_5013
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4484
+            - id: heading_5011
               component: heading
               props:
                 text: Resume Studio rent
                 level: 1
-            - id: button_4483
+            - id: button_5010
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_schedule_resume
-        - id: divider_4497
+        - id: divider_5024
           component: divider
           props: {}
-        - id: split_4496
+        - id: split_5023
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4495
+            - id: stack_5022
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: schedule_paused
-            - id: section_4494
+            - id: section_5021
               component: section
               props: {}
               surface: false
@@ -126,31 +126,31 @@ page:
                   sizeKey: help_size_schedule_resume
                   collapsedKey: help_schedule_resume
               children:
-                - id: heading_4488
+                - id: heading_5015
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4489
+                - id: paragraph_5016
                   component: paragraph
                   props:
                     text: >-
                       Schedules create dated bookkeeping entries, not bank payments. Review the next
                       occurrences, currency and account before saving. Pausing leaves existing entries intact;
                       missed entries require an explicit decision.
-                - id: divider_4490
+                - id: divider_5017
                   component: divider
                   props: {}
-                - id: heading_4491
+                - id: heading_5018
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4492
+                - id: paragraph_5019
                   component: paragraph
                   props:
                     text: Resume Studio rent
-                - id: button_4482
+                - id: button_5009
                   component: button
                   props:
                     label: Ask agent
@@ -163,10 +163,10 @@ page:
                       value: Resume Studio rent · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4493
+                - id: button_5020
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -177,7 +177,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4498
+        - id: text_5025
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5026
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5027
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: true
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

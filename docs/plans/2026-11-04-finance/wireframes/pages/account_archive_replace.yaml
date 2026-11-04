@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7034
+        - id: row_7674
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7032
+            - id: button_7672
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_archive
-            - id: icon_7033
+            - id: icon_7673
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7031
+            - id: heading_7671
               component: heading
               props:
                 text: Replace schedule account
                 level: 1
-            - id: button_7030
+            - id: button_7670
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_account_archive_replace
-        - id: divider_7044
+        - id: divider_7681
           component: divider
           props: {}
-        - id: split_7043
+        - id: split_7680
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7042
+            - id: stack_7679
               component: stack
               props:
                 gap: 20
@@ -92,7 +92,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: account_archive_confirm
-            - id: section_7041
+            - id: section_7678
               component: section
               props: {}
               surface: false
@@ -113,30 +113,16 @@ page:
                   sizeKey: help_size_account_archive_replace
                   collapsedKey: help_account_archive_replace
               children:
-                - id: heading_7035
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_7036
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_7037
-                  component: divider
-                  props: {}
-                - id: heading_7038
+                - id: heading_7675
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7039
+                - id: paragraph_7676
                   component: paragraph
                   props:
                     text: Replace schedule account
-                - id: button_7029
+                - id: button_7669
                   component: button
                   props:
                     label: Ask agent
@@ -149,10 +135,10 @@ page:
                       value: Replace schedule account · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7040
+                - id: button_7677
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -163,7 +149,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7045
+        - id: text_7682
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_7683
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_7684
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

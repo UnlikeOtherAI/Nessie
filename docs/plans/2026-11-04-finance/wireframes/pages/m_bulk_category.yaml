@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7737
+        - id: row_8765
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7735
+            - id: button_8763
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_bulk
-            - id: icon_7736
+            - id: icon_8764
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7734
+            - id: heading_8762
               component: heading
               props:
                 text: Change category
                 level: 1
               size:
                 width: 180
-            - id: button_7733
+            - id: button_8761
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7745
+        - id: divider_8777
           component: divider
           props: {}
         - id: paragraph_550
@@ -101,7 +101,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7746
+        - id: text_8778
           component: text
           props:
             text: Northstar · Studio
@@ -115,32 +115,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7738
+        - id: heading_8766
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7739
+        - id: paragraph_8767
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7740
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8768
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8769
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8770
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8771
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8772
           component: divider
           props: {}
-        - id: heading_7741
+        - id: heading_8773
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7742
+        - id: paragraph_8774
           component: paragraph
           props:
-            text: Change category
-        - id: button_7732
+            text: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe
+        - id: button_8760
           component: button
           props:
             label: Ask agent
@@ -150,13 +162,13 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Change category · Studio team
+              value: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7743
+        - id: button_8775
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

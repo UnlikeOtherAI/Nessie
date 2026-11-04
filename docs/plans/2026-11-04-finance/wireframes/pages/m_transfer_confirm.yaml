@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7932
+        - id: row_8945
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7930
+            - id: button_8943
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transfer_new
-            - id: icon_7931
+            - id: icon_8944
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7929
+            - id: heading_8942
               component: heading
               props:
                 text: Record this transfer?
                 level: 1
               size:
                 width: 180
-            - id: button_7928
+            - id: button_8941
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7940
+        - id: divider_8950
           component: divider
           props: {}
         - id: table_688
@@ -107,7 +107,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7941
+        - id: text_8951
           component: text
           props:
             text: Northstar · Studio
@@ -121,30 +121,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_7933
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_7934
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_7935
-          component: divider
-          props: {}
-        - id: heading_7936
+        - id: heading_8946
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7937
+        - id: paragraph_8947
           component: paragraph
           props:
             text: Record this transfer?
-        - id: button_7927
+        - id: button_8940
           component: button
           props:
             label: Ask agent
@@ -157,10 +143,10 @@ page:
               value: Record this transfer? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7938
+        - id: button_8948
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

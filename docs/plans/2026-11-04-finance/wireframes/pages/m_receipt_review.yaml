@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7302
+        - id: row_8211
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7300
+            - id: button_8209
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_queue
-            - id: icon_7301
+            - id: icon_8210
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7299
+            - id: heading_8208
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
               size:
                 width: 180
-            - id: button_7298
+            - id: button_8207
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7310
+        - id: divider_8223
           component: divider
           props: {}
         - id: badge_279
@@ -68,7 +68,7 @@ page:
         - id: alert_280
           component: alert
           props:
-            text: Choose a category, then check the extracted amounts against the original.
+            text: "Suggested category: Office supplies. Confirm it, then check the amounts against the original."
             variant: warning
         - id: tab_bar_281
           component: tab_bar
@@ -98,11 +98,11 @@ page:
                 type: stack
                 gap: 12
               children:
-                - id: paragraph_7311
+                - id: paragraph_8224
                   component: paragraph
                   props:
                     text: OL-1082 · original retained · 2 pages
-                - id: button_7312
+                - id: button_8225
                   component: button
                   props:
                     label: Compare original
@@ -266,7 +266,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7313
+        - id: text_8226
           component: text
           props:
             text: Northstar · Studio
@@ -280,32 +280,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7303
+        - id: heading_8212
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7304
+        - id: paragraph_8213
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7305
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8214
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8215
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8216
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8217
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8218
           component: divider
           props: {}
-        - id: heading_7306
+        - id: heading_8219
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7307
+        - id: paragraph_8220
           component: paragraph
           props:
             text: OfficeLab · OL-1082
-        - id: button_7297
+        - id: button_8206
           component: button
           props:
             label: Ask agent
@@ -318,10 +330,10 @@ page:
               value: OfficeLab · OL-1082 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7308
+        - id: button_8221
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

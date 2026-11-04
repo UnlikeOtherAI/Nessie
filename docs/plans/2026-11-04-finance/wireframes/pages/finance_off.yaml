@@ -19,31 +19,31 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5513
+        - id: row_6028
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5512
+            - id: icon_6027
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5511
+            - id: heading_6026
               component: heading
               props:
                 text: Finance is unavailable
                 level: 1
-        - id: divider_5518
+        - id: divider_6031
           component: divider
           props: {}
-        - id: empty_state_1738
-          component: empty_state
+        - id: alert_2437
+          component: alert
           props:
-            title: Finance is not available for this account
-            text: The section is hidden from navigation. A direct link does not grant access.
+            text: Finance is not turned on for your account. Ask your Nessie administrator if you need it.
+            variant: info
         - id: button_1739
           component: button
           props:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5046
+        - id: row_5598
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5044
+            - id: button_5596
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: category_edit
-            - id: icon_5045
+            - id: icon_5597
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5043
+            - id: heading_5595
               component: heading
               props:
                 text: Archive Office supplies?
                 level: 1
-            - id: button_5042
+            - id: button_5594
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_category_archive
-        - id: divider_5056
+        - id: divider_5605
           component: divider
           props: {}
-        - id: split_5055
+        - id: split_5604
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5054
+            - id: stack_5603
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: categories
-            - id: section_5053
+            - id: section_5602
               component: section
               props: {}
               surface: false
@@ -126,30 +126,16 @@ page:
                   sizeKey: help_size_category_archive
                   collapsedKey: help_category_archive
               children:
-                - id: heading_5047
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5048
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_5049
-                  component: divider
-                  props: {}
-                - id: heading_5050
+                - id: heading_5599
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5051
+                - id: paragraph_5600
                   component: paragraph
                   props:
                     text: Archive Office supplies?
-                - id: button_5041
+                - id: button_5593
                   component: button
                   props:
                     label: Ask agent
@@ -162,10 +148,10 @@ page:
                       value: Archive Office supplies? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5052
+                - id: button_5601
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -176,7 +162,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5057
+        - id: text_5606
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5607
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5608
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: true

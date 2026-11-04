@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9562
+        - id: row_10408
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9560
+            - id: button_10406
               component: button
               props:
                 label: Back
@@ -36,34 +36,25 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issued
-            - id: icon_9561
+            - id: icon_10407
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9559
+            - id: heading_10405
               component: heading
               props:
                 text: Send invoice to Oak & Co
                 level: 1
               size:
                 width: 180
-            - id: button_9558
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_9567
+        - id: divider_10411
           component: divider
           props: {}
         - id: paragraph_1713
           component: paragraph
           props:
-            text: "Finance assistant: I can send INV-015 as a PDF using your connected Studio mailbox."
+            text: "CFO: I can send INV-015 as a PDF using your connected Studio mailbox."
         - id: table_1714
           component: table
           props:
@@ -130,37 +121,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9568
+        - id: text_10412
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9563
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9564
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9565
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

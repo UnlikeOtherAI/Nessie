@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3995
+        - id: row_4471
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3993
+            - id: icon_4469
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3992
+            - id: heading_4468
               component: heading
               props:
                 text: Invoices
                 level: 1
-            - id: button_3994
+            - id: button_4470
               component: button
               props:
                 label: New invoice
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_new
-            - id: button_3991
+            - id: button_4467
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoices
-        - id: divider_4005
+        - id: divider_4481
           component: divider
           props: {}
-        - id: split_4004
+        - id: split_4480
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4003
+            - id: stack_4479
               component: stack
               props:
                 gap: 20
@@ -187,23 +187,44 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: clients
-                - id: row_2287
-                  component: row
-                  props:
+                - id: section_2472
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
                     gap: 12
-                    wrap: true
+                    padding: 14
                     align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_overdue
                   children:
-                    - id: button_2285
-                      component: button
+                    - id: stack_2469
+                      component: stack
                       props:
-                        label: Next page
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: invoices_page_2
-            - id: section_4002
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_2467
+                          component: text
+                          props:
+                            text: INV-013 · Oak & Co
+                        - id: text_2468
+                          component: text
+                          props:
+                            text: Due 30 Oct · overdue by 5 days
+                            variant: meta
+                    - id: text_2470
+                      component: text
+                      props:
+                        text: £300.00 remaining
+                    - id: icon_2471
+                      component: icon
+                      props:
+                        name: chevron-right
+            - id: section_4478
               component: section
               props: {}
               surface: false
@@ -224,30 +245,30 @@ page:
                   sizeKey: help_size_invoices
                   collapsedKey: help_invoices
               children:
-                - id: heading_3996
+                - id: heading_4472
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3997
+                - id: paragraph_4473
                   component: paragraph
                   props:
                     text: >-
                       Invoices track what customers owe. Issuing is distinct from sending. Recorded payments
                       link to account transactions.
-                - id: divider_3998
+                - id: divider_4474
                   component: divider
                   props: {}
-                - id: heading_3999
+                - id: heading_4475
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4000
+                - id: paragraph_4476
                   component: paragraph
                   props:
                     text: Invoices
-                - id: button_3990
+                - id: button_4466
                   component: button
                   props:
                     label: Ask agent
@@ -260,10 +281,10 @@ page:
                       value: Invoices · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4001
+                - id: button_4477
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -271,10 +292,110 @@ page:
                       scope: app
                       stateKey: help_invoices
                       value: true
+        - id: divider_4482
+          component: divider
+          props: {}
+        - id: section_4485
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_4483
+              component: button
+              props:
+                label: No search matches
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoices_no_matches
+            - id: button_4484
+              component: button
+              props:
+                label: Another list page
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoices_page_2
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4006
+        - id: text_4486
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4487
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4488
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: true
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

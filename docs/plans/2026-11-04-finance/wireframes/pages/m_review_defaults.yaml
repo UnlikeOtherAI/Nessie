@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9250
+        - id: row_10147
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9248
+            - id: button_10145
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_9249
+            - id: icon_10146
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9247
+            - id: heading_10144
               component: heading
               props:
                 text: Receipt review defaults
                 level: 1
               size:
                 width: 180
-            - id: button_9246
+            - id: button_10143
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9258
+        - id: divider_10152
           component: divider
           props: {}
         - id: checkbox_1527
@@ -102,7 +102,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9259
+        - id: text_10153
           component: text
           props:
             text: Northstar · Studio
@@ -116,30 +116,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9251
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9252
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_9253
-          component: divider
-          props: {}
-        - id: heading_9254
+        - id: heading_10148
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9255
+        - id: paragraph_10149
           component: paragraph
           props:
             text: Receipt review defaults
-        - id: button_9245
+        - id: button_10142
           component: button
           props:
             label: Ask agent
@@ -152,10 +138,10 @@ page:
               value: Receipt review defaults · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9256
+        - id: button_10150
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

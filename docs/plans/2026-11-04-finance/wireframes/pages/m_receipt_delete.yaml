@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7424
+        - id: row_8365
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7422
+            - id: button_8363
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_edit_ready
-            - id: icon_7423
+            - id: icon_8364
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7421
+            - id: heading_8362
               component: heading
               props:
                 text: Delete this receipt?
                 level: 1
               size:
                 width: 180
-            - id: button_7420
+            - id: button_8361
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7432
+        - id: divider_8377
           component: divider
           props: {}
         - id: paragraph_391
@@ -99,7 +99,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7433
+        - id: text_8378
           component: text
           props:
             text: Northstar · Studio
@@ -113,32 +113,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7425
+        - id: heading_8366
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7426
+        - id: paragraph_8367
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7427
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8368
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8369
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8370
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8371
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8372
           component: divider
           props: {}
-        - id: heading_7428
+        - id: heading_8373
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7429
+        - id: paragraph_8374
           component: paragraph
           props:
             text: Delete this receipt?
-        - id: button_7419
+        - id: button_8360
           component: button
           props:
             label: Ask agent
@@ -151,10 +163,10 @@ page:
               value: Delete this receipt? · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7430
+        - id: button_8375
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

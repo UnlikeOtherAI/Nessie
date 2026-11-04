@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9026
+        - id: row_9958
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9024
+            - id: button_9956
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis
-            - id: icon_9025
+            - id: icon_9957
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9023
+            - id: heading_9955
               component: heading
               props:
                 text: Monthly travel by account
                 level: 1
               size:
                 width: 180
-            - id: button_9022
+            - id: button_9954
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9034
+        - id: divider_9963
           component: divider
           props: {}
         - id: paragraph_2120
@@ -136,7 +136,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9035
+        - id: text_9964
           component: text
           props:
             text: Northstar · Studio
@@ -150,30 +150,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9027
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9028
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_9029
-          component: divider
-          props: {}
-        - id: heading_9030
+        - id: heading_9959
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9031
+        - id: paragraph_9960
           component: paragraph
           props:
             text: Monthly travel by account
-        - id: button_9021
+        - id: button_9953
           component: button
           props:
             label: Ask agent
@@ -186,10 +172,10 @@ page:
               value: Monthly travel by account · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9032
+        - id: button_9961
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

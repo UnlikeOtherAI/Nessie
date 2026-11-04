@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9385
+        - id: row_10255
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9383
+            - id: button_10253
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connection_reconnect
-            - id: icon_9384
+            - id: icon_10254
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9382
+            - id: heading_10252
               component: heading
               props:
                 text: Check restored connection
                 level: 1
               size:
                 width: 180
-            - id: button_9381
+            - id: button_10251
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9393
+        - id: divider_10260
           component: divider
           props: {}
         - id: paragraph_1590
@@ -92,7 +92,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9394
+        - id: text_10261
           component: text
           props:
             text: Northstar · Studio
@@ -106,30 +106,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9386
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9387
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_9388
-          component: divider
-          props: {}
-        - id: heading_9389
+        - id: heading_10256
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9390
+        - id: paragraph_10257
           component: paragraph
           props:
             text: Check restored connection
-        - id: button_9380
+        - id: button_10250
           component: button
           props:
             label: Ask agent
@@ -142,10 +128,10 @@ page:
               value: Check restored connection · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9391
+        - id: button_10258
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

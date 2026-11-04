@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4910
+        - id: row_5464
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_4909
+            - id: icon_5463
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4908
+            - id: heading_5462
               component: heading
               props:
                 text: Finance preferences
                 level: 1
-            - id: button_4907
+            - id: button_5461
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_preferences
-        - id: divider_4920
+        - id: divider_5474
           component: divider
           props: {}
-        - id: split_4919
+        - id: split_5473
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4918
+            - id: stack_5472
               component: stack
               props:
                 gap: 20
@@ -91,11 +91,11 @@ page:
                             - id: text_1404
                               component: text
                               props:
-                                text: Reporting and locale
+                                text: Reporting
                             - id: text_1405
                               component: text
                               props:
-                                text: Reporting currency, date basis and timezone
+                                text: Reporting currency, year and timezone
                                 variant: meta
                         - id: text_1407
                           component: text
@@ -290,7 +290,44 @@ page:
                           component: icon
                           props:
                             name: chevron-right
-            - id: section_4917
+                - id: section_2488
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: invoice_settings
+                  children:
+                    - id: stack_2485
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_2483
+                          component: text
+                          props:
+                            text: Invoice details
+                        - id: text_2484
+                          component: text
+                          props:
+                            text: Business identity, payment details and numbering
+                            variant: meta
+                    - id: text_2486
+                      component: text
+                      props:
+                        text: ""
+                    - id: icon_2487
+                      component: icon
+                      props:
+                        name: chevron-right
+            - id: section_5471
               component: section
               props: {}
               surface: false
@@ -311,30 +348,30 @@ page:
                   sizeKey: help_size_preferences
                   collapsedKey: help_preferences
               children:
-                - id: heading_4911
+                - id: heading_5465
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4912
+                - id: paragraph_5466
                   component: paragraph
                   props:
                     text: >-
                       These settings affect this team’s financial records. Your UI language comes from your
                       existing Nessie account preference.
-                - id: divider_4913
+                - id: divider_5467
                   component: divider
                   props: {}
-                - id: heading_4914
+                - id: heading_5468
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4915
+                - id: paragraph_5469
                   component: paragraph
                   props:
                     text: Finance preferences
-                - id: button_4906
+                - id: button_5460
                   component: button
                   props:
                     label: Ask agent
@@ -347,10 +384,10 @@ page:
                       value: Finance preferences · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4916
+                - id: button_5470
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -361,7 +398,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4921
+        - id: text_5475
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5476
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5477
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: true

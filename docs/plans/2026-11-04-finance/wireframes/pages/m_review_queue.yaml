@@ -20,26 +20,26 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7183
+        - id: row_8060
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_7181
+            - id: icon_8058
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7180
+            - id: heading_8057
               component: heading
               props:
                 text: Needs review
                 level: 1
               size:
                 width: 240
-            - id: button_7182
+            - id: button_8059
               component: button
               props:
                 label: Review next receipt
@@ -48,7 +48,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: button_7179
+            - id: button_8056
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7191
+        - id: divider_8072
           component: divider
           props: {}
         - id: tab_bar_142
@@ -79,6 +79,8 @@ page:
               - label: Problems
                 route: m_problems
                 active: false
+              - label: To pay
+                route: m_payables
         - id: paragraph_143
           component: paragraph
           props:
@@ -181,16 +183,102 @@ page:
         - id: button_205
           component: button
           props:
-            label: Ask an agent to review these 2
+            label: Ask an agent to review these 4
             variant: secondary
             size: lg
           interaction:
             - type: navigation
               targetRoute: m_agent_review
+        - id: section_2366
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_internet_review
+          children:
+            - id: stack_2363
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2361
+                  component: text
+                  props:
+                    text: Studio internet
+                - id: text_2362
+                  component: text
+                  props:
+                    text: 28 Oct · supplier needs checking
+                    variant: meta
+            - id: text_2364
+              component: text
+              props:
+                text: £48.00 · Needs review
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2365
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: section_2372
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_duplicate_compare
+          children:
+            - id: stack_2369
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2367
+                  component: text
+                  props:
+                    text: OfficeLab · Email copy
+                - id: text_2368
+                  component: text
+                  props:
+                    text: Likely duplicate of First upload
+                    variant: meta
+            - id: text_2370
+              component: text
+              props:
+                text: Needs review
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2371
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7192
+        - id: text_8073
           component: text
           props:
             text: Northstar · Studio
@@ -204,32 +292,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7184
+        - id: heading_8061
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7185
+        - id: paragraph_8062
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7186
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8063
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8064
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8065
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8066
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8067
           component: divider
           props: {}
-        - id: heading_7187
+        - id: heading_8068
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7188
+        - id: paragraph_8069
           component: paragraph
           props:
             text: Needs review
-        - id: button_7178
+        - id: button_8055
           component: button
           props:
             label: Ask agent
@@ -242,10 +342,10 @@ page:
               value: Needs review · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7189
+        - id: button_8070
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

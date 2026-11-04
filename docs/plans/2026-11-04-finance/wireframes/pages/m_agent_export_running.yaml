@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9490
+        - id: row_10343
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9488
+            - id: button_10341
               component: button
               props:
                 label: Back
@@ -36,28 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_9489
+            - id: icon_10342
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9487
+            - id: heading_10340
               component: heading
               props:
                 text: Creating your file
                 level: 1
               size:
                 width: 180
-            - id: button_9486
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_9495
+        - id: divider_10346
           component: divider
           props: {}
         - id: progress_1678
@@ -77,15 +68,6 @@ page:
             wrap: true
             align: center
           children:
-            - id: button_1680
-              component: button
-              props:
-                label: Check result
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_agent_export_done
             - id: button_1681
               component: button
               props:
@@ -95,40 +77,31 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
+        - id: divider_10347
+          component: divider
+          props: {}
+        - id: section_10349
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_10348
+              component: button
+              props:
+                label: File ready
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export_done
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9496
+        - id: text_10350
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9491
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9492
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9493
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

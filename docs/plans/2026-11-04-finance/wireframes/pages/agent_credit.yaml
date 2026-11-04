@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5932
+        - id: row_6453
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5930
+            - id: button_6451
               component: button
               props:
                 label: Back
@@ -35,121 +35,128 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_credit
-            - id: icon_5931
+            - id: icon_6452
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5929
+            - id: heading_6450
               component: heading
               props:
                 text: Prepare credit note · INV-014
                 level: 1
-            - id: button_5928
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: toggle
-                  scope: app
-                  stateKey: help_agent_credit
-        - id: divider_5939
+        - id: divider_6456
           component: divider
           props: {}
-        - id: split_5938
-          component: split
+        - id: paragraph_1902
+          component: paragraph
           props:
-            gap: 20
+            text: "You: Prepare a full credit note for INV-014 because the project was cancelled."
+        - id: paragraph_1903
+          component: paragraph
+          props:
+            text: >-
+              CFO: The credit is £1,200.00 GBP. The existing £450.00 payment remains linked; any refund is
+              recorded separately.
+        - id: row_1906
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
           children:
-            - id: stack_5937
-              component: stack
+            - id: button_1904
+              component: button
               props:
-                gap: 20
-              children:
-                - id: paragraph_1902
-                  component: paragraph
-                  props:
-                    text: "You: Prepare a full credit note for INV-014 because the project was cancelled."
-                - id: paragraph_1903
-                  component: paragraph
-                  props:
-                    text: >-
-                      Finance assistant: The credit is £1,200.00 GBP. The existing £450.00 payment remains
-                      linked; any refund is recorded separately.
-                - id: row_1906
-                  component: row
-                  props:
-                    gap: 12
-                    wrap: true
-                    align: center
-                  children:
-                    - id: button_1904
-                      component: button
-                      props:
-                        label: Review credit note
-                        variant: primary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: invoice_credit_review
-                    - id: button_1905
-                      component: button
-                      props:
-                        label: Change request
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: agent_request
-            - id: section_5936
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: stack
-                gap: 16
-                padding: 12
-              pane:
-                side: right
-                defaultSize: 250
-                minSize: 250
-                maxSize: 250
-                collapsedSize: 0
-                resizable: false
-                collapsible: true
-                state:
-                  scope: app
-                  sizeKey: help_size_agent_credit
-                  collapsedKey: help_agent_credit
-              children:
-                - id: heading_5933
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5934
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: button_5935
-                  component: button
-                  props:
-                    label: Close help
-                    variant: ghost
-                    size: lg
-                  interaction:
-                    - type: set_state
-                      scope: app
-                      stateKey: help_agent_credit
-                      value: true
+                label: Review credit note
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoice_credit_review
+            - id: button_1905
+              component: button
+              props:
+                label: Change request
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_request
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5940
+        - id: text_6457
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6458
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6459
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

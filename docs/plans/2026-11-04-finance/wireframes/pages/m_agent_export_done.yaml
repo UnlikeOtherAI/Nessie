@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9502
+        - id: row_10356
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9500
+            - id: button_10354
               component: button
               props:
                 label: Back
@@ -36,36 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: icon_9501
+            - id: icon_10355
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9499
+            - id: heading_10353
               component: heading
               props:
                 text: Your file is ready
                 level: 1
               size:
                 width: 180
-            - id: button_9498
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_9507
+        - id: divider_10359
           component: divider
           props: {}
         - id: paragraph_1683
           component: paragraph
           props:
             text: >-
-              Finance assistant: I created ready-receipts-november.xlsx from 2 ready receipts. I excluded 2
-              needing review and 1 duplicate. Each row retains its original currency.
+              CFO: I created ready-receipts-november.xlsx from 2 ready receipts. I excluded 2 needing review
+              and 1 duplicate. Each row retains its original currency.
         - id: section_1689
           component: section
           props: {}
@@ -141,37 +132,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9508
+        - id: text_10360
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9503
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9504
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9505
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

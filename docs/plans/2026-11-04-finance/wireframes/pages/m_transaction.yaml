@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7797
+        - id: row_8834
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7795
+            - id: button_8832
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_7796
+            - id: icon_8833
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7794
+            - id: heading_8831
               component: heading
               props:
                 text: OfficeLab · £120.00
                 level: 1
               size:
                 width: 180
-            - id: button_7793
+            - id: button_8830
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7805
+        - id: divider_8842
           component: divider
           props: {}
         - id: badge_603
@@ -111,7 +111,7 @@ page:
                 - id: text_606
                   component: text
                   props:
-                    text: Original and reviewed fields
+                    text: Receipt linked · original and reviewed fields
                     variant: meta
             - id: text_608
               component: text
@@ -183,7 +183,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7806
+        - id: text_8843
           component: text
           props:
             text: Northstar · Studio
@@ -197,30 +197,30 @@ page:
         - escape
         - button
       content:
-        - id: heading_7798
+        - id: heading_8835
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7799
+        - id: paragraph_8836
           component: paragraph
           props:
             text: >-
               A linked receipt supplies evidence. Editing the transaction never silently changes its source
               document.
-        - id: divider_7800
+        - id: divider_8837
           component: divider
           props: {}
-        - id: heading_7801
+        - id: heading_8838
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7802
+        - id: paragraph_8839
           component: paragraph
           props:
             text: OfficeLab · £120.00
-        - id: button_7792
+        - id: button_8829
           component: button
           props:
             label: Ask agent
@@ -233,10 +233,10 @@ page:
               value: OfficeLab · £120.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7803
+        - id: button_8840
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

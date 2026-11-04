@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7379
+        - id: row_8308
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7377
+            - id: button_8306
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_ready_queue
-            - id: icon_7378
+            - id: icon_8307
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7376
+            - id: heading_8305
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
               size:
                 width: 180
-            - id: button_7375
+            - id: button_8304
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7387
+        - id: divider_8320
           component: divider
           props: {}
         - id: badge_349
@@ -69,6 +69,23 @@ page:
           component: paragraph
           props:
             text: Reviewed by you · £120.00 GBP · 2 November 2026
+        - id: table_2413
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Field
+              - key: c1
+                label: Reviewed value
+            rows:
+              - c0: Supplier / reference
+                c1: OfficeLab · OL-1082
+              - c0: Category
+                c1: Office supplies
+              - c0: Net / tax / total
+                c1: £100.00 / £20.00 / £120.00 GBP
+              - c0: Tags
+                c1: Studio, November
         - id: section_355
           component: section
           props:
@@ -141,10 +158,23 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_history
+        - id: paragraph_2513
+          component: paragraph
+          props:
+            text: "Xero: not sent"
+        - id: button_2514
+          component: button
+          props:
+            label: Ask agent to prepare a Xero draft bill
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_xero
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7388
+        - id: text_8321
           component: text
           props:
             text: Northstar · Studio
@@ -158,32 +188,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7380
+        - id: heading_8309
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7381
+        - id: paragraph_8310
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7382
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8311
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8312
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8313
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8314
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8315
           component: divider
           props: {}
-        - id: heading_7383
+        - id: heading_8316
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7384
+        - id: paragraph_8317
           component: paragraph
           props:
             text: OfficeLab · OL-1082
-        - id: button_7374
+        - id: button_8303
           component: button
           props:
             label: Ask agent
@@ -196,10 +238,10 @@ page:
               value: OfficeLab · OL-1082 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7385
+        - id: button_8318
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

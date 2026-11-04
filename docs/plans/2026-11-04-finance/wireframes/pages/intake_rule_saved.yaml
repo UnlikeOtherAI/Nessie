@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5165
+        - id: row_5710
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5163
+            - id: button_5708
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake
-            - id: icon_5164
+            - id: icon_5709
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5162
+            - id: heading_5707
               component: heading
               props:
                 text: Forwarding rule saved
                 level: 1
-            - id: button_5161
+            - id: button_5706
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_intake_rule_saved
-        - id: divider_5175
+        - id: divider_5717
           component: divider
           props: {}
-        - id: split_5174
+        - id: split_5716
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5173
+            - id: stack_5715
               component: stack
               props:
                 gap: 20
@@ -100,7 +100,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: agent_request
-            - id: section_5172
+            - id: section_5714
               component: section
               props: {}
               surface: false
@@ -121,30 +121,16 @@ page:
                   sizeKey: help_size_intake_rule_saved
                   collapsedKey: help_intake_rule_saved
               children:
-                - id: heading_5166
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5167
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_5168
-                  component: divider
-                  props: {}
-                - id: heading_5169
+                - id: heading_5711
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5170
+                - id: paragraph_5712
                   component: paragraph
                   props:
                     text: Forwarding rule saved
-                - id: button_5160
+                - id: button_5705
                   component: button
                   props:
                     label: Ask agent
@@ -157,10 +143,10 @@ page:
                       value: Forwarding rule saved · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5171
+                - id: button_5713
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -171,7 +157,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5176
+        - id: text_5718
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5719
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5720
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: true

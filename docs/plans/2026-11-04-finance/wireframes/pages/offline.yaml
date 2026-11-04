@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5561
+        - id: row_6068
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5559
+            - id: button_6066
               component: button
               props:
                 label: Back
@@ -35,120 +35,136 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: icon_5560
+            - id: icon_6067
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5558
+            - id: heading_6065
               component: heading
               props:
-                text: You are offline
+                text: OfficeLab · changes not saved
                 level: 1
-            - id: button_5557
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: toggle
-                  scope: app
-                  stateKey: help_offline
-        - id: divider_5568
+        - id: divider_6071
           component: divider
           props: {}
-        - id: split_5567
-          component: split
+        - id: alert_2406
+          component: alert
           props:
-            gap: 20
+            text: Your changes are not saved yet. Your OfficeLab edits are retained.
+            variant: warning
+        - id: input_2407
+          component: input
+          props:
+            label: Total · GBP
+            value: "120.00"
+            inputType: text
+        - id: select_2408
+          component: select
+          props:
+            label: Category
+            options:
+              - Office supplies
+            placeholder: Office supplies
+        - id: row_2411
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
           children:
-            - id: stack_5566
-              component: stack
+            - id: button_2409
+              component: button
               props:
-                gap: 20
-              children:
-                - id: alert_1753
-                  component: alert
-                  props:
-                    text: Changes could not be saved. Your edits are retained on this screen.
-                    variant: warning
-                - id: row_1756
-                  component: row
-                  props:
-                    gap: 12
-                    wrap: true
-                    align: center
-                  children:
-                    - id: button_1754
-                      component: button
-                      props:
-                        label: Retry saving
-                        variant: primary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: receipt_saved
-                    - id: button_1755
-                      component: button
-                      props:
-                        label: Keep editing
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: receipt_review
-                - id: paragraph_1757
-                  component: paragraph
-                  props:
-                    text: No success message is shown until the server confirms the saved revision.
-            - id: section_5565
-              component: section
-              props: {}
-              surface: false
-              layout:
-                type: stack
-                gap: 16
-                padding: 12
-              pane:
-                side: right
-                defaultSize: 250
-                minSize: 250
-                maxSize: 250
-                collapsedSize: 0
-                resizable: false
-                collapsible: true
-                state:
-                  scope: app
-                  sizeKey: help_size_offline
-                  collapsedKey: help_offline
-              children:
-                - id: heading_5562
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_5563
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: button_5564
-                  component: button
-                  props:
-                    label: Close help
-                    variant: ghost
-                    size: lg
-                  interaction:
-                    - type: set_state
-                      scope: app
-                      stateKey: help_offline
-                      value: true
+                label: Retry saving
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_saved
+            - id: button_2410
+              component: button
+              props:
+                label: Keep editing
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_review
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5569
+        - id: text_6072
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6073
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6074
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

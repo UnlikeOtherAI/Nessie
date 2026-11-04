@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5660
+        - id: row_6172
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5658
+            - id: button_6170
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: ready_queue
-            - id: icon_5659
+            - id: icon_6171
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_5657
+            - id: heading_6169
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
-            - id: button_5656
+            - id: button_6168
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_ready_linked
-        - id: divider_5670
+        - id: divider_6186
           component: divider
           props: {}
-        - id: split_5669
+        - id: split_6185
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5668
+            - id: stack_6184
               component: stack
               props:
                 gap: 20
@@ -77,6 +77,23 @@ page:
                   component: paragraph
                   props:
                     text: Reviewed by you · £120.00 GBP · 2 November 2026
+                - id: table_2414
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Field
+                      - key: c1
+                        label: Reviewed value
+                    rows:
+                      - c0: Supplier / reference
+                        c1: OfficeLab · OL-1082
+                      - c0: Category
+                        c1: Office supplies
+                      - c0: Net / tax / total
+                        c1: £100.00 / £20.00 / £120.00 GBP
+                      - c0: Tags
+                        c1: Studio, November
                 - id: section_1794
                   component: section
                   props: {}
@@ -152,7 +169,20 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_history
-            - id: section_5667
+                - id: paragraph_2511
+                  component: paragraph
+                  props:
+                    text: "Xero: not sent"
+                - id: button_2512
+                  component: button
+                  props:
+                    label: Ask agent to prepare a Xero draft bill
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: agent_xero
+            - id: section_6183
               component: section
               props: {}
               surface: false
@@ -173,32 +203,44 @@ page:
                   sizeKey: help_size_receipt_ready_linked
                   collapsedKey: help_receipt_ready_linked
               children:
-                - id: heading_5661
+                - id: heading_6173
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5662
+                - id: paragraph_6174
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_5663
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_6175
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_6176
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_6177
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_6178
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_6179
                   component: divider
                   props: {}
-                - id: heading_5664
+                - id: heading_6180
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5665
+                - id: paragraph_6181
                   component: paragraph
                   props:
                     text: OfficeLab · OL-1082
-                - id: button_5655
+                - id: button_6167
                   component: button
                   props:
                     label: Ask agent
@@ -211,10 +253,10 @@ page:
                       value: OfficeLab · OL-1082 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5666
+                - id: button_6182
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -225,7 +267,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5671
+        - id: text_6187
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6188
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6189
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3875
+        - id: row_4358
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3873
+            - id: button_4356
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reconcile_match
-            - id: icon_3874
+            - id: icon_4357
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3872
+            - id: heading_4355
               component: heading
               props:
                 text: Resolve £24.60 difference
                 level: 1
-            - id: button_3871
+            - id: button_4354
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_difference
-        - id: divider_3885
+        - id: divider_4365
           component: divider
           props: {}
-        - id: split_3884
+        - id: split_4364
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3883
+            - id: stack_4363
               component: stack
               props:
                 gap: 20
@@ -96,7 +96,7 @@ page:
                         - id: text_1834
                           component: text
                           props:
-                            text: Supplier refund · Main account
+                            text: Paper Depot refund · Main account
                         - id: text_1835
                           component: text
                           props:
@@ -120,12 +120,12 @@ page:
                     - id: button_1840
                       component: button
                       props:
-                        label: Review matches
+                        label: Match this refund
                         variant: primary
                         size: lg
                       interaction:
                         - type: navigation
-                          targetRoute: reconcile_match
+                          targetRoute: reconcile_ready
                     - id: button_1841
                       component: button
                       props:
@@ -144,7 +144,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: transaction_new
-            - id: section_3882
+            - id: section_4362
               component: section
               props: {}
               surface: false
@@ -165,30 +165,16 @@ page:
                   sizeKey: help_size_reconcile_difference
                   collapsedKey: help_reconcile_difference
               children:
-                - id: heading_3876
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_3877
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_3878
-                  component: divider
-                  props: {}
-                - id: heading_3879
+                - id: heading_4359
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3880
+                - id: paragraph_4360
                   component: paragraph
                   props:
                     text: Resolve £24.60 difference
-                - id: button_3870
+                - id: button_4353
                   component: button
                   props:
                     label: Ask agent
@@ -201,10 +187,10 @@ page:
                       value: Resolve £24.60 difference · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3881
+                - id: button_4361
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -215,7 +201,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3886
+        - id: text_4366
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4367
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4368
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

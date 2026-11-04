@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7632
+        - id: row_8632
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7630
+            - id: button_8630
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_7631
+            - id: icon_8631
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7629
+            - id: heading_8629
               component: heading
               props:
                 text: OfficeLab · email copy
                 level: 1
               size:
                 width: 180
-            - id: button_7628
+            - id: button_8628
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7640
+        - id: divider_8644
           component: divider
           props: {}
         - id: badge_489
@@ -68,7 +68,7 @@ page:
         - id: paragraph_490
           component: paragraph
           props:
-            text: You chose OfficeLab.pdf as the document to keep. This copy is excluded from spending totals.
+            text: You chose First upload as the document to keep. This copy is excluded from spending totals.
         - id: button_491
           component: button
           props:
@@ -106,7 +106,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7641
+        - id: text_8645
           component: text
           props:
             text: Northstar · Studio
@@ -120,32 +120,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7633
+        - id: heading_8633
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7634
+        - id: paragraph_8634
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7635
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8635
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8636
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8637
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8638
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8639
           component: divider
           props: {}
-        - id: heading_7636
+        - id: heading_8640
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7637
+        - id: paragraph_8641
           component: paragraph
           props:
             text: OfficeLab · email copy
-        - id: button_7627
+        - id: button_8627
           component: button
           props:
             label: Ask agent
@@ -158,10 +170,10 @@ page:
               value: OfficeLab · email copy · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7638
+        - id: button_8642
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

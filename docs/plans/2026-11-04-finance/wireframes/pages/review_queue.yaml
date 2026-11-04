@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2760
+        - id: row_3020
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_2758
+            - id: icon_3018
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2757
+            - id: heading_3017
               component: heading
               props:
                 text: Needs review
                 level: 1
-            - id: button_2759
+            - id: button_3019
               component: button
               props:
                 label: Review next receipt
@@ -45,7 +45,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_review
-            - id: button_2756
+            - id: button_3016
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_review_queue
-        - id: divider_2770
+        - id: divider_3034
           component: divider
           props: {}
-        - id: split_2769
+        - id: split_3033
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2768
+            - id: stack_3032
               component: stack
               props:
                 gap: 20
@@ -87,6 +87,8 @@ page:
                       - label: Problems
                         route: problems
                         active: false
+                      - label: To pay
+                        route: payables
                 - id: paragraph_143
                   component: paragraph
                   props:
@@ -177,13 +179,87 @@ page:
                 - id: button_205
                   component: button
                   props:
-                    label: Ask an agent to review these 2
+                    label: Ask an agent to review these 4
                     variant: secondary
                     size: lg
                   interaction:
                     - type: navigation
                       targetRoute: agent_review
-            - id: section_2767
+                - id: section_2366
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: internet_review
+                  children:
+                    - id: stack_2363
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_2361
+                          component: text
+                          props:
+                            text: Studio internet
+                        - id: text_2362
+                          component: text
+                          props:
+                            text: 28 Oct · supplier needs checking
+                            variant: meta
+                    - id: text_2364
+                      component: text
+                      props:
+                        text: £48.00 · Needs review
+                    - id: icon_2365
+                      component: icon
+                      props:
+                        name: chevron-right
+                - id: section_2372
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: duplicate_compare
+                  children:
+                    - id: stack_2369
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_2367
+                          component: text
+                          props:
+                            text: OfficeLab · Email copy
+                        - id: text_2368
+                          component: text
+                          props:
+                            text: Likely duplicate of First upload
+                            variant: meta
+                    - id: text_2370
+                      component: text
+                      props:
+                        text: Needs review
+                    - id: icon_2371
+                      component: icon
+                      props:
+                        name: chevron-right
+            - id: section_3031
               component: section
               props: {}
               surface: false
@@ -204,32 +280,44 @@ page:
                   sizeKey: help_size_review_queue
                   collapsedKey: help_review_queue
               children:
-                - id: heading_2761
+                - id: heading_3021
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2762
+                - id: paragraph_3022
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_2763
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_3023
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_3024
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_3025
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_3026
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_3027
                   component: divider
                   props: {}
-                - id: heading_2764
+                - id: heading_3028
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2765
+                - id: paragraph_3029
                   component: paragraph
                   props:
                     text: Needs review
-                - id: button_2755
+                - id: button_3015
                   component: button
                   props:
                     label: Ask agent
@@ -242,10 +330,10 @@ page:
                       value: Needs review · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2766
+                - id: button_3030
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -256,7 +344,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2771
+        - id: text_3035
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_3036
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_3037
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

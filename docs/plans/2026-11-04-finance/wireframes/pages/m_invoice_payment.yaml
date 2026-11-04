@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8428
+        - id: row_9382
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8426
+            - id: button_9380
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice
-            - id: icon_8427
+            - id: icon_9381
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8425
+            - id: heading_9379
               component: heading
               props:
                 text: Invoice payment · £450.00
                 level: 1
               size:
                 width: 180
-            - id: button_8424
+            - id: button_9378
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8436
+        - id: divider_9390
           component: divider
           props: {}
         - id: paragraph_1005
@@ -123,7 +123,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8437
+        - id: text_9391
           component: text
           props:
             text: Northstar · Studio
@@ -137,31 +137,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8429
+        - id: heading_9383
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8430
+        - id: paragraph_9384
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_8431
+        - id: divider_9385
           component: divider
           props: {}
-        - id: heading_8432
+        - id: heading_9386
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8433
+        - id: paragraph_9387
           component: paragraph
           props:
             text: Invoice payment · £450.00
-        - id: button_8423
+        - id: button_9377
           component: button
           props:
             label: Ask agent
@@ -174,10 +174,10 @@ page:
               value: Invoice payment · £450.00 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8434
+        - id: button_9388
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

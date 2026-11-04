@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9130
+        - id: row_10047
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9128
+            - id: button_10045
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_locale
-            - id: icon_9129
+            - id: icon_10046
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9127
+            - id: heading_10044
               component: heading
               props:
                 text: Locale example · Czech
                 level: 1
               size:
                 width: 180
-            - id: button_9126
+            - id: button_10043
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9138
+        - id: divider_10052
           component: divider
           props: {}
         - id: paragraph_1454
@@ -95,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9139
+        - id: text_10053
           component: text
           props:
             text: Northstar · Studio
@@ -109,30 +109,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9131
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9132
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_9133
-          component: divider
-          props: {}
-        - id: heading_9134
+        - id: heading_10048
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9135
+        - id: paragraph_10049
           component: paragraph
           props:
             text: Locale example · Czech
-        - id: button_9125
+        - id: button_10042
           component: button
           props:
             label: Ask agent
@@ -145,10 +131,10 @@ page:
               value: Locale example · Czech · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9136
+        - id: button_10050
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

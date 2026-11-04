@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8172
+        - id: row_9140
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8170
+            - id: button_9138
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_match
-            - id: icon_8171
+            - id: icon_9139
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8169
+            - id: heading_9137
               component: heading
               props:
                 text: Resolve £24.60 difference
                 level: 1
               size:
                 width: 180
-            - id: button_8168
+            - id: button_9136
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8180
+        - id: divider_9145
           component: divider
           props: {}
         - id: alert_1833
@@ -88,7 +88,7 @@ page:
                 - id: text_1834
                   component: text
                   props:
-                    text: Supplier refund · Main account
+                    text: Paper Depot refund · Main account
                 - id: text_1835
                   component: text
                   props:
@@ -118,12 +118,12 @@ page:
             - id: button_1840
               component: button
               props:
-                label: Review matches
+                label: Match this refund
                 variant: primary
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_reconcile_match
+                  targetRoute: m_reconcile_ready
             - id: button_1841
               component: button
               props:
@@ -145,7 +145,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8181
+        - id: text_9146
           component: text
           props:
             text: Northstar · Studio
@@ -159,30 +159,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_8173
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_8174
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_8175
-          component: divider
-          props: {}
-        - id: heading_8176
+        - id: heading_9141
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8177
+        - id: paragraph_9142
           component: paragraph
           props:
             text: Resolve £24.60 difference
-        - id: button_8167
+        - id: button_9135
           component: button
           props:
             label: Ask agent
@@ -195,10 +181,10 @@ page:
               value: Resolve £24.60 difference · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8178
+        - id: button_9143
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

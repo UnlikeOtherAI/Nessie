@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4521
+        - id: row_5053
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4519
+            - id: button_5050
               component: button
               props:
                 label: Back
@@ -35,17 +35,26 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_4520
+            - id: icon_5051
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4518
+            - id: heading_5049
               component: heading
               props:
                 text: Transaction templates
                 level: 1
-            - id: button_4517
+            - id: button_5052
+              component: button
+              props:
+                label: New template
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: template_edit
+            - id: button_5048
               component: button
               props:
                 label: Help / chat
@@ -55,19 +64,32 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_templates
-        - id: divider_4531
+        - id: divider_5063
           component: divider
           props: {}
-        - id: split_4530
+        - id: split_5062
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4529
+            - id: stack_5061
               component: stack
               props:
                 gap: 20
               children:
+                - id: tab_bar_2434
+                  component: tab_bar
+                  props:
+                    tabs:
+                      - label: List
+                        route: transactions
+                        active: false
+                      - label: Calendar
+                        route: transaction_calendar
+                        active: false
+                      - label: Templates
+                        route: templates
+                        active: true
                 - id: section_1193
                   component: section
                   props: {}
@@ -105,15 +127,6 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-                - id: button_1194
-                  component: button
-                  props:
-                    label: New template
-                    variant: primary
-                    size: lg
-                  interaction:
-                    - type: navigation
-                      targetRoute: template_edit
                 - id: section_2223
                   component: section
                   props: {}
@@ -188,7 +201,7 @@ page:
                       component: icon
                       props:
                         name: chevron-right
-            - id: section_4528
+            - id: section_5060
               component: section
               props: {}
               surface: false
@@ -209,31 +222,30 @@ page:
                   sizeKey: help_size_templates
                   collapsedKey: help_templates
               children:
-                - id: heading_4522
+                - id: heading_5054
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4523
+                - id: paragraph_5055
                   component: paragraph
                   props:
                     text: >-
-                      Schedules create dated bookkeeping entries, not bank payments. Review the next
-                      occurrences, currency and account before saving. Pausing leaves existing entries intact;
-                      missed entries require an explicit decision.
-                - id: divider_4524
+                      A template remembers common transaction details. Review the actual date, amount and
+                      currency before saving a new entry. Templates do not create entries on a schedule.
+                - id: divider_5056
                   component: divider
                   props: {}
-                - id: heading_4525
+                - id: heading_5057
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4526
+                - id: paragraph_5058
                   component: paragraph
                   props:
                     text: Transaction templates
-                - id: button_4516
+                - id: button_5047
                   component: button
                   props:
                     label: Ask agent
@@ -246,10 +258,10 @@ page:
                       value: Transaction templates · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4527
+                - id: button_5059
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -260,7 +272,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4532
+        - id: text_5064
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5065
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5066
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: true
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

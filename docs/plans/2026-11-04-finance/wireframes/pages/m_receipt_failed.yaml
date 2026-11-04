@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7469
+        - id: row_8425
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7467
+            - id: button_8423
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_problems
-            - id: icon_7468
+            - id: icon_8424
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7466
+            - id: heading_8422
               component: heading
               props:
                 text: Damaged_scan.pdf
                 level: 1
               size:
                 width: 180
-            - id: button_7465
+            - id: button_8421
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7477
+        - id: divider_8437
           component: divider
           props: {}
         - id: badge_408
@@ -111,7 +111,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7478
+        - id: text_8438
           component: text
           props:
             text: Northstar · Studio
@@ -125,32 +125,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7470
+        - id: heading_8426
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7471
+        - id: paragraph_8427
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7472
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8428
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8429
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8430
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8431
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8432
           component: divider
           props: {}
-        - id: heading_7473
+        - id: heading_8433
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7474
+        - id: paragraph_8434
           component: paragraph
           props:
             text: Damaged_scan.pdf
-        - id: button_7464
+        - id: button_8420
           component: button
           props:
             label: Ask agent
@@ -163,10 +175,10 @@ page:
               value: Damaged_scan.pdf · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7475
+        - id: button_8435
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

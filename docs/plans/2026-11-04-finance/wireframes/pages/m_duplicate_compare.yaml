@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7587
+        - id: row_8575
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7585
+            - id: button_8573
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: icon_7586
+            - id: icon_8574
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7584
+            - id: heading_8572
               component: heading
               props:
                 text: Compare duplicate receipts
                 level: 1
               size:
                 width: 180
-            - id: button_7583
+            - id: button_8571
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7595
+        - id: divider_8587
           component: divider
           props: {}
         - id: grid_476
@@ -85,13 +85,6 @@ page:
                   component: paragraph
                   props:
                     text: OL-1082 · 2 Nov · £120.00 · uploaded by you
-                - id: checkbox_470
-                  component: checkbox
-                  props:
-                    label: Keep this receipt
-                    checked: true
-                  stateBindings:
-                    checked: "{{appState.prototype_checked}}"
             - id: section_475
               component: section
               props:
@@ -111,11 +104,14 @@ page:
                   component: paragraph
                   props:
                     text: OL-1082 · 2 Nov · £120.00 · received by email
-                - id: checkbox_474
-                  component: checkbox
-                  props:
-                    label: Keep this receipt
-                    checked: false
+        - id: select_2386
+          component: select
+          props:
+            label: Keep one document
+            options:
+              - First upload
+              - Email copy
+            placeholder: First upload
         - id: row_479
           component: row
           props:
@@ -126,7 +122,7 @@ page:
             - id: button_477
               component: button
               props:
-                label: Review duplicate decision
+                label: Continue
                 variant: primary
                 size: lg
               interaction:
@@ -144,7 +140,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7596
+        - id: text_8588
           component: text
           props:
             text: Northstar · Studio
@@ -158,32 +154,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7588
+        - id: heading_8576
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7589
+        - id: paragraph_8577
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7590
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8578
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8579
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8580
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8581
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8582
           component: divider
           props: {}
-        - id: heading_7591
+        - id: heading_8583
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7592
+        - id: paragraph_8584
           component: paragraph
           props:
             text: Compare duplicate receipts
-        - id: button_7582
+        - id: button_8570
           component: button
           props:
             label: Ask agent
@@ -196,10 +204,10 @@ page:
               value: Compare duplicate receipts · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7593
+        - id: button_8585
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

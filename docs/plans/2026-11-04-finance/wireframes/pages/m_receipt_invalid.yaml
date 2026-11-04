@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10100
+        - id: row_10890
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10098
+            - id: button_10888
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_10099
+            - id: icon_10889
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10097
+            - id: heading_10887
               component: heading
               props:
-                text: Check receipt amounts
+                text: OfficeLab · check amounts
                 level: 1
               size:
                 width: 180
-            - id: button_10096
+            - id: button_10886
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10108
+        - id: divider_10902
           component: divider
           props: {}
         - id: alert_1929
@@ -65,6 +65,25 @@ page:
           props:
             text: The £120.00 total does not match £100.00 net plus £25.00 tax. The receipt remains Needs review.
             variant: warning
+        - id: input_2400
+          component: input
+          props:
+            label: Net amount · GBP
+            value: "100.00"
+            inputType: text
+        - id: input_2401
+          component: input
+          props:
+            label: Tax amount · GBP
+            value: "25.00"
+            inputType: text
+            help: "Check against the original: £20.00."
+        - id: input_2402
+          component: input
+          props:
+            label: Total amount · GBP
+            value: "120.00"
+            inputType: text
         - id: row_1932
           component: row
           props:
@@ -93,7 +112,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10109
+        - id: text_10903
           component: text
           props:
             text: Northstar · Studio
@@ -107,32 +126,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_10101
+        - id: heading_10891
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10102
+        - id: paragraph_10892
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_10103
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_10893
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_10894
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_10895
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_10896
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_10897
           component: divider
           props: {}
-        - id: heading_10104
+        - id: heading_10898
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10105
+        - id: paragraph_10899
           component: paragraph
           props:
-            text: Check receipt amounts
-        - id: button_10095
+            text: OfficeLab · OL-1082
+        - id: button_10885
           component: button
           props:
             label: Ask agent
@@ -142,13 +173,13 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Check receipt amounts · Studio team
+              value: OfficeLab · OL-1082 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10106
+        - id: button_10900
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

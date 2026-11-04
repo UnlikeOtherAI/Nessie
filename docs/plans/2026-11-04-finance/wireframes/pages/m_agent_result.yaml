@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9466
+        - id: row_10323
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9464
+            - id: button_10321
               component: button
               props:
                 label: Back
@@ -36,36 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_review
-            - id: icon_9465
+            - id: icon_10322
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9463
+            - id: heading_10320
               component: heading
               props:
                 text: Category changes applied
                 level: 1
               size:
                 width: 180
-            - id: button_9462
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_9471
+        - id: divider_10326
           component: divider
           props: {}
         - id: paragraph_1663
           component: paragraph
           props:
             text: >-
-              Finance assistant: OfficeLab is now Office supplies. Eurotrain changed since the proposal, so I
-              left it unchanged.
+              CFO: OfficeLab is now Office supplies. Eurotrain changed since the proposal, so I left it
+              unchanged.
         - id: row_1667
           component: row
           props:
@@ -107,37 +98,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9472
+        - id: text_10327
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9467
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9468
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9469
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

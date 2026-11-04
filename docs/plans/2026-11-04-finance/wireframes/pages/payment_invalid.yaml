@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5915
+        - id: row_6434
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5913
+            - id: button_6432
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: payment_new
-            - id: icon_5914
+            - id: icon_6433
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5912
+            - id: heading_6431
               component: heading
               props:
                 text: Check payment amount
                 level: 1
-            - id: button_5911
+            - id: button_6430
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_payment_invalid
-        - id: divider_5925
+        - id: divider_6444
           component: divider
           props: {}
-        - id: split_5924
+        - id: split_6443
           component: split
           props:
             gap: 20
           children:
-            - id: stack_5923
+            - id: stack_6442
               component: stack
               props:
                 gap: 20
@@ -104,7 +104,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: payment_pick
-            - id: section_5922
+            - id: section_6441
               component: section
               props: {}
               surface: false
@@ -125,31 +125,31 @@ page:
                   sizeKey: help_size_payment_invalid
                   collapsedKey: help_payment_invalid
               children:
-                - id: heading_5916
+                - id: heading_6435
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_5917
+                - id: paragraph_6436
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_5918
+                - id: divider_6437
                   component: divider
                   props: {}
-                - id: heading_5919
+                - id: heading_6438
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_5920
+                - id: paragraph_6439
                   component: paragraph
                   props:
                     text: Check payment amount
-                - id: button_5910
+                - id: button_6429
                   component: button
                   props:
                     label: Ask agent
@@ -162,10 +162,10 @@ page:
                       value: Check payment amount · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_5921
+                - id: button_6440
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -176,7 +176,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5926
+        - id: text_6445
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6446
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6447
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: true
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

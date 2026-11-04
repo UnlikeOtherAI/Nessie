@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_10370
+        - id: row_11195
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_10368
+            - id: button_11193
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_bill
-            - id: icon_10369
+            - id: icon_11194
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_10367
+            - id: heading_11192
               component: heading
               props:
                 text: Link payment · SP-224
                 level: 1
               size:
                 width: 180
-            - id: button_10366
+            - id: button_11191
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_10378
+        - id: divider_11207
           component: divider
           props: {}
         - id: paragraph_2052
@@ -119,7 +119,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_10379
+        - id: text_11208
           component: text
           props:
             text: Northstar · Studio
@@ -133,32 +133,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_10371
+        - id: heading_11196
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_10372
+        - id: paragraph_11197
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_10373
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_11198
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_11199
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_11200
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_11201
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_11202
           component: divider
           props: {}
-        - id: heading_10374
+        - id: heading_11203
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_10375
+        - id: paragraph_11204
           component: paragraph
           props:
             text: Link payment · SP-224
-        - id: button_10365
+        - id: button_11190
           component: button
           props:
             label: Ask agent
@@ -171,10 +183,10 @@ page:
               value: Link payment · SP-224 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_10376
+        - id: button_11205
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

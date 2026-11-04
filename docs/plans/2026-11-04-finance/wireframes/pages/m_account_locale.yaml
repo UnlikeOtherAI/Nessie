@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9115
+        - id: row_10032
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9113
+            - id: button_10030
               component: button
               props:
                 label: Back
@@ -36,28 +36,28 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reporting_preferences
-            - id: icon_9114
+            - id: icon_10031
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9112
+            - id: heading_10029
               component: heading
               props:
                 text: Your settings · language
                 level: 1
               size:
                 width: 180
-            - id: button_9111
+            - id: button_10028
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9123
+        - id: divider_10037
           component: divider
           props: {}
         - id: select_1449
@@ -73,12 +73,10 @@ page:
               - Italiano
               - Español
             placeholder: English (UK)
-        - id: paragraph_1450
+        - id: paragraph_2436
           component: paragraph
           props:
-            text: >-
-              This is the existing account-level language preference, shared with UOA. It changes labels and
-              formatting, not amounts or currencies.
+            text: This is your Nessie language. It changes labels and number formats, not amounts or currencies.
         - id: row_1453
           component: row
           props:
@@ -95,11 +93,23 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reporting_preferences
-            - id: button_1452
+        - id: divider_10038
+          component: divider
+          props: {}
+        - id: section_10040
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_10039
               component: button
               props:
-                label: Preview Czech number formatting
-                variant: secondary
+                label: Czech formatting
+                variant: link
                 size: lg
               interaction:
                 - type: navigation
@@ -107,7 +117,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9124
+        - id: text_10041
           component: text
           props:
             text: Northstar · Studio
@@ -121,30 +131,16 @@ page:
         - escape
         - button
       content:
-        - id: heading_9116
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9117
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: divider_9118
-          component: divider
-          props: {}
-        - id: heading_9119
+        - id: heading_10033
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_9120
+        - id: paragraph_10034
           component: paragraph
           props:
             text: Your settings · language
-        - id: button_9110
+        - id: button_10027
           component: button
           props:
             label: Ask agent
@@ -157,10 +153,10 @@ page:
               value: Your settings · language · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_9121
+        - id: button_10035
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

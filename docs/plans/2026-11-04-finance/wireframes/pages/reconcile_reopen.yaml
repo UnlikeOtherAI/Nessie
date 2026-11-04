@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3978
+        - id: row_4455
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3976
+            - id: button_4453
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_transaction
-            - id: icon_3977
+            - id: icon_4454
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3975
+            - id: heading_4452
               component: heading
               props:
-                text: Reopen November statement?
+                text: Reopen Statement to 3 November?
                 level: 1
-            - id: button_3974
+            - id: button_4451
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_reconcile_reopen
-        - id: divider_3988
+        - id: divider_4462
           component: divider
           props: {}
-        - id: split_3987
+        - id: split_4461
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3986
+            - id: stack_4460
               component: stack
               props:
                 gap: 20
@@ -105,7 +105,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: statement
-            - id: section_3985
+            - id: section_4459
               component: section
               props: {}
               surface: false
@@ -126,30 +126,16 @@ page:
                   sizeKey: help_size_reconcile_reopen
                   collapsedKey: help_reconcile_reopen
               children:
-                - id: heading_3979
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_3980
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_3981
-                  component: divider
-                  props: {}
-                - id: heading_3982
+                - id: heading_4456
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3983
+                - id: paragraph_4457
                   component: paragraph
                   props:
-                    text: Reopen November statement?
-                - id: button_3973
+                    text: Reopen Statement to 3 November?
+                - id: button_4450
                   component: button
                   props:
                     label: Ask agent
@@ -159,13 +145,13 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Reopen November statement? · Studio team
+                      value: Reopen Statement to 3 November? · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3984
+                - id: button_4458
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -176,7 +162,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3989
+        - id: text_4463
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4464
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4465
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: true
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

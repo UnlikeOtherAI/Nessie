@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8353
+        - id: row_9304
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8351
+            - id: button_9302
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_draft
-            - id: icon_8352
+            - id: icon_9303
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8350
+            - id: heading_9301
               component: heading
               props:
                 text: Invoice preview
                 level: 1
               size:
                 width: 180
-            - id: button_8349
+            - id: button_9300
               component: button
               props:
                 label: Help / chat
@@ -57,9 +57,17 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8361
+        - id: divider_9312
           component: divider
           props: {}
+        - id: paragraph_2489
+          component: paragraph
+          props:
+            text: "Northstar Studio Ltd · 10 Example Street, London · Tax registration: GB SAMPLE 001"
+        - id: paragraph_2490
+          component: paragraph
+          props:
+            text: Pay to Northstar Studio · SAMPLE ACCOUNT — not payable · reference INV-015
         - id: section_963
           component: section
           props:
@@ -74,24 +82,27 @@ page:
               props:
                 text: INV-015 · issue 4 November · due 18 November 2026
             - id: table_961
-              component: table
+              component: stack
               props:
-                columns:
-                  - key: c0
-                    label: Line
-                  - key: c1
-                    label: Net
-                  - key: c2
-                    label: Tax
-                  - key: c3
-                    label: Total
-                rows:
-                  - c0: Design services
-                    c1: £500.00
-                    c2: £100.00
-                    c3: £600.00
-              size:
-                width: 100%
+                gap: 16
+              children:
+                - id: table_9313
+                  component: table
+                  props:
+                    columns:
+                      - key: c0
+                        label: Field
+                      - key: c1
+                        label: Value
+                    rows:
+                      - c0: Line
+                        c1: Design services
+                      - c0: Net
+                        c1: £500.00
+                      - c0: Tax
+                        c1: £100.00
+                      - c0: Total
+                        c1: £600.00
             - id: paragraph_962
               component: paragraph
               props:
@@ -121,10 +132,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_export
+        - id: button_2433
+          component: button
+          props:
+            label: Issue invoice
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_issue
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8362
+        - id: text_9314
           component: text
           props:
             text: Northstar · Studio
@@ -138,31 +158,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8354
+        - id: heading_9305
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8355
+        - id: paragraph_9306
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_8356
+        - id: divider_9307
           component: divider
           props: {}
-        - id: heading_8357
+        - id: heading_9308
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8358
+        - id: paragraph_9309
           component: paragraph
           props:
             text: Invoice preview
-        - id: button_8348
+        - id: button_9299
           component: button
           props:
             label: Ask agent
@@ -175,10 +195,10 @@ page:
               value: Invoice preview · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8359
+        - id: button_9310
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

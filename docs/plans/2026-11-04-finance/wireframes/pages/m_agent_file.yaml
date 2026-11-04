@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9514
+        - id: row_10366
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9512
+            - id: button_10364
               component: button
               props:
                 label: Back
@@ -36,57 +36,76 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_export_done
-            - id: icon_9513
+            - id: icon_10365
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9511
+            - id: heading_10363
               component: heading
               props:
                 text: Attachment preview
                 level: 1
               size:
                 width: 180
-            - id: button_9510
-              component: button
-              props:
-                label: Help
-                variant: ghost
-                size: lg
-              interaction:
-                - type: open_overlay
-                  targetOverlay: page_help
-        - id: divider_9519
+        - id: divider_10369
           component: divider
           props: {}
         - id: paragraph_1694
           component: paragraph
           props:
             text: ready-receipts-november.xlsx · prototype preview
-        - id: table_1695
-          component: table
+        - id: table_2399
+          component: stack
           props:
-            columns:
-              - key: c0
-                label: Supplier
-              - key: c1
-                label: Date
-              - key: c2
-                label: Total
-              - key: c3
-                label: Currency
-            rows:
-              - c0: Harbour Cafe
-                c1: 1 Nov 2026
-                c2: "24.60"
-                c3: GBP
-              - c0: OfficeLab
-                c1: 2 Nov 2026
-                c2: "120.00"
-                c3: GBP
-          size:
-            width: 100%
+            gap: 16
+          children:
+            - id: table_10370
+              component: table
+              props:
+                columns:
+                  - key: c0
+                    label: Field
+                  - key: c1
+                    label: Value
+                rows:
+                  - c0: Supplier
+                    c1: Harbour Cafe
+                  - c0: Date
+                    c1: 1 Nov
+                  - c0: Reference
+                    c1: HC-018
+                  - c0: Net
+                    c1: "20.50"
+                  - c0: Tax
+                    c1: "4.10"
+                  - c0: Total
+                    c1: "24.60"
+                  - c0: Currency
+                    c1: GBP
+            - id: table_10371
+              component: table
+              props:
+                columns:
+                  - key: c0
+                    label: Field
+                  - key: c1
+                    label: Value
+                rows:
+                  - c0: Supplier
+                    c1: OfficeLab
+                  - c0: Date
+                    c1: 2 Nov
+                  - c0: Reference
+                    c1: OL-1082
+                  - c0: Net
+                    c1: "100.00"
+                  - c0: Tax
+                    c1: "20.00"
+                  - c0: Total
+                    c1: "120.00"
+                  - c0: Currency
+                    c1: GBP
         - id: row_1698
           component: row
           props:
@@ -115,37 +134,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9520
+        - id: text_10372
           component: text
           props:
             text: Northstar · Studio
-  overlays:
-    - id: page_help
-      type: drawer_right
-      size:
-        width: 94%
-      dismissOn:
-        - backdrop
-        - escape
-        - button
-      content:
-        - id: heading_9515
-          component: heading
-          props:
-            text: Help
-            level: 2
-        - id: paragraph_9516
-          component: paragraph
-          props:
-            text: >-
-              Work with this team’s records. Open a row for its details. Your agent can inspect the current
-              page and help with the same actions you can perform.
-        - id: button_9517
-          component: button
-          props:
-            label: Close help
-            variant: ghost
-            size: lg
-          interaction:
-            - type: close_overlay
-              targetOverlay: page_help

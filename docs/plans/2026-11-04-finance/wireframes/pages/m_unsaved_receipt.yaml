@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7513
+        - id: row_8481
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7511
+            - id: button_8479
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_7512
+            - id: icon_8480
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_7510
+            - id: heading_8478
               component: heading
               props:
-                text: Keep your changes?
+                text: Keep your OfficeLab changes?
                 level: 1
               size:
                 width: 180
-            - id: button_7509
+            - id: button_8477
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_7521
+        - id: divider_8493
           component: divider
           props: {}
         - id: paragraph_441
@@ -103,7 +103,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7522
+        - id: text_8494
           component: text
           props:
             text: Northstar · Studio
@@ -117,32 +117,44 @@ page:
         - escape
         - button
       content:
-        - id: heading_7514
+        - id: heading_8482
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_7515
+        - id: paragraph_8483
           component: paragraph
           props:
-            text: >-
-              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
-              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
-              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
-              before marking ready.
-        - id: divider_7516
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8484
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8485
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8486
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8487
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8488
           component: divider
           props: {}
-        - id: heading_7517
+        - id: heading_8489
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_7518
+        - id: paragraph_8490
           component: paragraph
           props:
-            text: Keep your changes?
-        - id: button_7508
+            text: OfficeLab · OL-1082
+        - id: button_8476
           component: button
           props:
             label: Ask agent
@@ -152,13 +164,13 @@ page:
             - type: set_state
               scope: app
               stateKey: finance_context
-              value: Keep your changes? · Studio team
+              value: OfficeLab · OL-1082 · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_7519
+        - id: button_8491
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

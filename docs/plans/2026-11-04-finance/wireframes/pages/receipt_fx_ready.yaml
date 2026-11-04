@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6218
+        - id: row_6756
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6216
+            - id: button_6754
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_6217
+            - id: icon_6755
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6215
+            - id: heading_6753
               component: heading
               props:
                 text: Eurotrain · ET-432
                 level: 1
-            - id: button_6214
+            - id: button_6752
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_fx_ready
-        - id: divider_6228
+        - id: divider_6770
           component: divider
           props: {}
-        - id: split_6227
+        - id: split_6769
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6226
+            - id: stack_6768
               component: stack
               props:
                 gap: 20
@@ -90,7 +90,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: receipts
-            - id: section_6225
+            - id: section_6767
               component: section
               props: {}
               surface: false
@@ -111,32 +111,44 @@ page:
                   sizeKey: help_size_receipt_fx_ready
                   collapsedKey: help_receipt_fx_ready
               children:
-                - id: heading_6219
+                - id: heading_6757
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6220
+                - id: paragraph_6758
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_6221
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_6759
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_6760
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_6761
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_6762
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_6763
                   component: divider
                   props: {}
-                - id: heading_6222
+                - id: heading_6764
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6223
+                - id: paragraph_6765
                   component: paragraph
                   props:
                     text: Eurotrain · ET-432
-                - id: button_6213
+                - id: button_6751
                   component: button
                   props:
                     label: Ask agent
@@ -149,10 +161,10 @@ page:
                       value: Eurotrain · ET-432 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6224
+                - id: button_6766
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -163,7 +175,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6229
+        - id: text_6771
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6772
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6773
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

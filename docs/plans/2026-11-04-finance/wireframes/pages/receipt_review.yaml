@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2895
+        - id: row_3203
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2893
+            - id: button_3201
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_queue
-            - id: icon_2894
+            - id: icon_3202
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2892
+            - id: heading_3200
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
-            - id: button_2891
+            - id: button_3199
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_review
-        - id: divider_2905
+        - id: divider_3217
           component: divider
           props: {}
-        - id: split_2904
+        - id: split_3216
           component: split
           props:
             gap: 20
           children:
-            - id: stack_2903
+            - id: stack_3215
               component: stack
               props:
                 gap: 20
@@ -76,7 +76,9 @@ page:
                 - id: alert_280
                   component: alert
                   props:
-                    text: Choose a category, then check the extracted amounts against the original.
+                    text: >-
+                      Suggested category: Office supplies. Confirm it, then check the amounts against the
+                      original.
                     variant: warning
                 - id: tab_bar_281
                   component: tab_bar
@@ -274,7 +276,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: unsaved_receipt
-            - id: section_2902
+            - id: section_3214
               component: section
               props: {}
               surface: false
@@ -295,32 +297,44 @@ page:
                   sizeKey: help_size_receipt_review
                   collapsedKey: help_receipt_review
               children:
-                - id: heading_2896
+                - id: heading_3204
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_2897
+                - id: paragraph_3205
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_2898
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_3206
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_3207
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_3208
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_3209
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_3210
                   component: divider
                   props: {}
-                - id: heading_2899
+                - id: heading_3211
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_2900
+                - id: paragraph_3212
                   component: paragraph
                   props:
                     text: OfficeLab · OL-1082
-                - id: button_2890
+                - id: button_3198
                   component: button
                   props:
                     label: Ask agent
@@ -333,10 +347,10 @@ page:
                       value: OfficeLab · OL-1082 · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_2901
+                - id: button_3213
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -347,7 +361,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2906
+        - id: text_3218
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_3219
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_3220
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3637
+        - id: row_4131
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3635
+            - id: button_4129
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: credit_note
-            - id: icon_3636
+            - id: icon_4130
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3634
+            - id: heading_4128
               component: heading
               props:
                 text: Link refund
                 level: 1
-            - id: button_3633
+            - id: button_4127
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_refund
-        - id: divider_3647
+        - id: divider_4138
           component: divider
           props: {}
-        - id: split_3646
+        - id: split_4137
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3645
+            - id: stack_4136
               component: stack
               props:
                 gap: 20
@@ -99,7 +99,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: credit_note
-            - id: section_3644
+            - id: section_4135
               component: section
               props: {}
               surface: false
@@ -120,30 +120,16 @@ page:
                   sizeKey: help_size_refund
                   collapsedKey: help_refund
               children:
-                - id: heading_3638
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_3639
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_3640
-                  component: divider
-                  props: {}
-                - id: heading_3641
+                - id: heading_4132
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3642
+                - id: paragraph_4133
                   component: paragraph
                   props:
                     text: Link refund
-                - id: button_3632
+                - id: button_4126
                   component: button
                   props:
                     label: Ask agent
@@ -156,10 +142,10 @@ page:
                       value: Link refund · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3643
+                - id: button_4134
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -170,7 +156,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3648
+        - id: text_4139
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4140
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4141
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: true
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

@@ -20,34 +20,34 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9622
+        - id: row_10457
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_9621
+            - id: icon_10456
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9620
+            - id: heading_10455
               component: heading
               props:
                 text: Your access changed
                 level: 1
               size:
                 width: 240
-        - id: divider_9627
+        - id: divider_10460
           component: divider
           props: {}
-        - id: alert_1740
+        - id: alert_2438
           component: alert
           props:
             text: >-
-              You no longer have access to this team’s Finance records. The previous team’s content has been
-              cleared.
+              You no longer have access to Studio’s Finance records. Unsaved edits, agent requests and
+              downloads have stopped.
             variant: warning
         - id: paragraph_1741
           component: paragraph

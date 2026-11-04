@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3382
+        - id: row_3867
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3380
+            - id: button_3865
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_bulk
-            - id: icon_3381
+            - id: icon_3866
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3379
+            - id: heading_3864
               component: heading
               props:
                 text: Change category
                 level: 1
-            - id: button_3378
+            - id: button_3863
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_bulk_category
-        - id: divider_3392
+        - id: divider_3881
           component: divider
           props: {}
-        - id: split_3391
+        - id: split_3880
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3390
+            - id: stack_3879
               component: stack
               props:
                 gap: 20
@@ -106,7 +106,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_bulk
-            - id: section_3389
+            - id: section_3878
               component: section
               props: {}
               surface: false
@@ -127,32 +127,44 @@ page:
                   sizeKey: help_size_bulk_category
                   collapsedKey: help_bulk_category
               children:
-                - id: heading_3383
+                - id: heading_3868
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3384
+                - id: paragraph_3869
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_3385
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_3870
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_3871
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_3872
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_3873
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_3874
                   component: divider
                   props: {}
-                - id: heading_3386
+                - id: heading_3875
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3387
+                - id: paragraph_3876
                   component: paragraph
                   props:
-                    text: Change category
-                - id: button_3377
+                    text: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe
+                - id: button_3862
                   component: button
                   props:
                     label: Ask agent
@@ -162,13 +174,13 @@ page:
                     - type: set_state
                       scope: app
                       stateKey: finance_context
-                      value: Change category · Studio team
+                      value: 3 selected receipts · OfficeLab, Eurotrain and Harbour Cafe · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3388
+                - id: button_3877
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -179,7 +191,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3393
+        - id: text_3882
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_3883
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_3884
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

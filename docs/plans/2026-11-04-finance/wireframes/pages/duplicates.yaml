@@ -19,24 +19,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3195
+        - id: row_3614
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_3194
+            - id: icon_3613
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_3193
+            - id: heading_3612
               component: heading
               props:
                 text: Duplicate receipts
                 level: 1
-            - id: button_3192
+            - id: button_3611
               component: button
               props:
                 label: Help / chat
@@ -46,15 +46,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_duplicates
-        - id: divider_3205
+        - id: divider_3628
           component: divider
           props: {}
-        - id: split_3204
+        - id: split_3627
           component: split
           props:
             gap: 20
           children:
-            - id: stack_3203
+            - id: stack_3626
               component: stack
               props:
                 gap: 20
@@ -78,6 +78,8 @@ page:
                       - label: Problems
                         route: problems
                         active: false
+                      - label: To pay
+                        route: payables
                 - id: paragraph_459
                   component: paragraph
                   props:
@@ -137,7 +139,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: duplicate_history
-            - id: section_3202
+            - id: section_3625
               component: section
               props: {}
               surface: false
@@ -158,32 +160,44 @@ page:
                   sizeKey: help_size_duplicates
                   collapsedKey: help_duplicates
               children:
-                - id: heading_3196
+                - id: heading_3615
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_3197
+                - id: paragraph_3616
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_3198
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_3617
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_3618
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_3619
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_3620
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_3621
                   component: divider
                   props: {}
-                - id: heading_3199
+                - id: heading_3622
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_3200
+                - id: paragraph_3623
                   component: paragraph
                   props:
                     text: Duplicate receipts
-                - id: button_3191
+                - id: button_3610
                   component: button
                   props:
                     label: Ask agent
@@ -196,10 +210,10 @@ page:
                       value: Duplicate receipts · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_3201
+                - id: button_3624
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -210,7 +224,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3206
+        - id: text_3629
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_3630
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_3631
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

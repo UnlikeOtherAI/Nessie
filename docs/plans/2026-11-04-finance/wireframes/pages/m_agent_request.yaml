@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_9430
+        - id: row_10291
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_9428
+            - id: button_10289
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-            - id: icon_9429
+            - id: icon_10290
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_9427
+            - id: heading_10288
               component: heading
               props:
-                text: Finance assistant
+                text: CFO · conversation
                 level: 1
               size:
                 width: 180
-            - id: button_9426
+            - id: button_10287
               component: button
               props:
                 label: Help
@@ -57,9 +57,18 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_9435
+        - id: divider_10296
           component: divider
           props: {}
+        - id: button_2505
+          component: button
+          props:
+            label: Change agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_picker
         - id: text_1612
           component: text
           props:
@@ -71,12 +80,10 @@ page:
           props:
             text: Northstar · Studio team
             variant: outline
-        - id: paragraph_1614
+        - id: paragraph_2504
           component: paragraph
           props:
-            text: >-
-              Ask about these records, request a change, or describe the file you want. The agent uses your
-              current access.
+            text: Ask about Studio’s Finance, request a change, or describe the file you want.
         - id: textarea_1615
           component: textarea
           props:
@@ -103,7 +110,7 @@ page:
               component: button
               props:
                 label: Review receipt suggestions
-                variant: primary
+                variant: secondary
                 size: lg
               interaction:
                 - type: navigation
@@ -138,7 +145,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_9436
+        - id: text_10297
           component: text
           props:
             text: Northstar · Studio
@@ -152,21 +159,21 @@ page:
         - escape
         - button
       content:
-        - id: heading_9431
+        - id: heading_10292
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_9432
+        - id: paragraph_10293
           component: paragraph
           props:
             text: >-
-              This is the existing Nessie conversation surface, opened with the current page or selected
-              records. It does not create a second Finance chat system.
-        - id: button_9433
+              Your existing CFO conversation receives the current page or selected records. The agent uses
+              your current team access and granted tools.
+        - id: button_10294
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

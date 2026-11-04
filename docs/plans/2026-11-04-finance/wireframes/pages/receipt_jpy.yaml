@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6269
+        - id: row_6828
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6267
+            - id: button_6826
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_6268
+            - id: icon_6827
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_6266
+            - id: heading_6825
               component: heading
               props:
                 text: Tokyo Stationery · amount review
                 level: 1
-            - id: button_6265
+            - id: button_6824
               component: button
               props:
                 label: Help / chat
@@ -55,15 +55,15 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_receipt_jpy
-        - id: divider_6279
+        - id: divider_6842
           component: divider
           props: {}
-        - id: split_6278
+        - id: split_6841
           component: split
           props:
             gap: 20
           children:
-            - id: stack_6277
+            - id: stack_6840
               component: stack
               props:
                 gap: 20
@@ -107,16 +107,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: receipt_jpy_ready
-                    - id: button_2017
-                      component: button
-                      props:
-                        label: Check amount rules
-                        variant: secondary
-                        size: lg
-                      interaction:
-                        - type: navigation
-                          targetRoute: receipt_precision_error
-            - id: section_6276
+            - id: section_6839
               component: section
               props: {}
               surface: false
@@ -137,32 +128,44 @@ page:
                   sizeKey: help_size_receipt_jpy
                   collapsedKey: help_receipt_jpy
               children:
-                - id: heading_6270
+                - id: heading_6829
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_6271
+                - id: paragraph_6830
                   component: paragraph
                   props:
-                    text: >-
-                      Processing: original saved, extraction running. Needs review: check flagged fields.
-                      Ready: reviewed; does not mean paid, posted or reconciled. Duplicate: retained
-                      alternate, not another purchase. Failed: original retained; retry or enter details.
-                      Compare amounts with the original before marking ready.
-                - id: divider_6272
+                    text: "Processing: the original is saved; extraction is running."
+                - id: paragraph_6831
+                  component: paragraph
+                  props:
+                    text: "Needs review: check flagged fields."
+                - id: paragraph_6832
+                  component: paragraph
+                  props:
+                    text: "Ready: reviewed; not necessarily paid or reconciled."
+                - id: paragraph_6833
+                  component: paragraph
+                  props:
+                    text: "Duplicate: retained alternate, not another purchase."
+                - id: paragraph_6834
+                  component: paragraph
+                  props:
+                    text: "Failed: original retained; retry or enter details."
+                - id: divider_6835
                   component: divider
                   props: {}
-                - id: heading_6273
+                - id: heading_6836
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_6274
+                - id: paragraph_6837
                   component: paragraph
                   props:
                     text: Tokyo Stationery · amount review
-                - id: button_6264
+                - id: button_6823
                   component: button
                   props:
                     label: Ask agent
@@ -175,10 +178,10 @@ page:
                       value: Tokyo Stationery · amount review · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_6275
+                - id: button_6838
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -186,10 +189,101 @@ page:
                       scope: app
                       stateKey: help_receipt_jpy
                       value: true
+        - id: divider_6843
+          component: divider
+          props: {}
+        - id: section_6845
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_6844
+              component: button
+              props:
+                label: Invalid precision
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_precision_error
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6280
+        - id: text_6846
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_6847
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_6848
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: true
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

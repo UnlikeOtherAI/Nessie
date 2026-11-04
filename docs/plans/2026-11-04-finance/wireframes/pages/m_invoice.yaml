@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_8398
+        - id: row_9351
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_8396
+            - id: button_9349
               component: button
               props:
                 label: Back
@@ -36,19 +36,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_8397
+            - id: icon_9350
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_8395
+            - id: heading_9348
               component: heading
               props:
                 text: INV-014 · Oak & Co
                 level: 1
               size:
                 width: 180
-            - id: button_8394
+            - id: button_9347
               component: button
               props:
                 label: Help / chat
@@ -57,7 +57,7 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: divider_8406
+        - id: divider_9359
           component: divider
           props: {}
         - id: section_1977
@@ -225,10 +225,32 @@ page:
               scope: app
               key: invoice_014_paid
               equals: true
+        - id: table_2419
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: table_9360
+              component: table
+              props:
+                columns:
+                  - key: c0
+                    label: Field
+                  - key: c1
+                    label: Value
+                rows:
+                  - c0: Line
+                    c1: Design services
+                  - c0: Net
+                    c1: £1,000.00
+                  - c0: Tax
+                    c1: £200.00
+                  - c0: Total
+                    c1: £1,200.00
   injectables:
     - injectableId: team_label
       content:
-        - id: text_8407
+        - id: text_9361
           component: text
           props:
             text: Northstar · Studio
@@ -242,31 +264,31 @@ page:
         - escape
         - button
       content:
-        - id: heading_8399
+        - id: heading_9352
           component: heading
           props:
             text: Help
             level: 2
-        - id: paragraph_8400
+        - id: paragraph_9353
           component: paragraph
           props:
             text: >-
               Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
               actions. Link an existing bank transaction before creating another one. A credit note preserves
               the original invoice and its history.
-        - id: divider_8401
+        - id: divider_9354
           component: divider
           props: {}
-        - id: heading_8402
+        - id: heading_9355
           component: heading
           props:
             text: Chat about this page
             level: 2
-        - id: paragraph_8403
+        - id: paragraph_9356
           component: paragraph
           props:
             text: INV-014 · Oak & Co
-        - id: button_8393
+        - id: button_9346
           component: button
           props:
             label: Ask agent
@@ -279,10 +301,10 @@ page:
               value: INV-014 · Oak & Co · Studio team
             - type: navigation
               targetRoute: m_agent_request
-        - id: button_8404
+        - id: button_9357
           component: button
           props:
-            label: Close help
+            label: Close panel
             variant: ghost
             size: lg
           interaction:

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_7017
+        - id: row_7658
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_7015
+            - id: button_7656
               component: button
               props:
                 label: Back
@@ -35,45 +35,80 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: schedules
-            - id: icon_7016
+            - id: icon_7657
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_7014
+            - id: heading_7655
               component: heading
               props:
                 text: Scheduled entries · next page
                 level: 1
-            - id: button_7013
+            - id: button_7654
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_schedules_page_2
-        - id: divider_7027
+        - id: divider_7665
           component: divider
           props: {}
-        - id: split_7026
+        - id: split_7664
           component: split
           props:
             gap: 20
           children:
-            - id: stack_7025
+            - id: stack_7663
               component: stack
               props:
                 gap: 20
               children:
-                - id: paragraph_2299
+                - id: paragraph_2547
                   component: paragraph
                   props:
-                    text: >-
-                      Page 2 of 2 · no more records in this demonstration set. Selection is limited to
-                      explicitly selected records; changing pages does not select unseen rows.
+                    text: Older matching records · selection includes only the rows you explicitly choose.
+                - id: section_2553
+                  component: section
+                  props: {}
+                  surface: false
+                  layout:
+                    type: row
+                    gap: 12
+                    padding: 14
+                    align: center
+                  interaction:
+                    - type: navigation
+                      targetRoute: schedule_weekly_saved
+                  children:
+                    - id: stack_2550
+                      component: stack
+                      props:
+                        gap: 4
+                      size:
+                        width: 100%
+                      children:
+                        - id: text_2548
+                          component: text
+                          props:
+                            text: Weekly entry
+                        - id: text_2549
+                          component: text
+                          props:
+                            text: Main account · every Monday and Wednesday
+                            variant: meta
+                    - id: text_2551
+                      component: text
+                      props:
+                        text: £50.00
+                    - id: icon_2552
+                      component: icon
+                      props:
+                        name: chevron-right
                 - id: button_2300
                   component: button
                   props:
@@ -83,7 +118,7 @@ page:
                   interaction:
                     - type: navigation
                       targetRoute: schedules
-            - id: section_7024
+            - id: section_7662
               component: section
               props: {}
               surface: false
@@ -104,30 +139,16 @@ page:
                   sizeKey: help_size_schedules_page_2
                   collapsedKey: help_schedules_page_2
               children:
-                - id: heading_7018
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_7019
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_7020
-                  component: divider
-                  props: {}
-                - id: heading_7021
+                - id: heading_7659
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_7022
+                - id: paragraph_7660
                   component: paragraph
                   props:
                     text: Scheduled entries · next page
-                - id: button_7012
+                - id: button_7653
                   component: button
                   props:
                     label: Ask agent
@@ -140,10 +161,10 @@ page:
                       value: Scheduled entries · next page · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_7023
+                - id: button_7661
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -154,7 +175,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_7028
+        - id: text_7666
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_7667
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_7668
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: true
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

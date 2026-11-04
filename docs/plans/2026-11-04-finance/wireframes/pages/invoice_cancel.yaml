@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4199
+        - id: row_4703
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4197
+            - id: button_4701
               component: button
               props:
                 label: Back
@@ -35,17 +35,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice
-            - id: icon_4198
+            - id: icon_4702
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4196
+            - id: heading_4700
               component: heading
               props:
                 text: Credit or cancel invoice
                 level: 1
-            - id: button_4195
+            - id: button_4699
               component: button
               props:
                 label: Help / chat
@@ -55,25 +55,25 @@ page:
                 - type: toggle
                   scope: app
                   stateKey: help_invoice_cancel
-        - id: divider_4209
+        - id: divider_4713
           component: divider
           props: {}
-        - id: split_4208
+        - id: split_4712
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4207
+            - id: stack_4711
               component: stack
               props:
                 gap: 20
               children:
-                - id: alert_1019
+                - id: alert_2440
                   component: alert
                   props:
                     text: >-
-                      INV-014 already has a £450.00 payment. Cancelling must not erase the payment or its
-                      account entry.
+                      INV-014 already has a £450.00 payment, so it cannot be cancelled. A credit note reduces
+                      what Oak & Co owes and keeps the payment on record.
                     variant: warning
                 - id: row_1022
                   component: row
@@ -100,7 +100,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: invoice
-            - id: section_4206
+            - id: section_4710
               component: section
               props: {}
               surface: false
@@ -121,31 +121,31 @@ page:
                   sizeKey: help_size_invoice_cancel
                   collapsedKey: help_invoice_cancel
               children:
-                - id: heading_4200
+                - id: heading_4704
                   component: heading
                   props:
                     text: Help
                     level: 2
-                - id: paragraph_4201
+                - id: paragraph_4705
                   component: paragraph
                   props:
                     text: >-
                       Drafts can be edited. Issuing records the amount due; sending and receiving payment are
                       separate actions. Link an existing bank transaction before creating another one. A
                       credit note preserves the original invoice and its history.
-                - id: divider_4202
+                - id: divider_4706
                   component: divider
                   props: {}
-                - id: heading_4203
+                - id: heading_4707
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4204
+                - id: paragraph_4708
                   component: paragraph
                   props:
                     text: Credit or cancel invoice
-                - id: button_4194
+                - id: button_4698
                   component: button
                   props:
                     label: Ask agent
@@ -158,10 +158,10 @@ page:
                       value: Credit or cancel invoice · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4205
+                - id: button_4709
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -172,7 +172,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4210
+        - id: text_4714
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4715
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4716
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: true
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

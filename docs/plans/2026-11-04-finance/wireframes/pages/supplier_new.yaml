@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4334
+        - id: row_4849
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4332
+            - id: button_4847
               component: button
               props:
                 label: Back
@@ -35,35 +35,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: suppliers
-            - id: icon_4333
+            - id: icon_4848
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4331
+            - id: heading_4846
               component: heading
               props:
                 text: Supplier details
                 level: 1
-            - id: button_4330
+            - id: button_4845
               component: button
               props:
-                label: Help / chat
+                label: Chat
                 variant: ghost
                 size: lg
               interaction:
                 - type: toggle
                   scope: app
                   stateKey: help_supplier_new
-        - id: divider_4344
+        - id: divider_4856
           component: divider
           props: {}
-        - id: split_4343
+        - id: split_4855
           component: split
           props:
             gap: 20
           children:
-            - id: stack_4342
+            - id: stack_4854
               component: stack
               props:
                 gap: 20
@@ -117,7 +117,7 @@ page:
                       interaction:
                         - type: navigation
                           targetRoute: suppliers
-            - id: section_4341
+            - id: section_4853
               component: section
               props: {}
               surface: false
@@ -138,30 +138,16 @@ page:
                   sizeKey: help_size_supplier_new
                   collapsedKey: help_supplier_new
               children:
-                - id: heading_4335
-                  component: heading
-                  props:
-                    text: Help
-                    level: 2
-                - id: paragraph_4336
-                  component: paragraph
-                  props:
-                    text: >-
-                      Work with this team’s records. Open a row for its details. Your agent can inspect the
-                      current page and help with the same actions you can perform.
-                - id: divider_4337
-                  component: divider
-                  props: {}
-                - id: heading_4338
+                - id: heading_4850
                   component: heading
                   props:
                     text: Chat about this page
                     level: 2
-                - id: paragraph_4339
+                - id: paragraph_4851
                   component: paragraph
                   props:
                     text: Supplier details
-                - id: button_4329
+                - id: button_4844
                   component: button
                   props:
                     label: Ask agent
@@ -174,10 +160,10 @@ page:
                       value: Supplier details · Studio team
                     - type: navigation
                       targetRoute: agent_request
-                - id: button_4340
+                - id: button_4852
                   component: button
                   props:
-                    label: Close help
+                    label: Close panel
                     variant: ghost
                     size: lg
                   interaction:
@@ -188,7 +174,77 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4345
+        - id: text_4857
           component: text
           props:
             text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_4858
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_4859
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: true
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false
