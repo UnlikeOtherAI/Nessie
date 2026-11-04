@@ -131,16 +131,34 @@ says (`_CON.md`, `_aux.md`, `_COM1.txt`, `_.hidden notes.md`, `REPORT (2).md`,
    turns sync off; only a person turning it on here asks again.
    `folder-sync-stop-on-pull.test.ts`.
 
+## Fixed after the rehearsal (T13, each with a regression test)
+
+6. **New spreadsheets never synced.** A spreadsheet is created with no version
+   at all, and only batches triggered compaction, so a never-edited workbook
+   had no xlsx of record and stayed `no_content_yet`. The idle sweep now takes
+   a first version of a head with none and no unsaved batches within a tick
+   (`worker/test/db/spreadsheet-sweeps.test.ts`, `spreadsheet-compact.test.ts`,
+   `api/test/executor-daemon-sync-routes.test.ts`). The daemon routes render
+   through the process's one spreadsheet service.
+7. **Downloads hit the per-IP 120/min bucket.** Downloads have their own
+   windows: 600/min per executor after the signature, 1,200/min per IP before
+   it (`folder-sync-authority.test.ts`, `executor-daemon-sync-routes.test.ts`).
+8. **Pause in Nessie was noticed late.** Paused now refuses reads as well as
+   writes, and a waiting long-poll answers `PAUSED` within one fallback poll
+   (`folder-sync-authority.test.ts`).
+9. **Conflicted copies were named after the host.** The handshake carries the
+   computer's label from Nessie (`folder-sync-engine.test.ts`,
+   `folder-sync-path-mapping.test.ts`).
+10. **A move into another space's folder read as "no write access".** The
+    engine puts it back with a `moved_to_other_space` row and never marks the
+    page read-only (`folder-sync-cross-space-move.test.ts`).
+11. **Sync tab copy.** Only conflicted copies sit under "Needs your decision";
+    every other row is under "Notes from sync"; `access_removed` names the
+    space; the not-synced line counts items, not documents
+    (`admin/test/folder-sync-surfaces.test.ts`, `test:e2e:folder-sync`).
+
 ## Found, not fixed
 
-- **Empty spreadsheets never sync.** A spreadsheet's first version has no xlsx
-  rendition until a snapshot (idle, compaction, import), so a new spreadsheet
-  is `no_content_yet` until someone edits it and it idles. An imported workbook
-  synced at once, read-only. Either snapshot at creation or project the live head.
-- **Pause in Nessie is noticed late.** Reads stay allowed while paused, so an
-  idle daemon learns of the pause only at its next write or ten-minute report,
-  and keeps downloading meanwhile. Nothing is written; the console says Up to
-  date until then.
 - **One lost update — explained (T12).** Right after a Keep mine resolved on
   B, saves on A and B ended with B's save (v7, base v6) replacing A's line
   from v6; no copy, no row, no trash entry. The API log shows B fetching v6
@@ -157,15 +175,6 @@ says (`_CON.md`, `_aux.md`, `_COM1.txt`, `_.hidden notes.md`, `REPORT (2).md`,
   `folder-sync-keep-mine-race.test.ts`).
 - **Known simulator seed 642 fails** on this branch and on `a8dd351d67`
   without these fixes (`PC1: Shared is on disk but not in Nessie`).
-- The executor's `renderSpreadsheet` builds a second spreadsheet service per
-  process (`executor-daemon-sync-routes.ts`), against the context's own
-  "built once per process" rule.
-- Two computers on one host get the same conflicted-copy label (the host name),
-  not the computer's label.
-- Sync tab copy: an `access_removed` info row for a whole space sits under
-  "Needs your decision — both versions are kept until you choose" and says
-  "this document"; "4 documents stay in Nessie only" counts two excluded
-  spaces as documents.
 - A daemon restart while Nessie had sync turned off re-raised the request
   (the handshake asks again); fix 5 stops a running daemon doing it, but a
   daemon whose switch was already on before the fix still asks once.

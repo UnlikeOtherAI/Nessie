@@ -4,12 +4,13 @@ import test from 'node:test'
 
 import { loadConfig } from '@nessie/config'
 import { confirmFolderSync } from '@nessie/executor-manage'
+import { createSpreadsheetPage, createSpreadsheetService, createSpreadsheetSnapshot } from '@nessie/knowledge'
 import Fastify from 'fastify'
 
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import { rateLimitFor, resolveGlobalRateLimitBucket } from '../src/routes/auth-rate-limit.js'
 import { registerExecutorDaemonSyncRoutes } from '../src/routes/executor-daemon-sync-routes.js'
-import { seedSyncWorld, syncPrisma } from '../../packages/executor-manage/test/folder-sync-fixture.js'
+import { goLive, seedSyncWorld, syncPrisma } from '../../packages/executor-manage/test/folder-sync-fixture.js'
 
 /**
  * The daemon's folder-sync routes over HTTP (docs/standards/folder-sync.md →
@@ -124,19 +125,138 @@ dbTest('the sync routes answer the contract over HTTP', async () => {
   }
 })
 
+dbTest('a new spreadsheet reaches the mirror through the process\'s one spreadsheet service', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  const touched = new Set<string>()
+  const real = createSpreadsheetService({
+    prisma, fileService: world.fileService,
+    createPage: (input) => world.provider.createPage(input),
+    addFileVersion: (input) => world.provider.addFileVersion(input),
+  })
+  // The renderer must read the instance it is handed, never build its own.
+  const service = new Proxy(real, { get: (target, key, receiver) => {
+    touched.add(String(key))
+    return Reflect.get(target, key, receiver)
+  } })
+  const app = Fastify({ logger: false })
+  registerRawBodyJsonParser(app)
+  registerExecutorDaemonSyncRoutes(app, {
+    prisma, config: loadConfig({ argv: [], env: {} }), fileService: world.fileService,
+    humanAuthority: world.deps.humanAuthority, sharedModelClient: null,
+  } as never, { service } as never)
+  await app.ready()
+  try {
+    await goLive(prisma, world)
+    const sheet = await createSpreadsheetPage(real, {
+      organizationId: world.organizationId, projectId: world.project.id, spaceId: world.spaces.project.id,
+      title: 'Budget', authorId: world.ownerId, authorType: 'user', createdBy: world.ownerId,
+    })
+    const describe = async () => (await app.inject({
+      method: 'POST', url: '/api/executor-daemon/sync/snapshot',
+      payload: world.signed('snapshot', { cursor: null }),
+    })).json().data.pages.find((entry: { id: string }) => entry.id === sheet.id)
+    // Created, never edited: no version, so nothing to put on disk yet.
+    assert.equal((await describe()).notSyncedReason, 'no_content_yet')
+
+    // The idle sweep's first version (worker/src/control/spreadsheet-compact.ts).
+    await createSpreadsheetSnapshot(real, {
+      organizationId: world.organizationId, pageId: sheet.id,
+      actor: { type: 'user', id: world.ownerId, displayName: 'Nessie' },
+      attribution: { organizationId: world.organizationId, actorType: 'system', actorId: 'spreadsheet-compaction' } as never,
+      reason: 'compaction', changeComment: 'compaction',
+    })
+    touched.clear()
+    const described = await describe()
+    assert.equal(described.notSyncedReason, null)
+    assert.equal(described.head.extension, 'xlsx')
+    assert.ok(touched.has('prisma'), 'the rendition read the shared service')
+
+    const download = async () => {
+      const sealed = world.envelope('download', { pageId: sheet.id, versionId: described.head.versionId })
+      return app.inject({
+        method: 'GET', url: `/api/executor-daemon/sync/pages/${sheet.id}/versions/${described.head.versionId}/bytes`,
+        headers: { 'x-nessie-executor-sync': sealed.header, 'x-nessie-executor-signature': sealed.signature },
+      })
+    }
+    const first = await download()
+    assert.equal(first.statusCode, 200, first.body)
+    assert.equal(digestOf(first.rawPayload), described.head.contentHash)
+    // Rendered on demand every time, and the same bytes every time.
+    assert.equal(digestOf((await download()).rawPayload), described.head.contentHash)
+  } finally {
+    await app.close()
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('a quiet changes long-poll over a real connection waits for news, and a replayed archive is audited once', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  const app = Fastify({ logger: false })
+  registerRawBodyJsonParser(app)
+  registerExecutorDaemonSyncRoutes(app, {
+    prisma, config: loadConfig({ argv: [], env: { DATABASE_URL: process.env.DATABASE_URL } }),
+    fileService: world.fileService, humanAuthority: world.deps.humanAuthority, sharedModelClient: null,
+  } as never)
+  // A listening server, not inject: the request stream closing after its
+  // body is read is what aborted every wait at once.
+  const base = await app.listen({ host: '127.0.0.1', port: 0 })
+  const post = async (path: string, body: unknown) => (await fetch(`${base}/api/executor-daemon/sync/${path}`, {
+    body: JSON.stringify(body), headers: { 'content-type': 'application/json' }, method: 'POST',
+  })).json() as Promise<{ data: Record<string, unknown> }>
+  try {
+    await goLive(prisma, world)
+    const doc = await world.page(world.spaces.project.id, { title: 'Plan', body: '<p>One</p>' })
+    const { cursors } = (await post('snapshot', world.signed('snapshot', { cursor: null }))).data
+    const started = Date.now()
+    const waiting = post('changes', world.signed('changes', { cursors, wait: true }))
+    await new Promise((resolve) => setTimeout(resolve, 1_500))
+    const late = await world.page(world.spaces.project.id, { title: 'Late', body: '<p>x</p>' })
+    const answer = (await waiting).data as { changes: Array<{ pageId: string | null }> }
+    assert.ok(Date.now() - started >= 1_400, 'the long-poll held until there was news')
+    assert.ok(answer.changes.some((row) => row.pageId === late.id))
+
+    // The same archive twice (a lost answer retried): one archive, one audit row.
+    const heldDeleteBatchId = randomUUID()
+    const archive = world.signed('archive', {
+      operationKey: randomUUID(), pageId: doc.id, baseRevision: doc.revision, descendantCount: 0, heldDeleteBatchId,
+    })
+    await post(`pages/${doc.id}/archive`, archive)
+    await post(`pages/${doc.id}/archive`, archive)
+    const audits = await prisma.auditLog.findMany({
+      where: { organizationId: world.organizationId, action: 'kb.page.archived', resourceId: doc.id },
+    })
+    assert.equal(audits.length, 1)
+    // The batch was never confirmed in Nessie, so its id is not taken on the daemon's word.
+    const metadata = audits[0]!.metadata as Record<string, unknown>
+    assert.equal(metadata.heldDeleteBatchId, null)
+    assert.equal(metadata.heldDeleteDecidedOnComputer, true)
+  } finally {
+    await app.close()
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
 test('the sync routes pair with their own per-IP buckets', () => {
   const config = loadConfig({ argv: [], env: {} })
   assert.equal(resolveGlobalRateLimitBucket({
     isPublic: true, method: 'POST', routePath: '/api/executor-daemon/sync/report',
   }), 'executorSyncIp')
+  // A download is one GET per file and has no body: an initial sync of
+  // thousands of files must not stall at the upload part's 120 a minute.
   assert.equal(resolveGlobalRateLimitBucket({
     isPublic: true, method: 'GET', routePath: '/api/executor-daemon/sync/pages/:pageId/versions/:versionId/bytes',
-  }), 'executorSyncBytesIp')
+  }), 'executorSyncDownloadIp')
   assert.equal(resolveGlobalRateLimitBucket({
     isPublic: true, method: 'PUT', routePath: '/api/executor-daemon/sync/uploads/:uploadId/parts/:partNumber',
   }), 'executorSyncBytesIp')
   assert.deepEqual(rateLimitFor(config, 'executorSyncIp').rule, { max: 300, windowMs: 60_000 })
+  assert.deepEqual(rateLimitFor(config, 'executorSyncDownloadIp').rule, { max: 1_200, windowMs: 60_000 })
   assert.deepEqual(rateLimitFor(config, 'executorSyncBytesIp').rule, { max: 120, windowMs: 60_000 })
+  assert.equal(rateLimitFor(config, 'executorSyncDownloadIp').bucket, 'executor.sync_download.ip')
   // Nothing else moves: the daemon session routes keep their floor.
   assert.equal(resolveGlobalRateLimitBucket({
     isPublic: true, method: 'POST', routePath: '/api/executor-daemon/heartbeat',

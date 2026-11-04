@@ -3,7 +3,7 @@ import { EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES, FOLDER_SYNC_TIMING } from '@
 import { DocumentUnsendableError, DownloadCorruptError, type RunnerContext } from './engine-writes.js'
 import { FolderSyncFileBusyError, FolderSyncLocalDriftError, FolderSyncPathRefusedError } from './local-fs.js'
 import { conflictIdFor } from './reconcile-model.js'
-import { TornReadError, conflictDetails, syncErrorCode } from './transport.js'
+import { TornReadError, conflictDetails, refusedAsOtherSpace, syncErrorCode } from './transport.js'
 import type { ReconcileAction, SyncEntry } from './types.js'
 
 /**
@@ -95,6 +95,9 @@ export const recordFailure = async (
     ctx.gone.add(pageId)
     return 'replan'
   }
+  // A move into another space's folder: the page is still writable. The
+  // replan plans that move as refused, puts the file back and says why.
+  if (refusedAsOtherSpace(error)) return 'replan'
   if (code === CODES.READ_ONLY && pageId) {
     const page = ctx.pages.get(pageId)
     if (page) ctx.pages.set(pageId, { ...page, readOnly: true, readOnlyReason: 'no_write_access' })

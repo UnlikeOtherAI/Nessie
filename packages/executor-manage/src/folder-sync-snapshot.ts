@@ -89,7 +89,7 @@ export const snapshotFolderSync = async (
   body: FolderSyncSnapshotRequest,
   now = new Date(),
 ): Promise<FolderSyncSnapshotResponse> => {
-  const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, 'read', now)
+  const admission = await admitFolderSyncRequest(prisma, deps, { ...body, payload: signedPayloadOf(body) }, now)
   const organizationId = admission.executor.organizationId
   const includeSensitive = await effectiveIncludeSensitive(prisma, admission.sync)
   const mirrored = await listMirroredSpaces(prisma, {
