@@ -76,6 +76,10 @@ try {
       if (!before) assert.equal(await page.locator('a[href="/admin/personal/hubspot"]').count(), 0)
       await shot('apps-navigation')
       assert.deepEqual(errors, [])
+    } catch (error) {
+      await shot('failure')
+      console.error({ url: page.url(), errors, body: (await page.locator('body').innerText()).slice(0, 4000) })
+      throw error
     } finally { await context.close() }
 
     const setup = await createCommsPage(browser, fixture(true), width, height)

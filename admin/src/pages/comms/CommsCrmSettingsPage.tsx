@@ -71,9 +71,9 @@ const TeamCrmSettingsPage = ({ teamId }: { teamId: string }) => {
     displayNameAttribute: mappingEdits.displayNameAttribute
       ?? current?.displayNameAttribute ?? DEEPCRM_DEFAULT_MAPPING.displayNameAttribute,
     emailAttribute: mappingEdits.emailAttribute
-      ?? current?.emailAttribute ?? DEEPCRM_DEFAULT_MAPPING.emailAttribute,
+      ?? current?.emailAttribute ?? (current ? '' : DEEPCRM_DEFAULT_MAPPING.emailAttribute),
     phoneAttribute: mappingEdits.phoneAttribute
-      ?? current?.phoneAttribute ?? DEEPCRM_DEFAULT_MAPPING.phoneAttribute,
+      ?? current?.phoneAttribute ?? (current ? '' : DEEPCRM_DEFAULT_MAPPING.phoneAttribute),
   }
   // The fold opens itself when a saved mapping departs from the template or a
   // refusal landed on a field: the person then needs to see the names.
