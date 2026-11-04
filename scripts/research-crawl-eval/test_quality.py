@@ -43,6 +43,12 @@ class QualityTests(unittest.TestCase):
         result = self.measure("cookie noise\ncookie noise\nevidence")
         self.assertAlmostEqual(result["duplicate_line_fraction"], 1 / 3)
 
+    def test_markdown_escaping_does_not_hide_facts_or_boilerplate(self):
+        result = self.measure(r"TAIL\_EVIDENCE\_203 NAVIGATION\_NOISE\_00",
+                              ("TAIL_EVIDENCE_203",), ("NAVIGATION_NOISE_00",))
+        self.assertEqual(result["facts_found"], 1)
+        self.assertEqual(result["noise_found"], 1)
+
     def test_failure_stays_in_recall_denominator_and_404_is_separate(self):
         base = {"engine": "test", "corpus": "fixture", "expected_status": 200,
                 "success": True, "seconds": 1, "sampled_peak_tree_rss_mib": 10,

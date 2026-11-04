@@ -1,10 +1,15 @@
 """Content-retention measurements, independent of fetchers and inference."""
 
 import hashlib
+import re
+import string
 import unicodedata
 
 
 def normalized(text):
+    # CommonMark escapes change presentation, not the underlying evidence.
+    # Keep the original Markdown for byte/token/hash metrics.
+    text = re.sub(r"\\([" + re.escape(string.punctuation) + r"])", r"\1", text)
     return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
 
 
