@@ -37,7 +37,7 @@ export const buildManifest = (input: {
     studyDesign: 'Frozen audit over scripted common-history episodes with real extraction and readers: '
       + 'one organisation per (fixture, arm, repeat, held-out task), consolidation only before the task.',
     comparisonArms: input.arms.map((arm) => arm.id),
-    independentUnit: 'organisation per (fixture, arm, repeat, held-out task)',
+    independentUnit: 'common learning history/world; isolated organisations and repeated reader rollouts are not independent histories',
     worker: { provider: process.env['NESSIE_MODEL_PROVIDER'] ?? 'openai', modelSnapshot: input.model,
       reasoningMode: null, temperature: null, seed: null },
     writer: { modelSnapshot: input.mode === 'mock' ? 'scripted mock extraction' : input.model },
