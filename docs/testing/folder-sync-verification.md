@@ -3,12 +3,59 @@
 The acceptance check for folder sync against the real app: every document the
 owner can read in the UnlikeOtherAI team is present and byte-correct under
 `~/Documents/Nessie` on a Windows computer, and edits on either side converge,
-including a simultaneous-edit conflict. The automated gates are in
-[focused gates](focused-gates.md#folder-sync); the rules being checked are in
+including a simultaneous-edit conflict. The automated gates are below;
+the rules being checked are in
 [the folder sync standard](../standards/folder-sync.md).
 
 Steps marked **[person]** need the signed-in owner; an agent cannot sign in
 for them.
+
+## Focused gates
+
+Run `pnpm exec turbo run test:folder-sync --concurrency=2` (or narrow with
+`--filter`) with an exclusive migrated `DATABASE_URL` and `TZ=UTC` exported.
+Without the URL, Postgres suites skip and provide no database coverage.
+
+- `@nessie/executor`: path mapping, ignore rules, reconciler and properties,
+  merge, brake, index store, local filesystem, engine, daemon wiring, CLI,
+  conflict matrix C1–C36, A1 and R1–R7, and the simulator in four shards.
+  Windows-specific cases run on Windows. Every seed in
+  `executor/test/support/folder-sync-sim/known-seeds.json` is replayed too.
+- `@nessie/knowledge`: change-journal writes, rollback, concurrent commit
+  order, pruning and floor against Postgres; document/Markdown fidelity,
+  renditions and stable hashes.
+- `@nessie/executor-manage`: admission, snapshot, changes, conditional writes
+  including a two-writer race, uploads, reports and retention against Postgres.
+- `@nessie/runtime`: `FileService` multipart storage, assembly and digests
+  against Postgres.
+- `@nessie/api`: daemon/person routes, owner/admin permissions, transitions,
+  stale refusals and bell alerts against Postgres.
+
+Simulator switches pass through Turbo: `SEED=<n>` replays one seed (use one
+shard file); `SIM_STEPS` and `SIM_RUNS` default to 12 and 8 per shard;
+`SIM_LONG=1` selects 40 and 60. `SIM_START=<n|random>` explores another range,
+`SIM_KEEP=1` preserves failing temp folders, `SIM_TRACE=<n>` prints more trace
+lines, and `SIM_KNOWN=0` skips known seeds during exploration.
+`SIM_SERIAL=1` makes replays deterministic; known seeds always run serially.
+A failure prints its seed and step count. For a direct replay:
+
+```sh
+cd executor
+SEED=1234 SIM_STEPS=12 node --test --import tsx test/folder-sync-sim.test.ts
+```
+
+Check the console locally and headless with
+`node executor/tray-windows/test/renderer-harness.mjs --sync-only`. Run the
+admin journey with an exclusive migrated `DATABASE_URL` and
+`pnpm --filter @nessie/admin test:e2e:folder-sync`, headless and outside CI.
+It starts its own API/admin on the worktree's dev ports (5454/5455 unless
+`NESSIE_API_PORT`/`NESSIE_ADMIN_PORT` or
+`NAV_E2E_API_PORT`/`NAV_E2E_ADMIN_PORT` move them). It signs a private
+computer's handshake/reports and walks request → banner/chip → allow →
+conflicts → resolve → stale refusal → held deletions → pause/resume → turn
+off at 1280 and 390 px. Screenshots go to `.artifacts/folder-sync/`.
+Local-mode alerts return 503, so that bell step reports a skip; the API gate
+covers the bell. Exit codes: 0 passed, 1 failed, 2 missing prerequisite.
 
 ## Preconditions
 
