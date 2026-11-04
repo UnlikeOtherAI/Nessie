@@ -315,6 +315,8 @@ withDeepCrmSeed('the first Clients read links DeepCRM and prepares tools without
   assert.equal(authority.emailAttribute, 'emails')
   assert.equal(authority.phoneAttribute, 'phones')
   assert.equal(authority.externalTeamId, s.externalTeamId)
+  assert.equal(first.json().data.teams[0]?.name, s.teamName, 'the team name is read from UOA')
+  assert.equal((await s.prisma.team.findUniqueOrThrow({ where: { id: s.teamId } })).name, null)
   assert.equal((await syncStateOf(s)).enabled, true)
   assert.equal((await read()).statusCode, 200)
   assert.equal(prepared, 1, 'a second read does not apply templates again')
@@ -358,8 +360,7 @@ withDeepCrmSeed('automatic linking never borrows an administrator or binds anoth
   as({ ...member, actionContext: { ...member.actionContext,
     uoaIdentity: { ...member.actionContext.uoaIdentity!, teamId: 'another-uoa-team' } } })
   const mismatched = await read()
-  assert.equal(mismatched.statusCode, 200, mismatched.body)
-  assert.deepEqual(mismatched.json().data.authorities, [])
+  assert.equal(mismatched.statusCode, 403, mismatched.body)
   assert.equal(await s.prisma.commsCrmAuthority.count({ where: { teamId: s.teamId } }), 0)
 })
 
