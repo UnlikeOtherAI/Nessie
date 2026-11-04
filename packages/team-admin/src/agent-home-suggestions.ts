@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
-import type { LedgerAttribution, ModelClient } from '@nessie/runtime'
+import { channelInTeamWhere, enqueueQueueJob } from '@nessie/db'
+import { AgentAccessUnavailableError, createUoaHumanAdmission,
+  type HumanAuthorityAdmission, type LedgerAttribution, type ModelClient } from '@nessie/runtime'
 import {
   AGENT_HOME_SUGGESTIONS_TOPIC, agentHomeSuggestionsJobKey, detectSecrets,
   type AgentConversationSuggestions, type AgentHomeSuggestionsJobPayload, type UoaSessionIdentity,
@@ -48,14 +49,15 @@ const suggestionKey = (input: AgentHomeSuggestionInput) => ({
 })
 
 /** A suggestion is sent into this DM, so its audience must remain exactly its owner. */
-export const canReadSuggestionHome = async (
+const readSuggestionHome = async (
   prisma: PrismaClient,
   input: AgentHomeSuggestionInput,
-): Promise<boolean> => {
-  const channel = await prisma.channel.findFirst({
+): Promise<{ id: string; projectId: string | null } | null> =>
+  prisma.channel.findFirst({
     where: {
       id: input.channelId,
       organizationId: input.organizationId,
+      AND: [channelInTeamWhere(input.teamId)],
       type: 'dm', deletedAt: null, archivedAt: null,
       members: { some: { userId: input.userId }, every: { userId: input.userId } },
       agentBindings: {
@@ -64,10 +66,11 @@ export const canReadSuggestionHome = async (
       },
       organization: { members: { some: { userId: input.userId, deactivatedAt: null } } },
     },
-    select: { id: true },
+    select: { id: true, projectId: true },
   })
-  return channel !== null
-}
+
+export const canReadSuggestionHome = async (prisma: PrismaClient, input: AgentHomeSuggestionInput): Promise<boolean> =>
+  await readSuggestionHome(prisma, input) !== null
 
 const historyWhere = (input: AgentHomeSuggestionInput): Prisma.MessageWhereInput => ({
   thread: { AND: [buildAgentConversationWhere(input), { channelId: input.channelId }] },
@@ -144,10 +147,11 @@ const readSuggestionActivity = async (
 /** Reads are cheap unless history changed AND the durable one-hour budget is free; they never call the model. */
 export const loadAgentConversationSuggestions = async (
   deps: { prisma: PrismaClient; generationAvailable: boolean; now?: () => Date },
-  input: AgentHomeSuggestionInput & { projectId: string | null; uoaIdentity?: UoaSessionIdentity },
+  input: AgentHomeSuggestionInput & { uoaIdentity?: UoaSessionIdentity },
 ): Promise<AgentConversationSuggestions | null> => {
   const { prisma } = deps
-  if (!(await canReadSuggestionHome(prisma, input))) return null
+  const home = await readSuggestionHome(prisma, input)
+  if (!home) return null
   const key = suggestionKey(input)
   const previous = await prisma.agentConversationSuggestions.findUnique({
     where: { organizationId_userId_agentId: key },
@@ -188,7 +192,7 @@ export const loadAgentConversationSuggestions = async (
     })
     if (claimed.count !== 1) return false
     const payload: AgentHomeSuggestionsJobPayload = {
-      organizationId: input.organizationId, teamId: input.teamId, projectId: input.projectId,
+      organizationId: input.organizationId, teamId: input.teamId, projectId: home.projectId,
       userId: input.userId, agentId: input.agentId, channelId: input.channelId,
       claimedAt: now.toISOString(),
       previousAttemptedAt: previous?.attemptedAt?.toISOString() ?? null,
@@ -219,7 +223,7 @@ const SUGGESTIONS_PROMPT = [
  * that finds nothing to ask hands the window back, as a read that found nothing
  * would never have claimed it; a model failure or a bad answer keeps it spent,
  * so a broken provider cannot be hammered. A redelivered job re-reads history
- * and saves under the same fence, so a crash mid-call costs nothing.
+ * and saves under the same fence; an interrupted call can run again.
  */
 export const generateAgentConversationSuggestions = async (
   deps: {
@@ -227,6 +231,7 @@ export const generateAgentConversationSuggestions = async (
     modelClient: Pick<ModelClient, 'chatJson'> | null
     /** True when every Ledger call is signed, and so refused without a session identity. */
     ledgerSigningConfigured?: boolean
+    humanAuthorityAdmission?: HumanAuthorityAdmission
     now?: () => Date
   },
   payload: AgentHomeSuggestionsJobPayload,
@@ -245,7 +250,17 @@ export const generateAgentConversationSuggestions = async (
   if (!current || !deps.modelClient || (deps.ledgerSigningConfigured && !payload.uoaIdentity)) return
   // A redelivery of an attempt that already saved its questions.
   if (current.generatedAt && current.generatedAt >= claimedAt) return
-  if (!(await canReadSuggestionHome(prisma, payload))) return
+  // Queue persistence carries the original scope and assertion, never a live
+  // receipt. Re-admit that exact person/team with the worker's own factory.
+  const admission = deps.humanAuthorityAdmission ?? createUoaHumanAdmission(prisma)
+  const admitted = async () => {
+    const decision = await admission(payload)
+    if (decision.status === 'unavailable') throw new AgentAccessUnavailableError()
+    return decision.status === 'allowed'
+  }
+  if (!(await admitted())) return
+  const home = await readSuggestionHome(prisma, payload)
+  if (!home || home.projectId !== payload.projectId) return
   const activity = await readSuggestionActivity(prisma, payload)
   if (!activity || current.activityHash === activity.activityHash) {
     await release()
@@ -278,6 +293,7 @@ export const generateAgentConversationSuggestions = async (
   }
   const parsed = QuestionsSchema.safeParse(raw)
   if (!parsed.success || parsed.data.questions.some((question) => detectSecrets(question).length)) return
+  if (!(await admitted())) return
   if (!(await sourcesStillReadable(prisma, payload, activity.sources))) return
   await prisma.agentConversationSuggestions.updateMany({
     where: owned,

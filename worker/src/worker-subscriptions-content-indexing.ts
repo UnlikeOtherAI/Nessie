@@ -252,7 +252,7 @@ export const registerContentIndexingSubscriptions = (
     AGENT_HOME_SUGGESTIONS_TOPIC,
     async (job) => {
       await generateAgentConversationSuggestions(
-        { ledgerSigningConfigured, modelClient, prisma },
+        { humanAuthorityAdmission: deps.humanAuthorityAdmission, ledgerSigningConfigured, modelClient, prisma },
         AgentHomeSuggestionsJobPayloadSchema.parse(job.payload),
       )
     },

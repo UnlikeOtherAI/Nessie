@@ -30,6 +30,7 @@ databaseTest('agent home suggestions: durable cadence, concurrent claims and liv
       await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'member' } })
     }
     const userId = users[0]!
+    await prisma.teamMember.create({ data: { teamId: team.id, userId, role: 'member' } })
     const agent = await prisma.agent.create({ data: {
       name: 'Assistant', organizationId: org.id, projectId: project.id, teamId: team.id,
     } })
