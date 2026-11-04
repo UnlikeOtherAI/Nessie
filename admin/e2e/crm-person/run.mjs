@@ -65,6 +65,9 @@ try {
     await page.getByRole('link', { name: 'Add note', exact: true }).click()
     await page.getByLabel('Title', { exact: true }).fill('Send the agenda first')
     await page.getByLabel('Notes', { exact: true }).fill('Casey asked for the agenda before our next meeting.')
+    await page.getByLabel('Type', { exact: true }).selectOption('call')
+    await page.getByLabel('When it happened', { exact: true }).fill('')
+    await page.getByLabel('Type', { exact: true }).selectOption('note')
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some(
       button => button.textContent?.trim() === 'Save note' && !button.disabled))
     await take('note-form')
