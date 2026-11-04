@@ -31,7 +31,7 @@ admin's Sync tab with its doorways and bell arm.
 | Admin | `admin/src/components/features/executors/home/ComputerSyncTab.tsx` and `computer-sync-state.ts`, `admin/src/facades/executors/folder-sync.ts`, `admin/src/components/features/knowledge/finder/FolderSyncChip.tsx`; the bell arm in `packages/db/src/user-alerts.ts` |
 | Multipart bytes | `packages/runtime/src/files/multipart-store.ts` (part of `FileService`) |
 | Retention sweeps | `packages/executor-manage/src/folder-sync-sweeps.ts`, ticked by `worker/src/control/folder-sync-sweeps.ts` |
-| Engine | `executor/src/folder-sync/` — `reconciler.ts` and `reconcile-*.ts` are pure; `engine*.ts`, `local-fs.ts`, `transport.ts` do the I/O |
+| Engine | `executor/src/folder-sync/` — `reconciler.ts` and `reconcile-*.ts` are pure; `engine*.ts` (the pass, with the folder's identity in `engine-folder.ts`), `local-fs.ts`, `transport.ts` do the I/O |
 | Console | `packages/executor-console/sync.js`, `sync-words.js`, `sync-reasons-words.js`; native bridges in `executor/tray-windows/src-tauri/src/console_commands.rs` and `executor/menubar-macos/Sources/App/ExecutorConsoleBridge.swift` |
 
 The engine's own types, `SyncEntry` and the `ReconcileAction` union, are in
@@ -214,7 +214,9 @@ so every computer and every pass computes the same tree. Disk layout:
 2. Extensions: `.md` for documents, `.xlsx` for spreadsheets, none for folders,
    the head's extension for files (appended unless the title already ends with
    it).
-3. Siblings compare case-insensitively after NFC on every platform. In
+3. Siblings compare case-insensitively after NFC on every platform, folded
+   through upper case as NTFS and APFS compare (`nameKey`), so final and medial
+   sigma, the long s, dotless i and the micro sign collide with their twins. In
    `(createdAt, id)` order the oldest keeps the plain name and later ones take
    ` (2)`, ` (3)`, … — the suffix belongs to the mapping, not the title.
 4. A name over its budget keeps as much of its base as fits, then
@@ -235,6 +237,14 @@ so every computer and every pass computes the same tree. Disk layout:
    the executor id's short tag appended when another sync in the same root
    already holds the name. It is allocated once from the handshake's label and then
    fixed.
+9. A mapped name the ignore rules below would match (`x.tmp`, `~$deck.docx`,
+   `Thumbs.db`) is escaped so the folder syncs it: a leading `_`, or a
+   trailing `_` after the extension when the extension is the reason
+   (`x.tmp_`), or after the name for a folder.
+10. The index remembers the directory that last held each space
+    (`spaceDirs`; an older index has none), so a renamed space with nothing
+    tracked in it is still renamed, and a lost one's empty directory goes to
+    the trash.
 
 Ignored names (`ignore.ts`), never picked up from disk: `.DS_Store`,
 `Thumbs.db`, `desktop.ini`, `~$*`, `*.tmp`, `*.temp`, `*.part`,
@@ -283,7 +293,10 @@ them and a digest of the mirrored space set; a space-set change, a cursor
 below the floor, or a paging cursor older than 6 hours answers
 `EXECUTOR_FOLDER_SYNC_CURSOR_EXPIRED` and the snapshot restarts. A changes
 answer describes every page its rows name: each is in `pages` (readable now,
-as the owner) or in `gonePageIds`.
+as the owner) or in `gonePageIds`. A row about a page the owner may not read
+there (restricted, agent-private, sensitive and left out, undisclosed) keeps
+only the page id, and the version id a version row needs — never a title or a
+parent.
 
 Not journaled yet: hard-delete rollbacks in
 `api/src/routes/knowledge-archives.ts` and `knowledge-base-file-extract.ts`,
@@ -320,8 +333,8 @@ a retry from the pending journal and a fresh plan of the same write both reuse
 it, and a lost response replays instead of conflicting. A write at a new base
 revision is a new key. Creates are keyed by `pageKey` (the existing
 `KnowledgePageCreationReceipt`) and upload sessions by `sessionKey`, which for
-a new version includes the operation key, so a write replanned at a new
-revision never resumes the old session. The schema leaves the key optional on
+a new version includes the operation key and for a new page its page key, so a
+write planned again never resumes the old session. The schema leaves the key optional on
 three bodies only so earlier bodies parse; the server refuses a write without
 one (`EXECUTOR_FOLDER_SYNC_ENVELOPE_INVALID`).
 
@@ -446,6 +459,20 @@ when they touch different pages and paths.
 - **Snapshots never trash dirty work.** A page absent from a complete
   snapshot whose local file is dirty is C2, not a delete. Access loss is never
   a delete in Nessie.
+- **Case-only renames.** When both sides rename an item to the same name in a
+  different case, Nessie's spelling is taken here and no row is made; only a
+  different name is `renamed_in_nessie`.
+- **Nesting inversion.** When Nessie put a folder inside what is its own
+  subfolder here, the subfolder is parked under a hidden
+  `.nessie-sync-move-<tag>` name beside it, the folder moves out to its place,
+  and the parked one moves in. All three legs are journaled before the first
+  runs, so a crash finishes them.
+- **Stopping.** Any stop code from any call of a pass (`DISABLED`, `PAUSED`,
+  `REAUTHORIZE`, …) ends the pass with the server's status. When Nessie says
+  the sync was turned off, the engine also turns its own switch off, so it
+  does not ask again; only a person turning it on here asks Nessie again.
+- **Transient answers.** Any 429, like a network error or a 5xx, backs off
+  (1 s → 5 min) and leaves the action pending rather than re-planning.
 
 ### Install journal
 
@@ -459,11 +486,18 @@ mark hashes the file as it then is, never the hash just installed: a save
 that landed after the rename stays a local change and uploads, and the merge
 base is the verified version's bytes, not the file's (the same holds after a
 write's answer). A
-mismatch leaves the `.part` and replans (C1). On restart, install records
+mismatch leaves the `.part` and replans (C1). A `.part` that is already
+complete (an install refused after its fetch) goes straight to the hash
+check instead of asking past its end; a longer one starts over. On restart, install records
 whose bookkeeping never came are settled by hash, then every action left
 pending is replayed with its original operation key, each re-checking what it
 expects. The cursor is persisted in the same `index.json` write as the
 manifest it implies.
+
+Keep mine's replace (the canonical file taking the copy's bytes) is a
+journaled `keepMine` action: the staged copy and the canonical file renamed
+aside carry its action id, so a replay after a crash puts the canonical file
+back and finishes the replace.
 
 ### Mass-delete brake
 
@@ -476,7 +510,10 @@ to pass. A person confirms or restores *that* batch — in the console, with
 `sync confirm-held` / `restore-held`, or in Nessie (relayed in the report
 answer only while the daemon still holds that batch). Confirmed archives carry
 `heldDeleteBatchId`, which the server audits; restored files come back.
-A missing root or marker is `root_missing`, not a delete of everything (C21).
+While deletes are held every pass walks the whole folder, never only a
+watcher's or the journal's hinted subtree, so the held set (and a decision
+sent for it) is never dropped, and the engine is not `up_to_date` until a
+person decides. A missing root or marker is `root_missing`, not a delete of everything (C21).
 
 ## Conflict resolution
 
@@ -609,8 +646,11 @@ row, otherwise it answers 409 `EXECUTOR_FOLDER_SYNC_STATE_INVALID` and the
 screen reloads. The report answer relays it as
 `resolveConflicts[].expectedOccurredAt`; the daemon applies the choice only
 while `occurredAt`, the head version and the copy hash all still match, and
-otherwise re-reports the row as `open` with a new `occurredAt`. A console
-choice is queued in `requests/` and applied the same way on the next pass.
+otherwise re-reports the row as `open` with a new `occurredAt`. A choice
+stays `resolving` in Nessie, and is relayed in every report answer, until the
+daemon reports the row resolved, so a lost answer loses nothing; the pass that
+receives a choice asks for another to carry it out. A console choice is
+queued in `requests/` and applied the same way on the next pass.
 
 Applying a choice only changes local files; the next pass carries it to Nessie
 the ordinary way — a trashed copy archives its page, a canonical file holding
@@ -709,7 +749,7 @@ person's folder:
 | Path | Holds |
 |---|---|
 | `config.json` | `{ version, root, rootRealPath, enabled, paused, includeSensitive, syncId, teamFolder }`. Not in the executor descriptor, so turning sync on or off is never a policy revision |
-| `index.json` | Entries, the server manifest, the per-space cursors, conflict ids already told, merge bases held, actions started but not finished, and the last journal sequence folded in. Written whole and atomically |
+| `index.json` | Entries, the server manifest, the per-space cursors, each space's last directory (`spaceDirs`), conflict ids already told, merge bases held, actions started but not finished, and the last journal sequence folded in. Written whole and atomically |
 | `journal.ndjson` | One record per line, flushed before the side effect it announces; replayed at start and folded into the index |
 | `bases/<pageId>` | The base text of a mergeable entry (A7), replaced when its base advances |
 | `pending/` | In-flight downloads, `<pageId>.<versionId>.part` |
@@ -840,6 +880,18 @@ once and is unchanged.
   downloaded lines; it uploads as the next version. Nessie's earlier version
   keeps them, but no copy or row is made. Sync cannot tell this from a person
   deleting those lines on purpose.
+- **Simulator seeds 10086, 5780 and 12604 still fail.** Exploration runs
+  found them; they are not fixed and not yet in `known-seeds.json`.
+- **A stale marker blocks a folder.** A `.nessie-sync-<executorId>` marker
+  left by a sync that no longer exists still makes the scanner skip its
+  directory and still counts for `root_inside_other_sync`; nothing removes it.
+- **The honest-status rule is re-derived four times.** Beside the engine's
+  `engineStateOf`, the console's `sync.js`, the Windows tray line
+  (`sync_status.rs`), the macOS menu line (`FolderSyncLine.swift`) and the
+  admin's `computerSyncState` each derive "up to date" from the counts on
+  their own, so they can drift from `folderSyncCountsAreSettled`.
+- **`knownConflictIds` is never pruned.** The index keeps every conflict id it
+  has told, so it grows for the life of the sync.
 
 ## Limits
 
