@@ -1,4 +1,4 @@
-import { applyPackageDelta, parseDocumentPackage, starterWireframe } from '@nessie/schemas'
+import { applyPackageDelta, ChannelDirectoryEntrySchema, parseDocumentPackage, starterWireframe } from '@nessie/schemas'
 import { installPresenceFixture, documentId, feed } from '../collab-presence/fixture.mjs'
 import { spaceId } from '../document-reader/fixtures.mjs'
 
@@ -39,6 +39,7 @@ export const installWireframeFixture = async (context, state, { baseline = false
     status: 'idle', visibility: 'team', lastActivityAt: stamp, todosEnabled: false,
     systemManaged: true, systemSlug: 'wireframe-designer', agentKind: 'shared',
     channelIds: [ids.channel], createdAt: stamp, updatedAt: stamp }
+  const channelEntry = ChannelDirectoryEntrySchema.parse({ access: 'full', channel, viewerIsMember: true })
   await context.route('**/api/**', async (route, request) => {
     const path = new URL(request.url()).pathname
     const json = data => route.fulfill({ json: { data } })
@@ -70,7 +71,7 @@ export const installWireframeFixture = async (context, state, { baseline = false
     if (path === `/api/knowledge-base/pages/${documentId}/package/conversation`) {
       return json({ agentId, channelId: ids.channel, threadId: ids.thread })
     }
-    if (path === `/api/channels/${ids.channel}`) return json({ access: 'full', channel })
+    if (path === `/api/channels/${ids.channel}`) return json(channelEntry)
     if (path === '/api/channels') return json([channel])
     if (path === '/api/agents' || path === '/api/agents/all') return json([agent])
     if (path === `/api/threads/${ids.thread}/conversation`) return json({
