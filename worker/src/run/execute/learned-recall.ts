@@ -21,7 +21,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 /**
  * The learned half of the one recall entry point (`recallMemories`): the
  * memory service's card and discover, asked beside the thought search and held
- * to the same gate (docs/standards/agent-memories.md → "Learned recall and
+ * to the same gate (docs/standards/agent-memories.md â†’ "Learned recall and
  * admission").
  */
 
@@ -37,8 +37,8 @@ export const scopeKeysOf = (scopes: Scopes): string[] =>
 /**
  * The places a search the person asked for may reach in the memory service:
  * theirs, less any private room but this one. A memory Nessie cannot place
- * carries no sources it can see, so a private conversation's — whose words
- * only their author may share — stays with what carries its lineage.
+ * carries no sources it can see, so a private conversation's â€” whose words
+ * only their author may share â€” stays with what carries its lineage.
  */
 const requestedLearnedKeys = async (prisma: PrismaClient, reach: Scopes, channelId: string): Promise<string[]> => {
   const keys = scopeKeysOf(reach)
@@ -56,9 +56,9 @@ const requestedLearnedKeys = async (prisma: PrismaClient, reach: Scopes, channel
  * to the running agent and the output's audience the way the indexed search
  * judges it, and its audience and whole lineage judged by `admit` exactly as
  * recall judges the thought itself. One Nessie cannot place has no sources it
- * can see, so only a search the person asked for takes it — inside the places
+ * can see, so only a search the person asked for takes it â€” inside the places
  * that search sent, the person's own reach, as the Memories view's search
- * does — and automatic recall in a room never does.
+ * does â€” and automatic recall in a room never does.
  */
 const placeDescriptors = async (
   db: Queryable,
@@ -81,6 +81,7 @@ const placeDescriptors = async (
          AND t.audience_type IS NOT NULL AND t.audience_id IS NOT NULL
          AND COALESCE(t.metadata->>'suppressed', '') <> 'true'
          AND COALESCE(t.metadata->>'suppressionState', '') <> 'suppressed'
+         AND t.metadata->>'remember_pending_failure' IS NULL
          AND (t.private_to_agent_id IS NULL OR t.private_to_agent_id = $5::uuid)
          AND thought_audience_compatible_with_output(
            t.audience_type, t.audience_id, $3::"ThoughtAudienceType", $4::uuid, t.organization_id)`,
@@ -101,8 +102,8 @@ const placeDescriptors = async (
 
 /**
  * The learned half of one recall: the card and one discover, in the places the
- * gate computed — the room's for automatic recall, the person's for a search
- * they asked for — with the question's own embedding when it has one, then
+ * gate computed â€” the room's for automatic recall, the person's for a search
+ * they asked for â€” with the question's own embedding when it has one, then
  * held to the gate. What was loaded is reported afterwards, never waited for.
  * Null when the service is not set up, the agent's memory is off, or there is
  * no person whose session fits the run's team.

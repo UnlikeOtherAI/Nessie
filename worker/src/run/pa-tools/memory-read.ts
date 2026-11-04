@@ -26,6 +26,8 @@ export const runMemoryReadTool = async (
   const learning = learningMetadataOf(memory.metadata)
   if (learning && ['tombstoned', 'superseded'].includes(learning.state)) throw new Error('This memory was retired.')
   const linked = await readRememberBody(context, memory)
+  if (linked) run.consumedSources.recordAdmittedVersion?.({ kind: 'remember_revision', id: memory.id,
+    version: linked.revisionId, hash: linked.bundleHash })
   const content = linked?.content ?? memory.content
   if (offset >= content.length) throw new Error('The offset is beyond this memory.')
   // recallMemories stamped all lineage into the sink before returning these bytes.

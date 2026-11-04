@@ -1,3 +1,4 @@
+import { hashJsonValue } from '@deep/agent'
 import {
   constrainScopesToDestination,
   constrainScopesToProjectWrite,
@@ -47,7 +48,7 @@ const MAX_MEMORY_RESULTS = 5
  *
  * A contained run judges each recalled item's whole lineage after the search
  * (`recallLineageGate`), so a search that asked for only the normal count came
- * back short — or empty — whenever the requester's best matches had been fed
+ * back short â€” or empty â€” whenever the requester's best matches had been fed
  * by a private DM, while material the room may read sat just below the cut.
  * Such a run searches this many times deeper and keeps at most the normal
  * count of what survives. A fixed multiple, so the search stays bounded. Every
@@ -77,12 +78,12 @@ export const runDelegationFacts = (context: {
  * Delegate identity decides whose accessible scopes are considered; the
  * DESTINATION decides whether those scopes must be contained.
  *
- * The exemption keys on the surface and never on the agent kind — the scopes
+ * The exemption keys on the surface and never on the agent kind â€” the scopes
  * doc is explicit about this, and a shared PA presence is exactly why: it
  * carries the owner's identity into a room full of other people. The exempt
  * surfaces are the single-member private homes: the PA's own DM and a DM-homed
- * global agent's own home DM. Both hold exactly one human — enforced by the
- * deferred `channel_members` trigger — so "the destination already implies this
+ * global agent's own home DM. Both hold exactly one human â€” enforced by the
+ * deferred `channel_members` trigger â€” so "the destination already implies this
  * person's private estate" is true there and nowhere else.
  *
  * Always on. It used to have a deployment switch (`NESSIE_DISCLOSURE_CONTAINMENT`)
@@ -191,7 +192,7 @@ export const recallMemories = async (
 
   const delegationFacts = runDelegationFacts(context)
 
-  // Scope resolution follows delegate identity everywhere it acts — the PA, or
+  // Scope resolution follows delegate identity everywhere it acts â€” the PA, or
   // a DM-homed global agent. The containment exemption below is narrower: only
   // the delegate's own single-member home implies that person's private estate.
   // A delegate acts as its person, so it recalls everything that person can;
@@ -248,7 +249,7 @@ export const recallMemories = async (
 
   // Containment (always on): a shared or autonomous run recalls only what the
   // destination room's own scope chain already implies, so cross-scope material
-  // never enters the run — and therefore cannot reach the transcript, the
+  // never enters the run â€” and therefore cannot reach the transcript, the
   // realtime wire, consolidated memory, or any artifact derived from the run.
   // A delegate home is exempt from destination containment. Offered private
   // checklist writes still judge full lineage below so recall cannot disable them.
@@ -401,13 +402,16 @@ export const recallMemories = async (
     await admitRememberedThoughtLineage(deps.prisma, context.consumedSources,
       learned.lineages.filter((lineage) => !taken.has(lineage.thoughtId)))
   }
+  for (const memory of [...personal.memories, ...results]) context.consumedSources.recordAdmittedVersion?.({
+    kind: 'thought', id: memory.id, version: '1', hash: hashJsonValue(memory.content),
+  })
   return { learned: learned?.learned ?? null, lineages: takenLineages, memories: [...personal.memories, ...results] }
 }
 
 /**
  * A run's whole recalled context at setup: its thoughts and, when the memory
  * service is set up for the agent, the person's card and what was discovered,
- * the learned half deduplicated against thoughts it was admitted from — fitted
+ * the learned half deduplicated against thoughts it was admitted from â€” fitted
  * to the memory budget for the run's model window (`packMemorySection`). Only
  * what fits comes back, so only what the model reads is marked injected; what
  * was left out is logged with the run id. A failed search continues without

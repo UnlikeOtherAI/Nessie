@@ -342,7 +342,8 @@ export const readAgentMemory = async (
   return {
     canEdit: changeable,
     canForget: canWrite,
-    learning: await learnedRevisionView(deps.prisma, revision, actor.tenant.organizationId, actor.tenant.teamId!, canWrite),
+    learning: await learnedRevisionView(deps.prisma, revision,
+      actor.tenant.organizationId, actor.tenant.teamId!, canWrite),
     createdAt: new Date(revision.createdAt).toISOString(),
     descriptor: revision.descriptor,
     markdown: revision.markdown,

@@ -17,6 +17,7 @@ export const isSuppressedMemory = (metadata: unknown): boolean => {
 
   const record = metadata as Record<string, unknown>
   return record['suppressed'] === true || record['suppressionState'] === 'suppressed'
+    || typeof record['remember_pending_failure'] === 'string'
 }
 
 /** Add each recalled Thought's stored authors without letting another Thought mask a legacy gap. */
@@ -74,8 +75,8 @@ export const thoughtLineagePrivateSources = (
  * every project reader already has (`constrainScopesToProjectWrite`).
  *
  * The project write gate refuses a run holding any channel, team or user
- * source, so a memory the requester's private DM fed — admitted because its
- * audience is the organisation — used to shut every ticket write for the rest
+ * source, so a memory the requester's private DM fed â€” admitted because its
+ * audience is the organisation â€” used to shut every ticket write for the rest
  * of the run, silently. Narrowing recall for exactly these runs keeps the gate
  * as it is: the run simply does not remember that material. A run without
  * write tools, and a delegate in its own home, recall as they always did.
@@ -94,8 +95,8 @@ export const requiresProjectWriteRecallContainment = (
  * (docs/standards/disclosure-boundaries.md, rule 3), so in a contained run a
  * thought is taken only when the room may read its whole lineage
  * (`roomRestrictionOf`), whatever the run already holds. A shared agent posting
- * into a public room used to recall its requester's private DM with it — for a
- * schedule, the schedule's owner — and the post was withheld from everyone
+ * into a public room used to recall its requester's private DM with it â€” for a
+ * schedule, the schedule's owner â€” and the post was withheld from everyone
  * else in the room. Material the room may read, from any conversation, is
  * still recalled. A run lent project writes takes the narrower floor of what
  * every project reader has, because the write gate refuses even the room's own
@@ -123,15 +124,15 @@ export const recallLineageGate = (
 /**
  * Whether a run reads its own room's history as the room does.
  *
- * A run no person is live in — a schedule, an event trigger, a channel policy
- * acting on its saved authorizer — reads as the person behind it, but what it
+ * A run no person is live in â€” a schedule, an event trigger, a channel policy
+ * acting on its saved authorizer â€” reads as the person behind it, but what it
  * writes is a contribution to the room rather than an answer to them. So a
  * turn whose lineage would add to its reply basis is withheld from it, like a
  * turn its viewer cannot read (`loadConversation`'s `addedRestriction`).
  * Otherwise one restricted post kept every later one restricted: each inherited
  * the stamp from the post before it. A live requester's own turn keeps its
- * history — continuing a restricted answer with the person who may read it is
- * the point — and so does a delegate in its own home.
+ * history â€” continuing a restricted answer with the person who may read it is
+ * the point â€” and so does a delegate in its own home.
  */
 export const readsRoomHistoryAsRoom = (
   facts: DelegatedRunFacts,
@@ -164,7 +165,7 @@ export const retainThoughtsWithLineage = <T extends { id: string }>(
  * by construction. A thought whose source is gone or was never recorded is
  * re-filed under the one person it was learned with
  * (`loadThoughtDisclosureLineage`), so it stays in reach only where that
- * person's own audience is — their delegate's home — and nowhere else.
+ * person's own audience is â€” their delegate's home â€” and nowhere else.
  */
 export const thoughtWithinReach = (
   lineage: ThoughtDisclosureLineage,
