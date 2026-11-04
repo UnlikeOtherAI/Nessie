@@ -147,3 +147,10 @@ that the removed document caused the outcome.
 The isolated fixture harness retains completed writer answers in acquisition.json
 beside the frozen parsed snapshot. This permits diagnosing empty/invalid capture
 without altering a model response or logging production data.
+
+Independent recall questions may use the existing tool-call batch: the agent
+emits multiple memory_search calls in one normal model response and receives
+their results before the next turn. The prompt asks for small limits and no
+duplicate questions. There is no new query-array API or type-routing enum.
+Measure actual grouping and returned tokens; do not assume a saving merely
+because the loop supports batches.
