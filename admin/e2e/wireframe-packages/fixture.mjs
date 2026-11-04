@@ -7,7 +7,7 @@ const stamp = '2026-11-04T12:00:00.000Z'
 const agentId = '99000000-0000-4000-8000-000000000010'
 
 export const createWireframeFixture = () => ({
-  page: null, pages: [], posts: [], messages: [], conflictNext: false,
+  page: null, pages: [], listings: [], posts: [], messages: [], conflictNext: false,
   content: starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' }),
 })
 
@@ -25,6 +25,7 @@ export const installWireframeFixture = async (context, state, { baseline = false
     status: 'published', latestVersion: { ...original.latestVersion, body: JSON.stringify(state.content) } }
   // A real empty folder entry point: creation must return and open the saved package.
   documentFixture.listedPages.splice(0)
+  state.listings.push(documentFixture.listedPages)
   const channel = {
     id: ids.channel, defaultThreadId: '99000000-0000-4000-8000-000000000011', label: 'Wireframe Designer',
     createdAt: stamp, updatedAt: stamp, lastMessageAt: stamp, unreadCount: 0,
@@ -47,7 +48,7 @@ export const installWireframeFixture = async (context, state, { baseline = false
       state.content = parseDocumentPackage(input.body)
       Object.assign(state.page, { title: input.title, parentPageId: input.parentPageId,
         latestVersion: { ...state.page.latestVersion, body: input.body } })
-      documentFixture.listedPages.push(state.page)
+      for (const listing of state.listings) listing.push(state.page)
       return json(state.page)
     }
     if (path === `/api/knowledge-base/pages/${documentId}`) return json(state.page)

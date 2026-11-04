@@ -64,7 +64,7 @@ try {
       await preview(page).getByRole('button', { name: 'About', exact: true }).click()
       await page.waitForFunction(() => document.querySelector('[data-testid="wireframe-page-select"]')?.value === 'about')
       await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
-      await observer.goto(`${ADMIN_URL}/documents/${spaceId}/${documentId}`)
+      await observer.goto(page.url())
       await preview(observer).getByRole('heading', { name: 'Home', exact: true }).waitFor()
       state.pages.push(page, observer)
       await page.getByRole('radio', { name: 'Lines', exact: true }).click()
@@ -121,6 +121,7 @@ try {
       await writeFile(resolve(output, `failure-${width}.json`), JSON.stringify({
         error: String(error), errors, securityErrors, url: page.url(),
         body: await page.locator('body').innerText().catch(() => ''),
+        observer: { url: observer.url(), body: await observer.locator('body').innerText().catch(() => '') },
         frames: await Promise.all(page.frames().filter(frame => frame !== page.mainFrame())
           .map(async frame => ({ url: frame.url(), html: (await frame.content().catch(() => '')).slice(-20000) }))),
         server: server.output().slice(-8000),
