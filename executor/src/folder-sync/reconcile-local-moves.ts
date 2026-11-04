@@ -2,7 +2,7 @@ import { localUnchanged, type LocalState } from './reconcile-classify.js'
 import type { ReconcileContext } from './reconcile-context.js'
 import type { EntryDecisions } from './reconcile-entries.js'
 import { PHASE, type LocalScanItem } from './reconcile-model.js'
-import { baseName, firstSegment, idTag, nameKey, parentPath } from './path-mapping.js'
+import { firstSegment, idTag, nameKey, parentPath } from './path-mapping.js'
 import type { ReconcileAction, SyncEntry } from './types.js'
 
 const below = (path: string, ancestor: string): boolean => nameKey(path).startsWith(`${nameKey(ancestor)}/`)
