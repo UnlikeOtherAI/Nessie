@@ -47,10 +47,12 @@ async function inspect(page, id) {
       sideRight: side?.getBoundingClientRect().right,
       sideY: side?.getBoundingClientRect().y,
       errors: /Validation errors|Unknown component|Missing route/.test(root?.innerText || ''),
+      missingImages: [...document.querySelectorAll('img')].filter(img => !img.complete || img.naturalWidth === 0).map(img => img.getAttribute('src')),
     };
   });
   assert(shape.heading, 'Page has no visible heading');
   assert(!shape.errors, 'WF error rendered');
+  assert(!shape.missingImages.length, `Unloaded image assets: ${shape.missingImages.join(', ')}`);
   assert(shape.scroll <= shape.width + 2, `Horizontal overflow: ${shape.scroll}px at ${shape.width}px`);
   if (shape.sideRight) {
     assert(shape.mainX >= shape.sideRight - 2, 'Main content is below the sidebar, rather than alongside it');

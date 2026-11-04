@@ -75,7 +75,7 @@ page:
                 - id: chart_1345
                   component: image
                   props:
-                    src: assets/categories.svg
+                    src: categories.svg
                     alt: Spending by category
                     ratio: "62:33"
                 - id: section_1358

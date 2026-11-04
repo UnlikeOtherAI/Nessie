@@ -67,7 +67,7 @@ page:
         - id: chart_2121
           component: image
           props:
-            src: assets/travel.svg
+            src: travel.svg
             alt: Monthly travel · GBP
             ratio: "62:33"
         - id: table_2123

@@ -112,7 +112,7 @@ page:
                             alt: "OfficeLab receipt: 2 November 2026 · net £100.00 · VAT £20.00 · total £120.00"
                             kind: image
                             ratio: "6:7"
-                            src: assets/officelab.svg
+                            src: officelab.svg
                         - id: button_283
                           component: button
                           props:
