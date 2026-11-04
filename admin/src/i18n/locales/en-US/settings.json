@@ -898,6 +898,8 @@
       "teamDescription": "Add someone from your organization, or invite someone new by email.",
       "organizationDescription": "Invite someone to {{team}} by email.",
       "teamFailure": "The invitation could not be sent to this team. Try again.",
+      "paymentRequired": "Complete the seat payment",
+      "paymentRecovery": "Ask a billing manager to register a card or pay the outstanding invoice in Billing, then try again.",
       "seatsFull": "All seats are in use",
       "seatRecovery": "A billing manager can arrange more seats. You can also cancel an unused invitation to free a seat.",
       "reviewBilling": "Review billing",

@@ -898,6 +898,8 @@
       "teamDescription": "Ajoutez une personne de votre organisation ou invitez une nouvelle personne par e-mail.",
       "organizationDescription": "Invitez une personne dans l’équipe {{team}} par e-mail.",
       "teamFailure": "L’invitation à cette équipe n’a pas pu être envoyée. Réessayez.",
+      "paymentRequired": "Régler le paiement des places",
+      "paymentRecovery": "Demandez à un responsable de la facturation d’enregistrer une carte ou de régler la facture en attente dans la rubrique Facturation, puis réessayez.",
       "seatsFull": "Toutes les places sont occupées",
       "seatRecovery": "Un responsable de la facturation peut demander des places supplémentaires. Vous pouvez aussi annuler une invitation inutilisée pour libérer une place.",
       "reviewBilling": "Consulter la facturation",
