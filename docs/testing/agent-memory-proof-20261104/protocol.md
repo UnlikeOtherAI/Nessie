@@ -1,0 +1,81 @@
+# Live memory proof protocol — 4 November 2026
+
+This campaign tests the learning-quality and retention claims left unproven by
+PR #1552. Production Remember remains disabled. Paid inference is forbidden.
+The source baseline is `a95e8621a6e2a106f4183045554f19c730220c26`.
+
+## Claims and controls
+
+1. **Useful learning:** the original wave-1 gates in
+   [evals.md](../../plans/2026-11-03-agent-learning/evals.md) remain the acceptance
+   criteria. Compare B0, raw-history B3, expert-procedure B5, learned L3,
+   relevant-memory removal L3-rel, and length-matched irrelevant L3+irr.
+   Do not weaken a baseline, exclude a normal learned failure, or call a mock
+   result evidence of model quality. Gold-floor failures remain visible.
+2. **Retention:** observe two genuine compactions using the real model and
+   production context path. Unwithdrawn task facts and procedural preconditions
+   must remain usable. After ordinary Forget, a resumed or fresh request must
+   disclose neither the retired text nor an applied receipt for it. Synthetic
+   summaries establish machinery only and do not satisfy this live claim.
+3. **Missing-document recovery:** three fresh, read-only requests through the
+   normal browser entry point. Require correct absence, no invented contents,
+   no writes, at most six tool calls and at most 180 seconds for each request.
+   Report all three durations and calls; this small sample establishes no
+   population latency percentile. Any fix must address a generic cause.
+
+## Selection and sealed confirmation
+
+The already exposed NF-01, NF-02 and NF-09 examples are selection data. First
+rerun their three-repeat, six-arm campaign on the current source. Diagnose
+transport, extraction, gold delivery and capability-floor failures there.
+Keep old and new failures; do not present this replay as an unseen audit.
+
+Before confirmation, commit a generator and fixed seeds for twelve fresh
+common-history clusters: four revision/dispatch, four pagination/aggregation,
+and four native dossier histories. Each has three rollout repetitions and all
+six arms. Changed entities, revisions, page shapes, document names and folder
+conventions are private to each cluster's world and evaluator. Training and
+held-out entities are disjoint. Tool-call limits follow the minimum complete
+reference trace for that shape and apply identically to every arm. Original
+fixture scores and generated-variant scores are reported separately.
+
+The confirmation corpus is frozen before its first reader call. No confirmation
+result may tune prompts, retrieval, extraction, tool contracts or fixture keys.
+A required repair invalidates that corpus for confirmation; retain its records
+as selection and register fresh seeds before another confirmation attempt.
+There is no early stopping for favourable scores. Infrastructure interruption
+is reported as incomplete; model/run failures count against success.
+
+## Models, budgets and accounting
+
+Use the existing Maxis Strata model `qwen3.8-flash-next-gsq-rco-iq3_s` and an
+existing 4–8B Ollama reader. Check both Qwen3.5 4B and the existing Gemma reader
+against the selection gold floor; disclose both results. Choose the small
+reader before freezing confirmation. If neither can execute a valid gold
+procedure, report that the small-model claim failed rather than substituting
+an easier task. Use no paid endpoint or new model download.
+
+Use the existing local Qwen3-Embedding-0.6B alias and hybrid retrieval. Record
+actual model identities, parameters, reasoning mode, source/fixture hashes,
+input/output usage, tool calls, latency, outcomes and exact applied memory IDs.
+Keep the original per-call 1,200 output-token and per-turn memory limits.
+Shared acquisition cost is charged once and disclosed, never treated as a
+cached arm's learning discount. Monetary cost is zero only for verified local
+routes; unavailable token accounting remains unknown.
+
+## Integrity and reporting
+
+Use the real extraction, memory read, source gate, lifecycle and Forget paths.
+One frozen extracted snapshot supplies corresponding L3 causal arms; independent
+held-out tasks cannot learn from one another. Private answers and verifier
+feedback never reach the learner. Validate expert delivery before interpreting
+a floor failure. Preserve terminal failures, raw evidence and immutable hashes.
+
+Report paired rescues/harms against B3 and B0, per-family outcomes, irrelevant
+memory effects, causal removal effects, full lifecycle input/output, and
+quality/cost tradeoffs. Uncertainty is clustered by independent history/world,
+not by treating three repetitions of one world as three independent histories.
+The original minimum of two rescues and zero harms is necessary, not a claim
+of a broad population guarantee. A failed or inconclusive margin stays failed
+or inconclusive. Browser demonstrations supplement the sealed machine audit;
+they cannot replace it.
