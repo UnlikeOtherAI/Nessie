@@ -173,5 +173,10 @@ export type SetConversationStartBody = z.infer<typeof SetConversationStartBodySc
 export const AgentConversationSuggestionsSchema = z.object({
   questions: z.array(z.string().trim().min(1).max(180)).max(3),
   generatedAt: TimestampSchema.nullable(),
+  /**
+   * A worker is making fresh questions for an attempt claimed moments ago, so
+   * the home asks again soon instead of waiting for its ordinary poll.
+   */
+  refreshing: z.boolean().default(false),
 })
 export type AgentConversationSuggestions = z.infer<typeof AgentConversationSuggestionsSchema>

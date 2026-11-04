@@ -369,6 +369,14 @@ through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
 tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
 remain local and headless. The checklist and exact evidence are in
 [the menu-loading plan](../plans/2026-10-16-menu-loading.md).
+The agent page's reads — the Threads inbox (`/api/threads/activity`), an
+agent's Communications and Conversations lists, and its home suggestions —
+use `test:agent-page-queries` through Turbo on `@nessie/api`,
+`@nessie/team-admin` and `@nessie/worker` with a migrated `DATABASE_URL`
+exported. It covers unchanged visibility (other teams, withheld replies,
+foreign agents), keyset paging and unread totals, and that the suggestions
+read only enqueues `agent.home_suggestions` and never waits for the model.
+The headless `admin/e2e/agent-conversations/run.mjs` journey stays local.
 The Documents tranche's admin prewarm, Finder navigation/source contracts and displayed-space/deep-link regressions
 use `test:documents-menu-loading` and local-only
 `test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
