@@ -50,7 +50,7 @@ runDatabaseTest('rule 5: a memory whose room is gone is private to the person it
   })
 })
 
-// â”€â”€ Rule 4 and the memory tools â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Rule 4 and the memory tools ─────────────────────────────────────────────
 
 /** Any model call beyond the one embedding a read or a save may make. */
 const generativeCalls: string[] = []

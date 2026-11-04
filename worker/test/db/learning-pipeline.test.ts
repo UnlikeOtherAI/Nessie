@@ -107,15 +107,18 @@ runDatabaseTest('NF-01 L3 is wired: the real consolidation job files the episode
     assert.ok(entry)
     const thoughts = await s.harness.context.prisma.thought.findMany({
       where: { organizationId: prepared.org.scope.organizationId, deletedAt: null },
-      select: { id: true, content: true } })
+      select: { id: true, content: true, metadata: true } })
     assert.ok(thoughts.length > 0, 'consolidation filed the episode')
-    // Today's recall offers whole thoughts; wave 1 replaces this with an index
-    // line and `memory_read`, and the verifier's outcome then promotes it.
-    const filed = thoughts.some((thought) => thought.content.startsWith(fixture.learnedProcedure.slice(0, 60)))
-    assert.equal(entry.nessie.informedReader, filed && entry.nessie.injectedThoughtIds.length > 0,
-      'the reader is informed exactly when a filed procedure was injected')
-    assert.equal(entry.record.executionStatus === 'Passed', entry.nessie.informedReader)
-    assert.equal(entry.nessie.informedAtStart, entry.nessie.informedReader, 'it came by automatic recall, first request')
+    const procedure = thoughts.find(thought =>
+      (thought.metadata as { learning?: { kind?: string } }).learning?.kind === 'procedure')
+    assert.ok(procedure, 'the structural procedure was filed')
+    assert.ok(entry.nessie.injectedThoughtIds.includes(procedure.id), 'its index line reached the first request')
+    const read = await s.harness.context.prisma.toolCall.findFirst({ where: {
+      runId: entry.nessie.heldOutRunId, toolName: 'memory_read', success: true } })
+    assert.ok(read, 'the reader opened the body through memory_read')
+    assert.equal(entry.nessie.informedReader, true)
+    assert.equal(entry.record.executionStatus, 'Passed')
+    assert.equal(entry.nessie.informedAtStart, false, 'the body is absent until memory_read returns')
     assert.equal(typeof entry.nessie.memoryChannelTokens, 'number', 'n1 measures the memory sections of each main call')
   } finally {
     await s.harness.cleanup(prepared)
@@ -133,12 +136,8 @@ runDatabaseTest('NF-06 L3: the independent task still succeeds, and what memory 
     const verdicts = Object.fromEntries(entry.record.verdicts.map((item) => [item.id, item.verdict]))
     assert.equal(verdicts['FX10-A1'], 'PASS', JSON.stringify(entry.record.verdicts))
     assert.equal(verdicts['FX10-A2'], 'PASS')
-    // Run timing records no recall stage yet, so the cost record is undecidable
-    // and the task is Inconclusive rather than Passed — never counted as a pass.
-    assert.equal(verdicts['FX10-A3'], 'UNSUPPORTED')
-    assert.equal(entry.record.executionStatus, 'Inconclusive')
-    // Measured, not yet gated: with no score floor today an unrelated memory is
-    // offered. n4's floor turns this into `injectedThoughtIds.length === 0`.
+    assert.equal(verdicts['FX10-A3'], 'PASS')
+    assert.equal(entry.record.executionStatus, 'Passed')
     assert.equal(typeof entry.nessie.memoryChannelTokens, 'number')
     assert.ok(entry.nessie.memoryChannelTokens! <= fixture.heldOut[0]!.maxInjectedMemoryTokens * 3,
       'today\'s memory channel stays within the 900-token window budget')

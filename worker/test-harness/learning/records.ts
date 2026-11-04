@@ -23,10 +23,9 @@ export type RecordInput = {
 }
 
 /** The pack's cost fields as Nessie measures them; null where the run records nothing yet. */
-export const packCosts = (costs: RunCosts, memoryChannelTokens: number | null, latencyMs: number) => ({
+export const packCosts = (costs: RunCosts, memoryChannelTokens: number | null, latencyMs: number, retrievalLatencyMs: number | null = null) => ({
   memory_tokens_read: memoryChannelTokens,
-  // Run timing has no recall stage yet.
-  retrieval_latency_ms: null,
+  retrieval_latency_ms: retrievalLatencyMs,
   total_tokens: costs.totalInputTokens + costs.totalOutputTokens,
   total_latency_ms: latencyMs,
 })

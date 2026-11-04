@@ -20,7 +20,7 @@ import { createRememberStandIn } from './remember-fixture.js'
 import { runDatabaseTest } from './support.js'
 
 /**
- * Outcome attribution (docs/standards/agent-memories.md â†’ "Use"): which
+ * Outcome attribution (docs/standards/agent-memories.md → "Use"): which
  * memories a run applied and how it went, from evidence that is not the
  * agent's own claim, through the real ledger, counters and ranking.
  */
@@ -239,11 +239,11 @@ runDatabaseTest('Jev\'s next-turn judgement fails only a corrected reply; non-co
     const runId = await makeRun(prisma, s, 'completed')
     await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: thought }, pool)
     const at = Date.now() - 10_000
-    await prisma.message.create({ data: { content: 'Wann ist der Bericht fÃ¤llig?', createdAt: new Date(at),
+    await prisma.message.create({ data: { content: 'Wann ist der Bericht fällig?', createdAt: new Date(at),
       role: 'user', threadId: s.threadId, userId: s.personId } })
     await prisma.message.create({ data: { agentId: s.agentId, content: 'Montag.', createdAt: new Date(at + 1_000),
       metadata: { postedByRunId: runId }, role: 'assistant', threadId: s.threadId } })
-    // "thx, perfekt" â€” whatever the words, the verdict is Jev's typed field.
+    // "thx, perfekt" — whatever the words, the verdict is Jev's typed field.
     const next = await prisma.message.create({ data: { content: 'thx perfekt, danke!!', createdAt: new Date(at + 2_000),
       role: 'user', threadId: s.threadId, userId: s.personId } })
     const deps = { prisma }

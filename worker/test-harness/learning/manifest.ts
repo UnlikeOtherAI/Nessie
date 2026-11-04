@@ -20,6 +20,7 @@ export const buildManifest = (input: {
   fixtures: readonly LearningFixture[]
   arms: readonly ArmSpec[]
   repeats: number
+  retrieval?: 'hybrid' | 'lexical'
 }): LearningRunManifest => {
   const git = (args: string[]) => execFileSync('git', args, { cwd: input.repoRoot, encoding: 'utf8' }).trim()
   const workerPackage = JSON.parse(readFileSync(join(input.repoRoot, 'worker/package.json'), 'utf8')) as {
@@ -32,10 +33,10 @@ export const buildManifest = (input: {
     date: new Date().toISOString().slice(0, 10),
     hypothesis: 'Learned memory (L3) is at least the raw-history (B3) and stateless (B0) baselines on paired held-out '
       + 'success at no more than the per-turn memory budget (evals.md, wave-1 gates).',
-    studyDesign: 'Frozen audit over common history: episodes replayed into one organisation per (fixture, arm, '
-      + 'repeat), consolidation only before the held-out tasks, held-out tasks in new conversations.',
+    studyDesign: 'Frozen audit over scripted common-history episodes with real extraction and readers: '
+      + 'one organisation per (fixture, arm, repeat, held-out task), consolidation only before the task.',
     comparisonArms: input.arms.map((arm) => arm.id),
-    independentUnit: 'organisation per (fixture, arm, repeat)',
+    independentUnit: 'organisation per (fixture, arm, repeat, held-out task)',
     worker: { provider: process.env['NESSIE_MODEL_PROVIDER'] ?? 'openai', modelSnapshot: input.model,
       reasoningMode: null, temperature: null, seed: null },
     writer: { modelSnapshot: input.mode === 'mock' ? 'scripted mock extraction' : input.model },
@@ -48,8 +49,8 @@ export const buildManifest = (input: {
     memory: {
       // Every arm starts from an empty organisation.
       initialSnapshotHash: hashOf([]),
-      embeddingVersion: process.env['NESSIE_EMBEDDING_MODEL'] ?? null,
-      retrieverVersion: null,
+      embeddingVersion: input.retrieval === 'lexical' ? null : process.env['NESSIE_EMBEDDING_MODEL'] ?? null,
+      retrieverVersion: input.retrieval === 'lexical' ? 'scoped PostgreSQL lexical retrieval (no embeddings)' : 'scoped hybrid retrieval',
       tokenizer: 'characters / 4 (the run\'s own estimator)',
       budgetTokens: Math.max(...input.fixtures.flatMap((fixture) =>
         fixture.heldOut.map((task) => task.maxInjectedMemoryTokens))),

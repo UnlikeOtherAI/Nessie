@@ -33,7 +33,7 @@ export type NessieMetrics = {
 
 export type HarnessRecord = { record: LearningResultRecord; nessie: NessieMetrics }
 
-export const GRADER_VERSION = 'deep.agent learning-eval e04a810 (local copy) + nessie-learning-adapter/1'
+export const GRADER_VERSION = 'deep.agent 51049af5 learning-eval + nessie-learning-adapter/2'
 export const TOOL_ADAPTER_VERSION = 'nessie-mcp-world-connector/1'
 
 export const hashOf = (value: unknown): string =>

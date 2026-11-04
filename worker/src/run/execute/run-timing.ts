@@ -170,7 +170,7 @@ export const readRunTerminalOutcome = async (
 export const recordRunTimingEvents = async (
   prisma: PrismaClient,
   input: {
-    context: Pick<RunContext, 'run' | 'task' | 'workerModelSnapshot'>
+    context: Pick<RunContext, 'run' | 'task' | 'workerModelSnapshot' | 'memoryRecallLatencyMs'>
     outcome: RunTimingOutcome
     claimedAt: Date
     finishedAt: Date
@@ -218,7 +218,9 @@ export const recordRunTimingEvents = async (
     await prisma.taskEvent.create({
       data: {
         eventType: 'run.stages',
-        payload: { outcome: input.outcome, runId: context.run.id, ...stages },
+        payload: { outcome: input.outcome, runId: context.run.id, ...stages,
+          ...(context.memoryRecallLatencyMs === undefined ? {}
+            : { memoryRecallLatencyMs: context.memoryRecallLatencyMs }) },
         taskId: context.task.id,
       },
     })

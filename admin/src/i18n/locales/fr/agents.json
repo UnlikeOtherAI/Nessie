@@ -966,6 +966,7 @@
     "updatePreference": "Mettre à jour la préférence",
     "procedures": "Procédures apprises",
     "reliable": "Fiable",
+    "lastSuccessfulRun": "Dernière exécution réussie",
     "reliableHelp": "Marquez une procédure comme fiable après avoir vérifié ses étapes et ses conditions. Hors ligne, seule une personne peut le faire.",
     "evidence": "Appliquée {{applied}} fois · {{passed}} résultats réussis · {{failed}} résultats échoués",
     "stateReasons": {

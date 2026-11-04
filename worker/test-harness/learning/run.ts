@@ -10,15 +10,17 @@
 // Live mode is two processes: `--phase prepare` replays the episodes with the
 // scripted model (worker modules fix their model at import), then
 // `--phase evaluate` consolidates and runs the held-out tasks on the real
-// route. Live mode refuses to start without NESSIE_LEARNING_SPEND_CAP, the
-// owner's per-invocation cap in the ledger's currency, and stops once the
-// recorded estimated cost reaches it. Never invoked by CI.
+// route. Live mode requires --local-only and loopback inference endpoints.
+// Paid inference is disabled. Never invoked by CI.
 import { spawnSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-const { values } = parseArgs({ options: {
+const cliArgs = process.argv.slice(2).filter(arg => arg !== '--')
+const { values } = parseArgs({ args: cliArgs, options: {
+  'local-only': { type: 'boolean', default: false },
+  retrieval: { type: 'string', default: 'hybrid' },
   fixture: { type: 'string', default: 'NF-01' },
   arm: { type: 'string', default: 'B0,B3,B5' },
   repeats: { type: 'string', default: '1' },
@@ -42,15 +44,35 @@ const inside = relative(repoRoot, output)
 if (!inside.startsWith('..') && !isAbsolute(inside)) fail(`--output must be outside the checkout (${repoRoot})`)
 if (!process.env['DATABASE_URL']) fail('DATABASE_URL must name a dedicated, migrated database')
 const mode = values.mode === 'live' ? 'live' : values.mode === 'mock' ? 'mock' : fail(`unknown --mode ${values.mode}`)
-const spendCap = mode === 'live'
-  ? Number(process.env['NESSIE_LEARNING_SPEND_CAP'] ?? fail('live mode needs NESSIE_LEARNING_SPEND_CAP (owner decision 4)'))
-  : Number.POSITIVE_INFINITY
+if (mode === 'live') {
+  if (!values['local-only']) fail('Use --local-only with an existing local model; paid evaluation is disabled.')
+  for (const name of values.retrieval === 'lexical' ? ['NESSIE_MODEL_BASE_URL']
+    : ['NESSIE_MODEL_BASE_URL', 'NESSIE_EMBEDDING_BASE_URL']) {
+    const url = new URL(process.env[name] ?? fail(`${name} must identify the local inference service`))
+    if (!['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) fail(`${name} must use loopback in --local-only mode`)
+  }
+  // Ignore installed cloud profiles and inherited paid keys in this experiment process.
+  const configPath = join(output, 'local-only.config.json')
+  mkdirSync(output, { recursive: true })
+  writeFileSync(configPath, '{}', 'utf8')
+  process.env['NESSIE_CONFIG_PATH'] = configPath
+  for (const key of ['ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'OPENROUTER_API_KEY',
+    'NESSIE_MODEL_SERVICE_ID', 'NESSIE_EMBEDDING_SERVICE_ID']) delete process.env[key]
+  Object.assign(process.env, { NESSIE_MODE: 'local', NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_BACKENDS: 'openai',
+    NESSIE_MODEL_API_KEY: 'local-eval-only', OPENAI_API_KEY: 'local-eval-only',
+    NESSIE_EMBEDDING_PROVIDER: 'openai', NESSIE_EMBEDDING_API_KEY: 'local-eval-only' })
+  process.env['NESSIE_MODEL_NAME'] = values.model
+}
+if (!['lexical', 'hybrid'].includes(values.retrieval ?? '')) fail('--retrieval must be lexical or hybrid')
+mkdirSync(output, { recursive: true })
 
 /** Live mode, parent: prepare with the scripted model, then evaluate on the real route, in two processes. */
 const runLive = (): void => {
   const plan = join(output, 'plan.json')
   const child = (phase: string, env: NodeJS.ProcessEnv) => {
-    const args = [...process.execArgv, import.meta.filename, ...process.argv.slice(2).filter((arg) => !arg.startsWith('--phase')),
+    const canonical = Object.entries(values).flatMap(([key, value]) => key === 'phase' || key === 'plan' ? []
+      : typeof value === 'string' ? [`--${key}=${value}`] : value === true ? [`--${key}`] : [])
+    const args = [...process.execArgv, import.meta.filename, ...canonical,
       `--phase=${phase}`, `--plan=${plan}`]
     const result = spawnSync(process.execPath, args, { env, stdio: 'inherit' })
     if (result.status !== 0) fail(`${phase} phase exited ${result.status}`)
@@ -80,8 +102,9 @@ const main = async (): Promise<void> => {
 
   const fixtures = (values.fixture ?? '').split(',').map((id) => fixtureById(id.trim()))
   const arms = parseArms(values.arm ?? '')
-  const repeats = Math.max(1, Number(values.repeats))
-  const harness = await startLearningHarness({ mode, model,
+  const repeats = Number(values.repeats)
+  if (!Number.isSafeInteger(repeats) || repeats < 1) fail('--repeats must be a positive integer')
+  const harness = await startLearningHarness({ mode, model, lexicalOnly: values.retrieval === 'lexical',
     ...(mode === 'live' ? { agentModel: { provider: process.env['NESSIE_MODEL_PROVIDER'] ?? 'openai',
       model: values.model ?? '' } } : {}) })
   const experimentId = `learning-${new Date().toISOString().replace(/[:.]/g, '-')}`
@@ -89,7 +112,8 @@ const main = async (): Promise<void> => {
     if (values.phase === 'prepare') {
       const prepared: Awaited<ReturnType<typeof harness.prepare>>[] = []
       for (const fixture of fixtures) for (const arm of arms) for (let repeat = 1; repeat <= repeats; repeat += 1) {
-        prepared.push(await harness.prepare(fixture, arm, repeat))
+        if (fixture.onlyArms && !fixture.onlyArms.includes(arm.id)) continue
+        for (const task of fixture.heldOut) prepared.push(await harness.prepare(fixture, arm, repeat, task.id))
       }
       writeFileSync(values.plan ?? fail('--plan is required'), JSON.stringify(prepared), 'utf8')
       return
@@ -99,13 +123,13 @@ const main = async (): Promise<void> => {
     const plan = values.phase === 'evaluate'
       ? JSON.parse(readFileSync(values.plan ?? fail('--plan is required'), 'utf8')) as Awaited<ReturnType<typeof harness.prepare>>[]
       : null
-    let spent = 0
     const api = learningApiFromEnv(values['api-url'] ?? null)
     for (const fixture of fixtures) for (const arm of arms) for (let repeat = 1; repeat <= repeats; repeat += 1) {
-      if (spent >= spendCap) fail(`spend cap ${spendCap} reached after ${records.length} records`)
+      if (fixture.onlyArms && !fixture.onlyArms.includes(arm.id)) continue
+      for (const task of fixture.heldOut) {
       const prepared = plan?.find((row) =>
-        row.fixtureId === fixture.id && row.armId === arm.id && row.repeat === repeat)
-        ?? await harness.prepare(fixture, arm, repeat)
+        row.fixtureId === fixture.id && row.armId === arm.id && row.repeat === repeat && row.taskId === task.id)
+        ?? await harness.prepare(fixture, arm, repeat, task.id)
       try {
         const armRecords = await harness.evaluate(fixture, arm, prepared, { experimentId,
           modelLabel: values.model ?? '', api })
@@ -113,14 +137,13 @@ const main = async (): Promise<void> => {
           await sink.write(record)
           records.push(record)
         }
-        // Each record carries its organisation's running total; the last is the whole arm's spend.
-        spent += Math.max(0, ...armRecords.map((entry) => entry.nessie.estimatedCost ?? 0))
       } finally {
         if (!values.keep) await harness.cleanup(prepared)
       }
+      }
     }
     await writeSummary(output, buildManifest({ repoRoot, experimentId, mode, model: values.model ?? '', fixtures,
-      arms, repeats }), records)
+      arms, repeats, retrieval: values.retrieval as 'hybrid' | 'lexical' }), records)
     console.log(`[eval:learning] ${records.length} records in ${output}`)
   } finally {
     await harness.stop()

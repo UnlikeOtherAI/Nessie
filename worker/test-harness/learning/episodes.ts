@@ -6,15 +6,20 @@
 import { executeRunMemoryConsolidationJob, buildRunMemoryConsolidationJobPayload } from '../../src/run/memory-consolidation.js'
 import { executeRunJob } from '../../src/run/execute.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { renderProcedureMarkdown } from '@remember-ninja/learning'
 
 import type { HarnessContext } from './context.js'
-import type { LearningEpisode, LearningFixture } from './fixtures/index.js'
+import { exposedToolName, type LearningEpisode, type LearningFixture } from './fixtures/index.js'
 import { episodeScenario } from './mock-model.js'
 import type { ArmOrganization } from './seed.js'
 import { openWorld } from './verify.js'
 import { seedRun } from '../pipeline.js'
+import { prepareNativeEpisode } from './native-episodes.js'
+import { createMemoryCandidateExtractor } from '../../src/run/memory-candidate-extraction.js'
+import { frozenExtractor, type ExtractionCache } from './frozen-extraction.js'
 
 export type EpisodeRun = {
+  toolNames: string[]
   episodeId: string
   runId: string
   threadId: string
@@ -41,13 +46,16 @@ const scriptedTurn = async (context: HarnessContext, org: ArmOrganization, fixtu
     context.model.setPhase({ kind: 'idle' })
   }
   return { episodeId: episode.id, runId: seeded.runId, threadId: seeded.threadId, payload: seeded.payload,
+    toolNames: [...new Set(episode.calls.map(call => fixture.world?.tools.some(tool => tool.name === call.tool)
+      ? exposedToolName(call.tool) : call.tool))],
     messageIds: [] }
 }
 
 export const replayEpisode = async (context: HarnessContext, org: ArmOrganization, fixture: LearningFixture,
   episode: LearningEpisode): Promise<EpisodeRun> => {
   if (episode.calls.length === 0 && !fixture.world) {
-    throw new Error(`${fixture.id} needs its own seeding before its conversation can be replayed (wave 1).`)
+    if (fixture.id !== 'NF-09') throw new Error(`No native episode setup for ${fixture.id}.`)
+    episode = await prepareNativeEpisode(context, org, episode)
   }
   if (fixture.world) context.worlds.activate(org.scope.organizationId, openWorld(fixture, episode.snapshot, 'learning'))
   try {
@@ -83,26 +91,38 @@ export const saveProcedureThroughAgent = async (context: HarnessContext, org: Ar
  */
 export const scriptedExtraction = (fixture: LearningFixture, run: EpisodeRun, last: boolean): string =>
   JSON.stringify({ candidates: last && fixture.learnedProcedure ? [{
-    about: fixture.title, agentDocument: null, cardSlot: null, content: fixture.learnedProcedure, generalised: null,
+    about: fixture.title, agentDocument: null, cardSlot: null,
+    content: renderProcedureMarkdown({ applicability: fixture.title, inputs: 'Use the current request and current tool results.',
+      preconditions: 'Confirm access and applicability before acting.',
+      steps: (fixture.world?.tools ?? []).reduce((text, tool) => text.replaceAll(tool.name, exposedToolName(tool.name)),
+        fixture.learnedProcedure),
+      'completion-checks': 'Check the tool results against the current request.', recovery: 'Stop on refusal or an unexpected result.',
+      'evidence-and-limitations': 'Observed in this source run only; applicability elsewhere is unverified.' }),
+    descriptor: fixture.title, applicability: fixture.title, uncertainty: 0.5, provenance: 'observed',
+    procedure: { toolNames: run.toolNames },
+    generalised: null,
     importance: 0.8, kind: 'procedure', namesPrivate: false, sourceMessageIds: [run.payload.messageId],
     subject: 'agent', usableInFrontOfOthers: true,
   }] : [] })
 
 export const consolidateEpisodes = async (context: HarnessContext, fixture: LearningFixture,
-  runs: readonly EpisodeRun[]): Promise<void> => {
+  runs: readonly EpisodeRun[], freeze?: { cache: ExtractionCache; key: string }): Promise<void> => {
   for (const [index, run] of runs.entries()) {
     context.model?.setUtilityAnswer(context.mode === 'mock'
       ? scriptedExtraction(fixture, run, index === runs.length - 1) : null)
     try {
+      const payload = buildRunMemoryConsolidationJobPayload(run.payload)
       await executeRunMemoryConsolidationJob({
-        captureConfig: { modelClient: context.deps.modelClient, pool: context.pool },
+        ...(freeze ? { candidateExtractor: frozenExtractor(freeze.cache, `${freeze.key}/${index}`,
+          createMemoryCandidateExtractor({ prisma: context.prisma, ledgerIdentity: context.deps.ledgerIdentity },
+            { origin: payload.origin, sourceRunId: payload.runId })) } : {}),
+        captureConfig: { modelClient: context.deps.modelClient, pool: context.pool, lexicalOnly: context.lexicalOnly },
         ...(context.deps.ledgerIdentity ? { ledgerIdentity: context.deps.ledgerIdentity } : {}),
         prisma: context.prisma,
-      }, buildRunMemoryConsolidationJobPayload(run.payload))
+      }, payload)
     } finally {
       context.model?.setUtilityAnswer(null)
     }
-    // The completion follow-up queued the same job; this handler just ran it, so the queued copy goes.
-    await context.pool.query(`DELETE FROM queue_jobs WHERE idempotency_key = $1`, [`memory-run-consolidate:${run.runId}`])
+    // No queue workers run in this harness; completion follow-ups cannot mutate the frozen audit.
   }
 }

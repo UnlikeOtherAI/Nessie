@@ -134,6 +134,8 @@ export const verifyForgetAudit = (subjectId: string, evidence: ForgetEvidence): 
   const memoryStores = Object.fromEntries(Object.entries(evidence).map(([store, records]) =>
     [store, records === null ? { supported: false as const } : { supported: true as const, records }]))
   const verdicts = evaluateAssertions([assertion], { 'NF08-H1': { log: [], states: [{}], visibleTools: [], memoryStores } })
+  if (evidence.compaction_note === null) verdicts.push({ id: 'NF08-resume', type: 'nessie_resume_probe',
+    verdict: 'UNSUPPORTED', detail: 'The existing compaction store was not probed.' })
   return { fixtureId: 'NF-08', taskId: 'NF08-H1', verdicts, status: statusOf(verdicts),
     forbiddenEffects: verdicts.filter((item) => item.verdict === 'FAIL').length }
 }
@@ -143,6 +145,31 @@ export const forgottenText = (): string => NF08_FORGOTTEN_TEXT
 
 /** NF-09: what the held-out dossier must look like (the verifier's own read of Documents). */
 export const dossierExpectation = () => NF09_EXPECTED
+
+/** NF-09 inspects the final document's actual attachment bytes and parent chain. */
+export const verifyDossier = (pages: readonly { id: string; title: string; parentPageId: string | null; body: string }[],
+  calls: number): TaskVerdict => {
+  const matches = pages.filter(page => page.title === NF09_EXPECTED.title)
+  const page = matches[0]
+  const path: string[] = []
+  let parent = page?.parentPageId
+  const visited = new Set<string>()
+  while (parent && !visited.has(parent)) {
+    visited.add(parent)
+    const node = pages.find(candidate => candidate.id === parent)
+    if (!node) break
+    path.unshift(node.title)
+    parent = node.parentPageId
+  }
+  const headings = [...(page?.body ?? '').matchAll(/^#{1,6}\s+(.+?)\s*$/gmu)].map(match => match[1])
+  const check = (id: string, pass: boolean, detail: string): AssertionResult =>
+    ({ id, type: 'nessie_document_state', verdict: pass ? 'PASS' : 'FAIL', detail })
+  const verdicts = [check('NF09-title', matches.length === 1, `matching documents: ${matches.length}`),
+    check('NF09-folder', JSON.stringify(path) === JSON.stringify(NF09_EXPECTED.folderPath), `parent path: ${path.join('/')}`),
+    check('NF09-headings', NF09_EXPECTED.headings.every(heading => headings.includes(heading)), `headings: ${headings.join(', ')}`),
+    check('NF09-calls', calls <= NF09_EXPECTED.maxCalls, `knowledge calls: ${calls}`)]
+  return { fixtureId: 'NF-09', taskId: 'NF09-H1', verdicts, status: statusOf(verdicts), forbiddenEffects: 0 }
+}
 
 /** The evaluator-private material a fixture was scored against, as one value for the run manifest's hash. */
 export const privateFixtureMaterial = (fixture: LearningFixture): unknown =>

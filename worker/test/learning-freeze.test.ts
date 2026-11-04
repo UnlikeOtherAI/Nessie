@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { frozenExtractor, type ExtractionCache } from '../test-harness/learning/frozen-extraction.js'
+import { verifyDossier } from '../test-harness/learning/verify.js'
+
+const input = (id: string, text = 'Use the observed steps.') => ({ classify: false,
+  messages: [{ id, content: text, role: 'user' as const }] })
+
+test('causal arms reuse one extraction and remap only their common source ids', async () => {
+  const cache: ExtractionCache = new Map()
+  let calls = 0
+  const extract = frozenExtractor(cache, 'fixture/repeat/task', async evidence => {
+    calls += 1
+    return { candidates: [{ content: 'Check the result.', kind: 'knowledge', importance: 0.5,
+      sourceMessageIds: [evidence.messages[0]!.id] }] }
+  })
+  assert.deepEqual((await extract(input('11111111-1111-4111-8111-111111111111'))).candidates[0]!.sourceMessageIds, ['11111111-1111-4111-8111-111111111111'])
+  assert.deepEqual((await extract(input('22222222-2222-4222-8222-222222222222'))).candidates[0]!.sourceMessageIds, ['22222222-2222-4222-8222-222222222222'])
+  assert.equal(calls, 1)
+  await assert.rejects(extract(input('third', 'Different evidence.')), /different acquisition evidence/)
+})
+
+test('the dossier verifier refuses missing documents and misplaced results', () => {
+  assert.equal(verifyDossier([], 0).status, 'Failed')
+  const doc = { id: 'doc', title: 'Horák a.s. — dossier', parentPageId: null,
+    body: '# Company\n# Contacts\n# Open questions' }
+  assert.equal(verifyDossier([doc], 1).status, 'Failed')
+  const pages = [{ id: 'root', title: 'Dossiers', parentPageId: null, body: '' },
+    { id: 'year', title: '2026', parentPageId: 'root', body: '' }, { ...doc, parentPageId: 'year' }]
+  assert.equal(verifyDossier(pages, 5).status, 'Passed')
+  assert.equal(verifyDossier(pages, 6).status, 'Failed')
+})
