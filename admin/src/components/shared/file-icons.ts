@@ -190,6 +190,7 @@ export type FileFamily =
    * make the Kind column say the same thing about two rows that do different
    * things when you open them.
    */
+  | 'wireframe'
   | 'spreadsheet'
   | 'pdf'
   | 'word'
@@ -241,6 +242,7 @@ export const familyForFilename = (filename: string): FileFamily => {
 export const familyLabel: Record<FileFamily, string> = {
   folder: 'Folder',
   document: 'Document',
+  wireframe: 'Wireframe',
   spreadsheet: 'Spreadsheet',
   pdf: 'PDF document',
   word: 'Word document',
@@ -266,6 +268,7 @@ export const familyLabel: Record<FileFamily, string> = {
 export const familyTone: Record<FileFamily, string> = {
   folder: '--accent',
   document: '--accent',
+  wireframe: '--accent',
   spreadsheet: '--success',
   pdf: '--danger',
   word: '--info',
@@ -286,6 +289,7 @@ const FAMILY_ICONS: Record<FileFamily, IconDefinition> = {
   folder: faFolder,
   document: faFileLines,
   // A grid, not a file card: the page is the rows and columns themselves.
+  wireframe: faFileCode,
   spreadsheet: faTable,
   pdf: faFilePdf,
   word: faFileWord,

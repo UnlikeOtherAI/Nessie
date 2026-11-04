@@ -51,7 +51,8 @@ presence layer beside this one.
 ## Surfaces
 
 `collabSurfaceForPage` decides, from structure alone: a spreadsheet page is
-`spreadsheet`; a markdown file node (a canonical markdown projection or a
+`spreadsheet`; a wireframe package is `wireframe`, with a safe package-relative
+`file` anchor and no draft-text detail; a markdown file node (a canonical markdown projection or a
 markdown filename) and every other non-file page is `document`; any other file
 node has no presence surface, and its lane and ingress answer the same 404 as a
 missing page. A markdown file node counts because it is a document stored as a

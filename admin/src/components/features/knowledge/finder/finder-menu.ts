@@ -32,7 +32,7 @@ import { finderText } from './finder-text'
  *    control nobody can explain.
  */
 
-export type FinderMenuKind = 'folder' | 'document' | 'file' | 'spreadsheet'
+export type FinderMenuKind = 'folder' | 'document' | 'file' | 'spreadsheet' | 'package'
 
 /** The facts a row contributes; everything else comes from the column. */
 export type FinderMenuPage = {
@@ -233,6 +233,7 @@ const pageItems = (
   const folder = page.kind === 'folder'
   const file = page.kind === 'file'
   const sheet = page.kind === 'spreadsheet'
+  const livePackage = page.kind === 'package'
   // A file node whose bytes could become a workbook — and the one extension
   // that looks like it could and cannot.
   const source = file ? spreadsheetSourceFor(page.title) : 'no'
@@ -296,10 +297,10 @@ const pageItems = (
     // A document trigger watches a folder or a document or file where it
     // lives — never a spreadsheet, whose saves are live cell edits, and never
     // from a virtual row standing somewhere else.
-    ...(!sheet && !virtual && on.openReviewThread
+    ...(!sheet && !livePackage && !virtual && on.openReviewThread
       ? [item('open-review-thread', finderText('openReviewThread', 'Open review thread'), on.openReviewThread, { icon: KNOWLEDGE_ICONS.message })]
       : []),
-    ...(!sheet && !virtual && caps.canCreateDocumentTriggers && on.tellAgent
+    ...(!sheet && !livePackage && !virtual && caps.canCreateDocumentTriggers && on.tellAgent
       ? [item('tell-agent', finderText('tellAgent', 'Tell an agent when this changes…'), on.tellAgent, { icon: KNOWLEDGE_ICONS.bot })]
       : []),
     SEPARATOR,

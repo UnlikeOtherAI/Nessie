@@ -18,6 +18,7 @@ import { PagePreview } from './PagePreview'
 // seams — the ordering rules, presence and the touch overlay (Phase 3b). It is
 // the chunk's entry point rather than a second import, so the boundary this
 // comment is about is still exactly one dynamic import.
+const WireframePane = lazy(() => import('./wireframe/WireframePane'))
 const SpreadsheetPane = lazy(() => import('./spreadsheet/live/LiveSpreadsheetPane'))
 
 type KnowledgeDocumentPaneProps = {
@@ -74,7 +75,12 @@ export const KnowledgeDocumentPane = ({
 
   return (
     <div className="relative h-full w-full">
-      {page.kind === 'spreadsheet' ? (
+      {page.kind === 'package' ? (
+        <Suspense fallback={<div className="p-4">{t('wireframe.opening')}</div>}>
+          <WireframePane page={page} canWrite={canWrite} screen={screen} hideNavigation={hideNavigation}
+            onBack={onBack} />
+        </Suspense>
+      ) : page.kind === 'spreadsheet' ? (
         <Suspense
           fallback={
             <div

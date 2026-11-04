@@ -110,7 +110,7 @@ export const KnowledgeVirtualRowSchema = z.object({
   id: UuidSchema,
   // Latest excludes folders; every other kind is a change somebody made, and
   // a spreadsheet reaches this listing exactly as its siblings do.
-  kind: z.enum(['document', 'file', 'spreadsheet']),
+  kind: KnowledgePageKindSchema.exclude(['folder']),
   title: NonEmptyStringSchema,
   status: KnowledgePageStatusSchema,
   // file: the current version's attachment mime.
@@ -250,7 +250,7 @@ export type KnowledgeAccessSummary = z.infer<typeof KnowledgeAccessSummarySchema
 export const KnowledgeItemInfoSchema = z.object({
   id: UuidSchema, // page id, or space id for a root folder
   target: z.enum(['page', 'space']),
-  kind: z.enum(['folder', 'document', 'file', 'spreadsheet', 'space']),
+  kind: KnowledgePageKindSchema.or(z.literal('space')),
   title: NonEmptyStringSchema,
   mime: z.string().nullable(), // files only
   // "Size": what a person means — current bytes of every file inside, plus

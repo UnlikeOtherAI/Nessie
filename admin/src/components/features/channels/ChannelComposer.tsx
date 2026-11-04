@@ -27,6 +27,7 @@ import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-di
 interface ChannelComposerProps {
   /** The editor and Send only — the thought-process dialog's way to steer a run. */
   bare?: boolean
+  allowAttachments?: boolean
   canSetGoal?: boolean
   mentionRef: RefObject<MentionInputHandle | null>
   mentionEntities: MentionEntity[]
@@ -66,6 +67,7 @@ interface ChannelComposerProps {
 
 export const ChannelComposer = ({
   bare = false,
+  allowAttachments = true,
   canSetGoal = false,
   mentionRef,
   mentionEntities,
@@ -230,7 +232,7 @@ export const ChannelComposer = ({
             maxLength={CHAT_MESSAGE_MAX_CHARS}
             onChange={onChangeMessage}
             onOversizePaste={onOversizePaste}
-            onPasteFiles={attachments.addFiles}
+            onPasteFiles={allowAttachments ? attachments.addFiles : undefined}
             onSubmit={onSubmitText}
             submitDisabled={voiceDictationBlocksSubmit(voiceState) || attachments.isUploading}
             placeholder={placeholder}
@@ -302,7 +304,7 @@ export const ChannelComposer = ({
             {executorLeaseIndicator}
             {kelpieControl}
             <ComposerEmojiButton onSelect={onInsertEmoji} />
-            <button
+            {allowAttachments ? <><button
               aria-label={t('composer.attachFiles')}
               className={toolbarButtonClass}
               onClick={() => fileInputRef.current?.click()}
@@ -323,7 +325,7 @@ export const ChannelComposer = ({
               }}
               ref={fileInputRef}
               type="file"
-            />
+            /></> : null}
           </div>
           </div>}
         </div>
