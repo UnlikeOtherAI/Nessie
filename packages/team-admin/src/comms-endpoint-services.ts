@@ -236,7 +236,7 @@ export const setCommsEndpointService = async (
           'Only a manager of this channel can let a service run without asking first.')
       }
       const existing = await tx.commsEndpointService.findUnique({ where: { id: input.serviceId },
-        select: { endpointId: true } })
+        select: { endpointId: true, healthReason: true } })
       if (existing && existing.endpointId !== endpoint.id) throw notFound()
       if (!existing && await tx.commsEndpointService.count({ where: { endpointId: endpoint.id } })
         >= COMMS_SERVICE_LIMITS.servicesPerEndpoint) {
@@ -258,7 +258,11 @@ export const setCommsEndpointService = async (
       }
       const saved = existing
         ? await tx.commsEndpointService.update({ where: { id: input.serviceId },
-          data: { ...definition, revision: { increment: 1 } } })
+          // Saving again under a standing grant is the explicit recovery from a
+          // capability-health pause (docs/standards/capability-health-alerts.md);
+          // a pause a person chose stays until they resume it.
+          data: { ...definition, revision: { increment: 1 },
+            ...(existing.healthReason ? { pausedAt: null, healthReason: null } : {}) } })
         : await tx.commsEndpointService.create({ data: { ...definition, id: input.serviceId,
           organizationId: endpoint.organizationId, teamId: endpoint.teamId, endpointId: endpoint.id } })
       await audit(tx, writer, saved, existing ? 'updated' : 'created')
