@@ -151,10 +151,18 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   await barrier()
   notices.length = 0
   const amended = await provider.updatePage(document.id, { organizationId: org.id,
-    body: '<p>Same-version autosave</p>', versionIntent: 'autosave', authorId: users[0].id, authorType: 'user' })
+    body: '<p>First autosave</p>', versionIntent: 'autosave', authorId: users[0].id, authorType: 'user' })
   assert.equal(amended?.latestVersion?.id, open?.latestVersion?.id)
   await barrier()
-  assert.equal(notices.length, 0, 'same-version autosaves do not notify every connected tab')
+  assert.equal(notices.length, 0, 'an unchanged autosave does not notify connected tabs')
+  const collapsed = await provider.updatePage(document.id, { organizationId: org.id,
+    body: '<p>Changed autosave</p>', versionIntent: 'autosave', authorId: users[0].id, authorType: 'user' })
+  assert.notEqual(collapsed?.latestVersion?.id, open?.latestVersion?.id)
+  assert.equal(collapsed?.latestVersion?.versionNumber, open?.latestVersion?.versionNumber)
+  await barrier()
+  assert.equal(notices.length, 1, 'replacing an open version announces its fresh content identity')
+  assert.deepEqual(notices[0].message.data, { kind: 'knowledge-page', id: document.id, spaceId: space.id })
+  notices.length = 0
   await assert.rejects(prisma.$transaction(async tx => {
     await updatePageInTransaction(tx, {}, document.id, { organizationId: org.id,
       body: '<p>Rolled-back version</p>', versionIntent: 'version', authorId: users[0].id, authorType: 'user' })

@@ -76,8 +76,10 @@ titles, bodies and access lists never cross the team notification lane. The team
 comes from the space owner's agent, or the non-root owning project, matching
 `knowledgeSpaceInTeamWhere`. A cross-team transfer notifies both owning teams.
 A rollback delivers nothing. Inserting a new document/file version or changing
-the published version publishes the same id-only hint. Same-version autosaves
-and open-version marker changes stay quiet.
+the published version publishes the same id-only hint. A changed autosave replaces
+its open version with a new id even when the version number stays the same, so it
+also announces that content identity. Unchanged autosaves and open-version marker
+changes stay quiet.
 
 The shared team-query activity bridge coalesces listeners into one exact
 `GET /api/knowledge-base/directory/pages/:id` or `spaces/:id` metadata read.
