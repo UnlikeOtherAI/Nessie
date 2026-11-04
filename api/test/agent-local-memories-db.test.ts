@@ -223,10 +223,44 @@ dbTest('saved preferences use bounded independent pages and recheck private owne
 }))
 
 
+dbTest('offline write, unknown and unrecorded procedures need trials; a correction cannot inherit a safe-tool shortcut',
+  () => fixture(async (f, d) => {
+    for (const toolName of ['kb_draft_write', 'unknown_dynamic_tool', 'kb_page_read', '']) {
+      const markdown = renderProcedureMarkdown({ applicability: 'Working on a report.', inputs: 'A page.',
+        preconditions: 'The page is accessible.', steps: `Use \`${toolName || 'kb_page_read'}({pageId})\`.`,
+        'completion-checks': 'Check the result.', recovery: 'Stop on an error.',
+        'evidence-and-limitations': 'A fixture; not independently verified.' })
+      const saved = await f.save(markdown)
+      await d.prisma.thought.update({ where: { id: saved.id }, data: { ownerId: f.agent.id, ownerType: 'agent',
+        audienceType: 'channel', audienceId: f.channel.id, memoryType: 'procedural', memoryCategory: 'fact',
+        metadata: { kind: 'procedure', memory_origin: 'post_run_consolidation', source_run_id: f.run.id,
+          source_message_ids: [f.message.id], learning: { kind: 'procedure', state: 'candidate',
+            descriptor: 'Work on a report', applicability: 'Working on a report.', toolNames: toolName ? [toolName] : [],
+            evidence: { runIds: [f.run.id], toolCallIds: [] }, supersedes: [], uncertainty: 0.5,
+            provenance: 'observed' } } } })
+      let id = `learned.${saved.id}`
+      if (toolName === 'kb_page_read') {
+        assert.equal((await d.call('GET', `/${id}`)).json().data.learning.canSetReliable, true)
+        const edited = await d.call('POST', `/${id}/revisions`, {
+          markdown: markdown.replace('kb_page_read', 'kb_draft_write'), requestId: randomUUID(),
+        })
+        assert.equal(edited.statusCode, 200, edited.body)
+        id = edited.json().data.revisionId
+      }
+      const detail = (await d.call('GET', `/${id}`)).json().data
+      assert.equal(detail.learning.canSetReliable, false, toolName)
+      assert.equal(detail.learning.reliableRefusal, 'requires_trials', toolName)
+      assert.equal((await d.call('PUT', `/${id}/reliable`, { reliable: true })).statusCode, 409, toolName)
+      assert.equal((await d.call('GET', `/${id}`)).json().data.state, 'candidate', toolName)
+      // Negative decisions remain available even when positive promotion is refused.
+      assert.equal((await d.call('PUT', `/${id}/reliable`, { reliable: false })).statusCode, 200, toolName)
+    }
+  }))
+
 dbTest('learned procedures support reliable decisions, immutable correction, replay and complete Forget offline',
   () => fixture(async (f, d) => {
     const markdown = renderProcedureMarkdown({ applicability: 'Reviewing reports.', inputs: 'Current records.',
-      preconditions: 'The records are readable.', steps: 'Use `kb_read({id})` to check the current totals.',
+      preconditions: 'The records are readable.', steps: 'Use `kb_page_read({pageId})` to check the current totals.',
       'completion-checks': 'The totals agree.', recovery: 'Stop on a mismatch.',
       'evidence-and-limitations': 'Observed once; unverified elsewhere.' })
     const saved = await f.save(markdown)
@@ -234,7 +268,7 @@ dbTest('learned procedures support reliable decisions, immutable correction, rep
       audienceType: 'channel', audienceId: f.channel.id, memoryType: 'procedural', memoryCategory: 'fact',
       metadata: { kind: 'procedure', memory_origin: 'post_run_consolidation', source_run_id: f.run.id,
         source_message_ids: [f.message.id], learning: { kind: 'procedure',
-        state: 'candidate', descriptor: 'Check report totals', applicability: 'Reviewing reports.', toolNames: ['kb_read'],
+        state: 'candidate', descriptor: 'Check report totals', applicability: 'Reviewing reports.', toolNames: ['kb_page_read'],
         evidence: { runIds: [f.run.id], toolCallIds: [] }, supersedes: [], uncertainty: 0.5, provenance: 'observed' } } } })
     const derivative = await d.prisma.thought.create({ data: { organizationId: f.org.id, teamId: f.a.id,
       ownerId: f.agent.id, ownerType: 'agent', audienceType: 'channel', audienceId: f.channel.id,
@@ -258,7 +292,7 @@ dbTest('learned procedures support reliable decisions, immutable correction, rep
     const receipt = await d.prisma.thoughtRecall.findUniqueOrThrow({ where: { id: applied.recallId } })
     assert.ok(receipt.appliedAt)
     // Fabricated evidence follows the receipt clock even when the database runs on another host.
-    await d.prisma.toolCall.create({ data: { runId: f.run.id, agentId: f.agent.id, toolName: 'kb_read',
+    await d.prisma.toolCall.create({ data: { runId: f.run.id, agentId: f.agent.id, toolName: 'kb_page_read',
       inputSummary: '', success: true, startedAt: new Date(receipt.appliedAt.getTime() + 1) } })
     await recordRecallOutcome({ organizationId: f.org.id, outcome: 'pass', source: 'verifier',
       target: { runId: f.run.id } }, d.pool)
