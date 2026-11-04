@@ -1,0 +1,47 @@
+{
+  "intro": "Executor tengir tölvu sem þú stjórnar við Nessie. Settu hann upp undir þeim stýrikerfisreikningi sem skrár hans og forrit á að nota. Þú þarft hvorki Node.js né afrit af frumkóðanum.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "CLI krefst macOS 15 eða nýrra á Apple Silicon:",
+    "apps": "Fyrir allt Nessie-skjáborðsforritið, eða sjálfstæða executor-forritið með sínum eigin staðbundnu heimildagluggum:",
+    "choose": "Veldu það viðmót sem þú vilt nota. Keyrðu einn umsjónarferil fyrir hverja pörun. Í executor-forritinu stjórnar <strong>Stillingar → Opna Nessie Executor þegar ég skrái mig inn</strong> sjálfvirkri ræsingu."
+  },
+  "debian": {
+    "heading": "Debian og Ubuntu",
+    "intro": "Notaðu undirritaða APT-geymsluna á x86_64 Debian 12+ eða Ubuntu 22.04+:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux og AlmaLinux",
+    "intro": "Notaðu undirritaða RPM-geymsluna á x86_64 Fedora eða Rocky Linux / AlmaLinux 9+:",
+    "services": "Bakgrunnsþjónustur í Linux krefjast systemd. Pakkarnir innihalda keyrsluumhverfið; APT eða DNF setur upp Git og tmux sem forsendur."
+  },
+  "windows": {
+    "heading": "Windows-executor",
+    "intro": "Settu upp undirritaða sjálfstæða executor-forritið með WinGet:",
+    "open": "Opnaðu <strong>Nessie Executor</strong> úr Start eða tilkynningasvæðinu. Ný teymistenging keyrir undir Windows-reikningnum þínum sem er innskráður. Uppsetningarforritið býður einnig upp á sérstakan umsjónarferil fyrir þjónustureikning. Gagnvirk útstöðvarforrit keyra aðeins í tengingu við notendalotu, þar sem innskráningarskilríki þeirra eru aðgengileg."
+  },
+  "pair": {
+    "heading": "Para teymi",
+    "intro": "Keyrðu CLI sem venjulegur reikningur þinn, án sudo:",
+    "ownServer": "Fyrir þinn eigin Nessie-þjón skaltu skipta <code>nessie</code> út fyrir HTTPS API-vefslóð hans. <strong>Bæta við teymi</strong> í skjáborðs-executor byrjar sama ferli.",
+    "steps": [
+      "Afritaðu átta stafa kóðann sem birtist á tölvunni.",
+      "Í Nessie, opnaðu <strong>Stjórnun › Tölvur › Bæta við tölvu</strong>. Límdu kóðann, veldu fyrirtæki, teymi og aðgangssvið, og yfirfarðu fingrafarið.",
+      "Staðfestu fyrirtækið og teymið sem tölvan segist tilheyra.",
+      "Athugaðu að executor sé á netinu, skoðaðu getu hans í Nessie og veittu þeim fulltrúum sem þú vilt aðgang."
+    ],
+    "another": "Kóðar renna út eftir tíu mínútur og virka einu sinni. Endurtaktu <code>login</code> eða <strong>Bæta við teymi</strong> til að para annað teymi. Hver tenging hefur sinn eigin vélarlykil, möppur, skipanareglur og ræsiþjónustu.",
+    "permissions": "Allar skipanir eru leyfðar sjálfgefið, með fyrirvara um byggingaröryggisathuganir; svartlistinn á staðnum gengur framar hvítlistanum. Möppu- og skipanaheimildir eru geymdar eingöngu á þessari tölvu og ekki er hægt að breyta þeim í gegnum Nessie. Nessie stjórnar því hvaða fólk og fulltrúar mega nota tenginguna innan teymisins. Stöðvaðu staðbundna daemon-ferlið áður en þú breytir heimildum, og ræstu það síðan aftur.",
+    "terminal": "Fulltrúar geta líka ræst Codex, Gemini, Claude, skel eða hvaða annað uppsett forrit sem er í gagnvirkri útstöð á þessari tölvu, að því marki sem þessar skipanareglur leyfa; ekkert annað er stillt. Slík forrit verða að vera þegar uppsett og innskráð undir sama reikningi, og macOS og Linux þurfa tmux. Útstöðvarforrit hefur aðgang stýrikerfisreikningsins og mappan þess er ekki sandkassi. Sandkassaður <code>command.run</code> krefst sérstaklega <executors>gestakeyrsluumhverfisins</executors>."
+  },
+  "startup": {
+    "heading": "Ræsing, staða og uppfærslur",
+    "autostart": "Gagnvirk <code>login</code> kveikir á sjálfvirkri ræsingu eftir að þú staðfestir pörunina. Á macOS ræsir launchd-hluti það teymi þegar þú skráir þig inn. Á Linux heldur systemd-notandaþjónusta og lingering tengingunni yfir útskráningu og endurræsingu.",
+    "foreground": "<code>disable</code> stöðvar þjónustuna án þess að eyða pörun hennar eða heimildum. Fyrir lotu í forgrunni skaltu fyrst slökkva á þjónustunni, og nota síðan <daemonCommand/>. Pörun sem er búin til með skýrum <code>--state-dir</code> notar umsjón í forgrunni.",
+    "logs": "CLI-skrár á Mac eru í <macLog/>. Linux-skrár fást með <linuxLog/>.",
+    "upgrade": "Uppfærðu með pakkastjóranum þínum:",
+    "windowsUpgrade": "Á Windows notarðu <wingetUpgrade/>. Endurræstu hverja CLI-þjónustu með <code>disable</code> og síðan <code>enable</code> eftir uppfærsluna. CLI-pörunarlyklar og staðbundnar heimildir eru geymdar í <stateDir/>. Skjáborðsforrit geyma stöðu sína í forritagagnamöppu reikningsins. Hvort tveggja er utan uppsetta pakkans, þannig að uppfærslur varðveita það.",
+    "remove": "Til að fjarlægja hugbúnaðinn skaltu slökkva á hverri CLI-þjónustu eða slökkva á innskráningarstillingu forritsins og hætta í því, og fjarlægja síðan í gegnum sama pakkastjóra. Fjarlæging varðveitir pörunarstöðuna. <strong>Aftengdu</strong> eða <strong>Eyddu</strong> executor í Nessie til að afturkalla aðgang; það að eyða staðbundnum skrám eitt og sér afturkallar ekki þjónsskrána.",
+    "details": "Fyrir upplýsingar um staðbundnar stillingar, sjá <executors>staðbundnar stýringar</executors>."
+  }
+}

@@ -47,7 +47,9 @@ const seedFailedDeliveries = async (
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id } })
+  const agent = await prisma.agent.create({ data: {
+    name: 'A', organizationId: org.id, projectId: project.id, teamId: team.id,
+  } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const trigger = await prisma.agentTrigger.create({
     data: {
@@ -111,7 +113,9 @@ const seedScheduledTrigger = async (
     },
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
-  const agent = await prisma.agent.create({ data: { name: 'A', organizationId: org.id } })
+  const agent = await prisma.agent.create({ data: {
+    name: 'A', organizationId: org.id, projectId: project.id, teamId: team.id,
+  } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const trigger = await prisma.agentTrigger.create({
     data: {
@@ -482,7 +486,9 @@ runDatabaseTest('an internal event delivery is never re-attempted by the retry p
   const seed = await seedFailedDeliveries(prisma, 0)
   try {
     const thread = await prisma.thread.findFirstOrThrow({ where: { channelId: seed.channelId }, select: { id: true } })
-    const agent = await prisma.agentBinding.findFirstOrThrow({ where: { channelId: seed.channelId }, select: { agentId: true } })
+    const agent = await prisma.agentBinding.findFirstOrThrow({
+      where: { channelId: seed.channelId }, select: { agentId: true },
+    })
     const trigger = await prisma.agentTrigger.create({
       data: {
         agentId: agent.agentId,

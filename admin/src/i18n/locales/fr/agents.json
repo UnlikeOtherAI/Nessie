@@ -3,12 +3,17 @@
     "chatgpt": {
       "online": "ChatGPT prêt",
       "offline": "Ordinateur ChatGPT hors ligne",
-      "unknown": "Disponibilité de ChatGPT inconnue"
+      "unknown": "Disponibilité de ChatGPT inconnue",
+      "reselect": "ChatGPT doit être choisi à nouveau"
     },
     "online": "Modèle local en ligne",
     "offline": "Modèle local hors ligne",
     "unknown": "Disponibilité du modèle local inconnue",
-    "repair": "Réparer"
+    "repair": "Réparer",
+    "reselect": "Le modèle local doit être choisi à nouveau",
+    "busy": "Modèle local occupé — les nouveaux messages attendent leur tour",
+    "shared": "S’exécute sur {{computer}}, partagé avec votre équipe",
+    "notShared": "Modèle local non partagé avec votre équipe"
   },
   "ownership": {
     "providedByNessie": "Fourni par Nessie",
@@ -470,7 +475,9 @@
         "model": "Choisissez un modèle pour créer cet agent."
       }
     },
-    "localOllamaPrefix": "Pour exécuter cet agent localement, connectez Ollama sur votre ordinateur dans"
+    "localOllamaPrefix": "Pour exécuter cet agent localement, connectez Ollama sur votre ordinateur dans",
+    "localReselect": "L’agent ne peut pas répondre avec ce modèle tant que vous ne l’avez pas choisi à nouveau.",
+    "localReselectAction": "Choisir à nouveau"
   },
   "email": {
     "loading": "Chargement des e-mails…",

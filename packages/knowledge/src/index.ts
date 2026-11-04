@@ -335,6 +335,26 @@ export { readableKnowledgePageVersionsWhere } from './version-disclosure-where.j
 // builders. A separate namespace rather than a flat re-export — the surface is
 // large and every name in it is spreadsheet-specific.
 export * from './spreadsheet/index.js'
+// Collaboration presence: the publish door and the snapshot collector every
+// surface (documents, spreadsheets) shares. docs/standards/collaboration-presence.md
+export {
+  collabSurfaceForPage,
+  createKnowledgePresenceService,
+  createPresenceBudget,
+  publishCollabPresence,
+  publishCollabPresenceLeave,
+  requestCollabPresence,
+  type DocumentLanePublish,
+  type KnowledgePresenceDeps,
+  type KnowledgePresenceService,
+  type PresenceBudget,
+  type PublishCollabPresenceInput,
+} from './collaboration/presence.js'
+export {
+  collectCollabPresence,
+  type CollectCollabPresenceInput,
+  type DocumentLaneSignal,
+} from './collaboration/presence-collector.js'
 export { resolveTaskSetDocumentSource, resolveTaskSetArtifactDestination } from './task-set-access.js'
 export type {
   TaskSetKnowledgeAccess, TaskSetResolvedSource, TaskSetArtifactDestination,
@@ -348,6 +368,7 @@ export type { TaskSetArtifactRow, TaskSetArtifactFormat } from './task-set-outpu
 export { validateTaskSetArtifactRow } from './task-set-output-render.js'
 
 export { resolveKnowledgeFileVersionSource } from './document-version-source.js'
+export { ensureKnowledgeFolder, knowledgeFolderAudienceKey, loadKnowledgeFolderAudience } from './ensure-folder.js'
 
 export { lockNativePage } from './native-page-lock.js'
 
@@ -372,3 +393,8 @@ export {
   withVersionNumberRetry,
 } from './native-version-writer.js'
 export type { ArchivePageOptions, KnowledgeSpaceChangeOptions } from './types.js'
+export { readWorkbookPreview } from './workbook-preview.js'
+
+export { renderAnnotatedWorkbook } from './annotated-workbook.js'
+export type { OriginalWorkbook, WorkbookRowProgress } from './annotated-workbook.js'
+export { readWorkbookProgress, WORKBOOK_PROGRESS_FIELDS } from './workbook-progress.js'

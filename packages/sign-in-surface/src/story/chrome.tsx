@@ -30,6 +30,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Fragment, useLayoutEffect, useState, type ReactNode } from 'react'
+import { fillStory, useStoryCopy } from './copy-context'
+import type { StoryTab } from './copy'
 import type { Frame, Timeline } from './engine'
 
 // The Nessie window every scene draws into, in the app's Blckwhte theme:
@@ -37,14 +39,14 @@ import type { Frame, Timeline } from './engine'
 // Scenes describe what is in it; this file only knows how it looks.
 
 export const agents = {
-  assistant: { icon: faWandMagicSparkles, name: 'Assistant', tone: 'violet' },
-  compliance: { icon: faScaleBalanced, name: 'Compliance', tone: 'blue' },
-  cto: { icon: faBolt, name: 'CTO', tone: 'yellow' },
-  pm: { icon: faListCheck, name: 'PM', tone: 'blue' },
-  researcher: { icon: faFlask, name: 'Researcher', tone: 'pink' },
-  sales: { icon: faHandshake, name: 'Sales', tone: 'green' },
-  tester: { icon: faVial, name: 'Tester', tone: 'green' },
-} satisfies Record<string, { icon: IconDefinition; name: string; tone: string }>
+  assistant: { icon: faWandMagicSparkles, tone: 'violet' },
+  compliance: { icon: faScaleBalanced, tone: 'blue' },
+  cto: { icon: faBolt, tone: 'yellow' },
+  pm: { icon: faListCheck, tone: 'blue' },
+  researcher: { icon: faFlask, tone: 'pink' },
+  sales: { icon: faHandshake, tone: 'green' },
+  tester: { icon: faVial, tone: 'green' },
+} satisfies Record<string, { icon: IconDefinition; tone: string }>
 
 export type AgentId = keyof typeof agents
 
@@ -71,7 +73,7 @@ export function Avatar({ person, large = false }: { person: PersonId; large?: bo
 export function Rich({ text }: { text: string }) {
   return (
     <>
-      {text.split(/(@[A-Za-z]+)/).map((part, i) => (
+      {text.split(/(@\p{L}+)/u).map((part, i) => (
         part.startsWith('@')
           ? <span className="n-win-mention" key={i}>{part}</span>
           : <Fragment key={i}>{part}</Fragment>
@@ -91,13 +93,14 @@ type MsgProps = {
 
 export function Msg({ children, from, ping = false, status, text, time }: MsgProps) {
   const isAgent = 'agent' in from
+  const { chrome } = useStoryCopy()
   return (
     <div className="n-win-msg n-win-rise">
       {isAgent ? <AgentTile agent={from.agent} large ping={ping} /> : <Avatar large person={from.person} />}
       <div className="n-win-msg-main">
         <div className="n-win-meta">
-          <b>{isAgent ? agents[from.agent].name : people[from.person].name}</b>
-          {isAgent && <span className="n-win-badge">Agent</span>}
+          <b>{isAgent ? chrome.agentNames[from.agent] : people[from.person].name}</b>
+          {isAgent && <span className="n-win-badge">{chrome.agentBadge}</span>}
           <time>{time}</time>
           {status && <span className="n-win-status">{status}<span className="n-win-dots"><i /><i /><i /></span></span>}
         </div>
@@ -141,13 +144,14 @@ export function Chip({ children, tone = 'solid' }: { children: ReactNode; tone?:
 
 /** The line an agent leaves when it passes the work to the next one. */
 export function Handoff({ from, to, what }: { from: AgentId; to: AgentId; what: string }) {
+  const { chrome } = useStoryCopy()
   return (
     <div className="n-win-handoff n-win-rise">
       <span />
       <AgentTile agent={from} />
       <FontAwesomeIcon icon={faChevronRight} />
       <AgentTile agent={to} />
-      <em>{agents[from].name} handed this to {agents[to].name} · {what}</em>
+      <em>{fillStory(chrome.handoff, { from: chrome.agentNames[from], to: chrome.agentNames[to], what })}</em>
       <span />
     </div>
   )
@@ -156,8 +160,8 @@ export function Handoff({ from, to, what }: { from: AgentId; to: AgentId; what: 
 // ---------------------------------------------------------------- sidebar
 
 export type SideItem =
-  | { kind: 'link'; label: string }
-  | { kind: 'head'; label: string; star?: boolean; plus?: boolean }
+  | { kind: 'link'; id: 'threads' | 'unread' }
+  | { kind: 'head'; id: 'starred' | 'projects'; star?: boolean; plus?: boolean }
   | { kind: 'person'; person: PersonId; gold?: boolean }
   | { kind: 'agent'; agent: AgentId; selected?: boolean; chevron?: 'open' | 'closed' }
   | { kind: 'project'; label: string }
@@ -165,16 +169,17 @@ export type SideItem =
   | { kind: 'node'; key: string; node: ReactNode }
 
 function SideRow({ item }: { item: SideItem }) {
+  const { chrome } = useStoryCopy()
   switch (item.kind) {
     case 'link':
-      return <div className="n-win-side-row">{item.label}</div>
+      return <div className="n-win-side-row">{chrome.sidebar[item.id]}</div>
     case 'head':
       return (
         <div className="n-win-side-head">
           {item.star
             ? <FontAwesomeIcon className="n-win-star-outline" icon={faStar} />
             : <FontAwesomeIcon className="n-win-caret" icon={faChevronRight} />}
-          {item.label}
+          {chrome.sidebar[item.id]}
           {item.plus && <FontAwesomeIcon className="n-win-side-plus" icon={faPlus} />}
         </div>
       )
@@ -190,7 +195,7 @@ function SideRow({ item }: { item: SideItem }) {
       return (
         <div className={item.selected ? 'n-win-side-row n-win-dm n-win-selected' : 'n-win-side-row n-win-dm'}>
           <AgentTile agent={item.agent} />
-          {agents[item.agent].name}
+          {chrome.agentNames[item.agent]}
           <FontAwesomeIcon className="n-win-star" icon={faStar} />
           {item.chevron && (
             <span
@@ -227,20 +232,20 @@ function sideKey(item: SideItem, i: number) {
 
 // ------------------------------------------------------------------ window
 
-const tabIcons: Record<string, IconDefinition> = {
-  Agent: faUser,
-  Board: faTableColumns,
-  Docs: faBook,
-  Files: faPaperclip,
-  Messages: faCommentDots,
-  Triggers: faClock,
+const tabIcons: Record<StoryTab, IconDefinition> = {
+  agent: faUser,
+  board: faTableColumns,
+  docs: faBook,
+  files: faPaperclip,
+  messages: faCommentDots,
+  triggers: faClock,
 }
 
 export type MainPane = {
   title: ReactNode
   sub?: ReactNode
-  tabs: string[]
-  tab: string
+  tabs: StoryTab[]
+  tab: StoryTab
   body: ReactNode
   composer?: { placeholder: string; text?: string; focus?: boolean; ready?: boolean }
 }
@@ -261,6 +266,7 @@ export function AppWindow(props: AppWindowProps) {
   const { clock, fading = false, frame, main, mainShown = true, sidebar, timeline, toast } = props
   const { design, narrow, scale } = frame
   const { step } = timeline
+  const { chrome } = useStoryCopy()
   const [cursor, setCursor] = useState({ x: design.width * 0.7, y: design.height * 0.75 })
 
   // The cursor aims at the centre of whatever the current step names.
@@ -302,18 +308,18 @@ export function AppWindow(props: AppWindowProps) {
           {clock}
           <span className="n-win-search">
             <FontAwesomeIcon icon={faMagnifyingGlass} />
-            Search UnlikeOtherAI
+            {chrome.search}
           </span>
         </div>
 
         <div className="n-win-body">
           <nav className="n-win-rail">
             <span className="n-win-org"><i /><i /><i /><i /></span>
-            <RailItem active icon={faCommentDots} label="Channels" />
-            <RailItem icon={faMessage} label="Clients" />
-            <RailItem icon={faFolder} label="Projects" />
-            <RailItem icon={faBook} label="Docs" />
-            <RailItem icon={faGear} label="Admin" />
+            <RailItem active icon={faCommentDots} label={chrome.rail.channels} />
+            <RailItem icon={faMessage} label={chrome.rail.clients} />
+            <RailItem icon={faFolder} label={chrome.rail.projects} />
+            <RailItem icon={faBook} label={chrome.rail.docs} />
+            <RailItem icon={faGear} label={chrome.rail.admin} />
           </nav>
 
           <div className="n-win-side">
@@ -329,7 +335,7 @@ export function AppWindow(props: AppWindowProps) {
             <div className="n-win-tabs">
               {main.tabs.map((tab) => (
                 <span className={tab === main.tab ? 'n-win-tab n-win-tab-on' : 'n-win-tab'} data-aim={`tab-${tab}`} key={tab}>
-                  {tabIcons[tab] && <FontAwesomeIcon icon={tabIcons[tab]} />} {tab}
+                  <FontAwesomeIcon icon={tabIcons[tab]} /> {chrome.tabs[tab]}
                 </span>
               ))}
             </div>
@@ -415,15 +421,15 @@ export function workspaceSidebar({
     selected: selected === id,
   })
   return [
-    { kind: 'link', label: 'Threads' },
-    { kind: 'link', label: 'Unread messages' },
-    { kind: 'head', label: 'Starred', star: true },
+    { kind: 'link', id: 'threads' },
+    { kind: 'link', id: 'unread' },
+    { kind: 'head', id: 'starred', star: true },
     { kind: 'person', person: 'alex', gold: true },
     agent('cto', ctoOpen ? 'open' : 'closed'),
     ...(ctoChildren ? [{ kind: 'node', key: 'cto-children', node: ctoChildren } satisfies SideItem] : []),
     agent('assistant'),
     agent('compliance'),
-    { kind: 'head', label: 'Projects', plus: true },
+    { kind: 'head', id: 'projects', plus: true },
     { kind: 'project', label: 'UnlikeOtherAI' },
     ch('uoa', 'general'),
     ch('uoa', 'engineering', { unread: true }),

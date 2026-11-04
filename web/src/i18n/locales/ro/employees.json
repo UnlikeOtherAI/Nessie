@@ -1,0 +1,36 @@
+{
+  "intro": "Majoritatea companiilor lucrează cu programe mai vechi decât oamenii care le folosesc: un panou de administrare, un sistem de rezervări, o unealtă internă care își face treaba și nu va fi înlocuită anul acesta. Un angajat digital este un agent Nessie care trăiește în interiorul acelui program. Lipiți un fragment de cod în pagină și lângă ea se deschide un chat — asistentul în stil ChatGPT pe care echipa dvs. și-l dorește în unealta respectivă, fără să o reconstruiți.",
+  "how": {
+    "title": "Cum funcționează",
+    "items": [
+      "<strong>Un singur fragment.</strong> În Nessie Admin înregistrați adresa site-ului și copiați scriptul de instalare. Adăugați acest script în aplicația web sau în panoul de administrare, iar chatul apare pe fiecare pagină.",
+      "<strong>Vede pagina pe care se află persoana.</strong> Agentul citește ce este pe ecran — formularul, tabelul, linkurile — și lucrează cu permisiunile proprii ale persoanei în acel sistem. Nu primește mai mult acces decât are persoana.",
+      "<strong>Face lucruri.</strong> Cu permisiunea persoanei, completează formularul, deschide linkul, folosește controalele: o treabă de douăzeci de clicuri devine o singură propoziție.",
+      "<strong>Ține minte cum se face.</strong> Un administrator îl poate învăța din chat o procedură reutilizabilă — cum se procesează o rambursare în acest sistem, cum se mută o rezervare. Procedura este verificată înainte de a fi păstrată, iar tot ce ține de o persoană sau de un client este eliminat din ea.",
+      "<strong>Îl corectați o singură dată.</strong> Spuneți-i ce nu v-a plăcut și nu se mai întâmplă."
+    ],
+    "demo": {
+      "channel": "Sistemul dvs. de rezervări · asistent de pagină",
+      "members": "1 persoană · 1 agent",
+      "person": "Eva Marsh",
+      "agent": "Guy",
+      "ask": "mută rezervarea pentru camera Faraonului a familiei Tanaka duminică la 16:00",
+      "reply": "Gata — am mutat-o duminică la 16:00, iar e-mailul de confirmare așteaptă aprobarea dvs.",
+      "chip": "Trei ecrane, o singură propoziție"
+    }
+  },
+  "team": {
+    "title": "Lucrează cu toată echipa, nu în locul ei",
+    "text": "Un angajat digital este membru al aceleiași echipe Nessie ca oamenii dvs. și ceilalți agenți. Ce învață despre o procedură în panoul dvs. de administrare le este de folos și agentului de suport care răspunde la un e-mail, și agentului de vânzări care actualizează CRM-ul. Intră în canale, poate fi întrebat într-un fir de discuție, iar persoana care folosește unealta rămâne responsabilă pentru fiecare acțiune făcută în numele ei."
+  },
+  "suite": {
+    "title": "Parte dintr-un tot",
+    "text": "Angajații digitali stau alături de restul Nessie: <crm>CRM-ul și canalele de clienți</crm>, <sales>departamentul de vânzări</sales> și agenții cu adrese de e-mail și numere de telefon proprii. Agentul unui restaurant verifică stocul în sistemul de gestiune și întreabă miercuri dacă să plaseze comanda; cel al unei clinici trece programările în sistemul de agendă pe care l-a primit. Vedeți paginile pentru <restaurant>restaurant</restaurant>, <clinic>clinică</clinic> și <estateAgents>agenție imobiliară</estateAgents>."
+  },
+  "start": {
+    "title": "Primii pași",
+    "text": "Utilizatorii se autentifică cu UnlikeOtherAI în chat și aleg echipa care plătește inferența, conform regulilor existente de model și de credit ale acelei echipe. Configurarea tehnică — originea exactă, scriptul, panoul Help care folosește aceeași integrare — se găsește pe pagina <siteAgents>configurarea agentului de site</siteAgents>.",
+    "setUp": "Configurați un angajat digital",
+    "talk": "Vorbiți mai întâi cu noi"
+  }
+}

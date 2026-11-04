@@ -150,7 +150,7 @@
     "recordPathHelp": "Leave blank for a top-level array.",
     "recordExample": "companies",
     "headerRow": "Header row",
-    "headerHelp": "Leave blank to use the first row as field names.",
+    "headerHelp": "Enter the row containing field names, usually 1. Leave blank if the worksheet has no header.",
     "firstRow": "First row",
     "firstHelp": "Leave blank to start with the first data record.",
     "lastRow": "Last row",
@@ -172,16 +172,9 @@
     "resultColumns": "Result columns",
     "columnsHelp": "One output column per line: column name = result field. The processor must return these fields.",
     "retention": "Each result is retained here before it is saved to the destination.",
-    "folder": "Output folder"
-  },
-  "documentPicker": {
-    "loadError": "Documents could not be loaded.",
-    "loadingSpaces": "Loading Documents…",
-    "loadingDocuments": "Loading documents…",
-    "chooseSpace": "Choose a Documents space",
-    "space": "{{label}} space",
-    "spaceRoot": "Space root",
-    "chooseFile": "Choose a file"
+    "folder": "Output folder",
+    "originalColumns": "Keep original columns",
+    "originalHelp": "Requires an Excel source, worksheet and header row. Copies every row and its values into a new workbook, then adds Research status and your result columns. Other worksheets, formatting and formulas are not copied. The uploaded file is unchanged."
   },
   "statuses": {
     "draft": "Draft",

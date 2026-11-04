@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Mitä tarvitset ennen aloittamista",
+    "intro": "Nessie on pnpm-monorepo, jossa on Node-palveluita ja kaksi staattista pakettia. Tavasta riippumatta ensin tarvitaan nämä neljä asiaa.",
+    "items": [
+      "<strong>PostgreSQL ja <code>pgvector</code>.</strong> Ei valinnainen, eikä sitä voi korvata toisella. Migraatiot suorittavat komennon <code>CREATE EXTENSION vector</code> ja luovat <code>vector(1024)</code>-sarakkeita. Tuotannossa käytetään kuvaa <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 ja pnpm.</strong> Jokainen hakemiston <code>infrastructure/docker/</code> Dockerfile rakentuu kuvan <code>node:22-slim</code> päälle, ja repositorio lukitsee paketinhallintansa juuren <code>package.json</code>-tiedostossa (<code>pnpm@10.22.0</code>).",
+      "<strong>OpenAI-yhteensopiva mallipäätepiste ja sen avain.</strong> Agentit ja upotukset kulkevat molemmat sen kautta. Katso kohta ”Päättelyn määrittäminen” alla.",
+      "<strong>S3-yhteensopiva objektitallennus</strong> jokaiseen käyttöönottoon, joka ei ole paikallinen kehitysympäristö. Paikallisen levyn lataukset hylätään muussa kuin <code>local</code>-tilassa, ja tuo hylkäys on käynnistysvirhe eikä heikennetty käynnistys — katso ”Yksi kone vai hallittu pilvi”."
+    ],
+    "tooling": "Konttipolkua varten tarvitaan Docker ja käänteinen välityspalvelin, ja internetistä tavoitettavaa käyttöä varten verkkotunnus ja TLS.",
+    "sizingGap": "Laitteiston mitoitusta — vähimmäismäärää suorittimelle, muistille ja levylle tietyn henkilömäärän mukaan — ei kerrota missään repositoriossa, joten tälläkään sivulla sitä ei kerrota."
+  },
+  "components": {
+    "heading": "Komponentit ja niiden yhteys toisiinsa",
+    "columns": {
+      "component": "Komponentti",
+      "whatItIs": "Mitä se on",
+      "ingress": "Sisääntulo"
+    },
+    "yes": "Kyllä",
+    "no": "Ei",
+    "objectStorageName": "Objektitallennus",
+    "rows": {
+      "admin": "Tuotteen käyttöliittymä — Viten rakentama staattinen paketti, jota nginx tarjoaa.",
+      "api": "Fastify-pohjainen HTTP- ja WebSocket-rajapinta. Jokainen asiakas puhuu vain sille.",
+      "gateway": "Valinnainen push-välittäjä APNs- ja FCM-ilmoituksille. Pois päältä, ellei sitä oteta käyttöön tarkoituksella.",
+      "objectStorage": "Liitteet, avatarit ja tietopankin tiedostot. S3-yhteensopiva; tuotannossa MinIO.",
+      "postgres": "Tietokanta, työjono ja reaaliaikainen väylä — kaikki kolme.",
+      "web": "Julkinen sivusto. Staattinen, valinnainen eikä liity tuotteen ajamiseen.",
+      "worker": "Agenttien orkestrointi ja taustatyöt. Kysyy työjonosta eikä sido porttia."
+    },
+    "oneImage": "API ja worker ovat <strong>yksi kuva</strong>. Kaksi pakettia ovat tiiviisti kytkeytyneet toisiinsa, joten <code>Dockerfile.app</code> rakentaa koko tiimin kerran, ja workerin kontti korvaa komennon ajamalla <code>node worker/dist/index.js</code>. <code>local</code>-tilassa workerin konttia ei ole lainkaan: API ajaa workerin upotettuna omassa prosessissaan.",
+    "noRedis": "<strong>Redisiä ei ole.</strong> Työjono ja reaaliaikainen väylä perustuvat molemmat Postgresiin. Tämä on päätös, ei unohdus — Google Cloud -puu poistaa Pub/Sub- ja Redis-moduulinsa samasta syystä.",
+    "ports": {
+      "heading": "Portit",
+      "local": "Paikallisessa kehityksessä API on oletuksena portissa <code>5454</code> ja admin portissa <code>5455</code>. Työkopio voi ottaa oman parinsa asettamalla <code>NESSIE_API_PORT</code> ja <code>NESSIE_ADMIN_PORT</code> ympäristössä tai repositorion <code>.env</code>-tiedostossa; jokainen repositorion työkalu, selaintestisarjat mukaan lukien, lukee samat kaksi arvoa. Valitse pari ennen käynnistystä ja pidä se: käynnissä olevan palvelun siirtäminen toiseen porttiin saa adminin puhumaan väärälle API:lle.",
+      "production": "Tuotanto on eri asia, eikä edellinen sääntö muuta sitä. API-kontti kuuntelee sisäisesti portissa <code>5554</code> (kiinnitetty muuttujalla <code>NESSIE_API_PORT</code>) ja push-välittäjä portissa <code>5556</code>, molemmat käänteisen välityspalvelimen takana."
+    }
+  },
+  "development": {
+    "heading": "Ajaminen yhdellä koneella kehitystä varten",
+    "intro": "Repositorion mukana tulee Compose-tiedosto, jossa on pelkkä tietokanta. Se riittää paikallisen kehityksen kierrokseen.",
+    "afterInstall": "Kontti julkaisee Postgresin portissa <code>55432</code>, ja käyttäjä, salasana ja tietokanta ovat kaikki nimeltään <code>nessie</code>. Lisää yhteysmerkkijono repositorion juuressa olevaan <code>.env</code>-tiedostoon — API:n dev-skripti lukee sen — aja sitten migraatiot ja rakenna worker kerran, sillä local-tilassa API lataa workerin rakennetusta <code>dist</code>-hakemistosta:",
+    "afterEnv": "<code>pnpm dev</code> ajaa APIn ja adminin rinnakkain kuumalatauksella porteissa 5454 ja 5455. Varmista, että API vastaa kutsulla <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres ja pgvector-vaatimus",
+    "extensions": "Migraatiot luovat itse kolme laajennusta — <code>vector</code>, <code>pg_trgm</code> ja <code>pgcrypto</code> — joten roolilla, joka ne ajaa, on oltava oikeus luoda laajennuksia. Hallitussa Postgresissa tämä kannattaa tarkistaa ennen kaikkea muuta.",
+    "vectorWidth": "Vektorin leveys on osa skeemaa, ei asetus. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> ja <code>knowledge_page_chunks.embedding</code> ovat <code>vector(N)</code>-sarakkeita, ja <code>N</code> on määritelty kerran nimellä <code>EMBEDDING_DIMENSIONS</code> tiedostossa <code>packages/schemas/src/embedding.ts</code> — tällä hetkellä 1024, tuotannon upotusmallin alkuperäinen leveys. Jokainen upotuspyyntö lähettää tämän leveyden, joten palveluntarjoaja, joka vastaisi toisella leveydellä, epäonnistuu äänekkäästi eikä kirjoita vektoreita, joita tietokanta hylkää. Toisen leveyden upotusmalliin siirtyminen tarkoittaa tämän vakion muokkaamista, migraation kirjoittamista, joka muuttaa kolmen sarakkeen tyypin, ja uudelleenupotusta: eri leveyksisiä vektoreita ei voi muuntaa, joten migraatio nollaa ne sen sijaan, että katkaisisi ne.",
+    "sharedNetwork": "Jos ajat Nessietä muiden sovellusten rinnalla jaetussa Docker-verkossa, anna sen tietokantakontille oma nimi. Projektin oman Compose-palvelun nimi on <code>nessie-postgres</code>, ei koskaan <code>postgres</code>, koska palvelun nimi muuttuu DNS-aliakseksi jaetussa verkossa, ja nimen törmäys saa osoitteen <code>postgres:5432</code> vaihtelemaan kahden tietokannan välillä."
+  },
+  "configuration": {
+    "heading": "Asetukset",
+    "layers": "Ajonaikainen asetus on kerroksellinen: API:lle ja workerille liitetään lukuoikeudella tiedosto <code>nessie.config.json</code>, ja ympäristömuuttujat ovat sen päällä. Näiden kahden välinen vastaavuus on <code>ConfigEnvMap</code> hakemistossa <code>packages/config</code>, ja se on ratkaiseva luettelo.",
+    "mode": "<code>NESSIE_MODE</code> valitsee käyttöönoton muodon: <code>local</code> (oletus ja kehittäjän polku), <code>hosted</code> tai <code>selfHosted</code>, jonka itse ylläpidetty asennus asettaa. Se poistaa kehityskirjautumisen käytöstä ja vaatii CORS-sallintalistan.",
+    "tableIntro": "Nämä ovat asetukset, joita <code>selfHosted</code>-käyttöönotto ei käynnistä tai ei saa toimimaan ilman:",
+    "columns": {
+      "variable": "Muuttuja",
+      "why": "Miksi"
+    },
+    "rows": {
+      "authSecret": "32 tavua heksadesimaalina (<code>openssl rand -hex 32</code>). Allekirjoittaa istunnot ja käynnistystunnukset. Käynnistys epäonnistuu ilman sitä muussa kuin <code>local</code>-tilassa, ja arvon on oltava sama jokaisessa replikassa ja jokaisessa julkaisussa, muuten jokainen istunto katkeaa joka julkaisussa.",
+      "cors": "Admin-origin. Admin ja API ovat erilliset originit, ja APIn on sallittava listallaan se origin, jonka se palvelee.",
+      "database": "Postgresin yhteysmerkkijono.",
+      "keyRing": "JSON-avainrengas ja aktiivisen juuren valitseva tunniste, pakollinen muussa kuin <code>local</code>-tilassa. Tämä on <em>erillinen</em> juuri allekirjoitussalaisuudesta — avainrengas salaa jokaisen pysyvän salaisuuden, jonka Nessie tallentaa. Älä käytä samaa arvoa kummassakin.",
+      "model": "Minne päättely menee. Katso alla.",
+      "publicUrls": "Käytetään OAuth-uudelleenohjausosoitteiden luomiseen HTTP-pyynnön ulkopuolella. API heittää virheen pyynnön aikana, jos ensimmäinen puuttuu.",
+      "storage": "Arvon on oltava <code>s3</code>. <code>filesystem</code> on oletus, ja se hylätään tiloissa <code>hosted</code> ja <code>selfHosted</code>. Näin käyttöönotto, joka ei aseta tätä, ei käynnisty sen sijaan, että kirjoittaisi lataukset levylle, johon mikään muu kontti ei pääse."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> näyttää kaikkien asetusten täsmällisen muodon, ja valinnaiset lohkot — objektitallennus, salaisuusvarasto, SSO ja yhdistetty sähköposti — ovat kommentoituina paikoillaan. Täydellinen luettelo, mukaan lukien kaikki valinnaiset asetukset, on <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Käyttöönotto Docker Composella",
+    "intro": "Kopioi <code>.env.prod.example</code> nimellä <code>.env</code> tiedoston <code>docker-compose.prod.yml</code> viereen ja täytä se. Käynnistä sitten tietokanta, rakenna, migroi ja käynnistä palvelut. Järjestyksellä on merkitystä: migraatiot ja siemenaineistot ajetaan jo käynnissä olevaa tietokantaa vasten, ennen kuin mikään palvelu vastaa.",
+    "lint": "Tuotannon Dockerfilet ajavat jokaisen paketin lintin ennen sen rakentamista, joten lintivirhe on rakennusvirhe.",
+    "reconcile": {
+      "heading": "Reconcile-vaihe ei ole valinnainen",
+      "body": "<code>reconcile</code> siemenöi jokaisen organisaation oletuskäytännön säännöt ja täydentää suojattujen MCP-työkalujen ja Henkilökohtaisen avustajan työkaluoikeudet. API teki tämän aiemmin käynnistyksen yhteydessä jokaisessa replikassa; nyt se yhdistää, kuuntelee eikä tee muuta, joten <strong>ilman tätä vaihetta ensimmäisellä organisaatiolla ei ole käytäntösääntöjä, ja jokainen agentin sidonta evätään</strong>. Vaihe on idempotentti, joten sen ajaminen jokaisessa käyttöönotossa ei maksa mitään — ja käsin tehty päivitys on ajettava myös sen kautta."
+    }
+  },
+  "firstOwner": {
+    "heading": "Ensimmäinen omistajatili",
+    "intro": "Tuore <code>selfHosted</code>-asennus ei sisällä käyttäjiä, joten API luo kertakäyttöisen käynnistystunnuksen ja kirjaa asennusosoitteen lokiin. Tunnus on Postgresissa eikä prosessissa, joten jokainen replika on samaa mieltä siitä.",
+    "open": "Avaa <bootstrapUrl/> ja luo omistajatili. Tunnus vanhenee 15 minuutissa; käynnistä API-palvelu uudelleen, jos tarvitset uuden tunnuksen.",
+    "sso": "<strong>Jos määrität SSO:n, käynnistysvaihetta ei ole lainkaan.</strong> Käynnistystila poistuu käytöstä heti, kun ulkoinen tunnistuspalvelu otetaan käyttöön — muuten se kaappaisi kirjautumisnäkymän — ja ensimmäinen SSO:lla kirjautuva henkilö alustaa oletustiimin ja tulee sen omistajaksi."
+  },
+  "inference": {
+    "heading": "Päättelyn määrittäminen",
+    "chat": "Chat on OpenAI-yhteensopiva. <code>NESSIE_MODEL_BASE_URL</code> on päätepiste, <code>NESSIE_MODEL_API_KEY</code> bearer-avain ja <code>NESSIE_MODEL_PROVIDER</code> nimeää sovittimen. Nessie sisältää sovittimet tarjoajille <code>openai</code>, <code>kimi</code> ja <code>deepseek</code>, ja kaikki muu kulkee yleisen OpenAI-yhteensopivan liittimen kautta. <code>NESSIE_MODEL_NAME</code> asettaa käyttöönoton oletusmallin, jonka yksittäisen agentin oma mallivalinta kuitenkin ohittaa.",
+    "embeddings": "<strong>Upotukset reititetään erikseen</strong>, koska chat-palveluntarjoaja ei välttämättä tarjoa niitä lainkaan — esimerkiksi DeepSeekillä ei ole upotuspäätepistettä. Jokainen asettamaton <code>NESSIE_EMBEDDING_*</code>-kenttä perii chat-palveluntarjoajan, joten käyttöönotto, joka ei aseta niitä, upottaa chat-päätepisteen kautta. Aseta <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ja — välityspalvelimessa, joka reitittää palvelun mukaan — palvelun segmentti, kun chat-palveluntarjoaja ei osaa upottaa. Väärin asetettuna virhe on hiljainen eikä äänekäs: muistihaku ja tietopankin haku siirtyvät sanapohjaiseen kanavaan ja jatkavat työtään, ja lokiin kirjautuu <code>kb_search: query embedding failed</code>.",
+    "accounting": "Nessien oma kulutuskirjanpito — organisaatiokohtainen tokenikirjanpito ja budjettiportti — ei muutu sen mukaan, mihin päätepisteeseen sen osoitat, ja toimii samalla tavalla riippumatta siitä, onko allekirjoitettu kutsukohtainen kohdennus määritetty."
+  },
+  "signIn": {
+    "heading": "Kirjautuminen",
+    "intro": "Nessie tunnistaa ihmiset UnlikeOtherAI:n kautta, joka hallitsee myös organisaation ja tiimien rakennetta. Admin-kirjautumissivulla on yksi painike: ”Login / Register”.",
+    "flow": "Integraatio on config-JWT-virta eikä vakio-OIDC. API tarjoaa allekirjoitetun RS256-konfiguraatioasiakirjan osoitteessa <code>GET /api/auth/sso/config</code> ja vastaavan JWKS:n osoitteessa <code>GET /.well-known/jwks.json</code>, molemmat API-isännällä. Pystytys on kertaluonteinen prosessi: luo RSA-2048-avainpari ja aseta <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> ja <code>UOA_CONTACT_EMAIL</code>. Paina painiketta kerran, jolloin syntyy integraatiopyyntö. Hyväksytä pyyntö, jolloin yhteystietoon lähtee kertakäyttöinen linkki, jossa on asiakassalaisuus. Aseta <code>UOA_CLIENT_SECRET</code> ja käynnistä API uudelleen. <code>kid</code>-tunnisteen on oltava yksilöllinen verkkotunnuksen sisällä."
+  },
+  "domain": {
+    "heading": "Verkkotunnus ja TLS",
+    "origins": "Käyttöönotto palvelee kolmea nimeä: julkista sivustoa, adminia ja APIa. <strong>Admin- ja API-originit eivät ole keskenään vaihdettavissa.</strong> <code>Dockerfile.admin</code> upottaa <code>VITE_API_BASE_URL</code>-muuttujan pakettiin rakennusaikana, joten jokainen rakennettu admin-artefakti — mukaan lukien työpöytäversio, johon se upotetaan — on rakennettava API-originia vastaan. Jos rakennat sen adminin omaa originia vastaan, <code>/api/auth/providers</code> ratkeaa adminin HTML-kuoreksi ja kirjautuminen jää tilaan ”Loading providers...”.",
+    "proxy": "Tuotannossa TLS päätetään Caddyssä, joka hakee isäntäkohtaiset sertifikaatit HTTP-01-haasteella eikä tarvitse siihen DNS-palveluntarjoajan lisäosaa. Osoita välityspalvelin admin- ja web-konttien porttiin 80 ja API:lle sen sisäiseen porttiin.",
+    "hops": "Aseta <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> APIn edessä olevien välityspalvelimien määrään — 1, kun takana on yksi käänteinen välityspalvelin. Oletus on <code>0</code>, joka jättää <code>X-Forwarded-For</code>-otsikon kokonaan huomiotta. Tämä on yksi päätös kahdella seurauksella: sama arvo määrittää myös kirjautumisen nopeusrajat. Liian pieni arvo jakaa kaikki asiakkaat välityspalvelimen yhteiseen rajoitusryhmään, ja liian suuri antaa asiakkaan väärentää oman osoitteensa. Valitse mieluummin matala arvo ja mittaa.",
+    "subdomains": "Jokaisen organisaation ja tiimin palvelu omassa alidomainissaan on mahdollista, ja se on oletuksena pois päältä. Sitä ohjaa <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>. Jos se on asettamatta, vuokralaisia ei reititetä isäntänimen perusteella lainkaan. Sertifikaattien myöntämisen portti <code>NESSIE_TLS_CHECK_KEY</code> hylkää kaiken, kun se on asettamatta — mikä on oikea oletus käyttöönotolle, joka ei käytä tätä ominaisuutta.",
+    "health": {
+      "heading": "Terveystarkistukset",
+      "columns": {
+        "endpoint": "Päätepiste",
+        "question": "Kysymys, johon se vastaa"
+      },
+      "rows": {
+        "alive": "Onko tämä prosessi elossa? Epäonnistuu vain, kun tyhjennys on alkanut.",
+        "ops": "Miten käyttöönotto voi? Raportti ihmiselle — workerien sykkeet, jonon syvyys, kuolleet työt — ei koetin.",
+        "ready": "Saako tämä replika ottaa vastaan uusia pyyntöjä? Tähän kannattaa osoittaa kuormantasaaja."
+      },
+      "drain": "<code>SIGTERM</code>-signaalilla API tyhjentää työnsä eikä kuole siihen paikkaan. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> rajaa tyhjennyksen, ja oletus on 25 sekuntia. Pidä arvo alle sen armoajan, jonka orkestraattorisi antaa kontille, muuten ajoympäristö tappaa prosessin ennen kuin tyhjennys ehtii tuottaa mitään."
+    }
+  },
+  "upgrading": {
+    "heading": "Päivittäminen",
+    "steps": "Päivitys on <code>prisma migrate deploy</code> olemassa olevaa tietokantaa vasten, sitten siemenaineistot ja sitten <code>reconcile</code>. Samat neljä komentoa kuin ensimmäisessä käyttöönotossa.",
+    "tested": "Polkua testataan sillä reitillä, jota itse ylläpitävä asentaja oikeasti kulkee, ei tuoreella tietokannalla: CI palauttaa kuvan, joka on otettu kaksikymmentä migraatiota taaksepäin, migroi sen nykyiseen kärkeen, validoi skeeman ja ajaa savutarkistuksen ydintauluista. Mikä tahansa julkaisu tuon liukuvan ikkunan sisällä on todistettu päivityslähde. Migraatiokansiot ovat muuttumattomia, kun ne on commitoitu, ja lintvaihe hylkää buildin, jos kansio nimetään uudelleen, numeroidaan uudelleen, poistetaan tai muokataan, koska kaikki nämä rikkoisivat <code>migrate deploy</code> -komennon tietokannalle, joka on jo kirjannut vanhan rivin.",
+    "parked": "<strong>Yksi epäonnistunut migraatio pysäyttää jokaisen sitä seuraavan käyttöönoton.</strong> <code>migrate deploy</code> pysähtyy ensimmäiseen virheeseen ja hylkää jokaisen myöhemmän migraation virhekoodilla <code>P3009</code>, joten asennus jää vanhaan julkaisuun, kunnes joku tyhjentää tilan käsin. Projektin oma tuotanto hylkäsi jokaisen käyttöönoton tällä tavalla koko päivän. Tilan tyhjentäminen edellyttää, että varmistat migraation todella peruuntuneen — mikään sen luomista objekteista ei saa olla olemassa, ja kaiken, mitä se muuttaa, on oltava alkuperäisessä muodossaan — ja vasta sitten merkitset sen peruutetuksi. Puoliksi sovellettu migraatio ei ole ehdokas.",
+    "backupGap": "Varmuuskopiointia ja palautusta itse ylläpidettävälle Compose-käyttöönotolle ei ole dokumentoitu repositoriossa, joten tämä sivu ei kuvaa siihen menettelyä."
+  },
+  "scaling": {
+    "heading": "Yksi kone vai hallittu pilvi",
+    "proven": "Yhden palvelimen Docker Compose -polku, jota yllä kuvataan, on se, joka on todistettu: sitä projektin oma tuotanto ajaa yhdellä palvelimella, ja tietokanta, objektitallennus, API, worker, admin ja sivusto toimivat kontteina jaetun käänteisen välityspalvelimen takana.",
+    "enforced": "Skaalaus useammalle koneelle muuttaa kolmea asiaa, ja ne kaikki pakotetaan eikä niitä vain suositella. Muussa kuin <code>local</code>-tilassa Nessie ajaa APIn ja workerin erillisinä prosesseina ja useampina kopioina kumpaakin, joten jokainen ominaisuus, joka olettaa yhden prosessin omistavan koneen levyn, evätään: tiedostopohjainen objektitallennus (käynnistysvirhe), <code>docker</code>-palveluntarjoajan ajoympäristömallit (eivät toimi, ja käyttöönotto epäonnistuu äänekkäästi) sekä sisäänrakennetut työkalut <code>file_read</code>, <code>file_write</code> ja <code>file_glob</code> (epäonnistunut työkalun tulos, jonka agentti voi lukea). Jokainen hylkäys nimeää asetuksen, tilan ja sen, mitä tilalle kannattaa käyttää.",
+    "cloud": "Hallittua pilveä varten repositorio sisältää Terraform-puun hakemistossa <code>infrastructure/terraform/</code>, joka kohdistuu Google Cloudiin: API Cloud Run -palveluna, jossa on vähintään yksi instanssi — se ylläpitää pysyvää Postgres-<code>LISTEN</code>-asiakasta ja ajaa ylläpitosiivouksia, joten skaalaus nollaan pysäyttää reaaliaikaisen toimituksen. Worker on Cloud Run -työpoolina, koska se ei sido porttia eikä palvelu koskaan tulisi valmiiksi. Mukana on migraatiotyö, joka portittaa jokaisen julkaisun, Cloud SQL for PostgreSQL 17 ja GCS-säiliö, johon päästään S3-yhteensopivan taustajärjestelmän kautta.",
+    "unwalked": "<strong>Tämä polku on kirjoitettu, mutta sitä ei ole kävelty läpi.</strong> Repositorio sanoo sen suoraan, ja tämä sivu sanoo samoin: polulle ei ole olemassa Google Cloud -projektia, puuhun ei ole suunniteltu tai otettu käyttöön mitään oikeaa projektia vasten, moniosainen latauspolku GCS:ään on testaamatta oikealla säiliöllä, työpooliresurssin tyyppi on validoimaton, ja siinä oleva luotetun välityspalvelimen hyppyjen määrä on paikkamerkki eikä mitattu arvo. Adminia ja julkista sivustoa ei ole siinä mallinnettu lainkaan. Pidä sitä lähtökohtana, jonka varmistat itse, äläkä tuettuna käyttöönottona.",
+    "dataPage": "Missä käyttöönoton tiedot sijaitsevat, mitä ohjelmisto pitää ja mitä se tarkoituksella ei pidä, on erillisellä sivulla: <eu>EU:ssa tehty ja tietojesi sijainti</eu>."
+  }
+}

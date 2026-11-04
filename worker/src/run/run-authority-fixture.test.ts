@@ -14,7 +14,7 @@ const actor = AuthorizedActionContextSchema.parse({
 })
 
 test('run fixture captures only registered new work and refuses source or tenant substitution', async () => {
-  const authority = createRunAuthorityFixture(organizationId)
+  const authority = createRunAuthorityFixture(organizationId, null, { teamId: actor.tenant.teamId!, projectId: null })
   const prisma = { $executeRaw: async (...args: unknown[]) => authority.execute(...args),
     $queryRaw: async (...args: unknown[]) => authority.query(...args) } as unknown as PrismaClient
   await assert.rejects(captureRunAuthorityOrigin(prisma, runId, actor), /RUN_ORIGINAL_AUTHORITY_MISSING/u)

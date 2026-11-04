@@ -479,6 +479,7 @@
     },
     "chatgpt": {
       "setup": "Přihlaste se k ChatGPT místně na podporovaném připojeném počítači a pak jej vyberte pro své soukromé agenty.",
+      "unavailableHere": "Plány ChatGPT nelze k této službě Nessie připojit. Agenti zde používají modely AI týmu nebo vaše další plány AI.",
       "terminationUncertain": "Předchozí požadavek může u OpenAI stále běžet. Před obnovením jej zkontrolujte na tomto počítači.",
       "actionFailed": "Připojení ChatGPT se nepodařilo změnit. Zkuste to znovu.",
       "loadFailed": "Počítače s ChatGPT se nepodařilo načíst.",
@@ -493,7 +494,12 @@
     },
     "openComputer": "Otevřít počítač",
     "advanced": "Pokročilé",
-    "requestsAtOnce": "Požadavky najednou"
+    "requestsAtOnce": "Požadavky najednou",
+    "teamShare": {
+      "shared": "Počítač {{computer}} je sdílený s celým týmem, takže s tímto agentem na něm může mluvit každý. Odpovídá vždy na jednu zprávu; ostatní počkají, až na ně přijde řada.",
+      "notShared": "Na počítači {{computer}} můžete s tímto agentem mluvit jen vy. Aby ho mohl používat i tým, sdílejte počítač s celým týmem.",
+      "share": "Sdílet {{computer}}"
+    }
   },
   "accountsPresentation": {
     "statusConnected": "Připojeno",

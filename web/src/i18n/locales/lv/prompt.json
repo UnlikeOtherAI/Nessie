@@ -1,0 +1,7 @@
+{
+  "label": "Valodas ieteikums",
+  "question": "Vai vēlaties lasīt šo vietni valodā: {{language}}?",
+  "hint": "Valodu jebkurā brīdī varat mainīt lapas augšdaļas izvēlnē.",
+  "accept": "Jā, pārslēgt valodu: {{language}}",
+  "decline": "Nē, palikt valodā: {{language}}"
+}

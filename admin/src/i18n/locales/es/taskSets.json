@@ -150,7 +150,7 @@
     "recordPathHelp": "Déjelo en blanco para una matriz de nivel superior.",
     "recordExample": "empresas",
     "headerRow": "fila de encabezado",
-    "headerHelp": "Déjelo en blanco para utilizar la primera fila como nombres de campo.",
+    "headerHelp": "Indica la fila con los nombres de los campos, normalmente 1. Déjalo vacío si no hay encabezado.",
     "firstRow": "Primera fila",
     "firstHelp": "Déjelo en blanco para comenzar con el primer registro de datos.",
     "lastRow": "Última fila",
@@ -172,16 +172,9 @@
     "resultColumns": "Columnas de resultados",
     "columnsHelp": "Una columna de salida por línea: nombre de columna = campo de resultado. El procesador debe devolver estos campos.",
     "retention": "Cada resultado se conserva aquí antes de guardarlo en el destino.",
-    "folder": "Carpeta de destino"
-  },
-  "documentPicker": {
-    "loadError": "No se pudieron cargar los documentos.",
-    "loadingSpaces": "Cargando documentos…",
-    "loadingDocuments": "Cargando documentos…",
-    "chooseSpace": "Elija un espacio de Documentos",
-    "space": "Espacio {{label}}",
-    "spaceRoot": "raíz espacial",
-    "chooseFile": "Elige un archivo"
+    "folder": "Carpeta de destino",
+    "originalColumns": "Conservar columnas originales",
+    "originalHelp": "Requiere un archivo Excel, una hoja y una fila de encabezados. Copia todas las filas y sus valores en un libro nuevo y añade el estado de investigación y las columnas de resultados. No copia otras hojas, formatos ni fórmulas. El archivo subido no cambia."
   },
   "statuses": {
     "draft": "Borrador",

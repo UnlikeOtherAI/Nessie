@@ -163,7 +163,9 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
 
 
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
-  (`dist/`); `pnpm --filter @nessie/admin preview` serves it. Prod/CI only —
+  (`dist/`) with Brotli/gzip copies and fails over its entry-size budget
+  ([hosted admin delivery](docs/standards/build-and-release.md#hosted-admin-delivery-and-the-bundle-budget));
+  `pnpm --filter @nessie/admin preview` serves it. Prod/CI only —
   use `pnpm dev` for the local loop.
 - The backend image installs `libarchive-tools` for Documents archive browsing and extraction; see [knowledge-base requirements](docs/knowledge-base-requirements.md).
 - The Linux desktop workflow generates Prisma, builds `@nessie/executor` with
@@ -293,7 +295,7 @@ The Site agent script and Help/Chat pilot, selected-team inference billing, curr
 - **Worker** (`worker/`) — async execution service: agentic loop, task scheduling, trigger delivery, mailbox processing
 - **Admin** (`admin/`, default port 5455) — full product interface for operators and knowledge workers
 - **Desktop** (`desktop/`) — Tauri shell for the hosted admin. Developer ID releases include the local executor; the sandboxed Mac App Store/TestFlight variant deliberately does not. Signing policy and build recipes: [docs/standards/build-and-release.md](docs/standards/build-and-release.md).
-- **Web** (`web/`) — public landing page only
+- **Web** (`web/`) — public landing page only, prerendered in 41 languages; read [website localisation](docs/standards/website-localisation.md) before changing its copy, addresses or build
 - **Packages** (`packages/`) — shared runtime, scheduling, policy, and type libraries
 - **Guardrails** ([docs/architecture.md](docs/architecture.md)) — things to avoid when creating files, organizing code, sharing logic, and preserving security/testability boundaries
 
@@ -602,6 +604,7 @@ when one changes, the same turn updates it, not this section.
   worker import/export, agent resize/format/export, live publication and the
   `test:spreadsheet-publication` gate follow [the spreadsheet standard](docs/standards/spreadsheets.md).
   Read it before writing code here.
+- Who is in a document or spreadsheet — people and agents, the `collab.*` lane events, `kb_page_presence` — is one stateless layer; read [collaboration presence](docs/standards/collaboration-presence.md) before changing it.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a
   transport onto servers the reviewed policy names, never a capability of their
   own; only a server's name travels, so its launch spec stays on the host and
@@ -616,17 +619,18 @@ when one changes, the same turn updates it, not this section.
   Local program discovery offers compact metadata search; selected schemas retain their load budget and calls retain their executor deadline.
   Read [`docs/standards/executor-local-mcp.md`](docs/standards/executor-local-mcp.md)
   before writing code here.
-- **Local Ollama agents are owner-host-only and never fall back to cloud.**
+- **Local Ollama agents are bound owner-host-only and never fall back to cloud.**
   A user/team setting permits setup but grants no machine access; the
   computer's own owner picking its model and pressing Save pins it, with no
-  machine-side approval, and availability is a separate expiring agent lease. Read
+  machine-side approval; sharing that computer with the team lets teammates
+  run a team agent on it; availability is a separate expiring agent lease. Read
   [`docs/standards/local-ollama-agents.md`](docs/standards/local-ollama-agents.md)
   before touching local discovery, bindings, host transport, presence or its
   user/executor surfaces.
 - **Sequential task sets** use deterministic import, scheduling and output;
   native agent tools share the UI's authority, and configured Ollama search
   stays on the selected executor. Read
-  [docs/standards/task-sets.md](docs/standards/task-sets.md) before changing them.
+  [docs/standards/task-sets.md](docs/standards/task-sets.md) before changing them. Original workbook previews, agent `kb_workbook_read` (`test:workbook-read`), linked progress ledgers, `appendToSource` outputs and opt-in `test:workbook-file` checks follow [task-set artifacts](docs/standards/task-set-artifacts.md).
 - **A capability that can stop working owns the way a person finds out.**
   Classify the failure into a state that names its remedy, persist the reason,
   and alert exactly once per transition; recovery is explicit, never
@@ -848,7 +852,7 @@ Read [DeepTest native adapters](docs/standards/deeptest-native-adapter.md) befor
 
 Every ordinary agent has canonical `AGENTS.md` and `personality.md` versions
 in its one `@nessie/knowledge` home; run admission pins and authorizes them,
-while the remaining files stay available through the ordinary read tools.
+while the remaining files and idempotent `kb_folder_create` use the ordinary tools.
 Read [agent documents](docs/standards/agent-documents.md) before changing this boundary;
 [repair verification](docs/testing/agent-core-restore.md) covers explicit restore and recovery.
 

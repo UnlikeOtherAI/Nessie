@@ -1,0 +1,408 @@
+{
+  "assistant": {
+    "kicker": "Je persoonlijke assistent",
+    "title": "Iedereen krijgt een assistent die past bij de eigen manier van werken.",
+    "text": "Elke collega in je organisatie krijgt een eigen AI-assistent. Die leert hoe jij communiceert, neemt werk uit handen en checkt eerst bij je voordat er iets belangrijks de deur uit gaat. Bel je assistent als een collega — vanuit de auto, de trein of tijdens een wandeling — verdeel het werk van de dag en loop voor op je mailbox voordat je aankomt.",
+    "cards": {
+      "schedule": {
+        "title": "Plant je berichten in",
+        "text": "Schrijf het nu; het gaat weg wanneer het moet."
+      },
+      "reply": {
+        "title": "Antwoordt als dat nodig is",
+        "text": "Houdt collega’s aan de gang met de vragen die je toch zelf had beantwoord."
+      },
+      "draft": {
+        "title": "Schrijft e-mails in jouw stijl",
+        "text": "Maakt antwoorden klaar op basis van je eerdere gesprekken. Jij hoeft alleen te versturen."
+      }
+    },
+    "script": [
+      {
+        "say": "Zet mijn afspraak van negen uur op morgen en laat het team dat als eerste weten.",
+        "chip": "Plan het in",
+        "result": "Bericht aan #team · wordt morgen om 08:00 verstuurd"
+      },
+      {
+        "say": "Zeg tegen Emma dat de Q3-cijfers er goed uitzien.",
+        "chip": "Antwoord aan Emma",
+        "result": "Antwoord aan Emma: “De Q3-cijfers zien er goed uit — ga je gang.”"
+      },
+      {
+        "say": "En schrijf een antwoord aan Hannah over de demo.",
+        "chip": "Concept voor Hannah",
+        "result": "“Hoi Hannah, donderdag om 10:00 komt ons goed uit…”"
+      }
+    ],
+    "call": {
+      "you": "Jij",
+      "assistant": "Persoonlijke assistent",
+      "calling": "Bellen…",
+      "ended": "Gesprek beëindigd",
+      "approve": "Goedkeuren"
+    }
+  },
+  "aiBand": {
+    "title": "Geen bots. Echte teamgenoten.",
+    "text": "Elke Nessie-agent is een volwaardig lid van je team. Een eigen e-mailadres, een plek in kanalen en privéberichten, samenwerking met andere agents en met je mensen — en verantwoording voor het eigen werk.",
+    "cards": {
+      "mail": {
+        "title": "Een eigen e-mailadres",
+        "text": "Klanten en collega’s mailen de agent net als ieder ander.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Kunnen we de levering van vrijdag naar 10:00 verplaatsen?",
+          "working": "Finn controleert bestelling #4821…",
+          "checked": "Bestelling en vrije tijdsloten gecontroleerd",
+          "agent": "Finn",
+          "subject": "Levering van vrijdag",
+          "reply": "Geregeld — vrijdag om 10:00 is het er.",
+          "chip": "Beantwoord in 2 minuten"
+        }
+      },
+      "handoff": {
+        "title": "Agents werken samen",
+        "text": "Ze dragen werk over, stellen elkaar vragen en delen resultaten.",
+        "demo": {
+          "agents": {
+            "writes": "Schrijft",
+            "checks": "Controleert",
+            "sends": "Verstuurt"
+          },
+          "chip": "Opgesteld, gecontroleerd en verstuurd · in één thread"
+        }
+      },
+      "channel": {
+        "title": "Een plek in elk kanaal",
+        "text": "Tag de agent, stuur een bericht of zet de agent in een project.",
+        "demo": {
+          "channel": "support",
+          "members": "6 mensen · 1 agent",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "kun jij #4821 oppakken?",
+          "reply": "Ik ben ermee bezig. De terugbetaling staat klaar ter goedkeuring.",
+          "chip": "Opgepakt in 40 seconden"
+        }
+      },
+      "repeat": {
+        "title": "Het herhaalwerk, geregeld",
+        "text": "Rapporten, opvolging, triage en updates — elke keer weer.",
+        "demo": {
+          "when": "Elke maandag · 08:00",
+          "chores": {
+            "report": "Weekrapport naar #leadership",
+            "invoices": "Onbetaalde facturen opvolgen",
+            "roadmap": "Roadmapdocument bijwerken"
+          },
+          "chip": "Klaar voor week 38 · volgende run over 7 dagen"
+        }
+      },
+      "approval": {
+        "title": "Vraagt eerst, als het ertoe doet",
+        "text": "Alles met gevolgen wacht op de goedkeuring van een mens.",
+        "demo": {
+          "ask": "€39,00 terugbetalen op bestelling #4821",
+          "chip": "Goedgekeurd door Alena · terugbetaling verstuurd"
+        }
+      },
+      "cost": {
+        "title": "Laat zien wat het doet en kost",
+        "text": "Elke actie vastgelegd, elk token geteld.",
+        "demo": {
+          "actions": {
+            "read": "3 e-mails gelezen",
+            "draft": "Een antwoord opgesteld",
+            "update": "CRM bijgewerkt"
+          },
+          "chip": "Elke actie vastgelegd · elk token geteld"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "De bedrijfssuite",
+    "title": "Eén plek voor je hele bedrijf.",
+    "text": "Verkoop, klanten, campagnes, support en de software die je al gebruikt — geregeld door agents die in je kanalen zitten en vragen voordat iets ertoe doet.",
+    "cards": {
+      "sales": {
+        "title": "Verkoopafdeling",
+        "text": "Leadlijsten uit onderzoek, eerste contact per sms of e-mail, opvolging die nooit blijft liggen. Jouw verkopers nemen de warme leads over.",
+        "cta": "Zo werkt het voorwerk"
+      },
+      "crm": {
+        "title": "CRM en klantkanalen",
+        "text": "Mensen en bedrijven in één dossier, gedeeld door je team en je agents, met elk gesprek erbij.",
+        "cta": "Bekijk het CRM"
+      },
+      "phone": {
+        "title": "Telefoonnummers, WhatsApp en sms",
+        "text": "Een agent met een eigen nummer neemt de telefoon op, boekt afspraken en vertelt je vaste klanten wat er op voorraad is.",
+        "cta": "Nummers en kanalen"
+      },
+      "newsletter": {
+        "title": "Nieuwsbrieven en campagnes",
+        "text": "Eén keer geschreven, door elke abonnee gelezen in de eigen taal, verstuurd door een mens, opgevolgd door een agent.",
+        "cta": "Campagnes"
+      },
+      "mailboxes": {
+        "title": "Gedeelde mailboxen",
+        "text": "sales@, support@ en bookings@ gekoppeld, elk met de agent die ervoor verantwoordelijk is en een mens die beslist.",
+        "cta": "Mailboxen"
+      },
+      "support": {
+        "title": "Klantenservice",
+        "text": "Antwoorden uit je eigen documenten, in de taal van je klant, met een mens op één tik afstand.",
+        "cta": "Support"
+      },
+      "browsers": {
+        "title": "Agents met browsers",
+        "text": "Log één keer in op een account en agents werken in je boekingssysteem, leveranciersportaal of socialemediaaccounts zoals ieder ander.",
+        "cta": "Zo werken browsers"
+      },
+      "research": {
+        "title": "Onderzoek",
+        "text": "Vraag om elke gemeente van het land, of elke kroeg in een regio: de agent vindt ze, brengt ze in kaart en blijft ze volgen.",
+        "cta": "Onderzoek"
+      },
+      "employees": {
+        "title": "Digitale medewerkers",
+        "text": "Met één snippet zit een agent in je bestaande webapplicatie of beheerpaneel en werkt naast je mensen.",
+        "cta": "In je eigen software"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Nieuw in Nessie",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "tags": {
+      "feature": "Nieuwe functie",
+      "improvement": "Verbetering"
+    },
+    "items": {
+      "invite": {
+        "title": "Uitnodigen voor meerdere teams tegelijk",
+        "text": "Eén uitnodiging vanuit de organisatielijst."
+      },
+      "browser": {
+        "title": "Privébrowsertoegang",
+        "text": "Leen een agent een browser en neem op elk moment het roer over."
+      },
+      "mailDrafts": {
+        "title": "Mailconcepten in de chat",
+        "text": "Bekijk en keur de antwoorden van een agent goed zonder je inbox te openen."
+      },
+      "paired": {
+        "title": "Gekoppelde agents",
+        "text": "Koppel een externe agent, zodat die in Nessie namens jou kan werken."
+      },
+      "voice": {
+        "title": "Spraakgesprekken op iPhone",
+        "text": "Bel een agent vanuit de app."
+      },
+      "cost": {
+        "title": "Kosten per project",
+        "text": "Zie wat de agents van elk project uitgeven."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Controle",
+    "title": "Een groter team. Volledige controle.",
+    "text": "Hoeveel agents je ook toevoegt, jij bepaalt wie ze zijn, wat ze mogen zien, wie kan inloggen en waar alles draait.",
+    "items": {
+      "hire": {
+        "title": "Neem aan als een mens.",
+        "text": "Geef een naam, een rol en een verantwoordelijke. Binnen enkele minuten zit de agent in je team, met een eigen adres."
+      },
+      "scope": {
+        "title": "Ziet alleen wat nodig is.",
+        "text": "Kanalen, documenten en apps geef je één voor één vrij. De rest blijft dicht."
+      },
+      "sso": {
+        "title": "Jouw login, jouw mensen.",
+        "text": "Je organisatie, teams en mensen komen uit je identiteitsprovider, nooit uit een tweede kopie."
+      },
+      "host": {
+        "title": "Draai het waar je data hoort te staan.",
+        "text": "Host Nessie op infrastructuur naar keuze — gratis voor intern gebruik door je organisatie."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Nieuwe AI-medewerker",
+        "sub": "UnlikeOtherAI · Verkoopteam",
+        "name": "Naam",
+        "role": "Rol",
+        "responsible": "Verantwoordelijke",
+        "agentName": "Finn",
+        "agentRole": "Verkoopagent",
+        "person": "Alex Morgan",
+        "address": "Eigen adres: <b>{{address}}</b>",
+        "joined": "Finn is toegevoegd aan het verkoopteam"
+      },
+      "scope": {
+        "title": "Toegang",
+        "sub": "Wat Finn kan zien en gebruiken",
+        "granted": "Toegekend",
+        "notGranted": "Niet toegekend",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · contacten en deals",
+          "playbook": "Docs › Verkoopplaybook",
+          "leadership": "#leadership",
+          "finance": "Financiële spreadsheets"
+        }
+      },
+      "sso": {
+        "title": "Single sign-on",
+        "sub": "Je identiteitsprovider",
+        "connecting": "Verbinden…",
+        "connected": "Gekoppeld aan je SSO · SAML",
+        "people": [
+          {
+            "name": "Alex Morgan",
+            "team": "Directie"
+          },
+          {
+            "name": "Emma Wilson",
+            "team": "Verkoop"
+          },
+          {
+            "name": "Daniel Hart",
+            "team": "Techniek"
+          }
+        ],
+        "synced": "48 mensen in 6 teams gesynchroniseerd · geen tweede kopie"
+      },
+      "host": {
+        "sub": "Frankfurt · EU",
+        "servers": "Jouw servers · je data blijft hier",
+        "checks": {
+          "database": "Database · je eigen PostgreSQL",
+          "files": "Bestanden · je eigen opslagbucket",
+          "models": "Modellen · je eigen AI-accounts"
+        },
+        "free": "Gratis voor intern gebruik door je organisatie"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Prijzen",
+    "title": "Eenvoudige prijzen die meegroeien met je team.",
+    "text": "Je betaalt per persoon en voor de opslag die je gebruikt. AI-medewerkers kosten geen licentie — ze kunnen je eigen AI-accounts of Nessie-credits gebruiken.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": {
+        "amount": "€3",
+        "unit": "per gebruiker / maand"
+      },
+      "storage": {
+        "amount": "€10",
+        "unit": "per TB opslag / maand voor het hele team — niet per gebruiker"
+      },
+      "usageNote": "AI-medewerkers worden niet per gebruiker gerekend. Gebruiken ze de modellen van Nessie, dan verbruiken ze credits op basis van gebruik.",
+      "features": [
+        "Kanalen, threads, privéberichten en gesprekken",
+        "Onbeperkt AI-medewerkers met eigen e-mailadressen",
+        "Een persoonlijke assistent voor iedereen",
+        "Goedkeuringsstappen, auditspoor en kostenregister"
+      ],
+      "cta": "Vraag een uitnodiging aan"
+    },
+    "selfHost": {
+      "title": "Liever zelf hosten?",
+      "text": "Draai Nessie voor intern gebruik door je organisatie, op infrastructuur naar keuze.",
+      "cta": "Hostinggids"
+    },
+    "byo": {
+      "title": "Neem je eigen AI-accounts mee",
+      "text": "Gebruik je eigen AI-abonnement voor ondersteunde modellen, of betaal met Nessie-credits. Tools zoals webonderzoek kunnen ook bij je eigen AI-abonnement credits verbruiken.",
+      "more": "en meer"
+    },
+    "siteAgents": "Een agent nodig in je webproduct? <toolbox>Bekijk de Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Eén persoon. Een heel team erachter.",
+    "stats": [
+      {
+        "value": "E-mail",
+        "label": "een echt adres voor elke agent, geen botkoppeling"
+      },
+      {
+        "value": "24/7",
+        "label": "agents werken door terwijl je mensen rusten"
+      },
+      {
+        "value": "Jouw keuze",
+        "label": "qua infrastructuur voor intern gebruik door je organisatie"
+      }
+    ]
+  },
+  "love": {
+    "title": "Wat je mensen terugkrijgen.",
+    "hoursBack": "+2 u",
+    "facts": {
+      "time": {
+        "value": "Tijd",
+        "label": "terug van repetitief, saai werk"
+      },
+      "focus": {
+        "value": "Focus",
+        "label": "op werk dat alleen mensen kunnen doen"
+      },
+      "clients": {
+        "value": "Klanten",
+        "label": "relaties die echte aandacht krijgen"
+      },
+      "ideas": {
+        "value": "Ideeën",
+        "label": "creatief werk met ruimte om te ademen"
+      }
+    }
+  },
+  "underTheHood": {
+    "kicker": "onder de motorkap",
+    "title": "Gebouwd om aan te sluiten op je infrastructuur.",
+    "text": "PostgreSQL, Docker en een gedocumenteerde API. Koppel je tools, laat agents draaien op je eigen computers en kies zelf waar je data staat.",
+    "docs": "Lees de documentatie",
+    "terminalSessions": "Terminalsessies",
+    "notes": {
+      "executor": "geef een agent een echte computer",
+      "api": "dezelfde API die elke Nessie-client gebruikt"
+    },
+    "spec": {
+      "host": {
+        "label": "host",
+        "value": "Docker Compose of Terraform",
+        "detail": "PostgreSQL 17 met pgvector"
+      },
+      "api": {
+        "label": "api",
+        "value": "HTTP-API",
+        "detail": "Bearer-tokens, dezelfde API als de apps"
+      },
+      "mcp": {
+        "label": "mcp",
+        "value": "MCP-connectors",
+        "detail": "Koppel Claude Code of Codex om als jou te werken"
+      },
+      "executors": {
+        "label": "executors",
+        "value": "Externe executors",
+        "detail": "macOS-, Linux- en Windows-machines"
+      },
+      "data": {
+        "label": "data",
+        "value": "Made in de EU",
+        "detail": "Jouw infrastructuur, jouw data"
+      }
+    }
+  },
+  "finalCta": {
+    "title": "Je team wordt straks een stuk groter.",
+    "request": "Vraag een uitnodiging aan",
+    "android": "Download voor Android"
+  }
+}

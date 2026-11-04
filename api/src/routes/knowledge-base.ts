@@ -14,6 +14,8 @@ import { registerKnowledgePageCreationRoutes } from './knowledge-page-creations.
 import { registerKnowledgeBodyDisclosureRoutes } from './knowledge-body-disclosure.js'
 import { registerKnowledgeSpaceRoutes } from './knowledge-spaces.js'
 import { registerKnowledgePageReadRoutes } from './knowledge-page-reads.js'
+import { registerKnowledgeLiveRoute } from './knowledge-live.js'
+import { createKnowledgePresenceRouteContext, registerKnowledgePresenceRoutes } from './knowledge-presence.js'
 
 export const registerKnowledgeBaseRoutes = (
   app: FastifyInstance,
@@ -36,6 +38,12 @@ export const registerKnowledgeBaseRoutes = (
   registerKnowledgeSpaceRoutes(app, deps, access)
   registerKnowledgePageReadRoutes(app, deps, access)
   registerKnowledgeDirectoryRoutes(app, deps, access)
+  // The live lane and collaboration presence serve every page kind with a
+  // presence surface, so they belong here rather than to spreadsheets. Built
+  // once per registration — once per process — for the frame budget.
+  const presenceContext = createKnowledgePresenceRouteContext(deps, access)
+  registerKnowledgeLiveRoute(app, deps, presenceContext)
+  registerKnowledgePresenceRoutes(app, deps, presenceContext)
 
   // Lazy and memoised: the restore branch is the only spreadsheet work this
   // module does, and building the service eagerly here would give this module

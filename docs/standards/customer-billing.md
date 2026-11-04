@@ -162,6 +162,24 @@ action can start newly authorized owed work while retaining the earlier failure.
   birth/owner tuples under the run's current original UOA subject before
   returning dispatch headers. A refused registration prevents that paid call;
   historical roots without captured proof do not acquire invented cap evidence.
+  Every `run.execute` admission takes its execution project from the run's
+  thread and channel, using the same channel project the immutable financial
+  origin captures. An ambient session project or the agent's home project never
+  supplies that scope. Selected-team admission uses the channel's canonical
+  owning team: its project's explicit owner or deterministic ordinary anchor,
+  and the explicit channel team for project-free Clients. A home's hidden
+  placement team grants no selected-team authority. Queue admission preserves the original actor, selected
+  team, UOA proof and billing authorizer; it only scopes execution routing to
+  the conversation. Paid dispatch still refuses every mismatch against the
+  captured physical origin. The existing Restart action admits a fresh linked
+  run through this same boundary; it keeps the failed run and its immutable
+  origin as evidence, rather than editing the original queue payload.
+  The existing one-shot recovery for abandoned preclaim instruction reads uses
+  the same original-authority and conversation-scope check before its raw queue
+  replay. It keeps the original admitted cap and origin, never re-evaluates the
+  agent's current default, and skips a mismatched retained source without
+  blocking other recoverable work. Its eligibility remains limited to the
+  existing unstarted pending runs; terminal failed runs remain historical.
   Project-free Clients runs carry a null project in that immutable origin;
   their selected team and original UOA owner still bound both the physical run
   and its root. They never acquire an ambient or fabricated project scope.

@@ -1,0 +1,134 @@
+{
+  "needs": {
+    "heading": "Què necessites abans de començar",
+    "intro": "Nessie és un monorepo de pnpm amb serveis de Node i dos paquets estàtics. Independentment de la manera com l’executis, primer han d’existir les mateixes quatre coses.",
+    "items": [
+      "<strong>PostgreSQL amb <code>pgvector</code>.</strong> No és opcional i no es pot substituir: les migracions executen <code>CREATE EXTENSION vector</code> i creen columnes <code>vector(1024)</code>. La producció executa <code>pgvector/pgvector:pg17</code>.",
+      "<strong>Node 22 i pnpm.</strong> Tots els Dockerfile de <code>infrastructure/docker/</code> es basen en <code>node:22-slim</code>, i el repositori fixa el gestor de paquets al <code>package.json</code> arrel (<code>pnpm@10.22.0</code>).",
+      "<strong>Un endpoint de model compatible amb OpenAI i una clau per accedir-hi.</strong> Els agents i els embeddings passen tots dos per aquí. Consulta «Configuració de la inferència» més avall.",
+      "<strong>Emmagatzematge d’objectes compatible amb S3</strong>, per a qualsevol desplegament que no sigui el de desenvolupament local. Les pujades al disc local es rebutgen fora del mode <code>local</code>, i aquest rebuig fa fallar l’arrencada en lloc de deixar-la funcionant amb limitacions; consulta «Una sola màquina o un núvol gestionat»."
+    ],
+    "tooling": "Calen Docker i un proxy invers per al camí amb contenidors que es descriu més avall, i un domini i TLS per a qualsevol cosa accessible des d’internet.",
+    "sizingGap": "La mida del maquinari (la CPU, la memòria i el disc mínims per a un nombre determinat de persones) no s’indica enlloc del repositori, per tant aquesta pàgina tampoc no ho indica."
+  },
+  "components": {
+    "heading": "Els components i com encaixen",
+    "columns": {
+      "component": "Component",
+      "whatItIs": "Què és",
+      "ingress": "Entrada"
+    },
+    "yes": "Sí",
+    "no": "No",
+    "objectStorageName": "Emmagatzematge d’objectes",
+    "rows": {
+      "admin": "La interfície del producte: un paquet estàtic creat amb Vite i servit per nginx.",
+      "api": "L’API HTTP/WebSocket basada en Fastify. Tots els clients parlen amb aquesta i amb cap altra.",
+      "gateway": "Un relé opcional de notificacions push per a APNs i FCM. Està desactivat tret que l’activis de manera deliberada.",
+      "objectStorage": "Adjunts, avatars i fitxers de la base de coneixement. Compatible amb S3; MinIO en producció.",
+      "postgres": "La base de dades, la cua de tasques i el bus de temps real, tots tres.",
+      "web": "El lloc públic. És estàtic, opcional i no té relació amb l’execució del producte.",
+      "worker": "Orquestració d’agents i execucions en segon pla. Consulta la cua de tasques i no obre cap port."
+    },
+    "oneImage": "L’API i el worker són <strong>una sola imatge</strong>. Els dos paquets estan molt interrelacionats, així que <code>Dockerfile.app</code> compila tot l’equip una vegada i el contenidor del worker substitueix l’ordre per <code>node worker/dist/index.js</code>. En mode <code>local</code> no hi ha cap contenidor de worker: l’API executa el worker incrustat en el seu propi procés.",
+    "noRedis": "<strong>No hi ha Redis.</strong> La cua de tasques i el transport de temps real es basen tots dos en Postgres, per decisió i no per descuit: l’arbre de Google Cloud elimina els seus mòduls de Pub/Sub i de Redis pel mateix motiu.",
+    "ports": {
+      "heading": "Ports",
+      "local": "En el desenvolupament local, l’API és per defecte al port <code>5454</code> i l’administració al <code>5455</code>. Una còpia de treball pot tenir el seu propi parell definint <code>NESSIE_API_PORT</code> i <code>NESSIE_ADMIN_PORT</code>, a l’entorn o al <code>.env</code> del repositori; totes les eines del repositori, també els conjunts de proves de navegador, llegeixen els mateixos dos valors. Tria el parell abans d’engegar i mantén-lo: moure un servei en execució a un altre port fa que l’administració parli amb l’API equivocada.",
+      "production": "La producció és una altra qüestió i no canvia per aquesta norma. El contenidor de l’API escolta internament al <code>5554</code> (fixat amb <code>NESSIE_API_PORT</code>) i el relé push al <code>5556</code>, tots dos darrere del proxy invers."
+    }
+  },
+  "development": {
+    "heading": "Executar-ho en una sola màquina, per al desenvolupament",
+    "intro": "El repositori inclou un fitxer de Compose amb només una base de dades, que és tot el que necessita el bucle de desenvolupament local.",
+    "afterInstall": "Aquest contenidor publica Postgres al <code>55432</code>, amb l’usuari, la contrasenya i la base de dades anomenats <code>nessie</code>. Posa la cadena de connexió en un <code>.env</code> a l’arrel del repositori (el script de desenvolupament de l’API el llegeix), després aplica les migracions i compila el worker una vegada, perquè en mode local l’API carrega el worker des del seu <code>dist</code> compilat:",
+    "afterEnv": "<code>pnpm dev</code> executa l’API i el panell d’administració en paral·lel amb recàrrega en calent, als ports 5454 i 5455. Comprova que l’API respon amb <code>GET /api/health</code>."
+  },
+  "postgres": {
+    "heading": "Postgres i el requisit de pgvector",
+    "extensions": "Les mateixes migracions creen tres extensions (<code>vector</code>, <code>pg_trgm</code> i <code>pgcrypto</code>), així que el rol que les executa ha de tenir permís per crear extensions. En un Postgres gestionat, és el primer que cal comprovar.",
+    "vectorWidth": "L’amplada dels vectors forma part de l’esquema, no és un paràmetre de configuració. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> i <code>knowledge_page_chunks.embedding</code> són columnes <code>vector(N)</code>, i <code>N</code> s’indica una sola vegada com a <code>EMBEDDING_DIMENSIONS</code> a <code>packages/schemas/src/embedding.ts</code>. Actualment és 1024, l’amplada nativa del model d’embeddings que fa servir la producció. Cada petició d’embedding envia aquesta amplada, de manera que un proveïdor que respongui amb una altra falla de manera explícita, en lloc d’escriure vectors que la base de dades rebutja. Canviar a un model d’embeddings d’una amplada diferent implica editar aquesta constant, escriure una migració que torni a definir el tipus de les tres columnes i tornar a calcular els embeddings: els vectors d’amplades diferents no es poden convertir, així que la migració els posa a nul en lloc de truncar-los.",
+    "sharedNetwork": "Si executes Nessie al costat d’altres aplicacions en una xarxa Docker compartida, dona al contenidor de la base de dades un nom diferent. El servei de Compose del projecte s’anomena <code>nessie-postgres</code> i mai <code>postgres</code>, perquè el nom del servei esdevé un àlies DNS a la xarxa compartida, i una col·lisió fa que <code>postgres:5432</code> alterni entre dues bases de dades."
+  },
+  "configuration": {
+    "heading": "Configuració",
+    "layers": "La configuració d’execució es organitza en capes: un fitxer <code>nessie.config.json</code> muntat en només lectura a l’API i al worker, amb les variables d’entorn per sobre. La correspondència entre tots dos és <code>ConfigEnvMap</code> a <code>packages/config</code>, que és la llista de referència.",
+    "mode": "<code>NESSIE_MODE</code> tria la forma del desplegament: <code>local</code> (el valor per defecte i el camí del desenvolupador), <code>hosted</code> o <code>selfHosted</code>, que és el que defineix una instal·lació autoallotjada. Desactiva l’inici de sessió de desenvolupament i exigeix una llista de CORS permesos.",
+    "tableIntro": "Aquests són els paràmetres sense els quals un desplegament <code>selfHosted</code> no arrencarà o no funcionarà:",
+    "columns": {
+      "variable": "Variable",
+      "why": "Per què"
+    },
+    "rows": {
+      "authSecret": "32 bytes en hexadecimal (<code>openssl rand -hex 32</code>). Signa les sessions i els tokens d’arrencada. Fora del mode <code>local</code>, l’arrencada falla sense aquest valor. Ha de ser el mateix a cada rèplica i entre desplegaments, o totes les sessions es perdran a cada publicació.",
+      "cors": "L’origen del panell d’administració. El panell i l’API són orígens separats, i l’API ha de posar a la llista blanca l’origen que serveix.",
+      "database": "La cadena de connexió a Postgres.",
+      "keyRing": "Un anell de claus en JSON i l’etiqueta que selecciona l’arrel activa, obligatoris fora del mode <code>local</code>. És una arrel <em>independent</em> del secret de signatura: l’anell xifra cada secret durador que Nessie emmagatzema. No els reutilitzis l’un com a l’altre.",
+      "model": "On va la inferència. Consulta més avall.",
+      "publicUrls": "Serveix per generar els URI de redirecció d’OAuth fora d’una petició HTTP. L’API llança un error en el moment de la petició si falta aquest paràmetre.",
+      "storage": "Ha de ser <code>s3</code>. <code>filesystem</code> és el valor per defecte i es rebutja en mode <code>hosted</code> i <code>selfHosted</code>, de manera que un desplegament que no defineix res aquí no arrenca, en lloc d’escriure les pujades en un disc al qual cap altre contenidor no pot accedir."
+    },
+    "example": "<code>infrastructure/compose/.env.prod.example</code> conté l’estructura exacta de totes, amb els blocs opcionals (emmagatzematge d’objectes, el magatzem de secrets, l’SSO i el correu connectat) comentats al seu lloc. El catàleg complet, amb cada paràmetre opcional, és <code>docs/deployment/configuration.md</code>."
+  },
+  "compose": {
+    "heading": "Desplegament amb Docker Compose",
+    "intro": "Copia <code>.env.prod.example</code> a <code>.env</code> al costat de <code>docker-compose.prod.yml</code> i omple’l; després aixeca la base de dades, compila, migra i arrenca. L’ordre importa: les migracions i les dades inicials s’executen contra una base de dades que ja està en marxa, abans que cap servei respongui.",
+    "lint": "Els Dockerfile de producció executen el lint de cada paquet abans de compilar-lo, de manera que un error de lint és un error de compilació.",
+    "reconcile": {
+      "heading": "El pas de reconciliació no és opcional",
+      "body": "<code>reconcile</code> crea les regles de política per defecte de cada organització i completa les concessions d’eines de MCP protegides i de l’Assistent personal. L’API ho feia a l’arrencada de cada rèplica; ara es connecta, escolta i no fa res més, de manera que <strong>sense aquest pas, la primera organització no té regles de política i cada vinculació d’agent és denegada</strong>. És idempotent, així que executar-lo a cada desplegament no té cap cost, i una actualització aplicada a mà també l’ha d’executar."
+    }
+  },
+  "firstOwner": {
+    "heading": "El compte del primer propietari",
+    "intro": "Una instal·lació <code>selfHosted</code> nova no té usuaris, així que l’API genera un token d’arrencada d’un sol ús i registra una URL de configuració. El token es guarda a Postgres i no en un procés, de manera que totes les rèpliques hi estan d’acord.",
+    "open": "Obre <bootstrapUrl/> i crea el compte del propietari. El token caduca als 15 minuts; reinicia el servei de l’API per generar-ne un de nou.",
+    "sso": "<strong>Si configures l’SSO, no hi ha cap pas d’arrencada.</strong> El mode d’arrencada es desactiva en el moment en què s’activa un proveïdor d’autenticació extern, perquè en cas contrari segrestaria la pantalla d’inici de sessió; i la primera persona que inicia sessió amb l’SSO crea l’equip per defecte i n’és la propietària."
+  },
+  "inference": {
+    "heading": "Configuració de la inferència",
+    "chat": "El xat és compatible amb OpenAI. <code>NESSIE_MODEL_BASE_URL</code> és l’endpoint, <code>NESSIE_MODEL_API_KEY</code> el token bearer i <code>NESSIE_MODEL_PROVIDER</code> indica l’adaptador: Nessie inclou adaptadors per a <code>openai</code>, <code>kimi</code> i <code>deepseek</code>, i qualsevol altre proveïdor passa pel connector genèric compatible amb OpenAI. <code>NESSIE_MODEL_NAME</code> defineix el model per defecte del desplegament, que la selecció de model de cada agent individual encara té prioritat sobre ell.",
+    "embeddings": "<strong>Els embeddings s’encaminen per separat</strong>, perquè el proveïdor de xat pot no oferir-los en absolut: DeepSeek, per exemple, no té endpoint d’embeddings. Cada camp <code>NESSIE_EMBEDDING_*</code> que no es defineix hereta el proveïdor de xat, de manera que un desplegament que no n’defineix cap calcula els embeddings a través de l’endpoint del xat. Defineix <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> i, en un proxy que encamina per servei, el segment del servei, quan el proveïdor de xat no pot calcular embeddings. Si ho fas malament, falla sense fer soroll: la recuperació de memòria i la cerca a la base de coneixement passen a un canal lèxic i continuen, i registren <code>kb_search: query embedding failed</code> pel camí.",
+    "accounting": "La comptabilitat de despesa pròpia de Nessie (el registre de tokens per organització i el control de pressupost) no depèn de l’endpoint al qual l’apuntis, i funciona exactament igual tant si hi ha configurada l’atribució signada per cada crida com si no."
+  },
+  "signIn": {
+    "heading": "Inici de sessió",
+    "intro": "Nessie autentica les persones a través d’UnlikeOtherAI, que també gestiona l’estructura d’organitzacions i equips. La pàgina d’inici de sessió del panell mostra un únic botó «Login / Register».",
+    "flow": "La integració és un flux de config-JWT i no un OIDC estàndard: l’API serveix un document de configuració RS256 signat a <code>GET /api/auth/sso/config</code> i el JWKS corresponent a <code>GET /.well-known/jwks.json</code>, tots dos al host de l’API. Configurar-ho és una seqüència d’una sola vegada: genera un parell de claus RSA-2048 i defineix <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> i <code>UOA_CONTACT_EMAIL</code>; fes clic al botó una vegada, cosa que crea una sol·licitud d’integració; espera que l’aprovin, cosa que envia a l’adreça de contacte un enllaç d’un sol ús amb el secret de client; defineix <code>UOA_CLIENT_SECRET</code> i reinicia l’API. El <code>kid</code> ha de ser únic per domini."
+  },
+  "domain": {
+    "heading": "Posar-ho darrere d’un domini, amb TLS",
+    "origins": "Un desplegament serveix tres noms: el lloc públic, el panell d’administració i l’API. <strong>El panell i els orígens de l’API no són intercanviables.</strong> <code>Dockerfile.admin</code> incrusta <code>VITE_API_BASE_URL</code> al paquet en el moment de compilar, de manera que cada artefacte del panell compilat (inclosa una versió d’escriptori que el porti incrustat) s’ha de compilar contra l’origen de l’API. Si el compiles contra l’origen propi del panell, <code>/api/auth/providers</code> es resol a la plantilla HTML del panell, i l’inici de sessió es queda a «Loading providers...».",
+    "proxy": "En producció, TLS el termina Caddy, que obté certificats per nom d’host mitjançant HTTP-01 i no necessita un connector de DNS per a això. Apunta el proxy als contenidors del panell i del lloc al port 80, i a l’API al seu port intern.",
+    "hops": "Defineix <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> amb el nombre de proxies davant de l’API: 1 darrere d’un únic proxy invers. Per defecte és <code>0</code>, que ignora completament <code>X-Forwarded-For</code>. És una sola decisió amb dues conseqüències: també determina com s’agrupen els límits de freqüència d’autenticació. Si és massa baix, cada client comparteix el cub del proxy; si és massa alt, un client pot falsificar la seva pròpia adreça. Millor errar per baix i mesurar-ho.",
+    "subdomains": "Servir cada organització i equip en el seu propi subdomini és possible, però està desactivat per defecte. Ho regeix <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>: si no està definit, els inquilins no s’encaminen per nom d’host; i la porta d’emissió de certificats <code>NESSIE_TLS_CHECK_KEY</code> ho rebutja tot mentre no estigui definida, cosa que és el valor per defecte correcte per a un desplegament que no fa servir aquesta funció.",
+    "health": {
+      "heading": "Comprovacions de salut",
+      "columns": {
+        "endpoint": "Endpoint",
+        "question": "Pregunta a la qual respon"
+      },
+      "rows": {
+        "alive": "Aquest procés està viu? Només falla quan ha començat a drenar.",
+        "ops": "Com va el desplegament? Un informe per a una persona (pulsacions dels workers, profunditat de la cua, tasques mortes), no una sonda.",
+        "ready": "Pot aquesta rèplica acceptar noves peticions? És aquest el que cal indicar a un balancejador de càrrega."
+      },
+      "drain": "En rebre <code>SIGTERM</code>, l’API drena les peticions en lloc de morir on és. <code>NESSIE_SHUTDOWN_TIMEOUT_MS</code> limita aquest drenatge i per defecte és de 25 segons. Mantén-lo per sota del període de gràcia que el teu orquestrador dona al contenidor, o l’entorn d’execució matarà el procés abans i el drenatge no servirà de res."
+    }
+  },
+  "upgrading": {
+    "heading": "Actualitzar",
+    "steps": "Una actualització és <code>prisma migrate deploy</code> contra la base de dades existent, després les dades inicials i després <code>reconcile</code>. Les mateixes quatre ordres que la primera implantació.",
+    "tested": "El camí es prova per la ruta que realment fa un autoallotjat, en lloc de fer-ho contra una base de dades nova: el CI restaura una instantània presa vint migracions enrere, la migra fins al cap actual, valida l’esquema i executa una comprovació de funcionament sobre les taules principals. Qualsevol publicació dins d’aquesta finestra final és una font d’actualització provada. Les carpetes de migració són immutables un cop s’han afegit al control de versions, i un pas de lint fa fallar la compilació si una es reanomena, es renumera, s’esborra o es modifica, perquè les quatre coses trenquen <code>migrate deploy</code> per a una base de dades que ja ha registrat la fila antiga.",
+    "parked": "<strong>Una migració fallida bloqueja cada desplegament posterior.</strong> <code>migrate deploy</code> s’atura al primer error i rebutja totes les migracions posteriors amb <code>P3009</code>, de manera que la instal·lació es queda a la versió antiga fins que algú ho desbloquegi a mà. La producció del projecte va passar un dia rebutjant cada desplegament d’aquesta manera. Desbloquejar-ho vol dir confirmar que la migració fallida es va revertir de veritat (cap dels objectes que crea no hauria d’existir, i tot el que modifica hauria de mantenir la forma original) i només aleshores resoldre-la com a revertida. Una migració que s’ha aplicat a mitges no és candidata.",
+    "backupGap": "La còpia de seguretat i la restauració del desplegament autoallotjat amb Compose no estan documentades al repositori, per tant aquesta pàgina no descriu cap procediment per fer-ho."
+  },
+  "scaling": {
+    "heading": "Una sola màquina o un núvol gestionat",
+    "proven": "El camí de Docker Compose en una sola màquina, descrit més amunt, és el provat: és el que executa la producció del projecte, en un sol servidor, amb la base de dades, l’emmagatzematge d’objectes, l’API, el worker, el panell i el lloc com a contenidors darrere d’un proxy invers compartit.",
+    "enforced": "Escalar més enllà d’una màquina canvia tres coses, i totes s’apliquen per la força en lloc de ser recomanacions. Fora del mode <code>local</code>, Nessie executa l’API i el worker com a processos separats i en diverses còpies de cadascun, de manera que qualsevol capacitat que assumeixi que un sol procés és propietari del disc de la màquina queda refusada: l’emmagatzematge d’objectes en sistema de fitxers (un error d’arrencada), les plantilles d’entorn d’execució amb el proveïdor <code>docker</code> (inerts, i l’aprovisionament falla de manera explícita) i les eines integrades <code>file_read</code>, <code>file_write</code> i <code>file_glob</code> (un resultat d’eina fallit que l’agent pot llegir). Cada rebuig indica el paràmetre, el mode i què cal usar en el seu lloc.",
+    "cloud": "Per a un núvol gestionat, el repositori inclou un arbre de Terraform a <code>infrastructure/terraform/</code> orientat a Google Cloud: l’API com a servei de Cloud Run amb un mínim d’una instància (manté un client <code>LISTEN</code> persistent de Postgres i executa tasques de manteniment, de manera que escalar-la a zero atura el temps real), el worker com a worker pool de Cloud Run, perquè no obre cap port i un servei mai no arribaria a estar llest; una tasca de migració que condiciona cada desplegament; Cloud SQL per a PostgreSQL 17, i un bucket de GCS accessible a través del backend compatible amb S3.",
+    "unwalked": "<strong>Aquest camí està escrit, però no provat.</strong> El repositori ho diu sense rodejos, i aquesta pàgina també: no existeix cap projecte de Google Cloud per a això, no s’ha planificat ni aplicat res de l’arbre contra un projecte real, el camí de pujada multipart a GCS no està provat contra un bucket real, el tipus de recurs del worker pool no està validat, i el nombre de salts de proxy de confiança és un marcador de posició que cal mesurar, no una mesura. El panell i el lloc públic no hi estan modelats en absolut. Tracta-ho com un punt de partida que has de verificar, no com un desplegament compatible.",
+    "dataPage": "On són les dades d’un desplegament, què guarda el programari i què deliberadament no guarda, és una pàgina a part: <eu>Fet a la UE i on són les teves dades</eu>."
+  }
+}

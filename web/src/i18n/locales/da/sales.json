@@ -1,0 +1,44 @@
+{
+  "intro": [
+    "Det meste af en salgsdag handler ikke om at sælge. Den går med at bygge listen, skrive den første besked, huske at følge op og finde ud af, hvad virksomheden laver, før samtalen. Det klarer Nessies agenter. Dine sælgere beholder den del, der kræver et menneske: samtalen med en, der er klar.",
+    "Derfor er det ikke kun en besparelse. Et team, der ikke længere selv tager benarbejdet, taler med flere varme leads på en dag, end det før nåede på en uge, og et varmt lead, der bliver fulgt op i tide, bliver til en kunde. Behold dit salgsteam; giv det agenter; se antallet af samtaler stige."
+  ],
+  "legwork": {
+    "title": "Benarbejdet klares af agenter",
+    "items": [
+      "<strong>Leadlister bygget på research.</strong> Navngiv et marked — hver eneste craft beer-pub i landet, hvert arkitektfirma i en region — og agenterne læser kataloger, hjemmesider og sociale sider og bygger listen i CRM'et med det, hver kunde allerede køber.",
+      "<strong>Første kontakt på den måde, du vælger.</strong> En sms først, en e-mail, et opkald fra agentens eget nummer. Strategien aftales med dine sælgere i <code>#sales</code>, og hvert parti går ud, når et menneske godkender det.",
+      "<strong>Opfølgning, der aldrig glipper.</strong> Hvert svar bliver besvaret, og hver tavshed bliver fulgt op på den dag, du har bestemt. »Må vi sende dig en e-mail med vores tilbud?« bliver til tilbuddet, sendt når kunden siger ja.",
+      "<strong>Tilbud, der passer til dit lager.</strong> Før et tilbud går ud, læser agenten dit lagersystem, så den aldrig lover et produkt, du ikke længere har.",
+      "<strong>Varme leads overdrages til mennesker.</strong> I samme øjeblik en kunde viser interesse, overdrager agenten samtalen til en sælger med hele historikken og viger pladsen."
+    ]
+  },
+  "research": {
+    "title": "Research og overvågning af udbud",
+    "text": "Noget arbejde bliver ikke solgt; det bliver fundet. Bed din salgsagent undersøge alt i hele Storbritannien, og det gør den: den indlæser hver kommune og hvert administrativt område, kortlægger hver enkelts udbudsportal og tjekker dem efter den tidsplan, du angiver, med sin egen <browsers>browser</browsers>. Bed den også holde øje med de største virksomheder, og den læser deres meddelelser for alt, der får brug for det, du leverer. Når et byggefirma eller et arkitektkontor møder ind om mandagen, er de udbud, der er værd at byde på, udarbejdet og venter, og den ansvarlige godkender dem, der skal forfølges.",
+    "demo": {
+      "source": "Portaler · 317 kommuner",
+      "query": "dit fag",
+      "found": [
+        "Leeds CC · udvidelse af folkeskole",
+        "Bristol CC · renovering af bibliotek",
+        "Kent CC · rammeaftale om 40 boliger"
+      ],
+      "chip": "4 forslag udarbejdet til kl. 08.00"
+    }
+  },
+  "people": {
+    "title": "Dine sælgere har stadig styringen",
+    "text": "Nessie er først og fremmest en kommunikationsplatform. Strategien er en samtale mellem dine sælgere og agenterne i en kanal, ikke en indstilling. Agenterne foreslår et parti; et menneske godkender det. Et svar, som agenten er i tvivl om, tages op i tråden. Når nogen én gang har rettet et svar, gentager agenten ikke den fejl. Ingen står uden for loopet, og ingen behøver at miste sit job.",
+    "items": [
+      "Hvert udsendelsesparti og hvert tilbud godkendes af et menneske.",
+      "Hver besked, agenten har sendt, står i CRM-posten og i tråden, så alle i teamet kan læse den.",
+      "En kunde, der beder om et menneske, får et — med hele historikken."
+    ]
+  },
+  "see": {
+    "title": "Se det i dit fag",
+    "text": "Siden om <brewery>bryggeriet</brewery> følger en sms-først-strategi over for hver pub i landet; siderne om <architects>arkitektfirmaet</architects> og <builders>byggefirmaet</builders> overvåger kommuner og udbud; siden om <recruiters>rekruttering</recruiters> finder kandidater natten over. De samme mekanismer kører på <crm>CRM, telefonnumre og fælles postkasser</crm>.",
+    "cta": "Anmod om en invitation"
+  }
+}

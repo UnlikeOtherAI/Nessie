@@ -26,7 +26,8 @@ const oneOnOneRoom = () => {
       findFirst: async () => null,
       create: async ({ data }: { data: Record<string, unknown> }) => {
         runs.push(data)
-        authority.register('00000000-0000-4000-8000-0000000001d1')
+        authority.register('00000000-0000-4000-8000-0000000001d1', { agentId: AGENT_ID, threadId: THREAD_ID, channelId: DM_ID,
+          principalUserId: null, replyPlacement: null })
         return { agentId: AGENT_ID, id: '00000000-0000-4000-8000-0000000001d1', status: 'pending', threadId: THREAD_ID }
       },
     },

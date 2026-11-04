@@ -59,6 +59,7 @@ export const resolveLoopCompletion = async (input: {
   if (input.reviewCompletion && safeOutputText && !input.deliveredToConversation
     && !(outputFinalization.used && outputFinalization.noTools)) {
     let malformedOutput: string | undefined
+    let malformedIssues: string[] | undefined
     // One protocol repair, with the same usage accounting and cancellation as the
     // first review. Invalid output is never a semantic completion decision.
     for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -66,7 +67,7 @@ export const resolveLoopCompletion = async (input: {
       let review: FollowUpDecision | undefined
       let malformed: CompletionReviewFormatError | undefined
       try {
-        review = await input.reviewCompletion(messages, safeOutputText, { malformedOutput })
+        review = await input.reviewCompletion(messages, safeOutputText, { malformedOutput, malformedIssues })
         input.allInvocations.push(...review.invocations)
       } catch (error) {
         if (!(error instanceof CompletionReviewFormatError)) throw error
@@ -76,6 +77,7 @@ export const resolveLoopCompletion = async (input: {
       if (malformed) {
         if (attempt === 1) throw malformed
         malformedOutput = malformed.output
+        malformedIssues = malformed.issues
         continue
       }
       if (!review) throw new Error('Completion review returned no decision')

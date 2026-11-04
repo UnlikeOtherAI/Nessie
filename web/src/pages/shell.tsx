@@ -6,31 +6,34 @@
 // A page module supplies only its content; the title, the lede, the tab title
 // and the sidebar all come from `registry.ts`.
 import { useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 
 import { CookieBar, Header } from '../home/header'
 import { Footer } from '../home/closing'
 import { Wave } from '../home/wave'
-import { docsPages, type Page } from './registry'
+import { fill, useCopy, useNamespaces } from '../i18n/catalog'
+import { useLocale } from '../i18n/locale-context'
+import { LocalLink, localizePath } from '../i18n/paths'
+import { docsPages, type Page, type PageCopy } from './registry'
 
 /**
- * A page is a place, so its tab and its description are part of it. Set on
- * mount rather than server-rendered — this is a static bundle, and a marketing
- * page whose tab says the wrong thing is worse than one whose crawler preview
- * is generic.
+ * A page is a place, so its tab and its description are part of it. The
+ * prerender writes both into each page's HTML; this keeps them right when the
+ * reader moves between pages without a reload.
  */
-const useDocumentTitle = (page: Page) => {
+const useDocumentTitle = (copy: PageCopy) => {
+  const pageTitle = useCopy('common').meta.pageTitle
   useEffect(() => {
     const previousTitle = document.title
-    document.title = `${page.title} — Nessie`
+    document.title = fill(pageTitle, { title: copy.title })
     const meta = document.querySelector('meta[name="description"]')
     const previousDescription = meta?.getAttribute('content') ?? null
-    meta?.setAttribute('content', page.summary)
+    meta?.setAttribute('content', copy.summary)
     return () => {
       document.title = previousTitle
       if (previousDescription !== null) meta?.setAttribute('content', previousDescription)
     }
-  }, [page])
+  }, [copy.summary, copy.title, pageTitle])
 }
 
 /** Router links need fragment scrolling too, including repeated clicks and Back. */
@@ -52,43 +55,65 @@ export const ScrollToLocation = () => {
 
 const DocsSidebar = () => {
   const { pathname } = useLocation()
+  const { code } = useLocale()
+  const get = useNamespaces(['common'])
+  const label = get('common').docs.sidebar
   return (
-    <nav aria-label="Documentation" className="n-doc-side">
-      <span className="n-doc-side-title">Documentation</span>
+    <nav aria-label={label} className="n-doc-side">
+      <span className="n-doc-side-title">{label}</span>
       <ul>
-        {docsPages.map((page) => (
-          <li key={page.path}>
-            <Link
-              aria-current={page.path === pathname ? 'page' : undefined}
-              className={page.path === pathname ? 'n-doc-side-link n-doc-side-link-on' : 'n-doc-side-link'}
-              to={page.path}
-            >
-              {page.navLabel ?? page.title}
-            </Link>
-          </li>
-        ))}
+        {docsPages.map((page) => {
+          const here = localizePath(page.path, code) === pathname
+          return (
+            <li key={page.path}>
+              <LocalLink
+                aria-current={here ? 'page' : undefined}
+                className={here ? 'n-doc-side-link n-doc-side-link-on' : 'n-doc-side-link'}
+                to={page.path}
+              >
+                {page.copy(get).navLabel}
+              </LocalLink>
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )
 }
 
+/** Shown above a legal page in any language but English: the English text is the one that applies. */
+const TranslationNotice = () => {
+  const { tag } = useLocale()
+  const notice = useCopy('common').legal.translationNotice
+  return tag.startsWith('en') ? null : <p className="n-translation-notice">{notice}</p>
+}
+
 export const PageShell = ({ page }: { page: Page }) => {
-  useDocumentTitle(page)
+  const get = useNamespaces(['common', ...page.namespaces])
+  const copy = page.copy(get)
+  useDocumentTitle(copy)
   const { Component } = page
   const isDoc = page.path.startsWith('/docs/')
   return (
     <>
       <Header />
-      <main className="n-page">
-        <div className={isDoc ? 'n-page-inner n-page-inner-doc' : 'n-page-inner'}>
-          {isDoc ? <DocsSidebar /> : null}
-          <article className="n-prose">
-            <h1>{page.title}</h1>
-            <p className="n-page-lede">{page.summary}</p>
-            <Component />
-          </article>
-        </div>
-      </main>
+      {page.wide ? (
+        <main className="n-page-wide">
+          <Component />
+        </main>
+      ) : (
+        <main className="n-page">
+          <div className={isDoc ? 'n-page-inner n-page-inner-doc' : 'n-page-inner'}>
+            {isDoc ? <DocsSidebar /> : null}
+            <article className="n-prose">
+              <h1>{copy.title}</h1>
+              <p className="n-page-lede">{copy.summary}</p>
+              {page.legal ? <TranslationNotice /> : null}
+              <Component />
+            </article>
+          </div>
+        </main>
+      )}
       <Wave bottom="#fff" top="var(--n-ink)" />
       <Footer />
       <CookieBar />

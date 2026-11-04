@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseAgentId, parseOrganizationId, parseTeamId, type WsScope } from '@nessie/schemas'
 
 /**
@@ -185,6 +185,19 @@ export const resolveChannelOwningTeamId = async (
   return channel.systemChannelType === 'client_channel' && channel.projectId === null
     ? channel.teamId : channel.projectId ? projectOwningTeamId(prisma, channel.projectId) : null
 }
+
+/** SQL companion to the owning-team resolver, for guards inside a protected write.
+ * The channel is a trusted SQL alias, never a caller-provided identifier.
+ */
+export const channelOwningTeamIdSql = (channel: Prisma.Sql): Prisma.Sql => Prisma.sql`
+  CASE WHEN ${channel}.system_channel_type = 'client_channel' AND ${channel}.project_id IS NULL
+    THEN ${channel}.team_id
+    ELSE (SELECT COALESCE(owning_project.team_id,
+      (SELECT anchor.id FROM teams AS anchor WHERE anchor.project_id = owning_project.id
+        AND anchor.system_managed = false ORDER BY anchor.created_at, anchor.id LIMIT 1))
+      FROM projects AS owning_project WHERE owning_project.id = ${channel}.project_id)
+  END
+`
 
 /**
  * The team a knowledge space is in, by the rule `knowledgeSpaceInTeamWhere`

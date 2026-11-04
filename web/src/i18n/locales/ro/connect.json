@@ -1,0 +1,74 @@
+{
+  "address": {
+    "heading": "Adresa",
+    "intro": "Fiecare aplicație AI se conectează la Nessie la o singură adresă:",
+    "summary": "Atât le trebuie tuturor. Autentificarea, înregistrarea aplicației și alegerea a ceea ce poate face se întâmplă toate în Nessie, pe un ecran care numește aplicația și unde o trimite înapoi. Nu copiați niciodată o cheie sau un token.",
+    "apiAddress": "<code>{{apiEndpoint}}</code> este același server, la adresa lui de API, cea pe care Nessie o arată la Setări › Securitate; funcționează oricare. Rulați Nessie pe cont propriu? Folosiți adresa dvs. de API, cu <code>/mcp</code> la final."
+  },
+  "chatgpt": {
+    "steps": [
+      "Deschideți <plugins>ChatGPT Plugins</plugins>, apăsați butonul cu semnul plus, apoi <strong>Adăugați un server MCP personalizat</strong>.",
+      "Denumiți-l <strong>Nessie</strong> și, sub <strong>Conexiune</strong>, introduceți <code>{{endpoint}}</code>.",
+      "Alegeți OAuth pentru autentificare. ChatGPT se înregistrează singur la Nessie; nu mai trebuie completat nimic altceva.",
+      "Confirmați avertismentul despre serverele personalizate, apoi apăsați <strong>Creați ca plugin</strong>.",
+      "ChatGPT deschide Nessie. Autentificați-vă dacă vi se cere, alegeți ce poate face și apăsați <strong>Permite</strong>."
+    ],
+    "plans": "Dacă puteți adăuga un server personalizat depinde de planul dvs. ChatGPT și, într-un spațiu de lucru al companiei, de ce permit administratorii. OpenAI schimbă aceste comenzi din când în când; dacă ale dvs. arată altfel, urmați <openai>pașii actuali ai OpenAI</openai> cu adresa de mai sus."
+  },
+  "claude": {
+    "intro": "În claude.ai, în aplicația desktop sau în aplicația mobilă:",
+    "steps": [
+      "Mergeți la <strong>Personalizare › Conectori</strong> și selectați <strong>Adăugați un conector personalizat</strong>.",
+      "Introduceți <code>{{endpoint}}</code> ca adresă a serverului. Lăsați necompletate ID-ul și secretul clientului OAuth.",
+      "Dacă Claude vă întreabă cum să se identifice, alegeți <strong>Înregistrare automată</strong>.",
+      "Selectați <strong>Conectare</strong>. Claude deschide Nessie, unde alegeți ce poate face și apăsați <strong>Permite</strong>."
+    ],
+    "teamPlans": "Pe un plan Team sau Enterprise, un proprietar adaugă conectorul o singură dată, la <strong>Setări organizație › Conectori</strong>, iar fiecare persoană îl conectează apoi cu propriul cont Nessie. Ghidul Anthropic: <anthropic>Adăugarea unui conector care nu se află în catalog</anthropic>."
+  },
+  "claudeCode": {
+    "afterAdd": "Apoi rulați <code>/mcp</code> într-o sesiune și alegeți să vă autentificați; Claude Code deschide browserul. Nu adăugați singur un antet <code>Authorization</code>."
+  },
+  "other": {
+    "heading": "Orice alt client MCP",
+    "body": "Nessie vorbește HTTP streamable și profilul de autorizare MCP: OAuth 2.1 cu PKCE (S256), înregistrare dinamică a clienților, token-uri de reînnoire și indicatori de resursă. Un client care acceptă servere la distanță cu OAuth are nevoie doar de adresă. Un agent de linie de comandă care nu poate deschide un browser se asociază în schimb cu un cod scurt; consultați <mcp>MCP și instrumentele conectate</mcp>."
+  },
+  "decide": {
+    "heading": "Ce decideți când vă conectați",
+    "intro": "Aplicația lucrează în Nessie în numele dvs. și ajunge doar la ceea ce puteți ajunge dvs. Pe ecranul de aprobare alegeți:",
+    "items": [
+      "<strong>Ce poate face.</strong> Citește și modifică panourile, citește documente și le scrie ca ciorne, citește Clients, lucrează în Clients, trimite mesaje clienților și operează site-ul echipei dvs. Trimiterea de mesaje clienților și operarea site-ului sunt dezactivate până le activați. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dvs. aprobați fiecare publicare.",
+      "<strong>Ce echipe.</strong> Echipa în care sunteți și orice altă echipă a organizației pe care o bifați. Aplicația lucrează într-o echipă pe rând și nu mută nimic între ele."
+    ],
+    "lifetime": "O conexiune durează 90 de zile. După aceea, conectați aplicația din nou."
+  },
+  "can": {
+    "heading": "Ce poate face",
+    "items": [
+      "<strong>Sarcini:</strong> găsește proiecte și panouri, creează, editează și mută sarcini, comentează, atașează fișiere și administrează etichete, tipuri de sarcini și liste de verificare.",
+      "<strong>Documente:</strong> citește spațiile de cunoștințe, redactează și editează documente și foi de calcul și vă cere să publicați unul.",
+      "<strong>Clients:</strong> citește și lucrează în căsuța de mesaje a clienților, prin e-mail, SMS, Facebook, Instagram și chatul de pe site; ține evidența persoanelor de contact și a listelor de contacte; pregătește campanii de newslettere, pe care le trimite întotdeauna o persoană; și citește trimiterile din formularele de contact."
+    ],
+    "start": "Începeți o conversație cu ceva de genul „enumeră proiectele mele Nessie”."
+  },
+  "manage": {
+    "heading": "Vedeți și deconectați ce ați conectat",
+    "body": "Fiecare aplicație conectată apare în Nessie la <strong>Setări › Securitate › Programe autentificate ca dvs.</strong>, cu ce poate face, ce echipe ajunge și când a fost folosită ultima oară. Revocarea o încheie imediat. Un proprietar de organizație vede fiecare conexiune din organizație și poate dezactiva complet conectarea, la <strong>Admin › Securitate › Programe autentificate ca persoane</strong>."
+  },
+  "trouble": {
+    "heading": "Dacă ceva nu merge",
+    "items": [
+      "<strong>„Conectați din nou Nessie.”</strong> Cele 90 de zile au expirat, conexiunea a fost revocată sau v-ați deconectat peste tot. Eliminați Nessie din aplicație și adăugați-l din nou.",
+      "<strong>„Această cerere de conectare a expirat sau a fost deja răspunsă.”</strong> Ecranul de aprobare așteaptă zece minute. Începeți din nou conectarea din aplicație.",
+      "<strong>Un instrument spune că lipsește o permisiune.</strong> Nu ați bifat-o când ați permis aplicației accesul. Revocați conexiunea și conectați-vă din nou, bifând-o.",
+      "<strong>„Această conexiune nu mai poate ajunge la echipa…”</strong> Ați părăsit acea echipă. Celelalte echipe ale conexiunii continuă să funcționeze; conectați-vă din nou ca s-o adăugați înapoi."
+    ]
+  },
+  "discover": {
+    "heading": "Pentru agenți și instrumente care descoperă servere",
+    "intro": "Nessie publică documentele standard pe care le caută un agent:",
+    "catalogs": "<code>{{catalog}}</code> și <code>{{apiCatalog}}</code> — catalogul AI, care numește Server Card-ul de la <code>{{serverCard}}</code> (MCP Server Cards, SEP-2127).",
+    "oauth": "<code>{{protectedResource}}</code> și <code>{{authorizationServer}}</code> — cum vă autentificați (RFC 9728 și RFC 8414). Un apel neautentificat către endpoint-ul MCP trimite către primul.",
+    "registry": "<code>{{registryName}}</code> în registrul oficial MCP.",
+    "llms": "<code>{{llms}}</code> — această pagină și restul documentației, pentru ca un model de limbaj să le citească."
+  }
+}

@@ -1,5 +1,5 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
-import { lockKnowledgeSourcePolicyAgentIdsInTransaction } from '@nessie/db'
+import { type Prisma, type PrismaClient } from '@prisma/client'
+import { admitCreationSpace } from './native-create-space.js'
 import { KnowledgeConflictError } from './errors.js'
 import { assertFolderHasNoContent } from './document-primitives.js'
 import { replaceLabels } from './native-labels.js'
@@ -52,36 +52,7 @@ export const createPageInTransaction = async (
       'Markdown attachment versions cannot supply an independent body',
     )
   }
-  let space = await tx.knowledgeSpace.findFirst({
-    where: { id: input.spaceId, organizationId: input.organizationId, deletedAt: null },
-  })
-  if (!space) throw new Error('Knowledge space not found')
-  const sourceOwnerId = input.privateToAgentId ?? space.privateToAgentId
-  const sourceOwner = sourceOwnerId
-    ? await tx.agent.findUnique({
-        where: { id: sourceOwnerId }, select: { id: true, organizationId: true },
-      })
-    : null
-  if (sourceOwnerId && (!sourceOwner || sourceOwner.organizationId !== input.organizationId.toLowerCase())) {
-    throw new KnowledgeConflictError('Knowledge source owner is unavailable in this organization')
-  }
-  await lockKnowledgeSourcePolicyAgentIdsInTransaction(tx, sourceOwner ? [sourceOwner.id] : [])
-  if (sourceOwner) {
-    const locked = await tx.$queryRaw<Array<{ id: string; organizationId: string }>>(Prisma.sql`
-      SELECT id, organization_id::text AS "organizationId" FROM agents
-      WHERE id = ${sourceOwner.id}::uuid FOR SHARE`)
-    if (!locked[0] || locked[0].organizationId !== input.organizationId.toLowerCase()) {
-      throw new KnowledgeConflictError('Knowledge source owner is unavailable in this organization')
-    }
-  }
-  await tx.$queryRaw(Prisma.sql`SELECT id FROM knowledge_spaces WHERE id = ${space.id}::uuid FOR SHARE`)
-  const currentSpace = await tx.knowledgeSpace.findFirst({
-    where: { id: space.id, organizationId: input.organizationId, deletedAt: null },
-  })
-  if (!currentSpace || (input.privateToAgentId ?? currentSpace.privateToAgentId) !== sourceOwnerId) {
-    throw new KnowledgeConflictError('Knowledge source ownership changed; retry the create')
-  }
-  space = currentSpace
+  const space = await admitCreationSpace(tx, input)
   await assertTaskBelongsToSpaceProject(tx, input.organizationId, space.projectId, input.taskId)
   if (input.parentPageId) {
     const parent = await tx.knowledgePage.findFirst({

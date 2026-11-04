@@ -1,0 +1,25 @@
+{
+  "formLabel": "Kontaktskjema",
+  "writeTo": "Skriv til <mail>{{email}}</mail>, så svarer vi innen én arbeidsdag.",
+  "next": {
+    "title": "Hva skjer videre",
+    "text": "Et menneske i Nessie-teamet leser hver melding og svarer på e-post. Hvis du ber om nyheter, får du først én e-post for å bekrefte adressen, og ingenting mer før du har gjort det.",
+    "direct": "Du kan også skrive direkte til <mail>{{email}}</mail>."
+  },
+  "form": {
+    "title": "Kontakt oss",
+    "description": "Fortell oss hvordan vi kan hjelpe. Vi svarer på e-post.",
+    "required": "betyr obligatorisk",
+    "email": "E-postadresse",
+    "firstName": "Fornavn",
+    "lastName": "Etternavn",
+    "message": "Melding",
+    "marketing": "Send meg nyheter og tilbud på e-post. Jeg kan melde meg av når som helst.",
+    "send": "Send melding",
+    "success": "Takk! Meldingen din er sendt.",
+    "invalidEmail": "Skriv inn en gyldig e-postadresse.",
+    "failed": "Meldingen kunne ikke sendes. Prøv igjen om litt.",
+    "requiredField": "Dette feltet er obligatorisk.",
+    "tooLong": "Dette er for langt."
+  }
+}

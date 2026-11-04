@@ -8,6 +8,7 @@ import { SessionDebugCode } from '../../components/shared/SessionDebugCode'
 import { NewsContent } from '../../components/features/announcements/NewsContent'
 import { useNews } from '../../facades/announcements/hooks'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
+import { useAfterIdle } from '../../hooks/useAfterIdle'
 import { useDataUrl } from '../../hooks/useDataUrl'
 import { useMyAvatarRevision } from '../../facades/auth/hooks'
 import { isReactNativeWebView } from '../../lib/native-shell'
@@ -45,7 +46,12 @@ export const UserMenuTrigger = ({
   const { me, token } = useAuthSession()
   const navigate = useOpenRoute()
   const layout = useNavigationLayout()
-  const news = useNews()
+  const avatarButtonRef = useRef<HTMLButtonElement>(null)
+  const { close, isOpen: menuOpen, toggle } = useTransientMenu()
+  // News only feeds the unread dot and the menu's count: it waits for the
+  // first idle moment, or for the menu if somebody opens it before then.
+  const idle = useAfterIdle()
+  const news = useNews({ enabled: idle || menuOpen })
   const [newsOpen, setNewsOpen] = useState(false)
   const [debugOpen, setDebugOpen] = useState(false)
   const { focusModeEnabled } = useFocusMode()
@@ -70,8 +76,6 @@ export const UserMenuTrigger = ({
   const nativeAvatarUrl = useDataUrl(
     nativeShellBridge && resolvedAvatarUrl?.startsWith('blob:') ? resolvedAvatarUrl : null,
   )
-  const avatarButtonRef = useRef<HTMLButtonElement>(null)
-  const { close, isOpen: menuOpen, toggle } = useTransientMenu()
 
   const openNews = () => {
     if (layout === 'single') navigate('/news')

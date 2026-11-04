@@ -10,6 +10,7 @@ import { ModelCombobox } from './ModelCombobox'
 import { findProfile } from './model-picker-rows'
 import { ModelUnavailableNotice } from './ModelUnavailableNotice'
 import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
+import { Notice } from '../../../primitives/Notice'
 import { modelOptionUsesExecutor } from './model-options'
 import { fieldErrorAria, renderFieldError } from '../../../shared/FormFieldError'
 
@@ -21,6 +22,8 @@ type AgentModelFieldProps = {
   error?: string
   loading: boolean
   model: string
+  /** The stored local model's binding no longer verifies; the person chooses it again. */
+  needsReselect?: boolean
   onSelect: (option: AgentModelOption) => void
   options: AgentModelOption[]
   /** The organisation's offered purpose profiles, listed in their own section. */
@@ -28,6 +31,8 @@ type AgentModelFieldProps = {
   provider: string
   selected: AgentModelOption | null
   streaming: boolean
+  /** A team agent, which teammates can use on its owner's computer once that is shared. */
+  teamAgent?: boolean
   /** The organisation's simple choices in force; null or omitted lists every model. */
   tiers?: readonly ModelTier[] | null
 }
@@ -82,8 +87,8 @@ const SelectionDetail = ({ profiles, selected, tiers }: {
 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
-  disabled, error, id = 'agent-model', loading, model, onSelect, options, profiles = null, provider,
-  selected, streaming, tiers = null,
+  disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options, profiles = null,
+  provider, selected, streaming, teamAgent = false, tiers = null,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
   const navigate = useOpenRoute()
@@ -112,7 +117,18 @@ export const AgentModelField = ({
       {unavailable ? <ModelUnavailableNotice model={model} provider={provider} /> : null}
       {selected ? <SelectionDetail profiles={profiles} selected={selected} tiers={tiers} /> : null}
       {selected && modelOptionUsesExecutor(selected)
-        ? <LocalModelNotice option={selected} /> : null}
+        ? <LocalModelNotice option={selected} teamAgent={teamAgent} /> : null}
+      {selected && needsReselect ? (
+        <Notice data-testid="local-model-reselect" tone="warning">
+          <span className="grid justify-items-start gap-2">
+            <span>{t('designer.localReselect')}</span>
+            <button className="admin-button admin-button-secondary" disabled={disabled}
+              onClick={() => onSelect(selected)} type="button">
+              {t('designer.localReselectAction')}
+            </button>
+          </span>
+        </Notice>
+      ) : null}
       {!personalPlan ? <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
         {t('overhaul.localIntro')}{' '}
         <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>

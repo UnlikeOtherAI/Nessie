@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Dejte každému produktu vlastního webového agenta",
+    "text": "Site Agent Toolbox propojí agenta s webovým produktem, který váš tým používá. V Nessie Admin vytvoříte pro daný produkt instalaci, nastavíte její připojení a zkopírujete její vlastní úryvek na web. Pro další produkt můžete přidat další instalaci, aniž by sdílela připojení, poznámky k nastavení nebo přístup k webu."
+  },
+  "can": {
+    "title": "Co agent umí",
+    "inspect": "Pokud je na připojeném webu přihlášený člověk, který má oprávnění jednat, agent může prohlédnout aktuální stránku, otevřít viditelný odkaz, vyplnit formulář a používat jeho ovládací prvky. Vidí stránku, na které člověk je, a využívá stávající oprávnění webu. Chat zůstává v aktuální relaci prohlížeče. Nessie pro tohoto asistenta stránky neukládá přepis ani historii běhů.",
+    "teach": "Správce instalace může z chatu naučit opakovatelný postup pro stránku. Jev kontroluje každou navrženou paměť. Informace specifické pro člověka nebo tým se odstraní a před uložením postupu se znovu zkontrolují. Záznamy o učení popisují ovládací prvky a kroky stránky, nikoli zákazníky nebo obsah týmu."
+  },
+  "pays": {
+    "title": "Za využití AI platí váš přihlášený tým",
+    "signIn": "Lidé se přihlašují přes UnlikeOtherAI v chatu Nessie a vybírají tým, který platí za inferenci. Využití se řídí stávajícími pravidly modelů a kreditů tohoto týmu. Instalace neaktivuje předplatné ani zkušební období; opakované poplatky za instalaci a zkušební období zatím nejsou k dispozici.",
+    "frame": "Web dostává připojení k nástrojům stránky. Rámec Nessie drží přihlášení, výběr týmu a požadavky na inferenci na originu Nessie."
+  },
+  "start": {
+    "title": "Začínáme",
+    "text": "V Nessie Admin otevřete Weboví agenti pro vybraný tým, zaregistrujte přesný zabezpečený origin webu a zkopírujte jeho instalační skript. Přidáním tohoto jediného skriptu na web zobrazíte chat. Nessie používá stejnou integraci ve svém panelu Nápověda, kde lidé mohou přepínat mezi nápovědou ke stránce a Chatem.",
+    "setUp": "Nastavit webového agenta"
+  }
+}

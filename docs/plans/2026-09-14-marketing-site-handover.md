@@ -27,7 +27,9 @@ The requested EU variant is “Your team. New AI hires. Built in Europe”. It i
 The API uses the bundled, pinned `geoip-country` database locally, with no
 external geolocation request. `request.ip` follows the existing trusted-proxy
 policy; caller-supplied country headers and IP query parameters are ignored.
-The response contains only `eu` or `world` and is private/no-store.
+The response contains only the region (`eu` or `world`) and the ISO country code
+(or `null`), and is private/no-store. The country drives the site's language
+offer ([website localisation](../standards/website-localisation.md)).
 This route alone admits the exact `NESSIE_LANDING_ORIGIN` origins for anonymous
 browser reads, without allowing credentials or widening the API-wide CORS list.
 World is the initial headline and stays visible on any error or after five seconds.

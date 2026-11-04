@@ -248,7 +248,6 @@ export * from './executor-binding-authority.js'
 // person's sync controls and the retention sweeps.
 export { FOLDER_SYNC_RATE, FolderSyncError } from './folder-sync-errors.js'
 export { folderSyncConflictEventKey, transitionFolderSyncHealthInTransaction } from './folder-sync-health.js'
-export { createFolderSyncDigestCache } from './folder-sync-projection.js'
 export { handshakeFolderSync } from './folder-sync-record.js'
 export { snapshotFolderSync } from './folder-sync-snapshot.js'
 export { pullFolderSyncChanges, type FolderSyncChangesDeps } from './folder-sync-changes.js'

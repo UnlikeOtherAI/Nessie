@@ -7,6 +7,7 @@ import type {
 import { rejectServerCodex } from './codex.js'
 import { createGrokConnector } from './grok.js'
 import { createKimiConnector } from './kimi.js'
+import { createLedgerOpenAiConnector, usesLedgerResponses } from './ledger-openai.js'
 import { createOpenAiLikeConnector } from './openai.js'
 
 export const createConnectorRegistry = (): ConnectorRegistry => {
@@ -20,7 +21,9 @@ export const createConnectorRegistry = (): ConnectorRegistry => {
       ...config,
       baseUrl: config.baseUrl ?? 'https://api.deepseek.com/v1',
     })],
-    ['openai', (config) => createOpenAiLikeConnector('openai', config)],
+    ['openai', (config) => usesLedgerResponses(config)
+      ? createLedgerOpenAiConnector(config)
+      : createOpenAiLikeConnector('openai', config)],
     [
       'openai-compatible',
       (config) => createOpenAiLikeConnector('openai-compatible', config),

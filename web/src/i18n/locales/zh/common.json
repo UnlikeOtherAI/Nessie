@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — 用 AI 员工壮大你的团队",
+    "homeDescription": "Nessie 为你的团队配备拥有独立电子邮箱和电话号码的 AI 员工：负责跑腿的销售部门、覆盖所有客户渠道的 CRM、营销活动、多语言客服，以及嵌入你已在使用的软件中的数字员工。这是一款可自行托管的欧洲版 Slack 替代品。",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "主导航",
+    "team": {
+      "label": "你的团队",
+      "items": {
+        "employees": {
+          "label": "AI 员工",
+          "summary": "看他们调研、回复并汇报。"
+        },
+        "teamwork": {
+          "label": "团队协作",
+          "summary": "一支像真正团队一样协作的智能体团队。"
+        },
+        "people": {
+          "label": "你的同事",
+          "summary": "为客户、专注工作和创造性工作腾出更多时间。"
+        },
+        "control": {
+          "label": "掌控",
+          "summary": "团队更大，全程可控。"
+        }
+      }
+    },
+    "solutions": {
+      "label": "解决方案",
+      "items": {
+        "sales": {
+          "label": "销售部门",
+          "summary": "智能体负责潜在客户名单、首次联系和跟进，热线索转交给你的同事。"
+        },
+        "crm": {
+          "label": "CRM 与客户渠道",
+          "summary": "电话号码、WhatsApp、短信、共享邮箱、电子报和社交媒体。"
+        },
+        "employees": {
+          "label": "数字员工",
+          "summary": "一段代码，让智能体嵌入你已在使用的软件中。"
+        },
+        "browsers": {
+          "label": "带浏览器的智能体",
+          "summary": "登录一次账户；无论有没有连接器，智能体都能在任何网站中工作。"
+        },
+        "industries": {
+          "label": "行业",
+          "summary": "密室逃脱、餐厅、建筑师、建筑商、啤酒厂等。"
+        }
+      }
+    },
+    "pricing": "定价",
+    "docs": "文档",
+    "why": "为什么选择 Nessie"
+  },
+  "header": {
+    "search": "搜索",
+    "menu": "菜单",
+    "signIn": "登录",
+    "account": "你的账户"
+  },
+  "language": {
+    "button": "语言：{{language}}",
+    "search": "搜索语言",
+    "list": "语言",
+    "noMatch": "没有符合该搜索的语言。"
+  },
+  "cookie": {
+    "label": "Cookie 同意设置",
+    "text": "我们使用必要的 Cookie 来运行本网站。经你同意，我们还会使用分析类 Cookie，了解哪些页面对用户有帮助。",
+    "policy": "Cookie 政策",
+    "essential": "<strong>必要</strong> 用于登录和安全防护，始终开启。",
+    "analytics": "<strong>分析</strong> 帮助我们了解哪些页面有用。",
+    "save": "保存选择",
+    "preferences": "偏好设置",
+    "reject": "拒绝非必要 Cookie",
+    "accept": "全部接受"
+  },
+  "footer": {
+    "product": {
+      "title": "产品",
+      "employees": "AI 员工",
+      "teamwork": "团队协作",
+      "people": "你的同事",
+      "control": "掌控",
+      "pricing": "定价",
+      "android": "Android 应用"
+    },
+    "solutions": {
+      "title": "解决方案",
+      "sales": "销售部门",
+      "crm": "CRM 与客户渠道",
+      "employees": "数字员工",
+      "browsers": "带浏览器的智能体",
+      "industries": "行业"
+    },
+    "documentation": {
+      "title": "文档",
+      "installation": "安装",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "远程执行器"
+    },
+    "why": {
+      "title": "为什么选择 Nessie",
+      "eu": "欧盟制造与数据驻留",
+      "contact": "联系我们"
+    },
+    "privacy": "隐私",
+    "terms": "条款",
+    "cookiePreferences": "Cookie 偏好设置",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "文档"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "销售部门",
+      "title": "你的销售部门，由智能体完成跑腿工作",
+      "summary": "智能体负责潜在客户名单、首次联系以及每一次跟进。你的销售人员只与有意向的客户交谈。"
+    },
+    "crm": {
+      "navLabel": "CRM 与客户渠道",
+      "title": "CRM、电话号码与所有客户渠道",
+      "summary": "一个同时服务于人与智能体的 CRM，配有电话号码、WhatsApp、短信、共享邮箱、电子报和社交媒体。"
+    },
+    "employees": {
+      "navLabel": "数字员工",
+      "title": "数字员工，嵌入你自己的软件",
+      "summary": "一段代码即可把 Nessie 智能体放入你的团队已在使用的网页应用或管理后台。"
+    },
+    "browsers": {
+      "navLabel": "带浏览器的智能体",
+      "title": "像任何人一样使用浏览器的智能体",
+      "summary": "登录一次账户，智能体就能在你的企业使用的任何网站中工作，无论有没有连接器。"
+    },
+    "siteAgents": {
+      "navLabel": "网站智能体设置",
+      "title": "网站智能体工具箱",
+      "summary": "数字员工如何安装：可使用的网站域名、脚本、它可以做什么，以及由谁为它的 AI 用量付费。"
+    },
+    "installation": {
+      "navLabel": "安装",
+      "title": "安装 Nessie",
+      "summary": "在你选择的基础设施上运行 Nessie，从单台机器到托管云均可。"
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "所有 Nessie 客户端背后的 HTTP API，以及如何对其进行身份验证。"
+    },
+    "connect": {
+      "navLabel": "连接 ChatGPT 与 Claude",
+      "title": "连接 ChatGPT、Claude 及其他 AI 应用",
+      "summary": "将 Nessie 添加到 ChatGPT、Claude、Claude Code 或任意 MCP 客户端，并选择它可以以你的身份做什么。"
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP 与已连接的工具",
+      "summary": "将 Nessie 连接到 MCP 服务器，并配对外部智能体，使其能以你的身份在 Nessie 中工作。"
+    },
+    "executors": {
+      "navLabel": "远程执行器",
+      "title": "远程执行器",
+      "summary": "为智能体提供一台可以实际操作的电脑，支持 Linux、macOS 或 Windows。"
+    },
+    "executorSetup": {
+      "navLabel": "安装执行器",
+      "title": "设置远程执行器",
+      "summary": "安装、配对并管理可与 Nessie 智能体协同工作的电脑。"
+    },
+    "eu": {
+      "navLabel": "欧盟制造与数据驻留",
+      "title": "欧盟制造，你的数据存放何处",
+      "summary": "Nessie 的开发地点、你的数据存放位置，以及你自行托管时可以掌控的内容。"
+    },
+    "contact": {
+      "navLabel": "联系",
+      "title": "联系我们",
+      "summary": "关于 Nessie 的任何问题，无论是初步了解，还是为整个公司部署，都可以问我们。"
+    },
+    "terms": {
+      "navLabel": "条款",
+      "title": "服务条款",
+      "summary": "你使用 Nessie Cloud 时需要同意的条款。"
+    },
+    "privacy": {
+      "navLabel": "隐私",
+      "title": "隐私政策",
+      "summary": "Nessie 处理哪些个人数据、出于何种目的，以及你可以要求我们对这些数据做什么。"
+    }
+  },
+  "legal": {
+    "translationNotice": "本页面为译文，便于你以自己的语言阅读。如与英文版本有出入，以英文版本为准。"
+  },
+  "notFound": {
+    "title": "页面不存在。",
+    "lede": "地址可能已经变更，也可能从未存在。以下是现有的页面。",
+    "home": "首页"
+  }
+}

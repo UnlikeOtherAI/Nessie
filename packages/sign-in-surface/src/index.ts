@@ -21,3 +21,8 @@ export type { Beat, SceneProps } from './story/engine'
 export { ComplianceScene, GrantsScene, complianceBeats, grantsBeats } from './story/scenes-research'
 export { GateBuildScene, GatePlanScene, gateBuildBeats, gatePlanBeats } from './story/scenes-gate'
 export { SalesScene, salesBeats } from './story/scenes-sales'
+// The words of every scene, one object: English by default, a language passed
+// through the provider (the site) or left alone (the sign-in page).
+export { StoryCopyProvider, useStoryCopy } from './story/copy-context'
+export { storyCopyEnglish } from './story/copy-en'
+export type { StoryCopy } from './story/copy'

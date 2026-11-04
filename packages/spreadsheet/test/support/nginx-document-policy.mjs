@@ -89,14 +89,15 @@ function variables(configuration, server, location, inputs) {
     const name = node.args[1].slice(1)
     assert.ok(!maps.has(name) && !values.has(name), `Duplicate Nginx variable $${name}`)
     const entries = new Map()
+    let regex = false
     for (const entry of node.children ?? []) {
       assert.ok(!entry.children && entry.args.length === 1, 'Unsupported Nginx map entry')
-      assert.ok(!entry.name.startsWith('~'), 'Regex maps require an explicit test reader extension')
+      regex ||= entry.name.startsWith('~')
       assert.ok(!entries.has(entry.name), 'Duplicate Nginx map entry')
       entries.set(entry.name, entry.args[0])
     }
     assert.ok(entries.has('default'), 'Nginx map needs an explicit default')
-    maps.set(name, { input: node.args[0], entries })
+    maps.set(name, { input: node.args[0], entries, regex })
   }
   const active = new Set()
   function expand(value) {
@@ -109,6 +110,9 @@ function variables(configuration, server, location, inputs) {
       if (values.has(name)) return expand(values.get(name))
       if (maps.has(name)) {
         const map = maps.get(name)
+        // A regex map may serve other locations (the asset encodings); a
+        // document policy that reads one needs an explicit reader extension.
+        assert.ok(!map.regex, 'Regex maps require an explicit test reader extension')
         return expand(map.entries.get(expand(map.input)) ?? map.entries.get('default'))
       }
       assert.ok(Object.hasOwn(inputs, name), `Unknown Nginx variable $${name}`)

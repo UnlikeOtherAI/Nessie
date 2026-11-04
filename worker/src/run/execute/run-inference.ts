@@ -106,7 +106,8 @@ export const createRunInference = (
 
   const subscription = options.subscription ? {
     epoch: options.subscription.epoch, ownerUserId: options.subscription.ownerUserId,
-    fundingPin: options.subscription.fundingPin, secretStore: deps.subscriptionSecrets ?? null,
+    funding: { pin: options.subscription.fundingPin, ownerAuthority: options.subscription.ownerAuthority },
+    secretStore: deps.subscriptionSecrets ?? null,
     subscriptionId: options.subscription.subscriptionId,
   } : null
 

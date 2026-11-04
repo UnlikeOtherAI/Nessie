@@ -1,6 +1,8 @@
 import { faSun } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useMemo } from 'react'
 import { AppWindow, Chip, Msg, Steps, workspaceSidebar } from './chrome'
+import { useStoryCopy } from './copy-context'
 import { composerFor, countPast, useScene, type Beat, type SceneProps, type Step } from './engine'
 import { BrowserCard, Choice, DayDivider, DraftList, Findings, ResearchCard } from './widgets'
 
@@ -8,25 +10,15 @@ import { BrowserCard, Choice, DayDivider, DraftList, Findings, ResearchCard } fr
 // documents and the code against a regulation; the Assistant researches
 // grants overnight and has applications ready by morning. Illustrative only.
 
-const dmTabs = ['Messages', 'Files', 'Agent', 'Triggers']
+const dmTabs = ['messages', 'files', 'agent', 'triggers'] as const
 
 // ------------------------------------------------------------ compliance
 
-const complianceAsk = 'Are we compliant with the EU AI Act? Check our website, the docs and the code.'
-const pages = [
-  { title: 'Nessie — AI employees for your team', url: 'unlikeotherai.com' },
-  { title: 'Privacy and AI disclosure', url: 'unlikeotherai.com/privacy' },
-  { title: 'Regulation (EU) 2024/1689 — transparency obligations', url: 'eur-lex.europa.eu/eli/reg/2024/1689' },
-]
-const reading = [
-  'Read 23 pages on unlikeotherai.com',
-  'Read the AI Act’s transparency rules',
-  'Read 14 documents in Docs',
-  'Scanned 1,284 files in the nessie repository',
-]
-const complianceSteps: Step[] = [
+const pageUrls = ['unlikeotherai.com', 'unlikeotherai.com/privacy', 'eur-lex.europa.eu/eli/reg/2024/1689']
+const levels = ['high', 'medium', 'low'] as const
+const complianceStepsFor = (ask: string): Step[] => [
   { id: 'idle', ms: 700 },
-  { id: 'typing', type: complianceAsk },
+  { id: 'typing', type: ask },
   { id: 'send', ms: 500, aim: 'send' },
   { id: 'sent', ms: 700, aim: 'send', click: true },
   { id: 'page0', ms: 1500 },
@@ -39,6 +31,7 @@ const complianceSteps: Step[] = [
   { id: 'reset', ms: 600 },
 ]
 
+// The scene's milestones; the site words them in the page's own copy.
 export const complianceBeats: Beat[] = [
   { step: 'page1', text: 'Reading your website' },
   { step: 'read3', text: 'Docs and code checked' },
@@ -46,11 +39,13 @@ export const complianceBeats: Beat[] = [
 ]
 
 export function ComplianceScene(props: SceneProps) {
-  const { frame, timeline } = useScene(complianceSteps, props, complianceBeats)
+  const { chrome, compliance: copy } = useStoryCopy()
+  const steps = useMemo(() => complianceStepsFor(copy.ask), [copy.ask])
+  const { frame, timeline } = useScene(steps, props, complianceBeats)
   const { past } = timeline
-  const page = pages[Math.max(0, countPast(timeline, 'page', pages.length) - 1)]
+  const pageAt = Math.max(0, countPast(timeline, 'page', pageUrls.length) - 1)
   const reported = past('report')
-  const current = reported ? reading.length : past('read3') ? 3 : countPast(timeline, 'page', pages.length) - 1
+  const current = reported ? copy.reading.length : past('read3') ? 3 : countPast(timeline, 'page', pageUrls.length) - 1
   return (
     <AppWindow
       fading={timeline.step.id === 'reset'}
@@ -58,59 +53,42 @@ export function ComplianceScene(props: SceneProps) {
       main={{
         body: (
           <>
-            {past('sent') && <Msg from={{ person: 'alex' }} text={complianceAsk} time="14:02" />}
+            {past('sent') && <Msg from={{ person: 'alex' }} text={copy.ask} time="14:02" />}
             {past('page0') && (
-              <Msg from={{ agent: 'compliance' }} ping={past('ping')} status={reported ? undefined : 'reviewing'} time="14:02">
-                {!reported && page && <BrowserCard title={page.title} url={page.url} />}
-                <Steps current={current} lines={reading} />
+              <Msg from={{ agent: 'compliance' }} ping={past('ping')} status={reported ? undefined : copy.status} time="14:02">
+                {!reported && <BrowserCard title={copy.pageTitles[pageAt] ?? ''} url={pageUrls[pageAt] ?? ''} />}
+                <Steps current={current} lines={copy.reading} />
                 {reported && (
                   <>
-                    <p>Mostly there. Three things to fix, most important first:</p>
-                    <Findings
-                      items={[
-                        { level: 'High', text: 'Say clearly when a customer email was written by an agent' },
-                        { level: 'Medium', text: 'Record which model and data each agent uses' },
-                        { level: 'Low', text: 'Add an AI notice to the website chat' },
-                      ]}
-                    />
-                    <Chip tone="ok">Saved to Docs · AI Act review</Chip>
+                    <p>{copy.summary}</p>
+                    <Findings items={copy.findings.map((text, i) => ({ level: levels[i] ?? 'low', text }))} />
+                    <Chip tone="ok">{copy.saved}</Chip>
                   </>
                 )}
               </Msg>
             )}
           </>
         ),
-        composer: composerFor(timeline, complianceAsk, 'Message Compliance'),
-        sub: 'Policies, contracts and regulation',
-        tab: 'Messages',
-        tabs: dmTabs,
-        title: 'Compliance',
+        composer: composerFor(timeline, copy.ask, copy.composer),
+        sub: copy.sub,
+        tab: 'messages',
+        tabs: [...dmTabs],
+        title: chrome.agentNames.compliance,
       }}
       sidebar={workspaceSidebar({ selected: 'compliance' })}
       timeline={timeline}
-      toast={{ shown: past('ping'), text: 'AI Act review done — 3 recommendations', title: 'Compliance · Ping' }}
+      toast={{ shown: past('ping'), text: copy.toast, title: copy.toastTitle }}
     />
   )
 }
 
 // ---------------------------------------------------------------- grants
 
-const grantsAsk = 'Are there any grants in Germany we could tap into?'
-const grants = [
-  'ZIM — Central Innovation Programme for SMEs',
-  'KMU-innovativ: information and communication technologies',
-  'EIC Accelerator — Horizon Europe',
-]
-const applications = [
-  { subject: 'ZIM cooperation project · application', to: 'AiF Projekt GmbH' },
-  { subject: 'KMU-innovativ outline · Smart Gate', to: 'DLR Projektträger' },
-  { subject: 'EIC Accelerator short application', to: 'European Innovation Council' },
-  { subject: 'Letter of intent · research partner', to: 'TU Berlin' },
-  { subject: 'Co-financing confirmation request', to: 'Berliner Sparkasse' },
-]
-const grantsSteps: Step[] = [
+// Who each of the five applications goes to; the subjects are the copy's.
+const recipients = ['AiF Projekt GmbH', 'DLR Projektträger', 'European Innovation Council', 'TU Berlin', 'Berliner Sparkasse']
+const grantsStepsFor = (ask: string): Step[] => [
   { id: 'idle', ms: 600 },
-  { id: 'typing', type: grantsAsk },
+  { id: 'typing', type: ask },
   { id: 'send', ms: 500, aim: 'send' },
   { id: 'sent', ms: 700, aim: 'send', click: true },
   { id: 'ack', ms: 1000 },
@@ -137,64 +115,62 @@ export const grantsBeats: Beat[] = [
 ]
 
 export function GrantsScene(props: SceneProps) {
-  const { frame, timeline } = useScene(grantsSteps, props, grantsBeats)
+  const { chrome, grants: copy } = useStoryCopy()
+  const steps = useMemo(() => grantsStepsFor(copy.ask), [copy.ask])
+  const { frame, timeline } = useScene(steps, props, grantsBeats)
   const { past } = timeline
-  const found = countPast(timeline, 'find', grants.length)
+  const found = countPast(timeline, 'find', copy.found.length)
   const researching = past('ack') && !past('nextDay')
   const nextDay = past('nextDay')
+  const applications = copy.applications.map((subject, i) => ({ subject, to: recipients[i] ?? '' }))
   return (
     <AppWindow
       clock={nextDay
-        ? <span className="n-win-clock" key="tue"><FontAwesomeIcon icon={faSun} /> Tue 08:30</span>
+        ? <span className="n-win-clock" key="tue"><FontAwesomeIcon icon={faSun} /> {copy.clock}</span>
         : undefined}
       fading={timeline.step.id === 'reset'}
       frame={frame}
       main={{
         body: (
           <>
-            {past('sent') && !nextDay && <Msg from={{ person: 'alex' }} text={grantsAsk} time="17:40" />}
+            {past('sent') && !nextDay && <Msg from={{ person: 'alex' }} text={copy.ask} time="17:40" />}
             {researching && (
-              <Msg from={{ agent: 'assistant' }} status={past('write') ? 'writing applications' : 'researching'} time="17:40">
-                <p>No worries — I’ll dig into it and let you know.</p>
+              <Msg from={{ agent: 'assistant' }} status={past('write') ? copy.writingStatus : copy.researching} time="17:40">
+                <p>{copy.ack}</p>
                 <ResearchCard
-                  findings={grants.slice(0, found)}
+                  findings={copy.found.slice(0, found)}
                   progress={past('write') ? 100 : found * 28 + 12}
-                  question="Grants for an AI software company in Germany, and how to win the best fits"
+                  question={copy.researchQuestion}
                   sources={past('write') ? 61 : 9 + found * 14}
                 />
-                {past('write') && (
-                  <Steps
-                    current={2}
-                    lines={['Read the funding rules for the top three', 'Pulled the roadmap and budget from Docs', 'Writing five applications']}
-                  />
-                )}
+                {past('write') && <Steps current={2} lines={copy.writing} />}
               </Msg>
             )}
-            {nextDay && <DayDivider label="Tuesday" />}
+            {nextDay && <DayDivider label={copy.day} />}
             {past('ready') && (
               <Msg from={{ agent: 'assistant' }} ping={past('ping')} time="08:30">
-                <p>Five applications are ready, written from the project docs. Approve them and I’ll send them.</p>
+                <p>{copy.ready}</p>
                 <DraftList aim="approve-all" drafts={applications} sent={past('approved')} />
                 {past('question') && (
                   <>
-                    <p>Should I look for new grants every two weeks?</p>
-                    <Choice aim="repeat-yes" chosen={past('yes')} no="Not now" yes="Yes, every two weeks" />
-                    {past('yes') && <Chip tone="ok">Trigger created · every second Monday, 08:00</Chip>}
+                    <p>{copy.question}</p>
+                    <Choice aim="repeat-yes" chosen={past('yes')} no={copy.no} yes={copy.yes} />
+                    {past('yes') && <Chip tone="ok">{copy.trigger}</Chip>}
                   </>
                 )}
               </Msg>
             )}
           </>
         ),
-        composer: composerFor(timeline, grantsAsk, 'Message Assistant'),
-        sub: 'Your personal assistant',
-        tab: 'Messages',
-        tabs: dmTabs,
-        title: 'Assistant',
+        composer: composerFor(timeline, copy.ask, copy.composer),
+        sub: copy.sub,
+        tab: 'messages',
+        tabs: [...dmTabs],
+        title: chrome.agentNames.assistant,
       }}
       sidebar={workspaceSidebar({ selected: 'assistant' })}
       timeline={timeline}
-      toast={{ shown: past('ping'), text: '5 applications sent — I’ll check again in two weeks', title: 'Assistant · Ping' }}
+      toast={{ shown: past('ping'), text: copy.toast, title: copy.toastTitle }}
     />
   )
 }

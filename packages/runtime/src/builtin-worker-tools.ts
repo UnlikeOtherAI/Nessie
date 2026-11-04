@@ -6,7 +6,9 @@ export const WORKER_REPORT_TOOL: BuiltinToolDefinition = {
   id: 'worker_report', category: 'agents', label: 'Return worker outcome',
   summary: 'Record the outcome and exact evidence of an assigned worker task.',
   description: 'For a temporary worker assignment only. Record complete, partial, blocked, waiting or '
-    + 'needs_capability with a concise summary and exact persisted evidence ids. Complete must have evidence; '
+    + 'needs_capability with a concise summary and exact persisted evidence ids. evidence is required, even when empty. '
+    + 'For research, cite your own run id from the assignment facts. For tool_call evidence, use the Persisted '
+    + 'successful tool_call id beneath the tool result, never its provider call id. Complete must have evidence; '
     + 'a successful tool call alone is not proof of the requested external effect. For waiting, use card_post '
     + 'wait:true or browser_login_request to register an actual resumable wait. Never invent evidence ids.',
   parameters: { type: 'object', properties: {

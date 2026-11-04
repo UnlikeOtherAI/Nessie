@@ -4,7 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { checkNativeCatalogs, checkRustNativeKeys, checkTranslations, checkWindowsInstallerLocales, LOCALES } from './lint-translations.mjs';
+import {
+  checkNativeCatalogs, checkRustNativeKeys, checkTranslations, checkWebCatalogs, checkWindowsInstallerLocales, LOCALES,
+  webLocaleCodes,
+} from './lint-translations.mjs';
 
 async function fixture(t, { catalogs = {}, source = "const { t } = useTranslation('accountMenu'); t('greeting', { name });" } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'nessie-i18n-'));
@@ -14,10 +17,8 @@ async function fixture(t, { catalogs = {}, source = "const { t } = useTranslatio
   await mkdir(i18n, { recursive: true });
   await mkdir(sourceRoot, { recursive: true });
   await writeFile(join(i18n, 'namespaces.ts'), "export const translationNamespaces = ['accountMenu'] as const\n");
-  const registry = LOCALES.map((locale, index) =>
-    `import locale${index} from './locales/${locale}/catalog'\n`).join('')
-    + 'export const catalogs = {\n'
-    + LOCALES.map((locale, index) => `  '${locale}': locale${index},\n`).join('')
+  const registry = 'const catalogLoaders = {\n'
+    + LOCALES.map((locale) => `  '${locale}': () => import('./locales/${locale}/catalog'),\n`).join('')
     + '}\n';
   await writeFile(join(i18n, 'catalogs.ts'), registry);
   await writeFile(join(sourceRoot, 'page.tsx'), source);
@@ -112,9 +113,9 @@ test('rejects missing or wrongly wired runtime locale catalogs', async (t) => {
 test('rejects an aggregate that maps one locale to another locale registry', async (t) => {
   const paths = await fixture(t);
   const path = join(paths.i18n, 'catalogs.ts');
-  await writeFile(path, (await readFile(path, 'utf8')).replace("'cs': locale2", "'cs': locale0"));
+  await writeFile(path, (await readFile(path, 'utf8')).replace('./locales/cs/catalog', './locales/en-GB/catalog'));
   const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
-  assert.ok(errors.some((error) => error.includes('missing runtime catalog map for cs')));
+  assert.ok(errors.some((error) => error.includes('missing runtime catalog loader for cs')));
 });
 
 test('checks literal keys translated by a non-React presentation helper', async (t) => {
@@ -235,4 +236,76 @@ test('pins generic Windows release assets to en-US and validates every MSI cultu
   assert.match(desktopCi, /\$cultures = @\('en-US', 'cs-CZ', 'de-DE', 'fr-FR', 'it-IT', 'es-ES'\)/);
   assert.match(desktopCi, /foreach \(\$culture in \$cultures\)/);
   assert.match(desktopCi, /wix msi validate \$package\.FullName/);
+});
+
+async function webFixture(t, catalogs) {
+  const root = await mkdtemp(join(tmpdir(), 'nessie-web-i18n-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const [code, files] of Object.entries(catalogs)) {
+    await mkdir(join(root, code), { recursive: true });
+    for (const [file, value] of Object.entries(files)) await writeFile(join(root, code, file), JSON.stringify(value));
+  }
+  return root;
+}
+
+const webSource = {
+  'common.json': { title: 'See the <link>policy</link>, {{name}}', list: ['One reason to read', 'Two'] },
+  'routes.json': { sales: 'sales', docs: 'docs' },
+};
+
+test('accepts website catalogs with the same shape, placeholders, tags and valid slugs', async (t) => {
+  const root = await webFixture(t, {
+    'en-gb': webSource,
+    ja: {
+      'common.json': { title: '{{name}}、<link>ポリシー</link>をご覧ください', list: ['読む理由その一', '二'] },
+      'routes.json': { sales: '営業', docs: 'ドキュメント' },
+    },
+  });
+  assert.deepEqual(await checkWebCatalogs(root, ['en-gb', 'ja']), []);
+});
+
+test('rejects website catalogs that drift from British English', async (t) => {
+  const root = await webFixture(t, {
+    'en-gb': webSource,
+    de: {
+      'common.json': { title: 'Siehe <a>Richtlinie</a>, {{person}}', list: ['Ein Grund'], extra: 'x' },
+      'routes.json': { sales: 'Vertrieb', docs: 'vertrieb' },
+    },
+    xx: webSource,
+  });
+  const errors = await checkWebCatalogs(root, ['en-gb', 'de']);
+  for (const expected of [
+    'web/de/common.json: missing list[1]',
+    'web/de/common.json: unexpected extra',
+    'web/de/common.json: title placeholders differ from en-gb',
+    'web/de/common.json: title markup tags differ from en-gb',
+    'web/de/routes.json: sales → "Vertrieb" is not a lowercase slug',
+    'web/xx: not a declared language',
+  ]) assert.ok(errors.includes(expected), `${expected}\n${errors.join('\n')}`);
+});
+
+test('rejects two website pages sharing one address', async (t) => {
+  const root = await webFixture(t, {
+    'en-gb': webSource,
+    cs: { 'common.json': { title: 'Viz <link>zásady</link>, {{name}}', list: ['Jeden důvod', 'Dva'] },
+      'routes.json': { sales: 'prodej', docs: 'prodej' } },
+  });
+  assert.deepEqual(await checkWebCatalogs(root, ['en-gb', 'cs']), [
+    'web/cs/routes.json: "prodej" is used by both sales and docs',
+  ]);
+});
+
+test('flags English left in a website translation only in the advanced audit, never for US English', async (t) => {
+  const root = await webFixture(t, { 'en-gb': webSource, 'en-us': webSource, fr: webSource });
+  assert.deepEqual(await checkWebCatalogs(root, ['en-gb', 'en-us', 'fr']), []);
+  const advanced = await checkWebCatalogs(root, ['en-gb', 'en-us', 'fr'], { advanced: true });
+  assert.ok(advanced.includes('web/fr/common.json: list[0] is still the English sentence'));
+  assert.ok(!advanced.some((error) => error.startsWith('web/en-us/')));
+});
+
+test('reads the website language list from its registry', async () => {
+  const codes = await webLocaleCodes(new URL('../web/src/i18n/locales.ts', import.meta.url));
+  assert.equal(codes[0], 'en-gb');
+  assert.ok(codes.includes('ar') && codes.includes('zh') && codes.includes('en-us'));
+  assert.equal(new Set(codes).size, codes.length);
 });

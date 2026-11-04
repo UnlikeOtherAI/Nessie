@@ -4,13 +4,19 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-type
 import { requireConsumedSources } from './pa-tools/tool-message-basis.js'
 import { lockDelegationJob } from './delegation/records.js'
 import { workerReceiptPlatformDetails } from './worker-receipt-platform.js'
+import { workerReportEvidenceInstruction } from './worker-report-contract.js'
 
 /** Platform checks exact scoped receipts; the worker never supplies usage or provenance. */
 export const runWorkerReportTool = async (
   context: BuiltinToolRuntimeContext, args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   requireConsumedSources(context)
-  const result = GenericWorkerResultSchema.parse(args)
+  const parsed = GenericWorkerResultSchema.safeParse(args)
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map(issue => `${issue.path.join('.') || 'root'}:${issue.code}`).join(', ')
+    throw new Error(`Invalid worker_report structure (${issues}). ${workerReportEvidenceInstruction(context.run.id)}`)
+  }
+  const result = parsed.data
   const record = await context.prisma.agentDelegation.findFirstOrThrow({
     where: { targetRunId: context.run.id, targetAgentId: context.agentId, kind: 'temporary',
       organizationId: context.channel.organizationId, status: { in: ['working', 'awaiting_input'] } },
@@ -36,7 +42,8 @@ export const runWorkerReportTool = async (
             : attachment?.messageId ? await tx.message.count({ where: {
               id: attachment.messageId, threadId: context.run.threadId,
             } }) : 0
-      if (!valid) throw new Error(`Worker evidence is unavailable in this assignment: ${evidence.kind} ${evidence.id}`)
+      if (!valid) throw new Error(`Worker evidence is unavailable in this assignment: ${evidence.kind} ${evidence.id}. `
+        + workerReportEvidenceInstruction(context.run.id))
     }
     if (result.state === 'complete' && !result.evidence.length) {
       throw new Error('Completion needs exact persisted evidence; an answer may cite its own run.')

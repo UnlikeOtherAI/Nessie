@@ -8,10 +8,18 @@ import { NewsletterSignup } from './home/newsletter-signup'
 import { PeopleBack } from './home/people-back'
 import { Pricing } from './home/pricing'
 import { Departments } from './home/sales'
+import { Suite } from './home/suite'
+import { Industries } from './industries/grid'
 import { UnderTheHood } from './home/under-the-hood'
 import { Wave } from './home/wave'
 import { SignedInTeams } from './signed-in-teams/SignedInTeams'
 import { SupportChat } from './home/support-chat'
+import type { Namespace } from './i18n/catalog'
+
+/** The catalogs the homepage renders from. */
+export const homeNamespaces: Namespace[] = [
+  'common', 'demos', 'hero', 'home', 'industryIndex', 'newsletter', 'scenes', 'signedInTeams',
+]
 
 // Waves only ever sit on the bottom edge of a dark section; a dark section's
 // top edge is straight.
@@ -27,8 +35,10 @@ export function App({ apiOrigin }: { apiOrigin: string }) {
         <Hero apiOrigin={apiOrigin} />
         <Assistant />
         <Departments />
+        <Industries />
         <AiBand />
         <Wave bottom={light} top="var(--n-ink)" />
+        <Suite />
         <Control />
         <Pricing />
         <Stories />

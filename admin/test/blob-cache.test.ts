@@ -7,6 +7,8 @@ import {
   blobCacheSize,
   clearBlobCache,
   peekBlobUrl,
+  pendingBlobReadCount,
+  readBlobOnce,
   releaseBlobUrl,
   retainBlobUrl,
   setBlobCacheRevoke,
@@ -110,4 +112,42 @@ test('clearing revokes everything — the bytes belonged to the session that end
     assert.equal(blobCacheSize(), 0)
     assert.equal(peekBlobUrl(blobCacheKey('/api/attachments/a')), null)
   })
+})
+
+test('mounts that miss at once share one read until it settles', async () => {
+  clearBlobCache()
+  const key = blobCacheKey('/api/users/u-1/avatar')
+  let reads = 0
+  let finish: (blob: Blob) => void = () => undefined
+  const read = () => {
+    reads += 1
+    return new Promise<Blob>((resolve) => { finish = resolve })
+  }
+  const first = readBlobOnce(key, read)
+  const second = readBlobOnce(key, read)
+  const third = readBlobOnce(key, read)
+  assert.equal(reads, 1, 'three mounts, one request')
+  assert.equal(pendingBlobReadCount(), 1)
+  const blob = new Blob(['face'])
+  finish(blob)
+  assert.deepEqual(await Promise.all([first, second, third]), [blob, blob, blob])
+  assert.equal(pendingBlobReadCount(), 0, 'a settled read is forgotten')
+  void readBlobOnce(key, read).catch(() => undefined)
+  assert.equal(reads, 2, 'a later miss reads again')
+  clearBlobCache()
+})
+
+test('a failed read is shared, then forgotten so the next miss retries', async () => {
+  clearBlobCache()
+  const key = blobCacheKey('/api/users/u-2/avatar')
+  let reads = 0
+  const read = () => {
+    reads += 1
+    return Promise.reject(new Error('401'))
+  }
+  await Promise.allSettled([readBlobOnce(key, read), readBlobOnce(key, read)])
+  assert.equal(reads, 1)
+  assert.equal(pendingBlobReadCount(), 0)
+  await readBlobOnce(key, read).catch(() => undefined)
+  assert.equal(reads, 2)
 })

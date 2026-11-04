@@ -125,7 +125,7 @@ Inside it, per batch:
 
 The model cache is closure state of `createSpreadsheetService`, never module
 scope. It is a cache and never an authority: `packages/knowledge/test/spreadsheet-cache.test.ts`
-and `api/test/spreadsheet-multi-instance.test.ts` both exist to keep it that
+and `api/test/knowledge-multi-instance.test.ts` both exist to keep it that
 way, the second across two real replicas.
 
 ### Concurrency
@@ -272,12 +272,16 @@ replica rejects a whole subscribe frame.
 
 ### Presence is stateless
 
-The server validates, stamps and forwards; nothing is persisted. A replica that
-never saw a frame is not missing state. A joining pane publishes
-`sheet.presence.request` and its peers re-announce; agents publish the same
-frames from the worker with their own identity and colour. The per-replica
-frame budget is a cache, not an authority — a person on another replica simply
-gets their own bucket.
+Spreadsheet presence is collaboration presence — one layer shared with
+documents, whose invariants live in
+[collaboration presence](collaboration-presence.md): the `collab.*` events, the
+publish door, the lane, the strip, the agent publisher and `kb_page_presence`.
+What stays here is about cells: the anchor is `{kind: 'cells', sheet,
+selection, cursor}` with a `sheetName` the server stamps from the head; the
+`spreadsheet` detail carries a `draft` that only a write grant may show; the
+grid overlay draws peers' selections and ghosted drafts; and an agent's write
+plays `planAgentPresence`'s bounded cell-by-cell draft choreography (at most
+20 cells, 2.5 s) through the shared publisher.
 
 ## Versions, compaction and the sweeps
 
@@ -550,8 +554,8 @@ the answer in the plan's `decisions.md`.
   into the wrong database and said nothing about it. The suite raises its own
   API's login rate limit, or a local re-run fails at 10 sign-ins per IP per
   10 minutes.
-- `api/test/spreadsheet-multi-instance.test.ts` — two replicas over one
-  database: ops cross, presence re-announces, the cache is fast-forwarded.
+- `api/test/knowledge-multi-instance.test.ts` — two replicas over one
+  database: ops cross, collaboration presence crosses and re-announces, the cache is fast-forwarded.
 - `worker/test/db/spreadsheet-sweeps.test.ts` — the three sweeps against real
   rows.
 - `api/test/spreadsheet-sharing.test.ts` — the sharing matrix above, end to

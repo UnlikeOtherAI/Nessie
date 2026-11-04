@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Dan huwa abbozz.</strong> Jiddeskrivi kif Nessie taħdem fil-fatt illum, iżda ma ġiex eżaminat minn avukat u Nessie għadha ma tnediet. Ittrattah bħala dikjarazzjoni ta’ intenzjoni, mhux bħala kuntratt komplut.",
+  "parties": {
+    "heading": "1. Ma min qed taqbel",
+    "company": "Nessie hija żviluppata minn <strong>UnlikeOtherAI s.r.o.</strong>, kumpanija reġistrata fir-Repubblika Ċeka. F’dawn it-termini, “aħna” tfisser dik il-kumpanija, u “inti” tfisser il-persuna jew l-organizzazzjoni li tuża Nessie."
+  },
+  "cloud": {
+    "heading": "2. L-użu ta’ Nessie Cloud",
+    "scope": "Dawn it-termini jkopru Nessie Cloud: aħna nħaddmu Nessie għalik, u inti tħallasna miżata ta’ kull xahar."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: kontijiet u dħul",
+    "sso": "Nessie Cloud m’għandhiex passwords tagħha stess. Tidħol permezz ta’ <strong>UnlikeOtherAI SSO</strong>, li hija l-awtorità dwar min int, f’liema organizzazzjoni tappartjeni u f’liema timijiet int. Il-kont tiegħek, il-profil tiegħek u s-sħubija tal-organizzazzjoni tiegħek jinħolqu u jinbidlu hemm, mhux f’Nessie.",
+    "consequences": "Dan għandu tliet konsegwenzi prattiċi. L-amministraturi tiegħek f’UnlikeOtherAI jikkontrollaw min jista’ jaċċessa t-tenant ta’ Nessie tiegħek. It-tneħħija ta’ xi ħadd hemm tneħħi l-aċċess tiegħu hawn. U jekk tagħlaq il-kont tiegħek ta’ UnlikeOtherAI, titlef miegħu wkoll l-aċċess għal Nessie Cloud.",
+    "responsibility": "Inti responsabbli għal dak li jiġri taħt il-kontijiet tal-organizzazzjoni tiegħek. Għarrafna fuq <contact>{{email}}</contact> jekk temmen li kont intuża ħażin."
+  },
+  "use": {
+    "heading": "4. Użu aċċettabbli",
+    "intro": "Irrispettivament minn kif tuża Nessie, m’għandekx:",
+    "items": [
+      "tikser il-liġi biha, jew tużaha biex tgħin lil xi ħadd ieħor jikser il-liġi;",
+      "tużaha biex tinkwieta, tqarraq, tidher bħala xi ħadd ieħor jew tagħmel ħsara lin-nies — inkluż billi tuża aġent biex jibgħat email li jippretendi li huwa xi ħadd li mhuwiex;",
+      "tipprova taċċessa d-dejta ta’ klijent ieħor, toħroġ mit-tenant tiegħek, jew tindaħal fl-iżolament bejn l-organizzazzjonijiet;",
+      "tgħaqqad kaxxa tal-posta, kalendarju, server MCP jew kwalunkwe kont ieħor li m’intix awtorizzat tgħaqqad;",
+      "tidderieġi l-għodda ta’ aġent lejn infrastruttura li ma tikkontrollax biex tattakkaha jew tgħabbiha żżejjed;",
+      "terġa’ tbigħ jew terġa’ tagħti marka differenti lil Nessie Cloud, jew tużaha bħala l-backend ta’ prodott li jikkompeti magħha."
+    ],
+    "credentials": "Nessie tipprova żżomm il-kredenzjali ’l bogħod mill-konversazzjonijiet: skaner jirrifjuta messaġġi li jidhru li fihom sigriet, u joffri li jaħżen il-valur f’kassaforti minflok. Dik hija xibka ta’ sigurtà, mhux garanzija. Iż-żamma tal-kredenzjali ’l barra miċ-chat tibqa’ responsabbiltà tiegħek."
+  },
+  "fees": {
+    "heading": "5. Miżati, fatturazzjoni u taxxa",
+    "intro": "Nessie Cloud tiġi ffatturata kull xahar. Il-prezzijiet ippubblikati huma:",
+    "table": {
+      "columns": {
+        "what": "X’inhu",
+        "price": "Prezz",
+        "counted": "Kif jingħadd"
+      },
+      "rows": [
+        {
+          "what": "In-nies",
+          "price": "€3 għal kull utent / xahar",
+          "counted": "Għal kull utent uman fl-organizzazzjoni tiegħek."
+        },
+        {
+          "what": "Ħażna",
+          "price": "€10 għal kull TB / xahar",
+          "counted": "Kont wieħed għat-tim kollu. Qatt ma jiġi mmultiplikat bl-għadd ta’ utenti."
+        },
+        {
+          "what": "Impjegati tal-AI",
+          "price": "Ebda ħlas għal siġġu",
+          "counted": "L-aġenti ma jokkupawx siġġu, kemm jinħolqu."
+        },
+        {
+          "what": "Inferenza",
+          "price": "Għal kull token",
+          "counted": "Jitħallas biss meta aġent jaħdem fuq mudelli li nipprovdu aħna."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Tista’ tuża l-kontijiet tal-AI tiegħek stess.</strong> Jekk tgħaqqad kontijiet tal-AI li diġà tħallas għalihom — inklużi abbonamenti — l-aġenti tiegħek jaħdmu fuqhom u aħna ma nżidu l-ebda ħlas għal dik l-inferenza. Tħallas direttament lill-fornitur tiegħek, skont it-termini tiegħu. Jekk minflok tuża l-mudelli li nipprovdu aħna, nifaturaw għal kull token.",
+    "ledger": "Nessie tirreġistra kull sejħa lil mudell f’reġistru tal-ispiża tat-tokens: il-fornitur, il-mudell, l-għadd ta’ tokens u spiża stmata, maqsuma skont l-organizzazzjoni, it-tim, il-proġett, il-kanal, l-aġent u l-persuna. Dak ir-reġistru huwa l-bażi tal-ħlasijiet għall-użu, u tista’ tarah.",
+    "billing": "Il-fatturazzjoni nnifisha tinsab f’UnlikeOtherAI u mhux ġewwa Nessie. L-estratt tal-kont, l-abbonament u d-dettalji tal-ħlas tiegħek jinsabu hemm, u l-ħlasijiet bil-karta jiġu pproċessati minn Stripe. Nessie ma żżomm l-ebda dettall ta’ karta, l-ebda abbonament u l-ebda fattura tagħha stess."
+  },
+  "data": {
+    "heading": "6. Id-dejta tiegħek, u min hu s-sid tagħha",
+    "ownership": "<strong>Il-kontenut tiegħek jibqa’ tiegħek.</strong> Il-messaġġi, il-fajls, id-dokumenti, il-kompiti, il-konfigurazzjoni tal-agents u kull ma tpoġġi f’Nessie huma tiegħek. Aħna ma nitolbux is-sjieda tagħhom, u ma nbiegħuhomx.",
+    "processing": "Nipproċessawh sabiex inħaddmu s-servizz: biex naħżnuh u nwasslu, biex nibagħtuh lill-fornitur tal-mudell li miegħu hija kkonfigurata l-installazzjoni tiegħek meta aġent jaħdem, biex nindiċizzawh sabiex l-aġenti u l-fittxija jkunu jistgħu isibuh, u biex inżommu t-traċċa tal-verifika u r-reġistru tal-ispiża li madwarhom inbena l-prodott. X’jiġri mid-data personali, u min ieħor jindaħal magħha, hu spjegat fil-<privacy>politika tal-privatezza</privacy>.",
+    "selfHosted": "Jekk tospita Nessie int stess, ma nżommu xejn minnha. Tkun fuq l-infrastruttura tiegħek u qatt ma narawha."
+  },
+  "agents": {
+    "heading": "7. L-impjegati tal-AI, u dak li inti responsabbli għalih",
+    "software": "L-aġenti ta’ Nessie huma softwer. Mhumiex nies, mhumiex impjegati u mhumiex konsulenti professjonali. Jipproduċu output billi jistaqsu mudell tal-lingwa, li jfisser li l-output jista’ jkun żbaljat, mhux komplut jew maħluq — u żbaljat b’mod li jinqara bħala sigur minnu nnifsu.",
+    "responsibility": "<strong>Inti responsabbli għal dak li jagħmlu l-aġenti tiegħek.</strong> Int tiddeċiedi liema aġenti jeżistu, x’jistgħu jaċċessaw, liema għodod ikollhom, liema kaxxi tal-posta jistgħu jużaw, u x’jaħdem mingħajr ma persuna tarah qabel. Nessie tagħtik punti ta’ approvazzjoni li jżommu azzjonijiet importanti sakemm xi ħadd jaċċettahom, traċċa tal-verifika ta’ dak li għamel kull aġent u ta’ dak li ġie miċħud, u limitazzjoni tal-ambitu għal kull aġent sabiex aġent jara biss il-kanali, il-proġetti u d-dokumenti li tajtu. Jekk tixgħel dawn il-protezzjonijiet, u fejn tpoġġi l-linja, hija deċiżjoni tiegħek.",
+    "actions": "L-aġenti jistgħu jibagħtu email minn indirizz reali, jirrispondu f’kaxxa tal-posta li tkun għaqqadt inti, isejħu għodod esterni u jaġixxu fuq sistemi oħra. Meta jagħmlu hekk, hija l-organizzazzjoni tiegħek li qed taġixxi. Tużax l-output ta’ aġent għal xi ħaġa legali, medika, finanzjarja jew kritika għas-sigurtà mingħajr ma persuna kkwalifikata tiċċekkjah."
+  },
+  "availability": {
+    "heading": "8. Disponibbiltà u appoġġ",
+    "intro": "Irridu li Nessie Cloud tkun affidabbli, u aħjar ngħidulek x’ma nwiegħdux milli nwiegħdu xi ħaġa li ma nistgħux inżommu.",
+    "items": [
+      "<strong>M’hemm l-ebda impenn dwar il-ħin ta’ tħaddim.</strong> Ma nippubblikaw l-ebda SLA u m’aħniex obbligati nagħtu krediti tas-servizz.",
+      "Inwettqu bidliet f’Nessie Cloud b’mod kontinwu. Nistgħu nbiddlu, nżidu jew inneħħu karatteristiċi, u xi ħaġa li tiddependi fuqha tista’ taħdem b’mod differenti wara aġġornament.",
+      "Partijiet ta’ Nessie jiddependu minn servizzi li ma nħaddmux aħna — fornituri ta’ mudelli, fornituri tal-posta, fornituri tal-browser u tal-fittxija, l-identità. Meta wieħed minn dawn ma jkunx disponibbli jew jirrifjuta talba, dik il-parti ta’ Nessie tieqaf taħdem, u ma nistgħux insewwuha għalik.",
+      "L-appoġġ huwa bl-email fuq <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Garanziji",
+    "disclaimer": "Għal Nessie Cloud nipprovdu s-servizz b’ħila u kura raġonevoli. Lil hinn minn hekk, u sa fejn tippermetti l-liġi, ma nagħtu l-ebda garanzija: la li s-servizz ikun bla interruzzjoni jew bla żbalji, la li jissodisfa r-rekwiżiti tiegħek, u lanqas li kull ma jipproduċi mudell tal-AI permezz tiegħu jkun preċiż."
+  },
+  "liability": {
+    "heading": "10. Responsabbiltà",
+    "mandatory": "Xejn hawnhekk ma jillimita responsabbiltà li ma tistax tiġi limitata bil-liġi — inkluża r-responsabbiltà għall-mewt jew għal korriment personali kkawżat minn negliġenza, u għall-frodi.",
+    "exclusions": "Soġġett għal dan, u sa fejn tippermetti l-liġi, ma nkunux responsabbli għal telf indirett, speċjali, inċidentali jew konsegwenzjali, għal telf ta’ profitti, ta’ dħul jew ta’ negozju, jew għal telf jew korruzzjoni ta’ dejta, anki jekk konna ġejna infurmati li t-telf kien possibbli."
+  },
+  "termination": {
+    "heading": "11. Terminazzjoni",
+    "ending": "Tista’ tieqaf tuża Nessie Cloud fi kwalunkwe ħin billi tikkanċella l-abbonament tiegħek. Aħna nistgħu nissospendu jew intemmu l-aċċess tiegħek jekk tikser dawn it-termini, jekk il-miżati ma jitħallsux, jew jekk il-liġi titlob hekk. Fejn ikun raġonevoli li nagħmlu dan, nawwarbuk qabel u nagħtuk l-opportunità li tirranġa l-affarijiet.",
+    "discontinuation": "Jekk nieqfu noffru Nessie Cloud għalkollox, nagħtuk avviż u perjodu biex toħroġ id-dejta tiegħek."
+  },
+  "changes": {
+    "heading": "12. Bidliet f’dawn it-termini",
+    "update": "Nistgħu naġġornaw dawn it-termini. Meta bidla taffettwa b’mod materjali lill-klijenti ta’ Nessie Cloud, ngħidulek qabel ma tidħol fis-seħħ, u l-verżjoni aġġornata tiġi ppubblikata f’din il-paġna bid-data tagħha. Jekk ma taċċettax bidla, ir-rimedju tiegħek huwa li tieqaf tuża Nessie Cloud u tikkanċella."
+  },
+  "law": {
+    "heading": "13. Liġi applikabbli u ġurisdizzjoni",
+    "governing": "Dawn it-termini huma rregolati mil-liġi tar-<strong>Repubblika Ċeka</strong>, u l-qrati tar-Repubblika Ċeka għandhom ġurisdizzjoni esklussiva fuq kwalunkwe tilwima li toħroġ minnhom jew mill-użu tiegħek ta’ Nessie. Jekk int konsumatur, dan ma jneħħix xi protezzjoni li għandek skont il-liġi obbligatorja tal-pajjiż fejn tgħix.",
+    "severability": "Jekk xi parti minn dawn it-termini tinstab li ma tistax tiġi infurzata, il-bqija jibqa’ fis-seħħ."
+  },
+  "contact": {
+    "heading": "14. Kuntatt",
+    "write": "Ikteb lil <contact>{{email}}</contact> dwar kwalunkwe ħaġa f’din il-paġna."
+  }
+}

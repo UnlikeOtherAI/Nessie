@@ -1,4 +1,5 @@
 import { selectedTeamIdOf } from '@nessie/db'
+import { personalChatgptDeploymentAvailable } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 import { LocalInferenceHostListSchema, ObservedLocalModelSchema, isExecutorLocalWeightsSource,
   sameExecutorInferenceSource } from '@nessie/schemas'
@@ -13,6 +14,7 @@ import { registerLocalInferenceDesktopEnrollmentRoute } from './local-inference-
 import { registerLocalInferenceAttemptRoutes } from './local-inference-attempt-routes.js'
 import { registerLocalInferenceResourceRoutes } from './local-inference-resource-routes.js'
 import { resourceControl } from '../services/local-inference-resource.js'
+import { localInferenceHostComputers } from '@nessie/team-admin'
 import { authenticateLocalInferenceDaemonEnvelope } from '../services/local-inference-daemon-intake.js'
 import type { RouteDeps } from './types.js'
 
@@ -84,8 +86,11 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
           && sameExecutorInferenceSource(model.inferenceSource, source)
         : isExecutorLocalWeightsSource(model))
     }
+    const computers = await localInferenceHostComputers(prisma, { hostIds: rows.map((host) => host.id),
+      organizationId: actor.tenant.organizationId, teamId: selectedTeamId })
     const now = Date.now()
     return createApiResponse(LocalInferenceHostListSchema.parse({
+      chatgptAvailable: personalChatgptDeploymentAvailable(deps.config),
       hosts: rows.map((host) => ({
         availability: host.revokedAt || host.pausedAt || !host.lastSeenAt || now - host.lastSeenAt.getTime() > 60_000
           ? 'offline' : 'online',
@@ -96,6 +101,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
         lastSeenAt: host.lastSeenAt?.toISOString() ?? null,
         models: visibleModels(host),
         paused: host.pausedAt !== null,
+        ...(host.role === 'local_weights' ? { sharedWithTeam: computers.get(host.id)?.sharedWithTeam ?? false } : {}),
         ...(host.inferenceResourceId ? { resource: byResource.get(host.inferenceResourceId) } : {}),
         status: host.revokedAt ? 'revoked' : bindingStatus.get(host.id) ?? 'unconfigured',
         transport: host.transport,

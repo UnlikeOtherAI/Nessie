@@ -72,7 +72,7 @@ export const run = async ({ contextFor, browser, seed }) => {
     await page.getByTestId('spreadsheet-create-submit').click()
 
     // ── It lands in the grid, not back in the list ────────────────────────
-    await page.getByTestId('spreadsheet-action-bar').waitFor({ timeout: 90_000 })
+    await page.getByTestId('knowledge-detail-action-bar').waitFor({ timeout: 90_000 })
     await page.locator('.ic-worksheet-sheet-canvas').waitFor({ timeout: 90_000 })
     await page.locator('.ic-formula-bar-address').first().waitFor({ timeout: 90_000 })
     checks.ok(
@@ -180,7 +180,7 @@ export const run = async ({ contextFor, browser, seed }) => {
       await page.locator(`[data-finder-row="${uploaded.id}"]`).click({ button: 'right' })
       await page.getByRole('menu').first()
         .getByRole('menuitem', { name: 'Open as spreadsheet', exact: true }).click()
-      await page.getByTestId('spreadsheet-action-bar').waitFor({ timeout: 90_000 })
+      await page.getByTestId('knowledge-detail-action-bar').waitFor({ timeout: 90_000 })
       // The route answers 202 and the worker parses, so the page opens on
       // "Loading the grid…". It has to *finish* — a doorway that lands on a
       // permanent spinner is not a doorway.
@@ -232,7 +232,7 @@ export const run = async ({ contextFor, browser, seed }) => {
       await page.getByTestId('spreadsheet-import-open').waitFor({ timeout: 90_000 })
       await shot(page, 'finder-doorway-11-import-done')
       await page.getByTestId('spreadsheet-import-open').click()
-      await page.getByTestId('spreadsheet-action-bar').waitFor({ timeout: 90_000 })
+      await page.getByTestId('knowledge-detail-action-bar').waitFor({ timeout: 90_000 })
       await page.locator('.ic-worksheet-sheet-canvas').waitFor({ timeout: 90_000 })
       await focusGrid(page)
       await gotoCell(page, 'B2')

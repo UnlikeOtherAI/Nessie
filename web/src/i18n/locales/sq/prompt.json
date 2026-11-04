@@ -1,0 +1,7 @@
+{
+  "label": "Sugjerim për gjuhën",
+  "question": "Dëshironi ta lexoni këtë faqe në {{language}}?",
+  "hint": "Mund ta ndryshoni gjuhën në çdo kohë nga menyja në krye të faqes.",
+  "accept": "Po, kalo në {{language}}",
+  "decline": "Jo, qëndro në {{language}}"
+}
