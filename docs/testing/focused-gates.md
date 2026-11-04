@@ -891,3 +891,8 @@ No admin rendering or native inputs change in this backend gate.
 The knowledge `test:live-directory` gate also covers spreadsheet inference
 provenance: separate CSV imports into project folders with nullable visibility
 team fields, worker completion, edits and snapshots, and foreign-team refusal.
+
+Human reply-panel reactions use the existing local-only
+`test:e2e:reply-broadcast --reactions-only` journey. It checks successful toggle
+requests and visible add/remove results for the root and reply at 1280/390 px
+without realtime delivery; see [reply-panel reactions](reply-broadcast.md#human-reactions-in-the-reply-panel).
