@@ -16,6 +16,7 @@ import { ComputerPage } from '../components/features/executors/home/ComputerPage
 import type { ComputerPageActions } from '../components/features/executors/home/computer-page-model'
 import { accessErrorKey } from '../components/features/executors/home/computer-page-data'
 import { useComputerPageData } from '../components/features/executors/home/useComputerPageData'
+import { useComputerSyncActions } from '../components/features/executors/home/useComputerSyncActions'
 import { LocalInferenceHostStatus } from '../components/features/local-inference/LocalInferenceHostStatus'
 import { PersonalChatgptSection } from '../components/features/local-inference/PersonalChatgptSection'
 import { Dialog } from '../components/shared/Dialog'
@@ -72,6 +73,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
   const share = useUpdateExecutorSharing()
   const closeSession = useCloseExecutorCodingSession(executorId)
   const endLease = useEndExecutorLease()
+  const folderSync = useComputerSyncActions(executorId)
   const [error, setError] = useState<string | null>(null)
   const [prepared, setPrepared] = useState<PreparedExecutorAccessChangeResponse | null>(null)
   // A draft prepared from Activity; its token lives in state only, never the address.
@@ -111,6 +113,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
     },
     ...(data.computer?.models ? { onManageModels: () => setPanel('models') } : {}),
     ...(shell.runtime === 'tauri' ? { onOpenDevice: () => setPanel('device') } : {}),
+    sync: folderSync.actions,
   }
   const pending = [prepare, preparePromotion, setAgent, share, closeSession, endLease]
     .some((mutation) => mutation.isPending)
@@ -130,7 +133,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
       <ComputerPage
         actions={actions}
         computer={computer}
-        error={error}
+        error={error ?? folderSync.error}
         onBack={onBack}
         pending={pending}
         slots={{

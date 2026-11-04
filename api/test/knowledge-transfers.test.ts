@@ -96,6 +96,7 @@ dbTest('move rewrites the pages, the chunk mirrors and the annotations together'
       },
     })
     const before = await chunkScopes(seeded, pageId)
+    const prior = await seeded.prisma.knowledgePage.findUniqueOrThrow({ where: { id: pageId } })
     assert.ok(before.length > 0, 'the page must be indexed before it is moved')
     assert.equal(before[0]?.space_visibility, 'private')
 
@@ -124,7 +125,7 @@ dbTest('move rewrites the pages, the chunk mirrors and the annotations together'
     assert.equal(moved.spaceId, seeded.projectSpaceId)
     assert.equal(moved.visibility, 'project')
     assert.equal(moved.userId, null)
-    assert.equal(moved.revision, 1)
+    assert.equal(moved.revision, prior.revision + 1)
 
     // THE assertion. Run exactly as retrieval filters: the old audience's
     // predicate must now match nothing, and the new one must match every chunk.

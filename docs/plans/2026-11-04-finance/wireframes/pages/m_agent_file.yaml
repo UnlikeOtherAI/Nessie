@@ -1,0 +1,168 @@
+documentType: page
+specVersion: "1.1"
+id: m_agent_file
+page:
+  id: m_agent_file
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11524
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11522
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export_done
+            - id: icon_11523
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11521
+              component: heading
+              props:
+                text: Attachment preview
+                level: 1
+              size:
+                width: 180
+        - id: divider_11527
+          component: divider
+          props: {}
+        - id: paragraph_1694
+          component: paragraph
+          props:
+            text: ready-receipts-november.xlsx · prototype preview
+        - id: table_2399
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_11535
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11528
+                  component: paragraph
+                  props:
+                    text: "Supplier: Harbour Cafe"
+                - id: paragraph_11529
+                  component: paragraph
+                  props:
+                    text: "Date: 1 Nov"
+                - id: paragraph_11530
+                  component: paragraph
+                  props:
+                    text: "Reference: HC-018"
+                - id: paragraph_11531
+                  component: paragraph
+                  props:
+                    text: "Net: 20.50"
+                - id: paragraph_11532
+                  component: paragraph
+                  props:
+                    text: "Tax: 4.10"
+                - id: paragraph_11533
+                  component: paragraph
+                  props:
+                    text: "Total: 24.60"
+                - id: paragraph_11534
+                  component: paragraph
+                  props:
+                    text: "Currency: GBP"
+            - id: section_11543
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_11536
+                  component: paragraph
+                  props:
+                    text: "Supplier: OfficeLab"
+                - id: paragraph_11537
+                  component: paragraph
+                  props:
+                    text: "Date: 2 Nov"
+                - id: paragraph_11538
+                  component: paragraph
+                  props:
+                    text: "Reference: OL-1082"
+                - id: paragraph_11539
+                  component: paragraph
+                  props:
+                    text: "Net: 100.00"
+                - id: paragraph_11540
+                  component: paragraph
+                  props:
+                    text: "Tax: 20.00"
+                - id: paragraph_11541
+                  component: paragraph
+                  props:
+                    text: "Total: 120.00"
+                - id: paragraph_11542
+                  component: paragraph
+                  props:
+                    text: "Currency: GBP"
+        - id: row_1698
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1696
+              component: button
+              props:
+                label: Download sample file
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_file_downloaded
+            - id: button_1697
+              component: button
+              props:
+                label: Return to conversation
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export_done
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11544
+          component: text
+          props:
+            text: Northstar · Studio

@@ -58,6 +58,8 @@ public struct ExecutorDescription: Equatable, Decodable, Sendable {
     public let policy: Policy
     public let reach: Reach
     public let sandbox: Sandbox
+    /// Folder sync on this connection; absent from a runtime that predates it.
+    public let folderSync: FolderSyncSummary?
 
     public static func decode(_ data: Data) throws -> ExecutorDescription {
         try JSONDecoder().decode(ExecutorDescription.self, from: data)

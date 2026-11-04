@@ -1,0 +1,149 @@
+documentType: page
+specVersion: "1.1"
+id: m_review_defaults
+page:
+  id: m_review_defaults
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11297
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11295
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_preferences
+            - id: icon_11296
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11294
+              component: heading
+              props:
+                text: Receipt review defaults
+                level: 1
+              size:
+                width: 180
+            - id: button_11293
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_11302
+          component: divider
+          props: {}
+        - id: checkbox_1527
+          component: checkbox
+          props:
+            label: Require a category before marking ready
+            checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
+        - id: checkbox_1528
+          component: checkbox
+          props:
+            label: Flag totals that do not match line items
+            checked: true
+          stateBindings:
+            checked: "{{appState.prototype_checked}}"
+        - id: select_1529
+          component: select
+          props:
+            label: Default tax treatment
+            options:
+              - No default — review each receipt
+              - Standard VAT
+              - Zero rated
+              - Exempt
+            placeholder: No default — review each receipt
+        - id: paragraph_1530
+          component: paragraph
+          props:
+            text: >-
+              Supplier suggestions may fill a field, but unresolved problems remain visible. Unknown is
+              different from zero.
+        - id: button_1531
+          component: button
+          props:
+            label: Save defaults
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_preferences
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11303
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_11298
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_11299
+          component: paragraph
+          props:
+            text: Receipt review defaults
+        - id: button_11292
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Receipt review defaults · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_11300
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

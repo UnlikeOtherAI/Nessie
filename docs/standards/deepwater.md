@@ -703,8 +703,9 @@ Both end in the same reads, so results come back with the push switched off.
   the page; a page deleted in Documents — which archives it — or whose marker
   no longer names this run's stored report blocks rather than being
   overwritten, and the person's Retry import, `retryDeepWaterDelivery`, puts
-  that same page back with `restoreDeepWaterReportPage` before delivering; the
-  watch never undoes what was done to a page), and then, in the claim's
+  that same page back with `restoreDeepWaterReportPage` before delivering, a
+  restore journaled `page_restored` like any other so a folder-sync mirror
+  puts it back too; the watch never undoes what was done to a page), and then, in the claim's
   transaction, posts the person's result reply under the card with an alert
   keyed `deep-water-result:<runId>`, or wakes the agent that asked. A failed
   research is delivered the same way with a notice or a `failed` wake. An
