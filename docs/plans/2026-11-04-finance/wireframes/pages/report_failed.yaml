@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3596
+        - id: row_4214
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3593
+            - id: button_4211
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_3594
+            - id: icon_4212
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3595
+            - id: heading_4213
               component: heading
               props:
                 text: Report unavailable
                 level: 1
-        - id: divider_3600
+        - id: divider_4218
           component: divider
           props: {}
-        - id: row_3599
+        - id: row_4217
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3597
+            - id: button_4215
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Report unavailable · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3598
+            - id: button_4216
               component: button
               props:
                 label: Help
@@ -112,7 +112,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3601
+        - id: text_4219
           component: text
           props:
             text: Northstar · Studio
@@ -126,18 +126,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3602
+        - id: heading_4220
           component: heading
           props:
             text: Report unavailable
             level: 2
-        - id: paragraph_3603
+        - id: paragraph_4221
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3604
+        - id: button_4222
           component: button
           props:
             label: Close help

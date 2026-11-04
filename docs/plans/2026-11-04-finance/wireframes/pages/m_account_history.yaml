@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4934
+        - id: row_6566
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4931
+            - id: button_6563
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_4932
+            - id: icon_6564
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4933
+            - id: heading_6565
               component: heading
               props:
                 text: Main account · balance history
                 level: 1
-        - id: divider_4938
+        - id: divider_6570
           component: divider
           props: {}
-        - id: row_4937
+        - id: row_6569
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4935
+            - id: button_6567
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Main account · balance history · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4936
+            - id: button_6568
               component: button
               props:
                 label: Help
@@ -119,7 +119,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4939
+        - id: text_6571
           component: text
           props:
             text: Northstar · Studio
@@ -133,18 +133,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_4940
+        - id: heading_6572
           component: heading
           props:
             text: Main account · balance history
             level: 2
-        - id: paragraph_4941
+        - id: paragraph_6573
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4942
+        - id: button_6574
           component: button
           props:
             label: Close help

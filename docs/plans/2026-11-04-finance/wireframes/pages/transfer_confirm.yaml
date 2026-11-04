@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2697
+        - id: row_3315
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2694
+            - id: button_3312
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transfer_new
-            - id: icon_2695
+            - id: icon_3313
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2696
+            - id: heading_3314
               component: heading
               props:
                 text: Record this transfer?
                 level: 1
-        - id: divider_2701
+        - id: divider_3319
           component: divider
           props: {}
-        - id: row_2700
+        - id: row_3318
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2698
+            - id: button_3316
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Record this transfer? · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2699
+            - id: button_3317
               component: button
               props:
                 label: Help
@@ -124,7 +124,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2702
+        - id: text_3320
           component: text
           props:
             text: Northstar · Studio
@@ -138,18 +138,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2703
+        - id: heading_3321
           component: heading
           props:
             text: Record this transfer?
             level: 2
-        - id: paragraph_2704
+        - id: paragraph_3322
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2705
+        - id: button_3323
           component: button
           props:
             label: Close help

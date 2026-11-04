@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2333
+        - id: row_2951
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2330
+            - id: button_2948
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: problems
-            - id: icon_2331
+            - id: icon_2949
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2332
+            - id: heading_2950
               component: heading
               props:
                 text: Damaged_scan.pdf
                 level: 1
-        - id: divider_2337
+        - id: divider_2955
           component: divider
           props: {}
-        - id: row_2336
+        - id: row_2954
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2334
+            - id: button_2952
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Damaged_scan.pdf · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2335
+            - id: button_2953
               component: button
               props:
                 label: Help
@@ -128,7 +128,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2338
+        - id: text_2956
           component: text
           props:
             text: Northstar · Studio
@@ -142,18 +142,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_2339
+        - id: heading_2957
           component: heading
           props:
             text: Damaged_scan.pdf
             level: 2
-        - id: paragraph_2340
+        - id: paragraph_2958
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2341
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_2959
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3237
+        - id: row_3855
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3234
+            - id: button_3852
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: supplier
-            - id: icon_3235
+            - id: icon_3853
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3236
+            - id: heading_3854
               component: heading
               props:
                 text: OfficeLab · defaults
                 level: 1
-        - id: divider_3241
+        - id: divider_3859
           component: divider
           props: {}
-        - id: row_3240
+        - id: row_3858
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3238
+            - id: button_3856
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: OfficeLab · defaults · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3239
+            - id: button_3857
               component: button
               props:
                 label: Help
@@ -144,7 +144,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3242
+        - id: text_3860
           component: text
           props:
             text: Northstar · Studio
@@ -158,18 +158,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3243
+        - id: heading_3861
           component: heading
           props:
             text: OfficeLab · defaults
             level: 2
-        - id: paragraph_3244
+        - id: paragraph_3862
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3245
+        - id: button_3863
           component: button
           props:
             label: Close help

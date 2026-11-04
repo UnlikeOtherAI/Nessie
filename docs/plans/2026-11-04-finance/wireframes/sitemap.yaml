@@ -3,6 +3,11 @@ specVersion: "1.1"
 id: sitemap
 appState:
   finance_context: Finance overview · Studio team
+  invoice_014_paid: false
+  invoice_014_summary: Partially paid · £750.00 remaining
+  invoice_015_status: draft
+  invoice_015_summary: Draft · £600.00
+  invoice_015_sent: false
 contexts:
   desktop:
     minWidth: 768
@@ -724,6 +729,346 @@ routes:
   - id: invoice_credited
     path: /invoice-credited
     page: invoice_credited
+    template: finance_desktop
+  - id: receipt_ready_linked
+    path: /receipt-ready-linked
+    page: receipt_ready_linked
+    template: finance_desktop
+  - id: office_split
+    path: /office-split
+    page: office_split
+    template: finance_desktop
+  - id: harbour_transaction
+    path: /harbour-transaction
+    page: harbour_transaction
+    template: finance_desktop
+  - id: main_refund
+    path: /main-refund
+    page: main_refund
+    template: finance_desktop
+  - id: reconcile_eur
+    path: /reconcile-eur
+    page: reconcile_eur
+    template: finance_desktop
+  - id: reconcile_eur_ready
+    path: /reconcile-eur-ready
+    page: reconcile_eur_ready
+    template: finance_desktop
+  - id: statement_eur
+    path: /statement-eur
+    page: statement_eur
+    template: finance_desktop
+  - id: reconcile_card
+    path: /reconcile-card
+    page: reconcile_card
+    template: finance_desktop
+  - id: reconcile_card_ready
+    path: /reconcile-card-ready
+    page: reconcile_card_ready
+    template: finance_desktop
+  - id: statement_card
+    path: /statement-card
+    page: statement_card
+    template: finance_desktop
+  - id: invoice_015_cancel
+    path: /invoice-015-cancel
+    page: invoice_015_cancel
+    template: finance_desktop
+  - id: invoice_015_cancelled
+    path: /invoice-015-cancelled
+    page: invoice_015_cancelled
+    template: finance_desktop
+  - id: payment_pick
+    path: /payment-pick
+    page: payment_pick
+    template: finance_desktop
+  - id: payment_link_confirm
+    path: /payment-link-confirm
+    page: payment_link_confirm
+    template: finance_desktop
+  - id: payment_create
+    path: /payment-create
+    page: payment_create
+    template: finance_desktop
+  - id: payment_invalid
+    path: /payment-invalid
+    page: payment_invalid
+    template: finance_desktop
+  - id: agent_credit
+    path: /agent-credit
+    page: agent_credit
+    template: finance_desktop
+  - id: agent_received
+    path: /agent-received
+    page: agent_received
+    template: finance_desktop
+  - id: permitted_teams
+    path: /permitted-teams
+    page: permitted_teams
+    template: restricted_desktop
+  - id: retail_empty
+    path: /retail-empty
+    page: retail_empty
+    template: finance_desktop
+  - id: retail_setup
+    path: /retail-setup
+    page: retail_setup
+    template: finance_desktop
+  - id: software_schedule_edit
+    path: /software-schedule-edit
+    page: software_schedule_edit
+    template: finance_desktop
+  - id: software_schedule_paused
+    path: /software-schedule-paused
+    page: software_schedule_paused
+    template: finance_desktop
+  - id: software_missed_entry
+    path: /software-missed-entry
+    page: software_missed_entry
+    template: finance_desktop
+  - id: software_schedule_fixed
+    path: /software-schedule-fixed
+    page: software_schedule_fixed
+    template: finance_desktop
+  - id: receipt_invalid
+    path: /receipt-invalid
+    page: receipt_invalid
+    template: finance_desktop
+  - id: invoice_invalid
+    path: /invoice-invalid
+    page: invoice_invalid
+    template: finance_desktop
+  - id: transaction_bulk
+    path: /transaction-bulk
+    page: transaction_bulk
+    template: finance_desktop
+  - id: transaction_bulk_confirm
+    path: /transaction-bulk-confirm
+    page: transaction_bulk_confirm
+    template: finance_desktop
+  - id: transaction_bulk_done
+    path: /transaction-bulk-done
+    page: transaction_bulk_done
+    template: finance_desktop
+  - id: report_activity
+    path: /report-activity
+    page: report_activity
+    template: finance_desktop
+  - id: invoice_015_current
+    path: /invoice-015-current
+    page: invoice_015_current
+    template: finance_desktop
+  - id: harbour_source
+    path: /harbour-source
+    page: harbour_source
+    template: finance_desktop
+  - id: harbour_history
+    path: /harbour-history
+    page: harbour_history
+    template: finance_desktop
+  - id: receipt_fx_ready
+    path: /receipt-fx-ready
+    page: receipt_fx_ready
+    template: finance_desktop
+  - id: receipt_kwd
+    path: /receipt-kwd
+    page: receipt_kwd
+    template: finance_desktop
+  - id: receipt_kwd_ready
+    path: /receipt-kwd-ready
+    page: receipt_kwd_ready
+    template: finance_desktop
+  - id: receipt_jpy
+    path: /receipt-jpy
+    page: receipt_jpy
+    template: finance_desktop
+  - id: receipt_jpy_ready
+    path: /receipt-jpy-ready
+    page: receipt_jpy_ready
+    template: finance_desktop
+  - id: receipt_precision_error
+    path: /receipt-precision-error
+    page: receipt_precision_error
+    template: finance_desktop
+  - id: supplier_bill
+    path: /supplier-bill
+    page: supplier_bill
+    template: finance_desktop
+  - id: supplier_bill_source
+    path: /supplier-bill-source
+    page: supplier_bill_source
+    template: finance_desktop
+  - id: supplier_payment
+    path: /supplier-payment
+    page: supplier_payment
+    template: finance_desktop
+  - id: supplier_pay
+    path: /supplier-pay
+    page: supplier_pay
+    template: finance_desktop
+  - id: supplier_pay_new
+    path: /supplier-pay-new
+    page: supplier_pay_new
+    template: finance_desktop
+  - id: supplier_pay_confirm
+    path: /supplier-pay-confirm
+    page: supplier_pay_confirm
+    template: finance_desktop
+  - id: supplier_bill_paid
+    path: /supplier-bill-paid
+    page: supplier_bill_paid
+    template: finance_desktop
+  - id: invoice_lines
+    path: /invoice-lines
+    page: invoice_lines
+    template: finance_desktop
+  - id: invoice_multiline_draft
+    path: /invoice-multiline-draft
+    page: invoice_multiline_draft
+    template: finance_desktop
+  - id: invoice_line_removed
+    path: /invoice-line-removed
+    page: invoice_line_removed
+    template: finance_desktop
+  - id: invoice_line_invalid
+    path: /invoice-line-invalid
+    page: invoice_line_invalid
+    template: finance_desktop
+  - id: analysis_sources
+    path: /analysis-sources
+    page: analysis_sources
+    template: finance_desktop
+  - id: schedule_weekly
+    path: /schedule-weekly
+    page: schedule_weekly
+    template: finance_desktop
+  - id: schedule_weekly_saved
+    path: /schedule-weekly-saved
+    page: schedule_weekly_saved
+    template: finance_desktop
+  - id: schedule_yearly
+    path: /schedule-yearly
+    page: schedule_yearly
+    template: finance_desktop
+  - id: schedule_yearly_saved
+    path: /schedule-yearly-saved
+    page: schedule_yearly_saved
+    template: finance_desktop
+  - id: schedule_custom
+    path: /schedule-custom
+    page: schedule_custom
+    template: finance_desktop
+  - id: schedule_custom_saved
+    path: /schedule-custom-saved
+    page: schedule_custom_saved
+    template: finance_desktop
+  - id: schedule_invalid
+    path: /schedule-invalid
+    page: schedule_invalid
+    template: finance_desktop
+  - id: template_income
+    path: /template-income
+    page: template_income
+    template: finance_desktop
+  - id: income_new
+    path: /income-new
+    page: income_new
+    template: finance_desktop
+  - id: income_saved
+    path: /income-saved
+    page: income_saved
+    template: finance_desktop
+  - id: template_transfer
+    path: /template-transfer
+    page: template_transfer
+    template: finance_desktop
+  - id: import_saved_mapping
+    path: /import-saved-mapping
+    page: import_saved_mapping
+    template: finance_desktop
+  - id: import_debit_credit
+    path: /import-debit-credit
+    page: import_debit_credit
+    template: finance_desktop
+  - id: import_sheet
+    path: /import-sheet
+    page: import_sheet
+    template: finance_desktop
+  - id: import_currency_error
+    path: /import-currency-error
+    page: import_currency_error
+    template: finance_desktop
+  - id: import_eur
+    path: /import-eur
+    page: import_eur
+    template: finance_desktop
+  - id: import_eur_done
+    path: /import-eur-done
+    page: import_eur_done
+    template: finance_desktop
+  - id: accounts_empty
+    path: /accounts-empty
+    page: accounts_empty
+    template: finance_desktop
+  - id: transactions_empty
+    path: /transactions-empty
+    page: transactions_empty
+    template: finance_desktop
+  - id: invoices_empty
+    path: /invoices-empty
+    page: invoices_empty
+    template: finance_desktop
+  - id: suppliers_empty
+    path: /suppliers-empty
+    page: suppliers_empty
+    template: finance_desktop
+  - id: schedules_empty
+    path: /schedules-empty
+    page: schedules_empty
+    template: finance_desktop
+  - id: transactions_no_matches
+    path: /transactions-no-matches
+    page: transactions_no_matches
+    template: finance_desktop
+  - id: transactions_page_2
+    path: /transactions-page-2
+    page: transactions_page_2
+    template: finance_desktop
+  - id: invoices_no_matches
+    path: /invoices-no-matches
+    page: invoices_no_matches
+    template: finance_desktop
+  - id: invoices_page_2
+    path: /invoices-page-2
+    page: invoices_page_2
+    template: finance_desktop
+  - id: suppliers_no_matches
+    path: /suppliers-no-matches
+    page: suppliers_no_matches
+    template: finance_desktop
+  - id: suppliers_page_2
+    path: /suppliers-page-2
+    page: suppliers_page_2
+    template: finance_desktop
+  - id: schedules_no_matches
+    path: /schedules-no-matches
+    page: schedules_no_matches
+    template: finance_desktop
+  - id: schedules_page_2
+    path: /schedules-page-2
+    page: schedules_page_2
+    template: finance_desktop
+  - id: account_archive_replace
+    path: /account-archive-replace
+    page: account_archive_replace
+    template: finance_desktop
+  - id: account_archive_confirm
+    path: /account-archive-confirm
+    page: account_archive_confirm
+    template: finance_desktop
+  - id: account_archived_done
+    path: /account-archived-done
+    page: account_archived_done
     template: finance_desktop
   - id: review_map
     path: /review-map
@@ -1448,6 +1793,346 @@ routes:
   - id: m_invoice_credited
     path: /phone/invoice-credited
     page: m_invoice_credited
+    template: finance_mobile
+  - id: m_receipt_ready_linked
+    path: /phone/receipt-ready-linked
+    page: m_receipt_ready_linked
+    template: finance_mobile
+  - id: m_office_split
+    path: /phone/office-split
+    page: m_office_split
+    template: finance_mobile
+  - id: m_harbour_transaction
+    path: /phone/harbour-transaction
+    page: m_harbour_transaction
+    template: finance_mobile
+  - id: m_main_refund
+    path: /phone/main-refund
+    page: m_main_refund
+    template: finance_mobile
+  - id: m_reconcile_eur
+    path: /phone/reconcile-eur
+    page: m_reconcile_eur
+    template: finance_mobile
+  - id: m_reconcile_eur_ready
+    path: /phone/reconcile-eur-ready
+    page: m_reconcile_eur_ready
+    template: finance_mobile
+  - id: m_statement_eur
+    path: /phone/statement-eur
+    page: m_statement_eur
+    template: finance_mobile
+  - id: m_reconcile_card
+    path: /phone/reconcile-card
+    page: m_reconcile_card
+    template: finance_mobile
+  - id: m_reconcile_card_ready
+    path: /phone/reconcile-card-ready
+    page: m_reconcile_card_ready
+    template: finance_mobile
+  - id: m_statement_card
+    path: /phone/statement-card
+    page: m_statement_card
+    template: finance_mobile
+  - id: m_invoice_015_cancel
+    path: /phone/invoice-015-cancel
+    page: m_invoice_015_cancel
+    template: finance_mobile
+  - id: m_invoice_015_cancelled
+    path: /phone/invoice-015-cancelled
+    page: m_invoice_015_cancelled
+    template: finance_mobile
+  - id: m_payment_pick
+    path: /phone/payment-pick
+    page: m_payment_pick
+    template: finance_mobile
+  - id: m_payment_link_confirm
+    path: /phone/payment-link-confirm
+    page: m_payment_link_confirm
+    template: finance_mobile
+  - id: m_payment_create
+    path: /phone/payment-create
+    page: m_payment_create
+    template: finance_mobile
+  - id: m_payment_invalid
+    path: /phone/payment-invalid
+    page: m_payment_invalid
+    template: finance_mobile
+  - id: m_agent_credit
+    path: /phone/agent-credit
+    page: m_agent_credit
+    template: finance_mobile
+  - id: m_agent_received
+    path: /phone/agent-received
+    page: m_agent_received
+    template: finance_mobile
+  - id: m_permitted_teams
+    path: /phone/permitted-teams
+    page: m_permitted_teams
+    template: restricted_mobile
+  - id: m_retail_empty
+    path: /phone/retail-empty
+    page: m_retail_empty
+    template: finance_mobile
+  - id: m_retail_setup
+    path: /phone/retail-setup
+    page: m_retail_setup
+    template: finance_mobile
+  - id: m_software_schedule_edit
+    path: /phone/software-schedule-edit
+    page: m_software_schedule_edit
+    template: finance_mobile
+  - id: m_software_schedule_paused
+    path: /phone/software-schedule-paused
+    page: m_software_schedule_paused
+    template: finance_mobile
+  - id: m_software_missed_entry
+    path: /phone/software-missed-entry
+    page: m_software_missed_entry
+    template: finance_mobile
+  - id: m_software_schedule_fixed
+    path: /phone/software-schedule-fixed
+    page: m_software_schedule_fixed
+    template: finance_mobile
+  - id: m_receipt_invalid
+    path: /phone/receipt-invalid
+    page: m_receipt_invalid
+    template: finance_mobile
+  - id: m_invoice_invalid
+    path: /phone/invoice-invalid
+    page: m_invoice_invalid
+    template: finance_mobile
+  - id: m_transaction_bulk
+    path: /phone/transaction-bulk
+    page: m_transaction_bulk
+    template: finance_mobile
+  - id: m_transaction_bulk_confirm
+    path: /phone/transaction-bulk-confirm
+    page: m_transaction_bulk_confirm
+    template: finance_mobile
+  - id: m_transaction_bulk_done
+    path: /phone/transaction-bulk-done
+    page: m_transaction_bulk_done
+    template: finance_mobile
+  - id: m_report_activity
+    path: /phone/report-activity
+    page: m_report_activity
+    template: finance_mobile
+  - id: m_invoice_015_current
+    path: /phone/invoice-015-current
+    page: m_invoice_015_current
+    template: finance_mobile
+  - id: m_harbour_source
+    path: /phone/harbour-source
+    page: m_harbour_source
+    template: finance_mobile
+  - id: m_harbour_history
+    path: /phone/harbour-history
+    page: m_harbour_history
+    template: finance_mobile
+  - id: m_receipt_fx_ready
+    path: /phone/receipt-fx-ready
+    page: m_receipt_fx_ready
+    template: finance_mobile
+  - id: m_receipt_kwd
+    path: /phone/receipt-kwd
+    page: m_receipt_kwd
+    template: finance_mobile
+  - id: m_receipt_kwd_ready
+    path: /phone/receipt-kwd-ready
+    page: m_receipt_kwd_ready
+    template: finance_mobile
+  - id: m_receipt_jpy
+    path: /phone/receipt-jpy
+    page: m_receipt_jpy
+    template: finance_mobile
+  - id: m_receipt_jpy_ready
+    path: /phone/receipt-jpy-ready
+    page: m_receipt_jpy_ready
+    template: finance_mobile
+  - id: m_receipt_precision_error
+    path: /phone/receipt-precision-error
+    page: m_receipt_precision_error
+    template: finance_mobile
+  - id: m_supplier_bill
+    path: /phone/supplier-bill
+    page: m_supplier_bill
+    template: finance_mobile
+  - id: m_supplier_bill_source
+    path: /phone/supplier-bill-source
+    page: m_supplier_bill_source
+    template: finance_mobile
+  - id: m_supplier_payment
+    path: /phone/supplier-payment
+    page: m_supplier_payment
+    template: finance_mobile
+  - id: m_supplier_pay
+    path: /phone/supplier-pay
+    page: m_supplier_pay
+    template: finance_mobile
+  - id: m_supplier_pay_new
+    path: /phone/supplier-pay-new
+    page: m_supplier_pay_new
+    template: finance_mobile
+  - id: m_supplier_pay_confirm
+    path: /phone/supplier-pay-confirm
+    page: m_supplier_pay_confirm
+    template: finance_mobile
+  - id: m_supplier_bill_paid
+    path: /phone/supplier-bill-paid
+    page: m_supplier_bill_paid
+    template: finance_mobile
+  - id: m_invoice_lines
+    path: /phone/invoice-lines
+    page: m_invoice_lines
+    template: finance_mobile
+  - id: m_invoice_multiline_draft
+    path: /phone/invoice-multiline-draft
+    page: m_invoice_multiline_draft
+    template: finance_mobile
+  - id: m_invoice_line_removed
+    path: /phone/invoice-line-removed
+    page: m_invoice_line_removed
+    template: finance_mobile
+  - id: m_invoice_line_invalid
+    path: /phone/invoice-line-invalid
+    page: m_invoice_line_invalid
+    template: finance_mobile
+  - id: m_analysis_sources
+    path: /phone/analysis-sources
+    page: m_analysis_sources
+    template: finance_mobile
+  - id: m_schedule_weekly
+    path: /phone/schedule-weekly
+    page: m_schedule_weekly
+    template: finance_mobile
+  - id: m_schedule_weekly_saved
+    path: /phone/schedule-weekly-saved
+    page: m_schedule_weekly_saved
+    template: finance_mobile
+  - id: m_schedule_yearly
+    path: /phone/schedule-yearly
+    page: m_schedule_yearly
+    template: finance_mobile
+  - id: m_schedule_yearly_saved
+    path: /phone/schedule-yearly-saved
+    page: m_schedule_yearly_saved
+    template: finance_mobile
+  - id: m_schedule_custom
+    path: /phone/schedule-custom
+    page: m_schedule_custom
+    template: finance_mobile
+  - id: m_schedule_custom_saved
+    path: /phone/schedule-custom-saved
+    page: m_schedule_custom_saved
+    template: finance_mobile
+  - id: m_schedule_invalid
+    path: /phone/schedule-invalid
+    page: m_schedule_invalid
+    template: finance_mobile
+  - id: m_template_income
+    path: /phone/template-income
+    page: m_template_income
+    template: finance_mobile
+  - id: m_income_new
+    path: /phone/income-new
+    page: m_income_new
+    template: finance_mobile
+  - id: m_income_saved
+    path: /phone/income-saved
+    page: m_income_saved
+    template: finance_mobile
+  - id: m_template_transfer
+    path: /phone/template-transfer
+    page: m_template_transfer
+    template: finance_mobile
+  - id: m_import_saved_mapping
+    path: /phone/import-saved-mapping
+    page: m_import_saved_mapping
+    template: finance_mobile
+  - id: m_import_debit_credit
+    path: /phone/import-debit-credit
+    page: m_import_debit_credit
+    template: finance_mobile
+  - id: m_import_sheet
+    path: /phone/import-sheet
+    page: m_import_sheet
+    template: finance_mobile
+  - id: m_import_currency_error
+    path: /phone/import-currency-error
+    page: m_import_currency_error
+    template: finance_mobile
+  - id: m_import_eur
+    path: /phone/import-eur
+    page: m_import_eur
+    template: finance_mobile
+  - id: m_import_eur_done
+    path: /phone/import-eur-done
+    page: m_import_eur_done
+    template: finance_mobile
+  - id: m_accounts_empty
+    path: /phone/accounts-empty
+    page: m_accounts_empty
+    template: finance_mobile
+  - id: m_transactions_empty
+    path: /phone/transactions-empty
+    page: m_transactions_empty
+    template: finance_mobile
+  - id: m_invoices_empty
+    path: /phone/invoices-empty
+    page: m_invoices_empty
+    template: finance_mobile
+  - id: m_suppliers_empty
+    path: /phone/suppliers-empty
+    page: m_suppliers_empty
+    template: finance_mobile
+  - id: m_schedules_empty
+    path: /phone/schedules-empty
+    page: m_schedules_empty
+    template: finance_mobile
+  - id: m_transactions_no_matches
+    path: /phone/transactions-no-matches
+    page: m_transactions_no_matches
+    template: finance_mobile
+  - id: m_transactions_page_2
+    path: /phone/transactions-page-2
+    page: m_transactions_page_2
+    template: finance_mobile
+  - id: m_invoices_no_matches
+    path: /phone/invoices-no-matches
+    page: m_invoices_no_matches
+    template: finance_mobile
+  - id: m_invoices_page_2
+    path: /phone/invoices-page-2
+    page: m_invoices_page_2
+    template: finance_mobile
+  - id: m_suppliers_no_matches
+    path: /phone/suppliers-no-matches
+    page: m_suppliers_no_matches
+    template: finance_mobile
+  - id: m_suppliers_page_2
+    path: /phone/suppliers-page-2
+    page: m_suppliers_page_2
+    template: finance_mobile
+  - id: m_schedules_no_matches
+    path: /phone/schedules-no-matches
+    page: m_schedules_no_matches
+    template: finance_mobile
+  - id: m_schedules_page_2
+    path: /phone/schedules-page-2
+    page: m_schedules_page_2
+    template: finance_mobile
+  - id: m_account_archive_replace
+    path: /phone/account-archive-replace
+    page: m_account_archive_replace
+    template: finance_mobile
+  - id: m_account_archive_confirm
+    path: /phone/account-archive-confirm
+    page: m_account_archive_confirm
+    template: finance_mobile
+  - id: m_account_archived_done
+    path: /phone/account-archived-done
+    page: m_account_archived_done
     template: finance_mobile
   - id: m_review_map
     path: /phone/review-map

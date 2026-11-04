@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2757
+        - id: row_3375
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2754
+            - id: button_3372
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_2755
+            - id: icon_3373
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2756
+            - id: heading_3374
               component: heading
               props:
                 text: Main account
                 level: 1
-        - id: divider_2761
+        - id: divider_3379
           component: divider
           props: {}
-        - id: row_2760
+        - id: row_3378
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2758
+            - id: button_3376
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Main account · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2759
+            - id: button_3377
               component: button
               props:
                 label: Help
@@ -115,7 +115,7 @@ page:
               - label: Statements
                 route: statements
                 active: false
-        - id: section_765
+        - id: section_1829
           component: section
           props: {}
           surface: false
@@ -124,7 +124,7 @@ page:
             gap: 0
             separators: between
           children:
-            - id: section_746
+            - id: section_1816
               component: section
               props: {}
               surface: false
@@ -137,31 +137,31 @@ page:
                 - type: navigation
                   targetRoute: transaction
               children:
-                - id: stack_743
+                - id: stack_1813
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_741
+                    - id: text_1811
                       component: text
                       props:
                         text: OfficeLab
-                    - id: text_742
+                    - id: text_1812
                       component: text
                       props:
                         text: 2 Nov · Main account · Office supplies
                         variant: meta
-                - id: text_744
+                - id: text_1814
                   component: text
                   props:
                     text: −£120.00
-                - id: icon_745
+                - id: icon_1815
                   component: icon
                   props:
                     name: chevron-right
-            - id: section_752
+            - id: section_1822
               component: section
               props: {}
               surface: false
@@ -172,29 +172,66 @@ page:
                 align: center
               interaction:
                 - type: navigation
-                  targetRoute: transaction_split
+                  targetRoute: invoice_payment
               children:
-                - id: stack_749
+                - id: stack_1819
                   component: stack
                   props:
                     gap: 4
                   size:
                     width: 100%
                   children:
-                    - id: text_747
+                    - id: text_1817
                       component: text
                       props:
-                        text: Harbour Cafe
-                    - id: text_748
+                        text: Oak & Co
+                    - id: text_1818
                       component: text
                       props:
-                        text: 1 Nov · Company card · Meals
+                        text: 1 Nov · invoice payment
                         variant: meta
-                - id: text_750
+                - id: text_1820
                   component: text
                   props:
-                    text: −£24.60
-                - id: icon_751
+                    text: +£450.00
+                - id: icon_1821
+                  component: icon
+                  props:
+                    name: chevron-right
+            - id: section_1828
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: main_refund
+              children:
+                - id: stack_1825
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_1823
+                      component: text
+                      props:
+                        text: Supplier refund
+                    - id: text_1824
+                      component: text
+                      props:
+                        text: 1 Nov · Main account · received credit
+                        variant: meta
+                - id: text_1826
+                  component: text
+                  props:
+                    text: +£24.60
+                - id: icon_1827
                   component: icon
                   props:
                     name: chevron-right
@@ -235,7 +272,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2762
+        - id: text_3380
           component: text
           props:
             text: Northstar · Studio
@@ -249,18 +286,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2763
+        - id: heading_3381
           component: heading
           props:
             text: Main account
             level: 2
-        - id: paragraph_2764
+        - id: paragraph_3382
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2765
+        - id: button_3383
           component: button
           props:
             label: Close help

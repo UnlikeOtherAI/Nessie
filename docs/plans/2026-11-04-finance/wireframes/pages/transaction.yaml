@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2589
+        - id: row_3207
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2586
+            - id: button_3204
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_2587
+            - id: icon_3205
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2588
+            - id: heading_3206
               component: heading
               props:
                 text: OfficeLab · £120.00
                 level: 1
-        - id: divider_2593
+        - id: divider_3211
           component: divider
           props: {}
-        - id: row_2592
+        - id: row_3210
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2590
+            - id: button_3208
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: OfficeLab · £120.00 · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2591
+            - id: button_3209
               component: button
               props:
                 label: Help
@@ -112,7 +112,7 @@ page:
             align: center
           interaction:
             - type: navigation
-              targetRoute: receipt_ready_unlinked
+              targetRoute: receipt_ready_linked
           children:
             - id: stack_607
               component: stack
@@ -172,7 +172,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: transaction_split
+                  targetRoute: office_split
             - id: button_614
               component: button
               props:
@@ -194,7 +194,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2594
+        - id: text_3212
           component: text
           props:
             text: Northstar · Studio
@@ -208,18 +208,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2595
+        - id: heading_3213
           component: heading
           props:
             text: OfficeLab · £120.00
             level: 2
-        - id: paragraph_2596
+        - id: paragraph_3214
           component: paragraph
           props:
             text: >-
               A linked receipt supplies evidence. Editing the transaction never silently changes its source
               document.
-        - id: button_2597
+        - id: button_3215
           component: button
           props:
             label: Close help

@@ -1,0 +1,171 @@
+documentType: page
+specVersion: "1.1"
+id: invoice_multiline_draft
+page:
+  id: invoice_multiline_draft
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5372
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5369
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoices
+            - id: icon_5370
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5371
+              component: heading
+              props:
+                text: INV-015 · two-line draft
+                level: 1
+        - id: divider_5376
+          component: divider
+          props: {}
+        - id: row_5375
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5373
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: INV-015 · two-line draft · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_5374
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_2094
+          component: badge
+          props:
+            text: Draft
+            variant: outline
+        - id: table_2095
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Line
+              - key: c1
+                label: Net
+              - key: c2
+                label: Tax
+              - key: c3
+                label: Total
+            rows:
+              - c0: Design services
+                c1: £450.00
+                c2: £90.00
+                c3: £540.00
+              - c0: Printed handbook
+                c1: £60.00
+                c2: £0.00
+                c3: £60.00
+        - id: paragraph_2096
+          component: paragraph
+          props:
+            text: Total £600.00 GBP
+        - id: row_2099
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2097
+              component: button
+              props:
+                label: Edit lines
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoice_lines
+            - id: button_2098
+              component: button
+              props:
+                label: Issue invoice
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoice_issue
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5377
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5378
+          component: heading
+          props:
+            text: INV-015 · two-line draft
+            level: 2
+        - id: paragraph_5379
+          component: paragraph
+          props:
+            text: >-
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_5380
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2685
+        - id: row_3303
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2682
+            - id: button_3300
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_2683
+            - id: icon_3301
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2684
+            - id: heading_3302
               component: heading
               props:
                 text: Transfer between accounts
                 level: 1
-        - id: divider_2689
+        - id: divider_3307
           component: divider
           props: {}
-        - id: row_2688
+        - id: row_3306
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2686
+            - id: button_3304
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Transfer between accounts · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2687
+            - id: button_3305
               component: button
               props:
                 label: Help
@@ -150,7 +150,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2690
+        - id: text_3308
           component: text
           props:
             text: Northstar · Studio
@@ -164,18 +164,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2691
+        - id: heading_3309
           component: heading
           props:
             text: Transfer between accounts
             level: 2
-        - id: paragraph_2692
+        - id: paragraph_3310
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2693
+        - id: button_3311
           component: button
           props:
             label: Close help

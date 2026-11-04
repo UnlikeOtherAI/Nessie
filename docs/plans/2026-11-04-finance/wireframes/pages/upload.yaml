@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2141
+        - id: row_2759
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2138
+            - id: button_2756
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipts
-            - id: icon_2139
+            - id: icon_2757
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2140
+            - id: heading_2758
               component: heading
               props:
                 text: Add receipts
                 level: 1
-        - id: divider_2145
+        - id: divider_2763
           component: divider
           props: {}
-        - id: row_2144
+        - id: row_2762
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2142
+            - id: button_2760
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Add receipts · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2143
+            - id: button_2761
               component: button
               props:
                 label: Help
@@ -220,7 +220,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2146
+        - id: text_2764
           component: text
           props:
             text: Northstar · Studio
@@ -234,16 +234,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_2147
+        - id: heading_2765
           component: heading
           props:
             text: Add receipts
             level: 2
-        - id: paragraph_2148
+        - id: paragraph_2766
           component: paragraph
           props:
-            text: Review extraction before using the amounts. An upload is not a posted expense.
-        - id: button_2149
+            text: >-
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_2767
           component: button
           props:
             label: Close help

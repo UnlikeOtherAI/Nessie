@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2517
+        - id: row_3135
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2514
+            - id: button_3132
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_match
-            - id: icon_2515
+            - id: icon_3133
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2516
+            - id: heading_3134
               component: heading
               props:
                 text: Link this transaction?
                 level: 1
-        - id: divider_2521
+        - id: divider_3139
           component: divider
           props: {}
-        - id: row_2520
+        - id: row_3138
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2518
+            - id: button_3136
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Link this transaction? · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2519
+            - id: button_3137
               component: button
               props:
                 label: Help
@@ -122,7 +122,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2522
+        - id: text_3140
           component: text
           props:
             text: Northstar · Studio
@@ -136,18 +136,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_2523
+        - id: heading_3141
           component: heading
           props:
             text: Link this transaction?
             level: 2
-        - id: paragraph_2524
+        - id: paragraph_3142
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2525
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_3143
           component: button
           props:
             label: Close help

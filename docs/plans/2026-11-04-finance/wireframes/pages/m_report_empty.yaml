@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5725
+        - id: row_7357
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5722
+            - id: button_7354
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: icon_5723
+            - id: icon_7355
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5724
+            - id: heading_7356
               component: heading
               props:
                 text: No matching transactions
                 level: 1
-        - id: divider_5729
+        - id: divider_7361
           component: divider
           props: {}
-        - id: row_5728
+        - id: row_7360
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5726
+            - id: button_7358
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: No matching transactions · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5727
+            - id: button_7359
               component: button
               props:
                 label: Help
@@ -111,7 +111,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5730
+        - id: text_7362
           component: text
           props:
             text: Northstar · Studio
@@ -125,18 +125,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5731
+        - id: heading_7363
           component: heading
           props:
             text: No matching transactions
             level: 2
-        - id: paragraph_5732
+        - id: paragraph_7364
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5733
+        - id: button_7365
           component: button
           props:
             label: Close help

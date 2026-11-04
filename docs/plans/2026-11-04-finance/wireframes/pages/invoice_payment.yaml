@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3094
+        - id: row_3712
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3091
+            - id: button_3709
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice
-            - id: icon_3092
+            - id: icon_3710
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3093
+            - id: heading_3711
               component: heading
               props:
                 text: Invoice payment · £450.00
                 level: 1
-        - id: divider_3098
+        - id: divider_3716
           component: divider
           props: {}
-        - id: row_3097
+        - id: row_3715
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3095
+            - id: button_3713
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Invoice payment · £450.00 · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3096
+            - id: button_3714
               component: button
               props:
                 label: Help
@@ -134,7 +134,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3099
+        - id: text_3717
           component: text
           props:
             text: Northstar · Studio
@@ -148,18 +148,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3100
+        - id: heading_3718
           component: heading
           props:
             text: Invoice payment · £450.00
             level: 2
-        - id: paragraph_3101
+        - id: paragraph_3719
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3102
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_3720
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2649
+        - id: row_3267
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2646
+            - id: button_3264
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction
-            - id: icon_2647
+            - id: icon_3265
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2648
+            - id: heading_3266
               component: heading
               props:
                 text: Transaction location
                 level: 1
-        - id: divider_2653
+        - id: divider_3271
           component: divider
           props: {}
-        - id: row_2652
+        - id: row_3270
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2650
+            - id: button_3268
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Transaction location · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2651
+            - id: button_3269
               component: button
               props:
                 label: Help
@@ -121,7 +121,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2654
+        - id: text_3272
           component: text
           props:
             text: Northstar · Studio
@@ -135,18 +135,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2655
+        - id: heading_3273
           component: heading
           props:
             text: Transaction location
             level: 2
-        - id: paragraph_2656
+        - id: paragraph_3274
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2657
+        - id: button_3275
           component: button
           props:
             label: Close help

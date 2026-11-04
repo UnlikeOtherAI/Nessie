@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5042
+        - id: row_6674
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5039
+            - id: button_6671
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: icon_5040
+            - id: icon_6672
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5041
+            - id: heading_6673
               component: heading
               props:
                 text: Reconciliation saved
                 level: 1
-        - id: divider_5046
+        - id: divider_6678
           component: divider
           props: {}
-        - id: row_5045
+        - id: row_6677
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5043
+            - id: button_6675
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Reconciliation saved · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5044
+            - id: button_6676
               component: button
               props:
                 label: Help
@@ -110,7 +110,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5047
+        - id: text_6679
           component: text
           props:
             text: Northstar · Studio
@@ -124,18 +124,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5048
+        - id: heading_6680
           component: heading
           props:
             text: Reconciliation saved
             level: 2
-        - id: paragraph_5049
+        - id: paragraph_6681
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5050
+        - id: button_6682
           component: button
           props:
             label: Close help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5187
+        - id: row_6819
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5184
+            - id: button_6816
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_draft
-            - id: icon_5185
+            - id: icon_6817
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5186
+            - id: heading_6818
               component: heading
               props:
                 text: Issue INV-015?
                 level: 1
-        - id: divider_5191
+        - id: divider_6823
           component: divider
           props: {}
-        - id: row_5190
+        - id: row_6822
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5188
+            - id: button_6820
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Issue INV-015? · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5189
+            - id: button_6821
               component: button
               props:
                 label: Help
@@ -101,6 +101,14 @@ page:
                 variant: primary
                 size: lg
               interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_015_status
+                  value: issued
+                - type: set_state
+                  scope: app
+                  stateKey: invoice_015_summary
+                  value: Issued · £600.00 outstanding
                 - type: navigation
                   targetRoute: m_invoice_issued
             - id: button_970
@@ -115,7 +123,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5192
+        - id: text_6824
           component: text
           props:
             text: Northstar · Studio
@@ -129,18 +137,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_5193
+        - id: heading_6825
           component: heading
           props:
             text: Issue INV-015?
             level: 2
-        - id: paragraph_5194
+        - id: paragraph_6826
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5195
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_6827
           component: button
           props:
             label: Close help

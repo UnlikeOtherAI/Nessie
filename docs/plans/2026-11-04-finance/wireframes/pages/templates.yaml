@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3345
+        - id: row_3963
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3342
+            - id: button_3960
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_3343
+            - id: icon_3961
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3344
+            - id: heading_3962
               component: heading
               props:
                 text: Transaction templates
                 level: 1
-        - id: divider_3349
+        - id: divider_3967
           component: divider
           props: {}
-        - id: row_3348
+        - id: row_3966
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3346
+            - id: button_3964
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Transaction templates · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3347
+            - id: button_3965
               component: button
               props:
                 label: Help
@@ -123,10 +123,84 @@ page:
           interaction:
             - type: navigation
               targetRoute: template_edit
+        - id: section_2223
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: income_new
+          children:
+            - id: stack_2220
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2218
+                  component: text
+                  props:
+                    text: Consulting payment
+                - id: text_2219
+                  component: text
+                  props:
+                    text: Income · Main account · amount entered each time
+                    variant: meta
+            - id: text_2221
+              component: text
+              props:
+                text: Use
+            - id: icon_2222
+              component: icon
+              props:
+                name: chevron-right
+        - id: section_2229
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: transfer_new
+          children:
+            - id: stack_2226
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2224
+                  component: text
+                  props:
+                    text: Top up Euro account
+                - id: text_2225
+                  component: text
+                  props:
+                    text: Transfer · dated received amount required
+                    variant: meta
+            - id: text_2227
+              component: text
+              props:
+                text: Use
+            - id: icon_2228
+              component: icon
+              props:
+                name: chevron-right
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3350
+        - id: text_3968
           component: text
           props:
             text: Northstar · Studio
@@ -140,18 +214,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3351
+        - id: heading_3969
           component: heading
           props:
             text: Transaction templates
             level: 2
-        - id: paragraph_3352
+        - id: paragraph_3970
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3353
+              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
+              currency and account before saving. Pausing leaves existing entries intact; missed entries
+              require an explicit decision.
+        - id: button_3971
           component: button
           props:
             label: Close help

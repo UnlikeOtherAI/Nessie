@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5018
+        - id: row_6650
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5015
+            - id: button_6647
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile
-            - id: icon_5016
+            - id: icon_6648
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5017
+            - id: heading_6649
               component: heading
               props:
                 text: Match statement entries
                 level: 1
-        - id: divider_5022
+        - id: divider_6654
           component: divider
           props: {}
-        - id: row_5021
+        - id: row_6653
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5019
+            - id: button_6651
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Match statement entries · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5020
+            - id: button_6652
               component: button
               props:
                 label: Help
@@ -113,7 +113,7 @@ page:
         - id: checkbox_843
           component: checkbox
           props:
-            label: Harbour Cafe · −£24.60 · 1 Nov
+            label: Supplier refund · +£24.60 · 1 Nov
             checked: false
         - id: row_847
           component: row
@@ -152,7 +152,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5023
+        - id: text_6655
           component: text
           props:
             text: Northstar · Studio
@@ -166,18 +166,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5024
+        - id: heading_6656
           component: heading
           props:
             text: Match statement entries
             level: 2
-        - id: paragraph_5025
+        - id: paragraph_6657
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5026
+        - id: button_6658
           component: button
           props:
             label: Close help

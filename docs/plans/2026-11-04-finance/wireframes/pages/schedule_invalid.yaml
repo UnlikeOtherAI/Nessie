@@ -1,0 +1,132 @@
+documentType: page
+specVersion: "1.1"
+id: schedule_invalid
+page:
+  id: schedule_invalid
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5492
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5489
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: schedule_custom
+            - id: icon_5490
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5491
+              component: heading
+              props:
+                text: Check schedule interval
+                level: 1
+        - id: divider_5496
+          component: divider
+          props: {}
+        - id: row_5495
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5493
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Check schedule interval · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_5494
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: alert_2190
+          component: alert
+          props:
+            text: >-
+              The interval must be at least 1 and the end date must follow the first occurrence. No schedule
+              was activated.
+            variant: warning
+        - id: button_2191
+          component: button
+          props:
+            label: Correct custom schedule
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: schedule_custom
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5497
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5498
+          component: heading
+          props:
+            text: Check schedule interval
+            level: 2
+        - id: paragraph_5499
+          component: paragraph
+          props:
+            text: >-
+              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
+              currency and account before saving. Pausing leaves existing entries intact; missed entries
+              require an explicit decision.
+        - id: button_5500
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

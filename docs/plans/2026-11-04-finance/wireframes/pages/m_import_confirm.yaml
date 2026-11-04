@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5582
+        - id: row_7214
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5579
+            - id: button_7211
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_preview
-            - id: icon_5580
+            - id: icon_7212
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5581
+            - id: heading_7213
               component: heading
               props:
                 text: Import 5 transactions?
                 level: 1
-        - id: divider_5586
+        - id: divider_7218
           component: divider
           props: {}
-        - id: row_5585
+        - id: row_7217
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5583
+            - id: button_7215
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Import 5 transactions? · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5584
+            - id: button_7216
               component: button
               props:
                 label: Help
@@ -118,7 +118,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5587
+        - id: text_7219
           component: text
           props:
             text: Northstar · Studio
@@ -132,18 +132,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_5588
+        - id: heading_7220
           component: heading
           props:
             text: Import 5 transactions?
             level: 2
-        - id: paragraph_5589
+        - id: paragraph_7221
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5590
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: button_7222
           component: button
           props:
             label: Close help

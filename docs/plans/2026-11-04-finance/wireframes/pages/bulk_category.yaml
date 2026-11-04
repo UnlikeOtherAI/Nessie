@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2541
+        - id: row_3159
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2538
+            - id: button_3156
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_bulk
-            - id: icon_2539
+            - id: icon_3157
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2540
+            - id: heading_3158
               component: heading
               props:
                 text: Change category
                 level: 1
-        - id: divider_2545
+        - id: divider_3163
           component: divider
           props: {}
-        - id: row_2544
+        - id: row_3162
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2542
+            - id: button_3160
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Change category · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2543
+            - id: button_3161
               component: button
               props:
                 label: Help
@@ -117,7 +117,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2546
+        - id: text_3164
           component: text
           props:
             text: Northstar · Studio
@@ -131,18 +131,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_2547
+        - id: heading_3165
           component: heading
           props:
             text: Change category
             level: 2
-        - id: paragraph_2548
+        - id: paragraph_3166
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2549
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_3167
           component: button
           props:
             label: Close help

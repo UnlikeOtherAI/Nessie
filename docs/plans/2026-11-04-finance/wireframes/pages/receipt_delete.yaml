@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2297
+        - id: row_2915
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2294
+            - id: button_2912
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: receipt_edit_ready
-            - id: icon_2295
+            - id: icon_2913
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2296
+            - id: heading_2914
               component: heading
               props:
                 text: Delete this receipt?
                 level: 1
-        - id: divider_2301
+        - id: divider_2919
           component: divider
           props: {}
-        - id: row_2300
+        - id: row_2918
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2298
+            - id: button_2916
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Delete this receipt? · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2299
+            - id: button_2917
               component: button
               props:
                 label: Help
@@ -116,7 +116,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2302
+        - id: text_2920
           component: text
           props:
             text: Northstar · Studio
@@ -130,18 +130,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_2303
+        - id: heading_2921
           component: heading
           props:
             text: Delete this receipt?
             level: 2
-        - id: paragraph_2304
+        - id: paragraph_2922
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2305
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_2923
           component: button
           props:
             label: Close help

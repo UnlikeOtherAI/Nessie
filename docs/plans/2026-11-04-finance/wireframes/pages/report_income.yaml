@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3512
+        - id: row_4130
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3509
+            - id: button_4127
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_3510
+            - id: icon_4128
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3511
+            - id: heading_4129
               component: heading
               props:
                 text: Income and spending
                 level: 1
-        - id: divider_3516
+        - id: divider_4134
           component: divider
           props: {}
-        - id: row_3515
+        - id: row_4133
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3513
+            - id: button_4131
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Income and spending · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3514
+            - id: button_4132
               component: button
               props:
                 label: Help
@@ -80,7 +80,7 @@ page:
         - id: paragraph_1332
           component: paragraph
           props:
-            text: 1–30 November 2026 · GBP · transaction date · Europe/London
+            text: 1 October–30 November 2026 · GBP · transaction date · Europe/London
         - id: row_1336
           component: row
           props:
@@ -125,8 +125,8 @@ page:
           component: alert
           props:
             text: >-
-              One EUR receipt lacks a rate and is excluded. Unlinked receipts and unpaid invoices are not cash
-              movements.
+              The €29.00 software transaction dated 1 October lacks an EUR → GBP rate and is excluded from
+              conversion. Unlinked receipts and unpaid invoices are not cash movements.
             variant: warning
         - id: row_1343
           component: row
@@ -165,7 +165,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3517
+        - id: text_4135
           component: text
           props:
             text: Northstar · Studio
@@ -179,18 +179,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3518
+        - id: heading_4136
           component: heading
           props:
             text: Income and spending
             level: 2
-        - id: paragraph_3519
+        - id: paragraph_4137
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3520
+        - id: button_4138
           component: button
           props:
             label: Close help

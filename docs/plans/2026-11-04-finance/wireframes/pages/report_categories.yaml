@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3524
+        - id: row_4142
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3521
+            - id: button_4139
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_3522
+            - id: icon_4140
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3523
+            - id: heading_4141
               component: heading
               props:
                 text: Spending by category
                 level: 1
-        - id: divider_3528
+        - id: divider_4146
           component: divider
           props: {}
-        - id: row_3527
+        - id: row_4145
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3525
+            - id: button_4143
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Spending by category · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3526
+            - id: button_4144
               component: button
               props:
                 label: Help
@@ -206,7 +206,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3529
+        - id: text_4147
           component: text
           props:
             text: Northstar · Studio
@@ -220,18 +220,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3530
+        - id: heading_4148
           component: heading
           props:
             text: Spending by category
             level: 2
-        - id: paragraph_3531
+        - id: paragraph_4149
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3532
+        - id: button_4150
           component: button
           props:
             label: Close help

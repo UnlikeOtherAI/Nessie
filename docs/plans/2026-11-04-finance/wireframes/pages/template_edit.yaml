@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3357
+        - id: row_3975
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3354
+            - id: button_3972
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: templates
-            - id: icon_3355
+            - id: icon_3973
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3356
+            - id: heading_3974
               component: heading
               props:
                 text: Transaction template
                 level: 1
-        - id: divider_3361
+        - id: divider_3979
           component: divider
           props: {}
-        - id: row_3360
+        - id: row_3978
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3358
+            - id: button_3976
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Transaction template · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3359
+            - id: button_3977
               component: button
               props:
                 label: Help
@@ -77,6 +77,14 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
+        - id: select_2192
+          component: select
+          props:
+            label: Type
+            options:
+              - Expense
+              - Income
+              - Transfer
         - id: input_1195
           component: input
           props:
@@ -135,10 +143,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transaction_new
+        - id: row_2195
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2193
+              component: button
+              props:
+                label: Income template
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: template_income
+            - id: button_2194
+              component: button
+              props:
+                label: Transfer template
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: template_transfer
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3362
+        - id: text_3980
           component: text
           props:
             text: Northstar · Studio
@@ -152,18 +185,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3363
+        - id: heading_3981
           component: heading
           props:
             text: Transaction template
             level: 2
-        - id: paragraph_3364
+        - id: paragraph_3982
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3365
+              Schedules create dated bookkeeping entries, not bank payments. Review the next occurrences,
+              currency and account before saving. Pausing leaves existing entries intact; missed entries
+              require an explicit decision.
+        - id: button_3983
           component: button
           props:
             label: Close help

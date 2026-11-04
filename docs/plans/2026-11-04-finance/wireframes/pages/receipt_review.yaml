@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2201
+        - id: row_2819
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2198
+            - id: button_2816
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: review_queue
-            - id: icon_2199
+            - id: icon_2817
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2200
+            - id: heading_2818
               component: heading
               props:
                 text: OfficeLab · OL-1082
                 level: 1
-        - id: divider_2205
+        - id: divider_2823
           component: divider
           props: {}
-        - id: row_2204
+        - id: row_2822
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2202
+            - id: button_2820
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: OfficeLab · OL-1082 · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2203
+            - id: button_2821
               component: button
               props:
                 label: Help
@@ -273,10 +273,19 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: unsaved_receipt
+        - id: button_2026
+          component: button
+          props:
+            label: Review amount mismatch example
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: receipt_invalid
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2206
+        - id: text_2824
           component: text
           props:
             text: Northstar · Studio
@@ -290,18 +299,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_2207
+        - id: heading_2825
           component: heading
           props:
             text: OfficeLab · OL-1082
             level: 2
-        - id: paragraph_2208
+        - id: paragraph_2826
           component: paragraph
           props:
             text: >-
-              Needs review means a field or a check needs attention. Mark ready saves the visible fields after
-              validation. Your source file remains unchanged.
-        - id: button_2209
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_2827
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3022
+        - id: row_3640
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3019
+            - id: button_3637
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoices
-            - id: icon_3020
+            - id: icon_3638
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3021
+            - id: heading_3639
               component: heading
               props:
                 text: INV-015 · Oak & Co
                 level: 1
-        - id: divider_3026
+        - id: divider_3644
           component: divider
           props: {}
-        - id: row_3025
+        - id: row_3643
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3023
+            - id: button_3641
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: INV-015 · Oak & Co · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3024
+            - id: button_3642
               component: button
               props:
                 label: Help
@@ -138,7 +138,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3027
+        - id: text_3645
           component: text
           props:
             text: Northstar · Studio
@@ -152,18 +152,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3028
+        - id: heading_3646
           component: heading
           props:
             text: INV-015 · Oak & Co
             level: 2
-        - id: paragraph_3029
+        - id: paragraph_3647
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3030
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_3648
           component: button
           props:
             label: Close help

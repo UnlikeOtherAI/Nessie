@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4802
+        - id: row_6434
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4799
+            - id: button_6431
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction
-            - id: icon_4800
+            - id: icon_6432
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4801
+            - id: heading_6433
               component: heading
               props:
                 text: Transaction history
                 level: 1
-        - id: divider_4806
+        - id: divider_6438
           component: divider
           props: {}
-        - id: row_4805
+        - id: row_6437
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4803
+            - id: button_6435
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Transaction history · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4804
+            - id: button_6436
               component: button
               props:
                 label: Help
@@ -101,7 +101,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4807
+        - id: text_6439
           component: text
           props:
             text: Northstar · Studio
@@ -115,18 +115,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_4808
+        - id: heading_6440
           component: heading
           props:
             text: Transaction history
             level: 2
-        - id: paragraph_4809
+        - id: paragraph_6441
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4810
+        - id: button_6442
           component: button
           props:
             label: Close help

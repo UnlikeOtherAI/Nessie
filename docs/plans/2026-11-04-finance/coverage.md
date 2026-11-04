@@ -183,5 +183,90 @@ Each screen/state has a separate desktop and phone route. All records are fictio
 | Invoices | INV-015 · paid | invoice_015_paid |
 | Invoices | Credit note · INV-014 | invoice_credit_review |
 | Invoices | INV-014 · credited | invoice_credited |
+| Receipts | OfficeLab · OL-1082 | receipt_ready_linked |
+| Bookkeeping | Split OfficeLab transaction | office_split |
+| Bookkeeping | Harbour Cafe · £24.60 | harbour_transaction |
+| Bookkeeping | Supplier refund · £24.60 | main_refund |
+| Reconciliation | Reconcile Euro account | reconcile_eur |
+| Reconciliation | Euro account · ready to reconcile | reconcile_eur_ready |
+| Reconciliation | Euro account · November statement | statement_eur |
+| Reconciliation | Reconcile Company card | reconcile_card |
+| Reconciliation | Company card · ready to reconcile | reconcile_card_ready |
+| Reconciliation | Company card · November statement | statement_card |
+| Invoices | Cancel INV-015? | invoice_015_cancel |
+| Invoices | INV-015 · cancelled | invoice_015_cancelled |
+| Invoices | Choose incoming transaction | payment_pick |
+| Invoices | Allocate £750.00 to INV-014? | payment_link_confirm |
+| Invoices | Record incoming payment | payment_create |
+| Invoices | Check payment amount | payment_invalid |
+| Agents | Prepare credit note · INV-014 | agent_credit |
+| Agents | Finance assistant · request received | agent_received |
+| Access | Choose an available team | permitted_teams |
+| Overview | Finance · Retail team | retail_empty |
+| Access | Set up Retail Finance | retail_setup |
+| Schedules | Software subscription | software_schedule_edit |
+| Schedules | Software subscription · paused | software_schedule_paused |
+| Bookkeeping | Software subscription · missed entry | software_missed_entry |
+| Schedules | Software subscription · active | software_schedule_fixed |
+| Receipts | Check receipt amounts | receipt_invalid |
+| Invoices | Complete invoice details | invoice_invalid |
+| Bookkeeping | Update selected transactions | transaction_bulk |
+| Bookkeeping | Apply transaction changes? | transaction_bulk_confirm |
+| Bookkeeping | 1 transaction updated | transaction_bulk_done |
+| Reports | Transaction activity | report_activity |
+| Invoices | INV-015 · Oak & Co | invoice_015_current |
+| Receipts | Harbour Cafe · original | harbour_source |
+| Receipts | Harbour Cafe · history | harbour_history |
+| Receipts | Eurotrain · ET-432 | receipt_fx_ready |
+| Receipts | Kuwait Supplies · amount review | receipt_kwd |
+| Receipts | Kuwait Supplies · ready | receipt_kwd_ready |
+| Receipts | Tokyo Stationery · amount review | receipt_jpy |
+| Receipts | Tokyo Stationery · ready | receipt_jpy_ready |
+| Receipts | Check currency precision | receipt_precision_error |
+| Receipts | Studio Power · SP-224 | supplier_bill |
+| Receipts | Studio Power · reviewed invoice | supplier_bill_source |
+| Bookkeeping | Studio Power · payment | supplier_payment |
+| Receipts | Link payment · SP-224 | supplier_pay |
+| Receipts | Record supplier payment | supplier_pay_new |
+| Receipts | Apply £140.00 to SP-224? | supplier_pay_confirm |
+| Receipts | Studio Power · SP-224 | supplier_bill_paid |
+| Invoices | INV-015 · invoice lines | invoice_lines |
+| Invoices | INV-015 · two-line draft | invoice_multiline_draft |
+| Invoices | INV-015 · line removed | invoice_line_removed |
+| Invoices | Check invoice line | invoice_line_invalid |
+| Reports | November travel · source entries | analysis_sources |
+| Schedules | Weekly entry | schedule_weekly |
+| Schedules | Weekly entry · active | schedule_weekly_saved |
+| Schedules | Yearly entry | schedule_yearly |
+| Schedules | Yearly entry · active | schedule_yearly_saved |
+| Schedules | Custom interval | schedule_custom |
+| Schedules | Custom interval · active | schedule_custom_saved |
+| Schedules | Check schedule interval | schedule_invalid |
+| Schedules | Income template | template_income |
+| Bookkeeping | Record consulting income | income_new |
+| Bookkeeping | Consulting income · £300.00 | income_saved |
+| Schedules | Transfer template | template_transfer |
+| Imports | Use a saved mapping | import_saved_mapping |
+| Imports | Map debit and credit columns | import_debit_credit |
+| Imports | Choose statement worksheet | import_sheet |
+| Imports | Check statement currency | import_currency_error |
+| Imports | Review Euro account import | import_eur |
+| Imports | Euro statement imported | import_eur_done |
+| First use | Accounts | accounts_empty |
+| First use | Transactions | transactions_empty |
+| Invoices | Invoices | invoices_empty |
+| First use | Suppliers | suppliers_empty |
+| First use | Scheduled entries | schedules_empty |
+| List states | No matching transactions | transactions_no_matches |
+| List states | Transactions · next page | transactions_page_2 |
+| List states | No matching invoices | invoices_no_matches |
+| List states | Invoices · next page | invoices_page_2 |
+| List states | No matching suppliers | suppliers_no_matches |
+| List states | Suppliers · next page | suppliers_page_2 |
+| List states | No matching scheduled entries | schedules_no_matches |
+| List states | Scheduled entries · next page | schedules_page_2 |
+| Bookkeeping | Replace schedule account | account_archive_replace |
+| Bookkeeping | Archive Main account? | account_archive_confirm |
+| Bookkeeping | Main account · archived | account_archived_done |
 | Review | Finance · review map | review_map |
 | Review | Finance menu | finance_menu |

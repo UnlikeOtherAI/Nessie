@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6301
+        - id: row_7933
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6298
+            - id: button_7930
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_credit
-            - id: icon_6299
+            - id: icon_7931
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6300
+            - id: heading_7932
               component: heading
               props:
                 text: Credit note · INV-014
                 level: 1
-        - id: divider_6305
+        - id: divider_7937
           component: divider
           props: {}
-        - id: row_6304
+        - id: row_7936
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_6302
+            - id: button_7934
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Credit note · INV-014 · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_6303
+            - id: button_7935
               component: button
               props:
                 label: Help
@@ -109,7 +109,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_6306
+        - id: text_7938
           component: text
           props:
             text: Northstar · Studio
@@ -123,18 +123,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_6307
+        - id: heading_7939
           component: heading
           props:
             text: Credit note · INV-014
             level: 2
-        - id: paragraph_6308
+        - id: paragraph_7940
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_6309
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_7941
           component: button
           props:
             label: Close help

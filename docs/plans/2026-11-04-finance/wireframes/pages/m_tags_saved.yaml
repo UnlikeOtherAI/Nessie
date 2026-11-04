@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5880
+        - id: row_7512
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5877
+            - id: button_7509
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags
-            - id: icon_5878
+            - id: icon_7510
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5879
+            - id: heading_7511
               component: heading
               props:
                 text: Tag saved
                 level: 1
-        - id: divider_5884
+        - id: divider_7516
           component: divider
           props: {}
-        - id: row_5883
+        - id: row_7515
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5881
+            - id: button_7513
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Tag saved · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5882
+            - id: button_7514
               component: button
               props:
                 label: Help
@@ -95,7 +95,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5885
+        - id: text_7517
           component: text
           props:
             text: Northstar · Studio
@@ -109,18 +109,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5886
+        - id: heading_7518
           component: heading
           props:
             text: Tag saved
             level: 2
-        - id: paragraph_5887
+        - id: paragraph_7519
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5888
+        - id: button_7520
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3082
+        - id: row_3700
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3079
+            - id: button_3697
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice
-            - id: icon_3080
+            - id: icon_3698
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3081
+            - id: heading_3699
               component: heading
               props:
                 text: Record invoice payment
                 level: 1
-        - id: divider_3086
+        - id: divider_3704
           component: divider
           props: {}
-        - id: row_3085
+        - id: row_3703
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3083
+            - id: button_3701
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Record invoice payment · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3084
+            - id: button_3702
               component: button
               props:
                 label: Help
@@ -77,75 +77,45 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: paragraph_995
+        - id: paragraph_1870
           component: paragraph
           props:
-            text: INV-014 · £750.00 GBP remains
-        - id: grid_998
-          component: grid
-          props:
-            columns: 2
-            gap: 20
-          children:
-            - id: input_996
-              component: input
-              props:
-                label: Amount received · GBP
-                value: "750.00"
-                inputType: text
-            - id: input_997
-              component: input
-              props:
-                label: Payment date
-                value: "2026-11-04"
-                inputType: date
-        - id: select_999
-          component: select
-          props:
-            label: Account
-            options:
-              - Main account · GBP
-              - Company card · GBP
-        - id: select_1000
-          component: select
-          props:
-            label: Transaction
-            options:
-              - Link existing incoming transaction
-              - Record a new incoming transaction
-        - id: paragraph_1001
-          component: paragraph
-          props:
-            text: Recording a payment does not charge the customer or move money.
-        - id: row_1004
+            text: INV-014 · Oak & Co · £750.00 GBP remains
+        - id: row_1873
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_1002
+            - id: button_1871
               component: button
               props:
-                label: Record payment
+                label: Link an existing transaction
                 variant: primary
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: invoice_paid
-            - id: button_1003
+                  targetRoute: payment_pick
+            - id: button_1872
               component: button
               props:
-                label: Cancel
+                label: Record a new incoming payment
                 variant: secondary
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: invoice
+                  targetRoute: payment_create
+        - id: paragraph_1874
+          component: paragraph
+          props:
+            text: >-
+              Choose the existing bank entry when it has already been imported. This avoids recording it
+              twice.
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3087
+        - id: text_3705
           component: text
           props:
             text: Northstar · Studio
@@ -159,18 +129,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3088
+        - id: heading_3706
           component: heading
           props:
             text: Record invoice payment
             level: 2
-        - id: paragraph_3089
+        - id: paragraph_3707
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3090
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_3708
           component: button
           props:
             label: Close help

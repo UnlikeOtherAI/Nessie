@@ -1,0 +1,244 @@
+documentType: page
+specVersion: "1.1"
+id: m_invoice_lines
+page:
+  id: m_invoice_lines
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8515
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8512
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_new
+            - id: icon_8513
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8514
+              component: heading
+              props:
+                text: INV-015 · invoice lines
+                level: 1
+        - id: divider_8519
+          component: divider
+          props: {}
+        - id: row_8518
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8516
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: INV-015 · invoice lines · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_8517
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: section_2082
+          component: section
+          props:
+            title: Line 1
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: input_2076
+              component: input
+              props:
+                label: Description
+                value: Design services
+                inputType: text
+            - id: grid_2079
+              component: grid
+              props:
+                columns: 1
+                gap: 20
+              children:
+                - id: input_2077
+                  component: input
+                  props:
+                    label: Quantity
+                    value: "1"
+                    inputType: text
+                - id: input_2078
+                  component: input
+                  props:
+                    label: Unit price · GBP
+                    value: "450.00"
+                    inputType: text
+            - id: select_2080
+              component: select
+              props:
+                label: Tax treatment
+                options:
+                  - 20% VAT
+            - id: button_2081
+              component: button
+              props:
+                label: Remove line
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_line_removed
+        - id: section_2089
+          component: section
+          props:
+            title: Line 2
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: input_2083
+              component: input
+              props:
+                label: Description
+                value: Printed handbook
+                inputType: text
+            - id: grid_2086
+              component: grid
+              props:
+                columns: 1
+                gap: 20
+              children:
+                - id: input_2084
+                  component: input
+                  props:
+                    label: Quantity
+                    value: "1"
+                    inputType: text
+                - id: input_2085
+                  component: input
+                  props:
+                    label: Unit price · GBP
+                    value: "60.00"
+                    inputType: text
+            - id: select_2087
+              component: select
+              props:
+                label: Tax treatment
+                options:
+                  - Zero rated
+                  - 20% VAT
+                  - Exempt
+            - id: button_2088
+              component: button
+              props:
+                label: Remove line
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_new
+        - id: paragraph_2090
+          component: paragraph
+          props:
+            text: Net £510.00 · VAT £90.00 · Total £600.00
+        - id: row_2093
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2091
+              component: button
+              props:
+                label: Save two-line draft
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_multiline_draft
+            - id: button_2092
+              component: button
+              props:
+                label: Check line error example
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_line_invalid
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8520
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_8521
+          component: heading
+          props:
+            text: INV-015 · invoice lines
+            level: 2
+        - id: paragraph_8522
+          component: paragraph
+          props:
+            text: >-
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_8523
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

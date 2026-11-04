@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5988
+        - id: row_7620
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5985
+            - id: button_7617
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connections
-            - id: icon_5986
+            - id: icon_7618
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5987
+            - id: heading_7619
               component: heading
               props:
                 text: Reconnect Studio mailbox
                 level: 1
-        - id: divider_5992
+        - id: divider_7624
           component: divider
           props: {}
-        - id: row_5991
+        - id: row_7623
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5989
+            - id: button_7621
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Reconnect Studio mailbox · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5990
+            - id: button_7622
               component: button
               props:
                 label: Help
@@ -113,7 +113,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5993
+        - id: text_7625
           component: text
           props:
             text: Northstar · Studio
@@ -127,18 +127,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5994
+        - id: heading_7626
           component: heading
           props:
             text: Reconnect Studio mailbox
             level: 2
-        - id: paragraph_5995
+        - id: paragraph_7627
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5996
+        - id: button_7628
           component: button
           props:
             label: Close help

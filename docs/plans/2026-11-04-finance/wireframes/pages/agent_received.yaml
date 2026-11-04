@@ -1,0 +1,158 @@
+documentType: page
+specVersion: "1.1"
+id: agent_received
+page:
+  id: agent_received
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5006
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5003
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_request
+            - id: icon_5004
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5005
+              component: heading
+              props:
+                text: Finance assistant · request received
+                level: 1
+        - id: divider_5010
+          component: divider
+          props: {}
+        - id: row_5009
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5008
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: text_1907
+          component: text
+          props:
+            text: "{{appState.finance_context}}"
+          stateBindings:
+            text: "{{appState.finance_context}}"
+        - id: paragraph_1908
+          component: paragraph
+          props:
+            text: >-
+              Your message stays in this conversation with the current team and record selection. In
+              production the agent responds to your request; this prototype shows the representative review,
+              file and chart paths below.
+        - id: row_1913
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1909
+              component: button
+              props:
+                label: Receipt review example
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_review
+            - id: button_1910
+              component: button
+              props:
+                label: File creation example
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_export
+            - id: button_1911
+              component: button
+              props:
+                label: Chart example
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_chart
+            - id: button_1912
+              component: button
+              props:
+                label: Back to message
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_request
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5011
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5012
+          component: heading
+          props:
+            text: Finance assistant · request received
+            level: 2
+        - id: paragraph_5013
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5014
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

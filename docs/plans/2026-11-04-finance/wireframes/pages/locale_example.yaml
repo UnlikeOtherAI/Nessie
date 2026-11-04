@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3655
+        - id: row_4273
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3652
+            - id: button_4270
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account_locale
-            - id: icon_3653
+            - id: icon_4271
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3654
+            - id: heading_4272
               component: heading
               props:
                 text: Locale example · Czech
                 level: 1
-        - id: divider_3659
+        - id: divider_4277
           component: divider
           props: {}
-        - id: row_3658
+        - id: row_4276
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3656
+            - id: button_4274
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Locale example · Czech · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3657
+            - id: button_4275
               component: button
               props:
                 label: Help
@@ -112,7 +112,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3660
+        - id: text_4278
           component: text
           props:
             text: Northstar · Studio
@@ -126,18 +126,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3661
+        - id: heading_4279
           component: heading
           props:
             text: Locale example · Czech
             level: 2
-        - id: paragraph_3662
+        - id: paragraph_4280
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3663
+        - id: button_4281
           component: button
           props:
             label: Close help

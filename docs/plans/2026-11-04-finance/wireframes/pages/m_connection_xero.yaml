@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5964
+        - id: row_7596
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5961
+            - id: button_7593
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connections
-            - id: icon_5962
+            - id: icon_7594
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5963
+            - id: heading_7595
               component: heading
               props:
                 text: Xero · Northstar Studio
                 level: 1
-        - id: divider_5968
+        - id: divider_7600
           component: divider
           props: {}
-        - id: row_5967
+        - id: row_7599
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5965
+            - id: button_7597
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Xero · Northstar Studio · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5966
+            - id: button_7598
               component: button
               props:
                 label: Help
@@ -126,7 +126,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5969
+        - id: text_7601
           component: text
           props:
             text: Northstar · Studio
@@ -140,18 +140,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5970
+        - id: heading_7602
           component: heading
           props:
             text: Xero · Northstar Studio
             level: 2
-        - id: paragraph_5971
+        - id: paragraph_7603
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5972
+        - id: button_7604
           component: button
           props:
             label: Close help

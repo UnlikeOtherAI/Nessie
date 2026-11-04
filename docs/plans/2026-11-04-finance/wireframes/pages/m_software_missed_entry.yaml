@@ -1,0 +1,262 @@
+documentType: page
+specVersion: "1.1"
+id: m_software_missed_entry
+page:
+  id: m_software_missed_entry
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8227
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8224
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_failed
+            - id: icon_8225
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8226
+              component: heading
+              props:
+                text: Software subscription · missed entry
+                level: 1
+        - id: divider_8231
+          component: divider
+          props: {}
+        - id: row_8230
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8228
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Software subscription · missed entry · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_8229
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: select_617
+          component: select
+          props:
+            label: Type
+            options:
+              - Expense
+              - Income
+              - Transfer
+              - Balance adjustment
+        - id: grid_620
+          component: grid
+          props:
+            columns: 1
+            gap: 20
+          children:
+            - id: input_618
+              component: input
+              props:
+                label: Payee or payer
+                value: Software supplier
+                inputType: text
+            - id: select_619
+              component: select
+              props:
+                label: Account
+                options:
+                  - Main account · GBP
+                  - Company card · GBP
+                  - Euro account · EUR
+        - id: grid_623
+          component: grid
+          props:
+            columns: 1
+            gap: 20
+          children:
+            - id: input_621
+              component: input
+              props:
+                label: Amount · EUR
+                value: "29.00"
+                inputType: text
+                help: Use the account currency.
+            - id: input_622
+              component: input
+              props:
+                label: Date
+                value: "2026-11-02"
+                inputType: date
+        - id: select_624
+          component: select
+          props:
+            label: Category
+            options:
+              - Office supplies
+              - Meals
+              - Travel
+              - Client income
+        - id: input_625
+          component: input
+          props:
+            label: Reference
+            value: OL-1082
+            inputType: text
+        - id: input_626
+          component: input
+          props:
+            label: Note
+            value: ""
+            inputType: text
+        - id: input_627
+          component: input
+          props:
+            label: Tags
+            value: November
+            inputType: text
+        - id: section_633
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_ready_unlinked
+          children:
+            - id: stack_630
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_628
+                  component: text
+                  props:
+                    text: "Receipt selected: Software supplier"
+                - id: text_629
+                  component: text
+                  props:
+                    text: £29.00 · Ready
+                    variant: meta
+            - id: text_631
+              component: text
+              props:
+                text: Review
+            - id: icon_632
+              component: icon
+              props:
+                name: chevron-right
+        - id: row_637
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_634
+              component: button
+              props:
+                label: Save transaction
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_software_schedule_fixed
+            - id: button_635
+              component: button
+              props:
+                label: Use template
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_templates
+            - id: button_636
+              component: button
+              props:
+                label: Split amount
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_split
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8232
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_8233
+          component: heading
+          props:
+            text: Software subscription · missed entry
+            level: 2
+        - id: paragraph_8234
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_8235
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

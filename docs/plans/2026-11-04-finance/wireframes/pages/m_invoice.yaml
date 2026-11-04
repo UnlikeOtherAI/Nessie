@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5211
+        - id: row_6843
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5208
+            - id: button_6840
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: icon_5209
+            - id: icon_6841
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5210
+            - id: heading_6842
               component: heading
               props:
                 text: INV-014 · Oak & Co
                 level: 1
-        - id: divider_5215
+        - id: divider_6847
           component: divider
           props: {}
-        - id: row_5214
+        - id: row_6846
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5212
+            - id: button_6844
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: INV-014 · Oak & Co · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5213
+            - id: button_6845
               component: button
               props:
                 label: Help
@@ -78,121 +78,169 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: badge_978
-          component: badge
-          props:
-            text: Partially paid
-            variant: outline
-        - id: row_982
-          component: row
-          props:
-            gap: 12
-            wrap: true
-            align: center
-          children:
-            - id: stat_979
-              component: stat
-              props:
-                label: Invoice total
-                value: £1,200.00
-            - id: stat_980
-              component: stat
-              props:
-                label: Paid
-                value: £450.00
-            - id: stat_981
-              component: stat
-              props:
-                label: Remaining
-                value: £750.00
-        - id: paragraph_983
-          component: paragraph
-          props:
-            text: Issued 1 November · due 15 November · GBP
-        - id: section_989
+        - id: section_1977
           component: section
-          props: {}
+          props:
+            title: Invoice details
           surface: false
           layout:
             type: stack
             gap: 12
-            padding: 14
-            align: center
-          interaction:
-            - type: navigation
-              targetRoute: m_invoice_payment
           children:
-            - id: stack_986
-              component: stack
+            - id: badge_978
+              component: badge
               props:
-                gap: 4
-              size:
-                width: 100%
+                text: Partially paid
+                variant: outline
+            - id: row_982
+              component: row
+              props:
+                gap: 12
+                wrap: true
+                align: center
               children:
-                - id: text_984
+                - id: stat_979
+                  component: stat
+                  props:
+                    label: Invoice total
+                    value: £1,200.00
+                - id: stat_980
+                  component: stat
+                  props:
+                    label: Paid
+                    value: £450.00
+                - id: stat_981
+                  component: stat
+                  props:
+                    label: Remaining
+                    value: £750.00
+            - id: paragraph_983
+              component: paragraph
+              props:
+                text: Issued 1 November · due 15 November · GBP
+            - id: section_989
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_payment
+              children:
+                - id: stack_986
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_984
+                      component: text
+                      props:
+                        text: Payment · 1 November
+                    - id: text_985
+                      component: text
+                      props:
+                        text: Main account · linked incoming transaction
+                        variant: meta
+                - id: text_987
                   component: text
                   props:
-                    text: Payment · 1 November
-                - id: text_985
-                  component: text
+                    text: £450.00
+                - id: icon_988
+                  component: icon
                   props:
-                    text: Main account · linked incoming transaction
-                    variant: meta
-            - id: text_987
-              component: text
+                    name: chevron-right
+            - id: row_994
+              component: row
               props:
-                text: £450.00
-            - id: icon_988
-              component: icon
-              props:
-                name: chevron-right
-        - id: row_994
-          component: row
+                gap: 12
+                wrap: true
+                align: center
+              children:
+                - id: button_990
+                  component: button
+                  props:
+                    label: Record payment
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_payment_new
+                - id: button_991
+                  component: button
+                  props:
+                    label: Open customer
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_clients_customer
+                - id: button_992
+                  component: button
+                  props:
+                    label: History
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_invoice_history
+                - id: button_993
+                  component: button
+                  props:
+                    label: Credit or cancel
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_invoice_cancel
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_paid
+              equals: false
+        - id: section_1981
+          component: section
           props:
+            title: Invoice details
+          surface: false
+          layout:
+            type: stack
             gap: 12
-            wrap: true
-            align: center
           children:
-            - id: button_990
+            - id: badge_1978
+              component: badge
+              props:
+                text: Paid
+                variant: outline
+            - id: paragraph_1979
+              component: paragraph
+              props:
+                text: £1,200.00 GBP received · remaining £0.00
+            - id: button_1980
               component: button
               props:
-                label: Record payment
-                variant: primary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_payment_new
-            - id: button_991
-              component: button
-              props:
-                label: Open customer
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_clients_customer
-            - id: button_992
-              component: button
-              props:
-                label: History
+                label: Open payment history
                 variant: secondary
                 size: lg
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_history
-            - id: button_993
-              component: button
-              props:
-                label: Credit or cancel
-                variant: secondary
-                size: lg
-              interaction:
-                - type: navigation
-                  targetRoute: m_invoice_cancel
+          visibility:
+            condition:
+              type: state_equals
+              scope: app
+              key: invoice_014_paid
+              equals: true
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5216
+        - id: text_6848
           component: text
           props:
             text: Northstar · Studio
@@ -206,18 +254,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_5217
+        - id: heading_6849
           component: heading
           props:
             text: INV-014 · Oak & Co
             level: 2
-        - id: paragraph_5218
+        - id: paragraph_6850
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5219
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_6851
           component: button
           props:
             label: Close help

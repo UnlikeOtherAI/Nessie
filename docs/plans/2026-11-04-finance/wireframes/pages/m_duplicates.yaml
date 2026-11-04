@@ -20,34 +20,34 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4550
+        - id: row_6182
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_4548
+            - id: icon_6180
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4549
+            - id: heading_6181
               component: heading
               props:
                 text: Duplicate receipts
                 level: 1
-        - id: divider_4554
+        - id: divider_6186
           component: divider
           props: {}
-        - id: row_4553
+        - id: row_6185
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4551
+            - id: button_6183
               component: button
               props:
                 label: Ask agent
@@ -60,7 +60,7 @@ page:
                   value: Duplicate receipts · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4552
+            - id: button_6184
               component: button
               props:
                 label: Help
@@ -150,7 +150,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4555
+        - id: text_6187
           component: text
           props:
             text: Northstar · Studio
@@ -164,18 +164,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_4556
+        - id: heading_6188
           component: heading
           props:
             text: Duplicate receipts
             level: 2
-        - id: paragraph_4557
+        - id: paragraph_6189
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4558
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_6190
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3405
+        - id: row_4023
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3402
+            - id: button_4020
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: import_mapping
-            - id: icon_3403
+            - id: icon_4021
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3404
+            - id: heading_4022
               component: heading
               props:
                 text: Review statement import
                 level: 1
-        - id: divider_3409
+        - id: divider_4027
           component: divider
           props: {}
-        - id: row_3408
+        - id: row_4026
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3406
+            - id: button_4024
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Review statement import · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3407
+            - id: button_4025
               component: button
               props:
                 label: Help
@@ -159,7 +159,7 @@ page:
                     - id: text_1235
                       component: text
                       props:
-                        text: Harbour Cafe
+                        text: OfficeLab
                     - id: text_1236
                       component: text
                       props:
@@ -168,7 +168,7 @@ page:
                 - id: text_1238
                   component: text
                   props:
-                    text: −£24.60 · Duplicate
+                    text: −£120.00 · Duplicate
                 - id: icon_1239
                   component: icon
                   props:
@@ -247,7 +247,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3410
+        - id: text_4028
           component: text
           props:
             text: Northstar · Studio
@@ -261,18 +261,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3411
+        - id: heading_4029
           component: heading
           props:
             text: Review statement import
             level: 2
-        - id: paragraph_3412
+        - id: paragraph_4030
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3413
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: button_4031
           component: button
           props:
             label: Close help

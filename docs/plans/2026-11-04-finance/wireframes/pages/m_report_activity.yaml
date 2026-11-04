@@ -1,0 +1,135 @@
+documentType: page
+specVersion: "1.1"
+id: m_report_activity
+page:
+  id: m_report_activity
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8311
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8308
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reports
+            - id: icon_8309
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8310
+              component: heading
+              props:
+                text: Transaction activity
+                level: 1
+        - id: divider_8315
+          component: divider
+          props: {}
+        - id: row_8314
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8312
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Transaction activity · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_8313
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1951
+          component: paragraph
+          props:
+            text: November 2026 · transaction count by day · selected team only
+        - id: chart_1952
+          component: chart
+          props:
+            chartType: heatmap
+            title: Activity by day
+            height: 180
+        - id: button_1953
+          component: button
+          props:
+            label: Inspect transactions
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_transactions
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8316
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_8317
+          component: heading
+          props:
+            text: Transaction activity
+            level: 2
+        - id: paragraph_8318
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_8319
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

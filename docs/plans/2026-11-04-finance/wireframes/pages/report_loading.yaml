@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3608
+        - id: row_4226
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3605
+            - id: button_4223
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: reports
-            - id: icon_3606
+            - id: icon_4224
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3607
+            - id: heading_4225
               component: heading
               props:
                 text: Loading report
                 level: 1
-        - id: divider_3612
+        - id: divider_4230
           component: divider
           props: {}
-        - id: row_3611
+        - id: row_4229
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3609
+            - id: button_4227
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Loading report · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3610
+            - id: button_4228
               component: button
               props:
                 label: Help
@@ -101,7 +101,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3613
+        - id: text_4231
           component: text
           props:
             text: Northstar · Studio
@@ -115,18 +115,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3614
+        - id: heading_4232
           component: heading
           props:
             text: Loading report
             level: 2
-        - id: paragraph_3615
+        - id: paragraph_4233
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3616
+        - id: button_4234
           component: button
           props:
             label: Close help

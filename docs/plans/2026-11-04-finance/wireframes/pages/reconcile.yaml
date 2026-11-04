@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2865
+        - id: row_3483
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2862
+            - id: button_3480
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: account
-            - id: icon_2863
+            - id: icon_3481
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2864
+            - id: heading_3482
               component: heading
               props:
                 text: Reconcile Main account
                 level: 1
-        - id: divider_2869
+        - id: divider_3487
           component: divider
           props: {}
-        - id: row_2868
+        - id: row_3486
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2866
+            - id: button_3484
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Reconcile Main account · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2867
+            - id: button_3485
               component: button
               props:
                 label: Help
@@ -132,7 +132,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2870
+        - id: text_3488
           component: text
           props:
             text: Northstar · Studio
@@ -146,18 +146,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2871
+        - id: heading_3489
           component: heading
           props:
             text: Reconcile Main account
             level: 2
-        - id: paragraph_2872
+        - id: paragraph_3490
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2873
+        - id: button_3491
           component: button
           props:
             label: Close help

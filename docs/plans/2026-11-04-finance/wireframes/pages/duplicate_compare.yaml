@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2421
+        - id: row_3039
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2418
+            - id: button_3036
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: duplicates
-            - id: icon_2419
+            - id: icon_3037
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_2420
+            - id: heading_3038
               component: heading
               props:
                 text: Compare duplicate receipts
                 level: 1
-        - id: divider_2425
+        - id: divider_3043
           component: divider
           props: {}
-        - id: row_2424
+        - id: row_3042
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2422
+            - id: button_3040
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Compare duplicate receipts · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2423
+            - id: button_3041
               component: button
               props:
                 label: Help
@@ -157,7 +157,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2426
+        - id: text_3044
           component: text
           props:
             text: Northstar · Studio
@@ -171,18 +171,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_2427
+        - id: heading_3045
           component: heading
           props:
             text: Compare duplicate receipts
             level: 2
-        - id: paragraph_2428
+        - id: paragraph_3046
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2429
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_3047
           component: button
           props:
             label: Close help

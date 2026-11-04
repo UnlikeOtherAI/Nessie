@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4366
+        - id: row_5998
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4363
+            - id: button_5995
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: icon_4364
+            - id: icon_5996
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4365
+            - id: heading_5997
               component: heading
               props:
                 text: OfficeLab · line items
                 level: 1
-        - id: divider_4370
+        - id: divider_6002
           component: divider
           props: {}
-        - id: row_4369
+        - id: row_6001
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4367
+            - id: button_5999
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: OfficeLab · line items · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4368
+            - id: button_6000
               component: button
               props:
                 label: Help
@@ -177,7 +177,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4371
+        - id: text_6003
           component: text
           props:
             text: Northstar · Studio
@@ -191,18 +191,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_4372
+        - id: heading_6004
           component: heading
           props:
             text: OfficeLab · line items
             level: 2
-        - id: paragraph_4373
+        - id: paragraph_6005
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4374
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_6006
           component: button
           props:
             label: Close help

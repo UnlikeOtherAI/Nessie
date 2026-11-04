@@ -1,0 +1,140 @@
+documentType: page
+specVersion: "1.1"
+id: reconcile_eur
+page:
+  id: reconcile_eur
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4850
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4847
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: account_eur
+            - id: icon_4848
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_4849
+              component: heading
+              props:
+                text: Reconcile Euro account
+                level: 1
+        - id: divider_4854
+          component: divider
+          props: {}
+        - id: row_4853
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4851
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Reconcile Euro account · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_4852
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1844
+          component: paragraph
+          props:
+            text: Euro account · EUR
+        - id: input_1845
+          component: input
+          props:
+            label: Statement date
+            value: "2026-11-30"
+            inputType: date
+        - id: input_1846
+          component: input
+          props:
+            label: Closing balance · EUR
+            value: "2300.00"
+            inputType: text
+        - id: button_1847
+          component: button
+          props:
+            label: Review matched balance
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: reconcile_eur_ready
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4855
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4856
+          component: heading
+          props:
+            text: Reconcile Euro account
+            level: 2
+        - id: paragraph_4857
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4858
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5522
+        - id: row_7154
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5519
+            - id: button_7151
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_upload
-            - id: icon_5520
+            - id: icon_7152
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5521
+            - id: heading_7153
               component: heading
               props:
                 text: Map statement fields
                 level: 1
-        - id: divider_5526
+        - id: divider_7158
           component: divider
           props: {}
-        - id: row_5525
+        - id: row_7157
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5523
+            - id: button_7155
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Map statement fields · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5524
+            - id: button_7156
               component: button
               props:
                 label: Help
@@ -187,10 +187,35 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_template
+        - id: row_2232
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2230
+              component: button
+              props:
+                label: Use saved mapping
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_saved_mapping
+            - id: button_2231
+              component: button
+              props:
+                label: Separate debit and credit columns
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_debit_credit
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5527
+        - id: text_7159
           component: text
           props:
             text: Northstar · Studio
@@ -204,18 +229,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_5528
+        - id: heading_7160
           component: heading
           props:
             text: Map statement fields
             level: 2
-        - id: paragraph_5529
+        - id: paragraph_7161
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5530
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: button_7162
           component: button
           props:
             label: Close help

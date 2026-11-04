@@ -1,0 +1,165 @@
+documentType: page
+specVersion: "1.1"
+id: receipt_jpy
+page:
+  id: receipt_jpy
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5240
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5237
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipts
+            - id: icon_5238
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_5239
+              component: heading
+              props:
+                text: Tokyo Stationery · amount review
+                level: 1
+        - id: divider_5244
+          component: divider
+          props: {}
+        - id: row_5243
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5241
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Tokyo Stationery · amount review · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_5242
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_2012
+          component: badge
+          props:
+            text: Needs review
+            variant: outline
+        - id: input_2013
+          component: input
+          props:
+            label: Supplier
+            value: Tokyo Stationery
+            inputType: text
+        - id: input_2014
+          component: input
+          props:
+            label: Total · JPY
+            value: "1200"
+            inputType: text
+        - id: paragraph_2015
+          component: paragraph
+          props:
+            text: >-
+              JPY uses zero decimal places. Locale controls display separators; stored amounts retain their
+              currency precision.
+        - id: row_2018
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2016
+              component: button
+              props:
+                label: Mark ready
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_jpy_ready
+            - id: button_2017
+              component: button
+              props:
+                label: Check amount rules
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_precision_error
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5245
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5246
+          component: heading
+          props:
+            text: Tokyo Stationery · amount review
+            level: 2
+        - id: paragraph_5247
+          component: paragraph
+          props:
+            text: >-
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_5248
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

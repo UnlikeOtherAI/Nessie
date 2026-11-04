@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4970
+        - id: row_6602
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4967
+            - id: button_6599
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: icon_4968
+            - id: icon_6600
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4969
+            - id: heading_6601
               component: heading
               props:
                 text: Archived accounts
                 level: 1
-        - id: divider_4974
+        - id: divider_6606
           component: divider
           props: {}
-        - id: row_4973
+        - id: row_6605
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4971
+            - id: button_6603
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Archived accounts · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4972
+            - id: button_6604
               component: button
               props:
                 label: Help
@@ -118,7 +118,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4975
+        - id: text_6607
           component: text
           props:
             text: Northstar · Studio
@@ -132,18 +132,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_4976
+        - id: heading_6608
           component: heading
           props:
             text: Archived accounts
             level: 2
-        - id: paragraph_4977
+        - id: paragraph_6609
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4978
+        - id: button_6610
           component: button
           props:
             label: Close help

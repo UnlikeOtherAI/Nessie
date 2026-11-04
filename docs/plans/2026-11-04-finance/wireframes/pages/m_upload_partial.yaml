@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4330
+        - id: row_5962
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4327
+            - id: button_5959
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_4328
+            - id: icon_5960
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4329
+            - id: heading_5961
               component: heading
               props:
                 text: One file needs attention
                 level: 1
-        - id: divider_4334
+        - id: divider_5966
           component: divider
           props: {}
-        - id: row_4333
+        - id: row_5965
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4331
+            - id: button_5963
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: One file needs attention · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4332
+            - id: button_5964
               component: button
               props:
                 label: Help
@@ -126,7 +126,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4335
+        - id: text_5967
           component: text
           props:
             text: Northstar · Studio
@@ -140,18 +140,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_4336
+        - id: heading_5968
           component: heading
           props:
             text: One file needs attention
             level: 2
-        - id: paragraph_4337
+        - id: paragraph_5969
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4338
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_5970
           component: button
           props:
             label: Close help

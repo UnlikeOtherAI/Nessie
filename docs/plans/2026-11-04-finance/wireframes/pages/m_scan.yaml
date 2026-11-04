@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4294
+        - id: row_5926
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4291
+            - id: button_5923
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: icon_4292
+            - id: icon_5924
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4293
+            - id: heading_5925
               component: heading
               props:
                 text: Scan receipt
                 level: 1
-        - id: divider_4298
+        - id: divider_5930
           component: divider
           props: {}
-        - id: row_4297
+        - id: row_5929
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4295
+            - id: button_5927
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Scan receipt · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4296
+            - id: button_5928
               component: button
               props:
                 label: Help
@@ -115,7 +115,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4299
+        - id: text_5931
           component: text
           props:
             text: Northstar · Studio
@@ -129,18 +129,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_4300
+        - id: heading_5932
           component: heading
           props:
             text: Scan receipt
             level: 2
-        - id: paragraph_4301
+        - id: paragraph_5933
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4302
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_5934
           component: button
           props:
             label: Close help

@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3034
+        - id: row_3652
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3031
+            - id: button_3649
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_draft
-            - id: icon_3032
+            - id: icon_3650
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3033
+            - id: heading_3651
               component: heading
               props:
                 text: Invoice preview
                 level: 1
-        - id: divider_3038
+        - id: divider_3656
           component: divider
           props: {}
-        - id: row_3037
+        - id: row_3655
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3035
+            - id: button_3653
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Invoice preview · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3036
+            - id: button_3654
               component: button
               props:
                 label: Help
@@ -139,7 +139,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3039
+        - id: text_3657
           component: text
           props:
             text: Northstar · Studio
@@ -153,18 +153,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_3040
+        - id: heading_3658
           component: heading
           props:
             text: Invoice preview
             level: 2
-        - id: paragraph_3041
+        - id: paragraph_3659
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3042
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_3660
           component: button
           props:
             label: Close help

@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4982
+        - id: row_6614
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4979
+            - id: button_6611
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts_archived
-            - id: icon_4980
+            - id: icon_6612
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4981
+            - id: heading_6613
               component: heading
               props:
                 text: Restore Old cash box?
                 level: 1
-        - id: divider_4986
+        - id: divider_6618
           component: divider
           props: {}
-        - id: row_4985
+        - id: row_6617
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4983
+            - id: button_6615
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Restore Old cash box? · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4984
+            - id: button_6616
               component: button
               props:
                 label: Help
@@ -110,7 +110,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4987
+        - id: text_6619
           component: text
           props:
             text: Northstar · Studio
@@ -124,18 +124,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_4988
+        - id: heading_6620
           component: heading
           props:
             text: Restore Old cash box?
             level: 2
-        - id: paragraph_4989
+        - id: paragraph_6621
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4990
+        - id: button_6622
           component: button
           props:
             label: Close help

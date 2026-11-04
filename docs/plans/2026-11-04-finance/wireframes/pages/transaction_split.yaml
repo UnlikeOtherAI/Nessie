@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2637
+        - id: row_3255
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2634
+            - id: button_3252
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: transactions
-            - id: icon_2635
+            - id: icon_3253
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2636
+            - id: heading_3254
               component: heading
               props:
                 text: Split transaction
                 level: 1
-        - id: divider_2641
+        - id: divider_3259
           component: divider
           props: {}
-        - id: row_2640
+        - id: row_3258
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2638
+            - id: button_3256
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Split transaction · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2639
+            - id: button_3257
               component: button
               props:
                 label: Help
@@ -150,7 +150,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: transaction
+                  targetRoute: harbour_transaction
             - id: button_663
               component: button
               props:
@@ -163,7 +163,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2642
+        - id: text_3260
           component: text
           props:
             text: Northstar · Studio
@@ -177,18 +177,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2643
+        - id: heading_3261
           component: heading
           props:
             text: Split transaction
             level: 2
-        - id: paragraph_2644
+        - id: paragraph_3262
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2645
+        - id: button_3263
           component: button
           props:
             label: Close help

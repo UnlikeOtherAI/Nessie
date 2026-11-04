@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2781
+        - id: row_3399
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2778
+            - id: button_3396
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_2779
+            - id: icon_3397
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2780
+            - id: heading_3398
               component: heading
               props:
                 text: Company card
                 level: 1
-        - id: divider_2785
+        - id: divider_3403
           component: divider
           props: {}
-        - id: row_2784
+        - id: row_3402
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2782
+            - id: button_3400
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Company card · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2783
+            - id: button_3401
               component: button
               props:
                 label: Help
@@ -114,7 +114,7 @@ page:
             align: center
           interaction:
             - type: navigation
-              targetRoute: transaction_split
+              targetRoute: harbour_transaction
           children:
             - id: stack_789
               component: stack
@@ -155,7 +155,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: reconcile
+                  targetRoute: reconcile_card
             - id: button_794
               component: button
               props:
@@ -177,7 +177,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2786
+        - id: text_3404
           component: text
           props:
             text: Northstar · Studio
@@ -191,18 +191,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2787
+        - id: heading_3405
           component: heading
           props:
             text: Company card
             level: 2
-        - id: paragraph_2788
+        - id: paragraph_3406
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2789
+        - id: button_3407
           component: button
           props:
             label: Close help

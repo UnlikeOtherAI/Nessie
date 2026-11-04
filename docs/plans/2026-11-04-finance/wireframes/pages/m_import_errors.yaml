@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5558
+        - id: row_7190
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5555
+            - id: button_7187
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_preview
-            - id: icon_5556
+            - id: icon_7188
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5557
+            - id: heading_7189
               component: heading
               props:
                 text: Fix import row
                 level: 1
-        - id: divider_5562
+        - id: divider_7194
           component: divider
           props: {}
-        - id: row_5561
+        - id: row_7193
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5559
+            - id: button_7191
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Fix import row · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5560
+            - id: button_7192
               component: button
               props:
                 label: Help
@@ -132,7 +132,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5563
+        - id: text_7195
           component: text
           props:
             text: Northstar · Studio
@@ -146,18 +146,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_5564
+        - id: heading_7196
           component: heading
           props:
             text: Fix import row
             level: 2
-        - id: paragraph_5565
+        - id: paragraph_7197
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5566
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: button_7198
           component: button
           props:
             label: Close help

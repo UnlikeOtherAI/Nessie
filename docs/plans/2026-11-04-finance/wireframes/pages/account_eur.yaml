@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2769
+        - id: row_3387
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2766
+            - id: button_3384
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: accounts
-            - id: icon_2767
+            - id: icon_3385
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2768
+            - id: heading_3386
               component: heading
               props:
                 text: Euro account
                 level: 1
-        - id: divider_2773
+        - id: divider_3391
           component: divider
           props: {}
-        - id: row_2772
+        - id: row_3390
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2770
+            - id: button_3388
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Euro account · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2771
+            - id: button_3389
               component: button
               props:
                 label: Help
@@ -143,7 +143,7 @@ page:
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: reconcile
+                  targetRoute: reconcile_eur
             - id: button_780
               component: button
               props:
@@ -156,7 +156,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2774
+        - id: text_3392
           component: text
           props:
             text: Northstar · Studio
@@ -170,18 +170,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2775
+        - id: heading_3393
           component: heading
           props:
             text: Euro account
             level: 2
-        - id: paragraph_2776
+        - id: paragraph_3394
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2777
+        - id: button_3395
           component: button
           props:
             label: Close help

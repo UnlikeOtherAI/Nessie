@@ -20,41 +20,41 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_6324
+        - id: row_8970
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_6322
+            - id: icon_8968
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_6323
+            - id: heading_8969
               component: heading
               props:
                 text: Finance · review map
                 level: 1
-        - id: divider_6328
+        - id: divider_8974
           component: divider
           props: {}
-        - id: alert_1787
+        - id: alert_2318
           component: alert
           props:
             text: >-
               Clickable wireframes · fictional data · no live financial actions. Review the design before
               production implementation.
             variant: info
-        - id: row_1790
+        - id: row_2321
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_1788
+            - id: button_2319
               component: button
               props:
                 label: Start with the overview
@@ -63,7 +63,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-            - id: button_1789
+            - id: button_2320
               component: button
               props:
                 label: Start as a new team
@@ -72,7 +72,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview_empty
-        - id: section_1834
+        - id: section_2381
           component: section
           props:
             title: Receipts
@@ -81,7 +81,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1791
+            - id: button_2322
               component: button
               props:
                 label: Receipts
@@ -90,7 +90,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: button_1792
+            - id: button_2323
               component: button
               props:
                 label: Receipts
@@ -99,7 +99,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts_page_2
-            - id: button_1793
+            - id: button_2324
               component: button
               props:
                 label: Filter receipts
@@ -108,7 +108,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_filters
-            - id: button_1794
+            - id: button_2325
               component: button
               props:
                 label: OfficeLab receipts
@@ -117,7 +117,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_filtered
-            - id: button_1795
+            - id: button_2326
               component: button
               props:
                 label: Needs review
@@ -126,7 +126,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_queue
-            - id: button_1796
+            - id: button_2327
               component: button
               props:
                 label: Ready receipts
@@ -135,7 +135,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_ready_queue
-            - id: button_1797
+            - id: button_2328
               component: button
               props:
                 label: Receipts
@@ -144,7 +144,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_empty
-            - id: button_1798
+            - id: button_2329
               component: button
               props:
                 label: Add receipts
@@ -153,7 +153,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-            - id: button_1799
+            - id: button_2330
               component: button
               props:
                 label: Scan receipt
@@ -162,7 +162,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan
-            - id: button_1800
+            - id: button_2331
               component: button
               props:
                 label: Check your scan
@@ -171,7 +171,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_scan_check
-            - id: button_1801
+            - id: button_2332
               component: button
               props:
                 label: Uploading receipts
@@ -180,7 +180,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload_progress
-            - id: button_1802
+            - id: button_2333
               component: button
               props:
                 label: One file needs attention
@@ -189,7 +189,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload_partial
-            - id: button_1803
+            - id: button_2334
               component: button
               props:
                 label: OfficeLab · OL-1082
@@ -198,7 +198,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_review
-            - id: button_1804
+            - id: button_2335
               component: button
               props:
                 label: Enter receipt details
@@ -207,7 +207,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_manual
-            - id: button_1805
+            - id: button_2336
               component: button
               props:
                 label: OfficeLab · line items
@@ -216,7 +216,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_lines
-            - id: button_1806
+            - id: button_2337
               component: button
               props:
                 label: Add receipt line
@@ -225,7 +225,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_line_new
-            - id: button_1807
+            - id: button_2338
               component: button
               props:
                 label: Receipt saved
@@ -234,7 +234,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_saved
-            - id: button_1808
+            - id: button_2339
               component: button
               props:
                 label: OfficeLab · OL-1082
@@ -243,7 +243,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_ready_unlinked
-            - id: button_1809
+            - id: button_2340
               component: button
               props:
                 label: Harbour Cafe · HC-018
@@ -252,7 +252,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_ready
-            - id: button_1810
+            - id: button_2341
               component: button
               props:
                 label: Edit reviewed receipt
@@ -261,7 +261,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_edit_ready
-            - id: button_1811
+            - id: button_2342
               component: button
               props:
                 label: Delete this receipt?
@@ -270,7 +270,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_delete
-            - id: button_1812
+            - id: button_2343
               component: button
               props:
                 label: Receipt deleted
@@ -279,7 +279,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_deleted
-            - id: button_1813
+            - id: button_2344
               component: button
               props:
                 label: OfficeLab.pdf
@@ -288,7 +288,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_processing
-            - id: button_1814
+            - id: button_2345
               component: button
               props:
                 label: Damaged_scan.pdf
@@ -297,7 +297,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_failed
-            - id: button_1815
+            - id: button_2346
               component: button
               props:
                 label: Receipt problems
@@ -306,7 +306,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_problems
-            - id: button_1816
+            - id: button_2347
               component: button
               props:
                 label: This receipt changed
@@ -315,7 +315,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_conflict
-            - id: button_1817
+            - id: button_2348
               component: button
               props:
                 label: Keep your changes?
@@ -324,7 +324,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_unsaved_receipt
-            - id: button_1818
+            - id: button_2349
               component: button
               props:
                 label: Original receipt
@@ -333,7 +333,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_source
-            - id: button_1819
+            - id: button_2350
               component: button
               props:
                 label: Original receipt · page 2
@@ -342,7 +342,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_source_2
-            - id: button_1820
+            - id: button_2351
               component: button
               props:
                 label: Receipt history
@@ -351,7 +351,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_history
-            - id: button_1821
+            - id: button_2352
               component: button
               props:
                 label: Duplicate receipts
@@ -360,7 +360,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicates
-            - id: button_1822
+            - id: button_2353
               component: button
               props:
                 label: Compare duplicate receipts
@@ -369,7 +369,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicate_compare
-            - id: button_1823
+            - id: button_2354
               component: button
               props:
                 label: Keep the first upload?
@@ -378,7 +378,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicate_confirm
-            - id: button_1824
+            - id: button_2355
               component: button
               props:
                 label: Keep both receipts
@@ -387,7 +387,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicate_separate
-            - id: button_1825
+            - id: button_2356
               component: button
               props:
                 label: OfficeLab · email copy
@@ -396,7 +396,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_duplicate
-            - id: button_1826
+            - id: button_2357
               component: button
               props:
                 label: Duplicate decisions
@@ -405,7 +405,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_duplicate_history
-            - id: button_1827
+            - id: button_2358
               component: button
               props:
                 label: Eurotrain · ET-432
@@ -414,7 +414,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_fx
-            - id: button_1828
+            - id: button_2359
               component: button
               props:
                 label: OfficeLab · credit note
@@ -423,7 +423,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_credit_note
-            - id: button_1829
+            - id: button_2360
               component: button
               props:
                 label: Match receipt to transaction
@@ -432,7 +432,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_match
-            - id: button_1830
+            - id: button_2361
               component: button
               props:
                 label: Link this transaction?
@@ -441,7 +441,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_match_confirm
-            - id: button_1831
+            - id: button_2362
               component: button
               props:
                 label: Selected receipts
@@ -450,7 +450,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipt_bulk
-            - id: button_1832
+            - id: button_2363
               component: button
               props:
                 label: Change category
@@ -459,7 +459,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_bulk_category
-            - id: button_1833
+            - id: button_2364
               component: button
               props:
                 label: 2 receipts updated
@@ -468,7 +468,151 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_bulk_result
-        - id: section_1860
+            - id: button_2365
+              component: button
+              props:
+                label: OfficeLab · OL-1082
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_ready_linked
+            - id: button_2366
+              component: button
+              props:
+                label: Check receipt amounts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_invalid
+            - id: button_2367
+              component: button
+              props:
+                label: Harbour Cafe · original
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_harbour_source
+            - id: button_2368
+              component: button
+              props:
+                label: Harbour Cafe · history
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_harbour_history
+            - id: button_2369
+              component: button
+              props:
+                label: Eurotrain · ET-432
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_fx_ready
+            - id: button_2370
+              component: button
+              props:
+                label: Kuwait Supplies · amount review
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_kwd
+            - id: button_2371
+              component: button
+              props:
+                label: Kuwait Supplies · ready
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_kwd_ready
+            - id: button_2372
+              component: button
+              props:
+                label: Tokyo Stationery · amount review
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_jpy
+            - id: button_2373
+              component: button
+              props:
+                label: Tokyo Stationery · ready
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_jpy_ready
+            - id: button_2374
+              component: button
+              props:
+                label: Check currency precision
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_precision_error
+            - id: button_2375
+              component: button
+              props:
+                label: Studio Power · SP-224
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_bill
+            - id: button_2376
+              component: button
+              props:
+                label: Studio Power · reviewed invoice
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_bill_source
+            - id: button_2377
+              component: button
+              props:
+                label: Link payment · SP-224
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_pay
+            - id: button_2378
+              component: button
+              props:
+                label: Record supplier payment
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_pay_new
+            - id: button_2379
+              component: button
+              props:
+                label: Apply £140.00 to SP-224?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_pay_confirm
+            - id: button_2380
+              component: button
+              props:
+                label: Studio Power · SP-224
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_bill_paid
+        - id: section_2420
           component: section
           props:
             title: Bookkeeping
@@ -477,7 +621,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1835
+            - id: button_2382
               component: button
               props:
                 label: Transactions
@@ -486,7 +630,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: button_1836
+            - id: button_2383
               component: button
               props:
                 label: Filter transactions
@@ -495,7 +639,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_filters
-            - id: button_1837
+            - id: button_2384
               component: button
               props:
                 label: OfficeLab · £120.00
@@ -504,7 +648,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction
-            - id: button_1838
+            - id: button_2385
               component: button
               props:
                 label: New transaction
@@ -513,7 +657,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_new
-            - id: button_1839
+            - id: button_2386
               component: button
               props:
                 label: Edit OfficeLab transaction
@@ -522,7 +666,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_edit
-            - id: button_1840
+            - id: button_2387
               component: button
               props:
                 label: Remove transaction?
@@ -531,7 +675,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_delete
-            - id: button_1841
+            - id: button_2388
               component: button
               props:
                 label: Split transaction
@@ -540,7 +684,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_split
-            - id: button_1842
+            - id: button_2389
               component: button
               props:
                 label: Transaction location
@@ -549,7 +693,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_location
-            - id: button_1843
+            - id: button_2390
               component: button
               props:
                 label: Transaction history
@@ -558,7 +702,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_history
-            - id: button_1844
+            - id: button_2391
               component: button
               props:
                 label: Transaction calendar
@@ -567,7 +711,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transaction_calendar
-            - id: button_1845
+            - id: button_2392
               component: button
               props:
                 label: Transfer between accounts
@@ -576,7 +720,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transfer_new
-            - id: button_1846
+            - id: button_2393
               component: button
               props:
                 label: Record this transfer?
@@ -585,7 +729,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transfer_confirm
-            - id: button_1847
+            - id: button_2394
               component: button
               props:
                 label: Main → Euro account
@@ -594,7 +738,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transfer
-            - id: button_1848
+            - id: button_2395
               component: button
               props:
                 label: Link refund
@@ -603,7 +747,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_refund
-            - id: button_1849
+            - id: button_2396
               component: button
               props:
                 label: Accounts
@@ -612,7 +756,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts
-            - id: button_1850
+            - id: button_2397
               component: button
               props:
                 label: New account
@@ -621,7 +765,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_new
-            - id: button_1851
+            - id: button_2398
               component: button
               props:
                 label: Main account
@@ -630,7 +774,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account
-            - id: button_1852
+            - id: button_2399
               component: button
               props:
                 label: Euro account
@@ -639,7 +783,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_eur
-            - id: button_1853
+            - id: button_2400
               component: button
               props:
                 label: Company card
@@ -648,7 +792,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_card
-            - id: button_1854
+            - id: button_2401
               component: button
               props:
                 label: Main account · balance history
@@ -657,7 +801,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_history
-            - id: button_1855
+            - id: button_2402
               component: button
               props:
                 label: Edit Main account
@@ -666,7 +810,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_edit
-            - id: button_1856
+            - id: button_2403
               component: button
               props:
                 label: Archive Main account?
@@ -675,7 +819,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_archive
-            - id: button_1857
+            - id: button_2404
               component: button
               props:
                 label: Archived accounts
@@ -684,7 +828,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_accounts_archived
-            - id: button_1858
+            - id: button_2405
               component: button
               props:
                 label: Restore Old cash box?
@@ -693,7 +837,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_restore
-            - id: button_1859
+            - id: button_2406
               component: button
               props:
                 label: Adjust recorded balance
@@ -702,7 +846,124 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_balance_adjust
-        - id: section_1870
+            - id: button_2407
+              component: button
+              props:
+                label: Split OfficeLab transaction
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_office_split
+            - id: button_2408
+              component: button
+              props:
+                label: Harbour Cafe · £24.60
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_harbour_transaction
+            - id: button_2409
+              component: button
+              props:
+                label: Supplier refund · £24.60
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_main_refund
+            - id: button_2410
+              component: button
+              props:
+                label: Software subscription · missed entry
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_software_missed_entry
+            - id: button_2411
+              component: button
+              props:
+                label: Update selected transactions
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_bulk
+            - id: button_2412
+              component: button
+              props:
+                label: Apply transaction changes?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_bulk_confirm
+            - id: button_2413
+              component: button
+              props:
+                label: 1 transaction updated
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_bulk_done
+            - id: button_2414
+              component: button
+              props:
+                label: Studio Power · payment
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_supplier_payment
+            - id: button_2415
+              component: button
+              props:
+                label: Record consulting income
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_income_new
+            - id: button_2416
+              component: button
+              props:
+                label: Consulting income · £300.00
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_income_saved
+            - id: button_2417
+              component: button
+              props:
+                label: Replace schedule account
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_archive_replace
+            - id: button_2418
+              component: button
+              props:
+                label: Archive Main account?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_archive_confirm
+            - id: button_2419
+              component: button
+              props:
+                label: Main account · archived
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_account_archived_done
+        - id: section_2436
           component: section
           props:
             title: Reconciliation
@@ -711,7 +972,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1861
+            - id: button_2421
               component: button
               props:
                 label: Reconcile Main account
@@ -720,7 +981,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile
-            - id: button_1862
+            - id: button_2422
               component: button
               props:
                 label: Match statement entries
@@ -729,7 +990,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_match
-            - id: button_1863
+            - id: button_2423
               component: button
               props:
                 label: Resolve £24.60 difference
@@ -738,7 +999,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_difference
-            - id: button_1864
+            - id: button_2424
               component: button
               props:
                 label: Reconciliation saved
@@ -747,7 +1008,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_paused
-            - id: button_1865
+            - id: button_2425
               component: button
               props:
                 label: Ready to reconcile
@@ -756,7 +1017,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_ready
-            - id: button_1866
+            - id: button_2426
               component: button
               props:
                 label: November statement
@@ -765,7 +1026,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statement
-            - id: button_1867
+            - id: button_2427
               component: button
               props:
                 label: Main account · statements
@@ -774,7 +1035,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_statements
-            - id: button_1868
+            - id: button_2428
               component: button
               props:
                 label: Correct reconciled transaction
@@ -783,7 +1044,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_locked_transaction
-            - id: button_1869
+            - id: button_2429
               component: button
               props:
                 label: Reopen November statement?
@@ -792,7 +1053,61 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reconcile_reopen
-        - id: section_1890
+            - id: button_2430
+              component: button
+              props:
+                label: Reconcile Euro account
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_eur
+            - id: button_2431
+              component: button
+              props:
+                label: Euro account · ready to reconcile
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_eur_ready
+            - id: button_2432
+              component: button
+              props:
+                label: Euro account · November statement
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_statement_eur
+            - id: button_2433
+              component: button
+              props:
+                label: Reconcile Company card
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_card
+            - id: button_2434
+              component: button
+              props:
+                label: Company card · ready to reconcile
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_card_ready
+            - id: button_2435
+              component: button
+              props:
+                label: Company card · November statement
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_statement_card
+        - id: section_2469
           component: section
           props:
             title: Invoices
@@ -801,7 +1116,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1871
+            - id: button_2437
               component: button
               props:
                 label: Invoices
@@ -810,7 +1125,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoices
-            - id: button_1872
+            - id: button_2438
               component: button
               props:
                 label: Filter invoices
@@ -819,7 +1134,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_filters
-            - id: button_1873
+            - id: button_2439
               component: button
               props:
                 label: New invoice
@@ -828,7 +1143,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_new
-            - id: button_1874
+            - id: button_2440
               component: button
               props:
                 label: Choose customer
@@ -837,7 +1152,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_customer_picker
-            - id: button_1875
+            - id: button_2441
               component: button
               props:
                 label: INV-015 · Oak & Co
@@ -846,7 +1161,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_draft
-            - id: button_1876
+            - id: button_2442
               component: button
               props:
                 label: Invoice preview
@@ -855,7 +1170,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_preview
-            - id: button_1877
+            - id: button_2443
               component: button
               props:
                 label: Issue INV-015?
@@ -864,7 +1179,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issue
-            - id: button_1878
+            - id: button_2444
               component: button
               props:
                 label: INV-015 · Oak & Co
@@ -873,7 +1188,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_issued
-            - id: button_1879
+            - id: button_2445
               component: button
               props:
                 label: INV-014 · Oak & Co
@@ -882,7 +1197,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice
-            - id: button_1880
+            - id: button_2446
               component: button
               props:
                 label: Record invoice payment
@@ -891,7 +1206,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_new
-            - id: button_1881
+            - id: button_2447
               component: button
               props:
                 label: Invoice payment · £450.00
@@ -900,7 +1215,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_payment
-            - id: button_1882
+            - id: button_2448
               component: button
               props:
                 label: INV-014 · paid
@@ -909,7 +1224,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_paid
-            - id: button_1883
+            - id: button_2449
               component: button
               props:
                 label: Credit or cancel invoice
@@ -918,7 +1233,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_cancel
-            - id: button_1884
+            - id: button_2450
               component: button
               props:
                 label: Credit INV-014
@@ -927,7 +1242,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_credit
-            - id: button_1885
+            - id: button_2451
               component: button
               props:
                 label: INV-014 · history
@@ -936,7 +1251,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_history
-            - id: button_1886
+            - id: button_2452
               component: button
               props:
                 label: Record payment · INV-015
@@ -945,7 +1260,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_payment_new_015
-            - id: button_1887
+            - id: button_2453
               component: button
               props:
                 label: INV-015 · paid
@@ -954,7 +1269,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_015_paid
-            - id: button_1888
+            - id: button_2454
               component: button
               props:
                 label: Credit note · INV-014
@@ -963,7 +1278,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_credit_review
-            - id: button_1889
+            - id: button_2455
               component: button
               props:
                 label: INV-014 · credited
@@ -972,7 +1287,124 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_invoice_credited
-        - id: section_1894
+            - id: button_2456
+              component: button
+              props:
+                label: Cancel INV-015?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_015_cancel
+            - id: button_2457
+              component: button
+              props:
+                label: INV-015 · cancelled
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_015_cancelled
+            - id: button_2458
+              component: button
+              props:
+                label: Choose incoming transaction
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_payment_pick
+            - id: button_2459
+              component: button
+              props:
+                label: Allocate £750.00 to INV-014?
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_payment_link_confirm
+            - id: button_2460
+              component: button
+              props:
+                label: Record incoming payment
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_payment_create
+            - id: button_2461
+              component: button
+              props:
+                label: Check payment amount
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_payment_invalid
+            - id: button_2462
+              component: button
+              props:
+                label: Complete invoice details
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_invalid
+            - id: button_2463
+              component: button
+              props:
+                label: INV-015 · Oak & Co
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_015_current
+            - id: button_2464
+              component: button
+              props:
+                label: INV-015 · invoice lines
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_lines
+            - id: button_2465
+              component: button
+              props:
+                label: INV-015 · two-line draft
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_multiline_draft
+            - id: button_2466
+              component: button
+              props:
+                label: INV-015 · line removed
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_line_removed
+            - id: button_2467
+              component: button
+              props:
+                label: Check invoice line
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoice_line_invalid
+            - id: button_2468
+              component: button
+              props:
+                label: Invoices
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices_empty
+        - id: section_2474
           component: section
           props:
             title: Overview
@@ -981,7 +1413,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1891
+            - id: button_2470
               component: button
               props:
                 label: Finance
@@ -990,7 +1422,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview
-            - id: button_1892
+            - id: button_2471
               component: button
               props:
                 label: Finance
@@ -999,7 +1431,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview_empty
-            - id: button_1893
+            - id: button_2472
               component: button
               props:
                 label: Choose your overview
@@ -1008,7 +1440,16 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_overview_customise
-        - id: section_1902
+            - id: button_2473
+              component: button
+              props:
+                label: Finance · Retail team
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_retail_empty
+        - id: section_2482
           component: section
           props:
             title: Suppliers
@@ -1017,7 +1458,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1895
+            - id: button_2475
               component: button
               props:
                 label: Suppliers
@@ -1026,7 +1467,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_suppliers
-            - id: button_1896
+            - id: button_2476
               component: button
               props:
                 label: OfficeLab
@@ -1035,7 +1476,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier
-            - id: button_1897
+            - id: button_2477
               component: button
               props:
                 label: Supplier details
@@ -1044,7 +1485,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_new
-            - id: button_1898
+            - id: button_2478
               component: button
               props:
                 label: Choose supplier
@@ -1053,7 +1494,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_picker
-            - id: button_1899
+            - id: button_2479
               component: button
               props:
                 label: OfficeLab · defaults
@@ -1062,7 +1503,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_defaults
-            - id: button_1900
+            - id: button_2480
               component: button
               props:
                 label: Merge supplier records
@@ -1071,7 +1512,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_merge
-            - id: button_1901
+            - id: button_2481
               component: button
               props:
                 label: Confirm supplier merge
@@ -1080,7 +1521,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_supplier_merge_confirm
-        - id: section_1911
+        - id: section_2503
           component: section
           props:
             title: Schedules
@@ -1089,7 +1530,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1903
+            - id: button_2483
               component: button
               props:
                 label: Scheduled entries
@@ -1098,7 +1539,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedules
-            - id: button_1904
+            - id: button_2484
               component: button
               props:
                 label: Studio rent
@@ -1107,7 +1548,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule
-            - id: button_1905
+            - id: button_2485
               component: button
               props:
                 label: Scheduled entry
@@ -1116,7 +1557,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_new
-            - id: button_1906
+            - id: button_2486
               component: button
               props:
                 label: Studio rent · paused
@@ -1125,7 +1566,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_paused
-            - id: button_1907
+            - id: button_2487
               component: button
               props:
                 label: Resume Studio rent
@@ -1134,7 +1575,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_resume
-            - id: button_1908
+            - id: button_2488
               component: button
               props:
                 label: Software subscription · needs attention
@@ -1143,7 +1584,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_schedule_failed
-            - id: button_1909
+            - id: button_2489
               component: button
               props:
                 label: Transaction templates
@@ -1152,7 +1593,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_templates
-            - id: button_1910
+            - id: button_2490
               component: button
               props:
                 label: Transaction template
@@ -1161,7 +1602,115 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_template_edit
-        - id: section_1923
+            - id: button_2491
+              component: button
+              props:
+                label: Software subscription
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_software_schedule_edit
+            - id: button_2492
+              component: button
+              props:
+                label: Software subscription · paused
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_software_schedule_paused
+            - id: button_2493
+              component: button
+              props:
+                label: Software subscription · active
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_software_schedule_fixed
+            - id: button_2494
+              component: button
+              props:
+                label: Weekly entry
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_weekly
+            - id: button_2495
+              component: button
+              props:
+                label: Weekly entry · active
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_weekly_saved
+            - id: button_2496
+              component: button
+              props:
+                label: Yearly entry
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_yearly
+            - id: button_2497
+              component: button
+              props:
+                label: Yearly entry · active
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_yearly_saved
+            - id: button_2498
+              component: button
+              props:
+                label: Custom interval
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_custom
+            - id: button_2499
+              component: button
+              props:
+                label: Custom interval · active
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_custom_saved
+            - id: button_2500
+              component: button
+              props:
+                label: Check schedule interval
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_invalid
+            - id: button_2501
+              component: button
+              props:
+                label: Income template
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_template_income
+            - id: button_2502
+              component: button
+              props:
+                label: Transfer template
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_template_transfer
+        - id: section_2521
           component: section
           props:
             title: Imports
@@ -1170,7 +1719,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1912
+            - id: button_2504
               component: button
               props:
                 label: Import transactions
@@ -1179,7 +1728,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_upload
-            - id: button_1913
+            - id: button_2505
               component: button
               props:
                 label: Map statement fields
@@ -1188,7 +1737,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_mapping
-            - id: button_1914
+            - id: button_2506
               component: button
               props:
                 label: Save import mapping
@@ -1197,7 +1746,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_template
-            - id: button_1915
+            - id: button_2507
               component: button
               props:
                 label: Review statement import
@@ -1206,7 +1755,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_preview
-            - id: button_1916
+            - id: button_2508
               component: button
               props:
                 label: Fix import row
@@ -1215,7 +1764,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_errors
-            - id: button_1917
+            - id: button_2509
               component: button
               props:
                 label: Already imported entries
@@ -1224,7 +1773,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_duplicates
-            - id: button_1918
+            - id: button_2510
               component: button
               props:
                 label: Import 5 transactions?
@@ -1233,7 +1782,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_confirm
-            - id: button_1919
+            - id: button_2511
               component: button
               props:
                 label: Statement imported
@@ -1242,7 +1791,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_result
-            - id: button_1920
+            - id: button_2512
               component: button
               props:
                 label: Checking import result
@@ -1251,7 +1800,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_uncertain
-            - id: button_1921
+            - id: button_2513
               component: button
               props:
                 label: Undo statement import
@@ -1260,7 +1809,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_undo
-            - id: button_1922
+            - id: button_2514
               component: button
               props:
                 label: Import partly undone
@@ -1269,7 +1818,61 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_import_undo_result
-        - id: section_1934
+            - id: button_2515
+              component: button
+              props:
+                label: Use a saved mapping
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_saved_mapping
+            - id: button_2516
+              component: button
+              props:
+                label: Map debit and credit columns
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_debit_credit
+            - id: button_2517
+              component: button
+              props:
+                label: Choose statement worksheet
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_sheet
+            - id: button_2518
+              component: button
+              props:
+                label: Check statement currency
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_currency_error
+            - id: button_2519
+              component: button
+              props:
+                label: Review Euro account import
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_eur
+            - id: button_2520
+              component: button
+              props:
+                label: Euro statement imported
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_eur_done
+        - id: section_2534
           component: section
           props:
             title: Reports
@@ -1278,7 +1881,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1924
+            - id: button_2522
               component: button
               props:
                 label: Reports
@@ -1287,7 +1890,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reports
-            - id: button_1925
+            - id: button_2523
               component: button
               props:
                 label: Income and spending
@@ -1296,7 +1899,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_report_income
-            - id: button_1926
+            - id: button_2524
               component: button
               props:
                 label: Spending by category
@@ -1305,7 +1908,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_report_categories
-            - id: button_1927
+            - id: button_2525
               component: button
               props:
                 label: Account balances
@@ -1314,7 +1917,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_report_balances
-            - id: button_1928
+            - id: button_2526
               component: button
               props:
                 label: Custom analysis
@@ -1323,7 +1926,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis
-            - id: button_1929
+            - id: button_2527
               component: button
               props:
                 label: Build an analysis
@@ -1332,7 +1935,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis_new
-            - id: button_1930
+            - id: button_2528
               component: button
               props:
                 label: Monthly travel by account
@@ -1341,7 +1944,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_analysis_chart
-            - id: button_1931
+            - id: button_2529
               component: button
               props:
                 label: No matching transactions
@@ -1350,7 +1953,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_report_empty
-            - id: button_1932
+            - id: button_2530
               component: button
               props:
                 label: Report unavailable
@@ -1359,7 +1962,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_report_failed
-            - id: button_1933
+            - id: button_2531
               component: button
               props:
                 label: Loading report
@@ -1368,7 +1971,25 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_report_loading
-        - id: section_1950
+            - id: button_2532
+              component: button
+              props:
+                label: Transaction activity
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_report_activity
+            - id: button_2533
+              component: button
+              props:
+                label: November travel · source entries
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_analysis_sources
+        - id: section_2550
           component: section
           props:
             title: Preferences
@@ -1377,7 +1998,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1935
+            - id: button_2535
               component: button
               props:
                 label: Finance preferences
@@ -1386,7 +2007,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: button_1936
+            - id: button_2536
               component: button
               props:
                 label: Reporting and locale
@@ -1395,7 +2016,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_reporting_preferences
-            - id: button_1937
+            - id: button_2537
               component: button
               props:
                 label: Locale example · Czech
@@ -1404,7 +2025,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_locale_example
-            - id: button_1938
+            - id: button_2538
               component: button
               props:
                 label: Exchange rates
@@ -1413,7 +2034,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_exchange_rates
-            - id: button_1939
+            - id: button_2539
               component: button
               props:
                 label: Dated exchange rate
@@ -1422,7 +2043,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_exchange_rate_edit
-            - id: button_1940
+            - id: button_2540
               component: button
               props:
                 label: Categories and tags
@@ -1431,7 +2052,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_categories
-            - id: button_1941
+            - id: button_2541
               component: button
               props:
                 label: Category
@@ -1440,7 +2061,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_category_edit
-            - id: button_1942
+            - id: button_2542
               component: button
               props:
                 label: Archive Office supplies?
@@ -1449,7 +2070,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_category_archive
-            - id: button_1943
+            - id: button_2543
               component: button
               props:
                 label: Tags
@@ -1458,7 +2079,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags
-            - id: button_1944
+            - id: button_2544
               component: button
               props:
                 label: Tag saved
@@ -1467,7 +2088,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_tags_saved
-            - id: button_1945
+            - id: button_2545
               component: button
               props:
                 label: Receipt review defaults
@@ -1476,7 +2097,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_defaults
-            - id: button_1946
+            - id: button_2546
               component: button
               props:
                 label: Receipt intake
@@ -1485,7 +2106,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake
-            - id: button_1947
+            - id: button_2547
               component: button
               props:
                 label: Team receipt address
@@ -1494,7 +2115,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake_copied
-            - id: button_1948
+            - id: button_2548
               component: button
               props:
                 label: Receipt forwarding rule
@@ -1503,7 +2124,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake_rule
-            - id: button_1949
+            - id: button_2549
               component: button
               props:
                 label: Forwarding rule saved
@@ -1512,7 +2133,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_intake_rule_saved
-        - id: section_1960
+        - id: section_2560
           component: section
           props:
             title: Existing Nessie
@@ -1521,7 +2142,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1951
+            - id: button_2551
               component: button
               props:
                 label: Your settings · language
@@ -1530,7 +2151,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_account_locale
-            - id: button_1952
+            - id: button_2552
               component: button
               props:
                 label: Apps and connections
@@ -1539,7 +2160,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connections
-            - id: button_1953
+            - id: button_2553
               component: button
               props:
                 label: Xero · Northstar Studio
@@ -1548,7 +2169,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connection_xero
-            - id: button_1954
+            - id: button_2554
               component: button
               props:
                 label: Xero access checked
@@ -1557,7 +2178,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connection_checked
-            - id: button_1955
+            - id: button_2555
               component: button
               props:
                 label: Reconnect Studio mailbox
@@ -1566,7 +2187,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connection_reconnect
-            - id: button_1956
+            - id: button_2556
               component: button
               props:
                 label: Check restored connection
@@ -1575,7 +2196,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_connection_return
-            - id: button_1957
+            - id: button_2557
               component: button
               props:
                 label: Clients
@@ -1584,7 +2205,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_clients
-            - id: button_1958
+            - id: button_2558
               component: button
               props:
                 label: Oak & Co
@@ -1593,7 +2214,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_clients_customer
-            - id: button_1959
+            - id: button_2559
               component: button
               props:
                 label: Finance assistant · tool access
@@ -1602,7 +2223,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_access
-        - id: section_1975
+        - id: section_2577
           component: section
           props:
             title: Agents
@@ -1611,7 +2232,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1961
+            - id: button_2561
               component: button
               props:
                 label: Finance assistant
@@ -1620,7 +2241,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_1962
+            - id: button_2562
               component: button
               props:
                 label: What the agent can do
@@ -1629,7 +2250,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_capabilities
-            - id: button_1963
+            - id: button_2563
               component: button
               props:
                 label: Review receipt suggestions
@@ -1638,7 +2259,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_review
-            - id: button_1964
+            - id: button_2564
               component: button
               props:
                 label: Category changes applied
@@ -1647,7 +2268,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_result
-            - id: button_1965
+            - id: button_2565
               component: button
               props:
                 label: Ask for a file
@@ -1656,7 +2277,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_export
-            - id: button_1966
+            - id: button_2566
               component: button
               props:
                 label: Creating your file
@@ -1665,7 +2286,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_export_running
-            - id: button_1967
+            - id: button_2567
               component: button
               props:
                 label: Your file is ready
@@ -1674,7 +2295,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_export_done
-            - id: button_1968
+            - id: button_2568
               component: button
               props:
                 label: Attachment preview
@@ -1683,7 +2304,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_file
-            - id: button_1969
+            - id: button_2569
               component: button
               props:
                 label: Sample file
@@ -1692,7 +2313,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_file_downloaded
-            - id: button_1970
+            - id: button_2570
               component: button
               props:
                 label: File creation needs attention
@@ -1701,7 +2322,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_export_failed
-            - id: button_1971
+            - id: button_2571
               component: button
               props:
                 label: Build a chart with an agent
@@ -1710,7 +2331,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_chart
-            - id: button_1972
+            - id: button_2572
               component: button
               props:
                 label: Send invoice to Oak & Co
@@ -1719,7 +2340,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_send
-            - id: button_1973
+            - id: button_2573
               component: button
               props:
                 label: Invoice message sent
@@ -1728,7 +2349,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_sent
-            - id: button_1974
+            - id: button_2574
               component: button
               props:
                 label: The agent cannot access this
@@ -1737,7 +2358,25 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_agent_denied
-        - id: section_1982
+            - id: button_2575
+              component: button
+              props:
+                label: Prepare credit note · INV-014
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_credit
+            - id: button_2576
+              component: button
+              props:
+                label: Finance assistant · request received
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_received
+        - id: section_2586
           component: section
           props:
             title: Access
@@ -1746,7 +2385,7 @@ page:
             type: stack
             gap: 12
           children:
-            - id: button_1976
+            - id: button_2578
               component: button
               props:
                 label: Finance is unavailable
@@ -1755,7 +2394,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_finance_off
-            - id: button_1977
+            - id: button_2579
               component: button
               props:
                 label: Your access changed
@@ -1764,7 +2403,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_access_lost
-            - id: button_1978
+            - id: button_2580
               component: button
               props:
                 label: Switch team
@@ -1773,7 +2412,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_team_switch
-            - id: button_1979
+            - id: button_2581
               component: button
               props:
                 label: Finance · Retail team
@@ -1782,7 +2421,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_team_other
-            - id: button_1980
+            - id: button_2582
               component: button
               props:
                 label: You are offline
@@ -1791,7 +2430,7 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_offline
-            - id: button_1981
+            - id: button_2583
               component: button
               props:
                 label: Receipt · view only
@@ -1800,3 +2439,147 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_permission_readonly
+            - id: button_2584
+              component: button
+              props:
+                label: Choose an available team
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_permitted_teams
+            - id: button_2585
+              component: button
+              props:
+                label: Set up Retail Finance
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_retail_setup
+        - id: section_2591
+          component: section
+          props:
+            title: First use
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_2587
+              component: button
+              props:
+                label: Accounts
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_accounts_empty
+            - id: button_2588
+              component: button
+              props:
+                label: Transactions
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions_empty
+            - id: button_2589
+              component: button
+              props:
+                label: Suppliers
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_suppliers_empty
+            - id: button_2590
+              component: button
+              props:
+                label: Scheduled entries
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedules_empty
+        - id: section_2600
+          component: section
+          props:
+            title: List states
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_2592
+              component: button
+              props:
+                label: No matching transactions
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions_no_matches
+            - id: button_2593
+              component: button
+              props:
+                label: Transactions · next page
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions_page_2
+            - id: button_2594
+              component: button
+              props:
+                label: No matching invoices
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices_no_matches
+            - id: button_2595
+              component: button
+              props:
+                label: Invoices · next page
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices_page_2
+            - id: button_2596
+              component: button
+              props:
+                label: No matching suppliers
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_suppliers_no_matches
+            - id: button_2597
+              component: button
+              props:
+                label: Suppliers · next page
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_suppliers_page_2
+            - id: button_2598
+              component: button
+              props:
+                label: No matching scheduled entries
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedules_no_matches
+            - id: button_2599
+              component: button
+              props:
+                label: Scheduled entries · next page
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedules_page_2

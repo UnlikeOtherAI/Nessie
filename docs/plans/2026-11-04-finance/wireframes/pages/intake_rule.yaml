@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3787
+        - id: row_4405
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3784
+            - id: button_4402
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: intake
-            - id: icon_3785
+            - id: icon_4403
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3786
+            - id: heading_4404
               component: heading
               props:
                 text: Receipt forwarding rule
                 level: 1
-        - id: divider_3791
+        - id: divider_4409
           component: divider
           props: {}
-        - id: row_3790
+        - id: row_4408
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3788
+            - id: button_4406
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Receipt forwarding rule · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3789
+            - id: button_4407
               component: button
               props:
                 label: Help
@@ -135,7 +135,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3792
+        - id: text_4410
           component: text
           props:
             text: Northstar · Studio
@@ -149,18 +149,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3793
+        - id: heading_4411
           component: heading
           props:
             text: Receipt forwarding rule
             level: 2
-        - id: paragraph_3794
+        - id: paragraph_4412
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3795
+        - id: button_4413
           component: button
           props:
             label: Close help

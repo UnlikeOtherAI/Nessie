@@ -14,11 +14,11 @@ templates:
           padding: 10
           gap: 10
         children:
-          - id: text_2038
+          - id: text_2656
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2039
+          - id: button_2657
             component: button
             props:
               label: Review map
@@ -35,13 +35,13 @@ templates:
           gap: 10
           align: center
         children:
-          - id: text_2040
+          - id: text_2658
             component: text
             props:
               text: Nessie
           - id: team_label
             injectable: true
-          - id: button_2041
+          - id: button_2659
             component: button
             props:
               label: Switch team
@@ -60,7 +60,7 @@ templates:
           gap: 12
           padding: 16
         children:
-          - id: nav_2042
+          - id: nav_2660
             component: nav
             props:
               items:
@@ -78,10 +78,10 @@ templates:
                   icon: book
                 - label: Admin
                   icon: gear
-          - id: divider_2043
+          - id: divider_2661
             component: divider
             props: {}
-          - id: nav_2044
+          - id: nav_2662
             component: nav
             props:
               items:
@@ -134,11 +134,11 @@ templates:
           padding: 10
           gap: 10
         children:
-          - id: text_2038
+          - id: text_2656
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2039
+          - id: button_2657
             component: button
             props:
               label: Review map
@@ -150,7 +150,7 @@ templates:
       - id: restricted_nav
         kind: persistent
         children:
-          - id: nav_2045
+          - id: nav_2663
             component: nav
             props:
               items:
@@ -186,11 +186,11 @@ templates:
           padding: 10
           gap: 10
         children:
-          - id: text_2038
+          - id: text_2656
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2039
+          - id: button_2657
             component: button
             props:
               label: Review map
@@ -220,11 +220,11 @@ templates:
           padding: 10
           gap: 10
         children:
-          - id: text_2046
+          - id: text_2664
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2047
+          - id: button_2665
             component: button
             props:
               label: Review map
@@ -241,13 +241,13 @@ templates:
           gap: 10
           align: center
         children:
-          - id: text_2048
+          - id: text_2666
             component: text
             props:
               text: Nessie
           - id: team_label
             injectable: true
-          - id: button_2049
+          - id: button_2667
             component: button
             props:
               label: Switch team
@@ -259,7 +259,7 @@ templates:
       - id: mobile_menu
         kind: persistent
         children:
-          - id: button_2053
+          - id: button_2671
             component: button
             props:
               label: Finance menu
@@ -289,11 +289,11 @@ templates:
           padding: 10
           gap: 10
         children:
-          - id: text_2046
+          - id: text_2664
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2047
+          - id: button_2665
             component: button
             props:
               label: Review map
@@ -305,7 +305,7 @@ templates:
       - id: restricted_nav
         kind: persistent
         children:
-          - id: nav_2054
+          - id: nav_2672
             component: nav
             props:
               items:
@@ -341,11 +341,11 @@ templates:
           padding: 10
           gap: 10
         children:
-          - id: text_2046
+          - id: text_2664
             component: text
             props:
               text: WIREFRAME · sample data
-          - id: button_2047
+          - id: button_2665
             component: button
             props:
               label: Review map

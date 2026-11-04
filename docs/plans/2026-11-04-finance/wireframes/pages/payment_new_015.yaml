@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4136
+        - id: row_4754
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4133
+            - id: button_4751
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: invoice_issued
-            - id: icon_4134
+            - id: icon_4752
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4135
+            - id: heading_4753
               component: heading
               props:
                 text: Record payment · INV-015
                 level: 1
-        - id: divider_4140
+        - id: divider_4758
           component: divider
           props: {}
-        - id: row_4139
+        - id: row_4757
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4137
+            - id: button_4755
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Record payment · INV-015 · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_4138
+            - id: button_4756
               component: button
               props:
                 label: Help
@@ -112,12 +112,20 @@ page:
             variant: primary
             size: lg
           interaction:
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_status
+              value: paid
+            - type: set_state
+              scope: app
+              stateKey: invoice_015_summary
+              value: Paid · £0.00 outstanding
             - type: navigation
               targetRoute: invoice_015_paid
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4141
+        - id: text_4759
           component: text
           props:
             text: Northstar · Studio
@@ -131,18 +139,19 @@ page:
         - escape
         - button
       content:
-        - id: heading_4142
+        - id: heading_4760
           component: heading
           props:
             text: Record payment · INV-015
             level: 2
-        - id: paragraph_4143
+        - id: paragraph_4761
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4144
+              Drafts can be edited. Issuing records the amount due; sending and receiving payment are separate
+              actions. Link an existing bank transaction before creating another one. A credit note preserves
+              the original invoice and its history.
+        - id: button_4762
           component: button
           props:
             label: Close help

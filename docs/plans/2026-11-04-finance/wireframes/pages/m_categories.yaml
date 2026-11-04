@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5832
+        - id: row_7464
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5829
+            - id: button_7461
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_preferences
-            - id: icon_5830
+            - id: icon_7462
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5831
+            - id: heading_7463
               component: heading
               props:
                 text: Categories and tags
                 level: 1
-        - id: divider_5836
+        - id: divider_7468
           component: divider
           props: {}
-        - id: row_5835
+        - id: row_7467
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5833
+            - id: button_7465
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Categories and tags · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5834
+            - id: button_7466
               component: button
               props:
                 label: Help
@@ -220,7 +220,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5837
+        - id: text_7469
           component: text
           props:
             text: Northstar · Studio
@@ -234,18 +234,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5838
+        - id: heading_7470
           component: heading
           props:
             text: Categories and tags
             level: 2
-        - id: paragraph_5839
+        - id: paragraph_7471
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_5840
+        - id: button_7472
           component: button
           props:
             label: Close help

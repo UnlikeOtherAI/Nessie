@@ -1,0 +1,146 @@
+documentType: page
+specVersion: "1.1"
+id: m_analysis_sources
+page:
+  id: m_analysis_sources
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8563
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8560
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_analysis_chart
+            - id: icon_8561
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_8562
+              component: heading
+              props:
+                text: November travel · source entries
+                level: 1
+        - id: divider_8567
+          component: divider
+          props: {}
+        - id: row_8566
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_8564
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: November travel · source entries · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_8565
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_2128
+          component: paragraph
+          props:
+            text: Travel · Main account and Company card · 1–30 November · GBP
+        - id: table_2129
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Account
+              - key: c1
+                label: Travel expenses
+            rows:
+              - c0: Main account
+                c1: £55.00
+              - c0: Company card
+                c1: £24.00
+        - id: paragraph_2130
+          component: paragraph
+          props:
+            text: The selected month and account series remain attached when an agent inspects this analysis.
+        - id: button_2131
+          component: button
+          props:
+            label: Back to analysis
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_analysis_chart
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8568
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_8569
+          component: heading
+          props:
+            text: November travel · source entries
+            level: 2
+        - id: paragraph_8570
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_8571
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

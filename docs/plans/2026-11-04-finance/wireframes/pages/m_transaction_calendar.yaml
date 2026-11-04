@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4814
+        - id: row_6446
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4811
+            - id: button_6443
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_transactions
-            - id: icon_4812
+            - id: icon_6444
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_4813
+            - id: heading_6445
               component: heading
               props:
                 text: Transaction calendar
                 level: 1
-        - id: divider_4818
+        - id: divider_6450
           component: divider
           props: {}
-        - id: row_4817
+        - id: row_6449
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4815
+            - id: button_6447
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Transaction calendar · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4816
+            - id: button_6448
               component: button
               props:
                 label: Help
@@ -176,7 +176,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4819
+        - id: text_6451
           component: text
           props:
             text: Northstar · Studio
@@ -190,18 +190,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_4820
+        - id: heading_6452
           component: heading
           props:
             text: Transaction calendar
             level: 2
-        - id: paragraph_4821
+        - id: paragraph_6453
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4822
+        - id: button_6454
           component: button
           props:
             label: Close help

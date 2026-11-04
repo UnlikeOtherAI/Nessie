@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_3631
+        - id: row_4249
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3628
+            - id: button_4246
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: preferences
-            - id: icon_3629
+            - id: icon_4247
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_3630
+            - id: heading_4248
               component: heading
               props:
                 text: Reporting and locale
                 level: 1
-        - id: divider_3635
+        - id: divider_4253
           component: divider
           props: {}
-        - id: row_3634
+        - id: row_4252
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_3632
+            - id: button_4250
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Reporting and locale · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_3633
+            - id: button_4251
               component: button
               props:
                 label: Help
@@ -147,7 +147,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_3636
+        - id: text_4254
           component: text
           props:
             text: Northstar · Studio
@@ -161,18 +161,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_3637
+        - id: heading_4255
           component: heading
           props:
             text: Reporting and locale
             level: 2
-        - id: paragraph_3638
+        - id: paragraph_4256
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_3639
+        - id: button_4257
           component: button
           props:
             label: Close help

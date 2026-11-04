@@ -19,14 +19,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_2962
+        - id: row_3580
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2959
+            - id: button_3577
               component: button
               props:
                 label: Back
@@ -35,27 +35,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: locked_transaction
-            - id: icon_2960
+            - id: icon_3578
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_2961
+            - id: heading_3579
               component: heading
               props:
                 text: Reopen November statement?
                 level: 1
-        - id: divider_2966
+        - id: divider_3584
           component: divider
           props: {}
-        - id: row_2965
+        - id: row_3583
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_2963
+            - id: button_3581
               component: button
               props:
                 label: Ask agent
@@ -68,7 +68,7 @@ page:
                   value: Reopen November statement? · Studio team
                 - type: navigation
                   targetRoute: agent_request
-            - id: button_2964
+            - id: button_3582
               component: button
               props:
                 label: Help
@@ -117,7 +117,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_2967
+        - id: text_3585
           component: text
           props:
             text: Northstar · Studio
@@ -131,18 +131,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_2968
+        - id: heading_3586
           component: heading
           props:
             text: Reopen November statement?
             level: 2
-        - id: paragraph_2969
+        - id: paragraph_3587
           component: paragraph
           props:
             text: >-
               Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
               agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_2970
+        - id: button_3588
           component: button
           props:
             label: Close help

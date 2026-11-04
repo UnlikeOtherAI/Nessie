@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4223
+        - id: row_5855
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4220
+            - id: button_5852
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_receipts
-            - id: icon_4221
+            - id: icon_5853
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4222
+            - id: heading_5854
               component: heading
               props:
                 text: Filter receipts
                 level: 1
-        - id: divider_4227
+        - id: divider_5859
           component: divider
           props: {}
-        - id: row_4226
+        - id: row_5858
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4224
+            - id: button_5856
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Filter receipts · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4225
+            - id: button_5857
               component: button
               props:
                 label: Help
@@ -164,7 +164,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4228
+        - id: text_5860
           component: text
           props:
             text: Northstar · Studio
@@ -178,18 +178,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_4229
+        - id: heading_5861
           component: heading
           props:
             text: Filter receipts
             level: 2
-        - id: paragraph_4230
+        - id: paragraph_5862
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4231
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_5863
           component: button
           props:
             label: Close help

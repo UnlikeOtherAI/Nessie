@@ -20,24 +20,24 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_5295
+        - id: row_6927
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: icon_5292
+            - id: icon_6924
               component: icon
               props:
                 name: wallet
                 size: lg
-            - id: heading_5293
+            - id: heading_6925
               component: heading
               props:
                 text: Finance
                 level: 1
-            - id: button_5294
+            - id: button_6926
               component: button
               props:
                 label: Add receipt
@@ -46,17 +46,17 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_upload
-        - id: divider_5299
+        - id: divider_6931
           component: divider
           props: {}
-        - id: row_5298
+        - id: row_6930
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_5296
+            - id: button_6928
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Finance · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_5297
+            - id: button_6929
               component: button
               props:
                 label: Help
@@ -272,7 +272,7 @@ page:
   injectables:
     - injectableId: team_label
       content:
-        - id: text_5300
+        - id: text_6932
           component: text
           props:
             text: Northstar · Studio
@@ -286,18 +286,18 @@ page:
         - escape
         - button
       content:
-        - id: heading_5301
+        - id: heading_6933
           component: heading
           props:
             text: Finance
             level: 2
-        - id: paragraph_5302
+        - id: paragraph_6934
           component: paragraph
           props:
             text: >-
               The overview shows the selected team only. Documents and invoices do not add cash movements
               until linked to transactions. Transfers are excluded from income and spending.
-        - id: button_5303
+        - id: button_6935
           component: button
           props:
             label: Close help

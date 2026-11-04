@@ -20,14 +20,14 @@ page:
   slots:
     - slotId: main
       content:
-        - id: row_4622
+        - id: row_6254
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4619
+            - id: button_6251
               component: button
               props:
                 label: Back
@@ -36,27 +36,27 @@ page:
               interaction:
                 - type: navigation
                   targetRoute: m_review_queue
-            - id: icon_4620
+            - id: icon_6252
               component: icon
               props:
                 name: receipt
                 size: lg
-            - id: heading_4621
+            - id: heading_6253
               component: heading
               props:
                 text: Eurotrain · ET-432
                 level: 1
-        - id: divider_4626
+        - id: divider_6258
           component: divider
           props: {}
-        - id: row_4625
+        - id: row_6257
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_4623
+            - id: button_6255
               component: button
               props:
                 label: Ask agent
@@ -69,7 +69,7 @@ page:
                   value: Eurotrain · ET-432 · Studio team
                 - type: navigation
                   targetRoute: m_agent_request
-            - id: button_4624
+            - id: button_6256
               component: button
               props:
                 label: Help
@@ -78,55 +78,63 @@ page:
               interaction:
                 - type: open_overlay
                   targetOverlay: page_help
-        - id: badge_508
+        - id: badge_1990
           component: badge
           props:
             text: Needs review
             variant: outline
-        - id: paragraph_509
+        - id: paragraph_1991
           component: paragraph
           props:
-            text: "Original total: €49.00 EUR · 1 November 2026"
-        - id: alert_510
+            text: Eurotrain · ET-432 · 1 November 2026
+        - id: input_1992
+          component: input
+          props:
+            label: Original total · EUR
+            value: "49.00"
+            inputType: text
+        - id: select_1993
+          component: select
+          props:
+            label: Category
+            options:
+              - Travel
+        - id: alert_1994
           component: alert
           props:
             text: >-
-              No EUR → GBP rate is available for this date. The receipt is retained but excluded from GBP
-              summaries.
+              A reporting rate is missing. You can finish reviewing the EUR document now; no GBP amount will
+              be invented.
             variant: warning
-        - id: row_513
+        - id: row_1997
           component: row
           props:
             gap: 12
             wrap: true
             align: center
           children:
-            - id: button_511
+            - id: button_1995
               component: button
               props:
-                label: Review exchange rate
+                label: Mark ready in EUR
                 variant: primary
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_exchange_rates
-            - id: button_512
+                  targetRoute: m_receipt_fx_ready
+            - id: button_1996
               component: button
               props:
-                label: Keep original currency
+                label: Review exchange rate
                 variant: secondary
                 size: lg
               interaction:
                 - type: navigation
-                  targetRoute: m_receipt_saved
-        - id: paragraph_514
-          component: paragraph
-          props:
-            text: Changing your display language does not convert this amount.
+                  targetRoute: m_exchange_rates
   injectables:
     - injectableId: team_label
       content:
-        - id: text_4627
+        - id: text_6259
           component: text
           props:
             text: Northstar · Studio
@@ -140,18 +148,20 @@ page:
         - escape
         - button
       content:
-        - id: heading_4628
+        - id: heading_6260
           component: heading
           props:
             text: Eurotrain · ET-432
             level: 2
-        - id: paragraph_4629
+        - id: paragraph_6261
           component: paragraph
           props:
             text: >-
-              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
-              agent about the current page. Dates and numbers follow your Nessie locale.
-        - id: button_4630
+              Processing: original saved, extraction running. Needs review: check flagged fields. Ready:
+              reviewed; does not mean paid, posted or reconciled. Duplicate: retained alternate, not another
+              purchase. Failed: original retained; retry or enter details. Compare amounts with the original
+              before marking ready.
+        - id: button_6262
           component: button
           props:
             label: Close help
