@@ -85,8 +85,11 @@ try {
       await setup.page.getByTestId('clients-setup-guide').waitFor()
       if (!before) assert.equal(await setup.page.getByTestId('clients-setup-records').count(), 0)
       await shot('clients-setup', setup.page)
-      await setup.page.getByRole('button', { name: 'Show help', exact: true }).click()
-      await setup.page.getByText('Who does what', { exact: true }).waitFor()
+      const helpHeading = setup.page.getByText('Who does what', { exact: true })
+      if (!await helpHeading.isVisible()) {
+        await setup.page.getByRole('button', { name: /help/i }).first().click()
+      }
+      await helpHeading.waitFor()
       await shot('clients-help', setup.page)
     } finally { await setup.context.close() }
 
