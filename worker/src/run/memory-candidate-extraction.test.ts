@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import type { InvocationRecord } from '@nessie/runtime'
-import { MemoryConsolidationInferenceOriginSchema } from '@nessie/schemas'
+import { MemoryConsolidationInferenceOriginSchema, MemoryConsolidationExtractionSchema } from '@nessie/schemas'
 
 import {
   createMemoryCandidateExtractor,
@@ -265,4 +265,15 @@ test('one JSON fence from a local writer is formatting, while prose and multiple
     `\`\`\`json\n${json}\n\`\`\`\n\`\`\`json\n${json}\n\`\`\``, 'not JSON']) {
     assert.throws(() => parseMemoryExtractionJson(output), SyntaxError)
   }
+})
+
+test('unused blank document fields do not kill factual capture, while incomplete procedures still fail', () => {
+  const fact = { kind: 'knowledge', content: 'Retry allowance is three.', importance: 0.5,
+    sourceMessageIds: [ids[0]], descriptor: '', applicability: '  ' }
+  const parsed = parseMemoryExtractionJson(JSON.stringify({ candidates: [fact] }))
+  assert.ok(MemoryConsolidationExtractionSchema.safeParse(parsed).success)
+  assert.deepEqual(parsed, { candidates: [{ kind: fact.kind, content: fact.content,
+    importance: fact.importance, sourceMessageIds: fact.sourceMessageIds }] })
+  const procedure = parseMemoryExtractionJson(JSON.stringify({ candidates: [{ ...fact, kind: 'procedure' }] }))
+  assert.equal(MemoryConsolidationExtractionSchema.safeParse(procedure).success, false)
 })
