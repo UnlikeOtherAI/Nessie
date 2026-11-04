@@ -1179,6 +1179,8 @@
       "email": "Correo electrónico",
       "message": "Mensaje",
       "custom": "Otra interacción"
-    }
+    },
+    "moreFollowUps": "Abre todos los seguimientos para ver las tareas restantes.",
+    "moreRelationships": "No hay relaciones en esta página. Pulsa Mostrar más para continuar."
   }
 }

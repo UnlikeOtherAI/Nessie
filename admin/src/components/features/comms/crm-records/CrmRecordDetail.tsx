@@ -184,7 +184,8 @@ export const CrmRecordDetail = ({ below, kind }: {
                           {section.value === 'overview' && isPerson ? (
                             <PersonOverview schema={detail.schema} record={detail.record} onSection={selectSection} />
                           ) : section.value === 'timeline' && isPerson ? (
-                            <PersonTimeline key={`${identity}:${detail.record.id}`} schema={detail.schema} recordId={detail.record.id} />
+                            <PersonTimeline key={`${identity}:${detail.schema.authorityId}:${detail.schema.objectId}:${detail.record.id}`}
+                              schema={detail.schema} recordId={detail.record.id} />
                           ) : section.value === 'tasks' && detail && scope ? (
                             <ClientTaskList reference={taskReference} rows={taskRows} />
                           ) : section.value === 'details' ? (

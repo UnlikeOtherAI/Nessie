@@ -5,6 +5,7 @@ import { crmRecordPath } from '../../../../facades/comms-crm/records'
 import { useCrmJournal, useCrmRelationshipContext } from '../../../../facades/comms-crm/journal'
 import { clientTaskPath, useClientTaskPreview } from '../../../../facades/comms/client-tasks'
 import { QueryState } from '../../../shared/QueryState'
+import { Section } from '../../../shared/PageBody'
 import { Row, RowList } from '../../../shared/RowList'
 import { clientTaskCreatePath } from '../tasks/ClientTaskList'
 import { PersonTimelineEntry } from './PersonTimeline'
@@ -30,21 +31,17 @@ export const PersonOverview = ({ schema, record, onSection }: {
   })
   return <div className="grid min-w-0 gap-6 lg:grid-cols-2">
     <div className="grid content-start gap-6">
-      {facts.length ? <section aria-label={t('personJournal.about')} className="grid gap-3">
-        <h2 className="font-semibold">{t('personJournal.about')}</h2>
+      {facts.length ? <Section title={t('personJournal.about')}>
         <dl className="grid gap-3">{facts.map(fact => <div key={fact.key} className="grid gap-1">
           <dt className="text-xs text-[color:var(--tx3)]">{fact.label}</dt>
           <dd className="break-words text-sm">{fact.value}</dd>
         </div>)}</dl>
         <button className="admin-button admin-button-secondary justify-self-start"
           onClick={() => onSection('details')}>{t('personJournal.editDetails')}</button>
-      </section> : null}
-      <section aria-label={t('personJournal.followUps')} className="grid gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">{t('personJournal.followUps')}</h2>
-          <Link className="admin-button admin-button-primary admin-button-compact" to={clientTaskCreatePath(reference)}>
-            {t('personJournal.addFollowUp')}</Link>
-        </div>
+      </Section> : null}
+      <Section title={t('personJournal.followUps')} actions={
+        <Link className="admin-button admin-button-primary admin-button-compact" to={clientTaskCreatePath(reference)}>
+          {t('personJournal.addFollowUp')}</Link>}>
         <QueryState query={tasks} errorLabel={t('tasks.loadFailed')} loadingLabel={t('tasks.loading')}>
           {() => tasks.data?.items.length ? <RowList label={t('personJournal.followUps')}>
             {tasks.data.items.map(({ task }) => <Row key={task.id} href={clientTaskPath(task.id)}
@@ -56,36 +53,34 @@ export const PersonOverview = ({ schema, record, onSection }: {
               <span className="mt-1 block text-xs text-[color:var(--tx3)]">{t('tasks.reminder')}: {
                 task.remindAt ? new Date(task.remindAt).toLocaleString() : t('tasks.none')}</span>
             </Row>)}
-          </RowList> : <p className="text-sm text-[color:var(--tx3)]">{t('personJournal.noFollowUps')}</p>}
+          </RowList> : <p className="text-sm text-[color:var(--tx3)]">{t(tasks.data?.meta.hasMore ? 'personJournal.moreFollowUps' : 'personJournal.noFollowUps')}</p>}
         </QueryState>
         <button className="admin-button admin-button-secondary justify-self-start"
           onClick={() => onSection('tasks')}>{t('personJournal.allFollowUps')}</button>
-      </section>
+      </Section>
     </div>
     <div className="grid content-start gap-6">
-      <section aria-label={t('personJournal.latest')} className="grid gap-3">
-        <h2 className="font-semibold">{t('personJournal.latest')}</h2>
+      <Section title={t('personJournal.latest')}>
         <QueryState query={timeline} errorLabel={t('personJournal.loadFailed')} loadingLabel={t('loading')}>
           {() => latest ? <PersonTimelineEntry entry={latest} compact />
             : <p className="text-sm text-[color:var(--tx3)]">{t('personJournal.empty')}</p>}
         </QueryState>
         <button className="admin-button admin-button-secondary justify-self-start"
           onClick={() => onSection('timeline')}>{t('personJournal.openTimeline')}</button>
-      </section>
-      <section aria-label={t('personJournal.relationships')} className="grid gap-3">
-        <h2 className="font-semibold">{t('personJournal.relationships')}</h2>
+      </Section>
+      <Section title={t('personJournal.relationships')}>
         <QueryState query={relationships} errorLabel={t('personJournal.relationshipsFailed')} loadingLabel={t('loading')}>
           {() => links.length ? <RowList label={t('personJournal.relationships')}>{links.map(link =>
             <Row key={link.linkId} wrapTitle title={link.displayName} subtitle={link.relationship}
               href={crmRecordPath({ ...schema, kind: 'objects', objectId: link.objectId }, link.recordId)} />)}
-          </RowList> : <p className="text-sm text-[color:var(--tx3)]">{t('personJournal.noRelationships')}</p>}
+          </RowList> : <p className="text-sm text-[color:var(--tx3)]">{t(relationships.hasNextPage ? 'personJournal.moreRelationships' : 'personJournal.noRelationships')}</p>}
         </QueryState>
         {relationships.hasNextPage ? <button className="admin-button admin-button-secondary justify-self-start"
           disabled={relationships.isFetchingNextPage} onClick={() => void relationships.fetchNextPage()}>
           {t('profiles.showMore')}</button> : null}
         <button className="admin-button admin-button-secondary justify-self-start"
           onClick={() => onSection('relationships')}>{t('personJournal.manageRelationships')}</button>
-      </section>
+      </Section>
     </div>
   </div>
 }

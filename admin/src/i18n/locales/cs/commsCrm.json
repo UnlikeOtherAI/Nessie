@@ -1193,6 +1193,8 @@
       "email": "E-mail",
       "message": "Zpráva",
       "custom": "Jiný kontakt"
-    }
+    },
+    "moreFollowUps": "Zbývající úkoly najdete ve všech dalších krocích.",
+    "moreRelationships": "Na této stránce nejsou žádné vztahy. Pokračujte tlačítkem Zobrazit více."
   }
 }
