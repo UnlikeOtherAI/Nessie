@@ -50,6 +50,12 @@ Suggested input:
   content, honor robots and rate limits, and record budget exhaustion. Do not
   let cookies, credentials or cached content cross teams or callers.
 
+Research relevance remains a model decision. The current Deep Agent client can
+convert a relevance query into `KeywordRelevanceScorer` inputs; do not adopt that
+as Nessie's semantic routing or link-relevance policy. Use structural crawl
+limits and explicit path filters, or model-selected source links. No keyword
+lists or language branches should decide what a research request means.
+
 The service must retain Nessie's current egress policy: resolve/pin validated
 public destinations, revalidate redirects and browser subrequests, block
 private/metadata addresses, and keep bearer credentials at the service boundary.
