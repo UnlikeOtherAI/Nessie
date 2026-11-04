@@ -1,0 +1,177 @@
+documentType: page
+specVersion: "1.1"
+id: analysis
+page:
+  id: analysis
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_3548
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3545
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: reports
+            - id: icon_3546
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_3547
+              component: heading
+              props:
+                text: Custom analysis
+                level: 1
+        - id: divider_3552
+          component: divider
+          props: {}
+        - id: row_3551
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3549
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Custom analysis · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_3550
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: section_1371
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: analysis_chart
+          children:
+            - id: stack_1368
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_1366
+                  component: text
+                  props:
+                    text: Monthly travel by account
+                - id: text_1367
+                  component: text
+                  props:
+                    text: Saved chart · last 6 months · original currencies
+                    variant: meta
+            - id: text_1369
+              component: text
+              props:
+                text: Open
+            - id: icon_1370
+              component: icon
+              props:
+                name: chevron-right
+        - id: row_1374
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1372
+              component: button
+              props:
+                label: New analysis
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: analysis_new
+            - id: button_1373
+              component: button
+              props:
+                label: Ask agent to build a chart
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_chart
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_3553
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_3554
+          component: heading
+          props:
+            text: Custom analysis
+            level: 2
+        - id: paragraph_3555
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_3556
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

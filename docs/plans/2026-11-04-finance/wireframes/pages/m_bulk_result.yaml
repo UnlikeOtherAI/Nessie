@@ -1,0 +1,146 @@
+documentType: page
+specVersion: "1.1"
+id: m_bulk_result
+page:
+  id: m_bulk_result
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4694
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4691
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+            - id: icon_4692
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_4693
+              component: heading
+              props:
+                text: 2 receipts updated
+                level: 1
+        - id: divider_4698
+          component: divider
+          props: {}
+        - id: row_4697
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4695
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: 2 receipts updated · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_4696
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: alert_555
+          component: alert
+          props:
+            text: 2 receipts were updated. Eurotrain changed since you selected it and was left unchanged.
+            variant: warning
+        - id: row_558
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_556
+              component: button
+              props:
+                label: Review unchanged receipt
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_conflict
+            - id: button_557
+              component: button
+              props:
+                label: Return to receipts
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4699
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4700
+          component: heading
+          props:
+            text: 2 receipts updated
+            level: 2
+        - id: paragraph_4701
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4702
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -1,0 +1,155 @@
+documentType: page
+specVersion: "1.1"
+id: permission_readonly
+page:
+  id: permission_readonly
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4124
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4121
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipts
+            - id: icon_4122
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_4123
+              component: heading
+              props:
+                text: Receipt · view only
+                level: 1
+        - id: divider_4128
+          component: divider
+          props: {}
+        - id: row_4127
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4125
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Receipt · view only · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_4126
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_1758
+          component: badge
+          props:
+            text: Ready
+            variant: outline
+        - id: paragraph_1759
+          component: paragraph
+          props:
+            text: OfficeLab · £120.00 GBP · 2 November 2026
+        - id: paragraph_1760
+          component: paragraph
+          props:
+            text: >-
+              You may read this receipt, but your role cannot change it. Agents acting for you have the same
+              restriction.
+        - id: row_1763
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1761
+              component: button
+              props:
+                label: View original
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_source
+            - id: button_1762
+              component: button
+              props:
+                label: Ask agent to explain this receipt
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_request
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4129
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4130
+          component: heading
+          props:
+            text: Receipt · view only
+            level: 2
+        - id: paragraph_4131
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4132
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

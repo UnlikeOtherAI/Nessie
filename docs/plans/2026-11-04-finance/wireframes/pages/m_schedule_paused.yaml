@@ -1,0 +1,150 @@
+documentType: page
+specVersion: "1.1"
+id: m_schedule_paused
+page:
+  id: m_schedule_paused
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5450
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5447
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedules
+            - id: icon_5448
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5449
+              component: heading
+              props:
+                text: Studio rent · paused
+                level: 1
+        - id: divider_5454
+          component: divider
+          props: {}
+        - id: row_5453
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5451
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Studio rent · paused · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5452
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_1173
+          component: badge
+          props:
+            text: Paused
+            variant: outline
+        - id: paragraph_1174
+          component: paragraph
+          props:
+            text: No future entries will be created while paused. Existing entries remain.
+        - id: row_1177
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1175
+              component: button
+              props:
+                label: Review and resume
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedule_resume
+            - id: button_1176
+              component: button
+              props:
+                label: Back to schedules
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_schedules
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5455
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5456
+          component: heading
+          props:
+            text: Studio rent · paused
+            level: 2
+        - id: paragraph_5457
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5458
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

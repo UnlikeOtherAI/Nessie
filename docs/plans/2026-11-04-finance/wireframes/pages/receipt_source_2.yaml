@@ -1,0 +1,107 @@
+documentType: page
+specVersion: "1.1"
+id: receipt_source_2
+page:
+  id: receipt_source_2
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2389
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2386
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_source
+            - id: icon_2387
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_2388
+              component: heading
+              props:
+                text: Original receipt · page 2
+                level: 1
+        - id: divider_2393
+          component: divider
+          props: {}
+        - id: row_2392
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2390
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Original receipt · page 2 · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+        - id: image_451
+          component: image
+          props:
+            alt: "Page 2: item and supplier details"
+            ratio: "3:4"
+        - id: row_454
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_452
+              component: button
+              props:
+                label: Previous page
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_source
+            - id: button_453
+              component: button
+              props:
+                label: Return to details
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_review
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2394
+          component: text
+          props:
+            text: Northstar · Studio

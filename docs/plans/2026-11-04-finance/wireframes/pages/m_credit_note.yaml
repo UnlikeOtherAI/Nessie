@@ -1,0 +1,187 @@
+documentType: page
+specVersion: "1.1"
+id: m_credit_note
+page:
+  id: m_credit_note
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4634
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4631
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts_page_2
+            - id: icon_4632
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_4633
+              component: heading
+              props:
+                text: OfficeLab · credit note
+                level: 1
+        - id: divider_4638
+          component: divider
+          props: {}
+        - id: row_4637
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4635
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: OfficeLab · credit note · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_4636
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_515
+          component: badge
+          props:
+            text: Credit note · Ready
+            variant: outline
+        - id: paragraph_516
+          component: paragraph
+          props:
+            text: £12.00 GBP credit against receipt OL-1082.
+        - id: section_522
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_ready_unlinked
+          children:
+            - id: stack_519
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_517
+                  component: text
+                  props:
+                    text: Original purchase · OfficeLab
+                - id: text_518
+                  component: text
+                  props:
+                    text: £120.00 · 2 Nov
+                    variant: meta
+            - id: text_520
+              component: text
+              props:
+                text: Open receipt
+            - id: icon_521
+              component: icon
+              props:
+                name: chevron-right
+        - id: row_525
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_523
+              component: button
+              props:
+                label: Link refund transaction
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_refund
+            - id: button_524
+              component: button
+              props:
+                label: View original
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_source
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4639
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4640
+          component: heading
+          props:
+            text: OfficeLab · credit note
+            level: 2
+        - id: paragraph_4641
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4642
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

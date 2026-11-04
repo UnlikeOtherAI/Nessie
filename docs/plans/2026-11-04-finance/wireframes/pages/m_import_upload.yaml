@@ -1,0 +1,157 @@
+documentType: page
+specVersion: "1.1"
+id: m_import_upload
+page:
+  id: m_import_upload
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5510
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5507
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: icon_5508
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5509
+              component: heading
+              props:
+                text: Import transactions
+                level: 1
+        - id: divider_5514
+          component: divider
+          props: {}
+        - id: row_5513
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5511
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Import transactions · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5512
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: stepper_1203
+          component: stepper
+          props:
+            steps:
+              - File
+              - Map fields
+              - Review
+              - Import
+            current: 1
+        - id: select_1204
+          component: select
+          props:
+            label: Destination account
+            options:
+              - Main account · GBP
+              - Euro account · EUR
+        - id: select_1205
+          component: select
+          props:
+            label: File format
+            options:
+              - Detect from file
+              - CSV / TSV / Excel
+              - OFX / QFX / QIF
+              - CAMT.052 / CAMT.053 / MT940
+              - GnuCash / Firefly III / Beancount
+              - Other supported format
+        - id: upload_1206
+          component: upload
+          props:
+            label: Choose statement file
+            hint: A statement import creates transactions only after you review the preview.
+        - id: button_1207
+          component: button
+          props:
+            label: Preview file
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_import_mapping
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5515
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5516
+          component: heading
+          props:
+            text: Import transactions
+            level: 2
+        - id: paragraph_5517
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5518
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

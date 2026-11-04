@@ -1,0 +1,174 @@
+documentType: page
+specVersion: "1.1"
+id: agent_export_done
+page:
+  id: agent_export_done
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_3967
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3964
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_request
+            - id: icon_3965
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_3966
+              component: heading
+              props:
+                text: Your file is ready
+                level: 1
+        - id: divider_3971
+          component: divider
+          props: {}
+        - id: row_3970
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3969
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1683
+          component: paragraph
+          props:
+            text: >-
+              Finance assistant: I created ready-receipts-november.xlsx from 2 ready receipts. I excluded 2
+              needing review and 1 duplicate. Each row retains its original currency.
+        - id: section_1689
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: agent_file
+          children:
+            - id: stack_1686
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_1684
+                  component: text
+                  props:
+                    text: ready-receipts-november.xlsx
+                - id: text_1685
+                  component: text
+                  props:
+                    text: 2 rows · original currencies · prepared from the reviewed selection
+                    variant: meta
+            - id: text_1687
+              component: text
+              props:
+                text: Preview attachment
+            - id: icon_1688
+              component: icon
+              props:
+                name: chevron-right
+        - id: row_1692
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1690
+              component: button
+              props:
+                label: Ask for another format
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_1691
+              component: button
+              props:
+                label: Review source receipts
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: ready_queue
+        - id: paragraph_1693
+          component: paragraph
+          props:
+            text: No external recipient received this file.
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_3972
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_3973
+          component: heading
+          props:
+            text: Your file is ready
+            level: 2
+        - id: paragraph_3974
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_3975
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

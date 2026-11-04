@@ -1,0 +1,284 @@
+documentType: page
+specVersion: "1.1"
+id: m_receipts_page_2
+page:
+  id: m_receipts_page_2
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4211
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4208
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+            - id: icon_4209
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_4210
+              component: heading
+              props:
+                text: Receipts
+                level: 1
+        - id: divider_4215
+          component: divider
+          props: {}
+        - id: row_4214
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4212
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Receipts · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_4213
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: tab_bar_41
+          component: tab_bar
+          props:
+            tabs:
+              - label: All
+                route: m_receipts
+                active: true
+              - label: Needs review
+                route: m_review_queue
+                active: false
+              - label: Ready
+                route: m_ready_queue
+                active: false
+              - label: Duplicates
+                route: m_duplicates
+                active: false
+              - label: Problems
+                route: m_problems
+                active: false
+        - id: section_60
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_47
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_credit_note
+              children:
+                - id: stack_44
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_42
+                      component: text
+                      props:
+                        text: OfficeLab credit note
+                    - id: text_43
+                      component: text
+                      props:
+                        text: 31 Oct · refund for returned paper
+                        variant: meta
+                - id: text_45
+                  component: text
+                  props:
+                    text: £12.00 · Credit note
+                - id: icon_46
+                  component: icon
+                  props:
+                    name: chevron-right
+            - id: section_53
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_failed
+              children:
+                - id: stack_50
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_48
+                      component: text
+                      props:
+                        text: Damaged_scan.pdf
+                    - id: text_49
+                      component: text
+                      props:
+                        text: 29 Oct · original retained
+                        variant: meta
+                - id: text_51
+                  component: text
+                  props:
+                    text: Failed
+                - id: icon_52
+                  component: icon
+                  props:
+                    name: chevron-right
+            - id: section_59
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_review
+              children:
+                - id: stack_56
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_54
+                      component: text
+                      props:
+                        text: Studio internet
+                    - id: text_55
+                      component: text
+                      props:
+                        text: 28 Oct · awaiting supplier check
+                        variant: meta
+                - id: text_57
+                  component: text
+                  props:
+                    text: £48.00 · Needs review
+                - id: icon_58
+                  component: icon
+                  props:
+                    name: chevron-right
+        - id: row_64
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_61
+              component: button
+              props:
+                label: Previous
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+            - id: text_62
+              component: text
+              props:
+                text: 6–8 of 8 documents
+            - id: button_63
+              component: button
+              props:
+                label: Next
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts_page_2
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4216
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4217
+          component: heading
+          props:
+            text: Receipts
+            level: 2
+        - id: paragraph_4218
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4219
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

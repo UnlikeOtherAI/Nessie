@@ -1,0 +1,241 @@
+documentType: page
+specVersion: "1.1"
+id: report_categories
+page:
+  id: report_categories
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_3524
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3521
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: reports
+            - id: icon_3522
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_3523
+              component: heading
+              props:
+                text: Spending by category
+                level: 1
+        - id: divider_3528
+          component: divider
+          props: {}
+        - id: row_3527
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_3525
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Spending by category · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_3526
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1344
+          component: paragraph
+          props:
+            text: November 2026 · GBP · expense transactions and linked refunds
+        - id: chart_1345
+          component: chart
+          props:
+            title: Spending by category
+            chartType: horizontal
+            height: 180
+            data:
+              - 32
+              - 48
+              - 36
+              - 61
+              - 43
+              - 55
+            axes: true
+        - id: section_1358
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_1351
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: transaction
+              children:
+                - id: stack_1348
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_1346
+                      component: text
+                      props:
+                        text: Office supplies
+                    - id: text_1347
+                      component: text
+                      props:
+                        text: £120.00 purchase − £12.00 refund
+                        variant: meta
+                - id: text_1349
+                  component: text
+                  props:
+                    text: £108.00 net
+                - id: icon_1350
+                  component: icon
+                  props:
+                    name: chevron-right
+            - id: section_1357
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 12
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: transaction_split
+              children:
+                - id: stack_1354
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_1352
+                      component: text
+                      props:
+                        text: Meals
+                    - id: text_1353
+                      component: text
+                      props:
+                        text: 1 recorded transaction
+                        variant: meta
+                - id: text_1355
+                  component: text
+                  props:
+                    text: £24.60
+                - id: icon_1356
+                  component: icon
+                  props:
+                    name: chevron-right
+        - id: row_1361
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1359
+              component: button
+              props:
+                label: Change categories
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: categories
+            - id: button_1360
+              component: button
+              props:
+                label: Ask agent to explain changes
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_request
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_3529
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_3530
+          component: heading
+          props:
+            text: Spending by category
+            level: 2
+        - id: paragraph_3531
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_3532
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

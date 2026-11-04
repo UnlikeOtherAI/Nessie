@@ -1,0 +1,152 @@
+documentType: page
+specVersion: "1.1"
+id: payment_new_015
+page:
+  id: payment_new_015
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4136
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4133
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoice_issued
+            - id: icon_4134
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_4135
+              component: heading
+              props:
+                text: Record payment · INV-015
+                level: 1
+        - id: divider_4140
+          component: divider
+          props: {}
+        - id: row_4139
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4137
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Record payment · INV-015 · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_4138
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1764
+          component: paragraph
+          props:
+            text: Oak & Co · £600.00 GBP outstanding
+        - id: input_1765
+          component: input
+          props:
+            label: Amount received · GBP
+            value: "600.00"
+            inputType: text
+        - id: input_1766
+          component: input
+          props:
+            label: Date
+            value: "2026-11-04"
+            inputType: date
+        - id: select_1767
+          component: select
+          props:
+            label: Account
+            options:
+              - Main account · GBP
+        - id: paragraph_1768
+          component: paragraph
+          props:
+            text: >-
+              Link an existing transaction, or record one new incoming entry. This does not charge the
+              customer.
+        - id: button_1769
+          component: button
+          props:
+            label: Record £600.00 payment
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: invoice_015_paid
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4141
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4142
+          component: heading
+          props:
+            text: Record payment · INV-015
+            level: 2
+        - id: paragraph_4143
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4144
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

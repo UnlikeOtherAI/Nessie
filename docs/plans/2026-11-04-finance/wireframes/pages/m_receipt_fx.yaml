@@ -1,0 +1,161 @@
+documentType: page
+specVersion: "1.1"
+id: m_receipt_fx
+page:
+  id: m_receipt_fx
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4622
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4619
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_review_queue
+            - id: icon_4620
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_4621
+              component: heading
+              props:
+                text: Eurotrain · ET-432
+                level: 1
+        - id: divider_4626
+          component: divider
+          props: {}
+        - id: row_4625
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4623
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Eurotrain · ET-432 · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_4624
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_508
+          component: badge
+          props:
+            text: Needs review
+            variant: outline
+        - id: paragraph_509
+          component: paragraph
+          props:
+            text: "Original total: €49.00 EUR · 1 November 2026"
+        - id: alert_510
+          component: alert
+          props:
+            text: >-
+              No EUR → GBP rate is available for this date. The receipt is retained but excluded from GBP
+              summaries.
+            variant: warning
+        - id: row_513
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_511
+              component: button
+              props:
+                label: Review exchange rate
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_exchange_rates
+            - id: button_512
+              component: button
+              props:
+                label: Keep original currency
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_saved
+        - id: paragraph_514
+          component: paragraph
+          props:
+            text: Changing your display language does not convert this amount.
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4627
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4628
+          component: heading
+          props:
+            text: Eurotrain · ET-432
+            level: 2
+        - id: paragraph_4629
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4630
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

@@ -1,0 +1,129 @@
+documentType: page
+specVersion: "1.1"
+id: m_invoice_credited
+page:
+  id: m_invoice_credited
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_6313
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_6310
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_invoices
+            - id: icon_6311
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_6312
+              component: heading
+              props:
+                text: INV-014 · credited
+                level: 1
+        - id: divider_6317
+          component: divider
+          props: {}
+        - id: row_6316
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_6314
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: INV-014 · credited · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_6315
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1776
+          component: paragraph
+          props:
+            text: Invoice credit recorded. The original invoice, payment and credit note remain linked.
+        - id: button_1777
+          component: button
+          props:
+            label: Return to invoice history
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_invoice_history
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_6318
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_6319
+          component: heading
+          props:
+            text: INV-014 · credited
+            level: 2
+        - id: paragraph_6320
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_6321
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

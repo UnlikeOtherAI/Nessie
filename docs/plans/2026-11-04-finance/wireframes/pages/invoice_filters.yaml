@@ -1,0 +1,167 @@
+documentType: page
+specVersion: "1.1"
+id: invoice_filters
+page:
+  id: invoice_filters
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2986
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2983
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoices
+            - id: icon_2984
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_2985
+              component: heading
+              props:
+                text: Filter invoices
+                level: 1
+        - id: divider_2990
+          component: divider
+          props: {}
+        - id: row_2989
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2987
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Filter invoices · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_2988
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: select_923
+          component: select
+          props:
+            label: Status
+            options:
+              - All
+              - Draft
+              - Issued
+              - Partially paid
+              - Paid
+              - Overdue
+              - Cancelled
+        - id: select_924
+          component: select
+          props:
+            label: Customer
+            options:
+              - All customers
+              - Oak & Co
+        - id: select_925
+          component: select
+          props:
+            label: Currency
+            options:
+              - All
+              - GBP
+              - EUR
+        - id: row_928
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_926
+              component: button
+              props:
+                label: Apply filters
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoices
+            - id: button_927
+              component: button
+              props:
+                label: Clear
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoices
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2991
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_2992
+          component: heading
+          props:
+            text: Filter invoices
+            level: 2
+        - id: paragraph_2993
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_2994
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

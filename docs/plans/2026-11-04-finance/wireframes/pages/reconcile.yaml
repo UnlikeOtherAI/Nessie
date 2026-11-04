@@ -1,0 +1,167 @@
+documentType: page
+specVersion: "1.1"
+id: reconcile
+page:
+  id: reconcile
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2865
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2862
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: account
+            - id: icon_2863
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_2864
+              component: heading
+              props:
+                text: Reconcile Main account
+                level: 1
+        - id: divider_2869
+          component: divider
+          props: {}
+        - id: row_2868
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2866
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Reconcile Main account · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_2867
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: grid_831
+          component: grid
+          props:
+            columns: 2
+            gap: 20
+          children:
+            - id: input_829
+              component: input
+              props:
+                label: Statement date
+                value: "2026-11-30"
+                inputType: date
+            - id: input_830
+              component: input
+              props:
+                label: Closing balance · GBP
+                value: "12345.67"
+                inputType: text
+        - id: upload_832
+          component: upload
+          props:
+            label: Attach statement
+            hint: Optional original PDF for this reconciliation.
+        - id: paragraph_833
+          component: paragraph
+          props:
+            text: Match entries already present in the account. Import missing statement transactions first.
+        - id: row_836
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_834
+              component: button
+              props:
+                label: Start matching
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: reconcile_match
+            - id: button_835
+              component: button
+              props:
+                label: Import statement
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: import_upload
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2870
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_2871
+          component: heading
+          props:
+            text: Reconcile Main account
+            level: 2
+        - id: paragraph_2872
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_2873
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

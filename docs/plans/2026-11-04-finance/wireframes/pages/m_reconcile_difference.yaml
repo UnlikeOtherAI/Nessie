@@ -1,0 +1,196 @@
+documentType: page
+specVersion: "1.1"
+id: m_reconcile_difference
+page:
+  id: m_reconcile_difference
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5030
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5027
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_match
+            - id: icon_5028
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5029
+              component: heading
+              props:
+                text: Resolve £24.60 difference
+                level: 1
+        - id: divider_5034
+          component: divider
+          props: {}
+        - id: row_5033
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5031
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Resolve £24.60 difference · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5032
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: alert_848
+          component: alert
+          props:
+            text: The statement and matched entries do not balance yet. No adjustment has been created.
+            variant: warning
+        - id: section_854
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_transaction_split
+          children:
+            - id: stack_851
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_849
+                  component: text
+                  props:
+                    text: Harbour Cafe
+                - id: text_850
+                  component: text
+                  props:
+                    text: Possible missing match · Company card, not Main account
+                    variant: meta
+            - id: text_852
+              component: text
+              props:
+                text: −£24.60
+            - id: icon_853
+              component: icon
+              props:
+                name: chevron-right
+        - id: row_858
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_855
+              component: button
+              props:
+                label: Review matches
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile_match
+            - id: button_856
+              component: button
+              props:
+                label: Correct statement balance
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reconcile
+            - id: button_857
+              component: button
+              props:
+                label: Add missing transaction
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction_new
+        - id: paragraph_859
+          component: paragraph
+          props:
+            text: A difference is never silently written off.
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5035
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5036
+          component: heading
+          props:
+            text: Resolve £24.60 difference
+            level: 2
+        - id: paragraph_5037
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5038
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

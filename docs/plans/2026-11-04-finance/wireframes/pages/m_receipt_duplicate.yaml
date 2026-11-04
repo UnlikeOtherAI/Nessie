@@ -1,0 +1,159 @@
+documentType: page
+specVersion: "1.1"
+id: m_receipt_duplicate
+page:
+  id: m_receipt_duplicate
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4598
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4595
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_duplicates
+            - id: icon_4596
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_4597
+              component: heading
+              props:
+                text: OfficeLab · email copy
+                level: 1
+        - id: divider_4602
+          component: divider
+          props: {}
+        - id: row_4601
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4599
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: OfficeLab · email copy · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_4600
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: badge_489
+          component: badge
+          props:
+            text: Duplicate
+            variant: outline
+        - id: paragraph_490
+          component: paragraph
+          props:
+            text: You chose OfficeLab.pdf as the document to keep. This copy is excluded from spending totals.
+        - id: button_491
+          component: button
+          props:
+            label: Open kept receipt
+            variant: primary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_receipt_ready_unlinked
+        - id: row_494
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_492
+              component: button
+              props:
+                label: View comparison
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_duplicate_compare
+            - id: button_493
+              component: button
+              props:
+                label: Decision history
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_duplicate_history
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4603
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4604
+          component: heading
+          props:
+            text: OfficeLab · email copy
+            level: 2
+        - id: paragraph_4605
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4606
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

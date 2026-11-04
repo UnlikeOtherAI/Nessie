@@ -1,0 +1,165 @@
+documentType: page
+specVersion: "1.1"
+id: agent_send
+page:
+  id: agent_send
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4027
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4024
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoice_issued
+            - id: icon_4025
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_4026
+              component: heading
+              props:
+                text: Send invoice to Oak & Co
+                level: 1
+        - id: divider_4031
+          component: divider
+          props: {}
+        - id: row_4030
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4029
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1713
+          component: paragraph
+          props:
+            text: "Finance assistant: I can send INV-015 as a PDF using your connected Studio mailbox."
+        - id: table_1714
+          component: table
+          props:
+            columns:
+              - key: c0
+                label: Field
+              - key: c1
+                label: Value
+            rows:
+              - c0: To
+                c1: accounts@oak.example
+              - c0: Subject
+                c1: Invoice INV-015 from Northstar Studio
+              - c0: Attachment
+                c1: INV-015.pdf · £600.00 GBP
+        - id: input_1715
+          component: input
+          props:
+            label: Message
+            value: Please find invoice INV-015 attached, due 18 November.
+            inputType: text
+        - id: paragraph_1716
+          component: paragraph
+          props:
+            text: Use the existing Nessie message approval. Nothing has been sent yet.
+        - id: row_1720
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1717
+              component: button
+              props:
+                label: Send this message
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_sent
+            - id: button_1718
+              component: button
+              props:
+                label: Edit message
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: agent_request
+            - id: button_1719
+              component: button
+              props:
+                label: Do not send
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoice_issued
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4032
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 360
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4033
+          component: heading
+          props:
+            text: Send invoice to Oak & Co
+            level: 2
+        - id: paragraph_4034
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4035
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

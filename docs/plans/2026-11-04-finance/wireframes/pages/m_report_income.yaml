@@ -1,0 +1,201 @@
+documentType: page
+specVersion: "1.1"
+id: m_report_income
+page:
+  id: m_report_income
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5653
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5650
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_reports
+            - id: icon_5651
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5652
+              component: heading
+              props:
+                text: Income and spending
+                level: 1
+        - id: divider_5657
+          component: divider
+          props: {}
+        - id: row_5656
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5654
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Income and spending · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_5655
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_1332
+          component: paragraph
+          props:
+            text: 1–30 November 2026 · GBP · transaction date · Europe/London
+        - id: row_1336
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: stat_1333
+              component: stat
+              props:
+                label: Income
+                value: £2,400.00
+            - id: stat_1334
+              component: stat
+              props:
+                label: Spending
+                value: £1,250.00
+            - id: stat_1335
+              component: stat
+              props:
+                label: Difference
+                value: £1,150.00
+        - id: chart_1337
+          component: chart
+          props:
+            title: Recorded income and spending
+            chartType: bar
+            height: 180
+            data:
+              - 32
+              - 48
+              - 36
+              - 61
+              - 43
+              - 55
+            axes: true
+        - id: paragraph_1338
+          component: paragraph
+          props:
+            text: "Savings rate: 47.9% of recorded income. This is not statutory profit or tax due."
+        - id: alert_1339
+          component: alert
+          props:
+            text: >-
+              One EUR receipt lacks a rate and is excluded. Unlinked receipts and unpaid invoices are not cash
+              movements.
+            variant: warning
+        - id: row_1343
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1340
+              component: button
+              props:
+                label: Inspect source transactions
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transactions
+            - id: button_1341
+              component: button
+              props:
+                label: Resolve missing rate
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_exchange_rates
+            - id: button_1342
+              component: button
+              props:
+                label: Ask agent about this report
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5658
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_5659
+          component: heading
+          props:
+            text: Income and spending
+            level: 2
+        - id: paragraph_5660
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_5661
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

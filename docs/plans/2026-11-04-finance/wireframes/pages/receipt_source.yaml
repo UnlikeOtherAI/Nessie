@@ -1,0 +1,111 @@
+documentType: page
+specVersion: "1.1"
+id: receipt_source
+page:
+  id: receipt_source
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_2380
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2377
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_review
+            - id: icon_2378
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_2379
+              component: heading
+              props:
+                text: Original receipt
+                level: 1
+        - id: divider_2384
+          component: divider
+          props: {}
+        - id: row_2383
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2381
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Original receipt · Studio team
+                - type: navigation
+                  targetRoute: agent_request
+        - id: paragraph_446
+          component: paragraph
+          props:
+            text: OfficeLab.pdf · original uploaded 2 November · page 1 of 2
+        - id: image_447
+          component: image
+          props:
+            alt: "Original OfficeLab receipt: Paper 2 × £50.00; net £100.00; VAT £20.00; total £120.00"
+            ratio: "3:4"
+        - id: row_450
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_448
+              component: button
+              props:
+                label: Next page
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_source_2
+            - id: button_449
+              component: button
+              props:
+                label: Return to details
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: receipt_review
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_2385
+          component: text
+          props:
+            text: Northstar · Studio

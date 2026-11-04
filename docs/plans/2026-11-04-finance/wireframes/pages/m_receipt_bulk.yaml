@@ -1,0 +1,169 @@
+documentType: page
+specVersion: "1.1"
+id: m_receipt_bulk
+page:
+  id: m_receipt_bulk
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_4670
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4667
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+            - id: icon_4668
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_4669
+              component: heading
+              props:
+                text: Selected receipts
+                level: 1
+        - id: divider_4674
+          component: divider
+          props: {}
+        - id: row_4673
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_4671
+              component: button
+              props:
+                label: Ask agent
+                variant: secondary
+                size: lg
+              interaction:
+                - type: set_state
+                  scope: app
+                  stateKey: finance_context
+                  value: Selected receipts · Studio team
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: button_4672
+              component: button
+              props:
+                label: Help
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: paragraph_542
+          component: paragraph
+          props:
+            text: 3 selected receipts from the current filter. Unselected pages are not included.
+        - id: checkbox_543
+          component: checkbox
+          props:
+            label: OfficeLab · £120.00 · Needs review
+            checked: true
+        - id: checkbox_544
+          component: checkbox
+          props:
+            label: Eurotrain · €49.00 · Needs review
+            checked: true
+        - id: checkbox_545
+          component: checkbox
+          props:
+            label: Harbour Cafe · £24.60 · Ready
+            checked: true
+        - id: row_549
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_546
+              component: button
+              props:
+                label: Ask agent about these 3
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_review
+            - id: button_547
+              component: button
+              props:
+                label: Change category
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_bulk_category
+            - id: button_548
+              component: button
+              props:
+                label: Clear selection
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_4675
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_4676
+          component: heading
+          props:
+            text: Selected receipts
+            level: 2
+        - id: paragraph_4677
+          component: paragraph
+          props:
+            text: >-
+              Work with the selected team’s records. Open a row for its details, use Back to return, or ask an
+              agent about the current page. Dates and numbers follow your Nessie locale.
+        - id: button_4678
+          component: button
+          props:
+            label: Close help
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help
