@@ -185,7 +185,7 @@ export const registerCommsCustomerAuthorityRoutes = (
           deepCrm: deepCrmConnectionFor(deps),
         })
         await provider.prepare?.()
-        // Choosing DeepCRM is what gives the team's agents its tools: read
+        // Refresh the team's agent tools with the mapping: read
         // DeepCRM's own list as the saving person before anything is written.
         const person = deepCrmSessionPerson(actor, team)
         if (!person) {

@@ -340,3 +340,25 @@ withDeepCrmSeed('automatic CRM setup retries an outage without replacing the tea
   assert.equal((await s.prisma.commsCrmAuthority.findFirstOrThrow({ where: { teamId: s.teamId } })).id, binding.id)
   assert.equal((await syncStateOf(s)).enabled, true)
 })
+
+withDeepCrmSeed('automatic linking never borrows an administrator or binds another UOA team', async (s) => {
+  const member = await actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' })
+  const { app, deps, as } = routeApp(s, member)
+  const probe = scriptedProbe(async () => { throw new Error('A member cannot provision agent tools') })
+  registerCommsCustomerAuthorityRoutes(app, deps, {
+    readTools: probe, resolveProvider: async () => { throw new Error('A member cannot provision the CRM schema') },
+  })
+  const read = () => app.inject({ method: 'GET', url: '/api/comms/crm-authorities' })
+  const response = await read()
+  assert.equal(response.statusCode, 200, response.body)
+  assert.equal(response.json().data.authorities[0]?.provider, 'deepcrm')
+  assert.equal(await instanceOf(s), null)
+  assert.equal(probe.calls.length, 0)
+  await s.prisma.commsCrmAuthority.deleteMany({ where: { teamId: s.teamId } })
+  as({ ...member, actionContext: { ...member.actionContext,
+    uoaIdentity: { ...member.actionContext.uoaIdentity!, teamId: 'another-uoa-team' } } })
+  const mismatched = await read()
+  assert.equal(mismatched.statusCode, 200, mismatched.body)
+  assert.deepEqual(mismatched.json().data.authorities, [])
+  assert.equal(await s.prisma.commsCrmAuthority.count({ where: { teamId: s.teamId } }), 0)
+})
