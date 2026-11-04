@@ -230,15 +230,16 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   // An agent conversation answers the existing call control with a live voice
   // call. A shared room's General thread retains its provider-linked meeting.
   const voiceCall = usePersonalAssistantCall()
-  const voiceCapability = useVoiceCapability()
   const voiceTarget = isPersonalAssistantConversation || !activeThreadId
     ? null : (inConversation && conversationThreadAgent
       ? { agentId: conversationThreadAgent.id, threadId: activeThreadId }
       : activeChannel?.type === 'dm' && conversationAgent
         ? { agentId: conversationAgent.id, threadId: activeThreadId }
         : null)
-  const voiceCallSupported = Boolean(isPersonalAssistantConversation || voiceTarget)
-    && voiceCapability.data?.available === true
+  const agentCallable = Boolean(isPersonalAssistantConversation || voiceTarget)
+  // Only an agent conversation offers a voice call, so only one asks.
+  const voiceCapability = useVoiceCapability({ enabled: agentCallable })
+  const voiceCallSupported = agentCallable && voiceCapability.data?.available === true
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false)
   const onCallButton = () => {
     if (!voiceCallSupported) {

@@ -1,0 +1,14 @@
+{
+  "label": "Reġistrazzjoni għan-newsletter",
+  "title": "Irċievi l-aġġornamenti ta’ Nessie",
+  "description": "Aħbarijiet u aġġornamenti dwar il-prodott minn Nessie.",
+  "requiredNote": "jindika li huwa meħtieġ",
+  "emailLabel": "Indirizz tal-email",
+  "submit": "Abbona fin-newsletter",
+  "success": "Kważi lesti. Bgħatnielek email – jekk jogħġbok ikkonferma l-indirizz tiegħek billi tagħfas il-link fiha.",
+  "errors": {
+    "email": "Jekk jogħġbok daħħal indirizz tal-email validu.",
+    "failed": "Xi ħaġa marret ħażin. Jekk jogħġbok erġa’ pprova.",
+    "required": "Dan il-qasam huwa meħtieġ."
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Dette er et utkast.</strong> Det beskriver hvordan Nessie faktisk fungerer i dag, men det er ikke gjennomgått av en jurist, og Nessie er ikke lansert ennå. Se på det som en intensjonserklæring, ikke som en ferdig avtale.",
+  "parties": {
+    "heading": "1. Hvem du inngår avtale med",
+    "company": "Nessie er laget av <strong>UnlikeOtherAI s.r.o.</strong>, et selskap registrert i Tsjekkia. I disse vilkårene betyr «vi» og «oss» dette selskapet, og «du» betyr personen eller organisasjonen som bruker Nessie."
+  },
+  "cloud": {
+    "heading": "2. Bruk av Nessie Cloud",
+    "scope": "Disse vilkårene gjelder Nessie Cloud: vi drifter Nessie for deg, og du betaler oss et månedlig gebyr."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: kontoer og pålogging",
+    "sso": "Nessie Cloud har ingen egne passord. Du logger inn via <strong>UnlikeOtherAI SSO</strong>, som er autoriteten for hvem du er, hvilken organisasjon du tilhører og hvilke team du er med i. Kontoen din, profilen din og organisasjonens medlemskap opprettes og endres der, ikke i Nessie.",
+    "consequences": "Det får tre praktiske følger. Administratorene dine i UnlikeOtherAI styrer hvem som får tilgang til Nessie-tenanten din. Fjerner du noen der, mister vedkommende tilgangen her. Og hvis du lukker UnlikeOtherAI-kontoen din, mister du tilgangen til Nessie Cloud samtidig.",
+    "responsibility": "Du er ansvarlig for det som skjer under organisasjonens kontoer. Gi oss beskjed på <contact>{{email}}</contact> hvis du tror at en konto er misbrukt."
+  },
+  "use": {
+    "heading": "4. Akseptabel bruk",
+    "intro": "Uansett hvordan du bruker Nessie, må du ikke:",
+    "items": [
+      "bryte loven med det, eller bruke det til å hjelpe andre med å bryte loven;",
+      "bruke det til å trakassere, svindle, utgi deg for å være andre eller skade folk — blant annet ved å la en agent sende e-post som later som den er noen den ikke er;",
+      "forsøke å få tilgang til en annen kundes data, bryte deg ut av tenanten din eller forstyrre isolasjonen mellom organisasjoner;",
+      "koble til en postboks, en kalender, en MCP-server eller noen annen konto du ikke har lov til å koble til;",
+      "rette en agents verktøy mot infrastruktur du ikke kontrollerer, for å angripe eller overbelaste den;",
+      "videreselge eller omprofilere Nessie Cloud, eller bruke det som bakgrunnssystem for et konkurrerende produkt."
+    ],
+    "credentials": "Nessie prøver å holde legitimasjon unna samtaler: en skanner avviser meldinger som ser ut til å inneholde en hemmelighet, og tilbyr i stedet å lagre verdien i et hvelv. Det er et sikkerhetsnett, ikke en garanti. Det er fortsatt ditt ansvar å holde legitimasjon unna chatten."
+  },
+  "fees": {
+    "heading": "5. Gebyrer, fakturering og skatt",
+    "intro": "Nessie Cloud faktureres månedlig. De publiserte prisene er:",
+    "table": {
+      "columns": {
+        "what": "Hva",
+        "price": "Pris",
+        "counted": "Hvordan det telles"
+      },
+      "rows": [
+        {
+          "what": "Personer",
+          "price": "3 € per bruker / måned",
+          "counted": "Per menneskelig bruker i organisasjonen din."
+        },
+        {
+          "what": "Lagring",
+          "price": "10 € per TB / måned",
+          "counted": "Én regning for hele teamet. Den multipliseres aldri med antall brukere."
+        },
+        {
+          "what": "AI-ansatte",
+          "price": "Ingen setepris",
+          "counted": "Agenter opptar ikke noe sete, uansett hvor mange du oppretter."
+        },
+        {
+          "what": "Inferens",
+          "price": "Per token",
+          "counted": "Belastes bare når en agent kjører på modeller vi leverer."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Du kan bruke dine egne AI-kontoer.</strong> Hvis du kobler til AI-kontoer du allerede betaler for — også abonnementer — kjører agentene dine på dem, og vi tar ingen ekstra betaling for den inferensen. Du betaler leverandøren din direkte, på deres vilkår. Bruker du modellene vi leverer i stedet, fakturerer vi per token.",
+    "ledger": "Nessie registrerer hvert modellkall i en token-kostnadsjournal: leverandør, modell, antall tokens og en estimert kostnad, fordelt på organisasjon, team, prosjekt, kanal, agent og person. Det er denne journalen bruksavgiftene bygger på, og du kan se den.",
+    "billing": "Selve faktureringen ligger i UnlikeOtherAI, ikke i Nessie. Oppgjøret ditt, abonnementet ditt og betalingsopplysningene dine finnes der, og kortbetalinger behandles av Stripe. Nessie har ingen kortopplysninger, intet abonnement og ingen egen faktura."
+  },
+  "data": {
+    "heading": "6. Dataene dine, og hvem som eier dem",
+    "ownership": "<strong>Innholdet ditt forblir ditt.</strong> Meldinger, filer, dokumenter, oppgaver, agentoppsett og alt annet du legger inn i Nessie tilhører deg. Vi gjør ikke krav på eierskap til det, og vi selger det ikke.",
+    "processing": "Vi behandler det for å drifte tjenesten: for å lagre og levere det, for å sende det til modellleverandøren som distribusjonen din er satt opp med når en agent kjører, for å indeksere det slik at agenter og søk kan finne det, og for å føre revisjonssporet og kostnadsjournalen som produktet er bygget rundt. Hva som skjer med personopplysninger, og hvem andre som berører dem, står i <privacy>personvernerklæringen</privacy>.",
+    "selfHosted": "Hvis du drifter selv, har vi ingenting av det. Det ligger på din infrastruktur, og vi ser det aldri."
+  },
+  "agents": {
+    "heading": "7. AI-ansatte, og hva du er ansvarlig for",
+    "software": "Nessies agenter er programvare. De er ikke mennesker, ikke ansatte og ikke profesjonelle rådgivere. De lager svar ved å spørre en språkmodell, noe som betyr at svaret kan være feil, ufullstendig eller oppdiktet — og feil på en måte som høres selvsikker ut.",
+    "responsibility": "<strong>Du er ansvarlig for det agentene dine gjør.</strong> Du bestemmer hvilke agenter som finnes, hva de kan nå, hvilke verktøy de har, hvilke postbokser de kan bruke, og hva som kjører uten at et menneske ser på det først. Nessie gir deg godkjenningsporter som holder tilbake konsekvensrike handlinger til noen godkjenner dem, et revisjonsspor over hva hver agent gjorde og hva som ble avvist, og tilgangsstyring per agent slik at en agent bare ser kanalene, prosjektene og dokumentene du ga den. Om du slår på disse beskyttelsene, og hvor du setter grensen, er din avgjørelse.",
+    "actions": "Agenter kan sende e-post fra en ekte adresse, svare i en postboks du har koblet til, kalle eksterne verktøy og handle i andre systemer. Når de gjør det, er det organisasjonen din som handler. Bruk ikke agentsvar til noe juridisk, medisinsk, økonomisk eller sikkerhetskritisk uten at en kvalifisert person sjekker det."
+  },
+  "availability": {
+    "heading": "8. Tilgjengelighet og støtte",
+    "intro": "Vi vil at Nessie Cloud skal være pålitelig, og vi sier heller hva vi ikke lover enn å love noe vi ikke kan holde.",
+    "items": [
+      "<strong>Det er ingen forpliktelse til oppetid.</strong> Vi publiserer ingen SLA, og vi skylder ingen tjenestekreditter.",
+      "Vi tar i bruk endringer i Nessie Cloud fortløpende. Vi kan endre, legge til eller fjerne funksjoner, og noe du stoler på kan fungere annerledes etter en oppdatering.",
+      "Deler av Nessie er avhengige av tjenester vi ikke drifter — modellleverandører, e-postleverandører, nettleser- og søkeleverandører, identitet. Når en av dem er nede eller avviser en forespørsel, slutter den delen av Nessie å fungere, og vi kan ikke rette det for deg.",
+      "Støtte gis på e-post til <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Garantier",
+    "disclaimer": "For Nessie Cloud leverer vi tjenesten med rimelig dyktighet og omsorg. Utover det, og så langt loven tillater, gir vi ingen garanti: ikke for at tjenesten vil være uavbrutt eller feilfri, ikke for at den vil oppfylle kravene dine, og ikke for at noe en AI-modell produserer gjennom den vil være riktig."
+  },
+  "liability": {
+    "heading": "10. Ansvar",
+    "mandatory": "Ingenting her begrenser ansvar som ikke kan begrenses ved lov — blant annet ansvar for dødsfall eller personskade forårsaket av uaktsomhet, og for svindel.",
+    "exclusions": "Med forbehold for dette, og så langt loven tillater, er vi ikke ansvarlige for indirekte tap, særskilte tap, tilfeldige tap eller følgetap, for tapt fortjeneste, tapt omsetning eller tapt forretning, eller for tap eller ødeleggelse av data, selv om vi ble gjort oppmerksom på at tapet var mulig."
+  },
+  "termination": {
+    "heading": "11. Opphør",
+    "ending": "Du kan slutte å bruke Nessie Cloud når som helst ved å si opp abonnementet ditt. Vi kan suspendere eller avslutte tilgangen din hvis du bryter disse vilkårene, hvis gebyrer ikke betales, eller hvis loven krever det. Når det er rimelig, sier vi fra først og gir deg en mulighet til å rette opp i det.",
+    "discontinuation": "Hvis vi slutter helt å tilby Nessie Cloud, varsler vi deg og gir deg en frist til å hente ut dataene dine."
+  },
+  "changes": {
+    "heading": "12. Endringer i disse vilkårene",
+    "update": "Vi kan oppdatere disse vilkårene. Når en endring har vesentlig betydning for kunder av Nessie Cloud, sier vi fra før den trer i kraft, og den oppdaterte versjonen publiseres på denne siden med dato. Hvis du ikke godtar en endring, er ditt rettsmiddel å slutte å bruke Nessie Cloud og si opp."
+  },
+  "law": {
+    "heading": "13. Lovvalg og verneting",
+    "governing": "Disse vilkårene reguleres av lovgivningen i <strong>Tsjekkia</strong>, og domstolene i Tsjekkia har eksklusiv jurisdiksjon over enhver tvist som oppstår av dem eller av bruken din av Nessie. Hvis du er forbruker, fratar ikke dette deg noen beskyttelse du har etter preseptorisk lovgivning i landet du bor i.",
+    "severability": "Hvis noen del av disse vilkårene viser seg å være ugyldig eller ikke kan håndheves, forblir resten i kraft."
+  },
+  "contact": {
+    "heading": "14. Kontakt",
+    "write": "Skriv til <contact>{{email}}</contact> om alt på denne siden."
+  }
+}

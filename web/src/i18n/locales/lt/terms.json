@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>Tai projektas.</strong> Jame aprašyta, kaip Nessie iš tikrųjų veikia šiandien, tačiau jo neperžiūrėjo teisininkas, o Nessie dar nepaleista. Laikykite jį ketinimų pareiškimu, o ne galutine sutartimi.",
+  "parties": {
+    "heading": "1. Su kuo susitariate",
+    "company": "Nessie kuria <strong>UnlikeOtherAI s.r.o.</strong>, Čekijos Respublikoje įregistruota bendrovė. Šiose sąlygose „mes“ ir „mus“ reiškia šią bendrovę, o „jūs“ – asmenį ar organizaciją, naudojančią Nessie."
+  },
+  "cloud": {
+    "heading": "2. Nessie Cloud naudojimas",
+    "scope": "Šios sąlygos taikomos Nessie Cloud: Nessie jums paleidžiame mes, o jūs mokate mums mėnesinį mokestį."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: paskyros ir prisijungimas",
+    "sso": "Nessie Cloud neturi savo slaptažodžių. Prisijungiate per <strong>UnlikeOtherAI SSO</strong> – ji nustato, kas jūs esate, kuriai organizacijai priklausote ir kuriose komandose dalyvaujate. Jūsų paskyra, profilis ir narystė organizacijoje kuriami ir keičiami ten, o ne Nessie.",
+    "consequences": "Tai turi tris praktines pasekmes. Jūsų administratoriai UnlikeOtherAI valdo, kas gali pasiekti jūsų Nessie nuomininką. Pašalinus ką nors ten, jo prieiga čia nutrūksta. O jei uždarysite savo UnlikeOtherAI paskyrą, kartu prarasite prieigą prie Nessie Cloud.",
+    "responsibility": "Jūs atsakote už tai, kas vyksta jūsų organizacijos paskyrose. Jei manote, kad paskyra buvo panaudota netinkamai, pranešite mums adresu <contact>{{email}}</contact>."
+  },
+  "use": {
+    "heading": "4. Leidžiamas naudojimas",
+    "intro": "Kad ir kaip naudotumėte Nessie, negalima:",
+    "items": [
+      "pažeisti su ja įstatymų arba padėti kitam juos pažeisti;",
+      "naudoti jos žmonėms priekabiauti, apgauti, apsimesti kitu ar jiems kenkti, įskaitant tai, kad agentas siunčia el. laiškus, apsimetančius kitu asmeniu;",
+      "bandyti pasiekti kito kliento duomenis, išeiti iš savo nuomininko ribų ar trikdyti organizacijų atskyrimą;",
+      "prijungti pašto dėžutės, kalendoriaus, MCP serverio ar bet kurios kitos paskyros, kurią jungti neturite teisės;",
+      "nukreipti agento įrankių į infrastruktūrą, kurios nevaldote, siekiant ją užpulti ar perkrauti;",
+      "perparduoti Nessie Cloud, keisti jos prekių ženklą ar naudoti ją kaip konkuruojančio produkto užnugarį."
+    ],
+    "credentials": "Nessie stengiasi neįsileisti prisijungimo duomenų į pokalbius: skaitytuvas atmeta žinutes, kurios atrodo turinčios paslaptį, ir pasiūlo vertę išsaugoti saugykloje. Tai apsaugos tinklas, o ne garantija. Prisijungimo duomenų nepaviešinimas pokalbyje vis tiek yra jūsų atsakomybė."
+  },
+  "fees": {
+    "heading": "5. Mokesčiai, atsiskaitymas ir mokesčiai valstybei",
+    "intro": "Nessie Cloud apmokestinama kas mėnesį. Skelbiamos kainos:",
+    "table": {
+      "columns": {
+        "what": "Kas",
+        "price": "Kaina",
+        "counted": "Kaip skaičiuojama"
+      },
+      "rows": [
+        {
+          "what": "Žmonės",
+          "price": "3 € už naudotoją per mėnesį",
+          "counted": "Už kiekvieną jūsų organizacijos naudotoją žmogų."
+        },
+        {
+          "what": "Saugykla",
+          "price": "10 € už TB per mėnesį",
+          "counted": "Viena sąskaita visai komandai. Ji niekada nedauginama iš naudotojų skaičiaus."
+        },
+        {
+          "what": "DI darbuotojai",
+          "price": "Be mokesčio už vietą",
+          "counted": "Agentai neužima vietos, kad ir kiek jų sukurtumėte."
+        },
+        {
+          "what": "Inferencija",
+          "price": "Pagal žetonus",
+          "counted": "Apmokestinama tik tada, kai agentas veikia su mūsų teikiamais modeliais."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Galite naudoti savo DI paskyras.</strong> Jei prijungsite jau apmokamas DI paskyras, įskaitant prenumeratas, jūsų agentai veiks su jomis, o už šią inferenciją mes jokio mokesčio nepridėsime. Savo teikėjui mokate tiesiogiai, pagal jo sąlygas. Jei vietoj to naudojate mūsų teikiamus modelius, apmokestiname pagal žetonus.",
+    "ledger": "Nessie įrašo kiekvieną modelio iškvietimą į žetonų sąnaudų žurnalą: teikėją, modelį, žetonų skaičių ir apskaičiuotas sąnaudas, suskirstytas pagal organizaciją, komandą, projektą, kanalą, agentą ir asmenį. Pagal šį žurnalą skaičiuojami mokesčiai už naudojimą, ir jūs jį matote.",
+    "billing": "Pats atsiskaitymas vyksta UnlikeOtherAI, o ne Nessie viduje. Jūsų ataskaita, prenumerata ir mokėjimo duomenys laikomi ten, o kortelių mokėjimus apdoroja Stripe. Nessie pati nesaugo nei kortelės duomenų, nei prenumeratos, nei sąskaitų faktūrų."
+  },
+  "data": {
+    "heading": "6. Jūsų duomenys ir kam jie priklauso",
+    "ownership": "<strong>Jūsų turinys lieka jūsų.</strong> Žinutės, failai, dokumentai, užduotys, agentų konfigūracija ir viskas, ką įkeliate į Nessie, priklauso jums. Mes nepretenduojame į jų nuosavybę ir jų neparduodame.",
+    "processing": "Juos tvarkome tam, kad paslauga veiktų: kad juos saugotume ir pateiktume, perduotume jūsų diegimui sukonfigūruotam modelio teikėjui, kai veikia agentas, indeksuotume, kad agentai ir paieška juos rastų, ir vestume audito pėdsaką bei sąnaudų žurnalą, kuriais grindžiamas produktas. Kas vyksta su asmens duomenimis ir kas dar su jais susiduria, aprašyta <privacy>privatumo politikoje</privacy>.",
+    "selfHosted": "Jei diegiate patys, mes jų neturime. Jie yra jūsų infrastruktūroje, ir mes jų niekada nematome."
+  },
+  "agents": {
+    "heading": "7. DI darbuotojai ir už ką atsakote jūs",
+    "software": "Nessie agentai yra programinė įranga. Jie nėra žmonės, darbuotojai ar profesionalūs patarėjai. Rezultatą jie sukuria kreipdamiesi į kalbos modelį, todėl rezultatas gali būti klaidingas, neišsamus ar išgalvotas, ir klaidingas taip, kad skamba užtikrintai.",
+    "responsibility": "<strong>Jūs atsakote už tai, ką daro jūsų agentai.</strong> Jūs sprendžiate, kokie agentai egzistuoja, ką jie gali pasiekti, kokius įrankius turi, kokias pašto dėžutes gali naudoti ir kas vykdoma be to, kad prieš tai kas nors tai peržiūrėtų. Nessie suteikia jums patvirtinimo vartus, kurie sulaiko reikšmingus veiksmus, kol kas nors juos patvirtins, audito pėdsaką apie tai, ką kiekvienas agentas padarė ir kas buvo atmesta, ir apribojimus kiekvienam agentui, kad jis matytų tik tuos kanalus, projektus ir dokumentus, kuriuos jam davėte. Ar šias apsaugas įjungiate ir kur brėžiate ribą, sprendžiate jūs.",
+    "actions": "Agentai gali siųsti el. laiškus iš tikro adreso, atsakyti jūsų prijungtoje pašto dėžutėje, kviesti išorinius įrankius ir veikti kitose sistemose. Kai jie tai daro, veikia jūsų organizacija. Nenaudokite agento rezultato jokiam teisiniam, medicininiam, finansiniam ar saugai svarbiam tikslui, jei jo nepatikrino kvalifikuotas asmuo."
+  },
+  "availability": {
+    "heading": "8. Prieinamumas ir pagalba",
+    "intro": "Norime, kad Nessie Cloud būtų patikima, ir verčiau pasakysime, ko nežadame, nei pažadėsime tai, ko negalime ištesėti.",
+    "items": [
+      "<strong>Veikimo laiko įsipareigojimo nėra.</strong> Neskelbiame paslaugų lygio susitarimo (SLA) ir neprivalome mokėti paslaugų kreditų.",
+      "Pakeitimus į Nessie Cloud diegiame nuolat. Galime keisti, pridėti ar pašalinti funkcijas, ir tai, kuo pasikliaujate, po atnaujinimo gali veikti kitaip.",
+      "Kai kurios Nessie dalys priklauso nuo paslaugų, kurių mes nevaldome, – modelių teikėjų, pašto teikėjų, naršyklės ir paieškos teikėjų, tapatybės paslaugos. Kai viena iš jų neveikia arba atmeta užklausą, ta Nessie dalis nustoja veikti, ir mes to už jus ištaisyti negalime.",
+      "Pagalba teikiama el. paštu <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Garantijos",
+    "disclaimer": "Nessie Cloud paslaugą teikiame su pagrįstu sumanumu ir rūpestingumu. Daugiau nieko, kiek leidžia įstatymai, negarantuojame: nei kad paslauga veiks be pertrūkių ar be klaidų, nei kad ji atitiks jūsų reikalavimus, nei kad viskas, ką per ją sukuria DI modelis, bus tikslu."
+  },
+  "liability": {
+    "heading": "10. Atsakomybė",
+    "mandatory": "Niekas čia neriboja atsakomybės, kurios pagal įstatymus apriboti negalima, įskaitant atsakomybę už mirtį ar kūno sužalojimą, padarytą dėl neatsargumo, ir už sukčiavimą.",
+    "exclusions": "Atsižvelgiant į tai ir kiek leidžia įstatymai, neatsakome už netiesioginius, ypatinguosius, atsitiktinius ar pasekminius nuostolius, už negautą pelną, negautas pajamas ar prarastą verslą, taip pat už duomenų praradimą ar sugadinimą, net jei mums buvo pranešta, kad toks nuostolis galimas."
+  },
+  "termination": {
+    "heading": "11. Nutraukimas",
+    "ending": "Bet kada galite nustoti naudoti Nessie Cloud, atšaukdami prenumeratą. Mes galime sustabdyti arba nutraukti jūsų prieigą, jei pažeidžiate šias sąlygas, jei nesumokami mokesčiai arba jei to reikalauja įstatymai. Kai tai pagrįsta, pirmiausia jus informuosime ir suteiksime galimybę pataisyti padėtį.",
+    "discontinuation": "Jei nustosime siūlyti Nessie Cloud visiškai, pranešime jums ir suteiksime laiko išsiimti savo duomenis."
+  },
+  "changes": {
+    "heading": "12. Šių sąlygų pakeitimai",
+    "update": "Galime atnaujinti šias sąlygas. Kai pakeitimas iš esmės paveikia Nessie Cloud klientus, pranešime jums prieš jam įsigaliojant, o atnaujinta versija bus paskelbta šiame puslapyje su data. Jei pakeitimui nepritariate, jūsų teisių gynimo priemonė – nustoti naudoti Nessie Cloud ir atšaukti prenumeratą."
+  },
+  "law": {
+    "heading": "13. Taikytina teisė ir jurisdikcija",
+    "governing": "Šias sąlygas reglamentuoja <strong>Čekijos Respublikos</strong> teisė, o Čekijos Respublikos teismai turi išimtinę jurisdikciją spręsti bet kokį ginčą, kylantį iš jų ar iš jūsų naudojimosi Nessie. Jei esate vartotojas, tai nepanaikina jokios apsaugos, kurią turite pagal imperatyviąsias jūsų gyvenamosios šalies teisės normas.",
+    "severability": "Jei kuri nors šių sąlygų dalis pripažįstama neįgyvendinama, likusi dalis lieka galioti."
+  },
+  "contact": {
+    "heading": "14. Kontaktai",
+    "write": "Dėl bet ko, kas parašyta šiame puslapyje, rašykite adresu <contact>{{email}}</contact>."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "intro": "Az executor egy általad irányított számítógépet köt össze a Nessie-vel. Az operációs rendszer azon fiókja alatt telepítsd, amelynek fájljait és programjait használnia kell. Nincs szükséged Node.js-re vagy forráskód-másolatra.",
+  "macos": {
+    "heading": "macOS",
+    "cli": "A CLI macOS 15-öt vagy újabbat igényel Apple Silicon-on:",
+    "apps": "A teljes Nessie asztali alkalmazáshoz, vagy az önálló executorhoz a helyi engedélyek ablakával:",
+    "choose": "Válaszd ki a használni kívánt felületet. Minden párosításhoz egy felügyelőt futtass. Az executor alkalmazásban a <strong>Beállítások → Nessie Executor megnyitása, amikor bejelentkezem</strong> vezérli az automatikus indítást."
+  },
+  "debian": {
+    "heading": "Debian és Ubuntu",
+    "intro": "Használd az aláírt APT-tárolót x86_64 Debian 12+ vagy Ubuntu 22.04+ rendszeren:"
+  },
+  "fedora": {
+    "heading": "Fedora, Rocky Linux és AlmaLinux",
+    "intro": "Használd az aláírt RPM-tárolót x86_64 Fedora vagy Rocky Linux / AlmaLinux 9+ rendszeren:",
+    "services": "A Linux háttérszolgáltatásokhoz systemd szükséges. A csomagok tartalmazzák a futtatókörnyezetet; az APT vagy a DNF a Git-et és a tmux-ot függőségként telepíti."
+  },
+  "windows": {
+    "heading": "Windows-executor",
+    "intro": "Telepítsd az aláírt, önálló executort a WinGet segítségével:",
+    "open": "Nyisd meg a <strong>Nessie Executor</strong>-t a Start-menüből vagy a tálcáról. Az új csapatkapcsolatok a bejelentkezett Windows-fiókodként futnak. A telepítő a független, szolgáltatásfiókos felügyelőt is biztosítja. Az interaktív terminálprogramok csak felhasználói munkamenet-kapcsolatban futnak, ahol a bejelentkezési adataik elérhetők."
+  },
+  "pair": {
+    "heading": "Csapat párosítása",
+    "intro": "A CLI-t a szokásos fiókodként futtasd, sudo nélkül:",
+    "ownServer": "Saját Nessie-szerver esetén a <code>nessie</code>-t cseréld le annak HTTPS API-URL-jére. Az asztali executor <strong>Csapat hozzáadása</strong> gombja ugyanezt a folyamatot indítja el.",
+    "steps": [
+      "Másold ki a számítógépen látható nyolcjegyű kódot.",
+      "A Nessie-ben nyisd meg az <strong>Admin › Számítógépek › Számítógép hozzáadása</strong> menüt. Illeszd be a kódot, válaszd ki a szervezetet, a csapatot és a hozzáférési kört, majd ellenőrizd az ujjlenyomatot.",
+      "Erősítsd meg a számítógépen a megadott szervezetet és csapatot.",
+      "Ellenőrizd, hogy az executor online van-e, tekintsd át a képességeit a Nessie-ben, és add meg a szándékolt ügynököknek a hozzáférést."
+    ],
+    "another": "A kódok tíz percig érvényesek, és egyszer használhatók. Másik csapat párosításához ismételd meg a <code>login</code> parancsot, vagy használd a <strong>Csapat hozzáadása</strong> műveletet. Minden kapcsolatnak saját gépi kulcsa, mappái, parancsszabályai és indítási szolgáltatása van.",
+    "permissions": "Alapértelmezés szerint minden parancs engedélyezett, a szerkezeti biztonsági ellenőrzések figyelembevételével; a helyi tiltólista felülírja az engedélylistát. A mappa- és parancsjogosultságok csak ezen a számítógépen tárolódnak, és a Nessie-n keresztül nem módosíthatók. A Nessie szabályozza, mely személyek és ügynökök használhatják a kapcsolatot a csapatán belül. A jogosultságok módosítása előtt állítsd le a helyi démont, majd indítsd újra.",
+    "terminal": "Az ügynökök interaktív terminálban is indíthatnak Codexet, Geminit, Claude-ot, shellt vagy bármely más telepített programot ezen a számítógépen, amennyiben ezt a parancsszabályok engedik; más nincs beállítva. Ezeknek a programoknak már telepítve kell lenniük, és ugyanazon a fiókon belül bejelentkezve; macOS-en és Linuxon pedig szükség van a tmux-ra. A terminálprogram az operációsrendszer-fiók hozzáférésével fut, a mappája pedig nem sandbox. A sandboxolt <code>command.run</code> külön a <executors>vendég-futtatókörnyezetet</executors> igényli."
+  },
+  "startup": {
+    "heading": "Indítás, állapot és frissítések",
+    "autostart": "Az interaktív <code>login</code> a párosítás megerősítése után bekapcsolja az automatikus indítást. macOS-en egy launchd-szolgáltatás indítja el az adott csapatot, amikor bejelentkezel. Linuxon egy systemd felhasználói szolgáltatás és a lingering beállítás tartja fenn a kapcsolatot kijelentkezés és újraindítás után is.",
+    "foreground": "A <code>disable</code> leállítja a szolgáltatást a párosítás és a jogosultságok törlése nélkül. Előtérben futó munkamenethez előbb tiltsd le a szolgáltatást, majd használd a <daemonCommand/> parancsot. Az explicit <code>--state-dir</code> kapcsolóval létrehozott párosítások előtérben futó felügyeletet használnak.",
+    "logs": "A Mac CLI naplói itt vannak: <macLog/>. A Linux naplói a <linuxLog/> paranccsal érhetők el.",
+    "upgrade": "Frissíts a csomagkezelőddel:",
+    "windowsUpgrade": "Windowson használd a <wingetUpgrade/> parancsot. Frissítés után minden CLI-szolgáltatást indíts újra: előbb <code>disable</code>, majd <code>enable</code>. A CLI párosítási kulcsai és a helyi jogosultságok a <stateDir/> alatt vannak. Az asztali alkalmazások állapotukat a fiók alkalmazásadat-könyvtárában tárolják. Mindkettő a telepített csomagon kívül van, ezért a frissítések megőrzik őket.",
+    "remove": "A szoftver eltávolításához tiltsd le az összes CLI-szolgáltatást, vagy kapcsold ki az alkalmazás bejelentkezéskori indítását, és lépj ki belőle, majd távolítsd el ugyanazzal a csomagkezelővel. Az eltávolítás megőrzi a párosítási állapotot. A hozzáférés visszavonásához a Nessie-ben a <strong>Kapcsolat bontása</strong> vagy a <strong>Törlés</strong> lehetőséget használd az executornál — a helyi fájlok puszta törlése nem vonja vissza a szerveren nyilvántartott rekordot.",
+    "details": "A helyi beállításokról lásd: <executors>helyi vezérlők</executors>."
+  }
+}

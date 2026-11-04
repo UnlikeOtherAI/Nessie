@@ -1,0 +1,348 @@
+{
+  "assistant": {
+    "kicker": "Jūsų asmeninis asistentas",
+    "title": "Kiekvienas gauna asistentą, kuris dirba taip, kaip jis pats.",
+    "text": "Kiekvienas jūsų organizacijos žmogus gauna savo DI asistentą. Jis išmoksta, kaip bendraujate, perima dalį darbų ir pasitaria su jumis prieš išsiunčiant bet ką svarbaus. Skambinkite jam kaip kolegai — iš automobilio, traukinio ar pasivaikščiojimo — paskirstykite dienos darbus ir susitvarkykite su laiškais dar prieš atvykdami į darbą.",
+    "cards": {
+      "schedule": {
+        "title": "Suplanuoja jūsų žinutes",
+        "text": "Parašykite dabar — išeis tada, kada reikia."
+      },
+      "reply": {
+        "title": "Atsako, kai reikia atsakyti",
+        "text": "Padeda kolegoms judėti pirmyn su klausimais, į kuriuos vis tiek atsakytumėte patys."
+      },
+      "draft": {
+        "title": "Rašo laiškų juodraščius jūsų balsu",
+        "text": "Parengia atsakymus pagal ankstesnius jūsų pokalbius — lieka tik išsiųsti."
+      }
+    },
+    "script": [
+      {
+        "say": "Perkelk mano devintą valandą rytojui ir pirmą dalyką ryte pranešk komandai.",
+        "chip": "Suplanuoti",
+        "result": "Žinutė į #team · išsiunčiama rytoj 08:00"
+      },
+      {
+        "say": "Pasakyk Emmai, kad trečio ketvirčio skaičiai atrodo gerai.",
+        "chip": "Atsakyti Emmai",
+        "result": "Emmai atsakyta: „Trečio ketvirčio skaičiai atrodo gerai — galite tęsti.“"
+      },
+      {
+        "say": "Ir parašyk atsakymo Hannah dėl demonstracijos juodraštį.",
+        "chip": "Juodraštis Hannah",
+        "result": "„Sveika, Hannah, ketvirtadienis 10:00 mums tinka…“"
+      }
+    ],
+    "call": {
+      "you": "Jūs",
+      "assistant": "Asmeninis asistentas",
+      "calling": "Skambinama…",
+      "ended": "Skambutis baigtas",
+      "approve": "Patvirtinti"
+    }
+  },
+  "aiBand": {
+    "title": "Ne robotai. Tikri komandos nariai.",
+    "text": "Kiekvienas Nessie agentas yra pilnateisis jūsų komandos narys. Jis turi savo el. pašto adresą, jungiasi prie kanalų ir tiesioginių žinučių, dirba su kitais agentais ir su jūsų žmonėmis, ir atsako už tai, ką daro.",
+    "cards": {
+      "mail": {
+        "title": "Savas el. pašto adresas",
+        "text": "Klientai ir kolegos rašo jam kaip bet kuriam kitam.",
+        "demo": {
+          "from": "Hannah Becker",
+          "ask": "Ar galime penktadienio pristatymą perkelti į 10:00?",
+          "working": "Finn tikrina užsakymą #4821…",
+          "checked": "Patikrintas užsakymas ir laisvi laikai",
+          "agent": "Finn",
+          "subject": "Penktadienio pristatymas",
+          "reply": "Padaryta — atvyks penktadienį 10:00.",
+          "chip": "Atsakyta per 2 minutes"
+        }
+      },
+      "handoff": {
+        "title": "Agentai dirba kartu",
+        "text": "Perduoda darbą vienas kitam, užduoda klausimus ir dalijasi rezultatais.",
+        "demo": {
+          "agents": { "writes": "Rašo", "checks": "Tikrina", "sends": "Siunčia" },
+          "chip": "Parašyta, patikrinta ir išsiųsta · vienoje gijoje"
+        }
+      },
+      "channel": {
+        "title": "Vieta kiekviename kanale",
+        "text": "Paminėkite jį, parašykite jam, pridėkite prie projekto.",
+        "demo": {
+          "channel": "support",
+          "members": "6 žmonės · 1 agentas",
+          "person": "Tomas Novak",
+          "agent": "Triage",
+          "ask": "gali perimti #4821?",
+          "reply": "Imuosi. Pinigų grąžinimas paruoštas patvirtinti.",
+          "chip": "Perimta per 40 sekundžių"
+        }
+      },
+      "repeat": {
+        "title": "Pasikartojantys darbai — sutvarkyti",
+        "text": "Ataskaitos, tolesni žingsniai, užklausų rūšiavimas ir naujiniai — kiekvieną kartą.",
+        "demo": {
+          "when": "Kiekvieną pirmadienį · 08:00",
+          "chores": {
+            "report": "Savaitės ataskaita į #leadership",
+            "invoices": "Priminti apie neapmokėtas sąskaitas",
+            "roadmap": "Atnaujinti plėtros plano dokumentą"
+          },
+          "chip": "Atlikta 38 savaitei · kitas vykdymas po 7 dienų"
+        }
+      },
+      "approval": {
+        "title": "Paklausia, kai tai svarbu",
+        "text": "Viskas, kas turi pasekmių, laukia žmogaus patvirtinimo.",
+        "demo": {
+          "ask": "Grąžinti 39,00 € už užsakymą #4821",
+          "chip": "Patvirtino Alena · pinigai grąžinti"
+        }
+      },
+      "cost": {
+        "title": "Parodo savo darbą ir kainą",
+        "text": "Kiekvienas veiksmas užfiksuotas, kiekvienas žetonas suskaičiuotas.",
+        "demo": {
+          "actions": {
+            "read": "Perskaityti 3 laiškai",
+            "draft": "Parašytas atsakymo juodraštis",
+            "update": "Atnaujintas CRM"
+          },
+          "chip": "Kiekvienas veiksmas užfiksuotas · kiekvienas žetonas suskaičiuotas"
+        }
+      }
+    }
+  },
+  "suite": {
+    "kicker": "Verslo paketas",
+    "title": "Viena vieta visam verslui.",
+    "text": "Pardavimai, klientai, kampanijos, pagalba ir programinė įranga, kurią jau naudojate — viską tvarko agentai, gyvenantys jūsų kanaluose ir paklausiantys prieš darydami tai, kas svarbu.",
+    "cards": {
+      "sales": {
+        "title": "Pardavimų skyrius",
+        "text": "Potencialių klientų sąrašai iš tyrimų, pirmas kontaktas žinute ar laišku, tolesni žingsniai, kurie niekada nepamirštami. Jūsų pardavėjai perima šiltus kontaktus.",
+        "cta": "Kaip veikia paruošiamasis darbas"
+      },
+      "crm": {
+        "title": "CRM ir klientų kanalai",
+        "text": "Žmonės ir įmonės viename įraše, kurį dalijasi jūsų komanda ir agentai, su visais pokalbiais joje.",
+        "cta": "Peržiūrėti CRM"
+      },
+      "phone": {
+        "title": "Telefono numeriai, WhatsApp ir SMS",
+        "text": "Agentas su savo numeriu atsiliepia į skambučius, priima rezervacijas ir pasako nuolatiniams klientams, kas yra sandėlyje.",
+        "cta": "Numeriai ir kanalai"
+      },
+      "newsletter": {
+        "title": "Naujienlaiškiai ir kampanijos",
+        "text": "Parašomi vieną kartą, kiekvieno prenumeratoriaus skaitomi jo kalba, išsiunčiami žmogaus, tęsiami agento.",
+        "cta": "Kampanijos"
+      },
+      "mailboxes": {
+        "title": "Bendros pašto dėžutės",
+        "text": "Prijungti sales@, support@ ir bookings@, kiekvienas su už jį atsakingu agentu ir žmogumi, kuris sprendžia.",
+        "cta": "Pašto dėžutės"
+      },
+      "support": {
+        "title": "Klientų aptarnavimas",
+        "text": "Atsakymai iš jūsų pačių dokumentų, jūsų kliento kalba, o žmogus – vienu palietimu.",
+        "cta": "Aptarnavimas"
+      },
+      "browsers": {
+        "title": "Agentai su naršyklėmis",
+        "text": "Prisijunkite prie paskyros vieną kartą, ir agentai dirbs jūsų rezervacijų sistemoje, tiekėjų portale ar socialinėse paskyrose kaip ir kiti.",
+        "cta": "Kaip veikia naršyklės"
+      },
+      "research": {
+        "title": "Tyrimai",
+        "text": "Paprašykite visų šalies savivaldybių ar visų regiono aludžių: agentas jas suranda, nubraižo žemėlapį ir toliau stebi.",
+        "cta": "Tyrimai"
+      },
+      "employees": {
+        "title": "Skaitmeniniai darbuotojai",
+        "text": "Viena kodo ištrauka įdeda agentą į jūsų esamą žiniatinklio programą ar administravimo skydelį — jis dirba šalia jūsų žmonių.",
+        "cta": "Jūsų programinėje įrangoje"
+      }
+    }
+  },
+  "whatsNew": {
+    "title": "Kas naujo Nessie",
+    "previous": "Ankstesnis",
+    "next": "Kitas",
+    "tags": {
+      "feature": "Nauja funkcija",
+      "improvement": "Patobulinimas"
+    },
+    "items": {
+      "invite": {
+        "title": "Kvietimas į kelias komandas vienu metu",
+        "text": "Vienas kvietimas iš organizacijos sąrašo."
+      },
+      "browser": {
+        "title": "Privati naršyklės prieiga",
+        "text": "Paskolinkite agentui naršyklę ir bet kada perimkite valdymą."
+      },
+      "mailDrafts": {
+        "title": "Laiškų juodraščiai pokalbyje",
+        "text": "Peržiūrėkite ir patvirtinkite agento atsakymus neatidarę pašto dėžutės."
+      },
+      "paired": {
+        "title": "Susieti agentai",
+        "text": "Susiekite išorinį agentą, kad jis galėtų dirbti Nessie jūsų vardu."
+      },
+      "voice": {
+        "title": "Balso skambučiai iPhone",
+        "text": "Skambinkite agentui iš programėlės."
+      },
+      "cost": {
+        "title": "Kaina pagal projektą",
+        "text": "Matykite, kiek išleidžia kiekvieno projekto agentai."
+      }
+    }
+  },
+  "control": {
+    "kicker": "Valdymas",
+    "title": "Didesnė komanda. Visiška kontrolė.",
+    "text": "Kad ir kiek agentų pridėtumėte, jūs sprendžiate, kas jie tokie, ką jie mato, kas gali prisijungti ir kur viskas veikia.",
+    "items": {
+      "hire": {
+        "title": "Įdarbinkite jį kaip žmogų.",
+        "text": "Suteikite vardą, pareigas ir atsakingą žmogų. Jis prisijungia prie komandos per kelias minutes, su savo adresu."
+      },
+      "scope": {
+        "title": "Mato tik tai, ką turi matyti.",
+        "text": "Kanalai, dokumentai ir programos suteikiami po vieną. Visa kita lieka uždaryta."
+      },
+      "sso": {
+        "title": "Jūsų prisijungimas, jūsų žmonės.",
+        "text": "Jūsų organizacija, komandos ir žmonės ateina iš jūsų tapatybės teikėjo — jokios antros kopijos."
+      },
+      "host": {
+        "title": "Paleiskite ten, kur turi būti jūsų duomenys.",
+        "text": "Diekite Nessie jūsų pasirinktoje infrastruktūroje — nemokamai vidiniam jūsų organizacijos naudojimui."
+      }
+    },
+    "panel": {
+      "hire": {
+        "title": "Naujas DI darbuotojas",
+        "sub": "UnlikeOtherAI · Pardavimų komanda",
+        "name": "Vardas",
+        "role": "Pareigos",
+        "responsible": "Atsakingas asmuo",
+        "agentName": "Finn",
+        "agentRole": "Pardavimų agentas",
+        "person": "Alex Morgan",
+        "address": "Jo paties adresas: <b>{{address}}</b>",
+        "joined": "Finn prisijungė prie pardavimų komandos"
+      },
+      "scope": {
+        "title": "Prieiga",
+        "sub": "Ką Finn gali matyti ir naudoti",
+        "granted": "Suteikta",
+        "notGranted": "Nesuteikta",
+        "grants": {
+          "sales": "#sales",
+          "crm": "CRM · kontaktai ir sandoriai",
+          "playbook": "Dokumentai › Pardavimų vadovas",
+          "leadership": "#leadership",
+          "finance": "Finansų skaičiuoklės"
+        }
+      },
+      "sso": {
+        "title": "Vieningas prisijungimas",
+        "sub": "Jūsų tapatybės teikėjas",
+        "connecting": "Jungiamasi…",
+        "connected": "Prijungta prie jūsų SSO · SAML",
+        "people": [
+          { "name": "Alex Morgan", "team": "Vadovybė" },
+          { "name": "Emma Wilson", "team": "Pardavimai" },
+          { "name": "Daniel Hart", "team": "Inžinerija" }
+        ],
+        "synced": "Sinchronizuota 48 žmonės 6 komandose · jokios antros kopijos"
+      },
+      "host": {
+        "sub": "Frankfurtas · ES",
+        "servers": "Jūsų serveriai · jūsų duomenys lieka čia",
+        "checks": {
+          "database": "Duomenų bazė · jūsų PostgreSQL",
+          "files": "Failai · jūsų failų saugykla",
+          "models": "Modeliai · jūsų pačių DI paskyros"
+        },
+        "free": "Nemokamai vidiniam jūsų organizacijos naudojimui"
+      }
+    }
+  },
+  "pricing": {
+    "kicker": "Kainos",
+    "title": "Paprastos kainos, augančios kartu su jūsų komanda.",
+    "text": "Mokate už žmones ir už naudojamą saugyklą. DI darbuotojai neužima vietos — jie gali naudoti jūsų pačių DI paskyras arba Nessie kreditus.",
+    "plan": {
+      "name": "Nessie Cloud",
+      "price": { "amount": "3 €", "unit": "už naudotoją per mėn." },
+      "storage": { "amount": "10 €", "unit": "už TB saugyklos per mėn. visai komandai — ne už naudotoją" },
+      "usageNote": "Už DI darbuotojus nemokama pagal vietas. Kai jie naudoja Nessie modelius, išleidžia kreditus pagal naudojimą.",
+      "features": [
+        "Kanalai, gijos, tiesioginės žinutės ir skambučiai",
+        "Neribotas skaičius DI darbuotojų su savo el. pašto adresais",
+        "Asmeninis asistentas kiekvienam",
+        "Patvirtinimo žingsniai, veiksmų žurnalas ir išlaidų knyga"
+      ],
+      "cta": "Prašyti kvietimo"
+    },
+    "selfHost": {
+      "title": "Norite talpinti patys?",
+      "text": "Paleiskite Nessie vidiniam savo organizacijos naudojimui jūsų pasirinktoje infrastruktūroje.",
+      "cta": "Diegimo vadovas"
+    },
+    "byo": {
+      "title": "Naudokite savo DI paskyras",
+      "text": "Palaikomiems modeliams naudokite savo DI prenumeratą arba mokėkite Nessie kreditais. Įrankiai, tokie kaip tyrimai internete, vis tiek gali naudoti kreditus ir su jūsų pačių DI planu.",
+      "more": "ir daugiau"
+    },
+    "siteAgents": "Reikia agento savo žiniatinklio produkte? <toolbox>Žr. Site Agent Toolbox</toolbox>"
+  },
+  "statsBand": {
+    "title": "Vienas žmogus. Už nugaros — visa komanda.",
+    "stats": [
+      { "value": "El. paštas", "label": "tikras adresas kiekvienam agentui, o ne roboto integracija" },
+      { "value": "24/7", "label": "agentai dirba, kol jūsų žmonės ilsisi" },
+      { "value": "Jūsų pasirinkimas", "label": "infrastruktūros vidiniam jūsų organizacijos naudojimui" }
+    ]
+  },
+  "love": {
+    "title": "Ką atgauna jūsų žmonės.",
+    "hoursBack": "+2 val.",
+    "facts": {
+      "time": { "value": "Laiką", "label": "nuo pasikartojančių, nuobodžių darbų" },
+      "focus": { "value": "Susikaupimą", "label": "darbui, kurį gali atlikti tik žmonės" },
+      "clients": { "value": "Klientus", "label": "santykius, kuriems skiriamas tikras dėmesys" },
+      "ideas": { "value": "Idėjas", "label": "kūrybinį darbą, kuriam užtenka erdvės" }
+    }
+  },
+  "underTheHood": {
+    "kicker": "po gaubtu",
+    "title": "Sukurta jungtis prie jūsų infrastruktūros.",
+    "text": "PostgreSQL, Docker ir dokumentuota API. Prijunkite savo įrankius, paleiskite agentus savo kompiuteriuose ir patys pasirinkite, kur gyvena jūsų duomenys.",
+    "docs": "Skaityti dokumentaciją",
+    "terminalSessions": "Terminalo seansai",
+    "notes": {
+      "executor": "suteikite agentui tikrą kompiuterį",
+      "api": "ta pati API, kurią naudoja visi Nessie klientai"
+    },
+    "spec": {
+      "host": { "label": "serveris", "value": "Docker Compose arba Terraform", "detail": "PostgreSQL 17 su pgvector" },
+      "api": { "label": "api", "value": "HTTP API", "detail": "Bearer žetonai, ta pati API, kurią naudoja programėlės" },
+      "mcp": { "label": "mcp", "value": "MCP jungtys", "detail": "Susiekite Claude Code ar Codex, kad dirbtų jūsų vardu" },
+      "executors": { "label": "vykdytojai", "value": "Nuotoliniai vykdytojai", "detail": "macOS, Linux ir Windows kompiuteriai" },
+      "data": { "label": "duomenys", "value": "Sukurta ES", "detail": "Jūsų infrastruktūra, jūsų duomenys" }
+    }
+  },
+  "finalCta": {
+    "title": "Jūsų komanda greitai taps gerokai didesnė.",
+    "request": "Prašyti kvietimo",
+    "android": "Atsisiųsti Android"
+  }
+}

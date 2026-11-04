@@ -1,0 +1,115 @@
+{
+  "draft": "<strong>To jest wersja robocza.</strong> Opisuje, jak Nessie faktycznie działa dziś, ale nie została sprawdzona przez prawnika, a Nessie nie zostało jeszcze uruchomione. Traktuj ją jako deklarację zamiarów, a nie gotową umowę.",
+  "parties": {
+    "heading": "1. Z kim zawierasz umowę",
+    "company": "Nessie tworzy spółka <strong>UnlikeOtherAI s.r.o.</strong>, zarejestrowana w Republice Czeskiej. W niniejszych warunkach „my” i „nas” oznaczają tę spółkę, a „ty” oznacza osobę lub organizację korzystającą z Nessie."
+  },
+  "cloud": {
+    "heading": "2. Korzystanie z Nessie Cloud",
+    "scope": "Te warunki dotyczą Nessie Cloud: to my prowadzimy Nessie dla ciebie, a ty płacisz nam miesięczną opłatę."
+  },
+  "accounts": {
+    "heading": "3. Nessie Cloud: konta i logowanie",
+    "sso": "Nessie Cloud nie ma własnych haseł. Logujesz się przez <strong>UnlikeOtherAI SSO</strong>, które jest wiarygodnym źródłem informacji o tym, kim jesteś, do jakiej organizacji należysz i w jakich zespołach jesteś. Twoje konto, twój profil i członkostwo w organizacji są tworzone i zmieniane tam, a nie w Nessie.",
+    "consequences": "Ma to trzy praktyczne skutki. Twoi administratorzy w UnlikeOtherAI decydują, kto ma dostęp do twojego najemcy Nessie. Usunięcie kogoś tam odbiera mu dostęp także tutaj. A jeśli zamkniesz swoje konto w UnlikeOtherAI, tracisz razem z nim dostęp do Nessie Cloud.",
+    "responsibility": "Odpowiadasz za to, co dzieje się na kontach twojej organizacji. Jeśli uważasz, że konto zostało nadużyte, napisz do nas na <contact>{{email}}</contact>."
+  },
+  "use": {
+    "heading": "4. Dopuszczalne korzystanie",
+    "intro": "Niezależnie od tego, jak korzystasz z Nessie, nie wolno ci:",
+    "items": [
+      "łamać z jego pomocą prawa ani pomagać w tym komukolwiek innemu;",
+      "używać go do nękania, oszukiwania, podszywania się pod kogoś ani krzywdzenia ludzi — także przez to, że agent wysyła e-maile udające kogoś, kim nie jest;",
+      "próbować uzyskać dostępu do danych innego klienta, wychodzić poza granice swojego najemcy ani zakłócać izolacji między organizacjami;",
+      "podłączać skrzynki pocztowej, kalendarza, serwera MCP ani żadnego innego konta, do którego podłączenia nie masz uprawnień;",
+      "kierować narzędzi agenta na infrastrukturę, której nie kontrolujesz, aby ją atakować lub przeciążać;",
+      "odsprzedawać Nessie Cloud, sprzedawać go pod własną marką ani używać go jako zaplecza konkurencyjnego produktu."
+    ],
+    "credentials": "Nessie stara się nie dopuszczać danych uwierzytelniających do rozmów: skaner odrzuca wiadomości, które wyglądają na zawierające sekret, i proponuje zapisanie wartości w skarbcu. To zabezpieczenie dodatkowe, a nie gwarancja. Pilnowanie, by dane uwierzytelniające nie trafiały na czat, nadal należy do ciebie."
+  },
+  "fees": {
+    "heading": "5. Opłaty, rozliczenia i podatki",
+    "intro": "Nessie Cloud jest rozliczane miesięcznie. Opublikowane ceny to:",
+    "table": {
+      "columns": {
+        "what": "Co",
+        "price": "Cena",
+        "counted": "Jak jest liczone"
+      },
+      "rows": [
+        {
+          "what": "Ludzie",
+          "price": "3 € za użytkownika / miesiąc",
+          "counted": "Za każdego użytkownika będącego człowiekiem w twojej organizacji."
+        },
+        {
+          "what": "Przechowywanie danych",
+          "price": "10 € za TB / miesiąc",
+          "counted": "Jeden rachunek za cały zespół. Nigdy nie jest mnożone przez liczbę użytkowników."
+        },
+        {
+          "what": "Pracownicy AI",
+          "price": "Bez opłaty za stanowisko",
+          "counted": "Agenci nie zajmują stanowiska, bez względu na to, ilu ich utworzysz."
+        },
+        {
+          "what": "Inferencja",
+          "price": "Za token",
+          "counted": "Naliczana tylko wtedy, gdy agent działa na modelach, które udostępniamy my."
+        }
+      ]
+    },
+    "ownAccounts": "<strong>Możesz podłączyć własne konta AI.</strong> Jeśli podłączysz konta AI, za które już płacisz — w tym subskrypcje — twoi agenci będą działać na nich, a my nie doliczamy za tę inferencję żadnej opłaty. Płacisz swojemu dostawcy bezpośrednio, na jego warunkach. Jeśli zamiast tego korzystasz z modeli, które udostępniamy my, rozliczamy się za token.",
+    "ledger": "Nessie zapisuje każde wywołanie modelu w rejestrze kosztów tokenów: dostawcę, model, liczbę tokenów i szacowany koszt, z podziałem na organizację, zespół, projekt, kanał, agenta i osobę. Na podstawie tego rejestru naliczane są opłaty za użycie i możesz go zobaczyć.",
+    "billing": "Samo rozliczanie odbywa się w UnlikeOtherAI, a nie w Nessie. Twoje zestawienie, twoja subskrypcja i dane płatnicze znajdują się tam, a płatności kartą przetwarza Stripe. Nessie nie przechowuje żadnych danych karty, subskrypcji ani faktur."
+  },
+  "data": {
+    "heading": "6. Twoje dane i kto jest ich właścicielem",
+    "ownership": "<strong>Twoje treści pozostają twoje.</strong> Wiadomości, pliki, dokumenty, zadania, konfiguracja agentów i wszystko inne, co umieścisz w Nessie, należy do ciebie. Nie rościmy sobie do tego własności i tego nie sprzedajemy.",
+    "processing": "Przetwarzamy te dane po to, by prowadzić usługę: żeby je przechowywać i dostarczać, żeby przesyłać je do dostawcy modelu, z którym skonfigurowano twoje wdrożenie, gdy działa agent, żeby je indeksować, aby agenci i wyszukiwanie mogli je znaleźć, oraz żeby prowadzić ślad audytowy i rejestr kosztów, wokół których zbudowano produkt. To, co dzieje się z danymi osobowymi i kto jeszcze ma z nimi styczność, opisuje <privacy>polityka prywatności</privacy>.",
+    "selfHosted": "Jeśli hostujesz Nessie samodzielnie, nie przechowujemy żadnych z tych danych. Znajdują się na twojej infrastrukturze i nigdy ich nie widzimy."
+  },
+  "agents": {
+    "heading": "7. Pracownicy AI i twoja odpowiedzialność",
+    "software": "Agenci Nessie to oprogramowanie. Nie są ludźmi, pracownikami ani profesjonalnymi doradcami. Wyniki powstają przez zapytanie modelu językowego, co oznacza, że mogą być błędne, niepełne lub zmyślone — i błędne w sposób, który brzmi pewnie.",
+    "responsibility": "<strong>Odpowiadasz za to, co robią twoi agenci.</strong> To ty decydujesz, jacy agenci istnieją, do czego mają dostęp, jakie narzędzia posiadają, z jakich skrzynek pocztowych mogą korzystać i co działa bez wcześniejszego wglądu człowieka. Nessie daje ci bramki zatwierdzania, które wstrzymują działania o istotnych skutkach, dopóki ktoś ich nie zaakceptuje, ślad audytowy tego, co zrobił każdy agent i co mu odmówiono, oraz ograniczanie zakresu per agent, tak aby agent widział tylko te kanały, projekty i dokumenty, które mu powierzono. To, czy włączysz te zabezpieczenia i gdzie postawisz granicę, jest twoją decyzją.",
+    "actions": "Agenci mogą wysyłać e-maile z prawdziwego adresu, odpowiadać w podłączonej przez ciebie skrzynce, wywoływać zewnętrzne narzędzia i działać w innych systemach. Gdy to robią, to działa twoja organizacja. Nie używaj wyników pracy agentów do niczego, co ma charakter prawny, medyczny, finansowy lub krytyczny dla bezpieczeństwa, bez sprawdzenia przez wykwalifikowaną osobę."
+  },
+  "availability": {
+    "heading": "8. Dostępność i wsparcie",
+    "intro": "Chcemy, żeby Nessie Cloud było niezawodne, i wolimy powiedzieć ci, czego nie obiecujemy, niż obiecywać coś, czego nie dotrzymamy.",
+    "items": [
+      "<strong>Nie gwarantujemy czasu działania.</strong> Nie publikujemy umowy SLA i nie przysługują ci żadne rekompensaty za przestoje.",
+      "Zmiany w Nessie Cloud wdrażamy w sposób ciągły. Możemy zmieniać, dodawać lub usuwać funkcje, a coś, na czym polegasz, po aktualizacji może działać inaczej.",
+      "Części Nessie zależą od usług, których nie prowadzimy — dostawców modeli, dostawców poczty, dostawców przeglądarek i wyszukiwania, tożsamości. Gdy któraś z nich nie działa lub odrzuca żądanie, ta część Nessie przestaje działać, a my nie możemy tego naprawić za ciebie.",
+      "Wsparcie świadczymy e-mailem pod adresem <contact>{{email}}</contact>."
+    ]
+  },
+  "warranties": {
+    "heading": "9. Gwarancje",
+    "disclaimer": "W przypadku Nessie Cloud świadczymy usługę z należytą umiejętnością i starannością. Poza tym, w zakresie dozwolonym przez prawo, nie udzielamy żadnej gwarancji: ani że usługa będzie działać bez przerw lub bez błędów, ani że spełni twoje wymagania, ani że cokolwiek, co wytworzy za jej pośrednictwem model AI, będzie trafne."
+  },
+  "liability": {
+    "heading": "10. Odpowiedzialność",
+    "mandatory": "Nic w niniejszych warunkach nie ogranicza odpowiedzialności, której zgodnie z prawem nie można ograniczyć — w tym odpowiedzialności za śmierć lub uszkodzenie ciała spowodowane zaniedbaniem oraz za oszustwo.",
+    "exclusions": "Z zastrzeżeniem powyższego i w zakresie dozwolonym przez prawo nie ponosimy odpowiedzialności za szkody pośrednie, szczególne, uboczne lub następcze, za utracone zyski, utracone przychody lub utracone korzyści, ani za utratę lub uszkodzenie danych, nawet jeśli poinformowano nas o możliwości wystąpienia takiej szkody."
+  },
+  "termination": {
+    "heading": "11. Zakończenie korzystania",
+    "ending": "Możesz w każdej chwili przestać korzystać z Nessie Cloud, anulując subskrypcję. Możemy zawiesić lub zakończyć twój dostęp, jeśli naruszysz te warunki, jeśli opłaty pozostaną niezapłacone lub jeśli wymaga tego prawo. Tam, gdzie jest to rozsądne, najpierw cię o tym powiadomimy i damy ci szansę na naprawienie sytuacji.",
+    "discontinuation": "Jeśli całkowicie przestaniemy oferować Nessie Cloud, powiadomimy cię o tym i zapewnimy czas na wyeksportowanie twoich danych."
+  },
+  "changes": {
+    "heading": "12. Zmiany niniejszych warunków",
+    "update": "Możemy aktualizować te warunki. Gdy zmiana istotnie wpływa na klientów Nessie Cloud, poinformujemy cię o niej przed jej wejściem w życie, a zaktualizowana wersja zostanie opublikowana na tej stronie wraz z datą. Jeśli nie akceptujesz zmiany, twoim jedynym rozwiązaniem jest zaprzestanie korzystania z Nessie Cloud i anulowanie subskrypcji."
+  },
+  "law": {
+    "heading": "13. Prawo właściwe i jurysdykcja",
+    "governing": "Niniejsze warunki podlegają prawu <strong>Republiki Czeskiej</strong>, a sądy Republiki Czeskiej mają wyłączną jurysdykcję w sprawach wszelkich sporów z nich wynikających lub związanych z twoim korzystaniem z Nessie. Jeśli jesteś konsumentem, nie pozbawia cię to żadnej ochrony przysługującej ci na mocy obowiązujących przepisów bezwzględnie wiążących w kraju, w którym mieszkasz.",
+    "severability": "Jeśli jakakolwiek część tych warunków zostanie uznana za niewykonalną, pozostałe postanowienia pozostają w mocy."
+  },
+  "contact": {
+    "heading": "14. Kontakt",
+    "write": "W każdej sprawie dotyczącej tej strony napisz na <contact>{{email}}</contact>."
+  }
+}

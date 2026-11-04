@@ -71,8 +71,26 @@ test('the live UOA context must name the exact requested organisation', async ()
     }
 
     const context = await readUoaOrganizationRoleContext('org_acme', identity, deps)
-    assert.deepEqual(context, { organizationId: 'org_acme', role: 'administrator', teamRoles: {} })
+    assert.deepEqual(context, { organizationId: 'org_acme', role: 'administrator', teamRoles: {}, teamNames: {} })
     assert.equal(calls[0]?.pathname, '/org/me')
+  })
+})
+
+test('team names come from this organisation’s directory rows only', async () => {
+  await withUoaEnv(async () => {
+    const context = await readUoaOrganizationRoleContext('org_acme', identity, {
+      fetchImpl: (async () => json({ org: { org_id: 'org_acme', org_role: 'member', teams: ['team_one'],
+        team_directory: [
+          { teamId: 'team_one', orgId: 'org_acme', name: 'Design' },
+          { teamId: 'team_far', orgId: 'org_other', name: 'Elsewhere' },
+          { teamId: 'team_two', orgId: 'org_acme', name: '  ' },
+          'not a row',
+        ] } })) as PinnedFetch,
+      resolveHost: async () => ['93.184.216.34'],
+    })
+    assert.deepEqual(context.teamNames, { team_one: 'Design' })
+    // The directory names; it never adds a team the live list does not hold.
+    assert.deepEqual(context.teamIds, ['team_one'])
   })
 })
 

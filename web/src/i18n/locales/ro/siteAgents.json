@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Dați fiecărui produs propriul agent de site",
+    "text": "Site Agent Toolbox conectează un agent la un produs web pe care îl folosește echipa dvs. În Nessie Admin creați o instalare pentru produsul respectiv, îi configurați conexiunea și copiați fragmentul ei de cod în site. Puteți adăuga o altă instalare pentru alt produs, fără să împărțiți conexiunea, notele de configurare sau accesul la site."
+  },
+  "can": {
+    "title": "Ce poate face agentul",
+    "inspect": "Când o persoană este autentificată în site-ul conectat și are dreptul să acționeze, agentul poate inspecta pagina curentă, deschide un link vizibil, completa un formular și folosi controalele paginii. Vede pagina pe care se află persoana și respectă permisiunile existente ale site-ului. Conversația rămâne în sesiunea curentă a browserului. Nessie nu stochează transcrieri și nici istoricul rulărilor pentru acest asistent de pagină.",
+    "teach": "Un administrator al instalării poate preda din chat o procedură reutilizabilă pentru pagină. Jev verifică fiecare amintire propusă. Informațiile specifice unei persoane sau unei echipe sunt eliminate și verificate din nou înainte ca procedura să poată fi salvată. Înregistrările de instruire descriu controalele și pașii paginii, nu clienții sau conținutul echipei."
+  },
+  "pays": {
+    "title": "Echipa dvs. autentificată plătește consumul de AI",
+    "signIn": "Utilizatorii se autentifică cu UnlikeOtherAI în chatul Nessie și aleg echipa care plătește inferența. Consumul urmează regulile existente de model și de credit ale acelei echipe. O instalare nu activează un abonament sau o perioadă de probă; taxele recurente de instalare și perioadele de probă nu sunt disponibile încă.",
+    "frame": "Site-ul primește conexiunea pentru instrumentele paginii. Cadrul Nessie păstrează autentificarea, alegerea echipei și cererile de inferență pe originea Nessie."
+  },
+  "start": {
+    "title": "Primii pași",
+    "text": "În Nessie Admin, deschideți Site agents pentru echipa selectată, înregistrați originea securizată exactă a site-ului și copiați scriptul de instalare. Adăugați acest script în site pentru a afișa chatul. Nessie folosește aceeași integrare în panoul Help, unde utilizatorii pot comuta între ajutorul pe pagină și Chat.",
+    "setUp": "Configurați un agent de site"
+  }
+}

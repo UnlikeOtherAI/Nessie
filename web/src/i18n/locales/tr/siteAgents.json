@@ -1,0 +1,21 @@
+{
+  "product": {
+    "title": "Her ürüne kendi site ajanını verin",
+    "text": "Site Ajanı Araç Kutusu, bir ajanı ekibinizin kullandığı bir web ürününe bağlar. Nessie Admin’de o ürün için bir kurulum oluşturur, bağlantısını yapılandırır ve kendi kod parçasını siteye kopyalarsınız. Başka bir ürün için bir kurulum daha ekleyebilirsiniz; bağlantıları, kurulum notları ve site erişimi paylaşılmaz."
+  },
+  "can": {
+    "title": "Ajan neler yapabilir",
+    "inspect": "Bağlı sitede oturum açmış ve işlem yapma yetkisi olan bir kişi varken, ajan geçerli sayfayı inceleyebilir, görünen bir bağlantıyı izleyebilir, bir formu doldurabilir ve denetimlerini kullanabilir. Kişinin bulunduğu sayfayı görür ve sitenin mevcut yetkilerini kullanır. Sohbet geçerli tarayıcı oturumunda kalır. Nessie bu sayfa asistanı için bir yazışma dökümü ya da çalıştırma geçmişi saklamaz.",
+    "teach": "Bir kurulum yöneticisi, sohbet içinden yeniden kullanılabilir bir sayfa prosedürü öğretebilir. Jev, önerilen her belleği gözden geçirir. Bir kişiye ya da ekibe özgü bilgiler çıkarılır ve bir prosedür kaydedilmeden önce yeniden gözden geçirilir. Öğretim kayıtları müşterileri veya ekip içeriğini değil, sayfa denetimlerini ve adımları anlatır."
+  },
+  "pays": {
+    "title": "Yapay zekâ kullanımını oturum açan ekibiniz öder",
+    "signIn": "İnsanlar Nessie’nin sohbetinde UnlikeOtherAI ile oturum açar ve çıkarım için ödeme yapan ekibi seçer. Kullanım, o ekibin mevcut model ve kredi kurallarını izler. Bir kurulum abonelik ya da deneme başlatmaz; yinelenen kurulum ücretleri ve denemeler henüz mevcut değildir.",
+    "frame": "Web sitesi, sayfa araçları bağlantısını alır. Nessie çerçevesi ise oturum açmayı, ekip seçimini ve çıkarım isteklerini Nessie’nin kendi kökeninde tutar."
+  },
+  "start": {
+    "title": "Başlarken",
+    "text": "Nessie Admin’de seçili ekip için Site ajanları’nı açın, sitenin tam güvenli kökenini kaydedin ve kurulum betiğini kopyalayın. Sohbeti göstermek için bu tek betiği siteye ekleyin. Nessie aynı entegrasyonu Yardım çekmecesinde kullanır; orada insanlar sayfa yardımı ile Sohbet arasında geçiş yapabilir.",
+    "setUp": "Site ajanı kurun"
+  }
+}

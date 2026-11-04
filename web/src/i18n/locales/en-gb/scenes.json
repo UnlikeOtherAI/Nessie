@@ -1,0 +1,234 @@
+{
+  "chrome": {
+    "agentBadge": "Agent",
+    "agentNames": {
+      "assistant": "Assistant",
+      "compliance": "Compliance",
+      "cto": "CTO",
+      "pm": "PM",
+      "researcher": "Researcher",
+      "sales": "Sales",
+      "tester": "Tester"
+    },
+    "handoff": "{{from}} handed this to {{to}} · {{what}}",
+    "rail": {
+      "admin": "Admin",
+      "channels": "Channels",
+      "clients": "Clients",
+      "docs": "Docs",
+      "projects": "Projects"
+    },
+    "search": "Search UnlikeOtherAI",
+    "sidebar": {
+      "projects": "Projects",
+      "starred": "Starred",
+      "threads": "Threads",
+      "unread": "Unread messages"
+    },
+    "tabs": {
+      "agent": "Agent",
+      "board": "Board",
+      "docs": "Docs",
+      "files": "Files",
+      "messages": "Messages",
+      "triggers": "Triggers"
+    }
+  },
+  "widgets": {
+    "agentBrowsing": "Agent browsing",
+    "approval": {
+      "approve": "Approve",
+      "approved": "Approved by {{name}}",
+      "askForChanges": "Ask for changes",
+      "waiting": "Waiting for {{name}}"
+    },
+    "board": {
+      "columns": {
+        "done": "Done",
+        "progress": "In progress",
+        "testing": "Testing",
+        "todo": "To do"
+      },
+      "name": "Main Board",
+      "summary": "{{name}} · {{count}} tickets",
+      "ticketPill": "Main Board · To do"
+    },
+    "draft": {
+      "approveAndSend": "Approve and send",
+      "approveAndSendAll": "Approve and send all",
+      "draft": "Draft",
+      "edit": "Edit",
+      "sent": "Sent"
+    },
+    "mailTo": "To",
+    "research": {
+      "done": "Done · {{sources}} sources",
+      "reading": "{{sources}} sources read",
+      "title": "DeepWater research"
+    },
+    "severity": {
+      "high": "High",
+      "low": "Low",
+      "medium": "Medium"
+    }
+  },
+  "cto": {
+    "action": "PR #128 · ready for review",
+    "composer": "Message CTO",
+    "hint": "Ask for anything — it works in the background and pings you when it is done.",
+    "history": [
+      "Run the nightly tests on the office Mac",
+      "Review the Smart Gate pull requests",
+      "Which tickets are left in this sprint?"
+    ],
+    "loadMore": "Load more",
+    "newConversation": "New conversation",
+    "newConversationWith": "New conversation with CTO",
+    "reply": "Done. Tuesday’s refactor rounded VAT per line instead of per order. I fixed it, added a regression test and opened PR #128 for your review.",
+    "request": "The checkout tests are failing on main. Can you find out why, fix it and open a PR?",
+    "status": "working",
+    "toast": "Done — PR #128 is ready for review",
+    "toastTitle": "CTO · Ping",
+    "work": [
+      "Read the last 12 commits on main",
+      "Ran the checkout suite — 3 tests failing",
+      "Fixed VAT rounding in cart/total.ts",
+      "All 214 tests pass · opened PR #128"
+    ]
+  },
+  "compliance": {
+    "ask": "Are we compliant with the EU AI Act? Check our website, the docs and the code.",
+    "composer": "Message Compliance",
+    "findings": [
+      "Say clearly when a customer email was written by an agent",
+      "Record which model and data each agent uses",
+      "Add an AI notice to the website chat"
+    ],
+    "pageTitles": [
+      "Nessie — AI employees for your team",
+      "Privacy and AI disclosure",
+      "Regulation (EU) 2024/1689 — transparency obligations"
+    ],
+    "reading": [
+      "Read 23 pages on unlikeotherai.com",
+      "Read the AI Act’s transparency rules",
+      "Read 14 documents in Docs",
+      "Scanned 1,284 files in the nessie repository"
+    ],
+    "saved": "Saved to Docs · AI Act review",
+    "status": "reviewing",
+    "sub": "Policies, contracts and regulation",
+    "summary": "Mostly there. Three things to fix, most important first:",
+    "toast": "AI Act review done — 3 recommendations",
+    "toastTitle": "Compliance · Ping"
+  },
+  "grants": {
+    "ack": "No worries — I’ll dig into it and let you know.",
+    "applications": [
+      "ZIM cooperation project · application",
+      "KMU-innovativ outline · Smart Gate",
+      "EIC Accelerator short application",
+      "Letter of intent · research partner",
+      "Co-financing confirmation request"
+    ],
+    "ask": "Are there any grants in Germany we could tap into?",
+    "clock": "Tue 08:30",
+    "composer": "Message Assistant",
+    "day": "Tuesday",
+    "found": [
+      "ZIM — Central Innovation Programme for SMEs",
+      "KMU-innovativ: information and communication technologies",
+      "EIC Accelerator — Horizon Europe"
+    ],
+    "no": "Not now",
+    "question": "Should I look for new grants every two weeks?",
+    "ready": "Five applications are ready, written from the project docs. Approve them and I’ll send them.",
+    "researchQuestion": "Grants for an AI software company in Germany, and how to win the best fits",
+    "researching": "researching",
+    "sub": "Your personal assistant",
+    "toast": "5 applications sent — I’ll check again in two weeks",
+    "toastTitle": "Assistant · Ping",
+    "trigger": "Trigger created · every second Monday, 08:00",
+    "writing": [
+      "Read the funding rules for the top three",
+      "Pulled the roadmap and budget from Docs",
+      "Writing five applications"
+    ],
+    "writingStatus": "writing applications",
+    "yes": "Yes, every two weeks"
+  },
+  "gate": {
+    "build": {
+      "handoff": "All five tickets are done. Handing GATE-5 to the Tester.",
+      "machine": "Office Mac · Android emulator",
+      "released": "Released 1.0.0 to the Play Store",
+      "releaseDetail": "Smart Gate 1.0.0 passed every test on the Mac. Release it to the Play Store?",
+      "releaseTitle": "Release for approval",
+      "testLines": [
+        "Connected to Office Mac · macOS 15",
+        "Started the Android Automotive emulator",
+        "Installed Smart Gate 1.0.0 (build 42)",
+        "Ran 18 UI tests · the gate opened in 1.4 s"
+      ],
+      "testing": "testing",
+      "toast": "Smart Gate 1.0.0 is live",
+      "toastTitle": "CTO · Ping"
+    },
+    "composer": "Message #general",
+    "plan": {
+      "approvalDetail": "Five tickets, about two weeks. The CTO builds, the Tester checks on a real Mac.",
+      "approvalTitle": "Plan for approval",
+      "ask": "@Researcher @PM we need our house gates to open automatically from the car’s infotainment as we drive in.",
+      "findings": [
+        "Came, Nice and FAAC controllers can all be driven over a Wi-Fi module",
+        "Android Automotive allows a one-tap action when the car enters a geofence"
+      ],
+      "handoff": "write the tickets",
+      "researchQuestion": "Which gate systems are most common, and how can a car open them?",
+      "researching": "researching",
+      "toast": "Plan approved — 5 tickets in the Main Board",
+      "toastTitle": "PM · Ping",
+      "wroteOne": "Wrote {{count}} ticket into the Main Board.",
+      "wroteOther": "Wrote {{count}} tickets into the Main Board."
+    },
+    "sub": "Smart Gate · 3 members · 4 agents",
+    "tickets": [
+      "Driveway geofence",
+      "Gate controller bridge",
+      "In-car gate screen",
+      "Pair car and gate",
+      "Head unit test"
+    ]
+  },
+  "sales": {
+    "analysis": {
+      "fit": "Fit",
+      "fitValue": "High",
+      "need": "Need",
+      "needValue": "Carrier email and dispatch scheduling",
+      "next": "Next step",
+      "nextValue": "Demo call this week",
+      "plan": "Plan",
+      "planValue": "Nessie Cloud · 40 seats · €120 a month"
+    },
+    "composer": "Message #sales",
+    "draftSubject": "Re: AI agents for our dispatch team? · two demo slots",
+    "lookups": [
+      "Looked up Nordlicht Logistics: 320 people, three depots, Hamburg",
+      "Read their careers page: hiring six dispatchers",
+      "Checked the CRM: no earlier contact"
+    ],
+    "mailSnippet": "We run 40 dispatchers across three depots and spend half the day answering the same carrier emails. Could your agents help?",
+    "mailSubject": "AI agents for our dispatch team?",
+    "morning": "Morning pipeline: 12 open deals, 2 waiting on a reply from us.",
+    "replied": "Replied · lead added to the CRM",
+    "status": "analysing",
+    "sub": "4 members · 1 agent · {{address}}",
+    "toast": {
+      "mail": "Hannah Becker: AI agents for our dispatch team?",
+      "ping": "Nordlicht Logistics answered — demo slots offered",
+      "pingTitle": "Sales · Ping"
+    },
+    "verdict": "A strong lead. Here is the write-up and a reply for your approval."
+  }
+}

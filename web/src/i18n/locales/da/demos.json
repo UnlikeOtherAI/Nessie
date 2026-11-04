@@ -1,0 +1,15 @@
+{
+  "mail": {
+    "to": "Til <b>{{address}}</b>",
+    "replyHeading": "{{agent}} · Sv: {{subject}}"
+  },
+  "approval": {
+    "waiting": "Venter på din godkendelse",
+    "approve": "Godkend",
+    "approved": "Godkendt",
+    "decline": "Afvis"
+  },
+  "cost": {
+    "auditLog": "Revisionslog"
+  }
+}

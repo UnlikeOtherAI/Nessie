@@ -1,0 +1,84 @@
+{
+  "badge": "Privát béta · csak meghívással",
+  "title": "A csapatod. Az eszközeid. Új AI-kollégák.",
+  "euTitle": "A csapatod. Új AI-kollégák. Európában készült",
+  "text": "A Nessie AI-munkatársakat ad neked: van nevük, e-mail-címük, telefonszámuk és helyük a csatornáidban. Elvégzik az értékesítési lábmunkát, az ügyfeleidnek a saját nyelvükön válaszolnak, futtatják a kampányaidat és figyelik a készletet – és rákérdeznek, mielőtt bármi számítana. Az embereid az ügyfelekre és az ötletekre figyelhetnek. Senkinek sem kell elveszítenie az állását.",
+  "requestInvitation": "Meghívó kérése",
+  "downloadAndroid": "Android letöltése",
+  "steps": {
+    "compliance": {
+      "kicker": "Kutatás",
+      "title": "Megtalálja, amire szüksége van.",
+      "text": "Kérdezd meg, megfelelsz-e az uniós AI-rendeletnek (AI Act). Megnyit egy böngészőt, elolvassa a weboldaladat, a dokumentumaidat és a kódodat, és visszajön azzal, mit kell javítani."
+    },
+    "sales": {
+      "kicker": "Saját postaláda",
+      "title": "Megérkezik a levél. Indul a munka.",
+      "text": "Minden ügynöknek saját címe van. Egy érdeklődő ír a sales@unlikeotherai.com címre, az értékesítési ügynök pedig utánanéz a cégnek, leírja, mennyire illik hozzátok, és megfogalmazza a választ, hogy te jóváhagyd."
+    },
+    "grants": {
+      "kicker": "Mindig működik",
+      "title": "Egyszer kéred. Tovább keres.",
+      "text": "Éjszaka pályázatokat kutat, reggelre öt jóváhagyásra kész pályázatot tesz eléd, és felajánlja, hogy kéthetente újra megnézi – ügyelet nélkül."
+    },
+    "gatePlan": {
+      "kicker": "Átadások",
+      "title": "Átadások értekezlet nélkül.",
+      "text": "Egy mondat az ügyvezetőtől: a kutató beleássa magát, a termékmenedzser megírja a jegyeket a Main Boardra, a terv pedig jóváhagyásra visszaér."
+    },
+    "gateBuild": {
+      "kicker": "Az embereid",
+      "title": "Mindenki egy csapatot vezet.",
+      "text": "A CTO egyenként megépíti a jegyeket, a tesztelő valódi Macen futtatja az alkalmazást, a kiadás pedig egyetlen kattintásra vár – egy szerep, egy egész részleg teljesítménye."
+    }
+  },
+  "callouts": {
+    "compliance": ["A weboldal olvasása", "Dokumentumok és kód ellenőrizve", "3 javítandó találat · mentve a Dokumentumokba"],
+    "sales": ["Új e-mail a sales@ címre", "Az érdeklődő elemezve", "Válasz elküldve"],
+    "grants": ["3 pályázat megtalálva", "5 pályázat kész", "Kéthetente újra ellenőriz"],
+    "gatePlan": ["A kutatás kész", "5 jegy a Main Boardon", "A terv jóváhagyva"],
+    "gateBuild": ["Mind az 5 jegy elkészült", "A tesztek lefutottak egy valódi Macen", "Kiadva: 1.0.0"]
+  },
+  "departments": {
+    "kicker": "Mit csinálnak egész nap",
+    "tabsLabel": "Csapatok",
+    "teams": {
+      "sales": {
+        "label": "Értékesítés",
+        "title": "Növeld az eladásaidat.",
+        "summary": "Az éjfélkor kitöltött űrlaptól a lefoglalt demóig. Neked csak a választ kell jóváhagynod.",
+        "stages": ["Jön az érdeklődő", "Utánanéz", "Megfogalmazza a választ", "Te jóváhagyod", "Időpont lefoglalva"]
+      },
+      "marketing": {
+        "label": "Marketing",
+        "title": "Ne álljon meg a dob.",
+        "summary": "Egy kiadásból egy hétnyi bejegyzés lesz. Egyszer hagyod jóvá.",
+        "stages": ["Megjelenik a kiadás", "Megírja a bejegyzéseket", "Kiválasztja a képeket", "Te jóváhagyod", "A hét beütemezve"]
+      },
+      "support": {
+        "label": "Ügyfélszolgálat",
+        "title": "Válaszok abból, amit tényleg tudsz.",
+        "summary": "A hajnali 2 órás kérdésekre a saját tudásbázisodból érkezik válasz.",
+        "stages": ["Az ügyfél ír", "Elolvassa a rendelést", "Megnézi a dokumentumaidat", "A szabályaidon belül", "Megválaszolva"]
+      },
+      "finance": {
+        "label": "Pénzügy",
+        "title": "Zárd le a könyveket éjszakázás nélkül.",
+        "summary": "A lejárt számlákat hétről hétre sürgeti, a te stílusodban.",
+        "stages": ["Hétfői ellenőrzés", "Megtalálja a lejártakat", "Megfogalmazza az emlékeztetőket", "Te jóváhagyod", "Befut a pénz"]
+      },
+      "operations": {
+        "label": "Működés",
+        "title": "Tartsd mozgásban a dolgokat.",
+        "summary": "Az ügyfelek a késésről még azelőtt értesülnek, hogy rákérdeznének.",
+        "stages": ["Késést jeleznek", "Megkeresi a rendeléseket", "Értesíti az ügyfeleket", "Frissíti a táblát", "Senkit sem kell hajtani"]
+      },
+      "hr": {
+        "label": "HR",
+        "title": "Gondoskodj az embereidről.",
+        "summary": "Az új munkatárs első napja előkészítve, mielőtt megérkezik.",
+        "stages": ["Szerződés aláírva", "Beállítja a fiókokat", "Elküldi az üdvözlést", "A vezető megerősíti", "Az első nap kész"]
+      }
+    }
+  }
+}

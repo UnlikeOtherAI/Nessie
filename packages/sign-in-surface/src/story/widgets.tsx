@@ -11,6 +11,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { ReactNode } from 'react'
 import { AgentTile, StepIcon, type AgentId } from './chrome'
+import { fillStory, useStoryCopy } from './copy-context'
 
 // The richer cards an agent leaves in a conversation — a browser it drives,
 // a DeepWater research, an email, approvals, the board and a machine's
@@ -18,6 +19,7 @@ import { AgentTile, StepIcon, type AgentId } from './chrome'
 
 /** The private browser an agent drives; the page scrolls while it reads. */
 export function BrowserCard({ url, title, lines = 6 }: { url: string; title: string; lines?: number }) {
+  const { widgets } = useStoryCopy()
   return (
     <div className="n-win-browser n-win-rise">
       <div className="n-win-browser-bar">
@@ -25,7 +27,7 @@ export function BrowserCard({ url, title, lines = 6 }: { url: string; title: str
         <span className="n-win-browser-url" key={url}>
           <FontAwesomeIcon icon={faLock} /> {url}
         </span>
-        <span className="n-win-browser-live"><FontAwesomeIcon icon={faGlobe} /> Agent browsing</span>
+        <span className="n-win-browser-live"><FontAwesomeIcon icon={faGlobe} /> {widgets.agentBrowsing}</span>
       </div>
       <div className="n-win-browser-page" key={title}>
         <div className="n-win-browser-scroll">
@@ -45,12 +47,13 @@ export function ResearchCard({ question, progress, sources, findings }: {
   findings: string[]
 }) {
   const done = progress >= 100
+  const { research } = useStoryCopy().widgets
   return (
     <div className="n-win-research n-win-rise">
       <div className="n-win-research-head">
         <FontAwesomeIcon icon={faWater} />
-        <b>DeepWater research</b>
-        <span>{done ? `Done · ${sources} sources` : `${sources} sources read`}</span>
+        <b>{research.title}</b>
+        <span>{fillStory(done ? research.done : research.reading, { sources })}</span>
       </div>
       <p className="n-win-research-q">{question}</p>
       <span className="n-win-progress"><i style={{ transform: `scaleX(${progress / 100})` }} /></span>
@@ -75,11 +78,12 @@ export function MailCard({ from, address, to, subject, snippet }: {
   subject: string
   snippet: string
 }) {
+  const { widgets } = useStoryCopy()
   return (
     <div className="n-win-mail n-win-rise">
       <div className="n-win-mail-head">
         <FontAwesomeIcon icon={faEnvelope} />
-        <span>To <b>{to}</b></span>
+        <span>{widgets.mailTo} <b>{to}</b></span>
       </div>
       <div className="n-win-mail-from"><b>{from}</b> &lt;{address}&gt;</div>
       <div className="n-win-mail-subject">{subject}</div>
@@ -92,19 +96,20 @@ export type Draft = { to: string; subject: string }
 
 /** Email drafts waiting for a person; sent once approved. */
 export function DraftList({ drafts, sent, aim }: { drafts: Draft[]; sent: boolean; aim?: string }) {
+  const { draft: words } = useStoryCopy().widgets
   return (
     <div className="n-win-drafts n-win-rise">
       {drafts.map((draft) => (
         <div className="n-win-draft" key={draft.subject}>
           <FontAwesomeIcon icon={faEnvelope} />
           <span className="n-win-draft-text"><b>{draft.to}</b>{draft.subject}</span>
-          <span className={sent ? 'n-win-pill n-win-pill-ok' : 'n-win-pill'}>{sent ? 'Sent' : 'Draft'}</span>
+          <span className={sent ? 'n-win-pill n-win-pill-ok' : 'n-win-pill'}>{sent ? words.sent : words.draft}</span>
         </div>
       ))}
       {!sent && (
         <div className="n-win-actions">
-          <span className="n-win-button n-win-button-primary" data-aim={aim}>Approve and send {drafts.length > 1 ? 'all' : ''}</span>
-          <span className="n-win-button">Edit</span>
+          <span className="n-win-button n-win-button-primary" data-aim={aim}>{drafts.length > 1 ? words.approveAndSendAll : words.approveAndSend}</span>
+          <span className="n-win-button">{words.edit}</span>
         </div>
       )}
     </div>
@@ -119,18 +124,19 @@ export function ApprovalCard({ title, detail, approver, approved, aim }: {
   approved: boolean
   aim: string
 }) {
+  const { approval } = useStoryCopy().widgets
   return (
     <div className={approved ? 'n-win-approval n-win-approval-done n-win-rise' : 'n-win-approval n-win-rise'}>
       <div className="n-win-approval-head">
         <FontAwesomeIcon icon={faShieldHalved} />
         <b>{title}</b>
-        <span>{approved ? `Approved by ${approver}` : `Waiting for ${approver}`}</span>
+        <span>{fillStory(approved ? approval.approved : approval.waiting, { name: approver })}</span>
       </div>
       <p>{detail}</p>
       {!approved && (
         <div className="n-win-actions">
-          <span className="n-win-button n-win-button-primary" data-aim={aim}>Approve</span>
-          <span className="n-win-button">Ask for changes</span>
+          <span className="n-win-button n-win-button-primary" data-aim={aim}>{approval.approve}</span>
+          <span className="n-win-button">{approval.askForChanges}</span>
         </div>
       )}
     </div>
@@ -154,13 +160,14 @@ export function DayDivider({ label }: { label: string }) {
 }
 
 export type Ticket = { key: string; title: string; column: number; owner?: AgentId }
-const columns = ['To do', 'In progress', 'Testing', 'Done']
 
 /** The project's Main Board: tickets sit in the column their state names. */
-export function Board({ tickets, name = 'Main Board' }: { tickets: Ticket[]; name?: string }) {
+export function Board({ tickets }: { tickets: Ticket[] }) {
+  const { board } = useStoryCopy().widgets
+  const columns = [board.columns.todo, board.columns.progress, board.columns.testing, board.columns.done]
   return (
     <div className="n-win-board n-win-rise">
-      <div className="n-win-board-name">{name} · {tickets.length} tickets</div>
+      <div className="n-win-board-name">{fillStory(board.summary, { count: tickets.length, name: board.name })}</div>
       <div className="n-win-board-cols">
         {columns.map((column, c) => (
           <div className="n-win-board-col" key={column}>
@@ -183,13 +190,14 @@ export function Board({ tickets, name = 'Main Board' }: { tickets: Ticket[]; nam
 
 /** Ticket rows as the PM posts them after writing them into the board. */
 export function TicketList({ tickets }: { tickets: Ticket[] }) {
+  const { board } = useStoryCopy().widgets
   return (
     <div className="n-win-tickets">
       {tickets.map((ticket) => (
         <div className="n-win-ticket n-win-rise" key={ticket.key}>
           <span className="n-win-card-key">{ticket.key}</span>
           <span className="n-win-ticket-title">{ticket.title}</span>
-          <span className="n-win-pill">Main Board · To do</span>
+          <span className="n-win-pill">{board.ticketPill}</span>
         </div>
       ))}
     </div>
@@ -211,12 +219,13 @@ export function Terminal({ machine, lines, current }: { machine: string; lines: 
 }
 
 /** A row of labelled findings, each with a severity pill. */
-export function Findings({ items }: { items: { level: 'High' | 'Medium' | 'Low'; text: string }[] }) {
+export function Findings({ items }: { items: { level: 'high' | 'medium' | 'low'; text: string }[] }) {
+  const { severity } = useStoryCopy().widgets
   return (
     <div className="n-win-report">
       {items.map((item) => (
         <div className="n-win-report-row n-win-rise" key={item.text}>
-          <span className={`n-win-sev n-win-sev-${item.level.toLowerCase()}`}>{item.level}</span>
+          <span className={`n-win-sev n-win-sev-${item.level}`}>{severity[item.level]}</span>
           {item.text}
         </div>
       ))}

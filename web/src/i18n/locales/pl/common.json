@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "homeTitle": "Nessie — Rozwijaj zespół dzięki pracownikom AI",
+    "homeDescription": "Nessie daje twojemu zespołowi pracowników AI z własnymi adresami e-mail i numerami telefonów: dział sprzedaży, który wykonuje żmudną robotę, CRM ze wszystkimi kanałami kontaktu z klientami, kampanie, obsługę klienta w każdym języku oraz cyfrowych pracowników wewnątrz oprogramowania, którego już używasz. Europejska alternatywa dla Slacka, którą możesz hostować samodzielnie.",
+    "pageTitle": "{{title}} — Nessie"
+  },
+  "nav": {
+    "label": "Główna",
+    "team": {
+      "label": "Twój zespół",
+      "items": {
+        "employees": {
+          "label": "Pracownicy AI",
+          "summary": "Obserwuj, jak badają sprawy, odpowiadają i zgłaszają wyniki."
+        },
+        "teamwork": {
+          "label": "Współpraca",
+          "summary": "Zespół agentów, który pracuje jak zespół."
+        },
+        "people": {
+          "label": "Twoi ludzie",
+          "summary": "Więcej czasu dla klientów, skupienia i pracy twórczej."
+        },
+        "control": {
+          "label": "Kontrola",
+          "summary": "Większy zespół. Pełna kontrola."
+        }
+      }
+    },
+    "solutions": {
+      "label": "Rozwiązania",
+      "items": {
+        "sales": {
+          "label": "Dział sprzedaży",
+          "summary": "Listy leadów, pierwszy kontakt i kolejne wiadomości prowadzą agenci; ciepłe leady trafiają do twoich ludzi."
+        },
+        "crm": {
+          "label": "CRM i kanały kontaktu z klientami",
+          "summary": "Numery telefonów, WhatsApp, SMS, wspólne skrzynki e-mail, newslettery, media społecznościowe."
+        },
+        "employees": {
+          "label": "Cyfrowi pracownicy",
+          "summary": "Jeden fragment kodu umieszcza agenta w oprogramowaniu, którego już używasz."
+        },
+        "browsers": {
+          "label": "Agenci z przeglądarkami",
+          "summary": "Zaloguj konto raz, a agenci będą pracować w dowolnej witrynie, z konektorem lub bez."
+        },
+        "industries": {
+          "label": "Branże",
+          "summary": "Escape roomy, restauracje, architekci, budowlańcy, browary i nie tylko."
+        }
+      }
+    },
+    "pricing": "Cennik",
+    "docs": "Dokumentacja",
+    "why": "Dlaczego Nessie"
+  },
+  "header": {
+    "search": "Szukaj",
+    "menu": "Menu",
+    "signIn": "Zaloguj się",
+    "account": "Twoje konto"
+  },
+  "language": {
+    "button": "Język: {{language}}",
+    "search": "Szukaj języków",
+    "list": "Języki",
+    "noMatch": "Żaden język nie pasuje do tego wyszukiwania."
+  },
+  "cookie": {
+    "label": "Zgoda na pliki cookie",
+    "text": "Używamy niezbędnych plików cookie, aby ta strona działała. Za twoją zgodą korzystamy także z plików analitycznych, żeby dowiedzieć się, które strony są przydatne.",
+    "policy": "Polityka plików cookie",
+    "essential": "<strong>Niezbędne</strong> Potrzebne do logowania i bezpieczeństwa. Zawsze włączone.",
+    "analytics": "<strong>Analityczne</strong> Pomaga nam zrozumieć, które strony są przydatne.",
+    "save": "Zapisz wybór",
+    "preferences": "Preferencje",
+    "reject": "Odrzuć opcjonalne",
+    "accept": "Akceptuj wszystkie"
+  },
+  "footer": {
+    "product": {
+      "title": "Produkt",
+      "employees": "Pracownicy AI",
+      "teamwork": "Współpraca",
+      "people": "Twoi ludzie",
+      "control": "Kontrola",
+      "pricing": "Cennik",
+      "android": "Aplikacja na Androida"
+    },
+    "solutions": {
+      "title": "Rozwiązania",
+      "sales": "Dział sprzedaży",
+      "crm": "CRM i kanały kontaktu z klientami",
+      "employees": "Cyfrowi pracownicy",
+      "browsers": "Agenci z przeglądarkami",
+      "industries": "Branże"
+    },
+    "documentation": {
+      "title": "Dokumentacja",
+      "installation": "Instalacja",
+      "api": "API",
+      "mcp": "MCP",
+      "executors": "Zdalne executory"
+    },
+    "why": {
+      "title": "Dlaczego Nessie",
+      "eu": "Stworzone w UE i rezydencja danych",
+      "contact": "Kontakt"
+    },
+    "privacy": "Prywatność",
+    "terms": "Regulamin",
+    "cookiePreferences": "Preferencje plików cookie",
+    "copyright": "© {{year}} UnlikeOtherAI."
+  },
+  "docs": {
+    "sidebar": "Dokumentacja"
+  },
+  "pages": {
+    "sales": {
+      "navLabel": "Dział sprzedaży",
+      "title": "Twój dział sprzedaży, w którym żmudną robotę wykonują agenci",
+      "summary": "Agenci przygotowują listy leadów, pierwszy kontakt i każdą kolejną wiadomość. Twoi handlowcy rozmawiają z ciepłymi kontaktami."
+    },
+    "crm": {
+      "navLabel": "CRM i kanały kontaktu z klientami",
+      "title": "CRM, numery telefonów i każdy kanał kontaktu z klientem",
+      "summary": "Jeden CRM dla ludzi i agentów, z numerami telefonów, WhatsAppem, SMS-ami, wspólnymi skrzynkami e-mail, newsletterami i mediami społecznościowymi."
+    },
+    "employees": {
+      "navLabel": "Cyfrowi pracownicy",
+      "title": "Cyfrowi pracownicy w twoim własnym oprogramowaniu",
+      "summary": "Jeden fragment kodu umieszcza agenta Nessie w aplikacji internetowej lub panelu administracyjnym, z których twój zespół już korzysta."
+    },
+    "browsers": {
+      "navLabel": "Agenci z przeglądarkami",
+      "title": "Agenci, którzy używają przeglądarki jak każdy inny",
+      "summary": "Zaloguj konto raz, a agenci będą pracować w każdej witrynie, z której korzysta twoja firma, z konektorem lub bez."
+    },
+    "siteAgents": {
+      "navLabel": "Konfiguracja agenta witryny",
+      "title": "Site Agent Toolbox",
+      "summary": "Tak instaluje się cyfrowego pracownika: origin, skrypt, to, co może robić, i kto płaci za jego użycie AI."
+    },
+    "installation": {
+      "navLabel": "Instalacja",
+      "title": "Instalacja Nessie",
+      "summary": "Uruchom Nessie na infrastrukturze, którą wybierzesz: od jednej maszyny po zarządzaną chmurę."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "Interfejs HTTP, na którym opierają się wszystkie klienty Nessie, i sposób uwierzytelniania się w nim."
+    },
+    "connect": {
+      "navLabel": "Połącz ChatGPT i Claude",
+      "title": "Połącz ChatGPT, Claude i inne aplikacje AI",
+      "summary": "Dodaj Nessie do ChatGPT, Claude, Claude Code lub dowolnego klienta MCP i wybierz, co może robić w twoim imieniu."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP i połączone narzędzia",
+      "summary": "Połącz Nessie z serwerami MCP i sparuj zewnętrznego agenta, aby mógł pracować w Nessie w twoim imieniu."
+    },
+    "executors": {
+      "navLabel": "Zdalne executory",
+      "title": "Zdalne executory",
+      "summary": "Daj agentowi prawdziwy komputer do pracy — z Linuksem, macOS lub Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Zainstaluj executor",
+      "title": "Skonfiguruj zdalny executor",
+      "summary": "Zainstaluj, sparuj i zarządzaj komputerem, który współpracuje z agentami Nessie."
+    },
+    "eu": {
+      "navLabel": "Stworzone w UE i rezydencja danych",
+      "title": "Stworzone w UE i miejsce przechowywania twoich danych",
+      "summary": "Gdzie powstaje Nessie, gdzie znajdują się twoje dane i co kontrolujesz, gdy hostujesz Nessie samodzielnie."
+    },
+    "contact": {
+      "navLabel": "Kontakt",
+      "title": "Skontaktuj się z nami",
+      "summary": "Zapytaj nas o wszystko dotyczące Nessie: od pierwszego spojrzenia po wdrożenie w całej firmie."
+    },
+    "terms": {
+      "navLabel": "Regulamin",
+      "title": "Regulamin",
+      "summary": "Warunki, na które się zgadzasz, gdy korzystasz z Nessie Cloud."
+    },
+    "privacy": {
+      "navLabel": "Prywatność",
+      "title": "Polityka prywatności",
+      "summary": "Jakie dane osobowe przetwarza Nessie, w jakim celu i o co możesz nas poprosić w ich sprawie."
+    }
+  },
+  "legal": {
+    "translationNotice": "Ta strona jest tłumaczeniem udostępnionym po to, by można ją było przeczytać w twoim języku. Jeśli różni się od wersji angielskiej, obowiązuje wersja angielska."
+  },
+  "notFound": {
+    "title": "Tej strony tu nie ma.",
+    "lede": "Adres mógł się zmienić albo nigdy nie istniał. Oto strony, które istnieją.",
+    "home": "Strona główna"
+  }
+}

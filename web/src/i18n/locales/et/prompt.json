@@ -1,0 +1,7 @@
+{
+  "label": "Keele soovitus",
+  "question": "Kas soovite seda veebilehte lugeda keeles: {{language}}?",
+  "hint": "Keelt saate igal ajal muuta lehe ülaosas olevast menüüst.",
+  "accept": "Jah, lülitu keelele: {{language}}",
+  "decline": "Ei, jätka keeles: {{language}}"
+}
