@@ -55,7 +55,7 @@ export const replayEpisode = async (context: HarnessContext, org: ArmOrganizatio
   episode: LearningEpisode): Promise<EpisodeRun> => {
   if (episode.calls.length === 0 && !fixture.world) {
     if (fixture.id !== 'NF-09') throw new Error(`No native episode setup for ${fixture.id}.`)
-    episode = await prepareNativeEpisode(context, org, episode)
+    episode = await prepareNativeEpisode(context, org, episode, fixture.variantSeed)
   }
   if (fixture.world) context.worlds.activate(org.scope.organizationId, openWorld(fixture, episode.snapshot, 'learning'))
   try {

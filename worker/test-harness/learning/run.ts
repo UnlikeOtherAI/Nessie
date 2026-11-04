@@ -21,6 +21,7 @@ const cliArgs = process.argv.slice(2).filter(arg => arg !== '--')
 const { values } = parseArgs({ args: cliArgs, options: {
   'local-only': { type: 'boolean', default: false },
   retrieval: { type: 'string', default: 'hybrid' },
+  variant: { type: 'string' },
   fixture: { type: 'string', default: 'NF-01' },
   arm: { type: 'string', default: 'B0,B3,B5' },
   repeats: { type: 'string', default: '1' },
@@ -104,7 +105,11 @@ const main = async (): Promise<void> => {
   const { buildManifest } = await import('./manifest.js')
   const { learningApiFromEnv } = await import('./api-client.js')
 
-  const fixtures = (values.fixture ?? '').split(',').map((id) => fixtureById(id.trim()))
+  const { confirmationFixture } = await import('./confirmation.js')
+  const fixtures = (values.fixture ?? '').split(',').map((id) => {
+    const base = fixtureById(id.trim())
+    return values.variant ? confirmationFixture(base, Number(values.variant)) : base
+  })
   const arms = parseArms(values.arm ?? '')
   const repeats = Number(values.repeats)
   if (!Number.isSafeInteger(repeats) || repeats < 1) fail('--repeats must be a positive integer')

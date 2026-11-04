@@ -116,7 +116,8 @@ export const summarize = (entries: readonly HarnessRecord[]): ArmSummary[] => {
 
 /** Paired by (fixture, task, repeat): rescues are tasks `better` passes and `worse` does not; harms the reverse. */
 export const pairedComparison = (entries: readonly HarnessRecord[], better: string, worse: string) => {
-  const key = ({ record }: HarnessRecord) => `${record.fixture}/${record.task}/${record.repeat}`
+  const key = ({ record, nessie }: HarnessRecord) =>
+    `${record.model}/${record.fixture}/${record.task}/${record.repeat}/${nessie.costScopeId ? record.independentHistoryId : ''}`
   const passed = ({ record }: HarnessRecord) => record.executionStatus === 'Passed'
   const worseByKey = new Map(entries.filter((entry) => entry.record.arm === worse).map((entry) => [key(entry), entry]))
   const pairs = entries.filter((entry) => entry.record.arm === better && worseByKey.has(key(entry)))
