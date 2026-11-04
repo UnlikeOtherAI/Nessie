@@ -6,7 +6,8 @@ import { z } from 'zod'
 import { runInferenceGraph } from '../run/inference.js'
 import { createProviderRequestHeadersResolver } from '../run/inference-identity.js'
 
-const Decision = z.object({ match: z.boolean(), sufficientEvidence: z.boolean(), summary: z.string().max(700) }).strict()
+const Decision = z.object({ match: z.boolean(), sufficientEvidence: z.boolean(),
+  summary: z.string().max(700) }).strict()
 const STRUCTURE = new Set<CrmWatchEvent['kind']>(['link', 'unlink', 'merge', 'unmerge',
   'delete', 'restore', 'erase', 'schema'])
 const ACTIVITY_RELATIONS = new Set(['activity_about', 'note_about', 'task_about'])
