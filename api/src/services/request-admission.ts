@@ -164,9 +164,10 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       const membership = await deps.prisma.organizationMember.findUnique({ where: { organizationId_userId: {
         organizationId: verification.claims.org, userId: verification.claims.sub,
       } }, select: { role: true, deactivatedAt: true } })
-      if (membership?.deactivatedAt) return reject(403, 'ACCOUNT_DEACTIVATED',
+      if (!membership) return reject(403, 'NOT_A_MEMBER', 'Your access to this organisation is not active.')
+      if (membership.deactivatedAt) return reject(403, 'ACCOUNT_DEACTIVATED',
         'Your access to this organisation has been deactivated')
-      localRole = membership?.role ?? undefined
+      localRole = membership.role
     }
 
     let actorContext = createActorContextFromClaims(verification.claims)
@@ -202,8 +203,12 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       const prepared = await prepareActorHumanAuthority(deps.humanAuthority, actorContext)
       if (prepared.decision.status === 'unavailable') return reject(503, 'AUTHORIZATION_UNAVAILABLE',
         'Your team access could not be verified. Please retry.')
-      if (!prepared.actorContext) return reject(403, 'NOT_A_MEMBER', 'Your access to this team is not active.')
-      actorContext = prepared.actorContext
+      if (!prepared.actorContext && request.routeOptions.config.sessionAuthority !== 'organization') {
+        return reject(403, 'NOT_A_MEMBER', 'Your access to this team is not active.')
+      }
+      // A live local org member can still choose/recover a team after their old
+      // team disappears. Org-only recovery never manufactures a team receipt.
+      if (prepared.actorContext) actorContext = prepared.actorContext
     }
     request.actorContext = actorContext
 
