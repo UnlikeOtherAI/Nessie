@@ -444,7 +444,7 @@ when one changes, the same turn updates it, not this section.
   a scope; and pairing itself is governed by the settings cascade and visible to
   an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
   authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
-  both reach one consent decision. Tools declare `effect`, `title` and external reach;
+  both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach;
   `website_tools` separately gates hosted page tools. `https://nessie.works/mcp` is a
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
@@ -669,7 +669,7 @@ when one changes, the same turn updates it, not this section.
   [CRM records](docs/standards/clients-crm-records.md) and [client next steps](docs/standards/client-next-steps.md) before changing related routes or tools.
 - **A contact list is its team's, and a member is a CRM record by reference.**
   Every source an import reads — a file, pasted text, Mailchimp, LinkedIn,
-  HubSpot — is staged as one table and takes the importer's one path; another
+  Mailchimp — is staged as one table and takes the importer's one path; another
   service is read a bounded page per request, and a Mailchimp or LinkedIn
   sign-in lasts one import, its token erased when the read ends.
   Read [`docs/standards/comms-contact-lists.md`](docs/standards/comms-contact-lists.md)
@@ -749,8 +749,8 @@ when one changes, the same turn updates it, not this section.
   it is launched.
   Read [`docs/standards/deepwater.md`](docs/standards/deepwater.md)
   before writing code here.
-- **DeepCRM — the team's CRM choice is the switch, the tools are DeepCRM's
-  own, and every call acts for one person.** Agent tools are projected from
+- **DeepCRM is the only CRM store, linked automatically to the selected UOA
+  team; every call acts for one person.** Agent tools are projected from
   DeepCRM's `tools/list` with its `_meta` classes, granted per tool or group
   through the one explicit-grant writer, signed as the person the run carries,
   and an `input_required` answer is an approval card whose continuation runs
@@ -760,10 +760,9 @@ when one changes, the same turn updates it, not this section.
 - **Xero is a first-party connector.** Named draft tools keep draft semantics;
   the common sender validates credential targets and tenant scope without a
   blanket financial-effect restriction. Read [Xero](docs/standards/xero.md).
-- **HubSpot ↔ DeepCRM sync** lives in Your settings with a Clients CRM
-  doorway; reviewed transfers act as the current person and email history
-  stays in DeepCRM activities. Read [HubSpot sync](docs/hubspot-sync.md) and
-  [its verification guide](docs/testing/hubspot-sync.md) before changing it.
+- **HubSpot is an agent connector only**, never CRM storage or a dedicated sync
+  surface. Agents orchestrate authorized transfers; legacy history stays intact.
+  Read [HubSpot](docs/hubspot-sync.md) and [verification](docs/testing/hubspot-sync.md).
 - **Customer billing stays in UOA.** Tariffs, statements, credits, top-ups,
   subscriptions and Stripe lifecycle are authoritative in UOA; Nessie renders
   UOA-authored display models and stores no commercial state.
@@ -789,6 +788,7 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 - Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
+- Folder sync mirrors a private computer owner's Documents to a local folder two ways, with the server as arbiter and every write revision-checked and receipted; read [folder sync](docs/standards/folder-sync.md) and its [focused verification gates](docs/testing/folder-sync-verification.md#focused-gates) before changing the journal, routes or engine.
 - Existing Codex/Claude session discovery and experimental Queue/Push use the
   existing executor authorization and one default-on local disable switch; see
   [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).

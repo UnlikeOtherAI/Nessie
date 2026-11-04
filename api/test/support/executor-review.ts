@@ -158,6 +158,7 @@ export type Published = { data: Record<string, unknown>; event: string; scopes: 
 
 /** The realtime and actor deps every route here needs, recording what is published. */
 export const routeDeps = (prisma: PrismaClient, s: Seed, userId: string, published: Published[]) => ({
+  config: { storage: { maxUploadBytes: 5 * 1024 ** 3 } },
   buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
   prisma,
   realtimeHub: {

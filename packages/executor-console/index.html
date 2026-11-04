@@ -19,7 +19,7 @@
       <button id="hide">Close</button>
     </div>
     <div class="team-row" id="team-row" hidden>
-      <label for="connection">Folders and commands for</label>
+      <label for="connection">Settings for</label>
       <select id="connection"></select>
     </div>
   </header>
@@ -27,6 +27,7 @@
     <button role="tab" id="tab-button-teams" data-tab="teams" aria-controls="tab-teams" aria-selected="true">Teams</button>
     <button role="tab" id="tab-button-folders" data-tab="folders" aria-controls="tab-folders" aria-selected="false" tabindex="-1">Folders</button>
     <button role="tab" id="tab-button-commands" data-tab="commands" aria-controls="tab-commands" aria-selected="false" tabindex="-1">Commands</button>
+    <button role="tab" id="tab-button-sync" data-tab="sync" aria-controls="tab-sync" aria-selected="false" tabindex="-1">Sync</button>
     <button role="tab" id="tab-button-settings" data-tab="settings" aria-controls="tab-settings" aria-selected="false" tabindex="-1">Settings</button>
   </div>
   <p id="error" role="alert" hidden></p>
@@ -61,6 +62,45 @@
       <textarea id="command-denylist" rows="3" aria-describedby="command-format"></textarea>
       <p id="command-format" class="hint">One command per line, for example <code>git status</code>. End a line with <code>*</code> to include anything after it, for example <code>git push *</code>. Blocked commands win.</p>
       <p class="hint">These rules also decide which programs this team’s agents may start in an interactive terminal on this computer. A program started there runs with your account’s access and can run other commands.</p>
+    </section>
+    <section id="tab-sync" role="tabpanel" aria-labelledby="tab-button-sync" hidden>
+      <div class="sync-heading">
+        <label class="switch" id="sync-switch">
+          <span id="sync-switch-label"></span>
+          <input type="checkbox" id="sync-enabled" role="switch" aria-labelledby="sync-switch-label" aria-describedby="sync-intro">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+      </div>
+      <p id="sync-intro" class="hint"></p>
+      <div id="sync-status" class="sync-status" role="status">
+        <p class="sync-state"><span id="sync-dot" class="sync-dot" aria-hidden="true"></span><span id="sync-state-text"></span></p>
+        <p id="sync-detail" class="hint" hidden></p>
+      </div>
+      <p id="sync-load-error" class="field-error" hidden><span id="sync-load-error-text"></span> <button id="sync-reload" type="button"></button></p>
+      <div id="sync-body">
+        <p id="sync-folder-label" class="label"></p>
+        <div class="sync-folder-row">
+          <p id="sync-folder" class="path"></p>
+          <button id="sync-choose" type="button" aria-describedby="sync-folder"></button>
+        </div>
+        <p id="sync-refusal" class="field-error" role="alert" hidden></p>
+        <div class="sync-actions">
+          <button id="sync-open-nessie" type="button" class="primary" hidden></button>
+          <button id="sync-pause" type="button"></button>
+          <button id="sync-open-folder" type="button"></button>
+          <button id="sync-deleted" type="button"></button>
+        </div>
+        <section id="sync-held" class="sync-block" aria-labelledby="sync-held-title" hidden>
+          <h3 id="sync-held-title"></h3>
+          <p id="sync-held-text"></p>
+          <ul id="sync-held-sample" class="sync-paths"></ul>
+          <div class="sync-actions"><button id="sync-held-restore" type="button"></button><button id="sync-held-confirm" type="button" class="danger"></button></div>
+        </section>
+        <section id="sync-conflicts" aria-labelledby="sync-conflicts-title" hidden>
+          <h3 id="sync-conflicts-title"></h3>
+          <div id="sync-conflict-list"></div>
+        </section>
+      </div>
     </section>
     <section id="tab-settings" role="tabpanel" aria-labelledby="tab-button-settings" hidden>
       <label class="toggle"><input type="checkbox" id="autostart"> Open Nessie Executor when I log in</label>
@@ -149,6 +189,20 @@
       <button id="chatgpt-close" class="dialog-close"></button>
     </div>
   </dialog>
-  <script src="native.js"></script><script src="autosave.js"></script><script src="main.js"></script><script src="chatgpt-words.js"></script><script src="chatgpt.js"></script><script src="teams.js"></script><script src="team-drafts.js"></script><script src="pairing-words.js"></script><script src="pairing.js"></script><script src="permissions.js"></script>
+  <dialog id="sync-existing-dialog" aria-labelledby="sync-existing-title">
+    <h2 id="sync-existing-title" tabindex="-1"></h2>
+    <p id="sync-existing-body"></p>
+    <p id="sync-existing-path" class="path"></p>
+    <p class="dialog-error" role="alert" hidden></p>
+    <div class="actions"><button type="button" id="sync-existing-cancel" class="dialog-close"></button><button type="button" id="sync-existing-accept" class="primary"></button></div>
+  </dialog>
+  <dialog id="sync-deleted-dialog" aria-labelledby="sync-deleted-title">
+    <h2 id="sync-deleted-title" tabindex="-1"></h2>
+    <p id="sync-deleted-hint" class="hint"></p>
+    <div id="sync-deleted-list" aria-live="polite"></div>
+    <p class="dialog-error" role="alert" hidden></p>
+    <div class="actions"><button type="button" id="sync-deleted-open"></button><button type="button" id="sync-deleted-close" class="dialog-close"></button></div>
+  </dialog>
+  <script src="native.js"></script><script src="autosave.js"></script><script src="main.js"></script><script src="chatgpt-words.js"></script><script src="chatgpt.js"></script><script src="teams.js"></script><script src="team-drafts.js"></script><script src="pairing-words.js"></script><script src="pairing.js"></script><script src="permissions.js"></script><script src="sync-reasons-words.js"></script><script src="sync-words.js"></script><script src="sync.js"></script>
 </body>
 </html>

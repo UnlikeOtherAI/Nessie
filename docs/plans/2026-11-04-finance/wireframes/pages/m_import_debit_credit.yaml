@@ -1,0 +1,215 @@
+documentType: page
+specVersion: "1.1"
+id: m_import_debit_credit
+page:
+  id: m_import_debit_credit
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_12816
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_12814
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_mapping
+            - id: icon_12815
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_12813
+              component: heading
+              props:
+                text: Map debit and credit columns
+                level: 1
+              size:
+                width: 180
+            - id: button_12812
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_12824
+          component: divider
+          props: {}
+        - id: select_2241
+          component: select
+          props:
+            label: Debit column
+            options:
+              - Debit
+            placeholder: Debit
+        - id: select_2242
+          component: select
+          props:
+            label: Credit column
+            options:
+              - Credit
+            placeholder: Credit
+        - id: select_2243
+          component: select
+          props:
+            label: Currency column
+            options:
+              - Currency
+              - Use account currency
+            placeholder: Currency
+        - id: table_2244
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_12827
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12825
+                  component: paragraph
+                  props:
+                    text: "Debit: 120.00"
+                - id: paragraph_12826
+                  component: paragraph
+                  props:
+                    text: "Interpretation: Expense −£120.00"
+            - id: section_12830
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_12828
+                  component: paragraph
+                  props:
+                    text: "Credit: 450.00"
+                - id: paragraph_12829
+                  component: paragraph
+                  props:
+                    text: "Interpretation: Income +£450.00"
+        - id: paragraph_2245
+          component: paragraph
+          props:
+            text: Rows with both debit and credit populated need review.
+        - id: row_2248
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_2246
+              component: button
+              props:
+                label: Review mapped rows
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_preview
+            - id: button_2247
+              component: button
+              props:
+                label: Check currency mismatch
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_import_currency_error
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_12831
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_12817
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_12818
+          component: paragraph
+          props:
+            text: >-
+              Choose an account and source file, inspect interpreted dates and amounts, then confirm. Invalid
+              and duplicate rows stay excluded until reviewed. Retry the same import reference after a lost
+              response.
+        - id: divider_12819
+          component: divider
+          props: {}
+        - id: heading_12820
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_12821
+          component: paragraph
+          props:
+            text: Map debit and credit columns
+        - id: button_12811
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Map debit and credit columns · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_12822
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

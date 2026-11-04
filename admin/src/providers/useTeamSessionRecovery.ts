@@ -14,6 +14,7 @@ import {
   type SwitchUoaTeamInput,
 } from '@nessie/client-core'
 import { importedSessionScopeMessage } from '../lib/imported-session-policy'
+import { isNativeShell } from '../lib/tenant-navigation'
 import type { AmbientRefreshGateHost } from './ambient-refresh-gate-host'
 
 type UseTeamSessionRecoveryInput = {
@@ -91,6 +92,7 @@ export const useTeamSessionRecovery = ({
           redirectUri: input.redirectUri,
           ...(input.organizationId ? { organizationId: input.organizationId } : {}),
           ...(input.theme === undefined ? {} : { theme: input.theme }),
+          ...(input.browserHandoff ? { browserHandoff: input.browserHandoff } : {}),
         }
         return authApi.recoverTeamSession(currentToken, recoveryInput)
       },
@@ -135,9 +137,15 @@ export const useTeamSessionRecovery = ({
     await sessionMutations.run(() => authApi.switchContext(tokenRef.current, input))
   }, [assertReScopable, authApi, sessionMutations, tokenRef])
 
-  const switchUoaTeam = useCallback(async (input: SwitchUoaTeamInput): Promise<void> => {
+  const switchUoaTeam = useCallback(async (
+    input: SwitchUoaTeamInput,
+  ): Promise<SessionPayload> => {
     assertReScopable()
-    await sessionMutations.run(() => authApi.switchUoaTeam(tokenRef.current, input))
+    // A native shell never follows a team address, so it never asks for one.
+    const { browserHandoff, ...target } = input
+    const request: SwitchUoaTeamInput = browserHandoff && !isNativeShell()
+      ? { ...target, browserHandoff: true } : target
+    return sessionMutations.run(() => authApi.switchUoaTeam(tokenRef.current, request))
   }, [assertReScopable, authApi, sessionMutations, tokenRef])
 
   return { recoveryExchange, switchContext, switchUoaTeam }

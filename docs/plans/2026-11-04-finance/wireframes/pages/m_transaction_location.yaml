@@ -1,0 +1,151 @@
+documentType: page
+specVersion: "1.1"
+id: m_transaction_location
+page:
+  id: m_transaction_location
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_9916
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_9914
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction
+            - id: icon_9915
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_9913
+              component: heading
+              props:
+                text: Transaction location
+                level: 1
+              size:
+                width: 180
+            - id: button_9912
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_9921
+          component: divider
+          props: {}
+        - id: input_665
+          component: input
+          props:
+            label: Place
+            value: OfficeLab, London
+            inputType: text
+        - id: image_666
+          component: image
+          props:
+            kind: map
+            alt: Map showing the selected OfficeLab location
+            ratio: "16:9"
+        - id: paragraph_667
+          component: paragraph
+          props:
+            text: Location is optional. This uses the location you choose, not continuous device tracking.
+        - id: row_670
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_668
+              component: button
+              props:
+                label: Save location
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction
+            - id: button_669
+              component: button
+              props:
+                label: Remove location
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_transaction
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_9922
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_9917
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9918
+          component: paragraph
+          props:
+            text: Transaction location
+        - id: button_9911
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Transaction location · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9919
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

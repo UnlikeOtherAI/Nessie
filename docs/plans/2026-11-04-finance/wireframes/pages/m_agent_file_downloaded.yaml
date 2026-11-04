@@ -1,0 +1,91 @@
+documentType: page
+specVersion: "1.1"
+id: m_agent_file_downloaded
+page:
+  id: m_agent_file_downloaded
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11550
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11548
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_file
+            - id: icon_11549
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11547
+              component: heading
+              props:
+                text: Sample file
+                level: 1
+              size:
+                width: 180
+        - id: divider_11553
+          component: divider
+          props: {}
+        - id: paragraph_1699
+          component: paragraph
+          props:
+            text: >-
+              The production attachment viewer will download the agent-generated file here. This wireframe
+              contains fictional sample rows only.
+        - id: row_1702
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1700
+              component: button
+              props:
+                label: Return to preview
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_file
+            - id: button_1701
+              component: button
+              props:
+                label: Continue conversation
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_request
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11554
+          component: text
+          props:
+            text: Northstar · Studio

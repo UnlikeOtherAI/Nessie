@@ -74,7 +74,6 @@ import { registerNewsletterEmbedRoute } from './routes/newsletter-embed.js'
 import { registerWebsiteChatPublicRoutes } from './routes/website-chat-public.js'
 import { registerWebsiteChatScriptRoute } from './routes/website-chat-script.js'
 import { registerSiteAgentRoutes } from './routes/site-agents.js'
-import { registerHubSpotSyncRoutes } from './routes/hubspot-sync.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
 import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-comms-endpoint-lifecycle.js'
@@ -126,6 +125,7 @@ import { registerDisclosureGrantRoutes } from './routes/disclosure-grants.js'
 import { registerEventRoutes } from './routes/events.js'
 import { registerExecutionEnvironmentRoutes } from './routes/execution-environments.js'
 import { registerExecutorRoutes } from './routes/executors.js'
+import { registerExecutorFolderSyncRoutes } from './routes/executor-folder-sync.js'
 import { registerExternalAgentRoutes } from './routes/external-agent.js'
 import { registerFavoriteRoutes } from './routes/favorites.js'
 import { registerFeedbackRoutes } from './routes/feedback.js'
@@ -242,8 +242,8 @@ export const registerApiRoutes = (
   registerMcpAgentConsentRoutes(app, deps)
   // One spreadsheet service per process: the model cache and the presence
   // budget are its closure state, and the page routes' restore branch, the
-  // spreadsheet routes, the live lane and the MCP endpoint all read the same
-  // cache. Built here rather than beside the knowledge routes because the MCP
+  // spreadsheet routes, the live lane, folder sync's renditions and the MCP
+  // endpoint all read the same cache. Built here rather than beside the knowledge routes because the MCP
   // endpoint registers first and needs the same instance.
   const spreadsheetContext = createSpreadsheetRouteContext(deps)
   registerWellKnownMcpResourceRoutes(app, deps)
@@ -253,7 +253,8 @@ export const registerApiRoutes = (
   registerTaskSetRoutes(app, deps)
   registerExecutionEnvironmentRoutes(app, deps)
   registerDisclosureGrantRoutes(app, deps)
-  registerExecutorRoutes(app, deps)
+  registerExecutorRoutes(app, deps, spreadsheetContext)
+  registerExecutorFolderSyncRoutes(app, deps)
   registerBrowserCookieImportRoutes(app, deps)
   registerMailboxRoutes(app, deps)
   registerMeetingLinkRoutes(app, deps)
@@ -266,7 +267,6 @@ export const registerApiRoutes = (
   registerWebPushRoutes(app, deps)
   registerCommsConnectionRoutes(app, deps)
   registerCommsCustomerAuthorityRoutes(app, deps)
-  registerHubSpotSyncRoutes(app, deps)
   registerCommsCustomerReadRoutes(app, deps)
   registerCommsCrmRecordRoutes(app, deps)
   registerCommsCustomerImportRoutes(app, deps)

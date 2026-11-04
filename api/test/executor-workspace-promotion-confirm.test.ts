@@ -254,7 +254,7 @@ runDatabaseTest('confirming a workspace promotion tells every open screen its ca
   const app = Fastify()
   registerExecutorRoutes(app, {
     buildChannelRealtimeScopes: createRequestHelpers(prisma).buildChannelRealtimeScopes,
-    config: { api: { rateLimit: {} } },
+    config: { api: { rateLimit: {} }, storage: { maxUploadBytes: 5 * 1024 ** 3 } },
     encryptionKeyRing: secret,
     prisma,
     rateLimiter: { guard: async () => ({ allowed: true }) },

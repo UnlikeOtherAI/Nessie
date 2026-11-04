@@ -1,0 +1,444 @@
+documentType: page
+specVersion: "1.1"
+id: m_receipts
+page:
+  id: m_receipts
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_8966
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: icon_8964
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_8963
+              component: heading
+              props:
+                text: Receipts
+                level: 1
+              size:
+                width: 240
+            - id: button_8965
+              component: button
+              props:
+                label: Add receipts
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_upload
+            - id: button_8962
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_8978
+          component: divider
+          props: {}
+        - id: tab_bar_1
+          component: tab_bar
+          props:
+            tabs:
+              - label: All
+                route: m_receipts
+                active: true
+              - label: Needs review
+                route: m_review_queue
+                active: false
+              - label: Ready
+                route: m_ready_queue
+                active: false
+              - label: Duplicates
+                route: m_duplicates
+                active: false
+              - label: Problems
+                route: m_problems
+                active: false
+              - label: To pay
+                route: m_payables
+        - id: row_5
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: input_2
+              component: input
+              props:
+                label: Search receipts
+                value: ""
+                inputType: search
+                help: Supplier, reference or amount
+            - id: button_3
+              component: button
+              props:
+                label: Filters
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_filters
+            - id: button_4
+              component: button
+              props:
+                label: Select receipts
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_bulk
+        - id: section_36
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_11
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_review
+              children:
+                - id: stack_8
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_6
+                      component: text
+                      props:
+                        text: OfficeLab · OL-1082
+                    - id: text_7
+                      component: text
+                      props:
+                        text: 2 Nov 2026 · uploaded by you · category suggestion to confirm
+                        variant: meta
+                - id: text_9
+                  component: text
+                  props:
+                    text: £120.00 · Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_10
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_17
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_ready
+              children:
+                - id: stack_14
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_12
+                      component: text
+                      props:
+                        text: Harbour Cafe · HC-018
+                    - id: text_13
+                      component: text
+                      props:
+                        text: 1 Nov 2026 · email · linked to card transaction
+                        variant: meta
+                - id: text_15
+                  component: text
+                  props:
+                    text: £24.60 · Ready
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_16
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_23
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_fx
+              children:
+                - id: stack_20
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_18
+                      component: text
+                      props:
+                        text: Eurotrain · ET-432
+                    - id: text_19
+                      component: text
+                      props:
+                        text: 1 Nov 2026 · email · original currency retained
+                        variant: meta
+                - id: text_21
+                  component: text
+                  props:
+                    text: €49.00 · Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_22
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_29
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_processing
+              children:
+                - id: stack_26
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_24
+                      component: text
+                      props:
+                        text: OfficeLab.pdf
+                    - id: text_25
+                      component: text
+                      props:
+                        text: Received today · extracting two pages
+                        variant: meta
+                - id: text_27
+                  component: text
+                  props:
+                    text: Processing
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_28
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_35
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_duplicate_compare
+              children:
+                - id: stack_32
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_30
+                      component: text
+                      props:
+                        text: OfficeLab · Email copy
+                    - id: text_31
+                      component: text
+                      props:
+                        text: Same supplier, date and total as OL-1082
+                        variant: meta
+                - id: text_33
+                  component: text
+                  props:
+                    text: £120.00 · Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_34
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+        - id: row_40
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_37
+              component: button
+              props:
+                label: Previous
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts
+            - id: text_38
+              component: text
+              props:
+                text: 1–5 of 9 documents
+            - id: button_39
+              component: button
+              props:
+                label: Next
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipts_page_2
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_8979
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_8967
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_8968
+          component: paragraph
+          props:
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_8969
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_8970
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_8971
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_8972
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_8973
+          component: divider
+          props: {}
+        - id: heading_8974
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_8975
+          component: paragraph
+          props:
+            text: Receipts
+        - id: button_8961
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Receipts · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_8976
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

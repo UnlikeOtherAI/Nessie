@@ -1,0 +1,245 @@
+documentType: page
+specVersion: "1.1"
+id: invoice_line_removed
+page:
+  id: invoice_line_removed
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_7530
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_7528
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: invoice_lines
+            - id: icon_7529
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_7527
+              component: heading
+              props:
+                text: INV-015 · line removed
+                level: 1
+            - id: button_7526
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_invoice_line_removed
+        - id: divider_7540
+          component: divider
+          props: {}
+        - id: split_7539
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_7538
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: paragraph_2100
+                  component: paragraph
+                  props:
+                    text: Printed handbook · net £60.00 · zero rated · total £60.00
+                - id: row_2103
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children:
+                    - id: button_2101
+                      component: button
+                      props:
+                        label: Restore design services
+                        variant: primary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_lines
+                    - id: button_2102
+                      component: button
+                      props:
+                        label: Edit remaining line
+                        variant: secondary
+                        size: lg
+                      interaction:
+                        - type: navigation
+                          targetRoute: invoice_lines
+            - id: section_7537
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_invoice_line_removed
+                  collapsedKey: help_invoice_line_removed
+              children:
+                - id: heading_7531
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_7532
+                  component: paragraph
+                  props:
+                    text: >-
+                      Drafts can be edited. Issuing records the amount due; sending and receiving payment are
+                      separate actions. Link an existing bank transaction before creating another one. A
+                      credit note preserves the original invoice and its history.
+                - id: divider_7533
+                  component: divider
+                  props: {}
+                - id: heading_7534
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_7535
+                  component: paragraph
+                  props:
+                    text: INV-015 · line removed
+                - id: button_7525
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: INV-015 · line removed · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_7536
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_invoice_line_removed
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_7541
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_7542
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_7543
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: true
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

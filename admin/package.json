@@ -69,6 +69,9 @@
     "test:tenant-paths": "node scripts/run-tests.mjs unit test/avatar-navigation.test.ts test/team-path.test.ts test/tenant-navigation.test.ts test/tenant-host-render.test.ts test/tenant-team-switch.test.ts test/tenant-session-handoff.test.ts test/service-worker-call-push.test.ts test/error-reporting.test.ts test/entry-document-csp.test.ts test/stale-build-recovery.test.ts",
     "test:tenant-handoff": "node scripts/run-tests.mjs unit test/tenant-session-handoff.test.ts test/incoming-session-restoration.test.ts test/tenant-navigation.test.ts test/session-startup.test.ts",
     "test:e2e:tenant-handoff": "node e2e/tenant-handoff/run.mjs",
+    "test:startup-snapshot": "node scripts/run-tests.mjs unit test/session-snapshot-startup.test.ts test/session-startup.test.ts test/tenant-navigation.test.ts test/storage-session-mode.test.ts test/read-cache-policy.test.ts",
+    "test:ui:startup-snapshot": "node scripts/run-tests.mjs ui test/session-snapshot-provider.test.ts test/auth-session-fenced-startup.test.ts",
+    "test:e2e:startup-snapshot": "node e2e/startup-snapshot/run.mjs",
     "test:e2e:landing-entry": "node e2e/landing-entry/run.mjs",
     "test:linear-managed": "node scripts/run-tests.mjs unit test/linear-board-draft.test.ts test/managed-board-moves.test.ts test/create-menu-ticket.test.ts",
     "test:e2e:linear-managed": "node e2e/linear-managed/run.mjs",
@@ -97,6 +100,8 @@
     "test:e2e:executor-pairing": "node e2e/executor-pairing/run.mjs",
     "test:e2e:epics": "node e2e/project-usability/epics.mjs",
     "test:e2e:computers-home": "node e2e/computers-home/run.mjs",
+    "test:folder-sync": "node scripts/run-tests.mjs unit test/folder-sync-surfaces.test.ts",
+    "test:e2e:folder-sync": "node e2e/folder-sync/run.mjs",
     "test:e2e:newsletter": "node e2e/newsletter/run.mjs",
     "test:e2e:computer-access": "node e2e/computers-home/access-control.mjs",
     "test:e2e:executor-detail": "node e2e/executor-detail/run.mjs",
@@ -336,7 +341,9 @@
     "test:tool-groups": "node scripts/run-tests.mjs unit test/tool-group-evaluation-webmcp.test.ts",
     "test:e2e:login-hierarchy": "node e2e/login-hierarchy/verify.mjs",
     "test:e2e:document-folder-upload": "node e2e/document-folder-upload/run.mjs",
-    "test:document-link-share": "node scripts/run-tests.mjs unit test/document-link-share.test.ts"
+    "test:document-link-share": "node scripts/run-tests.mjs unit test/document-link-share.test.ts",
+    "test:crm-storage": "node --import tsx --test test/admin-menu-model.test.ts test/add-contacts-model.test.ts test/comms-crm-setup-errors.test.ts test/personal-settings-navigation.test.ts test/deep-crm-readiness-copy.test.ts",
+    "test:e2e:crm-storage": "node e2e/crm-storage/run.mjs"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "5.2.0",

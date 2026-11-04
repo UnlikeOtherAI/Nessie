@@ -4,7 +4,7 @@ import { getStoredJson, setStoredJson } from '../../../../lib/storage'
 
 /**
  * What a team has set up in Clients, read from structural facts alone: a
- * channel exists or it does not, a CRM is chosen or it is not. Nothing here
+ * channel exists or it does not. Nothing here
  * guesses from content, and nothing is stored about it beyond one choice the
  * person makes in their own browser — that they started the trial.
  */
@@ -23,7 +23,7 @@ export type ClientsSetup = {
 /**
  * The section is first-time while nothing is set up: no channel anywhere the
  * reader can see. A CRM alone does not count, because without a channel the
- * Inbox is still empty and the three steps are still the page.
+ * Inbox is still empty and channel setup is still the page.
  */
 export const isFirstTime = (setup: ClientsSetup): boolean => setup.loaded && setup.channels.length === 0
 
