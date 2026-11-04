@@ -39,6 +39,7 @@ node scripts/verify-stripe-seat-lifecycle.mjs acct_EXPECTED --create-test-data c
 node scripts/verify-stripe-seat-lifecycle.mjs acct_EXPECTED --create-test-data classic 299 gbp
 node scripts/verify-stripe-seat-lifecycle.mjs acct_EXPECTED --create-test-data classic 399 usd
 node scripts/verify-stripe-billing-matrix.mjs acct_EXPECTED --create-test-data NEW_OUTPUT_DIRECTORY
+node scripts/verify-stripe-calendar-renewal.mjs acct_EXPECTED --create-test-data
 ```
 
 Set `NESSIE_BILLING_EVAL_OUTPUT` to a new ignored JSONL file. Every request checks
@@ -46,6 +47,8 @@ the exact account and test mode. Each run creates tagged, isolated customers,
 Prices and clocks and retains them for inspection. It does not alter product
 defaults, existing customers or live settings. `flexible` is a negative control:
 it previously failed the requirement to charge a replacement after removal.
+The calendar eval follows 15 paid periods from January 2028 through March 2029:
+leap and ordinary February, 30-day months, UTC time of day and year rollover.
 
 If the transport failed after `renewal_recovered`, keep that JSONL and resume the
 same tagged customer with `resume-stripe-cancellation-eval.mjs acct_EXPECTED
