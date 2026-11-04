@@ -52,7 +52,8 @@ export const buildManifest = (input: {
       embeddingVersion: process.env['NESSIE_EMBEDDING_MODEL'] ?? null,
       retrieverVersion: null,
       tokenizer: 'characters / 4 (the run\'s own estimator)',
-      budgetTokens: Math.max(...input.fixtures.flatMap((fixture) => fixture.heldOut.map((task) => task.maxInjectedMemoryTokens))),
+      budgetTokens: Math.max(...input.fixtures.flatMap((fixture) =>
+        fixture.heldOut.map((task) => task.maxInjectedMemoryTokens))),
     },
     revisions: {
       nessie: git(['rev-parse', 'HEAD']),

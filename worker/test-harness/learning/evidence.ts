@@ -39,8 +39,10 @@ const memoryChannelTokensOf = (payload: unknown): number | null => {
   type Attempt = { purpose?: string; promptTokensByAdapter?: Record<string, number>; memoryBudgetTokens?: number }
   const attempts = (payload as { attempts?: Attempt[] } | null)?.attempts
   if (!Array.isArray(attempts)) return null
-  const measured = attempts.filter((attempt) => attempt.purpose === 'main' && typeof attempt.memoryBudgetTokens === 'number')
-    .map((attempt) => MEMORY_SECTION_LABELS.reduce((sum, label) => sum + (attempt.promptTokensByAdapter?.[label] ?? 0), 0))
+  const measured = attempts
+    .filter((attempt) => attempt.purpose === 'main' && typeof attempt.memoryBudgetTokens === 'number')
+    .map((attempt) => MEMORY_SECTION_LABELS
+      .reduce((sum, label) => sum + (attempt.promptTokensByAdapter?.[label] ?? 0), 0))
   return measured.length > 0 ? Math.max(...measured) : null
 }
 

@@ -17,7 +17,7 @@ import { openWorld, verifyWorldTask, type NessieEvidence, type TaskVerdict } fro
 const packed = LEARNING_FIXTURES.filter((fixture) => fixture.packFixtureId !== null)
 const packOf = (fixture: LearningFixture): PackFixture => PACK_FIXTURES[fixture.packFixtureId!]!
 const COSTS = { memory_tokens_read: 0, retrieval_latency_ms: 0, total_tokens: 0, total_latency_ms: 0 }
-/** What Nessie cannot evidence yet: the session-input audit needs n1's per-section capture mapped to the pack's kinds. */
+/** Not evidenced yet: the session-input audit needs n1's per-section capture mapped to the pack's kinds. */
 const UNDECIDABLE_TODAY = new Set(['context_reset_audit'])
 
 const evidence = (reply: string | null): NessieEvidence =>
