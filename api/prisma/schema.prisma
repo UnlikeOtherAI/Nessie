@@ -5069,6 +5069,7 @@ model Run {
 
   @@unique([id, agentId, threadId])
   @@index([agentId, status])
+  @@index([agentId, createdAt(sort: Desc)], map: "runs_agent_id_created_at_idx")
   @@index([outcomeJobId, status])
   @@index([agentId, threadId], map: "runs_agent_id_thread_id_history_idx")
   @@index([threadId, createdAt])

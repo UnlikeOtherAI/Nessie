@@ -36,7 +36,7 @@ const fixture = (visible = true) => {
     messageBasisScope: { findMany: async () => [] },
     $queryRaw: async (query: { sql: string }) => {
       sql.push(query.sql)
-      if (query.sql.includes('MAX(m.created_at)')) return [
+      if (query.sql.includes('AS last_message_at')) return [
         { thread_id: id(6), last_message_at: new Date(at.getTime() - 1000) },
         { thread_id: id(7), last_message_at: at }, { thread_id: id(8), last_message_at: at },
       ]
