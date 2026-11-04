@@ -53,6 +53,29 @@ test('a model call says where it ran, when it started, what waited and how big i
   assert.deepEqual(review?.details.map((detail) => detail.key), ['runTiming.startedAt', 'runTiming.computerTook'])
 })
 
+test('a main call shows its memory block against the budget, then every bounded section', () => {
+  const [line] = runTimingLines({
+    version: 1, triggerMessageAt: '2026-11-03T09:30:00.000Z', runCreatedMs: 0, runClaimedMs: 10, attempts: [{
+      purpose: 'main', lane: 'cloud', dispatchedMs: 100, resultMs: 900, memoryBudgetTokens: 480,
+      promptTokensByAdapter: { conversation: 900, memory_cards: 30, memory_learned: 70, memory_thoughts: 160,
+        prompt_system: 3500, todo_facts: 170 },
+    }], deliveredMs: 1000,
+  }, format).filter((entry) => entry.id === 'call-0')
+  assert.deepEqual(line?.group, {
+    label: { key: 'runTiming.memory.total', values: { budget: '480', tokens: '260' } },
+    rows: [
+      { key: 'runTiming.memory.section.memory_cards', values: { tokens: '30' } },
+      { key: 'runTiming.memory.section.memory_procedures', values: { tokens: '0' } },
+      { key: 'runTiming.memory.section.memory_thoughts', values: { tokens: '160' } },
+      { key: 'runTiming.memory.section.memory_learned', values: { tokens: '70' } },
+      { key: 'runTiming.memory.section.todo_facts', values: { tokens: '170' } },
+      { key: 'runTiming.memory.section.admitted_checkpoint', values: { tokens: '0' } },
+    ],
+  })
+  const older = runTimingLines(greeting, format).find((entry) => entry.label.key === 'runTiming.call.main')
+  assert.equal(older?.group, undefined, 'a call recorded before the budget existed shows no group')
+})
+
 test('a run with no decide hop and no finished setup starts at its own creation', () => {
   const lines = runTimingLines({
     version: 1, triggerMessageAt: '2026-10-11T19:49:00.000Z', runCreatedMs: 40, runClaimedMs: 90,

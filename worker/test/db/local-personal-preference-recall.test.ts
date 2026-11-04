@@ -60,7 +60,7 @@ dbTest('unrelated fresh owner-home turn recalls explicit preference while learni
   assert.equal(receipt.outputAudienceId, f.user.id)
   assert.equal(receipt.queryText, 'An unrelated arithmetic question')
   assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: f.agent.id } })).memoryEnabled, false)
-  const context = buildMemoryContext(result.memories)!
+  const context = buildMemoryContext({ memories: result.memories }).text!
   console.log(JSON.stringify({ fixture: 'representative-explicit-personal-context', records: 1,
     utf8Bytes: Buffer.byteLength(context), utf16Units: context.length,
     estimatedTokens: estimateMessagesTokens([{ role: 'user', content: context }]) }))
@@ -113,7 +113,7 @@ dbTest('stable personal recall uses at most five slots and the existing 220-char
   assert.deepEqual(first.memories.map(memory => memory.id), ids.slice(0, 5))
   assert.deepEqual((await recall(f, prisma, pool)).memories.map(memory => memory.id), ids.slice(0, 5))
   assert.equal((await recall(f, prisma, pool, { options: { limit: 2 } })).memories.length, 2)
-  const context = buildMemoryContext(first.memories)!
+  const context = buildMemoryContext({ memories: first.memories }).text!
   assert.equal(context.split('\n').length, 6)
   for (const row of context.split('\n').slice(1)) assert.ok(row.length <= 223)
   console.log(JSON.stringify({ fixture: 'explicit-personal-context', records: first.memories.length,
