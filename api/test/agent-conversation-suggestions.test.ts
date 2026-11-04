@@ -222,7 +222,7 @@ databaseTest('queued suggestions re-admit the original reader and charge the hom
       name: 'Assistant', organizationId: org.id, projectId: project.id, teamId: team.id,
     } })
     const channel = await prisma.channel.create({ data: {
-      organizationId: org.id, projectId: project.id, teamId: team.id, type: 'dm', visibility: 'private',
+      organizationId: org.id, projectId: project.id, teamId: team.id, label: 'Assistant', type: 'dm', visibility: 'private',
       members: { create: { userId: user.id } }, agentBindings: { create: { agentId: agent.id } },
     } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id, agentId: agent.id } })
