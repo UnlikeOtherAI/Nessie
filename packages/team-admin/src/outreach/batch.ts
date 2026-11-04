@@ -12,6 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import { resetOutreachAudience } from './audience.js'
+import { outreachBatchDoorwayWhere } from './doorways.js'
 import { OutreachError, type OutreachDb, type OutreachScope, type OutreachTeamScope } from './errors.js'
 import { lockOutreachBatch, outreachBatchInclude, type OutreachBatchRow } from './rows.js'
 import { finishOutreachBatchIfSettled } from './settle.js'
@@ -263,7 +264,7 @@ export const listOutreachBatches = async (
 ): Promise<OutreachBatchPage> => {
   const rows = await db.outreachBatch.findMany({
     where: { organizationId: scope.organizationId, teamId: scope.teamId,
-      ...(query.status ? { status: query.status } : {}) },
+      ...(query.status ? { status: query.status } : {}), ...outreachBatchDoorwayWhere(query) },
     include: { endpoint: outreachBatchInclude.endpoint },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: query.limit + 1,

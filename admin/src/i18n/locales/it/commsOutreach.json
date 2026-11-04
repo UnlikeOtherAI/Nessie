@@ -93,7 +93,8 @@
     "OUTREACH_TRANSLATION_UNAVAILABLE": "La traduzione non è configurata per questo team. Configurala, oppure disattiva la traduzione.",
     "OUTREACH_VARIANT_NOT_FOUND": "Questa versione del modello non esiste più.",
     "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Questa versione ora non può essere inviata per l’approvazione.",
-    "notSaved": "Non salvato."
+    "notSaved": "Non salvato.",
+    "FORBIDDEN": "Puoi vedere questo invio ma non modificarlo né inviarlo. Chiedi a un responsabile del canale."
   },
   "help": {
     "replies": {

@@ -146,9 +146,15 @@ export const useUpdateOutreachBatch = () => {
  */
 export const useReviewOutreachBatch = () => {
   const api = useApiClient()
+  const client = useQueryClient()
   return useMutation({
-    mutationFn: async ({ id, restart }: { id: string; restart?: boolean }): Promise<OutreachBatchReviewResult> =>
-      OutreachBatchReviewResultSchema.parse(await api.post(`${batchPath(id)}/review`, restart ? { restart: true } : {})),
+    mutationFn: async ({ id, restart }: { id: string; restart?: boolean }): Promise<OutreachBatchReviewResult> => {
+      const result = OutreachBatchReviewResultSchema.parse(
+        await api.post(`${batchPath(id)}/review`, restart ? { restart: true } : {}))
+      // The batch as Review left it — its audience and renderings — is the one Send is pressed on.
+      client.setQueryData(customerCommsKeys.outreachBatch(result.batch.id), result.batch)
+      return result
+    },
   })
 }
 

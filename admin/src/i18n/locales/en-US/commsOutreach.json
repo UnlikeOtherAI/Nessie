@@ -93,7 +93,8 @@
     "OUTREACH_TRANSLATION_UNAVAILABLE": "Translation is not set up for this team. Set it up, or turn off translating.",
     "OUTREACH_VARIANT_NOT_FOUND": "That wording of the template does not exist any more.",
     "OUTREACH_VARIANT_NOT_SUBMITTABLE": "That wording can't be sent for approval now.",
-    "notSaved": "Not saved."
+    "notSaved": "Not saved.",
+    "FORBIDDEN": "You can see this batch but not change or send it. Ask a manager of the channel."
   },
   "help": {
     "replies": {
