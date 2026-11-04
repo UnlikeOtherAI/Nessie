@@ -8,7 +8,8 @@ const id = (n: number) => `11111111-1111-4111-8111-${String(n).padStart(12, '0')
 const input = { agentId: id(1), organizationId: id(2), teamId: id(3), userId: id(4), channelId: id(5), limit: 2 }
 const at = new Date('2026-10-15T12:00:00Z')
 const rows = [6, 7, 8, 9].map((n) => ({
-  id: id(n), agentId: input.agentId, title: `Conversation ${n}`, startedByUserId: input.userId, createdAt: at,
+  id: id(n), agentId: input.agentId, title: `Conversation ${n}`, startedByUserId: input.userId,
+  createdAt: at, updatedAt: at,
   channel: { id: input.channelId, label: 'CTO', type: 'dm', systemChannelType: null,
     team: { project: { channelRoot: true, name: 'Channels' } }, agentBindings: [] },
 }))
@@ -25,13 +26,15 @@ const fixture = (visible = true) => {
     agent: { findFirst: async (args: { where: { systemManaged?: boolean } }) =>
       args.where.systemManaged ? null : ({ id: input.agentId }),
       count: async () => visible ? 1 : 0 },
-    thread: { findMany: async (args: { select: { metadata?: boolean }; where: unknown }) => {
+    thread: { findMany: async (args: { select: { metadata?: boolean }; where: { id?: { in: string[] } } }) => {
       if (args.select.metadata) return [
         { id: id(8), metadata: { taskId: id(20), triggerId: id(21) } },
         { id: id(7), metadata: { pageId: id(22), triggerId: id(23) } },
       ]
       selections.push(args.where)
-      return rows
+      // Each participation arm, then the page's own rows by id.
+      const ids = args.where.id?.in
+      return ids ? rows.filter((row) => ids.includes(row.id)) : rows
     } },
     messageBasisScope: { findMany: async () => [] },
     $queryRaw: async (query: { sql: string }) => {
