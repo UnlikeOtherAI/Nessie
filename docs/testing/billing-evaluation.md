@@ -31,6 +31,11 @@ database file uses UOA's isolated-schema fixtures and real migrations. Reports
 include the source revision, dirty-tree flag, test inventory, individual outcomes
 and skip counts. External service doubles are still doubles: these tests verify
 UOA persistence and decisions, not real card collection or paid-provider egress.
+Prepare UOA's generated Prisma client and build its `billing-statement-protocol`
+and `slug` workspace packages before running the evaluator; a missing package
+build is a collection failure, not a skipped or passing billing case. Offset
+timezone evaluations verify their session timezone on every dedicated pooled
+client; do not assume a default UTC database covers those boundaries.
 
 Use the authenticated Mac Stripe CLI for actual provider requests:
 
