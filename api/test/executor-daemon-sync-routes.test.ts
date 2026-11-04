@@ -210,13 +210,21 @@ dbTest('a quiet changes long-poll over a real connection waits for news, and a r
     await goLive(prisma, world)
     const doc = await world.page(world.spaces.project.id, { title: 'Plan', body: '<p>One</p>' })
     const { cursors } = (await post('snapshot', world.signed('snapshot', { cursor: null }))).data
-    const started = Date.now()
+    // The replica's first wait opens its LISTEN connection, and a newly
+    // established LISTEN wakes every waiter to re-read (pg-listener's
+    // onReconnect), so that first wait answers at once by design.
+    await post('changes', world.signed('changes', { cursors, wait: true }))
+    // Now a quiet wait must hold until there is news. Before the fix the
+    // request stream's close aborted it after a millisecond, empty-handed.
     const waiting = post('changes', world.signed('changes', { cursors, wait: true }))
+      .then((answer) => ({ answer, at: Date.now() }))
     await new Promise((resolve) => setTimeout(resolve, 1_500))
+    const createdAt = Date.now()
     const late = await world.page(world.spaces.project.id, { title: 'Late', body: '<p>x</p>' })
-    const answer = (await waiting).data as { changes: Array<{ pageId: string | null }> }
-    assert.ok(Date.now() - started >= 1_400, 'the long-poll held until there was news')
-    assert.ok(answer.changes.some((row) => row.pageId === late.id))
+    const { answer, at } = await waiting
+    const changes = (answer.data as { changes: Array<{ pageId: string | null }> }).changes
+    assert.ok(at >= createdAt, `the long-poll answered ${createdAt - at} ms before there was news`)
+    assert.ok(changes.some((row) => row.pageId === late.id), `the answer names the new page: ${JSON.stringify(changes)}`)
 
     // The same archive twice (a lost answer retried): one archive, one audit row.
     const heldDeleteBatchId = randomUUID()
