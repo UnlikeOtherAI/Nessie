@@ -92,4 +92,4 @@ the [completed plan](../../done/2026-11-03-outreach-batches-and-templates.md).
 
 The implemented contracts are [customer services](../../standards/clients-services.md)
 and [outreach](../../standards/outreach.md); the focused commands are in
-[Mail and Clients gates](../../testing/focused-gates/mail-and-clients.md).
+[Customer services and outreach gates](../../testing/focused-gates/customer-services-and-outreach.md).

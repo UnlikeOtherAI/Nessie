@@ -369,7 +369,7 @@ delivery evidence separate from the controlled [email responder gate](clients-em
 
 When requested, use an isolated team and controlled providers. The contracts and
 focused checks are [customer services](../standards/clients-services.md),
-[outreach](../standards/outreach.md) and [Mail and Clients gates](focused-gates/mail-and-clients.md).
+[outreach](../standards/outreach.md) and [Customer services and outreach gates](focused-gates/customer-services-and-outreach.md).
 Do not treat this manual model evaluation as a release requirement.
 
 - [ ] A live channel manager configures a service through `clients_service_configure`.
