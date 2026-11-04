@@ -443,7 +443,9 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
     staleTime: CONVERSATION_SUGGESTIONS_REUSE_MS,
     gcTime: CONVERSATION_SUGGESTIONS_REUSE_MS,
     retry: false,
-    refetchInterval: 60_000,
+    // While the worker makes fresh questions the server says so, and the home
+    // looks again within seconds rather than at its ordinary minute.
+    refetchInterval: (query) => (query.state.data?.refreshing ? 3_000 : 60_000),
   })
 }
 
