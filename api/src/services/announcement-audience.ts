@@ -169,19 +169,29 @@ export const persistAnnouncementAudience = async (
   return allUserIds
 }
 
-/** First product visit turns a subject entitlement into the normal bell row. */
+/**
+ * A bell read turns a subject entitlement that has no bell row yet into the
+ * normal row. Posting already writes the row for every recipient it can name,
+ * so this only finds a delivery whose `(user, announcement:<message>)` row is
+ * missing — in steady state it reads nothing and writes nothing. `uoaTeamIds`
+ * is the reader's current UOA entitlement from the request's one admission;
+ * a reader without one has nothing to backfill.
+ */
 export const materializeAnnouncementAlerts = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
+  uoaTeamIds: readonly string[] | undefined,
 ): Promise<void> => {
   const identity = actorContext.actionContext.uoaIdentity
   const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
-  if (!identity || !teamId || actorContext.actor.actorType !== 'user') return
+  if (!identity || !teamId || !uoaTeamIds || actorContext.actor.actorType !== 'user') return
   const userId = actorContext.actor.actorId
   const organizationId = actorContext.tenant.organizationId
   const deliveries = await prisma.announcementDelivery.findMany({
     where: { recipientUoaSub: identity.subject,
-      message: { deletedAt: null, thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } } },
+      message: { deletedAt: null, thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
+        // Both writers key the row `announcement:<messageId>` on this message.
+        userAlerts: { none: { userId, eventKey: { startsWith: 'announcement:' } } } },
     },
     include: { message: { select: {
       createdAt: true, userId: true, threadId: true, rootMessageId: true,
@@ -191,12 +201,9 @@ export const materializeAnnouncementAlerts = async (
     } } },
   })
   if (deliveries.length === 0) return
-  const decision = await consumeActorHumanAuthority(prisma, actorContext)
-  if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa') return
-  const currentTeamIds = decision.entitlements.teamIds
   const rows = deliveries.filter((delivery) => {
     const channel = delivery.message.thread.channel
-    return currentTeamIds.includes(channelRoomTeamId(channel))
+    return uoaTeamIds.includes(channelRoomTeamId(channel))
   }).map((delivery) => ({
     organizationId,
     userId,

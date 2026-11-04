@@ -733,6 +733,13 @@ Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
 message publishing outbox; no browser or native build is involved.
 
+The alerts bell and Alerts page: `test:alerts` on `@nessie/db` and
+`@nessie/api`, with `DATABASE_URL` exported (the Postgres cases skip without
+it). It covers every visibility arm's tenant bound (own team, the
+organisation's other team, another organisation), the list, opt-in total and
+one-query summary, mark-read, announcement backfill and the conformance
+isolation cases; see [user alerts](../standards/user-alerts.md#reading-the-bell).
+
 
 ## Enterprise sign-in assurance
 
