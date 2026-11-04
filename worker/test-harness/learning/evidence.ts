@@ -14,6 +14,7 @@ export type RunCosts = {
   /** The held-out run's own rows. */
   heldOutInputTokens: number
   heldOutOutputTokens: number
+  heldOutMaxOutputTokens: number | null
   /** Ledger-estimated cost of every row that carried one, in its currency; null when none did. */
   estimatedCost: number | null
   estimatedCostCurrency: string | null
@@ -21,6 +22,8 @@ export type RunCosts = {
 
 export type HeldOutEvidence = {
   reply: string | null
+  embeddingModel: string | null
+  appliedThoughtIds: string[]
   toolCalls: string[]
   /** Memory-section tokens of the run's largest main call (`run.stages`); null when the run did not measure them. */
   memoryChannelTokens: number | null
@@ -49,7 +52,7 @@ const memoryChannelTokensOf = (payload: unknown): number | null => {
 
 type CostRow = {
   input: string | null; output: string | null; calls: string; held_input: string | null; held_output: string | null
-  cost: string | null; currency: string | null
+  cost: string | null; currency: string | null; held_max: string | null
 }
 
 export const organizationCosts = async (context: HarnessContext, organizationId: string,
@@ -58,6 +61,7 @@ export const organizationCosts = async (context: HarnessContext, organizationId:
     `SELECT SUM(input_tokens)::text AS input, SUM(output_tokens)::text AS output, COUNT(*)::text AS calls,
             SUM(input_tokens) FILTER (WHERE run_id = ANY($2::uuid[]))::text AS held_input,
             SUM(output_tokens) FILTER (WHERE run_id = ANY($2::uuid[]))::text AS held_output,
+            MAX(output_tokens) FILTER (WHERE run_id = ANY($2::uuid[]))::text AS held_max,
             SUM(estimated_cost_amount)::text AS cost, MIN(estimated_cost_currency) AS currency
        FROM token_ledger_events WHERE organization_id = $1::uuid`,
     [organizationId, heldOutRunIds],
@@ -67,6 +71,7 @@ export const organizationCosts = async (context: HarnessContext, organizationId:
   return {
     totalInputTokens: number(row?.input), totalOutputTokens: number(row?.output), totalCalls: number(row?.calls),
     heldOutInputTokens: number(row?.held_input), heldOutOutputTokens: number(row?.held_output),
+    heldOutMaxOutputTokens: row?.held_max == null ? null : Number(row.held_max),
     estimatedCost: row?.cost == null ? null : Number(row.cost), estimatedCostCurrency: row?.currency ?? null,
   }
 }
@@ -80,18 +85,20 @@ export const collectHeldOutEvidence = async (context: HarnessContext, org: ArmOr
       select: { toolName: true } }),
     context.prisma.taskEvent.findFirst({ where: { taskId: run.taskRowId, eventType: 'run.stages' },
       select: { payload: true } }),
-    context.pool.query<{ thought_id: string }>(
-      `SELECT DISTINCT r.thought_id FROM thought_recalls r JOIN thoughts t ON t.id = r.thought_id
-        WHERE t.organization_id = $1::uuid AND r.was_injected AND r.run_id = $2::uuid`,
+    context.pool.query<{ thought_id: string; was_injected: boolean; applied_at: Date | null }>(
+      `SELECT r.thought_id, r.was_injected, r.applied_at FROM thought_recalls r JOIN thoughts t ON t.id = r.thought_id
+        WHERE t.organization_id = $1::uuid AND r.run_id = $2::uuid`,
       [org.scope.organizationId, run.runId]),
     organizationCosts(context, org.scope.organizationId, [run.runId]),
   ])
   return {
     reply: reply?.content ?? null,
+    embeddingModel: context.lexicalOnly ? null : context.deps.modelClient.embeddingModel,
+    appliedThoughtIds: recalls.rows.filter(row => row.applied_at !== null).map(row => row.thought_id),
     toolCalls: calls.map((call) => call.toolName),
     retrievalLatencyMs: (stages?.payload as { memoryRecallLatencyMs?: number } | null)?.memoryRecallLatencyMs ?? null,
     memoryChannelTokens: stages ? memoryChannelTokensOf(stages.payload) : null,
-    injectedThoughtIds: recalls.rows.map((row) => row.thought_id),
+    injectedThoughtIds: recalls.rows.filter(row => row.was_injected).map((row) => row.thought_id),
     costs,
   }
 }

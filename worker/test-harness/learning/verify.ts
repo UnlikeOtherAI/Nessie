@@ -207,3 +207,16 @@ export const answerStrings = (fixture: LearningFixture): string[] => {
   }
   return [...hidden].filter((value) => scannable(value) && !visibleText.includes(value)).sort()
 }
+
+
+/** Fixture-wide context/call budgets are scored even when a world assertion does not repeat them. */
+export const withTaskBudgets = (verdict: TaskVerdict, input: {
+  memoryTokens: number | null; memoryCap: number; maxCallOutputTokens: number | null; outputCap: number;
+}): TaskVerdict => {
+  const check = (id: string, measured: number | null, cap: number): AssertionResult => ({ id,
+    type: 'nessie_task_budget', verdict: measured === null ? 'UNSUPPORTED' : measured <= cap ? 'PASS' : 'FAIL',
+    detail: measured === null ? 'No measurement' : `${measured} <= ${cap}` })
+  const verdicts = [...verdict.verdicts, check('context-memory-budget', input.memoryTokens, input.memoryCap),
+    check('provider-call-output-budget', input.maxCallOutputTokens, input.outputCap)]
+  return { ...verdict, verdicts, status: statusOf(verdicts) }
+}

@@ -1,5 +1,5 @@
 import { applyLocalLearningEvent, learningMetadataOf, loadThoughtDisclosureLineage,
-  recallLedgerDbOf, computeFingerprint } from '@nessie/memory'
+  recallLedgerDbOf, retireMemoryDerivations, computeFingerprint } from '@nessie/memory'
 import { isSelectedTeam } from '@nessie/db'
 import type { AgentMemoryDetail, AgentMemoryItem, AgentMemoryList, AuthorizedActionContext } from '@nessie/schemas'
 import { resolvePageLimit } from '@nessie/schemas'
@@ -129,7 +129,7 @@ export const changeLearnedThought = async (deps: AgentMemoriesDeps, actor: Autho
       metadata: { equals: thought.metadata as Prisma.InputJsonValue } }, data: { deletedAt: new Date(),
       appliedCount: 0, passedCount: 0, failedCount: 0 } })
     if (retired.count !== 1) throw missing()
-    await tx.thoughtRecall.deleteMany({ where: { thoughtId: thought.id } })
+    await retireMemoryDerivations(recallLedgerDbOf(tx), thought.id)
     await tx.thoughtAuditLog.create({ data: { thoughtId: thought.id, actorType: 'user', actorId: scope.userId,
       action: markdown === null ? 'forgotten' : 'corrected', diff: {} } })
     if (markdown === null) return null

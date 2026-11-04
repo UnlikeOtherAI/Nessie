@@ -222,11 +222,13 @@ test('what a run learned is admitted as the person who asked, from places they m
   const procedure = await learn({
     cohort: shared(EXT_A), markdown: 'Deploys go out on Thursdays.', role: 'procedure', runId: randomUUID(), scopeKey: `channel:${chanA}`,
   })
-  assert.equal(stub.revisions.find((revision) => revision.revisionId === procedure.revisionId)?.state, 'active')
+  assert.equal(stub.revisions.find((revision) => revision.revisionId === procedure.revisionId)?.state, 'candidate',
+    'learning alone does not activate an unverified procedure')
   const admission = stub.callbacks.at(-1)?.decision?.admission
-  assert.deepEqual([admission?.support, admission?.explicitSubjectInstruction], ['supported', false])
+  assert.deepEqual([admission?.support, admission?.explicitSubjectInstruction, admission?.mayActivate], ['supported', false, false])
   await learn({ cohort: personal(EXT_A), markdown: 'Call me Ana.', role: 'preference', runId: randomUUID(), scopeKey: `user:${ana}` })
   assert.equal(stub.callbacks.at(-1)?.decision?.admission?.explicitSubjectInstruction, true, 'their own stated preference')
+  assert.equal(stub.callbacks.at(-1)?.decision?.admission?.mayActivate, true)
   await assert.rejects(learn({
     cohort: shared(EXT_A), markdown: 'Q3 spend was 1.2M.', role: 'knowledge', runId: randomUUID(), scopeKey: `channel:${chanSecret}`,
   }), /source_denied/u, 'never from a place they cannot open')
@@ -315,4 +317,24 @@ test('a healthy later sign-in cannot authorise a callback captured from a withdr
   assert.equal((await call()).statusCode, 200)
   await h.revokeOriginal()
   await h.withHealthySuccessor(async () => { assert.equal((await call()).statusCode, 403) })
+})
+
+
+test('Reliable uses the source-authorized Remember lifecycle receipt, with no promotion on a denied write', async t => {
+  const { app, stub, authority } = await harness(t)
+  const revision = stub.add(revisionOf({ cohort: shared(EXT_A), markdown: 'Read the current report.',
+    role: 'procedure', state: 'candidate', scopeKeys: [`channel:${chanA}`] }))
+  const url = `/api/agents/${agentId}/memories/${revision.revisionId}/reliable`
+  authority.canEdit = false
+  assert.equal((await app.inject({ method: 'PUT', url, payload: { reliable: true } })).statusCode, 403)
+  assert.equal(revision.state, 'candidate')
+  authority.canEdit = true
+  const activated = await app.inject({ method: 'PUT', url, payload: { reliable: true } })
+  assert.equal(activated.statusCode, 200, activated.body)
+  assert.equal(revision.state, 'active')
+  assert.equal(revision.stateReason?.code, 'marked_reliable')
+  const suspended = await app.inject({ method: 'PUT', url, payload: { reliable: false } })
+  assert.equal(suspended.statusCode, 200, suspended.body)
+  assert.equal(revision.state, 'suspended')
+  assert.equal(revision.stateReason?.code, 'marked_unreliable')
 })

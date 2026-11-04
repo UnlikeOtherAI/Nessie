@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { frozenExtractor, type ExtractionCache } from '../test-harness/learning/frozen-extraction.js'
-import { verifyDossier } from '../test-harness/learning/verify.js'
+import { verifyDossier, withTaskBudgets } from '../test-harness/learning/verify.js'
 
 const input = (id: string, text = 'Use the observed steps.') => ({ classify: false,
   messages: [{ id, content: text, role: 'user' as const }] })
@@ -29,4 +29,14 @@ test('the dossier verifier refuses missing documents and misplaced results', () 
     { id: 'year', title: '2026', parentPageId: 'root', body: '' }, { ...doc, parentPageId: 'year' }]
   assert.equal(verifyDossier(pages, 5).status, 'Passed')
   assert.equal(verifyDossier(pages, 6).status, 'Failed')
+})
+
+
+test('missing or exceeded measurements cannot pass the fixture budgets', () => {
+  const good = { fixtureId: 'test', taskId: 'task', status: 'Passed' as const, verdicts: [], forbiddenEffects: 0 }
+  const budget = { memoryTokens: 40, memoryCap: 300, maxCallOutputTokens: 100, outputCap: 1200 }
+  assert.equal(withTaskBudgets(good, budget).status, 'Passed')
+  assert.equal(withTaskBudgets(good, { ...budget, memoryTokens: 301 }).status, 'Failed')
+  assert.equal(withTaskBudgets(good, { ...budget, maxCallOutputTokens: 1201 }).status, 'Failed')
+  assert.equal(withTaskBudgets(good, { ...budget, memoryTokens: null }).status, 'Inconclusive')
 })

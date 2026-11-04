@@ -5,6 +5,9 @@ import Fastify, { type FastifyRequest, type FastifyReply } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { Pool } from 'pg'
 import { AuthorizedActionContextSchema, RecordThoughtRecallOutcomeBodySchema } from '@nessie/schemas'
+import { isAgentAccessibleToActor } from '@nessie/runtime'
+import { prepareLocalFixtureActor } from '../../worker/test-harness/local-human-authority.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { recallLedgerDbOf, recordRecallOutcome } from '@nessie/memory'
 
 import { registerAgentMemoryRoutes, type AgentMemoryRouteDeps } from '../src/routes/agent-memories.js'
@@ -18,14 +21,21 @@ export const startLearningRouteHost = async (input: { prisma: PrismaClient; pool
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: scope.userId, roles: ['owner'] },
     tenant: { organizationId: scope.organizationId, teamId: scope.teamId, projectId: scope.projectId },
     actionContext: { requestId: `learning-api:${randomUUID()}`, effectiveUserId: scope.userId } })
+  const admitted = new WeakMap<FastifyRequest, AuthorizedActionContext>()
+  app.addHook('onRequest', async request => {
+    if (request.headers.authorization === `Bearer ${ownerToken}`) {
+      admitted.set(request, await prepareLocalFixtureActor(input.prisma, actor))
+    }
+  })
   registerAgentMemoryRoutes(app, {
     memories: { prisma: input.prisma, pool: input.pool, client: null, connection: null },
     requireActorContext: (request: FastifyRequest, reply: FastifyReply) => {
-      if (request.headers.authorization === `Bearer ${ownerToken}`) return actor
+      if (request.headers.authorization === `Bearer ${ownerToken}`) return admitted.get(request) ?? null
       reply.code(401).send({ error: 'fixture_authorization_required' })
       return null
     },
-    isAgentAccessibleToActor: async (_actor: unknown, agentId: string) => agentId === scope.agentId,
+    isAgentAccessibleToActor: async (sourceActor: AuthorizedActionContext, agentId: string) =>
+      agentId === scope.agentId && isAgentAccessibleToActor(input.prisma, sourceActor, agentId),
     // The disconnected source callback returns before this dependency; using it is a fixture error.
     humanAuthority: undefined,
   } as unknown as AgentMemoryRouteDeps)

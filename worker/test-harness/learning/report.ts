@@ -15,6 +15,15 @@ import {
 
 /** What Nessie measures beside the shared record. */
 export type NessieMetrics = {
+  retrievalLatencyMs?: number | null
+  totalInputTokens?: number
+  totalOutputTokens?: number
+  heldOutInputTokens?: number
+  heldOutOutputTokens?: number
+  heldOutMaxOutputTokens?: number | null
+  toolCalls?: string[]
+  appliedThoughtIds?: string[]
+  worldEvidence?: unknown
   /** Most memory-section tokens of any main call; null while the run does not split them out. */
   memoryChannelTokens: number | null
   /** Ids of the thoughts the held-out run was shown automatically. */
