@@ -852,7 +852,8 @@
         "description": "Buscar en el directorio del equipo y cambiar las preferencias."
       }
     },
-    "checklistIncluded": "Incluido en el acceso a los tickets."
+    "checklistIncluded": "Incluido en el acceso a los tickets.",
+    "channelServiceGranted": "Lo concede el canal: quienes lo gestionan eligen los servicios en la página del canal."
   },
   "deepCrm": {
     "sectionDescription": "Registros de clientes en DeepCRM, en nombre de la persona para la que actúa este agente. Activa un grupo entero o una sola herramienta; cada herramienta es la propia de DeepCRM.",

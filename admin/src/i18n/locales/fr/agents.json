@@ -852,7 +852,8 @@
         "description": "Rechercher dans l’annuaire de l’équipe et modifier les préférences."
       }
     },
-    "checklistIncluded": "Inclus dans l’accès aux tickets."
+    "checklistIncluded": "Inclus dans l’accès aux tickets.",
+    "channelServiceGranted": "Accordé par le canal : ses gestionnaires choisissent les services sur la page du canal."
   },
   "deepCrm": {
     "sectionDescription": "Fiches clients dans DeepCRM, au nom de la personne pour laquelle cet agent agit. Activez un groupe entier ou un seul outil ; chaque outil vient directement de DeepCRM.",

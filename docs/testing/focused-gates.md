@@ -414,6 +414,8 @@ all writes are intercepted and no message is sent.
 
 - Customer services follow [customer services](../standards/clients-services.md#verification): `test:clients-services` through Turbo with a migrated `DATABASE_URL` exported; the schemas contract (`src/__tests__/customer-comms-services.test.ts`) and the drain-alone purpose in `@nessie/db` run there today, with the services writer's authority, revision and refusal cases in `@nessie/team-admin`, `@nessie/api` and `@nessie/worker` (`clients_service_configure`) and its strict tool arguments in `@nessie/runtime`; and in `@nessie/worker` the service run's toolset and refusals (`src/run/execute/clients-service-setup.test.ts`), its browser origin refusals (`test/clients-service-browser.test.ts`, also in `test:browser-control`) and its start, result, release and hand-over against the database (`test/db/clients-service-run.test.ts`); and the customer run's tools and kickoff (`test/clients-services-customer.test.ts`, `test/db/clients-service-request.test.ts`, `test/db/clients-service-website-chat.test.ts`).
 
+- The customer services admin surface (channel Services section, website chat page, Inbox request lines) has the headless `@nessie/admin test:e2e:clients-services` journey at 1280 and 390 px over a mocked `/api`; it runs locally only, never in CI ([admin surface](../standards/clients-services.md#admin-surface)).
+
 - Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records

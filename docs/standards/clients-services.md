@@ -284,7 +284,55 @@ with ids, status and reason, never field values.
 
 ## Admin surface
 
-To be written with `ChannelServicesSection.tsx`.
+- **Home.** `admin/src/components/features/comms/services/ChannelServicesSection.tsx`
+  is one component with two hosts: the channel page
+  (`admin/src/pages/comms/ChannelDetail.tsx`, email, SMS, Facebook and
+  Instagram) and the website chat's page (`WebsiteChatPage.tsx`). It shows
+  only to a viewer with `CommsEndpoint.canManageAgents` (a channel manager, or
+  an organisation owner or admin), and says so when the channel has no agent
+  yet, since only the channel's agent requests a service.
+- **A row** is one `CommsEndpointServiceRecord`: name, what it does
+  (`effect`), whether a person approves (`approval`), who it is for
+  (`identity`), what it may use, today's count and the last failure, each
+  only when there is one. The `Switch` is pause/resume and saves on press
+  (`PUT …/pause`). `authorized: false` offers "Run it on my authority", the
+  same save made by the person pressing it. `originsWithoutTeamSignIn` (on the
+  record, filled by the writer) draws "The team browser isn't signed in to …
+  yet" with a Sign in doorway: the person's own conversation with themselves,
+  Browser on the team session (`useTeamBrowserSignInDoorway`,
+  `/channels/:id/tools/browser?session=team`).
+- **One form, one dialog shell.** `ServiceDialog.tsx` on the shared `Dialog`:
+  name, steps, the customer's details (`ServiceFieldsEditor.tsx`), what it
+  may use (`ServiceCapabilityEditor.tsx`: team browser origins; a connected
+  app's account and tools from `GET /api/apps` and `/api/apps/:slug`; one of
+  the person's Google accounts and a calendar), what it does, who it is for,
+  approval, and the limits behind a `Disclosure`. Adding has an Add button;
+  editing saves each valid change through `useAutosave` with one
+  `SaveStatus`, and every save is a new revision. Approval follows `effect`
+  (`act` → ask, `read` → automatic) until the person sets it; a viewer
+  without the channel's manager grant (an organisation owner or admin) starts
+  at ask and cannot turn it off, since the writer refuses `automatic` from
+  them (`AUTOMATIC_NEEDS_MANAGER`), and the form says why. On a website
+  chat "For the customer writing" is disabled, because visitors are
+  anonymous. The form's rules are `service-draft.ts`; the shared input schema
+  is still checked before anything is sent.
+- **Inbox doorway.** `GET /api/comms/conversations/:id/service-requests`
+  (`api/src/routes/comms/conversation-service-requests.ts`) returns
+  `CommsConversationServiceRequestsSchema`: the newest `service_request`
+  activity per request, with the service's name, the customer message it
+  answers and, once a run carries it out, the run's thread. Whoever may read
+  the conversation may read it; field values never leave the request.
+  `CommsServiceRequestLines` draws one line per request under that message
+  in the timeline, linking to the request's thread in the channel's Agent
+  activity (`/comms/accounts/:id/activity?thread=…`), or to the activity room
+  before a run has one.
+- **Access → Tools.** `clients_services` and `clients_service_request` appear
+  under Clients as locked rows with "Granted by the channel"; no policy switch
+  moves them.
+- **Verification.** `@nessie/admin test:clients-services` (the form's rules),
+  `@nessie/api test:clients-services` (the requests read, with
+  `DATABASE_URL`), and the headless `test:e2e:clients-services` journey
+  (local only, never in CI).
 
 ## Verification
 
