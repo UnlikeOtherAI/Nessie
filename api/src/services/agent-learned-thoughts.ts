@@ -10,6 +10,7 @@ import type { AgentMemoriesDeps } from './agent-memories.js'
 import { AgentMemoryError } from './agent-memory-actor.js'
 import { resolveMemoryAgentAuthority, resolveMemoryReadableScopeKeys } from './memory-gate.js'
 import { memoryStateReason, lastSuccessfulMemoryRun } from './agent-memory-learning-view.js'
+import { localLearningNeedsTrials } from './agent-local-learning-risk.js'
 
 const PREFIX = 'learned.'
 export const isLearnedThoughtId = (id: string): boolean => id.startsWith(PREFIX)
@@ -40,11 +41,13 @@ const readable = async (deps: AgentMemoriesDeps, thought: Thought, scope: Awaite
 
 const itemOf = (thought: Thought, canEdit: boolean): AgentMemoryItem => {
   const learning = learningMetadataOf(thought.metadata)!
+  const requiresTrials = learning.state !== 'active' && localLearningNeedsTrials(thought)
   return { store: 'local', otherAgent: false, recordId: `${PREFIX}${thought.id}`, revisionId: `${PREFIX}${thought.id}`,
     role: learning.kind, scope: thought.audienceType === 'team' ? 'shared' : 'personal', slot: null,
     state: learning.state, text: learning.descriptor,
     learning: { applied: thought.appliedCount, passed: thought.passedCount, failed: thought.failedCount,
-      canSetReliable: canEdit, lastAppliedRunId: null,
+      canSetReliable: canEdit && !requiresTrials, lastAppliedRunId: null,
+      reliableRefusal: !canEdit ? 'write_denied' : requiresTrials ? 'requires_trials' : null,
       stateReason: memoryStateReason(learning.stateReason?.code) } }
 }
 
@@ -100,6 +103,9 @@ export const setLearnedThoughtReliable = async (deps: AgentMemoriesDeps, actor: 
   const { thought, scope, linked } = await loadLearnedThought(deps, actor, agentId, revisionId)
   if (!scope.canEdit) throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
   if (linked) throw new AgentMemoryError(409, 'MEMORY_LINKED', 'Change the linked memory through the memory service.')
+  if (reliable && localLearningNeedsTrials(thought)) {
+    throw new AgentMemoryError(409, 'MEMORY_TRIAL_REQUIRED', 'This procedure needs independent verification before activation.')
+  }
   await deps.prisma.$transaction(async tx => applyLocalLearningEvent(recallLedgerDbOf(tx), {
     thoughtId: thought.id, organizationId: scope.organizationId, event: { type: 'person', reliable },
   }))
