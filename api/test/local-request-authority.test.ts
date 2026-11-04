@@ -10,13 +10,16 @@ test('a local HTTP request carries usable authority and a later deactivation win
   const id = '00000000-0000-4000-8000-000000000001'
   const secret = 'synthetic-local-admission-secret'
   let active = true
+  let teamPresent = true
+  let memberPresent = true
   const prisma = {
     user: { findUnique: async () => ({ id, tokenVersion: 0, uoaSub: null }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+    team: { findFirst: async () => teamPresent
+      ? { externalOrgId: null, externalTeamId: null, systemManaged: false } : null },
     organizationMember: {
-      findUnique: async () => ({ role: 'owner', deactivatedAt: active ? null : new Date() }),
-      findFirst: async () => active ? { id } : null,
+      findUnique: async () => memberPresent ? { role: 'owner', deactivatedAt: active ? null : new Date() } : null,
+      findFirst: async () => active && memberPresent ? { id } : null,
     },
     refreshToken: { findFirst: async () => ({ id: 'active-local-session' }) },
   } as unknown as PrismaClient
@@ -35,9 +38,24 @@ test('a local HTTP request carries usable authority and a later deactivation win
     assert.equal((await consumeActorHumanAuthority(prisma, state.actorContext)).status, 'denied')
     return { verified: true }
   })
+  app.get('/organization', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
+    const state = await admit(request, reply)
+    if (!state) return reply
+    assert.equal((await consumeActorHumanAuthority(prisma, state.actorContext)).status, 'expired',
+      'organization recovery without a selected team supplies no team authority')
+    return { organization: true }
+  })
   const headers = { authorization: `Bearer ${token}` }
   const accepted = await app.inject({ url: '/authority', headers })
   assert.equal(accepted.statusCode, 200, accepted.body)
   assert.deepEqual(accepted.json(), { verified: true })
   assert.equal((await app.inject({ url: '/authority', headers })).statusCode, 403)
+  active = true
+  teamPresent = false
+  assert.equal((await app.inject({ url: '/authority', headers })).statusCode, 403)
+  const organization = await app.inject({ url: '/organization', headers })
+  assert.equal(organization.statusCode, 200, organization.body)
+  memberPresent = false
+  assert.equal((await app.inject({ url: '/organization', headers })).statusCode, 403,
+    'a stale owner claim never survives local membership removal')
 })
