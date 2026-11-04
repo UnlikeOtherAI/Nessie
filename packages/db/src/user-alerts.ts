@@ -48,7 +48,7 @@ const clientsConversationStillPaused = (
  *
  * Every arm's relation filter names a tenant — the resource's own
  * organisation, or the reader's own alerts where it has none
- * (`readerAlertsWhere`) — so no subquery reads another organisation's rows.
+ * (`readerAlertsWhere`) — so no arm asks about another organisation's rows.
  */
 export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.UserAlertWhereInput => ({
   organizationId: input.organizationId,

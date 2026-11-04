@@ -102,13 +102,14 @@ each read is kept to one pass over the visibility predicate:
 - **The summary is one query.** Every unread visible row is read once by id,
   kind and project; its length is `unreadCount` and the Board/Docs sections
   come from the same rows.
-- **Every predicate arm names a tenant.** Prisma turns each relation filter
-  into an uncorrelated `IN (SELECT …)`, which Postgres builds in full under the
-  predicate's `OR`. Each arm therefore filters its resource by the resource's
-  own `organizationId`, or — where the resource has none (triggers, calls,
-  automatic-membership rules, Agent Store versions) — by the reader's own alert
-  rows in this organisation (`readerAlertsWhere`), which the tested row always
-  satisfies, so who sees what is unchanged.
+- **Every predicate arm names a tenant.** Each arm filters its resource by the
+  resource's own `organizationId`, or — where the resource has none (triggers,
+  calls, automatic-membership rules, Agent Store versions) — by the reader's
+  own alert rows in this organisation (`readerAlertsWhere`), which the tested
+  row always satisfies, so who sees what is unchanged. Together with the
+  windowed page read, the list's visibility statement looks resources up by
+  key instead of scanning every organisation's triggers, calls, approvals and
+  workflow runs.
 
 ## Who a mention can address
 
