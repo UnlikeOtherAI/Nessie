@@ -1188,5 +1188,52 @@
     "saveFailed": "L’enregistrement n’a pas été confirmé. Votre brouillon est toujours là. Appuyez sur {{action}} pour réessayer.",
     "atDueTime": "À l’échéance",
     "addRelationship": "Ajouter une relation"
+  },
+  "watch": {
+    "open": "Surveiller les modifications",
+    "watching": "Modifications surveillées",
+    "needsAttention": "La surveillance nécessite votre attention",
+    "title": "Surveiller les modifications",
+    "changes": "Quelles modifications ?",
+    "criteria": "Que recherchez-vous ?",
+    "criteriaPlaceholder": "Par exemple : un changement de propriétaire ou une personne qui rejoint une autre entreprise.",
+    "destination": "Lorsqu’une modification correspond",
+    "messageMe": "M’envoyer un message",
+    "tellAgent": "Prévenir un agent",
+    "messageHelp": "Envoyer un message dans votre conversation avec votre assistant personnel.",
+    "agentHelp": "Prévenir l’agent choisi dans votre conversation avec lui. Ses autorisations actuelles s’appliquent.",
+    "agent": "Agent",
+    "chooseAgent": "Choisir un agent",
+    "agentsFailed": "Impossible de charger les agents.",
+    "modelHelp": "Ces vérifications utilisent le modèle de votre équipe lorsque des modifications arrivent.",
+    "fromNow": "Surveille les nouvelles modifications à partir de l’enregistrement. Celles survenues pendant une pause sont ignorées.",
+    "saveFailed": "Impossible d’enregistrer la surveillance. Vos choix sont conservés. Réessayez.",
+    "changedElsewhere": "La fiche ou les paramètres de surveillance ont changé. Rechargez les paramètres avant d’enregistrer.",
+    "reload": "Recharger les paramètres",
+    "start": "Commencer la surveillance",
+    "save": "Enregistrer la surveillance",
+    "resume": "Reprendre la surveillance",
+    "pause": "Suspendre la surveillance",
+    "paused": "Cette surveillance est suspendue.",
+    "loadFailed": "Impossible de charger les paramètres de surveillance.",
+    "levels": {
+      "any": "Toute modification",
+      "structure": "Structure et relations",
+      "significant": "Modifications importantes",
+      "custom": "Critères personnalisés"
+    },
+    "levelHelp": {
+      "any": "Toutes les modifications enregistrées sur cette fiche, y compris celles des agents et des imports.",
+      "structure": "Liens de relation, fusions, suppressions et modifications de la structure de la fiche.",
+      "significant": "Changements importants d’identité, de statut, de coordonnées ou de relations. Les retouches de forme sont ignorées.",
+      "custom": "Décrivez les modifications enregistrées qui doivent déclencher un message."
+    },
+    "health": {
+      "ok": "Les nouvelles modifications enregistrées sont surveillées.",
+      "unavailable": "DeepCRM est indisponible. La surveillance réessaiera automatiquement.",
+      "needs_sign_in": "Cette surveillance nécessite un accès renouvelé. Enregistrez-la à nouveau pour reprendre.",
+      "agent_unavailable": "L’agent choisi est indisponible. Choisissez un autre agent ou un message à vous-même.",
+      "criteria_unavailable": "La vérification par le modèle nécessite votre attention. Vérifiez l’accès au modèle ou les critères, puis enregistrez à nouveau."
+    }
   }
 }

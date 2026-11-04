@@ -1188,5 +1188,52 @@
     "saveFailed": "The save wasn’t confirmed. Your draft is still here. Press {{action}} to try again.",
     "atDueTime": "At the due time",
     "addRelationship": "Add relationship"
+  },
+  "watch": {
+    "open": "Watch changes",
+    "watching": "Watching changes",
+    "needsAttention": "Watch needs attention",
+    "title": "Watch changes",
+    "changes": "Which changes?",
+    "criteria": "What are you looking for?",
+    "criteriaPlaceholder": "For example: ownership changes or someone moving to another company.",
+    "destination": "When a change matches",
+    "messageMe": "Message me",
+    "tellAgent": "Tell an agent",
+    "messageHelp": "Send a message to your Personal Assistant conversation.",
+    "agentHelp": "Notify the selected agent in your conversation with it. Its existing permissions apply.",
+    "agent": "Agent",
+    "chooseAgent": "Choose an agent",
+    "agentsFailed": "Couldn’t load agents.",
+    "modelHelp": "These checks use your team’s model when changes arrive.",
+    "fromNow": "Watch new changes from the time you save. Changes made while paused are skipped.",
+    "saveFailed": "Couldn’t save the watch. Your choices are still here. Try saving again.",
+    "changedElsewhere": "The record or watch settings changed. Reload the settings before saving.",
+    "reload": "Reload settings",
+    "start": "Start watching",
+    "save": "Save watch",
+    "resume": "Resume watching",
+    "pause": "Pause watch",
+    "paused": "This watch is paused.",
+    "loadFailed": "Couldn’t load the watch settings.",
+    "levels": {
+      "any": "Any change",
+      "structure": "Structure and relationships",
+      "significant": "Significant changes",
+      "custom": "Custom criteria"
+    },
+    "levelHelp": {
+      "any": "All saved changes to this record, including changes made by agents and imports.",
+      "structure": "Relationship links, merges, deletions and changes to the record’s structure.",
+      "significant": "Material changes to identity, status, contact details or relationships. Cosmetic edits are ignored.",
+      "custom": "Describe which saved changes should trigger a message."
+    },
+    "health": {
+      "ok": "Watching new saved changes.",
+      "unavailable": "DeepCRM is unavailable. This watch will retry automatically.",
+      "needs_sign_in": "This watch needs renewed access. Save it again to resume.",
+      "agent_unavailable": "The selected agent is unavailable. Choose another agent or message yourself.",
+      "criteria_unavailable": "The model check needs attention. Check your model access or criteria, then save to resume."
+    }
   }
 }

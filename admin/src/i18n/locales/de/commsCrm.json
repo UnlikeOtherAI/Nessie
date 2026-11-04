@@ -1188,5 +1188,52 @@
     "saveFailed": "Das Speichern wurde nicht bestätigt. Ihr Entwurf ist noch vorhanden. Wählen Sie {{action}}, um es erneut zu versuchen.",
     "atDueTime": "Zum Fälligkeitstermin",
     "addRelationship": "Beziehung hinzufügen"
+  },
+  "watch": {
+    "open": "Änderungen beobachten",
+    "watching": "Änderungen werden beobachtet",
+    "needsAttention": "Beobachtung erfordert Aufmerksamkeit",
+    "title": "Änderungen beobachten",
+    "changes": "Welche Änderungen?",
+    "criteria": "Worauf möchten Sie achten?",
+    "criteriaPlaceholder": "Zum Beispiel: Eigentümerwechsel oder Wechsel einer Person zu einem anderen Unternehmen.",
+    "destination": "Bei einer passenden Änderung",
+    "messageMe": "Mir eine Nachricht senden",
+    "tellAgent": "Einen Agenten benachrichtigen",
+    "messageHelp": "Eine Nachricht an Ihr Gespräch mit dem persönlichen Assistenten senden.",
+    "agentHelp": "Den gewählten Agenten in Ihrem Gespräch mit ihm benachrichtigen. Seine bestehenden Berechtigungen gelten.",
+    "agent": "Agent",
+    "chooseAgent": "Agenten auswählen",
+    "agentsFailed": "Agenten konnten nicht geladen werden.",
+    "modelHelp": "Diese Prüfungen verwenden bei eingehenden Änderungen das Modell Ihres Teams.",
+    "fromNow": "Neue Änderungen werden ab dem Speichern beobachtet. Änderungen während einer Pause werden übersprungen.",
+    "saveFailed": "Die Beobachtung konnte nicht gespeichert werden. Ihre Auswahl bleibt erhalten. Versuchen Sie es erneut.",
+    "changedElsewhere": "Der Datensatz oder die Beobachtungseinstellungen wurden geändert. Laden Sie die Einstellungen vor dem Speichern neu.",
+    "reload": "Einstellungen neu laden",
+    "start": "Beobachtung starten",
+    "save": "Beobachtung speichern",
+    "resume": "Beobachtung fortsetzen",
+    "pause": "Beobachtung pausieren",
+    "paused": "Diese Beobachtung ist pausiert.",
+    "loadFailed": "Die Beobachtungseinstellungen konnten nicht geladen werden.",
+    "levels": {
+      "any": "Jede Änderung",
+      "structure": "Struktur und Beziehungen",
+      "significant": "Wesentliche Änderungen",
+      "custom": "Eigene Kriterien"
+    },
+    "levelHelp": {
+      "any": "Alle gespeicherten Änderungen dieses Datensatzes, einschließlich Änderungen durch Agenten und Importe.",
+      "structure": "Verknüpfungen, Zusammenführungen, Löschungen und Änderungen an der Datensatzstruktur.",
+      "significant": "Wesentliche Änderungen an Identität, Status, Kontaktdaten oder Beziehungen. Kosmetische Änderungen werden ignoriert.",
+      "custom": "Beschreiben Sie, welche gespeicherten Änderungen eine Nachricht auslösen sollen."
+    },
+    "health": {
+      "ok": "Neue gespeicherte Änderungen werden beobachtet.",
+      "unavailable": "DeepCRM ist nicht verfügbar. Die Beobachtung versucht es automatisch erneut.",
+      "needs_sign_in": "Diese Beobachtung benötigt erneuerten Zugriff. Speichern Sie sie erneut, um fortzufahren.",
+      "agent_unavailable": "Der gewählte Agent ist nicht verfügbar. Wählen Sie einen anderen Agenten oder eine Nachricht an sich selbst.",
+      "criteria_unavailable": "Die Modellprüfung erfordert Aufmerksamkeit. Prüfen Sie Modellzugriff oder Kriterien und speichern Sie erneut."
+    }
   }
 }

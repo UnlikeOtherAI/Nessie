@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { openSecret, sealSecret } from '@nessie/runtime'
 import type { AuthorizedActionContext, CrmJournalInput, CrmMutationResult } from '@nessie/schemas'
-import { createCrmAuthorityAccess, type CrmProfileDeps } from './access.js'
+import { createCrmAuthorityAccess, readCrmRecordAnchor, type CrmProfileDeps } from './access.js'
 import { CrmRecordError, type CrmProviderMutation } from './provider.js'
 
 type Scope = { provider: 'deepcrm' | 'hubspot'; teamId: string; objectId: string; recordId: string }
@@ -21,13 +21,7 @@ export const createCrmJournalService = (deps: CrmProfileDeps) => {
       throw new CrmRecordError(404, 'CRM_SCOPE_NOT_FOUND')
     const provider = await access.providerFor(actor, authority)
     if (!provider.journal) throw new CrmRecordError(409, 'CRM_UNAVAILABLE')
-    const record = await provider.record(scope.objectId)
-    const schema = await record.schema()
-    if (schemaVersion !== undefined && schema.schemaVersion !== schemaVersion)
-      throw new CrmRecordError(409, 'CRM_SCHEMA_CHANGED')
-    // Re-read under the current human identity, including on confirmation.
-    const anchor = await record.get(scope.recordId)
-    if (anchor.id !== scope.recordId) throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')
+    const { schema } = await readCrmRecordAnchor(provider, scope.objectId, scope.recordId, schemaVersion)
     return { provider, journal: provider.journal, schema }
   }
   const finish = (actor: AuthorizedActionContext, scope: Scope,

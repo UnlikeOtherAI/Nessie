@@ -1188,5 +1188,52 @@
     "saveFailed": "Il salvataggio non è stato confermato. La bozza è ancora qui. Premi {{action}} per riprovare.",
     "atDueTime": "Alla scadenza",
     "addRelationship": "Aggiungi relazione"
+  },
+  "watch": {
+    "open": "Monitora le modifiche",
+    "watching": "Modifiche monitorate",
+    "needsAttention": "Il monitoraggio richiede attenzione",
+    "title": "Monitora le modifiche",
+    "changes": "Quali modifiche?",
+    "criteria": "Che cosa cerchi?",
+    "criteriaPlaceholder": "Ad esempio: un cambio di proprietà o una persona che passa a un’altra azienda.",
+    "destination": "Quando una modifica corrisponde",
+    "messageMe": "Inviami un messaggio",
+    "tellAgent": "Avvisa un agente",
+    "messageHelp": "Invia un messaggio nella conversazione con il tuo assistente personale.",
+    "agentHelp": "Avvisa l’agente scelto nella tua conversazione con lui. Restano valide le sue autorizzazioni.",
+    "agent": "Agente",
+    "chooseAgent": "Scegli un agente",
+    "agentsFailed": "Impossibile caricare gli agenti.",
+    "modelHelp": "Questi controlli usano il modello del tuo team quando arrivano modifiche.",
+    "fromNow": "Monitora le nuove modifiche dal salvataggio. Le modifiche avvenute durante la pausa vengono ignorate.",
+    "saveFailed": "Impossibile salvare il monitoraggio. Le tue scelte sono ancora qui. Riprova a salvare.",
+    "changedElsewhere": "La scheda o le impostazioni di monitoraggio sono cambiate. Ricarica le impostazioni prima di salvare.",
+    "reload": "Ricarica le impostazioni",
+    "start": "Avvia monitoraggio",
+    "save": "Salva monitoraggio",
+    "resume": "Riprendi monitoraggio",
+    "pause": "Metti in pausa",
+    "paused": "Questo monitoraggio è in pausa.",
+    "loadFailed": "Impossibile caricare le impostazioni di monitoraggio.",
+    "levels": {
+      "any": "Qualsiasi modifica",
+      "structure": "Struttura e relazioni",
+      "significant": "Modifiche significative",
+      "custom": "Criteri personalizzati"
+    },
+    "levelHelp": {
+      "any": "Tutte le modifiche salvate in questa scheda, comprese quelle di agenti e importazioni.",
+      "structure": "Collegamenti, fusioni, eliminazioni e modifiche alla struttura della scheda.",
+      "significant": "Modifiche sostanziali a identità, stato, recapiti o relazioni. Le correzioni di forma vengono ignorate.",
+      "custom": "Descrivi quali modifiche salvate devono generare un messaggio."
+    },
+    "health": {
+      "ok": "Monitoraggio delle nuove modifiche salvate.",
+      "unavailable": "DeepCRM non è disponibile. Il monitoraggio riproverà automaticamente.",
+      "needs_sign_in": "Questo monitoraggio richiede il rinnovo dell’accesso. Salvalo di nuovo per riprendere.",
+      "agent_unavailable": "L’agente scelto non è disponibile. Scegline un altro oppure un messaggio a te stesso.",
+      "criteria_unavailable": "Il controllo del modello richiede attenzione. Verifica l’accesso al modello o i criteri, poi salva di nuovo."
+    }
   }
 }

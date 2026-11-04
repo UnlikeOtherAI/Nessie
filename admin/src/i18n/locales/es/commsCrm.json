@@ -1188,5 +1188,52 @@
     "saveFailed": "No se confirmó el guardado. Tu borrador sigue aquí. Pulsa {{action}} para intentarlo de nuevo.",
     "atDueTime": "En la fecha de vencimiento",
     "addRelationship": "Añadir relación"
+  },
+  "watch": {
+    "open": "Vigilar cambios",
+    "watching": "Cambios vigilados",
+    "needsAttention": "La vigilancia necesita atención",
+    "title": "Vigilar cambios",
+    "changes": "¿Qué cambios?",
+    "criteria": "¿Qué buscas?",
+    "criteriaPlaceholder": "Por ejemplo: un cambio de propietario o alguien que pasa a otra empresa.",
+    "destination": "Cuando coincida un cambio",
+    "messageMe": "Enviarme un mensaje",
+    "tellAgent": "Avisar a un agente",
+    "messageHelp": "Enviar un mensaje a tu conversación con tu asistente personal.",
+    "agentHelp": "Avisar al agente elegido en tu conversación con él. Se aplican sus permisos actuales.",
+    "agent": "Agente",
+    "chooseAgent": "Elige un agente",
+    "agentsFailed": "No se pudieron cargar los agentes.",
+    "modelHelp": "Estas comprobaciones usan el modelo de tu equipo cuando llegan cambios.",
+    "fromNow": "Vigila los cambios nuevos desde que guardes. Se omiten los cambios realizados durante una pausa.",
+    "saveFailed": "No se pudo guardar la vigilancia. Tus opciones siguen aquí. Intenta guardar de nuevo.",
+    "changedElsewhere": "La ficha o los ajustes de vigilancia han cambiado. Recarga los ajustes antes de guardar.",
+    "reload": "Recargar ajustes",
+    "start": "Empezar a vigilar",
+    "save": "Guardar vigilancia",
+    "resume": "Reanudar vigilancia",
+    "pause": "Pausar vigilancia",
+    "paused": "Esta vigilancia está pausada.",
+    "loadFailed": "No se pudieron cargar los ajustes de vigilancia.",
+    "levels": {
+      "any": "Cualquier cambio",
+      "structure": "Estructura y relaciones",
+      "significant": "Cambios importantes",
+      "custom": "Criterios personalizados"
+    },
+    "levelHelp": {
+      "any": "Todos los cambios guardados en esta ficha, incluidos los realizados por agentes e importaciones.",
+      "structure": "Vínculos, fusiones, eliminaciones y cambios en la estructura de la ficha.",
+      "significant": "Cambios sustanciales en identidad, estado, datos de contacto o relaciones. Se ignoran los retoques de formato.",
+      "custom": "Describe qué cambios guardados deben generar un mensaje."
+    },
+    "health": {
+      "ok": "Vigilando los nuevos cambios guardados.",
+      "unavailable": "DeepCRM no está disponible. La vigilancia lo volverá a intentar automáticamente.",
+      "needs_sign_in": "Esta vigilancia necesita renovar el acceso. Guárdala de nuevo para reanudarla.",
+      "agent_unavailable": "El agente elegido no está disponible. Elige otro agente o un mensaje para ti.",
+      "criteria_unavailable": "La comprobación del modelo necesita atención. Revisa el acceso al modelo o los criterios y vuelve a guardar."
+    }
   }
 }
