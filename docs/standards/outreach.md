@@ -374,6 +374,82 @@ ask, never a customer's.
 - `clients_template_list` reads `listMessageTemplates`, the one reader of a
   team's templates, filtered by channel and base language; a WhatsApp
   wording shows its approval state.
+## WhatsApp approval
+
+Meta approves every WhatsApp wording a business sends outside the 24 hours
+after a customer last wrote. AWS End User Messaging Social is the one route,
+behind the injected `WhatsAppTemplateClient`
+(`api/src/services/comms/whatsapp-templates/`), so tests answer for the
+provider and nothing in them reaches AWS. The deployment turns it on with
+`NESSIE_WHATSAPP_AWS_REGION` and `NESSIE_WHATSAPP_SNS_TOPIC_ARN`, and
+optionally an access key pair (`NESSIE_WHATSAPP_AWS_ACCESS_KEY_ID`,
+`NESSIE_WHATSAPP_AWS_SECRET_ACCESS_KEY`; the AWS default chain otherwise).
+Part of the set is logged by name and leaves it off. A WhatsApp channel's
+`CommsEndpoint.externalAccountId` is its AWS phone number id; the business
+account is read from it.
+
+- **Submit for approval.** `POST /api/comms/outreach/templates/:id/variants/:variantId/submit`
+  with `{ category, endpointId? }` (`OutreachWhatsAppSubmitSchema`). Only a
+  `draft` WhatsApp variant of a team template is submittable
+  (`OUTREACH_VARIANT_NOT_SUBMITTABLE`). It goes through one of the team's
+  active WhatsApp channels, named when there is more than one, and the
+  submitter manages that channel or is an organisation owner or admin
+  (`OUTREACH_NOT_AUTHORIZED`). Named fields become `{{1}}`, `{{2}}` in the
+  order they first appear, each with its label as Meta's example, and that
+  order is frozen in `parameterOrder`. The provider's name for it is
+  `nessie_<variant id>`, one per revision. `providerTemplateId` is
+  `<business account>/<Meta template id>`. A provider refusal leaves the
+  draft a draft (`OUTREACH_WHATSAPP_SUBMIT_FAILED`). A deployment without
+  WhatsApp answers `OUTREACH_WHATSAPP_UNAVAILABLE`. The row moves to
+  `submitted` only if it is still the same draft revision.
+- **The provider's word.** `POST /api/comms/outreach/whatsapp/events` takes
+  the SNS deliveries of the configured topic. They pass the agent-mail SNS
+  check (`verifySnsMessage`: Amazon's host-pinned certificate, the canonical
+  string, the topic). A subscription confirmation is confirmed through the
+  SDK, never by fetching its URL. Meta's `message_template_status_update`
+  changes inside `whatsAppWebhookEntry` are read by `whatsAppTemplateEvents`.
+  Other fields are left for the channel. A failure answers non-2xx so SNS
+  delivers again.
+- **The poll.** Every minute each API replica claims up to 25 `submitted` or
+  `paused` variants nobody asked about for ten minutes. The claim stamps
+  `updated_at` under `SKIP LOCKED`, so no two ask about the same one, and the
+  reads run outside it (`pollWhatsAppTemplates`).
+- **One state machine.** Both paths map Meta's word through
+  `approvalStateForProvider` and move a variant through `nextApprovalState`,
+  with an update that names the state it moves from. A replay or a webhook
+  and a poll at once move it at most once. A draft and an SMS or email
+  variant never move. Disabled is the end. A rejected variant can be approved
+  on appeal and a paused one reinstated. `decidedAt` and `rejectionReason`
+  are written with the decision.
+- **An edit is a new revision.** The approved revision keeps sending
+  (`outreachTemplateVariants` takes the newest approved one) until its
+  successor is approved, and is untouched by the successor's rejection.
+
+## Template screens
+
+- **Home.** Clients › Outreach › Templates (`?tab=templates`, mounted by the
+  Outreach home as `OutreachTemplatesTab`) lists the team's templates with
+  their channels, languages and wording waiting on Meta. New template asks
+  for a name, what it is for and the first language. Writing is offered to
+  channel managers and organisation owners and admins
+  (`useTemplateWriter`); the server decides.
+- **One template** (`/comms/outreach/templates/:templateId`,
+  `CommsOutreachTemplatePage`): its wording a channel at a time, a row per
+  language (`variantGrid`: the newest revision, and the approved one still
+  sending beside it). WhatsApp rows carry the approval chip, Meta's reason
+  for a rejection and **Submit for approval** on a draft. The row in the
+  template's own language offers **Translate…**, which asks the team's
+  translation for a language the channel has no wording in (a WhatsApp
+  translation is a draft to submit). The fields the wording may name are
+  edited on the same page.
+- **Doorways.** The reply composer's **Insert template**
+  (`InsertTemplate`) offers the templates with wording for the conversation's
+  channel. Each comes in the contact's language: exact, else the same base
+  language, else the template's own (`variantForConversation`). The
+  person's name fills `{{first_name}}` and `{{name}}`, and every other field
+  stays for the person to fill before Send. A WhatsApp channel's page in
+  Admin › Channels says how many approved templates it has and how many wait
+  for Meta (`WhatsAppTemplatesLine`).
 
 ## Who may do what
 
@@ -514,3 +590,11 @@ audience read as the caller, that the review's preview is the card's blocks,
 the Send, Cancel and recipients, templates and their WhatsApp revisions,
 Translate variant, and the approval effect as the presser, with its retry,
 cancel and expiry.
+WhatsApp approval and the template screens:
+`pnpm exec turbo run test:outreach --filter=@nessie/api --filter=@nessie/admin`
+with `DATABASE_URL` exported. It covers the state machine, event parsing,
+positional fields in several languages, submission and who may submit,
+signed and foreign events, the poll's ten-minute claim, an edit keeping the
+approved wording sending, and Insert template's choice of wording. The
+admin's part is unit-only; the template page's pictures are taken headless,
+by hand, outside CI.

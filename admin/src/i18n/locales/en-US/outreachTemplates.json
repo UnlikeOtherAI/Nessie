@@ -1,0 +1,185 @@
+{
+  "actions": {
+    "cancel": "Cancel"
+  },
+  "channels": {
+    "sms": "SMS",
+    "email": "Email",
+    "whatsapp": "WhatsApp"
+  },
+  "purpose": {
+    "marketing": "Marketing",
+    "service": "Service"
+  },
+  "approval": {
+    "not_required": "No approval needed",
+    "draft": "Not submitted",
+    "submitted": "Waiting for Meta",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "paused": "Paused by Meta",
+    "disabled": "Turned off by Meta"
+  },
+  "list": {
+    "label": "Templates",
+    "name": "Template",
+    "wording": "Wording",
+    "noWording": "No wording yet",
+    "waiting": "{{count, number}} waiting for Meta",
+    "waiting_one": "{{count, number}} waiting for Meta",
+    "waiting_other": "{{count, number}} waiting for Meta",
+    "open": "Open {{name}}",
+    "loading": "Loading templates…",
+    "loadFailed": "Templates could not be loaded.",
+    "new": "New template",
+    "firstTime": {
+      "title": "Write a message once, send it many times",
+      "body": "A template is a short message your team reuses, in a batch or in one conversation. It can have wording for SMS, email and WhatsApp, in each language your clients read."
+    }
+  },
+  "new": {
+    "title": "New template",
+    "lead": "Name it and say what it is for. You write the words on the next page.",
+    "name": "Name",
+    "nameHelp": "Only your team sees the name.",
+    "purpose": "What it is for",
+    "purposeHelp": {
+      "marketing": "Offers and news. Only clients who agreed to marketing get it.",
+      "service": "Bookings, changes and closures. Clients get it unless they opted out."
+    },
+    "language": "Written first in",
+    "languageHelp": "Other languages can be translated from this one.",
+    "create": "Create template",
+    "failed": "The template could not be created."
+  },
+  "page": {
+    "fallbackTitle": "Template",
+    "loading": "Loading the template…",
+    "loadFailed": "The template could not be loaded.",
+    "notFound": "This template is not in your team.",
+    "rename": "Template name",
+    "renameFailed": "The new name was not saved.",
+    "writtenIn": "Written first in {{language}}",
+    "purposeLine": {
+      "marketing": "Sent only to clients who agreed to marketing",
+      "service": "Sent to every client who has not opted out"
+    }
+  },
+  "grid": {
+    "label": "{{channel}} wording",
+    "language": "Language",
+    "wording": "Wording",
+    "actions": "Actions",
+    "actionsFor": "Actions for {{language}}",
+    "open": "Edit the {{language}} wording",
+    "edit": "Edit",
+    "translate": "Translate…",
+    "submit": "Submit for approval",
+    "write": "Write the {{channel}} wording",
+    "addLanguage": "Add a language",
+    "none": "No {{channel}} wording yet.",
+    "rejected": "Meta said: {{reason}}",
+    "stillSending": "The approved wording keeps sending until this one is approved.",
+    "waiting": "{{count, number}} wording is waiting for Meta. The answer usually arrives within minutes.",
+    "waiting_one": "{{count, number}} wording is waiting for Meta. The answer usually arrives within minutes.",
+    "waiting_other": "{{count, number}} wordings are waiting for Meta. The answer usually arrives within minutes.",
+    "lead": {
+      "sms": "Up to 1,600 characters. Long texts are sent as several messages.",
+      "email": "A subject and a message.",
+      "whatsapp": "Meta approves each wording before it can go to a client outside the 24 hours after they last wrote."
+    }
+  },
+  "variant": {
+    "newTitle": "Write the {{channel}} wording",
+    "editTitle": "{{channel}} wording in {{language}}",
+    "lead": "What the client reads on {{channel}}.",
+    "language": "Language",
+    "subject": "Subject",
+    "body": "Message",
+    "fieldsHelp": "You can use {{fields}}. Each is filled in for every client.",
+    "tooLong": "At most {{max, number}} characters.",
+    "newRevision": "Meta already has this wording. Saving makes a new draft to submit again; the approved wording keeps sending until then.",
+    "rejectedBecause": "Meta rejected this wording: {{reason}}. Change it and submit it again.",
+    "save": "Save",
+    "saveNewDraft": "Save as a new draft",
+    "failed": "The wording was not saved."
+  },
+  "submit": {
+    "title": "Submit the {{language}} wording to Meta",
+    "lead": "Meta reviews each WhatsApp wording before a business can send it outside the 24 hours after a client last wrote. The answer usually arrives within minutes and shows here by itself.",
+    "category": "Kind of message",
+    "categories": {
+      "utility": "Service update",
+      "marketing": "Marketing",
+      "authentication": "Sign-in code"
+    },
+    "categoryHelp": {
+      "utility": "About something the client asked for or booked. Meta rejects promotions sent as this.",
+      "marketing": "Offers, news and invitations. Meta charges more for these.",
+      "authentication": "A one-time code and nothing else."
+    },
+    "channel": "WhatsApp number",
+    "channelHelp": "Meta keeps the approval with this number's business account.",
+    "send": "Submit",
+    "sending": "Submitting…",
+    "failed": "The wording was not submitted."
+  },
+  "translate": {
+    "title": "Translate the {{language}} wording",
+    "lead": "Your team's translation writes the {{channel}} wording in another language from the {{language}} one. Fields stay as they are. Read it before you use it.",
+    "into": "Into",
+    "go": "Translate",
+    "working": "Translating…",
+    "failed": "The wording was not translated."
+  },
+  "fields": {
+    "title": "Fields",
+    "lead": "Values a wording can name. Each client gets their own.",
+    "builtin": {
+      "first_name": "The client's first name",
+      "name": "The client's full name"
+    },
+    "perBatch": "Set on each batch",
+    "crm": "From a CRM field",
+    "fromCrm": "From the CRM field {{attribute}}",
+    "name": "Field name",
+    "source": "Filled in from",
+    "attribute": "CRM field",
+    "add": "Add field",
+    "addNamed": "Add {{key}}",
+    "remove": "Remove",
+    "failed": "The fields were not saved."
+  },
+  "composer": {
+    "insert": "Insert template",
+    "loading": "Loading templates…",
+    "loadFailed": "Templates could not be loaded.",
+    "empty": "No template has {{channel}} wording yet.",
+    "manage": "Write one"
+  },
+  "channelLine": {
+    "none": "No approved WhatsApp templates yet. Outside the 24 hours after a client last wrote, this number can only send approved ones.",
+    "approved": "{{count, number}} approved WhatsApp template",
+    "approved_one": "{{count, number}} approved WhatsApp template",
+    "approved_other": "{{count, number}} approved WhatsApp templates",
+    "approvedAndWaiting": "{{approved}}, {{count, number}} waiting for Meta",
+    "approvedAndWaiting_one": "{{approved}}, {{count, number}} waiting for Meta",
+    "approvedAndWaiting_other": "{{approved}}, {{count, number}} waiting for Meta",
+    "open": "Templates"
+  },
+  "errors": {
+    "OUTREACH_TEMPLATE_NOT_FOUND": "This template is not in your team.",
+    "OUTREACH_TEMPLATE_NAME_TAKEN": "Your team already has a template with this name.",
+    "OUTREACH_VARIANT_NOT_FOUND": "This wording is gone. Reload the page.",
+    "OUTREACH_VARIANT_NOT_SUBMITTABLE": "Only a wording Meta has not seen can be submitted. Edit it to make a new draft.",
+    "OUTREACH_BODY_TOO_LONG": "The message is too long for this channel.",
+    "OUTREACH_MERGE_FIELD_INVALID": "The wording names a field this template does not have. Add it under Fields, or fix the spelling between the braces.",
+    "OUTREACH_TRANSLATION_FIELDS_CHANGED": "The translation lost or changed a field, so it was not kept. Try again.",
+    "OUTREACH_TRANSLATION_UNAVAILABLE": "Your team has no translation set up. An organization admin can turn it on in Translation settings.",
+    "OUTREACH_NOT_AUTHORIZED": "Only the WhatsApp number's managers or an organization admin can submit its templates.",
+    "OUTREACH_SENDER_UNAVAILABLE": "Your team has no connected WhatsApp number to submit through.",
+    "OUTREACH_WHATSAPP_UNAVAILABLE": "WhatsApp is not set up on this Nessie yet.",
+    "OUTREACH_WHATSAPP_SUBMIT_FAILED": "Meta did not take the wording. Check it and try again.",
+    "OUTREACH_REVISION_CONFLICT": "Someone changed this template meanwhile. Reload the page."
+  }
+}
