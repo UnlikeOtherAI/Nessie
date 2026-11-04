@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { openSync, closeSync } from 'node:fs';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Manual, headless evaluation only. HTTP/provider doubles are owned by each
@@ -11,11 +11,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const target = process.argv[2];
 assert.ok(target && isAbsolute(target), 'Pass a new absolute evidence directory outside the worktree');
 const distance = relative(root, target);
-assert.ok(distance.startsWith('..') || isAbsolute(distance), 'Evidence must survive worktree cleanup');
+assert.ok(distance === '..' || distance.startsWith(`..${sep}`) || isAbsolute(distance),
+  'Evidence must survive worktree cleanup');
 await mkdir(dirname(target), { recursive: true });
 await mkdir(target); // Never overwrite earlier results.
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-const suites = [
+const available = [
   ['recovery', 'billing-recovery/run.mjs'],
   ['invoices', 'billing-invoices/run.mjs'],
   ['budget-admission', 'billing-budget-admission/run.mjs'],
@@ -24,7 +25,11 @@ const suites = [
   ['organisation-creation', 'billing-region/create-organisation.mjs'],
   ['credit-offers', 'billing-region/credits.mjs'],
   ['attention', 'billing-attention/run.mjs'],
+  ['app-store-purchases', 'app-store-purchases/run.mjs'],
 ];
+const selected = process.argv.slice(3);
+assert.ok(selected.every((name) => available.some(([candidate]) => candidate === name)), 'Unknown suite name');
+const suites = selected.length ? available.filter(([name]) => selected.includes(name)) : available;
 const manifest = { revision: git('rev-parse', 'HEAD'), dirty: Boolean(git('status', '--porcelain')),
   startedAt: new Date().toISOString(), scope: 'Real web UI with synthetic HTTP boundaries',
   headless: true, suites: suites.map(([name, entry]) => ({ name, entry })) };
@@ -44,7 +49,7 @@ for (const [name, entry] of suites) {
         env: { ...process.env, NAV_E2E_HEADED: '0', NAV_E2E_ADMIN_MODE: 'dev',
           BILLING_E2E_ARTIFACTS_DIR: output, NESSIE_BILLING_INVOICE_PROOF_DIR: output,
           NESSIE_BILLING_BUDGET_PROOF_DIR: output, NESSIE_BILLING_PRIVACY_PROOF_DIR: output,
-          NESSIE_BILLING_REGION_PROOF_DIR: output },
+          NESSIE_BILLING_REGION_PROOF_DIR: output, NESSIE_APP_STORE_PURCHASES_PROOF_DIR: output },
       });
       child.once('error', reject);
       child.once('close', (code) => done(code));

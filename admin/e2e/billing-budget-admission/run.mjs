@@ -103,7 +103,7 @@ try {
       await page.screenshot({ fullPage: true,
         path: resolve(proofDir, `${viewport.name}-${label}-member.png`) })
       await page.getByRole('textbox', { name: 'Run ID' }).fill(heldRun)
-      await page.getByRole('textbox', { name: 'Credit limit', exact: true }).fill('8.25')
+      await page.getByLabel('Credit limit', { exact: false }).fill('8.25')
       await page.getByRole('button', { name: 'Add budget' }).click()
       await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
       assert.equal(budgetWrites.length, 1)

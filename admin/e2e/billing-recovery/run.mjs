@@ -34,7 +34,9 @@ const fixtureContext = async (browser, {
     if (!localStorage.getItem('nessie.language')) localStorage.setItem('nessie.language', language)
     if (nativeShell) {
       window.__nessieNativeShell = {
-        connectorAuthorizationAcknowledgement: outcome !== 'unsupported', formFactor: 'phone', platform: 'ios',
+        // Android exposes purchases; the separate App Store evaluation covers
+        // iOS/macOS store shells, which intentionally expose no purchase action.
+        connectorAuthorizationAcknowledgement: outcome !== 'unsupported', formFactor: 'phone', platform: 'android',
       }
       window.__billingOpened = []
       window.ReactNativeWebView = { postMessage: (raw) => {
