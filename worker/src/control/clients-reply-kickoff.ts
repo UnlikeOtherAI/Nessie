@@ -2,7 +2,8 @@ import { clientsAuthorityMetadata } from './clients-run-authority-binding.js'
 import { PreparedUoaReadExpired, QueueRetryAfterError } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
-import { findAgentChannelRole, prepareCommsQuestionReplyAuthority, CommsSourceAuthorityError, type CommsSourceAuthorityDeps, type CommsEndpointAuthorityBinding } from '@nessie/team-admin'
+import { findAgentChannelRole, prepareCommsQuestionReplyAuthority, prepareCommsServiceReplyAuthority,
+  CommsSourceAuthorityError, type CommsSourceAuthorityDeps, type CommsEndpointAuthorityBinding } from '@nessie/team-admin'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -43,6 +44,8 @@ export type ClientsKickoffFacts = {
   questionAnswerAuthorized?: boolean
   /** A website chat's folders, by name in the widget's order; absent on every other channel. */
   answerFolders?: readonly string[]
+  /** A settled customer service whose result this fresh wake tells (`loadClientsServiceResultFact`). */
+  serviceResult?: { lines: readonly string[]; released: boolean }
 }
 
 /**
@@ -64,7 +67,9 @@ const renderWebsiteChatKickoff = (facts: ClientsKickoffFacts, folders: readonly 
     'Answers from: no folders. This chat gives you no documents to answer from, so do not answer questions',
     'of fact. Use clients_handover so a person continues the conversation.',
   ]),
-  ...(facts.mode === 'draft' ? ['A person approves your reply before it is sent.'] : []),
+  ...(facts.serviceResult?.lines ?? []),
+  ...(facts.mode === 'draft' && !facts.serviceResult?.released
+    ? ['A person approves your reply before it is sent.'] : []),
 ].join('\n')
 
 const renderCustomerKickoff = (facts: ClientsKickoffFacts): string => [
@@ -82,14 +87,59 @@ const renderCustomerKickoff = (facts: ClientsKickoffFacts): string => [
     'This fresh question-answer wake may use that released answer in clients_reply without another Send.',
     'Read clients_read again. Use only the released answer and permitted customer context.',
     'New private or project source material still requires disclosure review; every send rechecks its exact authority.',
-  ] : facts.provider === 'email'
-    ? ['A person approves your proposed reply and presses Send before it is sent.']
-    : facts.mode === 'draft' ? ['A person approves your reply before it is sent.'] : []),
+  ] : facts.serviceResult?.released ? facts.serviceResult.lines : [...(facts.serviceResult?.lines ?? []),
+    ...facts.provider === 'email'
+      ? ['A person approves your proposed reply and presses Send before it is sent.']
+      : facts.mode === 'draft' ? ['A person approves your reply before it is sent.'] : []]),
 ].join('\n')
 
 export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string => facts.answerFolders
   ? renderWebsiteChatKickoff(facts, facts.answerFolders)
   : renderCustomerKickoff(facts)
+
+/**
+ * What a fresh customer wake that tells a settled service result is told
+ * (docs/standards/clients-services.md → "Result, reply"): which service ended
+ * how, where its result is, and whether this reply is released — the service's
+ * standing grant or a manager's Approve stands for this exact result, so no
+ * second Send is needed on any channel. Null for every other kickoff.
+ */
+const loadClientsServiceResultFact = async (
+  client: PrismaClient | Prisma.TransactionClient,
+  input: { organizationId: string; conversationId: string; agentId: string; kickoffMessageId: string },
+  deps: CommsSourceAuthorityDeps,
+): Promise<ClientsKickoffFacts['serviceResult'] | null> => {
+  const [request, run] = await Promise.all([
+    client.commsServiceRequest.findFirst({ where: { replyKickoffMessageId: input.kickoffMessageId,
+      conversationId: input.conversationId, agentId: input.agentId, status: { in: ['done', 'not_possible'] } },
+    select: { status: true, service: { select: { name: true } } } }),
+    client.run.findFirst({ where: { triggerMessageId: input.kickoffMessageId, agentId: input.agentId,
+      continuationOfRunId: null }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } }),
+  ])
+  if (!request || !run) return null
+  let released = false
+  try {
+    const authority = await prepareCommsServiceReplyAuthority(client as PrismaClient, {
+      organizationId: input.organizationId, agentId: input.agentId, runId: run.id, purpose: CLIENTS_REPLY_PURPOSE,
+      conversationId: input.conversationId, receipt: { c: input.conversationId, s: '', m: '', r: 0, f: 0 },
+    }, deps)
+    released = authority !== null && await authority(client as PrismaClient)
+  } catch (error) {
+    if (error instanceof PreparedUoaReadExpired || (error instanceof CommsSourceAuthorityError
+      && error.status === 'unavailable')) {
+      throw new QueueRetryAfterError('Customer service authority is temporarily unavailable', 60_000)
+    }
+    throw error
+  }
+  return { released, lines: [
+    `The service "${request.service.name}" you requested for this customer has finished: `
+      + `${request.status === 'done' ? 'it worked' : 'it was not possible'}.`,
+    'Its result is the newest internal note in this conversation. Read clients_read, then tell the customer',
+    'the result with clients_reply, in their language, without adding anything the note does not say.',
+    ...(released ? ['This reply is released by the service itself and needs no second Send; every send still '
+      + 'rechecks its exact authority.'] : []),
+  ] }
+}
 
 /** The facts a kickoff is rendered from, as they are now. */
 export const loadClientsKickoffFacts = async (
@@ -142,7 +192,11 @@ export const loadClientsKickoffFacts = async (
       }
     }
   }
+  const serviceResult = input.questionAnswerMessageId ? await loadClientsServiceResultFact(client, {
+    organizationId: endpoint.organizationId, conversationId: input.conversationId, agentId: input.agentId,
+    kickoffMessageId: input.questionAnswerMessageId }, deps) : null
   return {
+    ...(serviceResult ? { serviceResult } : {}),
     conversationId: input.conversationId,
     endpointLabel: endpoint.label,
     provider: endpoint.provider,

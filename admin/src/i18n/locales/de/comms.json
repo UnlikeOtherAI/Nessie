@@ -924,5 +924,194 @@
     "unknownLanguage": "Unbekannte Sprache",
     "translateFailed": "Diese Nachricht konnte nicht übersetzt werden. Versuchen Sie es erneut.",
     "sendFailed": "Die Antwort konnte nicht übersetzt werden. Sie wurde nicht gesendet."
+  },
+  "services": {
+    "title": "Dienste",
+    "intro": "Aufgaben, die der Agent dieses Kanals für Kundinnen und Kunden erledigen darf, etwa einen Tisch reservieren oder eine Bestellung prüfen. Die Person fragt in ihren eigenen Worten, der Agent füllt die Angaben aus, die Sie festlegen, und ein separater Schritt erledigt die Aufgabe nur mit dem, was Sie hier erlauben. Dieser Schritt sieht das Gespräch nie.",
+    "webNote": "Website-Besucher sind anonym, daher bietet dieser Chat nur Dienste an, die alle nutzen dürfen.",
+    "noAgent": "Dienste werden vom Agenten des Kanals angefordert. Fügen Sie zuerst einen Agenten hinzu.",
+    "empty": "Noch keine Dienste.",
+    "add": "Dienst hinzufügen",
+    "loading": "Dienste werden geladen…",
+    "error": "Die Dienste konnten nicht geladen werden.",
+    "edit": "Bearbeiten",
+    "editNamed": "{{name}} bearbeiten",
+    "switchLabel": "{{name}} kann angefordert werden",
+    "paused": "Ausgeschaltet",
+    "effect": {
+      "read": "Schlägt etwas nach",
+      "act": "Ändert etwas"
+    },
+    "approval": {
+      "ask": "Jede Anfrage wird von einer Person genehmigt",
+      "automatic": "Läuft ohne Rückfrage"
+    },
+    "identity": {
+      "sender": "Für die schreibende Person",
+      "none": "Für alle"
+    },
+    "capability": {
+      "team_browser": "Team-Browser auf {{origins}}",
+      "connector": "Verbundene App: {{count}} Werkzeuge",
+      "connector_one": "Verbundene App: {{count}} Werkzeug",
+      "connector_other": "Verbundene App: {{count}} Werkzeuge",
+      "calendar": "Kalender {{calendar}}: {{operations}}"
+    },
+    "operations": {
+      "freebusy": "freie Zeiten prüfen",
+      "create": "Termine eintragen"
+    },
+    "today": "Heute {{count}} Anfragen",
+    "today_one": "Heute {{count}} Anfrage",
+    "today_other": "Heute {{count}} Anfragen",
+    "lastFailure": {
+      "not_possible": "Die letzte Anfrage war nicht möglich ({{time}})",
+      "needs_person": "Die letzte Anfrage wurde an eine Person übergeben ({{time}})",
+      "failed": "Die letzte Anfrage ist fehlgeschlagen ({{time}})",
+      "expired": "Die letzte Anfrage wurde nicht rechtzeitig genehmigt ({{time}})"
+    },
+    "unhealthy": "Dieser Dienst funktionierte nicht mehr und wurde ausgeschaltet. Prüfen Sie, was er nutzt, und schalten Sie ihn dann wieder ein.",
+    "noSignIn": "Der Team-Browser ist bei {{origin}} noch nicht angemeldet.",
+    "signIn": "Anmelden",
+    "signInError": "Ihr Browser konnte nicht geöffnet werden.",
+    "unauthorized": "Die Person, die das eingerichtet hat, verwaltet diesen Kanal nicht mehr, daher kann der Dienst nicht selbstständig laufen.",
+    "reauthorize": "Mit meiner Berechtigung ausführen",
+    "changeError": "Der Dienst konnte nicht geändert werden.",
+    "refusals": {
+      "nameTaken": "Dieser Kanal hat bereits einen Dienst mit diesem Namen.",
+      "openRequests": "Eine Anfrage für diesen Dienst läuft noch. Entfernen Sie ihn, sobald sie abgeschlossen ist.",
+      "notManager": "Nur wer diesen Kanal verwaltet, kann einen Dienst ohne Rückfrage laufen lassen.",
+      "noBrowser": "Dieses Team hat noch keinen Cloud-Browser, den es nutzen darf.",
+      "tooMany": "Ein Kanal kann höchstens 20 Dienste haben.",
+      "capabilityUnavailable": "Was dieser Dienst nutzt, ist für dieses Team nicht verfügbar. Wählen Sie es erneut.",
+      "senderOnWebsite": "Website-Besucher sind anonym, daher kann ein Website-Chat nur Dienste für alle anbieten.",
+      "unavailable": "Diesem Kanal können keine Dienste hinzugefügt werden."
+    },
+    "dialog": {
+      "addTitle": "Dienst hinzufügen",
+      "editTitle": "{{name}} bearbeiten",
+      "name": "Name",
+      "namePlaceholder": "Tisch reservieren",
+      "procedure": "Schritte",
+      "procedureHelp": "Was zu tun ist, in Ihren eigenen Worten. Kundinnen und Kunden sehen diese Schritte nie, und nichts, was sie schreiben, kann sie ändern.",
+      "procedurePlaceholder": "Öffnen Sie die Buchungsseite, wählen Sie Datum und Uhrzeit, geben Sie die Zahl der Gäste und den Namen ein und bestätigen Sie.",
+      "fields": "Angaben der Kundin oder des Kunden",
+      "fieldsHelp": "Der Agent fragt danach. Nur diese Werte erreichen die Aufgabe.",
+      "fieldNumbered": "Angabe {{number}}",
+      "fieldName": "Name der Angabe {{number}}",
+      "fieldNamePlaceholder": "Datum",
+      "fieldType": "Art der Antwort für {{name}}",
+      "fieldTypes": {
+        "text": "Text",
+        "date": "Datum",
+        "time": "Uhrzeit",
+        "integer": "Zahl",
+        "enum": "Auswahl"
+      },
+      "fieldRequired": "Pflicht",
+      "fieldRequiredNamed": "{{name}} ist Pflicht",
+      "fieldMaxLength": "Längste Antwort in Zeichen",
+      "fieldOptions": "Auswahlmöglichkeiten für {{name}}, eine pro Zeile",
+      "fieldOptionsPlaceholder": "Terrasse\nDrinnen",
+      "addField": "Angabe hinzufügen",
+      "removeField": "{{name}} entfernen",
+      "capability": "Was er nutzen darf",
+      "kinds": {
+        "team_browser": "Team-Browser",
+        "connector": "Verbundene App",
+        "calendar": "Kalender"
+      },
+      "origins": "Websites, eine pro Zeile",
+      "originsHelp": "Die Aufgabe darf im angemeldeten Team-Browser nur diese Websites öffnen. Alles andere wird abgelehnt.",
+      "app": "App",
+      "chooseApp": "App auswählen",
+      "noApps": "In diesem Team sind noch keine Apps verbunden.",
+      "connection": "Konto",
+      "chooseAccount": "Konto auswählen",
+      "currentConnection": "Das zuvor gewählte Konto",
+      "tools": "Werkzeuge, die er nutzen darf",
+      "calendarAccount": "Google-Konto",
+      "noCalendarAccounts": "Sie haben kein Google-Konto verbunden.",
+      "calendarId": "Kalender",
+      "calendarIdHelp": "„primary“ ist der Hauptkalender des Kontos.",
+      "operations": "Er darf",
+      "operationChoices": {
+        "freebusy": "Freie Zeiten prüfen",
+        "create": "Termine eintragen"
+      },
+      "effect": "Was er tut",
+      "identity": "Für wen er ist",
+      "identityHelp": {
+        "sender": "Die Aufgabe erhält Adresse oder Nummer so, wie der Kanal sie empfangen hat, nie eine eingetippte, daher kann jede Person nur nach ihren eigenen Dingen fragen.",
+        "none": "Die Aufgabe erhält keine Kundenadresse. Nutzen Sie das für Fragen, die alle stellen dürfen, etwa Öffnungszeiten oder freie Tische."
+      },
+      "webSender": "Website-Besucher sind anonym, daher bietet ein Website-Chat nur Dienste für alle an.",
+      "approval": "Jede Anfrage wird von einer Person genehmigt",
+      "approvalHelp": {
+        "ask": "Die Verwalter des Kanals erhalten im Thread der Anfrage Genehmigen und Abbrechen. Inzwischen erfährt die Kundin oder der Kunde, dass sich jemand meldet.",
+        "automatic": "Die Aufgabe startet, sobald gefragt wird, mit Ihrer Berechtigung."
+      },
+      "more": "Limits",
+      "limitsSummary": "{{customer}} pro Tag und Person, {{channel}} pro Stunde",
+      "perCustomerPerDay": "Anfragen pro Person und Tag",
+      "perEndpointPerHour": "Anfragen auf diesem Kanal pro Stunde",
+      "limitsHelp": "Bis zu {{customer}} pro Person und Tag und {{channel}} auf dem Kanal pro Stunde.",
+      "create": "Dienst hinzufügen",
+      "creating": "Wird hinzugefügt…",
+      "cancel": "Abbrechen",
+      "remove": "Dienst entfernen",
+      "removeTitle": "{{name}} entfernen?",
+      "removeBody": "Der Agent kann ihn nicht mehr anfordern, und seine bisherigen Anfragen werden mit ihm entfernt.",
+      "approvalManagerOnly": "Sie haben keine Verwalterberechtigung für diesen Kanal, daher wartet jede Anfrage auf die Genehmigung durch einen Verwalter des Kanals."
+    },
+    "issues": {
+      "name": {
+        "missing": "Geben Sie dem Dienst einen Namen.",
+        "tooLong": "Verwenden Sie höchstens 80 Zeichen."
+      },
+      "procedure": {
+        "missing": "Beschreiben Sie die Schritte.",
+        "tooLong": "Verwenden Sie höchstens 4.000 Zeichen."
+      },
+      "fields": {
+        "nameMissing": "Benennen Sie diese Angabe.",
+        "nameTwice": "Jede Angabe braucht einen eigenen Namen.",
+        "optionsMissing": "Fügen Sie mindestens eine Auswahl hinzu.",
+        "maxLength": "Verwenden Sie eine ganze Zahl von 1 bis 200."
+      },
+      "capability": {
+        "originsMissing": "Fügen Sie die Website hinzu, auf der die Aufgabe arbeitet.",
+        "originInvalid": "„{{value}}“ ist keine Website-Adresse. Verwenden Sie nur den Anfang der Adresse, etwa https://booking.example.com",
+        "originTwice": "Nennen Sie jede Website nur einmal.",
+        "originsTooMany": "Nennen Sie höchstens 10 Websites.",
+        "connectorMissing": "Wählen Sie eine App und ein Konto.",
+        "toolsMissing": "Wählen Sie mindestens ein Werkzeug.",
+        "calendarMissing": "Wählen Sie ein Google-Konto.",
+        "operationsMissing": "Wählen Sie, was er tun darf."
+      },
+      "identity": {
+        "webSender": "Website-Besucher sind anonym: Wählen Sie Für alle."
+      },
+      "limits": {
+        "range": "Pro Person: 1 bis 20 am Tag. Auf dem Kanal: 1 bis 100 pro Stunde."
+      },
+      "form": {
+        "invalid": "Etwas hier kann noch nicht gespeichert werden. Prüfen Sie jede Angabe."
+      }
+    },
+    "request": {
+      "label": "Dienst: {{name}}",
+      "status": {
+        "proposed": "Angefordert",
+        "awaiting_approval": "Wartet auf Genehmigung durch eine Person",
+        "running": "Läuft",
+        "done": "Erledigt",
+        "not_possible": "Nicht möglich",
+        "needs_person": "An eine Person übergeben",
+        "failed": "Fehlgeschlagen",
+        "expired": "Nicht rechtzeitig genehmigt"
+      },
+      "open": "Öffnen"
+    }
   }
 }

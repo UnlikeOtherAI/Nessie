@@ -6,6 +6,7 @@ import { releaseAgentTodosForTerminalRun } from '@nessie/team-admin'
 import { releaseRunCloudBrowsers } from '../browser-cloud/release-hook.js'
 import { clearCrashCheckpoint, clearCrashCheckpointForUnheldRun } from './crash-checkpoint.js'
 import { clearRunToolEffects } from './tool-effect-ledger.js'
+import { settleClientsServiceRunEnd } from './clients-service-setup.js'
 import { clearWorking, workingMessageIdForTrigger } from './working-marker.js'
 
 type CleanupMode = 'best-effort' | 'required'
@@ -101,6 +102,8 @@ export const cleanupTerminalRun = async (
     if (run) await dropUnreadThoughtSteers(prisma, runId, { mode: input.mode, status: run.status })
     await releaseAgentTodosForTerminalRun(prisma, runId)
     await releaseRunCloudBrowsers(runId)
+    // A customer service's run that ended without reporting settles its request.
+    await settleClientsServiceRunEnd(prisma, runId)
     if (!run?.triggerMessageId) return
     const clear = (messageId: string): Promise<void> => clearWorking(prisma, transport, {
       agentId: run.agentId,

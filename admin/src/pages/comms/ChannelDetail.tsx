@@ -14,6 +14,7 @@ import { ChannelDisconnectSection } from './ChannelDisconnectSection'
 import { ChannelIncomingSection } from './ChannelIncomingSection'
 import { ChannelPeopleSection } from './ChannelPeopleSection'
 import { ChannelRepliesSection } from './ChannelRepliesSection'
+import { ChannelServicesSection } from '../../components/features/comms/services/ChannelServicesSection'
 import { useMetaConnectFlow } from '../../components/features/comms/useMetaConnectFlow'
 
 const ChannelHeading = ({ endpoint, status }: { endpoint: CommsEndpoint; status: ReactNode }) => (
@@ -44,6 +45,7 @@ const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
       {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} provider={endpoint.provider} /> : null}
       {endpoint.canManageAgents || endpoint.roomChannelId
         ? <ChannelAgentsSection endpoint={endpoint} /> : null}
+      <ChannelServicesSection endpoint={endpoint} />
       {endpoint.status === 'read_only' && endpoint.canManage ? <ChannelActivationForm endpointId={endpoint.id} /> : null}
     </>
   )
@@ -104,6 +106,7 @@ const MetaChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
       {live && endpoint.canManage ? <ChannelRepliesSection endpoint={endpoint} /> : null}
       {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} provider={endpoint.provider} /> : null}
       {endpoint.canManageAgents || endpoint.roomChannelId ? <ChannelAgentsSection endpoint={endpoint} /> : null}
+      <ChannelServicesSection endpoint={endpoint} />
       {live && endpoint.canDisconnect ? <ChannelDisconnectSection endpoint={endpoint} /> : null}
     </>
   )

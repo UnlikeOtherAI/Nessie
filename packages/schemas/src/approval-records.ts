@@ -32,6 +32,11 @@ export const APPROVAL_ACTIONS = {
    * or approves, and the continuation is re-issued once as that person.
    */
   deepCrmToolContinue: 'deepcrm.tool.continue',
+  /**
+   * A customer's request for an `ask` channel service waits for a manager:
+   * Approve starts its service run as the approver's act.
+   */
+  clientsServiceRun: 'clients.service.run',
 } as const
 export type ApprovalAction = (typeof APPROVAL_ACTIONS)[keyof typeof APPROVAL_ACTIONS]
 
@@ -55,6 +60,7 @@ export const APPROVAL_EFFECT_ACTIONS: readonly ApprovalAction[] = [
   APPROVAL_ACTIONS.knowledgePagePublish,
   APPROVAL_ACTIONS.toolInvoke,
   APPROVAL_ACTIONS.deepCrmToolContinue,
+  APPROVAL_ACTIONS.clientsServiceRun,
 ]
 
 /**

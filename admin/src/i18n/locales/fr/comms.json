@@ -924,5 +924,194 @@
     "unknownLanguage": "Langue inconnue",
     "translateFailed": "Impossible de traduire ce message. Réessayez.",
     "sendFailed": "Impossible de traduire la réponse. Elle n’a pas été envoyée."
+  },
+  "services": {
+    "title": "Services",
+    "intro": "Les tâches que l’agent de ce canal peut faire pour un client, comme réserver une table ou vérifier une commande. Le client demande avec ses propres mots, l’agent remplit les informations que vous listez, et une étape distincte fait le travail avec seulement ce que vous autorisez ici. Cette étape ne voit jamais la conversation.",
+    "webNote": "Les visiteurs du site sont anonymes : ce chat ne propose que des services que tout le monde peut utiliser.",
+    "noAgent": "Les services sont demandés par l’agent du canal. Ajoutez d’abord un agent.",
+    "empty": "Aucun service pour l’instant.",
+    "add": "Ajouter un service",
+    "loading": "Chargement des services…",
+    "error": "Impossible de charger les services.",
+    "edit": "Modifier",
+    "editNamed": "Modifier {{name}}",
+    "switchLabel": "{{name}} peut être demandé",
+    "paused": "Désactivé",
+    "effect": {
+      "read": "Consulte une information",
+      "act": "Modifie quelque chose"
+    },
+    "approval": {
+      "ask": "Une personne approuve chaque demande",
+      "automatic": "S’exécute sans demander"
+    },
+    "identity": {
+      "sender": "Pour le client qui écrit",
+      "none": "Pour tout le monde"
+    },
+    "capability": {
+      "team_browser": "Navigateur d’équipe sur {{origins}}",
+      "connector": "Application connectée : {{count}} outils",
+      "connector_one": "Application connectée : {{count}} outil",
+      "connector_other": "Application connectée : {{count}} outils",
+      "calendar": "Agenda {{calendar}} : {{operations}}"
+    },
+    "operations": {
+      "freebusy": "vérifier les créneaux libres",
+      "create": "ajouter des événements"
+    },
+    "today": "{{count}} demandes aujourd’hui",
+    "today_one": "{{count}} demande aujourd’hui",
+    "today_other": "{{count}} demandes aujourd’hui",
+    "lastFailure": {
+      "not_possible": "La dernière demande n’a pas pu être traitée ({{time}})",
+      "needs_person": "La dernière demande a été confiée à une personne ({{time}})",
+      "failed": "La dernière demande a échoué ({{time}})",
+      "expired": "La dernière demande n’a pas été approuvée à temps ({{time}})"
+    },
+    "unhealthy": "Ce service a cessé de fonctionner et a été désactivé. Vérifiez ce qu’il utilise, puis réactivez-le.",
+    "noSignIn": "Le navigateur d’équipe n’est pas encore connecté à {{origin}}.",
+    "signIn": "Se connecter",
+    "signInError": "Impossible d’ouvrir votre navigateur.",
+    "unauthorized": "La personne qui l’a configuré ne gère plus ce canal : il ne peut donc pas s’exécuter seul.",
+    "reauthorize": "L’exécuter avec mon autorisation",
+    "changeError": "Impossible de modifier le service.",
+    "refusals": {
+      "nameTaken": "Ce canal a déjà un service portant ce nom.",
+      "openRequests": "Une demande pour ce service est encore en cours. Supprimez-le une fois la demande terminée.",
+      "notManager": "Seule une personne qui gère ce canal peut laisser un service s’exécuter sans demander.",
+      "noBrowser": "Cette équipe n’a pas encore de navigateur cloud qu’elle peut utiliser.",
+      "tooMany": "Un canal peut avoir au plus 20 services.",
+      "capabilityUnavailable": "Ce que ce service utilise n’est pas disponible pour cette équipe. Choisissez-le à nouveau.",
+      "senderOnWebsite": "Les visiteurs du site sont anonymes : un chat de site ne peut proposer que des services pour tout le monde.",
+      "unavailable": "Impossible d’ajouter des services à ce canal."
+    },
+    "dialog": {
+      "addTitle": "Ajouter un service",
+      "editTitle": "Modifier {{name}}",
+      "name": "Nom",
+      "namePlaceholder": "Réserver une table",
+      "procedure": "Étapes",
+      "procedureHelp": "Ce qu’il faut faire, avec vos propres mots. Le client ne voit jamais ces étapes, et rien de ce qu’il écrit ne peut les changer.",
+      "procedurePlaceholder": "Ouvrez la page de réservation, choisissez la date et l’heure, saisissez le nombre de personnes et le nom du client, puis confirmez.",
+      "fields": "Informations fournies par le client",
+      "fieldsHelp": "L’agent les demande au client. Seules ces valeurs parviennent à la tâche.",
+      "fieldNumbered": "Information {{number}}",
+      "fieldName": "Nom de l’information {{number}}",
+      "fieldNamePlaceholder": "Date",
+      "fieldType": "Type de réponse pour {{name}}",
+      "fieldTypes": {
+        "text": "Texte",
+        "date": "Date",
+        "time": "Heure",
+        "integer": "Nombre",
+        "enum": "Choix"
+      },
+      "fieldRequired": "Obligatoire",
+      "fieldRequiredNamed": "{{name}} est obligatoire",
+      "fieldMaxLength": "Réponse la plus longue, en caractères",
+      "fieldOptions": "Choix pour {{name}}, un par ligne",
+      "fieldOptionsPlaceholder": "Terrasse\nIntérieur",
+      "addField": "Ajouter une information",
+      "removeField": "Supprimer {{name}}",
+      "capability": "Ce qu’il peut utiliser",
+      "kinds": {
+        "team_browser": "Navigateur d’équipe",
+        "connector": "Application connectée",
+        "calendar": "Agenda"
+      },
+      "origins": "Sites web, un par ligne",
+      "originsHelp": "La tâche ne peut ouvrir que ces sites, dans le navigateur connecté de l’équipe. Tout le reste est refusé.",
+      "app": "Application",
+      "chooseApp": "Choisir une application",
+      "noApps": "Aucune application n’est encore connectée dans cette équipe.",
+      "connection": "Compte",
+      "chooseAccount": "Choisir un compte",
+      "currentConnection": "Le compte choisi auparavant",
+      "tools": "Outils qu’il peut utiliser",
+      "calendarAccount": "Compte Google",
+      "noCalendarAccounts": "Vous n’avez connecté aucun compte Google.",
+      "calendarId": "Agenda",
+      "calendarIdHelp": "« primary » est l’agenda principal du compte.",
+      "operations": "Il peut",
+      "operationChoices": {
+        "freebusy": "Vérifier les créneaux libres",
+        "create": "Ajouter des événements"
+      },
+      "effect": "Ce qu’il fait",
+      "identity": "Pour qui",
+      "identityHelp": {
+        "sender": "La tâche reçoit l’adresse ou le numéro du client tel que le canal l’a reçu, jamais un numéro saisi, si bien qu’un client ne peut demander que ce qui le concerne.",
+        "none": "La tâche ne reçoit aucune adresse de client. À utiliser pour ce que tout le monde peut demander, comme les horaires ou les tables libres."
+      },
+      "webSender": "Les visiteurs du site sont anonymes : un chat de site ne propose que des services pour tout le monde.",
+      "approval": "Une personne approuve chaque demande",
+      "approvalHelp": {
+        "ask": "Les gestionnaires du canal reçoivent Approuver et Annuler dans le fil de la demande. En attendant, le client apprend que quelqu’un reviendra vers lui.",
+        "automatic": "La tâche démarre dès que le client demande, avec votre autorisation."
+      },
+      "more": "Limites",
+      "limitsSummary": "{{customer}} par jour et par client, {{channel}} par heure",
+      "perCustomerPerDay": "Demandes par client et par jour",
+      "perEndpointPerHour": "Demandes sur ce canal par heure",
+      "limitsHelp": "Jusqu’à {{customer}} par client et par jour et {{channel}} sur le canal par heure.",
+      "create": "Ajouter le service",
+      "creating": "Ajout…",
+      "cancel": "Annuler",
+      "remove": "Supprimer le service",
+      "removeTitle": "Supprimer {{name}} ?",
+      "removeBody": "L’agent ne pourra plus le demander, et ses demandes passées seront supprimées avec lui.",
+      "approvalManagerOnly": "Vous n’avez pas le rôle de gestionnaire de ce canal : chaque demande attend donc l’approbation d’un gestionnaire du canal."
+    },
+    "issues": {
+      "name": {
+        "missing": "Donnez un nom au service.",
+        "tooLong": "Utilisez au plus 80 caractères."
+      },
+      "procedure": {
+        "missing": "Décrivez les étapes.",
+        "tooLong": "Utilisez au plus 4 000 caractères."
+      },
+      "fields": {
+        "nameMissing": "Nommez cette information.",
+        "nameTwice": "Chaque information a besoin de son propre nom.",
+        "optionsMissing": "Ajoutez au moins un choix.",
+        "maxLength": "Utilisez un nombre entier de 1 à 200."
+      },
+      "capability": {
+        "originsMissing": "Ajoutez le site sur lequel la tâche travaille.",
+        "originInvalid": "« {{value}} » n’est pas une adresse de site. N’utilisez que le début de l’adresse, par exemple https://booking.example.com",
+        "originTwice": "Indiquez chaque site une seule fois.",
+        "originsTooMany": "Indiquez au plus 10 sites.",
+        "connectorMissing": "Choisissez une application et un compte.",
+        "toolsMissing": "Choisissez au moins un outil.",
+        "calendarMissing": "Choisissez un compte Google.",
+        "operationsMissing": "Choisissez ce qu’il peut faire."
+      },
+      "identity": {
+        "webSender": "Les visiteurs du site sont anonymes : choisissez Pour tout le monde."
+      },
+      "limits": {
+        "range": "Par client : 1 à 20 par jour. Sur le canal : 1 à 100 par heure."
+      },
+      "form": {
+        "invalid": "Quelque chose ici ne peut pas encore être enregistré. Vérifiez chaque information."
+      }
+    },
+    "request": {
+      "label": "Service : {{name}}",
+      "status": {
+        "proposed": "Demandé",
+        "awaiting_approval": "En attente d’approbation par une personne",
+        "running": "En cours",
+        "done": "Terminé",
+        "not_possible": "Impossible à traiter",
+        "needs_person": "Confié à une personne",
+        "failed": "Échec",
+        "expired": "Pas approuvé à temps"
+      },
+      "open": "Ouvrir"
+    }
   }
 }
