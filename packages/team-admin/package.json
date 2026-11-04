@@ -96,7 +96,8 @@
     "test:personal-sms": "node --test --test-concurrency=1 --import tsx test/sms-personal-*.test.ts",
     "test:telephone": "node --test --test-concurrency=1 --import tsx test/personal-voice-guest.test.ts test/sms-personal-resume.test.ts",
     "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-disclosure.test.ts test/task-set-output-source.test.ts",
-    "test:crm-storage": "node --test --import tsx test/crm-storage-provider.test.ts"
+    "test:crm-storage": "node --test --import tsx test/crm-storage-provider.test.ts",
+    "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx test/wireframe-conversation-db.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",

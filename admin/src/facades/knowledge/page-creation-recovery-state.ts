@@ -4,7 +4,7 @@ import type { SavePageInput } from './hooks'
 
 export const PageCreationInputSchema = z.object({
   title: z.string(), body: z.string().nullable().optional(), changeComment: z.string().nullable().optional(),
-  kind: z.enum(['document', 'folder']).optional(), labels: z.array(z.string()).optional(),
+  kind: z.enum(['document', 'folder', 'package']).optional(), labels: z.array(z.string()).optional(),
   metadata: z.record(z.unknown()).nullable().optional(), parentPageId: z.string().uuid().nullable().optional(),
   summary: z.string().nullable().optional(),
 }).strict()

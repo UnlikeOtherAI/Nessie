@@ -246,7 +246,10 @@ export const admitRunToolset = async (
   const hostOutput = { launchScope: launchConversationScope(context.channel.id), sink: context.consumedSources }
   // A customer's wake keeps its own confinement until it is fired as a
   // catalogue event; any other run is confined by its internal event, if any.
-  const foreignToolsets: typeof runForeignToolsets = context.emailTriggerReply
+  const packageEditor = context.agent.systemSlug === 'wireframe-designer'
+  const foreignToolsets: typeof runForeignToolsets = packageEditor
+    ? async () => confinedRunToolsets('This editor works only with the selected wireframe package.')
+    : context.emailTriggerReply
     ? async () => confinedRunToolsets(EMAIL_REPLY_SCOPE_REFUSAL)
     : clientsReply ? (_actorContext, build) => runClientsReplyForeignToolsets(true, build)
     : clientsService !== undefined ? (_actorContext, build) => runClientsServiceForeignToolsets(clientsService, build)
@@ -276,7 +279,7 @@ export const admitRunToolset = async (
   // Read from the toolset the model actually holds, so "bound" is never said
   // of an operation the toolset dropped. A DeepWater handoff turn keeps its
   // server-authored prompt byte-identical, as it does for the checkpoint.
-  const executorReach = input.isHandoffTurn || context.emailTriggerReply
+  const executorReach = input.isHandoffTurn || context.emailTriggerReply || packageEditor
     ? null : await loadExecutorReachFacts(deps.prisma, {
     agentId: context.agent.id,
     channelId: context.channel.id,

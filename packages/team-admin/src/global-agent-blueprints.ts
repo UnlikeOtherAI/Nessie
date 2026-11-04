@@ -1,4 +1,5 @@
 import { CFO_PROMPT } from './cfo-prompt.js'
+import { WIREFRAME_DESIGNER_BLUEPRINT } from './wireframe-designer.js'
 import { AGENT_DESIGNER_PROMPT } from './agent-designer-prompt.js'
 import { DELIVERY_MANAGER_PROMPT } from './delivery-manager-prompt.js'
 import { PROJECT_MANAGER_PROMPT } from './project-manager-prompt.js'
@@ -401,6 +402,7 @@ const BLUEPRINTS: readonly GlobalAgentBlueprint[] = [
   DELIVERY_MANAGER_BLUEPRINT,
   PROJECT_MANAGER_BLUEPRINT,
   CFO_BLUEPRINT,
+  WIREFRAME_DESIGNER_BLUEPRINT,
 ]
 
 export const GLOBAL_AGENT_BLUEPRINTS: ReadonlyMap<string, GlobalAgentBlueprint> =

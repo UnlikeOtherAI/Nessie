@@ -35,6 +35,7 @@ import { useExecutorRunLauncher } from './useExecutorRunLauncher'
 import { useKelpieComposer } from '../../kelpie/useKelpieComposer'
 
 type ChannelMessageSurfaceInput = {
+  wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   activeChannel: ChannelRecord | null
   activeThreadId: string | undefined
   agents: AgentRecord[]
@@ -68,6 +69,7 @@ type ChannelMessageSurfaceInput = {
  * machine together lets the page remain the route/data composition boundary.
  */
 export const useChannelMessageSurface = ({
+  wireframeContext,
   activeChannel,
   activeThreadId,
   agents,
@@ -148,11 +150,11 @@ export const useChannelMessageSurface = ({
     activeThreadId,
     currentUserId,
     draftKey: channelComposerDraftKey(inConversation ? threadId : activeChannel?.id),
-    getSendExtras: kelpieComposer.getSendExtras,
+    getSendExtras: () => ({ ...kelpieComposer.getSendExtras(), ...(wireframeContext ? { wireframeContext } : {}) }),
   })
   const chatDrop = useFileDrop(
     composer.attachments.addFiles,
-    composer.isSendPending || composer.hasUnresolvedAttempt,
+    composer.isSendPending || composer.hasUnresolvedAttempt || Boolean(wireframeContext),
   )
   const messageActions = useChannelMessageActions(activeThreadId)
   const cancelEdit = messageActions.cancelEdit

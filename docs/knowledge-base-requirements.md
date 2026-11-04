@@ -857,3 +857,16 @@ This spec targets **Phase 3**.
 - [shared-type-contracts-spec.md](./shared-type-contracts-spec.md)
 - [implementation-phases.md](./implementation-phases.md)
 - [functionality.md](./functionality.md)
+
+## Wireframe packages
+
+The `package` page kind is a versioned logical collection of text files. Its
+wireframe format stores YAML under `content/`, renders clickable pages with the
+shared wireframes engine, and downloads as a normal lowercase `.wf.zip` archive.
+The ZIP exists only during import/export. Documents and Project Docs share the
+same New → Wireframe doorway, uploader, viewer and live presence strip.
+
+Cards/Lines is package state shared by all viewers. One private editing
+conversation per person and package uses the standard multi-turn runtime;
+its explicitly authorized saved edits are shared with package readers.
+See the [delivery and privacy contract](plans/2026-11-04-wireframe-packages.md).

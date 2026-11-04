@@ -122,7 +122,7 @@ export type SavePageInput = {
   // `folder` on a create is what makes an empty folder a folder. The API
   // contract accepts 'document' | 'folder'; a file node is created by the
   // upload route, never by this one.
-  kind?: Extract<KnowledgePageKind, 'document' | 'folder'>
+  kind?: Extract<KnowledgePageKind, 'document' | 'folder' | 'package'>
   labels?: string[]
   metadata?: Record<string, unknown> | null
   parentPageId?: string | null

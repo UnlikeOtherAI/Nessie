@@ -122,3 +122,14 @@ test('the composer keeps its draft until acknowledgement and locks every edit pa
   assert.match(channelDrop, /composer\.isSendPending \|\| composer\.hasUnresolvedAttempt/)
   assert.match(replyDrop, /isSendPending \|\| hasUnresolvedAttempt/)
 })
+
+
+test('an offline package edit keeps its original page and explicit shared-output intent after reload', () => {
+  const wireframeContext = { pageId: '11111111-1111-4111-8111-111111111111',
+    path: 'content/pages/home.yaml', shareEdits: true as const }
+  const draft = { ...attemptDraft, sendAttempt: { ...attemptDraft.sendAttempt, extras: { wireframeContext } } }
+  const restored = reviveComposerDraft(JSON.parse(JSON.stringify(draft)))
+  assert.deepEqual(restored?.sendAttempt?.extras.wireframeContext, wireframeContext)
+  const retry = settleComposerSendAttempt(restored!, 'message-key-1', new TypeError('offline'))
+  assert.deepEqual(retry.sendAttempt?.extras.wireframeContext, wireframeContext)
+})
