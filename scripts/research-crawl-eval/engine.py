@@ -1,0 +1,91 @@
+"""One serial, long-lived engine per child; no LLM extraction or paid services."""
+
+import asyncio
+from importlib.metadata import version
+import json
+from pathlib import Path
+import sys
+import time
+
+
+def emit(value):
+    print("EVAL_RESULT " + json.dumps(value, ensure_ascii=False), flush=True)
+
+
+def scrapling_extract(page):
+    # Use the supported markdown API when present in the pinned distribution.
+    # Fail visibly rather than silently replacing it with a different extractor.
+    return page.markdown()
+
+
+async def run(payload):
+    name = payload["engine"]
+    started = time.perf_counter()
+    if name.startswith("crawl4ai"):
+        from crawl4ai import AsyncWebCrawler, BrowserConfig, CacheMode, CrawlerRunConfig
+        from crawl4ai.content_filter_strategy import PruningContentFilter
+        from crawl4ai.markdown_generation_strategy import DefaultMarkdownGenerator
+
+        crawler = AsyncWebCrawler(config=BrowserConfig(headless=True, verbose=False))
+        await crawler.start()
+        library_version = version("crawl4ai")
+    else:
+        from scrapling.fetchers import FetcherSession, StealthySession
+
+        if name == "scrapling-http":
+            session = FetcherSession()
+        else:
+            session = StealthySession(headless=True, timeout=20000, disable_resources=True)
+        session.__enter__()
+        library_version = version("scrapling")
+    emit({"kind": "startup", "engine": name, "seconds": time.perf_counter() - started,
+          "version": library_version})
+    try:
+        for index, trial in enumerate(payload["trials"]):
+            emit({"kind": "begin", "index": index})
+            started = time.perf_counter()
+            row = {"kind": "trial", "engine": name, **trial}
+            try:
+                if name.startswith("crawl4ai"):
+                    config = CrawlerRunConfig(
+                        cache_mode=CacheMode.BYPASS, page_timeout=20000,
+                        wait_for=f"css:{trial['ready']}" if trial.get("ready") else None,
+                        markdown_generator=DefaultMarkdownGenerator(
+                            content_filter=PruningContentFilter()
+                        ) if name == "crawl4ai-pruned" else None,
+                        verbose=False,
+                    )
+                    page = await crawler.arun(trial["url"], config=config)
+                    markdown = page.markdown
+                    text = ((markdown.fit_markdown if name == "crawl4ai-pruned" else markdown.raw_markdown)
+                            if markdown else "")
+                    status, final_url, html = page.status_code, page.url, page.html or ""
+                    error = page.error_message if not page.success else None
+                else:
+                    if name == "scrapling-http":
+                        page = session.get(trial["url"], timeout=20, retries=0)
+                    else:
+                        options = {"wait_selector": trial["ready"]} if trial.get("ready") else {}
+                        page = session.fetch(trial["url"], **options)
+                    text = scrapling_extract(page)
+                    status, final_url, html = page.status, page.url, page.html_content
+                    error = None
+                row.update(status=status, final_url=final_url, text=text, html=html,
+                           success=bool(status and 200 <= status < 300 and text.strip() and not error),
+                           error=error)
+            except Exception as error:
+                row.update(success=False, text="", html="", error=f"{type(error).__name__}: {error}")
+            row["seconds"] = time.perf_counter() - started
+            # Full outputs stay in the ignored run directory for independent review.
+            path = Path(payload["outputs"]) / f"{name}-{index:03d}.json"
+            path.write_text(json.dumps(row, ensure_ascii=False), encoding="utf-8")
+            emit({key: value for key, value in row.items() if key not in ("text", "html")})
+    finally:
+        if name.startswith("crawl4ai"):
+            await crawler.close()
+        else:
+            session.__exit__(None, None, None)
+
+
+if __name__ == "__main__":
+    asyncio.run(run(json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))))
