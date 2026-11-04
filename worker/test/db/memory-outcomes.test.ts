@@ -165,7 +165,7 @@ runDatabaseTest('applying a memory is recorded once per run, with or without a r
   })
 })
 
-runDatabaseTest('a thumbs-down fails the applied memories; the first verdict wins and counts once', async (t) => {
+runDatabaseTest('a thumbs-down fails the applied memories; later passes cannot erase the failure', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
     const applied = await insertThought(pool, s, 'Use the staging bucket for drafts.')
     const shown = await insertThought(pool, s, 'Staging is in Frankfurt.')
@@ -185,6 +185,38 @@ runDatabaseTest('a thumbs-down fails the applied memories; the first verdict win
   })
 })
 
+runDatabaseTest('a verifier failure replaces an earlier reaction pass and repeated evidence counts once', async (t) => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const thought = await insertThought(pool, s, 'Check the destination before exporting.')
+    const runId = await makeRun(prisma, s, 'completed')
+    await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: thought }, pool)
+    const target = { organizationId: s.organizationId, target: { runId } }
+    await recordRecallOutcome({ ...target, outcome: 'pass', source: 'reaction' }, pool)
+    assert.deepEqual(await counters(pool, thought), { applied_count: 1, failed_count: 0, passed_count: 1 })
+    await recordRecallOutcome({ ...target, outcome: 'fail', source: 'verifier' }, pool)
+    await recordRecallOutcome({ ...target, outcome: 'fail', source: 'next_turn' }, pool)
+    await recordRecallOutcome({ ...target, outcome: 'pass', source: 'reaction' }, pool)
+    assert.deepEqual(await counters(pool, thought), { applied_count: 1, failed_count: 1, passed_count: 0 })
+    assert.equal((await ledger(pool, runId))[0]?.outcome_source, 'verifier')
+  })
+})
+
+runDatabaseTest('concurrent contradictory verdicts preserve the failure and consistent counters', async (t) => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const thought = await insertThought(pool, s, 'Validate the signed result.')
+    const runId = await makeRun(prisma, s, 'completed')
+    await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: thought }, pool)
+    const target = { organizationId: s.organizationId, target: { runId } }
+    await Promise.all([
+      recordRecallOutcome({ ...target, outcome: 'pass', source: 'reaction' }, pool),
+      recordRecallOutcome({ ...target, outcome: 'fail', source: 'verifier' }, pool),
+      recordRecallOutcome({ ...target, outcome: 'fail', source: 'terminal' }, pool),
+    ])
+    assert.deepEqual(await counters(pool, thought), { applied_count: 1, failed_count: 1, passed_count: 0 })
+    assert.equal((await ledger(pool, runId))[0]?.outcome, 'fail')
+  })
+})
+
 runDatabaseTest('an unknown verdict can be overwritten by a later source', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
     const thought = await insertThought(pool, s, 'Ask finance before refunds.')
@@ -199,7 +231,7 @@ runDatabaseTest('an unknown verdict can be overwritten by a later source', async
   })
 })
 
-runDatabaseTest('Jev\'s next-turn judgement passes or fails only the reply right before the message', async (t) => {
+runDatabaseTest('Jev\'s next-turn judgement fails only a corrected reply; non-corrections remain unknown', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
     const thought = await insertThought(pool, s, 'Reports are due Monday.')
     const runId = await makeRun(prisma, s, 'completed')
@@ -220,8 +252,10 @@ runDatabaseTest('Jev\'s next-turn judgement passes or fails only the reply right
     await recordNextTurnOutcome(deps, { ...input, correctsPreviousReply: undefined })
     assert.equal((await counters(pool, thought)).passed_count, 0)
     await recordNextTurnOutcome(deps, { ...input, correctsPreviousReply: false })
-    assert.deepEqual(await counters(pool, thought), { applied_count: 1, failed_count: 0, passed_count: 1 })
-    assert.equal((await ledger(pool, runId))[0]?.outcome_source, 'next_turn')
+    assert.deepEqual(await counters(pool, thought), { applied_count: 1, failed_count: 0, passed_count: 0 })
+    assert.equal((await ledger(pool, runId))[0]?.outcome_source, null)
+    await recordNextTurnOutcome(deps, { ...input, correctsPreviousReply: true })
+    assert.deepEqual(await counters(pool, thought), { applied_count: 1, failed_count: 1, passed_count: 0 })
 
     // A person's message right before the trigger means no agent reply to judge.
     const other = await makeRun(prisma, s, 'completed')

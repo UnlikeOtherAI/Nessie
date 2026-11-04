@@ -460,14 +460,14 @@ const PREVIOUS_RUN = '00000000-0000-4000-8000-0000000000e1'
 test('Jev’s sure verdict on the reply right before is pinned and becomes its run’s outcome', async () => {
   // Accepting, in Czech slang; correcting, misspelled English: the words are Jev's to read.
   for (const [text, verdict, outcome] of [
-    ['jo super, dik moc', 'accepts', 'pass'],
+    ['jo super, dik moc', 'accepts', null],
     ['thats wrnog, i said tusday not thursday', 'corrects', 'fail'],
   ] as const) {
     const judge = jev({ response: ['reply', 0.93], previous_reply: [verdict, 0.9] })
     const room = verdictRoom({ metadata: { postedByRunId: PREVIOUS_RUN }, role: 'assistant' })
     await decide({ decisionClient: judge.client, prisma: room.prisma }, text)
     assert.equal((room.pinned[0] as { correctsPreviousReply?: boolean }).correctsPreviousReply, verdict === 'corrects')
-    assert.deepEqual(room.outcomes, [[null, PREVIOUS_RUN, ORGANIZATION_ID, outcome, 'next_turn']])
+    assert.deepEqual(room.outcomes, outcome ? [[null, PREVIOUS_RUN, ORGANIZATION_ID, outcome, 'next_turn']] : [])
   }
 })
 

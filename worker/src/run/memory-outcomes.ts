@@ -147,8 +147,8 @@ export const previousReplyRunId = async (
 /**
  * The person's next turn, as Jev judged it in the decision it was making
  * anyway: a correction fails the memories the previous reply's run applied,
- * anything else passes them. Nothing is written when Jev was not asked or not
- * sure (`correctsPreviousReply` undefined), or no agent reply came right
+ * a non-correction says nothing about whether the work succeeded. Nothing is
+ * written without a confident correction or when no agent reply came right
  * before. Best effort, after the decision is pinned.
  */
 export const recordNextTurnOutcome = async (
@@ -162,7 +162,7 @@ export const recordNextTurnOutcome = async (
     threadId: string
   },
 ): Promise<void> => {
-  if (input.correctsPreviousReply === undefined) return
+  if (input.correctsPreviousReply !== true) return
   try {
     const runId = await previousReplyRunId(deps.prisma, {
       createdAt: input.trigger.createdAt, messageId: input.trigger.id,
@@ -170,7 +170,7 @@ export const recordNextTurnOutcome = async (
       threadId: input.threadId,
     })
     if (!runId) return
-    const outcome = input.correctsPreviousReply ? 'fail' : 'pass'
+    const outcome = 'fail'
     const decided = await recordRecallOutcome({
       organizationId: input.organizationId, outcome, source: 'next_turn', target: { runId },
     }, recallLedgerDbOf(deps.prisma))

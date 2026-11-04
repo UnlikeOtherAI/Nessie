@@ -68,7 +68,7 @@ test('applied and outcome writes name the run, the organisation and the evidence
     [null, RUN, ORG, 'fail', 'terminal'],
     ['r1', null, ORG, 'pass', 'verifier'],
   ])
-  // Only an applied row without a verdict, or with `unknown`, takes one.
+  // Only applied rows take outcomes; a later failure may replace a pass.
   assert.match(outcome.calls[0]!.text, /applied_at IS NOT NULL/)
   assert.match(outcome.calls[0]!.text, /outcome IS NULL OR tr\.outcome = 'unknown'/)
 })
