@@ -12,13 +12,14 @@ test('a local HTTP request carries usable authority and a later deactivation win
   let active = true
   let teamPresent = true
   let memberPresent = true
+  let role: string | null = 'owner'
   const prisma = {
     user: { findUnique: async () => ({ id, tokenVersion: 0, uoaSub: null }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     team: { findFirst: async () => teamPresent
       ? { externalOrgId: null, externalTeamId: null, systemManaged: false } : null },
     organizationMember: {
-      findUnique: async () => memberPresent ? { role: 'owner', deactivatedAt: active ? null : new Date() } : null,
+      findUnique: async () => memberPresent ? { role, deactivatedAt: active ? null : new Date() } : null,
       findFirst: async () => active && memberPresent ? { id } : null,
     },
     refreshToken: { findFirst: async () => ({ id: 'active-local-session' }) },
@@ -55,6 +56,10 @@ test('a local HTTP request carries usable authority and a later deactivation win
   assert.equal((await app.inject({ url: '/authority', headers })).statusCode, 403)
   const organization = await app.inject({ url: '/organization', headers })
   assert.equal(organization.statusCode, 200, organization.body)
+  role = null
+  assert.equal((await app.inject({ url: '/organization', headers })).statusCode, 403,
+    'a membership without a role supplies no organization authority')
+  role = 'owner'
   memberPresent = false
   assert.equal((await app.inject({ url: '/organization', headers })).statusCode, 403,
     'a stale owner claim never survives local membership removal')
