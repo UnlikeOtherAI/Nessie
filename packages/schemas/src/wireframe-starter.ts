@@ -1,6 +1,8 @@
 import type { DocumentPackage } from './document-package.js'
 
-export const starterWireframe = (labels: { title: string; home: string; about: string; footer: string }): DocumentPackage => {
+export const starterWireframe = (
+  labels: { title: string; home: string; about: string; footer: string },
+): DocumentPackage => {
   const documents = {
     'manifest.yaml': { documentType: 'manifest', id: 'manifest', manifest: {
       projectId: 'wireframe', name: labels.title, schemaVersion: '1.1',

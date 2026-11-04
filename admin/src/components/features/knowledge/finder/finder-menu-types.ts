@@ -108,7 +108,7 @@ export type FinderDialogState =
       pageId: string
       spaceId?: string
       title: string
-      subjectKind: 'folder' | 'document' | 'file' | 'spreadsheet'
+      subjectKind: 'folder' | 'document' | 'file' | 'spreadsheet' | 'package'
     }
   | {
       kind: 'readout'

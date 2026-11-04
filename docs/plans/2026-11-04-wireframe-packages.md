@@ -79,3 +79,10 @@ container JSON into document search. Package conversations do not automatically
 recall unrelated memory; their own thread and checkpoint retain prior decisions.
 Uploads through the existing Documents picker recognize `.wf.zip` and import an
 editable package directly, without storing the ZIP as a server attachment.
+
+Verification also covers concurrent compare-and-swap edits, rejected YAML with no
+new version, restore invalidating stale revisions, and notification failure after
+a committed save. The private editor excludes connector/computer tools and file
+attachments; its durable composer preserves the original package/page intent on
+an uncertain resend. Packages participate in Latest, Get Info, and sharing through
+the same page-kind contract as other documents.

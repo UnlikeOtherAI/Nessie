@@ -1,5 +1,6 @@
 import type {
   KnowledgeIndexingState,
+  KnowledgePageKind,
   KnowledgeInferenceOrigin,
   KnowledgePageTransferState,
 } from '@nessie/schemas'
@@ -48,7 +49,7 @@ export type KnowledgePageStatus = 'draft' | 'published' | 'archived'
 // never published, never indexed; its children are the pages whose
 // `parentPageId` is it. Every branch over this union is exhaustive on purpose —
 // a kind added later must say what it does rather than read as a document.
-export type KnowledgePageKind = 'document' | 'file' | 'spreadsheet' | 'folder'
+export type { KnowledgePageKind } from '@nessie/schemas'
 export type KnowledgeAuthorType = 'user' | 'agent'
 export type KnowledgeDocumentRole =
   | 'identity'

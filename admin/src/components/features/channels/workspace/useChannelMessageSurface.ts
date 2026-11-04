@@ -154,7 +154,7 @@ export const useChannelMessageSurface = ({
   })
   const chatDrop = useFileDrop(
     composer.attachments.addFiles,
-    composer.isSendPending || composer.hasUnresolvedAttempt,
+    composer.isSendPending || composer.hasUnresolvedAttempt || Boolean(wireframeContext),
   )
   const messageActions = useChannelMessageActions(activeThreadId)
   const cancelEdit = messageActions.cancelEdit
