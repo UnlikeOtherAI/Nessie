@@ -65,6 +65,7 @@ export class ReconcileContext {
   readonly untracked = new Map<string, { item: LocalScanItem; consumed: boolean }>()
   private readonly localRewrites: Rewrite[] = []
   private readonly remoteRewrites: Rewrite[] = []
+  private readonly movingCycleFolders = new Set<string>()
   /** Raw folder location → the page that holds it. */
   private readonly folders = new Map<string, ResolvedParent>()
   private readonly spaceByDir = new Map<string, string>()
@@ -133,6 +134,19 @@ export class ReconcileContext {
   movedLocally(from: string, to: string): void {
     this.localRewrites.push([from, to])
     this.occupied.add(nameKey(to))
+  }
+
+  /** Vacating a child waits until a folder's physical rename has carried it there. */
+  awaitingFolderMove(path: string): boolean {
+    const insideSpace = (value: string) => value.slice(value.indexOf('/'))
+    return insideSpace(this.raw(path)) !== insideSpace(path)
+  }
+
+  /** A rename cycle moves its roots first; their children are planned from the next scan. */
+  deferCycleFolder(path: string): void { this.movingCycleFolders.add(nameKey(path)) }
+
+  belowMovingCycle(path: string): boolean {
+    return [...this.movingCycleFolders].some((root) => nameKey(path).startsWith(`${root}/`))
   }
 
   /** A server move is planned: the page mapped at `from` (and its subtree) will map to `to`. */

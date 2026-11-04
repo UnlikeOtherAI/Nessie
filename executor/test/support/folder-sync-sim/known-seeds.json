@@ -258,5 +258,20 @@
     "seed": 8886,
     "steps": 12,
     "found": "a download that met a changed file could not move its staged copy back and left it under a hidden name"
+  },
+  {
+    "seed": 10086,
+    "steps": 12,
+    "found": "a conflicted child tried to vacate its future path before its enclosing folder moved"
+  },
+  {
+    "seed": 5780,
+    "steps": 12,
+    "found": "a previously reported exploration failure retained for replay"
+  },
+  {
+    "seed": 12604,
+    "steps": 12,
+    "found": "three colliding names waited on each other while reporting up to date"
   }
 ]
