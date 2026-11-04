@@ -200,7 +200,7 @@ try {
   {
     const { close, page } = await open(browser, seed.token, '/admin/apps/deep-crm')
     const controls = await heroLine(page, 'not_selected')
-    await controls.getByRole('link', { name: 'Choose DeepCRM in Clients › CRM settings' }).waitFor()
+    await controls.getByRole('link', { name: 'Check DeepCRM connection' }).waitFor()
     await snap(page, '48-app-not-selected-1280.png')
     await close('app not selected')
   }

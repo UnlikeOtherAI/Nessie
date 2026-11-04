@@ -545,7 +545,6 @@
     "noteLabel": "Note · {{author}} · {{time}}"
   },
   "composer": {
-    "templateFields": "Fill in {{fields}} before sending.",
     "fromTo": "From {{from}} → {{to}}",
     "chooseStream": "Reply from: {{current}}",
     "savedReplies": "Saved replies",
@@ -559,7 +558,8 @@
     "drafting": "Drafting…",
     "emailDraft": "Email draft",
     "aiEmailError": "Could not draft an email. Try again.",
-    "sentIn": "Replies are sent in {{language}}"
+    "sentIn": "Replies are sent in {{language}}",
+    "templateFields": "Fill in {{fields}} before sending."
   },
   "connect": {
     "title": "Connect Facebook & Instagram",
@@ -729,14 +729,14 @@
       },
       "records": {
         "title": "Who you are talking to",
-        "body": "Contacts, businesses and where each one is in your pipeline, kept in Nessie or in your HubSpot."
+        "body": "Contacts, businesses and pipeline stages, stored in DeepCRM and linked to your team automatically."
       },
       "trial": "Try Clients free for a month",
       "back": "Go back",
       "trialNote": "The first month is free. Nothing is charged until you choose a plan."
     },
     "guide": {
-      "lead": "Three steps and Clients is working.",
+      "lead": "Connect a channel and decide who answers.",
       "channel": {
         "title": "Connect a channel",
         "body": "A channel is an address customers write to: a shared mailbox, your Facebook Page and Instagram account, an SMS number or a WhatsApp number. Its messages land in the Inbox.",
@@ -755,21 +755,6 @@
         "replies": "Saved replies",
         "perChannel": "You choose this on each channel once it is connected.",
         "services": "Define services on the channel when the agent should check an order or make a booking. Each service uses only the app, team browser, or calendar you choose."
-      },
-      "records": {
-        "title": "Keep customer records",
-        "body": "Nessie keeps contacts, businesses and lifecycle stages for you. Already on HubSpot? Connect it instead.",
-        "useNessie": "Use Nessie records",
-        "useHubSpot": "Connect HubSpot",
-        "saving": "Setting up…",
-        "ready": "Records: {{provider}}",
-        "providers": {
-          "nessie": "Nessie",
-          "hubspot": "HubSpot"
-        },
-        "open": "Customer records",
-        "failed": "Records could not be set up.",
-        "askAdmin": "A team owner or admin chooses where records are kept."
       }
     },
     "help": {
@@ -779,7 +764,7 @@
       },
       "who": {
         "title": "Who does what",
-        "body": "Administrators connect channels and choose where records are kept. Anyone on the team answers, assigns and resolves conversations. An agent acts within the role set on each channel."
+        "body": "Administrators connect channels. DeepCRM keeps the team’s customer records. Team members answer, assign and resolve conversations; agents use the permissions set on each channel."
       },
       "terms": {
         "title": "What the words mean",

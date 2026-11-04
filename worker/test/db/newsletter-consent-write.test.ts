@@ -12,7 +12,6 @@ import {
 
 import { consentIdempotencyKey } from '../../src/control/newsletter/consent-crm.js'
 import type { DeepCrmSubjectCallFor } from '../../src/control/newsletter/consent-deepcrm.js'
-import { HUBSPOT_CONSENT_PROPERTIES } from '../../src/control/newsletter/consent-hubspot.js'
 import { writeNewsletterConsent, type ConsentWriteDeps } from '../../src/control/newsletter/consent-write.js'
 import { withNewsletter, type NewsletterFixture } from './newsletter-fixture.js'
 import { runDatabaseTest } from './support.js'
@@ -20,8 +19,8 @@ import { runDatabaseTest } from './support.js'
 /*
  * A person's marketing consent written into their team's CRM on their own act
  * (docs/standards/newsletter-signup-forms.md): the job over the newsletter
- * fixture's team and list, with DeepCRM's subject call and HubSpot's API as
- * functions that keep what they were asked.
+ * fixture's team and list, with DeepCRM's subject call captured. Historical
+ * HubSpot bindings never cause an external request.
  */
 
 const field = (overrides: Partial<NewsletterSignupField> & Pick<NewsletterSignupField, 'propertyKey' | 'tag'>) =>
@@ -322,47 +321,7 @@ runDatabaseTest('a team without a CRM writes nothing', async () => {
   })
 })
 
-/** HubSpot's API as the worker reaches it: every request kept, each answered from the test's own contacts. */
-const hubSpot = () => {
-  const requests: Array<{ authorization: string | null; body: unknown; method: string; path: string }> = []
-  const properties = new Set<string>()
-  const contacts = new Map<string, { email: string; properties: Record<string, string> }>()
-  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
-  const fetchImpl = (async (input: URL, init: RequestInit) => {
-    const url = new URL(String(input))
-    const method = init.method ?? 'GET'
-    const body = typeof init.body === 'string' ? JSON.parse(init.body) as Record<string, unknown> : null
-    requests.push({ authorization: new Headers(init.headers).get('authorization'), body, method, path: url.pathname })
-    if (method === 'POST' && url.pathname === '/crm/v3/objects/contacts/search') {
-      type Search = { filterGroups: Array<{ filters: Array<{ value: string }> }> }
-      const email = (body as Search).filterGroups[0]?.filters[0]?.value
-      return json(200, { results: [...contacts].filter(([, contact]) => contact.email === email)
-        .map(([id, contact]) => ({ id, properties: contact.properties })) })
-    }
-    const property = /^\/crm\/v3\/properties\/contacts\/(.+)$/.exec(url.pathname)?.[1]
-    if (method === 'GET' && property) return properties.has(property) ? json(200, { name: property }) : new Response(null, { status: 404 })
-    if (method === 'POST' && url.pathname === '/crm/v3/properties/contacts') {
-      properties.add(String((body as { name: string }).name))
-      return json(201, body)
-    }
-    if (method === 'POST' && url.pathname === '/crm/v3/objects/contacts') {
-      const id = `hs-${contacts.size + 1}`
-      const values = (body as { properties: Record<string, string> }).properties
-      contacts.set(id, { email: values.email ?? '', properties: values })
-      return json(201, { id })
-    }
-    const updated = /^\/crm\/v3\/objects\/contacts\/(.+)$/.exec(url.pathname)?.[1]
-    if (method === 'PATCH' && updated && contacts.has(updated)) {
-      const contact = contacts.get(updated)!
-      Object.assign(contact.properties, (body as { properties: Record<string, string> }).properties)
-      return json(200, { id: updated })
-    }
-    return new Response(null, { status: 404 })
-  }) as unknown as ConsentWriteDeps['hubSpotFetch']
-  return { contacts, fetchImpl, properties, requests }
-}
-
-runDatabaseTest('on HubSpot the contact is found or made, the three properties made once, and a later act kept', async () => {
+runDatabaseTest('legacy HubSpot authority cannot receive automated consent writes', async () => {
   await withNewsletter(async (fixture) => {
     const authority = await fixture.prisma.commsCrmAuthority.create({ data: {
       connectionRef: 'secret_hubspot_authority', organizationId: fixture.organizationId, provider: 'hubspot',
@@ -373,52 +332,15 @@ runDatabaseTest('on HubSpot the contact is found or made, the three properties m
       teamId: fixture.teamId, title: 'News',
     } })
     const signup = await signupOf(fixture, formId)
-    const portal = hubSpot()
     const deps = depsOf(fixture, () => null, {
-      hubSpotFetch: portal.fetchImpl,
-      resolveSecret: async (ref) => (ref === 'secret_hubspot_authority' ? 'hubspot-token' : null),
+      hubSpotFetch: async () => { throw new Error('HubSpot must only be called through an agent connector') },
+      resolveSecret: async () => { throw new Error('Legacy credentials must not be read') },
     })
-
-    await writeNewsletterConsent(deps, jobOf(fixture, {
+    await retryOf(writeNewsletterConsent(deps, jobOf(fixture, {
       at: '2026-10-16T10:00:00.000Z', email: signup.email, signupId: signup.id, source: 'signup_form', state: 'not_confirmed',
-    }), { attempt: 1 })
-    assert.ok(portal.requests.every((entry) => entry.authorization === 'Bearer hubspot-token'), 'the team\'s own token')
-    assert.deepEqual([...portal.properties].sort(), Object.values(HUBSPOT_CONSENT_PROPERTIES).map((p) => p.name).sort())
-    assert.deepEqual(portal.contacts.get('hs-1')?.properties, {
-      email: signup.email, firstname: 'Jana', lastname: 'Nováková',
-      nessie_marketing_consent: 'not_confirmed', nessie_marketing_consent_at: '2026-10-16T10:00:00.000Z',
-      nessie_marketing_consent_source: 'signup_form',
-    }, 'made from the form\'s own fields with the consent beside them')
-    let row = await rowOf(fixture, signup.id)
-    assert.deepEqual([row.state, row.authorityId, row.providerRecordId], ['pending', authority.id, 'hs-1'])
-
-    await fixture.prisma.newsletterSignup.update({ where: { id: signup.id }, data: { confirmedAt: new Date(), state: 'confirmed' } })
-    await writeNewsletterConsent(deps, jobOf(fixture, {
-      at: '2026-10-16T10:05:00.000Z', email: signup.email, signupId: signup.id, source: 'signup_form', state: 'confirmed',
-    }), { attempt: 1 })
-    row = await rowOf(fixture, signup.id)
-    assert.deepEqual([row.state, row.providerRecordId], ['added', 'hs-1'])
-    assert.equal(portal.contacts.size, 1, 'found, not made twice')
-    assert.equal(portal.contacts.get('hs-1')?.properties.nessie_marketing_consent, 'confirmed')
-    const propertyMade = portal.requests.filter((entry) => entry.method === 'POST' && entry.path === '/crm/v3/properties/contacts')
-    assert.equal(propertyMade.length, 3, 'each property is made once')
-
-    // An unsubscribe whose job ran late, after a later act: the later one stands.
-    const before = portal.requests.length
-    await writeNewsletterConsent(deps, jobOf(fixture, {
-      at: '2026-10-16T09:00:00.000Z', email: signup.email, source: 'unsubscribe', state: 'declined',
-    }), { attempt: 1 })
-    assert.equal(portal.contacts.get('hs-1')?.properties.nessie_marketing_consent, 'confirmed')
-    assert.ok(!portal.requests.slice(before).some((entry) => entry.method === 'PATCH'))
-    await writeNewsletterConsent(deps, jobOf(fixture, {
-      at: '2026-10-16T12:00:00.000Z', email: signup.email, source: 'unsubscribe', state: 'declined',
-    }), { attempt: 1 })
-    assert.deepEqual(portal.contacts.get('hs-1')?.properties.nessie_marketing_consent, 'declined')
-    assert.equal(portal.contacts.get('hs-1')?.properties.nessie_marketing_consent_source, 'unsubscribe')
-
-    // Somebody HubSpot has never heard of leaving: nothing to write on, nothing made.
-    await writeNewsletterConsent(deps, jobOf(fixture, { email: 'nobody@example.com', source: 'unsubscribe', state: 'declined' }),
-      { attempt: 1 })
-    assert.equal(portal.contacts.size, 1)
+    }), { attempt: 1 }))
+    const row = await rowOf(fixture, signup.id)
+    assert.deepEqual([row.state, row.authorityId, row.providerRecordId], ['pending', null, null])
+    assert.equal((await fixture.prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })).provider, 'hubspot')
   })
 })
