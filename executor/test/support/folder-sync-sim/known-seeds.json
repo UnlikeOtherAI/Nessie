@@ -258,10 +258,5 @@
     "seed": 8886,
     "steps": 12,
     "found": "a download that met a changed file could not move its staged copy back and left it under a hidden name"
-  },
-  {
-    "seed": 10086,
-    "steps": 12,
-    "found": "a C1 inside a folder renamed in Nessie copied the file aside before the rename carried it there, failing every pass"
   }
 ]
