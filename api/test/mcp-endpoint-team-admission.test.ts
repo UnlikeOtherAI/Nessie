@@ -16,7 +16,7 @@ const HOME = '71000000-0000-4000-8000-000000000003'
 const OTHER = '71000000-0000-4000-8000-000000000004'
 const USER = '71000000-0000-4000-8000-000000000005'
 const identityFor = (teamId: string): UoaSessionIdentity => ({ subject: 'caller', organizationId: 'uoa-org',
-  teamId: `uoa-${teamId}`, tokenVersion: 7, assuranceCredentialId: `proof-${teamId}` })
+  teamId: `uoa-${teamId}`, tokenVersion: 7, assuranceCredentialId: teamId.replace('71000000', '72000000') })
 const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
   format: 'pem', type: 'pkcs8',
 })
@@ -54,7 +54,7 @@ const fixture = async (multipleTeams = false) => {
   const authorizeUoa: RouteDeps['authorizeUoa'] = (org, identity) => authorizeUoaRequest(org, identity, {
     assuranceResolver: async scope => {
       custodyReads.push(scope.assuranceCredentialId!)
-      assert.equal(scope.assuranceCredentialId, `proof-${scope.teamId.slice(4)}`)
+      assert.equal(scope.assuranceCredentialId, identityFor(scope.teamId.slice(4)).assuranceCredentialId)
       assert.equal(scope.subject, 'caller')
       assert.equal(scope.organizationId, 'uoa-org')
       assert.equal(scope.tokenVersion, 7)
