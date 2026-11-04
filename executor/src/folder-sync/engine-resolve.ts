@@ -2,10 +2,12 @@ import type { FolderSyncConflictResolution, SyncPage } from '@nessie/schemas'
 
 import type { StateSecurityDeps } from '../state-security.js'
 import type { EngineStore } from './engine-store.js'
-import { confinedPath, hashFile, installFile, lstatOrNull, trashItem } from './local-fs.js'
+import { FolderSyncLocalDriftError, confinedPath, hashFile, installFile, lstatOrNull, trashItem } from './local-fs.js'
 import type { ConflictBook } from './report.js'
 import type { FolderSyncPaths } from './state-files.js'
 import { recordTrashed } from './trash-book.js'
+import { isTransientSyncError } from './transport.js'
+import type { KeepMineAction } from './types.js'
 
 /**
  * A person's Keep mine / Keep Nessie's (A4, A12.2, C32). The choice acts on
@@ -35,6 +37,26 @@ export type ResolveContext = {
 }
 
 export type ResolutionOutcome = 'resolved' | 'reopened' | 'not_found'
+
+/**
+ * Keep mine's replace, under its journal id: the staged copy and the
+ * canonical file renamed aside carry the id, so a replay after a crash puts
+ * the canonical file back (`recoverInstall`) and then finishes the replace.
+ * Done already when the canonical file holds the copy's bytes.
+ */
+export const runKeepMine = async (teamDir: string, action: KeepMineAction, actionId: string): Promise<void> => {
+  const canonical = confinedPath(teamDir, action.relPath)
+  const copy = confinedPath(teamDir, action.copyRelPath)
+  const found = await lstatOrNull(canonical)
+  const hash = found?.type === 'file' ? await hashFile(canonical) : null
+  if (hash === action.expect.copyHash) return
+  const copyFound = await lstatOrNull(copy)
+  const copyHash = copyFound?.type === 'file' ? await hashFile(copy) : null
+  if (hash !== action.expect.canonicalHash || copyHash !== action.expect.copyHash) {
+    throw new FolderSyncLocalDriftError(`${action.relPath} or its copy changed before Keep mine.`)
+  }
+  await installFile(teamDir, copy, canonical, { expectHash: hash, readOnly: false, keepSource: true, tag: actionId })
+}
 
 export const applyResolution = async (ctx: ResolveContext, request: ResolutionRequest): Promise<ResolutionOutcome> => {
   const row = ctx.book.get(request.clientConflictId)
@@ -77,12 +99,23 @@ export const applyResolution = async (ctx: ResolveContext, request: ResolutionRe
     return 'reopened'
   }
 
-  if (report.kind === 'conflicted_copy' && request.resolution === 'keep_mine' && copyPath && copyHash) {
+  if (report.kind === 'conflicted_copy' && request.resolution === 'keep_mine' && report.copy && copyHash) {
     // The canonical file takes the copy's bytes; the next pass uploads it as a new version.
     const canonical = confinedPath(ctx.teamDir, report.relPath)
     const current = await lstatOrNull(canonical)
-    const currentHash = current?.type === 'file' ? await hashFile(canonical) : null
-    await installFile(ctx.teamDir, copyPath, canonical, { expectHash: currentHash, readOnly: false, keepSource: true })
+    const action: KeepMineAction = {
+      type: 'keepMine', pageId: report.pageId, relPath: report.relPath, copyRelPath: report.copy.relPath,
+      expect: { canonicalHash: current?.type === 'file' ? await hashFile(canonical) : null, copyHash },
+    }
+    const actionId = await ctx.store.begin(action)
+    try {
+      await runKeepMine(ctx.teamDir, action, actionId)
+    } catch (error) {
+      // As a planned action: what stops the pass leaves it pending for the replay.
+      if (!isTransientSyncError(error)) await ctx.store.finish(actionId)
+      throw error
+    }
+    await ctx.store.finish(actionId)
   }
   if (report.kind === 'conflicted_copy' && request.resolution === 'keep_nessie' && report.pageId) {
     // The canonical file may still hold edits made while the row was open, kept

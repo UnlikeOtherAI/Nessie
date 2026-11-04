@@ -4,6 +4,7 @@ import { join } from 'node:path'
 
 import {
   EXECUTOR_FOLDER_SYNC_ERROR_CODES as CODES,
+  FOLDER_SYNC_CONCURRENCY,
   FOLDER_SYNC_MAX_FILE_BYTES,
   FOLDER_SYNC_STABLE_MS,
   FOLDER_SYNC_TIMING,
@@ -24,7 +25,7 @@ import {
   type FolderSyncConfig,
 } from './config.js'
 import { EMPTY_COUNTS, notSyncedItems, readStatusFile, writeStatusFile, type FolderSyncStatusFile } from './console-state.js'
-import { refreshedEntries } from './engine-entries.js'
+import { refreshedEntries, spaceDirsNow } from './engine-entries.js'
 import { foldChanges, hasNews, manifestWith, pullRemote } from './engine-pull.js'
 import { applyResolution } from './engine-resolve.js'
 import { StopPassError, type BusyLedger } from './engine-failures.js'
@@ -62,6 +63,11 @@ export type FolderSyncEngineOptions = {
    */
   computerLabel?: string
   utcOffsetMinutes?: () => number
+  /**
+   * Downloads and uploads run at once (default `FOLDER_SYNC_CONCURRENCY`). The
+   * simulator runs one at a time where a replay must repeat every detail.
+   */
+  transferConcurrency?: { downloads: number; uploads: number }
 }
 
 export type PassOptions = {
@@ -256,6 +262,7 @@ export class FolderSyncEngine {
       ]),
       mergeBases: store.mergeBases(),
       heldDecision: this.heldDecision,
+      spaceDirs: store.index.spaceDirs,
     })
     const effects = plan.actions.filter((action) => action.type !== 'recordConflict' && action.type !== 'setEntryState')
     await this.writeStatus({
@@ -270,6 +277,9 @@ export class FolderSyncEngine {
     this.diskFull = runner.diskFull
     if (runner.executed > 0 || runner.replanNeeded) more = true
     await this.persistPages(store, ctx)
+    const top = await readdir(teamDir, { withFileTypes: true }).catch(() => [])
+    const topDirs = new Set(top.filter((item) => item.isDirectory()).map((item) => item.name))
+    await store.setSpaceDirs(spaceDirsNow(store.index.manifest, store.index.spaceDirs, topDirs))
 
     // Rows raised last (A12.9): this pass's copies, then any open conflict
     // whose copy page exists but whose row was never raised (a replayed chain).
@@ -319,7 +329,8 @@ export class FolderSyncEngine {
       counts,
       lastReconcileAt: new Date(now).toISOString(),
     }
-    await this.report()
+    // A choice made in Nessie arrives with the report: the next pass carries it out.
+    if (await this.report()) more = true
     const result = await this.settle({ activity: { uploading: 0, downloading: 0 } })
     return {
       ...result, more: more || result.more, retryInMs, retryScope, idle: false,
@@ -343,6 +354,7 @@ export class FolderSyncEngine {
       copiesCreated: new Map(),
       replan: () => undefined,
       security: this.options.security ?? {},
+      concurrency: this.options.transferConcurrency ?? FOLDER_SYNC_CONCURRENCY,
     }
   }
 
@@ -397,8 +409,11 @@ export class FolderSyncEngine {
     return this.store
   }
 
-  /** Send the report when something changed (or every ten minutes); apply Nessie's answer. */
-  private async report(): Promise<void> {
+  /**
+   * Send the report when something changed (or every ten minutes); apply
+   * Nessie's answer. True when it carried a person's decision that acted here.
+   */
+  private async report(): Promise<boolean> {
     const book = this.book!
     const status = this.status!
     const outbox = book.outbox()
@@ -406,7 +421,7 @@ export class FolderSyncEngine {
     const key = JSON.stringify({ state, counts: status.counts, held: status.heldDeletes?.batchId ?? null })
     const quiet = outbox.conflicts.length === 0 && outbox.resolved.length === 0
     const every = this.awaitingPerson() ? 0 : REPORT_EVERY_MS
-    if (quiet && key === this.lastReportKey && this.now() - this.lastReportAt < every) return
+    if (quiet && key === this.lastReportKey && this.now() - this.lastReportAt < every) return false
     const answer = await this.options.transport.report({
       state, counts: status.counts, lastReconcileAt: status.lastReconcileAt, heldDeletes: status.heldDeletes, ...outbox,
     })
@@ -416,14 +431,20 @@ export class FolderSyncEngine {
     this.serverStatus = answer.status
     if (answer.status === 'disabled') await switchFolderSyncOffHere(this.options.stateDir, this.options.security)
     if (answer.status !== 'live') this.handshake = null
+    let decided = false
     const held = answer.instructions.heldDeletes
-    if (held && held.batchId === status.heldDeletes?.batchId) this.heldDecision = held
+    if (held && held.batchId === status.heldDeletes?.batchId) {
+      decided = this.heldDecision?.batchId !== held.batchId || this.heldDecision.decision !== held.decision
+      this.heldDecision = held
+    }
     if (answer.instructions.resolveConflicts.length > 0 && this.store && this.teamDir()) {
       const ctx = this.context(this.teamDir()!, this.store)
       for (const choice of answer.instructions.resolveConflicts) {
-        await applyResolution(ctx, { ...choice, expectedOccurredAt: choice.expectedOccurredAt ?? null })
+        const outcome = await applyResolution(ctx, { ...choice, expectedOccurredAt: choice.expectedOccurredAt ?? null })
+        if (outcome !== 'not_found') decided = true
       }
     }
+    return decided
   }
 
   /** An open conflict or held deletes: a person's decision may be waiting in Nessie. */

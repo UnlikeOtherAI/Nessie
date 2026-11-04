@@ -135,6 +135,11 @@
     "found": "two entries at one path deadlocked waiting for each other"
   },
   {
+    "seed": 625,
+    "steps": 25,
+    "found": "an entry whose folder a person moved took the stat of the folder Nessie's rename put at its path; its real folder was created again every pass"
+  },
+  {
     "seed": 642,
     "steps": 25,
     "found": "a lost space was forgotten on a scoped pass"
@@ -155,9 +160,29 @@
     "found": "a page downloaded onto a file a person had moved there"
   },
   {
+    "seed": 797,
+    "steps": 25,
+    "found": "a folder moved into another space was sent as a cross-space move the real server refuses; a file moved into it in Nessie was planned into the folder's old place"
+  },
+  {
+    "seed": 863,
+    "steps": 25,
+    "found": "a folder Nessie put inside its own subfolder was parked with that subfolder still inside it; the second leg made the missing parent, which became a new page every pass"
+  },
+  {
+    "seed": 901,
+    "steps": 25,
+    "found": "did not settle; fixed with seed 797 (entries planned after their mapped parents; no cross-space move sent)"
+  },
+  {
     "seed": 955,
     "steps": 25,
     "found": "canonical file holding a copy's bytes (A4)"
+  },
+  {
+    "seed": 961,
+    "steps": 25,
+    "found": "did not settle; fixed with seed 797 (entries planned after their mapped parents; no cross-space move sent)"
   },
   {
     "seed": 1026,
@@ -173,5 +198,65 @@
     "seed": 1036,
     "steps": 25,
     "found": "kept edits deleted with their folder were not released (simulator)"
+  },
+  {
+    "seed": 1063,
+    "steps": 25,
+    "found": "a new page downloaded under a parent that could not land made the directory, which a stale entry then held forever"
+  },
+  {
+    "seed": 1092,
+    "steps": 25,
+    "found": "a new file replanned after a refused create resumed the old upload session, whose intent named a gone parent"
+  },
+  {
+    "seed": 2357,
+    "steps": 12,
+    "found": "a choice made in Nessie, applied from a report answer, was never carried out or reported resolved"
+  },
+  {
+    "seed": 2360,
+    "steps": 12,
+    "found": "a choice made in Nessie, applied from a report answer, was never carried out or reported resolved"
+  },
+  {
+    "seed": 2416,
+    "steps": 12,
+    "found": "renamed on both sides to one name in another case; the folder kept the local spelling"
+  },
+  {
+    "seed": 2566,
+    "steps": 12,
+    "found": "an edited file carried by its folder's rename was archived and created again; two entries then swapped one file forever"
+  },
+  {
+    "seed": 3133,
+    "steps": 12,
+    "found": "renamed on both sides in another case (as 2416); intermittent before the fix"
+  },
+  {
+    "seed": 3694,
+    "steps": 12,
+    "found": "a renamed space whose directory held nothing tracked left its old directory behind"
+  },
+  {
+    "seed": 5386,
+    "steps": 12,
+    "found": "the same nesting inversion, the names differing only in case"
+  },
+  {
+    "seed": 6648,
+    "steps": 12,
+    "found": "a new file in a folder renamed in Nessie was moved aside before the rename carried it there, failing every pass"
+  },
+  {
+    "seed": 8149,
+    "steps": 12,
+    "found": "a file with an open conflict never followed Nessie's rename of its page"
+  },
+  {
+    "seed": 8886,
+    "steps": 12,
+    "found": "a download that met a changed file could not move its staged copy back and left it under a hidden name"
   }
 ]
