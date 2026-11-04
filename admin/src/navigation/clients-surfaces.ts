@@ -234,8 +234,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
-    // Set-up pages live in Admin but are opened from the Clients home and its
-    // empty states too, so Back pops to whichever screen opened them.
+    // Retain the old Admin address for bookmarked storage settings only.
     fillsViewport: true,
     depth: 1,
     // Retired storage-selection bookmarks redirect to the DeepCRM app.

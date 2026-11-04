@@ -1,5 +1,11 @@
 /** Changed doorways only: removed setup pages, Fields, lifecycle and repair wording. */
 export const captureDoorways = async ({ page, fixture, adminUrl, before, take }) => {
+  await page.goto(`${adminUrl}/comms/accounts`)
+  await page.getByRole('heading', { name: 'Channels', exact: true }).waitFor()
+  if (before) await page.getByRole('link', { name: 'Customer records', exact: true }).last().waitFor()
+  else if (await page.getByRole('link', { name: 'Customer records', exact: true }).count())
+    throw new Error('Retired storage settings remain in Admin navigation')
+  await take('admin-clients')
   await page.goto(`${adminUrl}/comms/fields/contacts?team=${fixture.ids.team}&object=obj-person`)
   await page.getByRole('link', { name: 'Record types', exact: true }).waitFor()
   await take('fields')

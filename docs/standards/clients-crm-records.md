@@ -329,7 +329,7 @@ private in-app reminders. The preview has its own record-scoped query and never
 inherits another tab's filters. Add follow-up opens the existing task editor;
 completion, rescheduling and reminder history remain in that one task surface.
 
-There is no CRM storage or profile-model onboarding screen. The standard schema
+There is no CRM storage or profile-model onboarding screen or Admin Customer records setup entry. The standard schema
 and exact UOA team link are automatic. Old `/comms/crm-settings` bookmarks redirect
 to `/admin/apps/deep-crm` for connection repair; old profile-model bookmarks redirect
 to Contacts. Fields still edits native custom data definitions. Advanced profile
