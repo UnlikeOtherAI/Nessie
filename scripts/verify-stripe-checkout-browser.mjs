@@ -100,7 +100,7 @@ try {
     if (declineFirst) {
       stage = 'decline';
       await page.locator('button[type="submit"]').click();
-      await page.getByText(/Your card (?:was|has been) declined/).waitFor();
+      await page.getByText(/Your (?:credit )?card (?:was|has been) declined/).waitFor();
       const pending = api('get', `/v1/checkout/sessions/${created.checkout}`);
       assert.equal(pending.status, 'open');
       assert.equal(pending.payment_status, 'unpaid');
