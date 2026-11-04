@@ -46,7 +46,7 @@ import {
   type ServerContext,
 } from './lib/server-context.js'
 import { registerApiRoutes } from './register-api-routes.js'
-import { lazyOutreachServices } from './routes/comms/outreach-context.js'
+import { lazyOutreachServices } from './services/comms/outreach/create-services.js'
 import { resolveSiteAgentPilotConfig, resolveSiteAgentAdminOrigin } from './services/site-agent-pilot-config.js'
 import type { RouteDeps } from './routes/types.js'
 import { registerCommsConnectorsFromEnv } from '@nessie/comms-providers'

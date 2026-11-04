@@ -351,6 +351,13 @@ a new connection or permission card from the confined run.
 
 ## Verification
 
+Paired MCP programs discover manageable channels with
+`nessie_clients_service_channels_list`, then list/save/pause/delete services
+and read conversation requests through `nessie_clients_service_*`. Reads need
+`clients_read` and changes need `clients_write`. HTTP and MCP use the same
+selected-team writer and resource checks; removing requires `remove: true` and
+open requests still block it. Defining a service grants no new connection.
+
 `pnpm exec turbo run test:clients-services` with `DATABASE_URL` exported
 ([focused gates](../testing/focused-gates.md#mail-and-clients)). In
 `@nessie/worker`: `test/clients-services-customer.test.ts` (tool sets and

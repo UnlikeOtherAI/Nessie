@@ -1,5 +1,4 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { resolveConnectionForRun } from '@nessie/browser-cloud'
 import { PreparedUoaReadExpired } from '@nessie/runtime'
 import {
   CommsEndpointServiceInputSchema,
@@ -7,35 +6,20 @@ import {
   CommsEndpointServiceRecordSchema,
   CommsEndpointServiceRemoveInputSchema,
   CommsEndpointServicesSchema,
-  isAdminActor,
-  type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
   CommsEndpointServiceError,
   CommsSourceAuthorityError,
-  deleteCommsEndpointService,
-  findCommsServiceEndpoint,
-  listCommsEndpointServices,
-  setCommsEndpointService,
-  setCommsEndpointServicePaused,
-  type CommsServiceWriter,
-  type CommsServiceWriterDeps,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { visibleCommsTeamIds } from '../services/comms/access.js'
+import { createCommsEndpointServiceAccess } from '../services/comms/endpoint-services.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 const ServiceParamsSchema = z.object({ id: z.string().uuid(), serviceId: z.string().uuid() }).strict()
-
-/** A browser service spends the team's browser: the cascade with no requester. */
-export const commsServiceWriterDeps: CommsServiceWriterDeps = {
-  teamBrowserAvailable: async (client, scope) =>
-    await resolveConnectionForRun(client, { ...scope, requestedByUserId: null }) !== null,
-}
 
 const refused = (reply: FastifyReply, error: unknown) => {
   if (error instanceof CommsEndpointServiceError) {
@@ -51,15 +35,6 @@ const refused = (reply: FastifyReply, error: unknown) => {
   throw error
 }
 
-/** The person as a service writer, inside the selected team they may reach. */
-const writerFor = async (deps: RouteDeps, actor: AuthorizedActionContext): Promise<CommsServiceWriter | null> => {
-  const [teamId] = await visibleCommsTeamIds(deps.prisma, actor)
-  return teamId ? {
-    organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
-    organizationAdmin: isAdminActor(actor), sourceActor: actor,
-  } : null
-}
-
 /**
  * A Clients channel's services (docs/standards/clients-services.md). Every
  * route is for the channel's managers and the organisation's owners and
@@ -68,30 +43,19 @@ const writerFor = async (deps: RouteDeps, actor: AuthorizedActionContext): Promi
  * `clients_service_configure` calls too.
  */
 export const registerCustomerCommsEndpointServiceRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext, requireUserActor } = deps
-  const sourceDeps = { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver }
+  const { requireActorContext, requireUserActor } = deps
+  const services = createCommsEndpointServiceAccess(deps)
   const actorFor = (request: Parameters<typeof requireActorContext>[0], reply: FastifyReply) => {
     const actor = requireActorContext(request, reply)
     return actor && requireUserActor(actor, reply) ? actor : null
   }
-  /** One saved service as its row shows it, after the write committed. */
-  const record = async (writer: CommsServiceWriter, endpointId: string, serviceId: string) => {
-    const { services } = await listCommsEndpointServices(prisma, {
-      id: endpointId, organizationId: writer.organizationId, teamId: writer.teamId,
-    }, sourceDeps, { serviceId })
-    return CommsEndpointServiceRecordSchema.parse(services[0])
-  }
-
   app.get('/api/comms/endpoints/:id/services', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!actor || !params) return reply
-    const writer = await writerFor(deps, actor)
-    const endpoint = writer && await findCommsServiceEndpoint(prisma, writer, params.id)
-    if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Channel not found')
     try {
       return createApiResponse(CommsEndpointServicesSchema.parse(
-        await listCommsEndpointServices(prisma, endpoint, sourceDeps)))
+        await services.list(actor, params.id)))
     } catch (error) {
       return refused(reply, error)
     }
@@ -103,12 +67,9 @@ export const registerCustomerCommsEndpointServiceRoutes = (app: FastifyInstance,
     const params = parseInput(ServiceParamsSchema, request.params, reply, 'params')
     const input = params && parseInput(CommsEndpointServiceInputSchema, request.body, reply)
     if (!params || !input) return reply
-    const writer = await writerFor(deps, actor)
-    if (!writer) return sendApiError(reply, 404, 'NOT_FOUND', 'Channel or service not found')
     try {
-      await setCommsEndpointService(prisma, { writer, endpointId: params.id, serviceId: params.serviceId,
-        service: input }, commsServiceWriterDeps)
-      return createApiResponse(await record(writer, params.id, params.serviceId))
+      return createApiResponse(CommsEndpointServiceRecordSchema.parse(
+        await services.save(actor, params.id, params.serviceId, input)))
     } catch (error) {
       return refused(reply, error)
     }
@@ -120,12 +81,9 @@ export const registerCustomerCommsEndpointServiceRoutes = (app: FastifyInstance,
     const params = parseInput(ServiceParamsSchema, request.params, reply, 'params')
     const input = params && parseInput(CommsEndpointServicePauseInputSchema, request.body, reply)
     if (!params || !input) return reply
-    const writer = await writerFor(deps, actor)
-    if (!writer) return sendApiError(reply, 404, 'NOT_FOUND', 'Channel or service not found')
     try {
-      await setCommsEndpointServicePaused(prisma, { writer, endpointId: params.id, serviceId: params.serviceId,
-        paused: input.paused })
-      return createApiResponse(await record(writer, params.id, params.serviceId))
+      return createApiResponse(CommsEndpointServiceRecordSchema.parse(
+        await services.pause(actor, params.id, params.serviceId, input.paused)))
     } catch (error) {
       return refused(reply, error)
     }
@@ -137,11 +95,8 @@ export const registerCustomerCommsEndpointServiceRoutes = (app: FastifyInstance,
     const params = parseInput(ServiceParamsSchema, request.params, reply, 'params')
     const input = params && parseInput(CommsEndpointServiceRemoveInputSchema, request.body, reply)
     if (!params || !input) return reply
-    const writer = await writerFor(deps, actor)
-    if (!writer) return sendApiError(reply, 404, 'NOT_FOUND', 'Channel or service not found')
     try {
-      return createApiResponse(await deleteCommsEndpointService(prisma, { writer, endpointId: params.id,
-        serviceId: params.serviceId }))
+      return createApiResponse(await services.remove(actor, params.id, params.serviceId))
     } catch (error) {
       return refused(reply, error)
     }

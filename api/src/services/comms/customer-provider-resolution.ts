@@ -28,6 +28,15 @@ export type DeepCrmConnection = {
   identity: DeepCrmMcpIdentityService | null
 }
 
+/** The deployment's CRM transport, shared by HTTP and MCP composition. */
+export const deepCrmConnectionFor = (deps: {
+  config: { integrations: { deepCrmMcpUrl: string } }
+  deepCrmMcpIdentity?: DeepCrmMcpIdentityService | null
+}): DeepCrmConnection => ({
+  mcpUrl: deps.config.integrations.deepCrmMcpUrl,
+  identity: deps.deepCrmMcpIdentity ?? null,
+})
+
 /**
  * A team on DeepCRM needs nothing from its readers but their Nessie sign-in:
  * each call carries Nessie's app key, a delegation UOA mints from the reader's

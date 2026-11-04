@@ -20,7 +20,7 @@ import {
 } from '@nessie/team-admin'
 
 import { registerCommsOutreachRoutes } from '../src/routes/comms/outreach.js'
-import { createOutreachServices, type OutreachServiceOptions } from '../src/routes/comms/outreach-context.js'
+import { createOutreachServices, type OutreachServiceOptions } from '../src/services/comms/outreach/create-services.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { actorFor, crmRecord, ORIGIN, seedContacts, stubCrm } from './comms-contacts-fixture.js'
 

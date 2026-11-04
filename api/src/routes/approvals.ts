@@ -11,7 +11,7 @@ import {
   resolveApprovalRequest,
 } from '../services/approvals.js'
 import type { RouteDeps } from './types.js'
-import { lazyOutreachServices } from './comms/outreach-context.js'
+import { lazyOutreachServices } from '../services/comms/outreach/create-services.js'
 import { applyPreparedDeepCrmDisplay, projectDeepCrmApprovalDisplays } from '../services/deepcrm-approval-display.js'
 
 /**
