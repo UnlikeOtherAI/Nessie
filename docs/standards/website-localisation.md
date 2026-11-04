@@ -88,8 +88,8 @@ prerendered markup and the first browser render are identical.
   label and a 44 px touch target. It lists every language by its own name,
   alphabetically, with its flag to the left, and filters as you type (by own
   name, English name, name in the current language or code, accents ignored).
-  Windows has no flag emoji, so the site ships a flag-only font for the
-  regional-indicator range.
+  The panel stays inside the phone viewport. Windows has no flag emoji, so
+  the site ships a flag-only font for the regional-indicator range.
 - **Automatic selection.** On an unprefixed address, a saved manual language
   choice takes priority. Otherwise `GET /api/homepage-region` returns the
   visitor's country from the API's bundled GeoIP database, and `suggest.ts`

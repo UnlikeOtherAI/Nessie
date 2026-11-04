@@ -8,7 +8,7 @@ const root = resolve(import.meta.dirname, '../..')
 const port = Number(process.env.WEB_E2E_PORT ?? 5496)
 const origin = `http://127.0.0.1:${port}`
 const before = process.env.LANGUAGE_CAPTURE_BEFORE === '1'
-const shots = process.env.LANGUAGE_SCREENSHOTS
+const shots = process.env.LANGUAGE_SCREENSHOTS ? resolve(root, process.env.LANGUAGE_SCREENSHOTS) : undefined
 const server = spawn(process.execPath, [resolve(root, 'node_modules/vite/bin/vite.js'),
   '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
   cwd: resolve(root, 'web'), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
@@ -50,6 +50,9 @@ try {
     await context.route('**/*', async (route) => {
       const url = new URL(route.request().url())
       if (url.origin === origin) return route.continue()
+      if (route.request().resourceType() === 'script') {
+        return route.fulfill({ contentType: 'application/javascript', body: '' })
+      }
       if (url.pathname === '/api/homepage-region') {
         if (delay) await new Promise((done) => setTimeout(done, delay))
         return route.fulfill({ status: fail ? 503 : 200,
@@ -62,9 +65,15 @@ try {
     return { context, page }
   }
   const capture = async (page, name) => {
-    await page.evaluate(() => document.fonts.ready)
+    await page.evaluate(async () => {
+      await Promise.all([400, 500, 600, 700].map((weight) => document.fonts.load(`${weight} 16px "Geist Variable"`)))
+      await document.fonts.ready
+    })
+    const viewport = page.viewportSize()
+    const clip = name.endsWith('-header') ? { x: 0, y: 0, width: viewport.width, height: 112 }
+      : name.endsWith('-menu') ? { x: 0, y: 0, width: viewport.width, height: 520 } : undefined
     if (shots) await page.screenshot({ path: resolve(shots, `${before ? 'before' : 'after'}-${name}.jpg`),
-      type: 'jpeg', quality: 85, animations: 'disabled' })
+      type: 'jpeg', quality: 85, animations: 'disabled', clip })
   }
   for (const width of [1280, 390]) {
     const { context, page } = await contextFor({ width, country: 'US' })
@@ -80,6 +89,10 @@ try {
     await capture(page, `${width}-header`)
     await trigger.click()
     await page.getByRole('combobox').waitFor()
+    if (!before) {
+      const panel = await page.locator('.n-lang-panel').boundingBox()
+      assert.ok(panel.x >= 0 && panel.x + panel.width <= width, 'Language names and flags fit the viewport')
+    }
     assert.equal(await page.getByRole('option').count(), 41)
     assert.equal(await page.getByRole('option').first().locator('.n-flag').count(), 1)
     await capture(page, `${width}-menu`)
@@ -101,7 +114,7 @@ try {
     else {
       await arrival.page.waitForURL(`${origin}/fr`)
       await arrival.page.locator('.n-lang-trigger').waitFor()
-      assert.equal(await arrival.page.getByRole('dialog').count(), 0)
+      assert.equal(await arrival.page.locator('.n-offer').count(), 0)
     }
     await capture(arrival.page, `${width}-arrival`)
     await arrival.context.close()
@@ -126,7 +139,7 @@ try {
       // Include enough time for a late lookup to reveal an unwanted redirect.
       await page.waitForTimeout(300)
       assert.equal(decodeURI(page.url()), `${origin}${expected}`, name)
-      assert.equal(await page.getByRole('dialog').count(), 0)
+      assert.equal(await page.locator('.n-offer').count(), 0)
       await context.close()
       console.log(`${name}: passed`)
     }

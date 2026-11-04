@@ -38,6 +38,7 @@
 }
 
 .n-lang-panel {
+  box-sizing: border-box;
   position: absolute;
   z-index: 60;
   top: calc(100% + 12px);
@@ -50,6 +51,14 @@
   border-radius: 14px;
   background: var(--n-deep);
   box-shadow: 0 24px 60px rgba(4, 12, 24, 0.45);
+}
+
+@media (max-width: 600px) {
+  .n-lang-panel {
+    position: fixed;
+    top: 76px;
+    inset-inline-end: 16px;
+  }
 }
 
 .n-lang-search {
