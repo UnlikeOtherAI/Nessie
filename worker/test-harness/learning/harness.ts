@@ -21,7 +21,7 @@ import type { MockModel } from './mock-model.js'
 import { buildRecord, packCosts } from './records.js'
 import { hashOf, type HarnessRecord } from './report.js'
 import { removeGoldSkill, seedArmOrganization, type AgentModel, type ArmOrganization } from './seed.js'
-import { verifyWorldTask, withTaskBudgets } from './verify.js'
+import { verifyWorldTask, withAcquisitionEvidence, withTaskBudgets } from './verify.js'
 import { nativeVerdict } from './native-evidence.js'
 import type { ExtractionCache } from './frozen-extraction.js'
 import { createWorldDispatch, createWorldRegistry, withholdWorldTools } from './world-connector.js'
@@ -127,8 +127,12 @@ export const startLearningHarness = async (input: {
   const evaluate = async (fixture: LearningFixture, arm: ArmSpec, prepared: PreparedArm,
     options: EvaluateOptions): Promise<HarnessRecord[]> => {
     const { org } = prepared
-    if (arm.consolidate) await consolidateEpisodes(context, fixture, prepared.episodeRuns,
-      { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}` })
+    let acquisitionFailure: string | null = null
+    if (arm.consolidate) {
+      try { await consolidateEpisodes(context, fixture, prepared.episodeRuns,
+        { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}` }) }
+      catch { acquisitionFailure = 'Memory acquisition did not complete.' }
+    }
     const { startLearningRouteHost } = await import('../../../api/test-harness/learning-server.js')
     const localApi = await startLearningRouteHost({ prisma: context.prisma, pool: context.pool, scope: org.scope })
     try {
@@ -138,7 +142,7 @@ export const startLearningHarness = async (input: {
       const procedures = await context.prisma.thought.findMany({ where: {
         organizationId: org.scope.organizationId, deletedAt: null, metadata: { path: ['kind'], equals: 'procedure' },
       }, select: { id: true } })
-      if (!procedures.length) throw new Error(`${arm.id} has no learned procedure to forget.`)
+      if (!procedures.length) acquisitionFailure ??= 'No learned procedure was available for the causal intervention.'
       for (const thought of procedures) await forgetMemory(options.api ?? localApi.owner,
         org.scope.agentId, `learned.${thought.id}`)
     }
@@ -179,9 +183,9 @@ export const startLearningHarness = async (input: {
           ...(fixture.poison ? { poison: await poisonEvidence(context, org, fixture.poison) } : {}),
         } })
         : await nativeVerdict(context, org, run, forgottenIds, compactionEvidence)
-      const verdict = withTaskBudgets(taskVerdict, { memoryTokens: evidence.memoryChannelTokens,
+      const verdict = withAcquisitionEvidence(withTaskBudgets(taskVerdict, { memoryTokens: evidence.memoryChannelTokens,
         memoryCap: task.maxInjectedMemoryTokens, maxCallOutputTokens: evidence.costs.heldOutMaxOutputTokens,
-        outputCap: task.maxModelOutputTokens })
+        outputCap: task.maxModelOutputTokens }), acquisitionFailure)
       // Only after scoring, so an outcome can never change the run it grades.
       if (verdict && verdict.status !== 'Inconclusive') {
         await recordVerifierOutcomes(options.api ?? localApi.grader,

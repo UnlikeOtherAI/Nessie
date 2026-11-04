@@ -18,6 +18,7 @@ const timingRow = { runId: 'memory-proof', stages: { version: 1,
       todo_facts: 170, admitted_checkpoint: 310 } }] } }
 const agentId = '33333333-3333-4333-8333-333333333333'
 const blocked = new URLSearchParams(window.location.search).get('blocked')
+const connected = blocked === 'requires_trials'
 const procedure = new URLSearchParams(window.location.search).get('variant') === 'procedure'
 const id = `${procedure ? 'learned' : 'local'}.22222222-2222-4222-8222-222222222222`
 let state: 'candidate' | 'active' | 'suspended' = 'candidate'
@@ -28,7 +29,7 @@ let forgotten = false
 const calls: string[] = []
 const item = () => ({ revisionId: currentId, recordId: currentId, scope: 'personal', role: 'preference',
   state: procedure ? state : 'active', slot: null, otherAgent: false, text: procedure ? 'Prepare a checked report' : text,
-  store: 'local', ...(procedure ? { role: 'procedure', learning: { applied: currentId === id ? 3 : 0, passed: currentId === id ? 2 : 0, failed: 0,
+  store: connected ? 'remember' : 'local', ...(procedure ? { role: 'procedure', learning: { applied: currentId === id ? 3 : 0, passed: currentId === id ? 2 : 0, failed: 0,
     canSetReliable: !blocked, reliableRefusal: blocked, lastAppliedRunId: 'successful-run',
     lastSuccessfulRunHref: '/channels/11111111-1111-4111-8111-111111111111',
     stateReason: state === 'active' ? 'marked_reliable' : state === 'suspended' ? 'marked_unreliable' : null } } : {}) })
@@ -36,12 +37,16 @@ const client = {
   get: async (path: string) => {
     calls.push(`GET ${path}`)
     if (path.includes('/timing')) return { runs: [timingRow] }
-    if (path.endsWith('/memory')) return { canChange: true, enabled: false, refusal: null,
-      connection: { configured: false, identityReady: false, service: null } }
+    if (path.endsWith('/memory')) return { canChange: true, enabled: connected, refusal: null,
+      connection: { configured: connected, identityReady: connected, service: null } }
     if (path.includes('/memories?')) {
       const params = new URL(path, 'https://fixture.invalid').searchParams
       if (params.get('store') === 'learned') return { card: null, nextOffset: null, scope: params.get('scope'),
-        retrieval: 'list', records: procedure && !forgotten && params.get('scope') !== 'shared' ? [item()] : [] }
+        retrieval: 'list', records: procedure && !connected && !forgotten && params.get('scope') !== 'shared' ? [item()] : [] }
+      if (connected && (!params.get('store') || params.get('store') === 'remember')) {
+        return { card: null, nextOffset: null, scope: params.get('scope'), retrieval: 'list',
+          records: params.get('scope') !== 'shared' ? [item()] : [] }
+      }
       if (params.get('store') !== 'local') throw new Error('Disconnected service must not be read')
       return { card: null, nextOffset: null, scope: params.get('scope'), retrieval: 'list',
         records: procedure || forgotten || params.get('scope') === 'shared' ? [] : [item()] }

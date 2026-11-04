@@ -7,6 +7,7 @@ import { MemoryConsolidationInferenceOriginSchema } from '@nessie/schemas'
 
 import {
   createMemoryCandidateExtractor,
+  parseMemoryExtractionJson,
   MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS,
 } from './memory-candidate-extraction.js'
 import type { runInferenceGraph } from './inference.js'
@@ -252,4 +253,16 @@ test('paid current source cannot extract earlier personal history from the same 
   assert.deepEqual(await extractor(privateInput), { candidates: [] })
   assert.equal(queries.length, 1)
   assert.equal((queries[0] as { where: { threadId: string } }).where.threadId, origin.threadId)
+})
+
+
+test('one JSON fence from a local writer is formatting, while prose and multiple payloads stay invalid', () => {
+  const json = '{"candidates":[]}'
+  for (const output of [json, `\`\`\`json\n${json}\n\`\`\``, `\`\`\`\r\n${json}\r\n\`\`\``]) {
+    assert.deepEqual(parseMemoryExtractionJson(output), { candidates: [] })
+  }
+  for (const output of [`Here is the answer: ${json}`, `\`\`\`json\n${json}\n\`\`\` trailing prose`,
+    `\`\`\`json\n${json}\n\`\`\`\n\`\`\`json\n${json}\n\`\`\``, 'not JSON']) {
+    assert.throws(() => parseMemoryExtractionJson(output), SyntaxError)
+  }
 })
