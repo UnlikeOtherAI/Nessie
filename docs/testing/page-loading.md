@@ -30,9 +30,9 @@ Run `pnpm exec turbo run test:agent-page-queries --filter=@nessie/api --filter=@
 
 The gate covers Threads activity, Communications and Conversations ordering,
 keyset cursors, unread totals, other teams, foreign agents and withheld
-replies. Real-row interleavings revoke room membership or delete a foreign
-agent between candidate selection and final hydration; neither can retain
-access through earlier candidate keys.
+replies. Real-row interleavings revoke room membership, remove an attributed
+update, or delete the requested or foreign agent between candidate selection
+and final hydration. Earlier candidate keys cannot preserve access.
 
 Suggestion reads enqueue `agent.home_suggestions` without waiting for
 the model; tests cover concurrent claims, cooldown, redelivery, superseded

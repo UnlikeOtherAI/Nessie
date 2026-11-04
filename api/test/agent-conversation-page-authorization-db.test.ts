@@ -6,7 +6,7 @@ import { listAgentConversationSummariesForUser } from '@nessie/team-admin'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-for (const mutation of ['room-membership', 'foreign-agent'] as const) {
+for (const mutation of ['room-membership', 'participation', 'requested-agent', 'foreign-agent'] as const) {
   databaseTest(`conversation page rechecks ${mutation} after selecting candidate keys`, async () => {
     const prisma = new PrismaClient()
     const organizationId = randomUUID()
@@ -53,13 +53,18 @@ for (const mutation of ['room-membership', 'foreign-agent'] as const) {
           if (mutation === 'room-membership') await prisma.channelMember.deleteMany({
             where: { channelId: channel.id, userId: input.userId },
           })
-          else await prisma.agent.update({ where: { id: foreign.id }, data: { deletedAt: new Date() } })
+          else if (mutation === 'participation') await prisma.message.updateMany({
+            where: { threadId: threads[1]!.id, agentId: agent.id }, data: { deletedAt: new Date() },
+          })
+          else await prisma.agent.update({ where: { id: mutation === 'requested-agent' ? agent.id : foreign.id },
+            data: { deletedAt: new Date() } })
         }
         return query(args)
       } } } })
       const after = await listAgentConversationSummariesForUser(concurrent as unknown as PrismaClient, input)
       assert.equal(interrupted, true, 'revocation overlaps selection and hydration')
-      assert.deepEqual((after?.data ?? []).map(row => row.id),
+      if (mutation === 'requested-agent') assert.equal(after, null, 'the agent itself is no longer readable')
+      else assert.deepEqual((after?.data ?? []).map(row => row.id),
         mutation === 'room-membership' ? [] : [threads[0]!.id])
     } finally {
       await prisma.organization.deleteMany({ where: { id: organizationId } })
