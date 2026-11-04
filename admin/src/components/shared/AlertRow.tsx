@@ -122,6 +122,15 @@ const describeAlert = (
       ? translate('alertRow.clientsRepliesPaused', { customer: summary.customerLabel })
       : translate('alertRow.clientsRepliesPausedUnnamed')
   }
+  if (alert.kind === 'executor_folder_sync') {
+    // Neither the computer nor a file is named: both are the owner's alone and
+    // the line can reach a lock screen. The row opens the computer's Sync tab.
+    const summary = alert.executorFolderSync
+    if (summary?.type === 'conflict') return translate('alertRow.folderSyncConflict')
+    return summary?.type === 'health'
+      ? translate(`alertRow.folderSyncHealth.${summary.reason}`)
+      : translate('alertRow.folderSyncAttention')
+  }
   if (alert.kind === 'local_inference_health') {
     // No host label, model name or failure detail travels through the bell:
     // that data names a private computer and belongs only on its owner-only

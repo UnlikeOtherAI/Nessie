@@ -1,0 +1,305 @@
+documentType: page
+specVersion: "1.1"
+id: m_receipt_ready_unlinked
+page:
+  id: m_receipt_ready_unlinked
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_9290
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_9288
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_ready_queue
+            - id: icon_9289
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_9287
+              component: heading
+              props:
+                text: OfficeLab · OL-1082
+                level: 1
+              size:
+                width: 180
+            - id: button_9286
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_9302
+          component: divider
+          props: {}
+        - id: badge_349
+          component: badge
+          props:
+            text: Ready
+            variant: outline
+        - id: paragraph_350
+          component: paragraph
+          props:
+            text: Reviewed by you · £120.00 GBP · 2 November 2026
+        - id: table_2413
+          component: stack
+          props:
+            gap: 16
+          children:
+            - id: section_9305
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_9303
+                  component: paragraph
+                  props:
+                    text: "Field: Supplier / reference"
+                - id: paragraph_9304
+                  component: paragraph
+                  props:
+                    text: "Reviewed value: OfficeLab · OL-1082"
+            - id: section_9308
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_9306
+                  component: paragraph
+                  props:
+                    text: "Field: Category"
+                - id: paragraph_9307
+                  component: paragraph
+                  props:
+                    text: "Reviewed value: Office supplies"
+            - id: section_9311
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_9309
+                  component: paragraph
+                  props:
+                    text: "Field: Net / tax / total"
+                - id: paragraph_9310
+                  component: paragraph
+                  props:
+                    text: "Reviewed value: £100.00 / £20.00 / £120.00 GBP"
+            - id: section_9314
+              component: section
+              props:
+                title: ""
+              surface: false
+              layout:
+                type: stack
+                gap: 12
+              children:
+                - id: paragraph_9312
+                  component: paragraph
+                  props:
+                    text: "Field: Tags"
+                - id: paragraph_9313
+                  component: paragraph
+                  props:
+                    text: "Reviewed value: Studio, November"
+        - id: section_355
+          component: section
+          props:
+            title: Transaction
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: paragraph_351
+              component: paragraph
+              props:
+                text: No transaction linked. This document has not added another cash movement.
+            - id: row_354
+              component: row
+              props:
+                gap: 12
+                wrap: true
+                align: center
+              children:
+                - id: button_352
+                  component: button
+                  props:
+                    label: Find matching transaction
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_receipt_match
+                - id: button_353
+                  component: button
+                  props:
+                    label: Create transaction
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: m_transaction_new
+        - id: row_359
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_356
+              component: button
+              props:
+                label: View original
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_source
+            - id: button_357
+              component: button
+              props:
+                label: Edit receipt
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_edit_ready
+            - id: button_358
+              component: button
+              props:
+                label: History
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_history
+        - id: paragraph_2513
+          component: paragraph
+          props:
+            text: "Xero: not sent"
+        - id: button_2514
+          component: button
+          props:
+            label: Ask agent to prepare a Xero draft bill
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_xero
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_9315
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_9291
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_9292
+          component: paragraph
+          props:
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_9293
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_9294
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_9295
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_9296
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_9297
+          component: divider
+          props: {}
+        - id: heading_9298
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9299
+          component: paragraph
+          props:
+            text: OfficeLab · OL-1082
+        - id: button_9285
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: OfficeLab · OL-1082 · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9300
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

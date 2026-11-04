@@ -13,6 +13,7 @@ import type {
   AgentCoreDocumentUpdateResult,
 } from './agent-core-types.js'
 import type { VersionIntent } from './version-collapse.js'
+import type { KnowledgeChangeActor } from './change-journal.js'
 
 export type {
   AgentCoreMigrationDraft,
@@ -365,6 +366,8 @@ export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosu
   title: string
   // Binds the created page to a ticket (Task.id). Loose envelope column, no FK.
   taskId?: string | null
+  /** The computer whose folder sync made this write: the change journal's echo key. */
+  actorExecutorId?: string | null
 }
 
 // Add a new version to a file node, backed by a freshly stored attachment.
@@ -400,6 +403,8 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
    */
   body?: string | null
   sourceContentHash?: string | null
+  /** The computer whose folder sync made this write: the change journal's echo key. */
+  actorExecutorId?: string | null
 }
 
 /**
@@ -447,6 +452,8 @@ export type UpdatePageInput = KnowledgePageVersionDisclosureInput & Partial<{
   publishOnSave?: boolean
   /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */
   versionIntent?: VersionIntent
+  /** The computer whose folder sync made this write: the change journal's echo key. */
+  actorExecutorId?: string | null
 }
 
 export type MovePageInput = {
@@ -457,6 +464,8 @@ export type MovePageInput = {
   // A move is a page edit too. When supplied from If-Match it prevents a
   // stale tree drag from overwriting a colleague's later change.
   expectedRevision?: number
+  /** Who moved it, for the change journal; unattributed callers journal as `system`. */
+  actor?: KnowledgeChangeActor
 }
 
 export type PublishPageInput = {
@@ -471,6 +480,26 @@ export type PublishPageInput = {
   pageId: string
 }
 
+/**
+ * How a page is archived. `purgeFiles` (default true) frees the subtree's
+ * stored bytes now — through `purgePageFiles` when given; the Documents delete
+ * route purges them itself before archiving. Folder sync archives with
+ * `purgeFiles: false` so the bytes outlive the archive for the retention
+ * window (plan D-3) and a sweep purges them later.
+ */
+export type ArchivePageOptions = {
+  actor?: KnowledgeChangeActor
+  /** Names this archive operation (stamped on every page it archives); a fresh id when absent. */
+  operationId?: string
+  /** Archive only while the page is at this revision (`KnowledgePageRevisionConflictError`). */
+  expectedRevision?: number
+  purgeFiles?: boolean
+  purgePageFiles?: (pageId: string) => Promise<void>
+}
+
+/** Who changed a space, for the change journal; unattributed callers journal as `system`. */
+export type KnowledgeSpaceChangeOptions = { actor?: KnowledgeChangeActor }
+
 export type RestorePageVersionInput = KnowledgePageVersionDisclosureInput & {
   authorId: string
   authorType: KnowledgeAuthorType
@@ -480,6 +509,8 @@ export type RestorePageVersionInput = KnowledgePageVersionDisclosureInput & {
   organizationId: string
   pageId: string
   versionId: string
+  /** The computer whose folder sync made this write: the change journal's echo key. */
+  actorExecutorId?: string | null
 }
 
 export type KnowledgeProvider = {
@@ -488,8 +519,12 @@ export type KnowledgeProvider = {
   id: string
   kind: KnowledgeProviderKind
   addFileVersion: (input: AddFileVersionInput) => Promise<AddedFileVersion | null>
-  archivePage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
-  archiveSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
+  archivePage: (
+    organizationId: string, pageId: string, options?: ArchivePageOptions,
+  ) => Promise<KnowledgePageRecord | null>
+  archiveSpace: (
+    organizationId: string, spaceId: string, options?: KnowledgeSpaceChangeOptions,
+  ) => Promise<KnowledgeSpaceRecord | null>
   createPage: (input: CreatePageInput) => Promise<KnowledgePageRecord>
   migrateAgentCoreDocuments?: (input: AgentCoreMigrationInput) => Promise<AgentCoreMigrationResult>
   updateAgentCoreDocuments?: (input: AgentCoreDocumentUpdateInput) => Promise<AgentCoreDocumentUpdateResult>
@@ -518,5 +553,6 @@ export type KnowledgeProvider = {
     organizationId: string,
     spaceId: string,
     input: UpdateSpaceInput,
+    options?: KnowledgeSpaceChangeOptions,
   ) => Promise<KnowledgeSpaceRecord | null>
 }

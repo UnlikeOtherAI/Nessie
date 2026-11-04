@@ -1,5 +1,11 @@
 # Focused verification gates
 
+Finance interface proposal (WF prototype only): run
+`node docs/plans/2026-11-04-finance/verify-prototype.cjs` against the local WF
+preview with the environment described in the [proposal](../plans/2026-11-04-finance/README.md#reproduce-the-preview).
+It clicks desktop/phone routes and records screenshots; it does not run in CI,
+build Nessie applications, use a database or verify production Finance behavior.
+
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
 
@@ -327,6 +333,13 @@ Fenced takeover of abandoned root reservations and checkpoint recovery use
 `test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
 [run budgets](../standards/tech-and-run-budgets.md).
 
+The memory block budget, its packer and caps, the per-section prompt telemetry
+and the prompt-size gate run with `pnpm exec turbo run test:prompt-budget
+--filter=@nessie/worker` (no database). A failing ceiling names the adapter and
+its delta; raise it in `worker/test/fixtures/prompt-budget.json` only in the
+change that grows it. The Timing rows render in the admin's local
+`run-timing-section` UI test; see [run budgets](../standards/tech-and-run-budgets.md).
+
 Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](message-recovery.md); run `test:context-integration`
 through Turbo with `DATABASE_URL` exported.
@@ -483,11 +496,21 @@ Run Stop/Pause cancel dispatched executor commands through signed control checks
 the protocol, old-daemon TTL behavior and focused `test:executor-cancellation`
 Turbo gate are in [command cancellation](../executor-protocol/command-cancellation.md).
 
+## Folder sync
+
+Run the focused Turbo gate with an exclusive migrated DATABASE_URL and TZ=UTC.
+Package coverage, simulator replay, console checks and the headless desktop/phone
+journey are in [folder-sync verification](folder-sync-verification.md#focused-gates).
+
 ## Agents, conversations and boards
+
+- Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use".
 
 - Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.
 
 - Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
+
+- The agent-learning evaluation harness (fixture-world engine replay, the scripted-pipeline arms, and the no-import / no-leak rules) uses `DATABASE_URL=… pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1` against a dedicated database; the live `eval:learning` runner is request-only. See [learning evaluation](agent-learning-evaluation.md).
 
 DeepWater brief origins, actions, visibility and delivery use the focused
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`

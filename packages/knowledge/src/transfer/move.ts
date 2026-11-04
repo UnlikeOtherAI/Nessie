@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client'
 
+import { recordKnowledgeChanges, SYSTEM_KNOWLEDGE_CHANGE_ACTOR, type KnowledgeChangeActor } from '../change-journal.js'
 import type { TransferSpaceScope } from './collect.js'
 
 /**
@@ -44,6 +45,8 @@ export type ApplyTransferMoveInput = {
   parentPageId: string | null
   /** First free position under `parentPageId` in the destination. */
   startPosition: number
+  /** Who moved it, for the change journal; unattributed callers journal as `system`. */
+  actor?: KnowledgeChangeActor
 }
 
 const uuidArray = (ids: readonly string[]) =>
@@ -136,6 +139,22 @@ export const applyTransferMove = async (
     `)
     position += 1
   }
+
+  // One `page_moved` row per root, in the destination space; descendants
+  // moved with their roots. Last, as the journal lock must be.
+  const roots = await tx.knowledgePage.findMany({
+    where: { id: { in: [...input.rootIds] }, organizationId: input.organizationId },
+    select: { id: true, title: true, revision: true, parentPageId: true },
+  })
+  const rootById = new Map(roots.map((root) => [root.id, root]))
+  await recordKnowledgeChanges(tx, input.rootIds.flatMap((rootId) => {
+    const root = rootById.get(rootId)
+    return root ? [{
+      organizationId: input.organizationId, spaceId: space.id, kind: 'page_moved' as const, pageId: root.id,
+      revision: root.revision, parentPageId: root.parentPageId, title: root.title,
+      actor: input.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+    }] : []
+  }))
 
   return {
     pagesMoved: Number(pagesMoved),

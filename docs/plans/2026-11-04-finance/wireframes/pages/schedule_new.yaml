@@ -1,0 +1,357 @@
+documentType: page
+specVersion: "1.1"
+id: schedule_new
+page:
+  id: schedule_new
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_5409
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_5407
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: schedules
+            - id: icon_5408
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_5406
+              component: heading
+              props:
+                text: Scheduled entry
+                level: 1
+            - id: button_5405
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_schedule_new
+        - id: divider_5419
+          component: divider
+          props: {}
+        - id: split_5418
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_5417
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: input_1160
+                  component: input
+                  props:
+                    label: Name
+                    value: Studio rent
+                    inputType: text
+                - id: grid_1163
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: input_1161
+                      component: input
+                      props:
+                        label: Amount · GBP
+                        value: "800.00"
+                        inputType: text
+                    - id: select_1162
+                      component: select
+                      props:
+                        label: Account
+                        options:
+                          - Main account · GBP
+                          - Euro account · EUR
+                        placeholder: Main account · GBP
+                - id: select_1164
+                  component: select
+                  props:
+                    label: Category
+                    options:
+                      - Rent
+                      - Software
+                      - Other
+                    placeholder: Rent
+                - id: select_1165
+                  component: select
+                  props:
+                    label: Repeats
+                    options:
+                      - Monthly
+                      - Weekly
+                      - Yearly
+                      - Custom interval
+                    placeholder: Monthly
+                - id: grid_1168
+                  component: grid
+                  props:
+                    columns: 2
+                    gap: 20
+                  children:
+                    - id: input_1166
+                      component: input
+                      props:
+                        label: Day of month
+                        value: "1"
+                        inputType: text
+                    - id: input_1167
+                      component: input
+                      props:
+                        label: Start date
+                        value: "2026-12-01"
+                        inputType: date
+                - id: select_1169
+                  component: select
+                  props:
+                    label: When the day is missing
+                    options:
+                      - Use the last day of the month
+                      - Skip that month
+                    placeholder: Use the last day of the month
+                - id: select_1170
+                  component: select
+                  props:
+                    label: Timezone
+                    options:
+                      - Europe/London
+                      - Europe/Prague
+                      - UTC
+                    placeholder: Europe/London
+                - id: paragraph_1171
+                  component: paragraph
+                  props:
+                    text: >-
+                      Preview: 1 December, 1 January, 1 February. Existing missed dates are not created
+                      without review.
+                - id: button_1172
+                  component: button
+                  props:
+                    label: Save schedule
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: schedule
+                - id: row_2135
+                  component: row
+                  props:
+                    gap: 12
+                    wrap: true
+                    align: center
+                  children: []
+            - id: section_5416
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_schedule_new
+                  collapsedKey: help_schedule_new
+              children:
+                - id: heading_5410
+                  component: heading
+                  props:
+                    text: Help
+                    level: 2
+                - id: paragraph_5411
+                  component: paragraph
+                  props:
+                    text: >-
+                      Schedules create dated bookkeeping entries, not bank payments. Review the next
+                      occurrences, currency and account before saving. Pausing leaves existing entries intact;
+                      missed entries require an explicit decision.
+                - id: divider_5412
+                  component: divider
+                  props: {}
+                - id: heading_5413
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_5414
+                  component: paragraph
+                  props:
+                    text: Scheduled entry
+                - id: button_5404
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Scheduled entry · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_5415
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_schedule_new
+                      value: true
+        - id: divider_5420
+          component: divider
+          props: {}
+        - id: section_5424
+          component: section
+          props:
+            title: "Prototype only: show another state"
+          surface: false
+          layout:
+            type: stack
+            gap: 12
+          children:
+            - id: button_5421
+              component: button
+              props:
+                label: Weekly configuration
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: schedule_weekly
+            - id: button_5422
+              component: button
+              props:
+                label: Yearly configuration
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: schedule_yearly
+            - id: button_5423
+              component: button
+              props:
+                label: Custom configuration
+                variant: link
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: schedule_custom
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_5425
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_5426
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_5427
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: false
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: true
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

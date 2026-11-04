@@ -24,7 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // asks this instance to come forward on its way out. Opening the window
         // is what a person can actually see happen.
         self.secondLaunchObserver = MenuBarSingleInstance.observeSecondLaunches { [weak console] in
-            console?.show(.settings)
+            console?.show(ConsoleTarget(section: .settings))
         }
         controller.start()
     }

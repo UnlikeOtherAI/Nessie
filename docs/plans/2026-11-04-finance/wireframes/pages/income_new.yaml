@@ -1,0 +1,234 @@
+documentType: page
+specVersion: "1.1"
+id: income_new
+page:
+  id: income_new
+  template: finance_desktop
+  viewport:
+    device: web
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_7736
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_7734
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: templates
+            - id: icon_7735
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_7733
+              component: heading
+              props:
+                text: Record consulting income
+                level: 1
+            - id: button_7732
+              component: button
+              props:
+                label: Chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: toggle
+                  scope: app
+                  stateKey: help_income_new
+        - id: divider_7743
+          component: divider
+          props: {}
+        - id: split_7742
+          component: split
+          props:
+            gap: 20
+          children:
+            - id: stack_7741
+              component: stack
+              props:
+                gap: 20
+              children:
+                - id: input_2204
+                  component: input
+                  props:
+                    label: Payer
+                    value: Harbour Studio
+                    inputType: text
+                - id: input_2205
+                  component: input
+                  props:
+                    label: Amount · GBP
+                    value: "300.00"
+                    inputType: text
+                - id: input_2206
+                  component: input
+                  props:
+                    label: Date
+                    value: "2026-10-28"
+                    inputType: date
+                - id: paragraph_2207
+                  component: paragraph
+                  props:
+                    text: >-
+                      Main account · Client income · link any customer invoice before recording a duplicate
+                      payment.
+                - id: button_2208
+                  component: button
+                  props:
+                    label: Record income
+                    variant: primary
+                    size: lg
+                  interaction:
+                    - type: navigation
+                      targetRoute: income_saved
+            - id: section_7740
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: stack
+                gap: 16
+                padding: 12
+              pane:
+                side: right
+                defaultSize: 250
+                minSize: 250
+                maxSize: 250
+                collapsedSize: 0
+                resizable: false
+                collapsible: true
+                state:
+                  scope: app
+                  sizeKey: help_size_income_new
+                  collapsedKey: help_income_new
+              children:
+                - id: heading_7737
+                  component: heading
+                  props:
+                    text: Chat about this page
+                    level: 2
+                - id: paragraph_7738
+                  component: paragraph
+                  props:
+                    text: Record consulting income
+                - id: button_7731
+                  component: button
+                  props:
+                    label: Ask agent
+                    variant: secondary
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: finance_context
+                      value: Record consulting income · Studio team
+                    - type: navigation
+                      targetRoute: agent_request
+                - id: button_7739
+                  component: button
+                  props:
+                    label: Close panel
+                    variant: ghost
+                    size: lg
+                  interaction:
+                    - type: set_state
+                      scope: app
+                      stateKey: help_income_new
+                      value: true
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_7744
+          component: text
+          props:
+            text: Northstar · Studio
+    - injectableId: global_navigation
+      content:
+        - id: nav_7745
+          component: nav
+          props:
+            items:
+              - label: Channels
+                icon: comments
+                active: false
+              - label: Clients
+                icon: address-book
+                route: clients
+                active: false
+              - label: Finance
+                icon: wallet
+                route: overview
+                active: true
+              - label: Projects
+                icon: folder
+                active: false
+              - label: Knowledge
+                icon: book
+                active: false
+              - label: Admin
+                icon: gear
+                active: false
+    - injectableId: finance_navigation
+      content:
+        - id: nav_7746
+          component: nav
+          props:
+            items:
+              - group: Finance
+                active: false
+              - label: Overview
+                route: overview
+                icon: chart-line
+                active: false
+              - label: Receipts
+                route: receipts
+                icon: receipt
+                active: false
+              - label: Transactions
+                route: transactions
+                icon: list
+                active: true
+              - label: Accounts
+                route: accounts
+                icon: building-columns
+                active: false
+              - label: Invoices
+                route: invoices
+                icon: file-invoice
+                active: false
+              - label: Suppliers
+                route: suppliers
+                icon: store
+                active: false
+              - label: Scheduled entries
+                route: schedules
+                icon: calendar
+                active: false
+              - label: Reports
+                route: reports
+                icon: chart-pie
+                active: false
+              - label: Preferences
+                route: preferences
+                icon: sliders
+                active: false

@@ -1,0 +1,96 @@
+documentType: page
+specVersion: "1.1"
+id: m_agent_export_failed
+page:
+  id: m_agent_export_failed
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_11560
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_11558
+              component: button
+              props:
+                label: Back
+                variant: ghost
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_request
+            - id: icon_11559
+              component: icon
+              props:
+                name: wallet
+                size: lg
+            - id: heading_11557
+              component: heading
+              props:
+                text: File creation needs attention
+                level: 1
+              size:
+                width: 180
+        - id: divider_11563
+          component: divider
+          props: {}
+        - id: alert_1703
+          component: alert
+          props:
+            text: The request stopped before a file was produced. The original selection is retained.
+            variant: warning
+        - id: paragraph_1704
+          component: paragraph
+          props:
+            text: >-
+              Retry continues the same request after checking current access; it does not send or duplicate an
+              external accounting operation.
+        - id: row_1707
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: button_1705
+              component: button
+              props:
+                label: Retry this request
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_agent_export_running
+            - id: button_1706
+              component: button
+              props:
+                label: Review selected records
+                variant: secondary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_ready_queue
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_11564
+          component: text
+          props:
+            text: Northstar · Studio

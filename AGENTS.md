@@ -111,9 +111,9 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
 - After every server start/restart, verify it is actually running: check the process is up, hit a health endpoint, or confirm the expected log output appears.
 - Package manager: **pnpm**.
 - Real-provider local CTO verification and temporary subscription credentials: see [docs/testing/local-cto.md](docs/testing/local-cto.md).
-- **Private Deep.Agent package access.** CI and Docker use the externally
-  managed `DEEP_AGENT_READ_TOKEN` (fine-grained `deep.agent` Contents:Read);
-  never commit, log or persist it.
+- **Private Git package access.** CI and Docker use `DEEP_AGENT_READ_TOKEN` and
+  `REMEMBER_READ_TOKEN`, each a fine-grained Contents:Read token for its own repository,
+  never widened, committed or logged: [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies).
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`) **with `DATABASE_URL` exported for that run** — unset, every Postgres-backed suite silently skips and the run is green with zero database coverage. Turbo also builds the executor bridge fixture dependency for worker-only tests.
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
@@ -790,6 +790,7 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 - Executor sharing is direct: people receive use or admin access, projects and the current team receive use access; read [executor sharing](docs/standards/executor-sharing.md) before changing it.
+- Folder sync mirrors a private computer owner's Documents to a local folder two ways, with the server as arbiter and every write revision-checked and receipted; read [folder sync](docs/standards/folder-sync.md) and its [focused verification gates](docs/testing/folder-sync-verification.md#focused-gates) before changing the journal, routes or engine.
 - Existing Codex/Claude session discovery and experimental Queue/Push use the
   existing executor authorization and one default-on local disable switch; see
   [existing coding sessions](docs/plans/2026-09-26-existing-coding-sessions/overview.md).

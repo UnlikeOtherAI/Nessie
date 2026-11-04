@@ -1,0 +1,353 @@
+documentType: page
+specVersion: "1.1"
+id: m_review_queue
+page:
+  id: m_review_queue
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_9042
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: icon_9040
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_9039
+              component: heading
+              props:
+                text: Needs review
+                level: 1
+              size:
+                width: 240
+            - id: button_9041
+              component: button
+              props:
+                label: Review next receipt
+                variant: primary
+                size: lg
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_review
+            - id: button_9038
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_9054
+          component: divider
+          props: {}
+        - id: tab_bar_142
+          component: tab_bar
+          props:
+            tabs:
+              - label: All
+                route: m_receipts
+                active: false
+              - label: Needs review
+                route: m_review_queue
+                active: true
+              - label: Ready
+                route: m_ready_queue
+                active: false
+              - label: Duplicates
+                route: m_duplicates
+                active: false
+              - label: Problems
+                route: m_problems
+                active: false
+              - label: To pay
+                route: m_payables
+        - id: paragraph_143
+          component: paragraph
+          props:
+            text: Review the flagged fields before making these documents ready.
+        - id: section_204
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_149
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_review
+              children:
+                - id: stack_146
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_144
+                      component: text
+                      props:
+                        text: OfficeLab · OL-1082
+                    - id: text_145
+                      component: text
+                      props:
+                        text: 2 Nov 2026 · uploaded by you · category missing
+                        variant: meta
+                - id: text_147
+                  component: text
+                  props:
+                    text: £120.00 · Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_148
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_191
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_fx
+              children:
+                - id: stack_188
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_186
+                      component: text
+                      props:
+                        text: Eurotrain · ET-432
+                    - id: text_187
+                      component: text
+                      props:
+                        text: 1 Nov 2026 · email · original currency retained
+                        variant: meta
+                - id: text_189
+                  component: text
+                  props:
+                    text: €49.00 · Needs review
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_190
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+        - id: section_2366
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_internet_review
+          children:
+            - id: stack_2363
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2361
+                  component: text
+                  props:
+                    text: Studio internet
+                - id: text_2362
+                  component: text
+                  props:
+                    text: 28 Oct · supplier needs checking
+                    variant: meta
+            - id: text_2364
+              component: text
+              props:
+                text: £48.00 · Needs review
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2365
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: section_2372
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: row
+            gap: 8
+            padding: 14
+            align: center
+          interaction:
+            - type: navigation
+              targetRoute: m_duplicate_compare
+          children:
+            - id: stack_2369
+              component: stack
+              props:
+                gap: 4
+              size:
+                width: 100%
+              children:
+                - id: text_2367
+                  component: text
+                  props:
+                    text: OfficeLab · Email copy
+                - id: text_2368
+                  component: text
+                  props:
+                    text: Likely duplicate of First upload
+                    variant: meta
+            - id: text_2370
+              component: text
+              props:
+                text: Needs review
+              size:
+                width: 98
+                minWidth: 86
+            - id: icon_2371
+              component: icon
+              props:
+                name: chevron-right
+              size:
+                width: 16
+                minWidth: 16
+        - id: button_205
+          component: button
+          props:
+            label: Ask an agent to review these 4
+            variant: secondary
+            size: lg
+          interaction:
+            - type: navigation
+              targetRoute: m_agent_review
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_9055
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_9043
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_9044
+          component: paragraph
+          props:
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_9045
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_9046
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_9047
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_9048
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_9049
+          component: divider
+          props: {}
+        - id: heading_9050
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9051
+          component: paragraph
+          props:
+            text: Needs review
+        - id: button_9037
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Needs review · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9052
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

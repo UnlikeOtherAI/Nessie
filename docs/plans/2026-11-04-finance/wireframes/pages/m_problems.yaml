@@ -1,0 +1,288 @@
+documentType: page
+specVersion: "1.1"
+id: m_problems
+page:
+  id: m_problems
+  template: finance_mobile
+  viewport:
+    device: mobile
+    orientation: portrait
+  wireframeStyle:
+    border:
+      style: solid
+      width: thin
+    corner:
+      style: rounded
+      radius: 6
+  rendering:
+    mode: card
+    density: comfortable
+  slots:
+    - slotId: main
+      content:
+        - id: row_9437
+          component: row
+          props:
+            gap: 12
+            wrap: true
+            align: center
+          children:
+            - id: icon_9436
+              component: icon
+              props:
+                name: receipt
+                size: lg
+            - id: heading_9435
+              component: heading
+              props:
+                text: Receipt problems
+                level: 1
+              size:
+                width: 240
+            - id: button_9434
+              component: button
+              props:
+                label: Help / chat
+                variant: ghost
+                size: lg
+              interaction:
+                - type: open_overlay
+                  targetOverlay: page_help
+        - id: divider_9449
+          component: divider
+          props: {}
+        - id: tab_bar_415
+          component: tab_bar
+          props:
+            tabs:
+              - label: All
+                route: m_receipts
+                active: false
+              - label: Needs review
+                route: m_review_queue
+                active: false
+              - label: Ready
+                route: m_ready_queue
+                active: false
+              - label: Duplicates
+                route: m_duplicates
+                active: false
+              - label: Problems
+                route: m_problems
+                active: true
+              - label: To pay
+                route: m_payables
+        - id: section_434
+          component: section
+          props: {}
+          surface: false
+          layout:
+            type: stack
+            gap: 0
+            separators: between
+          children:
+            - id: section_421
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_failed
+              children:
+                - id: stack_418
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_416
+                      component: text
+                      props:
+                        text: Damaged_scan.pdf
+                    - id: text_417
+                      component: text
+                      props:
+                        text: Text could not be read · original retained
+                        variant: meta
+                - id: text_419
+                  component: text
+                  props:
+                    text: Retry available
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_420
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_427
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_fx
+              children:
+                - id: stack_424
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_422
+                      component: text
+                      props:
+                        text: Eurotrain
+                    - id: text_423
+                      component: text
+                      props:
+                        text: No exchange rate for reporting date
+                        variant: meta
+                - id: text_425
+                  component: text
+                  props:
+                    text: €49.00
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_426
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+            - id: section_433
+              component: section
+              props: {}
+              surface: false
+              layout:
+                type: row
+                gap: 8
+                padding: 14
+                align: center
+              interaction:
+                - type: navigation
+                  targetRoute: m_receipt_conflict
+              children:
+                - id: stack_430
+                  component: stack
+                  props:
+                    gap: 4
+                  size:
+                    width: 100%
+                  children:
+                    - id: text_428
+                      component: text
+                      props:
+                        text: OfficeLab
+                    - id: text_429
+                      component: text
+                      props:
+                        text: Updated by another person while you were editing
+                        variant: meta
+                - id: text_431
+                  component: text
+                  props:
+                    text: Compare changes
+                  size:
+                    width: 98
+                    minWidth: 86
+                - id: icon_432
+                  component: icon
+                  props:
+                    name: chevron-right
+                  size:
+                    width: 16
+                    minWidth: 16
+  injectables:
+    - injectableId: team_label
+      content:
+        - id: text_9450
+          component: text
+          props:
+            text: Northstar · Studio
+  overlays:
+    - id: page_help
+      type: drawer_right
+      size:
+        width: 94%
+      dismissOn:
+        - backdrop
+        - escape
+        - button
+      content:
+        - id: heading_9438
+          component: heading
+          props:
+            text: Help
+            level: 2
+        - id: paragraph_9439
+          component: paragraph
+          props:
+            text: "Processing: the original is saved; extraction is running."
+        - id: paragraph_9440
+          component: paragraph
+          props:
+            text: "Needs review: check flagged fields."
+        - id: paragraph_9441
+          component: paragraph
+          props:
+            text: "Ready: reviewed; not necessarily paid or reconciled."
+        - id: paragraph_9442
+          component: paragraph
+          props:
+            text: "Duplicate: retained alternate, not another purchase."
+        - id: paragraph_9443
+          component: paragraph
+          props:
+            text: "Failed: original retained; retry or enter details."
+        - id: divider_9444
+          component: divider
+          props: {}
+        - id: heading_9445
+          component: heading
+          props:
+            text: Chat about this page
+            level: 2
+        - id: paragraph_9446
+          component: paragraph
+          props:
+            text: Receipt problems
+        - id: button_9433
+          component: button
+          props:
+            label: Ask agent
+            variant: secondary
+            size: lg
+          interaction:
+            - type: set_state
+              scope: app
+              stateKey: finance_context
+              value: Receipt problems · Studio team
+            - type: navigation
+              targetRoute: m_agent_request
+        - id: button_9447
+          component: button
+          props:
+            label: Close panel
+            variant: ghost
+            size: lg
+          interaction:
+            - type: close_overlay
+              targetOverlay: page_help

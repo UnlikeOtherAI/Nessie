@@ -1,7 +1,16 @@
 import { ApiClientError } from '@nessie/client-core'
-import type { AgentMemorySource } from '@nessie/schemas'
+import type { AgentMemoryItem, AgentMemorySource } from '@nessie/schemas'
 
 type Translate = (key: string, options?: Record<string, unknown>) => string
+
+export const memoryStateLabel = (memory: Pick<AgentMemoryItem, 'learning' | 'state'>, t: Translate): string => {
+  if (memory.learning) {
+    if (memory.state === 'candidate' || memory.state === 'provisional') return t('memories.learningStates.candidate')
+    if (memory.state === 'active') return t('memories.reliable')
+    if (memory.state === 'suspended') return t('memories.learningStates.suspended')
+  }
+  return t(`memories.states.${memory.state}`)
+}
 
 /** Where a memory was learned, in words; the server already checked the reader may open it. */
 export const memorySourceLabel = (source: AgentMemorySource, t: Translate): string => {

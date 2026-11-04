@@ -181,14 +181,15 @@ dbTest('copied membership state cannot admit a local bearer into a bound organis
   )
 })
 
-dbTest('an unbound organisation still passes an absent membership through', async () => {
+dbTest('an unbound organisation refuses an absent membership', async () => {
   await withContext(
     { externalOrgId: null, withMembership: false },
     async (context, _prisma, seeded) => {
       const { reply, state } = await authenticate(context, seeded.token)
 
-      assert.equal(reply.statusCode, undefined, 'nothing was refused')
-      assert.notEqual(state, null)
+      assert.equal(reply.statusCode, 403)
+      assert.equal(reply.body?.error?.code, 'NOT_A_MEMBER')
+      assert.equal(state, null)
     },
   )
 })
