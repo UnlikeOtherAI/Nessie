@@ -60,23 +60,25 @@ const WatchForm = ({ watch, update, targets, onClose, onReload }: { watch: CrmRe
         {() => <QueryState query={agents}
         loadingLabel={t('loading')} errorLabel={t('watch.agentsFailed')}>
         {() => <RecipientBar agents={eligible} users={[]} token={token}
-          label={t('watch.agent')} placeholder={t('watch.chooseAgent')} closeAfterSelection
+          label={t('watch.agent')} placeholder={t('watch.chooseAgent')} closeAfterSelection single
           recipients={draft.agentId ? [{ kind: 'agent', id: draft.agentId }] : []}
           onChange={recipients => setDraft(current => ({ ...current,
             agentId: recipients.at(-1)?.id ?? null }))} />}
       </QueryState>}
       </QueryState> : null}
     </fieldset>
-    <p className="text-sm text-[color:var(--tx3)]">{t('watch.fromNow')}</p>
+    {!watch || watch.enabled ? <p className="text-sm text-[color:var(--tx3)]">
+      {t(watch ? 'watch.fromNow' : 'watch.startHelp')}</p> : null}
     {update.isError ? <div role="alert" className="grid gap-2 text-sm text-[color:var(--danger)]">
       <p>{t(changed ? 'watch.changedElsewhere' : 'watch.saveFailed')}</p>
-      {changed ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
+      {changed ? <button type="button" className="admin-button admin-button-primary justify-self-start"
         onClick={onReload}>{t('watch.reload')}</button> : null}
     </div> : null}
     <div className="flex flex-wrap gap-2">
       <button className="admin-button admin-button-primary" disabled={update.isPending
-        || !CrmWatchConfigSchema.safeParse({ ...draft, enabled: true }).success}>
-        {t(watch ? watch.enabled ? 'watch.save' : 'watch.resume' : 'watch.start')}</button>
+        || changed || !CrmWatchConfigSchema.safeParse({ ...draft, enabled: true }).success}>
+        {t(watch ? watch.enabled ? watch.health === 'ok' || watch.health === 'unavailable'
+          ? 'watch.save' : 'watch.restart' : 'watch.resume' : 'watch.start')}</button>
       {watch?.enabled ? <button type="button" className="admin-button admin-button-secondary"
         disabled={update.isPending} onClick={() => void save({ ...watch, enabled: false })}>
         {t('watch.pause')}</button> : null}
@@ -97,8 +99,8 @@ export const CrmRecordWatchDialog = ({ source, onClose }: { source: WatchSource;
       <QueryState query={source.query} loadingLabel={t('loading')} errorLabel={t('watch.loadFailed')}>
         {() => <WatchForm key={generation} watch={source.query.data?.watch ?? null}
           update={source.update} targets={source.targets}
-          onClose={onClose} onReload={() => { void source.query.refetch().then(() => {
-            source.update.reset(); setGeneration(value => value + 1)
+          onClose={onClose} onReload={() => { void source.query.refetch().then(result => {
+            if (result.isSuccess) { source.update.reset(); setGeneration(value => value + 1) }
           }) }} />}
       </QueryState>
     </div>

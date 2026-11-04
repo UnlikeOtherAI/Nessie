@@ -17,18 +17,20 @@ const evidence = []
 let active
 try {
   await warmAdmin(browser, '/comms/customers')
-  for (const width of [1280, 390]) {
+  for (const [width, height] of [[1280, 900], [390, 900], ...before ? [] : [[390, 660]]]) {
     const fixture = createWatchFixture()
-    const { page, context } = await createCommsPage(browser, fixture, width, 900)
+    const { page, context } = await createCommsPage(browser, fixture, width, height)
     active = page
     page.setDefaultTimeout(60_000)
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
+    const short = height === 660
     const take = async name => {
+      if (short && !['custom-agent', 'changed-elsewhere'].includes(name)) return
       await settled(page)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
-      await page.screenshot({ path: resolve(shots, `${before ? 'before' : 'after'}-${width}-${name}.png`), fullPage: true })
-      evidence.push({ width, name, url: page.url() })
+      await page.screenshot({ path: resolve(shots, `${before ? 'before' : 'after'}-${width}${short ? '-short' : ''}-${name}.png`), fullPage: true })
+      evidence.push({ width, height, name, url: page.url() })
       console.log(`${width}: ${name}`)
     }
     const person = `${adminUrl}/comms/customers/deepcrm/${fixture.ids.team}/record-1`
@@ -40,11 +42,17 @@ try {
     await page.getByRole('heading', { name: 'Harbour Workshop', exact: true }).waitFor()
     await take('business')
     if (before) { await context.close(); continue }
-    const open = () => page.getByRole('button', { name: /^(Watch changes|Watching changes|Watch needs attention)$/ }).click()
+    const open = () => page.getByRole('button', { name: /^(Watch changes|Watching changes|Watch needs attention|Watch paused|Watch stopped|Watch retrying)$/ }).click()
     const dialog = page.getByRole('dialog', { name: 'Watch changes', exact: true })
     await open()
     await page.getByLabel('Which changes?', { exact: true }).waitFor()
     await take('first-watch')
+    await page.getByLabel('Which changes?', { exact: true }).selectOption('significant')
+    await take('significant')
+    await page.getByLabel('Which changes?', { exact: true }).selectOption('custom')
+    assert.equal(await page.getByRole('button', { name: 'Start watching', exact: true }).isEnabled(), false)
+    await take('custom-empty')
+    await page.getByLabel('Which changes?', { exact: true }).selectOption('any')
     await page.getByRole('button', { name: 'Start watching', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
     assert.equal(fixture.current().enabled, true)
@@ -54,7 +62,7 @@ try {
     await open()
     await page.getByLabel('Which changes?', { exact: true }).selectOption('custom')
     await page.getByLabel('What are you looking for?', { exact: true }).fill('Dej vědět, až změní majitele — i překlep v zadání zvládni.')
-    await page.getByLabel('When a change matches', { exact: true }).selectOption('agent')
+    await page.getByLabel('Who should be told?', { exact: true }).selectOption('agent')
     await page.getByPlaceholder('Choose an agent').fill('Account')
     await page.getByRole('button', { name: /Account watcher/ }).click()
     await take('custom-agent')
@@ -71,13 +79,15 @@ try {
     await open()
     fixture.changeElsewhere()
     await page.getByRole('button', { name: 'Save watch', exact: true }).click()
-    await page.getByRole('button', { name: 'Reload settings', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Reload latest settings', exact: true }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Save watch', exact: true }).isEnabled(), false)
     await take('changed-elsewhere')
-    await page.getByRole('button', { name: 'Reload settings', exact: true }).click()
+    await page.getByRole('button', { name: 'Reload latest settings', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('select')?.value === 'structure')
     await page.getByRole('button', { name: 'Pause watch', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
     assert.equal(fixture.current().enabled, false)
+    await take('paused-header')
     await open()
     await take('paused')
     await page.getByRole('button', { name: 'Resume watching', exact: true }).click()
@@ -85,6 +95,7 @@ try {
     fixture.setHealth('needs_sign_in')
     await page.reload()
     await page.getByRole('button', { name: 'Watch needs attention', exact: true }).waitFor()
+    await take('stopped-header')
     await open()
     await take('needs-attention')
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()

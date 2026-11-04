@@ -134,10 +134,12 @@ export const CrmRecordDetail = ({ below, kind }: {
       ]
     : []
   if (detail?.schema.provider === 'deepcrm') actions.push({ id: 'record-watch', icon: 'eye',
-    compact: true, collapse: 'never', priority: 100,
+    compact: !watch || (watch.enabled && watch.health === 'ok'), collapse: 'never', priority: 100,
     selected: Boolean(watch?.enabled && watch.health === 'ok'),
-    label: t(watch?.enabled ? watch.health === 'ok' ? 'watch.watching' : 'watch.needsAttention' : 'watch.open'),
-    title: t(watch?.enabled ? watch.health === 'ok' ? 'watch.watching' : 'watch.needsAttention' : 'watch.open'),
+    label: t(!watch ? 'watch.open' : !watch.enabled ? 'watch.pausedLabel' : watch.health === 'ok'
+      ? 'watch.watching' : watch.health === 'unavailable' ? 'watch.retrying' : 'watch.stopped'),
+    title: t(!watch ? 'watch.open' : !watch.enabled ? 'watch.pausedLabel' : watch.health === 'ok'
+      ? 'watch.watching' : watch.health === 'unavailable' ? 'watch.retrying' : 'watch.needsAttention'),
     onSelect: () => { watchSource.update.reset(); setWatchOpen(true) } })
   return (
     <div className="flex h-full min-h-0 flex-col">

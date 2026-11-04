@@ -1197,24 +1197,24 @@
     "changes": "Welche Änderungen?",
     "criteria": "Worauf möchten Sie achten?",
     "criteriaPlaceholder": "Zum Beispiel: Eigentümerwechsel oder Wechsel einer Person zu einem anderen Unternehmen.",
-    "destination": "Bei einer passenden Änderung",
+    "destination": "Wer soll informiert werden?",
     "messageMe": "Mir eine Nachricht senden",
     "tellAgent": "Einen Agenten benachrichtigen",
-    "messageHelp": "Eine Nachricht an Ihr Gespräch mit dem persönlichen Assistenten senden.",
-    "agentHelp": "Den gewählten Agenten in Ihrem Gespräch mit ihm benachrichtigen. Seine bestehenden Berechtigungen gelten.",
-    "agent": "Agent",
+    "messageHelp": "Sie erhalten eine Nachricht in Ihrer Unterhaltung mit dem persönlichen Assistenten.",
+    "agentHelp": "Der Agent wird in Ihrer Unterhaltung mit ihm benachrichtigt. Seine bisherigen Berechtigungen gelten weiter.",
+    "agent": "Welcher Agent?",
     "chooseAgent": "Agenten auswählen",
     "agentsFailed": "Agenten konnten nicht geladen werden.",
-    "modelHelp": "Diese Prüfungen verwenden bei eingehenden Änderungen das Modell Ihres Teams.",
-    "fromNow": "Neue Änderungen werden ab dem Speichern beobachtet. Änderungen während einer Pause werden übersprungen.",
+    "modelHelp": "Modellprüfungen verbrauchen bei Änderungen Guthaben Ihres Teams.",
+    "fromNow": "Nur neue Änderungen nach dem Speichern sind enthalten. Änderungen während einer Pause oder Unterbrechung werden übersprungen.",
     "saveFailed": "Die Beobachtung konnte nicht gespeichert werden. Ihre Auswahl bleibt erhalten. Versuchen Sie es erneut.",
-    "changedElsewhere": "Der Datensatz oder die Beobachtungseinstellungen wurden geändert. Laden Sie die Einstellungen vor dem Speichern neu.",
-    "reload": "Einstellungen neu laden",
+    "changedElsewhere": "Diese Einstellungen wurden während Ihrer Bearbeitung geändert. Laden Sie die neueste Version. Ihre Änderungen hier werden dadurch ersetzt.",
+    "reload": "Neueste Einstellungen laden",
     "start": "Beobachtung starten",
     "save": "Beobachtung speichern",
     "resume": "Beobachtung fortsetzen",
     "pause": "Beobachtung pausieren",
-    "paused": "Diese Beobachtung ist pausiert.",
+    "paused": "Diese Beobachtung ist pausiert. Während der Pause gespeicherte Änderungen werden nach dem Fortsetzen nicht gesendet.",
     "loadFailed": "Die Beobachtungseinstellungen konnten nicht geladen werden.",
     "levels": {
       "any": "Jede Änderung",
@@ -1223,17 +1223,22 @@
       "custom": "Eigene Kriterien"
     },
     "levelHelp": {
-      "any": "Alle gespeicherten Änderungen dieses Datensatzes, einschließlich Änderungen durch Agenten und Importe.",
-      "structure": "Verknüpfungen, Zusammenführungen, Löschungen und Änderungen an der Datensatzstruktur.",
+      "any": "Alle gespeicherten Änderungen, einschließlich Ihrer Bearbeitungen und Änderungen durch Agenten oder Importe.",
+      "structure": "Verknüpfungen, Zusammenführungen, Löschungen, Wiederherstellungen und Änderungen an den Feldern dieses Datensatztyps.",
       "significant": "Wesentliche Änderungen an Identität, Status, Kontaktdaten oder Beziehungen. Kosmetische Änderungen werden ignoriert.",
-      "custom": "Beschreiben Sie, welche gespeicherten Änderungen eine Nachricht auslösen sollen."
+      "custom": "Beschreiben Sie die gespeicherten Änderungen, die Ihnen wichtig sind."
     },
     "health": {
       "ok": "Neue gespeicherte Änderungen werden beobachtet.",
       "unavailable": "DeepCRM ist nicht verfügbar. Die Beobachtung versucht es automatisch erneut.",
-      "needs_sign_in": "Diese Beobachtung benötigt erneuerten Zugriff. Speichern Sie sie erneut, um fortzufahren.",
+      "needs_sign_in": "Diese Beobachtung wurde gestoppt, weil Ihr Zugriff auf diesen Datensatz erneuert werden muss. Speichern und fortsetzen, um sie wieder zu starten.",
       "agent_unavailable": "Der gewählte Agent ist nicht verfügbar. Wählen Sie einen anderen Agenten oder eine Nachricht an sich selbst.",
       "criteria_unavailable": "Die Modellprüfung erfordert Aufmerksamkeit. Prüfen Sie Modellzugriff oder Kriterien und speichern Sie erneut."
-    }
+    },
+    "restart": "Speichern und fortsetzen",
+    "pausedLabel": "Beobachtung pausiert",
+    "stopped": "Beobachtung gestoppt",
+    "retrying": "Erneuter Versuch",
+    "startHelp": "Nur Änderungen, die nach dem Start der Beobachtung gespeichert werden, sind enthalten."
   }
 }
